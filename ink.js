@@ -472,57 +472,63 @@
       return false;
     }
 
+    handlePointerDown(e) {
+      if (this._handledDownEvent === e) return;
+      this._handledDownEvent = e;
+      const sc = this.canvas;
+      if (!sc) return;
+      const isPen = e.pointerType === "pen";
+      const now = performance.now();
+
+      // 손가락은 그리지 않고 화면만 움직인다. 펜을 쓰는 중·떼거나 띄운 직후의 손바닥은 무시
+      if (e.pointerType === "touch") {
+        if (this.activePenPointerId === null && now - this.lastPenUpTs >= 450) this._panStart(e);
+        return;
+      }
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+
+      e.preventDefault();
+      if (isPen) {
+        this.activePenPointerId = e.pointerId;
+        this.stopPan();   // 손바닥이 먼저 닿아 화면이 끌리던 중이면 멈춤
+      }
+      try { sc.setPointerCapture(e.pointerId); } catch (_) {}
+
+      this.drawing = true;
+      this.activePointerId = e.pointerId;
+      this.lastErased = false;
+      const activeTool = this.tool;
+      const pt = this._normPoint(e);
+
+      if (activeTool === "stroke_eraser" || activeTool === "area_eraser") {
+        this.currentStroke = null;
+        if (this._eraseAtNorm(pt, activeTool)) this.opts.onInkChange?.();
+        return;
+      }
+
+      const baseWidth = this.getWidth(activeTool);
+      const color = activeTool === "highlighter" ? this.hlColor : this.penColor;
+      const refW = this.opts.scaleWithWidth ? Math.max(1, this.canvas.width || 760) : undefined;
+      const pg = this._ensurePage();
+      this._pushUndo(pg);
+
+      this.currentStroke = {
+        tool: activeTool,
+        color,
+        baseWidth,
+        refW,
+        points: [{ x: pt.x, y: pt.y, p: pt.p }],
+        snapped: null,
+      };
+      pg.strokes.push(this.currentStroke);
+      this.snapAnchorPt = { x: pt.cx, y: pt.cy };
+      this.redraw();
+      this.opts.onInkChange?.();
+    }
+
     _bindEvents() {
       const sc = this.canvas;
-      sc.addEventListener("pointerdown", (e) => {
-        const isPen = e.pointerType === "pen";
-        const now = performance.now();
-
-        // 손가락은 그리지 않고 화면만 움직인다. 펜을 쓰는 중·떼거나 띄운 직후의 손바닥은 무시
-        if (e.pointerType === "touch") {
-          if (this.activePenPointerId === null && now - this.lastPenUpTs >= 450) this._panStart(e);
-          return;
-        }
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-
-        e.preventDefault();
-        if (isPen) {
-          this.activePenPointerId = e.pointerId;
-          this.stopPan();   // 손바닥이 먼저 닿아 화면이 끌리던 중이면 멈춤
-        }
-        try { sc.setPointerCapture(e.pointerId); } catch (_) {}
-
-        this.drawing = true;
-        this.activePointerId = e.pointerId;
-        this.lastErased = false;
-        const activeTool = this.tool;
-        const pt = this._normPoint(e);
-
-        if (activeTool === "stroke_eraser" || activeTool === "area_eraser") {
-          this.currentStroke = null;
-          if (this._eraseAtNorm(pt, activeTool)) this.opts.onInkChange?.();
-          return;
-        }
-
-        const baseWidth = this.getWidth(activeTool);
-        const color = activeTool === "highlighter" ? this.hlColor : this.penColor;
-        const refW = this.opts.scaleWithWidth ? Math.max(1, this.canvas.width || 760) : undefined;
-        const pg = this._ensurePage();
-        this._pushUndo(pg);
-
-        this.currentStroke = {
-          tool: activeTool,
-          color,
-          baseWidth,
-          refW,
-          points: [{ x: pt.x, y: pt.y, p: pt.p }],
-          snapped: null,
-        };
-        pg.strokes.push(this.currentStroke);
-        this.snapAnchorPt = { x: pt.cx, y: pt.cy };
-        this.redraw();
-        this.opts.onInkChange?.();
-      });
+      sc.addEventListener("pointerdown", (e) => this.handlePointerDown(e));
 
       sc.addEventListener("pointermove", (e) => {
         if (this._pan?.id === e.pointerId) return this._panMove(e);
@@ -678,8 +684,8 @@
       }
     }
 
-    renderOnto(targetCtx, outW, outH) {
-      const pg = this.pages.get(this.pageKey);
+    renderPageOnto(pageKey, targetCtx, outW, outH) {
+      const pg = this.pages.get(String(pageKey || "default"));
       if (!pg || !pg.strokes.length || !targetCtx) return;
       const ratio = outW / Math.max(1, this.canvas?.width || outW);
       // Draw highlighters first in multiply blend so printed math remains razor-sharp
@@ -693,6 +699,10 @@
       for (const s of pg.strokes) {
         if (s.tool !== "highlighter") this._drawStroke(targetCtx, s, outW, outH, ratio);
       }
+    }
+
+    renderOnto(targetCtx, outW, outH) {
+      this.renderPageOnto(this.pageKey, targetCtx, outW, outH);
     }
   }
 

@@ -355,10 +355,14 @@
     .wb-shelf-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
     .wb-grid { grid-template-columns: 1fr; }
   }
-  .wb-viewport { touch-action: pan-x pan-y; flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start; padding: 12px; }
-  .wb-stage-wrap { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; }
-  .wb-media-stage { position: relative; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 6px 22px #1f2a441a; }
-  .wb-media-stage.swipe-anim { transition: transform .2s cubic-bezier(.22,1,.36,1); }
+  .wb-viewport { position: relative; touch-action: pan-x pan-y; flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start; padding: 12px 12px 64px; }
+  .wb-stage-wrap { margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
+  .wb-pages-list { display: flex; flex-direction: column; align-items: center; gap: 14px; flex-shrink: 0; user-select: none; -webkit-user-select: none; }
+  .wb-page-slot, .wb-media-stage { position: relative; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 6px 22px #1f2a441a; }
+  .wb-page-slot.zooming { z-index: 5; }
+  .wb-slot-num { position: absolute; right: 12px; bottom: 10px; z-index: 0; font-size: 12px; font-weight: 600; color: #b8b09c; pointer-events: none; user-select: none; }
+  .wb-active-layer { position: absolute; inset: 0; z-index: 2; }
+  .wb-slot-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; mix-blend-mode: multiply; display: block; }
   .wb-media-node, #wbInkCanvas, #wbAiSvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .wb-media-node { z-index: 1; object-fit: contain; pointer-events: none; }
   .wb-pdf-detail { position: absolute; z-index: 1; pointer-events: none; display: block; }
@@ -701,10 +705,9 @@
       </div>
       <div id="wbViewport" class="wb-viewport hidden">
         <div id="wbStageWrap" class="wb-stage-wrap">
-          <div id="wbMediaStage" class="wb-media-stage">
-            <canvas id="wbPdfCanvas" class="wb-media-node hidden"></canvas>
+          <div id="wbPagesList" class="wb-pages-list"></div>
+          <div id="wbActiveLayer" class="wb-active-layer hidden">
             <canvas id="wbPdfDetail" class="wb-pdf-detail hidden"></canvas>
-            <img id="wbImgView" class="wb-media-node hidden" alt="공부 중인 교재" />
             <canvas id="wbInkCanvas"></canvas>
             <svg id="wbAiSvg" viewBox="0 0 1000 674" preserveAspectRatio="xMidYMid meet"></svg>
             <div id="wbMarginLayer"></div>
@@ -817,7 +820,7 @@
     <section>
       <p class="hint">추가한 교재는 내 교재함에 저장되고, 필기와 보던 페이지도 함께 기억해요.</p>
       <div class="wb-grid">
-        <button type="button" id="wbCardPdf" class="wb-card"><strong>📄 PDF 문제집 추가</strong><span>옆으로 밀거나 쪽 번호로 이동 · 필기 자동 저장</span></button>
+        <button type="button" id="wbCardPdf" class="wb-card"><strong>📄 PDF 문제집 추가</strong><span>위아래로 스크롤 · 쪽 번호로 바로 이동 · 필기 자동 저장</span></button>
         <button type="button" id="wbCardImg" class="wb-card"><strong>🖼️ 문제 사진 불러오기</strong><span>캡처·사진 여러 장을 한 권처럼 묶어 보기</span></button>
         <button type="button" id="wbCardCam" class="wb-card"><strong>📷 카메라로 바로 찍기</strong><span>종이 문제집을 찍어서 바로 시작</span></button>
         <button type="button" id="wbCardSample" class="wb-card"><strong>🧪 샘플 문제로 먼저 해 보기</strong><span>이차함수 문제 두 개로 바로 체험</span></button>

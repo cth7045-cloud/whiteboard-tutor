@@ -76,6 +76,17 @@
       this._pageTurnSeq = 0;
       this._turningPage = false;
 
+      // 세로 연속 스크롤 가상화 슬롯 상태
+      this._pageSlots = [];
+      this._pageRatios = new Map();
+      this._imgNatW = new Map();
+      this._defaultPageRatio = 1.414;
+      this._activePageNum = 0;
+      this._visSyncSeq = 0;
+      this._scrollSyncTimer = 0;
+      this._scrollDockTimer = 0;
+      this._scrollRaf = 0;
+
       this.imageUrls = [];
       this.imageIdx = 0;
       this.pageLabel = "";
@@ -104,11 +115,13 @@
       this.launcherEl = document.getElementById("wbLauncher");
       this.viewportEl = document.getElementById("wbViewport");
       this.stageWrapEl = document.getElementById("wbStageWrap");
-      this.mediaStageEl = document.getElementById("wbMediaStage");
-      this.pdfCanvas = document.getElementById("wbPdfCanvas");
-      this.pdfCtx = this.pdfCanvas ? this.pdfCanvas.getContext("2d") : null;
+      this.pagesListEl = document.getElementById("wbPagesList");
+      this.activeLayerEl = document.getElementById("wbActiveLayer");
+      this.mediaStageEl = null;
+      this.pdfCanvas = null;
+      this.pdfCtx = null;
       this.pdfDetailCanvas = document.getElementById("wbPdfDetail");
-      this.imageView = document.getElementById("wbImgView");
+      this.imageView = null;
       this.inkCanvas = document.getElementById("wbInkCanvas");
       this.aiSvg = document.getElementById("wbAiSvg");
       this.marginLayer = document.getElementById("wbMarginLayer");
@@ -237,21 +250,18 @@
 
       this._bindSwipeAndKeys();
 
-      // 창 크기·태블릿 방향이 바뀌면 페이지를 새 너비에 다시 맞춘다 (필기·AI 필기는 비율 좌표라 같이 따라온다)
-      // 바뀌는 동안은 지금 그림을 새 너비로 바로 늘이고(끊김 없이), 멈추면 선명하게 다시 그린다
+      // 창 크기·태블릿 방향이 바뀌면 모든 페이지를 새 너비에 다시 맞춘다 (필기·AI 필기는 비율 좌표라 같이 따라온다)
       let fitT = 0;
       if (this.viewportEl && window.ResizeObserver) new ResizeObserver(() => {
         const w = this.viewportEl.clientWidth;
         if (!w || !this.hasSource() || this.restoring || Math.abs(w - (this._fitW || 0)) < 8) return;
+        const curSlot = this._pageSlots[Math.max(0, this._activePageNum - 1)];
+        const relFrac = curSlot ? (this.viewportEl.scrollTop - curSlot.offsetTop) / Math.max(1, curSlot.offsetHeight) : 0;
         this._clearPdfDetail();
-        const fs = this._fitSize;
-        if (fs && this.mediaStageEl) {
-          const k = Math.max(320, w - 28) / Math.max(320, this._fitW - 28);
-          const nw = Math.round(fs.w * k);
-          this.mediaStageEl.style.width = `${nw}px`;
-          this.mediaStageEl.style.height = `${Math.round(fs.h * k)}px`;
-          this.mediaStageEl.style.setProperty("--wb-scale", Math.max(0.35, nw / REF_STAGE_W).toFixed(4));
-          if (this.paperExt) this.paperExt.style.width = `${nw}px`;
+        this._resizeAllSlots();
+        if (curSlot) {
+          this._ignoreScrollDockUntil = performance.now() + 260;
+          this.viewportEl.scrollTop = Math.max(0, curSlot.offsetTop + relFrac * curSlot.offsetHeight);
         }
         clearTimeout(fitT);
         fitT = setTimeout(() => this.setZoom(this.zoom), 150);
@@ -321,18 +331,339 @@
       }
       if (this.btnPrevPage) this.btnPrevPage.disabled = !showPager || cur <= 1;
       if (this.btnNextPage) this.btnNextPage.disabled = !showPager || cur >= tot;
-      const multi = !!this.opts.isVisible?.() && showPager && tot > 1;
-      this.btnEdgePrev?.classList.toggle("hidden", !(multi && cur > 1));
-      this.btnEdgeNext?.classList.toggle("hidden", !(multi && cur < tot));
-      if (!multi) this.swipeHintEl?.classList.add("hidden");
+      // 세로 스크롤 방식이므로 양옆 가로 넘기기 버튼과 힌트는 숨김 유지
+      this.btnEdgePrev?.classList.add("hidden");
+      this.btnEdgeNext?.classList.add("hidden");
+      this.swipeHintEl?.classList.add("hidden");
 
       this.opts.onInkChange?.();
     }
 
     _hideAllMediaNodes() {
       this._clearPdfDetail();
-      this.pdfCanvas?.classList.add("hidden");
-      this.imageView?.classList.add("hidden");
+    }
+
+    _availPageWidth() {
+      return Math.max(260, (this.viewportEl?.clientWidth || 760) - 28);
+    }
+
+    _slotSizeFor(pNum) {
+      const availW = this._availPageWidth();
+      if (this.sourceType === "sample") {
+        const w = Math.max(260, Math.round(Math.min(availW, 920) * this.zoom));
+        return { w, h: Math.max(200, Math.round(w * (620 / 920))) };
+      }
+      if (this.sourceType === "image") {
+        const natW = this._imgNatW.get(pNum) || availW;
+        const ratio = this._pageRatios.get(pNum) || this._defaultPageRatio;
+        const w = Math.max(260, Math.round(Math.min(availW, natW) * this.zoom));
+        return { w, h: Math.max(200, Math.round(w * ratio)) };
+      }
+      const ratio = this._pageRatios.get(pNum) || this._defaultPageRatio;
+      const w = Math.max(260, Math.round(availW * this.zoom));
+      return { w, h: Math.max(200, Math.round(w * ratio)) };
+    }
+
+    _detachActiveLayer() {
+      if (this.activeLayerEl && this.stageWrapEl) {
+        this.activeLayerEl.classList.add("hidden");
+        this.stageWrapEl.appendChild(this.activeLayerEl);
+      }
+      if (this.paperExt && this.stageWrapEl) {
+        this.paperExt.classList.add("hidden");
+        this.stageWrapEl.appendChild(this.paperExt);
+      }
+      this.mediaStageEl = null;
+      this.pdfCanvas = null;
+      this.pdfCtx = null;
+      this.imageView = null;
+      this._activePageNum = 0;
+    }
+
+    _buildPageSlots(count) {
+      this._detachActiveLayer();
+      if (!this.pagesListEl) return;
+      this.pagesListEl.replaceChildren();
+      const frag = document.createDocumentFragment();
+      for (let p = 1; p <= count; p++) {
+        const slot = document.createElement("div");
+        slot.className = "wb-page-slot";
+        slot.dataset.page = String(p);
+        const { w, h } = this._slotSizeFor(p);
+        slot.style.width = `${w}px`;
+        slot.style.height = `${h}px`;
+        slot.style.setProperty("--wb-scale", Math.max(0.35, w / REF_STAGE_W).toFixed(4));
+        const num = document.createElement("span");
+        num.className = "wb-slot-num";
+        num.textContent = `${p}`;
+        slot.appendChild(num);
+        frag.appendChild(slot);
+      }
+      this.pagesListEl.appendChild(frag);
+      this._pageSlots = Array.from(this.pagesListEl.children);
+      this._fitW = this.viewportEl?.clientWidth || 0;
+    }
+
+    _resizeAllSlots() {
+      this._fitW = this.viewportEl?.clientWidth || 0;
+      for (let i = 0; i < this._pageSlots.length; i++) {
+        const p = i + 1;
+        const slot = this._pageSlots[i];
+        const { w, h } = this._slotSizeFor(p);
+        slot.style.width = `${w}px`;
+        slot.style.height = `${h}px`;
+        slot.style.setProperty("--wb-scale", Math.max(0.35, w / REF_STAGE_W).toFixed(4));
+        if (p !== this._activePageNum && slot.querySelector(".wb-slot-ink")) {
+          this._paintSlotInkPreview(p);
+        }
+      }
+      if (this._activePageNum > 0 && this.mediaStageEl) {
+        const { w, h } = this._slotSizeFor(this._activePageNum);
+        this._setMediaDisplaySize(w, h);
+      }
+    }
+
+    _pageKeyFor(pNum) {
+      if (this.sourceType === "pdf") return `pdf:${pNum}`;
+      if (this.sourceType === "image") return `img:${pNum - 1}`;
+      if (this.sourceType === "sample") return "sample:1";
+      return "none";
+    }
+
+    _paintSlotInkPreview(pNum) {
+      const slot = this._pageSlots[pNum - 1];
+      if (!slot || pNum === this._activePageNum) return;
+      const key = this._pageKeyFor(pNum);
+      let c = slot.querySelector(".wb-slot-ink");
+      if (!this.inkEngine?.hasInk(key)) {
+        if (c) { c.width = 0; c.height = 0; c.remove(); }
+        return;
+      }
+      const w = Math.max(1, slot.offsetWidth || parseInt(slot.style.width, 10) || 760);
+      const h = Math.max(1, slot.offsetHeight || parseInt(slot.style.height, 10) || 980);
+      if (!c) {
+        c = document.createElement("canvas");
+        c.className = "wb-slot-ink";
+        slot.appendChild(c);
+      }
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+      this.inkEngine.renderPageOnto(key, ctx, w, h);
+    }
+
+    _findVisibleRange() {
+      const slots = this._pageSlots;
+      const vp = this.viewportEl;
+      if (!slots.length || !vp) return { firstVis: 1, lastVis: 1, centerPage: 1 };
+      const vpTop = vp.scrollTop;
+      const vpH = Math.max(200, vp.clientHeight || 600);
+      const vpBot = vpTop + vpH;
+      const centerY = vpTop + vpH * 0.45;
+
+      // 이진 탐색으로 보이는 첫 페이지 찾기 (386쪽에서도 즉시 계산)
+      let lo = 0, hi = slots.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (slots[mid].offsetTop + slots[mid].offsetHeight < vpTop - vpH * 0.5) lo = mid + 1;
+        else hi = mid;
+      }
+      let firstVis = lo + 1;
+      let lastVis = firstVis;
+      for (let i = lo; i < slots.length; i++) {
+        if (slots[i].offsetTop > vpBot + vpH * 0.5) break;
+        lastVis = i + 1;
+      }
+
+      let centerPage = firstVis;
+      if (vpTop <= 4) {
+        centerPage = 1;
+      } else {
+        let bestDist = Infinity;
+        for (let i = Math.max(0, firstVis - 1); i < Math.min(slots.length, lastVis); i++) {
+          const s = slots[i];
+          const top = s.offsetTop, bot = top + s.offsetHeight;
+          if (centerY >= top && centerY <= bot) { centerPage = i + 1; break; }
+          const d = Math.min(Math.abs(centerY - top), Math.abs(centerY - bot));
+          if (d < bestDist) { bestDist = d; centerPage = i + 1; }
+        }
+      }
+      return { firstVis, lastVis, centerPage };
+    }
+
+    _dockActiveLayer(pNum, opts = {}) {
+      const slot = this._pageSlots[pNum - 1];
+      if (!slot || !this.activeLayerEl) return;
+      const prevPage = this._activePageNum;
+      const changed = prevPage !== pNum;
+
+      if (changed && prevPage > 0 && !opts.skipSave) {
+        this._saveCurrentPageOverlays();
+        this.tikiHistory = [];
+        this.activeTikiEntry = null;
+        this.clearAiOverlays(false);
+      }
+
+      this._activePageNum = pNum;
+      if (this.sourceType === "pdf") this.pdfPage = pNum;
+      else if (this.sourceType === "image") this.imageIdx = pNum - 1;
+
+      // 직전 페이지에 내가 쓴 S펜 필기가 있었다면 정적 미리보기로 남겨 둔다
+      if (changed && prevPage > 0) this._paintSlotInkPreview(prevPage);
+
+      // 새 활성 페이지에서는 정적 필기 미리보기를 치우고 실시간 필기 레이어를 올린다
+      const oldPreview = slot.querySelector(".wb-slot-ink");
+      if (oldPreview) { oldPreview.width = 0; oldPreview.height = 0; oldPreview.remove(); }
+
+      this._clearPdfDetail();
+      this.activeLayerEl.classList.remove("hidden");
+      slot.appendChild(this.activeLayerEl);
+      if (this.paperExt) slot.after(this.paperExt);
+
+      this.mediaStageEl = slot;
+      const slotCanvas = slot.querySelector(".wb-slot-canvas");
+      this.pdfCanvas = slotCanvas || null;
+      this.pdfCtx = slotCanvas ? slotCanvas.getContext("2d") : null;
+      this.imageView = slot.querySelector("img.wb-media-node") || null;
+
+      const sz = this._slotSizeFor(pNum);
+      const w = slot.offsetWidth || sz.w;
+      const h = slot.offsetHeight || sz.h;
+      this._setMediaDisplaySize(w, h);
+
+      if (this.sourceType === "pdf") {
+        const availW = this._availPageWidth();
+        const k = `${pNum}@${this.zoom.toFixed(2)}@${Math.round(availW)}`;
+        this._pdfMeta = this.pdfPageCache.get(k) || null;
+        this.pageLabel = `PDF 교재 ${this.pdfPage}/${this.pdfTotal}쪽`;
+      } else if (this.sourceType === "image") {
+        this._pdfMeta = null;
+        this.pageLabel = `교재 이미지 ${this.imageIdx + 1}/${this.imageUrls.length}`;
+      } else if (this.sourceType === "sample") {
+        this._pdfMeta = null;
+        this.pageLabel = "샘플 수학 문제집 (1쪽)";
+      }
+
+      this.inkEngine?.setPage(this._currentPageKey());
+      if (changed && !opts.skipRestore) {
+        this.clearAiOverlays(false);
+        this._restorePageOverlays(this._currentPageKey());
+      }
+      this._syncUi();
+      if (this.sourceType === "pdf" && this._pdfMeta?.needsDetail && !opts.skipDetail) {
+        this._schedulePdfDetail(40);
+      }
+    }
+
+    async _syncVisiblePages(force = false) {
+      if (!this.hasSource() || !this._pageSlots.length) return;
+      const { firstVis, lastVis, centerPage } = this._findVisibleRange();
+      if (this.pageInputEl && document.activeElement !== this.pageInputEl) {
+        this.pageInputEl.value = String(centerPage);
+      }
+
+      if (this.sourceType === "image") {
+        for (let p = firstVis; p <= lastVis; p++) {
+          if (p !== this._activePageNum) this._paintSlotInkPreview(p);
+        }
+        return;
+      }
+      if (this.sourceType !== "pdf" || !this.pdfDoc) return;
+
+      const seq = ++this._visSyncSeq;
+      const availW = this._availPageWidth();
+      if (this.pdfRenderTask && (force || this._renderingPdfPage < firstVis - 1 || this._renderingPdfPage > lastVis + 1)) {
+        try { this.pdfRenderTask.cancel(); } catch (_) {}
+        this.pdfRenderTask = null;
+      }
+
+      // 멀리 벗어난 페이지의 캔버스 메모리는 즉시 회수 (386쪽 PDF도 가볍게 유지)
+      const keepLo = Math.max(1, firstVis - 2);
+      const keepHi = Math.min(this.pdfTotal, lastVis + 2);
+      for (let i = 0; i < this._pageSlots.length; i++) {
+        const p = i + 1;
+        if ((p >= keepLo && p <= keepHi) || p === this._activePageNum) continue;
+        const slot = this._pageSlots[i];
+        const c = slot.querySelector(".wb-slot-canvas");
+        if (c) { c.width = 0; c.height = 0; c.remove(); }
+        const ic = slot.querySelector(".wb-slot-ink");
+        if (ic) { ic.width = 0; ic.height = 0; ic.remove(); }
+      }
+
+      // 가운데(지금 보는) 페이지 먼저 → 바로 아래/위 이웃 → 나머지 보이는 페이지 순서로 렌더
+      const order = [];
+      const addP = (p) => { if (p >= 1 && p <= this.pdfTotal && !order.includes(p)) order.push(p); };
+      addP(centerPage);
+      addP(centerPage + 1);
+      addP(centerPage - 1);
+      for (let p = firstVis; p <= lastVis; p++) addP(p);
+
+      const vp = this.viewportEl;
+      for (const p of order) {
+        if (seq !== this._visSyncSeq || this.sourceType !== "pdf" || !this.pdfDoc) return;
+        const slot = this._pageSlots[p - 1];
+        if (!slot) continue;
+        const wantKey = `${p}@${this.zoom.toFixed(2)}@${Math.round(availW)}`;
+        let canvas = slot.querySelector(".wb-slot-canvas");
+        if (!force && canvas && canvas.dataset.renderKey === wantKey && canvas.width > 0) {
+          if (p === this._activePageNum) {
+            this.pdfCanvas = canvas;
+            this.pdfCtx = canvas.getContext("2d");
+            this._pdfMeta = this.pdfPageCache.get(wantKey) || this._pdfMeta;
+          } else {
+            this._paintSlotInkPreview(p);
+          }
+          continue;
+        }
+        let rendered;
+        try {
+          rendered = await this._renderPdfPageToOffscreen(p);
+        } catch (err) {
+          if (seq !== this._visSyncSeq || err?.name === "RenderingCancelledException") return;
+          console.warn(`PDF ${p}쪽 렌더 실패:`, err);
+          continue;
+        }
+        if (seq !== this._visSyncSeq || !rendered) return;
+
+        // 페이지 고유 비율이 기본과 다르면(예: 가로 페이지 섞임) 높이 보정
+        const ratio = rendered.cssH / Math.max(1, rendered.cssW);
+        this._pageRatios.set(p, ratio);
+        const newW = Math.max(260, Math.round(rendered.cssW));
+        const newH = Math.max(200, Math.round(rendered.cssH));
+        const oldH = slot.offsetHeight || newH;
+        if (Math.abs(newH - oldH) > 3 || Math.abs(newW - (slot.offsetWidth || newW)) > 3) {
+          slot.style.width = `${newW}px`;
+          slot.style.height = `${newH}px`;
+          slot.style.setProperty("--wb-scale", Math.max(0.35, newW / REF_STAGE_W).toFixed(4));
+          if (vp && p < centerPage) vp.scrollTop += (newH - oldH);
+        }
+
+        if (!canvas) {
+          canvas = document.createElement("canvas");
+          canvas.className = "wb-media-node wb-slot-canvas";
+          slot.prepend(canvas);
+        }
+        canvas.width = rendered.hiW;
+        canvas.height = rendered.hiH;
+        canvas.dataset.renderKey = wantKey;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, rendered.hiW, rendered.hiH);
+        ctx.drawImage(rendered.canvas, 0, 0);
+
+        if (p === 1 && !this.coverThumb) this._captureCoverFromSource(canvas);
+
+        if (p === this._activePageNum) {
+          this.pdfCanvas = canvas;
+          this.pdfCtx = ctx;
+          this._pdfMeta = rendered;
+          this._snapGridCache = null;
+          if (Math.abs(newH - oldH) > 3) this._setMediaDisplaySize(newW, newH);
+          if (rendered.needsDetail && !this._zooming) this._schedulePdfDetail(30);
+        } else {
+          this._paintSlotInkPreview(p);
+        }
+      }
     }
 
     _setMediaDisplaySize(cssW, cssH) {
@@ -347,6 +678,7 @@
       }
       if (this.paperExt) {
         this.paperExt.style.width = `${w}px`;
+        this.paperExt.style.setProperty("--wb-scale", Math.max(0.35, w / REF_STAGE_W).toFixed(4));
       }
       if (this.inkCanvas) {
         this.inkCanvas.width = w;
@@ -496,7 +828,7 @@
     }
 
     async _renderPdfPageToOffscreen(pNum) {
-      const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
+      const availW = this._availPageWidth();
       const key = `${pNum}@${this.zoom.toFixed(2)}@${Math.round(availW)}`;
       if (this.pdfPageCache.has(key)) {
         const hit = this.pdfPageCache.get(key);
@@ -521,10 +853,14 @@
       offCtx.fillRect(0, 0, off.width, off.height);
       const task = page.render({ canvasContext: offCtx, viewport: hiVp, intent: "display" });
       this.pdfRenderTask = task;
+      this._renderingPdfPage = pNum;
       try {
         await task.promise;
       } finally {
-        if (this.pdfRenderTask === task) this.pdfRenderTask = null;
+        if (this.pdfRenderTask === task) {
+          this.pdfRenderTask = null;
+          this._renderingPdfPage = 0;
+        }
       }
       const needsDetail = renderScale < idealScale * 0.96;
       const entry = {
@@ -541,39 +877,11 @@
         needsDetail,
       };
       this.pdfPageCache.set(key, entry);
-      if (this.pdfPageCache.size > 6) {
+      if (this.pdfPageCache.size > 7) {
         const oldest = this.pdfPageCache.keys().next().value;
         if (oldest) this.pdfPageCache.delete(oldest);
       }
       return entry;
-    }
-
-    _schedulePrefetch(curPage) {
-      if (this.pdfPrefetchTimer) clearTimeout(this.pdfPrefetchTimer);
-      if (!this.pdfDoc || this.sourceType !== "pdf" || this.pdfTotal <= 1) return;
-      const targets = [];
-      if (curPage + 1 <= this.pdfTotal) targets.push(curPage + 1);
-      if (curPage - 1 >= 1) targets.push(curPage - 1);
-      if (!targets.length) return;
-      const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
-      const delay = this._pdfMeta?.needsDetail ? 280 : 90;
-      this.pdfPrefetchTimer = setTimeout(async () => {
-        for (const pNum of targets) {
-          if (this.sourceType !== "pdf" || this.pdfPage !== curPage || this._zooming) break;
-          const k = `${pNum}@${this.zoom.toFixed(2)}@${Math.round(availW)}`;
-          if (this.pdfPageCache.has(k)) continue;
-          try { await this._renderPdfPageToOffscreen(pNum); } catch (_) {}
-        }
-      }, delay);
-    }
-
-    _playSlideTransition(slideDir) {
-      if (!this.mediaStageEl || !slideDir) return;
-      this.mediaStageEl.classList.remove("swipe-anim");
-      this.mediaStageEl.style.transform = `translate3d(${slideDir > 0 ? 40 : -40}px, 0, 0)`;
-      void this.mediaStageEl.offsetWidth;
-      this.mediaStageEl.classList.add("swipe-anim");
-      this.mediaStageEl.style.transform = "translate3d(0, 0, 0)";
     }
 
     _captureCoverFromSource(src) {
@@ -596,7 +904,7 @@
     }
 
     // restoring: 저장된 수업을 다시 펼칠 때. 이땐 "새 파일을 열었다"고 알리지 않는다 (다시 저장할 필요 없음)
-    async loadPdfFile(file, restoring = false) {
+    async loadPdfFile(file, restoring = false, initialPage = 1) {
       if (!file) return;
       if (!window.pdfjsLib) {
         this.opts.onError?.("PDF 뷰어를 불러오지 못했어요. 인터넷 연결을 확인하거나 문제 사진으로 열어 보세요.");
@@ -604,7 +912,10 @@
       }
       initPdfWorker();
       this._clearPdfCache();
-      if (!restoring) this.coverThumb = "";
+      this._clearPdfDetail();
+      this._pageRatios.clear();
+      this._imgNatW.clear();
+      if (!restoring) { this.coverThumb = ""; this.zoom = 1.0; }
       this.pageOverlaysMap.clear();
       this.inkEngine?.pages.clear();
       this.clearAiOverlays(true);
@@ -618,56 +929,48 @@
       }
       this.pdfDoc = doc;
       this.pdfTotal = doc.numPages || 1;
-      this.pdfPage = 1;
+      const startPage = Math.max(1, Math.min(this.pdfTotal, Math.trunc(Number(initialPage) || 1)));
+      this.pdfPage = startPage;
       this.sourceType = "pdf";
       this.files = [file];
-      this.pageLabel = `${file.name} (${this.pdfPage}/${this.pdfTotal}쪽)`;
-      this.inkEngine?.setPage(this._currentPageKey());
+
+      try {
+        const p1 = await doc.getPage(1);
+        const bvp = p1.getViewport({ scale: 1.0 });
+        this._defaultPageRatio = Math.max(0.4, Math.min(3.0, bvp.height / Math.max(1, bvp.width)));
+        this._pageRatios.set(1, this._defaultPageRatio);
+      } catch (_) {
+        this._defaultPageRatio = 1.414;
+      }
+
       this._showViewport();
       await new Promise((r) => requestAnimationFrame(r));
-      await this._renderPdfPage(1, 0);
+      this._buildPageSlots(this.pdfTotal);
+      if (this.viewportEl) {
+        this._ignoreScrollDockUntil = performance.now() + 260;
+        const targetSlot = this._pageSlots[startPage - 1];
+        this.viewportEl.scrollTop = startPage > 1 && targetSlot ? Math.max(0, targetSlot.offsetTop - 12) : 0;
+      }
+      this._dockActiveLayer(startPage, { skipSave: true, skipRestore: true, skipDetail: true });
+      await this._syncVisiblePages(true);
+      this.pageLabel = `${file.name} (${this.pdfPage}/${this.pdfTotal}쪽)`;
+      this._syncUi();
       if (!restoring) this.opts.onSourceChange?.(file.name);
     }
 
-    async _renderPdfPage(pageNum, slideDir = 0, opts = {}) {
-      if (!this.pdfDoc || !this.pdfCanvas || !this.pdfCtx) return;
-      const pNum = Math.max(1, Math.min(this.pdfTotal, pageNum));
-      const seq = ++this._pdfRenderSeq;
-      if (this.pdfPrefetchTimer) { clearTimeout(this.pdfPrefetchTimer); this.pdfPrefetchTimer = null; }
-      if (this.pdfRenderTask) { try { this.pdfRenderTask.cancel(); } catch (_) {} this.pdfRenderTask = null; }
-
-      let rendered;
-      try { rendered = await this._renderPdfPageToOffscreen(pNum); }
-      catch (err) { if (seq !== this._pdfRenderSeq) return; throw err; }
-      if (!rendered || seq !== this._pdfRenderSeq) return;
-
-      this.pdfPage = pNum;
-      this._pdfMeta = rendered;
-      this._hideAllMediaNodes();
-      this.pdfCanvas.classList.remove("hidden");
-      this.pdfCanvas.width = rendered.hiW;
-      this.pdfCanvas.height = rendered.hiH;
-      this._setMediaDisplaySize(rendered.cssW, rendered.cssH);
-      this.pdfCtx.clearRect(0, 0, rendered.hiW, rendered.hiH);
-      this.pdfCtx.drawImage(rendered.canvas, 0, 0);
-      if (pNum === 1 && !this.coverThumb) this._captureCoverFromSource(this.pdfCanvas);
-      this._snapGridCache = null;
-
-      if (this.viewportEl && slideDir !== 0) {
-        this.viewportEl.scrollTop = 0;
-        this._playSlideTransition(slideDir);
-      }
-      this.pageLabel = `PDF 교재 ${this.pdfPage}/${this.pdfTotal}쪽`;
-      this._syncUi();
-      if (rendered.needsDetail && !opts.skipDetail) this._schedulePdfDetail(30);
-      this._schedulePrefetch(pNum);
+    async _renderPdfPage(pageNum) {
+      return this.goToPage(pageNum);
     }
 
     loadImageFiles(fileList, restoring = false) {
       const files = Array.from(fileList || []).filter((f) => (f.type || "").startsWith("image/"));
       if (!files.length) return;
       this.files = files;
-      if (!restoring) this.coverThumb = "";
+      this._clearPdfDetail();
+      this._pageRatios.clear();
+      this._imgNatW.clear();
+      this._defaultPageRatio = 1.35;
+      if (!restoring) { this.coverThumb = ""; this.zoom = 1.0; }
       this.pageOverlaysMap.clear();
       this.inkEngine?.pages.clear();
       this.tikiHistory = [];
@@ -676,65 +979,101 @@
       this.imageUrls = files.map((f) => URL.createObjectURL(f));
       this.imageIdx = 0;
       this.sourceType = "image";
-      this.inkEngine?.setPage(this._currentPageKey());
       this.clearAiOverlays(true);
       this._showViewport();
-      this._renderCurrentImage(0);
-      if (!restoring) this.opts.onSourceChange?.(files.length > 1 ? `문제 사진 ${files.length}장` : files[0].name || "문제 사진");
-    }
+      this._buildPageSlots(this.imageUrls.length);
 
-    _renderCurrentImage(slideDir = 0) {
-      const url = this.imageUrls[this.imageIdx];
-      if (!url || !this.imageView) return;
-      this._hideAllMediaNodes();
-      this.imageView.classList.remove("hidden");
-      const fit = () => {
-        const nw = this.imageView.naturalWidth || 960;
-        const nh = this.imageView.naturalHeight || 640;
-        const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
-        const cssW = Math.min(availW, nw) * this.zoom;
-        const cssH = (cssW / nw) * nh;
-        this._setMediaDisplaySize(cssW, cssH);
-        if (this.imageIdx === 0 && !this.coverThumb) {
-          this._captureCoverFromSource(this.imageView);
-          this.opts.onInkChange?.();
-        }
-      };
-      // 같은 사진을 크기만 바꿔 다시 맞출 때는 바로 (다시 불러오며 깜빡이지 않게)
-      if (this.imageView.getAttribute("src") === url && this.imageView.complete && this.imageView.naturalWidth) fit();
-      else { this.imageView.onload = fit; this.imageView.src = url; }
-      this._snapGridCache = null;
-      if (this.viewportEl && slideDir !== 0) {
+      this.imageUrls.forEach((url, idx) => {
+        const p = idx + 1;
+        const slot = this._pageSlots[idx];
+        if (!slot) return;
+        const img = document.createElement("img");
+        img.className = "wb-media-node";
+        img.loading = idx < 2 ? "eager" : "lazy";
+        img.alt = `교재 이미지 ${p}`;
+        const onFit = () => {
+          const nw = img.naturalWidth || 960;
+          const nh = img.naturalHeight || 640;
+          this._imgNatW.set(p, nw);
+          this._pageRatios.set(p, nh / Math.max(1, nw));
+          const { w, h } = this._slotSizeFor(p);
+          const oldH = slot.offsetHeight || h;
+          slot.style.width = `${w}px`;
+          slot.style.height = `${h}px`;
+          slot.style.setProperty("--wb-scale", Math.max(0.35, w / REF_STAGE_W).toFixed(4));
+          if (this.viewportEl && p < this._activePageNum && Math.abs(h - oldH) > 2) {
+            this.viewportEl.scrollTop += (h - oldH);
+          }
+          if (p === this._activePageNum) {
+            this.imageView = img;
+            this._setMediaDisplaySize(w, h);
+          } else if (slot.querySelector(".wb-slot-ink")) {
+            this._paintSlotInkPreview(p);
+          }
+          if (p === 1 && !this.coverThumb) {
+            this._captureCoverFromSource(img);
+            this.opts.onInkChange?.();
+          }
+        };
+        img.onload = onFit;
+        img.src = url;
+        slot.prepend(img);
+        if (img.complete && img.naturalWidth) onFit();
+      });
+
+      if (this.viewportEl) {
+        this._ignoreScrollDockUntil = performance.now() + 260;
         this.viewportEl.scrollTop = 0;
-        this._playSlideTransition(slideDir);
       }
-      this.pageLabel = `교재 이미지 ${this.imageIdx + 1}/${this.imageUrls.length}`;
-      this._syncUi();
+      this._dockActiveLayer(1, { skipSave: true, skipRestore: true });
+      if (!restoring) this.opts.onSourceChange?.(files.length > 1 ? `문제 사진 ${files.length}장` : files[0].name || "문제 사진");
     }
 
     loadSampleWorkbook(restoring = false) {
       this.files = [];
-      if (!restoring) this.coverThumb = "";
+      this._clearPdfDetail();
+      this._pageRatios.clear();
+      this._imgNatW.clear();
+      this._defaultPageRatio = 620 / 920;
+      if (!restoring) { this.coverThumb = ""; this.zoom = 1.0; }
       this.pageOverlaysMap.clear();
       this.inkEngine?.pages.clear();
       this.tikiHistory = [];
       this.activeTikiEntry = null;
       this.sourceType = "sample";
       this.pageLabel = "샘플 수학 문제집 (1쪽)";
-      this.inkEngine?.setPage(this._currentPageKey());
       this.clearAiOverlays(true);
       this._showViewport();
-      requestAnimationFrame(() => this._renderSampleWorkbook());
+      this._buildPageSlots(1);
+      const slot = this._pageSlots[0];
+      if (slot) {
+        const c = document.createElement("canvas");
+        c.className = "wb-media-node wb-slot-canvas";
+        slot.prepend(c);
+      }
+      if (this.viewportEl) this.viewportEl.scrollTop = 0;
+      this._dockActiveLayer(1, { skipSave: true, skipRestore: true });
+      this._renderSampleWorkbook();
+      requestAnimationFrame(() => { if (this.sourceType === "sample") this._renderSampleWorkbook(); });
       if (!restoring) this.opts.onSourceChange?.("샘플 문제");
     }
 
     _renderSampleWorkbook() {
-      if (!this.pdfCanvas || !this.pdfCtx) return;
+      const slot = this._pageSlots[0];
+      if (!slot) return;
+      let canvas = this.pdfCanvas || slot.querySelector(".wb-slot-canvas");
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        canvas.className = "wb-media-node wb-slot-canvas";
+        slot.prepend(canvas);
+      }
+      this.pdfCanvas = canvas;
+      this.pdfCtx = canvas.getContext("2d");
+      if (!this.pdfCtx) return;
+
       const baseW = 920;
       const baseH = 620;
-      const availW = Math.max(320, (this.viewportEl?.clientWidth || 780) - 28);
-      const cssW = Math.min(availW, baseW) * this.zoom;
-      const cssH = (cssW / baseW) * baseH;
+      const { w: cssW, h: cssH } = this._slotSizeFor(1);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       this._hideAllMediaNodes();
@@ -839,261 +1178,280 @@
       }
     }
 
-    async goToPage(pageNum, slideDir = null) {
+    async goToPage(pageNum) {
       const targetNum = Math.trunc(Number(pageNum));
-      if (!Number.isFinite(targetNum)) {
+      if (!Number.isFinite(targetNum) || !this._pageSlots.length) {
         this._syncUi();
         return false;
       }
-      if (this.sourceType === "pdf" && this.pdfDoc) {
-        const target = Math.max(1, Math.min(this.pdfTotal, targetNum));
-        if (target === this.pdfPage && !this._turningPage) {
-          this._syncUi();
-          return false;
-        }
-        const dir = slideDir !== null ? slideDir : Math.sign(target - this.pdfPage);
-        if (!this._turningPage) this._saveCurrentPageOverlays();
-        this._turningPage = true;
-        const turnSeq = ++this._pageTurnSeq;
-        this.tikiHistory = [];
-        this.activeTikiEntry = null;
-        this.clearAiOverlays(false);
-        try {
-          await this._renderPdfPage(target, dir);
-          if (turnSeq !== this._pageTurnSeq) return false;
-          this.inkEngine?.setPage(this._currentPageKey());
-          this._restorePageOverlays(this._currentPageKey());
-          this._syncUi();
-          return true;
-        } finally {
-          if (turnSeq === this._pageTurnSeq) this._turningPage = false;
-        }
+      const tot = this.sourceType === "pdf" ? this.pdfTotal : this.sourceType === "image" ? this.imageUrls.length : 1;
+      if (tot < 1) {
+        this._syncUi();
+        return false;
       }
-      if (this.sourceType === "image" && this.imageUrls.length > 1) {
-        const targetIdx = Math.max(0, Math.min(this.imageUrls.length - 1, targetNum - 1));
-        if (targetIdx === this.imageIdx) {
-          this._syncUi();
-          return false;
+      const target = Math.max(1, Math.min(tot, targetNum));
+      const slot = this._pageSlots[target - 1];
+      if (!slot) {
+        this._syncUi();
+        return false;
+      }
+
+      if (this._scrollDockTimer) { clearTimeout(this._scrollDockTimer); this._scrollDockTimer = null; }
+      this._turningPage = true;
+      const turnSeq = ++this._pageTurnSeq;
+      try {
+        if (this.viewportEl) {
+          this._ignoreScrollDockUntil = performance.now() + 280;
+          this.viewportEl.scrollTop = Math.max(0, slot.offsetTop - 12);
         }
-        const dir = slideDir !== null ? slideDir : Math.sign(targetIdx - this.imageIdx);
-        this._saveCurrentPageOverlays();
-        this.tikiHistory = [];
-        this.activeTikiEntry = null;
-        this.clearAiOverlays(false);
-        this.imageIdx = targetIdx;
-        this._renderCurrentImage(dir);
-        this.inkEngine?.setPage(this._currentPageKey());
-        this._restorePageOverlays(this._currentPageKey());
+        this._dockActiveLayer(target);
+        await this._syncVisiblePages();
+        if (turnSeq !== this._pageTurnSeq) return false;
         this._syncUi();
         return true;
+      } finally {
+        if (turnSeq === this._pageTurnSeq) this._turningPage = false;
       }
-      return false;
     }
 
-    async stepPage(delta, slideDir = 0) {
+    async stepPage(delta) {
       const step = Math.trunc(Number(delta) || 0);
       if (!step) return false;
       const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
-      return this.goToPage(cur + step, slideDir || Math.sign(step));
+      return this.goToPage(cur + step);
+    }
+
+    _findSlotAtClientY(clientY) {
+      if (!this._pageSlots.length) return this.mediaStageEl;
+      const { firstVis, lastVis } = this._findVisibleRange();
+      let best = this.mediaStageEl || this._pageSlots[0];
+      let bestDist = Infinity;
+      for (let p = Math.max(1, firstVis - 1); p <= Math.min(this._pageSlots.length, lastVis + 1); p++) {
+        const s = this._pageSlots[p - 1];
+        const r = s.getBoundingClientRect();
+        if (clientY >= r.top && clientY <= r.bottom) return s;
+        const d = Math.min(Math.abs(clientY - r.top), Math.abs(clientY - r.bottom));
+        if (d < bestDist) { bestDist = d; best = s; }
+      }
+      return best;
     }
 
     async setZoom(nextZoom, opts = {}) {
       this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(nextZoom) || 1.0));
+      this._clearPdfCache();
+      this._clearPdfDetail();
+      this._resizeAllSlots();
       if (this.sourceType === "pdf") {
-        this._clearPdfCache();
-        await this._renderPdfPage(this.pdfPage, 0, opts);
+        await this._syncVisiblePages(true);
       } else if (this.sourceType === "sample") {
         this._renderSampleWorkbook();
       } else if (this.sourceType === "image") {
-        this._renderCurrentImage(0);
+        await this._syncVisiblePages(true);
       }
     }
 
-    // 손가락 확대·축소, −/+ 버튼: 손가락(또는 화면 가운데) 아래 내용이 그 자리에 머물게 키운다.
-    // 다시 그리는 동안은 지금 그림을 늘린 채로 두었다가, 새 그림과 한 번에 바꾼다 (되돌아갔다 튀는 일 없이)
-    async _zoomAround(z, ox, oy, sx, sy, wait = 0) {
-      const st = this.mediaStageEl, vp = this.viewportEl;
+    // 손가락 확대·축소, −/+ 버튼: 손가락(또는 화면 가운데) 아래 지점이 제자리에 머물게 확대한다.
+    // 386쪽 전체를 변형하지 않고 지금 보이는 한 쪽만 확대 애니메이션한 뒤 전체 슬롯 크기를 한 번에 갱신한다.
+    async _zoomAround(z, anchorSlot, rx, ry, sx, sy, wait = 0) {
+      const st = anchorSlot || this.mediaStageEl;
+      const vp = this.viewportEl;
       if (!st || !vp || this._zooming) return;
       this._zooming = true;
-      const w0 = st.offsetWidth;
+      const anchorPage = Number(st.dataset.page) || this._activePageNum || 1;
       try {
-        if (wait) await new Promise((r) => setTimeout(r, wait));   // 버튼으로 키울 때: 늘어나는 움직임을 먼저 보여 주고
-        await this.setZoom(z, { skipDetail: true });
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(z) || 1.0));
+        this._clearPdfCache();
+        this._clearPdfDetail();
+        this._resizeAllSlots();
+        st.classList.remove("zooming");
+        st.style.transition = "";
+        st.style.transform = "";
+        st.style.transformOrigin = "";
+        const nr = st.getBoundingClientRect();
+        this._ignoreScrollDockUntil = performance.now() + 280;
+        vp.scrollLeft += nr.left + rx * nr.width - sx;
+        vp.scrollTop += nr.top + ry * nr.height - sy;
+        if (anchorPage !== this._activePageNum) {
+          this._dockActiveLayer(anchorPage, { skipDetail: true });
+        }
+        if (this.sourceType === "pdf") {
+          await this._syncVisiblePages(true);
+        } else if (this.sourceType === "sample") {
+          this._renderSampleWorkbook();
+        } else if (this.sourceType === "image") {
+          await this._syncVisiblePages(true);
+        }
+      } finally {
+        st.classList.remove("zooming");
+        st.style.transition = "";
+        st.style.transform = "";
+        st.style.transformOrigin = "";
+        this._zooming = false;
       }
-      finally { this._zooming = false; }
-      const r = st.offsetWidth / Math.max(1, w0);
-      st.style.transition = "";
-      st.style.transform = "";
-      st.style.transformOrigin = "";
-      const nr = st.getBoundingClientRect();
-      vp.scrollLeft += nr.left + ox * r - sx;
-      vp.scrollTop += nr.top + oy * r - sy;
       if (this.sourceType === "pdf" && this._pdfMeta?.needsDetail) {
         this._renderPdfDetailNow();
       }
     }
 
     zoomBy(dz) {
-      const st = this.mediaStageEl, vp = this.viewportEl;
-      if (!st || !vp || this._zooming || !this.hasSource()) return;
+      const vp = this.viewportEl;
+      if (!vp || this._zooming || !this.hasSource()) return;
       const z = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.zoom + dz));
       if (Math.abs(z - this.zoom) < 0.01) return;
-      const sr = st.getBoundingClientRect(), vr = vp.getBoundingClientRect();
-      const cx = vr.left + vr.width / 2, cy = vr.top + Math.min(vr.height, sr.bottom - vr.top) / 2;
-      const ox = cx - sr.left, oy = cy - sr.top;
-      st.classList.remove("swipe-anim");
+      const vr = vp.getBoundingClientRect();
+      const cx = vr.left + vr.width / 2;
+      const cy = vr.top + vr.height * 0.45;
+      const st = this._findSlotAtClientY(cy);
+      if (!st) return;
+      const sr = st.getBoundingClientRect();
+      const ox = cx - sr.left;
+      const oy = cy - sr.top;
+      const rx = ox / Math.max(1, sr.width);
+      const ry = oy / Math.max(1, sr.height);
+      st.classList.add("zooming");
       st.style.transformOrigin = `${ox}px ${oy}px`;
-      st.style.transition = "transform .18s ease-out";
+      st.style.transition = "transform .16s ease-out";
       st.style.transform = `scale(${(z / this.zoom).toFixed(3)})`;
-      this._zoomAround(z, ox, oy, cx, cy, 180);
+      this._zoomAround(z, st, rx, ry, cx, cy, 160);
     }
 
-    _canSwipePages() {
-      if (!this.opts.isVisible?.()) return false;
-      if (this.sourceType === "pdf" && this.pdfTotal > 1) return true;
-      if (this.sourceType === "image" && this.imageUrls.length > 1) return true;
-      return false;
-    }
-
-    _showSwipeHint(dx) {
-      if (!this.swipeHintEl) return;
-      const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
-      const tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
-      if (dx < 0) this.swipeHintEl.textContent = cur < tot ? `다음 페이지 (${cur + 1} / ${tot}) →` : "마지막 페이지예요";
-      else this.swipeHintEl.textContent = cur > 1 ? `← 이전 페이지 (${cur - 1} / ${tot})` : "첫 페이지예요";
-      this.swipeHintEl.classList.remove("hidden");
+    _scheduleDockCheck(delay = 95) {
+      if (this._scrollDockTimer) clearTimeout(this._scrollDockTimer);
+      this._scrollDockTimer = setTimeout(() => {
+        this._scrollDockTimer = null;
+        if (!this.hasSource() || this._zooming || this._turningPage) return;
+        if (performance.now() < (this._ignoreScrollDockUntil || 0)) return;
+        // 손가락으로 밀거나 펜으로 쓰는 도중에는 캔버스를 다른 쪽으로 옮기지 않고 끝난 뒤 옮긴다
+        if (this.inkEngine?.drawing || this.inkEngine?._pan) {
+          this._scheduleDockCheck(120);
+          return;
+        }
+        const { centerPage } = this._findVisibleRange();
+        if (centerPage !== this._activePageNum) {
+          this._dockActiveLayer(centerPage);
+        }
+      }, delay);
     }
 
     _bindSwipeAndKeys() {
       const vp = this.viewportEl;
       if (!vp) return;
-      const resetStage = (anim = true) => {
-        this.swipeHintEl?.classList.add("hidden");
-        if (!this.mediaStageEl) return;
-        this.mediaStageEl.classList.toggle("swipe-anim", anim);
-        this.mediaStageEl.style.transform = "translate3d(0, 0, 0)";
-      };
       const isChild = (t) => !!(t && t.closest && t.closest(".wb-ink-flow, button, a, input"));
-      // 펜으로 쓰는 중·직후의 터치(손바닥, 펜이 함께 보내는 터치)는 넘기기·확대에 쓰지 않는다
+      // 펜으로 쓰는 중·직후의 터치(손바닥, 펜이 함께 보내는 터치)는 확대에 쓰지 않는다
       const penBusy = () => !!this.inkEngine && (this.inkEngine.activePenPointerId !== null || performance.now() - this.inkEngine.lastPenUpTs < 450);
 
-      let tState = null;
+      // 두 손가락 확대·축소 (세로 스크롤은 기본 스크롤·손가락 이동으로 자연스럽게 처리)
       let pinch = null;
       vp.addEventListener("touchstart", (e) => {
-        if (penBusy()) { tState = null; return; }
+        if (penBusy()) return;
         if (e.touches.length === 2) {
-          tState = null;
           this.inkEngine?.stopPan?.();
-          const st = this.mediaStageEl;
-          if (!st || this._zooming || !this.hasSource()) return;
-          const a = e.touches[0], b = e.touches[1], r = st.getBoundingClientRect();
+          if (this._zooming || !this.hasSource()) return;
+          const a = e.touches[0], b = e.touches[1];
           const mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2;
-          pinch = { dist: Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), base: this.zoom, next: this.zoom,
-                    ox: mx - r.left, oy: my - r.top, mx, my, cx: mx, cy: my };
-          st.classList.remove("swipe-anim");
-          st.style.transition = "";
-          st.style.transformOrigin = `${pinch.ox}px ${pinch.oy}px`;
-          return;
+          const anchor = this._findSlotAtClientY(my);
+          if (!anchor) return;
+          const r = anchor.getBoundingClientRect();
+          const ox = mx - r.left, oy = my - r.top;
+          pinch = {
+            anchor,
+            dist: Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+            base: this.zoom,
+            next: this.zoom,
+            ox, oy,
+            rx: ox / Math.max(1, r.width),
+            ry: oy / Math.max(1, r.height),
+            mx, my, cx: mx, cy: my,
+          };
+          anchor.classList.add("zooming");
+          anchor.style.transition = "";
+          anchor.style.transformOrigin = `${ox}px ${oy}px`;
         }
-        if (!this._canSwipePages() || e.touches.length !== 1 || isChild(e.target)) { tState = null; return; }
-        const t = e.touches[0];
-        tState = { sx: t.clientX, sy: t.clientY, st: performance.now(), sl: vp.scrollLeft, msl: Math.max(0, vp.scrollWidth - vp.clientWidth), locked: null, dx: 0 };
       }, { passive: true });
 
       vp.addEventListener("touchmove", (e) => {
-        if (pinch && e.touches.length === 2) {
-          e.preventDefault();
-          const a = e.touches[0], b = e.touches[1];
-          const d = Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
-          pinch.next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinch.base * (d / pinch.dist)));
-          pinch.cx = (a.clientX + b.clientX) / 2;
-          pinch.cy = (a.clientY + b.clientY) / 2;
-          // 두 손가락 가운데를 중심으로 키우고, 손가락이 움직이면 같이 따라간다
-          if (this.mediaStageEl) this.mediaStageEl.style.transform =
-            `translate(${(pinch.cx - pinch.mx).toFixed(1)}px, ${(pinch.cy - pinch.my).toFixed(1)}px) scale(${(pinch.next / pinch.base).toFixed(3)})`;
-          return;
-        }
-        if (!tState || e.touches.length !== 1) return;
-        const t = e.touches[0], dx = t.clientX - tState.sx, dy = t.clientY - tState.sy;
-        if (tState.locked === null) {
-          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-          const okH = tState.msl <= 4 || (tState.sl <= 4 && dx > 0) || (tState.sl >= tState.msl - 4 && dx < 0);
-          tState.locked = okH && Math.abs(dx) > Math.abs(dy) * 1.2 ? "h" : "v";
-          if (tState.locked === "h") { this.mediaStageEl?.classList.remove("swipe-anim"); this.inkEngine?.stopPan?.(); }
-        }
-        if (tState.locked !== "h") return;
+        if (!pinch || e.touches.length !== 2) return;
         e.preventDefault();
-        tState.dx = dx;
-        const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
-        const tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
-        const edge = (dx > 0 && cur <= 1) || (dx < 0 && cur >= tot);
-        const vis = Math.max(-140, Math.min(140, edge ? dx * 0.28 : dx * 0.55));
-        if (this.mediaStageEl) this.mediaStageEl.style.transform = `translate3d(${vis.toFixed(1)}px, 0, 0)`;
-        this._showSwipeHint(dx);
+        const a = e.touches[0], b = e.touches[1];
+        const d = Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
+        pinch.next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinch.base * (d / pinch.dist)));
+        pinch.cx = (a.clientX + b.clientX) / 2;
+        pinch.cy = (a.clientY + b.clientY) / 2;
+        pinch.anchor.style.transform =
+          `translate(${(pinch.cx - pinch.mx).toFixed(1)}px, ${(pinch.cy - pinch.my).toFixed(1)}px) scale(${(pinch.next / pinch.base).toFixed(3)})`;
       }, { passive: false });
 
       const endTouch = (commit) => {
-        if (pinch) {
-          const p = pinch;
-          pinch = null;
-          if (commit && Math.abs(p.next - this.zoom) > 0.02) { this._zoomAround(p.next, p.ox, p.oy, p.cx, p.cy); return; }
-          // 거의 안 바뀌었으면 부드럽게 제자리로
-          const st = this.mediaStageEl;
-          if (st) { st.style.transition = "transform .18s ease-out"; st.style.transform = ""; setTimeout(() => { st.style.transition = ""; st.style.transformOrigin = ""; }, 200); }
+        if (!pinch) return;
+        const p = pinch;
+        pinch = null;
+        if (commit && Math.abs(p.next - this.zoom) > 0.02) {
+          this._zoomAround(p.next, p.anchor, p.rx, p.ry, p.cx, p.cy);
           return;
         }
-        if (!tState) return;
-        const st = tState;
-        tState = null;
-        if (st.locked !== "h") return;
-        const vel = Math.abs(st.dx) / Math.max(1, performance.now() - st.st);
-        const turn = commit && (Math.abs(st.dx) >= 54 || (Math.abs(st.dx) >= 28 && vel >= 0.32));
-        resetStage(true);
-        if (turn) { const dir = st.dx < 0 ? 1 : -1; this.stepPage(dir, dir); }
+        const st = p.anchor;
+        if (st) {
+          st.style.transition = "transform .18s ease-out";
+          st.style.transform = "";
+          setTimeout(() => { st.classList.remove("zooming"); st.style.transition = ""; st.style.transformOrigin = ""; }, 200);
+        }
       };
       vp.addEventListener("touchend", () => endTouch(true), { passive: true });
       vp.addEventListener("touchcancel", () => endTouch(false), { passive: true });
 
-      let mState = null;
-      vp.addEventListener("pointerdown", (e) => {
-        if (e.pointerType !== "mouse" || e.button !== 0 || !this._canSwipePages() || isChild(e.target) || e.target === this.inkCanvas) return;
-        mState = { id: e.pointerId, sx: e.clientX, sy: e.clientY, locked: false, dx: 0 };
-      });
-      vp.addEventListener("pointermove", (e) => {
-        if (!mState || e.pointerId !== mState.id) return;
-        const dx = e.clientX - mState.sx, dy = e.clientY - mState.sy;
-        if (!mState.locked) {
-          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
-          if (Math.abs(dx) > Math.abs(dy) * 1.25) { mState.locked = true; this.mediaStageEl?.classList.remove("swipe-anim"); try { vp.setPointerCapture(e.pointerId); } catch (_) {} }
-          else { mState = null; return; }
-        }
-        mState.dx = dx;
-        const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
-        const tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
-        const edge = (dx > 0 && cur <= 1) || (dx < 0 && cur >= tot);
-        const vis = Math.max(-140, Math.min(140, edge ? dx * 0.28 : dx * 0.55));
-        if (this.mediaStageEl) this.mediaStageEl.style.transform = `translate3d(${vis.toFixed(1)}px, 0, 0)`;
-        this._showSwipeHint(dx);
-      });
-      const endMouse = (e, commit) => {
-        if (!mState || e.pointerId !== mState.id) return;
-        const st = mState; mState = null;
-        if (!st.locked) return;
-        resetStage(true);
-        if (commit && Math.abs(st.dx) >= 54) { const dir = st.dx < 0 ? 1 : -1; this.stepPage(dir, dir); }
-      };
-      vp.addEventListener("pointerup", (e) => endMouse(e, true));
-      vp.addEventListener("pointercancel", (e) => endMouse(e, false));
+      // S펜을 다른 페이지 위에 가까이 대거나 바로 찍으면 그 페이지로 즉시 필기 레이어 이동
+      if (this.pagesListEl) {
+        this.pagesListEl.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "pen" || !this.hasSource() || this._zooming || this.inkEngine?.drawing || this.inkEngine?._pan) return;
+          const slot = e.target?.closest?.(".wb-page-slot");
+          const p = Number(slot?.dataset.page);
+          if (p && p !== this._activePageNum) this._dockActiveLayer(p);
+        });
+        this.pagesListEl.addEventListener("pointerdown", (e) => {
+          if (!this.hasSource() || this._zooming || isChild(e.target)) return;
+          const isPen = e.pointerType === "pen";
+          const isMouse = e.pointerType === "mouse" && e.button === 0;
+          if (!isPen && !isMouse) return;
+          const slot = e.target?.closest?.(".wb-page-slot");
+          const p = Number(slot?.dataset.page);
+          if (!p || p === this._activePageNum) return;
+          this._dockActiveLayer(p);
+          this.inkEngine?.handlePointerDown(e);
+        });
+      }
 
-      // 확대된 상태에서 다른 곳으로 스크롤하면 새로 보이는 부분을 고해상도 벡터로 다시 선명하게 그림
+      // 세로 스크롤: 현재 보고 있는 쪽 표시 실시간 갱신 + 보이는 쪽만 선명하게 렌더 + 멀리 벗어난 쪽 메모리 회수
       vp.addEventListener("scroll", () => {
-        if (this.sourceType !== "pdf" || !this._pdfMeta?.needsDetail || this._zooming || this._turningPage) return;
-        const vis = this._getVisibleStageRect();
-        if (!vis) return;
-        const b = this._detailBounds;
-        const covered = b && b.page === this.pdfPage && Math.abs(b.zoom - this.zoom) < 0.001 &&
-          vis.left >= b.left + 4 && vis.top >= b.top + 4 && vis.right <= b.right - 4 && vis.bottom <= b.bottom - 4;
-        if (!covered) this._schedulePdfDetail(110);
+        if (!this.hasSource() || this._zooming) return;
+        if (!this._scrollRaf) {
+          this._scrollRaf = requestAnimationFrame(() => {
+            this._scrollRaf = 0;
+            if (!this.hasSource() || this._zooming) return;
+            if (performance.now() < (this._ignoreScrollDockUntil || 0)) return;
+            const { centerPage } = this._findVisibleRange();
+            if (this.pageInputEl && document.activeElement !== this.pageInputEl) {
+              this.pageInputEl.value = String(centerPage);
+            }
+          });
+        }
+        if (this._scrollSyncTimer) clearTimeout(this._scrollSyncTimer);
+        this._scrollSyncTimer = setTimeout(() => {
+          this._scrollSyncTimer = null;
+          if (this.hasSource() && !this._zooming) this._syncVisiblePages();
+        }, 55);
+        this._scheduleDockCheck(95);
+
+        // 확대된 상태에서 다른 곳으로 스크롤하면 새로 보이는 부분을 고해상도 벡터로 다시 선명하게 그림
+        if (this.sourceType === "pdf" && this._pdfMeta?.needsDetail && !this._turningPage) {
+          const vis = this._getVisibleStageRect();
+          if (vis) {
+            const b = this._detailBounds;
+            const covered = b && b.page === this.pdfPage && Math.abs(b.zoom - this.zoom) < 0.001 &&
+              vis.left >= b.left + 4 && vis.top >= b.top + 4 && vis.right <= b.right - 4 && vis.bottom <= b.bottom - 4;
+            if (!covered) this._schedulePdfDetail(110);
+          }
+        }
       }, { passive: true });
 
       // 트랙패드 두 손가락 확대·Ctrl+휠 확대도 선명하게 재렌더
@@ -1107,8 +1465,8 @@
         if (!this.opts.isVisible?.() || !this.hasSource()) return;
         const tag = (document.activeElement?.tagName || "").toUpperCase();
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
-        if (e.key === "ArrowLeft") { e.preventDefault(); this.stepPage(-1, -1); }
-        else if (e.key === "ArrowRight") { e.preventDefault(); this.stepPage(1, 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); this.stepPage(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); this.stepPage(1); }
       });
     }
 
@@ -2644,20 +3002,22 @@
 
     async _restore(files, type, st) {
       this.coverThumb = st.cover || "";
-      if (type === "pdf") await this.loadPdfFile(files?.[0], true);
+      if (type === "pdf") await this.loadPdfFile(files?.[0], true, st.page > 1 ? st.page : 1);
       else if (type === "image") this.loadImageFiles(files, true);
       else if (type === "sample") this.loadSampleWorkbook(true);
       if (!this.hasSource()) return;
       this.setStudyMode(st.mode);
       for (const [k, strokes] of Object.entries(st.ink || {})) this.inkEngine._ensurePage(k).strokes = strokes;
       this.pageOverlaysMap = new Map(Object.entries(st.notes || {}));
-      if (type === "pdf" && st.page > 1) await this._renderPdfPage(st.page, 0);
       if (type === "image" && st.page > 0) {
-        this.imageIdx = Math.min(st.page, this.imageUrls.length - 1);
-        this._renderCurrentImage(0);
+        await this.goToPage(Math.min(st.page + 1, this.imageUrls.length));
       }
       await this._mediaReady();
       this.inkEngine?.setPage(this._currentPageKey());
+      const { firstVis, lastVis } = this._findVisibleRange();
+      for (let p = firstVis; p <= lastVis; p++) {
+        if (p !== this._activePageNum) this._paintSlotInkPreview(p);
+      }
       this.clearAiOverlays(false);
       this._restorePageOverlays(this._currentPageKey());
       this._syncUi();
@@ -2680,6 +3040,18 @@
       this.pageOverlaysMap.clear();
       this.inkEngine?.pages.clear();
       this.inkEngine?.setPage("none");
+      if (this._scrollSyncTimer) { clearTimeout(this._scrollSyncTimer); this._scrollSyncTimer = null; }
+      if (this._scrollDockTimer) { clearTimeout(this._scrollDockTimer); this._scrollDockTimer = null; }
+      if (this._scrollRaf) { cancelAnimationFrame(this._scrollRaf); this._scrollRaf = 0; }
+      this._visSyncSeq += 1;
+      if (this.pdfRenderTask) { try { this.pdfRenderTask.cancel(); } catch (_) {} this.pdfRenderTask = null; }
+      this._renderingPdfPage = 0;
+      this._detachActiveLayer();
+      if (this.pagesListEl) this.pagesListEl.replaceChildren();
+      this._pageSlots = [];
+      this._pageRatios.clear();
+      this._imgNatW.clear();
+      this._defaultPageRatio = 1.414;
       this.imageUrls.forEach((u) => URL.revokeObjectURL(u));
       this.imageUrls = [];
       this.pdfDoc = null;
@@ -2692,6 +3064,7 @@
       this._clearPdfDetail();
       this._clearPdfCache();
       this.sourceType = "";
+      this.zoom = 1.0;
       this.coverThumb = "";
       this.files = [];
       this._hideAllMediaNodes();
@@ -2703,6 +3076,14 @@
 
     async ask(questionText, extra = {}) {
       if (!this.hasSource()) throw new Error("먼저 PDF 문제집이나 문제 사진을 열어 주세요.");
+      // 빠르게 스크롤한 직후 바로 질문해도 지금 화면 가운데 쪽이 캡처되도록 보정
+      const { firstVis, lastVis, centerPage } = this._findVisibleRange();
+      if (this._activePageNum < firstVis || this._activePageNum > lastVis) {
+        this._dockActiveLayer(centerPage);
+      }
+      if (this.sourceType === "pdf" && (!this.pdfCanvas || !this.pdfCanvas.width)) {
+        await this._syncVisiblePages();
+      }
       const mode = this.studyMode || "explain";
       const q = (questionText || "").trim() ||
         (mode === "review"
