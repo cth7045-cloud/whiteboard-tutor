@@ -750,7 +750,8 @@
     stopAudio() {
       this._playSeq += 1;
       if (this._cancelAudio) { try { this._cancelAudio(); } catch (_) {} this._cancelAudio = null; }
-      this.overlays.forEach((ov) => this._cancelEntryAnim(ov));
+      this.overlays.forEach((ov) => { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); });
+      if (this._onPlayEnd) { const cb = this._onPlayEnd; this._onPlayEnd = null; try { cb(); } catch (_) {} }
     }
 
     clearAiOverlays(clearSaved = true) {
@@ -1793,10 +1794,20 @@
       if (entry?.rafId) { cancelAnimationFrame(entry.rafId); entry.rafId = 0; }
     }
 
-    _playOverlayWithSync(entry, narrationText) {
+    _playOverlayWithSync(entry, narrationText, onFinished = null) {
       this._playSeq += 1;
       const seq = this._playSeq;
       if (this._cancelAudio) { try { this._cancelAudio(); } catch (_) {} this._cancelAudio = null; }
+      if (this._onPlayEnd) { const prevCb = this._onPlayEnd; this._onPlayEnd = null; try { prevCb(); } catch (_) {} }
+      this._onPlayEnd = onFinished;
+      const finish = () => {
+        if (seq !== this._playSeq) return;
+        this._cancelEntryAnim(entry);
+        this._applyProgress(entry, 1);
+        const cb = this._onPlayEnd;
+        this._onPlayEnd = null;
+        if (cb) { try { cb(); } catch (_) {} }
+      };
       this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
       this._applyProgress(entry, 0.04);
 
@@ -1808,7 +1819,7 @@
           const p = Math.min(1, (now - t0) / estMs);
           this._applyProgress(entry, p);
           if (p < 1) entry.rafId = requestAnimationFrame(tick);
-          else { entry.rafId = 0; this._applyProgress(entry, 1); }
+          else { entry.rafId = 0; finish(); }
         };
         entry.rafId = requestAnimationFrame(tick);
       };
@@ -1817,12 +1828,22 @@
         this._cancelAudio = this.opts.playAudio(
           narrationText,
           (p) => { if (seq === this._playSeq) this._applyProgress(entry, Math.max(0.04, p)); },
-          () => { if (seq === this._playSeq) { this._cancelEntryAnim(entry); this._applyProgress(entry, 1); } },
+          finish,
           runTimer
         );
       } else {
         runTimer();
       }
+    }
+
+    replayTurn(turn, onFinished = null) {
+      const entry = [...this.overlays].reverse().find((ov) => ov.res?.turn === turn);
+      if (!entry) return false;
+      if (entry.card?.isConnected) {
+        try { entry.card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+      }
+      this._playOverlayWithSync(entry, entry.res?.spoken_narration || "", onFinished);
+      return true;
     }
 
     _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null) {
