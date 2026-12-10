@@ -1604,14 +1604,17 @@ function regen() {
 }
 
 // 풀이 계획(교사용 노트): 수업 시작 때 한 번, 튜터와 병렬로. 도착하면 다음 턴부터 같이 보낸다.
+// 첫 턴은 계획 없이 바로 시작하되 계산은 하지 않고(서버 NO_PLAN_YET), 둘째 턴은 계획을 잠깐 기다린다(planReady).
+const planWait = new WeakMap();   // 수업 → 계획 요청 (수업 객체는 저장되니 Promise는 밖에 둔다)
+const planReady = l => Promise.race([planWait.get(l), sleep(25000)]);
 function startPlan() {
   const l = lesson;
   if (l.planAsked) return;
   l.planAsked = true;
-  fetch('/api/plan', { method: 'POST', body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode }) })
+  planWait.set(l, fetch('/api/plan', { method: 'POST', body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode }) })
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(t => { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); })
-    .catch(e => { l.planAsked = false; console.warn('풀이 계획 실패, 다음 턴에 다시 시도', e); });
+    .catch(e => { l.planAsked = false; console.warn('풀이 계획 실패, 다음 턴에 다시 시도', e); }));
 }
 
 // 한 턴 요청. 응답은 도착하는 대로 t.cmds에 쌓이고, 재생은 drain()이 뒤따라간다.
@@ -1619,7 +1622,8 @@ function request(contents) {
   const ac = new AbortController();
   live.push(ac);
   const t = { cmds: [], awaited: false, error: null, done: false, model: '', wake: () => {} };
-  const body = { contents, plan: lesson.plan, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode };
+  const noPlanYet = !lesson.plan && !contents.some(m => m.role === 'model');
+  const body = { contents, plan: lesson.plan, noPlanYet, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode };
   t.finished = (async () => {
     try {
       const r = await fetch('/api/turn', { method: 'POST', body: JSON.stringify(body), signal: ac.signal });
@@ -1671,11 +1675,12 @@ async function run(parts) {
   setBusy(true);
   status('생각하는 중…');
   try {
+    if (l.history.some(m => m.role === 'model')) { await planReady(l); if (my !== gen) return; }   // 둘째 턴부터는 계획과 함께
     let t = request(l.history);
     const autoLimit = prefs.teachMode === 'lecture' ? 10 : 2;
     for (let streak = 0; ; streak++) {
       const done = t;
-      const nextP = done.finished.then(() =>
+      const nextP = done.finished.then(() => planReady(l)).then(() =>
         my === gen && !done.awaited && !done.error && done.cmds.length && streak < autoLimit
           ? request([...l.history,
               { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },

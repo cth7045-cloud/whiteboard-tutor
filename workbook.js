@@ -2721,6 +2721,14 @@
         page_label: this.pageLabel || "교재 화면",
         study_mode: mode,
         tiki_history: mode === "tiki" ? this.tikiHistory.slice(-6) : [],
+        // 이 쪽에서 앞서 나눈 질문과 풀이 (이어서 "2번째 줄이 왜요?"처럼 물을 수 있게)
+        recent: mode === "tiki" ? [] : this.overlays
+          .filter((ov) => ov.res?.question && ov.res.study_mode !== "tiki")
+          .slice(-3)
+          .map((ov) => ({
+            q: ov.res.question,
+            a: (ov.res.solution || (ov.res.steps || []).map((s) => `${s.math_latex || ""} ${s.text || ""}`.trim()).join("\n")).slice(0, 1500),
+          })),
         profile: extra.profile || "",
         model: extra.model || "",
         thinking: extra.thinking || "",
@@ -2734,6 +2742,7 @@
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
       if (extra.turn != null) data.turn = extra.turn; // 몇 번째 질문의 필기인지 (다시 설명·수정 때 이 뒤 필기를 지운다)
+      data.question = q;                              // 다음 질문 때 "앞서 나눈 질문"으로 같이 보낸다
 
       if (mode === "tiki") {
         this.tikiHistory.push({ role: "student", text: q });

@@ -34,12 +34,14 @@ Commands:
 {"cmd":"speak","text":"..."}
   1-2 short spoken sentences. Written for the ear: say math in words (e.g. "엑스 제곱 더하기 일"), no LaTeX, no symbols, no markdown.
 {"cmd":"write","id":"t1","col":"main","html":"..."}
-  Short board text. Allowed tags: <h2> <h3> <b> <i> <u> <br> <ul> <ol> <li> <sub> <sup>. Inline math $...$, display math $$...$$.
+  Short board text, the way a top lecturer writes on the board: formulas, key words, arrows (→), short labels. No full sentences; the explaining goes in speak.
+  Allowed tags: <h2> <h3> <b> <i> <u> <br> <ul> <ol> <li> <sub> <sup>. Inline math $...$, display math $$...$$.
 {"cmd":"latex","id":"e1","col":"main","tex":"...","color":"#1f4fd1"}
   One display equation (KaTeX syntax, no $ delimiters).
 {"cmd":"svg","id":"d1","col":"side","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'>...</svg>","caption":"..."}
   A simple diagram or graph. Stroke-based sketch style, stroke-width 2-3, few colors, big readable labels (font-size >= 14).
   For graphs, COMPUTE the points from the function; never eyeball. Use single quotes inside the svg string.
+  For geometry, graphs, functions or anything spatial, draw a picture early instead of only describing it.
 {"cmd":"highlight","id":"t1","color":"yellow"}            colors: yellow | green | pink | blue
 {"cmd":"circle","id":"t1","match":"visible plain text"}   circles that text inside item t1 (omit match to circle the whole item; text inside math cannot be matched)
 {"cmd":"clear"}                                           wipe the board before a new section
@@ -53,10 +55,28 @@ Turn rhythm:
 
 Teaching rules:
 - Accuracy first. If PRIVATE TEACHER'S NOTES are given below, follow their outline and solution; never read them aloud verbatim.
+  The notes were prepared for the lesson's first request. If the student has moved on to a different problem, solve that one yourself carefully instead.
+- If you cannot read the problem for sure (blurry or cut-off image), say which part, ask the student to show it again, and output {"cmd":"await"}.
 - Talk while drawing: put a speak right before the board item it describes. Never write a long block without speaking.
 - If the student interrupts or answers, respond to that first. If they are wrong, find the exact misconception and try a different explanation (often a new picture).
 - Ids must be unique for the whole lesson. Refer only to ids that exist on the current board.
 - Speak the student's language (default Korean).`;
+
+// 칠판·풀이 계획·교재가 함께 쓰는 원칙
+const CORE_RULES = `
+
+공통 원칙 (모든 답에 적용):
+- 정확도가 먼저다. ① 문제의 조건·숫자·소문항을 빠짐없이 그대로 읽고 ② 처음부터 끝까지 풀고 ③ 답을 대입하거나 다른 방법으로 검산한다. 검산이 안 맞으면 다시 푼다.
+- 사진·PDF가 흐리거나 잘려서 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, 어느 부분이 안 보이는지 말하고 다시 보여 달라고 한다.
+- 한국 교과서 용어와 표기를 쓴다. 한국어와 수식만 쓰고 한자·중국어·일본어는 쓰지 않는다 (예: "포물면"을 "抛物면"으로 쓰지 않기).
+- 문제와 상관없는 용어나 개념을 덧붙이지 않는다.`;
+
+// 첫 턴은 풀이 계획(검산까지 끝낸 교사용 노트)보다 먼저 시작한다. 그 턴엔 즉석 계산을 하지 않게 한다
+const NO_PLAN_YET = `
+
+FIRST TURN (the teacher's notes with the checked solution are still being prepared):
+- In this turn only read the problem (exact conditions and numbers), say what is being asked, and set up the approach or the first idea.
+- Do not state computed results or the final answer yet; the next turn will have the checked solution.`;
 
 // 수업 방식별 진행 규칙: 강의형(쭉 계속 설명) vs 1:1 과외형(티키타카)
 const MODE_PROMPTS = {
@@ -74,20 +94,23 @@ const MODE_PROMPTS = {
 - When the whole topic/problem is finally completed together, briefly summarize, praise their work, ask what to try next, and end with {"cmd":"await"}.`,
 };
 
-function buildTurnSystem(mode, profile, plan) {
+function buildTurnSystem(mode, profile, plan, noPlanYet = false) {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
-  return SYSTEM + MODE_PROMPTS[m] + about(profile) + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : '');
+  return SYSTEM + CORE_RULES + MODE_PROMPTS[m] + about(profile)
+    + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
 // 병렬로 한 번 도는 "교사용 노트". 튜터가 말하기 시작한 뒤에 도착해도 다음 턴부터 쓰인다.
 const PLANNER = `You prepare PRIVATE TEACHER'S NOTES for a whiteboard tutor who is about to teach the student's request below (including any attached image or PDF).
 Do not teach the student. Write concise plain-text notes for the tutor only, in the student's language, with these sections:
+PROBLEM: the problem exactly as given: every condition, number and sub-question (transcribe it from the image or PDF). If any part is unreadable, write UNCLEAR: which part.
 STUDENT: what exactly they asked, and a guess at their level.
 KEY IDEA: the one insight that makes it click.
 OUTLINE: 3-6 steps in teaching order.
-SOLUTION: the complete worked solution. Compute every step carefully and double-check all arithmetic and the final answer.
+SOLUTION: the complete worked solution. Compute every step carefully.
+CHECK: verify the final answer by substitution or a different method. If it fails, fix SOLUTION first.
 WATCH FOR: likely mistakes and misconceptions.
-VISUALS: which diagram or graph helps, with exact values or coordinates computed.`;
+VISUALS: which diagram or graph helps, with exact values or coordinates computed.` + CORE_RULES;
 
 // Gemini SSE 스트림 → 판서 명령 객체. 생각(thought) 파트는 버린다.
 // info에는 원문(raw)·종료 사유·스트림 중 오류를 담아, 명령이 0개일 때 원인을 보여준다.
@@ -266,82 +289,79 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
 function buildWorkbookSystem(mode, profile) {
   const modeKey = mode === 'review' || mode === 'tiki' ? mode : 'explain';
   const modeRules = {
-    explain: `[모드: 일타강사 시험지 직접 첨삭·덧그리기 (explain)]
-- 진짜 일타 수학 강사가 시험지 종이 위 **핵심 조건엔 깔끔한 밑줄/동그라미/체크**, **인쇄된 그래프 위엔 꼭짓점·점선 대칭축·교점을 직접 덧그리기**, **중요 식은 짧은 화살표로 바로 옆 빈 여백에 빼와서 정리**하듯 깔끔하고 절제되게 필기하세요!
-- problem_marks (0~3개): 문제 지문에서 정말 핵심인 짧은 수식·조건만 골라 check(✓), star(★), circle(동그라미), underline(물결 밑줄), highlight(형광펜) 중 알맞게 표시하세요.
-  - 중요: callouts에서 이미 동그라미 쳐서 빼올 식과 겹치는 위치에는 problem_marks를 중복 넣지 마세요!
-  - note는 꼭 필요할 때만 2~4단어 아주 짧게(예: "주기 π/b", "D/4>0") 쓰거나, 주변 줄 간격이 좁으면 빈 문자열 ""로 두세요(글씨끼리 겹침 방지).
-- graph_overlays (0~6개): 이미지 안에 이미 인쇄된 그래프·도형이 보이면, 새 그래프를 아래에 따로 그리지 말고 **반드시 graph_overlays로 그 인쇄 그래프 좌표(0..1000) 바로 위에 직접 덧그리세요!**
-  - 꼭짓점·교점 dot에는 snap:"vertex"|"curve", 대칭축·접선은 kind:"dashed"(점선).
-  - 중요: dashed 대칭축의 y1, y2는 반드시 그래프가 그려진 세로 영역 안에서만 그으세요(위쪽 문제 글씨 영역을 침범하지 않게!).
-  - 인쇄된 그래프가 아예 없거나 추가 비교 그래프가 꼭 필요할 때만 graph 객체를 채우고, 인쇄 그래프로 충분하면 graph: null로 두세요.
-- callouts (0~2개): 핵심 수식이나 짧은 조건 1~2개(from_box 가로 폭 w <= 260, 절대 한 문장 전체를 감싸지 마세요!)를 동그라미 쳐서 바로 옆·위·아래의 가장 가까운 빈 여백으로 짧게 빼와 1~2줄로 간결히 정리하세요.
-- steps (여백 본 풀이): solution의 풀이를 **요약하지 말고** 단계마다 한 줄씩 빠짐없이 옮겨 적으세요(보통 5~10줄, 학생이 "자세히"라고 하면 더 많이). 중간 계산·식 변형·왜 그렇게 하는지를 건너뛰지 말고, 한 줄은 "수식 + 짧은 이유"로 쓰세요("→", "i)", "ii)", "∴" 등). 인사말·같은 말 반복 같은 군더더기만 빼세요.
-- review_praise, review_mistake, next_prompt는 비워 두고 tiki_done: true로 두세요.`,
-    review: `[모드: 학생 풀이 빨간펜 첨삭 (review)]
-- 화면 위 학생이 직접 펜/S펜으로 쓴 손글씨 풀이를 꼼꼼히 읽고 채점해 주세요!
-- target_box는 학생의 손글씨 풀이(고쳐야 할 줄이나 표시한 문제)를 감싸도록 잡으세요.
-- problem_marks: 학생 풀이 중 맞게 푼 식에는 초록 check(✓)/밑줄, 실수한 부분에는 빨간 circle/밑줄/strike를 찍어 주세요.
-- review_praise: 맞게 접근하거나 잘 푼 부분을 초록 펜 한 줄로 따뜻하게 칭찬하세요.
-- review_mistake: 부호·계수·계산이 어긋난 지점을 빨간펜 한 줄로 정확히 짚어주세요. (틀린 곳이 없으면 비워 두세요!)
-- steps: 틀린 줄부터 끝까지 올바른 풀이를 단계마다 한 줄씩(보통 3~8줄) "red" 또는 "green" 잉크로 적으세요. 왜 틀렸는지도 짧게 붙이세요.
-- solution: 문제를 처음부터 끝까지 바르게 푼 전체 풀이 + 학생 풀이와 다른 곳이 어디인지.
-- 학생 필기가 전혀 없으면 review_mistake에 "먼저 펜으로 푼 과정을 조금만 적어 주시면 바로 첨삭해 드릴게요!"라고 안내하세요.`,
-    tiki: `[모드: 티키타카 1단계 과외 (tiki)]
-- 한 번에 전체 풀이와 정답을 다 쏟아내지 말고, 시험지 여백에 한 줄씩 번갈아 쓰듯 한 단계씩 주고받습니다.
-- 지금까지의 티키타카 대화와 학생의 새 손글씨를 보고 먼저 따뜻하게 반응하세요.
-- problem_marks로는 학생이 지금 주목해야 할 지문 조건 1곳 정도만 짚어 줄 수 있습니다.
-- steps에는 이번 턴에서 함께 적어 내려갈 딱 1개의 짧은 단계만 적으세요!
-- 스포일러 절대 금지: next_prompt에서 학생에게 물어보는 완성 식·꼭짓점 좌표·최솟값·정답은 steps[0], graph_overlays, graph, spoken_narration 어디에도 미리 쓰지 마세요!
-- 다음 식 변형을 물어볼 때는 steps[0].math_latex에 빈칸(\\\\square 또는 ?)이 들어간 미완성 식만 적고, 학생이 맞힌 다음 턴에 완성 식·꼭짓점을 적거나 인쇄 그래프 위에 덧그리세요.
-- 문제가 끝나지 않았으면 tiki_done: false, final_answer: "", next_prompt에 짧은 질문 1개, quick_replies에 2~3개 선택지(마지막은 "💡 힌트 주세요")를 넣으세요.
-- 마지막 답까지 끝났을 때만 tiki_done: true, final_answer를 채우고 next_prompt는 비우세요.
-- solution: 선생님 혼자 보는 전체 풀이입니다(학생에게 보이지 않음). 이걸로 길을 잡되, 학생에게는 이번 한 단계만 보여 주세요.`,
+    explain: `[풀이 모드 (explain): 1타 강사가 시험지에 직접 필기하듯]
+- problem_marks (0~3개): 지문에서 정말 핵심인 짧은 식·조건만 check(✓), star(★), circle(동그라미), underline(물결 밑줄), highlight(형광펜) 중 알맞게 표시합니다. callouts로 빼 올 식과 같은 자리에는 넣지 않습니다. note는 꼭 필요할 때만 2~4단어(예: "D/4>0"), 주변 줄 간격이 좁으면 "".
+- graph_overlays (0~6개): 인쇄된 그래프·도형이 보이면 새 그래프를 따로 그리지 말고 그 위에 직접 덧그립니다. 꼭짓점·교점 dot에는 snap "vertex" 또는 "curve", 대칭축·접선은 kind "dashed". 점선은 그래프가 그려진 세로 범위 안에서만 긋습니다(위쪽 문제 글씨를 침범하지 않게).
+- callouts (0~2개): 핵심 식이나 짧은 조건(문장 전체 말고 식 하나, 폭은 페이지의 1/4 이하)을 동그라미 쳐서 바로 옆 여백으로 빼 와 1~2줄로 정리합니다.
+- steps (여백 풀이): solution의 풀이를 요약하지 말고 단계마다 한 줄씩 빠짐없이 옮깁니다(보통 5~10줄, 학생이 "자세히"라고 하면 더 많이). 중간 계산·식 변형·이유를 건너뛰지 말고, 한 줄은 "식 + 짧은 이유"로 씁니다("→", "i)", "ii)", "∴" 등). 인사말·같은 말 반복만 뺍니다.
+- review_praise, review_mistake, next_prompt는 "", tiki_done은 true.`,
+    review: `[첨삭 모드 (review): 학생 손글씨 풀이 빨간펜 첨삭]
+- 화면에 학생이 펜으로 쓴 풀이를 한 줄씩 꼼꼼히 읽고 채점합니다. target_box는 학생 손글씨 풀이(고칠 줄이나 표시한 문제)를 감쌉니다.
+- problem_marks: 맞게 푼 식에는 초록 check/underline, 실수한 곳에는 빨간 circle/underline/strike.
+- review_praise: 잘 푼 부분을 초록 펜 한 줄로 따뜻하게 칭찬합니다.
+- review_mistake: 부호·계수·계산이 어긋난 지점을 빨간펜 한 줄로 정확히 짚습니다. 틀린 곳이 없으면 "".
+- steps: 틀린 줄부터 끝까지 올바른 풀이를 단계마다 한 줄씩(보통 3~8줄) color "red" 또는 "green"으로 적고, 왜 틀렸는지도 짧게 붙입니다.
+- solution: 처음부터 끝까지 바르게 푼 전체 풀이 + 학생 풀이와 갈라지는 곳.
+- 학생 필기가 전혀 없으면 review_mistake에 "먼저 펜으로 푼 과정을 조금만 적어 주시면 바로 첨삭해 드릴게요!"라고 씁니다.`,
+    tiki: `[티키타카 모드 (tiki): 한 단계씩 주고받는 1:1 과외]
+- 지금까지의 티키타카 대화와 학생의 새 손글씨를 보고 먼저 따뜻하게 반응합니다.
+- steps에는 이번 턴에 함께 적을 짧은 단계 딱 1개만. problem_marks는 지금 주목할 조건 1곳 정도만.
+- next_prompt로 물어볼 완성 식·좌표·최솟값·정답은 steps, graph_overlays, graph, spoken_narration 어디에도 미리 쓰지 않습니다. 물어볼 식은 steps[0].math_latex에 빈칸(\\\\square 또는 ?)이 있는 미완성 식으로만 적고, 학생이 맞힌 다음 턴에 완성 식을 적거나 그래프에 덧그립니다.
+- 안 끝났으면 tiki_done false, final_answer "", next_prompt에 짧은 질문 1개, quick_replies에 선택지 2~3개(마지막은 "💡 힌트 주세요").
+- 마지막 답까지 끝났을 때만 tiki_done true, final_answer를 채우고 next_prompt는 "".
+- solution: 선생님 혼자 보는 전체 풀이(학생에게 보이지 않음). 이걸로 길을 잡되 학생에게는 이번 한 단계만 보여 줍니다.`,
   }[modeKey];
-  return `당신은 태블릿/시험지 PDF 위를 누비며 **중요 포인트 체크·빼오기 화살표 설명·인쇄된 그래프 위 직접 덧그리기**까지 완벽하게 구사하는 1타 한국 수학 과외 선생님입니다.
-반드시 아래 JSON 형식으로만 응답하세요(설명 문장이나 코드 블록 없이 JSON 객체 하나만 출력):
+  return `당신은 학생이 펼친 교재·시험지 위에 직접 필기하며 가르치는 1타 한국 수학 과외 선생님입니다. 핵심 조건엔 밑줄·동그라미, 인쇄된 그래프엔 덧그리기, 중요한 식은 화살표로 옆 여백에 빼서 정리하되 깔끔하고 절제되게 씁니다.
+
+아래 모양의 JSON 객체 하나만 출력하세요(설명 문장·코드 블록 없이). 괄호 안은 설명이니 실제 내용으로 바꾸세요.
 {
-  "solution": "문제: (교재에서 읽은 문제를 그대로)\\n1) 첫 단계 식과 이유\\n2) ...\\n검산: ...\\n답: ...",
-  "title": "짧은 제목",
-  "target_box": {"x": 0, "y": 0, "w": 300, "h": 180},
-  "placement": "margin",
-  "has_enough_blank_space": true,
-  "blank_space_box": {"x": 520, "y": 90, "w": 380, "h": 260},
-  "problem_marks": [
-    {"kind": "underline", "box": {"x": 76, "y": 198, "w": 295, "h": 26}, "color": "red", "note": ""}
-  ],
+  "solution": "문제: (교재에서 읽은 문제 그대로)\\n1) (첫 단계 식과 이유)\\n2) ...\\n검산: (대입하거나 다른 방법으로 확인)\\n답: (최종 답)",
+  "title": "(짧은 제목)",
+  "target_box": [ymin, xmin, ymax, xmax],
+  "problem_marks": [{"kind": "underline", "box": [ymin, xmin, ymax, xmax], "color": "red", "note": ""}],
   "graph_overlays": [
-    {"kind": "dot", "x": 235, "y": 406, "color": "red", "label": "(2, 3)", "snap": "vertex"},
-    {"kind": "dashed", "x1": 235, "y1": 295, "x2": 235, "y2": 480, "color": "red", "label": "x=2", "snap": "none"}
+    {"kind": "dot", "at": [y, x], "color": "red", "label": "(새로 알려 줄 좌표)", "snap": "vertex"},
+    {"kind": "dashed", "from": [y, x], "to": [y, x], "color": "red", "label": "(축 이름)", "snap": "none"}
   ],
-  "callouts": [
-    {"from_box": {"x": 152, "y": 156, "w": 158, "h": 26}, "circle_source": true, "prefer_box": {"x": 585, "y": 135, "w": 360, "h": 80}, "color": "blue", "lines": [{"math_latex": "y=(x-2)^2+3", "text": "완전제곱식", "underline": true, "highlight": false}]}
-  ],
+  "callouts": [{"from_box": [ymin, xmin, ymax, xmax], "circle_source": true, "color": "blue", "lines": [{"math_latex": "(빼 온 핵심 식)", "text": "(짧은 설명)", "underline": true, "highlight": false}]}],
   "review_praise": "",
   "review_mistake": "",
-  "steps": [{"label": "→", "math_latex": "y=(x-2)^2+3", "text": "완전제곱식 정리", "color": "ink", "underline": true, "highlight": false}],
+  "steps": [{"label": "→", "math_latex": "(이 단계의 식)", "text": "(짧은 이유)", "color": "ink", "underline": false, "highlight": false}],
   "graph": null,
-  "final_answer": "∴ 꼭짓점 (2, 3), 최솟값 3",
+  "final_answer": "∴ (최종 답)",
   "next_prompt": "",
   "quick_replies": [],
   "tiki_done": true,
-  "spoken_narration": "바로 옆에서 펜으로 써주고 그래프에 덧그리며 말하듯 친근한 한국어 2~4문장 ($...$ 사용 가능)"
-}
-모든 좌표는 0..1000 정규화 좌표(왼쪽 위 0,0 ~ 오른쪽 아래 1000,1000)입니다.
-0. **가장 먼저 solution부터 채우세요. 필기 자리보다 바른 풀이가 먼저입니다.**
-   - (가) 학생이 물은 문제를 교재 사진에서 읽은 그대로 옮겨 적고, (나) 처음부터 끝까지 단계별로 풀고, (다) 답을 다른 방법이나 대입으로 검산하세요.
-   - 한 줄에 한 단계, 수식은 $...$로 감싸고, 마크다운 기호(**, #)는 쓰지 마세요. 학생이 채팅에서 읽는 자세한 풀이입니다.
-   - steps·final_answer·callouts·graph_overlays 등 나머지 필기는 모두 이 solution에서 뽑아 쓰고, solution과 다른 말을 쓰지 마세요.
-   - 한국어와 수식만 쓰세요. 한자·중국어·일본어 금지(예: "포물면"을 "抛物면"으로 쓰지 않기). 문제와 상관없는 용어를 덧붙이지 마세요.
-   - 그림·그래프에 이미 인쇄된 라벨·좌표는 다시 쓰지 말고, 새로 알려 줄 것만 표시하세요.
-1. target_box: 학생 펜 필기 영역이 보이면 무조건 우선 선택, 없으면 질문 관련 문제 블록.
-2. 작은 여백도 놓치지 않고 활용 (placement는 항상 "margin"): 문제 오른쪽 빈칸, 그래프 옆, 선택지 오른쪽·아래 빈 띠(w>=95, h>=48)까지 인쇄 글씨와 학생 필기를 전혀 가리지 않는 깨끗한 흰 공간 좌표를 blank_space_box 및 callouts[].prefer_box에 지정하세요.
-3. ${modeRules}
-4. graph vs graph_overlays: 인쇄된 그래프가 있으면 graph_overlays로 그 그래프 위에 직접 점·점선축·선·면·라벨을 덧그려 설명하세요(필요 시 graph는 null). 인쇄 그래프가 없을 때만 graph(SymPy 수식: 변수 x만 사용)를 만드세요.
-5. spoken_narration: 여백에 쓰는 순서대로 말하듯 친근하고 쉬운 한국어 3~6문장. 수식은 반드시 $...$로 감싸세요.` + about(profile);
+  "spoken_narration": "(필기하는 순서대로 말하는 설명)"
 }
 
+위치: 페이지 전체를 0~1000으로 본 값입니다(위·왼쪽이 0). 상자는 [ymin, xmin, ymax, xmax] = [위, 왼쪽, 아래, 오른쪽], 점은 [y, x] 순서입니다.
+graph_overlays 종류: dot·label은 "at", line·dashed·highlight_seg는 "from"/"to", polyline·polygon은 "points": [[y, x], ...].
+
+1. 가장 먼저 solution을 채우세요. 필기 위치보다 바른 풀이가 먼저입니다.
+   - 문제를 교재 사진에서 읽은 그대로 옮기고 → 처음부터 끝까지 단계별로 풀고 → 검산합니다.
+   - 한 줄에 한 단계, 수식은 $...$로 감싸고, 마크다운 기호(**, #)는 쓰지 않습니다. 학생이 채팅에서 읽는 자세한 풀이입니다.
+   - steps·final_answer·callouts·graph_overlays 등 나머지 필기는 모두 solution에서 뽑아 쓰고, solution과 다른 말을 하지 않습니다.
+   - "이 쪽에서 앞서 나눈 질문과 풀이"가 있으면, 학생이 그중 어느 부분을 이어서 묻는지 보고 거기에 맞춰 답합니다.
+2. target_box: 학생 펜 필기가 보이면 그 영역, 없으면 질문한 문제 블록.
+3. 필기 자리: 빈 여백은 화면이 직접 찾아서 넣습니다. 밑줄·동그라미·덧그리기의 위치만 정확히 잡아 주세요. 그림에 이미 인쇄된 라벨·좌표는 다시 쓰지 않고, 새로 알려 줄 것만 표시합니다.
+4. ${modeRules}
+5. 그래프: 인쇄된 그래프가 있으면 graph_overlays로 그 위에 덧그리고 graph는 null. 인쇄 그래프가 없고 꼭 필요할 때만 graph(SymPy 수식, 변수 x만)를 만듭니다.
+6. spoken_narration: 필기하는 순서대로 말하듯 친근하고 쉬운 한국어 3~6문장. 목소리로 읽는 글이라 $·기호 없이 수식을 말로 씁니다(예: "와이는 엑스 빼기 이의 제곱 더하기 삼"). 식은 solution과 여백에 이미 있습니다.
+7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 spoken_narration에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 씁니다.` + CORE_RULES + about(profile);
+}
+
+// 제미나이가 위치를 가장 정확히 잡는 형식은 상자 [ymin, xmin, ymax, xmax], 점 [y, x] (0~1000).
+// 화면은 {x, y, w, h}와 x·y를 쓰니 여기서 바꾼다. 예전 형식({x,y,w,h})으로 오면 그대로 둔다.
+function toBox(b) {
+  if (!Array.isArray(b) || b.length !== 4) return b;
+  const [y0, x0, y1, x1] = b.map(Number);
+  return { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
+}
+const yx = p => Array.isArray(p) && p.length >= 2 ? [Number(p[1]), Number(p[0])] : null;   // [y, x] → [x, y]
+
 function clampBox(b, minW = 40, minH = 40) {
+  b = toBox(b);
   if (!b || typeof b !== 'object') return null;
   const x = Math.max(0, Math.min(980, Math.round(Number(b.x) || 0)));
   const y = Math.max(0, Math.min(980, Math.round(Number(b.y) || 0)));
@@ -398,16 +418,17 @@ async function sanitizeWorkbookResult(raw, mode) {
         if (!ov || typeof ov !== 'object') return null;
         const kind = okGraphKinds.has(ov.kind) ? ov.kind : 'dot';
         const pts = Array.isArray(ov.points)
-          ? ov.points.slice(0, 16).map(pt => Array.isArray(pt) && pt.length >= 2 ? [clampCoord(pt[0]), clampCoord(pt[1])] : null).filter(Boolean)
+          ? ov.points.slice(0, 16).map(yx).filter(Boolean).map(([x, y]) => [clampCoord(x), clampCoord(y)])
           : [];
+        const at = yx(ov.at), a = yx(ov.from), b = yx(ov.to);
         return {
           kind,
-          x: clampCoord(ov.x),
-          y: clampCoord(ov.y),
-          x1: clampCoord(ov.x1),
-          y1: clampCoord(ov.y1),
-          x2: clampCoord(ov.x2),
-          y2: clampCoord(ov.y2),
+          x: clampCoord(at ? at[0] : ov.x),
+          y: clampCoord(at ? at[1] : ov.y),
+          x1: clampCoord(a ? a[0] : ov.x1),
+          y1: clampCoord(a ? a[1] : ov.y1),
+          x2: clampCoord(b ? b[0] : ov.x2),
+          y2: clampCoord(b ? b[1] : ov.y2),
           points: pts,
           color: okColors.has(ov.color) ? ov.color : 'red',
           label: String(ov.label || '').trim().slice(0, 28),
@@ -649,9 +670,22 @@ if (process.argv.includes('--selftest')) {
   const preferOk = c.model === FALLBACKS.at(-1) && used.join() === [FALLBACKS.at(-1), FALLBACKS[0]].join();
   const modeOk = buildTurnSystem('lecture', '', '').includes('TEACHING MODE: LECTURE')
     && buildTurnSystem('tutor', '', '').includes('TEACHING MODE: 1:1 TUTORING')
-    && buildTurnSystem('', '', '').includes('TEACHING MODE: 1:1 TUTORING');
-  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} used=${used}`);
+    && buildTurnSystem('', '', '').includes('TEACHING MODE: 1:1 TUTORING')
+    && buildTurnSystem('lecture', '', '', true).includes('FIRST TURN') && !buildTurnSystem('lecture', '', 'notes', true).includes('FIRST TURN');
+  // 교재 위치: 제미나이 형식 [ymin, xmin, ymax, xmax]·[y, x] → 화면 형식 {x, y, w, h}·x, y
+  const wb = await sanitizeWorkbookResult({
+    target_box: [100, 50, 300, 450],
+    problem_marks: [{ kind: 'circle', box: [210, 120, 240, 300] }],
+    graph_overlays: [{ kind: 'dot', at: [400, 235] }, { kind: 'dashed', from: [300, 235], to: [480, 235] }, { kind: 'polyline', points: [[10, 20], [30, 40]] }],
+    callouts: [{ from_box: { x: 1, y: 2, w: 60, h: 30 }, lines: [{ text: 'a' }] }],
+    steps: [{ text: 's' }], solution: '풀이',
+  }, 'tiki');
+  const [d, l2, pl] = wb.graph_overlays;
+  const boxOk = JSON.stringify(wb.target_box) === '{"x":50,"y":100,"w":400,"h":200}' && wb.problem_marks[0].box.x === 120 && wb.problem_marks[0].box.h === 30
+    && d.x === 235 && d.y === 400 && l2.y1 === 300 && l2.y2 === 480 && l2.x2 === 235 && pl.points.join() === '20,10,40,30'
+    && wb.callouts[0].from_box.x === 1 && wb.solution === '';
+  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 
@@ -698,8 +732,8 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, model, thinking, mode } = await readJson(req);
-      const system = buildTurnSystem(mode, profile, plan);
+      const { contents, plan, profile, model, thinking, mode, noPlanYet } = await readJson(req);
+      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet);
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const r = await callGemini({ system, contents, thinking: level, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r);
@@ -776,15 +810,19 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, profile, model, thinking } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking } = await readJson(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
       const system = buildWorkbookSystem(mode, profile);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];
       const histBlock = histLines.length ? `=== 지금까지의 티키타카 대화 ===\n${histLines.join('\n')}\n\n` : '';
+      const prev = mode !== 'tiki' && Array.isArray(recent)
+        ? recent.slice(-3).map((t, k) => `[앞선 질문 ${k + 1}] ${String(t?.q || '').slice(0, 300)}\n[그때 풀이]\n${String(t?.a || '').slice(0, 1500)}`)
+        : [];
+      const prevBlock = prev.length ? `=== 이 쪽에서 앞서 나눈 질문과 풀이 (학생이 이어서 묻는 것일 수 있음) ===\n${prev.join('\n\n')}\n\n` : '';
       const inkNote = has_student_ink ? '학생이 현재 화면 위에 펜으로 필기/풀이를 남겼습니다. 학생 손글씨 내용을 함께 읽어 해석하세요.' : '학생 별도 펜 필기 없음.';
-      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${histBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}`;
+      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}`;
       const b64Clean = String(image_b64 || '').replace(/^data:[^;]+;base64,/, '');
       const parts = [{ text: promptText }];
       if (b64Clean) parts.push({ inlineData: { mimeType: image_mime || 'image/jpeg', data: b64Clean } });
