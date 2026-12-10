@@ -898,6 +898,7 @@ function interrupt() {
 function stop() {
   if (replayState) { interrupt(); return; }
   const wasBusy = busy;
+  abortPlan(lesson);
   interrupt(); flush();
   if (wasBusy && lesson.history.at(-1)?.role === 'user') {
     add('model', [{ text: JSON.stringify({ cmd: 'speak', text: '(멈췄어요)' }) }]);
@@ -1566,7 +1567,7 @@ function rewind(i, parts) {
   for (const k in l.marks) if (+k >= i) delete l.marks[k];
   for (const k in l.models ?? {}) if (+k >= i) delete l.models[k];
   for (const k in l.wbAt ?? {}) if (+k >= i) delete l.wbAt[k];
-  if (!i) { l.plan = ''; l.planAsked = false; }
+  if (!i) { abortPlan(l); l.plan = ''; l.planAsked = false; }
   if (wb) wbCtrl?.dropTurnsFrom(i);
   show(l);
   wb ? askWorkbook(textParts(parts)) : run(parts);
@@ -1603,18 +1604,40 @@ function regen() {
   rewind(i, lesson.history[i].parts.filter(p => p.inlineData || p.text !== CONTINUE));
 }
 
-// 풀이 계획(교사용 노트): 수업 시작 때 한 번, 튜터와 병렬로. 도착하면 다음 턴부터 같이 보낸다.
-// 첫 턴은 계획 없이 바로 시작하되 계산은 하지 않고(서버 NO_PLAN_YET), 둘째 턴은 계획을 잠깐 기다린다(planReady).
-const planWait = new WeakMap();   // 수업 → 계획 요청 (수업 객체는 저장되니 Promise는 밖에 둔다)
-const planReady = l => Promise.race([planWait.get(l), sleep(25000)]);
-function startPlan() {
-  const l = lesson;
-  if (l.planAsked) return;
+// 풀이 계획(교사용 노트): 수업 시작 때(또는 새 문제 사진을 올릴 때) 튜터와 병렬로 돌린다.
+// 첫 턴은 계획 없이 바로 시작하되 계산 문제엔 즉석 계산을 하지 않고(NO_PLAN_YET), 둘째 턴은 계획을 잠깐 기다린다(planReady).
+const planWait = new WeakMap();    // 수업 → 계획 요청 Promise (수업 객체는 저장되니 밖에 둔다)
+const planAbort = new WeakMap();   // 수업 → 계획 요청 AbortController (멈춤·되돌리기·새 문제 때 취소)
+function abortPlan(l = lesson) {
+  const ac = l && planAbort.get(l);
+  if (ac) { try { ac.abort(); } catch {} planAbort.delete(l); }
+  if (l) planWait.delete(l);
+}
+function planReady(l, my = gen) {
+  const p = l && planWait.get(l);
+  if (!p) return Promise.resolve();
+  return Promise.race([p, waitCancelable(25000, my)]);
+}
+function startPlan(l = lesson) {
+  if (!l || l.planAsked) return;
   l.planAsked = true;
-  planWait.set(l, fetch('/api/plan', { method: 'POST', body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode }) })
+  const ac = new AbortController();
+  planAbort.set(l, ac);
+  const p = fetch('/api/plan', {
+    method: 'POST', signal: ac.signal,
+    body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode }),
+  })
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
-    .then(t => { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); })
-    .catch(e => { l.planAsked = false; console.warn('풀이 계획 실패, 다음 턴에 다시 시도', e); }));
+    .then(t => { if (planAbort.get(l) === ac) { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); } })
+    .catch(e => {
+      if (e?.name !== 'AbortError') console.warn('풀이 계획 실패, 다음 턴에 다시 시도', e);
+      if (planAbort.get(l) === ac) l.planAsked = false;
+    })
+    .finally(() => {
+      if (planAbort.get(l) === ac) planAbort.delete(l);
+      if (planWait.get(l) === p) planWait.delete(l);
+    });
+  planWait.set(l, p);
 }
 
 // 한 턴 요청. 응답은 도착하는 대로 t.cmds에 쌓이고, 재생은 drain()이 뒤따라간다.
@@ -1622,7 +1645,7 @@ function request(contents) {
   const ac = new AbortController();
   live.push(ac);
   const t = { cmds: [], awaited: false, error: null, done: false, model: '', wake: () => {} };
-  const noPlanYet = !lesson.plan && !contents.some(m => m.role === 'model');
+  const noPlanYet = !lesson.plan && !!planWait.get(lesson);
   const body = { contents, plan: lesson.plan, noPlanYet, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode };
   t.finished = (async () => {
     try {
@@ -1659,6 +1682,8 @@ async function run(parts) {
   interrupt(); flush();
   if (paneMode === 'wb') setPaneMode('board');   // 칠판 수업은 칠판에 그려지니, 교재를 보고 있었으면 칠판으로 넘긴다
   const l = lesson;
+  const hasNewMedia = Array.isArray(parts) && parts.some(p => p.inlineData);
+  const hadModel = l.history.some(m => m.role === 'model');
   if (parts) {
     if (!l.history.length && !l.named) l.title = (parts.find(p => p.text)?.text ?? '').slice(0, 40) || '새 수업';
     const i = l.history.at(-1)?.role === 'user' ? l.history.length - 1 : l.history.length;
@@ -1666,26 +1691,35 @@ async function run(parts) {
     add('user', parts);
     if (shown(parts)) userMsg(parts, i);
   }
+  // 같은 수업에 새 문제 사진·PDF를 올렸으면 그 문제용 검산 풀이를 새로 짠다
+  if (hasNewMedia && hadModel) { abortPlan(l); l.plan = ''; l.planAsked = false; }
   // 수업이 시작되면 칠판 자리를 넓히려고, 화면이 넉넉하지 않으면 사이드바를 접는다 (Claude의 아티팩트처럼)
   if (document.body.classList.contains('fresh') && innerWidth < 1400) document.body.classList.add('nav-off');
   document.body.classList.remove('fresh');
   $('#title').textContent = l.title;
-  startPlan(); save();
+  startPlan(l); save();
   const my = gen;
   setBusy(true);
   status('생각하는 중…');
   try {
-    if (l.history.some(m => m.role === 'model')) { await planReady(l); if (my !== gen) return; }   // 둘째 턴부터는 계획과 함께
+    // 첫 문제의 둘째 턴부터는 검산된 풀이 노트가 올 때까지 잠깐 기다린다 (새 문제 첫 턴이면 바로 시작)
+    if (hadModel && !hasNewMedia && planWait.get(l)) {
+      const waitHint = setTimeout(() => { if (my === gen) status('풀이 검산 정리하는 중…'); }, 350);
+      await planReady(l, my);
+      clearTimeout(waitHint);
+      if (my !== gen) return;
+    }
     let t = request(l.history);
     const autoLimit = prefs.teachMode === 'lecture' ? 10 : 2;
     for (let streak = 0; ; streak++) {
       const done = t;
-      const nextP = done.finished.then(() => planReady(l)).then(() =>
-        my === gen && !done.awaited && !done.error && done.cmds.length && streak < autoLimit
-          ? request([...l.history,
+      const nextP = done.finished.then(() => {
+        if (my !== gen || done.awaited || done.error || !done.cmds.length || streak >= autoLimit) return null;
+        return planReady(l, my).then(() =>
+          my === gen ? request([...l.history,
               { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },
-              { role: 'user', parts: [{ text: CONTINUE }] }])
-          : null);
+              { role: 'user', parts: [{ text: CONTINUE }] }]) : null);
+      });
 
       let speaking = Promise.resolve();
       const cmdsList = done.cmds;
@@ -1704,7 +1738,11 @@ async function run(parts) {
         else await draw(c).catch(e => console.warn('draw failed', c, e));
       }
       await speaking;
+      const waitHint = !done.awaited && !done.error && done.cmds.length && streak < autoLimit
+        ? setTimeout(() => { if (my === gen) status(planWait.get(l) ? '풀이 검산 정리하는 중…' : '다음 설명 준비 중…'); }, 350)
+        : 0;
       const next = await nextP;
+      if (waitHint) clearTimeout(waitHint);
       if (my !== gen) return;
       if (done.model) { curModel = done.model; setModel(done.model); }
       flush(); save();
@@ -1735,9 +1773,70 @@ async function* ndjson(body) {
   if (buf.trim()) yield JSON.parse(buf);
 }
 
+// ── 수식 → 자연스러운 한국어 읽기 변환 (채팅은 보기 좋은 수식 유지, 목소리 직전에만 변환)
+const VAR_KO = {
+  x: '엑스', y: '와이', z: '제트', f: '에프', g: '지', h: '에이치',
+  a: '에이', b: '비', c: '씨', d: '디', D: '디', k: '케이',
+  m: '엠', n: '엔', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유', v: '브이', w: '더블유',
+};
+function mathExprToKorean(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  s = s.replace(/\\left|\\right|\\displaystyle|\\,/g, ' ');
+  s = s.replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, ' $1 ');
+  s = s.replace(/\\mathbb\{R\}/g, ' 실수 ').replace(/\\mathbb\{Z\}/g, ' 정수 ').replace(/\\mathbb\{N\}/g, ' 자연수 ');
+  for (let i = 0; i < 3; i++) {
+    s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, ' $2 분의 $1 ');
+  }
+  s = s.replace(/\\sqrt\[3\]\{([^{}]+)\}/g, ' 세제곱근 $1 ')
+       .replace(/\\sqrt\[([^{}\]]+)\]\{([^{}]+)\}/g, ' $1 제곱근 $2 ')
+       .replace(/\\sqrt\{([^{}]+)\}/g, ' 루트 $1 ');
+  s = s.replace(/\^\{\s*2\s*\}|\^2(?![0-9])/g, ' 제곱 ')
+       .replace(/\^\{\s*3\s*\}|\^3(?![0-9])/g, ' 세제곱 ')
+       .replace(/\^\{\s*-1\s*\}/g, ' 마이너스 1 제곱 ')
+       .replace(/\^\{([^{}]+)\}/g, '의 $1 제곱 ')
+       .replace(/\^([A-Za-z0-9])/g, '의 $1 제곱 ');
+  s = s.replace(/_\{([^{}]+)\}/g, ' $1 ').replace(/_([A-Za-z0-9])/g, ' $1 ');
+  s = s.replace(/\\sin\b/g, ' 사인 ').replace(/\\cos\b/g, ' 코사인 ').replace(/\\tan\b/g, ' 탄젠트 ')
+       .replace(/\\log\b/g, ' 로그 ').replace(/\\ln\b/g, ' 자연로그 ').replace(/\\lim\b/g, ' 리미트 ')
+       .replace(/\\int\b/g, ' 인테그랄 ').replace(/\\sum\b/g, ' 시그마 ').replace(/\\partial\b/g, ' 라운드 ')
+       .replace(/\\infty\b/g, ' 무한대 ').replace(/\\pi\b|π/g, ' 파이 ')
+       .replace(/\\theta\b|θ/g, ' 세타 ').replace(/\\alpha\b|α/g, ' 알파 ').replace(/\\beta\b|β/g, ' 베타 ')
+       .replace(/\\gamma\b|γ/g, ' 감마 ').replace(/\\Delta\b|\\delta\b|Δ/g, ' 델타 ').replace(/\\lambda\b|λ/g, ' 람다 ')
+       .replace(/\\therefore\b|∴/g, ' 따라서 ').replace(/\\because\b|∵/g, ' 왜냐하면 ')
+       .replace(/\\in\b|∈/g, ' 에 속하는 ').replace(/\\subset\b|⊂/g, ' 부분집합 ')
+       .replace(/\\ge\b|\\geq\b|≥/g, ' 이상 ').replace(/\\le\b|\\leq\b|≤/g, ' 이하 ')
+       .replace(/\\ne\b|\\neq\b|≠/g, ' 같지 않다 ').replace(/\\approx\b|≈/g, ' 약 ')
+       .replace(/\\pm\b|±/g, ' 플러스 마이너스 ').replace(/\\times\b|×/g, ' 곱하기 ')
+       .replace(/\\div\b|÷/g, ' 나누기 ').replace(/\\cdot\b|·/g, ' 곱하기 ')
+       .replace(/\\iff\b|⇔/g, ' 필요충분조건 ').replace(/\\implies\b|⇒/g, ' 이면 ')
+       .replace(/\\to\b|\\rightarrow\b|→/g, ' 에서 ');
+  s = s.replace(/\|([^|]+)\|/g, ' 절댓값 $1 ');
+  s = s.replace(/([A-Za-z0-9가-힣\)\}])\s*-\s*/g, '$1 빼기 ').replace(/(^|[(,=<>+\s])\s*-\s*/g, '$1 마이너스 ');
+  s = s.replace(/=/g, ' 는 ').replace(/\+/g, ' 더하기 ').replace(/\//g, ' 나누기 ')
+       .replace(/>/g, ' 크다 ').replace(/</g, ' 작다 ')
+       .replace(/,/g, ' 콤마 ').replace(/²/g, ' 제곱 ').replace(/³/g, ' 세제곱 ').replace(/√/g, ' 루트 ');
+  s = s.replace(/(\d)([a-zA-Z])\b/g, '$1 $2').replace(/\b([xyz])([xyz])\b/g, '$1 $2');
+  s = s.replace(/\b([a-zA-Z])\b/g, (_, ch) => VAR_KO[ch] || ch);
+  return s.replace(/[\\{}()[\]$]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function mathToKoreanSpeech(text) {
+  let s = String(text || '').trim();
+  if (!s) return '';
+  s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => ` ${mathExprToKorean(m)} `)
+       .replace(/\$([^$\n]+?)\$/g, (_, m) => ` ${mathExprToKorean(m)} `)
+       .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => ` ${mathExprToKorean(m)} `)
+       .replace(/\\\((.+?)\\\)/g, (_, m) => ` ${mathExprToKorean(m)} `);
+  s = s.replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/√/g, '루트 ')
+       .replace(/≥/g, ' 이상 ').replace(/≤/g, ' 이하 ').replace(/≠/g, ' 같지 않다 ')
+       .replace(/±/g, ' 플러스 마이너스 ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
+       .replace(/π/g, '파이').replace(/∴/g, '따라서 ').replace(/→/g, '에서 ');
+  return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 // ── AI 목소리 (Supertonic 무료 로컬 + Gemini AI + 브라우저 예비)
 async function fetchTtsBlobUrl(text, voice = prefs.voice) {
-  const clean = String(text || '').trim();
+  const clean = mathToKoreanSpeech(text);
   const v = voice || 'supertonic:F1';
   if (!clean || v.startsWith('browser:')) return '';
   const key = `${v}::${clean}`;
@@ -1767,9 +1866,9 @@ function prefetchTts(text, voice = prefs.voice) {
 }
 
 function speakBrowser(text) {
-  const cleanSpeak = fallbackPrettyMath(text).replace(/[$\\{}]/g, ' ');
+  const cleanSpeak = mathToKoreanSpeech(text);
   const u = new SpeechSynthesisUtterance(cleanSpeak);
-  u.lang = /[가-힣]/.test(text) ? 'ko-KR' : 'en-US';
+  u.lang = /[가-힣]/.test(cleanSpeak) ? 'ko-KR' : 'en-US';
   const vs = speechSynthesis.getVoices();
   const rawName = (prefs.voice || '').replace(/^browser:/, '');
   u.voice = (u.lang === 'ko-KR' && vs.find(v => v.name === rawName)) || vs.find(v => v.lang.startsWith(u.lang.slice(0, 2))) || null;
