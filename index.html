@@ -844,21 +844,28 @@ if (!prefs.voice) prefs.voice = 'supertonic:F1';
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 const setPref = (k, v) => { prefs[k] = v; localStorage.prefs = JSON.stringify(prefs); };
 // lesson.history는 Gemini contents 형식 그대로 서버에 보낸다. marks[i]는 i번째 기록(학생 말) 직전의 칠판 (수정·다시 생성 때 되돌린다)
-let lesson, cur = [], gen = 0, live = [], busy = false, tutorEl = null, files = [], menuFor = null, menuTitleEl = null;
+let lesson, cur = [], curModel = '', gen = 0, live = [], busy = false, tutorEl = null, files = [], menuFor = null, menuTitleEl = null;
 let curAudio = null, paneMode = 'board', penBarOpen = false, activeTool = 'fountain', wbCtrl = null, boardInkEngine = null;
 let bookDirty = false, wbSaveT = 0;   // 교재 파일을 새로 열었으면 다음 저장 때 파일도 같이 저장
 let wbPending = null, wbBusy = false; // 교재를 아직 못 펼친 수업 · 펼치는 중 (그동안 저장해도 교재 기록을 지우지 않게)
 let replayState = null;               // 현재 다시 재생 중인 답 ({ btn, box, restoreBoard })
 const ttsBlobCache = new Map();
 const ttsInflight = new Map();
-const blank = () => ({ id: String(Date.now()), title: '새 수업', history: [], plan: '', planAsked: false, marks: {}, inkStrokes: [] });
+const blank = () => ({ id: String(Date.now()), title: '새 수업', history: [], plan: '', planAsked: false, marks: {}, models: {}, inkStrokes: [] });
 const snapshot = () => ({ main: $('#main').innerHTML, side: $('#side').innerHTML, ann: $('#ann').innerHTML });
 
 function add(role, parts) {
   const last = lesson.history.at(-1);
   last?.role === role ? last.parts.push(...parts) : lesson.history.push({ role, parts });
 }
-function flush() { if (cur.length) add('model', [{ text: cur.join('\n') }]); cur = []; }
+function flush() {
+  if (cur.length) {
+    add('model', [{ text: cur.join('\n') }]);
+    if (curModel) (lesson.models ??= {})[lesson.history.length - 1] = curModel;
+  }
+  cur = [];
+  curModel = '';
+}
 function stopAudioOnly() {
   if (curAudio) { try { curAudio.pause(); curAudio.src = ''; } catch {} curAudio = null; }
   speechSynthesis.cancel();
@@ -1358,21 +1365,30 @@ function show(l, forceWb = false) {
   const switching = lesson !== l;   // 다른 수업으로 바뀔 때만 교재를 갈아 끼운다 (수정·다시 설명은 같은 수업)
   lesson = l;
   l.marks ??= {};
+  l.models ??= {};
   if (switching && wbCtrl) {
     bookDirty = false;
     if (!wbBusy) wbCtrl.reset();
     wbPending = l.wb ? l : null;
     setPaneMode((forceWb || l.pane === 'wb') && l.wb ? 'wb' : 'board');   // 교재 탭이 보일 때 펼친다 (여백 크기를 재야 해서)
   }
-  cur = []; tutorEl = null;
+  cur = []; curModel = ''; tutorEl = null;
   $('#main').innerHTML = l.board?.main ?? '';
   $('#side').innerHTML = l.board?.side ?? '';
   $('#ann').innerHTML = l.board?.ann ?? '';
   $('#log').replaceChildren($('#hello'), $('#down'));
   l.history.forEach((m, i) => {
     if (m.role === 'user') { if (shown(m.parts)) userMsg(m.parts, i); }
-    else for (const line of m.parts.map(p => p.text).join('\n').split('\n')) {
-      try { const c = JSON.parse(line); if (c.cmd === 'speak') tutorLine(c.text); else if (c.cmd === 'note') tutorNote(c.text); } catch {}
+    else {
+      let showed = false;
+      for (const line of m.parts.map(p => p.text).join('\n').split('\n')) {
+        try {
+          const c = JSON.parse(line);
+          if (c.cmd === 'speak') { tutorLine(c.text); showed = true; }
+          else if (c.cmd === 'note') { tutorNote(c.text); showed = true; }
+        } catch {}
+      }
+      if (showed && l.models?.[i]) setModel(l.models[i]);
     }
   });
   $('#log .now')?.classList.remove('now');
@@ -1548,6 +1564,7 @@ function rewind(i, parts) {
   l.board = l.marks[i] ?? { main: '', side: '', ann: '' };
   l.history.length = i;
   for (const k in l.marks) if (+k >= i) delete l.marks[k];
+  for (const k in l.models ?? {}) if (+k >= i) delete l.models[k];
   for (const k in l.wbAt ?? {}) if (+k >= i) delete l.wbAt[k];
   if (!i) { l.plan = ''; l.planAsked = false; }
   if (wb) wbCtrl?.dropTurnsFrom(i);
@@ -1669,7 +1686,7 @@ async function run(parts) {
       const cmdsList = done.cmds;
       for await (const c of drain(done)) {
         if (my !== gen) return;
-        setModel(done.model);
+        if (done.model) { curModel = done.model; setModel(done.model); }
         cur.push(JSON.stringify(c));
         if (c.cmd === 'speak') {
           await speaking;
@@ -1684,6 +1701,7 @@ async function run(parts) {
       await speaking;
       const next = await nextP;
       if (my !== gen) return;
+      if (done.model) { curModel = done.model; setModel(done.model); }
       flush(); save();
       if (done.error) return fail(done.error.message);
       if (!next) return;                       // 학생 차례(await)이거나 자동 진행 상한
@@ -2368,8 +2386,10 @@ async function askWorkbook(q) {
     const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, signal: ac.signal, turn: i });
     if (my !== gen) return;
     const spoken = data.spoken_narration || data.title || '여백에 필기를 남겼어요.';
+    const usedModel = data.meta?.model || prefs.model || 'gemini-3.8-flash';
     tutorLine(spoken);
-    setModel(data.meta?.model || '');
+    curModel = usedModel;
+    setModel(usedModel);
     cur.push(JSON.stringify({ cmd: 'speak', text: spoken }));
     if (data.solution) { tutorNote(data.solution); cur.push(JSON.stringify({ cmd: 'note', text: data.solution })); }
     flush(); save();

@@ -704,7 +704,7 @@ http.createServer(async (req, res) => {
       const r = await callGemini({ system, contents, thinking: level, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r);
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
-      res.write(JSON.stringify({ cmd: 'meta', model: r.model }) + '\n');
+      res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
       const info = {};
       let n = 0, first = '-';
       for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
@@ -801,7 +801,7 @@ http.createServer(async (req, res) => {
         parsed = JSON.parse(m[0]);
       }
       const out = await sanitizeWorkbookResult(parsed, mode);
-      out.meta = { model: r.model };
+      out.meta = { model: r.model || jsonRes.modelVersion || model || MODEL };
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify(out));
     }
