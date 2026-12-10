@@ -236,6 +236,13 @@
   .psize[data-sz=s] span { width: 4px; height: 4px; }
   .psize[data-sz=m] span { width: 7px; height: 7px; }
   .psize[data-sz=l] span { width: 11px; height: 11px; }
+  .pm-size-row { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 12px; background: var(--bubble); min-height: 36px; }
+  .psize-preview { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fffcf4; border: 1px solid #00000022; overflow: hidden; }
+  #penSizeDot { display: block; border-radius: 50%; transition: width .08s, height .08s, background .12s; }
+  .psize-step { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 15px; font-weight: 600; color: var(--text); flex: none; }
+  .psize-step:hover { background: var(--hover); }
+  .psize-slider { flex: 1; min-width: 80px; margin: 0; accent-color: var(--accent); cursor: pointer; height: 22px; }
+  .psize-val { min-width: 34px; text-align: right; font-size: 12px; font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; user-select: none; }
   .pen-act { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--text); flex: none; }
   .pen-act:hover:not(:disabled) { background: var(--hover); }
   .pen-act .ic { width: 19px; height: 19px; }
@@ -598,6 +605,13 @@
                 <button type="button" class="psize on" data-sz="m" title="보통"><span></span></button>
                 <button type="button" class="psize" data-sz="l" title="굵게"><span></span></button>
               </div>
+            </div>
+            <div class="pm-size-row" aria-label="굵기 미세 조절">
+              <span class="psize-preview" title="현재 굵기 미리보기"><span id="penSizeDot"></span></span>
+              <button type="button" class="psize-step" id="penSizeMinus" title="조금 가늘게" aria-label="조금 가늘게">−</button>
+              <input type="range" id="penSizeRange" class="psize-slider" min="0.5" max="12" step="0.1" value="3.2" aria-label="펜 굵기 조절" />
+              <button type="button" class="psize-step" id="penSizePlus" title="조금 굵게" aria-label="조금 굵게">+</button>
+              <span id="penSizeVal" class="psize-val">3.2</span>
             </div>
           </div>
           <div class="pm-list pm-grid">
@@ -2168,9 +2182,60 @@ function renderPenColors() {
     b.onclick = () => {
       boardInkEngine?.setColor(c.hex); wbCtrl?.inkEngine?.setColor(c.hex);
       renderPenColors();
+      syncPenSizeUi();
     };
     return b;
   }));
+}
+function getToolSpec(tool = activeTool) {
+  const specs = window.StudyInk?.TOOL_WIDTH_SPEC;
+  return specs?.[tool] || specs?.fountain || { min: 0.5, max: 12, step: 0.1, nudge: 0.2, def: 3.2, presets: { s: 1.4, m: 3.2, l: 5.8 } };
+}
+function applyPenWidth(val, persist = true) {
+  const tool = activeTool || 'fountain';
+  const bW = boardInkEngine?.setWidth?.(val, tool);
+  const wW = wbCtrl?.inkEngine?.setWidth?.(val, tool);
+  const next = bW ?? wW ?? Number(val) ?? getToolSpec(tool).def;
+  if (persist) {
+    const map = { ...(prefs.penWidths || {}), [tool]: next };
+    setPref('penWidths', map);
+  }
+  syncPenSizeUi();
+  return next;
+}
+function syncPenSizeUi() {
+  const range = $('#penSizeRange'), valEl = $('#penSizeVal'), dot = $('#penSizeDot');
+  if (!range || !valEl || !dot) return;
+  const tool = activeTool || 'fountain';
+  const spec = getToolSpec(tool);
+  const cur = getActiveInkEngine()?.getWidth?.(tool) ?? prefs.penWidths?.[tool] ?? spec.def;
+  range.min = String(spec.min);
+  range.max = String(spec.max);
+  range.step = String(spec.step);
+  range.value = String(cur);
+  valEl.textContent = spec.step < 1 ? Number(cur).toFixed(1) : String(Math.round(cur));
+
+  const isEraser = tool === 'stroke_eraser' || tool === 'area_eraser';
+  const isHl = tool === 'highlighter';
+  const px = isHl || isEraser
+    ? Math.max(5, Math.min(22, Math.round(5 + ((cur - spec.min) / Math.max(1, spec.max - spec.min)) * 17)))
+    : Math.max(2, Math.min(20, Math.round(cur * 1.65)));
+  dot.style.width = `${px}px`;
+  dot.style.height = `${px}px`;
+  if (isEraser) {
+    dot.style.background = 'transparent';
+    dot.style.border = '1.8px dashed var(--muted)';
+    dot.style.opacity = '1';
+  } else {
+    dot.style.border = '0';
+    dot.style.background = getActiveInkEngine()?.getActiveColor?.() || '#1e293b';
+    dot.style.opacity = isHl ? '0.6' : '1';
+  }
+  const tol = spec.step < 1 ? 0.06 : 0.6;
+  $$('.psize').forEach(b => {
+    const pv = spec.presets?.[b.dataset.sz];
+    b.classList.toggle('on', pv != null && Math.abs(cur - pv) <= tol);
+  });
 }
 function syncInkUi() {
   const eng = getActiveInkEngine();
@@ -2189,6 +2254,7 @@ function applyPenTool(tool) {
   wbCtrl?.setTool(activeTool);
   $$('.ptool').forEach(b => b.classList.toggle('on', b.dataset.ptool === activeTool));
   if ((prev === 'highlighter') !== (activeTool === 'highlighter')) renderPenColors();
+  syncPenSizeUi();
   syncInkUi();
 }
 function setPaneMode(mode) {
@@ -2355,9 +2421,21 @@ $('#checkInkBtn').onclick = checkBoardOrWbInk;
 $$('.ptool').forEach(b => { b.onclick = () => applyPenTool(b.dataset.ptool); });
 $$('.psize').forEach(b => {
   b.onclick = () => {
-    $$('.psize').forEach(x => x.classList.toggle('on', x === b));
-    boardInkEngine?.setSizePreset(b.dataset.sz); wbCtrl?.inkEngine?.setSizePreset(b.dataset.sz);
+    const spec = getToolSpec(activeTool);
+    const v = spec.presets?.[b.dataset.sz];
+    if (v != null) applyPenWidth(v, true);
   };
+});
+$('#penSizeRange')?.addEventListener('input', e => applyPenWidth(e.target.value, true));
+$('#penSizeMinus')?.addEventListener('click', () => {
+  const spec = getToolSpec(activeTool);
+  const cur = getActiveInkEngine()?.getWidth?.(activeTool) ?? spec.def;
+  applyPenWidth(cur - spec.nudge, true);
+});
+$('#penSizePlus')?.addEventListener('click', () => {
+  const spec = getToolSpec(activeTool);
+  const cur = getActiveInkEngine()?.getWidth?.(activeTool) ?? spec.def;
+  applyPenWidth(cur + spec.nudge, true);
 });
 $('#penUndo').onclick = () => { getActiveInkEngine()?.undo(); syncInkUi(); };
 $('#penRedo').onclick = () => { getActiveInkEngine()?.redo(); syncInkUi(); };
@@ -2674,7 +2752,12 @@ applyTheme();
 setTeachMode(prefs.teachMode, false);
 syncMute();
 loadApiVoices();
+if (prefs.penWidths) {
+  boardInkEngine?.setAllWidths?.(prefs.penWidths);
+  wbCtrl?.inkEngine?.setAllWidths?.(prefs.penWidths);
+}
 renderPenColors();
+syncPenSizeUi();
 show(blank());
 initAuth();
 syncInkUi();

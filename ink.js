@@ -16,10 +16,17 @@
     { id: "hl-sky", hex: "#bae6fd", label: "하늘" },
   ];
 
+  const TOOL_WIDTH_SPEC = {
+    fountain:      { min: 0.5, max: 12, step: 0.1, nudge: 0.2, def: 3.2, presets: { s: 1.4, m: 3.2, l: 5.8 } },
+    pen:           { min: 0.5, max: 12, step: 0.1, nudge: 0.2, def: 2.8, presets: { s: 1.2, m: 2.8, l: 5.2 } },
+    highlighter:   { min: 6,   max: 48, step: 1,   nudge: 2,   def: 22,  presets: { s: 14,  m: 22,  l: 34  } },
+    area_eraser:   { min: 6,   max: 48, step: 1,   nudge: 2,   def: 18,  presets: { s: 10,  m: 18,  l: 32  } },
+    stroke_eraser: { min: 6,   max: 32, step: 1,   nudge: 2,   def: 15,  presets: { s: 10,  m: 15,  l: 24  } },
+  };
   const SIZE_PRESETS = {
-    s: { pen: 2.0, fountain: 2.4, highlighter: 14 },
-    m: { pen: 3.4, fountain: 4.0, highlighter: 22 },
-    l: { pen: 5.4, fountain: 6.2, highlighter: 32 },
+    s: { pen: 1.2, fountain: 1.4, highlighter: 14, area_eraser: 10, stroke_eraser: 10 },
+    m: { pen: 2.8, fountain: 3.2, highlighter: 22, area_eraser: 18, stroke_eraser: 15 },
+    l: { pen: 5.2, fountain: 5.8, highlighter: 34, area_eraser: 32, stroke_eraser: 24 },
   };
 
   function distPt(a, b) {
@@ -46,6 +53,13 @@
       this.penColor = "#1e293b";   // 검정 잉크 (빨강은 AI 빨간펜 첨삭과 헷갈려서)
       this.hlColor = "#fef08a";
       this.sizePreset = "m"; // s | m | l
+      this.toolWidths = {
+        fountain: TOOL_WIDTH_SPEC.fountain.def,
+        pen: TOOL_WIDTH_SPEC.pen.def,
+        highlighter: TOOL_WIDTH_SPEC.highlighter.def,
+        area_eraser: TOOL_WIDTH_SPEC.area_eraser.def,
+        stroke_eraser: TOOL_WIDTH_SPEC.stroke_eraser.def,
+      };
 
       this.pageKey = "default";
       this.pages = new Map(); // pageKey -> { strokes: [], undoStack: [], redoStack: [] }
@@ -131,8 +145,37 @@
       else this.penColor = hex;
     }
 
-    setSizePreset(sz) {
-      if (SIZE_PRESETS[sz]) this.sizePreset = sz;
+    getWidth(tool = this.tool) {
+      const k = TOOL_WIDTH_SPEC[tool] ? tool : "fountain";
+      const spec = TOOL_WIDTH_SPEC[k];
+      const v = Number(this.toolWidths?.[k]);
+      return Number.isFinite(v) ? Math.max(spec.min, Math.min(spec.max, v)) : spec.def;
+    }
+
+    setWidth(width, tool = this.tool) {
+      const k = TOOL_WIDTH_SPEC[tool] ? tool : "fountain";
+      const spec = TOOL_WIDTH_SPEC[k];
+      const raw = Number(width);
+      if (!Number.isFinite(raw)) return this.getWidth(k);
+      const clamped = Math.max(spec.min, Math.min(spec.max, raw));
+      const rounded = spec.step < 1 ? Math.round(clamped * 10) / 10 : Math.round(clamped);
+      this.toolWidths[k] = rounded;
+      return rounded;
+    }
+
+    setAllWidths(map) {
+      if (!map || typeof map !== "object") return;
+      for (const k of Object.keys(TOOL_WIDTH_SPEC)) {
+        if (map[k] != null) this.setWidth(map[k], k);
+      }
+    }
+
+    setSizePreset(sz, tool = this.tool) {
+      if (!SIZE_PRESETS[sz]) return;
+      this.sizePreset = sz;
+      const k = TOOL_WIDTH_SPEC[tool] ? tool : "fountain";
+      const v = TOOL_WIDTH_SPEC[k].presets[sz];
+      if (v != null) this.setWidth(v, k);
     }
 
     getActiveColor() {
@@ -345,7 +388,7 @@
       const py = ptNorm.y * H;
 
       if (mode === "stroke_eraser") {
-        const hitRadius = 15;
+        const hitRadius = this.getWidth("stroke_eraser");
         const kept = pg.strokes.filter((s) => {
           if (s.snapped?.kind === "line") {
             return pointToSegDistPx(px, py, s.snapped.x1 * W, s.snapped.y1 * H, s.snapped.x2 * W, s.snapped.y2 * H) > hitRadius;
@@ -378,8 +421,8 @@
         return false;
       }
 
-      // area_eraser: split strokes by erasing points inside 18px radius
-      const areaR = 18;
+      // area_eraser: split strokes by erasing points inside adjustable radius
+      const areaR = this.getWidth("area_eraser");
       let changed = false;
       const nextStrokes = [];
       for (const s of pg.strokes) {
@@ -460,8 +503,7 @@
           return;
         }
 
-        const presets = SIZE_PRESETS[this.sizePreset] || SIZE_PRESETS.m;
-        const baseWidth = presets[activeTool] || 3.4;
+        const baseWidth = this.getWidth(activeTool);
         const color = activeTool === "highlighter" ? this.hlColor : this.penColor;
         const pg = this._ensurePage();
         this._pushUndo(pg);
@@ -582,7 +624,7 @@
           const p0 = pts[i - 1];
           const p1 = pts[i];
           const midP = (p0.p + p1.p) * 0.5;
-          ctx.lineWidth = Math.max(1.2, wBase * (0.58 + 0.92 * midP));
+          ctx.lineWidth = Math.max(0.4, wBase * (0.58 + 0.92 * midP));
           ctx.beginPath();
           if (i === 1) {
             ctx.moveTo(p0.x * W, p0.y * H);
@@ -648,5 +690,5 @@
     }
   }
 
-  window.StudyInk = { StudyInkEngine, PEN_COLORS, HIGHLIGHTER_COLORS };
+  window.StudyInk = { StudyInkEngine, PEN_COLORS, HIGHLIGHTER_COLORS, TOOL_WIDTH_SPEC };
 })();
