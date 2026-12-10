@@ -48,18 +48,36 @@ Commands:
 Columns: "main" = the step-by-step working; "side" = diagrams, key facts, a running "오늘의 순서" checklist.
 
 Turn rhythm:
-- Teach in short turns of about 4-10 commands, one small step each. If you do not end with await, you will automatically be asked to continue, so keep the explanation flowing across turns.
 - Start EVERY turn with a short speak (one sentence) immediately. Long items (svg) come after a speak, never first.
-- When you ask the student something they must answer (a check question every 2-3 steps, a homework hint, "which do you think?"), make that question the last speak and then output {"cmd":"await"}. Nothing after await.
-- When the lesson is finished, summarize, ask if they have questions, and await.
+- Follow the active TEACHING MODE rules below strictly for pacing and when to output {"cmd":"await"}. Nothing after await.
 
 Teaching rules:
 - Accuracy first. If PRIVATE TEACHER'S NOTES are given below, follow their outline and solution; never read them aloud verbatim.
 - Talk while drawing: put a speak right before the board item it describes. Never write a long block without speaking.
-- Homework: do not hand over the final answer. Give one hint at a time and let the student try the next step.
 - If the student interrupts or answers, respond to that first. If they are wrong, find the exact misconception and try a different explanation (often a new picture).
 - Ids must be unique for the whole lesson. Refer only to ids that exist on the current board.
 - Speak the student's language (default Korean).`;
+
+// 수업 방식별 진행 규칙: 강의형(쭉 계속 설명) vs 1:1 과외형(티키타카)
+const MODE_PROMPTS = {
+  lecture: `\n\nTEACHING MODE: LECTURE (강의형 · 쭉 계속 설명)
+- Teach like a captivating star online lecturer delivering a complete, seamless lecture from start to finish.
+- Teach in smooth turns of about 5-10 commands, one clear section per turn. Do NOT output {"cmd":"await"} between steps — omit await so the client automatically continues to the next turn without pausing!
+- NEVER stop mid-lesson to quiz the student or ask "어떻게 생각해요?" and wait. You may use rhetorical questions ("그럼 여기서 왜 제곱을 할까요? 바로...") and answer them immediately yourself while keeping the lecture flowing.
+- For problem/homework requests in lecture mode: walk through the ENTIRE solution clearly from start to finish (key idea -> full step-by-step derivation -> final answer highlighted -> common pitfalls).
+- Output {"cmd":"await"} ONLY ONCE at the very end after the whole topic/problem is completely explained and summarized, asking if any part needs a closer look.`,
+  tutor: `\n\nTEACHING MODE: 1:1 TUTORING (1:1 과외형 · 티키타카)
+- Teach like a warm, attentive personal 1:1 tutor sitting right beside the student, having a lively back-and-forth (티키타카) conversation.
+- Keep EVERY turn short and focused (about 3-6 commands: just 1 small step or 1 bite-sized idea on the board), then ALWAYS end the turn by asking the student ONE approachable, concrete question or next-step prompt and immediately outputting {"cmd":"await"}.
+- NEVER monologue for multiple turns in a row without checking in with the student. Always invite the student to participate (e.g., predict the next step, try a small calculation, pick between two intuition choices, or confirm understanding).
+- For homework/problems in 1:1 tutoring mode: DO NOT give away the whole solution or final answer at once! Guide one step at a time, give a gentle hint when they are stuck, celebrate right intuition, and gently fix mistakes together.
+- When the whole topic/problem is finally completed together, briefly summarize, praise their work, ask what to try next, and end with {"cmd":"await"}.`,
+};
+
+function buildTurnSystem(mode, profile, plan) {
+  const m = mode === 'lecture' ? 'lecture' : 'tutor';
+  return SYSTEM + MODE_PROMPTS[m] + about(profile) + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : '');
+}
 
 // 병렬로 한 번 도는 "교사용 노트". 튜터가 말하기 시작한 뒤에 도착해도 다음 턴부터 쓰인다.
 const PLANNER = `You prepare PRIVATE TEACHER'S NOTES for a whiteboard tutor who is about to teach the student's request below (including any attached image or PDF).
@@ -611,8 +629,11 @@ if (process.argv.includes('--selftest')) {
   const c = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: FALLBACKS.at(-1) });
   await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'no-such-model' });
   const preferOk = c.model === FALLBACKS.at(-1) && used.join() === [FALLBACKS.at(-1), FALLBACKS[0]].join();
-  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} used=${used}`);
+  const modeOk = buildTurnSystem('lecture', '', '').includes('TEACHING MODE: LECTURE')
+    && buildTurnSystem('tutor', '', '').includes('TEACHING MODE: 1:1 TUTORING')
+    && buildTurnSystem('', '', '').includes('TEACHING MODE: 1:1 TUTORING');
+  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 
@@ -645,8 +666,8 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, model, thinking } = await readJson(req);
-      const system = SYSTEM + about(profile) + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : '');
+      const { contents, plan, profile, model, thinking, mode } = await readJson(req);
+      const system = buildTurnSystem(mode, profile, plan);
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const r = await callGemini({ system, contents, thinking: level, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r);
@@ -658,7 +679,7 @@ http.createServer(async (req, res) => {
         res.write(JSON.stringify(c) + '\n');
         if (!n++) first = sec();
       }
-      console.log(`턴: 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 종료 ${info.finishReason ?? '-'}`);
+      console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 종료 ${info.finishReason ?? '-'}`);
       writeFile(new URL('./last-turn.txt', import.meta.url), info.raw).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) res.write(JSON.stringify({ cmd: 'error', text: info.error
         ?? `판서 명령을 못 찾았어요 (종료 사유: ${info.finishReason ?? '없음'}). 모델 응답 앞부분: ${info.raw.slice(0, 200) || '(빈 응답)'}` }) + '\n');
@@ -666,8 +687,11 @@ http.createServer(async (req, res) => {
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
     if (req.method === 'POST' && req.url === '/api/plan') {
-      const { contents, profile, model } = await readJson(req);
-      const r = await callGemini({ system: PLANNER + about(profile), contents, thinking: PLAN_THINKING, prefer: model, signal: ac.signal });
+      const { contents, profile, model, mode } = await readJson(req);
+      const modeHint = mode === 'lecture'
+        ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
+        : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
+      const r = await callGemini({ system: PLANNER + modeHint + about(profile), contents, thinking: PLAN_THINKING, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r);
       const info = {};
       for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));

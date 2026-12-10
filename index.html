@@ -67,9 +67,11 @@
   #title { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 6px; border-radius: 6px; }
   body:not(.fresh) #title { cursor: pointer; }
   body:not(.fresh) #title:hover { background: var(--hover); }
-  #navBtn, #boardBtn { display: none; }
+  #navBtn, #boardBtn, #headModeBtn { display: none; }
   body.nav-off #navBtn { display: inline-grid; }
   body.board-off:not(.fresh) #boardBtn { display: inline-flex; }
+  body.board-off:not(.fresh):not(.wb-on) #headModeBtn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; color: var(--accent); background: var(--surface); font-weight: 600; white-space: nowrap; }
+  #headModeBtn:hover { background: var(--hover); }
   #boardBtn { align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--muted); }
   body.fresh #muteBtn { display: none; }
   #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 20px; }
@@ -116,6 +118,11 @@
   #hello .mark { font-size: 30px; color: var(--accent); }
   #hello h1 { margin: 0 0 6px; font: 400 34px/1.25 Georgia, "Batang", serif; }
   #hello p { margin: 0; color: var(--muted); }
+  #freshMode { display: none; justify-content: center; margin-top: 14px; }
+  body.fresh #freshMode { display: flex; }
+  .fresh-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bubble); border: 1px solid var(--line); gap: 3px; }
+  .fresh-seg .tmode-btn { padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); transition: background .15s, color .15s; }
+  .fresh-seg .tmode-btn.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px #00000018; }
   body.fresh #chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 16px auto; }
   #chips button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; }
   #chips button:hover { background: var(--hover); }
@@ -208,10 +215,12 @@
   .wb-grp { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   /* 교재 전용 버튼: 교재 화면에서 교재를 연 뒤에만 보인다 (칠판·교재 고르기 화면에선 숨김) */
   body:not(.wb-on) .wb-only, body:not(.wb-ready) .wb-only { display: none; }
+  /* 칠판 전용 수업 방식 버튼: 칠판 탭일 때만 보인다 */
+  body.wb-on .board-only { display: none; }
   .wb-end { margin-left: auto; }
   .wb-mode-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: #efe9d8; gap: 2px; }
-  .wmode-btn { padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #5b584f; }
-  .wmode-btn.active { background: #fff; color: #c96442; box-shadow: 0 1px 3px #00000014; }
+  .wmode-btn, .wb-mode-seg .tmode-btn { padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #5b584f; white-space: nowrap; }
+  .wmode-btn.active, .wb-mode-seg .tmode-btn.active { background: #fff; color: #c96442; box-shadow: 0 1px 3px #00000014; }
   .wb-launcher { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
   .wb-launcher.hidden, .wb-viewport.hidden, .hidden { display: none !important; }
   .wb-lhead { text-align: center; max-width: 520px; margin-bottom: 18px; }
@@ -341,6 +350,7 @@
       <span id="title" title="눌러서 이름 바꾸기">새 수업</span>
       <span class="grow"></span>
       <button class="icon" id="muteBtn" title="소리 끄기/켜기" aria-label="소리 끄기/켜기">🔊</button>
+      <button type="button" id="headModeBtn" title="클릭해서 수업 방식 전환 (강의형 ↔ 1:1 과외)">🎓 강의형</button>
       <button id="boardBtn" title="칠판 열기">▦ 칠판</button>
     </header>
     <div id="log">
@@ -348,6 +358,12 @@
         <div class="mark">✎</div>
         <h1>오늘은 뭘 배워볼까요?</h1>
         <p>질문을 쓰거나 문제 사진을 올리면, 칠판에 쓰고 그리면서 말로 설명해 줘요.</p>
+        <div id="freshMode">
+          <div class="fresh-seg" role="group" aria-label="수업 방식 선택">
+            <button type="button" class="tmode-btn" data-tmode="lecture" title="인강처럼 중간에 멈추지 않고 처음부터 끝까지 쭉 설명해 줘요">🎓 강의형 · 쭉 설명</button>
+            <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요">💬 1:1 과외 · 티키타카</button>
+          </div>
+        </div>
       </div>
       <button id="down" title="맨 아래로" aria-label="맨 아래로" hidden>↓</button>
     </div>
@@ -387,10 +403,14 @@
         <button type="button" class="pseg on" data-pane="board">✎ 칠판</button>
         <button type="button" class="pseg" data-pane="wb">📖 교재</button>
       </div>
+      <div class="wb-mode-seg board-only" role="group" aria-label="칠판 수업 방식">
+        <button type="button" class="tmode-btn" data-tmode="lecture" title="인강처럼 중간에 멈추지 않고 처음부터 끝까지 쭉 설명해 줘요">🎓 강의형</button>
+        <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요">💬 1:1 과외</button>
+      </div>
       <div class="wb-mode-seg wb-only" role="group" aria-label="교재 과외 방식">
-        <button type="button" class="wmode-btn active" data-wmode="explain" title="튜터가 여백에 풀이를 적어 줘요">📖 풀이</button>
+        <button type="button" class="wmode-btn active" data-wmode="explain" title="강의형: 튜터가 여백에 풀이를 처음부터 끝까지 쭉 적어 줘요">📖 풀이</button>
         <button type="button" class="wmode-btn" data-wmode="review" title="내가 펜으로 푼 풀이를 빨간펜으로 봐 줘요">📝 첨삭</button>
-        <button type="button" class="wmode-btn" data-wmode="tiki" title="한 단계씩 주고받으며 같이 풀어요">💬 티키타카</button>
+        <button type="button" class="wmode-btn" data-wmode="tiki" title="1:1 과외형: 한 단계씩 주고받으며 같이 풀어요">💬 티키타카</button>
       </div>
       <span id="wbPageCtrl" class="wb-grp wb-only hidden">
         <button type="button" class="pen-act" id="wbPrevPage" title="이전 페이지 (←)">‹</button>
@@ -569,8 +589,9 @@ const CONTINUE = '(계속 설명해 주세요)';
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-3.8-flash': '3.8 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', rate: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', ...savedPrefs };
+const prefs = { theme: 'system', rate: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', ...savedPrefs };
 if (!prefs.voice) prefs.voice = 'supertonic:F1';
+if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 const setPref = (k, v) => { prefs[k] = v; localStorage.prefs = JSON.stringify(prefs); };
 // lesson.history는 Gemini contents 형식 그대로 서버에 보낸다. marks[i]는 i번째 기록(학생 말) 직전의 칠판 (수정·다시 생성 때 되돌린다)
 let lesson, cur = [], gen = 0, live = [], busy = false, tutorEl = null, files = [], menuFor = null;
@@ -1026,7 +1047,7 @@ function startPlan() {
   const l = lesson;
   if (l.planAsked) return;
   l.planAsked = true;
-  fetch('/api/plan', { method: 'POST', body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model }) })
+  fetch('/api/plan', { method: 'POST', body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode }) })
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(t => { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); })
     .catch(e => { l.planAsked = false; console.warn('풀이 계획 실패, 다음 턴에 다시 시도', e); });
@@ -1037,7 +1058,7 @@ function request(contents) {
   const ac = new AbortController();
   live.push(ac);
   const t = { cmds: [], awaited: false, error: null, done: false, model: '', wake: () => {} };
-  const body = { contents, plan: lesson.plan, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking };
+  const body = { contents, plan: lesson.plan, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode };
   t.finished = (async () => {
     try {
       const r = await fetch('/api/turn', { method: 'POST', body: JSON.stringify(body), signal: ac.signal });
@@ -1090,10 +1111,11 @@ async function run(parts) {
   status('생각하는 중…');
   try {
     let t = request(l.history);
+    const autoLimit = prefs.teachMode === 'lecture' ? 10 : 2;
     for (let streak = 0; ; streak++) {
       const done = t;
       const nextP = done.finished.then(() =>
-        my === gen && !done.awaited && !done.error && done.cmds.length && streak < MAX_AUTO
+        my === gen && !done.awaited && !done.error && done.cmds.length && streak < autoLimit
           ? request([...l.history,
               { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },
               { role: 'user', parts: [{ text: CONTINUE }] }])
@@ -1496,6 +1518,16 @@ async function restoreWb() {
   updateComposerHint(); syncInkUi();
   restoreWb();
 }
+function setTeachMode(mode, syncWb = false) {
+  const next = mode === 'tutor' ? 'tutor' : 'lecture';
+  setPref('teachMode', next);
+  $$('.tmode-btn[data-tmode]').forEach(b => b.classList.toggle('active', b.dataset.tmode === next));
+  if ($('#headModeBtn')) $('#headModeBtn').textContent = next === 'tutor' ? '💬 1:1 과외' : '🎓 강의형';
+  if (syncWb && wbCtrl && wbCtrl.studyMode !== 'review') {
+    wbCtrl.setStudyMode(next === 'tutor' ? 'tiki' : 'explain');
+  }
+  updateComposerHint();
+}
 function updateComposerHint() {
   if (paneMode === 'wb' && wbCtrl?.hasSource()) {
     const m = wbCtrl.studyMode;
@@ -1504,13 +1536,18 @@ function updateComposerHint() {
       : m === 'tiki'
         ? "티키타카 중 · 선생님 질문에 답하거나 '힌트 줘!'라고 적어보세요"
         : '교재 문제에서 모르는 부분을 물어보세요 (작은 여백에 바로 필기해 드려요)';
+  } else if (prefs.teachMode === 'tutor') {
+    $('#msg').placeholder = '1:1 과외 중 · 질문하거나 선생님 물음에 답해 보세요 ("힌트 줘", "모르겠어"도 좋아요)';
   } else {
-    $('#msg').placeholder = '질문하거나 답하기 · 수업 중에도 언제든 끼어들 수 있어요';
+    $('#msg').placeholder = '강의형 · 궁금한 개념이나 문제를 적으면 처음부터 끝까지 쭉 설명해 줘요 (중간에 끼어들 수도 있어요)';
   }
 }
 function openWorkbook() {
   if (innerWidth < 1400) document.body.classList.add('nav-off');
   document.body.classList.remove('fresh', 'board-off');
+  if (wbCtrl && !wbCtrl.hasSource()) {
+    wbCtrl.setStudyMode(prefs.teachMode === 'tutor' ? 'tiki' : 'explain');
+  }
   setPaneMode('wb');
   closeNav();
 }
@@ -1868,7 +1905,10 @@ async function initAuth() {
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
 }
 
+$$('.tmode-btn[data-tmode]').forEach(b => { b.onclick = () => setTeachMode(b.dataset.tmode, false); });
+if ($('#headModeBtn')) $('#headModeBtn').onclick = () => setTeachMode(prefs.teachMode === 'tutor' ? 'lecture' : 'tutor', false);
 applyTheme();
+setTeachMode(prefs.teachMode, false);
 syncMute();
 loadApiVoices();
 renderPenColors();
