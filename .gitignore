@@ -1,0 +1,10 @@
+# 이 컴퓨터에만 있어야 하는 것 (GitHub·렌더에 올리지 않음)
+access-code.txt
+server.log
+last-turn.txt
+last-plan.txt
+data/
+.venv/
+__pycache__/
+*.pyc
+.env

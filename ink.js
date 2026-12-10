@@ -1,0 +1,618 @@
+// Samsung Notes / GoodNotes-Grade Vector Ink Engine for Study Overlay Mode
+(function () {
+  const PEN_COLORS = [
+    { id: "ink", hex: "#1e293b", label: "검정" },
+    { id: "red", hex: "#dc2626", label: "빨강" },
+    { id: "blue", hex: "#2563eb", label: "파랑" },
+    { id: "green", hex: "#16a34a", label: "초록" },
+    { id: "purple", hex: "#7c3aed", label: "보라" },
+    { id: "orange", hex: "#ea580c", label: "주황" },
+  ];
+
+  const HIGHLIGHTER_COLORS = [
+    { id: "hl-yellow", hex: "#fef08a", label: "노랑" },
+    { id: "hl-mint", hex: "#a7f3d0", label: "민트" },
+    { id: "hl-pink", hex: "#fbcfe8", label: "핑크" },
+    { id: "hl-sky", hex: "#bae6fd", label: "하늘" },
+  ];
+
+  const SIZE_PRESETS = {
+    s: { pen: 2.0, fountain: 2.4, highlighter: 14 },
+    m: { pen: 3.4, fountain: 4.0, highlighter: 22 },
+    l: { pen: 5.4, fountain: 6.2, highlighter: 32 },
+  };
+
+  function distPt(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  function pointToSegDistPx(px, py, ax, ay, bx, by) {
+    const vx = bx - ax;
+    const vy = by - ay;
+    const lenSq = vx * vx + vy * vy;
+    if (lenSq < 1e-6) return Math.hypot(px - ax, py - ay);
+    const t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / lenSq));
+    return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
+  }
+
+  class StudyInkEngine {
+    constructor(canvasEl, opts = {}) {
+      this.canvas = canvasEl;
+      this.ctx = canvasEl ? canvasEl.getContext("2d") : null;
+      this.opts = opts;
+
+      this.tool = "view"; // view | fountain | pen | highlighter | stroke_eraser | area_eraser
+      this.lastDrawTool = "fountain";
+      this.penColor = "#1e293b";   // 검정 잉크 (빨강은 AI 빨간펜 첨삭과 헷갈려서)
+      this.hlColor = "#fef08a";
+      this.sizePreset = "m"; // s | m | l
+
+      this.pageKey = "default";
+      this.pages = new Map(); // pageKey -> { strokes: [], undoStack: [], redoStack: [] }
+
+      this.drawing = false;
+      this.activePointerId = null;
+      this.activePenPointerId = null;
+      this.lastPenUpTs = 0;
+      this.tempPenMode = false;
+      this.currentStroke = null;
+      this.lastErased = false;
+
+      // Hold-to-snap GoodNotes shape assist
+      this.snapTimer = null;
+      this.snapAnchorPt = null;
+      this.commitTimer = null;
+
+      if (this.canvas) this._bindEvents();
+    }
+
+    _ensurePage(key = this.pageKey) {
+      const k = String(key || "default");
+      if (!this.pages.has(k)) {
+        this.pages.set(k, { strokes: [], undoStack: [], redoStack: [] });
+      }
+      return this.pages.get(k);
+    }
+
+    _cloneStrokes(strokes) {
+      return strokes.map((s) => ({
+        tool: s.tool,
+        color: s.color,
+        baseWidth: s.baseWidth,
+        points: s.points.map((p) => ({ x: p.x, y: p.y, p: p.p })),
+        snapped: s.snapped ? { ...s.snapped } : null,
+      }));
+    }
+
+    // 캔버스 크기가 바뀔 때 글씨가 화면에서 제자리에 있도록 (좌표는 캔버스 크기 대비 비율로 저장돼 있다)
+    // sx = 옛 너비 / 새 너비, sy = 옛 높이 / 새 높이
+    rescale(sx, sy) {
+      if (sx === 1 && sy === 1) return;
+      this.cancelActiveStroke();
+      const fix = (list) => list.forEach((s) => {
+        s.points.forEach((p) => { p.x *= sx; p.y *= sy; });
+        const sn = s.snapped;
+        if (sn?.kind === "ellipse") { sn.cx *= sx; sn.cy *= sy; sn.rx *= sx; sn.ry *= sy; }
+        if (sn?.kind === "line") { sn.x1 *= sx; sn.x2 *= sx; sn.y1 *= sy; sn.y2 *= sy; }
+      });
+      for (const pg of this.pages.values()) {
+        fix(pg.strokes);
+        pg.undoStack.forEach(fix);
+        pg.redoStack.forEach(fix);
+      }
+    }
+
+    _pushUndo(pg) {
+      pg.undoStack.push(this._cloneStrokes(pg.strokes));
+      if (pg.undoStack.length > 40) pg.undoStack.shift();
+      pg.redoStack = [];
+    }
+
+    setPage(pageKey) {
+      this.cancelActiveStroke();
+      this.pageKey = String(pageKey || "default");
+      this._ensurePage(this.pageKey);
+      this.redraw();
+      this.opts.onInkChange?.();
+    }
+
+    setTool(tool) {
+      this.tool = tool || "view";
+      if (tool === "fountain" || tool === "pen" || tool === "highlighter") {
+        this.lastDrawTool = tool;
+      }
+      this.updateCursor();
+    }
+
+    setColor(hex) {
+      if (!hex) return;
+      if (this.tool === "highlighter") this.hlColor = hex;
+      else this.penColor = hex;
+    }
+
+    setSizePreset(sz) {
+      if (SIZE_PRESETS[sz]) this.sizePreset = sz;
+    }
+
+    getActiveColor() {
+      return this.tool === "highlighter" ? this.hlColor : this.penColor;
+    }
+
+    updateCursor(touchActionOverride = null) {
+      if (!this.canvas) return;
+      if (this.tool === "view") {
+        this.canvas.style.cursor = "default";
+        this.canvas.style.touchAction = touchActionOverride || "pan-x pan-y";
+      } else if (this.tool === "stroke_eraser" || this.tool === "area_eraser") {
+        this.canvas.style.cursor = "cell";
+        this.canvas.style.touchAction = "none";
+      } else {
+        this.canvas.style.cursor = "crosshair";
+        this.canvas.style.touchAction = "none";
+      }
+    }
+
+    hasInk(key = this.pageKey) {
+      const pg = this.pages.get(String(key || "default"));
+      return !!(pg && pg.strokes.length > 0);
+    }
+
+    canUndo() {
+      const pg = this._ensurePage();
+      return pg.undoStack.length > 0;
+    }
+
+    canRedo() {
+      const pg = this._ensurePage();
+      return pg.redoStack.length > 0;
+    }
+
+    undo() {
+      const pg = this._ensurePage();
+      if (!pg.undoStack.length) return false;
+      pg.redoStack.push(this._cloneStrokes(pg.strokes));
+      pg.strokes = pg.undoStack.pop();
+      this.redraw();
+      this.opts.onInkChange?.();
+      this._scheduleStrokeCommit();
+      return true;
+    }
+
+    redo() {
+      const pg = this._ensurePage();
+      if (!pg.redoStack.length) return false;
+      pg.undoStack.push(this._cloneStrokes(pg.strokes));
+      pg.strokes = pg.redoStack.pop();
+      this.redraw();
+      this.opts.onInkChange?.();
+      this._scheduleStrokeCommit();
+      return true;
+    }
+
+    clearPage(recordUndo = true) {
+      const pg = this._ensurePage();
+      if (!pg.strokes.length) return;
+      if (recordUndo) this._pushUndo(pg);
+      pg.strokes = [];
+      this.redraw();
+      this.opts.onInkChange?.();
+    }
+
+    resize(cssW, cssH) {
+      if (!this.canvas) return;
+      const w = Math.max(320, Math.round(cssW));
+      const h = Math.max(240, Math.round(cssH));
+      if (this.canvas.width !== w || this.canvas.height !== h) {
+        this.canvas.width = w;
+        this.canvas.height = h;
+      }
+      this.redraw();
+    }
+
+    cancelActiveStroke() {
+      this._clearSnapTimer();
+      this.drawing = false;
+      this.activePointerId = null;
+      this.activePenPointerId = null;
+      this.currentStroke = null;
+      this.tempPenMode = false;
+    }
+
+    _clearSnapTimer() {
+      if (this.snapTimer) {
+        clearTimeout(this.snapTimer);
+        this.snapTimer = null;
+      }
+      this.snapAnchorPt = null;
+    }
+
+    _scheduleStrokeCommit() {
+      if (!this.opts.onStrokeCommit) return;
+      if (this.commitTimer) clearTimeout(this.commitTimer);
+      this.commitTimer = setTimeout(() => {
+        this.commitTimer = null;
+        this.opts.onStrokeCommit?.();
+      }, 1100);
+    }
+
+    _normPoint(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+      const rawP = Number(e.pressure);
+      const p = e.pointerType === "pen" && rawP > 0 ? Math.max(0.15, Math.min(1.0, rawP)) : 0.52;
+      return { x: nx, y: ny, p, cx: e.clientX - rect.left, cy: e.clientY - rect.top };
+    }
+
+    _tryHoldShapeSnap() {
+      const st = this.currentStroke;
+      if (!st || st.snapped || st.points.length < 6) return;
+      const W = Math.max(1, this.canvas.width);
+      const H = Math.max(1, this.canvas.height);
+      const ptsPx = st.points.map((pt) => ({ x: pt.x * W, y: pt.y * H }));
+      let totalLen = 0;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i < ptsPx.length; i++) {
+        const pt = ptsPx[i];
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+        if (i > 0) totalLen += distPt(ptsPx[i - 1], pt);
+      }
+      if (totalLen < 38) return;
+
+      const first = ptsPx[0];
+      const last = ptsPx[ptsPx.length - 1];
+      const closeDist = distPt(first, last);
+      const bw = maxX - minX;
+      const bh = maxY - minY;
+      const ratio = bw / Math.max(1, bh);
+
+      // Snap closed roughly circular/oval strokes -> ellipse
+      if (closeDist < totalLen * 0.28 && bw >= 22 && bh >= 22 && ratio >= 0.45 && ratio <= 2.2) {
+        st.snapped = {
+          kind: "ellipse",
+          cx: ((minX + maxX) * 0.5) / W,
+          cy: ((minY + maxY) * 0.5) / H,
+          rx: (bw * 0.5) / W,
+          ry: (bh * 0.5) / H,
+        };
+        this.redraw();
+        return;
+      }
+
+      // Snap straightish open strokes -> straight line (with slight 0/90 deg axis assist)
+      let dx = last.x - first.x;
+      let dy = last.y - first.y;
+      if (Math.hypot(dx, dy) >= 34) {
+        if (Math.abs(dy) < Math.abs(dx) * 0.08) dy = 0;
+        else if (Math.abs(dx) < Math.abs(dy) * 0.08) dx = 0;
+        st.snapped = {
+          kind: "line",
+          x1: first.x / W,
+          y1: first.y / H,
+          x2: (first.x + dx) / W,
+          y2: (first.y + dy) / H,
+        };
+        this.redraw();
+      }
+    }
+
+    _eraseAtNorm(ptNorm, mode) {
+      const pg = this._ensurePage();
+      if (!pg.strokes.length) return false;
+      const W = Math.max(1, this.canvas.width);
+      const H = Math.max(1, this.canvas.height);
+      const px = ptNorm.x * W;
+      const py = ptNorm.y * H;
+
+      if (mode === "stroke_eraser") {
+        const hitRadius = 15;
+        const kept = pg.strokes.filter((s) => {
+          if (s.snapped?.kind === "line") {
+            return pointToSegDistPx(px, py, s.snapped.x1 * W, s.snapped.y1 * H, s.snapped.x2 * W, s.snapped.y2 * H) > hitRadius;
+          }
+          if (s.snapped?.kind === "ellipse") {
+            const dx = (px - s.snapped.cx * W) / Math.max(1, s.snapped.rx * W);
+            const dy = (py - s.snapped.cy * H) / Math.max(1, s.snapped.ry * H);
+            return Math.abs(Math.hypot(dx, dy) - 1) * Math.min(s.snapped.rx * W, s.snapped.ry * H) > hitRadius;
+          }
+          for (let i = 0; i < s.points.length; i++) {
+            const a = s.points[i];
+            if (i === 0) {
+              if (Math.hypot(px - a.x * W, py - a.y * H) <= hitRadius) return false;
+            } else {
+              const prev = s.points[i - 1];
+              if (pointToSegDistPx(px, py, prev.x * W, prev.y * H, a.x * W, a.y * H) <= hitRadius) return false;
+            }
+          }
+          return true;
+        });
+        if (kept.length !== pg.strokes.length) {
+          if (!this.lastErased) {
+            this._pushUndo(pg);
+            this.lastErased = true;
+          }
+          pg.strokes = kept;
+          this.redraw();
+          return true;
+        }
+        return false;
+      }
+
+      // area_eraser: split strokes by erasing points inside 18px radius
+      const areaR = 18;
+      let changed = false;
+      const nextStrokes = [];
+      for (const s of pg.strokes) {
+        if (s.snapped) {
+          // Convert snapped to sampled polyline only if hit
+          let hit = false;
+          if (s.snapped.kind === "line") {
+            hit = pointToSegDistPx(px, py, s.snapped.x1 * W, s.snapped.y1 * H, s.snapped.x2 * W, s.snapped.y2 * H) <= areaR;
+          } else if (s.snapped.kind === "ellipse") {
+            const dx = (px - s.snapped.cx * W) / Math.max(1, s.snapped.rx * W);
+            const dy = (py - s.snapped.cy * H) / Math.max(1, s.snapped.ry * H);
+            hit = Math.abs(Math.hypot(dx, dy) - 1) * Math.min(s.snapped.rx * W, s.snapped.ry * H) <= areaR;
+          }
+          if (!hit) nextStrokes.push(s);
+          else changed = true;
+          continue;
+        }
+        let chunk = [];
+        let splitHit = false;
+        for (const p of s.points) {
+          if (Math.hypot(px - p.x * W, py - p.y * H) <= areaR) {
+            splitHit = true;
+            if (chunk.length >= 2) {
+              nextStrokes.push({ ...s, points: chunk });
+            }
+            chunk = [];
+          } else {
+            chunk.push(p);
+          }
+        }
+        if (chunk.length >= 2 || (!splitHit && chunk.length === 1)) {
+          nextStrokes.push({ ...s, points: chunk });
+        }
+        if (splitHit) changed = true;
+      }
+
+      if (changed) {
+        if (!this.lastErased) {
+          this._pushUndo(pg);
+          this.lastErased = true;
+        }
+        pg.strokes = nextStrokes;
+        this.redraw();
+        return true;
+      }
+      return false;
+    }
+
+    _bindEvents() {
+      const sc = this.canvas;
+      sc.addEventListener("pointerdown", (e) => {
+        const isPen = e.pointerType === "pen";
+        const now = performance.now();
+
+        // Palm rejection: ignore finger touches during S-Pen draw or right after pen lift
+        if (e.pointerType === "touch") {
+          if (this.activePenPointerId !== null || now - this.lastPenUpTs < 450) {
+            return;
+          }
+        }
+        if (this.tool === "view" && !isPen) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+
+        e.preventDefault();
+        if (isPen) {
+          this.activePenPointerId = e.pointerId;
+          if (this.tool === "view") {
+            this.tempPenMode = true;
+            sc.style.touchAction = "none";
+          }
+        }
+        try { sc.setPointerCapture(e.pointerId); } catch (_) {}
+
+        this.drawing = true;
+        this.activePointerId = e.pointerId;
+        this.lastErased = false;
+        const activeTool = this.tool === "view" && isPen ? this.lastDrawTool : this.tool;
+        const pt = this._normPoint(e);
+
+        if (activeTool === "stroke_eraser" || activeTool === "area_eraser") {
+          this.currentStroke = null;
+          if (this._eraseAtNorm(pt, activeTool)) this.opts.onInkChange?.();
+          return;
+        }
+
+        const presets = SIZE_PRESETS[this.sizePreset] || SIZE_PRESETS.m;
+        const baseWidth = presets[activeTool] || 3.4;
+        const color = activeTool === "highlighter" ? this.hlColor : this.penColor;
+        const pg = this._ensurePage();
+        this._pushUndo(pg);
+
+        this.currentStroke = {
+          tool: activeTool,
+          color,
+          baseWidth,
+          points: [{ x: pt.x, y: pt.y, p: pt.p }],
+          snapped: null,
+        };
+        pg.strokes.push(this.currentStroke);
+        this.snapAnchorPt = { x: pt.cx, y: pt.cy };
+        this.redraw();
+        this.opts.onInkChange?.();
+      });
+
+      sc.addEventListener("pointermove", (e) => {
+        if (!this.drawing || e.pointerId !== this.activePointerId) return;
+        const activeTool = this.tool === "view" && e.pointerType === "pen" ? this.lastDrawTool : this.tool;
+        const pt = this._normPoint(e);
+
+        if (activeTool === "stroke_eraser" || activeTool === "area_eraser") {
+          if (this._eraseAtNorm(pt, activeTool)) this.opts.onInkChange?.();
+          return;
+        }
+        if (!this.currentStroke || this.currentStroke.snapped) return;
+
+        const pts = this.currentStroke.points;
+        const prev = pts[pts.length - 1];
+        const W = Math.max(1, sc.width);
+        const H = Math.max(1, sc.height);
+        if (Math.hypot((pt.x - prev.x) * W, (pt.y - prev.y) * H) >= 1.4) {
+          pts.push({ x: pt.x, y: pt.y, p: pt.p });
+          this.redraw();
+        }
+
+        // GoodNotes hold-to-snap: if nib pauses within 6px for 400ms, snap line or circle!
+        if (!this.snapAnchorPt || Math.hypot(pt.cx - this.snapAnchorPt.x, pt.cy - this.snapAnchorPt.y) > 6) {
+          this.snapAnchorPt = { x: pt.cx, y: pt.cy };
+          if (this.snapTimer) clearTimeout(this.snapTimer);
+          this.snapTimer = setTimeout(() => this._tryHoldShapeSnap(), 400);
+        }
+      });
+
+      const stop = (e) => {
+        if (e.pointerType === "pen") {
+          this.lastPenUpTs = performance.now();
+          if (this.activePenPointerId === e.pointerId) this.activePenPointerId = null;
+        }
+        if (!this.drawing || e.pointerId !== this.activePointerId) return;
+        this._clearSnapTimer();
+        this.drawing = false;
+        this.activePointerId = null;
+        if (this.currentStroke) {
+          // Ensure single-tap dot renders cleanly
+          if (this.currentStroke.points.length === 1) {
+            const p0 = this.currentStroke.points[0];
+            this.currentStroke.points.push({ x: Math.min(1, p0.x + 0.0012), y: p0.y, p: p0.p });
+          }
+          this.currentStroke = null;
+          this.redraw();
+          this.opts.onInkChange?.();
+          this._scheduleStrokeCommit();
+        } else if (this.lastErased) {
+          this.opts.onInkChange?.();
+          this._scheduleStrokeCommit();
+        }
+        if (this.tempPenMode) {
+          this.tempPenMode = false;
+          this.opts.onRequestTouchActionSync?.();
+        }
+      };
+
+      sc.addEventListener("pointerup", stop);
+      sc.addEventListener("pointercancel", stop);
+    }
+
+    _drawStroke(ctx, s, W, H, scaleRatio = 1) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      const isHl = s.tool === "highlighter";
+      ctx.strokeStyle = s.color;
+      ctx.globalAlpha = isHl ? 0.55 : 1.0;
+
+      const wBase = s.baseWidth * scaleRatio;
+
+      if (s.snapped?.kind === "line") {
+        ctx.lineWidth = wBase;
+        ctx.beginPath();
+        ctx.moveTo(s.snapped.x1 * W, s.snapped.y1 * H);
+        ctx.lineTo(s.snapped.x2 * W, s.snapped.y2 * H);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      if (s.snapped?.kind === "ellipse") {
+        ctx.lineWidth = wBase;
+        ctx.beginPath();
+        ctx.ellipse(s.snapped.cx * W, s.snapped.cy * H, Math.max(2, s.snapped.rx * W), Math.max(2, s.snapped.ry * H), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      const pts = s.points;
+      if (!pts || !pts.length) {
+        ctx.restore();
+        return;
+      }
+
+      if (s.tool === "fountain" && pts.length >= 2) {
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          const midP = (p0.p + p1.p) * 0.5;
+          ctx.lineWidth = Math.max(1.2, wBase * (0.58 + 0.92 * midP));
+          ctx.beginPath();
+          if (i === 1) {
+            ctx.moveTo(p0.x * W, p0.y * H);
+            ctx.lineTo(p1.x * W, p1.y * H);
+          } else {
+            const pm = pts[i - 2];
+            const mx1 = ((pm.x + p0.x) * 0.5) * W;
+            const my1 = ((pm.y + p0.y) * 0.5) * H;
+            const mx2 = ((p0.x + p1.x) * 0.5) * W;
+            const my2 = ((p0.y + p1.y) * 0.5) * H;
+            ctx.moveTo(mx1, my1);
+            ctx.quadraticCurveTo(p0.x * W, p0.y * H, mx2, my2);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+
+      ctx.lineWidth = wBase;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x * W, pts[0].y * H);
+      for (let i = 1; i < pts.length; i++) {
+        const p0 = pts[i - 1];
+        const p1 = pts[i];
+        const mx = ((p0.x + p1.x) * 0.5) * W;
+        const my = ((p0.y + p1.y) * 0.5) * H;
+        ctx.quadraticCurveTo(p0.x * W, p0.y * H, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x * W, last.y * H);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    redraw() {
+      if (!this.ctx || !this.canvas) return;
+      const W = this.canvas.width;
+      const H = this.canvas.height;
+      this.ctx.clearRect(0, 0, W, H);
+      const pg = this.pages.get(this.pageKey);
+      if (!pg || !pg.strokes.length) return;
+      for (const s of pg.strokes) {
+        this._drawStroke(this.ctx, s, W, H, 1);
+      }
+    }
+
+    renderOnto(targetCtx, outW, outH) {
+      const pg = this.pages.get(this.pageKey);
+      if (!pg || !pg.strokes.length || !targetCtx) return;
+      const ratio = outW / Math.max(1, this.canvas?.width || outW);
+      // Draw highlighters first in multiply blend so printed math remains razor-sharp
+      targetCtx.save();
+      targetCtx.globalCompositeOperation = "multiply";
+      for (const s of pg.strokes) {
+        if (s.tool === "highlighter") this._drawStroke(targetCtx, s, outW, outH, ratio);
+      }
+      targetCtx.restore();
+
+      for (const s of pg.strokes) {
+        if (s.tool !== "highlighter") this._drawStroke(targetCtx, s, outW, outH, ratio);
+      }
+    }
+  }
+
+  window.StudyInk = { StudyInkEngine, PEN_COLORS, HIGHLIGHTER_COLORS };
+})();

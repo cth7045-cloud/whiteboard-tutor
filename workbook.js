@@ -1,0 +1,2347 @@
+// Star-Tutor Exam-Sheet Ink Engine for 화이트보드 튜터
+// Direct problem checks · Printed graph overlays (pixel-snapped) · Callout arrows · Auto-shrink across every margin
+(function () {
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const MATH_DELIMS = [
+    { left: "$$", right: "$$", display: true },
+    { left: "$", right: "$", display: false },
+  ];
+  const PEN_HEX = { ink: "#1e293b", blue: "#1d4ed8", red: "#dc2626", green: "#15803d", yellow: "#fde047" };
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderRichMath(text) {
+    const raw = String(text ?? "");
+    const div = document.createElement("div");
+    div.innerHTML = esc(raw).replace(/\n/g, "<br>");
+    if (window.renderMathInElement) {
+      try {
+        window.renderMathInElement(div, { delimiters: MATH_DELIMS, throwOnError: false });
+      } catch (_) {}
+    }
+    return div.innerHTML;
+  }
+
+  function renderTexInline(tex) {
+    const clean = String(tex ?? "").trim().replace(/^\$\$|\$\$$/g, "");
+    if (!clean) return "";
+    if (window.katex) {
+      try {
+        return window.katex.renderToString(clean, { displayMode: false, throwOnError: false });
+      } catch (_) {}
+    }
+    return `<span>${esc(clean)}</span>`;
+  }
+
+  function initPdfWorker() {
+    if (window.pdfjsLib?.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+    }
+  }
+
+  class WorkbookController {
+    constructor(opts = {}) {
+      this.opts = opts;
+      this.sourceType = ""; // '' | 'pdf' | 'image' | 'sample'
+      this.studyMode = "explain"; // 'explain' | 'review' | 'tiki'
+      this.tool = "view";
+      this.zoom = 1.0;
+
+      this.pdfDoc = null;
+      this.pdfPage = 1;
+      this.pdfTotal = 0;
+      this.pdfPageCache = new Map();
+      this.pdfRenderTask = null;
+      this.pdfPrefetchTimer = null;
+      this._pdfRenderSeq = 0;
+
+      this.imageUrls = [];
+      this.imageIdx = 0;
+      this.pageLabel = "";
+      this.files = [];          // 지금 펼친 원본 파일 (수업과 함께 저장)
+      this.restoring = false;   // 저장된 수업을 다시 펼치는 중
+
+      this.overlays = [];
+      this.pageOverlaysMap = new Map();
+      this.tikiHistory = [];
+      this.activeTikiEntry = null;
+      this._playSeq = 0;
+      this._cancelAudio = null;
+      this._snapGridCache = null;
+      this.svgW = 1000;
+      this.svgH = 674;
+
+      this._bindDom();
+      this._initInk();
+      this._bindEvents();
+      this._syncUi();
+    }
+
+    _bindDom() {
+      this.rootEl = document.getElementById("wbPane");
+      this.launcherEl = document.getElementById("wbLauncher");
+      this.viewportEl = document.getElementById("wbViewport");
+      this.stageWrapEl = document.getElementById("wbStageWrap");
+      this.mediaStageEl = document.getElementById("wbMediaStage");
+      this.pdfCanvas = document.getElementById("wbPdfCanvas");
+      this.pdfCtx = this.pdfCanvas ? this.pdfCanvas.getContext("2d") : null;
+      this.imageView = document.getElementById("wbImgView");
+      this.inkCanvas = document.getElementById("wbInkCanvas");
+      this.aiSvg = document.getElementById("wbAiSvg");
+      this.marginLayer = document.getElementById("wbMarginLayer");
+      this.paperExt = document.getElementById("wbPaperExt");
+
+      this.pageCtrlEl = document.getElementById("wbPageCtrl");
+      this.pageLabelEl = document.getElementById("wbPageLabel");
+      this.btnPrevPage = document.getElementById("wbPrevPage");
+      this.btnNextPage = document.getElementById("wbNextPage");
+      this.btnEdgePrev = document.getElementById("wbEdgePrev");
+      this.btnEdgeNext = document.getElementById("wbEdgeNext");
+      this.swipeHintEl = document.getElementById("wbSwipeHint");
+
+      this.pdfInput = document.getElementById("wbPdfInput");
+      this.imgInput = document.getElementById("wbImgInput");
+      this.camInput = document.getElementById("wbCamInput");
+    }
+
+    _initInk() {
+      if (!window.StudyInk || !this.inkCanvas) return;
+      this.inkEngine = new window.StudyInk.StudyInkEngine(this.inkCanvas, {
+        onInkChange: () => this.opts.onInkChange?.(),
+        onAutoToolChange: (t) => {
+          this.tool = t;
+          this.opts.onAutoToolChange?.(t);
+        },
+      });
+    }
+
+    _bindEvents() {
+      document.getElementById("wbCardPdf")?.addEventListener("click", () => this.pdfInput?.click());
+      document.getElementById("wbCardImg")?.addEventListener("click", () => this.imgInput?.click());
+      document.getElementById("wbCardCam")?.addEventListener("click", () => this.camInput?.click());
+      document.getElementById("wbCardSample")?.addEventListener("click", () => this.loadSampleWorkbook());
+
+      this.pdfInput?.addEventListener("change", () => {
+        const f = this.pdfInput.files?.[0];
+        if (f) this.loadPdfFile(f);
+        this.pdfInput.value = "";
+      });
+      this.imgInput?.addEventListener("change", () => {
+        if (this.imgInput.files?.length) this.loadImageFiles(this.imgInput.files);
+        this.imgInput.value = "";
+      });
+      this.camInput?.addEventListener("change", () => {
+        if (this.camInput.files?.length) this.loadImageFiles(this.camInput.files);
+        this.camInput.value = "";
+      });
+
+      this.btnPrevPage?.addEventListener("click", () => this.stepPage(-1, -1));
+      this.btnNextPage?.addEventListener("click", () => this.stepPage(1, 1));
+      this.btnEdgePrev?.addEventListener("click", () => this.stepPage(-1, -1));
+      this.btnEdgeNext?.addEventListener("click", () => this.stepPage(1, 1));
+
+      document.getElementById("wbZoomOut")?.addEventListener("click", () => this.setZoom(this.zoom - 0.15));
+      document.getElementById("wbZoomIn")?.addEventListener("click", () => this.setZoom(this.zoom + 0.15));
+      document.getElementById("wbClearAi")?.addEventListener("click", () => this.clearAiOverlays(true));
+
+      document.querySelectorAll(".wmode-btn[data-wmode]").forEach((btn) => {
+        btn.addEventListener("click", () => this.setStudyMode(btn.dataset.wmode));
+      });
+
+      this._bindSwipeAndKeys();
+
+      // 창 크기·태블릿 방향이 바뀌면 페이지를 새 너비에 다시 맞춘다 (필기·AI 필기는 비율 좌표라 같이 따라온다)
+      let fitT = 0;
+      if (this.viewportEl && window.ResizeObserver) new ResizeObserver(() => {
+        const w = this.viewportEl.clientWidth;
+        if (!w || !this.hasSource() || this.restoring || Math.abs(w - (this._fitW || 0)) < 8) return;
+        clearTimeout(fitT);
+        fitT = setTimeout(() => this.setZoom(this.zoom), 150);
+      }).observe(this.viewportEl);
+    }
+
+    hasSource() {
+      return !!this.sourceType;
+    }
+
+    hasStudentInk() {
+      return this.inkEngine ? this.inkEngine.hasInk(this._currentPageKey()) : false;
+    }
+
+    _currentPageKey() {
+      if (this.sourceType === "pdf") return `pdf:${this.pdfPage}`;
+      if (this.sourceType === "image") return `img:${this.imageIdx}`;
+      if (this.sourceType === "sample") return "sample:1";
+      return "none";
+    }
+
+    setStudyMode(mode) {
+      const next = mode === "review" || mode === "tiki" ? mode : "explain";
+      this.studyMode = next;
+      document.querySelectorAll(".wmode-btn[data-wmode]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.wmode === next);
+      });
+      if (next !== "tiki") {
+        this.tikiHistory = [];
+        this.activeTikiEntry = null;
+        this.opts.onTikiChips?.([]);
+      }
+      this.opts.onContextChange?.();
+    }
+
+    setTool(tool) {
+      this.tool = tool || "view";
+      this.inkEngine?.setTool(this.tool);
+      this._syncUi();
+    }
+
+    _showViewport() {
+      this.launcherEl?.classList.add("hidden");
+      this.viewportEl?.classList.remove("hidden");
+      this._syncUi();
+      this.opts.onContextChange?.();
+    }
+
+    _syncUi() {
+      const showPager =
+        (this.sourceType === "pdf" && this.pdfTotal > 0) ||
+        (this.sourceType === "image" && this.imageUrls.length > 1);
+      this.pageCtrlEl?.classList.toggle("hidden", !showPager);
+      let cur = 1;
+      let tot = 1;
+      if (showPager) {
+        cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
+        tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
+        if (this.pageLabelEl) this.pageLabelEl.textContent = `${cur} / ${tot}`;
+      }
+      const multi = !!this.opts.isVisible?.() && showPager && tot > 1;
+      this.btnEdgePrev?.classList.toggle("hidden", !(multi && cur > 1));
+      this.btnEdgeNext?.classList.toggle("hidden", !(multi && cur < tot));
+      if (!multi) this.swipeHintEl?.classList.add("hidden");
+
+      if (this.inkEngine && this.inkCanvas) {
+        let overrideTA = null;
+        if (this.tool === "view") {
+          overrideTA = multi && this.zoom <= 1.02 ? "pan-y" : "pan-x pan-y";
+        }
+        this.inkEngine.updateCursor(overrideTA);
+      }
+      this.opts.onInkChange?.();
+    }
+
+    _hideAllMediaNodes() {
+      this.pdfCanvas?.classList.add("hidden");
+      this.imageView?.classList.add("hidden");
+    }
+
+    _setMediaDisplaySize(cssW, cssH) {
+      this._fitW = this.viewportEl?.clientWidth || 0;   // 이 너비에 맞춰 그렸다 (창이 바뀌면 다시 맞춘다)
+      const w = Math.max(260, Math.round(cssW));
+      const h = Math.max(200, Math.round(cssH));
+      if (this.mediaStageEl) {
+        this.mediaStageEl.style.width = `${w}px`;
+        this.mediaStageEl.style.height = `${h}px`;
+      }
+      if (this.paperExt) {
+        this.paperExt.style.width = `${w}px`;
+      }
+      if (this.inkCanvas) {
+        this.inkCanvas.width = w;
+        this.inkCanvas.height = h;
+        this.inkEngine?.redraw();
+      }
+      this.svgW = 1000;
+      this.svgH = Math.max(360, Math.round(1000 * (h / w)));
+      if (this.aiSvg) {
+        this.aiSvg.setAttribute("viewBox", `0 0 ${this.svgW} ${this.svgH}`);
+      }
+      this._snapGridCache = null;
+    }
+
+    _sx(nx) {
+      return Math.max(0, Math.min(this.svgW, Number(nx) || 0));
+    }
+
+    _sy(ny) {
+      const h = this.svgH || 674;
+      return Math.max(0, Math.min(h, ((Number(ny) || 0) / 1000) * h));
+    }
+
+    _clearPdfCache() {
+      this.pdfPageCache.clear();
+    }
+
+    async _renderPdfPageToOffscreen(pNum) {
+      const key = `${pNum}@${this.zoom.toFixed(2)}`;
+      if (this.pdfPageCache.has(key)) {
+        const hit = this.pdfPageCache.get(key);
+        this.pdfPageCache.delete(key);
+        this.pdfPageCache.set(key, hit);
+        return hit;
+      }
+      const page = await this.pdfDoc.getPage(pNum);
+      const baseVp = page.getViewport({ scale: 1.0 });
+      const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
+      const fitScale = (availW / baseVp.width) * this.zoom;
+      const cssVp = page.getViewport({ scale: fitScale });
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const hiVp = page.getViewport({ scale: fitScale * dpr });
+
+      const off = document.createElement("canvas");
+      off.width = Math.round(hiVp.width);
+      off.height = Math.round(hiVp.height);
+      const offCtx = off.getContext("2d");
+      const task = page.render({ canvasContext: offCtx, viewport: hiVp });
+      this.pdfRenderTask = task;
+      try {
+        await task.promise;
+      } finally {
+        if (this.pdfRenderTask === task) this.pdfRenderTask = null;
+      }
+      const entry = { canvas: off, cssW: cssVp.width, cssH: cssVp.height, hiW: off.width, hiH: off.height };
+      this.pdfPageCache.set(key, entry);
+      if (this.pdfPageCache.size > 6) {
+        const oldest = this.pdfPageCache.keys().next().value;
+        if (oldest) this.pdfPageCache.delete(oldest);
+      }
+      return entry;
+    }
+
+    _schedulePrefetch(curPage) {
+      if (this.pdfPrefetchTimer) clearTimeout(this.pdfPrefetchTimer);
+      if (!this.pdfDoc || this.sourceType !== "pdf" || this.pdfTotal <= 1) return;
+      const targets = [];
+      if (curPage + 1 <= this.pdfTotal) targets.push(curPage + 1);
+      if (curPage - 1 >= 1) targets.push(curPage - 1);
+      if (!targets.length) return;
+      this.pdfPrefetchTimer = setTimeout(async () => {
+        for (const pNum of targets) {
+          if (this.sourceType !== "pdf" || this.pdfPage !== curPage) break;
+          const k = `${pNum}@${this.zoom.toFixed(2)}`;
+          if (this.pdfPageCache.has(k)) continue;
+          try { await this._renderPdfPageToOffscreen(pNum); } catch (_) {}
+        }
+      }, 90);
+    }
+
+    _playSlideTransition(slideDir) {
+      if (!this.mediaStageEl || !slideDir) return;
+      this.mediaStageEl.classList.remove("swipe-anim");
+      this.mediaStageEl.style.transform = `translate3d(${slideDir > 0 ? 40 : -40}px, 0, 0)`;
+      void this.mediaStageEl.offsetWidth;
+      this.mediaStageEl.classList.add("swipe-anim");
+      this.mediaStageEl.style.transform = "translate3d(0, 0, 0)";
+    }
+
+    // restoring: 저장된 수업을 다시 펼칠 때. 이땐 "새 파일을 열었다"고 알리지 않는다 (다시 저장할 필요 없음)
+    async loadPdfFile(file, restoring = false) {
+      if (!file) return;
+      if (!window.pdfjsLib) {
+        this.opts.onError?.("PDF 뷰어를 불러오지 못했어요. 인터넷 연결을 확인하거나 문제 사진으로 열어 보세요.");
+        return;
+      }
+      initPdfWorker();
+      this._clearPdfCache();
+      this.pageOverlaysMap.clear();
+      this.inkEngine?.pages.clear();
+      this.clearAiOverlays(true);
+
+      const buf = await file.arrayBuffer();
+      let doc;
+      try {
+        doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      } catch (_) {
+        doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), disableWorker: true }).promise;
+      }
+      this.pdfDoc = doc;
+      this.pdfTotal = doc.numPages || 1;
+      this.pdfPage = 1;
+      this.sourceType = "pdf";
+      this.files = [file];
+      this.pageLabel = `${file.name} (${this.pdfPage}/${this.pdfTotal}쪽)`;
+      this.inkEngine?.setPage(this._currentPageKey());
+      this._showViewport();
+      await new Promise((r) => requestAnimationFrame(r));
+      await this._renderPdfPage(1, 0);
+      if (!restoring) this.opts.onSourceChange?.(file.name);
+    }
+
+    async _renderPdfPage(pageNum, slideDir = 0) {
+      if (!this.pdfDoc || !this.pdfCanvas || !this.pdfCtx) return;
+      const pNum = Math.max(1, Math.min(this.pdfTotal, pageNum));
+      const seq = ++this._pdfRenderSeq;
+      if (this.pdfPrefetchTimer) { clearTimeout(this.pdfPrefetchTimer); this.pdfPrefetchTimer = null; }
+      if (this.pdfRenderTask) { try { this.pdfRenderTask.cancel(); } catch (_) {} this.pdfRenderTask = null; }
+
+      let rendered;
+      try { rendered = await this._renderPdfPageToOffscreen(pNum); }
+      catch (err) { if (seq !== this._pdfRenderSeq) return; throw err; }
+      if (!rendered || seq !== this._pdfRenderSeq) return;
+
+      this.pdfPage = pNum;
+      this._hideAllMediaNodes();
+      this.pdfCanvas.classList.remove("hidden");
+      this.pdfCanvas.width = rendered.hiW;
+      this.pdfCanvas.height = rendered.hiH;
+      this._setMediaDisplaySize(rendered.cssW, rendered.cssH);
+      this.pdfCtx.clearRect(0, 0, rendered.hiW, rendered.hiH);
+      this.pdfCtx.drawImage(rendered.canvas, 0, 0);
+      this._snapGridCache = null;
+
+      if (this.viewportEl && slideDir !== 0) {
+        this.viewportEl.scrollTop = 0;
+        this._playSlideTransition(slideDir);
+      }
+      this.pageLabel = `PDF 교재 ${this.pdfPage}/${this.pdfTotal}쪽`;
+      this._syncUi();
+      this._schedulePrefetch(pNum);
+    }
+
+    loadImageFiles(fileList, restoring = false) {
+      const files = Array.from(fileList || []).filter((f) => (f.type || "").startsWith("image/"));
+      if (!files.length) return;
+      this.files = files;
+      this.pageOverlaysMap.clear();
+      this.inkEngine?.pages.clear();
+      this.tikiHistory = [];
+      this.activeTikiEntry = null;
+      this.imageUrls.forEach((u) => URL.revokeObjectURL(u));
+      this.imageUrls = files.map((f) => URL.createObjectURL(f));
+      this.imageIdx = 0;
+      this.sourceType = "image";
+      this.inkEngine?.setPage(this._currentPageKey());
+      this.clearAiOverlays(true);
+      this._showViewport();
+      this._renderCurrentImage(0);
+      if (!restoring) this.opts.onSourceChange?.(files.length > 1 ? `문제 사진 ${files.length}장` : files[0].name || "문제 사진");
+    }
+
+    _renderCurrentImage(slideDir = 0) {
+      const url = this.imageUrls[this.imageIdx];
+      if (!url || !this.imageView) return;
+      this._hideAllMediaNodes();
+      this.imageView.classList.remove("hidden");
+      this.imageView.onload = () => {
+        const nw = this.imageView.naturalWidth || 960;
+        const nh = this.imageView.naturalHeight || 640;
+        const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
+        const cssW = Math.min(availW, nw) * this.zoom;
+        const cssH = (cssW / nw) * nh;
+        this._setMediaDisplaySize(cssW, cssH);
+      };
+      this.imageView.src = url;
+      this._snapGridCache = null;
+      if (this.viewportEl && slideDir !== 0) {
+        this.viewportEl.scrollTop = 0;
+        this._playSlideTransition(slideDir);
+      }
+      this.pageLabel = `교재 이미지 ${this.imageIdx + 1}/${this.imageUrls.length}`;
+      this._syncUi();
+    }
+
+    loadSampleWorkbook(restoring = false) {
+      this.files = [];
+      this.pageOverlaysMap.clear();
+      this.inkEngine?.pages.clear();
+      this.tikiHistory = [];
+      this.activeTikiEntry = null;
+      this.sourceType = "sample";
+      this.pageLabel = "샘플 수학 문제집 (1쪽)";
+      this.inkEngine?.setPage(this._currentPageKey());
+      this.clearAiOverlays(true);
+      this._showViewport();
+      requestAnimationFrame(() => this._renderSampleWorkbook());
+      if (!restoring) this.opts.onSourceChange?.("샘플 문제");
+    }
+
+    _renderSampleWorkbook() {
+      if (!this.pdfCanvas || !this.pdfCtx) return;
+      const baseW = 920;
+      const baseH = 620;
+      const availW = Math.max(320, (this.viewportEl?.clientWidth || 780) - 28);
+      const cssW = Math.min(availW, baseW) * this.zoom;
+      const cssH = (cssW / baseW) * baseH;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      this._hideAllMediaNodes();
+      this.pdfCanvas.classList.remove("hidden");
+      this.pdfCanvas.width = Math.round(baseW * dpr);
+      this.pdfCanvas.height = Math.round(baseH * dpr);
+      this._setMediaDisplaySize(cssW, cssH);
+
+      const ctx = this.pdfCtx;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, baseW, baseH);
+
+      ctx.fillStyle = "#1f2a44";
+      ctx.font = "800 18px 'Malgun Gothic', sans-serif";
+      ctx.fillText("개념 확인 워크북  |  II. 이차함수와 그래프", 36, 44);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 12.5px 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("p. 42", baseW - 36, 44);
+      ctx.textAlign = "left";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(36, 58);
+      ctx.lineTo(baseW - 36, 58);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 16px 'Malgun Gothic', sans-serif";
+      ctx.fillText("01.", 36, 110);
+      ctx.font = "600 15.5px 'Malgun Gothic', sans-serif";
+      ctx.fillText("이차함수  y = x² - 4x + 7  의 그래프에 대하여", 70, 110);
+      ctx.fillText("꼭짓점의 좌표와 최솟값을 구하시오.", 70, 138);
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(95, 290); ctx.lineTo(315, 290);
+      ctx.moveTo(155, 175); ctx.lineTo(155, 325);
+      ctx.stroke();
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let px = 0; px <= 140; px += 4) {
+        const dx = (px - 75) / 22;
+        const py = 252 - dx * dx * 8.5;
+        if (px === 0) ctx.moveTo(155 + px - 15, py);
+        else ctx.lineTo(155 + px - 15, py);
+      }
+      ctx.stroke();
+      ctx.fillStyle = "#475569";
+      ctx.font = "500 12.5px 'Malgun Gothic', sans-serif";
+      ctx.fillText("(참고) 아래로 볼록한 포물선 y = (x - p)² + q", 70, 344);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(36, 385);
+      ctx.lineTo(baseW - 36, 385);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 16px 'Malgun Gothic', sans-serif";
+      ctx.fillText("02.", 36, 420);
+      ctx.font = "600 15px 'Malgun Gothic', sans-serif";
+      ctx.fillText("직선 y = 2x + k 가 포물선 y = x² - 2x + 5 와 서로 다른 두 점에서 만나도록 하는", 70, 420);
+      ctx.fillText("실수 k 의 값의 범위를 판별식 D 를 이용하여 구한 것은? [4점]", 70, 448);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(70, 466, baseW - 106, 62);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.strokeRect(70, 466, baseW - 106, 62);
+      ctx.fillStyle = "#334155";
+      ctx.font = "500 13.5px 'Malgun Gothic', sans-serif";
+      ctx.fillText("<보기>  두 식을 같다고 놓으면  x² - 4x + (5 - k) = 0  이고,  서로 다른 두 실근 ⇔ D/4 > 0", 86, 494);
+      ctx.fillText("주의: 접할 때는 D = 0, 만나지 않을 때는 D < 0 인 성질을 정확히 구분해야 한다.", 86, 518);
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "600 14.5px 'Malgun Gothic', sans-serif";
+      ctx.fillText("① k > 1          ② k ≥ 1          ③ k < 1          ④ k > -1          ⑤ k < 5", 70, 566);
+
+      ctx.restore();
+      this._snapGridCache = null;
+      this._syncUi();
+    }
+
+    _saveCurrentPageOverlays() {
+      const key = this._currentPageKey();
+      const saved = this.overlays
+        .filter((ov) => ov.res)
+        .map((ov) => ({ res: ov.res, marginBox: ov.marginBox ? { ...ov.marginBox } : null, isExt: !!ov.isExt }));
+      this.pageOverlaysMap.set(key, saved);
+    }
+
+    _restorePageOverlays(key) {
+      const items = this.pageOverlaysMap.get(key) || [];
+      for (const it of items) {
+        this.renderOverlayAnswer(it.res, true, it.marginBox, it.isExt);
+      }
+    }
+
+    async stepPage(delta, slideDir = 0) {
+      const step = Math.trunc(Number(delta) || 0);
+      if (!step) return false;
+      if (this.sourceType === "pdf" && this.pdfDoc) {
+        const target = Math.max(1, Math.min(this.pdfTotal, this.pdfPage + step));
+        if (target === this.pdfPage) return false;
+        this._saveCurrentPageOverlays();
+        this.tikiHistory = [];
+        this.activeTikiEntry = null;
+        this.clearAiOverlays(false);
+        await this._renderPdfPage(target, slideDir || Math.sign(step));
+        this.inkEngine?.setPage(this._currentPageKey());
+        this._restorePageOverlays(this._currentPageKey());
+        this._syncUi();
+        return true;
+      }
+      if (this.sourceType === "image" && this.imageUrls.length > 1) {
+        const targetIdx = Math.max(0, Math.min(this.imageUrls.length - 1, this.imageIdx + step));
+        if (targetIdx === this.imageIdx) return false;
+        this._saveCurrentPageOverlays();
+        this.tikiHistory = [];
+        this.activeTikiEntry = null;
+        this.clearAiOverlays(false);
+        this.imageIdx = targetIdx;
+        this._renderCurrentImage(slideDir || Math.sign(step));
+        this.inkEngine?.setPage(this._currentPageKey());
+        this._restorePageOverlays(this._currentPageKey());
+        this._syncUi();
+        return true;
+      }
+      return false;
+    }
+
+    async setZoom(nextZoom) {
+      this.zoom = Math.max(0.75, Math.min(2.2, Number(nextZoom) || 1.0));
+      if (this.sourceType === "pdf") {
+        this._clearPdfCache();
+        await this._renderPdfPage(this.pdfPage, 0);
+      } else if (this.sourceType === "sample") {
+        this._renderSampleWorkbook();
+      } else if (this.sourceType === "image") {
+        this._renderCurrentImage(0);
+      }
+    }
+
+    _canSwipePages() {
+      if (!this.opts.isVisible?.() || this.tool !== "view") return false;
+      if (this.sourceType === "pdf" && this.pdfTotal > 1) return true;
+      if (this.sourceType === "image" && this.imageUrls.length > 1) return true;
+      return false;
+    }
+
+    _showSwipeHint(dx) {
+      if (!this.swipeHintEl) return;
+      const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
+      const tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
+      if (dx < 0) this.swipeHintEl.textContent = cur < tot ? `다음 페이지 (${cur + 1} / ${tot}) →` : "마지막 페이지예요";
+      else this.swipeHintEl.textContent = cur > 1 ? `← 이전 페이지 (${cur - 1} / ${tot})` : "첫 페이지예요";
+      this.swipeHintEl.classList.remove("hidden");
+    }
+
+    _bindSwipeAndKeys() {
+      const vp = this.viewportEl;
+      if (!vp) return;
+      const resetStage = (anim = true) => {
+        this.swipeHintEl?.classList.add("hidden");
+        if (!this.mediaStageEl) return;
+        this.mediaStageEl.classList.toggle("swipe-anim", anim);
+        this.mediaStageEl.style.transform = "translate3d(0, 0, 0)";
+      };
+      const isChild = (t) => !!(t && t.closest && t.closest(".wb-ink-flow, button, a, input"));
+
+      let tState = null;
+      let pinch = null;
+      vp.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          tState = null;
+          this.inkEngine?.cancelActiveStroke();
+          const a = e.touches[0], b = e.touches[1];
+          pinch = { dist: Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), base: this.zoom, next: this.zoom };
+          this.mediaStageEl?.classList.remove("swipe-anim");
+          return;
+        }
+        if (!this._canSwipePages() || e.touches.length !== 1 || isChild(e.target)) { tState = null; return; }
+        const t = e.touches[0];
+        tState = { sx: t.clientX, sy: t.clientY, st: performance.now(), sl: vp.scrollLeft, msl: Math.max(0, vp.scrollWidth - vp.clientWidth), locked: null, dx: 0 };
+      }, { passive: true });
+
+      vp.addEventListener("touchmove", (e) => {
+        if (pinch && e.touches.length === 2) {
+          e.preventDefault();
+          const a = e.touches[0], b = e.touches[1];
+          const d = Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
+          pinch.next = Math.max(0.75, Math.min(2.2, pinch.base * Math.max(0.5, Math.min(2.2, d / pinch.dist))));
+          if (this.mediaStageEl) this.mediaStageEl.style.transform = `scale(${(pinch.next / pinch.base).toFixed(3)})`;
+          return;
+        }
+        if (!tState || e.touches.length !== 1) return;
+        const t = e.touches[0], dx = t.clientX - tState.sx, dy = t.clientY - tState.sy;
+        if (tState.locked === null) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          const okH = tState.msl <= 4 || (tState.sl <= 4 && dx > 0) || (tState.sl >= tState.msl - 4 && dx < 0);
+          tState.locked = okH && Math.abs(dx) > Math.abs(dy) * 1.2 ? "h" : "v";
+          if (tState.locked === "h") this.mediaStageEl?.classList.remove("swipe-anim");
+        }
+        if (tState.locked !== "h") return;
+        e.preventDefault();
+        tState.dx = dx;
+        const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
+        const tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
+        const edge = (dx > 0 && cur <= 1) || (dx < 0 && cur >= tot);
+        const vis = Math.max(-140, Math.min(140, edge ? dx * 0.28 : dx * 0.55));
+        if (this.mediaStageEl) this.mediaStageEl.style.transform = `translate3d(${vis.toFixed(1)}px, 0, 0)`;
+        this._showSwipeHint(dx);
+      }, { passive: false });
+
+      const endTouch = (commit) => {
+        if (pinch) {
+          const z = pinch.next;
+          pinch = null;
+          if (this.mediaStageEl) this.mediaStageEl.style.transform = "translate3d(0, 0, 0)";
+          if (commit && Math.abs(z - this.zoom) > 0.04) this.setZoom(z);
+          return;
+        }
+        if (!tState) return;
+        const st = tState;
+        tState = null;
+        if (st.locked !== "h") return;
+        const vel = Math.abs(st.dx) / Math.max(1, performance.now() - st.st);
+        const turn = commit && (Math.abs(st.dx) >= 54 || (Math.abs(st.dx) >= 28 && vel >= 0.32));
+        resetStage(true);
+        if (turn) { const dir = st.dx < 0 ? 1 : -1; this.stepPage(dir, dir); }
+      };
+      vp.addEventListener("touchend", () => endTouch(true), { passive: true });
+      vp.addEventListener("touchcancel", () => endTouch(false), { passive: true });
+
+      let mState = null;
+      vp.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0 || !this._canSwipePages() || isChild(e.target)) return;
+        mState = { id: e.pointerId, sx: e.clientX, sy: e.clientY, locked: false, dx: 0 };
+      });
+      vp.addEventListener("pointermove", (e) => {
+        if (!mState || e.pointerId !== mState.id) return;
+        const dx = e.clientX - mState.sx, dy = e.clientY - mState.sy;
+        if (!mState.locked) {
+          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.25) { mState.locked = true; this.mediaStageEl?.classList.remove("swipe-anim"); try { vp.setPointerCapture(e.pointerId); } catch (_) {} }
+          else { mState = null; return; }
+        }
+        mState.dx = dx;
+        const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
+        const tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
+        const edge = (dx > 0 && cur <= 1) || (dx < 0 && cur >= tot);
+        const vis = Math.max(-140, Math.min(140, edge ? dx * 0.28 : dx * 0.55));
+        if (this.mediaStageEl) this.mediaStageEl.style.transform = `translate3d(${vis.toFixed(1)}px, 0, 0)`;
+        this._showSwipeHint(dx);
+      });
+      const endMouse = (e, commit) => {
+        if (!mState || e.pointerId !== mState.id) return;
+        const st = mState; mState = null;
+        if (!st.locked) return;
+        resetStage(true);
+        if (commit && Math.abs(st.dx) >= 54) { const dir = st.dx < 0 ? 1 : -1; this.stepPage(dir, dir); }
+      };
+      vp.addEventListener("pointerup", (e) => endMouse(e, true));
+      vp.addEventListener("pointercancel", (e) => endMouse(e, false));
+
+      window.addEventListener("keydown", (e) => {
+        if (!this.opts.isVisible?.() || !this.hasSource()) return;
+        const tag = (document.activeElement?.tagName || "").toUpperCase();
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
+        if (e.key === "ArrowLeft") { e.preventDefault(); this.stepPage(-1, -1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); this.stepPage(1, 1); }
+      });
+    }
+
+    stopAudio() {
+      this._playSeq += 1;
+      if (this._cancelAudio) { try { this._cancelAudio(); } catch (_) {} this._cancelAudio = null; }
+      this.overlays.forEach((ov) => this._cancelEntryAnim(ov));
+    }
+
+    clearAiOverlays(clearSaved = true) {
+      this.stopAudio();
+      this.overlays = [];
+      this.activeTikiEntry = null;
+      this.opts.onTikiChips?.([]);
+      if (clearSaved) {
+        this.pageOverlaysMap.delete(this._currentPageKey());
+        this.tikiHistory = [];
+      }
+      if (this.aiSvg) this.aiSvg.innerHTML = "";
+      if (this.marginLayer) this.marginLayer.innerHTML = "";
+      if (this.paperExt) { this.paperExt.innerHTML = ""; this.paperExt.classList.add("hidden"); }
+    }
+
+    captureCompositeDataUrl() {
+      if (!this.hasSource() || !this.mediaStageEl) return "";
+      const cw = Math.max(320, this.mediaStageEl.clientWidth || this.inkCanvas.width);
+      const ch = Math.max(240, this.mediaStageEl.clientHeight || this.inkCanvas.height);
+      const scale = Math.min(1, 1080 / cw);
+      const outW = Math.round(cw * scale), outH = Math.round(ch * scale);
+      const off = document.createElement("canvas");
+      off.width = outW; off.height = outH;
+      const octx = off.getContext("2d");
+      octx.fillStyle = "#ffffff";
+      octx.fillRect(0, 0, outW, outH);
+      if (this.sourceType === "image" && this.imageView?.complete) octx.drawImage(this.imageView, 0, 0, outW, outH);
+      else if (this.pdfCanvas) octx.drawImage(this.pdfCanvas, 0, 0, outW, outH);
+      if (this.inkEngine && this.inkEngine.hasInk(this._currentPageKey())) {
+        this.inkEngine.renderOnto(octx, outW, outH);
+      }
+      return off.toDataURL("image/jpeg", 0.82);
+    }
+
+    // ── Clean Page Pixel Sampler & Text/Curve Ink Snappers
+    _getCleanPageSample() {
+      const G = 400;
+      if (this._snapGridCache && this._snapGridCache.key === this._currentPageKey()) {
+        return this._snapGridCache;
+      }
+      const off = document.createElement("canvas");
+      off.width = G; off.height = G;
+      const ctx = off.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, G, G);
+      try {
+        if (this.sourceType === "image" && this.imageView?.complete) ctx.drawImage(this.imageView, 0, 0, G, G);
+        else if (this.pdfCanvas) ctx.drawImage(this.pdfCanvas, 0, 0, G, G);
+      } catch (_) {
+        return null;
+      }
+      const data = ctx.getImageData(0, 0, G, G).data;
+      // Estimate dominant paper background color from brightest border pixels
+      const border = [];
+      for (let k = 4; k < G - 4; k += 8) {
+        for (const [bx, by] of [[k, 4], [k, G - 5], [4, k], [G - 5, k]]) {
+          const i = (by * G + bx) * 4;
+          border.push({ r: data[i], g: data[i + 1], b: data[i + 2], l: data[i] + data[i + 1] + data[i + 2] });
+        }
+      }
+      border.sort((a, b) => b.l - a.l);
+      const top = border.slice(0, Math.max(4, Math.floor(border.length * 0.35)));
+      let bgR = 255, bgG = 255, bgB = 255;
+      if (top.length) {
+        bgR = Math.round(top.reduce((s, p) => s + p.r, 0) / top.length);
+        bgG = Math.round(top.reduce((s, p) => s + p.g, 0) / top.length);
+        bgB = Math.round(top.reduce((s, p) => s + p.b, 0) / top.length);
+      }
+      this._snapGridCache = { key: this._currentPageKey(), data, G, bgR, bgG, bgB };
+      return this._snapGridCache;
+    }
+
+    _isDarkInkAt(sample, gx, gy) {
+      if (!sample || gx < 0 || gy < 0 || gx >= sample.G || gy >= sample.G) return false;
+      const i = (gy * sample.G + gx) * 4;
+      const d = Math.abs(sample.data[i] - sample.bgR) + Math.abs(sample.data[i + 1] - sample.bgG) + Math.abs(sample.data[i + 2] - sample.bgB);
+      return d > 58;
+    }
+
+    _isNonBlankAt(sample, gx, gy) {
+      if (!sample || gx < 0 || gy < 0 || gx >= sample.G || gy >= sample.G) return false;
+      const i = (gy * sample.G + gx) * 4;
+      const d = Math.abs(sample.data[i] - sample.bgR) + Math.abs(sample.data[i + 1] - sample.bgG) + Math.abs(sample.data[i + 2] - sample.bgB);
+      return d > 11;
+    }
+
+    _boxInkRatio(box, darkOnly = false) {
+      const sample = this._getCleanPageSample();
+      if (!sample || !box) return 0;
+      const G = sample.G;
+      const x1 = Math.max(0, Math.floor((box.x / 1000) * G));
+      const y1 = Math.max(0, Math.floor((box.y / 1000) * G));
+      const x2 = Math.min(G - 1, Math.ceil(((box.x + box.w) / 1000) * G));
+      const y2 = Math.min(G - 1, Math.ceil(((box.y + box.h) / 1000) * G));
+      let total = 0, hits = 0;
+      for (let py = y1; py <= y2; py++) {
+        for (let px = x1; px <= x2; px++) {
+          total++;
+          if (darkOnly ? this._isDarkInkAt(sample, px, py) : this._isNonBlankAt(sample, px, py)) hits++;
+        }
+      }
+      return total ? hits / total : 0;
+    }
+
+    _rectsOverlap(a, b, pad = 2) {
+      if (!a || !b) return false;
+      return !(a.x + a.w + pad <= b.x || b.x + b.w + pad <= a.x || a.y + a.h + pad <= b.y || b.y + b.h + pad <= a.y);
+    }
+
+    // Snap approximate text mark/callout boxes onto the exact printed text line & word gaps
+    _snapTextBox(rawBox) {
+      if (!rawBox) return null;
+      const sample = this._getCleanPageSample();
+      if (!sample) return { ...rawBox };
+      const G = sample.G;
+      const gx1 = Math.max(1, Math.round((rawBox.x / 1000) * G));
+      const gy1 = Math.max(1, Math.round((rawBox.y / 1000) * G));
+      const gx2 = Math.min(G - 2, Math.round(((rawBox.x + rawBox.w) / 1000) * G));
+      const gy2 = Math.min(G - 2, Math.round(((rawBox.y + rawBox.h) / 1000) * G));
+      if (gx2 <= gx1 + 1 || gy2 <= gy1 + 1) return { ...rawBox };
+
+      const sx1 = Math.max(1, gx1 - 6), sx2 = Math.min(G - 2, gx2 + 6);
+      const sy1 = Math.max(1, gy1 - 14), sy2 = Math.min(G - 2, gy2 + 14);
+      const spanW = Math.max(1, sx2 - sx1 + 1);
+
+      // Horizontal projection to find real printed text line bands
+      const rowCnt = new Int16Array(sy2 - sy1 + 1);
+      for (let py = sy1; py <= sy2; py++) {
+        let c = 0;
+        for (let px = sx1; px <= sx2; px++) if (this._isDarkInkAt(sample, px, py)) c++;
+        rowCnt[py - sy1] = c;
+      }
+      const bands = [];
+      let inBand = false, bStart = 0;
+      for (let i = 0; i < rowCnt.length; i++) {
+        // Ignore thin horizontal divider rules (> 82% full solid line of 1-2px)
+        const active = rowCnt[i] >= 2;
+        if (active && !inBand) { inBand = true; bStart = i; }
+        else if (!active && inBand) {
+          inBand = false;
+          const bEnd = i - 1, bh = bEnd - bStart + 1;
+          let maxC = 0;
+          for (let k = bStart; k <= bEnd; k++) if (rowCnt[k] > maxC) maxC = rowCnt[k];
+          const isDivider = bh <= 2 && maxC > spanW * 0.72;
+          if (!isDivider && bh >= 3) bands.push({ top: sy1 + bStart, bot: sy1 + bEnd });
+        }
+      }
+      if (inBand) {
+        const bEnd = rowCnt.length - 1, bh = bEnd - bStart + 1;
+        if (bh >= 3) bands.push({ top: sy1 + bStart, bot: sy1 + bEnd });
+      }
+      if (!bands.length) return { ...rawBox };
+
+      const targetCy = (gy1 + gy2) * 0.5;
+      bands.sort((a, b) => Math.abs((a.top + a.bot) * 0.5 - targetCy) - Math.abs((b.top + b.bot) * 0.5 - targetCy));
+      let chosen = bands[0];
+      // Guard against overly tall band (e.g., graph or merged lines)
+      if (chosen.bot - chosen.top > 24) return { ...rawBox };
+
+      // Column projection on that exact text line to snap cleanly to word boundaries
+      const cxMin = Math.max(1, gx1 - 12), cxMax = Math.min(G - 2, gx2 + 12);
+      const colHas = new Uint8Array(G);
+      for (let px = cxMin; px <= cxMax; px++) {
+        for (let py = chosen.top; py <= chosen.bot; py++) {
+          if (this._isDarkInkAt(sample, px, py)) { colHas[px] = 1; break; }
+        }
+      }
+      const snapEdge = (pos, isLeft) => {
+        // If edge slices inside a dark glyph, snap to nearest clean >=2px whitespace gap (preferring inward slightly so adjacent words aren't swallowed)
+        if (!colHas[pos]) return pos;
+        let bestGap = null, bestCost = Infinity;
+        for (let d = -10; d <= 10; d++) {
+          const p = pos + d;
+          if (p < cxMin + 1 || p > cxMax - 1) continue;
+          const isGap = !colHas[p] && (!colHas[p + (isLeft ? -1 : 1)]);
+          if (!isGap) continue;
+          const inward = isLeft ? d > 0 : d < 0;
+          const cost = Math.abs(d) + (inward ? 0 : 1.8);
+          if (cost < bestCost) { bestCost = cost; bestGap = p; }
+        }
+        return bestGap !== null ? bestGap : pos;
+      };
+      let left = snapEdge(gx1, true);
+      let right = snapEdge(gx2, false);
+      while (left < right - 4 && !colHas[left]) left++;
+      while (right > left + 4 && !colHas[right]) right--;
+      if (right - left < 5) return { ...rawBox };
+
+      return {
+        x: Math.round((left / G) * 1000),
+        y: Math.round((chosen.top / G) * 1000),
+        w: Math.max(14, Math.round(((right - left + 1) / G) * 1000)),
+        h: Math.max(14, Math.round(((chosen.bot - chosen.top + 1) / G) * 1000)),
+        snapped: true,
+      };
+    }
+
+    _snapGraphPoint(normX, normY, snapMode = "curve") {
+      if (!snapMode || snapMode === "none") return { x: normX, y: normY };
+      const sample = this._getCleanPageSample();
+      if (!sample) return { x: normX, y: normY };
+      const { data, G } = sample;
+      const cx = Math.round((normX / 1000) * G), cy = Math.round((normY / 1000) * G);
+      const rad = Math.round(((snapMode === "vertex" ? 115 : 28) / 1000) * G);
+
+      let coloredPts = [];
+      let darkPts = [];
+      for (let py = Math.max(0, cy - rad); py <= Math.min(G - 1, cy + rad); py++) {
+        for (let px = Math.max(0, cx - rad); px <= Math.min(G - 1, cx + rad); px++) {
+          const i = (py * G + px) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (r > 224 && g > 224 && b > 224) continue;
+          const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+          const dist = Math.hypot(px - cx, py - cy);
+          const pt = { x: (px / G) * 1000, y: (py / G) * 1000, dist, chroma };
+          if (chroma > 26) coloredPts.push(pt);
+          else darkPts.push(pt);
+        }
+      }
+      const pool = coloredPts.length ? coloredPts : darkPts;
+      if (!pool.length) return { x: normX, y: normY };
+
+      if (snapMode === "vertex") {
+        let minY = Infinity, maxY = -Infinity;
+        for (const pt of pool) {
+          if (pt.y < minY) minY = pt.y;
+          if (pt.y > maxY) maxY = pt.y;
+        }
+        // Distinguish true turning-point vertex (single tight cluster) from open mouth of parabola (2 separated tips)
+        const spanOf = (targetY) => {
+          const b = pool.filter((pt) => Math.abs(pt.y - targetY) <= 8);
+          if (!b.length) return 999;
+          let lo = Infinity, hi = -Infinity;
+          for (const pt of b) { if (pt.x < lo) lo = pt.x; if (pt.x > hi) hi = pt.x; }
+          return hi - lo;
+        };
+        const topSpan = spanOf(minY);
+        const botSpan = spanOf(maxY);
+        let useBottom;
+        if (topSpan > botSpan + 22) useBottom = true;
+        else if (botSpan > topSpan + 22) useBottom = false;
+        else useBottom = Math.abs(maxY - normY) <= Math.abs(normY - minY);
+
+        const targetY = useBottom ? maxY : minY;
+        const band = pool.filter((pt) => Math.abs(pt.y - targetY) <= 4.5);
+        if (band.length) {
+          let sumX = 0, sumY = 0;
+          for (const pt of band) { sumX += pt.x; sumY += pt.y; }
+          return {
+            x: Math.round(sumX / band.length),
+            y: Math.round(sumY / band.length),
+            curveTop: Math.round(minY),
+            curveBot: Math.round(maxY),
+          };
+        }
+      }
+      pool.sort((a, b) => a.dist - b.dist);
+      return { x: Math.round(pool[0].x), y: Math.round(pool[0].y) };
+    }
+
+    _findCleanNoteSpot(box, noteText, usedRects) {
+      if (!box || !noteText) return null;
+      const estW = Math.min(200, Math.max(46, Math.round(noteText.length * 10.5)));
+      const estH = 26;
+      const cx = box.x + box.w * 0.5;
+      const cands = [
+        { x: Math.round(box.x), y: Math.round(box.y - estH - 4), w: estW, h: estH },
+        { x: Math.round(cx - estW * 0.5), y: Math.round(box.y - estH - 4), w: estW, h: estH },
+        { x: Math.round(box.x), y: Math.round(box.y + box.h + 8), w: estW, h: estH },
+        { x: Math.round(cx - estW * 0.5), y: Math.round(box.y + box.h + 8), w: estW, h: estH },
+        { x: Math.round(box.x + box.w + 8), y: Math.round(box.y - 3), w: estW, h: estH },
+        { x: Math.round(box.x - estW - 8), y: Math.round(box.y - 3), w: estW, h: estH },
+      ];
+      for (const c of cands) {
+        if (c.x < 8 || c.y < 6 || c.x + c.w > 988 || c.y + c.h > 988) continue;
+        if (this._boxInkRatio(c, false) > 0.03) continue;
+        if (usedRects.some((r) => this._rectsOverlap(c, r, 3))) continue;
+        return c;
+      }
+      return null;
+    }
+
+    // ── Hand-Drawn SVG Ink Primitives (True Aspect Ratio — Zero Distortion)
+    _svgPath(d, stroke, sw, extra = {}, animated = true) {
+      const p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", d);
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", stroke);
+      p.setAttribute("stroke-width", String(sw));
+      p.setAttribute("stroke-linecap", "round");
+      p.setAttribute("stroke-linejoin", "round");
+      if (animated) {
+        p.setAttribute("pathLength", "1");
+        p.setAttribute("stroke-dasharray", "1");
+        p.setAttribute("stroke-dashoffset", "1");
+      }
+      for (const [k, v] of Object.entries(extra)) p.setAttribute(k, String(v));
+      return p;
+    }
+
+    // Sleek hand-drawn superellipse/pill (hugs formulas tightly without slicing corner characters)
+    _drawHandOval(x, y, w, h, colorHex = "#dc2626") {
+      if (w > 215) return this._drawWavyUnderline(x, y + h, w, colorHex);
+      const sx1 = this._sx(x), sy1 = this._sy(y);
+      const sw = Math.max(16, this._sx(x + w) - sx1);
+      const sh = Math.max(12, this._sy(y + h) - sy1);
+      const cx = sx1 + sw * 0.5, cy = sy1 + sh * 0.5;
+      const rx = sw * 0.5 + 7, ry = sh * 0.5 + 4.8;
+      const exp = sw > sh * 2.2 ? 0.72 : 0.88; // Squircle/pill for wide equations, softer oval for short tokens
+      let d = "";
+      const N = 40;
+      for (let i = 0; i <= N; i++) {
+        const t = -0.25 + (i * (Math.PI * 2 + 0.24)) / N;
+        const ct = Math.cos(t), st = Math.sin(t);
+        const px = Math.sign(ct) * Math.pow(Math.abs(ct), exp);
+        const py = Math.sign(st) * Math.pow(Math.abs(st), exp);
+        const wob = 1 + Math.sin(i * 1.45 + cx * 0.05) * 0.015;
+        d += `${i ? " L" : "M"} ${(cx + rx * wob * px).toFixed(1)} ${(cy + ry * wob * py).toFixed(1)}`;
+      }
+      return this._svgPath(d, colorHex, 1.9);
+    }
+
+    _drawWavyUnderline(x, y, w, colorHex = "#dc2626") {
+      const sx = this._sx(x), sy = this._sy(y) + 4.2;
+      const sw = Math.max(14, this._sx(x + w) - sx);
+      const waves = Math.max(2, Math.min(14, Math.round(sw / 19)));
+      const seg = sw / waves;
+      let d = `M ${sx.toFixed(1)} ${sy.toFixed(1)}`;
+      for (let i = 0; i < waves; i++) {
+        const mx = sx + (i + 0.5) * seg, ex = sx + (i + 1) * seg, amp = i % 2 === 0 ? -1.75 : 1.75;
+        d += ` Q ${mx.toFixed(1)} ${(sy + amp).toFixed(1)} ${ex.toFixed(1)} ${sy.toFixed(1)}`;
+      }
+      return this._svgPath(d, colorHex, 1.85);
+    }
+
+    _drawHighlighterBrush(x, y, w, h, colorHex = "#fde047") {
+      const sx1 = this._sx(x) - 2, sx2 = this._sx(x + w) + 2;
+      const sy1 = this._sy(y), sy2 = this._sy(y + h);
+      const cy = (sy1 + sy2) * 0.52;
+      const thick = Math.max(11, Math.min(22, (sy2 - sy1) * 0.92));
+      const d = `M ${sx1.toFixed(1)} ${(cy + 1).toFixed(1)} Q ${((sx1 + sx2) * 0.5).toFixed(1)} ${(cy - 1.2).toFixed(1)} ${sx2.toFixed(1)} ${cy.toFixed(1)}`;
+      return this._svgPath(d, colorHex, thick, { "stroke-opacity": "0.34" });
+    }
+
+    _drawHandCheck(x, y, h, colorHex = "#dc2626") {
+      const cx = Math.max(10, this._sx(x) - 13), cy = Math.max(10, this._sy(y + h * 0.5));
+      const d = `M ${(cx - 5.5).toFixed(1)} ${(cy - 0.5).toFixed(1)} L ${(cx - 1).toFixed(1)} ${(cy + 4.8).toFixed(1)} L ${(cx + 7.5).toFixed(1)} ${(cy - 6.5).toFixed(1)}`;
+      return this._svgPath(d, colorHex, 2.2);
+    }
+
+    _drawHandStar(x, y, h, colorHex = "#dc2626") {
+      const cx = Math.max(10, this._sx(x) - 13), cy = Math.max(10, this._sy(y + h * 0.5)), rOut = 6.8, rIn = 3.0;
+      let d = "";
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 === 0 ? rOut : rIn;
+        d += `${i ? " L" : "M"} ${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+      }
+      return this._svgPath(d + " Z", colorHex, 1.75);
+    }
+
+    _drawHandStrike(x, y, w, h, colorHex = "#dc2626") {
+      const sx1 = this._sx(x), sy1 = this._sy(y);
+      const sx2 = this._sx(x + w), sy2 = this._sy(y + h);
+      const d = `M ${sx1.toFixed(1)} ${sy2.toFixed(1)} L ${sx2.toFixed(1)} ${sy1.toFixed(1)}`;
+      return this._svgPath(d, colorHex, 2.1);
+    }
+
+    // Ink-Aware Curved Arrow FROM sourceBox -> TO destBox (arches cleanly around printed text!)
+    _computeSmartArrow(fromBox, toBox, colorHex = "#1d4ed8") {
+      const sample = this._getCleanPageSample();
+      const sH = this.svgH || 674;
+      const fx1 = this._sx(fromBox.x), fy1 = this._sy(fromBox.y);
+      const fx2 = this._sx(fromBox.x + fromBox.w), fy2 = this._sy(fromBox.y + fromBox.h);
+      const fcx = (fx1 + fx2) * 0.5, fcy = (fy1 + fy2) * 0.5;
+
+      const tx1 = this._sx(toBox.x), ty1 = this._sy(toBox.y);
+      const tx2 = this._sx(toBox.x + toBox.w), ty2 = this._sy(toBox.y + toBox.h);
+      const tcx = (tx1 + tx2) * 0.5, tcy = (ty1 + ty2) * 0.5;
+
+      let sx = fcx, sy = fcy, ex = tcx, ey = tcy;
+      if (tx1 >= fx2 - 12) {
+        // Dest is to the RIGHT
+        sx = Math.min(this.svgW - 6, fx2 + 8);
+        sy = fcy;
+        ex = Math.max(6, tx1 - 7);
+        ey = ty1 + Math.min(18, (ty2 - ty1) * 0.4);
+      } else if (tx2 <= fx1 + 12) {
+        // Dest is to the LEFT
+        sx = Math.max(6, fx1 - 8);
+        sy = fcy;
+        ex = Math.min(this.svgW - 6, tx2 + 7);
+        ey = ty1 + Math.min(18, (ty2 - ty1) * 0.4);
+      } else if (ty2 <= fy1 + 10) {
+        // Dest is ABOVE
+        sx = fcx;
+        sy = Math.max(6, fy1 - 6);
+        ex = Math.max(tx1 + 14, Math.min(tx2 - 14, fcx));
+        ey = Math.min(sH - 6, ty2 + 5);
+      } else {
+        // Dest is BELOW
+        sx = fcx;
+        sy = Math.min(sH - 6, fy2 + 7);
+        ex = Math.max(tx1 + 14, Math.min(tx2 - 14, fcx));
+        ey = Math.max(6, ty1 - 5);
+      }
+
+      const dx = ex - sx, dy = ey - sy;
+      const dist = Math.max(10, Math.hypot(dx, dy));
+      const nx = -dy / dist, ny = dx / dist;
+      const mx = (sx + ex) * 0.5, my = (sy + ey) * 0.5;
+
+      // Test smooth arc heights (prefer gently arching over/under printed lines with minimal ink collision)
+      const offsets = [-0.34, -0.22, -0.48, 0.22, 0.34, 0.48, -0.1];
+      let bestCtrl = { cx: mx, cy: Math.max(8, my - 22) };
+      let bestScore = Infinity;
+
+      for (const mult of offsets) {
+        const amp = Math.max(18, Math.min(68, dist * Math.abs(mult)));
+        const sign = mult >= 0 ? 1 : -1;
+        const cx = Math.max(6, Math.min(this.svgW - 6, mx + nx * amp * sign));
+        const cy = Math.max(6, Math.min(sH - 6, my + ny * amp * sign));
+        let hits = 0;
+        if (sample) {
+          const G = sample.G;
+          for (let k = 2; k <= 16; k++) {
+            const t = k / 18, it = 1 - t;
+            const bx = it * it * sx + 2 * it * t * cx + t * t * ex;
+            const by = it * it * sy + 2 * it * t * cy + t * t * ey;
+            const gx = Math.round((bx / this.svgW) * G);
+            const gy = Math.round((by / sH) * G);
+            if (this._isDarkInkAt(sample, gx, gy) || this._isDarkInkAt(sample, gx, Math.max(0, gy - 1)) || this._isDarkInkAt(sample, gx, Math.min(G - 1, gy + 1))) {
+              hits++;
+            }
+          }
+        }
+        // Slight preference for gentle upward arch when tied
+        const score = hits * 10 + Math.abs(mult) * 4 + (cy > my ? 0.5 : 0);
+        if (score < bestScore) { bestScore = score; bestCtrl = { cx, cy }; }
+      }
+
+      const { cx, cy } = bestCtrl;
+      const ang = Math.atan2(ey - cy, ex - cx), aLen = 8.5;
+      const lx = ex - aLen * Math.cos(ang - 0.5), ly = ey - aLen * Math.sin(ang - 0.5);
+      const rx = ex - aLen * Math.cos(ang + 0.5), ry = ey - aLen * Math.sin(ang + 0.5);
+      return {
+        shaft: this._svgPath(`M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, colorHex, 1.85),
+        head: this._svgPath(`M ${lx.toFixed(1)} ${ly.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)} M ${rx.toFixed(1)} ${ry.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)}`, colorHex, 1.85),
+        hits: Math.floor(bestScore / 10),
+      };
+    }
+
+    _placeGraphLabel(labelText, candidates, colorHex, usedLabelRects, extraInlineNodes, segs) {
+      if (!labelText || !candidates?.length) return;
+      const estW = Math.min(130, Math.max(36, Math.round(labelText.length * 10.5)));
+      const estH = 26;
+      let chosen = candidates[0];
+      let bestCost = Infinity;
+      for (const c of candidates) {
+        const rect = { x: Math.max(6, Math.min(988 - estW, Math.round(c.x))), y: Math.max(8, Math.min(984 - estH, Math.round(c.y - estH * 0.5))), w: estW, h: estH };
+        const ink = this._boxInkRatio(rect, true);
+        const collide = usedLabelRects.some((r) => this._rectsOverlap(rect, r, 4)) ? 10 : 0;
+        const cost = collide + ink * 20 + (c.pen || 0);
+        if (cost < bestCost) { bestCost = cost; chosen = { ...c, rect }; }
+      }
+      usedLabelRects.push(chosen.rect);
+      const lb = document.createElement("div");
+      lb.className = "wb-graph-label";
+      lb.style.color = colorHex === PEN_HEX.yellow ? "#b45309" : colorHex;
+      lb.style.left = `${(chosen.rect.x / 10).toFixed(2)}%`;
+      lb.style.top = `${((chosen.rect.y + estH * 0.5) / 10).toFixed(2)}%`;
+      lb.innerHTML = renderRichMath(labelText);
+      this.marginLayer?.appendChild(lb);
+      extraInlineNodes.push(lb);
+      segs.push({ kind: "wipe", el: lb, weight: 0.35 });
+    }
+
+    _buildGraphOverlay(ov, group, extraInlineNodes, snappedVertices = [], usedLabelRects = []) {
+      const hex = PEN_HEX[ov.color] || PEN_HEX.red;
+      const segs = [];
+      let labelCands = null;
+
+      if (ov.kind === "dot") {
+        const pt = this._snapGraphPoint(ov.x, ov.y, ov.snap || "curve");
+        if (ov.snap === "vertex" || pt.curveTop !== undefined) {
+          snappedVertices.push(pt);
+        }
+        const c = document.createElementNS(SVG_NS, "circle");
+        c.setAttribute("cx", this._sx(pt.x).toFixed(1));
+        c.setAttribute("cy", this._sy(pt.y).toFixed(1));
+        c.setAttribute("r", "4.2");
+        c.setAttribute("fill", hex);
+        c.setAttribute("stroke", "#ffffff");
+        c.setAttribute("stroke-width", "1.6");
+        c.style.opacity = "0";
+        group.appendChild(c);
+        segs.push({ kind: "fade", el: c, weight: 0.42 });
+        labelCands = [
+          { x: pt.x + 12, y: pt.y + 18, pen: 0 },
+          { x: pt.x + 14, y: pt.y - 16, pen: 0.3 },
+          { x: pt.x - 62, y: pt.y + 18, pen: 0.6 },
+          { x: pt.x - 62, y: pt.y - 16, pen: 0.8 },
+        ];
+      } else if (ov.kind === "line" || ov.kind === "dashed") {
+        let p1 = this._snapGraphPoint(ov.x1, ov.y1, ov.snap === "none" ? "none" : "curve");
+        let p2 = this._snapGraphPoint(ov.x2, ov.y2, ov.snap === "none" ? "none" : "curve");
+        // Align vertical symmetry axis strictly to snapped vertex dot & keep inside printed graph vertical bounds
+        const isVert = Math.abs(p1.x - p2.x) <= 28;
+        if (isVert && snappedVertices.length) {
+          const nearV = snappedVertices.find((v) => Math.abs(v.x - (p1.x + p2.x) * 0.5) <= 75);
+          if (nearV) {
+            p1 = { x: nearV.x, y: Math.min(p1.y, p2.y) };
+            p2 = { x: nearV.x, y: Math.max(p1.y, p2.y) };
+            if (nearV.curveTop !== undefined) {
+              // Never poke up above the printed curve into problem text!
+              p1.y = Math.max(p1.y, nearV.curveTop - 10);
+              p2.y = Math.max(p2.y, nearV.y + 52);
+              p2.y = Math.min(p2.y, nearV.y + 92);
+            }
+          }
+        }
+        const isDashed = ov.kind === "dashed";
+        const dStr = `M ${this._sx(p1.x).toFixed(1)} ${this._sy(p1.y).toFixed(1)} L ${this._sx(p2.x).toFixed(1)} ${this._sy(p2.y).toFixed(1)}`;
+        const p = this._svgPath(
+          dStr,
+          hex,
+          isDashed ? 1.75 : 2.1,
+          isDashed ? { "stroke-dasharray": "6 5", "stroke-opacity": "0.85" } : {},
+          !isDashed
+        );
+        if (isDashed) p.style.opacity = "0";
+        group.appendChild(p);
+        segs.push({ kind: isDashed ? "fade" : "svg", el: p, weight: 0.5 });
+        const midX = Math.round((p1.x + p2.x) * 0.5);
+        const upperY = Math.round(Math.min(p1.y, p2.y) + Math.abs(p2.y - p1.y) * 0.34);
+        labelCands = [
+          { x: midX + 10, y: upperY, pen: 0 },
+          { x: midX - 48, y: upperY, pen: 0.4 },
+          { x: midX + 10, y: Math.round((p1.y + p2.y) * 0.5), pen: 0.6 },
+        ];
+      } else if (ov.kind === "polyline" || ov.kind === "polygon" || ov.kind === "highlight_seg") {
+        const pts = (ov.points || []).map((pt) =>
+          ov.snap && ov.snap !== "none" ? this._snapGraphPoint(pt[0], pt[1], ov.snap) : { x: pt[0], y: pt[1] }
+        );
+        if (pts.length >= 2) {
+          let d = pts.map((pt, i) => `${i ? "L" : "M"} ${this._sx(pt.x).toFixed(1)} ${this._sy(pt.y).toFixed(1)}`).join(" ");
+          if (ov.kind === "polygon") d += " Z";
+          if (ov.kind === "polygon" && ov.fill_tint) {
+            const fillEl = document.createElementNS(SVG_NS, "path");
+            fillEl.setAttribute("d", d); fillEl.setAttribute("fill", hex);
+            fillEl.setAttribute("fill-opacity", "0.13"); fillEl.setAttribute("stroke", "none");
+            fillEl.style.opacity = "0";
+            group.appendChild(fillEl);
+            segs.push({ kind: "fade", el: fillEl, weight: 0.35 });
+          }
+          const isHl = ov.kind === "highlight_seg";
+          const pathEl = this._svgPath(d, isHl ? (PEN_HEX[ov.color] || "#fde047") : hex, isHl ? 9 : 2.1, isHl ? { "stroke-opacity": "0.38" } : {});
+          group.appendChild(pathEl);
+          segs.push({ kind: "svg", el: pathEl, weight: 0.6 });
+          const last = pts[pts.length - 1];
+          labelCands = [{ x: last.x + 10, y: last.y - 10, pen: 0 }, { x: last.x + 10, y: last.y + 14, pen: 0.4 }];
+        }
+      } else if (ov.kind === "label") {
+        labelCands = [{ x: ov.x, y: ov.y, pen: 0 }];
+      }
+
+      if (ov.label && labelCands) {
+        this._placeGraphLabel(ov.label, labelCands, hex, usedLabelRects, extraInlineNodes, segs);
+      }
+      return segs;
+    }
+
+    // ── Multi-Pocket Blank Margin Allocator (exhausts EVERY real blank space on the page!)
+    _findBlankPockets(target, geminiBox, needGraph = false, isCallout = false, extraMaskBoxes = [], limit = 6) {
+      const G = 100, S = 3, W = G * S;
+      const off = document.createElement("canvas");
+      off.width = W; off.height = W;
+      const ctx = off.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, W);
+      try {
+        if (this.sourceType === "image" && this.imageView?.complete) ctx.drawImage(this.imageView, 0, 0, W, W);
+        else if (this.pdfCanvas) ctx.drawImage(this.pdfCanvas, 0, 0, W, W);
+        if (this.inkEngine && this.inkEngine.hasInk(this._currentPageKey())) {
+          this.inkEngine.renderOnto(ctx, W, W);
+        }
+      } catch (_) {
+        return geminiBox ? [geminiBox] : [];
+      }
+
+      const data = ctx.getImageData(0, 0, W, W).data;
+      const sample = this._getCleanPageSample();
+      const bgR = sample?.bgR ?? 255, bgG = sample?.bgG ?? 255, bgB = sample?.bgB ?? 255;
+
+      const raw = new Uint8Array(G * G);
+      for (let gy = 0; gy < G; gy++) {
+        for (let gx = 0; gx < G; gx++) {
+          let cellWhite = 1;
+          for (let sy = 0; sy < S && cellWhite; sy++) {
+            const py = gy * S + sy;
+            for (let sx = 0; sx < S; sx++) {
+              const px = gx * S + sx;
+              const idx = (py * W + px) * 4;
+              const diff = Math.abs(data[idx] - bgR) + Math.abs(data[idx + 1] - bgG) + Math.abs(data[idx + 2] - bgB);
+              if (diff > 11) { cellWhite = 0; break; }
+            }
+          }
+          raw[gy * G + gx] = cellWhite;
+        }
+      }
+      // Light 4-neighbor (cross) erosion keeps real breathing room around ink without eating narrow bottom/side margins
+      const grid = new Uint8Array(G * G);
+      for (let y = 0; y < G; y++) {
+        for (let x = 0; x < G; x++) {
+          let ok = raw[y * G + x];
+          if (ok && y > 0 && !raw[(y - 1) * G + x]) ok = 0;
+          if (ok && y < G - 1 && !raw[(y + 1) * G + x]) ok = 0;
+          if (ok && x > 0 && !raw[y * G + (x - 1)]) ok = 0;
+          if (ok && x < G - 1 && !raw[y * G + (x + 1)]) ok = 0;
+          grid[y * G + x] = ok;
+        }
+      }
+
+      const maskRect = (box, pad = 8) => {
+        if (!box) return;
+        const x1 = Math.max(0, Math.floor((box.x - pad) / 10));
+        const y1 = Math.max(0, Math.floor((box.y - pad) / 10));
+        const x2 = Math.min(G - 1, Math.ceil((box.x + box.w + pad) / 10));
+        const y2 = Math.min(G - 1, Math.ceil((box.y + box.h + pad) / 10));
+        for (let yy = y1; yy <= y2; yy++) for (let xx = x1; xx <= x2; xx++) grid[yy * G + xx] = 0;
+      };
+      // IMPORTANT: Do NOT blindly mask target_box (actual ink pixels are already masked above!).
+      // Only mask explicitly claimed callouts/marks and already rendered overlays.
+      for (const mb of extraMaskBoxes || []) maskRect(mb, 8);
+
+      const sw = Math.max(1, this.mediaStageEl?.clientWidth || 1);
+      const sh = Math.max(1, this.mediaStageEl?.clientHeight || 1);
+      this.overlays.forEach((ov) => {
+        if (ov.isExt) return;
+        const nodes = [ov.card, ...(ov.calloutFlows || [])].filter((el) => el?.isConnected && el.offsetWidth > 0);
+        for (const el of nodes) {
+          maskRect({
+            x: (el.offsetLeft / sw) * 1000,
+            y: (el.offsetTop / sh) * 1000,
+            w: (el.offsetWidth / sw) * 1000,
+            h: (el.offsetHeight / sh) * 1000,
+          }, 8);
+        }
+        if (!nodes.length && ov.marginBox) maskRect(ov.marginBox, 8);
+      });
+
+      const stride = G + 1;
+      const pref = new Int32Array(stride * stride);
+      for (let y = 1; y <= G; y++) {
+        let rs = 0;
+        for (let x = 1; x <= G; x++) {
+          rs += grid[(y - 1) * G + (x - 1)];
+          pref[y * stride + x] = pref[(y - 1) * stride + x] + rs;
+        }
+      }
+      const rectPurity = (gx, gy, gw, gh) => {
+        const x1 = Math.max(0, Math.min(G - 1, gx)), y1 = Math.max(0, Math.min(G - 1, gy));
+        const x2 = Math.max(x1 + 1, Math.min(G, gx + gw)), y2 = Math.max(y1 + 1, Math.min(G, gy + gh));
+        const sum = pref[y2 * stride + x2] - pref[y1 * stride + x2] - pref[y2 * stride + x1] + pref[y1 * stride + x1];
+        return sum / Math.max(1, (x2 - x1) * (y2 - y1));
+      };
+      // Expand maximally in ALL 4 directions (up, down, left, right) inside [1..99]
+      const expandCleanBox = (gx, gy, gw, gh) => {
+        let cx = gx, cy = gy, cw = gw, ch = gh;
+        while (cx > 1 && rectPurity(cx - 1, cy, 1, ch) >= 0.99) { cx -= 1; cw += 1; }
+        while (cx + cw < G - 1 && rectPurity(cx + cw, cy, 1, ch) >= 0.99) cw += 1;
+        while (cy > 1 && rectPurity(cx, cy - 1, cw, 1) >= 0.99) { cy -= 1; ch += 1; }
+        while (cy + ch < G - 1 && rectPurity(cx, cy + ch, cw, 1) >= 0.99) ch += 1;
+        return { x: cx * 10, y: cy * 10, w: cw * 10, h: ch * 10 };
+      };
+
+      const tcx = target.x + target.w * 0.5, tcy = target.y + target.h * 0.5;
+      // Detect horizontal section divider lines on the page (so Problem 02 stays in Problem 02's own region!)
+      const dividerYs = [];
+      for (let gy = 14; gy <= G - 12; gy++) {
+        let nonWhite = 0;
+        for (let gx = 10; gx <= 90; gx++) if (!raw[gy * G + gx]) nonWhite++;
+        if (nonWhite >= 62) {
+          const yNorm = gy * 10;
+          if (!dividerYs.length || yNorm - dividerYs[dividerYs.length - 1] > 40) dividerYs.push(yNorm);
+        }
+      }
+      const crossesDivider = (yA, yB) => {
+        const lo = Math.min(yA, yB), hi = Math.max(yA, yB);
+        return dividerYs.some((dy) => dy > lo + 15 && dy < hi - 15);
+      };
+
+      const scored = [];
+
+      const scorePocket = (box, bonus = 0) => {
+        const bx = box.x + box.w * 0.5, by = box.y + box.h * 0.5;
+        const area = box.w * box.h;
+        const dist = Math.hypot((bx - tcx) * 0.85, (by - tcy) * 2.15);
+        const rightOrBelow = (box.x >= target.x + target.w * 0.52 || box.y >= target.y + target.h * 0.65) ? -80 : 0;
+        const dividerPen = crossesDivider(tcy, by) ? 560 : 0;
+        const sizePref = isCallout
+          ? -Math.min(160, Math.sqrt(area) * 0.55)
+          : -Math.min(360, Math.sqrt(area) * 1.05);
+        return dist + rightOrBelow + dividerPen + sizePref + bonus;
+      };
+
+      if (geminiBox && geminiBox.w >= 95 && geminiBox.h >= 48) {
+        const gx = Math.round(geminiBox.x / 10), gy = Math.round(geminiBox.y / 10);
+        const gw = Math.round(geminiBox.w / 10), gh = Math.round(geminiBox.h / 10);
+        if (rectPurity(gx, gy, gw, gh) >= 0.96) {
+          const exp = expandCleanBox(gx, gy, gw, gh);
+          scored.push({ box: exp, score: scorePocket(exp, -85) });
+        }
+      }
+
+      const candidates = isCallout
+        ? [[32, 14], [26, 12], [22, 10], [18, 9], [14, 7], [11, 6], [36, 7], [28, 6]]
+        : needGraph
+          ? [[50, 28], [42, 24], [34, 20], [28, 16], [22, 14], [18, 12], [60, 12], [44, 11], [28, 10]]
+          : [
+              [52, 26], [42, 22], [34, 18], [28, 14], [22, 12],
+              [84, 7], [74, 8], [62, 8], [48, 8], [34, 8], [70, 6], [46, 6],
+              [28, 11], [22, 10], [16, 9], [14, 18],
+            ];
+
+      for (const [gw, gh] of candidates) {
+        let localBest = null, localScore = Infinity;
+        for (let gy = 1; gy <= G - gh - 1; gy += 1) {
+          for (let gx = 1; gx <= G - gw - 1; gx += 2) {
+            const pur = rectPurity(gx, gy, gw, gh);
+            if (pur < 0.98) continue;
+            const rawBox = { x: gx * 10, y: gy * 10, w: gw * 10, h: gh * 10 };
+            const sc = scorePocket(rawBox) + (1 - pur) * 600;
+            if (sc < localScore) { localScore = sc; localBest = { gx, gy, gw, gh }; }
+          }
+        }
+        if (localBest) {
+          const exp = expandCleanBox(localBest.gx, localBest.gy, localBest.gw, localBest.gh);
+          scored.push({ box: exp, score: scorePocket(exp) });
+        }
+      }
+
+      scored.sort((a, b) => a.score - b.score);
+      const unique = [];
+      for (const it of scored) {
+        if (unique.some((u) => {
+          const ix1 = Math.max(u.x, it.box.x), iy1 = Math.max(u.y, it.box.y);
+          const ix2 = Math.min(u.x + u.w, it.box.x + it.box.w), iy2 = Math.min(u.y + u.h, it.box.y + it.box.h);
+          if (ix2 <= ix1 || iy2 <= iy1) return false;
+          const ov = ((ix2 - ix1) * (iy2 - iy1)) / Math.max(1, Math.min(u.w * u.h, it.box.w * it.box.h));
+          return ov > 0.62;
+        })) continue;
+        unique.push(it.box);
+        if (unique.length >= limit) break;
+      }
+      return unique;
+    }
+
+    _findSmartBlankMargin(target, geminiBox, needGraph = false, isCallout = false, extraMaskBoxes = []) {
+      const list = this._findBlankPockets(target, geminiBox, needGraph, isCallout, extraMaskBoxes, 1);
+      return list[0] || null;
+    }
+
+    _niceStep(span) {
+      if (!Number.isFinite(span) || span <= 0) return 1;
+      const rough = span / 5, mag = Math.pow(10, Math.floor(Math.log10(rough))), n = rough / mag;
+      return (n <= 1.5 ? 1 : n <= 3 ? 2 : n <= 7 ? 5 : 10) * mag;
+    }
+
+    _fmtTick(v) {
+      if (Math.abs(v) < 1e-6) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-4) return String(Math.round(v));
+      return Number(v.toFixed(2)).toString();
+    }
+
+    _buildAnimatedGraph(graphCfg) {
+      if (!graphCfg?.curves?.length) return null;
+      const validCurves = graphCfg.curves.filter((c) => Array.isArray(c.computed_samples) && c.computed_samples.length >= 2);
+      if (!validCurves.length) return null;
+      const W = 310, H = 172, padL = 32, padR = 16, padT = 16, padB = 22, pw = W - padL - padR, ph = H - padT - padB;
+      const xr = Array.isArray(graphCfg.x_range) && graphCfg.x_range.length === 2 ? graphCfg.x_range : [-3, 6];
+      const yr = Array.isArray(graphCfg.y_range) && graphCfg.y_range.length === 2 ? graphCfg.y_range : [-2, 10];
+      const xmin = Number(xr[0]), xmax = Number(xr[1]) > xmin ? Number(xr[1]) : xmin + 6;
+      const ymin = Number(yr[0]), ymax = Number(yr[1]) > ymin ? Number(yr[1]) : ymin + 8;
+      const xSpan = xmax - xmin, ySpan = ymax - ymin;
+      const toX = (x) => padL + ((x - xmin) / xSpan) * pw;
+      const toY = (y) => padT + ((ymax - y) / ySpan) * ph;
+
+      const wrapEl = document.createElement("div");
+      wrapEl.className = "wb-mini-graph-wrap";
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", "wb-mini-graph");
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+      const axisGroup = document.createElementNS(SVG_NS, "g");
+      const axisPaths = [], tickEls = [];
+      const yAxisOrigin = Math.max(padT + 8, Math.min(padT + ph - 6, toY(0)));
+      const xAxisOrigin = Math.max(padL + 6, Math.min(padL + pw - 8, toX(0)));
+
+      const xStep = this._niceStep(xSpan);
+      for (let xv = Math.ceil(xmin / xStep) * xStep; xv <= xmax + 1e-6; xv += xStep) {
+        const px = toX(xv);
+        if (px < padL + 4 || px > W - padR - 4) continue;
+        const t = document.createElementNS(SVG_NS, "line");
+        t.setAttribute("x1", px.toFixed(1)); t.setAttribute("y1", (yAxisOrigin - 3).toFixed(1));
+        t.setAttribute("x2", px.toFixed(1)); t.setAttribute("y2", (yAxisOrigin + 3).toFixed(1));
+        t.setAttribute("stroke", "#475569"); t.setAttribute("stroke-width", "1.1");
+        axisGroup.appendChild(t); tickEls.push(t);
+        if (Math.abs(px - xAxisOrigin) > 12) {
+          const lb = document.createElementNS(SVG_NS, "text");
+          lb.setAttribute("x", px.toFixed(1)); lb.setAttribute("y", Math.min(H - 4, yAxisOrigin + 14).toFixed(1));
+          lb.setAttribute("text-anchor", "middle"); lb.setAttribute("font-size", "12"); lb.setAttribute("fill", "#475569");
+          lb.textContent = this._fmtTick(xv);
+          axisGroup.appendChild(lb); tickEls.push(lb);
+        }
+      }
+      const yStep = this._niceStep(ySpan);
+      for (let yv = Math.ceil(ymin / yStep) * yStep; yv <= ymax + 1e-6; yv += yStep) {
+        const py = toY(yv);
+        if (py < padT + 4 || py > padT + ph - 4) continue;
+        const t = document.createElementNS(SVG_NS, "line");
+        t.setAttribute("x1", (xAxisOrigin - 3).toFixed(1)); t.setAttribute("y1", py.toFixed(1));
+        t.setAttribute("x2", (xAxisOrigin + 3).toFixed(1)); t.setAttribute("y2", py.toFixed(1));
+        t.setAttribute("stroke", "#475569"); t.setAttribute("stroke-width", "1.1");
+        axisGroup.appendChild(t); tickEls.push(t);
+        if (Math.abs(py - yAxisOrigin) > 12) {
+          const lb = document.createElementNS(SVG_NS, "text");
+          lb.setAttribute("x", Math.max(padL - 5, xAxisOrigin - 6).toFixed(1)); lb.setAttribute("y", (py + 4).toFixed(1));
+          lb.setAttribute("text-anchor", "end"); lb.setAttribute("font-size", "12"); lb.setAttribute("fill", "#475569");
+          lb.textContent = this._fmtTick(yv);
+          axisGroup.appendChild(lb); tickEls.push(lb);
+        }
+      }
+      const mkAxis = (d) => {
+        const p = this._svgPath(d, "#334155", 1.7);
+        axisGroup.appendChild(p); axisPaths.push(p);
+      };
+      mkAxis(`M ${padL} ${yAxisOrigin.toFixed(1)} L ${W - padR + 4} ${yAxisOrigin.toFixed(1)} M ${W - padR - 2} ${(yAxisOrigin - 4).toFixed(1)} L ${W - padR + 4} ${yAxisOrigin.toFixed(1)} L ${W - padR - 2} ${(yAxisOrigin + 4).toFixed(1)}`);
+      mkAxis(`M ${xAxisOrigin.toFixed(1)} ${padT + ph} L ${xAxisOrigin.toFixed(1)} ${padT - 5} M ${(xAxisOrigin - 4).toFixed(1)} ${(padT + 1).toFixed(1)} L ${xAxisOrigin.toFixed(1)} ${padT - 5} L ${(xAxisOrigin + 4).toFixed(1)} ${(padT + 1).toFixed(1)}`);
+      svg.appendChild(axisGroup);
+
+      const curveItems = [];
+      for (const cv of validCurves) {
+        const parts = []; let drawing = false, lastPt = null;
+        for (const pt of cv.computed_samples) {
+          if (!Array.isArray(pt) || pt.length < 2) { drawing = false; continue; }
+          const xv = Number(pt[0]), yv = Number(pt[1]);
+          if (!Number.isFinite(xv) || !Number.isFinite(yv) || yv < ymin - 0.3 * ySpan || yv > ymax + 0.3 * ySpan) { drawing = false; continue; }
+          const sx = toX(xv), sy = toY(yv);
+          parts.push(`${drawing ? "L" : "M"} ${sx.toFixed(1)} ${sy.toFixed(1)}`);
+          drawing = true;
+          if (sy >= padT + 4 && sy <= padT + ph - 4) lastPt = { x: sx, y: sy };
+        }
+        if (parts.length < 2) continue;
+        const cHex = PEN_HEX[cv.color] || PEN_HEX.blue;
+        const pathEl = this._svgPath(parts.join(" "), cHex, 2.5);
+        svg.appendChild(pathEl);
+        let labelEl = null;
+        if (cv.label && lastPt) {
+          labelEl = document.createElementNS(SVG_NS, "text");
+          const lx = Math.max(padL + 10, Math.min(W - padR - 4, lastPt.x - 6));
+          const ly = Math.max(padT + 12, Math.min(padT + ph - 6, lastPt.y - 6));
+          labelEl.setAttribute("x", lx.toFixed(1)); labelEl.setAttribute("y", ly.toFixed(1));
+          labelEl.setAttribute("text-anchor", lx > W * 0.65 ? "end" : "middle");
+          labelEl.setAttribute("font-size", "13.5"); labelEl.setAttribute("font-weight", "700"); labelEl.setAttribute("fill", cHex);
+          labelEl.textContent = cv.label;
+          svg.appendChild(labelEl);
+        }
+        curveItems.push({ pathEl, colorHex: cHex, labelEl });
+      }
+      if (!curveItems.length) return null;
+
+      const rank = { extremum: 0, intersection: 1, point: 2, tangent: 3, root: 4 };
+      const pts = (graphCfg.points || [])
+        .filter((p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+        .filter((p) => Number(p.x) >= xmin && Number(p.x) <= xmax && Number(p.y) >= ymin && Number(p.y) <= ymax)
+        .sort((a, b) => (rank[a.kind] ?? 5) - (rank[b.kind] ?? 5));
+      const pointItems = [];
+      for (const pt of pts) {
+        if (pointItems.length >= 3) break;
+        const px = toX(Number(pt.x)), py = toY(Number(pt.y));
+        if (pointItems.some((ex) => Math.hypot(ex.px - px, ex.py - py) < 22)) continue;
+        const g = document.createElementNS(SVG_NS, "g");
+        const dot = document.createElementNS(SVG_NS, "circle");
+        dot.setAttribute("cx", px.toFixed(1)); dot.setAttribute("cy", py.toFixed(1));
+        dot.setAttribute("r", "3.8"); dot.setAttribute("fill", pt.kind === "extremum" ? PEN_HEX.red : PEN_HEX.blue);
+        g.appendChild(dot);
+        if (pt.label) {
+          const anchorRight = px > W * 0.62, placeAbove = py > padT + 26;
+          const lb = document.createElementNS(SVG_NS, "text");
+          lb.setAttribute("x", Math.max(padL + 8, Math.min(W - padR - 8, anchorRight ? px - 7 : px + 7)).toFixed(1));
+          lb.setAttribute("y", Math.max(padT + 12, Math.min(padT + ph - 6, placeAbove ? py - 8 : py + 15)).toFixed(1));
+          lb.setAttribute("text-anchor", anchorRight ? "end" : "start");
+          lb.setAttribute("font-size", "13.5"); lb.setAttribute("font-weight", "700");
+          lb.setAttribute("fill", pt.kind === "extremum" ? PEN_HEX.red : PEN_HEX.blue);
+          lb.textContent = pt.label;
+          g.appendChild(lb);
+        }
+        svg.appendChild(g);
+        pointItems.push({ el: g, px, py });
+      }
+      wrapEl.appendChild(svg);
+      if (graphCfg.caption) {
+        const cap = document.createElement("div");
+        cap.className = "wb-sg-caption";
+        cap.textContent = graphCfg.caption;
+        wrapEl.appendChild(cap);
+      }
+      return { wrapEl, svg, W, H, axisPaths, tickEls, curveItems, pointItems };
+    }
+
+    _tokenizeElementText(containerEl) {
+      if (!containerEl) return [];
+      const walk = (node) => {
+        for (const ch of Array.from(node.childNodes)) {
+          if (ch.nodeType === Node.TEXT_NODE) {
+            const raw = ch.nodeValue || "";
+            if (!raw.trim()) continue;
+            const frag = document.createDocumentFragment();
+            const lead = raw.match(/^\s+/);
+            let idx = 0;
+            if (lead) { frag.appendChild(document.createTextNode(lead[0])); idx = lead[0].length; }
+            const rest = raw.slice(idx);
+            const parts = rest.match(/\S{1,3}[ \t]*/g) || [];
+            if (!parts.length && rest) frag.appendChild(document.createTextNode(rest));
+            else for (const part of parts) {
+              const sp = document.createElement("span");
+              sp.className = "wb-tok"; sp.textContent = part;
+              frag.appendChild(sp);
+            }
+            ch.replaceWith(frag);
+          } else if (ch.nodeType === Node.ELEMENT_NODE) {
+            if (ch.classList.contains("katex") || ch.tagName === "CODE") ch.classList.add("wb-tok");
+            else if (ch.tagName !== "BR") walk(ch);
+          }
+        }
+      };
+      walk(containerEl);
+      return Array.from(containerEl.querySelectorAll(".wb-tok"));
+    }
+
+    _renderStepsHtml(res) {
+      const praise = res.review_praise ? `<div class="wb-review-praise wb-block">✓ ${renderRichMath(res.review_praise)}</div>` : "";
+      const mistake = res.review_mistake ? `<div class="wb-review-mistake wb-block">✗ ${renderRichMath(res.review_mistake)}</div>` : "";
+      const steps = (res.steps || []).map((st) => {
+        const col = `step-c-${st.color || "ink"}`;
+        const ul = st.underline ? " has-underline" : "";
+        const hl = st.highlight ? " has-highlight" : "";
+        const lbl = st.label ? `<span class="wb-st-label">${esc(st.label)}</span> ` : "";
+        const math = st.math_latex ? `<span class="wb-st-math">${renderTexInline(st.math_latex)}</span>` : "";
+        const txt = st.text ? `<span class="wb-st-text">${renderRichMath(st.text)}</span>` : "";
+        return `<div class="wb-step ${col}${ul}${hl}">${lbl}${math}${math && txt ? " &nbsp;" : ""}${txt}</div>`;
+      }).join("");
+      const ans = res.final_answer ? `<div class="wb-final-ans">${renderRichMath(res.final_answer)}</div>` : "";
+      const prompt = res.next_prompt ? `<div class="wb-tiki-prompt wb-block">${renderRichMath(res.next_prompt)}</div>` : "";
+      return `${praise}${mistake}${steps}${ans}${prompt}`;
+    }
+
+    _collectFlowSegments(targetRoot, graphObj, segs) {
+      targetRoot.querySelectorAll(".wb-block").forEach((b) => segs.push({ kind: "wipe", el: b, weight: 0.9 }));
+      Array.from(targetRoot.querySelectorAll(".wb-step")).forEach((stepEl) => {
+        const lbl = stepEl.querySelector(".wb-st-label");
+        if (lbl) segs.push({ kind: "wipe", el: lbl, weight: 0.4 });
+        const mth = stepEl.querySelector(".wb-st-math");
+        if (mth) segs.push({ kind: "wipe", el: mth, weight: 1.1 });
+        const txt = stepEl.querySelector(".wb-st-text");
+        if (txt) {
+          const toks = this._tokenizeElementText(txt);
+          if (toks.length) segs.push({ kind: "tokens", tokens: toks, weight: Math.max(0.9, Math.min(3.4, toks.length * 0.18)) });
+        }
+      });
+      if (graphObj) segs.push({ kind: "graph", graphObj, weight: 3.0 });
+      const fin = targetRoot.querySelector(".wb-final-ans");
+      if (fin) {
+        const toks = this._tokenizeElementText(fin);
+        segs.push({ kind: "final", el: fin, tokens: toks, weight: Math.max(1.0, toks.length * 0.18) });
+      }
+      const pr = targetRoot.querySelector(".wb-tiki-prompt");
+      if (pr) segs.push({ kind: "wipe", el: pr, weight: 0.9 });
+    }
+
+    _finalizeTimeline(segments) {
+      let acc = 0;
+      const totalWeight = Math.max(1, segments.reduce((s, g) => s + g.weight, 0));
+      for (const seg of segments) { seg.start = acc / totalWeight; acc += seg.weight; seg.end = acc / totalWeight; }
+      return { segments, totalWeight };
+    }
+
+    _applyProgress(entry, progress) {
+      const tl = entry?.timeline;
+      if (!tl) return;
+      const p = Math.max(0, Math.min(1, Number(progress) || 0));
+      for (const seg of tl.segments) {
+        const sp = p <= seg.start ? 0 : p >= seg.end ? 1 : (p - seg.start) / Math.max(1e-5, seg.end - seg.start);
+        if (seg.kind === "svg") {
+          seg.el.style.strokeDashoffset = (1 - sp).toFixed(4);
+        } else if (seg.kind === "fade") {
+          seg.el.style.opacity = sp.toFixed(2);
+        } else if (seg.kind === "wipe") {
+          seg.el.style.opacity = sp <= 0.001 ? "0" : "1";
+          seg.el.style.clipPath = sp >= 0.999 ? "none" : `inset(0 ${((1 - sp) * 100).toFixed(1)}% 0 0)`;
+        } else if (seg.kind === "tokens") {
+          const n = seg.tokens.length;
+          const pos = sp * n, idx = Math.min(n - 1, Math.floor(pos)), frac = pos - idx;
+          for (let i = 0; i < n; i++) {
+            const tk = seg.tokens[i];
+            if (sp >= 0.999 || i < idx) { tk.style.opacity = "1"; tk.style.clipPath = "none"; }
+            else if (i > idx) { tk.style.opacity = "0"; tk.style.clipPath = "inset(0 100% 0 0)"; }
+            else { tk.style.opacity = "1"; tk.style.clipPath = `inset(0 ${((1 - frac) * 100).toFixed(1)}% 0 0)`; }
+          }
+        } else if (seg.kind === "graph") {
+          const g = seg.graphObj;
+          g.wrapEl.style.opacity = sp <= 0.001 ? "0" : "1";
+          const axP = Math.min(1, sp / 0.22);
+          g.axisPaths.forEach((ap, i) => { ap.style.strokeDashoffset = (1 - Math.max(0, Math.min(1, axP * g.axisPaths.length - i))).toFixed(4); });
+          g.tickEls.forEach((te) => { te.style.opacity = axP > 0.5 ? String(Math.min(1, (axP - 0.5) * 2)) : "0"; });
+          const cvP = sp <= 0.22 ? 0 : Math.min(1, (sp - 0.22) / 0.58);
+          g.curveItems.forEach((ci, i) => {
+            const sub = Math.max(0, Math.min(1, cvP * g.curveItems.length - i));
+            ci.pathEl.style.strokeDashoffset = (1 - sub).toFixed(4);
+            if (ci.labelEl) ci.labelEl.style.opacity = sub > 0.8 ? String(Math.min(1, (sub - 0.8) * 5)) : "0";
+          });
+          const ptP = sp <= 0.8 ? 0 : Math.min(1, (sp - 0.8) / 0.2);
+          g.pointItems.forEach((pi, i) => { pi.el.style.opacity = Math.max(0, Math.min(1, ptP * Math.max(1, g.pointItems.length) - i)).toFixed(2); });
+        } else if (seg.kind === "final") {
+          const n = seg.tokens.length;
+          seg.el.style.opacity = sp <= 0.001 ? "0" : "1";
+          const textP = Math.min(1, sp / 0.85), pos = textP * n, idx = Math.min(n - 1, Math.floor(pos)), frac = pos - idx;
+          seg.tokens.forEach((tk, i) => {
+            if (textP >= 0.999 || i < idx) { tk.style.opacity = "1"; tk.style.clipPath = "none"; }
+            else if (i > idx) { tk.style.opacity = "0"; tk.style.clipPath = "inset(0 100% 0 0)"; }
+            else { tk.style.opacity = "1"; tk.style.clipPath = `inset(0 ${((1 - frac) * 100).toFixed(1)}% 0 0)`; }
+          });
+        }
+      }
+    }
+
+    _cancelEntryAnim(entry) {
+      if (entry?.rafId) { cancelAnimationFrame(entry.rafId); entry.rafId = 0; }
+    }
+
+    _playOverlayWithSync(entry, narrationText) {
+      this._playSeq += 1;
+      const seq = this._playSeq;
+      if (this._cancelAudio) { try { this._cancelAudio(); } catch (_) {} this._cancelAudio = null; }
+      this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
+      this._applyProgress(entry, 0.04);
+
+      const estMs = Math.max(3800, Math.min(13000, (entry.timeline?.totalWeight || 7) * 760));
+      const runTimer = () => {
+        const t0 = performance.now();
+        const tick = (now) => {
+          if (seq !== this._playSeq) return;
+          const p = Math.min(1, (now - t0) / estMs);
+          this._applyProgress(entry, p);
+          if (p < 1) entry.rafId = requestAnimationFrame(tick);
+          else { entry.rafId = 0; this._applyProgress(entry, 1); }
+        };
+        entry.rafId = requestAnimationFrame(tick);
+      };
+
+      if (narrationText && this.opts.playAudio) {
+        this._cancelAudio = this.opts.playAudio(
+          narrationText,
+          (p) => { if (seq === this._playSeq) this._applyProgress(entry, Math.max(0.04, p)); },
+          () => { if (seq === this._playSeq) { this._cancelEntryAnim(entry); this._applyProgress(entry, 1); } },
+          runTimer
+        );
+      } else {
+        runTimer();
+      }
+    }
+
+    _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null) {
+      if (!this.mediaStageEl || !flowEl.isConnected || !box) return false;
+      const stageW = Math.max(1, this.mediaStageEl.clientWidth || 700);
+      const availPxW = Math.max(80, (box.w / 1000) * stageW);
+      const availPxH = Math.max(36, (box.h / 1000) * stageH);
+      const graphEl = flowEl.querySelector(".wb-mini-graph-wrap");
+      const bodyEl = flowEl.querySelector(".wb-ink-body");
+      const stepCount = bodyEl ? bodyEl.querySelectorAll(".wb-step").length : 0;
+
+      // Try single column first when height is comfortable; switch to multi-column on shallow wide strips!
+      const runLadder = (colClass) => {
+        if (bodyEl) {
+          bodyEl.style.gap = "";
+          bodyEl.classList.remove("wb-2col", "wb-3col");
+          if (colClass) bodyEl.classList.add(colClass);
+        }
+        if (graphEl) graphEl.style.maxWidth = "190px";
+        const stepsFz = isCallout
+          ? [17.5, 16, 14.5, 13, 12, 11, 10, 9.2]
+          : [19.5, 18, 16.5, 15, 13.5, 12.5, 11.5, 10.5, 9.6, 9.0];
+        for (const fz of stepsFz) {
+          flowEl.style.fontSize = `${fz}px`;
+          flowEl.style.lineHeight = fz <= 10.5 ? "1.02" : fz <= 13.5 ? "1.06" : (isCallout ? "1.1" : "1.12");
+          if (bodyEl && fz <= 13.5) bodyEl.style.gap = "1px";
+          if (graphEl) {
+            const gw = fz >= 16.5 ? 185 : fz >= 13.5 ? 150 : fz >= 11 ? 122 : 98;
+            graphEl.style.maxWidth = `${gw}px`;
+          }
+          if (flowEl.offsetHeight <= availPxH * 1.04 && flowEl.offsetTop + flowEl.offsetHeight <= stageH - 2) {
+            return fz;
+          }
+        }
+        return 0;
+      };
+
+      const canMulti = !isCallout && !graphEl && stepCount >= 2 && availPxW >= 290 && availPxW > availPxH * 2.1;
+      const multiClass = stepCount >= 3 && availPxW >= 510 && availPxH <= 76 ? "wb-3col" : "wb-2col";
+      let fittedFz = 0;
+      if (canMulti && availPxH < 96) {
+        fittedFz = runLadder(multiClass) || runLadder("");
+      } else {
+        fittedFz = runLadder("");
+        if ((!fittedFz || fittedFz < 12.5) && canMulti) {
+          const mfz = runLadder(multiClass);
+          if (mfz > fittedFz) fittedFz = mfz;
+          else if (fittedFz) runLadder("");
+        }
+      }
+      const fits = fittedFz > 0;
+      if (!fits && onRelocateExt) onRelocateExt();
+      return fits;
+    }
+
+    renderOverlayAnswer(res, instant = false, forcedBox = null, forcedExt = null) {
+      if (!res || !this.aiSvg) return;
+      const target = res.target_box || { x: 80, y: 120, w: 340, h: 200 };
+      const stageW = Math.max(1, this.mediaStageEl?.clientWidth || 720);
+      const stageH = Math.max(1, this.mediaStageEl?.clientHeight || 500);
+
+      if (res.study_mode === "tiki") {
+        this.opts.onTikiChips?.(res.tiki_done ? [] : (res.quick_replies || []));
+      } else {
+        this.opts.onTikiChips?.([]);
+      }
+
+      if (res.study_mode === "tiki" && !instant && this.activeTikiEntry?.card?.isConnected) {
+        const prev = this.activeTikiEntry;
+        const bodyEl = prev.card.querySelector(".wb-ink-body");
+        if (bodyEl) {
+          const prevSnapHtml = bodyEl.innerHTML;
+          prev.res = res;
+          const segs = [];
+          bodyEl.querySelectorAll(".wb-tiki-prompt").forEach((n) => n.remove());
+          const turn = document.createElement("div");
+          turn.className = "wb-tiki-turn";
+          turn.innerHTML = this._renderStepsHtml(res);
+          bodyEl.appendChild(turn);
+          let gObj = null;
+          if (res.graph) {
+            gObj = this._buildAnimatedGraph(res.graph);
+            if (gObj) {
+              const anchor = turn.querySelector(".wb-final-ans") || turn.querySelector(".wb-tiki-prompt");
+              if (anchor) turn.insertBefore(gObj.wrapEl, anchor);
+              else turn.appendChild(gObj.wrapEl);
+            }
+          }
+          this._collectFlowSegments(turn, gObj, segs);
+          prev.timeline = this._finalizeTimeline(segs);
+          if (!prev.isExt && prev.maxCleanH && this.mediaStageEl) {
+            const ok = this._autoFitFlow(prev.card, { w: prev.marginBox?.w || 300, h: prev.maxCleanH }, stageH, false, null);
+            if (!ok) {
+              bodyEl.innerHTML = prevSnapHtml;
+              this._applyProgress(prev, 1);
+              this.activeTikiEntry = null;
+              this.renderOverlayAnswer(res, false);
+              return;
+            }
+          }
+          this._playOverlayWithSync(prev, res.spoken_narration || "");
+          if (res.tiki_done) this.activeTikiEntry = null;
+          return;
+        }
+      }
+
+      const group = document.createElementNS(SVG_NS, "g");
+      const allDomNodes = [];
+      const segments = [];
+      const claimedBoxes = [];
+      const usedNoteRects = [];
+
+      // Pre-snap callout source boxes so problem_marks never create duplicate tangled circles over the exact same formula
+      const rawCallouts = Array.isArray(res.callouts) ? res.callouts : [];
+      const preparedCallouts = rawCallouts.map((co) => ({
+        co,
+        fromBox: co.from_box ? this._snapTextBox(co.from_box) : null,
+      }));
+
+      // ── Zone A: Direct problem_marks on printed problem text (ink-snapped, zero-collision inline notes)
+      const marks = Array.isArray(res.problem_marks) ? res.problem_marks : [];
+      const placedMarkBoxes = [];
+      for (const pm of marks) {
+        if (!pm?.box) continue;
+        const snapped = this._snapTextBox(pm.box);
+        if (!snapped) continue;
+        // Skip duplicate circle/underline on exact same formula already circled by a callout
+        const dupCallout = preparedCallouts.some(
+          (pc) => pc.fromBox && pc.co.circle_source && this._rectsOverlap(snapped, pc.fromBox, -4)
+        );
+        if (dupCallout && (pm.kind === "circle" || pm.kind === "underline")) continue;
+        if (placedMarkBoxes.some((mb) => this._rectsOverlap(snapped, mb, -4))) continue;
+        placedMarkBoxes.push(snapped);
+
+        const hex = PEN_HEX[pm.color] || PEN_HEX.red;
+        const { x, y, w, h } = snapped;
+        let pathEl = null;
+        if (pm.kind === "check") pathEl = this._drawHandCheck(x, y, h, hex);
+        else if (pm.kind === "star") pathEl = this._drawHandStar(x, y, h, hex);
+        else if (pm.kind === "circle") pathEl = this._drawHandOval(x, y, w, h, hex);
+        else if (pm.kind === "highlight") pathEl = this._drawHighlighterBrush(x, y, w, h, PEN_HEX.yellow);
+        else if (pm.kind === "strike") pathEl = this._drawHandStrike(x, y, w, h, hex);
+        else pathEl = this._drawWavyUnderline(x, y + h, w, hex);
+        group.appendChild(pathEl);
+        segments.push({ kind: "svg", el: pathEl, weight: 0.36 });
+
+        if (pm.note) {
+          const spot = this._findCleanNoteSpot(snapped, pm.note, usedNoteRects);
+          if (spot) {
+            usedNoteRects.push(spot);
+            claimedBoxes.push(spot);
+            const lbl = document.createElement("div");
+            lbl.className = "wb-inline-note";
+            lbl.style.color = hex === PEN_HEX.yellow ? "#b45309" : hex;
+            lbl.style.left = `${(spot.x / 10).toFixed(2)}%`;
+            lbl.style.top = `${(spot.y / 10).toFixed(2)}%`;
+            lbl.textContent = pm.note;
+            this.marginLayer?.appendChild(lbl);
+            allDomNodes.push(lbl);
+            segments.push({ kind: "wipe", el: lbl, weight: 0.3 });
+          }
+        }
+      }
+
+      // ── Zone B: Direct graph_overlays ON TOP OF printed graphs/figures (dots first so axes lock onto true vertex!)
+      const gOvs = Array.isArray(res.graph_overlays) ? res.graph_overlays : [];
+      const orderedGOvs = [...gOvs].sort((a, b) => (a?.kind === "dot" ? 0 : 1) - (b?.kind === "dot" ? 0 : 1));
+      const snappedVertices = [];
+      const usedGraphLabels = [];
+      for (const gov of orderedGOvs) {
+        const ovSegs = this._buildGraphOverlay(gov, group, allDomNodes, snappedVertices, usedGraphLabels);
+        segments.push(...ovSegs);
+      }
+      for (const lr of usedGraphLabels) claimedBoxes.push(lr);
+
+      // ── Zone C: Callouts pulling circled/underlined printed conditions into adjacent clean blank pockets
+      const calloutFlows = [];
+      for (const { co, fromBox } of preparedCallouts) {
+        const hex = PEN_HEX[co.color] || PEN_HEX.blue;
+        const anchorBox = fromBox || target;
+        const cPockets = this._findBlankPockets(anchorBox, co.prefer_box, false, true, claimedBoxes, 4);
+        if (!cPockets.length) continue;
+
+        const coEl = document.createElement("div");
+        coEl.className = "wb-ink-flow wb-callout";
+        coEl.innerHTML = `<div class="wb-ink-body">${this._renderStepsHtml({
+          steps: (co.lines || []).map((ln) => ({ label: "", math_latex: ln.math_latex, text: ln.text, color: co.color, underline: ln.underline, highlight: ln.highlight })),
+        })}</div>`;
+        this.marginLayer?.appendChild(coEl);
+
+        let chosenBox = null;
+        for (const cand of cPockets) {
+          const padL = cand.x > 120 ? 12 : 0;
+          const safeX = Math.min(cand.x + padL, 880);
+          const safeW = Math.min(Math.max(105, cand.w - padL), Math.max(105, 988 - safeX));
+          const testBox = { x: safeX, y: cand.y, w: safeW, h: cand.h };
+          coEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;
+          coEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
+          coEl.style.width = `${(testBox.w / 10).toFixed(2)}%`;
+          if (this._autoFitFlow(coEl, testBox, stageH, true, null)) {
+            chosenBox = testBox;
+            break;
+          }
+        }
+        if (!chosenBox) {
+          const fb = cPockets[0];
+          const padL = fb.x > 120 ? 12 : 0;
+          const safeX = Math.min(fb.x + padL, 880);
+          const safeW = Math.min(Math.max(105, fb.w - padL), Math.max(105, 988 - safeX));
+          chosenBox = { x: safeX, y: fb.y, w: safeW, h: fb.h };
+          coEl.style.left = `${(chosenBox.x / 10).toFixed(2)}%`;
+          coEl.style.top = `${(chosenBox.y / 10).toFixed(2)}%`;
+          coEl.style.width = `${(chosenBox.w / 10).toFixed(2)}%`;
+          this._autoFitFlow(coEl, chosenBox, stageH, true, null);
+        }
+
+        // Claim ONLY the actual vertical height used by the callout (so space underneath stays free for steps!)
+        const usedNormH = Math.max(36, Math.ceil(((coEl.offsetHeight + 4) / stageH) * 1000));
+        const actualBox = { x: chosenBox.x, y: chosenBox.y, w: chosenBox.w, h: Math.min(chosenBox.h, usedNormH) };
+        claimedBoxes.push(actualBox);
+
+        if (co.circle_source && fromBox) {
+          const circ = this._drawHandOval(fromBox.x, fromBox.y, fromBox.w, fromBox.h, hex);
+          group.appendChild(circ);
+          segments.push({ kind: "svg", el: circ, weight: 0.36 });
+        }
+        const cDist = Math.hypot(
+          (actualBox.x + actualBox.w * 0.5) - (anchorBox.x + anchorBox.w * 0.5),
+          (actualBox.y + actualBox.h * 0.5) - (anchorBox.y + anchorBox.h * 0.5)
+        );
+        if (cDist <= 420) {
+          const ap = this._computeSmartArrow(anchorBox, actualBox, hex);
+          if (ap.hits <= 10) {
+            group.appendChild(ap.shaft);
+            group.appendChild(ap.head);
+            segments.push({ kind: "svg", el: ap.shaft, weight: 0.42 });
+            segments.push({ kind: "svg", el: ap.head, weight: 0.18 });
+          }
+        }
+
+        calloutFlows.push(coEl);
+        allDomNodes.push(coEl);
+        this._collectFlowSegments(coEl, null, segments);
+      }
+
+      // ── Zone D: Main Handwritten Margin Flow (exhausts ALL on-page blank pockets synchronously before #wbPaperExt!)
+      const hasMain =
+        (res.steps && res.steps.length > 0) ||
+        !!res.review_praise ||
+        !!res.review_mistake ||
+        !!res.final_answer ||
+        !!res.next_prompt ||
+        !!res.graph;
+
+      let resolvedBox = null;
+      let useExt = false;
+      let arrowPaths = null;
+      let flowEl = null;
+
+      if (hasMain) {
+        flowEl = document.createElement("div");
+        flowEl.className = "wb-ink-flow";
+        flowEl.innerHTML = `<div class="wb-ink-tools"><button type="button" class="wb-mn-btn" data-act="speak" title="다시 듣기">🔊</button><button type="button" class="wb-mn-btn" data-act="close" title="필기 지우기">✕</button></div><div class="wb-ink-body">${this._renderStepsHtml(res)}</div>`;
+        const bodyEl = flowEl.querySelector(".wb-ink-body");
+        let graphObj = null;
+        if (res.graph) {
+          graphObj = this._buildAnimatedGraph(res.graph);
+          if (graphObj) {
+            const anchor = bodyEl.querySelector(".wb-final-ans") || bodyEl.querySelector(".wb-tiki-prompt");
+            if (anchor) bodyEl.insertBefore(graphObj.wrapEl, anchor);
+            else bodyEl.appendChild(graphObj.wrapEl);
+          }
+        }
+
+        const candidatePockets = forcedExt
+          ? []
+          : forcedBox
+            ? [forcedBox]
+            : this._findBlankPockets(target, res.blank_space_box, !!res.graph, false, claimedBoxes, 6);
+
+        if (candidatePockets.length && this.marginLayer) {
+          this.marginLayer.appendChild(flowEl);
+          let bestTight = null;
+          for (const cand of candidatePockets) {
+            const safeW = Math.min(Math.max(115, cand.w), Math.max(115, 988 - cand.x));
+            const safeX = Math.min(cand.x, Math.max(10, 988 - safeW));
+            const testBox = { x: safeX, y: cand.y, w: safeW, h: cand.h };
+            flowEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;
+            flowEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
+            flowEl.style.width = `${(testBox.w / 10).toFixed(2)}%`;
+            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null);
+            if (fits) {
+              const usedH = Math.max(40, Math.ceil(((flowEl.offsetHeight + 4) / stageH) * 1000));
+              resolvedBox = { x: testBox.x, y: testBox.y, w: testBox.w, h: Math.min(testBox.h, usedH), maxCleanH: testBox.h };
+              break;
+            }
+            // Track near-fit fallback (stays cleanly inside page bounds & doesn't overlap dark ink)
+            const actualHNorm = Math.ceil((flowEl.offsetHeight / stageH) * 1000);
+            const actualRect = { x: testBox.x, y: testBox.y, w: testBox.w, h: actualHNorm };
+            const overflow = flowEl.offsetHeight - (testBox.h / 1000) * stageH;
+            if (
+              flowEl.offsetTop + flowEl.offsetHeight <= stageH - 2 &&
+              this._boxInkRatio(actualRect, true) <= 0.025 &&
+              (!bestTight || overflow < bestTight.overflow)
+            ) {
+              bestTight = { box: { ...testBox, h: actualHNorm, maxCleanH: Math.max(testBox.h, actualHNorm) }, overflow };
+            }
+          }
+          if (!resolvedBox && bestTight) {
+            resolvedBox = bestTight.box;
+            flowEl.style.left = `${(resolvedBox.x / 10).toFixed(2)}%`;
+            flowEl.style.top = `${(resolvedBox.y / 10).toFixed(2)}%`;
+            flowEl.style.width = `${(resolvedBox.w / 10).toFixed(2)}%`;
+            this._autoFitFlow(flowEl, resolvedBox, stageH, false, null);
+          }
+          if (!resolvedBox) {
+            flowEl.remove();
+            flowEl.style.left = ""; flowEl.style.top = ""; flowEl.style.width = ""; flowEl.style.fontSize = ""; flowEl.style.lineHeight = "";
+            bodyEl?.classList.remove("wb-2col", "wb-3col");
+            useExt = true;
+          }
+        } else {
+          useExt = true;
+        }
+
+        // Only add a gentle connector arrow if no callouts already connect this problem and the path is clean & short
+        if (!useExt && resolvedBox && !calloutFlows.length) {
+          const mDist = Math.hypot(
+            (resolvedBox.x + resolvedBox.w * 0.5) - (target.x + target.w * 0.5),
+            (resolvedBox.y + resolvedBox.h * 0.5) - (target.y + target.h * 0.5)
+          );
+          if (mDist <= 300) {
+            const ap = this._computeSmartArrow(target, resolvedBox, PEN_HEX.blue);
+            if (ap.hits <= 2) {
+              arrowPaths = ap;
+              group.appendChild(arrowPaths.shaft);
+              group.appendChild(arrowPaths.head);
+              segments.push({ kind: "svg", el: arrowPaths.shaft, weight: 0.45 });
+              segments.push({ kind: "svg", el: arrowPaths.head, weight: 0.18 });
+            }
+          }
+        }
+
+        this._collectFlowSegments(bodyEl, graphObj, segments);
+        allDomNodes.push(flowEl);
+      }
+
+      this.aiSvg.appendChild(group);
+      const timeline = this._finalizeTimeline(segments);
+      const entry = {
+        res,
+        marginBox: resolvedBox ? { x: resolvedBox.x, y: resolvedBox.y, w: resolvedBox.w, h: resolvedBox.h } : null,
+        maxCleanH: resolvedBox ? (resolvedBox.maxCleanH || resolvedBox.h) : null,
+        isExt: useExt,
+        group,
+        card: flowEl,
+        calloutFlows,
+        allDomNodes,
+        timeline,
+        rafId: 0,
+      };
+      this.overlays.push(entry);
+      if (flowEl && res.study_mode === "tiki" && !res.tiki_done && !instant) this.activeTikiEntry = entry;
+
+      const removeEntry = () => this._removeEntry(entry);
+
+      if (flowEl) {
+        flowEl.querySelector('[data-act="speak"]')?.addEventListener("click", () => {
+          this._playOverlayWithSync(entry, entry.res?.spoken_narration || "");
+        });
+        flowEl.querySelector('[data-act="close"]')?.addEventListener("click", removeEntry);
+
+        if (useExt && this.paperExt) {
+          this.paperExt.classList.remove("hidden");
+          this.paperExt.appendChild(flowEl);
+          if (!instant) requestAnimationFrame(() => flowEl.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+        }
+      }
+
+      if (instant) this._applyProgress(entry, 1);
+      else this._playOverlayWithSync(entry, res.spoken_narration || "");
+    }
+
+    _removeEntry(entry) {
+      this._cancelEntryAnim(entry);
+      entry.group.remove();
+      entry.allDomNodes.forEach((n) => n.remove());
+      this.overlays = this.overlays.filter((x) => x !== entry);
+      if (this.activeTikiEntry === entry) { this.activeTikiEntry = null; this.opts.onTikiChips?.([]); }
+      if (this.paperExt && !this.paperExt.querySelector(".wb-ink-flow")) this.paperExt.classList.add("hidden");
+    }
+
+    // turn번째 질문부터 그 뒤에 AI가 쓴 필기를 모든 페이지에서 지운다 (다시 설명·수정할 때)
+    // ponytail: 티키타카는 한 카드에 여러 턴이 이어 붙어서, 카드의 마지막 턴이 turn 이후면 카드째 지운다
+    dropTurnsFrom(turn) {
+      const late = (e) => (e.res?.turn ?? -1) >= turn;
+      this.overlays.filter(late).forEach((e) => this._removeEntry(e));
+      for (const [k, items] of this.pageOverlaysMap) this.pageOverlaysMap.set(k, items.filter((it) => !late(it)));
+      this.tikiHistory = [];
+    }
+
+    // ── 수업과 함께 저장·복원: 연 파일은 index.html이 따로 저장하고, 여기선 페이지·필기·AI 필기만 넘긴다
+    state() {
+      if (!this.hasSource()) return null;
+      this._saveCurrentPageOverlays();
+      const ink = {};
+      for (const [k, pg] of this.inkEngine?.pages ?? []) if (pg.strokes.length) ink[k] = this.inkEngine._cloneStrokes(pg.strokes);
+      return {
+        type: this.sourceType,
+        page: this.sourceType === "pdf" ? this.pdfPage : this.imageIdx,
+        mode: this.studyMode,
+        ink,
+        notes: Object.fromEntries(this.pageOverlaysMap),
+      };
+    }
+
+    async restore(files, type, st = {}) {
+      this.restoring = true;
+      try { await this._restore(files, type, st); } finally { this.restoring = false; }
+    }
+
+    async _restore(files, type, st) {
+      if (type === "pdf") await this.loadPdfFile(files?.[0], true);
+      else if (type === "image") this.loadImageFiles(files, true);
+      else if (type === "sample") this.loadSampleWorkbook(true);
+      if (!this.hasSource()) return;
+      this.setStudyMode(st.mode);
+      for (const [k, strokes] of Object.entries(st.ink || {})) this.inkEngine._ensurePage(k).strokes = strokes;
+      this.pageOverlaysMap = new Map(Object.entries(st.notes || {}));
+      if (type === "pdf" && st.page > 1) await this._renderPdfPage(st.page, 0);
+      if (type === "image" && st.page > 0) {
+        this.imageIdx = Math.min(st.page, this.imageUrls.length - 1);
+        this._renderCurrentImage(0);
+      }
+      await this._mediaReady();
+      this.inkEngine?.setPage(this._currentPageKey());
+      this.clearAiOverlays(false);
+      this._restorePageOverlays(this._currentPageKey());
+      this._syncUi();
+    }
+
+    // 페이지 그림과 크기가 자리 잡을 때까지 기다린다 (AI 필기는 인쇄된 글씨 위치를 보고 놓이기 때문)
+    async _mediaReady() {
+      const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await frame();
+      if (this.sourceType === "image" && this.imageView && !this.imageView.complete) {
+        await new Promise((r) => this.imageView.addEventListener("load", r, { once: true }));
+        await frame();
+      }
+    }
+
+    // 교재를 닫고 처음 고르기 화면으로 (새 수업·다른 수업으로 갈 때)
+    reset() {
+      this.stopAudio();
+      this.clearAiOverlays(true);
+      this.pageOverlaysMap.clear();
+      this.inkEngine?.pages.clear();
+      this.inkEngine?.setPage("none");
+      this.imageUrls.forEach((u) => URL.revokeObjectURL(u));
+      this.imageUrls = [];
+      this.pdfDoc = null;
+      this.pdfTotal = 0;
+      this.pdfPage = 1;
+      this.imageIdx = 0;
+      this._clearPdfCache();
+      this.sourceType = "";
+      this.files = [];
+      this._hideAllMediaNodes();
+      this.viewportEl?.classList.add("hidden");
+      this.launcherEl?.classList.remove("hidden");
+      this.setStudyMode("explain");
+      this._syncUi();
+    }
+
+    async ask(questionText, extra = {}) {
+      if (!this.hasSource()) throw new Error("먼저 PDF 문제집이나 문제 사진을 열어 주세요.");
+      const mode = this.studyMode || "explain";
+      const q = (questionText || "").trim() ||
+        (mode === "review"
+          ? "내가 펜으로 푼 풀이를 보고 잘한 점과 고쳐야 할 부분을 짚어주세요."
+          : mode === "tiki"
+            ? "이 문제 어떻게 시작하면 좋을지 첫 단계부터 같이 풀어보자!"
+            : "이 부분 풀이 과정을 알기 쉽게 설명해 주세요.");
+      const imgData = this.captureCompositeDataUrl();
+      if (!imgData) throw new Error("현재 화면 캡처에 실패했습니다.");
+
+      const payload = {
+        question: q,
+        image_b64: imgData,
+        image_mime: "image/jpeg",
+        has_student_ink: this.hasStudentInk(),
+        page_label: this.pageLabel || "교재 화면",
+        study_mode: mode,
+        tiki_history: mode === "tiki" ? this.tikiHistory.slice(-6) : [],
+        profile: extra.profile || "",
+        model: extra.model || "",
+        thinking: extra.thinking || "",
+      };
+      const res = await fetch("/api/workbook/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: extra.signal,                       // 학생이 멈추면 요청도 끊는다
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      if (extra.turn != null) data.turn = extra.turn; // 몇 번째 질문의 필기인지 (다시 설명·수정 때 이 뒤 필기를 지운다)
+
+      if (mode === "tiki") {
+        this.tikiHistory.push({ role: "student", text: q });
+        const stepTxt = (data.steps || []).map((s) => `${s.label ? s.label + " " : ""}${s.text}`).join(" / ");
+        this.tikiHistory.push({ role: "ai", text: `${stepTxt} ${data.next_prompt || ""}`.trim() });
+        if (data.tiki_done) this.tikiHistory = [];
+      }
+
+      this.renderOverlayAnswer(data, false);
+      return { question: q, data };
+    }
+  }
+
+  window.TutorWorkbook = { WorkbookController };
+})();
