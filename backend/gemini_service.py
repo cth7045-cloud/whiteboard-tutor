@@ -660,11 +660,13 @@ def generate_tutor_response(
    - 외부 CDN/스크립트 금지 (순수 HTML+CSS+SVG/Canvas+JS만 사용), 높이 `300px` 내외에서 스크롤 없이 잘 보이게 작성, 문법 오류 절대 금지.
 """
 
+    hist_block = f"=== 이전 대화 맥락 ===\n{history_summary}\n" if history_summary else ""
+    q_text = question if question.strip() else "첨부한 수학 문제 이미지를 수치남 스타일로 알기 쉽게 풀이해 주세요."
     prompt = f"""=== 실제 수치남 영상 참고 발췌 (스타일 & 전개 참고) ===
 {_format_rag_context(refs)}
 
-{f"=== 이전 대화 맥락 ==={chr(10)}{history_summary}{chr(10)}" if history_summary else ""}=== 학생의 질문 ===
-{question if question.strip() else "첨부한 수학 문제 이미지를 수치남 스타일로 알기 쉽게 풀이해 주세요."}
+{hist_block}=== 학생의 질문 ===
+{q_text}
 """
 
     parsed, used_model, used_fallback = _call_structured(
@@ -1137,6 +1139,8 @@ def generate_teacher_notes(
         sympy_res = math_verify.verify_equivalence(notes.sympy_check.lhs, notes.sympy_check.rhs)
 
     computed_previews, graph_ctx = _compute_planned_graphs(notes)
+    sympy_line = f"- SymPy 기호 검산 결과: {sympy_res}" if sympy_res else ""
+    graph_line = f"- SymPy 계산 그래프 정확 좌표:\n{graph_ctx}" if graph_ctx else ""
     teacher_ctx = f"""=== 1단계 비공개 교사 노트 (SymPy 검산 & 좌표 계산 완료) ===
 - 강의 제목: {notes.lesson_title} ({notes.subject_tag})
 - 핵심 직관 비유: {notes.core_intuition_metaphor}
@@ -1146,8 +1150,8 @@ def generate_teacher_notes(
 - 주요 오개념/함정: {' / '.join(notes.common_misconceptions)}
 - 확인 퀴즈 아이디어: {notes.socratic_checkin_idea}
 - 권장 챕터 순서: {' -> '.join(notes.chapter_roadmap)}
-{f"- SymPy 기호 검산 결과: {sympy_res}" if sympy_res else ""}
-{f"- SymPy 계산 그래프 정확 좌표:\n{graph_ctx}" if graph_ctx else ""}
+{sympy_line}
+{graph_line}
 """
     return notes, sympy_res, computed_previews, teacher_ctx, used_model, used_fallback
 
