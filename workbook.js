@@ -67,6 +67,7 @@
       this.imageUrls = [];
       this.imageIdx = 0;
       this.pageLabel = "";
+      this.coverThumb = "";     // 교재함 표지 미리보기 (가벼운 JPEG data URL)
       this.files = [];          // 지금 펼친 원본 파일 (수업과 함께 저장)
       this.restoring = false;   // 저장된 수업을 다시 펼치는 중
 
@@ -414,6 +415,25 @@
       this.mediaStageEl.style.transform = "translate3d(0, 0, 0)";
     }
 
+    _captureCoverFromSource(src) {
+      if (!src) return;
+      try {
+        const sw = src.naturalWidth || src.width || 0;
+        const sh = src.naturalHeight || src.height || 0;
+        if (!sw || !sh) return;
+        const tw = 220;
+        const th = Math.max(120, Math.min(340, Math.round((tw / sw) * sh)));
+        const c = document.createElement("canvas");
+        c.width = tw;
+        c.height = th;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(src, 0, 0, sw, sh, 0, 0, tw, th);
+        this.coverThumb = c.toDataURL("image/jpeg", 0.62);
+      } catch (_) {}
+    }
+
     // restoring: 저장된 수업을 다시 펼칠 때. 이땐 "새 파일을 열었다"고 알리지 않는다 (다시 저장할 필요 없음)
     async loadPdfFile(file, restoring = false) {
       if (!file) return;
@@ -423,6 +443,7 @@
       }
       initPdfWorker();
       this._clearPdfCache();
+      if (!restoring) this.coverThumb = "";
       this.pageOverlaysMap.clear();
       this.inkEngine?.pages.clear();
       this.clearAiOverlays(true);
@@ -467,6 +488,7 @@
       this._setMediaDisplaySize(rendered.cssW, rendered.cssH);
       this.pdfCtx.clearRect(0, 0, rendered.hiW, rendered.hiH);
       this.pdfCtx.drawImage(rendered.canvas, 0, 0);
+      if (pNum === 1 && !this.coverThumb) this._captureCoverFromSource(this.pdfCanvas);
       this._snapGridCache = null;
 
       if (this.viewportEl && slideDir !== 0) {
@@ -482,6 +504,7 @@
       const files = Array.from(fileList || []).filter((f) => (f.type || "").startsWith("image/"));
       if (!files.length) return;
       this.files = files;
+      if (!restoring) this.coverThumb = "";
       this.pageOverlaysMap.clear();
       this.inkEngine?.pages.clear();
       this.tikiHistory = [];
@@ -509,6 +532,10 @@
         const cssW = Math.min(availW, nw) * this.zoom;
         const cssH = (cssW / nw) * nh;
         this._setMediaDisplaySize(cssW, cssH);
+        if (this.imageIdx === 0 && !this.coverThumb) {
+          this._captureCoverFromSource(this.imageView);
+          this.opts.onInkChange?.();
+        }
       };
       this.imageView.src = url;
       this._snapGridCache = null;
@@ -522,6 +549,7 @@
 
     loadSampleWorkbook(restoring = false) {
       this.files = [];
+      if (!restoring) this.coverThumb = "";
       this.pageOverlaysMap.clear();
       this.inkEngine?.pages.clear();
       this.tikiHistory = [];
@@ -626,6 +654,7 @@
       ctx.fillText("① k > 1          ② k ≥ 1          ③ k < 1          ④ k > -1          ⑤ k < 5", 70, 566);
 
       ctx.restore();
+      if (!this.coverThumb) this._captureCoverFromSource(this.pdfCanvas);
       this._snapGridCache = null;
       this._syncUi();
     }
@@ -2353,6 +2382,8 @@
       return {
         type: this.sourceType,
         page: this.sourceType === "pdf" ? this.pdfPage : this.imageIdx,
+        total: this.sourceType === "pdf" ? this.pdfTotal : this.sourceType === "image" ? this.imageUrls.length : 1,
+        cover: this.coverThumb || undefined,
         mode: this.studyMode,
         ink,
         notes: Object.fromEntries(this.pageOverlaysMap),
@@ -2365,6 +2396,7 @@
     }
 
     async _restore(files, type, st) {
+      this.coverThumb = st.cover || "";
       if (type === "pdf") await this.loadPdfFile(files?.[0], true);
       else if (type === "image") this.loadImageFiles(files, true);
       else if (type === "sample") this.loadSampleWorkbook(true);
@@ -2411,6 +2443,7 @@
       this._turningPage = false;
       this._clearPdfCache();
       this.sourceType = "";
+      this.coverThumb = "";
       this.files = [];
       this._hideAllMediaNodes();
       this.viewportEl?.classList.add("hidden");
