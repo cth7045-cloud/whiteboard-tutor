@@ -61,6 +61,8 @@
       this.pdfRenderTask = null;
       this.pdfPrefetchTimer = null;
       this._pdfRenderSeq = 0;
+      this._pageTurnSeq = 0;
+      this._turningPage = false;
 
       this.imageUrls = [];
       this.imageIdx = 0;
@@ -100,6 +102,8 @@
 
       this.pageCtrlEl = document.getElementById("wbPageCtrl");
       this.pageLabelEl = document.getElementById("wbPageLabel");
+      this.pageInputEl = document.getElementById("wbPageInput");
+      this.pageTotalEl = document.getElementById("wbPageTotal");
       this.btnPrevPage = document.getElementById("wbPrevPage");
       this.btnNextPage = document.getElementById("wbNextPage");
       this.btnEdgePrev = document.getElementById("wbEdgePrev");
@@ -146,6 +150,67 @@
       this.btnNextPage?.addEventListener("click", () => this.stepPage(1, 1));
       this.btnEdgePrev?.addEventListener("click", () => this.stepPage(-1, -1));
       this.btnEdgeNext?.addEventListener("click", () => this.stepPage(1, 1));
+
+      if (this.pageInputEl) {
+        let skipBlur = false;
+        let justFocused = false;
+        const commitPageInput = () => {
+          const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
+          const tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
+          const raw = this.pageInputEl.value.trim();
+          const num = parseInt(raw, 10);
+          if (!raw || !Number.isFinite(num)) {
+            this.pageInputEl.value = String(cur);
+            return;
+          }
+          const clamped = Math.max(1, Math.min(tot || 1, num));
+          this.pageInputEl.value = String(clamped);
+          if (clamped !== cur) this.goToPage(clamped);
+        };
+        this.pageInputEl.addEventListener("focus", () => {
+          skipBlur = false;
+          justFocused = true;
+          this.pageInputEl.select();
+          setTimeout(() => {
+            if (document.activeElement === this.pageInputEl) {
+              try { this.pageInputEl.select(); } catch (_) {}
+            }
+          }, 30);
+        });
+        this.pageInputEl.addEventListener("mouseup", (e) => {
+          if (justFocused) {
+            e.preventDefault();
+            justFocused = false;
+          }
+        });
+        this.pageInputEl.addEventListener("input", () => {
+          const cleaned = this.pageInputEl.value.replace(/[^\d]/g, "");
+          if (cleaned !== this.pageInputEl.value) this.pageInputEl.value = cleaned;
+        });
+        this.pageInputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commitPageInput();
+            skipBlur = true;
+            this.pageInputEl.blur();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
+            this.pageInputEl.value = String(cur);
+            skipBlur = true;
+            this.pageInputEl.blur();
+          }
+        });
+        this.pageInputEl.addEventListener("blur", () => {
+          justFocused = false;
+          if (skipBlur) {
+            skipBlur = false;
+            return;
+          }
+          commitPageInput();
+        });
+      }
 
       document.getElementById("wbZoomOut")?.addEventListener("click", () => this.setZoom(this.zoom - 0.15));
       document.getElementById("wbZoomIn")?.addEventListener("click", () => this.setZoom(this.zoom + 0.15));
@@ -219,8 +284,17 @@
       if (showPager) {
         cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
         tot = this.sourceType === "pdf" ? this.pdfTotal : this.imageUrls.length;
-        if (this.pageLabelEl) this.pageLabelEl.textContent = `${cur} / ${tot}`;
+        if (this.pageInputEl) {
+          if (document.activeElement !== this.pageInputEl) this.pageInputEl.value = String(cur);
+          const digits = Math.max(2, String(tot).length);
+          this.pageInputEl.style.width = `${(digits + 0.8).toFixed(1)}ch`;
+          this.pageInputEl.maxLength = Math.max(4, String(tot).length + 1);
+        }
+        if (this.pageTotalEl) this.pageTotalEl.textContent = String(tot);
+        else if (this.pageLabelEl) this.pageLabelEl.textContent = `${cur} / ${tot}`;
       }
+      if (this.btnPrevPage) this.btnPrevPage.disabled = !showPager || cur <= 1;
+      if (this.btnNextPage) this.btnNextPage.disabled = !showPager || cur >= tot;
       const multi = !!this.opts.isVisible?.() && showPager && tot > 1;
       this.btnEdgePrev?.classList.toggle("hidden", !(multi && cur > 1));
       this.btnEdgeNext?.classList.toggle("hidden", !(multi && cur < tot));
@@ -571,37 +645,62 @@
       }
     }
 
-    async stepPage(delta, slideDir = 0) {
-      const step = Math.trunc(Number(delta) || 0);
-      if (!step) return false;
+    async goToPage(pageNum, slideDir = null) {
+      const targetNum = Math.trunc(Number(pageNum));
+      if (!Number.isFinite(targetNum)) {
+        this._syncUi();
+        return false;
+      }
       if (this.sourceType === "pdf" && this.pdfDoc) {
-        const target = Math.max(1, Math.min(this.pdfTotal, this.pdfPage + step));
-        if (target === this.pdfPage) return false;
-        this._saveCurrentPageOverlays();
+        const target = Math.max(1, Math.min(this.pdfTotal, targetNum));
+        if (target === this.pdfPage && !this._turningPage) {
+          this._syncUi();
+          return false;
+        }
+        const dir = slideDir !== null ? slideDir : Math.sign(target - this.pdfPage);
+        if (!this._turningPage) this._saveCurrentPageOverlays();
+        this._turningPage = true;
+        const turnSeq = ++this._pageTurnSeq;
         this.tikiHistory = [];
         this.activeTikiEntry = null;
         this.clearAiOverlays(false);
-        await this._renderPdfPage(target, slideDir || Math.sign(step));
-        this.inkEngine?.setPage(this._currentPageKey());
-        this._restorePageOverlays(this._currentPageKey());
-        this._syncUi();
-        return true;
+        try {
+          await this._renderPdfPage(target, dir);
+          if (turnSeq !== this._pageTurnSeq) return false;
+          this.inkEngine?.setPage(this._currentPageKey());
+          this._restorePageOverlays(this._currentPageKey());
+          this._syncUi();
+          return true;
+        } finally {
+          if (turnSeq === this._pageTurnSeq) this._turningPage = false;
+        }
       }
       if (this.sourceType === "image" && this.imageUrls.length > 1) {
-        const targetIdx = Math.max(0, Math.min(this.imageUrls.length - 1, this.imageIdx + step));
-        if (targetIdx === this.imageIdx) return false;
+        const targetIdx = Math.max(0, Math.min(this.imageUrls.length - 1, targetNum - 1));
+        if (targetIdx === this.imageIdx) {
+          this._syncUi();
+          return false;
+        }
+        const dir = slideDir !== null ? slideDir : Math.sign(targetIdx - this.imageIdx);
         this._saveCurrentPageOverlays();
         this.tikiHistory = [];
         this.activeTikiEntry = null;
         this.clearAiOverlays(false);
         this.imageIdx = targetIdx;
-        this._renderCurrentImage(slideDir || Math.sign(step));
+        this._renderCurrentImage(dir);
         this.inkEngine?.setPage(this._currentPageKey());
         this._restorePageOverlays(this._currentPageKey());
         this._syncUi();
         return true;
       }
       return false;
+    }
+
+    async stepPage(delta, slideDir = 0) {
+      const step = Math.trunc(Number(delta) || 0);
+      if (!step) return false;
+      const cur = this.sourceType === "pdf" ? this.pdfPage : this.imageIdx + 1;
+      return this.goToPage(cur + step, slideDir || Math.sign(step));
     }
 
     async setZoom(nextZoom) {
@@ -2308,6 +2407,8 @@
       this.pdfTotal = 0;
       this.pdfPage = 1;
       this.imageIdx = 0;
+      this._pageTurnSeq += 1;
+      this._turningPage = false;
       this._clearPdfCache();
       this.sourceType = "";
       this.files = [];

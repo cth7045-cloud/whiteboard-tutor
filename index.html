@@ -297,7 +297,16 @@
   .wb-edge.prev { left: 10px; }
   .wb-edge.next { right: 10px; }
   .wb-swipe-hint { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 7; background: #1f2a44e0; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 12px; pointer-events: none; }
-  .wb-page-pill { font-size: 12px; padding: 2px 7px; border-radius: 999px; background: #efe9d8; color: #3a3730; font-variant-numeric: tabular-nums; }
+  .wb-page-pill { display: inline-flex; align-items: center; gap: 3px; min-height: 26px; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+                  background: #efe9d8; color: #3a3730; font-variant-numeric: tabular-nums; border: 1px solid #dfd7c2; cursor: text; transition: border-color .15s, background .15s; }
+  .wb-page-pill:hover { border-color: #c2b698; }
+  .wb-page-pill:focus-within { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 2px #c9644226; }
+  .wb-page-input { width: 3ch; min-width: 2.2ch; padding: 0 1px; margin: 0; border: 0; border-bottom: 1px dashed #9b9179;
+                   background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: center; outline: none;
+                   font-variant-numeric: tabular-nums; appearance: none; -moz-appearance: textfield; }
+  .wb-page-input:focus { border-bottom-color: var(--accent); border-bottom-style: solid; }
+  .wb-page-sep { opacity: .65; user-select: none; }
+  #wbPageTotal { user-select: none; }
   #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 30; max-width: min(460px, 90vw);
            padding: 9px 16px; border-radius: 999px; background: #1f2a44eb; color: #fff; font-size: 13px; line-height: 1.45;
            text-align: center; box-shadow: 0 6px 24px #00000033; pointer-events: none; transition: opacity .25s; }
@@ -432,7 +441,11 @@
       </div>
       <span id="wbPageCtrl" class="wb-grp wb-only hidden">
         <button type="button" class="pen-act" id="wbPrevPage" title="이전 페이지 (←)">‹</button>
-        <span id="wbPageLabel" class="wb-page-pill">1 / 1</span>
+        <label id="wbPageLabel" class="wb-page-pill" title="숫자를 눌러 원하는 페이지로 바로 이동">
+          <input type="text" id="wbPageInput" class="wb-page-input" inputmode="numeric" enterkeyhint="go" pattern="[0-9]*" value="1" autocomplete="off" aria-label="이동할 페이지 번호" />
+          <span class="wb-page-sep">/</span>
+          <span id="wbPageTotal">1</span>
+        </label>
         <button type="button" class="pen-act" id="wbNextPage" title="다음 페이지 (→)">›</button>
       </span>
       <span class="grow"></span>
