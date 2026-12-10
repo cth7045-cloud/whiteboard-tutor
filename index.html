@@ -2183,8 +2183,8 @@ async function circle(c) {
   const el = document.getElementById('b-' + c.id);
   if (!el) return;
   const r = (c.match && rectOf(el, c.match)) || el.getBoundingClientRect();
-  const b = $('#board').getBoundingClientRect();
-  const cx = r.left - b.left + r.width / 2, cy = r.top - b.top + r.height / 2, rx = r.width / 2 + 12, ry = r.height / 2 + 8;
+  const bd = $('#board'), b = bd.getBoundingClientRect();   // #ann은 칠판과 같이 스크롤되므로 내린 만큼 더한다
+  const cx = r.left - b.left + bd.scrollLeft + r.width / 2, cy = r.top - b.top + bd.scrollTop + r.height / 2, rx = r.width / 2 + 12, ry = r.height / 2 + 8;
   let d = '';
   for (let i = 0; i <= 48; i++) {
     const t = -0.5 + i * (2 * Math.PI + 0.7) / 48, k = 1 + (Math.random() - 0.5) * 0.05;
