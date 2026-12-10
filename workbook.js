@@ -421,8 +421,8 @@
         const sw = src.naturalWidth || src.width || 0;
         const sh = src.naturalHeight || src.height || 0;
         if (!sw || !sh) return;
-        const tw = 220;
-        const th = Math.max(120, Math.min(340, Math.round((tw / sw) * sh)));
+        const tw = 300;
+        const th = Math.max(160, Math.min(480, Math.round((tw / sw) * sh)));
         const c = document.createElement("canvas");
         c.width = tw;
         c.height = th;
@@ -430,7 +430,7 @@
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, tw, th);
         ctx.drawImage(src, 0, 0, sw, sh, 0, 0, tw, th);
-        this.coverThumb = c.toDataURL("image/jpeg", 0.62);
+        this.coverThumb = c.toDataURL("image/jpeg", 0.72);
       } catch (_) {}
     }
 
@@ -2498,5 +2498,66 @@
     }
   }
 
-  window.TutorWorkbook = { WorkbookController };
+  async function renderBookCover(files, type) {
+    const arr = Array.isArray(files) ? files : [];
+    if (!arr.length) return null;
+    if (type === "pdf") {
+      for (let t = 0; t < 35 && !window.pdfjsLib; t++) {
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      if (!window.pdfjsLib) return null;
+      initPdfWorker();
+      const buf = await arr[0].arrayBuffer();
+      let doc = null;
+      try {
+        try {
+          doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+        } catch (_) {
+          doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), disableWorker: true }).promise;
+        }
+        const total = doc.numPages || 1;
+        const page = await doc.getPage(1);
+        const baseVp = page.getViewport({ scale: 1.0 });
+        const tw = 300;
+        const scale = tw / Math.max(1, baseVp.width);
+        const vp = page.getViewport({ scale });
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(vp.width));
+        c.height = Math.max(1, Math.round(vp.height));
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        return { cover: c.toDataURL("image/jpeg", 0.72), total };
+      } finally {
+        try { await doc?.destroy(); } catch (_) {}
+      }
+    }
+    if (type === "image") {
+      const url = URL.createObjectURL(arr[0]);
+      try {
+        const img = await new Promise((ok, no) => {
+          const im = new Image();
+          im.onload = () => ok(im);
+          im.onerror = no;
+          im.src = url;
+        });
+        const sw = img.naturalWidth || 1, sh = img.naturalHeight || 1;
+        const tw = 300;
+        const th = Math.max(160, Math.min(480, Math.round((tw / sw) * sh)));
+        const c = document.createElement("canvas");
+        c.width = tw; c.height = th;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, sw, sh, 0, 0, tw, th);
+        return { cover: c.toDataURL("image/jpeg", 0.72), total: arr.length };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    return null;
+  }
+
+  window.TutorWorkbook = { WorkbookController, renderBookCover };
 })();

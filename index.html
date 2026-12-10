@@ -253,14 +253,15 @@
              text-align: left; cursor: pointer; transition: transform .15s; min-width: 0; }
   .wb-book:hover { transform: translateY(-3px); }
   .wb-book.loading { opacity: .58; pointer-events: none; }
-  .wb-book-cover { position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 4px 11px 11px 4px; overflow: hidden;
-                   background: linear-gradient(155deg, #fffdf8 0%, #f3ece0 100%);
+  .wb-book-cover { position: relative; width: 100%; aspect-ratio: 1 / 1.38; border-radius: 4px 11px 11px 4px; overflow: hidden;
+                   background: #fff;
                    border: 1px solid #ddd4be; box-shadow: -3px 0 0 #d5cab0 inset, 0 5px 14px #1f2a441a; }
   .wb-book-cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 9px; z-index: 2; pointer-events: none;
                            background: linear-gradient(90deg, #0000001c 0%, #ffffff40 45%, #00000008 100%); }
-  .wb-book-cover img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .wb-book-cover img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: #fff; display: block; }
   .wb-book-ph { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-                gap: 8px; padding: 18px 14px 16px 18px; text-align: center; }
+                gap: 8px; padding: 18px 14px 16px 18px; text-align: center;
+                background: linear-gradient(155deg, #fffdf8 0%, #f3ece0 100%); }
   .wb-book-ph-ico { font-size: 36px; line-height: 1; }
   .wb-book-ph-name { font-size: 12px; font-weight: 600; color: #3a3730; line-height: 1.35;
                      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
@@ -1097,6 +1098,60 @@ async function renderBookShelf() {
   }
   empty.hidden = true;
   grid.replaceChildren(...books.map(bookCard));
+  hydrateMissingBookCovers(books, seq);
+}
+const coverHydrating = new Set();
+async function getBookForCover(id) {
+  const cached = await local.getBook(id).catch(() => null);
+  if (cached?.length) return cached;
+  if (!me) return null;
+  try {
+    const items = must(await sb.storage.from('books').list(bookDir(id), { limit: 5 })) || [];
+    if (!items.length || items.some(it => /__p\d+/.test(it.name))) return null;
+    return await cloud.getBook(id);
+  } catch { return null; }
+}
+async function hydrateMissingBookCovers(books, seq) {
+  if (!window.TutorWorkbook?.renderBookCover) return;
+  for (const b of books) {
+    if (seq !== shelfSeq) return;
+    if (b.wb_cover && (b.wb_type !== 'pdf' || b.wb_total)) continue;
+    if (b.wb_type !== 'pdf' && b.wb_type !== 'image') continue;
+    if (coverHydrating.has(b.id)) continue;
+    coverHydrating.add(b.id);
+    try {
+      const fs = await getBookForCover(b.id);
+      if (seq !== shelfSeq || !fs?.length) continue;
+      const meta = await window.TutorWorkbook.renderBookCover(fs, b.wb_type);
+      if (!meta?.cover) continue;
+      const card = $(`#wbShelfGrid .wb-book[data-id="${b.id}"]`);
+      if (card) {
+        const cover = card.querySelector('.wb-book-cover');
+        const ph = cover?.querySelector('.wb-book-ph');
+        if (cover && ph) {
+          const img = document.createElement('img');
+          img.src = meta.cover;
+          img.alt = displayBookTitle(b.title);
+          ph.replaceWith(img);
+        }
+        const pg = cover?.querySelector('.wb-book-pg');
+        if (pg && meta.total) {
+          b.wb_total = meta.total;
+          pg.textContent = formatBookProgress(b);
+        }
+      }
+      const full = await store().get(b.id).catch(() => null);
+      if (full?.wb && (!full.wb.cover || !full.wb.total)) {
+        full.wb.cover = full.wb.cover || meta.cover;
+        if (meta.total) full.wb.total = meta.total;
+        await store().put(full).catch(() => {});
+      }
+    } catch (e) {
+      console.warn('표지 미리보기 생성 건너뜀:', e);
+    } finally {
+      coverHydrating.delete(b.id);
+    }
+  }
 }
 function openAddBookDlg() {
   const dlg = $('#wbAddDlg');
@@ -1987,6 +2042,7 @@ async function restoreWb() {
   const l = wbPending;
   if (!l || wbBusy || paneMode !== 'wb') return;
   wbBusy = true;
+  let needMetaSave = false;
   try {
     const files = await store().getBook(l.id);
     if (lesson === l) {
@@ -1994,13 +2050,16 @@ async function restoreWb() {
         showToast('이 대용량 교재는 원래 열었던 기기에 저장돼 있어요. 이 기기에서도 보려면 같은 파일을 다시 열어 주세요.', 6000);
         renderBookShelf();
       } else {
+        const hadMeta = !!(l.wb?.cover && (l.wb.type !== 'pdf' || l.wb?.total));
         await wbCtrl.restore(files, l.wb.type, l.wb);
+        needMetaSave = !hadMeta && wbCtrl.hasSource();
       }
     }
   } catch (e) { console.warn('교재 복원 실패', e); }
   wbBusy = false;
   if (wbPending === l) wbPending = null;
   if (lesson !== l) wbCtrl.reset();   // 펼치는 사이 다른 수업으로 옮겼으면 비우고 그 수업 걸 펼친다
+  else if (needMetaSave) save(l);
   updateComposerHint(); syncInkUi();
   restoreWb();
 }
