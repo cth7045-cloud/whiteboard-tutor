@@ -7,6 +7,12 @@
     { left: "$", right: "$", display: false },
   ];
   const PEN_HEX = { ink: "#1e293b", blue: "#1d4ed8", red: "#dc2626", green: "#15803d", yellow: "#fde047" };
+  const MIN_ZOOM = 0.75;
+  const MAX_ZOOM = 4.0;
+  const MAX_BASE_SIDE = 3200;
+  const MAX_BASE_PIXELS = 7_500_000;
+  const MAX_TILE_SIDE = 3600;
+  const MAX_TILE_PIXELS = 9_500_000;
 
   function esc(s) {
     return String(s ?? "")
@@ -61,6 +67,11 @@
       this.pdfRenderTask = null;
       this.pdfPrefetchTimer = null;
       this._pdfRenderSeq = 0;
+      this.pdfDetailTask = null;
+      this.pdfDetailTimer = null;
+      this._pdfDetailSeq = 0;
+      this._pdfMeta = null;
+      this._detailBounds = null;
       this._pageTurnSeq = 0;
       this._turningPage = false;
 
@@ -95,6 +106,7 @@
       this.mediaStageEl = document.getElementById("wbMediaStage");
       this.pdfCanvas = document.getElementById("wbPdfCanvas");
       this.pdfCtx = this.pdfCanvas ? this.pdfCanvas.getContext("2d") : null;
+      this.pdfDetailCanvas = document.getElementById("wbPdfDetail");
       this.imageView = document.getElementById("wbImgView");
       this.inkCanvas = document.getElementById("wbInkCanvas");
       this.aiSvg = document.getElementById("wbAiSvg");
@@ -213,8 +225,8 @@
         });
       }
 
-      document.getElementById("wbZoomOut")?.addEventListener("click", () => this.zoomBy(-0.15));
-      document.getElementById("wbZoomIn")?.addEventListener("click", () => this.zoomBy(0.15));
+      document.getElementById("wbZoomOut")?.addEventListener("click", () => this.zoomBy(-0.2));
+      document.getElementById("wbZoomIn")?.addEventListener("click", () => this.zoomBy(0.2));
       document.getElementById("wbClearAi")?.addEventListener("click", () => this.clearAiOverlays(true));
 
       document.querySelectorAll(".wmode-btn[data-wmode]").forEach((btn) => {
@@ -229,6 +241,7 @@
       if (this.viewportEl && window.ResizeObserver) new ResizeObserver(() => {
         const w = this.viewportEl.clientWidth;
         if (!w || !this.hasSource() || this.restoring || Math.abs(w - (this._fitW || 0)) < 8) return;
+        this._clearPdfDetail();
         const fs = this._fitSize;
         if (fs && this.mediaStageEl) {
           const k = Math.max(320, w - 28) / Math.max(320, this._fitW - 28);
@@ -313,6 +326,7 @@
     }
 
     _hideAllMediaNodes() {
+      this._clearPdfDetail();
       this.pdfCanvas?.classList.add("hidden");
       this.imageView?.classList.add("hidden");
     }
@@ -355,8 +369,130 @@
       this.pdfPageCache.clear();
     }
 
+    _pdfTargetDpr() {
+      // 태블릿·휴대폰의 실제 고해상도(DPR 2~3)에 맞춰 확대해도 PDF 글씨·수식이 깨지지 않게 렌더링
+      return Math.max(1.5, Math.min(window.devicePixelRatio || 1, 3));
+    }
+
+    _clampRenderScale(baseW, baseH, desiredScale, maxSide, maxPixels) {
+      const w = Math.max(1, baseW), h = Math.max(1, baseH);
+      const bySide = Math.min(maxSide / w, maxSide / h);
+      const byArea = Math.sqrt(maxPixels / (w * h));
+      return Math.max(0.2, Math.min(desiredScale, bySide, byArea));
+    }
+
+    _clearPdfDetail() {
+      this._pdfDetailSeq += 1;
+      if (this.pdfDetailTimer) { clearTimeout(this.pdfDetailTimer); this.pdfDetailTimer = null; }
+      if (this.pdfDetailTask) { try { this.pdfDetailTask.cancel(); } catch (_) {} this.pdfDetailTask = null; }
+      this._detailBounds = null;
+      this.pdfDetailCanvas?.classList.add("hidden");
+    }
+
+    _getVisibleStageRect() {
+      const st = this.mediaStageEl, vp = this.viewportEl;
+      if (!st || !vp) return null;
+      const stageW = this._fitSize?.w || st.offsetWidth;
+      const stageH = this._fitSize?.h || st.offsetHeight;
+      if (!stageW || !stageH) return null;
+      const sr = st.getBoundingClientRect();
+      const vr = vp.getBoundingClientRect();
+      const left = Math.max(0, Math.floor(vr.left - sr.left));
+      const top = Math.max(0, Math.floor(vr.top - sr.top));
+      const right = Math.min(stageW, Math.ceil(vr.right - sr.left));
+      const bottom = Math.min(stageH, Math.ceil(vr.bottom - sr.top));
+      if (right <= left || bottom <= top) return null;
+      return { left, top, right, bottom, stageW, stageH, vpW: vr.width, vpH: vr.height };
+    }
+
+    _schedulePdfDetail(delay = 110) {
+      if (this.pdfDetailTimer) clearTimeout(this.pdfDetailTimer);
+      if (this.sourceType !== "pdf" || !this.pdfDoc || !this._pdfMeta?.needsDetail) return;
+      if (this._zooming || this._turningPage) return;
+      this.pdfDetailTimer = setTimeout(() => {
+        this.pdfDetailTimer = null;
+        this._renderPdfDetailNow();
+      }, delay);
+    }
+
+    // 크게 확대했을 때: 전체 페이지는 메모리 안전한 베이스 캔버스로 유지하고, 지금 눈앞에 보이는 영역만 실제 화면 해상도 벡터로 선명하게 덧그린다
+    async _renderPdfDetailNow() {
+      if (this.sourceType !== "pdf" || !this.pdfDoc || !this.pdfDetailCanvas || !this._pdfMeta?.needsDetail) return;
+      if (this._zooming || this._turningPage) return;
+      const vis = this._getVisibleStageRect();
+      if (!vis) return;
+      const meta = this._pdfMeta;
+      const pNum = this.pdfPage;
+      const zoomSnap = this.zoom;
+
+      const padX = Math.round(vis.vpW * 0.18);
+      const padY = Math.round(vis.vpH * 0.18);
+      const tileL = Math.max(0, vis.left - padX);
+      const tileT = Math.max(0, vis.top - padY);
+      const tileR = Math.min(vis.stageW, vis.right + padX);
+      const tileB = Math.min(vis.stageH, vis.bottom + padY);
+      const tileW = Math.max(1, tileR - tileL);
+      const tileH = Math.max(1, tileB - tileT);
+
+      const targetDpr = this._pdfTargetDpr();
+      const effDpr = this._clampRenderScale(tileW, tileH, targetDpr, MAX_TILE_SIDE, MAX_TILE_PIXELS);
+      const cssScaleX = vis.stageW / Math.max(1, meta.baseW);
+      const renderScale = cssScaleX * effDpr;
+      if (renderScale <= meta.renderScale * 1.04) return;
+
+      const seq = ++this._pdfDetailSeq;
+      if (this.pdfDetailTask) { try { this.pdfDetailTask.cancel(); } catch (_) {} this.pdfDetailTask = null; }
+
+      try {
+        const page = await this.pdfDoc.getPage(pNum);
+        if (seq !== this._pdfDetailSeq || this.sourceType !== "pdf" || this.pdfPage !== pNum || Math.abs(this.zoom - zoomSnap) > 0.001) return;
+
+        const hiW = Math.max(1, Math.round(tileW * effDpr));
+        const hiH = Math.max(1, Math.round(tileH * effDpr));
+        const off = document.createElement("canvas");
+        off.width = hiW;
+        off.height = hiH;
+        const ctx = off.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, hiW, hiH);
+
+        const tileVp = page.getViewport({ scale: renderScale });
+        const ox = tileL * effDpr;
+        const oy = tileT * effDpr;
+        const task = page.render({
+          canvasContext: ctx,
+          viewport: tileVp,
+          transform: [1, 0, 0, 1, -ox, -oy],
+          intent: "display",
+        });
+        this.pdfDetailTask = task;
+        try {
+          await task.promise;
+        } finally {
+          if (this.pdfDetailTask === task) this.pdfDetailTask = null;
+        }
+        if (seq !== this._pdfDetailSeq || this.sourceType !== "pdf" || this.pdfPage !== pNum || Math.abs(this.zoom - zoomSnap) > 0.001) return;
+
+        const dc = this.pdfDetailCanvas;
+        dc.width = hiW;
+        dc.height = hiH;
+        dc.style.left = `${tileL}px`;
+        dc.style.top = `${tileT}px`;
+        dc.style.width = `${tileW}px`;
+        dc.style.height = `${tileH}px`;
+        const dctx = dc.getContext("2d");
+        dctx.clearRect(0, 0, hiW, hiH);
+        dctx.drawImage(off, 0, 0);
+        dc.classList.remove("hidden");
+        this._detailBounds = { left: tileL, top: tileT, right: tileR, bottom: tileB, zoom: zoomSnap, page: pNum, effDpr };
+      } catch (err) {
+        if (err?.name !== "RenderingCancelledException") console.warn("고해상도 PDF 부분 렌더 실패:", err);
+      }
+    }
+
     async _renderPdfPageToOffscreen(pNum) {
-      const key = `${pNum}@${this.zoom.toFixed(2)}`;
+      const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
+      const key = `${pNum}@${this.zoom.toFixed(2)}@${Math.round(availW)}`;
       if (this.pdfPageCache.has(key)) {
         const hit = this.pdfPageCache.get(key);
         this.pdfPageCache.delete(key);
@@ -365,24 +501,40 @@
       }
       const page = await this.pdfDoc.getPage(pNum);
       const baseVp = page.getViewport({ scale: 1.0 });
-      const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
       const fitScale = (availW / baseVp.width) * this.zoom;
       const cssVp = page.getViewport({ scale: fitScale });
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const hiVp = page.getViewport({ scale: fitScale * dpr });
+      const targetDpr = this._pdfTargetDpr();
+      const idealScale = fitScale * targetDpr;
+      const renderScale = this._clampRenderScale(baseVp.width, baseVp.height, idealScale, MAX_BASE_SIDE, MAX_BASE_PIXELS);
+      const hiVp = page.getViewport({ scale: renderScale });
 
       const off = document.createElement("canvas");
-      off.width = Math.round(hiVp.width);
-      off.height = Math.round(hiVp.height);
+      off.width = Math.max(1, Math.round(hiVp.width));
+      off.height = Math.max(1, Math.round(hiVp.height));
       const offCtx = off.getContext("2d");
-      const task = page.render({ canvasContext: offCtx, viewport: hiVp });
+      offCtx.fillStyle = "#ffffff";
+      offCtx.fillRect(0, 0, off.width, off.height);
+      const task = page.render({ canvasContext: offCtx, viewport: hiVp, intent: "display" });
       this.pdfRenderTask = task;
       try {
         await task.promise;
       } finally {
         if (this.pdfRenderTask === task) this.pdfRenderTask = null;
       }
-      const entry = { canvas: off, cssW: cssVp.width, cssH: cssVp.height, hiW: off.width, hiH: off.height };
+      const needsDetail = renderScale < idealScale * 0.96;
+      const entry = {
+        canvas: off,
+        cssW: cssVp.width,
+        cssH: cssVp.height,
+        hiW: off.width,
+        hiH: off.height,
+        baseW: baseVp.width,
+        baseH: baseVp.height,
+        fitScale,
+        renderScale,
+        idealScale,
+        needsDetail,
+      };
       this.pdfPageCache.set(key, entry);
       if (this.pdfPageCache.size > 6) {
         const oldest = this.pdfPageCache.keys().next().value;
@@ -398,14 +550,16 @@
       if (curPage + 1 <= this.pdfTotal) targets.push(curPage + 1);
       if (curPage - 1 >= 1) targets.push(curPage - 1);
       if (!targets.length) return;
+      const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
+      const delay = this._pdfMeta?.needsDetail ? 280 : 90;
       this.pdfPrefetchTimer = setTimeout(async () => {
         for (const pNum of targets) {
-          if (this.sourceType !== "pdf" || this.pdfPage !== curPage) break;
-          const k = `${pNum}@${this.zoom.toFixed(2)}`;
+          if (this.sourceType !== "pdf" || this.pdfPage !== curPage || this._zooming) break;
+          const k = `${pNum}@${this.zoom.toFixed(2)}@${Math.round(availW)}`;
           if (this.pdfPageCache.has(k)) continue;
           try { await this._renderPdfPageToOffscreen(pNum); } catch (_) {}
         }
-      }, 90);
+      }, delay);
     }
 
     _playSlideTransition(slideDir) {
@@ -470,7 +624,7 @@
       if (!restoring) this.opts.onSourceChange?.(file.name);
     }
 
-    async _renderPdfPage(pageNum, slideDir = 0) {
+    async _renderPdfPage(pageNum, slideDir = 0, opts = {}) {
       if (!this.pdfDoc || !this.pdfCanvas || !this.pdfCtx) return;
       const pNum = Math.max(1, Math.min(this.pdfTotal, pageNum));
       const seq = ++this._pdfRenderSeq;
@@ -483,6 +637,7 @@
       if (!rendered || seq !== this._pdfRenderSeq) return;
 
       this.pdfPage = pNum;
+      this._pdfMeta = rendered;
       this._hideAllMediaNodes();
       this.pdfCanvas.classList.remove("hidden");
       this.pdfCanvas.width = rendered.hiW;
@@ -499,6 +654,7 @@
       }
       this.pageLabel = `PDF 교재 ${this.pdfPage}/${this.pdfTotal}쪽`;
       this._syncUi();
+      if (rendered.needsDetail && !opts.skipDetail) this._schedulePdfDetail(30);
       this._schedulePrefetch(pNum);
     }
 
@@ -736,11 +892,11 @@
       return this.goToPage(cur + step, slideDir || Math.sign(step));
     }
 
-    async setZoom(nextZoom) {
-      this.zoom = Math.max(0.75, Math.min(2.2, Number(nextZoom) || 1.0));
+    async setZoom(nextZoom, opts = {}) {
+      this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(nextZoom) || 1.0));
       if (this.sourceType === "pdf") {
         this._clearPdfCache();
-        await this._renderPdfPage(this.pdfPage, 0);
+        await this._renderPdfPage(this.pdfPage, 0, opts);
       } else if (this.sourceType === "sample") {
         this._renderSampleWorkbook();
       } else if (this.sourceType === "image") {
@@ -757,7 +913,7 @@
       const w0 = st.offsetWidth;
       try {
         if (wait) await new Promise((r) => setTimeout(r, wait));   // 버튼으로 키울 때: 늘어나는 움직임을 먼저 보여 주고
-        await this.setZoom(z);
+        await this.setZoom(z, { skipDetail: true });
       }
       finally { this._zooming = false; }
       const r = st.offsetWidth / Math.max(1, w0);
@@ -767,12 +923,15 @@
       const nr = st.getBoundingClientRect();
       vp.scrollLeft += nr.left + ox * r - sx;
       vp.scrollTop += nr.top + oy * r - sy;
+      if (this.sourceType === "pdf" && this._pdfMeta?.needsDetail) {
+        this._renderPdfDetailNow();
+      }
     }
 
     zoomBy(dz) {
       const st = this.mediaStageEl, vp = this.viewportEl;
       if (!st || !vp || this._zooming || !this.hasSource()) return;
-      const z = Math.max(0.75, Math.min(2.2, this.zoom + dz));
+      const z = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.zoom + dz));
       if (Math.abs(z - this.zoom) < 0.01) return;
       const sr = st.getBoundingClientRect(), vr = vp.getBoundingClientRect();
       const cx = vr.left + vr.width / 2, cy = vr.top + Math.min(vr.height, sr.bottom - vr.top) / 2;
@@ -841,7 +1000,7 @@
           e.preventDefault();
           const a = e.touches[0], b = e.touches[1];
           const d = Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
-          pinch.next = Math.max(0.75, Math.min(2.2, pinch.base * (d / pinch.dist)));
+          pinch.next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinch.base * (d / pinch.dist)));
           pinch.cx = (a.clientX + b.clientX) / 2;
           pinch.cy = (a.clientY + b.clientY) / 2;
           // 두 손가락 가운데를 중심으로 키우고, 손가락이 움직이면 같이 따라간다
@@ -920,6 +1079,24 @@
       };
       vp.addEventListener("pointerup", (e) => endMouse(e, true));
       vp.addEventListener("pointercancel", (e) => endMouse(e, false));
+
+      // 확대된 상태에서 다른 곳으로 스크롤하면 새로 보이는 부분을 고해상도 벡터로 다시 선명하게 그림
+      vp.addEventListener("scroll", () => {
+        if (this.sourceType !== "pdf" || !this._pdfMeta?.needsDetail || this._zooming || this._turningPage) return;
+        const vis = this._getVisibleStageRect();
+        if (!vis) return;
+        const b = this._detailBounds;
+        const covered = b && b.page === this.pdfPage && Math.abs(b.zoom - this.zoom) < 0.001 &&
+          vis.left >= b.left + 4 && vis.top >= b.top + 4 && vis.right <= b.right - 4 && vis.bottom <= b.bottom - 4;
+        if (!covered) this._schedulePdfDetail(110);
+      }, { passive: true });
+
+      // 트랙패드 두 손가락 확대·Ctrl+휠 확대도 선명하게 재렌더
+      vp.addEventListener("wheel", (e) => {
+        if (!e.ctrlKey || !this.opts.isVisible?.() || !this.hasSource()) return;
+        e.preventDefault();
+        this.zoomBy(e.deltaY < 0 ? 0.2 : -0.2);
+      }, { passive: false });
 
       window.addEventListener("keydown", (e) => {
         if (!this.opts.isVisible?.() || !this.hasSource()) return;
@@ -2497,6 +2674,8 @@
       this.imageIdx = 0;
       this._pageTurnSeq += 1;
       this._turningPage = false;
+      this._pdfMeta = null;
+      this._clearPdfDetail();
       this._clearPdfCache();
       this.sourceType = "";
       this.coverThumb = "";
