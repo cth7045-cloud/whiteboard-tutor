@@ -94,6 +94,7 @@
         tool: s.tool,
         color: s.color,
         baseWidth: s.baseWidth,
+        refW: s.refW || undefined,
         points: s.points.map((p) => ({ x: p.x, y: p.y, p: p.p })),
         snapped: s.snapped ? { ...s.snapped } : null,
       }));
@@ -505,6 +506,7 @@
 
         const baseWidth = this.getWidth(activeTool);
         const color = activeTool === "highlighter" ? this.hlColor : this.penColor;
+        const refW = this.opts.scaleWithWidth ? Math.max(1, this.canvas.width || 760) : undefined;
         const pg = this._ensurePage();
         this._pushUndo(pg);
 
@@ -512,6 +514,7 @@
           tool: activeTool,
           color,
           baseWidth,
+          refW,
           points: [{ x: pt.x, y: pt.y, p: pt.p }],
           snapped: null,
         };
@@ -592,7 +595,10 @@
       ctx.strokeStyle = s.color;
       ctx.globalAlpha = isHl ? 0.55 : 1.0;
 
-      const wBase = s.baseWidth * scaleRatio;
+      const strokeScale = this.opts.scaleWithWidth
+        ? W / Math.max(1, s.refW || 760)
+        : scaleRatio;
+      const wBase = s.baseWidth * strokeScale;
 
       if (s.snapped?.kind === "line") {
         ctx.lineWidth = wBase;

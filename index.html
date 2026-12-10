@@ -366,18 +366,18 @@
   #wbPaperExt { width: 100%; padding: 14px 24px 20px; border-radius: 0 0 8px 8px; background: #ffffff; border: none; border-top: 1px solid #e5e7eb; box-shadow: 0 6px 22px #1f2a441a; display: flex; flex-direction: column; gap: 10px; }
   #wbPaperExt .wb-ink-flow { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; }
   .wb-ink-flow { position: absolute; pointer-events: auto; background: transparent; border: none; box-shadow: none; overflow: visible; mix-blend-mode: multiply;
-                 font-family: "Nanum Pen Script", cursive; font-size: 20px; line-height: 1.12; color: #1e293b; }
-  .wb-ink-flow.wb-callout { font-size: 18px; line-height: 1.1; }
-  .wb-ink-tools { position: absolute; top: -18px; right: 0; display: inline-flex; gap: 3px; opacity: 0; transition: opacity .15s; z-index: 5; font-family: system-ui, sans-serif; }
+                 font-family: "Nanum Pen Script", cursive; font-size: calc(20px * var(--wb-scale, 1)); line-height: 1.12; color: #1e293b; }
+  .wb-ink-flow.wb-callout { font-size: calc(18px * var(--wb-scale, 1)); line-height: 1.1; }
+  .wb-ink-tools { position: absolute; top: -20px; right: 0; display: inline-flex; gap: 3px; opacity: 0; transition: opacity .15s; z-index: 5; font-family: system-ui, sans-serif; }
   .wb-ink-flow:hover .wb-ink-tools { opacity: 0.92; }
   .wb-mn-btn { border: 1px solid #1f2a4424; background: #ffffffeb; border-radius: 5px; font-size: 10.5px; padding: 1px 5px; color: #1f2a44; }
-  .wb-inline-note { position: absolute; pointer-events: none; background: transparent; font-family: "Nanum Pen Script", cursive; font-size: 14px; line-height: 1.05; mix-blend-mode: multiply; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
-  .wb-graph-label { position: absolute; pointer-events: none; background: transparent; font-family: "Nanum Pen Script", cursive; font-size: 15.5px; font-weight: 700; line-height: 1.05; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 5px #fff; transform: translate(0, -50%); }
+  .wb-inline-note { position: absolute; pointer-events: none; background: transparent; font-family: "Nanum Pen Script", cursive; font-size: calc(14px * var(--wb-scale, 1)); line-height: 1.05; mix-blend-mode: multiply; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
+  .wb-graph-label { position: absolute; pointer-events: none; background: transparent; font-family: "Nanum Pen Script", cursive; font-size: calc(15.5px * var(--wb-scale, 1)); font-weight: 700; line-height: 1.05; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 5px #fff; transform: translate(0, -50%); }
   .wb-graph-label .katex { font-size: 0.72em; }
-  .wb-ink-body { display: flex; flex-direction: column; gap: 2px; }
-  .wb-ink-body.wb-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 2px; align-items: baseline; }
+  .wb-ink-body { display: flex; flex-direction: column; gap: calc(2px * var(--wb-scale, 1)); }
+  .wb-ink-body.wb-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(12px * var(--wb-scale, 1)); row-gap: calc(2px * var(--wb-scale, 1)); align-items: baseline; }
   .wb-ink-body.wb-2col .wb-final-ans { grid-column: 1 / -1; justify-self: start; }
-  .wb-ink-body.wb-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 2px; align-items: baseline; }
+  .wb-ink-body.wb-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(10px * var(--wb-scale, 1)); row-gap: calc(2px * var(--wb-scale, 1)); align-items: baseline; }
   .wb-ink-body.wb-3col .wb-final-ans { grid-column: 1 / -1; justify-self: start; }
   .wb-step { color: #1e293b; }
   .wb-step.step-c-blue { color: #1d4ed8; }
@@ -385,18 +385,18 @@
   .wb-step.step-c-green { color: #15803d; }
   .wb-st-label { font-weight: 700; }
   .wb-st-math .katex, .wb-st-text .katex { font-size: 0.72em; }
-  .wb-step.has-underline .wb-st-math, .wb-step.has-underline .wb-st-text { text-decoration: underline wavy; text-underline-offset: 4px; }
-  .wb-step.has-highlight { align-self: flex-start; width: fit-content; background: linear-gradient(104deg, rgba(254,240,138,0) 0%, rgba(254,240,138,0.68) 8%, rgba(253,224,71,0.58) 92%, rgba(254,240,138,0) 100%); border-radius: 10px; padding: 1px 6px; display: inline-block; }
+  .wb-step.has-underline .wb-st-math, .wb-step.has-underline .wb-st-text { text-decoration: underline wavy; text-underline-offset: 0.2em; }
+  .wb-step.has-highlight { align-self: flex-start; width: fit-content; background: linear-gradient(104deg, rgba(254,240,138,0) 0%, rgba(254,240,138,0.68) 8%, rgba(253,224,71,0.58) 92%, rgba(254,240,138,0) 100%); border-radius: 0.55em; padding: 0.05em 0.35em; display: inline-block; }
   .wb-review-praise { color: #15803d; background: transparent; padding: 1px 0; }
-  .wb-review-mistake { color: #dc2626; background: transparent; padding: 1px 0; text-decoration: underline wavy #dc2626; text-underline-offset: 4px; }
-  .wb-final-ans { align-self: flex-start; width: fit-content; display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 14px; color: #1e293b;
+  .wb-review-mistake { color: #dc2626; background: transparent; padding: 1px 0; text-decoration: underline wavy #dc2626; text-underline-offset: 0.2em; }
+  .wb-final-ans { align-self: flex-start; width: fit-content; display: inline-block; margin-top: 0.1em; padding: 0.1em 0.55em; border-radius: 0.7em; color: #1e293b;
                   background: linear-gradient(104deg, rgba(254,240,138,0) 0%, rgba(254,240,138,0.82) 8%, rgba(253,224,71,0.72) 92%, rgba(254,240,138,0) 100%); }
   .wb-tiki-prompt { color: #1d4ed8; background: transparent; padding: 2px 0; }
   .wb-tiki-turn { border-top: 1px dashed #1d4ed844; margin-top: 4px; padding-top: 4px; }
   .wb-tiki-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; padding: 7px 14px; background: #fffcf4; border-top: 1px solid #ede7d6; }
   .wb-tiki-chip { font-family: system-ui, sans-serif; font-size: 12.5px; font-weight: 600; border: 1px solid #1d4ed855; background: #fff; color: #1d4ed8; border-radius: 999px; padding: 4px 12px; }
   .wb-tiki-chip:hover { background: #1d4ed8; color: #fff; }
-  .wb-mini-graph-wrap { margin: 3px 0; padding: 2px 0; max-width: 240px; background: transparent; border: none; mix-blend-mode: multiply; }
+  .wb-mini-graph-wrap { margin: 3px 0; padding: 2px 0; max-width: calc(240px * var(--wb-scale, 1)); background: transparent; border: none; mix-blend-mode: multiply; }
   .wb-mini-graph { width: 100%; height: auto; display: block; overflow: visible; font-family: "Nanum Pen Script", cursive; }
   .wb-sg-caption { font-size: 0.8em; color: #64748b; text-align: center; }
   .wb-tok { display: inline-block; vertical-align: baseline; white-space: pre-wrap; }

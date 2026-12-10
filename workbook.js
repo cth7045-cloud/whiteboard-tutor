@@ -13,6 +13,7 @@
   const MAX_BASE_PIXELS = 7_500_000;
   const MAX_TILE_SIDE = 3600;
   const MAX_TILE_PIXELS = 9_500_000;
+  const REF_STAGE_W = 760;
 
   function esc(s) {
     return String(s ?? "")
@@ -131,6 +132,7 @@
     _initInk() {
       if (!window.StudyInk || !this.inkCanvas) return;
       this.inkEngine = new window.StudyInk.StudyInkEngine(this.inkCanvas, {
+        scaleWithWidth: true,
         onInkChange: () => this.opts.onInkChange?.(),
         onAutoToolChange: (t) => {
           this.tool = t;
@@ -245,9 +247,11 @@
         const fs = this._fitSize;
         if (fs && this.mediaStageEl) {
           const k = Math.max(320, w - 28) / Math.max(320, this._fitW - 28);
-          this.mediaStageEl.style.width = `${Math.round(fs.w * k)}px`;
+          const nw = Math.round(fs.w * k);
+          this.mediaStageEl.style.width = `${nw}px`;
           this.mediaStageEl.style.height = `${Math.round(fs.h * k)}px`;
-          if (this.paperExt) this.paperExt.style.width = `${Math.round(fs.w * k)}px`;
+          this.mediaStageEl.style.setProperty("--wb-scale", Math.max(0.35, nw / REF_STAGE_W).toFixed(4));
+          if (this.paperExt) this.paperExt.style.width = `${nw}px`;
         }
         clearTimeout(fitT);
         fitT = setTimeout(() => this.setZoom(this.zoom), 150);
@@ -339,6 +343,7 @@
       if (this.mediaStageEl) {
         this.mediaStageEl.style.width = `${w}px`;
         this.mediaStageEl.style.height = `${h}px`;
+        this.mediaStageEl.style.setProperty("--wb-scale", Math.max(0.35, w / REF_STAGE_W).toFixed(4));
       }
       if (this.paperExt) {
         this.paperExt.style.width = `${w}px`;
@@ -2209,31 +2214,35 @@
 
     _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null) {
       if (!this.mediaStageEl || !flowEl.isConnected || !box) return false;
-      const stageW = Math.max(1, this.mediaStageEl.clientWidth || 700);
+      const stageW = Math.max(1, this.mediaStageEl.clientWidth || REF_STAGE_W);
+      const wbScale = Math.max(0.35, stageW / REF_STAGE_W);
       const availPxW = Math.max(80, (box.w / 1000) * stageW);
       const availPxH = Math.max(36, (box.h / 1000) * stageH);
+      const normW = availPxW / wbScale;
+      const normH = availPxH / wbScale;
       const graphEl = flowEl.querySelector(".wb-mini-graph-wrap");
       const bodyEl = flowEl.querySelector(".wb-ink-body");
       const stepCount = bodyEl ? bodyEl.querySelectorAll(".wb-step").length : 0;
 
       // Try single column first when height is comfortable; switch to multi-column on shallow wide strips!
+      // All font/gap/graph sizes multiply by var(--wb-scale) so AI handwriting scales 1:1 with PDF zoom!
       const runLadder = (colClass) => {
         if (bodyEl) {
           bodyEl.style.gap = "";
           bodyEl.classList.remove("wb-2col", "wb-3col");
           if (colClass) bodyEl.classList.add(colClass);
         }
-        if (graphEl) graphEl.style.maxWidth = "190px";
+        if (graphEl) graphEl.style.maxWidth = "calc(190px * var(--wb-scale, 1))";
         const stepsFz = isCallout
           ? [17.5, 16, 14.5, 13, 12, 11, 10, 9.2]
           : [19.5, 18, 16.5, 15, 13.5, 12.5, 11.5, 10.5, 9.6, 9.0];
         for (const fz of stepsFz) {
-          flowEl.style.fontSize = `${fz}px`;
+          flowEl.style.fontSize = `calc(${fz}px * var(--wb-scale, 1))`;
           flowEl.style.lineHeight = fz <= 10.5 ? "1.02" : fz <= 13.5 ? "1.06" : (isCallout ? "1.1" : "1.12");
-          if (bodyEl && fz <= 13.5) bodyEl.style.gap = "1px";
+          if (bodyEl && fz <= 13.5) bodyEl.style.gap = "calc(1px * var(--wb-scale, 1))";
           if (graphEl) {
             const gw = fz >= 16.5 ? 185 : fz >= 13.5 ? 150 : fz >= 11 ? 122 : 98;
-            graphEl.style.maxWidth = `${gw}px`;
+            graphEl.style.maxWidth = `calc(${gw}px * var(--wb-scale, 1))`;
           }
           if (flowEl.offsetHeight <= availPxH * 1.04 && flowEl.offsetTop + flowEl.offsetHeight <= stageH - 2) {
             return fz;
@@ -2242,10 +2251,10 @@
         return 0;
       };
 
-      const canMulti = !isCallout && !graphEl && stepCount >= 2 && availPxW >= 290 && availPxW > availPxH * 2.1;
-      const multiClass = stepCount >= 3 && availPxW >= 510 && availPxH <= 76 ? "wb-3col" : "wb-2col";
+      const canMulti = !isCallout && !graphEl && stepCount >= 2 && normW >= 290 && normW > normH * 2.1;
+      const multiClass = stepCount >= 3 && normW >= 510 && normH <= 76 ? "wb-3col" : "wb-2col";
       let fittedFz = 0;
-      if (canMulti && availPxH < 96) {
+      if (canMulti && normH < 96) {
         fittedFz = runLadder(multiClass) || runLadder("");
       } else {
         fittedFz = runLadder("");
