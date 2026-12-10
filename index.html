@@ -270,8 +270,12 @@
   .item ul, .item ol { margin: 0; padding-left: 1.2em; }
   .item .katex { font-size: .8em; }
   .item .katex-display { margin: .15em 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-  .item:has(> img) { align-self: stretch; }
+  .item:has(> img), .item:has(> .svg-stage) { align-self: stretch; }
   .item img { display: block; width: 100%; max-width: 440px; }
+  .svg-stage { position: relative; width: 100%; max-width: 440px; }
+  .svg-stage .svg-base { display: block; width: 100%; height: auto; max-width: none; }
+  .svg-stage .svg-layer { position: absolute; inset: 0; pointer-events: none; }
+  .svg-stage .svg-layer img { display: block; width: 100%; height: 100%; max-width: none; }
   .cap { font-size: clamp(15px, 4.6cqi, 22px); color: #6b7280; }
   #ann { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
   /* 판서하는 연필: 끝이 글씨 끝을 따라가고, 손으로 쓰듯 살짝 까딱인다 (SVG라 칠판 스크롤을 늘리지 않음) */
@@ -2139,10 +2143,58 @@ function handwrite(el) {
 // 한 문장을 말한 뒤 숨 고르는 틈
 const breath = my => waitCancelable(450 * pace(), my);
 
+function svgDataUrl(raw, fallbackVb = '0 0 360 260') {
+  const s = String(raw ?? '').trim();
+  let full;
+  if (/^<svg\b/i.test(s)) {
+    full = s.replace(/^<svg(?![^>]*xmlns=)/i, "<svg xmlns='http://www.w3.org/2000/svg'");
+    if (!/viewBox\s*=/i.test(full.slice(0, full.indexOf('>') + 1))) {
+      full = full.replace(/^<svg\b/i, `<svg viewBox='${fallbackVb}'`);
+    }
+  } else {
+    full = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${fallbackVb}'>${s}</svg>`;
+  }
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
+}
+
+async function drawSvgAdd(c) {
+  const el = document.getElementById('b-' + c.id);
+  if (!el || !c.svg) return;
+  let stage = el.querySelector('.svg-stage');
+  if (!stage) {
+    const oldImg = el.querySelector(':scope > img');
+    if (!oldImg) return;
+    stage = document.createElement('div');
+    stage.className = 'svg-stage';
+    stage.dataset.vb = '0 0 360 260';
+    oldImg.classList.add('svg-base');
+    el.insertBefore(stage, oldImg);
+    stage.append(oldImg);
+  }
+  const vb = stage.dataset.vb || '0 0 360 260';
+  const layer = document.createElement('div');
+  layer.className = 'svg-layer';
+  const img = new Image();
+  img.src = svgDataUrl(c.svg, vb);
+  img.alt = '';
+  layer.append(img);
+  await img.decode().catch(() => {});
+  stage.append(layer);
+  if (c.caption) {
+    let cap = el.querySelector(':scope > .cap');
+    if (!cap) { cap = document.createElement('div'); cap.className = 'cap'; el.append(cap); }
+    cap.textContent = c.caption;
+  }
+  resizeBoardInk();
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  await handwrite(layer);
+}
+
 async function draw(c) {
   if (c.cmd === 'clear') { $('#main').replaceChildren(); $('#side').replaceChildren(); $('#ann').replaceChildren(); return sleep(700 * pace()); }
   if (c.cmd === 'highlight') return mark(c);
   if (c.cmd === 'circle') return circle(c);
+  if (c.cmd === 'svg_add') return drawSvgAdd(c);
 
   const el = document.createElement('div');
   el.className = 'item';
@@ -2155,11 +2207,18 @@ async function draw(c) {
     else el.textContent = c.tex ?? '';
     if (c.color) el.style.color = c.color;
   } else if (c.cmd === 'svg') {
-    // <img>로 넣으면 SVG 안의 스크립트가 실행되지 않는다
+    // <img>로 넣으면 SVG 안의 스크립트가 실행되지 않는다. .svg-stage로 감싸 보조선(svg_add)을 같은 좌표계 위에 겹쳐 그린다
+    const rawSvg = c.svg ?? '';
+    const vb = /viewBox\s*=\s*['"]([^'"]+)['"]/i.exec(rawSvg)?.[1] || '0 0 360 260';
+    const stage = document.createElement('div');
+    stage.className = 'svg-stage';
+    stage.dataset.vb = vb;
     const img = new Image();
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent((c.svg ?? '').replace(/^<svg(?![^>]*xmlns=)/, "<svg xmlns='http://www.w3.org/2000/svg'"));
+    img.className = 'svg-base';
+    img.src = svgDataUrl(rawSvg, vb);
     img.alt = c.caption ?? '';
-    el.append(img);
+    stage.append(img);
+    el.append(stage);
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = c.caption; el.append(cap); }
     await img.decode().catch(() => {});
   } else return;
@@ -2513,7 +2572,11 @@ async function askWorkbook(q) {
   const userText = (q || '').trim() || (wbCtrl.studyMode === 'review' ? '내가 펜으로 푼 풀이를 첨삭해 주세요.' : wbCtrl.studyMode === 'tiki' ? '첫 단계부터 같이 풀어보자!' : '이 문제 풀이 과정을 여백에 설명해 주세요.');
   if (!l.history.length && !l.named) l.title = userText.slice(0, 40) || '교재 풀이';
   $('#title').textContent = l.title;
-  const i = l.history.at(-1)?.role === 'user' ? l.history.length - 1 : l.history.length;
+  if (l.history.at(-1)?.role === 'user') {
+    // 앞선 교재 질문이 오류로 답 없이 끝난 뒤 새 질문을 보낸 경우, 두 질문이 합쳐지지 않게 기록을 구분한다
+    add('model', [{ text: JSON.stringify({ cmd: 'speak', text: '(응답 실패)' }) }]);
+  }
+  const i = l.history.length;
   (l.wbAt ??= {})[i] = true;                     // 이 질문은 교재에서 했다 (다시 설명·수정 때 교재로 다시 묻는다)
   l.marks[i] ??= snapshot();                     // 되돌릴 때 칠판은 그대로 두려고
   add('user', [{ text: userText }]);
@@ -2527,7 +2590,7 @@ async function askWorkbook(q) {
     const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, signal: ac.signal, turn: i });
     if (my !== gen) return;
     const spoken = data.spoken_narration || data.title || '여백에 필기를 남겼어요.';
-    const usedModel = data.meta?.model || prefs.model || 'gemini-3.8-flash';
+    const usedModel = data.meta?.model || prefs.model || '';
     tutorLine(spoken);
     curModel = usedModel;
     setModel(usedModel);
@@ -2535,7 +2598,13 @@ async function askWorkbook(q) {
     if (data.solution) { tutorNote(data.solution); cur.push(JSON.stringify({ cmd: 'note', text: data.solution })); }
     flush(); save();
   } catch (err) {
-    if (err.name !== 'AbortError' && my === gen) status('⚠️ ' + String(err.message || err).slice(0, 260), true);
+    if (err.name !== 'AbortError' && my === gen) {
+      status('⚠️ ' + String(err.message || err).slice(0, 260), true);
+      const b = h('button', 'retry', '다시 시도');
+      b.onclick = () => rewind(i, [{ text: userText }]);
+      tutorBox().querySelector('.status')?.append(b);
+      b.scrollIntoView({ block: 'nearest' });
+    }
   } finally {
     if (my === gen) { setBusy(false); $('#log .now')?.classList.remove('now'); }
   }

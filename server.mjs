@@ -38,10 +38,18 @@ Commands:
   Allowed tags: <h2> <h3> <b> <i> <u> <br> <ul> <ol> <li> <sub> <sup>. Inline math $...$, display math $$...$$.
 {"cmd":"latex","id":"e1","col":"main","tex":"...","color":"#1f4fd1"}
   One display equation (KaTeX syntax, no $ delimiters).
-{"cmd":"svg","id":"d1","col":"side","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'>...</svg>","caption":"..."}
-  A simple diagram or graph. Stroke-based sketch style, stroke-width 2-3, few colors, big readable labels (font-size >= 14).
-  For graphs, COMPUTE the points from the function; never eyeball. Use single quotes inside the svg string.
-  For geometry, graphs, functions or anything spatial, draw a picture early instead of only describing it.
+{"cmd":"svg","id":"d1","col":"side","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 260'>...</svg>","caption":"..."}
+  A clean base diagram or graph. Stroke-based sketch style, stroke-width 2-3, few colors, big readable labels (font-size >= 14).
+  For graphs and geometry, COMPUTE the exact vertex/point coordinates in the viewBox; never eyeball. Use single quotes inside the svg string.
+  For geometry, graphs, functions, or any figure problem, ALWAYS draw the clean base figure early with given vertices/labels instead of only describing it in text.
+{"cmd":"svg_add","id":"d1","svg":"<line x1='...' y1='...' x2='...' y2='...' stroke='#dc2626' stroke-width='2.2' stroke-dasharray='6 4'/>..."}
+  Draw step-by-step constructions ON TOP OF an existing svg diagram (same id and same viewBox coordinates!).
+  For geometry/figure problems, actively use svg_add as you explain each step instead of redrawing the whole figure or only writing formulas:
+  - Auxiliary lines (보조선: 수선·중선·대각선·접선): dashed red (#dc2626) or blue (#2563eb) lines
+  - Right-angle marks (직각 표시 ┐), angle arcs & angle labels (각도 표시), equal-length tick marks (같은 길이 눈금)
+  - Intermediate length brackets/arcs & newly found length labels (중간 길이 표시, e.g., 6, x, 3√2) placed slightly offset from segments so they never cover lines
+  - New points (수선의 발 H, 중점 M, 교점 P) and lightly shaded triangles/regions (fill-opacity='0.14')
+  Always put a short speak right before each svg_add so the student watches the construction appear as you explain it.
 {"cmd":"highlight","id":"t1","color":"yellow"}            colors: yellow | green | pink | blue
 {"cmd":"circle","id":"t1","match":"visible plain text"}   circles that text inside item t1 (omit match to circle the whole item; text inside math cannot be matched)
 {"cmd":"clear"}                                           wipe the board before a new section
@@ -110,7 +118,7 @@ OUTLINE: 3-6 steps in teaching order.
 SOLUTION: the complete worked solution. Compute every step carefully.
 CHECK: verify the final answer by substitution or a different method. If it fails, fix SOLUTION first.
 WATCH FOR: likely mistakes and misconceptions.
-VISUALS: which diagram or graph helps, with exact values or coordinates computed.` + CORE_RULES;
+VISUALS: which diagram or graph helps, with exact coordinates (e.g. viewBox 0 0 360 260) AND step-by-step constructions to add on the figure (auxiliary lines, foot of perpendicular, intermediate lengths, right-angle/angle marks, shaded triangles).` + CORE_RULES;
 
 // Gemini SSE 스트림 → 판서 명령 객체. 생각(thought) 파트는 버린다.
 // info에는 원문(raw)·종료 사유·스트림 중 오류를 담아, 명령이 0개일 때 원인을 보여준다.
@@ -250,8 +258,9 @@ async function pyCall(payload, timeoutMs = 25000) {
 
 async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal }) {
   const order = [MODEL, 'gemini-3.8-flash', 'gemini-3.5-flash-lite', ...FALLBACKS].filter((v, i, a) => v && a.indexOf(v) === i);
-  const all = modelPrefer && order.includes(modelPrefer) ? [modelPrefer, ...order.filter(m => m !== modelPrefer)] : order;
-  const ready = all.filter(m => !(resting.get(m) > Date.now()));
+  const locked = Boolean(modelPrefer && order.includes(modelPrefer));
+  const all = locked ? [modelPrefer] : order;
+  const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
   const send = async (model, hi = true) => {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -291,7 +300,9 @@ function buildWorkbookSystem(mode, profile) {
   const modeRules = {
     explain: `[풀이 모드 (explain): 1타 강사가 시험지에 직접 필기하듯]
 - problem_marks (0~3개): 지문에서 정말 핵심인 짧은 식·조건만 check(✓), star(★), circle(동그라미), underline(물결 밑줄), highlight(형광펜) 중 알맞게 표시합니다. callouts로 빼 올 식과 같은 자리에는 넣지 않습니다. note는 꼭 필요할 때만 2~4단어(예: "D/4>0"), 주변 줄 간격이 좁으면 "".
-- graph_overlays (0~6개): 인쇄된 그래프·도형이 보이면 새 그래프를 따로 그리지 말고 그 위에 직접 덧그립니다. 꼭짓점·교점 dot에는 snap "vertex" 또는 "curve", 대칭축·접선은 kind "dashed". 점선은 그래프가 그려진 세로 범위 안에서만 긋습니다(위쪽 문제 글씨를 침범하지 않게).
+- graph_overlays (0~12개): 인쇄된 도형·그림·그래프가 있으면 새 그래프를 따로 그리지 말고 그 그림 위에 직접 작도·표시하며 설명합니다!
+  · 도형·기하 문제에서는 풀이 단계에 맞춰 그림을 적극 활용하세요: 보조선(수선·중선·대각선·접선)은 "dashed"(또는 "line"/"arrow"), 수선의 발·중점·교점은 "dot"(label "H", "M" 등), 직각 표시는 "right_angle"(at=꼭짓점, from/to=두 변 위의 점), 각도 표시는 "angle"(at, from, to, label), 중간에 구한 길이 표시는 "measure"(from, to, label "6", "x", "3\\sqrt{2}" 등 — 선분 옆에 곡선으로 깔끔히 표시), 같은 길이 표시는 "tick"(from, to, count 1~2), 닮음·합동·직각삼각형 강조는 "polygon"(fill_tint: true), 원 작도는 "circle"(at=중심, to=원 위의 점).
+  · 함수 그래프에서는 꼭짓점·교점 dot에 snap "vertex" 또는 "curve", 대칭축·접선은 "dashed". 점선은 그래프가 그려진 세로 범위 안에서만 긋습니다(위쪽 문제 글씨를 침범하지 않게).
 - callouts (0~2개): 핵심 식이나 짧은 조건(문장 전체 말고 식 하나, 폭은 페이지의 1/4 이하)을 동그라미 쳐서 바로 옆 여백으로 빼 와 1~2줄로 정리합니다.
 - steps (여백 풀이): 줄 수 제한은 없습니다. 새 문제 풀이 요청이면 solution의 모든 단계를 요약·생략하지 말고 문제 난이도에 맞게 필요한 만큼(간단한 문제는 간결하게, 복잡한 문제는 긴 과정도 빠짐없이) 한 줄에 "식 + 짧은 이유"로 옮깁니다("→", "i)", "ii)", "∴" 등). 인사말·같은 말 반복만 뺍니다.
 - 한 페이지에 여러 문제가 있으면 학생이 지정한 문제 번호만 정확히 골라 풀고, 소문항 (1)·(2) 등이 있으면 빠뜨리지 말고 번호별로 구분해 풉니다.
@@ -330,7 +341,7 @@ function buildWorkbookSystem(mode, profile) {
   "review_mistake": "",
   "steps": [{"label": "→", "math_latex": "(이 단계의 식)", "text": "(짧은 이유)", "color": "ink", "underline": false, "highlight": false}],
   "graph": null,
-  "final_answer": "∴ (최종 답)",
+  "final_answer": "∴ $(최종 답 수식)$",
   "next_prompt": "",
   "quick_replies": [],
   "tiki_done": true,
@@ -338,7 +349,13 @@ function buildWorkbookSystem(mode, profile) {
 }
 
 위치: 페이지 전체를 0~1000으로 본 값입니다(위·왼쪽이 0). 상자는 [ymin, xmin, ymax, xmax] = [위, 왼쪽, 아래, 오른쪽], 점은 [y, x] 순서입니다.
-graph_overlays 종류: dot·label은 "at", line·dashed·highlight_seg는 "from"/"to", polyline·polygon은 "points": [[y, x], ...].
+graph_overlays 종류:
+  · dot·label: "at": [y, x]
+  · line·dashed·arrow·measure·highlight_seg: "from": [y, x], "to": [y, x] (measure는 중간 길이 표시, label에 길이 적기)
+  · tick(같은 길이 눈금): "from": [y, x], "to": [y, x], "count": 1 또는 2
+  · right_angle(직각 ┐)·angle(각도 호): "at": [y, x] (꼭짓점), "from": [y, x], "to": [y, x] (두 변 위의 점)
+  · circle(원 작도): "at": [y, x] (중심), "to": [y, x] (원 위의 점)
+  · polyline·polygon: "points": [[y, x], ...] (polygon은 "fill_tint": true 가능)
 
 1. 가장 먼저 solution을 채우세요. 필기 위치보다 바른 풀이가 먼저입니다.
    - 문제를 교재 사진에서 읽은 그대로 옮기고 → 처음부터 끝까지 단계별로 풀고 → 검산합니다.
@@ -422,10 +439,10 @@ async function sanitizeWorkbookResult(raw, mode) {
   }).filter(Boolean);
   delete out.pen_marks;
 
-  const okGraphKinds = new Set(['dot', 'line', 'dashed', 'polyline', 'polygon', 'highlight_seg', 'label']);
+  const okGraphKinds = new Set(['dot', 'line', 'dashed', 'arrow', 'measure', 'right_angle', 'angle', 'tick', 'circle', 'polyline', 'polygon', 'highlight_seg', 'label']);
   const okSnaps = new Set(['vertex', 'curve', 'none']);
   out.graph_overlays = Array.isArray(out.graph_overlays)
-    ? out.graph_overlays.slice(0, 8).map(ov => {
+    ? out.graph_overlays.slice(0, 14).map(ov => {
         if (!ov || typeof ov !== 'object') return null;
         const kind = okGraphKinds.has(ov.kind) ? ov.kind : 'dot';
         const pts = Array.isArray(ov.points)
@@ -437,9 +454,17 @@ async function sanitizeWorkbookResult(raw, mode) {
           (a && b) ||
           (Number.isFinite(Number(ov.x1)) && Number.isFinite(Number(ov.y1)) && Number.isFinite(Number(ov.x2)) && Number.isFinite(Number(ov.y2)))
         );
+        const hasTo = Boolean(b || (Number.isFinite(Number(ov.x2)) && Number.isFinite(Number(ov.y2))));
+        const rNum = Number(ov.r);
+        const hasR = Number.isFinite(rNum) && rNum > 2;
         if ((kind === 'dot' || kind === 'label') && !hasPt) return null;
-        if ((kind === 'line' || kind === 'dashed' || kind === 'highlight_seg') && !hasSeg) return null;
+        if ((kind === 'line' || kind === 'dashed' || kind === 'arrow' || kind === 'measure' || kind === 'tick') && !hasSeg) return null;
+        if (kind === 'highlight_seg' && !hasSeg && pts.length < 2) return null;
+        if ((kind === 'right_angle' || kind === 'angle') && !(hasPt && hasSeg)) return null;
+        if (kind === 'circle' && !(hasPt && (hasTo || hasR))) return null;
         if ((kind === 'polyline' || kind === 'polygon') && pts.length < 2) return null;
+        const cnt = Number(ov.count);
+        const side = ov.side === 'left' || ov.side === -1 ? -1 : (ov.side === 'right' || ov.side === 1 ? 1 : 0);
         return {
           kind,
           x: clampCoord(at ? at[0] : ov.x),
@@ -448,6 +473,9 @@ async function sanitizeWorkbookResult(raw, mode) {
           y1: clampCoord(a ? a[1] : ov.y1),
           x2: clampCoord(b ? b[0] : ov.x2),
           y2: clampCoord(b ? b[1] : ov.y2),
+          r: hasR ? Math.min(500, Math.round(rNum)) : 0,
+          count: Number.isFinite(cnt) ? Math.max(1, Math.min(3, Math.round(cnt))) : 1,
+          side,
           points: pts,
           color: okColors.has(ov.color) ? ov.color : 'red',
           label: String(ov.label || '').trim().slice(0, 28),
@@ -515,11 +543,12 @@ async function sanitizeWorkbookResult(raw, mode) {
   return out;
 }
 
-// prefer: 화면에서 고른 모델. 있으면 그 모델부터 시도하고, 나머지는 원래 순서대로 예비로 쓴다.
+// prefer: 화면에서 고른 모델. 직접 고른 모델이면 그 모델만 쓰고 다른 모델로 넘어가지 않는다. 비어 있으면(자동) 순서대로 예비 모델 사용.
 async function callGemini({ system, contents, thinking, signal, prefer }) {
-  const base = [MODEL, ...FALLBACKS];
-  const all = base.includes(prefer) ? [prefer, ...base.filter(m => m !== prefer)] : base;
-  const ready = all.filter(m => !(resting.get(m) > Date.now()));
+  const base = [MODEL, ...FALLBACKS].filter((v, i, a) => v && a.indexOf(v) === i);
+  const locked = Boolean(prefer && base.includes(prefer));
+  const all = locked ? [prefer] : base;
+  const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   let r;
   for (const [i, model] of (ready.length ? ready : all).entries()) {
     for (const wait of i ? [0, 1000] : [0, 1000, 3000]) {   // 첫 모델은 세 번, 나머지는 두 번
@@ -542,7 +571,7 @@ async function callGemini({ system, contents, thinking, signal, prefer }) {
         // ponytail: 대기 시간을 못 읽으면 10분 쉰다. 일일 한도라면 10분마다 한 번씩 헛요청이 생긴다
         const ms = retryDelay(await r.clone().text()) ?? 10 * 60_000;
         resting.set(model, Date.now() + ms);
-        console.log(`${model} 한도 도달 (429) → ${Math.round(ms / 1000)}초 동안 다음 모델 사용`);
+        console.log(locked ? `${model} 한도 도달 (429) → 직접 고른 모델이라 넘어가지 않음` : `${model} 한도 도달 (429) → ${Math.round(ms / 1000)}초 동안 다음 모델 사용`);
         break;
       }
       console.log(`${model} 붐빔 (${r.status})`);
@@ -633,12 +662,16 @@ async function gate(req, res) {
   return page(''), false;
 }
 
-async function failFrom(res, r) {
+async function failFrom(res, r, lockedModel = '') {
   const t = await r.text();
   let msg = t;
   try { const j = JSON.parse(t); msg = (Array.isArray(j) ? j[0] : j).error.message; } catch {}
   console.log(`Gemini 오류 ${r.status}: ${msg}`);
   res.writeHead(r.status, { 'content-type': 'text/plain; charset=utf-8' });
+  if (lockedModel && (r.status === 429 || BUSY.includes(r.status))) {
+    const why = r.status === 429 ? '사용량 한도에 도달했어요' : '지금 서버가 붐벼요';
+    return res.end(`고르신 모델(${lockedModel})이 ${why}. 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`);
+  }
   res.end(BUSY.includes(r.status)
     ? '지금 Gemini 서버가 붐벼요. 예비 모델까지 시도했지만 답을 못 받았어요. 잠시 후 다시 시도해 주세요.'
     : `Gemini 오류 ${r.status}: ${msg}`);
@@ -706,6 +739,14 @@ if (process.argv.includes('--selftest')) {
       { kind: 'dashed', from: [300, 235] },
       { kind: 'polyline', points: [[10, 20], [30, 40]] },
       { kind: 'polyline', points: [[10, 20]] },
+      { kind: 'measure', from: [200, 100], to: [200, 300], label: '6' },
+      { kind: 'right_angle', at: [200, 100], from: [100, 100], to: [200, 300] },
+      { kind: 'right_angle', at: [200, 100], from: [100, 100] },
+      { kind: 'angle', at: [200, 300], from: [200, 100], to: [100, 100], label: '60^\\circ' },
+      { kind: 'tick', from: [200, 100], to: [100, 100], count: 2 },
+      { kind: 'circle', at: [200, 200], to: [200, 280] },
+      { kind: 'circle', at: [200, 200] },
+      { kind: 'arrow', from: [100, 100], to: [180, 180] },
     ],
     callouts: [{ from_box: { x: 1, y: 2, w: 60, h: 30 }, lines: [{ text: 'a' }] }],
     steps: [{ text: 's' }], solution: '풀이',
@@ -713,8 +754,11 @@ if (process.argv.includes('--selftest')) {
   const [d, l2, pl] = wb.graph_overlays;
   const boxOk = JSON.stringify(wb.target_box) === '{"x":50,"y":100,"w":400,"h":200}'
     && wb.problem_marks.length === 1 && wb.problem_marks[0].box.x === 120 && wb.problem_marks[0].box.h === 30
-    && wb.graph_overlays.length === 3
+    && wb.graph_overlays.length === 9
     && d.x === 235 && d.y === 400 && l2.y1 === 300 && l2.y2 === 480 && l2.x2 === 235 && pl.points.join() === '20,10,40,30'
+    && wb.graph_overlays.map(g => g.kind).join() === 'dot,dashed,polyline,measure,right_angle,angle,tick,circle,arrow'
+    && wb.graph_overlays[7].x === 200 && wb.graph_overlays[7].x2 === 280
+    && SYSTEM.includes('"cmd":"svg_add"')
     && wb.callouts[0].from_box.x === 1 && wb.solution === '';
   // 교재 자동 모델 순서도 주 모델(Hydrogen) 우선인지 확인
   resting.clear();
@@ -722,8 +766,18 @@ if (process.argv.includes('--selftest')) {
   globalThis.fetch = async url => { used.push(url.split('/models/')[1].split(':')[0]); return new Response('{}'); };
   const wbModel = await callGeminiJson({ system: '', contents: [] });
   const wbModelOk = wbModel.model === MODEL && used[0] === MODEL;
-  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} used=${used}`);
+  // 직접 고른 모델은 429가 나도 다른 모델로 넘어가지 않아야 한다 (자동일 때만 넘어감)
+  used.length = 0;
+  globalThis.fetch = async url => {
+    const m = url.split('/models/')[1].split(':')[0];
+    used.push(m);
+    return m === MODEL ? new Response('{"error":{"code":429}}', { status: 429 }) : new Response('{}');
+  };
+  const lockedStream = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: MODEL });
+  const lockedJson = await callGeminiJson({ system: '', contents: [], modelPrefer: MODEL });
+  const noFallbackOk = lockedStream.status === 429 && lockedJson.status === 429 && used.every(m => m === MODEL) && used.length === 2;
+  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 
@@ -774,7 +828,7 @@ http.createServer(async (req, res) => {
       const system = buildTurnSystem(mode, profile, plan, !!noPlanYet);
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const r = await callGemini({ system, contents, thinking: level, prefer: model, signal: ac.signal });
-      if (!r.ok) return failFrom(res, r);
+      if (!r.ok) return failFrom(res, r, model || '');
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
       const info = {};
@@ -796,7 +850,7 @@ http.createServer(async (req, res) => {
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
       const r = await callGemini({ system: PLANNER + modeHint + about(profile), contents, thinking: PLAN_THINKING, prefer: model, signal: ac.signal });
-      if (!r.ok) return failFrom(res, r);
+      if (!r.ok) return failFrom(res, r, model || '');
       const info = {};
       for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
       console.log(`풀이 계획 완료: ${sec()}초, ${info.raw.length}자`);
@@ -867,7 +921,7 @@ http.createServer(async (req, res) => {
       // 화면의 "생각 깊이"를 따른다 (없으면 빠른 'low')
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
       const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal });
-      if (!r.ok) return failFrom(res, r);
+      if (!r.ok) return failFrom(res, r, model || '');
       const jsonRes = await r.json();
       const rawText = (jsonRes.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('');
       let parsed;

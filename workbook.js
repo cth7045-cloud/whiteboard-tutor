@@ -23,8 +23,28 @@
       .replace(/"/g, "&quot;");
   }
 
+  const BARE_LATEX_RE = /\\(?:d?frac|tfrac|sqrt|partial|i{1,3}nt|oint|sum|prod|lim|vec|hat|bar|overline|underline|cdot|times|div|pm|mp|le|leq|ge|geq|ne|neq|approx|equiv|infty|alpha|beta|gamma|delta|theta|lambda|mu|pi|sigma|omega|phi|psi|sin|cos|tan|csc|sec|cot|ln|log|exp|left|right|text|mathbf|mathrm|mathbb|binom)\b/;
+
+  function autoWrapBareLatex(raw) {
+    // $...$ 구분자가 없는 줄에 \frac, \sqrt 같은 LaTeX 명령이 그대로 들어온 경우 자동으로 $...$로 감싼다
+    return String(raw ?? "").split("\n").map((line) => {
+      if (!BARE_LATEX_RE.test(line)) return line;
+      // 이미 $...$ / \(...\) / \[...\] 로 감싸진 구간은 건드리지 않고, 바깥 구간만 처리한다
+      const parts = line.split(/(\$\$[\s\S]*?\$\$|\$[^$]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g);
+      return parts.map((seg, idx) => {
+        if (idx % 2 === 1 || !BARE_LATEX_RE.test(seg)) return seg;
+        // 앞의 한글/기호 접두사(예: "∴ ", "답: ")와 뒤의 한글 설명을 살리고 가운데 수식만 $...$로 감싼다
+        const m = /^([\s∴∵①-⑩\d.)가-힣:·→⇒-]*?)([\\a-zA-Z0-9({\[].*?[}\]a-zA-Z0-9)!])([\s가-힣.,!?~·]*)$/.exec(seg);
+        if (m && BARE_LATEX_RE.test(m[2])) {
+          return `${m[1]}$${m[2].trim()}$${m[3]}`;
+        }
+        return `$${seg.trim()}$`;
+      }).join("");
+    }).join("\n");
+  }
+
   function renderRichMath(text) {
-    const raw = String(text ?? "");
+    const raw = autoWrapBareLatex(text);
     const div = document.createElement("div");
     div.innerHTML = esc(raw).replace(/\n/g, "<br>");
     if (window.renderMathInElement) {
@@ -1860,27 +1880,31 @@
       let sx = fcx, sy = fcy, ex = tcx, ey = tcy;
       if (tx1 >= fx2 - 12) {
         // Dest is to the RIGHT
-        sx = Math.min(this.svgW - 6, fx2 + 8);
+        const gap = Math.max(0, tx1 - fx2);
+        const pad = Math.min(7, Math.max(2, gap * 0.25));
+        sx = Math.min(this.svgW - 6, fx2 + pad);
         sy = fcy;
-        ex = Math.max(6, tx1 - 7);
-        ey = ty1 + Math.min(18, (ty2 - ty1) * 0.4);
+        ex = Math.max(sx + 8, tx1 - pad);
+        ey = Math.max(ty1 + 10, Math.min(ty2 - 10, tcy));
       } else if (tx2 <= fx1 + 12) {
         // Dest is to the LEFT
-        sx = Math.max(6, fx1 - 8);
+        const gap = Math.max(0, fx1 - tx2);
+        const pad = Math.min(7, Math.max(2, gap * 0.25));
+        sx = Math.max(6, fx1 - pad);
         sy = fcy;
-        ex = Math.min(this.svgW - 6, tx2 + 7);
-        ey = ty1 + Math.min(18, (ty2 - ty1) * 0.4);
+        ex = Math.min(sx - 8, tx2 + pad);
+        ey = Math.max(ty1 + 10, Math.min(ty2 - 10, tcy));
       } else if (ty2 <= fy1 + 10) {
         // Dest is ABOVE
-        sx = fcx;
-        sy = Math.max(6, fy1 - 6);
-        ex = Math.max(tx1 + 14, Math.min(tx2 - 14, fcx));
+        sx = Math.max(fx1 + 12, Math.min(fx2 - 12, tcx));
+        sy = Math.max(6, fy1 - 5);
+        ex = Math.max(tx1 + 14, Math.min(tx2 - 14, sx));
         ey = Math.min(sH - 6, ty2 + 5);
       } else {
         // Dest is BELOW
-        sx = fcx;
-        sy = Math.min(sH - 6, fy2 + 7);
-        ex = Math.max(tx1 + 14, Math.min(tx2 - 14, fcx));
+        sx = Math.max(fx1 + 12, Math.min(fx2 - 12, tcx));
+        sy = Math.min(sH - 6, fy2 + 6);
+        ex = Math.max(tx1 + 14, Math.min(tx2 - 14, sx));
         ey = Math.max(6, ty1 - 5);
       }
 
@@ -1889,13 +1913,13 @@
       const nx = -dy / dist, ny = dx / dist;
       const mx = (sx + ex) * 0.5, my = (sy + ey) * 0.5;
 
-      // Test smooth arc heights (prefer gently arching over/under printed lines with minimal ink collision)
-      const offsets = [-0.34, -0.22, -0.48, 0.22, 0.34, 0.48, -0.1];
-      let bestCtrl = { cx: mx, cy: Math.max(8, my - 22) };
+      // Test smooth arc heights: keep short arrows gentle so the head always points cleanly into toBox
+      const offsets = dist < 48 ? [-0.14, 0.14, -0.06, 0.06] : [-0.26, -0.16, 0.16, 0.26, -0.38, 0.38, -0.08];
+      let bestCtrl = { cx: mx, cy: Math.max(8, my - Math.min(14, dist * 0.18)) };
       let bestScore = Infinity;
 
       for (const mult of offsets) {
-        const amp = Math.max(18, Math.min(68, dist * Math.abs(mult)));
+        const amp = Math.min(54, dist * Math.abs(mult));
         const sign = mult >= 0 ? 1 : -1;
         const cx = Math.max(6, Math.min(this.svgW - 6, mx + nx * amp * sign));
         const cy = Math.max(6, Math.min(sH - 6, my + ny * amp * sign));
@@ -2017,8 +2041,158 @@
           { x: midX - 48, y: upperY, pen: 0.4 },
           { x: midX + 10, y: Math.round((p1.y + p2.y) * 0.5), pen: 0.6 },
         ];
+      } else if (ov.kind === "arrow") {
+        const p1 = this._snapGraphPoint(ov.x1, ov.y1, ov.snap === "none" ? "none" : "curve");
+        const p2 = this._snapGraphPoint(ov.x2, ov.y2, ov.snap === "none" ? "none" : "curve");
+        const sx1 = this._sx(p1.x), sy1 = this._sy(p1.y), sx2 = this._sx(p2.x), sy2 = this._sy(p2.y);
+        const ang = Math.atan2(sy2 - sy1, sx2 - sx1), aLen = 9.5;
+        const lx = sx2 - aLen * Math.cos(ang - 0.48), ly = sy2 - aLen * Math.sin(ang - 0.48);
+        const rx = sx2 - aLen * Math.cos(ang + 0.48), ry = sy2 - aLen * Math.sin(ang + 0.48);
+        const shaft = this._svgPath(`M ${sx1.toFixed(1)} ${sy1.toFixed(1)} L ${sx2.toFixed(1)} ${sy2.toFixed(1)}`, hex, 2.0);
+        const head = this._svgPath(`M ${lx.toFixed(1)} ${ly.toFixed(1)} L ${sx2.toFixed(1)} ${sy2.toFixed(1)} M ${rx.toFixed(1)} ${ry.toFixed(1)} L ${sx2.toFixed(1)} ${sy2.toFixed(1)}`, hex, 2.0);
+        group.appendChild(shaft); group.appendChild(head);
+        segs.push({ kind: "svg", el: shaft, weight: 0.45 }, { kind: "svg", el: head, weight: 0.18 });
+        const midX = Math.round((p1.x + p2.x) * 0.5), midY = Math.round((p1.y + p2.y) * 0.5);
+        labelCands = [{ x: midX + 10, y: midY - 12, pen: 0 }, { x: midX - 42, y: midY + 12, pen: 0.4 }];
+      } else if (ov.kind === "measure") {
+        // 중간 길이 표시: 선분 옆 빈 쪽으로 살짝 휘는 점선 호 + 양끝 짧은 눈금 + 꼭대기 길이 라벨
+        const sx1 = this._sx(ov.x1), sy1 = this._sy(ov.y1);
+        const sx2 = this._sx(ov.x2), sy2 = this._sy(ov.y2);
+        const dx = sx2 - sx1, dy = sy2 - sy1;
+        const dist = Math.hypot(dx, dy);
+        if (dist >= 8) {
+          const nx = -dy / dist, ny = dx / dist;
+          const mx = (sx1 + sx2) * 0.5, my = (sy1 + sy2) * 0.5;
+          const amp = Math.max(12, Math.min(28, dist * 0.15));
+          const sW = this.svgW || 1000, sH = this.svgH || 1000;
+          const toNorm = (px, py) => ({ x: (px / sW) * 1000, y: (py / sH) * 1000 });
+          let side = ov.side === -1 || ov.side === 1 ? ov.side : 0;
+          if (!side) {
+            const pPos = toNorm(mx + nx * (amp + 10), my + ny * (amp + 10));
+            const pNeg = toNorm(mx - nx * (amp + 10), my - ny * (amp + 10));
+            const rPos = { x: Math.max(4, pPos.x - 24), y: Math.max(4, pPos.y - 12), w: 48, h: 24 };
+            const rNeg = { x: Math.max(4, pNeg.x - 24), y: Math.max(4, pNeg.y - 12), w: 48, h: 24 };
+            const inkPos = this._boxInkRatio(rPos, true);
+            const inkNeg = this._boxInkRatio(rNeg, true);
+            side = inkPos <= inkNeg ? 1 : -1;
+          }
+          const cx = mx + nx * amp * side * 1.45;
+          const cy = my + ny * amp * side * 1.45;
+          const tLen = 4.2;
+          const arcD = `M ${sx1.toFixed(1)} ${sy1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${sx2.toFixed(1)} ${sy2.toFixed(1)}`;
+          const ticksD = `M ${(sx1 - nx * tLen * 0.4).toFixed(1)} ${(sy1 - ny * tLen * 0.4).toFixed(1)} L ${(sx1 + nx * tLen * side).toFixed(1)} ${(sy1 + ny * tLen * side).toFixed(1)} `
+            + `M ${(sx2 - nx * tLen * 0.4).toFixed(1)} ${(sy2 - ny * tLen * 0.4).toFixed(1)} L ${(sx2 + nx * tLen * side).toFixed(1)} ${(sy2 + ny * tLen * side).toFixed(1)}`;
+          const arcEl = this._svgPath(arcD, hex, 1.55, { "stroke-dasharray": "4 3.5", "stroke-opacity": "0.88" }, false);
+          arcEl.style.opacity = "0";
+          const ticksEl = this._svgPath(ticksD, hex, 1.55, { "stroke-opacity": "0.88" }, false);
+          ticksEl.style.opacity = "0";
+          group.appendChild(arcEl); group.appendChild(ticksEl);
+          segs.push({ kind: "fade", el: arcEl, weight: 0.35 }, { kind: "fade", el: ticksEl, weight: 0.15 });
+          // 곡선 꼭대기(t=0.5) 바깥쪽에 길이 라벨 배치
+          const apexX = 0.25 * sx1 + 0.5 * cx + 0.25 * sx2;
+          const apexY = 0.25 * sy1 + 0.5 * cy + 0.25 * sy2;
+          const lb1 = toNorm(apexX + nx * 13 * side, apexY + ny * 13 * side);
+          const lb2 = toNorm(apexX - nx * 13 * side, apexY - ny * 13 * side);
+          labelCands = [
+            { x: lb1.x - 16, y: lb1.y, pen: 0 },
+            { x: lb1.x + 6, y: lb1.y, pen: 0.2 },
+            { x: lb2.x - 16, y: lb2.y, pen: 0.8 },
+          ];
+        }
+      } else if (ov.kind === "right_angle") {
+        // 직각 표시(┐): 꼭짓점 (x,y)에서 두 변 (x1,y1), (x2,y2) 방향으로 작은 정사각형 기호
+        const ax = this._sx(ov.x), ay = this._sy(ov.y);
+        const bx = this._sx(ov.x1), by = this._sy(ov.y1);
+        const cx = this._sx(ov.x2), cy = this._sy(ov.y2);
+        const d1 = Math.hypot(bx - ax, by - ay), d2 = Math.hypot(cx - ax, cy - ay);
+        if (d1 >= 4 && d2 >= 4) {
+          const ux = (bx - ax) / d1, uy = (by - ay) / d1;
+          const vx = (cx - ax) / d2, vy = (cy - ay) / d2;
+          const sz = Math.min(13, Math.max(8, Math.min(d1, d2) * 0.22));
+          const p1x = ax + ux * sz, p1y = ay + uy * sz;
+          const p2x = p1x + vx * sz, p2y = p1y + vy * sz;
+          const p3x = ax + vx * sz, p3y = ay + vy * sz;
+          const sq = this._svgPath(`M ${p1x.toFixed(1)} ${p1y.toFixed(1)} L ${p2x.toFixed(1)} ${p2y.toFixed(1)} L ${p3x.toFixed(1)} ${p3y.toFixed(1)}`, hex, 1.8);
+          group.appendChild(sq);
+          segs.push({ kind: "svg", el: sq, weight: 0.32 });
+          if (ov.label) {
+            const sW = this.svgW || 1000, sH = this.svgH || 1000;
+            const lx = ((p2x + (ux + vx) * 8) / sW) * 1000;
+            const ly = ((p2y + (uy + vy) * 8) / sH) * 1000;
+            labelCands = [{ x: lx, y: ly, pen: 0 }];
+          }
+        }
+      } else if (ov.kind === "angle") {
+        // 각도 호: 꼭짓점 (x,y)에서 두 변 (x1,y1), (x2,y2) 사이 작은 각에 호 + 각도 라벨
+        const ax = this._sx(ov.x), ay = this._sy(ov.y);
+        const bx = this._sx(ov.x1), by = this._sy(ov.y1);
+        const cx = this._sx(ov.x2), cy = this._sy(ov.y2);
+        const d1 = Math.hypot(bx - ax, by - ay), d2 = Math.hypot(cx - ax, cy - ay);
+        if (d1 >= 6 && d2 >= 6) {
+          const a1 = Math.atan2(by - ay, bx - ax);
+          const a2 = Math.atan2(cy - ay, cx - ax);
+          let da = a2 - a1;
+          while (da <= -Math.PI) da += 2 * Math.PI;
+          while (da > Math.PI) da -= 2 * Math.PI;
+          const r = Math.min(22, Math.max(12, Math.min(d1, d2) * 0.28));
+          const sx1 = ax + r * Math.cos(a1), sy1 = ay + r * Math.sin(a1);
+          const sx2 = ax + r * Math.cos(a2), sy2 = ay + r * Math.sin(a2);
+          const sweep = da >= 0 ? 1 : 0;
+          const arcEl = this._svgPath(`M ${sx1.toFixed(1)} ${sy1.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${sweep} ${sx2.toFixed(1)} ${sy2.toFixed(1)}`, hex, 1.85);
+          group.appendChild(arcEl);
+          segs.push({ kind: "svg", el: arcEl, weight: 0.35 });
+          const midA = a1 + da * 0.5;
+          const sW = this.svgW || 1000, sH = this.svgH || 1000;
+          const lx = ((ax + (r + 15) * Math.cos(midA)) / sW) * 1000;
+          const ly = ((ay + (r + 15) * Math.sin(midA)) / sH) * 1000;
+          labelCands = [{ x: lx - 14, y: ly, pen: 0 }, { x: lx + 6, y: ly, pen: 0.3 }];
+        }
+      } else if (ov.kind === "tick") {
+        // 같은 길이 표시: 선분 중앙에 짧은 수직 눈금 1~3개
+        const sx1 = this._sx(ov.x1), sy1 = this._sy(ov.y1);
+        const sx2 = this._sx(ov.x2), sy2 = this._sy(ov.y2);
+        const dx = sx2 - sx1, dy = sy2 - sy1, dist = Math.hypot(dx, dy);
+        if (dist >= 8) {
+          const tx = dx / dist, ty = dy / dist;
+          const nx = -ty, ny = tx;
+          const mx = (sx1 + sx2) * 0.5, my = (sy1 + sy2) * 0.5;
+          const cnt = Math.max(1, Math.min(3, ov.count || 1));
+          const gap = 4.2, half = 5.5;
+          let dStr = "";
+          for (let i = 0; i < cnt; i++) {
+            const off = (i - (cnt - 1) * 0.5) * gap;
+            const cx = mx + tx * off, cy = my + ty * off;
+            dStr += `${i ? " " : ""}M ${(cx - nx * half).toFixed(1)} ${(cy - ny * half).toFixed(1)} L ${(cx + nx * half).toFixed(1)} ${(cy + ny * half).toFixed(1)}`;
+          }
+          const tk = this._svgPath(dStr, hex, 1.9);
+          group.appendChild(tk);
+          segs.push({ kind: "svg", el: tk, weight: 0.28 });
+        }
+      } else if (ov.kind === "circle") {
+        // 원 작도(외접원·내접원·보조원): 중심 (x,y), 원 위의 점 (x2,y2) 또는 반지름 r
+        const cx = this._sx(ov.x), cy = this._sy(ov.y);
+        const rPx = ov.r > 2
+          ? ov.r * ((this.svgW || 1000) / 1000)
+          : Math.hypot(this._sx(ov.x2) - cx, this._sy(ov.y2) - cy);
+        if (rPx >= 5) {
+          const dStr = `M ${(cx - rPx).toFixed(1)} ${cy.toFixed(1)} A ${rPx.toFixed(1)} ${rPx.toFixed(1)} 0 1 0 ${(cx + rPx).toFixed(1)} ${cy.toFixed(1)} A ${rPx.toFixed(1)} ${rPx.toFixed(1)} 0 1 0 ${(cx - rPx).toFixed(1)} ${cy.toFixed(1)}`;
+          const cEl = this._svgPath(dStr, hex, 1.75, { "stroke-dasharray": "6 5", "stroke-opacity": "0.85" }, false);
+          cEl.style.opacity = "0";
+          group.appendChild(cEl);
+          segs.push({ kind: "fade", el: cEl, weight: 0.45 });
+          if (ov.label) {
+            const sW = this.svgW || 1000, sH = this.svgH || 1000;
+            labelCands = [
+              { x: ((cx + rPx * 0.72) / sW) * 1000, y: ((cy - rPx * 0.72) / sH) * 1000, pen: 0 },
+              { x: ov.x + 10, y: ov.y - 12, pen: 0.5 },
+            ];
+          }
+        }
       } else if (ov.kind === "polyline" || ov.kind === "polygon" || ov.kind === "highlight_seg") {
-        const pts = (ov.points || []).map((pt) =>
+        const rawPts = (ov.points && ov.points.length >= 2)
+          ? ov.points
+          : (ov.kind === "highlight_seg" ? [[ov.x1, ov.y1], [ov.x2, ov.y2]] : []);
+        const pts = rawPts.map((pt) =>
           ov.snap && ov.snap !== "none" ? this._snapGraphPoint(pt[0], pt[1], ov.snap) : { x: pt[0], y: pt[1] }
         );
         if (pts.length >= 2) {
@@ -2154,12 +2328,29 @@
       };
 
       const tcx = target.x + target.w * 0.5, tcy = target.y + target.h * 0.5;
-      // Detect horizontal section divider lines on the page (so Problem 02 stays in Problem 02's own region!)
+      // Detect horizontal section divider lines (solid OR dotted/dashed) so solutions stay in the same problem region!
       const dividerYs = [];
       for (let gy = 14; gy <= G - 12; gy++) {
-        let nonWhite = 0;
-        for (let gx = 10; gx <= 90; gx++) if (!raw[gy * G + gx]) nonWhite++;
-        if (nonWhite >= 62) {
+        let nonWhite = 0, firstX = -1, lastX = -1;
+        for (let gx = 8; gx <= 92; gx++) {
+          if (!raw[gy * G + gx]) {
+            nonWhite++;
+            if (firstX < 0) firstX = gx;
+            lastX = gx;
+          }
+        }
+        const span = firstX >= 0 ? (lastX - firstX) : 0;
+        // Solid line (>=58 cells) OR dotted divider line spanning >=58% of page width with clean space above & below
+        let isDottedDiv = false;
+        if (nonWhite >= 22 && span >= 58) {
+          let aboveInk = 0, belowInk = 0;
+          for (let gx = firstX; gx <= lastX; gx++) {
+            if (!raw[(gy - 1) * G + gx]) aboveInk++;
+            if (!raw[(gy + 1) * G + gx]) belowInk++;
+          }
+          if (aboveInk <= 8 && belowInk <= 8) isDottedDiv = true;
+        }
+        if (nonWhite >= 58 || isDottedDiv) {
           const yNorm = gy * 10;
           if (!dividerYs.length || yNorm - dividerYs[dividerYs.length - 1] > 40) dividerYs.push(yNorm);
         }
@@ -2174,12 +2365,13 @@
       const scorePocket = (box, bonus = 0) => {
         const bx = box.x + box.w * 0.5, by = box.y + box.h * 0.5;
         const area = box.w * box.h;
-        const dist = Math.hypot((bx - tcx) * 0.85, (by - tcy) * 2.15);
+        const dy = Math.abs(by - tcy);
+        const dist = Math.hypot((bx - tcx) * 0.85, dy * 2.25) + (dy > 300 ? (dy - 300) * 1.4 : 0);
         const rightOrBelow = (box.x >= target.x + target.w * 0.52 || box.y >= target.y + target.h * 0.65) ? -80 : 0;
-        const dividerPen = crossesDivider(tcy, by) ? 560 : 0;
+        const dividerPen = crossesDivider(tcy, by) ? 950 : 0;
         const sizePref = isCallout
           ? -Math.min(160, Math.sqrt(area) * 0.55)
-          : -Math.min(360, Math.sqrt(area) * 1.05);
+          : -Math.min(320, Math.sqrt(area) * 0.95);
         return dist + rightOrBelow + dividerPen + sizePref + bonus;
       };
 
@@ -2562,12 +2754,35 @@
     }
 
     replayTurn(turn, onFinished = null) {
-      const entry = [...this.overlays].reverse().find((ov) => ov.res?.turn === turn);
-      if (!entry) return false;
-      if (entry.card?.isConnected) {
-        try { entry.card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+      const playEntry = (entry) => {
+        if (!entry) { onFinished?.(); return false; }
+        if (entry.card?.isConnected) {
+          try { entry.card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+        }
+        this._playOverlayWithSync(entry, entry.res?.spoken_narration || "", onFinished);
+        return true;
+      };
+      const local = [...this.overlays].reverse().find((ov) => ov.res?.turn === turn);
+      if (local) return playEntry(local);
+      // 다른 쪽에 저장된 필기라면 해당 쪽으로 이동한 뒤 재생한다
+      let targetPage = 0;
+      for (const [k, items] of this.pageOverlaysMap) {
+        if (Array.isArray(items) && items.some((it) => it?.res?.turn === turn)) {
+          const [kind, numStr] = String(k).split(":");
+          const n = Number(numStr);
+          if (kind === "pdf" && Number.isFinite(n)) targetPage = n;
+          else if (kind === "img" && Number.isFinite(n)) targetPage = n + 1;
+          else targetPage = 1;
+          break;
+        }
       }
-      this._playOverlayWithSync(entry, entry.res?.spoken_narration || "", onFinished);
+      if (!targetPage) return false;
+      const mySeq = ++this._playSeq;
+      this.goToPage(targetPage).then(() => {
+        if (mySeq !== this._playSeq) return;
+        const found = [...this.overlays].reverse().find((ov) => ov.res?.turn === turn);
+        playEntry(found);
+      }).catch(() => { if (mySeq === this._playSeq) onFinished?.(); });
       return true;
     }
 
@@ -2789,9 +3004,23 @@
           this._autoFitFlow(coEl, chosenBox, stageH, true, null);
         }
 
-        // Claim ONLY the actual vertical height used by the callout (so space underneath stays free for steps!)
+        // Claim ONLY the actual text bounds used by the callout (so arrow lands cleanly at the real text edge!)
         const usedNormH = Math.max(36, Math.ceil(((coEl.offsetHeight + 4) / stageH) * 1000));
-        const actualBox = { x: chosenBox.x, y: chosenBox.y, w: chosenBox.w, h: Math.min(chosenBox.h, usedNormH) };
+        let usedNormW = chosenBox.w;
+        try {
+          const stageRect = this.mediaStageEl.getBoundingClientRect();
+          const sw = Math.max(1, stageRect.width);
+          let maxRight = 0;
+          coEl.querySelectorAll(".wb-step").forEach((stEl) => {
+            const r = stEl.getBoundingClientRect();
+            if (r.width > 0) maxRight = Math.max(maxRight, r.right - stageRect.left);
+          });
+          if (maxRight > 0) {
+            const tightW = Math.ceil(((maxRight / sw) * 1000) - chosenBox.x + 8);
+            if (tightW >= 40 && tightW < chosenBox.w) usedNormW = tightW;
+          }
+        } catch (_) {}
+        const actualBox = { x: chosenBox.x, y: chosenBox.y, w: usedNormW, h: Math.min(chosenBox.h, usedNormH) };
         claimedBoxes.push(actualBox);
 
         if (co.circle_source && fromBox) {
@@ -2856,10 +3085,12 @@
         if (candidatePockets.length && this.marginLayer) {
           this.marginLayer.appendChild(flowEl);
           let bestTight = null;
-          // 자세한 필기는 줄이 많다: 먼저 읽기 편한 글씨(13.5) 이상으로 들어가는 여백을 찾고, 없을 때만 더 작게 줄인다
+          // 자세한 필기는 줄이 많다: 먼저 문제 가까이에서 읽기 편한 글씨(13.5) 이상으로 들어가는 여백을 찾고, 없으면 가까운 여백에 맞춰 줄인다
+          const tcyMain = target.y + target.h * 0.5;
           for (const minFz of forcedBox ? [0] : [13.5, 0]) {
           if (resolvedBox) break;
           for (const cand of candidatePockets) {
+            if (minFz > 0 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320) continue;
             const safeW = Math.min(Math.max(115, cand.w), Math.max(115, 988 - cand.x));
             const safeX = Math.min(cand.x, Math.max(10, 988 - safeW));
             const testBox = { x: safeX, y: cand.y, w: safeW, h: cand.h };
