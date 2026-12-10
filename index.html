@@ -298,6 +298,10 @@
   .wb-edge.next { right: 10px; }
   .wb-swipe-hint { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 7; background: #1f2a44e0; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 12px; pointer-events: none; }
   .wb-page-pill { font-size: 12px; padding: 2px 7px; border-radius: 999px; background: #efe9d8; color: #3a3730; font-variant-numeric: tabular-nums; }
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 30; max-width: min(460px, 90vw);
+           padding: 9px 16px; border-radius: 999px; background: #1f2a44eb; color: #fff; font-size: 13px; line-height: 1.45;
+           text-align: center; box-shadow: 0 6px 24px #00000033; pointer-events: none; transition: opacity .25s; }
+  #toast[hidden] { display: none; }
 
   /* 설정 */
   #settings, #authDlg { width: min(560px, 92vw); max-height: 86vh; padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); }
@@ -508,6 +512,8 @@
   </section>
 </div>
 
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
 <div id="menu" popover>
   <button data-act="pin">★ 즐겨찾기</button>
   <button data-act="rename">✎ 이름 바꾸기</button>
@@ -701,6 +707,17 @@ const sb = window.TUTOR_CLOUD && window.supabase?.createClient(TUTOR_CLOUD.url, 
 let me = null;                        // 로그인한 계정 (없으면 이 브라우저에 저장)
 const must = ({ data, error }) => { if (error) throw error; return data; };
 const bookDir = id => `${me.id}/${id}`;
+const BOOK_CHUNK = 8 * 1024 * 1024;          // 수파베이스 무료 단일 파일 제한(50MB) 회피: 8MB씩 자동 분할 업로드
+const BOOK_CLOUD_MAX = 200 * 1024 * 1024;    // 200MB 초과 초대용량 교재는 이 기기(IndexedDB)에만 저장해 클라우드 용량 보호
+let toastTimer = 0;
+function showToast(msg, ms = 4800) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, ms);
+}
 const cloud = {
   get: async id => must(await sb.from('lessons').select('data').eq('id', id).maybeSingle())?.data,
   all: async (full = false) => {
@@ -711,25 +728,79 @@ const cloud = {
     updated: l.updated ?? Date.now(), search: textOf(l).slice(0, 20000), data: l }, { onConflict: 'user_id,id' })),
   del: async id => must(await sb.from('lessons').delete().eq('user_id', me.id).eq('id', id)),
   clear: async () => must(await sb.from('lessons').delete().eq('user_id', me.id)),
-  // 교재 원본: books/<계정>/<수업>/0, 1, 2 … (파일 이름은 저장 안 함 — 이름에 한글이 있으면 저장소가 거절해서)
+  // 교재 원본: books/<계정>/<수업>/0 또는 대용량 분할 0__p000, 0__p001 … (이 기기 IndexedDB 캐시 우선 사용으로 즉시 열림)
   getBook: async id => {
-    const items = must(await sb.storage.from('books').list(bookDir(id))).sort((a, b) => a.name - b.name);
-    return Promise.all(items.map(async it => {
-      const blob = must(await sb.storage.from('books').download(`${bookDir(id)}/${it.name}`));
-      return new File([blob], `교재-${+it.name + 1}`, { type: blob.type });
-    }));
+    const cached = await local.getBook(id).catch(() => null);
+    if (cached?.length) return cached;
+    const items = must(await sb.storage.from('books').list(bookDir(id), { limit: 200 })) || [];
+    const groups = new Map();
+    for (const it of items) {
+      const m = /^(\d+)(?:__p(\d+)(?:of(\d+))?)?$/.exec(it.name);
+      if (!m) continue;
+      const fi = +m[1], pi = m[2] != null ? +m[2] : -1, total = m[3] != null ? +m[3] : 0;
+      if (!groups.has(fi)) groups.set(fi, []);
+      groups.get(fi).push({ name: it.name, pi, total });
+    }
+    const out = [];
+    for (const fi of [...groups.keys()].sort((a, b) => a - b)) {
+      const parts = groups.get(fi).sort((a, b) => a.pi - b.pi);
+      if (parts[0].pi >= 0) {
+        const expected = parts[0].total;
+        if (expected && (parts.length !== expected || parts.some((p, idx) => p.pi !== idx))) continue;
+      }
+      const blobs = [];
+      for (const p of parts) {
+        blobs.push(must(await sb.storage.from('books').download(`${bookDir(id)}/${p.name}`)));
+      }
+      if (!blobs.length) continue;
+      const type = blobs[0].type || 'application/pdf';
+      out.push(new File(blobs, `교재-${fi + 1}`, { type }));
+    }
+    if (out.length) await local.putBook(id, out).catch(() => {});
+    return out;
   },
   putBook: async (id, files) => {
-    await cloud.delBook(id);
-    for (const [i, f] of files.entries())
-      must(await sb.storage.from('books').upload(`${bookDir(id)}/${i}`, f, { contentType: f.type || 'application/octet-stream', upsert: true }));
+    const arr = Array.isArray(files) ? files : [];
+    const localOk = await local.putBook(id, arr).then(() => true, () => false);
+    const totalSize = arr.reduce((s, f) => s + (f?.size || 0), 0);
+    if (totalSize > BOOK_CLOUD_MAX) {
+      await cloud.delBook(id, false).catch(() => {});
+      return { localOnly: true, reason: 'size' };
+    }
+    try {
+      await cloud.delBook(id, false);
+      for (const [i, f] of arr.entries()) {
+        const mime = f.type || 'application/octet-stream';
+        if (f.size <= BOOK_CHUNK) {
+          must(await sb.storage.from('books').upload(`${bookDir(id)}/${i}`, f, { contentType: mime, upsert: true }));
+        } else {
+          const n = Math.ceil(f.size / BOOK_CHUNK);
+          const nStr = String(n).padStart(3, '0');
+          for (let p = 0; p < n; p++) {
+            const slice = f.slice(p * BOOK_CHUNK, Math.min(f.size, (p + 1) * BOOK_CHUNK), mime);
+            const path = `${bookDir(id)}/${i}__p${String(p).padStart(3, '0')}of${nStr}`;
+            must(await sb.storage.from('books').upload(path, slice, { contentType: mime, upsert: true }));
+          }
+        }
+      }
+      return { localOnly: false };
+    } catch (err) {
+      await cloud.delBook(id, false).catch(() => {});
+      if (localOk) {
+        console.warn('클라우드 교재 업로드 건너뜀(이 기기에 저장됨):', err);
+        return { localOnly: true, reason: 'cloud_err', err };
+      }
+      throw err;
+    }
   },
-  delBook: async id => {
-    const items = must(await sb.storage.from('books').list(bookDir(id)));
+  delBook: async (id, includeLocal = true) => {
+    if (includeLocal) await local.delBook(id).catch(() => {});
+    const items = must(await sb.storage.from('books').list(bookDir(id), { limit: 200 })) || [];
     if (items.length) must(await sb.storage.from('books').remove(items.map(it => `${bookDir(id)}/${it.name}`)));
   },
   clearBooks: async () => {
-    for (const d of must(await sb.storage.from('books').list(me.id))) await cloud.delBook(d.name);
+    await local.clearBooks().catch(() => {});
+    for (const d of must(await sb.storage.from('books').list(me.id, { limit: 200 })) || []) await cloud.delBook(d.name, false);
   },
 };
 const store = () => (me ? cloud : local);
@@ -737,6 +808,7 @@ async function save(l = lesson) {
   const isCur = l === lesson, st = store();   // 저장소는 지금 것으로 고정 (저장 도중 로그인·로그아웃해도 섞이지 않게)
   if (!l.history.length && !(isCur && wbCtrl?.hasSource())) return;   // 빈 수업은 저장 안 함 (교재만 펼쳐 필기한 수업은 저장)
   // ponytail: 칠판은 HTML 그대로 저장. 창 크기가 바뀌면 동그라미 위치가 조금 어긋날 수 있다
+  let needBook = false, bookFiles = null;
   if (isCur) {
     l.board = snapshot();
     const pg = boardInkEngine?.pages?.get(String(l.id));
@@ -747,19 +819,28 @@ async function save(l = lesson) {
       l.pane = paneMode;
       if (bookDirty) {
         bookDirty = false;
-        await (l.wb ? st.putBook(l.id, wbCtrl.files) : st.delBook(l.id)).catch(e => warnSave('교재 저장 실패', e));
+        needBook = true;
+        bookFiles = l.wb ? [...wbCtrl.files] : null;
       }
     }
   }
   l.updated = Date.now();
   await st.put(l).catch(e => warnSave('저장 실패', e));
   list();
+  if (needBook) {
+    const r = await (bookFiles ? st.putBook(l.id, bookFiles) : st.delBook(l.id)).catch(e => (warnSave('교재 저장 실패', e), null));
+    if (r?.localOnly) showToast('용량이 큰 교재는 이 기기에 안전하게 저장했어요. 필기와 수업 내용은 계정에도 동기화돼요.');
+  }
 }
 // 저장이 안 되면 콘솔만이 아니라 화면에도 한 번 알린다 (계정 저장은 인터넷이 끊기면 실패할 수 있어서)
 let warnedAt = 0;
 function warnSave(what, e) {
   console.warn(what, e);
-  if (Date.now() - warnedAt > 60_000) { warnedAt = Date.now(); status(`⚠️ ${what}: ${String(e.message || e).slice(0, 120)}`, true); }
+  const raw = String(e?.message || e || '');
+  const friendly = /maximum allowed size|payload too large|413/i.test(raw)
+    ? '파일 용량이 커서 클라우드에 못 올렸어요.'
+    : raw.slice(0, 120);
+  if (Date.now() - warnedAt > 60_000) { warnedAt = Date.now(); showToast(`⚠️ ${what}: ${friendly}`, 6000); }
 }
 // 이름·즐겨찾기처럼 목록 순서는 그대로 두고 고칠 때
 async function patch(id, fn) {
@@ -1684,7 +1765,13 @@ async function restoreWb() {
   wbBusy = true;
   try {
     const files = await store().getBook(l.id);
-    if (lesson === l) await wbCtrl.restore(files, l.wb.type, l.wb);
+    if (lesson === l) {
+      if (l.wb.type !== 'sample' && (!files || !files.length)) {
+        showToast('이 대용량 교재는 원래 열었던 기기에 저장돼 있어요. 이 기기에서도 보려면 같은 파일을 다시 열어 주세요.', 6000);
+      } else {
+        await wbCtrl.restore(files, l.wb.type, l.wb);
+      }
+    }
   } catch (e) { console.warn('교재 복원 실패', e); }
   wbBusy = false;
   if (wbPending === l) wbPending = null;
