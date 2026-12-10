@@ -19,10 +19,10 @@
 <style>
   :root { --ink: #1f2a44; --paper: #fffcf4; --accent: #c96442;
           --text: #2b2a27; --muted: #7a776f; --line: #e6e2d9; --nav: #f3f1ea; --bg: #fbfaf7; --surface: #fff;
-          --bubble: #efece3; --hover: #0000000d; --now: #fff1c2; --danger: #b42318; color-scheme: light; }
+          --bubble: #efece3; --thumb: #fff; --hover: #0000000d; --now: #fff1c2; --danger: #b42318; color-scheme: light; }
   /* 어두운 테마: 칠판은 Claude의 아티팩트처럼 밝은 종이 그대로 둔다 */
   :root[data-theme=dark] { --text: #e9e6df; --muted: #a29e94; --line: #3b3a37; --nav: #1f1e1c; --bg: #262624; --surface: #30302d;
-          --bubble: #3a3936; --hover: #ffffff14; --now: #5a4a17; --danger: #f97066; color-scheme: dark; }
+          --bubble: #3a3936; --thumb: #52504b; --hover: #ffffff14; --now: #5a4a17; --danger: #f97066; color-scheme: dark; }
   * { box-sizing: border-box; }
   html, body { height: 100%; height: 100dvh; }
   body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Malgun Gothic", sans-serif; }
@@ -142,7 +142,7 @@
   #chips button:hover { background: var(--hover); }
 
   /* 입력창 */
-  #f { flex: none; margin: 0 16px 16px; padding: 10px 10px 8px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
+  #f { position: relative; flex: none; margin: 0 16px 16px; padding: 10px 10px 8px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
        box-shadow: 0 1px 2px #0000000a, 0 6px 20px #00000008; }
   #f:focus-within { border-color: var(--muted); }
   body.fresh #f, body.board-off #f { align-self: center; width: min(720px, calc(100% - 32px)); }
@@ -157,8 +157,6 @@
   .chip button { width: 22px; height: 22px; flex: none; border-radius: 6px; color: var(--muted); }
   .tools { display: flex; align-items: center; gap: 2px; margin-top: 6px; }
   .tools > * { flex: none; }
-  .tools select { flex: 0 1 auto; min-width: 0; max-width: 120px; padding: 4px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
-  .tools select:hover { background: var(--hover); color: var(--text); }
   #more { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); }
   #more:hover { background: var(--hover); }
   body.fresh #more, body.wb-on #more { display: none; }
@@ -170,53 +168,86 @@
                      background: #c9644226; color: var(--accent); font-size: 22px; font-weight: 600; pointer-events: none; outline: 3px dashed var(--accent); outline-offset: -12px; }
 
   /* 화이트보드 & S펜 & 교재 */
-  #boardPane { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); container-type: inline-size; }
+  #boardPane { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); container-type: inline-size; }
   body.fresh #boardPane, body.board-off #boardPane { display: none; }
-  /* 칠판·교재 위 도구 줄: 종이 위에 놓인 얇은 선반처럼. 아이콘은 한 벌의 선 아이콘(.ic) */
   .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .board-bar { flex: none; z-index: 4; display: flex; align-items: center; gap: 6px; padding: 7px 10px 7px 12px;
-               background: linear-gradient(#fffdf8, #fbf7ed); border-bottom: 1px solid #ebe4d3; color: #6b675d; font-size: 13px; }
-  .board-bar .icon { width: 34px; height: 34px; border-radius: 10px; color: #6b675d; }
-  .board-bar .icon:hover, .ptool:hover, .pen-act:hover:not(:disabled) { background: #1f2a440b; color: #1f2a44; }
-  /* 두세 개 중 하나 고르는 버튼: 홈이 파인 트랙 위에 흰 손잡이 */
-  .pane-seg, .wb-mode-seg { display: inline-flex; flex: none; padding: 3px; gap: 2px; border-radius: 11px; background: #f0eadb; box-shadow: inset 0 0 0 1px #e5ddca; }
-  .pseg, .wmode-btn, .wb-mode-seg .tmode-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 8px;
-         font-size: 13px; font-weight: 600; color: #75705f; white-space: nowrap; transition: background .15s, color .15s, box-shadow .15s; }
-  .pseg:hover, .wmode-btn:hover, .wb-mode-seg .tmode-btn:hover { color: #1f2a44; }
-  .pseg.on, .wmode-btn.active, .wb-mode-seg .tmode-btn.active { background: #fff; box-shadow: 0 1px 2px #1f2a4424, 0 0 0 1px #1f2a440a; }
-  .pseg.on { color: #1f2a44; }
-  .wmode-btn.active, .wb-mode-seg .tmode-btn.active { color: var(--accent); }
-  .bar-pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid #e3dbc8;
-              background: #fffdf8; color: #3a3730; font-size: 13px; font-weight: 600; white-space: nowrap; flex: none; }
-  .bar-pill:hover { background: #f6f0e2; }
-  .bar-pill.on { border-color: var(--accent); color: var(--accent); background: #fff6f1; box-shadow: 0 0 0 3px #c964421a; }
-  .bar-pill.review-pill { border-color: #86c79d; color: #15803d; background: #f2fbf4; }
-  .bar-pill.review-pill:hover { background: #e3f6e8; }
-  .bar-pill[hidden] { display: none; }
 
-  #penBar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 6px 10px;
-            background: #faf6ec; border-bottom: 1px solid #ebe4d3; color: #1f2a44; }
-  #penBar[hidden] { display: none; }
+  /* 입력창의 + 메뉴 · 모델 메뉴: 예전 칠판 위 두 줄(화면 전환·수업 방식·필기 도구)을 여기로 모았다 → 칠판·교재가 화면을 다 쓴다 */
+  .pm-btn.on { background: var(--hover); color: var(--text); }
+  #plusBtn .ic { width: 21px; height: 21px; transition: transform .18s; }
+  #plusBtn.on .ic { transform: rotate(45deg); }
+  .model-btn { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 6px 0 10px; border-radius: 9px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .model-btn:hover, .model-btn.on { background: var(--hover); color: var(--text); }
+  .model-btn .ic { width: 14px; height: 14px; }
+  .pmenu { position: absolute; z-index: 25; left: 0; bottom: calc(100% + 8px); width: min(352px, calc(100vw - 20px));
+           max-height: min(600px, calc(100dvh - 140px)); overflow-y: auto; overscroll-behavior: contain; padding: 6px;
+           border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text);
+           box-shadow: 0 14px 44px #0000002e, 0 2px 8px #0000001a; transform-origin: bottom left; animation: pm-in .14s ease-out; }
+  .pmenu[hidden] { display: none; }
+  @keyframes pm-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+  #modelMenu { width: min(300px, calc(100vw - 20px)); }
+  .pm-list { display: flex; flex-direction: column; }
+  .pm-item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; text-align: left; font-size: 15px; color: var(--text); }
+  button.pm-item:hover { background: var(--hover); }
+  .pm-item > .ic { width: 20px; height: 20px; color: var(--muted); }
+  .pm-item[hidden] { display: none; }
+  .pm-item small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); line-height: 1.3; }
+  .pm-opt { padding-block: 6px; }
+  .pm-opt.on { font-weight: 650; color: var(--accent); }
+  .pm-opt.on::after { content: "✓"; margin-left: auto; padding-left: 8px; color: var(--accent); }
+  .pm-board { margin-top: 6px; border-top: 1px solid var(--line); }
+  .pm-sec { display: flex; flex-direction: column; gap: 8px; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+  .pm-board > .pm-list { padding-top: 4px; }
+  .pm-label { padding: 6px 8px 4px; font-size: 12.5px; font-weight: 650; color: var(--muted); }
+  .pm-sec .pm-label { padding: 0 2px; }
+  .pm-label span { font-weight: 400; }
+  .pm-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .review-item, .review-item > .ic { color: #15803d; }
+  .pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .pm-grid .pm-item { min-height: 42px; gap: 10px; padding: 0 10px; font-size: 14px; white-space: nowrap; }
+  .pm-grid .pm-zoom, .pm-grid .review-item { grid-column: 1 / -1; }
+  .pm-zoom { padding-right: 2px !important; }
+  body.fresh .pm-board, body.board-off .pm-board { display: none; }
+
+  /* 두세 개 중 하나 고르는 버튼: 홈이 파인 트랙 위에 손잡이 */
+  .pane-seg, .wb-mode-seg { display: flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--bubble); }
+  .pane-seg[hidden], .wb-mode-seg[hidden] { display: none; }
+  #modelMenu .pane-seg { margin: 0 6px 6px; }
+  .pseg, .tseg, .wmode-btn, .wb-mode-seg .tmode-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 8px;
+         border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s, box-shadow .15s; }
+  .pseg:hover, .tseg:hover, .wmode-btn:hover, .wb-mode-seg .tmode-btn:hover { color: var(--text); }
+  .pseg.on, .tseg.on, .wmode-btn.active, .wb-mode-seg .tmode-btn.active { background: var(--thumb); color: var(--text); box-shadow: 0 1px 3px #00000024; }
+  .wmode-btn.active, .wb-mode-seg .tmode-btn.active { color: var(--accent); }
+
+  /* 필기 도구 */
   .pen-grp { display: inline-flex; align-items: center; gap: 2px; flex: none; }
-  .pen-tools { padding: 3px; border-radius: 12px; background: #f0eadb; box-shadow: inset 0 0 0 1px #e5ddca; }
-  .ptool { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #5d5a52; }
-  .ptool .ic { width: 19px; height: 19px; }
-  .ptool.on { background: #fff; color: var(--accent); box-shadow: 0 1px 2px #1f2a4424, 0 0 0 1px #c9644233; }
-  .pdots { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 8px; border-radius: 999px; background: #fffdf8; border: 1px solid #e8e0cd; flex: none; }
-  .pdot { width: 18px; height: 18px; border-radius: 50%; border: 0; padding: 0; box-shadow: inset 0 0 0 1px #0000001a; transition: transform .12s; }
-  .pdot.on { transform: scale(1.05); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #1f2a44; }
-  .psize { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 0; }
-  .psize.on { background: #f0eadb; box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .psize span { display: block; border-radius: 50%; background: #1f2a44; }
+  .pen-tools { padding: 3px; border-radius: 12px; background: var(--bubble); }
+  .ptool { width: 38px; height: 36px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); }
+  .ptool .ic { width: 20px; height: 20px; }
+  .ptool:hover { color: var(--text); }
+  .ptool.on { background: var(--thumb); color: var(--accent); box-shadow: 0 1px 3px #00000024; }
+  .pdots { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 8px; border-radius: 999px; background: var(--bubble); flex: none; }
+  .pdots[aria-label="굵기"] { gap: 2px; padding: 0 5px; }
+  .pdot { width: 20px; height: 20px; border-radius: 50%; border: 0; padding: 0; box-shadow: inset 0 0 0 1px #0000001a; transition: transform .12s; }
+  .pdot.on { transform: scale(1.05); box-shadow: 0 0 0 2px var(--bubble), 0 0 0 3.5px var(--text); }
+  .psize { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 0; }
+  .psize.on { background: var(--thumb); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .psize span { display: block; border-radius: 50%; background: var(--text); }
   .psize[data-sz=s] span { width: 4px; height: 4px; }
   .psize[data-sz=m] span { width: 7px; height: 7px; }
   .psize[data-sz=l] span { width: 11px; height: 11px; }
-  .pen-act { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; min-width: 34px; padding: 0 10px; border-radius: 10px;
-             border: 1px solid #e8e0cd; background: #fffdf8; font-size: 12.5px; font-weight: 600; color: #3a3730; white-space: nowrap; flex: none; }
-  .pen-act:has(> .ic:only-child) { padding: 0; }
-  .pen-act .ic { width: 17px; height: 17px; }
-  .pen-act:disabled { opacity: 0.4; cursor: default; }
-  @container (max-width: 1000px) { #penBar .lbl { display: none; } }   /* 칠판 폭이 좁으면 교재함·열기는 아이콘만 (필기 도구가 한 줄에 들어가게) */
+  .pen-act { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--text); flex: none; }
+  .pen-act:hover:not(:disabled) { background: var(--hover); }
+  .pen-act .ic { width: 19px; height: 19px; }
+  .pen-act:disabled { opacity: 0.35; cursor: default; }
+
+  /* 교재 쪽수: 교재 아래쪽에 떠 있는 알약 (‹ ›는 페이지 양옆 큰 버튼) */
+  #wbPageCtrl { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; padding: 3px; border-radius: 999px;
+                background: #1f2a44e6; box-shadow: 0 6px 18px #1f2a4433; }
+  #wbPageCtrl .pen-act { display: none; }
+  #wbPageCtrl .wb-page-pill { border: 0; background: transparent; color: #fff; font-size: 13px; padding: 3px 10px; }
+  #wbPageCtrl .wb-page-input { color: #fff; border-bottom-color: #ffffff80; }
+  body:has(#wbTikiBar:not(.hidden)) #wbPageCtrl { bottom: 64px; }
 
   #board { flex: 1; overflow: auto; position: relative; min-height: 0; padding: 16px 40px 80px; color: var(--ink);
            display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; align-items: start;
@@ -235,7 +266,8 @@
   .cap { font-size: clamp(15px, 4.6cqi, 22px); color: #6b7280; }
   #ann { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
   #boardInk { position: absolute; left: 0; top: 0; z-index: 3; mix-blend-mode: multiply; }
-  #boardInk.idle { pointer-events: none; }
+  #boardInk, #wbInkCanvas { touch-action: none; }   /* 펜은 늘 바로 써지고, 손가락 이동은 ink.js가 직접 굴린다 */
+  @media (pointer: fine) { #boardInk.idle { pointer-events: none; } }   /* 마우스: 필기 도구를 고르기 전엔 칠판을 가리지 않게 */
 
   /* 교재 PDF + 작은 여백 필기 */
   #wbPane { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: #f6f1e4; color: #1f2a44; }
@@ -314,7 +346,7 @@
     .wb-shelf-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
     .wb-grid { grid-template-columns: 1fr; }
   }
-  .wb-viewport { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start; padding: 12px; }
+  .wb-viewport { touch-action: pan-x pan-y; flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start; padding: 12px; }
   .wb-stage-wrap { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; }
   .wb-media-stage { position: relative; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 6px 22px #1f2a441a; }
   .wb-media-stage.swipe-anim { transition: transform .2s cubic-bezier(.22,1,.36,1); }
@@ -416,41 +448,20 @@
     body.nav-on #nav { transform: none; }
   }
 
-  /* 휴대폰: 도구는 아이콘만 한 줄(넘치면 옆으로 밀기), 쪽수는 교재 아래에 떠 있는 알약, 칠판·교재를 더 크게 */
-  @media (max-width: 900px) {   /* 태블릿 세로·휴대폰: 도구 줄은 늘 한 줄 (넘치면 옆으로 밀기) */
-    .board-bar, #penBar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-    .board-bar::-webkit-scrollbar, #penBar::-webkit-scrollbar { display: none; }
-    .board-bar > :not(.grow), #penBar > * { flex: none; }
-    .wb-end { margin-left: 0; }
-  }
+  /* 휴대폰: 칠판·교재를 크게, 입력창은 촘촘하게 */
   @media (max-width: 640px) {
-    #boardPane { position: relative; height: 56dvh; }
+    #boardPane { height: 56dvh; }
     body.wb-on #boardPane { height: 72dvh; }
-    .board-bar { gap: 4px; padding: 6px; }
-    .board-bar .icon, #penToggleBtn { width: 32px; height: 32px; }
-    .pseg { width: 36px; padding: 0; justify-content: center; }
     #f { margin: 0 10px 10px; padding: 8px 8px 6px 12px; }
     .tools .icon { width: 32px; }
-    .tools select { padding: 4px 2px; font-size: 12.5px; }
     #more { padding: 4px 10px; font-size: 12.5px; }
-    #penBar { gap: 8px; padding: 6px 8px; }
-    .lbl, #printBtn, .wb-mode-seg .ic { display: none; }
-    .wmode-btn, .wb-mode-seg .tmode-btn { padding: 0 10px; }
-    .bar-pill { padding: 0 10px; }
-    #penToggleBtn { padding: 0; justify-content: center; }
-    #wbPageCtrl { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 8; padding: 3px; border-radius: 999px;
-                  background: #1f2a44e6; box-shadow: 0 6px 18px #1f2a4433; }
-    #wbPageCtrl .pen-act { display: none; }
-    #wbPageCtrl .wb-page-pill { border: 0; background: transparent; color: #fff; }
-    #wbPageCtrl .wb-page-input { color: #fff; border-bottom-color: #ffffff80; }
-    body:has(#wbTikiBar:not(.hidden)) #wbPageCtrl { bottom: 64px; }
     #msg::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
 
   /* 인쇄·PDF 저장: 칠판(또는 교재 페이지)만. 도구 줄은 빼고 */
   @media print {
     html, body { height: auto; overflow: visible; background: #fff; }
-    #nav, #chat, .board-bar, #menu, #penBar, #wbLauncher, #wbTikiBar, .wb-edge, .wb-swipe-hint { display: none !important; }
+    #nav, #chat, #menu, #wbPageCtrl, #wbLauncher, #wbTikiBar, .wb-edge, .wb-swipe-hint { display: none !important; }
     .wb-viewport { overflow: visible; padding: 0; }
     #app { display: block; height: auto; }
     #boardPane { display: block !important; height: auto; overflow: visible; }
@@ -487,6 +498,10 @@
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20.5 11.5-8.4 8.4a5 5 0 0 1-7.1-7.1l8.4-8.4a3.3 3.3 0 0 1 4.7 4.7l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 4.5 4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
 </svg>
 <div id="app">
@@ -529,22 +544,92 @@
       <div id="att"></div>
       <textarea id="msg" rows="1" placeholder="질문하거나 답하기 · 수업 중에도 언제든 끼어들 수 있어요" aria-label="메시지"></textarea>
       <div class="tools">
-        <label class="icon" title="사진·PDF 첨부 (붙여넣기·끌어놓기도 돼요)"><svg class="ic"><use href="#i-clip"/></svg><input type="file" id="file" accept="image/*,application/pdf" multiple hidden></label>
+        <button type="button" class="icon pm-btn" id="plusBtn" title="메뉴 · 첨부 · 칠판/교재 · 필기 도구" aria-label="메뉴" aria-haspopup="menu"><svg class="ic"><use href="#i-plus"/></svg></button>
         <button type="button" class="icon" id="mic" title="말로 묻기" aria-label="말로 묻기"><svg class="ic"><use href="#i-mic"/></svg></button>
-        <select id="model" title="모델 · 자동: Hydrogen → 한도 차면 3.8 Flash → Flash Lite" aria-label="모델">
-          <option value="">자동</option>
-          <option value="gemini-4-hydrogen">Hydrogen</option>
-          <option value="gemini-3.8-flash">3.8 Flash</option>
-          <option value="gemini-flash-lite-latest">Flash Lite</option>
-        </select>
-        <select id="think" title="생각 깊이 · 깊을수록 정확하지만 첫 말이 늦어요" aria-label="생각 깊이">
-          <option value="low">생각 적게</option>
-          <option value="medium">생각 보통</option>
-          <option value="high">생각 깊게</option>
-        </select>
+        <button type="button" class="pm-btn model-btn" id="modelBtn" title="모델 · 생각 깊이" aria-haspopup="menu"><span id="modelLbl">자동</span><svg class="ic"><use href="#i-down"/></svg></button>
         <span class="grow"></span>
         <button type="button" id="more" title="자동 진행이 멈췄을 때 이어서 설명">계속</button>
         <button id="send" title="보내기" aria-label="보내기">↑</button>
+      </div>
+      <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+      <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+      <!-- + 메뉴: 첨부 · 칠판/교재 · 수업 방식 · 필기 도구 (예전 칠판 위 두 줄) -->
+      <div id="plusMenu" class="pmenu" hidden aria-label="메뉴">
+        <div class="pm-list pm-grid">
+          <button type="button" class="pm-item pm-close" id="pmCam"><svg class="ic"><use href="#i-camera"/></svg>카메라</button>
+          <button type="button" class="pm-item pm-close" id="pmFile"><svg class="ic"><use href="#i-image"/></svg>사진 · PDF</button>
+        </div>
+        <div class="pm-board">
+          <div class="pm-sec">
+            <div class="pane-seg" role="tablist" aria-label="화면 전환">
+              <button type="button" class="pseg on" data-pane="board" title="칠판" aria-label="칠판"><svg class="ic"><use href="#i-board"/></svg><span class="lbl">칠판</span></button>
+              <button type="button" class="pseg" data-pane="wb" title="교재" aria-label="교재"><svg class="ic"><use href="#i-book"/></svg><span class="lbl">교재</span></button>
+            </div>
+            <div class="wb-mode-seg board-only" role="group" aria-label="칠판 수업 방식">
+              <button type="button" class="tmode-btn" data-tmode="lecture" title="인강처럼 중간에 멈추지 않고 처음부터 끝까지 쭉 설명해 줘요"><svg class="ic"><use href="#i-cap"/></svg>강의형</button>
+              <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요"><svg class="ic"><use href="#i-chat"/></svg>1:1 과외</button>
+            </div>
+            <div class="wb-mode-seg wb-only" role="group" aria-label="교재 과외 방식">
+              <button type="button" class="wmode-btn active" data-wmode="explain" title="강의형: 튜터가 여백에 풀이를 처음부터 끝까지 쭉 적어 줘요"><svg class="ic"><use href="#i-bulb"/></svg>풀이</button>
+              <button type="button" class="wmode-btn" data-wmode="review" title="내가 펜으로 푼 풀이를 빨간펜으로 봐 줘요"><svg class="ic"><use href="#i-check"/></svg>첨삭</button>
+              <button type="button" class="wmode-btn" data-wmode="tiki" title="1:1 과외형: 한 단계씩 주고받으며 같이 풀어요"><svg class="ic"><use href="#i-chat"/></svg>티키타카</button>
+            </div>
+          </div>
+          <div class="pm-sec">
+            <div class="pm-label">필기 <span>· S펜은 바로 써지고, 손가락은 화면을 움직여요</span></div>
+            <div class="pm-row">
+              <div class="pen-grp pen-tools">
+                <button type="button" class="ptool on" data-ptool="fountain" title="만년필 (필압 지원)" aria-label="만년필"><svg class="ic"><use href="#i-nib"/></svg></button>
+                <button type="button" class="ptool" data-ptool="pen" title="볼펜" aria-label="볼펜"><svg class="ic"><use href="#i-pen"/></svg></button>
+                <button type="button" class="ptool" data-ptool="highlighter" title="형광펜" aria-label="형광펜"><svg class="ic"><use href="#i-marker"/></svg></button>
+                <button type="button" class="ptool" data-ptool="stroke_eraser" title="획 지우개 (한 번에 한 줄 삭제)" aria-label="획 지우개"><svg class="ic"><use href="#i-eraser"/></svg></button>
+                <button type="button" class="ptool" data-ptool="area_eraser" title="부분 지우개" aria-label="부분 지우개"><svg class="ic"><use href="#i-area"/></svg></button>
+              </div>
+              <div class="pen-grp">
+                <button type="button" class="pen-act" id="penUndo" title="되돌리기" aria-label="되돌리기" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+                <button type="button" class="pen-act" id="penRedo" title="다시 실행" aria-label="다시 실행" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
+              </div>
+            </div>
+            <div class="pm-row">
+              <div id="penColors" class="pdots" aria-label="펜 색상"></div>
+              <div class="pdots" aria-label="굵기">
+                <button type="button" class="psize" data-sz="s" title="가늘게"><span></span></button>
+                <button type="button" class="psize on" data-sz="m" title="보통"><span></span></button>
+                <button type="button" class="psize" data-sz="l" title="굵게"><span></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="pm-list pm-grid">
+            <button type="button" class="pm-item pm-close review-item" id="checkInkBtn" hidden title="내가 펜으로 푼 풀이 빨간펜 첨삭받기"><svg class="ic"><use href="#i-check"/></svg>내 풀이 첨삭받기</button>
+            <button type="button" class="pm-item" id="penClear" title="이 화면의 내 필기를 모두 지우기"><svg class="ic"><use href="#i-trash"/></svg>내 필기 지우기</button>
+            <button type="button" class="pm-item wb-only" id="wbClearAi" title="이 페이지에 AI가 쓴 필기 지우기"><svg class="ic"><use href="#i-trash"/></svg>AI 필기 지우기</button>
+            <button type="button" class="pm-item pm-close wb-only" id="wbShelfBtn" title="올려 둔 교재 목록으로 돌아가기"><svg class="ic"><use href="#i-shelf"/></svg>교재함</button>
+            <button type="button" class="pm-item pm-close wb-only" id="wbOpen" title="다른 PDF나 사진 열기"><svg class="ic"><use href="#i-folder"/></svg>다른 교재</button>
+            <div class="pm-item pm-zoom wb-only"><svg class="ic"><use href="#i-zoom"/></svg>교재 크기<span class="grow"></span>
+              <button type="button" class="pen-act" id="wbZoomOut" title="작게 보기" aria-label="작게 보기"><svg class="ic"><use href="#i-minus"/></svg></button>
+              <button type="button" class="pen-act" id="wbZoomIn" title="크게 보기" aria-label="크게 보기"><svg class="ic"><use href="#i-plus"/></svg></button>
+            </div>
+            <button type="button" class="pm-item pm-close" id="fullBtn"><svg class="ic"><use href="#i-expand"/></svg><span>전체 화면</span></button>
+            <button type="button" class="pm-item pm-close" id="printBtn"><svg class="ic"><use href="#i-print"/></svg>PDF · 인쇄</button>
+            <button type="button" class="pm-item pm-close" id="boardClose"><svg class="ic"><use href="#i-x"/></svg>칠판 닫기</button>
+          </div>
+        </div>
+      </div>
+      <!-- 모델 메뉴: 모델 + 생각 깊이 -->
+      <div id="modelMenu" class="pmenu" hidden aria-label="모델 · 생각 깊이">
+        <div class="pm-label">모델</div>
+        <div class="pm-list">
+          <button type="button" class="pm-item pm-opt" data-model=""><span>자동<small>Hydrogen → 한도 차면 3.8 Flash → Flash Lite</small></span></button>
+          <button type="button" class="pm-item pm-opt" data-model="gemini-4-hydrogen">Hydrogen</button>
+          <button type="button" class="pm-item pm-opt" data-model="gemini-3.8-flash">3.8 Flash</button>
+          <button type="button" class="pm-item pm-opt" data-model="gemini-flash-lite-latest">Flash Lite</button>
+        </div>
+        <div class="pm-label">생각 깊이 <span>· 깊을수록 정확, 대신 첫 말이 늦어요</span></div>
+        <div class="pane-seg">
+          <button type="button" class="tseg" data-think="low">적게</button>
+          <button type="button" class="tseg" data-think="medium">보통</button>
+          <button type="button" class="tseg" data-think="high">깊게</button>
+        </div>
       </div>
     </form>
     <div id="chips">
@@ -556,64 +641,15 @@
   </main>
 
   <section id="boardPane">
-    <div class="board-bar">
-      <div class="pane-seg" role="tablist" aria-label="화면 전환">
-        <button type="button" class="pseg on" data-pane="board" title="칠판" aria-label="칠판"><svg class="ic"><use href="#i-board"/></svg><span class="lbl">칠판</span></button>
-        <button type="button" class="pseg" data-pane="wb" title="교재" aria-label="교재"><svg class="ic"><use href="#i-book"/></svg><span class="lbl">교재</span></button>
-      </div>
-      <div class="wb-mode-seg board-only" role="group" aria-label="칠판 수업 방식">
-        <button type="button" class="tmode-btn" data-tmode="lecture" title="인강처럼 중간에 멈추지 않고 처음부터 끝까지 쭉 설명해 줘요"><svg class="ic"><use href="#i-cap"/></svg>강의형</button>
-        <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요"><svg class="ic"><use href="#i-chat"/></svg>1:1 과외</button>
-      </div>
-      <div class="wb-mode-seg wb-only" role="group" aria-label="교재 과외 방식">
-        <button type="button" class="wmode-btn active" data-wmode="explain" title="강의형: 튜터가 여백에 풀이를 처음부터 끝까지 쭉 적어 줘요"><svg class="ic"><use href="#i-bulb"/></svg>풀이</button>
-        <button type="button" class="wmode-btn" data-wmode="review" title="내가 펜으로 푼 풀이를 빨간펜으로 봐 줘요"><svg class="ic"><use href="#i-check"/></svg>첨삭</button>
-        <button type="button" class="wmode-btn" data-wmode="tiki" title="1:1 과외형: 한 단계씩 주고받으며 같이 풀어요"><svg class="ic"><use href="#i-chat"/></svg>티키타카</button>
-      </div>
-      <span id="wbPageCtrl" class="wb-grp wb-only hidden">
-        <button type="button" class="pen-act" id="wbPrevPage" title="이전 페이지 (←)" aria-label="이전 페이지"><svg class="ic"><use href="#i-left"/></svg></button>
-        <label id="wbPageLabel" class="wb-page-pill" title="숫자를 눌러 원하는 페이지로 바로 이동">
-          <input type="text" id="wbPageInput" class="wb-page-input" inputmode="numeric" enterkeyhint="go" pattern="[0-9]*" value="1" autocomplete="off" aria-label="이동할 페이지 번호" />
-          <span class="wb-page-sep">/</span>
-          <span id="wbPageTotal">1</span>
-        </label>
-        <button type="button" class="pen-act" id="wbNextPage" title="다음 페이지 (→)" aria-label="다음 페이지"><svg class="ic"><use href="#i-right"/></svg></button>
-      </span>
-      <span class="grow"></span>
-      <button type="button" class="bar-pill" id="penToggleBtn" title="S펜 필기 도구 열기/닫기" aria-label="필기 도구"><svg class="ic"><use href="#i-nib"/></svg><span class="lbl">필기</span></button>
-      <button type="button" class="bar-pill review-pill" id="checkInkBtn" hidden title="내가 펜으로 푼 풀이 빨간펜 첨삭받기"><svg class="ic"><use href="#i-check"/></svg><span class="lbl">내 풀이 </span>첨삭</button>
-      <button class="icon" id="printBtn" title="PDF로 저장 · 인쇄" aria-label="PDF로 저장"><svg class="ic"><use href="#i-print"/></svg></button>
-      <button class="icon" id="fullBtn" title="전체 화면" aria-label="전체 화면"><svg class="ic"><use href="#i-expand"/></svg></button>
-      <button class="icon" id="boardClose" title="칠판 닫기" aria-label="칠판 닫기"><svg class="ic"><use href="#i-x"/></svg></button>
-    </div>
-    <div id="penBar" hidden aria-label="필기 도구">
-      <div class="pen-grp pen-tools">
-        <button type="button" class="ptool on" data-ptool="view" title="손가락 이동/넘기기 (S펜은 자동 필기)" aria-label="이동"><svg class="ic"><use href="#i-hand"/></svg></button>
-        <button type="button" class="ptool" data-ptool="fountain" title="만년필 (필압 지원)" aria-label="만년필"><svg class="ic"><use href="#i-nib"/></svg></button>
-        <button type="button" class="ptool" data-ptool="pen" title="볼펜" aria-label="볼펜"><svg class="ic"><use href="#i-pen"/></svg></button>
-        <button type="button" class="ptool" data-ptool="highlighter" title="형광펜" aria-label="형광펜"><svg class="ic"><use href="#i-marker"/></svg></button>
-        <button type="button" class="ptool" data-ptool="stroke_eraser" title="획 지우개 (한 번에 한 줄 삭제)" aria-label="획 지우개"><svg class="ic"><use href="#i-eraser"/></svg></button>
-        <button type="button" class="ptool" data-ptool="area_eraser" title="부분 지우개" aria-label="부분 지우개"><svg class="ic"><use href="#i-area"/></svg></button>
-      </div>
-      <div id="penColors" class="pdots" aria-label="펜 색상"></div>
-      <div class="pdots" aria-label="굵기">
-        <button type="button" class="psize" data-sz="s" title="가늘게"><span></span></button>
-        <button type="button" class="psize on" data-sz="m" title="보통"><span></span></button>
-        <button type="button" class="psize" data-sz="l" title="굵게"><span></span></button>
-      </div>
-      <div class="pen-grp">
-        <button type="button" class="pen-act" id="penUndo" title="되돌리기" aria-label="되돌리기" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
-        <button type="button" class="pen-act" id="penRedo" title="다시 실행" aria-label="다시 실행" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
-        <button type="button" class="pen-act" id="penClear" title="이 화면의 내 필기를 모두 지우기"><svg class="ic"><use href="#i-trash"/></svg>내 필기</button>
-      </div>
-      <div class="pen-grp wb-only wb-end">
-        <button type="button" class="pen-act" id="wbShelfBtn" title="올려 둔 교재 목록으로 돌아가기" aria-label="교재함"><svg class="ic"><use href="#i-shelf"/></svg><span class="lbl">교재함</span></button>
-        <button type="button" class="pen-act" id="wbOpen" title="다른 PDF나 사진 열기" aria-label="열기"><svg class="ic"><use href="#i-folder"/></svg><span class="lbl">열기</span></button>
-        <button type="button" class="pen-act" id="wbClearAi" title="이 페이지에 AI가 쓴 필기 지우기"><svg class="ic"><use href="#i-trash"/></svg>AI 필기</button>
-        <button type="button" class="pen-act" id="wbZoomOut" title="작게 보기" aria-label="작게 보기"><svg class="ic"><use href="#i-minus"/></svg></button>
-        <button type="button" class="pen-act" id="wbZoomIn" title="크게 보기" aria-label="크게 보기"><svg class="ic"><use href="#i-plus"/></svg></button>
-      </div>
-    </div>
+    <span id="wbPageCtrl" class="wb-grp wb-only hidden">
+      <button type="button" class="pen-act" id="wbPrevPage" title="이전 페이지 (←)" aria-label="이전 페이지"><svg class="ic"><use href="#i-left"/></svg></button>
+      <label id="wbPageLabel" class="wb-page-pill" title="숫자를 눌러 원하는 페이지로 바로 이동">
+        <input type="text" id="wbPageInput" class="wb-page-input" inputmode="numeric" enterkeyhint="go" pattern="[0-9]*" value="1" autocomplete="off" aria-label="이동할 페이지 번호" />
+        <span class="wb-page-sep">/</span>
+        <span id="wbPageTotal">1</span>
+      </label>
+      <button type="button" class="pen-act" id="wbNextPage" title="다음 페이지 (→)" aria-label="다음 페이지"><svg class="ic"><use href="#i-right"/></svg></button>
+    </span>
     <div id="board">
       <div class="col" id="main"></div>
       <div class="col" id="side"></div>
@@ -791,7 +827,7 @@ if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMod
 const setPref = (k, v) => { prefs[k] = v; localStorage.prefs = JSON.stringify(prefs); };
 // lesson.history는 Gemini contents 형식 그대로 서버에 보낸다. marks[i]는 i번째 기록(학생 말) 직전의 칠판 (수정·다시 생성 때 되돌린다)
 let lesson, cur = [], gen = 0, live = [], busy = false, tutorEl = null, files = [], menuFor = null, menuTitleEl = null;
-let curAudio = null, paneMode = 'board', penBarOpen = false, activeTool = 'view', wbCtrl = null, boardInkEngine = null;
+let curAudio = null, paneMode = 'board', penBarOpen = false, activeTool = 'fountain', wbCtrl = null, boardInkEngine = null;
 let bookDirty = false, wbSaveT = 0;   // 교재 파일을 새로 열었으면 다음 저장 때 파일도 같이 저장
 let wbPending = null, wbBusy = false; // 교재를 아직 못 펼친 수업 · 펼치는 중 (그동안 저장해도 교재 기록을 지우지 않게)
 let replayState = null;               // 현재 다시 재생 중인 답 ({ btn, box, restoreBoard })
@@ -2038,10 +2074,47 @@ $('#chips').onclick = e => {
   else if (b.dataset.q) { $('#msg').value = b.dataset.q; $('#f').requestSubmit(); }
   else $('#file').click();
 };
-$('#model').value = prefs.model;
-$('#model').onchange = e => setPref('model', e.target.value);
-$('#think').value = prefs.thinking;
-$('#think').onchange = e => setPref('thinking', e.target.value);
+// ── 입력창 메뉴: + (첨부·칠판/교재·필기 도구) 와 모델(모델·생각 깊이)
+function closeMenus() {
+  $$('.pmenu').forEach(m => { m.hidden = true; });
+  $$('.pm-btn').forEach(b => b.classList.remove('on'));
+}
+function toggleMenu(btn, menu) {
+  const open = menu.hidden;
+  closeMenus();
+  if (!open) return;
+  menu.hidden = false;
+  btn.classList.add('on');
+}
+$('#plusBtn').onclick = () => {
+  $('#fullBtn span').textContent = document.fullscreenElement ? '전체 화면 끝내기' : '전체 화면';
+  toggleMenu($('#plusBtn'), $('#plusMenu'));
+};
+$('#modelBtn').onclick = () => {
+  const m = $('#modelMenu'), b = $('#modelBtn');
+  toggleMenu(b, m);
+  if (!m.hidden) m.style.left = `${Math.max(0, Math.min(b.offsetLeft - 6, innerWidth - 10 - m.offsetWidth - $('#f').getBoundingClientRect().left))}px`;
+};
+$('#plusMenu').addEventListener('click', e => { if (e.target.closest('.pm-close')) setTimeout(closeMenus); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.pmenu, .pm-btn')) closeMenus(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+$('#pmFile').onclick = () => $('#file').click();
+$('#pmCam').onclick = () => $('#camFile').click();
+$('#camFile').onchange = () => { addFiles($('#camFile').files); $('#camFile').value = ''; };
+const MODEL_NAMES = { '': '자동', 'gemini-4-hydrogen': 'Hydrogen', 'gemini-3.8-flash': '3.8 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
+function syncModelUi() {
+  $('#modelLbl').textContent = MODEL_NAMES[prefs.model] ?? prefs.model;
+  $$('#modelMenu [data-model]').forEach(b => b.classList.toggle('on', b.dataset.model === prefs.model));
+  $$('#modelMenu [data-think]').forEach(b => b.classList.toggle('on', b.dataset.think === prefs.thinking));
+}
+$('#modelMenu').onclick = e => {
+  const b = e.target.closest('[data-model], [data-think]');
+  if (!b) return;
+  if ('model' in b.dataset) { setPref('model', b.dataset.model); setTimeout(closeMenus); }
+  else setPref('thinking', b.dataset.think);
+  syncModelUi();
+};
+syncModelUi();
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 $('#mic').onclick = () => {
@@ -2103,19 +2176,16 @@ function syncInkUi() {
   $('#checkInkBtn').hidden = !(hasInk && (paneMode === 'board' || wbCtrl?.hasSource()));
   if ($('#penUndo')) $('#penUndo').disabled = !eng?.canUndo();
   if ($('#penRedo')) $('#penRedo').disabled = !eng?.canRedo();
-  const showPen = paneMode === 'wb' ? !!wbCtrl?.hasSource() : penBarOpen;
-  $('#penBar').hidden = !showPen;
-  $('#penToggleBtn').classList.toggle('on', showPen);
-  $('#penToggleBtn').hidden = paneMode === 'wb';          // 교재에선 펜 도구가 늘 떠 있어서 이 버튼이 할 일이 없다
   document.body.classList.toggle('wb-ready', !!wbCtrl?.hasSource());
   $('#boardInk')?.classList.toggle('idle', paneMode !== 'board' || !penBarOpen);
 }
 function applyPenTool(tool) {
   const prev = activeTool;
-  activeTool = tool || 'view';
+  activeTool = tool || 'fountain';
+  penBarOpen = true;                                    // 마우스로도 칠판에 쓸 수 있게 (펜·손가락은 늘 그대로)
   boardInkEngine?.setTool(activeTool);
   wbCtrl?.setTool(activeTool);
-  $$('#penBar .ptool').forEach(b => b.classList.toggle('on', b.dataset.ptool === activeTool));
+  $$('.ptool').forEach(b => b.classList.toggle('on', b.dataset.ptool === activeTool));
   if ((prev === 'highlighter') !== (activeTool === 'highlighter')) renderPenColors();
   syncInkUi();
 }
@@ -2279,12 +2349,11 @@ $('#wbOpenInput').onchange = e => {
   if (pdf) wbCtrl?.loadPdfFile(pdf); else if (fs.length) wbCtrl?.loadImageFiles(fs);
 };
 $$('.pseg').forEach(b => { b.onclick = () => setPaneMode(b.dataset.pane); });
-$('#penToggleBtn').onclick = () => { penBarOpen = !penBarOpen; if (penBarOpen && activeTool === 'view') applyPenTool('fountain'); syncInkUi(); };
 $('#checkInkBtn').onclick = checkBoardOrWbInk;
-$$('#penBar .ptool').forEach(b => { b.onclick = () => applyPenTool(b.dataset.ptool); });
-$$('#penBar .psize').forEach(b => {
+$$('.ptool').forEach(b => { b.onclick = () => applyPenTool(b.dataset.ptool); });
+$$('.psize').forEach(b => {
   b.onclick = () => {
-    $$('#penBar .psize').forEach(x => x.classList.toggle('on', x === b));
+    $$('.psize').forEach(x => x.classList.toggle('on', x === b));
     boardInkEngine?.setSizePreset(b.dataset.sz); wbCtrl?.inkEngine?.setSizePreset(b.dataset.sz);
   };
 });
@@ -2292,14 +2361,12 @@ $('#penUndo').onclick = () => { getActiveInkEngine()?.undo(); syncInkUi(); };
 $('#penRedo').onclick = () => { getActiveInkEngine()?.redo(); syncInkUi(); };
 $('#penClear').onclick = () => { getActiveInkEngine()?.clearPage(true); syncInkUi(); };
 $('#board').addEventListener('pointerdown', e => {
-  if (e.pointerType === 'pen' && !penBarOpen && paneMode === 'board') {
-    penBarOpen = true; applyPenTool('fountain');
-  }
+  if (e.pointerType === 'pen' && !penBarOpen && paneMode === 'board') { penBarOpen = true; syncInkUi(); }
 });
 
 // ── 칠판 도구
 $('#boardClose').onclick = $('#boardBtn').onclick = () => document.body.classList.toggle('board-off');
-$('#fullBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('#boardPane').requestFullscreen();
+$('#fullBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 $('#printBtn').onclick = () => print();
 
 // ── 설정: 맞춤 지시, 테마, 음성, 데이터

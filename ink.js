@@ -41,7 +41,7 @@
       this.ctx = canvasEl ? canvasEl.getContext("2d") : null;
       this.opts = opts;
 
-      this.tool = "view"; // view | fountain | pen | highlighter | stroke_eraser | area_eraser
+      this.tool = "fountain"; // fountain | pen | highlighter | stroke_eraser | area_eraser (펜·마우스는 늘 이 도구로, 손가락은 화면 이동)
       this.lastDrawTool = "fountain";
       this.penColor = "#1e293b";   // 검정 잉크 (빨강은 AI 빨간펜 첨삭과 헷갈려서)
       this.hlColor = "#fef08a";
@@ -54,9 +54,10 @@
       this.activePointerId = null;
       this.activePenPointerId = null;
       this.lastPenUpTs = 0;
-      this.tempPenMode = false;
       this.currentStroke = null;
       this.lastErased = false;
+      this._pan = null;       // 손가락으로 화면 끄는 중
+      this._flingRaf = 0;
 
       // Hold-to-snap GoodNotes shape assist
       this.snapTimer = null;
@@ -117,7 +118,7 @@
     }
 
     setTool(tool) {
-      this.tool = tool || "view";
+      this.tool = tool || "fountain";
       if (tool === "fountain" || tool === "pen" || tool === "highlighter") {
         this.lastDrawTool = tool;
       }
@@ -138,18 +139,10 @@
       return this.tool === "highlighter" ? this.hlColor : this.penColor;
     }
 
-    updateCursor(touchActionOverride = null) {
+    updateCursor() {
       if (!this.canvas) return;
-      if (this.tool === "view") {
-        this.canvas.style.cursor = "default";
-        this.canvas.style.touchAction = touchActionOverride || "pan-x pan-y";
-      } else if (this.tool === "stroke_eraser" || this.tool === "area_eraser") {
-        this.canvas.style.cursor = "cell";
-        this.canvas.style.touchAction = "none";
-      } else {
-        this.canvas.style.cursor = "crosshair";
-        this.canvas.style.touchAction = "none";
-      }
+      this.canvas.style.touchAction = "none";
+      this.canvas.style.cursor = this.tool === "stroke_eraser" || this.tool === "area_eraser" ? "cell" : "crosshair";
     }
 
     hasInk(key = this.pageKey) {
@@ -215,7 +208,51 @@
       this.activePointerId = null;
       this.activePenPointerId = null;
       this.currentStroke = null;
-      this.tempPenMode = false;
+    }
+
+    // ── 손가락 = 화면 이동. 캔버스는 touch-action:none(펜이 늘 바로 써지게)이라 스크롤을 직접 굴린다
+    _scroller() {
+      for (let el = this.canvas.parentElement; el; el = el.parentElement) {
+        const o = getComputedStyle(el);
+        if (/auto|scroll/.test(o.overflowY + o.overflowX)) return el;
+      }
+      return document.scrollingElement;
+    }
+
+    stopPan() {
+      this._pan = null;
+      cancelAnimationFrame(this._flingRaf);
+    }
+
+    _panStart(e) {
+      cancelAnimationFrame(this._flingRaf);
+      if (this._pan) { this._pan = null; return; }   // 두 번째 손가락: 확대·축소는 교재 쪽이 맡는다
+      this._pan = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, el: this._scroller() };
+      try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    _panMove(e) {
+      const p = this._pan, dx = e.clientX - p.x, dy = e.clientY - p.y, dt = Math.max(1, e.timeStamp - p.t);
+      p.el.scrollLeft -= dx;
+      p.el.scrollTop -= dy;
+      p.vx = 0.7 * (dx / dt) + 0.3 * p.vx;
+      p.vy = 0.7 * (dy / dt) + 0.3 * p.vy;
+      p.x = e.clientX; p.y = e.clientY; p.t = e.timeStamp;
+    }
+
+    _panEnd(e) {
+      const p = this._pan;
+      this._pan = null;
+      if (e.type === "pointercancel" || e.timeStamp - p.t > 90) return;   // 멈췄다 떼면 미끄러지지 않음
+      let { vx, vy } = p, last = performance.now();
+      const step = (now) => {   // 손을 떼도 휙 민 만큼 부드럽게 더 미끄러짐
+        const dt = Math.min(40, now - last); last = now;
+        p.el.scrollLeft -= vx * dt;
+        p.el.scrollTop -= vy * dt;
+        const k = Math.pow(0.996, dt); vx *= k; vy *= k;
+        if (Math.hypot(vx, vy) > 0.03) this._flingRaf = requestAnimationFrame(step);
+      };
+      this._flingRaf = requestAnimationFrame(step);
     }
 
     _clearSnapTimer() {
@@ -397,29 +434,24 @@
         const isPen = e.pointerType === "pen";
         const now = performance.now();
 
-        // Palm rejection: ignore finger touches during S-Pen draw or right after pen lift
+        // 손가락은 그리지 않고 화면만 움직인다. 펜을 쓰는 중·떼거나 띄운 직후의 손바닥은 무시
         if (e.pointerType === "touch") {
-          if (this.activePenPointerId !== null || now - this.lastPenUpTs < 450) {
-            return;
-          }
+          if (this.activePenPointerId === null && now - this.lastPenUpTs >= 450) this._panStart(e);
+          return;
         }
-        if (this.tool === "view" && !isPen) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
 
         e.preventDefault();
         if (isPen) {
           this.activePenPointerId = e.pointerId;
-          if (this.tool === "view") {
-            this.tempPenMode = true;
-            sc.style.touchAction = "none";
-          }
+          this.stopPan();   // 손바닥이 먼저 닿아 화면이 끌리던 중이면 멈춤
         }
         try { sc.setPointerCapture(e.pointerId); } catch (_) {}
 
         this.drawing = true;
         this.activePointerId = e.pointerId;
         this.lastErased = false;
-        const activeTool = this.tool === "view" && isPen ? this.lastDrawTool : this.tool;
+        const activeTool = this.tool;
         const pt = this._normPoint(e);
 
         if (activeTool === "stroke_eraser" || activeTool === "area_eraser") {
@@ -448,8 +480,13 @@
       });
 
       sc.addEventListener("pointermove", (e) => {
+        if (this._pan?.id === e.pointerId) return this._panMove(e);
+        if (e.pointerType === "pen" && !this.drawing) {   // 펜을 화면 위에 띄워 둔 동안도 손바닥 무시
+          this.lastPenUpTs = performance.now();
+          this.stopPan();
+        }
         if (!this.drawing || e.pointerId !== this.activePointerId) return;
-        const activeTool = this.tool === "view" && e.pointerType === "pen" ? this.lastDrawTool : this.tool;
+        const activeTool = this.tool;
         const pt = this._normPoint(e);
 
         if (activeTool === "stroke_eraser" || activeTool === "area_eraser") {
@@ -480,6 +517,7 @@
           this.lastPenUpTs = performance.now();
           if (this.activePenPointerId === e.pointerId) this.activePenPointerId = null;
         }
+        if (this._pan?.id === e.pointerId) return this._panEnd(e);
         if (!this.drawing || e.pointerId !== this.activePointerId) return;
         this._clearSnapTimer();
         this.drawing = false;
@@ -497,10 +535,6 @@
         } else if (this.lastErased) {
           this.opts.onInkChange?.();
           this._scheduleStrokeCommit();
-        }
-        if (this.tempPenMode) {
-          this.tempPenMode = false;
-          this.opts.onRequestTouchActionSync?.();
         }
       };
 

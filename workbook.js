@@ -51,7 +51,7 @@
       this.opts = opts;
       this.sourceType = ""; // '' | 'pdf' | 'image' | 'sample'
       this.studyMode = "explain"; // 'explain' | 'review' | 'tiki'
-      this.tool = "view";
+      this.tool = "fountain";
       this.zoom = 1.0;
 
       this.pdfDoc = null;
@@ -213,8 +213,8 @@
         });
       }
 
-      document.getElementById("wbZoomOut")?.addEventListener("click", () => this.setZoom(this.zoom - 0.15));
-      document.getElementById("wbZoomIn")?.addEventListener("click", () => this.setZoom(this.zoom + 0.15));
+      document.getElementById("wbZoomOut")?.addEventListener("click", () => this.zoomBy(-0.15));
+      document.getElementById("wbZoomIn")?.addEventListener("click", () => this.zoomBy(0.15));
       document.getElementById("wbClearAi")?.addEventListener("click", () => this.clearAiOverlays(true));
 
       document.querySelectorAll(".wmode-btn[data-wmode]").forEach((btn) => {
@@ -224,10 +224,18 @@
       this._bindSwipeAndKeys();
 
       // 창 크기·태블릿 방향이 바뀌면 페이지를 새 너비에 다시 맞춘다 (필기·AI 필기는 비율 좌표라 같이 따라온다)
+      // 바뀌는 동안은 지금 그림을 새 너비로 바로 늘이고(끊김 없이), 멈추면 선명하게 다시 그린다
       let fitT = 0;
       if (this.viewportEl && window.ResizeObserver) new ResizeObserver(() => {
         const w = this.viewportEl.clientWidth;
         if (!w || !this.hasSource() || this.restoring || Math.abs(w - (this._fitW || 0)) < 8) return;
+        const fs = this._fitSize;
+        if (fs && this.mediaStageEl) {
+          const k = Math.max(320, w - 28) / Math.max(320, this._fitW - 28);
+          this.mediaStageEl.style.width = `${Math.round(fs.w * k)}px`;
+          this.mediaStageEl.style.height = `${Math.round(fs.h * k)}px`;
+          if (this.paperExt) this.paperExt.style.width = `${Math.round(fs.w * k)}px`;
+        }
         clearTimeout(fitT);
         fitT = setTimeout(() => this.setZoom(this.zoom), 150);
       }).observe(this.viewportEl);
@@ -263,7 +271,7 @@
     }
 
     setTool(tool) {
-      this.tool = tool || "view";
+      this.tool = tool || "fountain";
       this.inkEngine?.setTool(this.tool);
       this._syncUi();
     }
@@ -301,13 +309,6 @@
       this.btnEdgeNext?.classList.toggle("hidden", !(multi && cur < tot));
       if (!multi) this.swipeHintEl?.classList.add("hidden");
 
-      if (this.inkEngine && this.inkCanvas) {
-        let overrideTA = null;
-        if (this.tool === "view") {
-          overrideTA = multi && this.zoom <= 1.02 ? "pan-y" : "pan-x pan-y";
-        }
-        this.inkEngine.updateCursor(overrideTA);
-      }
       this.opts.onInkChange?.();
     }
 
@@ -320,6 +321,7 @@
       this._fitW = this.viewportEl?.clientWidth || 0;   // 이 너비에 맞춰 그렸다 (창이 바뀌면 다시 맞춘다)
       const w = Math.max(260, Math.round(cssW));
       const h = Math.max(200, Math.round(cssH));
+      this._fitSize = { w, h };
       if (this.mediaStageEl) {
         this.mediaStageEl.style.width = `${w}px`;
         this.mediaStageEl.style.height = `${h}px`;
@@ -525,7 +527,7 @@
       if (!url || !this.imageView) return;
       this._hideAllMediaNodes();
       this.imageView.classList.remove("hidden");
-      this.imageView.onload = () => {
+      const fit = () => {
         const nw = this.imageView.naturalWidth || 960;
         const nh = this.imageView.naturalHeight || 640;
         const availW = Math.max(320, (this.viewportEl?.clientWidth || 760) - 28);
@@ -537,7 +539,9 @@
           this.opts.onInkChange?.();
         }
       };
-      this.imageView.src = url;
+      // 같은 사진을 크기만 바꿔 다시 맞출 때는 바로 (다시 불러오며 깜빡이지 않게)
+      if (this.imageView.getAttribute("src") === url && this.imageView.complete && this.imageView.naturalWidth) fit();
+      else { this.imageView.onload = fit; this.imageView.src = url; }
       this._snapGridCache = null;
       if (this.viewportEl && slideDir !== 0) {
         this.viewportEl.scrollTop = 0;
@@ -744,8 +748,44 @@
       }
     }
 
+    // 손가락 확대·축소, −/+ 버튼: 손가락(또는 화면 가운데) 아래 내용이 그 자리에 머물게 키운다.
+    // 다시 그리는 동안은 지금 그림을 늘린 채로 두었다가, 새 그림과 한 번에 바꾼다 (되돌아갔다 튀는 일 없이)
+    async _zoomAround(z, ox, oy, sx, sy, wait = 0) {
+      const st = this.mediaStageEl, vp = this.viewportEl;
+      if (!st || !vp || this._zooming) return;
+      this._zooming = true;
+      const w0 = st.offsetWidth;
+      try {
+        if (wait) await new Promise((r) => setTimeout(r, wait));   // 버튼으로 키울 때: 늘어나는 움직임을 먼저 보여 주고
+        await this.setZoom(z);
+      }
+      finally { this._zooming = false; }
+      const r = st.offsetWidth / Math.max(1, w0);
+      st.style.transition = "";
+      st.style.transform = "";
+      st.style.transformOrigin = "";
+      const nr = st.getBoundingClientRect();
+      vp.scrollLeft += nr.left + ox * r - sx;
+      vp.scrollTop += nr.top + oy * r - sy;
+    }
+
+    zoomBy(dz) {
+      const st = this.mediaStageEl, vp = this.viewportEl;
+      if (!st || !vp || this._zooming || !this.hasSource()) return;
+      const z = Math.max(0.75, Math.min(2.2, this.zoom + dz));
+      if (Math.abs(z - this.zoom) < 0.01) return;
+      const sr = st.getBoundingClientRect(), vr = vp.getBoundingClientRect();
+      const cx = vr.left + vr.width / 2, cy = vr.top + Math.min(vr.height, sr.bottom - vr.top) / 2;
+      const ox = cx - sr.left, oy = cy - sr.top;
+      st.classList.remove("swipe-anim");
+      st.style.transformOrigin = `${ox}px ${oy}px`;
+      st.style.transition = "transform .18s ease-out";
+      st.style.transform = `scale(${(z / this.zoom).toFixed(3)})`;
+      this._zoomAround(z, ox, oy, cx, cy, 180);
+    }
+
     _canSwipePages() {
-      if (!this.opts.isVisible?.() || this.tool !== "view") return false;
+      if (!this.opts.isVisible?.()) return false;
       if (this.sourceType === "pdf" && this.pdfTotal > 1) return true;
       if (this.sourceType === "image" && this.imageUrls.length > 1) return true;
       return false;
@@ -770,16 +810,25 @@
         this.mediaStageEl.style.transform = "translate3d(0, 0, 0)";
       };
       const isChild = (t) => !!(t && t.closest && t.closest(".wb-ink-flow, button, a, input"));
+      // 펜으로 쓰는 중·직후의 터치(손바닥, 펜이 함께 보내는 터치)는 넘기기·확대에 쓰지 않는다
+      const penBusy = () => !!this.inkEngine && (this.inkEngine.activePenPointerId !== null || performance.now() - this.inkEngine.lastPenUpTs < 450);
 
       let tState = null;
       let pinch = null;
       vp.addEventListener("touchstart", (e) => {
+        if (penBusy()) { tState = null; return; }
         if (e.touches.length === 2) {
           tState = null;
-          this.inkEngine?.cancelActiveStroke();
-          const a = e.touches[0], b = e.touches[1];
-          pinch = { dist: Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), base: this.zoom, next: this.zoom };
-          this.mediaStageEl?.classList.remove("swipe-anim");
+          this.inkEngine?.stopPan?.();
+          const st = this.mediaStageEl;
+          if (!st || this._zooming || !this.hasSource()) return;
+          const a = e.touches[0], b = e.touches[1], r = st.getBoundingClientRect();
+          const mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2;
+          pinch = { dist: Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), base: this.zoom, next: this.zoom,
+                    ox: mx - r.left, oy: my - r.top, mx, my, cx: mx, cy: my };
+          st.classList.remove("swipe-anim");
+          st.style.transition = "";
+          st.style.transformOrigin = `${pinch.ox}px ${pinch.oy}px`;
           return;
         }
         if (!this._canSwipePages() || e.touches.length !== 1 || isChild(e.target)) { tState = null; return; }
@@ -792,8 +841,12 @@
           e.preventDefault();
           const a = e.touches[0], b = e.touches[1];
           const d = Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
-          pinch.next = Math.max(0.75, Math.min(2.2, pinch.base * Math.max(0.5, Math.min(2.2, d / pinch.dist))));
-          if (this.mediaStageEl) this.mediaStageEl.style.transform = `scale(${(pinch.next / pinch.base).toFixed(3)})`;
+          pinch.next = Math.max(0.75, Math.min(2.2, pinch.base * (d / pinch.dist)));
+          pinch.cx = (a.clientX + b.clientX) / 2;
+          pinch.cy = (a.clientY + b.clientY) / 2;
+          // 두 손가락 가운데를 중심으로 키우고, 손가락이 움직이면 같이 따라간다
+          if (this.mediaStageEl) this.mediaStageEl.style.transform =
+            `translate(${(pinch.cx - pinch.mx).toFixed(1)}px, ${(pinch.cy - pinch.my).toFixed(1)}px) scale(${(pinch.next / pinch.base).toFixed(3)})`;
           return;
         }
         if (!tState || e.touches.length !== 1) return;
@@ -802,7 +855,7 @@
           if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
           const okH = tState.msl <= 4 || (tState.sl <= 4 && dx > 0) || (tState.sl >= tState.msl - 4 && dx < 0);
           tState.locked = okH && Math.abs(dx) > Math.abs(dy) * 1.2 ? "h" : "v";
-          if (tState.locked === "h") this.mediaStageEl?.classList.remove("swipe-anim");
+          if (tState.locked === "h") { this.mediaStageEl?.classList.remove("swipe-anim"); this.inkEngine?.stopPan?.(); }
         }
         if (tState.locked !== "h") return;
         e.preventDefault();
@@ -817,10 +870,12 @@
 
       const endTouch = (commit) => {
         if (pinch) {
-          const z = pinch.next;
+          const p = pinch;
           pinch = null;
-          if (this.mediaStageEl) this.mediaStageEl.style.transform = "translate3d(0, 0, 0)";
-          if (commit && Math.abs(z - this.zoom) > 0.04) this.setZoom(z);
+          if (commit && Math.abs(p.next - this.zoom) > 0.02) { this._zoomAround(p.next, p.ox, p.oy, p.cx, p.cy); return; }
+          // 거의 안 바뀌었으면 부드럽게 제자리로
+          const st = this.mediaStageEl;
+          if (st) { st.style.transition = "transform .18s ease-out"; st.style.transform = ""; setTimeout(() => { st.style.transition = ""; st.style.transformOrigin = ""; }, 200); }
           return;
         }
         if (!tState) return;
@@ -837,7 +892,7 @@
 
       let mState = null;
       vp.addEventListener("pointerdown", (e) => {
-        if (e.pointerType !== "mouse" || e.button !== 0 || !this._canSwipePages() || isChild(e.target)) return;
+        if (e.pointerType !== "mouse" || e.button !== 0 || !this._canSwipePages() || isChild(e.target) || e.target === this.inkCanvas) return;
         mState = { id: e.pointerId, sx: e.clientX, sy: e.clientY, locked: false, dx: 0 };
       });
       vp.addEventListener("pointermove", (e) => {
