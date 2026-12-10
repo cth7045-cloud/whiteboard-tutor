@@ -644,16 +644,30 @@ http.createServer(async (req, res) => {
   const sec = () => ((Date.now() - t0) / 1000).toFixed(1);
   res.on('close', () => ac.abort());                    // 학생이 끊으면 Gemini 호출도 중단
   try {
+    const pathname = new URL(req.url, 'http://localhost').pathname;
     // 깨어 있는지 확인용 (수파베이스가 10분마다 두드린다). 겸사겸사 수파베이스도 한 번 불러 쉬지 않게 한다
-    if (req.url === '/healthz') {
+    if (pathname === '/healthz') {
       if (CLOUD && !(lastPoke > Date.now() - 3600_000)) {
         lastPoke = Date.now();
         fetch(`${CLOUD.url}/rest/v1/lessons?select=id&limit=1`, { headers: { apikey: CLOUD.key } }).catch(() => {});
       }
       return res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
     }
+    // 전체화면 앱 설치(PWA)용 파일: 크롬·삼성 인터넷이 앱 설치 시 로그인 전에도 읽을 수 있어야 한다
+    if (req.method === 'GET' && pathname === '/manifest.webmanifest') {
+      res.writeHead(200, { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' });
+      return res.end(await readFile(new URL('./manifest.webmanifest', import.meta.url)));
+    }
+    if (req.method === 'GET' && pathname === '/sw.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache', 'service-worker-allowed': '/' });
+      return res.end(await readFile(new URL('./sw.js', import.meta.url)));
+    }
+    if (req.method === 'GET' && /^\/icons\/icon-(?:192|512|maskable-512)\.png$/.test(pathname)) {
+      res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' });
+      return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
+    }
     // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터·접속 코드)
-    if (req.method === 'GET' && req.url === '/config.js') {
+    if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\n`);
     }
@@ -700,15 +714,15 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end(info.raw);
     }
-    if (req.method === 'GET' && req.url === '/') {
+    if (req.method === 'GET' && pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('./index.html', import.meta.url)));
     }
-    if (req.method === 'GET' && req.url === '/ink.js') {
+    if (req.method === 'GET' && pathname === '/ink.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('./ink.js', import.meta.url)));
     }
-    if (req.method === 'GET' && req.url === '/workbook.js') {
+    if (req.method === 'GET' && pathname === '/workbook.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('./workbook.js', import.meta.url)));
     }

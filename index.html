@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="themeMeta" content="#fbfaf7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="화이트보드 튜터">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>화이트보드 튜터</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -16,11 +24,14 @@
   :root[data-theme=dark] { --text: #e9e6df; --muted: #a29e94; --line: #3b3a37; --nav: #1f1e1c; --bg: #262624; --surface: #30302d;
           --bubble: #3a3936; --hover: #ffffff14; --now: #5a4a17; --danger: #f97066; color-scheme: dark; }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { height: 100%; height: 100dvh; }
   body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Malgun Gothic", sans-serif; }
   button, select, textarea, input { font: inherit; color: inherit; }
   button { border: 0; background: none; cursor: pointer; }
   #app { display: flex; height: 100%; }
+  @media (display-mode: standalone) {
+    #app { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  }
   .icon { width: 34px; height: 34px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 17px; color: var(--muted); cursor: pointer; flex: none; }
   .icon:hover { background: var(--hover); }
   .grow, .tools > .grow { flex: 1; }
@@ -527,6 +538,10 @@
       <label class="row">테마
         <select id="theme"><option value="system">시스템 설정 따르기</option><option value="light">밝게</option><option value="dark">어둡게</option></select>
       </label>
+      <div class="row" id="installRow" hidden>
+        <span>전체화면 앱</span>
+        <button type="button" class="primary" id="installAppBtn">📲 앱으로 설치</button>
+      </div>
     </section>
     <section>
       <h3>음성</h3>
@@ -1802,9 +1817,39 @@ $('#printBtn').onclick = () => print();
 // ── 설정: 맞춤 지시, 테마, 음성, 데이터
 const darkQ = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
-  document.documentElement.dataset.theme = prefs.theme === 'dark' || (prefs.theme === 'system' && darkQ.matches) ? 'dark' : 'light';
+  const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && darkQ.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const meta = $('#themeMeta');
+  if (meta) meta.content = dark ? '#262624' : '#fbfaf7';
 }
 darkQ.onchange = applyTheme;
+
+// ── 전체화면 앱 설치 (PWA)
+let installPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function syncInstallUi() {
+  const row = $('#installRow');
+  if (row) row.hidden = !installPrompt || isStandalone();
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  syncInstallUi();
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  syncInstallUi();
+});
+$('#installAppBtn')?.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  const ev = installPrompt;
+  installPrompt = null;
+  syncInstallUi();
+  try { await ev.prompt(); await ev.userChoice; } catch {}
+});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+}
 function syncMute() { $('#muteBtn').textContent = prefs.mute ? '🔇' : '🔊'; $('#voiceOn').checked = !prefs.mute; }
 function setMute(on) { setPref('mute', on); if (on) { stopAudioOnly(); wbCtrl?.stopAudio?.(); } syncMute(); }
 let apiVoices = [], apiVoicesLoaded = false, apiDefaultVoice = 'supertonic:F1';
