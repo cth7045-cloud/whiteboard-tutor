@@ -1939,7 +1939,8 @@
       this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
       this._applyProgress(entry, 0.04);
 
-      const estMs = Math.max(3800, Math.min(13000, (entry.timeline?.totalWeight || 7) * 760));
+      // 목소리 파일이 없을 때(기기 목소리·소리 끔): 설명을 말하는 시간(한 글자 약 0.14초)만큼 천천히 쓴다
+      const estMs = Math.max(3800, Math.min(13000, (entry.timeline?.totalWeight || 7) * 760), Math.min(60000, String(narrationText || "").length * 140));
       const runTimer = () => {
         const t0 = performance.now();
         const tick = (now) => {
