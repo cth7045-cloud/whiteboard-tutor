@@ -229,22 +229,29 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
   const order = ['gemini-3.8-flash', MODEL, 'gemini-3.5-flash-lite', ...FALLBACKS].filter((v, i, a) => v && a.indexOf(v) === i);
   const all = modelPrefer && order.includes(modelPrefer) ? [modelPrefer, ...order.filter(m => m !== modelPrefer)] : order;
   const ready = all.filter(m => !(resting.get(m) > Date.now()));
+  // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
+  const send = async (model, hi = true) => {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST', signal,
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents,
+        generationConfig: {
+          responseMimeType: 'application/json',
+          ...(hi ? { mediaResolution: 'MEDIA_RESOLUTION_HIGH' } : {}),
+          ...(LEVELS.has(model) ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
+        },
+      }),
+    });
+    if (hi && res.status === 400 && /media.?resolution/i.test(await res.clone().text())) return send(model, false);
+    return res;
+  };
   let r;
   for (const [idx, model] of (ready.length ? ready : all).entries()) {
     for (const wait of idx === 0 ? [0, 800] : [0]) {
       if (wait) await new Promise(ok => setTimeout(ok, wait));
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', signal,
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents,
-          generationConfig: {
-            responseMimeType: 'application/json',
-            ...(LEVELS.has(model) ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
-          },
-        }),
-      });
+      r = await send(model);
       if (r.status === 429) {
         const ms = retryDelay(await r.clone().text()) ?? 10 * 60_000;
         resting.set(model, Date.now() + ms);
@@ -269,7 +276,7 @@ function buildWorkbookSystem(mode, profile) {
   - 중요: dashed 대칭축의 y1, y2는 반드시 그래프가 그려진 세로 영역 안에서만 그으세요(위쪽 문제 글씨 영역을 침범하지 않게!).
   - 인쇄된 그래프가 아예 없거나 추가 비교 그래프가 꼭 필요할 때만 graph 객체를 채우고, 인쇄 그래프로 충분하면 graph: null로 두세요.
 - callouts (0~2개): 핵심 수식이나 짧은 조건 1~2개(from_box 가로 폭 w <= 260, 절대 한 문장 전체를 감싸지 마세요!)를 동그라미 쳐서 바로 옆·위·아래의 가장 가까운 빈 여백으로 짧게 빼와 1~2줄로 간결히 정리하세요.
-- steps (여백 본 풀이): 2~4줄의 핵심 수식 전개 위주로 간결하게 적으세요("→", "i)", "ii)", "∴" 등). 추가 종이를 만들지 않고 페이지 안의 남은 여백(그래프 옆, 문제 오른쪽, 선택지 오른쪽·아래 빈 띠 등) 어디든 쏙 들어가도록 군더더기 문장을 줄이세요!
+- steps (여백 본 풀이): solution의 풀이를 **요약하지 말고** 단계마다 한 줄씩 빠짐없이 옮겨 적으세요(보통 5~10줄, 학생이 "자세히"라고 하면 더 많이). 중간 계산·식 변형·왜 그렇게 하는지를 건너뛰지 말고, 한 줄은 "수식 + 짧은 이유"로 쓰세요("→", "i)", "ii)", "∴" 등). 인사말·같은 말 반복 같은 군더더기만 빼세요.
 - review_praise, review_mistake, next_prompt는 비워 두고 tiki_done: true로 두세요.`,
     review: `[모드: 학생 풀이 빨간펜 첨삭 (review)]
 - 화면 위 학생이 직접 펜/S펜으로 쓴 손글씨 풀이를 꼼꼼히 읽고 채점해 주세요!
@@ -277,7 +284,8 @@ function buildWorkbookSystem(mode, profile) {
 - problem_marks: 학생 풀이 중 맞게 푼 식에는 초록 check(✓)/밑줄, 실수한 부분에는 빨간 circle/밑줄/strike를 찍어 주세요.
 - review_praise: 맞게 접근하거나 잘 푼 부분을 초록 펜 한 줄로 따뜻하게 칭찬하세요.
 - review_mistake: 부호·계수·계산이 어긋난 지점을 빨간펜 한 줄로 정확히 짚어주세요. (틀린 곳이 없으면 비워 두세요!)
-- steps: 틀린 부분부터 올바른 고침 풀이 1~2줄만 "red" 또는 "green" 잉크로 간결하게 적으세요.
+- steps: 틀린 줄부터 끝까지 올바른 풀이를 단계마다 한 줄씩(보통 3~8줄) "red" 또는 "green" 잉크로 적으세요. 왜 틀렸는지도 짧게 붙이세요.
+- solution: 문제를 처음부터 끝까지 바르게 푼 전체 풀이 + 학생 풀이와 다른 곳이 어디인지.
 - 학생 필기가 전혀 없으면 review_mistake에 "먼저 펜으로 푼 과정을 조금만 적어 주시면 바로 첨삭해 드릴게요!"라고 안내하세요.`,
     tiki: `[모드: 티키타카 1단계 과외 (tiki)]
 - 한 번에 전체 풀이와 정답을 다 쏟아내지 말고, 시험지 여백에 한 줄씩 번갈아 쓰듯 한 단계씩 주고받습니다.
@@ -287,11 +295,13 @@ function buildWorkbookSystem(mode, profile) {
 - 스포일러 절대 금지: next_prompt에서 학생에게 물어보는 완성 식·꼭짓점 좌표·최솟값·정답은 steps[0], graph_overlays, graph, spoken_narration 어디에도 미리 쓰지 마세요!
 - 다음 식 변형을 물어볼 때는 steps[0].math_latex에 빈칸(\\\\square 또는 ?)이 들어간 미완성 식만 적고, 학생이 맞힌 다음 턴에 완성 식·꼭짓점을 적거나 인쇄 그래프 위에 덧그리세요.
 - 문제가 끝나지 않았으면 tiki_done: false, final_answer: "", next_prompt에 짧은 질문 1개, quick_replies에 2~3개 선택지(마지막은 "💡 힌트 주세요")를 넣으세요.
-- 마지막 답까지 끝났을 때만 tiki_done: true, final_answer를 채우고 next_prompt는 비우세요.`,
+- 마지막 답까지 끝났을 때만 tiki_done: true, final_answer를 채우고 next_prompt는 비우세요.
+- solution: 선생님 혼자 보는 전체 풀이입니다(학생에게 보이지 않음). 이걸로 길을 잡되, 학생에게는 이번 한 단계만 보여 주세요.`,
   }[modeKey];
   return `당신은 태블릿/시험지 PDF 위를 누비며 **중요 포인트 체크·빼오기 화살표 설명·인쇄된 그래프 위 직접 덧그리기**까지 완벽하게 구사하는 1타 한국 수학 과외 선생님입니다.
 반드시 아래 JSON 형식으로만 응답하세요(설명 문장이나 코드 블록 없이 JSON 객체 하나만 출력):
 {
+  "solution": "문제: (교재에서 읽은 문제를 그대로)\\n1) 첫 단계 식과 이유\\n2) ...\\n검산: ...\\n답: ...",
   "title": "짧은 제목",
   "target_box": {"x": 0, "y": 0, "w": 300, "h": 180},
   "placement": "margin",
@@ -318,11 +328,17 @@ function buildWorkbookSystem(mode, profile) {
   "spoken_narration": "바로 옆에서 펜으로 써주고 그래프에 덧그리며 말하듯 친근한 한국어 2~4문장 ($...$ 사용 가능)"
 }
 모든 좌표는 0..1000 정규화 좌표(왼쪽 위 0,0 ~ 오른쪽 아래 1000,1000)입니다.
+0. **가장 먼저 solution부터 채우세요. 필기 자리보다 바른 풀이가 먼저입니다.**
+   - (가) 학생이 물은 문제를 교재 사진에서 읽은 그대로 옮겨 적고, (나) 처음부터 끝까지 단계별로 풀고, (다) 답을 다른 방법이나 대입으로 검산하세요.
+   - 한 줄에 한 단계, 수식은 $...$로 감싸고, 마크다운 기호(**, #)는 쓰지 마세요. 학생이 채팅에서 읽는 자세한 풀이입니다.
+   - steps·final_answer·callouts·graph_overlays 등 나머지 필기는 모두 이 solution에서 뽑아 쓰고, solution과 다른 말을 쓰지 마세요.
+   - 한국어와 수식만 쓰세요. 한자·중국어·일본어 금지(예: "포물면"을 "抛物면"으로 쓰지 않기). 문제와 상관없는 용어를 덧붙이지 마세요.
+   - 그림·그래프에 이미 인쇄된 라벨·좌표는 다시 쓰지 말고, 새로 알려 줄 것만 표시하세요.
 1. target_box: 학생 펜 필기 영역이 보이면 무조건 우선 선택, 없으면 질문 관련 문제 블록.
 2. 작은 여백도 놓치지 않고 활용 (placement는 항상 "margin"): 문제 오른쪽 빈칸, 그래프 옆, 선택지 오른쪽·아래 빈 띠(w>=95, h>=48)까지 인쇄 글씨와 학생 필기를 전혀 가리지 않는 깨끗한 흰 공간 좌표를 blank_space_box 및 callouts[].prefer_box에 지정하세요.
 3. ${modeRules}
 4. graph vs graph_overlays: 인쇄된 그래프가 있으면 graph_overlays로 그 그래프 위에 직접 점·점선축·선·면·라벨을 덧그려 설명하세요(필요 시 graph는 null). 인쇄 그래프가 없을 때만 graph(SymPy 수식: 변수 x만 사용)를 만드세요.
-5. spoken_narration: 친근하고 쉬운 한국어 2~4문장. 수식은 반드시 $...$로 감싸세요.` + about(profile);
+5. spoken_narration: 여백에 쓰는 순서대로 말하듯 친근하고 쉬운 한국어 3~6문장. 수식은 반드시 $...$로 감싸세요.` + about(profile);
 }
 
 function clampBox(b, minW = 40, minH = 40) {
@@ -432,6 +448,8 @@ async function sanitizeWorkbookResult(raw, mode) {
   out.next_prompt = String(out.next_prompt || '').trim();
   out.tiki_done = Boolean(out.tiki_done);
   out.study_mode = mode;
+  // 채팅에 보여 줄 자세한 풀이. 티키타카는 정답이 미리 보이면 안 되니 빼고 보낸다
+  out.solution = mode === 'tiki' ? '' : String(out.solution || '').trim().slice(0, 8000);
   if (!Array.isArray(out.steps) || !out.steps.length) {
     out.steps = out.callouts.length
       ? []

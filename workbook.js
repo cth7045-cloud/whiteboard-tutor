@@ -1137,7 +1137,8 @@
       if (!this.hasSource() || !this.mediaStageEl) return "";
       const cw = Math.max(320, this.mediaStageEl.clientWidth || this.inkCanvas.width);
       const ch = Math.max(240, this.mediaStageEl.clientHeight || this.inkCanvas.height);
-      const scale = Math.min(1, 1080 / cw);
+      // 화면 폭과 상관없이 가로 1600칸으로 보낸다 (태블릿 화면 폭 그대로면 800칸쯤이라 작은 수식이 뭉개짐)
+      const scale = 1600 / cw;
       const outW = Math.round(cw * scale), outH = Math.round(ch * scale);
       const off = document.createElement("canvas");
       off.width = outW; off.height = outH;
@@ -1149,7 +1150,7 @@
       if (this.inkEngine && this.inkEngine.hasInk(this._currentPageKey())) {
         this.inkEngine.renderOnto(octx, outW, outH);
       }
-      return off.toDataURL("image/jpeg", 0.82);
+      return off.toDataURL("image/jpeg", 0.86);
     }
 
     // ── Clean Page Pixel Sampler & Text/Curve Ink Snappers
@@ -2212,7 +2213,7 @@
       return true;
     }
 
-    _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null) {
+    _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null, minFz = 0) {
       if (!this.mediaStageEl || !flowEl.isConnected || !box) return false;
       const stageW = Math.max(1, this.mediaStageEl.clientWidth || REF_STAGE_W);
       const wbScale = Math.max(0.35, stageW / REF_STAGE_W);
@@ -2264,7 +2265,7 @@
           else if (fittedFz) runLadder("");
         }
       }
-      const fits = fittedFz > 0;
+      const fits = fittedFz > 0 && fittedFz >= minFz;
       if (!fits && onRelocateExt) onRelocateExt();
       return fits;
     }
@@ -2497,6 +2498,9 @@
         if (candidatePockets.length && this.marginLayer) {
           this.marginLayer.appendChild(flowEl);
           let bestTight = null;
+          // 자세한 필기는 줄이 많다: 먼저 읽기 편한 글씨(13.5) 이상으로 들어가는 여백을 찾고, 없을 때만 더 작게 줄인다
+          for (const minFz of forcedBox ? [0] : [13.5, 0]) {
+          if (resolvedBox) break;
           for (const cand of candidatePockets) {
             const safeW = Math.min(Math.max(115, cand.w), Math.max(115, 988 - cand.x));
             const safeX = Math.min(cand.x, Math.max(10, 988 - safeW));
@@ -2504,7 +2508,7 @@
             flowEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;
             flowEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
             flowEl.style.width = `${(testBox.w / 10).toFixed(2)}%`;
-            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null);
+            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null, minFz);
             if (fits) {
               const usedH = Math.max(40, Math.ceil(((flowEl.offsetHeight + 4) / stageH) * 1000));
               resolvedBox = { x: testBox.x, y: testBox.y, w: testBox.w, h: Math.min(testBox.h, usedH), maxCleanH: testBox.h };
@@ -2521,6 +2525,7 @@
             ) {
               bestTight = { box: { ...testBox, h: actualHNorm, maxCleanH: Math.max(testBox.h, actualHNorm) }, overflow };
             }
+          }
           }
           if (!resolvedBox && bestTight) {
             resolvedBox = bestTight.box;
