@@ -272,6 +272,67 @@
   .item .katex-display { margin: .15em 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .item:has(> img), .item:has(> .svg-stage) { align-self: stretch; }
   .item img { display: block; width: 100%; max-width: 440px; }
+  /* 1타 강사 칠판 연출: 상단 수업 지도(roadmap), 색 분필 카드(tone), 레이저 포인터(point), 확인 문제 버튼 */
+  #roadmap { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px;
+             border-radius: 12px; background: color-mix(in srgb, var(--surface) 78%, transparent);
+             border: 1px solid var(--line); margin-bottom: 2px; font-family: inherit; }
+  #roadmap[hidden] { display: none; }
+  .rm-step { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+             font-size: 13px; font-weight: 500; color: var(--muted); background: transparent;
+             border: 1px solid transparent; transition: all .22s ease; }
+  .rm-step.done { color: var(--text); opacity: .72; }
+  .rm-step.done::before { content: "✓"; font-weight: 700; color: #16a34a; font-size: 12px; }
+  .rm-step.active { color: #1d4ed8; background: #eff6ff; border-color: #93c5fd; font-weight: 700;
+                    box-shadow: 0 1px 6px rgba(37, 99, 235, .15); }
+  :root[data-theme=dark] .rm-step.active { color: #93c5fd; background: rgba(37, 99, 235, .2); border-color: #3b82f6; }
+  .rm-arrow { color: var(--muted); opacity: .45; font-size: 12px; user-select: none; }
+  .item.tone-cond { border-left: 3.5px solid #2563eb; background: rgba(37, 99, 235, .06); border-radius: 0 10px 10px 0; padding: 6px 12px; }
+  .item.tone-key { background: rgba(250, 204, 21, .2); border-radius: 10px; padding: 6px 12px; }
+  .item.tone-trap { border: 1.8px dashed #dc2626; background: rgba(220, 38, 38, .06); border-radius: 12px; padding: 8px 12px; color: #b91c1c; }
+  .item.tone-summary { border: 2px solid #d97706; background: rgba(245, 158, 11, .09); border-radius: 12px; padding: 8px 14px; }
+  :root[data-theme=dark] .item.tone-cond { background: rgba(59, 130, 246, .14); border-left-color: #60a5fa; }
+  :root[data-theme=dark] .item.tone-key { background: rgba(250, 204, 21, .16); }
+  :root[data-theme=dark] .item.tone-trap { background: rgba(239, 68, 68, .13); border-color: #f87171; color: #fca5a5; }
+  :root[data-theme=dark] .item.tone-summary { background: rgba(245, 158, 11, .14); border-color: #fbbf24; }
+  .laser-wrap { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 30; transform: translate(-50%, -50%); }
+  .laser-dot { width: 14px; height: 14px; border-radius: 50%; background: #ef4444;
+               box-shadow: 0 0 0 4px rgba(239, 68, 68, .28), 0 0 14px rgba(239, 68, 68, .85);
+               animation: laserPulse .55s ease-in-out infinite alternate; }
+  .laser-ring { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+                border-radius: 50%; border: 2px solid rgba(239, 68, 68, .75); animation: laserRipple 1.1s ease-out infinite; }
+  .laser-lbl { position: absolute; left: 16px; top: -10px; white-space: nowrap; font-family: inherit;
+               font-size: 12px; font-weight: 700; color: #fff; background: #dc2626;
+               padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+  @keyframes laserPulse { from { transform: scale(.88); } to { transform: scale(1.18); } }
+  @keyframes laserRipple { from { transform: scale(.45); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
+  #practiceBtn { padding: 4px 11px; border: 1px solid #93c5fd; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+                 color: #1d4ed8; background: #eff6ff; transition: background .15s, transform .12s; }
+  #practiceBtn:hover { background: #dbeafe; }
+  :root[data-theme=dark] #practiceBtn { color: #93c5fd; background: rgba(37, 99, 235, .18); border-color: #3b82f6; }
+  /* 설정: 모델별 남은 사용량 카드 */
+  .usage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .usage-head h3 { margin: 0; }
+  .usage-list { display: flex; flex-direction: column; gap: 10px; }
+  .usage-card { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .usage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .usage-name { font-weight: 700; font-size: 13.5px; color: var(--text); }
+  .usage-badge { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .usage-badge.ok { color: #15803d; background: rgba(22, 163, 74, .12); }
+  .usage-badge.warn { color: #b45309; background: rgba(245, 158, 11, .16); }
+  .usage-badge.limit { color: #b91c1c; background: rgba(220, 38, 38, .14); }
+  :root[data-theme=dark] .usage-badge.ok { color: #86efac; background: rgba(34, 197, 94, .18); }
+  :root[data-theme=dark] .usage-badge.warn { color: #fcd34d; background: rgba(245, 158, 11, .2); }
+  :root[data-theme=dark] .usage-badge.limit { color: #fca5a5; background: rgba(239, 68, 68, .22); }
+  .usage-track { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 6px; }
+  .usage-fill { height: 100%; border-radius: 999px; background: #2563eb; transition: width .25s ease; }
+  .usage-fill.warn { background: #f59e0b; }
+  .usage-fill.limit { background: #ef4444; }
+  .usage-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+  .usage-edit { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .usage-edit summary { cursor: pointer; user-select: none; }
+  .usage-edit-grid { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; margin-top: 8px; }
+  .usage-edit-grid input { width: 84px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px;
+                           background: var(--surface); color: var(--text); text-align: right; font-size: 13px; }
   .svg-stage { position: relative; width: 100%; max-width: 440px; }
   .svg-stage .svg-base { display: block; width: 100%; height: auto; max-width: none; }
   .svg-stage .svg-layer { position: absolute; inset: 0; pointer-events: none; }
@@ -570,6 +631,7 @@
         <button type="button" class="icon" id="mic" title="말로 묻기" aria-label="말로 묻기"><svg class="ic"><use href="#i-mic"/></svg></button>
         <button type="button" class="pm-btn model-btn" id="modelBtn" title="모델 · 생각 깊이" aria-haspopup="menu"><span id="modelLbl">자동</span><svg class="ic"><use href="#i-down"/></svg></button>
         <span class="grow"></span>
+        <button type="button" id="practiceBtn" hidden title="방금 배운 개념으로 숫자만 살짝 바꾼 확인 문제 1개 바로 풀기">🎯 확인 문제</button>
         <button type="button" id="more" title="자동 진행이 멈췄을 때 이어서 설명">계속</button>
         <button id="send" title="보내기" aria-label="보내기">↑</button>
       </div>
@@ -680,6 +742,7 @@
       <button type="button" class="pen-act" id="wbNextPage" title="다음 페이지 (→)" aria-label="다음 페이지"><svg class="ic"><use href="#i-right"/></svg></button>
     </span>
     <div id="board">
+      <div id="roadmap" hidden aria-label="오늘의 수업 지도"></div>
       <div class="col" id="main"></div>
       <div class="col" id="side"></div>
       <svg id="ann"></svg>
@@ -752,6 +815,21 @@
         <div class="row"><input type="email" id="inviteEmail" placeholder="초대할 이메일" autocomplete="off"><button type="button" class="ghost" id="inviteAdd">초대</button></div>
         <ul id="inviteList" class="invites"></ul>
       </div>
+    </section>
+    <section id="usageSec">
+      <div class="usage-head">
+        <h3>모델별 남은 사용량</h3>
+        <span class="wb-grp">
+          <button type="button" class="ghost" id="usageRefreshBtn" title="최신 사용량 다시 불러오기">↻ 새로고침</button>
+          <button type="button" class="ghost" id="usageResetBtn" title="이 기기에 기록된 오늘 사용 횟수 초기화">초기화</button>
+        </span>
+      </div>
+      <div id="usageList" class="usage-list"></div>
+      <p class="hint" style="margin-top:8px">오늘(한국 시간 자정 기준) 이 사이트에서 보낸 요청으로 계산해요. 한도에 걸리면 실제 복구 남은 시간이 바로 표시됩니다.</p>
+      <details class="usage-edit">
+        <summary>일일 한도 기준 직접 수정</summary>
+        <div id="usageLimitsGrid" class="usage-edit-grid"></div>
+      </details>
     </section>
     <section>
       <h3>맞춤 지시</h3>
@@ -863,23 +941,102 @@ let replayState = null;               // 현재 다시 재생 중인 답 ({ btn,
 const ttsBlobCache = new Map();
 const ttsInflight = new Map();
 const blank = () => ({ id: String(Date.now()), title: '새 수업', history: [], plan: '', planAsked: false, marks: {}, models: {}, inkStrokes: [] });
-const snapshot = () => ({ main: $('#main').innerHTML, side: $('#side').innerHTML, ann: $('#ann').innerHTML });
+const snapshot = () => ({ main: $('#main').innerHTML, side: $('#side').innerHTML, ann: $('#ann').innerHTML, roadmap: $('#roadmap').innerHTML, roadmapHidden: $('#roadmap').hidden });
+function applyRoadmapSnap(s) {
+  const rm = $('#roadmap');
+  rm.innerHTML = s?.roadmap ?? '';
+  rm.hidden = s?.roadmapHidden ?? !rm.innerHTML.trim();
+}
 
 function add(role, parts) {
   const last = lesson.history.at(-1);
   last?.role === role ? last.parts.push(...parts) : lesson.history.push({ role, parts });
 }
+const kstDayStr = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+function getLocalUsage() {
+  const day = kstDayStr();
+  try {
+    const d = JSON.parse(localStorage.modelUsage || '{}');
+    if (d.day === day && d.counts && typeof d.counts === 'object') return d;
+  } catch {}
+  return { day, counts: {} };
+}
+function bumpLocalUsage(modelId) {
+  if (!modelId) return;
+  const d = getLocalUsage();
+  d.counts[modelId] = (Number(d.counts[modelId]) || 0) + 1;
+  try { localStorage.modelUsage = JSON.stringify(d); } catch {}
+}
+function getUserLimits() {
+  try { return JSON.parse(localStorage.modelLimits || '{}') || {}; } catch { return {}; }
+}
+function setUserLimit(id, val) {
+  const lim = getUserLimits();
+  const n = Math.max(1, Math.min(100000, Math.round(Number(val) || 1)));
+  lim[id] = n;
+  try { localStorage.modelLimits = JSON.stringify(lim); } catch {}
+}
+
 function flush() {
   if (cur.length) {
     add('model', [{ text: cur.join('\n') }]);
-    if (curModel) (lesson.models ??= {})[lesson.history.length - 1] = curModel;
+    if (curModel) {
+      (lesson.models ??= {})[lesson.history.length - 1] = curModel;
+      bumpLocalUsage(curModel);
+    }
   }
   cur = [];
   curModel = '';
 }
+const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+const sharedAudio = new Audio();
+sharedAudio.preload = 'auto';
+let audioUnlocked = false, speechUnlocked = false, speechSeq = 0, lastSpeechCancelAt = 0, curUtterance = null;
+function unlockAudio() {
+  if (!audioUnlocked) {
+    try {
+      const prevVol = sharedAudio.volume;
+      sharedAudio.volume = 0;
+      sharedAudio.src = SILENT_WAV;
+      const p = sharedAudio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          audioUnlocked = true;
+          if (curAudio !== sharedAudio) { try { sharedAudio.pause(); } catch {} }
+          sharedAudio.volume = prevVol || 1;
+        }).catch(() => { sharedAudio.volume = prevVol || 1; });
+      }
+    } catch {}
+  }
+  if (!speechUnlocked && typeof speechSynthesis !== 'undefined') {
+    try {
+      if (!speechSynthesis.speaking && !speechSynthesis.pending) {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        u.rate = 10;
+        speechSynthesis.speak(u);
+      }
+      speechUnlocked = true;
+    } catch {}
+  }
+}
+for (const ev of ['pointerdown', 'keydown']) {
+  document.addEventListener(ev, () => { if (!audioUnlocked || !speechUnlocked) unlockAudio(); }, { capture: true, passive: true });
+}
 function stopAudioOnly() {
-  if (curAudio) { try { curAudio.pause(); curAudio.src = ''; } catch {} curAudio = null; }
-  speechSynthesis.cancel();
+  speechSeq++;
+  if (curAudio) {
+    try {
+      curAudio.onended = curAudio.onerror = curAudio.onpause = null;
+      curAudio.pause();
+      if (curAudio !== sharedAudio) curAudio.src = '';
+    } catch {}
+    curAudio = null;
+  }
+  curUtterance = null;
+  if (typeof speechSynthesis !== 'undefined' && (speechSynthesis.speaking || speechSynthesis.pending)) {
+    try { speechSynthesis.cancel(); lastSpeechCancelAt = performance.now(); } catch {}
+  }
 }
 function clearReplayUi(restore = true) {
   if (!replayState) return;
@@ -889,6 +1046,7 @@ function clearReplayUi(restore = true) {
     $('#main').innerHTML = st.restoreBoard.main;
     $('#side').innerHTML = st.restoreBoard.side;
     $('#ann').innerHTML = st.restoreBoard.ann;
+    applyRoadmapSnap(st.restoreBoard);
     requestAnimationFrame(() => resizeBoardInk());
   }
   if (st.btn) {
@@ -1388,6 +1546,8 @@ function show(l, forceWb = false) {
   $('#main').innerHTML = l.board?.main ?? '';
   $('#side').innerHTML = l.board?.side ?? '';
   $('#ann').innerHTML = l.board?.ann ?? '';
+  applyRoadmapSnap(l.board);
+  $('#practiceBtn').hidden = true;
   $('#log').replaceChildren($('#hello'), $('#down'));
   l.history.forEach((m, i) => {
     if (m.role === 'user') { if (shown(m.parts)) userMsg(m.parts, i); }
@@ -1710,6 +1870,7 @@ async function run(parts) {
   $('#title').textContent = l.title;
   startPlan(l); save();
   const my = gen;
+  $('#practiceBtn').hidden = true;
   setBusy(true);
   status('생각하는 중…');
   try {
@@ -1733,6 +1894,7 @@ async function run(parts) {
       });
 
       let speaking = Promise.resolve();
+      let speakStarted = Promise.resolve();
       const cmdsList = done.cmds;
       for await (const c of drain(done)) {
         if (my !== gen) return;
@@ -1744,9 +1906,22 @@ async function run(parts) {
           const idx = cmdsList.indexOf(c);
           const nextSpeak = cmdsList.slice(idx + 1).find(x => x.cmd === 'speak');
           if (nextSpeak?.text && !prefs.mute) prefetchTts(nextSpeak.text, prefs.voice);
-          speaking = say(c.text ?? '').then(() => breath(my));
+          const sp = startSpeech(c.text ?? '', my);
+          speakStarted = sp.started;
+          speaking = sp.finished.then(() => breath(my));
+          await speakStarted;
+          if (my !== gen) return;
+          tutorLine(c.text ?? '');
+        } else {
+          if (c.cmd === 'clear') {
+            await speaking;
+            if (my !== gen) return;
+          } else {
+            await speakStarted;
+            if (my !== gen) return;
+          }
+          await draw(c).catch(e => console.warn('draw failed', c, e));
         }
-        else await draw(c).catch(e => console.warn('draw failed', c, e));
       }
       await speaking;
       const waitHint = !done.awaited && !done.error && done.cmds.length && streak < autoLimit
@@ -1758,7 +1933,10 @@ async function run(parts) {
       if (done.model) { curModel = done.model; setModel(done.model); }
       flush(); save();
       if (done.error) return fail(done.error.message);
-      if (!next) return;                       // 학생 차례(await)이거나 자동 진행 상한
+      if (!next) {
+        if (paneMode === 'board' && done.cmds.length) $('#practiceBtn').hidden = false;
+        return;                                // 학생 차례(await)이거나 자동 진행 상한
+      }
       add('user', [{ text: CONTINUE }]);       // 미리 보낸 요청과 같은 기록이 되도록
       t = next;
     }
@@ -1876,17 +2054,75 @@ function prefetchTts(text, voice = prefs.voice) {
   fetchTtsBlobUrl(text, voice).catch(() => {});
 }
 
-function speakBrowser(text) {
-  const cleanSpeak = mathToKoreanSpeech(text);
-  const u = new SpeechSynthesisUtterance(cleanSpeak);
-  u.lang = /[가-힣]/.test(cleanSpeak) ? 'ko-KR' : 'en-US';
-  const vs = speechSynthesis.getVoices();
-  const rawName = (prefs.voice || '').replace(/^browser:/, '');
-  u.voice = (u.lang === 'ko-KR' && vs.find(v => v.name === rawName)) || vs.find(v => v.lang.startsWith(u.lang.slice(0, 2))) || null;
-  u.rate = +prefs.rate || 1;
-  const spoken = new Promise(done => { u.onend = u.onerror = done; });
-  speechSynthesis.speak(u);
-  return Promise.race([spoken, sleep(3000 + text.length * 250)]);
+function splitSpeechChunks(text, maxLen = 130) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  if (clean.length <= maxLen) return [clean];
+  const parts = clean.split(/(?<=[.!?。？！])\s+|\n+/).filter(Boolean);
+  const chunks = [];
+  for (const part of parts) {
+    if (part.length <= maxLen) {
+      if (chunks.length && chunks[chunks.length - 1].length + 1 + part.length <= maxLen) {
+        chunks[chunks.length - 1] += ' ' + part;
+      } else {
+        chunks.push(part);
+      }
+      continue;
+    }
+    const sub = part.split(/(?<=[,;:])\s+/).filter(Boolean);
+    let buf = '';
+    for (const s of sub) {
+      if (s.length > maxLen) {
+        if (buf) { chunks.push(buf); buf = ''; }
+        for (let i = 0; i < s.length; i += maxLen) chunks.push(s.slice(i, i + maxLen));
+      } else if (buf && buf.length + 1 + s.length > maxLen) {
+        chunks.push(buf); buf = s;
+      } else {
+        buf = buf ? buf + ' ' + s : s;
+      }
+    }
+    if (buf) chunks.push(buf);
+  }
+  return chunks;
+}
+
+async function speakBrowser(text, mySeq = speechSeq, onStart = null) {
+  let startedOnce = false;
+  const fireStart = () => { if (!startedOnce) { startedOnce = true; onStart?.(); } };
+  try {
+    if (typeof speechSynthesis === 'undefined') return;
+    const cleanSpeak = mathToKoreanSpeech(text);
+    const chunks = splitSpeechChunks(cleanSpeak, 130);
+    if (!chunks.length) return;
+    const sinceCancel = performance.now() - lastSpeechCancelAt;
+    if (sinceCancel < 80) await sleep(80 - sinceCancel);
+    if (mySeq !== speechSeq || prefs.mute) return;
+    const vs = speechSynthesis.getVoices();
+    const rawName = (prefs.voice || '').replace(/^browser:/, '');
+    for (let ci = 0; ci < chunks.length; ci++) {
+      const chunk = chunks[ci];
+      if (mySeq !== speechSeq || prefs.mute) return;
+      if (speechSynthesis.paused) { try { speechSynthesis.resume(); } catch {} }
+      const u = new SpeechSynthesisUtterance(chunk);
+      u.lang = /[가-힣]/.test(chunk) ? 'ko-KR' : 'en-US';
+      u.voice = (u.lang === 'ko-KR' && vs.find(v => v.name === rawName)) || vs.find(v => v.lang.startsWith(u.lang.slice(0, 2))) || null;
+      u.rate = +prefs.rate || 1;
+      u.volume = 1;
+      curUtterance = u;
+      let startFallback = 0;
+      if (ci === 0) {
+        u.onstart = () => { clearTimeout(startFallback); fireStart(); };
+        startFallback = setTimeout(fireStart, 180);
+      }
+      const spoken = new Promise(done => { u.onend = u.onerror = done; });
+      try { speechSynthesis.speak(u); } catch { clearTimeout(startFallback); break; }
+      await Promise.race([spoken, sleep(3500 + chunk.length * 240)]);
+      clearTimeout(startFallback);
+      if (curUtterance === u) curUtterance = null;
+    }
+  } finally {
+    fireStart();
+  }
 }
 
 function waitCancelable(ms, my) {
@@ -1899,31 +2135,50 @@ function waitCancelable(ms, my) {
   });
 }
 
-async function speakTextOnly(text, my = gen) {
+function startSpeech(text, my = gen) {
   const clean = String(text || '').trim();
-  if (!clean || my !== gen) return;
-  if (prefs.mute) return waitCancelable(1000 + clean.length * 70, my);
-  if (!(prefs.voice || 'supertonic:F1').startsWith('browser:')) {
+  if (!clean || my !== gen) return { started: Promise.resolve(), finished: Promise.resolve() };
+  if (prefs.mute) return { started: Promise.resolve(), finished: waitCancelable(1000 + clean.length * 70, my) };
+  let markStarted;
+  const started = new Promise(r => (markStarted = r));
+  const finished = (async () => {
     try {
-      const url = await fetchTtsBlobUrl(clean, prefs.voice);
+      if (!(prefs.voice || 'supertonic:F1').startsWith('browser:')) {
+        try {
+          const url = await fetchTtsBlobUrl(clean, prefs.voice);
+          if (my !== gen || prefs.mute) return;
+          stopAudioOnly();
+          const audio = sharedAudio;
+          audio.volume = 1;
+          audio.src = url;
+          audio.playbackRate = +prefs.rate || 1;
+          curAudio = audio;
+          const done = new Promise(ok => {
+            audio.onended = audio.onerror = audio.onpause = ok;
+          });
+          await audio.play();
+          markStarted();
+          await Promise.race([done, waitCancelable(25000, my)]);
+          if (curAudio === audio) {
+            audio.onended = audio.onerror = audio.onpause = null;
+            curAudio = null;
+          }
+          return;
+        } catch (_) {
+          // Fall back to browser speech quietly
+        }
+      }
       if (my !== gen || prefs.mute) return;
-      stopAudioOnly();
-      const audio = new Audio(url);
-      audio.playbackRate = +prefs.rate || 1;
-      curAudio = audio;
-      const done = new Promise(ok => {
-        audio.onended = audio.onerror = audio.onpause = ok;
-      });
-      await audio.play();
-      await Promise.race([done, waitCancelable(25000, my)]);
-      if (curAudio === audio) curAudio = null;
-      return;
-    } catch (_) {
-      // Fall back to browser speech quietly
+      await speakBrowser(clean, speechSeq, markStarted);
+    } finally {
+      markStarted();
     }
-  }
-  if (my !== gen) return;
-  return speakBrowser(clean);
+  })();
+  return { started, finished };
+}
+
+async function speakTextOnly(text, my = gen) {
+  return startSpeech(text, my).finished;
 }
 
 async function say(text) {
@@ -2004,11 +2259,13 @@ async function replayTutor(box, btn) {
       $('#main').innerHTML = m.main ?? '';
       $('#side').innerHTML = m.side ?? '';
       $('#ann').innerHTML = m.ann ?? '';
+      applyRoadmapSnap(m);
       resizeBoardInk();
     }
 
     const seq = cmds.length ? cmds : pEls.map(p => ({ cmd: 'speak', text: p.dataset.raw ?? p.textContent }));
     let speaking = Promise.resolve();
+    let speakStarted = Promise.resolve();
     let pIdx = 0;
 
     for (let idx = 0; idx < seq.length; idx++) {
@@ -2018,13 +2275,26 @@ async function replayTutor(box, btn) {
         await speaking;
         if (my !== gen) return;
         const pEl = pEls[pIdx++] || pEls.at(-1);
-        setNowP(pEl);
         const nextSpeak = seq.slice(idx + 1).find(x => x.cmd === 'speak');
         if (nextSpeak?.text && !prefs.mute) prefetchTts(nextSpeak.text, prefs.voice);
-        speaking = speakTextOnly(c.text ?? '', my).then(() => breath(my));
+        const sp = startSpeech(c.text ?? '', my);
+        speakStarted = sp.started;
+        speaking = sp.finished.then(() => breath(my));
+        await speakStarted;
+        if (my !== gen) return;
+        setNowP(pEl);
       } else if (canFullRedraw) {
+        if (c.cmd === 'clear') {
+          await speaking;
+          if (my !== gen) return;
+        } else {
+          await speakStarted;
+          if (my !== gen) return;
+        }
         await draw(c).catch(e => console.warn('replay draw failed', c, e));
       } else if (!isWb && c.id) {
+        await speakStarted;
+        if (my !== gen) return;
         const el = document.getElementById('b-' + c.id);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2052,11 +2322,14 @@ function playTtsForWorkbook(text, onProgress, onDone, onFallback) {
   if (!clean || prefs.mute) { onFallback?.(); return () => {}; }
   let cancelled = false, raf = 0;
   stopAudioOnly();
+  const mySeq = speechSeq;
   (async () => {
     if ((prefs.voice || 'supertonic:F1').startsWith('browser:')) throw new Error('browser');
     const url = await fetchTtsBlobUrl(clean, prefs.voice);
-    if (cancelled || prefs.mute) return;
-    const audio = new Audio(url);
+    if (cancelled || prefs.mute || mySeq !== speechSeq) return;
+    const audio = sharedAudio;
+    audio.volume = 1;
+    audio.src = url;
     audio.playbackRate = +prefs.rate || 1;
     curAudio = audio;
     const loop = () => {
@@ -2065,12 +2338,15 @@ function playTtsForWorkbook(text, onProgress, onDone, onFallback) {
       onProgress?.(Math.min(1, audio.currentTime / Math.max(0.4, dur * 0.94)));
       if (!audio.ended && !audio.paused) raf = requestAnimationFrame(loop);
     };
-    audio.onended = () => { if (!cancelled) { cancelAnimationFrame(raf); onDone?.(); } };
+    audio.onended = () => {
+      if (curAudio === audio) { audio.onended = audio.onerror = audio.onpause = null; curAudio = null; }
+      if (!cancelled) { cancelAnimationFrame(raf); onDone?.(); }
+    };
     await audio.play();
     raf = requestAnimationFrame(loop);
   })().catch(() => {
-    if (cancelled) return;
-    speakBrowser(clean).catch(() => {});
+    if (cancelled || prefs.mute || mySeq !== speechSeq) return;
+    speakBrowser(clean, mySeq).catch(() => {});
     onFallback?.();
   });
   return () => { cancelled = true; cancelAnimationFrame(raf); stopAudioOnly(); };
@@ -2137,8 +2413,9 @@ function handwrite(el) {
   svg.innerHTML = `<g>${PENCIL}</g>`;
   bd.append(svg);
   const key = (k, prop) => ({ offset: k.ms / ms, [prop]: k[prop] });
-  svg.firstChild.animate(pen.map(k => key(k, 'transform')), { duration: ms * pace(), fill: 'forwards' });
-  return el.animate(clip.map(k => key(k, 'clipPath')), { duration: ms * pace() }).finished.catch(() => {}).then(() => svg.remove());
+  const spd = pace() / Math.max(0.65, Math.min(1.6, +prefs.rate || 1));
+  svg.firstChild.animate(pen.map(k => key(k, 'transform')), { duration: ms * spd, fill: 'forwards' });
+  return el.animate(clip.map(k => key(k, 'clipPath')), { duration: ms * spd }).finished.catch(() => {}).then(() => svg.remove());
 }
 // 한 문장을 말한 뒤 숨 고르는 틈
 const breath = my => waitCancelable(450 * pace(), my);
@@ -2190,8 +2467,65 @@ async function drawSvgAdd(c) {
   await handwrite(layer);
 }
 
+function drawRoadmap(c) {
+  const rm = $('#roadmap');
+  const steps = Array.isArray(c.steps) && c.steps.length
+    ? c.steps.map(s => String(s ?? '').trim()).filter(Boolean).slice(0, 6)
+    : [...rm.querySelectorAll('.rm-step')].map(el => el.textContent);
+  if (!steps.length) return;
+  const active = Math.max(0, Math.min(steps.length - 1, Number(c.active) || 0));
+  rm.replaceChildren();
+  steps.forEach((label, idx) => {
+    if (idx > 0) {
+      const arr = document.createElement('span');
+      arr.className = 'rm-arrow';
+      arr.textContent = '›';
+      rm.append(arr);
+    }
+    const sp = document.createElement('span');
+    sp.className = 'rm-step' + (idx < active ? ' done' : idx === active ? ' active' : '');
+    sp.textContent = label;
+    rm.append(sp);
+  });
+  rm.hidden = false;
+}
+
+async function pointAt(c) {
+  const el = document.getElementById('b-' + c.id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const bd = $('#board'), bb = bd.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (!r.width && !r.height) return;
+  const cx = r.left - bb.left + bd.scrollLeft + Math.min(r.width * 0.5, 160);
+  const cy = r.top - bb.top + bd.scrollTop + r.height * 0.5;
+  const wrap = document.createElement('div');
+  wrap.className = 'laser-wrap';
+  wrap.style.left = `${cx}px`;
+  wrap.style.top = `${cy}px`;
+  wrap.innerHTML = '<div class="laser-ring"></div><div class="laser-dot"></div>';
+  if (c.label) {
+    const lbl = document.createElement('span');
+    lbl.className = 'laser-lbl';
+    lbl.textContent = String(c.label).slice(0, 14);
+    wrap.append(lbl);
+  }
+  bd.append(wrap);
+  const dur = Math.max(900, Math.round(1450 * pace()));
+  await wrap.animate(
+    [{ opacity: 0, transform: 'translate(-50%, -50%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.14 }, { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.82 }, { opacity: 0, transform: 'translate(-50%, -50%) scale(.85)' }],
+    { duration: dur, easing: 'ease-out' }
+  ).finished.catch(() => {});
+  wrap.remove();
+}
+
 async function draw(c) {
-  if (c.cmd === 'clear') { $('#main').replaceChildren(); $('#side').replaceChildren(); $('#ann').replaceChildren(); return sleep(700 * pace()); }
+  if (c.cmd === 'clear') {
+    $('#main').replaceChildren(); $('#side').replaceChildren(); $('#ann').replaceChildren();
+    $('#roadmap').replaceChildren(); $('#roadmap').hidden = true;
+    return sleep(700 * pace());
+  }
+  if (c.cmd === 'roadmap') { drawRoadmap(c); return; }
+  if (c.cmd === 'point') return pointAt(c);
   if (c.cmd === 'highlight') return mark(c);
   if (c.cmd === 'circle') return circle(c);
   if (c.cmd === 'svg_add') return drawSvgAdd(c);
@@ -2200,6 +2534,7 @@ async function draw(c) {
   el.className = 'item';
   el.id = 'b-' + c.id;
   if (c.cmd === 'write') {
+    if (['cond', 'key', 'trap', 'summary'].includes(c.tone)) el.classList.add('tone-' + c.tone);
     el.innerHTML = clean(c.html ?? '');
     window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false });   // CDN 실패 시 수식은 원문 그대로
   } else if (c.cmd === 'latex') {
@@ -2315,6 +2650,10 @@ $('#f').onsubmit = async e => {
   run(parts);
 };
 $('#more').onclick = () => run([{ text: CONTINUE }]);
+$('#practiceBtn').onclick = () => {
+  $('#practiceBtn').hidden = true;
+  run([{ text: '방금 배운 내용으로 숫자나 조건만 살짝 바꾼 미니 확인 문제 1개만 내줘! 내가 먼저 풀어볼게.' }]);
+};
 $('#chips').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -2490,6 +2829,7 @@ function applyPenTool(tool) {
   syncInkUi();
 }
 function setPaneMode(mode) {
+  if (mode === 'wb') $('#practiceBtn').hidden = true;
   paneMode = mode === 'wb' ? 'wb' : 'board';
   document.body.classList.toggle('wb-on', paneMode === 'wb');
   $$('.pseg').forEach(b => b.classList.toggle('on', b.dataset.pane === paneMode));
@@ -2736,9 +3076,13 @@ let apiVoices = [], apiVoicesLoaded = false, apiDefaultVoice = 'supertonic:F1';
 async function loadApiVoices() {
   try {
     const r = await fetch('/api/voices');
-    if (r.ok) { const d = await r.json(); apiVoices = d.voices || []; apiDefaultVoice = d.default_voice || apiDefaultVoice; }
+    if (r.ok) {
+      const d = await r.json();
+      apiVoices = d.voices || [];
+      apiDefaultVoice = d.default_voice || apiDefaultVoice;
+      apiVoicesLoaded = true;
+    }
   } catch {}
-  apiVoicesLoaded = true;
   fillVoices();
 }
 function fillVoices() {
@@ -2774,19 +3118,22 @@ function fillVoices() {
 }
 speechSynthesis.onvoiceschanged = fillVoices;
 $('#previewVoice').onclick = async () => {
+  unlockAudio();
   const v = $('#voice').value || 'supertonic:F1';
   stopAudioOnly();
-  if (v.startsWith('browser:')) { await speakBrowser('안녕하세요! 수학 화이트보드 튜터입니다.'); return; }
+  if (v.startsWith('browser:')) { await speakBrowser('안녕하세요! 수학 화이트보드 튜터입니다.', speechSeq); return; }
   const btn = $('#previewVoice');
   btn.disabled = true; const was = btn.textContent; btn.textContent = '불러오는 중…';
   try {
     const r = await fetch(`/api/tts/sample?voice=${encodeURIComponent(v)}`);
     if (!r.ok) throw new Error(await r.text());
     const url = URL.createObjectURL(await r.blob());
-    const a = new Audio(url);
+    const a = sharedAudio;
+    a.volume = 1;
+    a.src = url;
     a.playbackRate = +prefs.rate || 1;
     curAudio = a;
-    a.onended = () => URL.revokeObjectURL(url);
+    a.onended = () => { URL.revokeObjectURL(url); if (curAudio === a) curAudio = null; };
     await a.play();
   } catch (err) {
     alert('샘플 음성 재생 실패: ' + (err.message || err));
@@ -2794,7 +3141,76 @@ $('#previewVoice').onclick = async () => {
     btn.disabled = false; btn.textContent = was;
   }
 };
-$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); $('#settings').showModal(); };
+let usageTimer = 0, lastUsageData = null;
+function fmtRemain(sec) {
+  if (sec <= 0) return '';
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m > 0 ? `${m}분 ${s}초 후` : `${s}초 후`;
+}
+function renderUsageCards(data) {
+  const list = $('#usageList'), grid = $('#usageLimitsGrid');
+  if (!list) return;
+  const local = getLocalUsage().counts;
+  const userLim = getUserLimits();
+  const baseModels = data?.models?.length ? data.models : [
+    { id: 'gemini-4-hydrogen', label: 'Hydrogen', today: 0, dailyLimit: 25, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-3.8-flash', label: '3.8 Flash', today: 0, dailyLimit: 250, rpmUsed: 0, rpmLimit: 10, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-flash-lite-latest', label: 'Flash Lite', today: 0, dailyLimit: 1000, rpmUsed: 0, rpmLimit: 15, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+  ];
+  const now = Date.now();
+  let anyResting = false;
+  list.replaceChildren();
+  grid.replaceChildren();
+  for (const m of baseModels) {
+    const used = Math.max(Number(m.today) || 0, Number(local[m.id]) || 0);
+    const limit = Math.max(1, Number(userLim[m.id]) || Number(m.dailyLimit) || 25);
+    const remSec = m.restingUntil > now ? Math.ceil((m.restingUntil - now) / 1000) : 0;
+    if (remSec > 0) anyResting = true;
+    const remainCnt = Math.max(0, limit - used);
+    const remainPct = remSec > 0 ? 0 : Math.max(0, Math.min(100, Math.round((remainCnt / limit) * 100)));
+    const state = remSec > 0 || remainPct === 0 ? 'limit' : remainPct <= 25 ? 'warn' : 'ok';
+    const badgeText = remSec > 0 ? `한도 도달 · ${fmtRemain(remSec)}` : remainPct === 0 ? '오늘 기준치 도달' : remainPct <= 25 ? '여유 적음' : '사용 가능';
+    const card = document.createElement('div');
+    card.className = 'usage-card';
+    card.innerHTML =
+      `<div class="usage-top"><span class="usage-name">${m.label}</span><span class="usage-badge ${state}">${badgeText}</span></div>` +
+      `<div class="usage-track"><div class="usage-fill ${state}" style="width:${remainPct}%"></div></div>` +
+      `<div class="usage-meta"><span>남음 약 ${remainPct}% (${used} / ${limit}회)</span><span>최근 1분: ${m.rpmUsed || 0}/${m.rpmLimit || 5}회</span></div>`;
+    list.append(card);
+
+    const lbl = document.createElement('label');
+    lbl.textContent = `${m.label} 일일 한도`;
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = '1'; inp.max = '100000'; inp.value = String(limit);
+    inp.onchange = () => { setUserLimit(m.id, inp.value); renderUsageCards(lastUsageData); };
+    grid.append(lbl, inp);
+  }
+  clearInterval(usageTimer);
+  if (anyResting && $('#settings').open) {
+    usageTimer = setInterval(() => {
+      if (!$('#settings').open) { clearInterval(usageTimer); return; }
+      renderUsageCards(lastUsageData);
+    }, 1000);
+  }
+}
+async function loadModelUsage() {
+  renderUsageCards(lastUsageData);
+  try {
+    const r = await fetch('/api/usage');
+    if (r.ok) {
+      lastUsageData = await r.json();
+      renderUsageCards(lastUsageData);
+    }
+  } catch {}
+}
+$('#usageRefreshBtn').onclick = () => loadModelUsage();
+$('#usageResetBtn').onclick = () => {
+  try { localStorage.removeItem('modelUsage'); } catch {}
+  renderUsageCards(lastUsageData);
+  toast('이 기기의 오늘 사용 기록을 초기화했어요');
+};
+$('#settings').addEventListener('close', () => clearInterval(usageTimer));
+$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); $('#settings').showModal(); loadModelUsage(); };
 // 태블릿 접속 주소·코드 (이 컴퓨터에서 열었을 때만 서버가 알려 준다)
 async function fillLan() {
   const r = await fetch('/api/lan').catch(() => null);

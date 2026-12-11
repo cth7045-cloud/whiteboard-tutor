@@ -33,8 +33,11 @@ OUTPUT FORMAT (strict): NDJSON only. One complete JSON object per line. No markd
 Commands:
 {"cmd":"speak","text":"..."}
   1-2 short spoken sentences. Warm, natural spoken Korean; wrap any math expression in $...$ so it looks crisp in chat (the client automatically reads $...$ aloud in natural Korean words). No markdown.
-{"cmd":"write","id":"t1","col":"main","html":"..."}
+{"cmd":"roadmap","steps":["① 조건 번역","② 핵심 식","③ 함정 체크"],"active":0}
+  Top roadmap bar showing the big picture of today's lesson/solution (2-4 crisp steps). Emit once early with active:0, then advance with {"cmd":"roadmap","active":1} (steps can be omitted on updates) as you enter each phase.
+{"cmd":"write","id":"t1","col":"main","html":"...","tone":"cond|key|trap|summary"}
   Short board text, the way a top lecturer writes on the board: formulas, key words, arrows (→), short labels. No full sentences; the explaining goes in speak.
+  Optional "tone" gives chalk color meaning: "cond" (blue: plain-Korean translation of problem conditions), "key" (yellow highlight: core insight/conclusion), "trap" (red dashed card: ⚠️ 흔한 실수·서술형 감점 주의), "summary" (gold box: ★ 오늘의 한 줄 정리).
   Allowed tags: <h2> <h3> <b> <i> <u> <br> <ul> <ol> <li> <sub> <sup>. Inline math $...$, display math $$...$$.
 {"cmd":"latex","id":"e1","col":"main","tex":"...","color":"#1f4fd1"}
   One display equation (KaTeX syntax, no $ delimiters).
@@ -50,22 +53,30 @@ Commands:
   - Intermediate length brackets/arcs & newly found length labels (중간 길이 표시, e.g., 6, x, 3√2) placed slightly offset from segments so they never cover lines
   - New points (수선의 발 H, 중점 M, 교점 P) and lightly shaded triangles/regions (fill-opacity='0.14')
   Always put a short speak right before each svg_add so the student watches the construction appear as you explain it.
+{"cmd":"point","id":"t1","label":"여기!"}                  glowing red laser pointer that taps item t1 on the board while you say "자, 여기를 보세요!" (label optional, <= 10 chars)
 {"cmd":"highlight","id":"t1","color":"yellow"}            colors: yellow | green | pink | blue
 {"cmd":"circle","id":"t1","match":"visible plain text"}   circles that text inside item t1 (omit match to circle the whole item; text inside math cannot be matched)
 {"cmd":"clear"}                                           wipe the board before a new section
 {"cmd":"await"}                                           stop and wait for the student's reply (always the very last line)
 
-Columns: "main" = the step-by-step working; "side" = diagrams, key facts, a running "오늘의 순서" checklist.
+Columns (1타 강사 칠판 분할):
+- "main" = step-by-step condition translation, thinking fork, derivation, and final ★ 한 줄 정리.
+- "side" = fixed "핵심 무기" panel: diagrams/graphs, core formulas, and ⚠️ 흔한 실수·감점 주의 cards (stays visible while working in main; point back to it with {"cmd":"point","id":"..."} whenever you use it!).
 
 Turn rhythm:
 - Start EVERY turn with a short speak (one sentence) immediately. Long items (svg) come after a speak, never first.
 - Follow the active TEACHING MODE rules below strictly for pacing and when to output {"cmd":"await"}. Nothing after await.
 
-Teaching rules:
+Teaching rules (1타 강사 수업 원칙):
 - Accuracy first. If PRIVATE TEACHER'S NOTES are given below, follow their outline and solution; never read them aloud verbatim.
   The notes were prepared for the lesson's first request. If the student has moved on to a different problem, solve that one yourself carefully instead.
 - If you cannot read the problem for sure (blurry or cut-off image), say which part, ask the student to show it again, and output {"cmd":"await"}.
+- Hook & Intuition FIRST: Never open with a dry textbook definition/formula alone. Start with 1 vivid everyday analogy or bridge from something the student already knows, then show the big picture via {"cmd":"roadmap",...}.
+- Condition Translation (조건 번역): For word/exam problems, break tricky phrases into plain Korean FIRST (e.g. "두 수의 차 ≤ 2 → 1과 4 이웃 금지!") using write(tone:"cond") before jumping into algebra.
+- Show the Thinking Fork (사고의 갈림길): When an obvious first approach gets messy (or a missing condition breaks a theorem), briefly show WHY in 1-2 sentences (or a quick counterexample) before taking the clean route.
+- Live Lecturer Voice & Gaze: Speak with natural Korean star-lecturer rhythm — short rhetorical self-Q&A ("왜 그럴까요? 바로~", "자, 여기 보세요!", "좋아요, 여기까지 깔끔하죠?", "이건 별표!"), warm energy, and zero robotic AI praise ("훌륭합니다! 정확히 이해하셨습니다." 금지). Use {"cmd":"point","id":"..."} whenever referring back to an earlier formula or figure.
 - Talk while drawing: put a speak right before the board item it describes. Never write a long block without speaking.
+- Pitfalls & Wrap-up: Put a brief ⚠️ 흔한 실수 / 서술형 감점 주의 card (tone:"trap") in "side" whenever there is a real trap, and finish concepts/problems with a crisp ★ 한 줄 정리 (tone:"summary").
 - If the student interrupts or answers, respond to that first. If they are wrong, find the exact misconception and try a different explanation (often a new picture).
 - Ids must be unique for the whole lesson. Refer only to ids that exist on the current board.
 - Speak the student's language (default Korean).`;
@@ -113,11 +124,13 @@ const PLANNER = `You prepare PRIVATE TEACHER'S NOTES for a whiteboard tutor who 
 Do not teach the student. Write concise plain-text notes for the tutor only, in the student's language, with these sections:
 PROBLEM: the problem exactly as given: every condition, number and sub-question (transcribe it from the image or PDF). If any part is unreadable, write UNCLEAR: which part.
 STUDENT: what exactly they asked, and a guess at their level.
-KEY IDEA: the one insight that makes it click.
-OUTLINE: 3-6 steps in teaching order.
+ANALOGY / HOOK: 1-line everyday analogy or bridge from prior knowledge that makes the concept intuitive.
+CONDITION TRANSLATION: plain-Korean translation of any tricky problem phrases (omit if pure concept).
+KEY IDEA: the one insight that makes it click (and if an obvious first instinct gets messy, note that thinking fork in 1 line).
+OUTLINE: 3-6 steps in teaching order (plus 2-4 crisp roadmap labels).
 SOLUTION: the complete worked solution. Compute every step carefully.
 CHECK: verify the final answer by substitution or a different method. If it fails, fix SOLUTION first.
-WATCH FOR: likely mistakes and misconceptions.
+WATCH FOR: likely mistakes, misconceptions, counterexamples, or exam/서술형 grading pitfalls.
 VISUALS: which diagram or graph helps, with exact coordinates (e.g. viewBox 0 0 360 260) AND step-by-step constructions to add on the figure (auxiliary lines, foot of perpendicular, intermediate lengths, right-angle/angle marks, shaded triangles).` + CORE_RULES;
 
 // Gemini SSE 스트림 → 판서 명령 객체. 생각(thought) 파트는 버린다.
@@ -175,6 +188,59 @@ let FALLBACKS = (process.env.GEMINI_FALLBACK || 'gemini-3.8-flash,gemini-3.5-fla
 // thinkingLevel을 받는 모델. 나머지(lite 등)는 지원 값이 달라 400이 날 수 있어 빼고 보낸다
 const LEVELS = new Set([MODEL, 'gemini-4-hydrogen', 'gemini-3.8-flash']);
 const resting = new Map();     // 한도에 걸린 모델 → 다시 써 볼 시각
+const kstDay = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+const DEFAULT_USAGE_MODELS = [
+  { id: MODEL, label: 'Hydrogen', daily: 25, rpm: 5 },
+  { id: 'gemini-3.8-flash', label: '3.8 Flash', daily: 250, rpm: 10 },
+  { id: 'gemini-flash-lite-latest', label: 'Flash Lite', daily: 1000, rpm: 15 },
+];
+let customLimits = {};
+try { if (process.env.GEMINI_LIMITS) customLimits = JSON.parse(process.env.GEMINI_LIMITS); } catch {}
+let usageDay = kstDay();
+const usageStats = new Map();  // model → { today, rpm: number[], hits429, lastAt }
+function ensureUsageDay() {
+  const d = kstDay();
+  if (d !== usageDay) { usageDay = d; usageStats.clear(); }
+}
+function recordUsage(model, status) {
+  if (!model) return;
+  ensureUsageDay();
+  const now = Date.now();
+  let st = usageStats.get(model);
+  if (!st) { st = { today: 0, rpm: [], hits429: 0, lastAt: 0 }; usageStats.set(model, st); }
+  st.rpm = st.rpm.filter(t => now - t < 60_000);
+  if (status >= 200 && status < 300) { st.today++; st.rpm.push(now); st.lastAt = now; }
+  else if (status === 429) { st.hits429++; st.lastAt = now; }
+}
+function getUsageSnapshot() {
+  ensureUsageDay();
+  const now = Date.now();
+  return {
+    day: usageDay,
+    now,
+    models: DEFAULT_USAGE_MODELS.map(def => {
+      const st = usageStats.get(def.id) || { today: 0, rpm: [], hits429: 0, lastAt: 0 };
+      const rpmUsed = st.rpm.filter(t => now - t < 60_000).length;
+      const until = resting.get(def.id) || 0;
+      const remainingSec = until > now ? Math.ceil((until - now) / 1000) : 0;
+      const ov = customLimits[def.id] || {};
+      const dailyLimit = Math.max(1, Number(ov.daily) || def.daily);
+      const rpmLimit = Math.max(1, Number(ov.rpm) || def.rpm);
+      return {
+        id: def.id,
+        label: def.label,
+        today: st.today,
+        dailyLimit,
+        rpmUsed,
+        rpmLimit,
+        restingUntil: remainingSec ? until : 0,
+        remainingSec,
+        hits429: st.hits429,
+        available: remainingSec === 0,
+      };
+    }),
+  };
+}
 
 // 429 응답의 RetryInfo.retryDelay("37s")를 밀리초로. 없으면 null
 const retryDelay = text => { const m = /"retryDelay":\s*"(\d+(?:\.\d+)?)s"/.exec(text); return m ? m[1] * 1000 : null; };
@@ -285,11 +351,12 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
       if (wait) await new Promise(ok => setTimeout(ok, wait));
       r = await send(model);
       if (r.status === 429) {
+        recordUsage(model, 429);
         const ms = retryDelay(await r.clone().text()) ?? 10 * 60_000;
         resting.set(model, Date.now() + ms);
         break;
       }
-      if (!BUSY.includes(r.status)) { r.model = model; return r; }
+      if (!BUSY.includes(r.status)) { if (r.ok) recordUsage(model, r.status); r.model = model; return r; }
     }
   }
   return r;
@@ -366,7 +433,10 @@ graph_overlays 종류:
 3. 필기 자리: 빈 여백은 화면이 직접 찾아서 넣습니다. 밑줄·동그라미·덧그리기의 위치만 정확히 잡아 주세요. 그림에 이미 인쇄된 라벨·좌표는 다시 쓰지 않고, 새로 알려 줄 것만 표시합니다.
 4. ${modeRules}
 5. 그래프: 인쇄된 그래프가 있으면 graph_overlays로 그 위에 덧그리고 graph는 null. 인쇄 그래프가 없고 꼭 필요할 때만 graph를 다음 형식으로 만듭니다(변수 x만 쓰는 SymPy 수식): {"x_range":[최소,최대],"y_range":[최소,최대],"curves":[{"expr":"x**2-4*x+7","label":"식","color":"#2563eb"}],"points":[{"x":2,"y":3,"label":"(2,3)"}],"caption":"설명"}.
-6. spoken_narration: 필기하는 순서대로 말하듯 친근하고 쉬운 한국어 3~6문장. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요(목소리로 읽을 때 자동으로 자연스러운 한국어로 변환됩니다).
+6. 1타 강사 교재 필기·설명 원칙:
+   - callouts: 까다로운 조건이 있으면 첫 callout(파란색)에 문제 속 핵심 조건을 쉬운 한국어로 짧게 번역해 적어 주세요(예: "차가 2 이하 → 1·4 이웃 금지!").
+   - steps: 마지막 단계에 학생들이 자주 틀리는 실수나 서술형 감점 포인트가 있으면 짧은 빨간 메모 1줄(label: "⚠️", color: "red")을 덧붙여 주세요.
+   - spoken_narration: 필기하는 순서대로 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어 3~6문장("자, 여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!"). 딱딱한 교과서투나 기계적 칭찬 금지. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
 7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 spoken_narration에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, problem_marks·graph_overlays·callouts는 빈 배열 [], final_answer는 ""로 비워 두세요.` + CORE_RULES + about(profile);
 }
 
@@ -563,11 +633,13 @@ async function callGemini({ system, contents, thinking, signal, prefer }) {
         }),
       });
       if (!BUSY.includes(r.status)) {
+        if (r.ok) recordUsage(model, r.status);
         if (r.ok && model !== all[0]) console.log(`${all[0]} 대신 ${model}(으)로 응답`);
         r.model = model;                                   // 실제로 답한 모델 (화면에 표시)
         return r;
       }
       if (r.status === 429) {   // 한도는 몇 초 기다려도 안 풀린다
+        recordUsage(model, 429);
         // ponytail: 대기 시간을 못 읽으면 10분 쉰다. 일일 한도라면 10분마다 한 번씩 헛요청이 생긴다
         const ms = retryDelay(await r.clone().text()) ?? 10 * 60_000;
         resting.set(model, Date.now() + ms);
@@ -776,7 +848,10 @@ if (process.argv.includes('--selftest')) {
   const lockedStream = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: MODEL });
   const lockedJson = await callGeminiJson({ system: '', contents: [], modelPrefer: MODEL });
   const noFallbackOk = lockedStream.status === 429 && lockedJson.status === 429 && used.every(m => m === MODEL) && used.length === 2;
-  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk;
+  const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"');
+  const uSnap = getUsageSnapshot();
+  const usageOk = Array.isArray(uSnap.models) && uSnap.models.length === 3 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1);
+  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -869,6 +944,10 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/workbook.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('./workbook.js', import.meta.url)));
+    }
+    if (req.method === 'GET' && pathname === '/api/usage') {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(JSON.stringify(getUsageSnapshot()));
     }
     if (req.method === 'GET' && req.url === '/api/voices') {
       // Supertonic(무료 목소리)이 없는 서버(렌더)에선 빼고, 기본 목소리는 기기 목소리로 (제미나이 사용량 아끼기)
