@@ -290,6 +290,7 @@
   .bk-plabel, .bk-flabel { font-family: "Nanum Pen Script", cursive; font-size: 20px; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
   /* 증감표·부호표(table): 칸을 한 칸씩 채워 쓴다 */
   .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }
+  #board .item { flex-shrink: 0; }   /* 폰(한 줄기 칠판)에서 옆으로 밀리는 표 카드가 높이 0으로 찌그러져 안 보이던 문제 */
   .bk-table { border-collapse: collapse; font-size: .92em; margin: 4px 0; }
   .bk-table th, .bk-table td { border: 1.6px solid currentColor; padding: .12em .6em; text-align: center; vertical-align: middle; white-space: nowrap; min-width: 1.6em; font-weight: 400; }
   .bk-table.bk-tight th, .bk-table.bk-tight td { padding: .1em .22em; min-width: 1.1em; }
