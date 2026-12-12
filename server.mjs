@@ -1009,8 +1009,10 @@ async function signedIn(req) {
 }
 // 관리자(API 비용 기록을 볼 수 있는 사람): 이 컴퓨터, 접속 코드로 들어온 기기(시험 사이트·태블릿), 또는 계정 주인(맨 처음 가입한 계정)
 const owners = new Map();   // 로그인 토큰 → { owner, until }
+// 관리자: 이 컴퓨터, 계정 없는 사이트(시험 사이트)의 접속 코드 사용자, 계정이 있는 사이트(라이브)에서는 주인 계정만
+// (라이브에서 접속 코드를 받은 사람이 학생일 수도 있으므로 코드만으로는 관리자가 아니다)
 async function isAdmin(req) {
-  if (isLocal(req) || hasCode(req)) return true;
+  if (isLocal(req) || (!CLOUD && hasCode(req))) return true;
   const t = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
   if (!CLOUD || !t) return false;
   const hit = owners.get(t);
