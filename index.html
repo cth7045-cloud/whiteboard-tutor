@@ -2571,6 +2571,7 @@ async function draw(c) {
   } else if (c.cmd === 'latex') {
     if (window.katex) katex.render(c.tex ?? '', el, { displayMode: true, throwOnError: false });
     else el.textContent = c.tex ?? '';
+    if (window.katex && c.tex) el.dataset.tex = c.tex;   // 화면이 좁으면 "=" 앞에서 줄을 바꿔 다시 쓰려고 원문을 둔다
     if (c.color) el.style.color = c.color;
   } else if (c.cmd === 'svg') {
     // <img>로 넣으면 SVG 안의 스크립트가 실행되지 않는다. .svg-stage로 감싸 보조선(svg_add)을 같은 좌표계 위에 겹쳐 그린다
@@ -2612,7 +2613,13 @@ async function draw(c) {
 // 칠판에 붙이기: 쓴 순서를 기억해 두면(order) 폰처럼 좁은 화면에서 본판·옆판이 쓴 순서대로 한 줄기로 보인다
 function placeItem(el, c) {
   el.style.order = document.querySelectorAll('#main > .item, #side > .item').length + 1;
-  $(c.col === 'side' ? '#side' : '#main').append(el);
+  let col = c.col === 'side' ? 'side' : 'main';
+  // 옆판이 좁으면 그래프·표는 너무 작아져서 읽기 어렵다 → 본판에 크게 그린다
+  if (col === 'side' && (el.classList.contains('bk-graph-item') || el.classList.contains('bk-table-item'))) {
+    const sw = $('#side').clientWidth;
+    if (sw && sw < 300) col = 'main';
+  }
+  $('#' + col).append(el);
   window.BoardKit?.fitBoard(el);   // 긴 수식은 그 줄만 살짝 줄여서 잘리지 않게
   resizeBoardInk();
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

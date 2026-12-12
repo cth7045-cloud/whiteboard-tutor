@@ -426,25 +426,78 @@
 
   // ── 4. 긴 수식·글자가 칠판 밖으로 잘리지 않게 맞추기 ─────────────────────────────────
   // 넘치면 그 줄만 조금 작게(최소 62%), 그래도 넘치면 옆으로 밀어 볼 수 있게 표시한다.
+  // 긴 등식을 선생님처럼 "=" 앞에서 줄을 바꿔 쓴다:  A = B = C  →  A = B \\ = C (등호끼리 줄 맞춤)
+  function splitAtEquals(tex) {
+    if (/\\begin\{|\\\\/.test(tex)) return null;          // 이미 여러 줄이면 손대지 않는다
+    const parts = []; let depth = 0, lr = 0, last = 0;
+    for (let i = 0; i < tex.length; i++) {
+      const ch = tex[i];
+      if (ch === '\\') {
+        if (tex.startsWith('\\left', i) && !/[a-zA-Z]/.test(tex[i + 5] || '')) lr++;
+        else if (tex.startsWith('\\right', i) && !/[a-zA-Z]/.test(tex[i + 6] || '')) lr--;
+        else if (tex[i + 1] === '{') lr++;                // 집합 기호 \{ … \} 안의 = 는 나누지 않는다
+        else if (tex[i + 1] === '}') lr--;
+        i++; continue;                                     // \{ \} \= 같은 이스케이프 건너뛰기
+      }
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      else if (ch === '=' && depth === 0 && lr === 0) { parts.push(tex.slice(last, i)); last = i + 1; }
+    }
+    parts.push(tex.slice(last));
+    if (parts.length < 3 || parts.some(x => !x.trim())) return null;   // 등호가 2개 이상일 때만
+    return '\\begin{aligned}' + parts[0] + '&=' + parts.slice(1).join('\\\\&=') + '\\end{aligned}';
+  }
+
+  function fitDisplay(d, minScale) {
+    const k = d.querySelector(':scope > .katex');
+    if (!k) return 1;
+    k.style.fontSize = '';
+    const avail = d.clientWidth, need = k.scrollWidth;
+    if (!(avail > 0 && need > avail + 1)) { d.classList.remove('bk-scroll'); return 1; }
+    const s = Math.max(minScale, avail / need * 0.98);
+    k.style.fontSize = (s * 100).toFixed(1) + '%';
+    d.classList.toggle('bk-scroll', k.scrollWidth > d.clientWidth + 1);
+    return avail / need;
+  }
+
+  function contentWidth(el) {
+    const cs = getComputedStyle(el);
+    return el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  }
+
+  // ── 4. 긴 수식·글자가 칠판 밖으로 잘리지 않게 맞추기 ─────────────────────────────────
+  // 긴 등식은 먼저 "=" 앞에서 줄을 바꾸고, 그래도 넘치면 그 줄만 조금 작게(최소 62%),
+  // 그래도 넘치면 옆으로 밀어 볼 수 있게 표시한다.
   function fitBoard(item) {
     if (!item || !item.isConnected) return;
-    item.querySelectorAll('.katex-display').forEach(d => {
-      const k = d.querySelector(':scope > .katex');
-      if (!k) return;
-      k.style.fontSize = '';
-      const avail = d.clientWidth, need = k.scrollWidth;
-      if (avail > 0 && need > avail + 1) {
-        const s = Math.max(0.62, avail / need * 0.98);
-        k.style.fontSize = (s * 100).toFixed(1) + '%';
-        d.classList.toggle('bk-scroll', k.scrollWidth > d.clientWidth + 1);
-      } else d.classList.remove('bk-scroll');
-    });
+    const tex = item.dataset.tex;
+    if (tex && window.katex) {
+      // 화면 폭이 바뀌면 원래 한 줄 식부터 다시 맞춰 본다
+      if (item.dataset.split) { katex.render(tex, item, { displayMode: true, throwOnError: false }); delete item.dataset.split; }
+      const d = item.querySelector('.katex-display');
+      if (d) {
+        const ratio = fitDisplay(d, 0.62);
+        const multi = ratio < 0.82 && splitAtEquals(tex);
+        if (multi) {
+          katex.render(multi, item, { displayMode: true, throwOnError: false });
+          item.dataset.split = '1';
+          const d2 = item.querySelector('.katex-display');
+          if (d2) fitDisplay(d2, 0.62);
+        }
+      }
+      return;
+    }
+    item.querySelectorAll('.katex-display').forEach(d => fitDisplay(d, 0.62));
     // 증감표가 칸이 많아 넘치면 표 글씨를 줄인다 (그래도 넘치면 옆으로 밀어 보기)
     const tb = item.querySelector(':scope > table.bk-table');
     if (tb) {
       tb.style.fontSize = '';
-      const avail = item.clientWidth, need = tb.scrollWidth;
-      if (avail > 0 && need > avail + 1) tb.style.fontSize = (Math.max(0.55, 0.92 * avail / need * 0.98) * 100).toFixed(1) + "%";
+      const avail = contentWidth(item);
+      let s = 0.92;
+      for (let i = 0; i < 5 && avail > 0 && tb.scrollWidth > avail + 1 && s > 0.55; i++) {
+        s = Math.max(0.55, s * (avail / tb.scrollWidth) * 0.97);   // 테두리처럼 안 줄어드는 부분이 있어 몇 번 나눠 맞춘다
+        tb.style.fontSize = (s * 100).toFixed(1) + '%';
+      }
       return;
     }
     // 글자 카드 안의 짧은 수식이 넘칠 때: 카드 글씨를 살짝 줄인다
@@ -455,5 +508,5 @@
     }
   }
 
-  window.BoardKit = { parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard };
+  window.BoardKit = { parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard, splitAtEquals };
 })();
