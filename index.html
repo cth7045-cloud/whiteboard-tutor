@@ -1660,9 +1660,16 @@ function fallbackPrettyMath(str) {
     .replace(/\\pm\b/g, '±').replace(/\\pi\b/g, 'π').replace(/\\therefore\b/g, '∴')
     .replace(/\^2\b/g, '²').replace(/\^3\b/g, '³');
 }
+// AI가 $를 하나 빼먹으면("$0으로") 그 뒤가 날것으로 보인다 → 짝이 안 맞으면 마지막 홀로 남은 $를 뺀다 ($$·\$는 그대로)
+function fixDollars(t) {
+  const singles = [...String(t).matchAll(/(?<![\\$])\$(?!\$)/g)].map(m => m.index);
+  if (singles.length % 2 === 0) return t;
+  const i = singles.at(-1);
+  return t.slice(0, i) + t.slice(i + 1);
+}
 function renderChatMath(el) {
   if (!el) return;
-  const raw = el.dataset.raw ?? el.textContent ?? '';
+  const raw = fixDollars(el.dataset.raw ?? el.textContent ?? '');
   el.dataset.raw = raw;
   if (!/[$\\]/.test(raw)) return;
   if (window.renderMathInElement) {
@@ -1935,6 +1942,8 @@ async function run(parts) {
       const done = t;
       const nextP = done.finished.then(() => {
         if (my !== gen || done.awaited || done.error || !done.cmds.length || streak >= autoLimit) return null;
+        // 1:1 과외: 학생에게 물어보고 끝난 턴은 학생 차례다. AI가 await를 빼먹어도 이어 가지 않는다 (스스로 "맞아요" 하고 답해 버리던 문제)
+        if (prefs.teachMode !== 'lecture' && /[?？]\s*$/.test(done.cmds.filter(c => c.cmd === 'speak').at(-1)?.text ?? '')) return null;
         return planReady(l, my).then(() =>
           my === gen ? request([...l.history,
               { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },
@@ -2610,7 +2619,7 @@ async function draw(c) {
     // 강조 남발 막기: 한 칠판에 핵심(밑줄) 2개, 정리 상자 1개까지. 넘치면 색만 남기고 밑줄·상자는 뺀다
     const toneCap = { key: 2, summary: 1 }[c.tone];
     if (toneCap && document.querySelectorAll(`#board .item.tone-${c.tone}:not(.tone-plain)`).length >= toneCap) el.classList.add('tone-plain');
-    el.innerHTML = clean(c.html ?? '');
+    el.innerHTML = clean(fixDollars(c.html ?? ''));
     window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수는 손글씨처럼 크게
   } else if (c.cmd === 'latex') {
     if (window.katex) katex.render(c.tex ?? '', el, { displayMode: true, throwOnError: false });
