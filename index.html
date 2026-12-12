@@ -2800,7 +2800,8 @@ async function draw(c) {
     // 강조 남발 막기: 한 칠판에 핵심(밑줄) 2개, 정리 상자 1개까지. 넘치면 색만 남기고 밑줄·상자는 뺀다
     const toneCap = { key: 2, summary: 1 }[c.tone];
     if (toneCap && document.querySelectorAll(`#board .item.tone-${c.tone}:not(.tone-plain)`).length >= toneCap) el.classList.add('tone-plain');
-    el.innerHTML = clean(wrapBareTex(fixDollars(c.html ?? '')));
+    // 괄호가 수식 밖에 있으면 '(' 만 줄 끝에 남고 줄이 바뀌는 일이 있어, 괄호를 수식 안으로 넣는다: ($a>0$) → $(a>0)$
+    el.innerHTML = clean(wrapBareTex(fixDollars(c.html ?? '')).replace(/\(\s*\$([^$\n]+)\$\s*\)/g, '$$($1)$$'));
     window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => (/\\(sum|int|lim|prod|oint|bigcup|bigcap)\b/.test(t) ? '\\displaystyle ' : '') + BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수·시그마·적분은 손글씨처럼 크게 (글 사이 식도 칠판에선 작게 쓰지 않는다)
   } else if (c.cmd === 'latex') {
     if (window.katex) katex.render(c.tex ?? '', el, { displayMode: true, throwOnError: false });

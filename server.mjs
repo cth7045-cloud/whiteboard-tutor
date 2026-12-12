@@ -223,6 +223,18 @@ function fixTexEscapes(s) {
   });
 }
 
+// AI가 JSON에서 줄바꿈 \\ 를 \\\\ 로 적지 않아 aligned·cases 안의 줄바꿈이 '\ '(띄어쓰기)로 바뀌는 일이 있다.
+// 그러면 두 줄이 한 줄로 붙어 "(x-1)(x-3)<0 1<x<3"처럼 보인다. 줄바꿈이 하나도 없는데 & 가 여러 개면 '\ '를 줄바꿈으로 되돌린다.
+function fixRowBreaks(t) {
+  if (typeof t !== 'string' || !t.includes('\\begin')) return t;
+  return t.replace(/\\begin\{(aligned|cases|array|matrix|pmatrix|bmatrix|align\*?|alignedat)\}([\s\S]*?)\\end\{\1\}/g, (m, env, body) => {
+    if (body.includes('\\\\')) return m;
+    const amps = (body.match(/(^|[^\\])&/g) || []).length;
+    if (amps < 2 || !/\\\s/.test(body)) return m;
+    return '\\begin{' + env + '}' + body.replace(/\\(\s)/g, '\\\\$1') + '\\end{' + env + '}';
+  });
+}
+
 // 첫 말의 인사·도입 상투구("안녕하세요~", "자, 오늘은", "좋아요,")를 걷어 낸다. 하윤님 요청: 바로 본론으로.
 const GREET_SENT = /^\s*(?:(?:여러분|학생|친구)\s*[,!~]?\s*)?(?:안녕하세요|안녕|반가워요|반갑습니다|반가워)[^.!?~\n]*[.!?~]*\s*/;
 const LEAD_FILLER = /^\s*(?:(?:자|좋아요|좋습니다|네|넵|그럼|그러면|여러분|자\s*그럼)\s*[,!~.…]+\s*|자\s+(?=그럼|오늘|이번|먼저|이제)|그럼\s+(?=오늘|이번|먼저)|(?:오늘은|오늘|이번 시간에는|이번 시간엔|이번엔)\s+)/;
@@ -253,6 +265,7 @@ function scanner() {
           // 말 글자의 마크다운 강조(*제곱*, **핵심**)는 채팅에 별표로 보이고 소리로도 읽히므로 별표만 걷어 낸다
           if (c.cmd === 'speak' && typeof c.text === 'string')
             c.text = c.text.replace(/\*\*([^*\n$]+)\*\*/g, '$1').replace(/(^|[^*\w$])\*([^*\n$]+)\*(?![*\w])/g, '$1$2');
+          for (const k of ['html', 'text', 'tex', 'latex']) if (typeof c[k] === 'string' && c.cmd !== 'speak') c[k] = fixRowBreaks(c[k]);
           if (c.cmd === 'speak' && typeof c.text === 'string' && firstSpeak) { firstSpeak = false; c.text = stripOpener(c.text); }
           if (typeof c.cmd === 'string') yield c;
         } catch {}
@@ -949,7 +962,10 @@ if (process.argv.includes('--selftest')) {
   ];
   const openerOk = openerCases.every(([a, b]) => stripOpener(a) === b);
   if (!openerOk) console.log('opener fail', openerCases.map(([a]) => stripOpener(a)));
-  const ok = openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
+  const rowsOk = fixRowBreaks('$\\begin{aligned}(x-1)(x-3) &< 0 \\ 1 < x &< 3\\end{aligned}$') === '$\\begin{aligned}(x-1)(x-3) &< 0 \\\\ 1 < x &< 3\\end{aligned}$'
+    && fixRowBreaks('$\\begin{aligned}a &= b \\ c\\end{aligned}$') === '$\\begin{aligned}a &= b \\ c\\end{aligned}$';
+  if (!rowsOk) console.log('rows fail');
+  const ok = rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
