@@ -1284,7 +1284,7 @@ http.createServer(async (req, res) => {
           // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
           console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
           logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
-          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · 빈 답 재요청` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
+          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · 빈 답 재요청` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
         }
         if (n || attempt >= 1 || ac.signal.aborted) break;
         const again = await callGemini({ system, contents: sent, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
@@ -1312,7 +1312,7 @@ http.createServer(async (req, res) => {
       try {
         for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
       } finally {
-        recordCall({ kind: '풀이 계획', situation: '풀이 계획 (과외 시작)', model: info.modelVersion || r.model, usage: info.usage, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
+        recordCall({ kind: '풀이 계획', situation: '풀이 계획 (과외 시작)', model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
       }
       console.log(`풀이 계획 완료: ${sec()}초, ${info.raw.length}자`);
       logUsage('계획', r.model, info.usage);
@@ -1356,7 +1356,7 @@ http.createServer(async (req, res) => {
       if (!(await isAdmin(req))) return res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('관리자만 볼 수 있어요.');
       const days = Number(new URL(req.url, 'http://localhost').searchParams.get('days')) || 30;
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      return res.end(JSON.stringify(await usageReport(days)));
+      return res.end(JSON.stringify(await usageReport(days, req)));
     }
     if (req.method === 'GET' && pathname === '/api/usage') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -1374,7 +1374,7 @@ http.createServer(async (req, res) => {
       try {
         const t1 = Date.now();
         const r = await pyCall({ op: 'tts', text: String(text || ''), voice: voice || 'supertonic:F1' }, 25000);
-        if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · Gemini로 읽기', model: r.model, usage: r.usage, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });
+        if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · Gemini로 읽기', model: r.model, usage: r.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });
         const buf = Buffer.from(r.b64, 'base64');
         res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });
         return res.end(buf);
@@ -1387,7 +1387,7 @@ http.createServer(async (req, res) => {
       const voice = new URL(req.url, 'http://localhost').searchParams.get('voice') || 'supertonic:F1';
       try {
         const r = await pyCall({ op: 'sample', voice }, 25000);
-        if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · 미리듣기', model: r.model, usage: r.usage });
+        if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · 미리듣기', model: r.model, usage: r.usage, req });
         const buf = Buffer.from(r.b64, 'base64');
         res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });
         return res.end(buf);
@@ -1433,7 +1433,7 @@ http.createServer(async (req, res) => {
       const jsonRes = await r.json();
       logUsage('교재', r.model, jsonRes.usageMetadata);
       recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}`,
-        model: jsonRes.modelVersion || r.model, usage: jsonRes.usageMetadata, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
+        model: jsonRes.modelVersion || r.model, usage: jsonRes.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
       const rawText = (jsonRes.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('');
       let parsed;
       try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {
