@@ -1,0 +1,37 @@
+{
+  "solution": "문제: $\\overline{AB}=\\overline{AC}=10$, $\\overline{BC}=12$인 이등변삼각형 $ABC$의 넓이를 구하시오.\n1) $A$에서 $\\overline{BC}$에 수선의 발 $M$을 내리면, 이등변삼각형이라 $M$은 $\\overline{BC}$의 중점\n2) $\\overline{BM}=6$\n3) 직각삼각형 $ABM$에서 $\\overline{AM}=\\sqrt{10^2-6^2}=\\sqrt{64}=8$\n4) 넓이 $=\\frac12\\times12\\times8=48$\n검산: $6^2+8^2=36+64=100=10^2$ ✓\n답: $48$",
+  "title": "이등변삼각형의 넓이",
+  "target_box": [515, 60, 800, 960],
+  "problem_marks": [
+    {"kind": "circle", "box": [519, 270, 540, 420], "color": "red", "note": ""}
+  ],
+  "graph_overlays": [
+    {"kind": "dashed", "from": [627, 326], "to": [760, 326], "color": "blue", "label": "", "snap": "none"},
+    {"kind": "dot", "at": [760, 326], "color": "blue", "label": "M", "snap": "none"},
+    {"kind": "right_angle", "at": [760, 326], "from": [627, 326], "to": [760, 467], "color": "blue"},
+    {"kind": "tick", "from": [760, 185], "to": [760, 326], "count": 1, "color": "red"},
+    {"kind": "tick", "from": [760, 326], "to": [760, 467], "count": 1, "color": "red"},
+    {"kind": "measure", "from": [760, 185], "to": [760, 326], "color": "red", "label": "6"},
+    {"kind": "measure", "from": [627, 326], "to": [760, 326], "color": "red", "label": "8", "side": "right"},
+    {"kind": "polygon", "points": [[627, 326], [760, 185], [760, 326]], "color": "yellow", "fill_tint": true}
+  ],
+  "callouts": [
+    {"from_box": [519, 270, 540, 420], "circle_source": true, "color": "blue", "lines": [
+      {"math_latex": "", "text": "두 변이 같다 → 꼭짓점에서 수선 = 밑변 이등분", "underline": false, "highlight": false}
+    ]}
+  ],
+  "review_praise": "",
+  "review_mistake": "",
+  "steps": [
+    {"label": "①", "math_latex": "\\overline{AM}\\perp\\overline{BC},\\ \\overline{BM}=6", "text": "수선의 발 M은 중점", "color": "ink", "underline": false, "highlight": false},
+    {"label": "②", "math_latex": "\\overline{AM}=\\sqrt{10^2-6^2}=8", "text": "피타고라스", "color": "ink", "underline": false, "highlight": false},
+    {"label": "③", "math_latex": "S=\\frac{1}{2}\\times12\\times8=48", "text": "", "color": "ink", "underline": true, "highlight": false},
+    {"label": "⚠️", "math_latex": "", "text": "밑변 12를 반으로 안 나누고 12²을 빼는 실수 조심!", "color": "red", "underline": false, "highlight": false}
+  ],
+  "graph": null,
+  "final_answer": "∴ $48$",
+  "next_prompt": "",
+  "quick_replies": [],
+  "tiki_done": true,
+  "spoken_narration": "이등변삼각형이 나오면 제일 먼저 뭘 할까요? 꼭짓점 $A$에서 밑변으로 수선을 내려요. 그러면 그 발 $M$이 밑변을 딱 반으로 나눠서 $\\overline{BM}=6$이 되죠. 이제 노란 직각삼각형에서 피타고라스, $\\sqrt{100-36}=8$이 높이예요. 넓이는 $\\frac12\\times12\\times8=48$, 끝!"
+}

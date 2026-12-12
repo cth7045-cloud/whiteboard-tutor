@@ -1039,6 +1039,15 @@ http.createServer(async (req, res) => {
       const prevBlock = prev.length ? `=== 이 쪽에서 앞서 나눈 질문과 풀이 (학생이 이어서 묻는 것일 수 있음) ===\n${prev.join('\n\n')}\n\n` : '';
       const inkNote = has_student_ink ? '학생이 현재 화면 위에 펜으로 필기/풀이를 남겼습니다. 학생 손글씨 내용을 함께 읽어 해석하세요.' : '학생 별도 펜 필기 없음.';
       const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}`;
+      // 시험용 사이트(TUTOR_DEV)에서 키가 없을 때: 미리 써 둔 답(dev/replays/wb-이름.json)으로 교재 필기 화면만 시험
+      if (!KEY && process.env.TUTOR_DEV) {
+        const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';
+        const raw = JSON.parse(await readFile(new URL(`./dev/replays/${name}.json`, import.meta.url), 'utf8'));
+        const out = await sanitizeWorkbookResult(raw, mode);
+        out.meta = { model: 'dev-replay' };
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+        return res.end(JSON.stringify(out));
+      }
       const b64Clean = String(image_b64 || '').replace(/^data:[^;]+;base64,/, '');
       const parts = [{ text: promptText }];
       if (b64Clean) parts.push({ inlineData: { mimeType: image_mime || 'image/jpeg', data: b64Clean } });

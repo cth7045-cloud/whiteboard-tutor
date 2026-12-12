@@ -1,0 +1,34 @@
+{
+  "solution": "문제: 이차함수 $y=x^2-4x+3$의 꼭짓점의 좌표와 $x$절편을 모두 구하시오.\n1) 완전제곱식으로 바꾸기: $y=x^2-4x+4-1=(x-2)^2-1$\n2) 꼭짓점: $(2,\\,-1)$\n3) $x$절편은 $y=0$: $x^2-4x+3=(x-1)(x-3)=0$\n4) $x=1$ 또는 $x=3$\n검산: $x=1$이면 $1-4+3=0$, $x=3$이면 $9-12+3=0$ ✓, 두 절편의 가운데 $x=2$가 축과 같음 ✓\n답: 꼭짓점 $(2,\\,-1)$, $x$절편 $1,\\,3$",
+  "title": "이차함수 꼭짓점과 x절편",
+  "target_box": [95, 60, 500, 700],
+  "problem_marks": [
+    {"kind": "underline", "box": [128, 114, 146, 362], "color": "red", "note": ""}
+  ],
+  "graph_overlays": [
+    {"kind": "dashed", "from": [250, 296], "to": [420, 296], "color": "blue", "label": "x=2", "snap": "none"},
+    {"kind": "dot", "at": [390, 296], "color": "red", "label": "(2, -1)", "snap": "vertex"},
+    {"kind": "dot", "at": [356, 249], "color": "red", "label": "(1, 0)", "snap": "curve"},
+    {"kind": "dot", "at": [356, 343], "color": "red", "label": "(3, 0)", "snap": "curve"}
+  ],
+  "callouts": [
+    {"from_box": [104, 200, 125, 372], "circle_source": true, "color": "blue", "lines": [
+      {"math_latex": "y=(x-2)^2-1", "text": "완전제곱식으로 바꾸면 꼭짓점이 보여요", "underline": true, "highlight": false}
+    ]}
+  ],
+  "review_praise": "",
+  "review_mistake": "",
+  "steps": [
+    {"label": "①", "math_latex": "y=x^2-4x+4-1", "text": "4를 더하고 빼기", "color": "ink", "underline": false, "highlight": false},
+    {"label": "→", "math_latex": "=(x-2)^2-1", "text": "꼭짓점 (2, -1)", "color": "ink", "underline": true, "highlight": false},
+    {"label": "②", "math_latex": "x^2-4x+3=(x-1)(x-3)=0", "text": "y=0 넣기", "color": "ink", "underline": false, "highlight": false},
+    {"label": "→", "math_latex": "x=1,\\ 3", "text": "축 x=2에 대칭인지 확인 ✓", "color": "ink", "underline": false, "highlight": false},
+    {"label": "⚠️", "math_latex": "", "text": "x절편은 점 (1,0)이 아니라 값 1로 쓰는 게 보통!", "color": "red", "underline": false, "highlight": false}
+  ],
+  "graph": null,
+  "final_answer": "∴ 꼭짓점 $(2,\\,-1)$, $x$절편 $1,\\ 3$",
+  "next_prompt": "",
+  "quick_replies": [],
+  "tiki_done": true,
+  "spoken_narration": "자, 문제에서 구하라는 게 두 개죠? 꼭짓점이랑 $x$절편, 밑줄 쳐 둘게요. 꼭짓점은 식을 $(x-2)^2-1$ 꼴로 바꾸면 바로 $(2,-1)$이 보여요. 그래프에서도 여기 제일 아래 점이죠. $x$절편은 $y$에 0을 넣으면 $(x-1)(x-3)=0$, 그래서 1과 3이에요. 두 절편 한가운데가 딱 $x=2$, 축이랑 맞아떨어지니까 검산도 끝!"
+}
