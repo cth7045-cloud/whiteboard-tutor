@@ -1931,6 +1931,13 @@ function show(l, forceWb = false) {
 
 // ── 채팅 말풍선
 const shown = parts => parts.some(p => p.inlineData || (p.text && p.text !== CONTINUE));
+// 골라서 한 질문의 글 모양: 【고른 부분 · 칠판】 고른 것 【질문】 질문
+const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
+const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
+// 화면에 보여 줄 때는 카드 id와 그래프·표 원본 설정은 빼고 이름만
+const askShown = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표)[^{\n]*?) \{.*$/gm, '$1');
+let askCtx = null, askSel = null, askPopAt = 0;   // 입력창에 붙은 고른 부분 · 떠 있는 '질문하기' 단추가 가리키는 고른 글
+const askText = (label, snippet, q) => `【고른 부분 · ${label}】\n${snippet}\n【질문】\n${q}`;
 const textParts = parts => parts.filter(p => p.text && p.text !== CONTINUE).map(p => p.text).join('\n');
 const post = el => $('#down').before(el);
 function act(icon, label, fn, cls = '') {
@@ -3747,12 +3754,6 @@ $('#board').addEventListener('pointerdown', e => {
 
 // ── 골라서 질문하기: 칠판·채팅 글을 길게 눌러(드래그해서) 고르거나, 도구줄의 '골라서 질문'으로 감싸면 그 부분만 바로 묻는다
 // 교재(PDF·사진)는 고른 쪽·상자·PDF 글자·그 자리 AI 필기·확대 그림을 같이 보내고, 칠판은 고른 카드의 원래 내용(id 포함)을 보낸다. 질문 1번 = 호출 1번
-const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
-const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
-// 화면에 보여 줄 때는 카드 id와 그래프·표 원본 설정은 빼고 이름만
-const askShown = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^(그래프|표) \{.*$/gm, '$1');
-const askText = (label, snippet, q) => `【고른 부분 · ${label}】\n${snippet}\n【질문】\n${q}`;
-let askCtx = null, askSel = null, askPopAt = 0;
 // 화면에 그려진 수식을 KaTeX 원문($…$)으로 되돌려 글로 만든다 (모델이 기호를 잘못 읽지 않게)
 function mathTextOf(root) {
   const c = root.cloneNode(true);
@@ -3786,18 +3787,21 @@ function boardCmdMap() {
   return m;
 }
 function graphRange(el, rect) {
-  const svg = el.querySelector('svg.bk-graph'), mp = svg?._map;
-  if (!mp || !svg.getScreenCTM) return '';
+  const svg = el.querySelector('svg.bk-graph[data-spec]');
+  if (!svg?.getScreenCTM) return '';
   try {
+    // 그래프 좌표: boardkit의 고정 판(400×300, 여백 l26 r18 t16 b26). 저장했다 다시 연 칠판엔 _map이 없어서 직접 계산한다
+    const s = svg._map?.s || JSON.parse(svg.dataset.spec || '{}');
+    if (![s.x0, s.x1, s.y0, s.y1].every(Number.isFinite) || s.x1 === s.x0 || s.y1 === s.y0) return '';
     const inv = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint();
     const at = (x, y) => { pt.x = x; pt.y = y; return pt.matrixTransform(inv); };
-    const a = at(Math.max(rect.left, 0), rect.top), b = at(rect.right, rect.bottom), s = mp.s;
-    const X0 = mp.sx(s.x0), X1 = mp.sx(s.x1), Y0 = mp.sy(s.y0), Y1 = mp.sy(s.y1);
+    const a = at(Math.max(rect.left, 0), rect.top), b = at(rect.right, rect.bottom);
+    const X0 = 26, X1 = 400 - 18, Y0 = 300 - 26, Y1 = 16;
     const fx = X => s.x0 + (X - X0) / (X1 - X0) * (s.x1 - s.x0), fy = Y => s.y0 + (Y - Y0) / (Y1 - Y0) * (s.y1 - s.y0);
     const r2 = v => Math.round(v * 100) / 100;
     const xa = r2(Math.max(s.x0, Math.min(fx(a.x), fx(b.x)))), xb = r2(Math.min(s.x1, Math.max(fx(a.x), fx(b.x))));
     const ya = r2(Math.max(s.y0, Math.min(fy(a.y), fy(b.y)))), yb = r2(Math.min(s.y1, Math.max(fy(a.y), fy(b.y))));
-    return xb > xa ? ` (고른 범위: x ${xa}~${xb}, y ${ya}~${yb})` : '';
+    return xb > xa ? `(고른 범위: x ${xa}~${xb}, y ${ya}~${yb})` : '';
   } catch { return ''; }
 }
 function boardItemText(el, map, rect, partial) {
@@ -3808,7 +3812,8 @@ function boardItemText(el, map, rect, partial) {
   else if (c?.cmd === 'latex') t = `$${c.tex}$`;
   else if (c?.cmd === 'graph') {
     const { cmd, id: _, ...g } = c;
-    t = `그래프 ${JSON.stringify(g).slice(0, 700)}${rect ? graphRange(el, rect) : ''}`;
+    const rg = rect ? graphRange(el, rect) : '';
+    t = `그래프${rg ? ' ' + rg : ''}${cap ? ` ${cap}` : ''} ${JSON.stringify(g).slice(0, 700)}`;
   } else if (c?.cmd === 'table') { const { cmd, id: _, ...g } = c; t = `표 ${JSON.stringify(g).slice(0, 900)}`; }
   else if (c?.cmd === 'svg') t = `그림${cap ? `: ${cap}` : ''}`;
   else t = mathTextOf(el);
