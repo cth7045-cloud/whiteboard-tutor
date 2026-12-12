@@ -1944,7 +1944,9 @@ async function run(parts) {
     for (let streak = 0; ; streak++) {
       const done = t;
       const nextP = done.finished.then(() => {
-        if (my !== gen || done.awaited || done.error || !done.cmds.length || streak >= autoLimit) return null;
+        // 말(speak) 없이 칠판에만 쓰고 기다리면 학생은 무엇에 답할지 모른다: 그런 턴은 한 번 더 이어서 말하게 한다
+        const silent = !done.cmds.some(c => c.cmd === 'speak' && String(c.text ?? '').trim());
+        if (my !== gen || (done.awaited && !silent) || done.error || !done.cmds.length || streak >= autoLimit) return null;
         // 1:1 과외: 학생에게 물어보고 끝난 턴은 학생 차례다. AI가 await를 빼먹어도 이어 가지 않는다 (스스로 "맞아요" 하고 답해 버리던 문제)
         if (prefs.teachMode !== 'lecture' && /[?？]\s*$/.test(done.cmds.filter(c => c.cmd === 'speak').at(-1)?.text ?? '')) return null;
         return planReady(l, my).then(() =>
@@ -1984,7 +1986,7 @@ async function run(parts) {
         }
       }
       await speaking;
-      const waitHint = !done.awaited && !done.error && done.cmds.length && streak < autoLimit
+      const waitHint = (!done.awaited || !done.cmds.some(c => c.cmd === 'speak' && String(c.text ?? '').trim())) && !done.error && done.cmds.length && streak < autoLimit
         ? setTimeout(() => { if (my === gen) status(planWait.get(l) ? '풀이 검산 정리하는 중…' : '다음 설명 준비 중…'); }, 350)
         : 0;
       const next = await nextP;
