@@ -636,6 +636,8 @@
     body.nav-on #nav { transform: none; box-shadow: 0 0 40px #0003; }
     #navScrim { display: block; position: fixed; inset: 0; z-index: 9; background: #0000; pointer-events: none; transition: background .22s; }
     body.nav-on #navScrim { background: #00000040; pointer-events: auto; }
+    [data-theme="dark"] body.nav-on #navScrim { background: #0000008c; }   /* 어두운 화면에선 옅은 그림자가 안 보여 메뉴와 본문이 섞여 보였다 */
+    [data-theme="dark"] body.nav-on #nav { box-shadow: 0 0 0 1px #ffffff14, 0 0 40px #0008; }
     /* 칠판과 채팅 사이 손잡이: 끌어서 칠판 높이를 바꾼다 */
     #paneGrip { display: grid; place-items: center; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 9;
                 width: 88px; height: 16px; cursor: row-resize; touch-action: none; }
