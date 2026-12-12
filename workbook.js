@@ -3008,6 +3008,8 @@
               return;
             }
           }
+          // 새로 적는 줄이 화면 밖(교재 아래쪽)에 놓이면 학생이 못 본다: 선생님이 펜을 옮기듯 그 자리로 화면을 옮긴다
+          requestAnimationFrame(() => { try { turn.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {} });
           this._playOverlayWithSync(prev, res.spoken_narration || "");
           if (res.tiki_done) this.activeTikiEntry = null;
           return;
@@ -3320,6 +3322,9 @@
           this.paperExt.classList.remove("hidden");
           this.paperExt.appendChild(flowEl);
           if (!instant) requestAnimationFrame(() => flowEl.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+        } else if (!instant) {
+          // 교재 위 여백에 쓴 필기도 지금 보고 있는 화면 밖이면 그 자리로 화면을 옮긴다
+          requestAnimationFrame(() => { try { flowEl.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {} });
         }
       }
 
