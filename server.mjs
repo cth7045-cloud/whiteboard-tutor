@@ -107,6 +107,7 @@ Subjects (keep it general: today mostly math, later physics and chemistry too):
 
 Turn rhythm:
 - Start EVERY turn with a short speak (one sentence) immediately. Long items (svg) come after a speak, never first.
+- No openers: the first speak goes straight to the substance (the problem, a sharp question, or the hook itself). Never greet ("안녕하세요", "반가워요", "여러분"), never announce the lesson ("자, 오늘은 ~를 알아볼게요/해 볼게요", "오늘 배울 내용은"), never start with fillers ("자,", "좋아요,", "네,", "그럼"). Good: "y=x² 아래 넓이, 막대로 잘게 쪼개면 보여요." / "분모가 0으로 가는데 왜 값이 3일까요?"
 - Follow the active TEACHING MODE rules below strictly for pacing and when to output {"cmd":"await"}. Nothing after await.
 
 Teaching rules (1타 강사 수업 원칙):
@@ -222,10 +223,20 @@ function fixTexEscapes(s) {
   });
 }
 
+// 첫 말의 인사·도입 상투구("안녕하세요~", "자, 오늘은", "좋아요,")를 걷어 낸다. 하윤님 요청: 바로 본론으로.
+const GREET_SENT = /^\s*(?:(?:여러분|학생|친구)\s*[,!~]?\s*)?(?:안녕하세요|안녕|반가워요|반갑습니다|반가워)[^.!?~\n]*[.!?~]*\s*/;
+const LEAD_FILLER = /^\s*(?:(?:자|좋아요|좋습니다|네|넵|그럼|그러면|여러분|자\s*그럼)\s*[,!~.…]+\s*|자\s+(?=그럼|오늘|이번|먼저|이제)|그럼\s+(?=오늘|이번|먼저)|(?:오늘은|오늘|이번 시간에는|이번 시간엔|이번엔)\s+)/;
+function stripOpener(t) {
+  if (typeof t !== 'string') return t;
+  let s = t, prev;
+  for (let i = 0; i < 6 && s !== prev; i++) { prev = s; s = s.replace(GREET_SENT, '').replace(LEAD_FILLER, ''); }
+  return s.trim() ? s.replace(/^\s+/, '') : t;
+}
+
 // 텍스트에서 최상위 JSON 객체를 완성되는 대로 하나씩 꺼낸다.
 // 한 줄 JSON이든, 여러 줄로 펼친 JSON이든, [ ] 배열이든, ``` 로 감쌌든 상관없다.
 function scanner() {
-  let depth = 0, str = false, esc = false, cur = '';
+  let depth = 0, str = false, esc = false, cur = '', firstSpeak = true;
   return function* (text) {
     for (const ch of text) {
       if (depth === 0 && ch !== '{') continue;
@@ -242,6 +253,7 @@ function scanner() {
           // 말 글자의 마크다운 강조(*제곱*, **핵심**)는 채팅에 별표로 보이고 소리로도 읽히므로 별표만 걷어 낸다
           if (c.cmd === 'speak' && typeof c.text === 'string')
             c.text = c.text.replace(/\*\*([^*\n$]+)\*\*/g, '$1').replace(/(^|[^*\w$])\*([^*\n$]+)\*(?![*\w])/g, '$1$2');
+          if (c.cmd === 'speak' && typeof c.text === 'string' && firstSpeak) { firstSpeak = false; c.text = stripOpener(c.text); }
           if (typeof c.cmd === 'string') yield c;
         } catch {}
         cur = '';
@@ -508,7 +520,7 @@ graph_overlays 종류:
    - steps: 처음 나오는 기호나 식의 각 부분에는 선생님이 식 아래에 작게 적듯 뜻을 붙여 주세요(예: \\underbrace{\\Delta x}_{\\text{폭}}, 또는 text에 "Δx = 한 칸 폭"). 당연하지 않은 단계에만 text에 "왜"를 짧게 적고(예: "공통인수 묶기", "양변 ×2"), 뻔한 계산은 한 줄로 묶어 줄 수를 아낍니다.
    - final_answer나 마지막 step에는 답과 함께, 이 방법을 언제 쓰는지 한 줄을 붙이면 좋아요(예: "n등분해서 넓이를 구하라 → 끝점 합의 극한").
    - 학생이 나중에 교재만 다시 펼쳐도 복습이 되도록, 필기만 읽어도 풀이 흐름이 이어지게 씁니다.
-   - spoken_narration: 필기하는 순서대로 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어 3~6문장("자, 여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!"). 딱딱한 교과서투나 기계적 칭찬 금지. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
+   - spoken_narration: 필기하는 순서대로 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어 3~6문장("여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!"). 딱딱한 교과서투나 기계적 칭찬 금지. 인사("안녕하세요")나 "자, 오늘은 ~" 같은 도입 멘트 없이 첫 문장부터 바로 본론. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
 7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 spoken_narration에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, problem_marks·graph_overlays·callouts는 빈 배열 [], final_answer는 ""로 비워 두세요.` + CORE_RULES + about(profile);
 }
 
@@ -551,6 +563,7 @@ function boxOverlap(a, b) {
 }
 async function sanitizeWorkbookResult(raw, mode) {
   const out = { ...(raw || {}) };
+  if (typeof out.spoken_narration === 'string') out.spoken_narration = stripOpener(out.spoken_narration);
   const target = clampBox(out.target_box, 40, 40) || { x: 80, y: 120, w: 340, h: 200 };
   out.target_box = target;
   out.placement = 'margin';
@@ -925,7 +938,18 @@ if (process.argv.includes('--selftest')) {
   const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"');
   const uSnap = getUsageSnapshot();
   const usageOk = Array.isArray(uSnap.models) && uSnap.models.length === 3 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1);
-  const ok = out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
+  const openerCases = [
+    ['자, 오늘은 $y=x^2$ 그래프 아래 넓이를 구해 볼게요.', '$y=x^2$ 그래프 아래 넓이를 구해 볼게요.'],
+    ['안녕하세요~ 여러분! 미분이 왜 기울기일까요?', '미분이 왜 기울기일까요?'],
+    ['좋아요, 이번엔 극한입니다.', '극한입니다.'],
+    ['자 그럼 오늘은 리만 합!', '리만 합!'],
+    ['자연수 n에 대해 생각해 봐요.', '자연수 n에 대해 생각해 봐요.'],
+    ['오늘의 핵심은 넓이예요.', '오늘의 핵심은 넓이예요.'],
+    ['안녕하세요!', '안녕하세요!'],
+  ];
+  const openerOk = openerCases.every(([a, b]) => stripOpener(a) === b);
+  if (!openerOk) console.log('opener fail', openerCases.map(([a]) => stripOpener(a)));
+  const ok = openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
