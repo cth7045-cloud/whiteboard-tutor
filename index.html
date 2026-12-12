@@ -154,8 +154,6 @@
   .intro-tip span { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
   #introOk { grid-column: 1 / -1; justify-self: center; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); background: none; }
   #introOk:hover { color: var(--ink, inherit); background: var(--bubble); }
-  /* 폰: 사용 안내가 떠 있는 동안엔 입력창 아래 예시 버튼을 숨겨 안내 글이 보일 자리를 넓힌다 (안내를 닫으면 다시 보임) */
-  @media (max-width: 640px) { body.fresh:has(#intro:not([hidden])) #chips { display: none; } }
   @media (max-width: 640px) { body.fresh #intro:not([hidden]) { grid-template-columns: 1fr; gap: 8px; margin-top: 16px; } .intro-tip { padding: 10px 12px; } }
   body.fresh #freshMode { display: flex; }
   .fresh-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bubble); border: 1px solid var(--line); gap: 3px; }
@@ -670,7 +668,6 @@
     .tools .icon { width: 32px; }
     #more { padding: 4px 10px; font-size: 12.5px; }
     #msg::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    body.fresh #f { margin-bottom: 10px; }   /* 첫 화면 입력창이 화면 맨 아래 끝에 붙지 않게 */
   }
 
   /* 인쇄·PDF 저장: 칠판(또는 교재 페이지)만. 도구 줄은 빼고 */
@@ -2312,8 +2309,7 @@ async function* drain(t) {
 // parts가 null이면 새 입력 없이 지금 기록으로 다시 요청한다 (다시 시도).
 // 처음 쓰는 학생에게만 사용 안내 3가지를 보여 준다. '알겠어요'를 누르거나 첫 질문을 보내면 다시 안 보인다
 function seenIntro() { try { localStorage.seenIntro = '1'; } catch {} $('#intro')?.setAttribute('hidden', ''); }
-// 주소 끝에 ?intro 를 붙이면 사용 안내를 다시 보여 준다 (폰 화면 확인용)
-try { if (!localStorage.seenIntro || new URLSearchParams(location.search).has('intro')) $('#intro').hidden = false; } catch {}
+try { if (!localStorage.seenIntro) $('#intro').hidden = false; } catch {}
 $('#introOk').onclick = seenIntro;
 
 async function run(parts) {
