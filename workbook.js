@@ -1601,6 +1601,27 @@
       return total ? hits / total : 0;
     }
 
+    // 실제로 써진 필기 줄(.wb-step 등)이 인쇄된 글자 위에 얹혔는지 본다. 상자 전체 비율로 보면 몇 글자 겹침이 묻혀 버린다
+    _flowInkRatio(flowEl) {
+      const st = this.mediaStageEl;
+      if (!flowEl || !st) return 0;
+      const sr = st.getBoundingClientRect();
+      if (!sr.width || !sr.height) return 0;
+      let worst = 0;
+      flowEl.querySelectorAll(".wb-step, .wb-block, .wb-final-ans, .wb-tiki-prompt").forEach((row) => {
+        const r = row.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const box = {
+          x: ((r.left - sr.left) / sr.width) * 1000,
+          y: ((r.top - sr.top) / sr.height) * 1000,
+          w: (r.width / sr.width) * 1000,
+          h: (r.height / sr.height) * 1000,
+        };
+        worst = Math.max(worst, this._boxInkRatio(box, true));
+      });
+      return worst;
+    }
+
     _rectsOverlap(a, b, pad = 2) {
       if (!a || !b) return false;
       return !(a.x + a.w + pad <= b.x || b.x + b.w + pad <= a.x || a.y + a.h + pad <= b.y || b.y + b.h + pad <= a.y);
@@ -2460,8 +2481,26 @@
         const gx = Math.round(geminiBox.x / 10), gy = Math.round(geminiBox.y / 10);
         const gw = Math.round(geminiBox.w / 10), gh = Math.round(geminiBox.h / 10);
         if (rectPurity(gx, gy, gw, gh) >= 0.96) {
-          const exp = expandCleanBox(gx, gy, gw, gh);
-          scored.push({ box: exp, score: scorePocket(exp, -85) });
+          // Gemini가 준 여백이 글자 끝을 살짝 물고 있으면(96%만 깨끗) 그대로 넓히지 말고 글자 쪽 가장자리를 먼저 깎는다
+          let sx = gx, sy = gy, sw2 = gw, sh2 = gh;
+          for (let guard = 0; guard < 200 && sw2 >= 10 && sh2 >= 5; guard++) {
+            const edges = [
+              ["l", rectPurity(sx, sy, 1, sh2)],
+              ["r", rectPurity(sx + sw2 - 1, sy, 1, sh2)],
+              ["t", rectPurity(sx, sy, sw2, 1)],
+              ["b", rectPurity(sx, sy + sh2 - 1, sw2, 1)],
+            ].sort((a, b) => a[1] - b[1]);
+            if (edges[0][1] >= 0.99) break;
+            const e = edges[0][0];
+            if (e === "l") { sx += 1; sw2 -= 1; }
+            else if (e === "r") sw2 -= 1;
+            else if (e === "t") { sy += 1; sh2 -= 1; }
+            else sh2 -= 1;
+          }
+          if (sw2 >= 10 && sh2 >= 5 && rectPurity(sx, sy, sw2, sh2) >= 0.99) {
+            const exp = expandCleanBox(sx, sy, sw2, sh2);
+            scored.push({ box: exp, score: scorePocket(exp, -85) });
+          }
         }
       }
 
@@ -3070,7 +3109,7 @@
           coEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;
           coEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
           coEl.style.width = `${(testBox.w / 10).toFixed(2)}%`;
-          if (this._autoFitFlow(coEl, testBox, stageH, true, null)) {
+          if (this._autoFitFlow(coEl, testBox, stageH, true, null) && this._flowInkRatio(coEl) <= 0.002) {
             // 동그라미에서 화살표를 깨끗하게 이을 수 있는 자리를 먼저 고른다 (제목·문제 글자를 가로지르는 먼 자리는 뒤로)
             const hN = Math.max(36, Math.ceil(((coEl.offsetHeight + 4) / stageH) * 1000));
             const probe = { x: testBox.x, y: testBox.y, w: testBox.w, h: Math.min(testBox.h, hN) };
@@ -3193,7 +3232,7 @@
             flowEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;
             flowEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
             flowEl.style.width = `${(testBox.w / 10).toFixed(2)}%`;
-            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null, minFz);
+            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null, minFz) && this._flowInkRatio(flowEl) <= 0.002;
             if (fits) {
               const usedH = Math.max(40, Math.ceil(((flowEl.offsetHeight + 4) / stageH) * 1000));
               resolvedBox = { x: testBox.x, y: testBox.y, w: testBox.w, h: Math.min(testBox.h, usedH), maxCleanH: testBox.h };
@@ -3206,6 +3245,7 @@
             if (
               flowEl.offsetTop + flowEl.offsetHeight <= stageH - 2 &&
               this._boxInkRatio(actualRect, true) <= 0.025 &&
+              this._flowInkRatio(flowEl) <= 0.002 &&
               (!bestTight || overflow < bestTight.overflow)
             ) {
               bestTight = { box: { ...testBox, h: actualHNorm, maxCleanH: Math.max(testBox.h, actualHNorm) }, overflow };
