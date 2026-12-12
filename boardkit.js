@@ -262,7 +262,11 @@
         }
         if (top.length > 1) g.append(el('path', { class: 'bk-shade bk-fade', d: `M${top.join('L')}L${bot.join('L')}Z`, fill: color(sh.color || 'blue'), 'clip-path': `url(#${cid})` }));
         if (sh.label) {
-          const xm = (a + b) / 2, ym = (f(xm) + h(xm)) / 2;
+          // 이름표는 칠한 영역의 '넓은 속'에: 높이와 양끝까지 거리가 함께 큰 곳
+          let xm = (a + b) / 2, best = -1;
+          for (let i = 1; i < 40; i++) { const x = a + (b - a) * i / 40, ht = Math.abs(f(x) - h(x)), sc = ht / yr * Math.min(x - a, b - x) / (b - a);
+            if (Number.isFinite(sc) && sc > best) { best = sc; xm = x; } }
+          const ym = h(xm) + (f(xm) - h(xm)) * 0.4;
           if (Number.isFinite(ym)) g.append(el('text', { class: 'bk-plabel bk-fade', x: sx(xm), y: sy(ym) + 5, 'text-anchor': 'middle', fill: color(sh.color || 'blue') }, String(sh.label).slice(0, 24)));
         }
       } catch { /* 식이 틀리면 그 칠하기만 건너뛴다 */ }
