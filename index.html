@@ -1613,6 +1613,7 @@ async function remove(id) {
   const l = id === lesson.id ? lesson : await store().get(id);
   if (!l || !confirm(`"${l.title}" 수업을 지울까요? 되돌릴 수 없어요.`)) return;
   if (id === lesson.id) { interrupt(); show(blank()); }
+  navForget(id);
   await store().del(id);
   await store().delBook(id).catch(() => {});
   list();
@@ -1868,8 +1869,10 @@ $('#title').onclick = () => { if (lesson.history.length || lesson.wb) rename($('
 $('#search').oninput = () => list();
 
 async function openLesson(id, forceWb = false) {
+  navPush();
   if (id === lesson.id) {
     if (forceWb) setPaneMode('wb');
+    navSettle();
     return closeNav();
   }
   stop();
@@ -1880,6 +1883,7 @@ async function openLesson(id, forceWb = false) {
 // 수업 하나를 화면에 펼친다. 채팅은 기록(history)에서 다시 만든다.
 function show(l, forceWb = false) {
   const switching = lesson !== l;   // 다른 수업으로 바뀔 때만 교재를 갈아 끼운다 (수정·다시 설명은 같은 수업)
+  if (switching) navPush();         // 뒤로가기로 돌아올 수 있게 지금 화면을 기억
   lesson = l;
   l.marks ??= {};
   l.models ??= {};
@@ -1930,6 +1934,7 @@ function show(l, forceWb = false) {
   refitBoard(0);   // 저장된 칠판을 지금 화면 폭에 맞춰 다시 맞춘다
   closeNav();
   list();
+  if (switching) navSettle();
 }
 
 // ── 채팅 말풍선
@@ -3643,6 +3648,7 @@ async function checkBoardOrWbInk() {
 
 // 사이드바의 "교재 · 문제집" / 도구 줄의 "📚 교재함"은 내 교재함(업로드된 교재 목록)을 연다
 async function openBookShelf() {
+  navPush();
   if (lesson.history.length || wbCtrl?.hasSource()) {
     await save();
     stop();
@@ -3651,6 +3657,7 @@ async function openBookShelf() {
   $('#msg')?.blur();
   openWorkbook();
   renderBookShelf();
+  navSettle();
 }
 $('#openWb').onclick = () => openBookShelf();
 
@@ -3768,7 +3775,7 @@ $('#wbOpenInput').onchange = e => {
   const pdf = fs.find(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
   if (pdf) wbCtrl?.loadPdfFile(pdf); else if (fs.length) wbCtrl?.loadImageFiles(fs);
 };
-$$('.pseg').forEach(b => { b.onclick = () => setPaneMode(b.dataset.pane); });
+$$('.pseg').forEach(b => { b.onclick = () => { navPush(); setPaneMode(b.dataset.pane); navSettle(); }; });
 $('#checkInkBtn').onclick = checkBoardOrWbInk;
 $$('.ptool').forEach(b => { b.onclick = () => applyPenTool(b.dataset.ptool); });
 $$('.psize').forEach(b => {
@@ -4363,7 +4370,97 @@ const narrow = () => matchMedia('(max-width: 900px)').matches;
 const toggleNav = () => document.body.classList.toggle(narrow() ? 'nav-on' : 'nav-off');
 const openNav = () => { document.body.classList.remove('nav-off'); if (narrow()) document.body.classList.add('nav-on'); };
 const closeNav = () => document.body.classList.remove('nav-on');
-const newLesson = () => { stop(); setPaneMode('board'); show(blank()); $('#msg').focus(); };
+const newLesson = () => { navPush(); stop(); setPaneMode('board'); show(blank()); navSettle(); $('#msg').focus(); };
+// ── 폰 뒤로가기 (안드로이드 뒤로 버튼·제스처, 브라우저 ←, 홈 화면 앱 모두)
+// 순서: ① 떠 있는 것(고르기·질문 단추·⋯ 메뉴·설정 같은 창·+/모델 메뉴·사이드바)을 하나 닫고 ② 없으면 이전 화면(수업·교재함·교재)으로
+// ③ 첫 화면에서 더 갈 곳이 없으면 "한 번 더 누르면 닫혀요" 안내 → 그다음 뒤로가기에 앱이 닫힌다.
+// 방법: 뒤로 갈 거리(떠 있는 것 + 이전 화면 수)만큼 브라우저 기록 칸을 미리 쌓아 둔다(사용자가 누르거나 친 직후에만 → 크롬이 무시하지 않게).
+// 뒤로가기로 칸이 하나 줄면(popstate) 한 단계씩 되돌린다. 버튼·바깥 누르기로 닫아서 남은 칸은 다음에 다시 쓴다(칸이 끝없이 늘지 않음).
+// 화면 기록은 '어떤 화면이었나'만 기억하고(수업 id·칠판/교재·교재함·첫 화면), 돌아갈 때는 사이드바로 수업을 여는 것과 같은 길로 연다 → 수업 중이면 멈추고 저장.
+var navStack = [], navReady = false, navRestoring = false, navDepth = Number(history.state?.tutorNav) || 0, navQ = Promise.resolve(), navExitAt = 0;
+const NAV_SPARE = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (pointer: coarse)').matches ? 1 : 0;   // 폰·태블릿: 첫 화면에서 한 번 더 눌러야 닫힘
+function screenNow() {
+  const src = !!wbCtrl?.hasSource();
+  if (paneMode === 'wb' && !src && !wbPending) return { k: 'shelf' };
+  if (!lesson.history.length && !src && !lesson.wb) return { k: 'home' };
+  return { k: 'lesson', id: lesson.id, pane: paneMode };
+}
+const sameScreen = (a, b) => !!a && !!b && a.k === b.k && a.id === b.id && a.pane === b.pane;
+function navPush(s) {
+  if (!navReady || navRestoring) return;
+  s ??= screenNow();
+  if (!sameScreen(navStack.at(-1), s)) navStack.push(s);
+  if (navStack.length > 40) navStack.shift();
+}
+// 이동이 끝난 뒤: 실제로 화면이 안 바뀌었으면 방금 기억한 것을 버린다
+function navSettle() {
+  if (!navReady || navRestoring) return;
+  if (sameScreen(navStack.at(-1), screenNow())) navStack.pop();
+  backRoom();
+}
+function navForget(id) { navStack = id == null ? [] : navStack.filter(s => s.id !== id); }
+const popOpen = el => { try { return !!el?.matches(':popover-open'); } catch { return false; } };
+const openDialogs = () => $$('dialog[open]').filter(d => !(d.id === 'authDlg' && !window.TUTOR_OPEN));   // 로그인이 꼭 필요한 곳의 로그인 창은 닫지 않는다
+const menusOpen = () => $$('.pmenu').some(m => !m.hidden);
+const navOn = () => document.body.classList.contains('nav-on');
+function overlayCount() {
+  return (+!!$('#askLayer')) + (+!!$('#askPop')) + (+popOpen($('#menu'))) + openDialogs().length + (+menusOpen()) + (+navOn());
+}
+function screenDepth() { return navStack.length + ((navStack[0] ?? screenNow()).k === 'home' ? 0 : 1); }
+function backRoom() {
+  if (!navReady || navRestoring) return;
+  const need = overlayCount() + screenDepth() + NAV_SPARE;
+  try { while (navDepth < need) { navDepth++; history.pushState({ ...(history.state || {}), tutorNav: navDepth }, ''); } } catch (e) { console.warn('뒤로가기 준비 실패', e); }
+}
+// 뒤로가기 한 번 = 한 단계. 되돌린 게 있으면 true
+async function navBack() {
+  if ($('#askLayer')) { endAskRegion(); return true; }
+  if ($('#askPop')) { hideAskPop(); return true; }
+  if (popOpen($('#menu'))) { $('#menu').hidePopover(); return true; }
+  const d = openDialogs().at(-1);
+  if (d) { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return true; }
+  if (menusOpen()) { closeMenus(); return true; }
+  if (navOn()) { closeNav(); return true; }
+  const here = screenNow();
+  while (navStack.length && sameScreen(navStack.at(-1), here)) navStack.pop();
+  const to = navStack.pop() ?? (here.k === 'home' ? null : { k: 'home' });
+  if (!to) return false;
+  await navRestore(to);
+  return true;
+}
+async function navRestore(s) {
+  navRestoring = true;
+  try {
+    if (s.k === 'home') { stop(); setPaneMode('board'); show(blank()); }
+    else if (s.k === 'shelf') {
+      if (lesson.history.length || wbCtrl?.hasSource()) { await save(); stop(); show(blank()); }
+      openWorkbook();
+      renderBookShelf();
+    } else {
+      if (s.id !== lesson.id) await openLesson(s.id, s.pane === 'wb');
+      if (s.id !== lesson.id) { stop(); setPaneMode('board'); show(blank()); }   // 그사이 지워진 수업이면 첫 화면으로
+      else if (paneMode !== s.pane && (s.pane !== 'wb' || lesson.wb || wbCtrl?.hasSource())) setPaneMode(s.pane);
+    }
+  } catch (e) { console.warn('이전 화면으로 못 갔어요', e); }
+  finally { navRestoring = false; }
+}
+addEventListener('popstate', e => {
+  const to = Number(e.state?.tutorNav) || 0;
+  navQ = navQ.then(async () => {
+    if (to >= navDepth) { navDepth = to; return; }          // 앞으로 가기: 칸만 맞추고 아무것도 안 바꿈
+    let steps = navDepth - to;
+    navDepth = to;
+    while (steps-- > 0) {
+      if (await navBack()) continue;
+      // 더 돌아갈 곳이 없다: 맨 아래 칸으로 내려가 두고 안내 → 다음 뒤로가기에 앱이 닫힌다
+      if (navDepth > 0) { const n = navDepth; navDepth = 0; history.go(-n); }
+      if (Date.now() - navExitAt > 2500) { navExitAt = Date.now(); showToast('뒤로 버튼을 한 번 더 누르면 앱이 닫혀요', 2200); }
+      break;
+    }
+  }).catch(err => console.warn(err));
+});
+// 누르거나 친 직후(크롬이 기록 칸을 인정하는 때)에 칸을 맞춘다. 창·메뉴가 조금 늦게 뜰 때를 위해 한 번 더.
+['click', 'pointerup', 'keyup', 'change'].forEach(t => document.addEventListener(t, () => { setTimeout(backRoom, 60); setTimeout(backRoom, 700); }, true));
 $('#navBtn').onclick = $('#navClose').onclick = toggleNav;
 $('#navScrim').onclick = closeNav;   // 폰·태블릿: 사이드바 바깥(어두운 곳)을 누르면 닫힘
 $('#new').onclick = newLesson;
@@ -4418,6 +4515,7 @@ if (window.TutorWorkbook) {
     onAutoToolChange: (t) => applyPenTool(t),
     onContextChange: () => { updateComposerHint(); syncInkUi(); },
     onSourceChange: (name) => {           // 새 교재를 열었다: 이름 없는 수업이면 파일 이름을 제목으로
+      if (!lesson.wb && paneMode === 'wb') navPush({ k: 'shelf' });   // 교재함에서 새 교재를 펼쳤다 → 뒤로가기는 교재함으로
       bookDirty = true;
       // 교재함 카드에 첫 질문 대신 교재 이름이 보이게, 파일 이름을 수업 제목으로 고정한다(나중에 첫 질문이 덮어쓰지 않게)
       const bookName = String(name || '').replace(/\.pdf$/i, '').trim();
@@ -4489,6 +4587,7 @@ async function onAccount(user) {
   if (user) await save();                     // 로그인 직전에 하던 수업은 이 기기에 저장 (로그아웃 땐 미리 저장해 둠)
   me = user;
   show(blank());
+  navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
   loadApiVoices();
   $('#dataHint').textContent = me ? '수업은 계정에 저장돼요. 로그인한 어느 기기에서나 이어서 볼 수 있어요.' : '수업은 이 브라우저 안에만 저장돼요. 내보내기로 백업할 수 있어요.';
   if (!me) return window.TUTOR_OPEN || openAuth('로그아웃했어요.');
@@ -4554,6 +4653,8 @@ if (prefs.penWidths) {
 renderPenColors();
 syncPenSizeUi();
 show(blank());
+navReady = true;   // 여기부터 뒤로가기 기록 (처음 빈 화면은 첫 화면)
+backRoom();
 initAuth();
 syncInkUi();
 $('#msg').focus();
