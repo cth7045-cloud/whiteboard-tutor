@@ -287,6 +287,8 @@
     }
 
     // 리만 합 직사각형: 선생님이 곡선 아래에 막대를 하나씩 그려 넣듯 (넓이·정적분 수업)
+    // 더 잘게 나눈 막대를 새로 그리면 예전 막대는 지운다 (선생님이 지우고 다시 그리듯, 겹쳐 쌓지 않게)
+    if ([].concat(c.rects || []).length) svg.querySelectorAll('.bk-rect').forEach(n => n.remove());
     for (const rc of [].concat(c.rects || [])) {
       try {
         const f = parseExpr(rc.f || '0');
@@ -296,10 +298,15 @@
           const xl = a + i * dx, xr = xl + dx, xs = rule === 'left' ? xl : rule === 'mid' ? xl + dx / 2 : xr, hv = f(xs);
           if (!Number.isFinite(hv)) continue;
           const d = `M${sx(xl).toFixed(1)} ${sy(0).toFixed(1)}V${sy(hv).toFixed(1)}H${sx(xr).toFixed(1)}V${sy(0).toFixed(1)}`;
-          g.append(el('path', { class: 'bk-shade bk-fade', d: d + 'Z', fill: col, 'clip-path': `url(#${cid})` }));
-          g.append(el('path', { class: 'bk-draw bk-guide', d, stroke: col, pathLength: 1, 'clip-path': `url(#${cid})` }));
+          g.append(el('path', { class: 'bk-shade bk-fade bk-rect', d: d + 'Z', fill: col, 'clip-path': `url(#${cid})` }));
+          g.append(el('path', { class: 'bk-draw bk-guide bk-rect', d, stroke: col, pathLength: 1, 'clip-path': `url(#${cid})` }));
         }
-        if (rc.label) g.append(el('text', { class: 'bk-plabel bk-fade', x: sx(a + (b - a) * 0.5), y: sy(0) - 6, 'text-anchor': 'middle', fill: col }, prettyLabel(rc.label).slice(0, 24)));
+        if (rc.label) {
+          // 이름표는 가운데 막대 위쪽에 (x축 눈금·막대 속과 겹치지 않게)
+          const mi = Math.floor(n / 2), xm = a + (mi + 0.5) * dx, xsm = rule === 'left' ? a + mi * dx : rule === 'mid' ? xm : a + (mi + 1) * dx, hm = f(xsm);
+          const Y = Number.isFinite(hm) ? Math.max(PAD.t + 12, sy(Math.max(0, hm)) - 8) : sy(0) - 6;
+          g.append(el('text', { class: 'bk-plabel bk-fade bk-rect', x: sx(xm), y: Y, 'text-anchor': 'middle', fill: col }, prettyLabel(rc.label).slice(0, 24)));
+        }
       } catch { /* 식이 틀리면 그 막대만 건너뛴다 */ }
     }
 

@@ -2554,7 +2554,7 @@ function drawRoadmap(c) {
   const rm = $('#roadmap');
   const steps = Array.isArray(c.steps) && c.steps.length
     ? c.steps.map(s => String(s ?? '').trim()).filter(Boolean).slice(0, 6)
-    : [...rm.querySelectorAll('.rm-step')].map(el => el.textContent);
+    : [...rm.querySelectorAll('.rm-step')].map(el => el.dataset.raw ?? el.textContent);
   if (!steps.length) return;
   const active = Math.max(0, Math.min(steps.length, Number(c.active) || 0));   // 단계 수와 같으면 전부 끝(모두 체크)
   rm.replaceChildren();
@@ -2568,6 +2568,8 @@ function drawRoadmap(c) {
     const sp = document.createElement('span');
     sp.className = 'rm-step' + (idx < active ? ' done' : idx === active ? ' active' : '');
     sp.textContent = label;
+    sp.dataset.raw = label;
+    if (/[$\\]/.test(label)) window.renderMathInElement?.(sp, { delimiters: MATH, throwOnError: false });   // "$n \to \infty$"가 날것으로 보이지 않게
     rm.append(sp);
   });
   rm.hidden = false;
