@@ -450,12 +450,20 @@
     return '\\begin{aligned}' + parts[0] + '&=' + parts.slice(1).join('\\\\&=') + '\\end{aligned}';
   }
 
+  // 수식이 실제로 차지하는 폭: 글자 덩어리(.base)들의 오른쪽 끝까지 (줄여 쓴 글씨 크기와 상관없이 지금 보이는 폭)
+  function mathWidth(d, k) {
+    const left = d.getBoundingClientRect().left + d.clientLeft - d.scrollLeft;
+    let right = 0;
+    k.querySelectorAll('.katex-html .base').forEach(b => { right = Math.max(right, b.getBoundingClientRect().right - left); });
+    return Math.ceil(Math.max(right, k.scrollWidth));
+  }
+
   function fitDisplay(d, minScale) {
     const k = d.querySelector(':scope > .katex') || d.querySelector('.katex');
     if (!k) return 1;
     k.style.fontSize = '';
-    const html = k.querySelector('.katex-html');
-    const avail = d.clientWidth, need = Math.max(k.scrollWidth, d.scrollWidth, html ? Math.ceil(html.getBoundingClientRect().width) : 0);   // 여러 줄(aligned)은 안쪽이 넘쳐도 k 폭이 그대로라 칸 전체 폭으로 잰다
+    const avail = d.clientWidth, need = mathWidth(d, k);
+    fitDisplay.last = `${need}/${avail}`;
     if (!(avail > 0 && need > avail + 1)) { d.classList.remove('bk-scroll'); return 1; }
     const s = Math.max(minScale, avail / need * 0.98);
     k.style.fontSize = (s * 100).toFixed(1) + '%';
@@ -480,7 +488,7 @@
       const d = item.querySelector('.katex-display');
       if (d) {
         const ratio = fitDisplay(d, 0.62);
-        const dbg = [`w${d.clientWidth} r${ratio.toFixed(2)}`];
+        const dbg = [`w${d.clientWidth} r${ratio.toFixed(2)} [${fitDisplay.last}]`];
         if (ratio < 0.82) {
           for (const lhsAlone of [false, true]) {
             const multi = splitAtEquals(tex, lhsAlone);
@@ -489,7 +497,7 @@
             item.dataset.split = '1';
             const d2 = item.querySelector('.katex-display');
             const r2 = d2 ? fitDisplay(d2, 0.62) : 1;
-            dbg.push(`${lhsAlone ? 'B' : 'A'}${r2.toFixed(2)} k${d2?.querySelector('.katex')?.scrollWidth} d${d2?.scrollWidth}/${d2?.clientWidth} h${Math.round(d2?.querySelector('.katex-html')?.getBoundingClientRect().width)}`);
+            dbg.push(`${lhsAlone ? 'B' : 'A'}${r2.toFixed(3)} [${fitDisplay.last}] k${d2?.querySelector('.katex')?.scrollWidth} d${d2?.scrollWidth}/${d2?.clientWidth} h${Math.round(d2?.querySelector('.katex-html')?.getBoundingClientRect().width)}`);
             if (r2 >= 0.8) break;    // 거의 안 줄여도 들어가면 이 모양으로
           }
         }
