@@ -61,6 +61,7 @@
   #list .more { visibility: hidden; width: 26px; height: 24px; border-radius: 6px; color: var(--muted); }
   #list li:hover .more, #list li.on .more { visibility: visible; }
   #list .more:hover { background: var(--hover); }
+  @media (hover: none) { #list .more { visibility: visible; opacity: .6; } }
   #list .none { color: var(--muted); font-size: 13px; padding: 8px 10px; }
   .rename { flex: 1; min-width: 0; padding: 2px 6px; border: 1px solid var(--accent); border-radius: 6px; background: var(--surface); outline: 0; }
   #settingsBtn { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-top: 1px solid var(--line); border-radius: 0; font-size: 14px; color: var(--muted); }
@@ -135,7 +136,8 @@
   body.fresh #log { flex: none; margin-top: auto; overflow: visible; padding-bottom: 28px; }
   #hello .mark { font-size: 30px; color: var(--accent); }
   #hello h1 { margin: 0 0 6px; font: 400 34px/1.25 Georgia, "Batang", serif; }
-  #hello p { margin: 0; color: var(--muted); }
+  #hello p { margin: 0 auto; max-width: 34em; color: var(--muted); word-break: keep-all; text-wrap: balance; }
+  #hello h1 { word-break: keep-all; text-wrap: balance; }
   #freshMode { display: none; justify-content: center; margin-top: 14px; }
   body.fresh #freshMode { display: flex; }
   .fresh-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bubble); border: 1px solid var(--line); gap: 3px; }
@@ -260,13 +262,37 @@
   #wbPageCtrl .wb-page-input { color: #fff; border-bottom-color: #ffffff80; }
   body:has(#wbTikiBar:not(.hidden)) #wbPageCtrl { bottom: 64px; }
 
+  /* 칠판·교재 위에 떠 있는 필기 도구줄 (굿노트처럼 메뉴를 열지 않고 바로 바꾼다) */
+  #inkBar { position: absolute; right: 10px; top: 10px; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--surface) 92%, transparent);
+            border: 1px solid var(--line); box-shadow: 0 6px 20px #1f2a4422; backdrop-filter: blur(6px); }
+  body.wb-on:not(.wb-ready) #inkBar { display: none; }
+  #inkBar .ib { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: var(--text); position: relative; }
+  #inkBar .ib .ic { width: 20px; height: 20px; }
+  #inkBar .ib:hover:not(:disabled) { background: var(--hover); }
+  #inkBar .ib.on { background: var(--thumb); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  #inkBar .ib:disabled { opacity: .3; cursor: default; }
+  #inkBar .ib-sep { width: 22px; height: 1px; background: var(--line); margin: 3px 0; }
+  #inkBar .ib-dot { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px #00000030; }
+  #inkBar .ib-min .ic { width: 16px; height: 16px; transition: transform .18s; }
+  #inkBar.min .ib-full { display: none; }
+  #inkBar.min .ib-min .ic { transform: rotate(180deg); }
+  #inkBarColors { position: absolute; right: calc(100% + 8px); top: 0; display: grid; grid-template-columns: repeat(2, 34px); gap: 6px; padding: 8px;
+                  border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px #1f2a4429; }
+  #inkBarColors[hidden] { display: none; }
+  #inkBarColors .pdot { width: 34px; height: 34px; }
+  body.wb-on #inkBar .board-only { display: none; }
+  @media (max-width: 640px) { #inkBar { right: 6px; top: 6px; } #inkBar .ib { width: 38px; height: 38px; } }
+
+  #paneGrip { display: none; }
   #board { flex: 1; overflow: auto; position: relative; min-height: 0; padding: 16px 40px 80px; color: var(--ink);
-           display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; align-items: start; align-content: start;
+           display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 32px; align-items: start; align-content: start;
            background-image: radial-gradient(#e6dfcf 1px, transparent 1px); background-size: 24px 24px; }
   #board[hidden] { display: none; }
   @container (max-width: 640px) { #board { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 60px; } }
   /* 좁은 화면(폰): 본판(main)과 옆판(side)을 쓴 순서대로 한 줄기로 섞는다. 옆판 카드가 맨 아래로 밀려 안 보이던 문제 */
   @container (max-width: 640px) { #board { display: flex; flex-direction: column; align-items: flex-start; } #board > .col { display: contents; } }
+  @media screen { #board { padding-right: 64px; } @container (max-width: 640px) { #board { padding-right: 52px; } } }   /* 오른쪽 도구줄 밑으로 판서가 숨지 않게 */
   .col { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .item { font-family: "Nanum Pen Script", cursive; font-size: clamp(19px, 6.2cqi, 30px); line-height: 1.25; padding: 2px 6px;
           border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 40px; position: relative; z-index: 1;
@@ -571,8 +597,17 @@
     body.wb-on #boardPane { height: 70vh; }          /* 태블릿 세로: 펜으로 풀 교재를 크게 */
     #navBtn { display: inline-grid; }
     #nav, body.nav-off #nav { display: flex; position: fixed; inset: 0 auto 0 0; z-index: 10; transform: translateX(-100%);
-           transition: transform .2s; box-shadow: 0 0 40px #0003; }
-    body.nav-on #nav { transform: none; }
+           transition: transform .22s ease, box-shadow .22s; }
+    body.nav-on #nav { transform: none; box-shadow: 0 0 40px #0003; }
+    #navScrim { display: block; position: fixed; inset: 0; z-index: 9; background: #0000; pointer-events: none; transition: background .22s; }
+    body.nav-on #navScrim { background: #00000040; pointer-events: auto; }
+    /* 칠판과 채팅 사이 손잡이: 끌어서 칠판 높이를 바꾼다 */
+    #paneGrip { display: grid; place-items: center; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 9;
+                width: 88px; height: 16px; cursor: row-resize; touch-action: none; }
+    #paneGrip span { width: 40px; height: 5px; border-radius: 3px; background: #1f2a4440; transition: background .15s, width .15s; }
+    #paneGrip:hover span, #paneGrip.drag span, #paneGrip:focus-visible span { background: var(--accent); width: 52px; }
+    body.ph #boardPane { height: var(--paneH) !important; }
+    body.ph-drag #boardPane { transition: none; user-select: none; }
   }
 
   /* 휴대폰: 칠판·교재를 크게, 입력창은 촘촘하게 */
@@ -587,6 +622,7 @@
 
   /* 인쇄·PDF 저장: 칠판(또는 교재 페이지)만. 도구 줄은 빼고 */
   @media print {
+    #inkBar { display: none !important; }
     html, body { height: auto; overflow: visible; background: #fff; }
     #nav, #chat, #menu, #wbPageCtrl, #wbLauncher, #wbTikiBar, .wb-edge, .wb-swipe-hint { display: none !important; }
     .wb-viewport { overflow: visible; padding: 0; }
@@ -639,10 +675,11 @@
     </div>
     <button id="new" title="새 수업 (Ctrl+Shift+O)"><span class="plus">+</span> 새 수업</button>
     <button id="openWb" title="PDF·사진 문제집을 펴고 작은 여백에 바로 필기"><span class="plus wb-plus">📖</span> 교재 · 문제집</button>
-    <label class="search">🔍<input type="search" id="search" placeholder="수업 검색 (Ctrl+K)" aria-label="수업 검색"></label>
+    <label class="search">🔍<input type="search" id="search" placeholder="수업 검색" title="수업 검색 (Ctrl+K)" aria-label="수업 검색"></label>
     <div id="list"></div>
     <button id="settingsBtn">⚙️ 설정</button>
   </aside>
+  <div id="navScrim" hidden aria-hidden="true"></div>
 
   <main id="chat">
     <header>
@@ -669,7 +706,7 @@
     </div>
     <form id="f">
       <div id="att"></div>
-      <textarea id="msg" rows="1" placeholder="질문하거나 답하기 · 수업 중에도 언제든 끼어들 수 있어요" aria-label="메시지"></textarea>
+      <textarea id="msg" rows="1" placeholder="궁금한 개념이나 문제를 적어 보세요" aria-label="메시지"></textarea>
       <div class="tools">
         <button type="button" class="icon pm-btn" id="plusBtn" title="메뉴 · 첨부 · 칠판/교재 · 필기 도구" aria-label="메뉴" aria-haspopup="menu"><svg class="ic"><use href="#i-plus"/></svg></button>
         <button type="button" class="icon" id="mic" title="말로 묻기" aria-label="말로 묻기"><svg class="ic"><use href="#i-mic"/></svg></button>
@@ -776,6 +813,18 @@
   </main>
 
   <section id="boardPane">
+    <div id="inkBar" role="toolbar" aria-label="필기 도구">
+      <button type="button" class="ib ib-min" id="inkBarMin" title="도구줄 접기·펴기" aria-label="필기 도구줄 접기" aria-expanded="true"><svg class="ic"><use href="#i-down"/></svg></button>
+      <button type="button" class="ib ib-full board-only" data-ibtool="hand" title="보기 (칠판을 스크롤해요)" aria-label="보기 모드"><svg class="ic"><use href="#i-hand"/></svg></button>
+      <button type="button" class="ib ib-full" data-ibtool="fountain" title="펜" aria-label="펜"><svg class="ic"><use href="#i-nib"/></svg></button>
+      <button type="button" class="ib ib-full" data-ibtool="highlighter" title="형광펜" aria-label="형광펜"><svg class="ic"><use href="#i-marker"/></svg></button>
+      <button type="button" class="ib ib-full" data-ibtool="stroke_eraser" title="지우개" aria-label="지우개"><svg class="ic"><use href="#i-eraser"/></svg></button>
+      <button type="button" class="ib ib-full" id="inkBarColor" title="색 바꾸기" aria-label="펜 색 고르기" aria-haspopup="true"><span class="ib-dot" id="inkBarDot"></span></button>
+      <div id="inkBarColors" hidden aria-label="펜 색상"></div>
+      <span class="ib-sep ib-full"></span>
+      <button type="button" class="ib ib-full" id="inkUndo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button type="button" class="ib ib-full" id="inkRedo" title="다시 실행" aria-label="다시 실행" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
+    </div>
     <span id="wbPageCtrl" class="wb-grp wb-only hidden">
       <button type="button" class="pen-act" id="wbPrevPage" title="이전 페이지 (←)" aria-label="이전 페이지"><svg class="ic"><use href="#i-left"/></svg></button>
       <label id="wbPageLabel" class="wb-page-pill" title="숫자를 눌러 원하는 페이지로 바로 이동">
@@ -792,6 +841,7 @@
       <svg id="ann"></svg>
       <canvas id="boardInk" class="idle"></canvas>
     </div>
+    <div id="paneGrip" role="separator" aria-orientation="horizontal" aria-label="칠판 높이 조절 (위아래로 끌기)" title="끌어서 칠판 크기 바꾸기 · 두 번 누르면 원래대로" tabindex="0"><span></span></div>
     <div id="wbPane" hidden>
       <input type="file" id="wbPdfInput" accept=".pdf,application/pdf" hidden />
       <input type="file" id="wbImgInput" accept="image/*" multiple hidden />
@@ -1319,7 +1369,7 @@ async function patch(id, fn) {
   const l = id === lesson.id ? lesson : await store().get(id);
   if (!l) return;
   fn(l);
-  if (l === lesson) $('#title').textContent = l.title;
+  if (l === lesson) $('#title').textContent = showTitle(l);
   if (l.history.length || l.wb) await store().put(l).catch(e => warnSave('저장 실패', e));
   list();
 }
@@ -1510,16 +1560,31 @@ function openAddBookDlg() {
   const dlg = $('#wbAddDlg');
   if (dlg && !dlg.open) dlg.showModal();
 }
+// 수업 제목: 첫 질문 그대로("y=x^3을 … 구해 보고 싶")보다 공책 제목처럼 짧고 읽기 좋게 (학생이 직접 지은 이름은 그대로)
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', n: 'ⁿ', '-': '⁻' };
+function niceTitle(t) {
+  let s = String(t ?? '').replace(/\s*#[\w-]+/g, '').replace(/\$/g, '').replace(/\s+/g, ' ').trim();
+  s = s.replace(/\^\{?(-?[0-9n]+)\}?/g, (m, e) => [...e].map(c => SUP[c] ?? c).join(''));
+  s = s.replace(/\\(sqrt|pi|infty|to|cdot|times)\b/g, (m, w) => ({ sqrt: '√', pi: 'π', infty: '∞', to: '→', cdot: '·', times: '×' })[w]);
+  const raw = s;
+  const NOUN = { 구해: ' 구하기', 풀어: ' 풀기', 그려: ' 그리기', 정리해: ' 정리' };
+  s = s.replace(/\s*(같이|좀|자세히|차근차근)?\s*(구해|풀어|설명해|알려|가르쳐|그려|정리해)\s*(보고\s*싶어요?|주세요|줘요?|줄래요?|주실래요?|볼래요?)\s*[.!?~]*$/, (m, a, v) => NOUN[v] ?? '');
+  s = s.replace(/\s*(을|를)?\s*(구|풀|계산)하는\s*(방법|법)을?\s*(모르겠어요?|알고\s*싶어요?)\s*[.!?~]*$/, (m, j, v) => ({ 구: ' 구하기', 풀: ' 풀기', 계산: ' 계산' })[v]);
+  if (s.replace(/\s/g, '').length < 6) s = raw;
+  if (s.length > 30) { const cut = s.lastIndexOf(' ', 30); s = s.slice(0, cut > 16 ? cut : 30).replace(/[\s,·(]+$/, '') + '…'; }
+  return s || String(t ?? '') || '새 수업';
+}
+const showTitle = l => (l.named ? l.title : niceTitle(l.title)) || '새 수업';
 function lessonItem(l) {
   const li = h('li');
   li.dataset.id = l.id;
-  li.title = l.title;
+  li.title = showTitle(l);
   li.classList.toggle('on', l.id === lesson.id);
   li.onclick = () => openLesson(l.id);
   const more = h('button', 'more', '⋯');
   more.title = '더 보기';
   more.onclick = e => { e.stopPropagation(); openMenu(l, more); };
-  li.append(h('span', 't', l.title), more);
+  li.append(h('span', 't', showTitle(l)), more);
   return li;
 }
 function openMenu(l, btn, titleEl = null) {
@@ -1610,7 +1675,7 @@ function show(l, forceWb = false) {
   });
   $('#log .now')?.classList.remove('now');
   document.body.classList.toggle('fresh', !l.history.length && paneMode !== 'wb');
-  $('#title').textContent = l.title;
+  $('#title').textContent = showTitle(l);
   $('#log').scrollTop = $('#log').scrollHeight;
   if (boardInkEngine) {
     boardInkEngine.pages.clear();
@@ -1914,7 +1979,7 @@ async function run(parts) {
   const hasNewMedia = Array.isArray(parts) && parts.some(p => p.inlineData);
   const hadModel = l.history.some(m => m.role === 'model');
   if (parts) {
-    if (!l.history.length && !l.named) l.title = (parts.find(p => p.text)?.text ?? '').slice(0, 40) || '새 수업';
+    if (!l.history.length && !l.named) l.title = (parts.find(p => p.text)?.text ?? '').slice(0, 80) || '새 수업';
     const i = l.history.at(-1)?.role === 'user' ? l.history.length - 1 : l.history.length;
     l.marks[i] ??= snapshot();
     add('user', parts);
@@ -1925,7 +1990,7 @@ async function run(parts) {
   // 수업이 시작되면 칠판 자리를 넓히려고, 화면이 넉넉하지 않으면 사이드바를 접는다 (Claude의 아티팩트처럼)
   if (document.body.classList.contains('fresh') && innerWidth < 1400) document.body.classList.add('nav-off');
   document.body.classList.remove('fresh');
-  $('#title').textContent = l.title;
+  $('#title').textContent = showTitle(l);
   startPlan(l); save();
   const my = gen;
   $('#practiceBtn').hidden = true;
@@ -2627,7 +2692,7 @@ async function draw(c) {
     const toneCap = { key: 2, summary: 1 }[c.tone];
     if (toneCap && document.querySelectorAll(`#board .item.tone-${c.tone}:not(.tone-plain)`).length >= toneCap) el.classList.add('tone-plain');
     el.innerHTML = clean(fixDollars(c.html ?? ''));
-    window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수는 손글씨처럼 크게
+    window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => (/\\(sum|int|lim|prod|oint|bigcup|bigcap)\b/.test(t) ? '\\displaystyle ' : '') + BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수·시그마·적분은 손글씨처럼 크게 (글 사이 식도 칠판에선 작게 쓰지 않는다)
   } else if (c.cmd === 'latex') {
     if (window.katex) katex.render(c.tex ?? '', el, { displayMode: true, throwOnError: false });
     else el.textContent = c.tex ?? '';
@@ -2895,17 +2960,20 @@ function getActiveInkEngine() {
   return paneMode === 'wb' ? wbCtrl?.inkEngine : boardInkEngine;
 }
 function renderPenColors() {
-  const wrap = $('#penColors');
-  if (!wrap || !window.StudyInk) return;
+  if (!window.StudyInk) return;
   const list = activeTool === 'highlighter' ? window.StudyInk.HIGHLIGHTER_COLORS : window.StudyInk.PEN_COLORS;
   const curHex = getActiveInkEngine()?.getActiveColor?.() || list[0].hex;
-  wrap.replaceChildren(...list.map(c => {
+  const dot = $('#inkBarDot');
+  if (dot) { dot.style.background = curHex; dot.style.opacity = activeTool === 'highlighter' ? '.65' : '1'; }
+  for (const wrap of [$('#penColors'), $('#inkBarColors')]) if (wrap) wrap.replaceChildren(...list.map(c => {
     const b = h('button', 'pdot' + (c.hex.toLowerCase() === curHex.toLowerCase() ? ' on' : ''));
     b.type = 'button'; b.title = c.label; b.style.background = c.hex;
     b.onclick = () => {
       boardInkEngine?.setColor(c.hex); wbCtrl?.inkEngine?.setColor(c.hex);
+      if (activeTool === 'stroke_eraser' || activeTool === 'area_eraser') applyPenTool('fountain');   // 지우개일 때 색을 고르면 펜으로
       renderPenColors();
       syncPenSizeUi();
+      if (wrap.id === 'inkBarColors') wrap.hidden = true;
     };
     return b;
   }));
@@ -2968,6 +3036,11 @@ function syncInkUi() {
   if ($('#penRedo')) $('#penRedo').disabled = !eng?.canRedo();
   document.body.classList.toggle('wb-ready', !!wbCtrl?.hasSource());
   $('#boardInk')?.classList.toggle('idle', paneMode !== 'board' || !penBarOpen);
+  if ($('#inkUndo')) $('#inkUndo').disabled = !eng?.canUndo();
+  if ($('#inkRedo')) $('#inkRedo').disabled = !eng?.canRedo();
+  const viewing = paneMode === 'board' && !penBarOpen;
+  const barTool = activeTool === 'pen' ? 'fountain' : activeTool === 'area_eraser' ? 'stroke_eraser' : activeTool;
+  $$('#inkBar [data-ibtool]').forEach(b => { const on = b.dataset.ibtool === 'hand' ? viewing : !viewing && b.dataset.ibtool === barTool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
 function applyPenTool(tool) {
   const prev = activeTool;
@@ -2996,7 +3069,41 @@ function setPaneMode(mode) {
   }
   updateComposerHint();
   syncInkUi();
+  applyPaneH();
 }
+// 폰·태블릿: 칠판 높이를 끌어서 바꾼 값 (칠판·교재 따로 기억, 화면 높이에 대한 비율)
+function applyPaneH() {
+  const f = prefs.paneH?.[paneMode];
+  document.body.classList.toggle('ph', !!f);
+  if (f) document.body.style.setProperty('--paneH', `${Math.round(f * innerHeight)}px`);
+}
+(() => {
+  const g = $('#paneGrip');
+  if (!g) return;
+  const setF = (f, persist) => {
+    f = Math.max(0.28, Math.min(0.8, f));
+    document.body.classList.add('ph');
+    document.body.style.setProperty('--paneH', `${Math.round(f * innerHeight)}px`);
+    if (persist) setPref('paneH', { ...(prefs.paneH || {}), [paneMode]: +f.toFixed(3) });
+  };
+  let top = 0, cur = 0;
+  g.addEventListener('pointerdown', e => {
+    e.preventDefault(); g.setPointerCapture(e.pointerId);
+    top = $('#boardPane').getBoundingClientRect().top; g.classList.add('drag'); document.body.classList.add('ph-drag');
+  });
+  g.addEventListener('pointermove', e => { if (!g.classList.contains('drag')) return; cur = (e.clientY - top) / innerHeight; setF(cur, false); });
+  const end = () => { if (!g.classList.contains('drag')) return; g.classList.remove('drag'); document.body.classList.remove('ph-drag'); if (cur) setF(cur, true); cur = 0; };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('dblclick', () => { setPref('paneH', { ...(prefs.paneH || {}), [paneMode]: 0 }); applyPaneH(); });
+  g.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const now = $('#boardPane').getBoundingClientRect().height / innerHeight;
+    setF(now + (e.key === 'ArrowDown' ? 0.05 : -0.05), true);
+  });
+  addEventListener('resize', applyPaneH);
+  applyPaneH();
+})();
 // 저장된 수업의 교재(파일·페이지·내 필기·AI 필기)를 다시 펼친다
 async function restoreWb() {
   const l = wbPending;
@@ -3037,14 +3144,14 @@ function updateComposerHint() {
   if (paneMode === 'wb' && wbCtrl?.hasSource()) {
     const m = wbCtrl.studyMode;
     $('#msg').placeholder = m === 'review'
-      ? '방금 펜으로 쓴 풀이에 대해 궁금한 점을 물어보세요 (또는 상단 ✅ 내 풀이 첨삭 클릭)'
+      ? '내 풀이에서 궁금한 점을 물어보세요'
       : m === 'tiki'
-        ? "티키타카 중 · 선생님 질문에 답하거나 '힌트 줘!'라고 적어보세요"
-        : '교재 문제에서 모르는 부분을 물어보세요 (작은 여백에 바로 필기해 드려요)';
+        ? '선생님 질문에 답해 보세요 · 막히면 "힌트"'
+        : '교재에서 모르는 부분을 물어보세요';
   } else if (prefs.teachMode === 'tutor') {
-    $('#msg').placeholder = '1:1 과외 중 · 질문하거나 선생님 물음에 답해 보세요 ("힌트 줘", "모르겠어"도 좋아요)';
+    $('#msg').placeholder = '답하거나 질문해 보세요 · 막히면 "힌트"';
   } else {
-    $('#msg').placeholder = '강의형 · 궁금한 개념이나 문제를 적으면 처음부터 끝까지 쭉 설명해 줘요 (중간에 끼어들 수도 있어요)';
+    $('#msg').placeholder = '궁금한 개념이나 문제를 적어 보세요';
   }
 }
 function openWorkbook() {
@@ -3062,8 +3169,8 @@ async function askWorkbook(q) {
   if (paneMode !== 'wb') setPaneMode('wb');
   const l = lesson;
   const userText = (q || '').trim() || (wbCtrl.studyMode === 'review' ? '내가 펜으로 푼 풀이를 첨삭해 주세요.' : wbCtrl.studyMode === 'tiki' ? '첫 단계부터 같이 풀어보자!' : '이 문제 풀이 과정을 여백에 설명해 주세요.');
-  if (!l.history.length && !l.named) l.title = userText.slice(0, 40) || '교재 풀이';
-  $('#title').textContent = l.title;
+  if (!l.history.length && !l.named) l.title = userText.slice(0, 80) || '교재 풀이';
+  $('#title').textContent = showTitle(l);
   if (l.history.at(-1)?.role === 'user') {
     // 앞선 교재 질문이 오류로 답 없이 끝난 뒤 새 질문을 보낸 경우, 두 질문이 합쳐지지 않게 기록을 구분한다
     add('model', [{ text: JSON.stringify({ cmd: 'speak', text: '(응답 실패)' }) }]);
@@ -3174,8 +3281,23 @@ $('#penSizePlus')?.addEventListener('click', () => {
   const cur = getActiveInkEngine()?.getWidth?.(activeTool) ?? spec.def;
   applyPenWidth(cur + spec.nudge, true);
 });
-$('#penUndo').onclick = () => { getActiveInkEngine()?.undo(); syncInkUi(); };
-$('#penRedo').onclick = () => { getActiveInkEngine()?.redo(); syncInkUi(); };
+$('#penUndo').onclick = $('#inkUndo').onclick = () => { getActiveInkEngine()?.undo(); syncInkUi(); };
+$$('#inkBar [data-ibtool]').forEach(b => b.onclick = () => {
+  $('#inkBarColors').hidden = true;
+  const t = b.dataset.ibtool;
+  if (t === 'hand') { penBarOpen = false; syncInkUi(); return; }
+  // 펜 단추는 만년필·볼펜 중 고른 쪽을, 지우개 단추는 고른 지우개를 그대로 쓴다
+  applyPenTool(t === 'fountain' && activeTool === 'pen' ? 'pen' : t === 'stroke_eraser' && activeTool === 'area_eraser' ? 'area_eraser' : t);
+});
+$('#inkBarColor').onclick = e => { e.stopPropagation(); renderPenColors(); $('#inkBarColors').hidden = !$('#inkBarColors').hidden; };
+document.addEventListener('pointerdown', e => { if (!e.target.closest?.('#inkBarColors, #inkBarColor')) $('#inkBarColors').hidden = true; });
+$('#inkBarMin').onclick = () => {
+  const min = !$('#inkBar').classList.contains('min');
+  $('#inkBar').classList.toggle('min', min); $('#inkBarColors').hidden = true;
+  $('#inkBarMin').setAttribute('aria-expanded', !min); setPref('inkBarMin', min);
+};
+if (prefs.inkBarMin) { $('#inkBar').classList.add('min'); $('#inkBarMin').setAttribute('aria-expanded', 'false'); }
+$('#penRedo').onclick = $('#inkRedo').onclick = () => { getActiveInkEngine()?.redo(); syncInkUi(); };
 $('#penClear').onclick = () => { getActiveInkEngine()?.clearPage(true); syncInkUi(); };
 $('#board').addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen' && !penBarOpen && paneMode === 'board') { penBarOpen = true; syncInkUi(); }
@@ -3406,11 +3528,17 @@ const openNav = () => { document.body.classList.remove('nav-off'); if (narrow())
 const closeNav = () => document.body.classList.remove('nav-on');
 const newLesson = () => { stop(); setPaneMode('board'); show(blank()); $('#msg').focus(); };
 $('#navBtn').onclick = $('#navClose').onclick = toggleNav;
+$('#navScrim').onclick = closeNav;   // 폰·태블릿: 사이드바 바깥(어두운 곳)을 누르면 닫힘
 $('#new').onclick = newLesson;
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
   if (mod && !e.shiftKey && k === 'k') { e.preventDefault(); openNav(); $('#search').focus(); }
   else if (mod && e.shiftKey && k === 'o') { e.preventDefault(); newLesson(); }
+  else if (mod && (k === 'z' || k === 'y') && !e.target.closest?.('input, textarea, [contenteditable]')) {   // 필기 되돌리기·다시 실행
+    const eng = getActiveInkEngine(), redo = k === 'y' || e.shiftKey;
+    if (eng && (redo ? eng.canRedo() : eng.canUndo())) { e.preventDefault(); redo ? eng.redo() : eng.undo(); syncInkUi(); }
+  }
+  else if (e.key === 'Escape' && document.body.classList.contains('nav-on')) closeNav();
   else if (e.key === 'Escape' && busy && !$('#settings').open) stop();
 });
 
