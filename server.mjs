@@ -163,9 +163,18 @@ const MODE_PROMPTS = {
 - When the whole topic/problem is finally completed together, briefly summarize, praise their work, ask what to try next, and end with {"cmd":"await"}.`,
 };
 
+// 복습 노트 스위치: 사용자가 2026-12-12에 "일단 빼자"고 해서 꺼 둠. 다시 켜려면 true로 (index.html의 REVIEW_NOTES도 같이)
+const REVIEW_NOTES = false;
+// 꺼져 있으면 모델에게 조용한 기록 명령({"cmd":"result"})을 아예 알려 주지 않는다
+function withoutReview(s) {
+  if (REVIEW_NOTES) return s;
+  return s.split('\n').filter(l => !l.startsWith('{"cmd":"result"')).join('\n')
+    .replace('first output the silent {\\"cmd\\":\\"result\\"} record, then: ', '')
+    .replace('first output the silent {"cmd":"result"} record, then: ', '');
+}
 function buildTurnSystem(mode, profile, plan, noPlanYet = false) {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
-  return SYSTEM + CORE_RULES + MODE_PROMPTS[m] + about(profile)
+  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m]) + about(profile)
     + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
@@ -893,6 +902,8 @@ if (process.argv.includes('--selftest')) {
   const c = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: FALLBACKS.at(-1) });
   await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'no-such-model' });
   const preferOk = c.model === FALLBACKS.at(-1) && used.join() === [FALLBACKS.at(-1), FALLBACKS[0]].join();
+  const reviewOk = REVIEW_NOTES || !/cmd\\?"?:\\?"result/.test(buildTurnSystem('lecture', '', '') + buildTurnSystem('tutor', '', ''));
+  if (!reviewOk) console.log('review prompt not stripped');
   const modeOk = buildTurnSystem('lecture', '', '').includes('TEACHING MODE: LECTURE')
     && buildTurnSystem('tutor', '', '').includes('TEACHING MODE: 1:1 TUTORING')
     && buildTurnSystem('', '', '').includes('TEACHING MODE: 1:1 TUTORING')
@@ -966,7 +977,7 @@ if (process.argv.includes('--selftest')) {
   const rowsOk = fixRowBreaks('$\\begin{aligned}(x-1)(x-3) &< 0 \\ 1 < x &< 3\\end{aligned}$') === '$\\begin{aligned}(x-1)(x-3) &< 0 \\\\ 1 < x &< 3\\end{aligned}$'
     && fixRowBreaks('$\\begin{aligned}a &= b \\ c\\end{aligned}$') === '$\\begin{aligned}a &= b \\ c\\end{aligned}$';
   if (!rowsOk) console.log('rows fail');
-  const ok = rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
+  const ok = reviewOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }

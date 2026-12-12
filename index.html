@@ -1169,6 +1169,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const h = (tag, cls = '', text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CONTINUE = '(계속 설명해 주세요)';
+const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자 요청으로 꺼 둠). 다시 켜려면 true로, server.mjs의 REVIEW_NOTES도 같이
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-3.8-flash': '3.8 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
@@ -3431,7 +3432,7 @@ $('#openWb').onclick = () => openBookShelf();
 // ── 복습 노트: 확인 문제 결과와 ★ 정리 카드를 수업에 남겨 두고, 틀린 부분·복습할 수업·공부 기록을 모아 보여 준다
 function reviewOf(l) { return (l.review ??= { keys: [], results: [] }); }
 function recordResult(c) {
-  if (replayState) return;                        // 다시 재생할 때는 기록하지 않는다
+  if (!REVIEW_NOTES || replayState) return;                        // 다시 재생할 때는 기록하지 않는다
   const r = reviewOf(lesson);
   const topic = String(c.topic ?? '').replace(/[<>$\\]/g, '').trim().slice(0, 40) || niceTitle(lesson.title || '').slice(0, 40) || '확인 문제';
   if (c.ok) r.results.forEach(x => { if (!x.ok && x.topic === topic) x.fixed = true; });   // 같은 부분을 다시 맞히면 오답에서 빠진다
@@ -3440,7 +3441,7 @@ function recordResult(c) {
   showToast(c.ok ? '맞혔어요. 복습 노트에 기록했어요.' : "복습 노트의 '다시 풀어 볼 문제'에 담아 둘게요.", 3200);
 }
 function noteKey(html) {
-  if (replayState || !html) return;
+  if (!REVIEW_NOTES || replayState || !html) return;
   const r = reviewOf(lesson), src = String(html).slice(0, 1500);
   if (!r.keys.includes(src)) r.keys.push(src);
   if (r.keys.length > 3) r.keys.splice(0, r.keys.length - 3);
@@ -3524,7 +3525,8 @@ async function openReview() {
     $('#rvDue').append(it);
   }
 }
-$('#openReview').onclick = () => openReview();
+if (REVIEW_NOTES) $('#openReview').onclick = () => openReview();
+else $('#openReview').remove();   // 꺼져 있으면 사이드바에서 버튼을 뺀다
 $('#wbShelfBtn')?.addEventListener('click', () => openBookShelf());
 $('#wbAddBtn')?.addEventListener('click', openAddBookDlg);
 $('#wbAddEmptyBtn')?.addEventListener('click', openAddBookDlg);
