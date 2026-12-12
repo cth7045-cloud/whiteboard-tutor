@@ -197,7 +197,7 @@ function solveStyle(s) { return s === 'both' || s === 'fast' ? s : 'standard'; }
 const STYLE_NAME = { standard: '정석', both: '정석+실전', fast: '실전' };
 const SHORTCUT_GUARD = `
 EXAM SHORTCUTS (실전개념 · 시험장 스킬 · 발상) - the student wants you to hold nothing back here, but every idea must be correct:
-- Be generous and creative. Show the best exam-room ideas a top lecturer would show, and when a problem has more than one good idea, show several (label them "⚡ 실전 풀이 1", "⚡ 실전 풀이 2", ...; usually 1-3, the strongest first). Two kinds count:
+- Be generous and creative. Show the best exam-room ideas a top lecturer would show, and when a problem has more than one good idea, show several (label them "⚡ 실전 풀이 1", "⚡ 실전 풀이 2", ...). Aim for 2-3 different ideas whenever the problem allows: a formula AND a different way of seeing it (a picture, a translation or symmetry, the discriminant form, a ratio, a special value). Strongest first. Show only one when nothing else is genuinely good. Two kinds count:
   (a) well-known provable formulas and techniques, for example: 이차함수와 직선(또는 두 이차함수) 사이 넓이 = |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 = |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분(부분적분 반복), 테일러 전개로 극한 한 번에, 그래프 개형으로 근의 개수 세기, 물리의 에너지 보존·단위(차원) 확인, 화학의 양적 관계 비례식;
   (b) original insights that are not textbook formulas: see it in one picture (넓이·길이·기울기를 그림으로 바로 읽기), symmetry or translation (그래프를 옮겨 계산을 줄이기), ratios and similar figures, plugging in special values or extreme cases (특수값·극단값 대입), working backward from the answer choices or from the goal (역발상), counting the complement (여사건), replacing a messy expression with a substitution, reading the problem as a known shape. Give each original idea a short honest name in Korean (e.g. "그림으로 한 번에", "대칭 이동 발상", "특수값 대입"); never pretend it is a famous named theorem.
 - Accuracy stays strict. First solve the problem the standard way in your own reasoning. Keep an idea only if (1) every condition it needs really holds in THIS problem and (2) it gives exactly the same answer as your standard solution. Drop any idea whose answer differs or whose exact formula or conditions you are unsure of. Never invent a formula or attach a false name. A special-value or answer-choice trick is allowed only where it is logically valid for this problem (e.g. the answer is a constant, or the choices can be told apart); say that limit in 적용 조건.
@@ -238,7 +238,7 @@ function planStylePrompt(style) {
   const s = solveStyle(style);
   if (s === 'standard') return '';
   return `\n\nEXAM SHORTCUT (the student wants ${s === 'fast' ? '실전 위주: the exam-room method first, then a short standard check' : '정석 + 실전: the standard solution, then the exam-room shortcut'}): add this section after CHECK.
-SHORTCUT: list every good exam-room idea, strongest first (1-3; well-known formulas and original insights such as a picture, symmetry, ratio, special value, working backward). For each: a short honest name, the cue in the problem, its exact 적용 조건 (when it works and when it does not), one line on why it works, the fast computation, and its answer.
+SHORTCUT: list every good exam-room idea, strongest first (aim for 2-3 different ideas when the problem allows; well-known formulas and original insights such as a picture, symmetry, ratio, special value, working backward). For each: a short honest name, the cue in the problem, its exact 적용 조건 (when it works and when it does not), one line on why it works, the fast computation, and its answer.
 SHORTCUT CHECK: confirm each idea's answer equals SOLUTION's answer; drop any that does not or whose formula or conditions you are not sure of. If none survives, write "SHORTCUT: NONE (정석이 가장 빠름)". Never invent a formula or a false name.`;
 }
 function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard') {
@@ -639,7 +639,7 @@ function focusPrompt(focus, hasCrop) {
 function workbookStyleRules(modeKey, style) {
   const s = solveStyle(style);
   const guard = `
-   - 실전 풀이는 아끼지 말고 마음껏 보여 줍니다. 좋은 발상이 여러 개면 여러 개(보통 1~3개, 가장 강한 것부터) 씁니다. 두 종류 모두 좋습니다: (가) 강사들이 실제로 가르치는 증명 가능한 공식·기법(예: 이차함수와 직선 사이 넓이 |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분, 테일러 전개로 극한, 그래프로 근의 개수, 에너지 보존·단위 확인, 화학 양적 관계 비례식), (나) 교과서에 없는 독창적인 발상(그림으로 한 번에 읽기, 대칭·평행 이동, 비율·닮음, 특수값·극단값 대입, 선택지나 목표에서 거꾸로 보기, 여사건, 치환). 독창적인 발상에는 "그림으로 한 번에", "대칭 이동 발상"처럼 솔직한 짧은 이름을 붙이고, 유명한 정리인 척하지 않습니다.
+   - 실전 풀이는 아끼지 말고 마음껏 보여 줍니다. 문제가 허락하면 서로 다른 발상 2~3개(공식 하나 + 그림·평행 이동·대칭·판별식·비율·특수값 같은 다른 관점)를 가장 강한 것부터 씁니다. 정말 하나뿐일 때만 하나. 두 종류 모두 좋습니다: (가) 강사들이 실제로 가르치는 증명 가능한 공식·기법(예: 이차함수와 직선 사이 넓이 |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분, 테일러 전개로 극한, 그래프로 근의 개수, 에너지 보존·단위 확인, 화학 양적 관계 비례식), (나) 교과서에 없는 독창적인 발상(그림으로 한 번에 읽기, 대칭·평행 이동, 비율·닮음, 특수값·극단값 대입, 선택지나 목표에서 거꾸로 보기, 여사건, 치환). 독창적인 발상에는 "그림으로 한 번에", "대칭 이동 발상"처럼 솔직한 짧은 이름을 붙이고, 유명한 정리인 척하지 않습니다.
    - 정확도는 그대로 엄격하게: 먼저 정석으로 끝까지 풀고, 발상마다 조건이 이 문제에서 정말 성립하고 그 답이 정석 답과 똑같을 때만 씁니다. 다르거나 공식·조건이 확실하지 않으면 빼세요. 공식이나 이름을 지어내지 않습니다. 특수값·선택지 대입은 이 문제에서 논리적으로 맞을 때만 쓰고 그 한계를 조건에 적습니다. 정말 쓸 만한 발상이 하나도 없을 때만 "이 문제는 정석이 가장 빨라요" 한 줄만 씁니다.
    - 발상마다 적용 조건(언제 되고 언제 안 되는지)과 왜 되는지 한 줄을 꼭 붙여, 외우기만 하는 요령이 되지 않게 합니다.
    - solution 맨 끝에 발상마다 "실전 n: (이름) / 조건: ... / 빠른 계산: ... / 정석 답과 같음 ✓" 줄을 붙입니다(하나도 없으면 "실전: 정석이 가장 빠름").`;
