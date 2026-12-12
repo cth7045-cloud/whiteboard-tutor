@@ -315,14 +315,22 @@
                     box-shadow: 0 1px 6px rgba(37, 99, 235, .15); }
   :root[data-theme=dark] .rm-step.active { color: #93c5fd; background: rgba(37, 99, 235, .2); border-color: #3b82f6; }
   .rm-arrow { color: var(--muted); opacity: .45; font-size: 12px; user-select: none; }
-  .item.tone-cond { border-left: 3.5px solid #2563eb; background: rgba(37, 99, 235, .06); border-radius: 0 10px 10px 0; padding: 6px 12px; }
-  .item.tone-key { background: rgba(250, 204, 21, .2); border-radius: 10px; padding: 6px 12px; }
-  .item.tone-trap { border: 1.8px dashed #dc2626; background: rgba(220, 38, 38, .06); border-radius: 12px; padding: 8px 12px; color: #b91c1c; }
-  .item.tone-summary { border: 2px solid #d97706; background: rgba(245, 158, 11, .09); border-radius: 12px; padding: 8px 14px; }
-  :root[data-theme=dark] .item.tone-cond { background: rgba(59, 130, 246, .14); border-left-color: #60a5fa; }
-  :root[data-theme=dark] .item.tone-key { background: rgba(250, 204, 21, .16); }
-  :root[data-theme=dark] .item.tone-trap { background: rgba(239, 68, 68, .13); border-color: #f87171; color: #fca5a5; }
-  :root[data-theme=dark] .item.tone-summary { background: rgba(245, 158, 11, .14); border-color: #fbbf24; }
+  /* 색 분필: 사람 선생님은 상자를 거의 안 친다. 조건은 파란 분필, 핵심은 주황 분필+손 밑줄, 함정은 빨간 분필.
+     상자는 ★ 한 줄 정리(손으로 그린 테두리)와 최종 답(\boxed)에만 쓴다 */
+  .item.tone-cond { color: #1f4fd1; }
+  .item.tone-key { color: #c2410c; }
+  .item.tone-key::after { content: ""; display: block; height: 9px; margin: 1px -2px 0; opacity: .85;
+                          background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 9' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5 C40 3 80 7 120 4.5 S175 6 198 3.8' fill='none' stroke='%23f59e0b' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%; }
+  .item.tone-trap { color: #b91c1c; }
+  .item.tone-summary { padding: 10px 16px;
+                       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M5 6 C80 3 200 7 296 4 C298 35 295 70 297 95 C200 98 90 94 4 97 C2 65 6 30 3 8' fill='none' stroke='%23d97706' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%; }
+  .item.tone-plain::after { display: none; }
+  .item.tone-summary.tone-plain { background: none; padding: 2px 6px; color: #b45309; }
+  :root[data-theme=dark] .item.tone-cond { color: #93c5fd; }
+  :root[data-theme=dark] .item.tone-key { color: #fdba74; }
+  :root[data-theme=dark] .item.tone-trap { color: #fca5a5; }
+  /* 칠판을 반으로 나누는 분필 선 (옆판에 뭔가 있을 때만). 색 카드 대신 선 하나로 구역을 나눈다 */
+  @container (min-width: 641px) { #side:not(:empty) { border-left: 2px solid color-mix(in srgb, var(--ink) 13%, transparent); padding-left: 18px; margin-left: -18px; align-self: stretch; } }
   .laser-wrap { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 30; transform: translate(-50%, -50%); }
   .laser-dot { width: 14px; height: 14px; border-radius: 50%; background: #ef4444;
                box-shadow: 0 0 0 4px rgba(239, 68, 68, .28), 0 0 14px rgba(239, 68, 68, .85);
@@ -1741,6 +1749,11 @@ function status(text, err = false) {
 const setModel = m => { if (m) tutorBox().querySelector('.model').textContent = MODELS[m] ?? m; };
 // 오류 안내 + 다시 시도. 학생 말이 이미 기록에 있으면 그대로 다시 보내고(중복 없이), 아니면 이어서 설명을 청한다.
 function fail(msg) {
+  // 서버가 다시 켜지는 동안(배포·잠깐 끊김) 오는 HTML 오류 페이지는 학생이 읽을 수 없으니 쉬운 말로 바꾼다
+  if (/<!doctype|<html/i.test(msg)) {
+    const code = msg.match(/<title>\s*(\d{3})/i)?.[1];
+    msg = `선생님 서버가 잠깐 다시 켜지는 중이에요${code ? ` (${code})` : ''}. 30초쯤 뒤에 '다시 시도'를 눌러 주세요.`;
+  }
   status('⚠️ ' + msg.slice(0, 300), true);
   const b = h('button', 'retry', '다시 시도');
   b.onclick = () => run(lesson.history.at(-1)?.role === 'user' ? null : [{ text: CONTINUE }]);
@@ -2568,6 +2581,9 @@ async function draw(c) {
   el.id = 'b-' + c.id;
   if (c.cmd === 'write') {
     if (['cond', 'key', 'trap', 'summary'].includes(c.tone)) el.classList.add('tone-' + c.tone);
+    // 강조 남발 막기: 한 칠판에 핵심(밑줄) 2개, 정리 상자 1개까지. 넘치면 색만 남기고 밑줄·상자는 뺀다
+    const toneCap = { key: 2, summary: 1 }[c.tone];
+    if (toneCap && document.querySelectorAll(`#board .item.tone-${c.tone}:not(.tone-plain)`).length >= toneCap) el.classList.add('tone-plain');
     el.innerHTML = clean(c.html ?? '');
     window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수는 손글씨처럼 크게
   } else if (c.cmd === 'latex') {
