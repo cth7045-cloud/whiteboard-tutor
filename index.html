@@ -278,7 +278,7 @@
   /* 정확한 함수 그래프(graph) — 좌표는 AI가 아니라 화면이 직접 계산한다 */
   .item.bk-graph-item { align-self: stretch; }
   .bk-graph { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }
-  .bk-graph path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .bk-graph path:not(.bk-shade) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .bk-axes path { stroke: currentColor; stroke-width: 1.6; }
   .bk-tickmark { stroke: currentColor; stroke-width: 1.2; }
   .bk-curve { stroke-width: 2.8; }

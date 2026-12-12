@@ -394,7 +394,7 @@
         if (p.closest('.bk-axes')) fades.filter(n => n.closest('.bk-axes') || n.closest('.bk-ticks')).forEach(n => run(n, [{ opacity: 0 }, { opacity: 1 }], 350));
       }
       for (const n of pops) await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260);
-      for (const n of fades) if (getComputedStyle(n).opacity === '0') await run(n, [{ opacity: 0 }, { opacity: 1 }], 320);
+      for (const n of fades) if (getComputedStyle(n).opacity === '0') await run(n, [{ opacity: 0 }, { opacity: n.classList.contains('bk-shade') ? .18 : 1 }], n.classList.contains('bk-shade') ? 600 : 320);   // 칠하기는 연하게 스며들듯
     } finally {
       // 끝나면(또는 멈추면) 애니메이션 흔적을 지워 저장되는 그림이 깨끗하게
       draws.forEach(p => { p.getAnimations().forEach(a => a.cancel()); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.style.opacity = ''; });
