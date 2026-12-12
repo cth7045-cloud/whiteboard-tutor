@@ -154,6 +154,8 @@
   .intro-tip span { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
   #introOk { grid-column: 1 / -1; justify-self: center; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); background: none; }
   #introOk:hover { color: var(--ink, inherit); background: var(--bubble); }
+  /* 폰: 사용 안내가 떠 있는 동안엔 입력창 아래 예시 버튼을 숨겨 안내 글이 보일 자리를 넓힌다 (안내를 닫으면 다시 보임) */
+  @media (max-width: 640px) { body.fresh:has(#intro:not([hidden])) #chips { display: none; } }
   @media (max-width: 640px) { body.fresh #intro:not([hidden]) { grid-template-columns: 1fr; gap: 8px; margin-top: 16px; } .intro-tip { padding: 10px 12px; } }
   body.fresh #freshMode { display: flex; }
   .fresh-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bubble); border: 1px solid var(--line); gap: 3px; }
