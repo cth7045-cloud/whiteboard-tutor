@@ -67,6 +67,7 @@ Commands:
   - "points": key points with short labels (극대/극소/교점/절편). "guide":true draws dashed lines down to the axes. "open":true for a hollow point.
   - "lines": dashed guides: {"x":c} vertical line (asymptote), {"y":c} horizontal line, {"from":[x1,y1],"to":[x2,y2]} segment. Optional "label".
   - "shade": [{"f":"x^2","g":"0","from":0,"to":2,"label":"S"}] lightly shades the region between f and g (area/integral problems).
+  - "rects": [{"f":"x^2","from":0,"to":1,"n":5,"rule":"right","label":"R_5"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). For 리만 합·정적분·넓이 lessons, show them: first a small n (4~5), then graph_add a larger n (10~20) so the student sees the bars fill the area.
   - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically).
   Always draw a graph when a lesson involves a function's shape: 증가·감소, 극값, 그래프 개형, 교점, 넓이, 접선, 최대·최소.
 {"cmd":"graph_add","id":"g1","fns":[{"f":"-3(x-1)","label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}

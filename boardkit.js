@@ -17,6 +17,20 @@
   const CONSTS = { pi: Math.PI, e: Math.E };
   const NAMES = [...Object.keys(FUNCS), ...Object.keys(CONSTS)].sort((a, b) => b.length - a.length);
 
+  // 그래프 이름표·설명은 손글씨 글자로 쓰므로 "y=x^2", "$x^{3}$"처럼 날것으로 보이지 않게 위첨자·기호로 바꾼다
+  const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '+': '⁺', 'n': 'ⁿ', 'x': 'ˣ' };
+  const toSup = t => [...t].every(ch => SUP[ch]) ? [...t].map(ch => SUP[ch]).join('') : null;
+  function prettyLabel(s) {
+    let t = String(s ?? '').replace(/\$/g, '');
+    t = t.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2').replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
+      .replace(/\\(cdot|times)\b/g, m => (m === '\\times' ? '×' : '·')).replace(/\\pi\b/g, 'π').replace(/\\infty\b/g, '∞')
+      .replace(/\\(le|leq)\b/g, '≤').replace(/\\(ge|geq)\b/g, '≥').replace(/\\ne\b/g, '≠').replace(/\\Delta\b\s*/g, 'Δ')
+      .replace(/\\(sin|cos|tan|ln|log|exp)\b/g, '$1').replace(/\\left|\\right/g, '');
+    t = t.replace(/\*\*/g, '^').replace(/\^\{([^{}]+)\}|\^(\d+|n|x)/g, (m, a1, a2) => toSup(a1 ?? a2) ?? m);
+    t = t.replace(/(\d)\s*\*\s*(?=[a-z(])/gi, '$1').replace(/\s*\*\s*/g, '·');
+    return t;
+  }
+
   function latexToPlain(s) {
     let t = String(s ?? '');
     t = t.replace(/^\s*(?:y|f\s*\(\s*x\s*\)|g\s*\(\s*x\s*\)|h\s*\(\s*x\s*\))\s*=\s*/i, '');   // "y = …" 앞부분 떼기
@@ -267,9 +281,26 @@
           for (let i = 1; i < 40; i++) { const x = a + (b - a) * i / 40, ht = Math.abs(f(x) - h(x)), sc = ht / yr * Math.min(x - a, b - x) / (b - a);
             if (Number.isFinite(sc) && sc > best) { best = sc; xm = x; } }
           const ym = h(xm) + (f(xm) - h(xm)) * 0.4;
-          if (Number.isFinite(ym)) g.append(el('text', { class: 'bk-plabel bk-fade', x: sx(xm), y: sy(ym) + 5, 'text-anchor': 'middle', fill: color(sh.color || 'blue') }, String(sh.label).slice(0, 24)));
+          if (Number.isFinite(ym)) g.append(el('text', { class: 'bk-plabel bk-fade', x: sx(xm), y: sy(ym) + 5, 'text-anchor': 'middle', fill: color(sh.color || 'blue') }, prettyLabel(sh.label).slice(0, 24)));
         }
       } catch { /* 식이 틀리면 그 칠하기만 건너뛴다 */ }
+    }
+
+    // 리만 합 직사각형: 선생님이 곡선 아래에 막대를 하나씩 그려 넣듯 (넓이·정적분 수업)
+    for (const rc of [].concat(c.rects || [])) {
+      try {
+        const f = parseExpr(rc.f || '0');
+        const a = num(rc.from, spec.x0), b = num(rc.to, spec.x1), n = Math.max(1, Math.min(40, Math.round(num(rc.n, 4))));
+        const rule = rc.rule === 'left' || rc.rule === 'mid' ? rc.rule : 'right', dx = (b - a) / n, col = color(rc.color || 'orange');
+        for (let i = 0; i < n; i++) {
+          const xl = a + i * dx, xr = xl + dx, xs = rule === 'left' ? xl : rule === 'mid' ? xl + dx / 2 : xr, hv = f(xs);
+          if (!Number.isFinite(hv)) continue;
+          const d = `M${sx(xl).toFixed(1)} ${sy(0).toFixed(1)}V${sy(hv).toFixed(1)}H${sx(xr).toFixed(1)}V${sy(0).toFixed(1)}`;
+          g.append(el('path', { class: 'bk-shade bk-fade', d: d + 'Z', fill: col, 'clip-path': `url(#${cid})` }));
+          g.append(el('path', { class: 'bk-draw bk-guide', d, stroke: col, pathLength: 1, 'clip-path': `url(#${cid})` }));
+        }
+        if (rc.label) g.append(el('text', { class: 'bk-plabel bk-fade', x: sx(a + (b - a) * 0.5), y: sy(0) - 6, 'text-anchor': 'middle', fill: col }, prettyLabel(rc.label).slice(0, 24)));
+      } catch { /* 식이 틀리면 그 막대만 건너뛴다 */ }
     }
 
     // 점선 보조선: x=c 세로선, y=c 가로선, 두 점 잇기
@@ -283,7 +314,7 @@
       if (ln.label) {
         const X = Number.isFinite(+ln.x) && ln.from == null ? sx(+ln.x) + 4 : Array.isArray(ln.to) ? sx(+ln.to[0]) + 4 : sx(spec.x1) - 4;
         const Y = Number.isFinite(+ln.y) && ln.from == null ? sy(+ln.y) - 6 : Array.isArray(ln.to) ? sy(+ln.to[1]) - 6 : PAD.t + 14;
-        g.append(el('text', { class: 'bk-plabel bk-fade', x: X, y: Y, fill: color(ln.color || 'gray'), 'text-anchor': Number.isFinite(+ln.y) && ln.from == null ? 'end' : 'start' }, String(ln.label).slice(0, 24)));
+        g.append(el('text', { class: 'bk-plabel bk-fade', x: X, y: Y, fill: color(ln.color || 'gray'), 'text-anchor': Number.isFinite(+ln.y) && ln.from == null ? 'end' : 'start' }, prettyLabel(ln.label).slice(0, 24)));
       }
     }
 
@@ -320,7 +351,7 @@
         class: 'bk-draw bk-curve', d: 'M' + seg.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'),
         stroke: col, pathLength: 1, 'clip-path': `url(#${cid})`, 'stroke-dasharray': fn.dash ? '7 6' : null,
       })));
-      if (fn.label) fnLabels.push({ segs, col, txt: String(fn.label).slice(0, 30) });
+      if (fn.label) fnLabels.push({ segs, col, txt: prettyLabel(fn.label).slice(0, 30) });
     });
     // 곡선 이름표: 모든 곡선을 그린 뒤, 자기 곡선 옆이면서 다른 곡선·이름표와 안 겹치는 자리를 고른다
     for (const L of fnLabels) {
@@ -354,7 +385,7 @@
       }
       g.append(el('circle', { class: 'bk-pop', cx: X, cy: Y, r: pt.open ? 4.2 : 4.6, fill: pt.open ? '#fff' : col, stroke: col, 'stroke-width': 2 }));
       if (pt.label) {
-        const txt = String(pt.label).slice(0, 26), w = txt.length * 8.6 + 6, h = 18;
+        const txt = prettyLabel(pt.label).slice(0, 26), w = txt.length * 8.6 + 6, h = 18;
         const cands = [[10, -10, 'start'], [-10, -10, 'end'], [10, 22, 'start'], [-10, 22, 'end'], [0, -14, 'middle'], [0, 26, 'middle']];
         let best = null;
         for (const [dx, dy, anc] of cands) {
@@ -587,5 +618,5 @@
     return out;
   }
 
-  window.BoardKit = { bigFrac, parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard, splitAtEquals };
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard, splitAtEquals };
 })();

@@ -2543,7 +2543,7 @@ async function drawSvgAdd(c) {
   if (c.caption) {
     let cap = el.querySelector(':scope > .cap');
     if (!cap) { cap = document.createElement('div'); cap.className = 'cap'; el.append(cap); }
-    cap.textContent = c.caption;
+    cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption;
   }
   resizeBoardInk();
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2642,13 +2642,13 @@ async function draw(c) {
     img.alt = c.caption ?? '';
     stage.append(img);
     el.append(stage);
-    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = c.caption; el.append(cap); }
+    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     await img.decode().catch(() => {});
   } else if (c.cmd === 'graph' && window.BoardKit) {
     // 함수 그래프: AI는 식만 주고, 점은 화면이 계산해서 매끈하게 그린다 (축 → 곡선을 따라가는 연필 → 점·이름표)
     el.classList.add('bk-graph-item');
     el.append(BoardKit.renderGraph(c));
-    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = c.caption; el.append(cap); }
+    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
     await BoardKit.animateGraph(el.querySelector('svg'), { pace: pace(), pencil: penAlong });
     return;
@@ -2656,7 +2656,7 @@ async function draw(c) {
     // 증감표·부호표: 선을 긋고 칸을 한 칸씩 채운다
     el.classList.add('bk-table-item');
     el.append(BoardKit.renderTable(c, n => window.renderMathInElement?.(n, { delimiters: MATH, throwOnError: false })));
-    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = c.caption; el.append(cap); }
+    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
     await BoardKit.animateTable(el.querySelector('table'), { pace: pace() });
     return;
