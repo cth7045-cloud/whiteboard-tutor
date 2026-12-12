@@ -194,6 +194,20 @@
            border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text);
            box-shadow: 0 14px 44px #0000002e, 0 2px 8px #0000001a; transform-origin: bottom left; animation: pm-in .14s ease-out; }
   .pmenu[hidden] { display: none; }
+  /* 화면 전환 모션 (뒤로·앞으로·창 닫기). html[data-nav-anim]은 navAnim()이 붙였다 뗀다 */
+  ::view-transition { pointer-events: none; }
+  html[data-nav-anim="back"]::view-transition-old(root) { animation: 190ms cubic-bezier(.3,.7,.3,1) both nav-out-right; }
+  html[data-nav-anim="back"]::view-transition-new(root) { animation: 190ms cubic-bezier(.2,.8,.3,1) both nav-in-left; }
+  html[data-nav-anim="fwd"]::view-transition-old(root) { animation: 190ms cubic-bezier(.3,.7,.3,1) both nav-out-left; }
+  html[data-nav-anim="fwd"]::view-transition-new(root) { animation: 190ms cubic-bezier(.2,.8,.3,1) both nav-in-right; }
+  html[data-nav-anim="close"]::view-transition-old(root) { animation: 150ms ease-out both nav-close; z-index: 1; }
+  html[data-nav-anim="close"]::view-transition-new(root) { animation: none; }
+  @keyframes nav-out-right { to { transform: translateX(16%); opacity: 0; } }
+  @keyframes nav-in-left { from { transform: translateX(-10%); opacity: .35; } }
+  @keyframes nav-out-left { to { transform: translateX(-16%); opacity: 0; } }
+  @keyframes nav-in-right { from { transform: translateX(10%); opacity: .35; } }
+  @keyframes nav-close { to { opacity: 0; transform: scale(.985); } }
+  @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
   @keyframes pm-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
   #modelMenu { width: min(300px, calc(100vw - 20px)); }
   .pm-list { display: flex; flex-direction: column; }
@@ -1725,7 +1739,7 @@ function bookCard(b) {
   more.onclick = e => { e.stopPropagation(); openMenu(b, more, titleEl); };
   const openIt = () => {
     card.classList.add('loading');
-    openLesson(b.id, true);
+    navFwd(() => openLesson(b.id, true));
   };
   card.onclick = openIt;
   card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(); } };
@@ -1825,7 +1839,7 @@ function lessonItem(l) {
   li.dataset.id = l.id;
   li.title = showTitle(l);
   li.classList.toggle('on', l.id === lesson.id);
-  li.onclick = () => openLesson(l.id);
+  li.onclick = () => navFwd(() => openLesson(l.id));
   const more = h('button', 'more', '⋯');
   more.title = '더 보기';
   more.onclick = e => { e.stopPropagation(); openMenu(l, more); };
@@ -3676,7 +3690,7 @@ async function openBookShelf() {
   renderBookShelf();
   navSettle();
 }
-$('#openWb').onclick = () => openBookShelf();
+$('#openWb').onclick = () => navFwd(() => openBookShelf());
 
 // ── 복습 노트: 확인 문제 결과와 ★ 정리 카드를 수업에 남겨 두고, 틀린 부분·복습할 수업·공부 기록을 모아 보여 준다
 function reviewOf(l) { return (l.review ??= { keys: [], results: [] }); }
@@ -3776,7 +3790,7 @@ async function openReview() {
 }
 if (REVIEW_NOTES) $('#openReview').onclick = () => openReview();
 else $('#openReview').remove();   // 꺼져 있으면 사이드바에서 버튼을 뺀다
-$('#wbShelfBtn')?.addEventListener('click', () => openBookShelf());
+$('#wbShelfBtn')?.addEventListener('click', () => navFwd(() => openBookShelf()));
 $('#wbAddBtn')?.addEventListener('click', openAddBookDlg);
 $('#wbAddEmptyBtn')?.addEventListener('click', openAddBookDlg);
 $('#wbEmptySampleBtn')?.addEventListener('click', () => wbCtrl?.loadSampleWorkbook());
@@ -4388,6 +4402,26 @@ const toggleNav = () => document.body.classList.toggle(narrow() ? 'nav-on' : 'na
 const openNav = () => { document.body.classList.remove('nav-off'); if (narrow()) document.body.classList.add('nav-on'); };
 const closeNav = () => document.body.classList.remove('nav-on');
 const newLesson = () => { navPush(); stop(); setPaneMode('board'); show(blank()); navSettle(); $('#msg').focus(); };
+// ── 화면 전환 모션: 뒤로 갈 땐 이전 화면이 왼쪽에서 살짝 밀려 들어오고, 창·메뉴는 닫히듯 사라진다. 앞으로 갈 땐 반대 방향.
+// 브라우저의 View Transitions(화면 사진 두 장을 겹쳐 움직임)로 190ms 안팎. 모션 중에도 화면은 바로 눌리고(pointer-events: none),
+// 새 이동이 오면 앞 모션은 바로 끝낸다(연타). 기기 '동작 줄이기'면 모션 없이 바로 바뀜. 불러오기가 0.25초 넘게 걸리면 모션을 건너뛰어 화면이 멈춰 보이지 않게.
+var navVT = null;
+function navAnim(kind, update) {
+  const plain = () => Promise.resolve().then(update);
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return plain();
+  const root = document.documentElement;
+  let vt;
+  try { navVT?.skipTransition(); } catch {}
+  root.dataset.navAnim = kind;
+  try { vt = document.startViewTransition(update); } catch { delete root.dataset.navAnim; return plain(); }
+  navVT = vt;
+  const slow = setTimeout(() => { try { vt.skipTransition(); } catch {} }, 250);
+  vt.updateCallbackDone.finally(() => clearTimeout(slow)).catch(() => {});
+  vt.finished.finally(() => { if (navVT === vt) { navVT = null; delete root.dataset.navAnim; } }).catch(() => {});
+  vt.ready.catch(() => {});
+  return vt.updateCallbackDone;
+}
+const navFwd = fn => navAnim('fwd', fn).catch(e => console.warn(e));
 // ── 폰 뒤로가기 (안드로이드 뒤로 버튼·제스처, 브라우저 ←, 홈 화면 앱 모두)
 // 순서: ① 떠 있는 것(고르기·질문 단추·⋯ 메뉴·설정 같은 창·+/모델 메뉴·사이드바)을 하나 닫고 ② 없으면 이전 화면(수업·교재함·교재)으로
 // ③ 첫 화면에서 더 갈 곳이 없으면 "한 번 더 누르면 닫혀요" 안내 → 그다음 뒤로가기에 앱이 닫힌다.
@@ -4431,18 +4465,19 @@ function backRoom() {
 }
 // 뒤로가기 한 번 = 한 단계. 되돌린 게 있으면 true
 async function navBack() {
-  if ($('#askLayer')) { endAskRegion(); return true; }
-  if ($('#askPop')) { hideAskPop(); return true; }
-  if (popOpen($('#menu'))) { $('#menu').hidePopover(); return true; }
+  const shut = fn => navAnim('close', fn).then(() => true, () => true);   // 떠 있는 것은 닫히듯 사라지게
+  if ($('#askLayer')) return shut(() => endAskRegion());
+  if ($('#askPop')) return shut(() => hideAskPop());
+  if (popOpen($('#menu'))) return shut(() => $('#menu').hidePopover());
   const d = openDialogs().at(-1);
-  if (d) { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return true; }
-  if (menusOpen()) { closeMenus(); return true; }
-  if (navOn()) { closeNav(); return true; }
+  if (d) return shut(() => { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); });
+  if (menusOpen()) return shut(() => closeMenus());
+  if (navOn()) { closeNav(); return true; }   // 사이드바는 원래 미끄러져 닫히는 모션이 있다
   const here = screenNow();
   while (navStack.length && sameScreen(navStack.at(-1), here)) navStack.pop();
   const to = navStack.pop() ?? (here.k === 'home' ? null : { k: 'home' });
   if (!to) return false;
-  await navRestore(to);
+  await navAnim('back', () => navRestore(to)).catch(() => {});
   return true;
 }
 async function navRestore(s) {
@@ -4480,7 +4515,7 @@ addEventListener('popstate', e => {
 ['click', 'pointerup', 'keyup', 'change'].forEach(t => document.addEventListener(t, () => { setTimeout(backRoom, 60); setTimeout(backRoom, 700); }, true));
 $('#navBtn').onclick = $('#navClose').onclick = toggleNav;
 $('#navScrim').onclick = closeNav;   // 폰·태블릿: 사이드바 바깥(어두운 곳)을 누르면 닫힘
-$('#new').onclick = newLesson;
+$('#new').onclick = () => navFwd(newLesson);
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
   if (mod && !e.shiftKey && k === 'k') { e.preventDefault(); openNav(); $('#search').focus(); }
