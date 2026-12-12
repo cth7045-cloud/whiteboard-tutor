@@ -1962,7 +1962,9 @@ async function run(parts) {
       flush(); save();
       if (done.error) return fail(done.error.message);
       if (!next) {
-        if (paneMode === 'board' && done.cmds.length) $('#practiceBtn').hidden = false;
+        // 확인 문제 버튼은 수업 지도가 끝까지 체크됐을 때(문제·개념을 다 마쳤을 때)만 보인다. 지도가 없으면 강의형 끝에서만
+        const rmDone = $('#roadmap').hidden ? prefs.teachMode === 'lecture' : !$('#roadmap .rm-step.active');
+        if (paneMode === 'board' && done.cmds.length && rmDone) $('#practiceBtn').hidden = false;
         return;                                // 학생 차례(await)이거나 자동 진행 상한
       }
       add('user', [{ text: CONTINUE }]);       // 미리 보낸 요청과 같은 기록이 되도록
@@ -2501,7 +2503,7 @@ function drawRoadmap(c) {
     ? c.steps.map(s => String(s ?? '').trim()).filter(Boolean).slice(0, 6)
     : [...rm.querySelectorAll('.rm-step')].map(el => el.textContent);
   if (!steps.length) return;
-  const active = Math.max(0, Math.min(steps.length - 1, Number(c.active) || 0));
+  const active = Math.max(0, Math.min(steps.length, Number(c.active) || 0));   // 단계 수와 같으면 전부 끝(모두 체크)
   rm.replaceChildren();
   steps.forEach((label, idx) => {
     if (idx > 0) {
