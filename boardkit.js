@@ -427,7 +427,7 @@
   // ── 4. 긴 수식·글자가 칠판 밖으로 잘리지 않게 맞추기 ─────────────────────────────────
   // 넘치면 그 줄만 조금 작게(최소 62%), 그래도 넘치면 옆으로 밀어 볼 수 있게 표시한다.
   // 긴 등식을 선생님처럼 "=" 앞에서 줄을 바꿔 쓴다:  A = B = C  →  A = B \\ = C (등호끼리 줄 맞춤)
-  function splitAtEquals(tex) {
+  function splitAtEquals(tex, lhsAlone = false) {
     if (/\\begin\{|\\\\/.test(tex)) return null;          // 이미 여러 줄이면 손대지 않는다
     const parts = []; let depth = 0, lr = 0, last = 0;
     for (let i = 0; i < tex.length; i++) {
@@ -445,6 +445,8 @@
     }
     parts.push(tex.slice(last));
     if (parts.length < 3 || parts.some(x => !x.trim())) return null;   // 등호가 2개 이상일 때만
+    if (lhsAlone)   // 좌변도 길면: 좌변을 한 줄에 쓰고, 그 아래로 = 를 한 칸 들여 줄줄이
+      return '\\begin{aligned}&' + parts[0] + '\\\\&\\quad=' + parts.slice(1).join('\\\\&\\quad=') + '\\end{aligned}';
     return '\\begin{aligned}' + parts[0] + '&=' + parts.slice(1).join('\\\\&=') + '\\end{aligned}';
   }
 
@@ -452,11 +454,11 @@
     const k = d.querySelector(':scope > .katex');
     if (!k) return 1;
     k.style.fontSize = '';
-    const avail = d.clientWidth, need = k.scrollWidth;
+    const avail = d.clientWidth, need = Math.max(k.scrollWidth, d.scrollWidth);   // 여러 줄(aligned)은 안쪽이 넘쳐도 k 폭이 그대로라 칸 전체 폭으로 잰다
     if (!(avail > 0 && need > avail + 1)) { d.classList.remove('bk-scroll'); return 1; }
     const s = Math.max(minScale, avail / need * 0.98);
     k.style.fontSize = (s * 100).toFixed(1) + '%';
-    d.classList.toggle('bk-scroll', k.scrollWidth > d.clientWidth + 1);
+    d.classList.toggle('bk-scroll', d.scrollWidth > d.clientWidth + 1);
     return avail / need;
   }
 
@@ -477,12 +479,15 @@
       const d = item.querySelector('.katex-display');
       if (d) {
         const ratio = fitDisplay(d, 0.62);
-        const multi = ratio < 0.82 && splitAtEquals(tex);
-        if (multi) {
-          katex.render(multi, item, { displayMode: true, throwOnError: false });
-          item.dataset.split = '1';
-          const d2 = item.querySelector('.katex-display');
-          if (d2) fitDisplay(d2, 0.62);
+        if (ratio < 0.82) {
+          for (const lhsAlone of [false, true]) {
+            const multi = splitAtEquals(tex, lhsAlone);
+            if (!multi) break;
+            katex.render(multi, item, { displayMode: true, throwOnError: false });
+            item.dataset.split = '1';
+            const d2 = item.querySelector('.katex-display');
+            if (!d2 || fitDisplay(d2, 0.62) >= 0.8) break;    // 거의 안 줄여도 들어가면 이 모양으로
+          }
         }
       }
       return;
