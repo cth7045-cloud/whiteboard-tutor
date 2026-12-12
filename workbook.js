@@ -3044,7 +3044,7 @@
       for (const { co, fromBox } of preparedCallouts) {
         const hex = PEN_HEX[co.color] || PEN_HEX.blue;
         const anchorBox = fromBox || target;
-        const cPockets = this._findBlankPockets(anchorBox, co.prefer_box, false, true, claimedBoxes, 4);
+        const cPockets = this._findBlankPockets(anchorBox, co.prefer_box, false, true, claimedBoxes, 7);
         if (!cPockets.length) continue;
 
         const coEl = document.createElement("div");
@@ -3054,7 +3054,7 @@
         })}</div>`;
         this.marginLayer?.appendChild(coEl);
 
-        let chosenBox = null;
+        let chosenBox = null, fitFallback = null;
         for (const cand of cPockets) {
           const padL = cand.x > 120 ? 12 : 0;
           const safeX = Math.min(cand.x + padL, 880);
@@ -3064,9 +3064,22 @@
           coEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
           coEl.style.width = `${(testBox.w / 10).toFixed(2)}%`;
           if (this._autoFitFlow(coEl, testBox, stageH, true, null)) {
-            chosenBox = testBox;
-            break;
+            // 동그라미에서 화살표를 깨끗하게 이을 수 있는 자리를 먼저 고른다 (제목·문제 글자를 가로지르는 먼 자리는 뒤로)
+            const hN = Math.max(36, Math.ceil(((coEl.offsetHeight + 4) / stageH) * 1000));
+            const probe = { x: testBox.x, y: testBox.y, w: testBox.w, h: Math.min(testBox.h, hN) };
+            const dist = Math.hypot((probe.x + probe.w / 2) - (anchorBox.x + anchorBox.w / 2), (probe.y + probe.h / 2) - (anchorBox.y + anchorBox.h / 2));
+            let linkable = dist <= 420;
+            if (linkable) { try { linkable = this._computeSmartArrow(anchorBox, probe, hex).hits <= 10; } catch (_) {} }
+            if (linkable) { chosenBox = testBox; break; }
+            if (!fitFallback) fitFallback = testBox;
           }
+        }
+        if (!chosenBox && fitFallback) {
+          chosenBox = fitFallback;
+          coEl.style.left = `${(chosenBox.x / 10).toFixed(2)}%`;
+          coEl.style.top = `${(chosenBox.y / 10).toFixed(2)}%`;
+          coEl.style.width = `${(chosenBox.w / 10).toFixed(2)}%`;
+          this._autoFitFlow(coEl, chosenBox, stageH, true, null);
         }
         if (!chosenBox) {
           const fb = cPockets[0];
