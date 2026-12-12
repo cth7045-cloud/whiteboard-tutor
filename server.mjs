@@ -237,7 +237,13 @@ function scanner() {
       } else if (ch === '"') str = true;
       else if (ch === '{') depth++;
       else if (ch === '}' && --depth === 0) {
-        try { const c = JSON.parse(fixTexEscapes(cur)); if (typeof c.cmd === 'string') yield c; } catch {}
+        try {
+          const c = JSON.parse(fixTexEscapes(cur));
+          // 말 글자의 마크다운 강조(*제곱*, **핵심**)는 채팅에 별표로 보이고 소리로도 읽히므로 별표만 걷어 낸다
+          if (c.cmd === 'speak' && typeof c.text === 'string')
+            c.text = c.text.replace(/\*\*([^*\n$]+)\*\*/g, '$1').replace(/(^|[^*\w$])\*([^*\n$]+)\*(?![*\w])/g, '$1$2');
+          if (typeof c.cmd === 'string') yield c;
+        } catch {}
         cur = '';
       }
     }
