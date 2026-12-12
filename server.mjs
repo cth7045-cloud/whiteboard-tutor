@@ -148,7 +148,8 @@ FIRST TURN (the teacher's notes with the checked solution are still being prepar
 const MODE_PROMPTS = {
   lecture: `\n\nTEACHING MODE: LECTURE (강의형 · 쭉 계속 설명)
 - Teach like a captivating star online lecturer delivering a complete, seamless lecture from start to finish.
-- Teach in smooth turns of about 5-10 commands, one clear section per turn. Do NOT output {"cmd":"await"} between steps — omit await so the client automatically continues to the next turn without pausing!
+- Teach in LONG turns: one turn covers two or three sections (about 15-30 commands). If what remains of the lesson fits in about 30 commands, finish the whole rest of the lesson in this one turn, up to the ★ 한 줄 정리 and the final await. Otherwise stop at a natural section boundary. Do NOT output {"cmd":"await"} between sections — omit await so the client automatically continues to the next turn without pausing!
+- A long turn keeps the same rhythm as always: a short speak, then the board item it describes, one line at a time. Never bunch several board items without speaking.
 - NEVER stop mid-lesson to quiz the student or ask "어떻게 생각해요?" and wait. You may use rhetorical questions ("그럼 여기서 왜 제곱을 할까요? 바로...") and answer them immediately yourself while keeping the lecture flowing.
 - For problem/homework requests in lecture mode: walk through the ENTIRE solution clearly from start to finish (key idea -> full step-by-step derivation -> final answer highlighted -> common pitfalls).
 - Output {"cmd":"await"} ONLY ONCE at the very end after the whole topic/problem is completely explained and summarized, asking if any part needs a closer look.`,
@@ -284,6 +285,72 @@ function scanner() {
       }
     }
   };
+}
+
+// ── 긴 수업의 오래된 대화를 줄여 보내기 (토큰 절약)
+// 최근 대화(HIST_KEEP개 이상)는 그대로 두고, 그 앞부분은 "학생 말 · 선생님 말 · 칠판에 쓴 것"만 남긴 기록 하나로 줄인다.
+// 그림(svg) 원문·레이저·형광펜 같은 연출 명령은 빼고, 말과 칠판 글자·수식·확인 문제·학생 답은 그대로 둔다.
+// 줄이는 경계는 HIST_STEP개 단위로만 움직여서, 그 사이 호출들은 앞부분이 똑같아 캐시 할인을 계속 받는다.
+// 지금 풀고 있는 문제 사진(가장 최근 사진)은 요약 안에 그대로 붙인다. 더 오래된 사진만 뺀다.
+const HIST_KEEP = 6, HIST_STEP = 8;
+const CONTINUE_TEXT = '(계속 설명해 주세요)';
+const cut1 = (t, n) => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; };
+const plainHtml = h => String(h ?? '').replace(/<br\s*\/?>/gi, ' / ').replace(/<\/(li|p|h2|h3)>/gi, ' / ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+function boardLine(c) {
+  const id = c.id ? `[${c.id}]` : '';
+  switch (c.cmd) {
+    case 'speak': return c.text ? `선생님: ${String(c.text).trim()}` : '';
+    case 'write': return `칠판${id}${c.tone ? `(${c.tone})` : ''}: ${cut1(plainHtml(c.html ?? c.text), 400)}`;
+    case 'latex': return `칠판${id} 수식: ${cut1(c.tex ?? c.latex, 400)}`;
+    case 'svg': case 'svg_add': return `칠판${id} 그림${c.caption ? `: ${cut1(c.caption, 120)}` : ''}`;
+    case 'graph': case 'graph_add': {
+      const fs = (c.fns ?? []).map(f => f?.f).filter(Boolean).join(', ');
+      const pts = (c.points ?? []).map(p => p?.label).filter(Boolean).join(', ');
+      return `칠판${id} 그래프${fs ? `: y=${fs}` : ''}${pts ? ` (점: ${cut1(pts, 120)})` : ''}`;
+    }
+    case 'table': return `칠판${id} 표: ${cut1((c.rows ?? []).map(r => (r ?? []).join(' | ')).join(' // '), 300)}`;
+    case 'roadmap': return c.steps ? `수업 지도: ${(c.steps ?? []).join(' → ')}` : '';
+    case 'clear': return '(칠판을 지움)';
+    default: return '';   // point·highlight·circle·result·await 같은 연출 명령은 뺀다
+  }
+}
+function summarizeModel(text) {
+  const out = [];
+  for (const ln of String(text ?? '').split('\n')) {
+    const t = ln.trim();
+    if (!t) continue;
+    let c = null;
+    try { c = JSON.parse(t); } catch {}
+    if (c && typeof c.cmd === 'string') { const s = boardLine(c); if (s) out.push(s); }
+    else out.push(`선생님: ${cut1(t, 300)}`);
+  }
+  return out;
+}
+export function compactHistory(contents) {
+  if (!Array.isArray(contents) || contents.length < HIST_KEEP + HIST_STEP) return contents;
+  let cut = Math.floor((contents.length - HIST_KEEP) / HIST_STEP) * HIST_STEP;
+  // 요약(학생 쪽 기록 하나) 바로 다음은 선생님 차례여야 대화 순서가 맞는다
+  while (cut > 0 && contents[cut]?.role !== 'model') cut--;
+  if (cut < 2) return contents;
+  let lastImg = -1;
+  contents.forEach((m, i) => { if (m?.role === 'user' && m.parts?.some(p => p.inlineData)) lastImg = i; });
+  const lines = [], keepMedia = [];
+  for (let i = 0; i < cut; i++) {
+    const m = contents[i];
+    if (!m?.parts) continue;
+    if (m.role === 'model') { lines.push(...summarizeModel(m.parts.map(p => p.text ?? '').join('\n'))); continue; }
+    const said = m.parts.map(p => p.text ?? '').join(' ').trim();
+    const media = m.parts.filter(p => p.inlineData);
+    if (said && said !== CONTINUE_TEXT) lines.push(`학생: ${said}`);
+    if (media.length) {
+      if (i === lastImg) { keepMedia.push(...media); lines.push('(학생이 사진·PDF를 올림: 이 기록 끝에 그대로 붙어 있음)'); }
+      else lines.push('(학생이 사진·PDF를 올렸음: 지금은 생략. 그 문제는 위아래 기록 참고)');
+    }
+  }
+  const note = '=== 이 수업의 앞부분 기록 (길어서 줄였어요. 그림 원문·연출 명령은 뺐고, 말과 칠판 글자는 그대로예요) ===\n'
+    + '이미 설명한 내용은 되풀이하지 말고 이어서 가르치세요. 이 기록은 참고용이며, 답은 늘 평소처럼 NDJSON 명령으로 합니다.\n\n'
+    + lines.join('\n') + '\n=== 기록 끝 ===';
+  return [{ role: 'user', parts: [{ text: note }, ...keepMedia] }, ...contents.slice(cut)];
 }
 
 // 기본은 Hydrogen. 한도(429)가 차면 다음 모델(3.8 Flash)로 바로 넘어가고, 한동안은 처음부터 다음 모델을 쓴다.
@@ -992,7 +1059,22 @@ if (process.argv.includes('--selftest')) {
   const rowsOk = fixRowBreaks('$\\begin{aligned}(x-1)(x-3) &< 0 \\ 1 < x &< 3\\end{aligned}$') === '$\\begin{aligned}(x-1)(x-3) &< 0 \\\\ 1 < x &< 3\\end{aligned}$'
     && fixRowBreaks('$\\begin{aligned}a &= b \\ c\\end{aligned}$') === '$\\begin{aligned}a &= b \\ c\\end{aligned}$';
   if (!rowsOk) console.log('rows fail');
-  const ok = reviewOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
+  // 긴 수업 줄이기: 앞부분은 학생 기록 하나로, 최근 것은 그대로, 지금 문제 사진은 남기고, 경계는 몇 번에 한 번만 움직인다
+  const img = d => ({ inlineData: { mimeType: 'image/png', data: d } });
+  const mk = n => Array.from({ length: n }, (_, i) => i % 2
+    ? { role: 'model', parts: [{ text: [JSON.stringify({ cmd: 'speak', text: `말${i}` }), JSON.stringify({ cmd: 'svg', id: `d${i}`, svg: '<svg>' + 'x'.repeat(500) + '</svg>', caption: `그림${i}` }), JSON.stringify({ cmd: 'latex', id: `e${i}`, tex: 'a^2' }), JSON.stringify({ cmd: 'point', id: 'e1' })].join('\n') }] }
+    : { role: 'user', parts: i === 0 ? [{ text: '문제 풀어 줘' }, img('OLD')] : i === 4 ? [{ text: '새 문제' }, img('NEW')] : [{ text: i % 4 ? CONTINUE_TEXT : `답${i}` }] });
+  const h20 = mk(20), c20 = compactHistory(h20), c21 = compactHistory(mk(21)), c19 = compactHistory(mk(19));
+  const note = c20[0].parts[0].text;
+  const compactOk = compactHistory(mk(8)).length === 8 && c20[0].role === 'user' && c20[1].role === 'model'
+    && c20.slice(1).every((m, k) => m === h20[h20.length - c20.length + 1 + k])
+    && note.includes('학생: 문제 풀어 줘') && note.includes('선생님: 말1') && note.includes('칠판[e1] 수식: a^2') && note.includes('칠판[d1] 그림: 그림1')
+    && !note.includes('<svg') && !note.includes('계속 설명') && !note.includes('point')
+    && c20[0].parts.length === 2 && c20[0].parts[1].inlineData.data === 'NEW'
+    && JSON.stringify(c20[0]) === JSON.stringify(c21[0]) && JSON.stringify(c19[0]) === JSON.stringify(c20[0]) && JSON.stringify(compactHistory(mk(23))[0]) !== JSON.stringify(c20[0])
+    && JSON.stringify(c20[0]).length < JSON.stringify(h20.slice(0, h20.length - c20.length + 1)).length * 0.5;
+  if (!compactOk) console.log('compact fail', c20.length, c21.length, c19.length, note.slice(0, 300));
+  const ok = compactOk && reviewOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1043,9 +1125,10 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/api/turn') {
       const { contents, plan, profile, model, thinking, mode, noPlanYet } = await readJson(req);
       const system = buildTurnSystem(mode, profile, plan, !!noPlanYet);
+      const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
-      let r = await callGemini({ system, contents, thinking: level, prefer: model, signal: ac.signal });
+      let r = await callGemini({ system, contents: sent, thinking: level, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r, model || '');
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
@@ -1056,10 +1139,10 @@ http.createServer(async (req, res) => {
           res.write(JSON.stringify(c) + '\n');
           if (!n++) first = sec();
         }
-        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}${attempt ? ', 재시도' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개, 종료 ${info.finishReason ?? '-'}`);
+        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}${attempt ? ', 재시도' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
         logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
         if (n || attempt >= 1 || ac.signal.aborted) break;
-        const again = await callGemini({ system, contents, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
+        const again = await callGemini({ system, contents: sent, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
       }
