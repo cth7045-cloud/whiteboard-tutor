@@ -148,11 +148,17 @@ FIRST TURN (the teacher's notes with the checked solution are still being prepar
 const MODE_PROMPTS = {
   lecture: `\n\nTEACHING MODE: LECTURE (강의형 · 쭉 계속 설명)
 - Teach like a captivating star online lecturer delivering a complete, seamless lecture from start to finish.
-- Teach in LONG turns: one turn covers two or three sections (about 15-30 commands). If what remains of the lesson fits in about 30 commands, finish the whole rest of the lesson in this one turn, up to the ★ 한 줄 정리 and the final await. Otherwise stop at a natural section boundary. Do NOT output {"cmd":"await"} between sections — omit await so the client automatically continues to the next turn without pausing!
-- A long turn keeps the same rhythm as always: a short speak, then the board item it describes, one line at a time. Never bunch several board items without speaking.
+- Deliver the WHOLE lecture in this ONE turn: from the hook through the full worked solution to the ★ 한 줄 정리, then the single final {"cmd":"await"}. The client does not call you again unless the student cuts in with a question, so never stop early, never split the lecture into parts, and never leave the ending for a later turn.
+- Without PRIVATE TEACHER'S NOTES you are solving it yourself in this same turn: work carefully and verify the final answer (substitute it back or check another way) before you write it on the board.
+- The whole turn keeps the same rhythm as always: a short speak, then the board item it describes, one line at a time. Never bunch several board items without speaking.
 - NEVER stop mid-lesson to quiz the student or ask "어떻게 생각해요?" and wait. You may use rhetorical questions ("그럼 여기서 왜 제곱을 할까요? 바로...") and answer them immediately yourself while keeping the lecture flowing.
 - For problem/homework requests in lecture mode: walk through the ENTIRE solution clearly from start to finish (key idea -> full step-by-step derivation -> final answer highlighted -> common pitfalls).
 - Output {"cmd":"await"} ONLY ONCE at the very end after the whole topic/problem is completely explained and summarized, asking if any part needs a closer look.`,
+  // 강의 도중 학생이 끊고 질문했을 때 (화면이 알려 준다)
+  lectureResume: `\n\nTHE STUDENT CUT IN: your last lecture turn was stopped partway because the student interrupted with the message below. Everything in your last turn is already on the board.
+- Answer the student's message first (a short speak, plus a board item or a fresh small picture only if it helps).
+- Then continue the lecture from exactly where it stopped, in this same turn, through to the ★ 한 줄 정리 and the final {"cmd":"await"}. Do not rewrite, repeat or re-explain anything already on the board (use point to refer back to it), and keep every new id unique.
+- If the student asks you to stop or change topic, follow that instead.`,
   tutor: `\n\nTEACHING MODE: 1:1 TUTORING (1:1 과외형 · 티키타카)
 - Teach like a warm, attentive personal 1:1 tutor sitting right beside the student, having a lively back-and-forth (티키타카) conversation.
 - Every turn must say something out loud: at least one speak, and the question you wait on must be in a speak right before {"cmd":"await"} (writing it only on the board is not enough).
@@ -173,9 +179,10 @@ function withoutReview(s) {
     .replace('first output the silent {\\"cmd\\":\\"result\\"} record, then: ', '')
     .replace('first output the silent {"cmd":"result"} record, then: ', '');
 }
-function buildTurnSystem(mode, profile, plan, noPlanYet = false) {
+function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false) {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
-  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m]) + about(profile)
+  if (m === 'lecture') noPlanYet = false;          // 강의형은 계획 없이 한 번에 끝까지 강의한다 (첫 턴만 하고 멈추는 규칙을 주지 않는다)
+  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '')) + about(profile)
     + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
@@ -989,7 +996,10 @@ if (process.argv.includes('--selftest')) {
   const modeOk = buildTurnSystem('lecture', '', '').includes('TEACHING MODE: LECTURE')
     && buildTurnSystem('tutor', '', '').includes('TEACHING MODE: 1:1 TUTORING')
     && buildTurnSystem('', '', '').includes('TEACHING MODE: 1:1 TUTORING')
-    && buildTurnSystem('lecture', '', '', true).includes('FIRST TURN') && !buildTurnSystem('lecture', '', 'notes', true).includes('FIRST TURN');
+    && buildTurnSystem('lecture', '', '', false, true).includes('THE STUDENT CUT IN') && !buildTurnSystem('tutor', '', '', false, true).includes('THE STUDENT CUT IN')
+    && !buildTurnSystem('lecture', '', '').includes('THE STUDENT CUT IN')
+    && buildTurnSystem('tutor', '', '', true).includes('FIRST TURN') && !buildTurnSystem('tutor', '', 'notes', true).includes('FIRST TURN')
+    && !buildTurnSystem('lecture', '', '', true).includes('FIRST TURN');
   // 교재 위치: 제미나이 형식 [ymin, xmin, ymax, xmax]·[y, x] → 화면 형식 {x, y, w, h}·x, y + 잘못된 좌표 차단
   const wb = await sanitizeWorkbookResult({
     target_box: [100, 50, 300, 450],
@@ -1123,29 +1133,32 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, model, thinking, mode, noPlanYet } = await readJson(req);
-      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet);
+      const { contents, plan, profile, model, thinking, mode, noPlanYet, resume } = await readJson(req);
+      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume);
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
-      const level = noPlanYet ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
+      const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       let r = await callGemini({ system, contents: sent, thinking: level, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r, model || '');
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
-      let info = {}, n = 0, first = '-';
+      let info = {}, n = 0, first = '-', awaited = false;
       // 모델이 가끔 빈 응답이나 엉뚱한 형식(MALFORMED_FUNCTION_CALL 등)으로 끝난다: 학생이 오류를 보기 전에 조용히 한 번 더 받아 본다
       for (let attempt = 0; ; attempt++) {
         for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
           res.write(JSON.stringify(c) + '\n');
+          if (c.cmd === 'await') awaited = true;
           if (!n++) first = sec();
         }
-        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}${attempt ? ', 재시도' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
+        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
         logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
         if (n || attempt >= 1 || ac.signal.aborted) break;
         const again = await callGemini({ system, contents: sent, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
       }
+      // 끝난 이유를 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
+      if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '' }) + '\n');
       writeFile(new URL('./last-turn.txt', import.meta.url), info.raw ?? '').catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) {
         if (!info.error) console.log(`빈 턴: 종료 ${info.finishReason ?? '없음'}, 앞부분 ${(info.raw ?? '').slice(0, 200) || '(빈 응답)'}`);

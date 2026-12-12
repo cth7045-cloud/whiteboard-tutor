@@ -2065,6 +2065,7 @@ function rewind(i, parts) {
   const l = lesson;
   l.board = l.marks[i] ?? { main: '', side: '', ann: '' };
   l.history.length = i;
+  l.cut = false;                               // 고친 질문부터 새로 시작하니, 끊긴 강의를 이어 갈 일이 없다
   for (const k in l.marks) if (+k >= i) delete l.marks[k];
   for (const k in l.models ?? {}) if (+k >= i) delete l.models[k];
   for (const k in l.wbAt ?? {}) if (+k >= i) delete l.wbAt[k];
@@ -2142,12 +2143,13 @@ function startPlan(l = lesson) {
 }
 
 // 한 턴 요청. 응답은 도착하는 대로 t.cmds에 쌓이고, 재생은 drain()이 뒤따라간다.
-function request(contents) {
+// resume: 강의 도중 학생이 끊고 질문한 뒤의 첫 요청. AI에게 "칠판에 있는 데까지는 이미 했다, 답하고 거기서부터 이어 가라"고 알린다
+function request(contents, resume = false) {
   const ac = new AbortController();
   live.push(ac);
-  const t = { cmds: [], awaited: false, error: null, done: false, model: '', wake: () => {} };
+  const t = { cmds: [], awaited: false, finish: '', error: null, done: false, model: '', wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
-  const body = { contents, plan: lesson.plan, noPlanYet, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode };
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode };
   t.finished = (async () => {
     try {
       const r = await fetch('/api/turn', { method: 'POST', body: JSON.stringify(body), signal: ac.signal });
@@ -2155,6 +2157,7 @@ function request(contents) {
       for await (const c of ndjson(r.body)) {
         if (c.cmd === 'error') throw new Error(c.text);
         if (c.cmd === 'meta') t.model = c.model;
+        else if (c.cmd === 'end') t.finish = c.finish ?? '';
         else if (c.cmd === 'await') t.awaited = true;
         else t.cmds.push(c);
         t.wake();
@@ -2200,11 +2203,16 @@ async function run(parts) {
   }
   // 같은 수업에 새 문제 사진·PDF를 올렸으면 그 문제용 검산 풀이를 새로 짠다
   if (hasNewMedia && hadModel) { abortPlan(l); l.plan = ''; l.planAsked = false; }
+  // 강의형은 한 번 부를 때 처음부터 끝까지 강의하므로, 따로 풀이 계획을 받지 않는다 (호출 한 번 아끼기). 1:1 과외형만 계획을 받는다
+  const lecture = prefs.teachMode === 'lecture';
+  // 지난 강의가 끝나기 전에 학생이 끊었으면, 이번 요청은 "답하고 끊긴 데서 이어 가기"
+  const resume = lecture && !!l.cut && hadModel;
   // 수업이 시작되면 칠판 자리를 넓히려고, 화면이 넉넉하지 않으면 사이드바를 접는다 (Claude의 아티팩트처럼)
   if (document.body.classList.contains('fresh') && innerWidth < 1400) document.body.classList.add('nav-off');
   document.body.classList.remove('fresh');
   $('#title').textContent = showTitle(l);
-  startPlan(l); save();
+  if (!lecture) startPlan(l);
+  save();
   const my = gen;
   $('#practiceBtn').hidden = true;
   setBusy(true);
@@ -2217,14 +2225,17 @@ async function run(parts) {
       clearTimeout(waitHint);
       if (my !== gen) return;
     }
-    let t = request(l.history);
-    const autoLimit = prefs.teachMode === 'lecture' ? 10 : 2;
+    let t = request(l.history, resume);
+    l.cut = lecture;                             // 강의가 끝까지 가면 아래에서 false로 바꾼다. 도중에 끊기면 true로 남는다
+    // 강의형: 한 번에 끝까지 하니, 출력 한도에 걸려 잘렸거나 AI가 끝 표시 없이 멈춘 경우에만 이어 받는다
+    const autoLimit = lecture ? 3 : 2;
     for (let streak = 0; ; streak++) {
       const done = t;
       const nextP = done.finished.then(() => {
         // 말(speak) 없이 칠판에만 쓰고 기다리면 학생은 무엇에 답할지 모른다: 그런 턴은 한 번 더 이어서 말하게 한다
         const silent = !done.cmds.some(c => c.cmd === 'speak' && String(c.text ?? '').trim());
         if (my !== gen || (done.awaited && !silent) || done.error || !done.cmds.length || streak >= autoLimit) return null;
+        if (lecture && done.finish && done.finish !== 'MAX_TOKENS') console.log('강의가 학생 차례 표시 없이 끝나서 한 번 더 이어 받아요:', done.finish);
         // 1:1 과외: 학생에게 물어보고 끝난 턴은 학생 차례다. AI가 await를 빼먹어도 이어 가지 않는다 (스스로 "맞아요" 하고 답해 버리던 문제)
         if (prefs.teachMode !== 'lecture' && /[?？]\s*$/.test(done.cmds.filter(c => c.cmd === 'speak').at(-1)?.text ?? '')) return null;
         return planReady(l, my).then(() =>
@@ -2274,6 +2285,7 @@ async function run(parts) {
       flush(); save();
       if (done.error) return fail(done.error.message);
       if (!next) {
+        l.cut = false; save();
         // 확인 문제 버튼은 수업 지도가 끝까지 체크됐을 때(문제·개념을 다 마쳤을 때)만 보인다. 지도가 없으면 강의형 끝에서만
         const rmDone = $('#roadmap').hidden ? prefs.teachMode === 'lecture' : !$('#roadmap .rm-step.active');
         if (paneMode === 'board' && done.cmds.length && rmDone) $('#practiceBtn').hidden = false;
