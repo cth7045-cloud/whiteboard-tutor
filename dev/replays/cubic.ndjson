@@ -1,0 +1,24 @@
+{"cmd":"roadmap","steps":["문제 읽기","f'(x) 구하기","증감표","그래프","정리"],"active":0}
+{"cmd":"speak","text":"오늘은 삼차함수의 증가와 감소, 그리고 극값을 같이 볼게요."}
+{"cmd":"write","id":"q","col":"main","tone":"cond","html":"함수 $f(x)=x^3-3x^2+2$ 의 증가·감소를 조사하고 극댓값과 극솟값을 구하여라."}
+{"cmd":"roadmap","active":1}
+{"cmd":"speak","text":"먼저 미분해서 도함수를 구해요."}
+{"cmd":"latex","id":"d1","col":"main","tex":"f'(x)=3x^2-6x=3x(x-2)"}
+{"cmd":"write","id":"k1","col":"side","tone":"key","html":"<b>핵심</b><br>$f'(x)=0$ 이 되는 $x$ 에서 부호가 바뀌는지 본다"}
+{"cmd":"latex","id":"d2","col":"main","tex":"f'(x)=0 \\iff x=0 \\ \\text{또는}\\ x=2"}
+{"cmd":"roadmap","active":2}
+{"cmd":"speak","text":"이제 증감표를 그려 볼게요. 칸을 하나씩 채워요."}
+{"cmd":"table","id":"tb","col":"main","rows":[["$x$","$\\cdots$","$0$","$\\cdots$","$2$","$\\cdots$"],["$f'(x)$","$+$","$0$","$-$","$0$","$+$"],["$f(x)$","↗","$2$<br>극대","↘","$-2$<br>극소","↗"]]}
+{"cmd":"write","id":"t1","col":"side","tone":"trap","html":"<b>함정</b><br>$f'(x)=0$ 이어도 부호가 안 바뀌면 극값이 아니에요"}
+{"cmd":"roadmap","active":3}
+{"cmd":"speak","text":"표를 보고 그래프를 그리면 이런 모양이 돼요."}
+{"cmd":"graph","id":"g1","col":"side","x":[-1.5,3.5],"fns":[{"f":"x^3-3x^2+2","label":"y=f(x)"}],"points":[{"x":0,"y":2,"label":"극대 (0, 2)","guide":true},{"x":2,"y":-2,"label":"극소 (2, −2)","color":"blue","guide":true}],"caption":"0에서 극대, 2에서 극소"}
+{"cmd":"point","id":"g1","label":"극대"}
+{"cmd":"speak","text":"x가 1인 점에서의 접선도 같이 그려 볼게요."}
+{"cmd":"graph_add","id":"g1","fns":[{"f":"-3(x-1)","label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)","color":"green"}]}
+{"cmd":"roadmap","active":4}
+{"cmd":"latex","id":"long","col":"main","tex":"\\int_{0}^{2}\\left(x^3-3x^2+2\\right)dx=\\left[\\frac{1}{4}x^4-x^3+2x\\right]_0^2=\\left(4-8+4\\right)-0=0"}
+{"cmd":"write","id":"sum","col":"main","tone":"summary","html":"극댓값 $f(0)=2$, 극솟값 $f(2)=-2$<br>증가: $x\\le 0$ 또는 $x\\ge 2$ · 감소: $0\\le x\\le 2$"}
+{"cmd":"circle","id":"sum","match":"극댓값"}
+{"cmd":"speak","text":"정리하면 극댓값은 2, 극솟값은 마이너스 2예요."}
+{"cmd":"await"}

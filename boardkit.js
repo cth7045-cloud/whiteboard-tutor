@@ -439,6 +439,14 @@
         d.classList.toggle('bk-scroll', k.scrollWidth > d.clientWidth + 1);
       } else d.classList.remove('bk-scroll');
     });
+    // 증감표가 칸이 많아 넘치면 표 글씨를 줄인다 (그래도 넘치면 옆으로 밀어 보기)
+    const tb = item.querySelector(':scope > table.bk-table');
+    if (tb) {
+      tb.style.fontSize = '';
+      const avail = item.clientWidth, need = tb.scrollWidth;
+      if (avail > 0 && need > avail + 1) tb.style.fontSize = (Math.max(0.55, 0.92 * avail / need * 0.98) * 100).toFixed(1) + "%";
+      return;
+    }
     // 글자 카드 안의 짧은 수식이 넘칠 때: 카드 글씨를 살짝 줄인다
     if (!item.querySelector('.katex-display, svg, table, img')) {
       item.style.fontSize = '';

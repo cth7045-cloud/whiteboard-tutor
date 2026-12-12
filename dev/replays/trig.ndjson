@@ -1,0 +1,5 @@
+{"cmd":"write","id":"q","col":"main","html":"$y=2\\sin x$ 와 $y=\\tan x$ 의 그래프, 그리고 $y=\\frac{1}{x}$"}
+{"cmd":"graph","id":"g1","col":"main","x":[-6.5,6.5],"y":[-3,3],"fns":[{"f":"2sin(x)","label":"y=2sin x"},{"f":"tan x","label":"y=tan x","color":"orange"}]}
+{"cmd":"graph","id":"g2","col":"side","x":[-4,4],"y":[-4,4],"fns":[{"f":"\\frac{1}{x}","label":"y=1/x"}],"lines":[{"x":0},{"y":0}]}
+{"cmd":"graph","id":"g3","col":"main","x":[-0.5,3],"fns":[{"f":"x^2","label":"y=x²"}],"shade":[{"f":"x^2","from":0,"to":2,"label":"S"}],"points":[{"x":2,"y":4,"label":"(2, 4)"}]}
+{"cmd":"table","id":"tb","col":"main","rows":[["$x$","$\\cdots$","$-1$","$\\cdots$","$0$","$\\cdots$","$1$","$\\cdots$","$2$","$\\cdots$","$3$","$\\cdots$"],["$f'(x)$","$-$","$0$","$+$","$0$","$-$","$0$","$+$","$0$","$-$","$0$","$+$"]]}

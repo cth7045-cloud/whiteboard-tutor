@@ -259,17 +259,44 @@
   body:has(#wbTikiBar:not(.hidden)) #wbPageCtrl { bottom: 64px; }
 
   #board { flex: 1; overflow: auto; position: relative; min-height: 0; padding: 16px 40px 80px; color: var(--ink);
-           display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; align-items: start;
+           display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; align-items: start; align-content: start;
            background-image: radial-gradient(#e6dfcf 1px, transparent 1px); background-size: 24px 24px; }
   #board[hidden] { display: none; }
   @container (max-width: 640px) { #board { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 60px; } }
+  /* 좁은 화면(폰): 본판(main)과 옆판(side)을 쓴 순서대로 한 줄기로 섞는다. 옆판 카드가 맨 아래로 밀려 안 보이던 문제 */
+  @container (max-width: 640px) { #board { display: flex; flex-direction: column; align-items: flex-start; } #board > .col { display: contents; } }
   .col { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .item { font-family: "Nanum Pen Script", cursive; font-size: clamp(19px, 6.2cqi, 30px); line-height: 1.25; padding: 2px 6px;
-          border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 40px; position: relative; z-index: 1; }
+          border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 40px; position: relative; z-index: 1;
+          word-break: keep-all; overflow-wrap: anywhere; }   /* 한글이 단어 중간에서 끊기지 않게 */
   .item h2, .item h3 { margin: 0; font-weight: 400; } .item h2 { font-size: 1.5em; } .item h3 { font-size: 1.2em; }
   .item ul, .item ol { margin: 0; padding-left: 1.2em; }
   .item .katex { font-size: .8em; }
   .item .katex-display { margin: .15em 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .item .katex-display.bk-scroll { scrollbar-width: thin; padding-bottom: 4px; }   /* 줄여도 넘치는 아주 긴 식만 옆으로 밀어 보게 */
+  /* 정확한 함수 그래프(graph) — 좌표는 AI가 아니라 화면이 직접 계산한다 */
+  .item.bk-graph-item { align-self: stretch; }
+  .bk-graph { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }
+  .bk-graph path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .bk-axes path { stroke: currentColor; stroke-width: 1.6; }
+  .bk-tickmark { stroke: currentColor; stroke-width: 1.2; }
+  .bk-curve { stroke-width: 2.8; }
+  .bk-guide { stroke-width: 1.4; }
+  .bk-graph path.bk-shade { stroke: none; opacity: .18; }
+  .bk-tick { font: 12px system-ui, sans-serif; fill: #6b7280; }
+  .bk-ax-lbl { font: italic 16px "Times New Roman", serif; fill: currentColor; }
+  .bk-plabel, .bk-flabel { font-family: "Nanum Pen Script", cursive; font-size: 20px; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  /* 증감표·부호표(table): 칸을 한 칸씩 채워 쓴다 */
+  .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }
+  .bk-table { border-collapse: collapse; font-size: .92em; margin: 4px 0; }
+  .bk-table th, .bk-table td { border: 1.6px solid currentColor; padding: .12em .6em; text-align: center; vertical-align: middle; white-space: nowrap; min-width: 1.6em; font-weight: 400; }
+  .bk-table tr > :first-child { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .bk-table tr:first-child > * { border-bottom-width: 2.4px; }
+  .bk-table tr > :first-child { border-right-width: 2.4px; }
+  .bk-table.bk-plain tr > :first-child { background: none; }
+  .bk-table .bk-max { color: #dc2626; } .bk-table .bk-min { color: #1f4fd1; }
+  :root[data-theme=dark] .bk-table .bk-max { color: #f87171; } :root[data-theme=dark] .bk-table .bk-min { color: #93c5fd; }
+  .bk-arrow svg { width: 1.5em; height: 1em; vertical-align: -.1em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .item:has(> img), .item:has(> .svg-stage) { align-self: stretch; }
   .item img { display: block; width: 100%; max-width: 440px; }
   /* 1타 강사 칠판 연출: 상단 수업 지도(roadmap), 색 분필 카드(tone), 레이저 포인터(point), 확인 문제 버튼 */
@@ -919,6 +946,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/ink.js"></script>
 <script src="/workbook.js"></script>
+<script src="/boardkit.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2529,6 +2557,7 @@ async function draw(c) {
   if (c.cmd === 'highlight') return mark(c);
   if (c.cmd === 'circle') return circle(c);
   if (c.cmd === 'svg_add') return drawSvgAdd(c);
+  if (c.cmd === 'graph_add') return drawGraphAdd(c);
 
   const el = document.createElement('div');
   el.className = 'item';
@@ -2556,13 +2585,67 @@ async function draw(c) {
     el.append(stage);
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = c.caption; el.append(cap); }
     await img.decode().catch(() => {});
+  } else if (c.cmd === 'graph' && window.BoardKit) {
+    // 함수 그래프: AI는 식만 주고, 점은 화면이 계산해서 매끈하게 그린다 (축 → 곡선을 따라가는 연필 → 점·이름표)
+    el.classList.add('bk-graph-item');
+    el.append(BoardKit.renderGraph(c));
+    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = c.caption; el.append(cap); }
+    placeItem(el, c);
+    await BoardKit.animateGraph(el.querySelector('svg'), { pace: pace(), pencil: penAlong });
+    return;
+  } else if (c.cmd === 'table' && window.BoardKit) {
+    // 증감표·부호표: 선을 긋고 칸을 한 칸씩 채운다
+    el.classList.add('bk-table-item');
+    el.append(BoardKit.renderTable(c, n => window.renderMathInElement?.(n, { delimiters: MATH, throwOnError: false })));
+    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = c.caption; el.append(cap); }
+    placeItem(el, c);
+    await BoardKit.animateTable(el.querySelector('table'), { pace: pace() });
+    return;
   } else return;
 
-  $(c.col === 'side' ? '#side' : '#main').append(el);
-  resizeBoardInk();
-  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  placeItem(el, c);
   await handwrite(el);
 }
+
+// 칠판에 붙이기: 쓴 순서를 기억해 두면(order) 폰처럼 좁은 화면에서 본판·옆판이 쓴 순서대로 한 줄기로 보인다
+function placeItem(el, c) {
+  el.style.order = document.querySelectorAll('#main > .item, #side > .item').length + 1;
+  $(c.col === 'side' ? '#side' : '#main').append(el);
+  window.BoardKit?.fitBoard(el);   // 긴 수식은 그 줄만 살짝 줄여서 잘리지 않게
+  resizeBoardInk();
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// 같은 그래프 위에 덧그리기 (접선·넓이·두 번째 함수 등)
+async function drawGraphAdd(c) {
+  const svg = document.getElementById('b-' + c.id)?.querySelector('svg.bk-graph');
+  if (!svg || !window.BoardKit) return;
+  const layer = BoardKit.addLayer(svg, c);
+  svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  await BoardKit.animateGraph(layer, { pace: pace(), pencil: penAlong });
+}
+
+// 곡선을 그리는 동안 연필 끝이 곡선 끝을 따라간다
+function penAlong(path, anim) {
+  const bd = $('#board'), host = path.ownerSVGElement;
+  const pen = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  pen.setAttribute('class', 'pencil');
+  pen.innerHTML = `<g>${PENCIL}</g>`;
+  bd.append(pen);
+  const len = path.getTotalLength(), dur = anim.effect.getTiming().duration || 1;
+  const tick = () => {
+    if (!pen.isConnected) return;
+    const k = Math.min(1, (anim.currentTime || 0) / dur), p = path.getPointAtLength(len * k), m = path.getScreenCTM();
+    const bb = bd.getBoundingClientRect(), hb = host.getBoundingClientRect();
+    const sx = Math.max(hb.left, Math.min(hb.right, m.a * p.x + m.c * p.y + m.e)), sy = Math.max(hb.top, Math.min(hb.bottom, m.b * p.x + m.d * p.y + m.f));
+    pen.firstChild.style.transform = `translate(${sx - bb.left + bd.scrollLeft}px,${sy - bb.top + bd.scrollTop}px) scale(.95)`;
+    if (anim.playState === 'finished' || anim.playState === 'idle') pen.remove(); else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+// 화면 크기가 바뀌면 긴 수식 크기를 다시 맞춘다
+let fitTimer;
+addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => document.querySelectorAll('#board .item').forEach(n => window.BoardKit?.fitBoard(n)), 200); });
 
 async function mark(c) {
   const el = document.getElementById('b-' + c.id);
@@ -3423,5 +3506,22 @@ show(blank());
 initAuth();
 syncInkUi();
 $('#msg').focus();
+
+// 시험용 사이트에서만: 주소 끝에 #replay=이름 을 붙이면 저장해 둔 판서 명령을 AI 없이 그대로 재생한다 (칠판 모양 확인용)
+if (window.TUTOR_DEV && /^#replay=[\w-]+$/.test(location.hash)) (async () => {
+  const name = location.hash.slice(8);
+  const r = await fetch(`/dev/replays/${name}.ndjson`);
+  if (!r.ok) return status('재생 파일이 없어요: ' + name);
+  document.body.classList.remove('fresh');
+  setPaneMode('board');
+  $('#title').textContent = '판서 재생: ' + name;
+  for (const line of (await r.text()).split('\n')) {
+    if (!line.trim()) continue;
+    const c = JSON.parse(line);
+    if (c.cmd === 'speak') { tutorLine(c.text ?? ''); await sleep(500 * pace()); }
+    else if (c.cmd !== 'await') await draw(c).catch(e => console.warn('draw failed', c, e));
+  }
+  document.body.dataset.replayDone = '1';
+})();
 </script>
 </html>

@@ -892,7 +892,7 @@ http.createServer(async (req, res) => {
     // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터·접속 코드)
     if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\n`);
+      return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\nwindow.TUTOR_DEV = ${Boolean(process.env.TUTOR_DEV)};\n`);
     }
     if (!(await gate(req, res))) return;
     // 태블릿 접속 주소·코드: 이 컴퓨터에서 연 화면에만 알려 준다
@@ -948,6 +948,17 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/workbook.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('./workbook.js', import.meta.url)));
+    }
+    // 시험용 사이트(TUTOR_DEV)에서만: 판서 재생 파일 (dev/replays/이름.ndjson)
+    if (req.method === 'GET' && process.env.TUTOR_DEV && /^\/dev\/replays\/[\w-]+\.ndjson$/.test(pathname)) {
+      const body = await readFile(new URL('.' + pathname, import.meta.url)).catch(() => null);
+      if (!body) return res.writeHead(404).end();
+      res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
+      return res.end(body);
+    }
+    if (req.method === 'GET' && pathname === '/boardkit.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
+      return res.end(await readFile(new URL('./boardkit.js', import.meta.url)));
     }
     if (req.method === 'GET' && pathname === '/api/usage') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
