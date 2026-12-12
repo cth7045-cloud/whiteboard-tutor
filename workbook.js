@@ -2037,7 +2037,7 @@
         const rect = { x: Math.max(6, Math.min(988 - estW, Math.round(c.x))), y: Math.max(8, Math.min(984 - estH, Math.round(c.y - estH * 0.5))), w: estW, h: estH };
         const ink = this._boxInkRatio(rect, true);
         const collide = usedLabelRects.some((r) => this._rectsOverlap(rect, r, 4)) ? 10 : 0;
-        const cost = collide + ink * 20 + (c.pen || 0);
+        const cost = collide + ink * 80 + (c.pen || 0); // 인쇄 글자(예: 변 길이 12) 위에 이름표를 겹쳐 쓰지 않게
         if (cost < bestCost) { bestCost = cost; chosen = { ...c, rect }; }
       }
       usedLabelRects.push(chosen.rect);
@@ -2075,8 +2075,11 @@
         labelCands = [
           { x: pt.x + 12, y: pt.y + 18, pen: 0 },
           { x: pt.x + 14, y: pt.y - 16, pen: 0.3 },
+          { x: pt.x + 14, y: pt.y + 2, pen: 0.4 },
+          { x: pt.x - 30, y: pt.y + 22, pen: 0.5 },
           { x: pt.x - 62, y: pt.y + 18, pen: 0.6 },
           { x: pt.x - 62, y: pt.y - 16, pen: 0.8 },
+          { x: pt.x - 30, y: pt.y - 20, pen: 0.9 },
         ];
       } else if (ov.kind === "line" || ov.kind === "dashed") {
         let p1 = this._snapGraphPoint(ov.x1, ov.y1, ov.snap === "none" ? "none" : "curve");
@@ -2277,12 +2280,15 @@
             fillEl.setAttribute("d", d); fillEl.setAttribute("fill", hex);
             fillEl.setAttribute("fill-opacity", "0.13"); fillEl.setAttribute("stroke", "none");
             fillEl.style.opacity = "0";
-            group.appendChild(fillEl);
+            // 칠한 영역은 맨 아래 층에: 보조선·점·직각 표시를 덮지 않게
+            group.insertBefore(fillEl, group.firstChild);
             segs.push({ kind: "fade", el: fillEl, weight: 0.35 });
           }
           const isHl = ov.kind === "highlight_seg";
-          const pathEl = this._svgPath(d, isHl ? (PEN_HEX[ov.color] || "#fde047") : hex, isHl ? 9 : 2.1, isHl ? { "stroke-opacity": "0.38" } : {});
-          group.appendChild(pathEl);
+          const tintEdge = ov.kind === "polygon" && ov.fill_tint;
+          const pathEl = this._svgPath(d, isHl ? (PEN_HEX[ov.color] || "#fde047") : hex, isHl ? 9 : (tintEdge ? 1.6 : 2.1), isHl ? { "stroke-opacity": "0.38" } : (tintEdge ? { "stroke-opacity": "0.55" } : {}));
+          if (tintEdge) group.insertBefore(pathEl, group.firstChild?.nextSibling || null);
+          else group.appendChild(pathEl);
           segs.push({ kind: "svg", el: pathEl, weight: 0.6 });
           const last = pts[pts.length - 1];
           labelCands = [{ x: last.x + 10, y: last.y - 10, pen: 0 }, { x: last.x + 10, y: last.y + 14, pen: 0.4 }];
