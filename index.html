@@ -313,9 +313,9 @@
   .bk-curve { stroke-width: 2.8; }
   .bk-guide { stroke-width: 1.4; }
   .bk-graph path.bk-shade { stroke: none; opacity: .18; }
-  .bk-tick { font: 12px system-ui, sans-serif; fill: #6b7280; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }   /* 곡선이 지나가도 눈금 숫자가 읽히게 */
-  .bk-ax-lbl { font: italic 16px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
-  .bk-plabel, .bk-flabel { font-family: "Nanum Pen Script", cursive; font-size: 20px; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  .bk-tick { font: 12px system-ui, sans-serif; fill: #6b7280; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 3px; stroke-linejoin: round; }   /* 곡선이 지나가도 눈금 숫자가 읽히게 */
+  .bk-ax-lbl { font: italic 16px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  .bk-plabel, .bk-flabel { font-family: "Nanum Pen Script", cursive; font-size: 20px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   /* 증감표·부호표(table): 칸을 한 칸씩 채워 쓴다 */
   .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }
   #board .item { flex-shrink: 0; }   /* 폰(한 줄기 칠판)에서 옆으로 밀리는 표 카드가 높이 0으로 찌그러져 안 보이던 문제 */
@@ -436,7 +436,8 @@
   .wb-shelf-count:empty { display: none; }
   .wb-add-btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 15px; border-radius: 999px; border: 0;
                 background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 600; white-space: nowrap;
-                box-shadow: 0 2px 8px #c9644238; transition: transform .12s, filter .12s; }
+                box-shadow: 0 1px 3px #1f2b4d2e; transition: transform .12s, filter .12s; }
+  :root[data-theme=dark] .wb-add-btn { background: #1f2b4d; color: #fff; }
   .wb-add-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
   .wb-shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 16px; }
   .wb-shelf-grid:empty { display: none; }
@@ -453,14 +454,14 @@
   .wb-book-ph { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
                 gap: 8px; padding: 18px 14px 16px 18px; text-align: center;
                 background: linear-gradient(155deg, #fffdf8 0%, #f3ece0 100%); }
-  .wb-book-ph-ico { font-size: 36px; line-height: 1; }
+  .wb-book-ph-ico { line-height: 1; color: #8a8474; } .wb-book-ph-ico .ic { width: 34px; height: 34px; }
   .wb-book-ph-name { font-size: 12px; font-weight: 600; color: #3a3730; line-height: 1.35;
                      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
   .wb-book-badges { position: absolute; top: 7px; left: 13px; z-index: 3; display: inline-flex; align-items: center; gap: 4px; }
   .wb-book-badge { font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; color: #fff; letter-spacing: .02em; }
-  .wb-book-badge.pdf { background: #c96442eb; }
-  .wb-book-badge.image { background: #2563ebeb; }
-  .wb-book-badge.sample { background: #15803deb; }
+  .wb-book-badge.pdf { background: #1f2b4de6; }
+  .wb-book-badge.image { background: #4a5a80e6; }
+  .wb-book-badge.sample { background: #8a6f45e6; }
   .wb-book-pin { font-size: 11px; line-height: 1; padding: 2px 5px; border-radius: 5px; background: #1f2a44d6; color: #fbbf24; }
   .wb-book-more { position: absolute; top: 6px; right: 6px; z-index: 4; width: 26px; height: 26px; border-radius: 7px; border: 0;
                   background: #ffffffdf; color: #3a3730; display: grid; place-items: center; font-size: 15px;
@@ -708,6 +709,10 @@
   .rm-step { border-radius: 7px; }
   .rm-step.active { color: var(--accent); background: var(--accent-soft); border-color: #1f2b4d33; box-shadow: none; }
   :root[data-theme=dark] .rm-step.active { color: #1f2b4d; background: #e9ecf4; border-color: #1f2b4d33; }
+  /* 어두운 모드에서도 칠판은 밝은 종이라서, 칠판 위 수업 지도는 종이 색에 맞춘다 */
+  :root[data-theme=dark] #roadmap { background: #ffffffb3; border-color: #e4dccb; }
+  :root[data-theme=dark] .rm-step { color: #8a8474; }
+  :root[data-theme=dark] .rm-step.done { color: #1f2a44; }
   .rm-step.done::before { color: var(--gold); }
   #practiceBtn { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; border-color: var(--line); color: var(--text); background: var(--surface); }
   #practiceBtn:hover { background: var(--hover); }
@@ -720,7 +725,18 @@
   .wb-card strong, .wb-sample-link, #installAppBtn { display: inline-flex; align-items: center; gap: 7px; }
   .wb-card strong .ic, .wb-sample-link .ic, #installAppBtn .ic { width: 16px; height: 16px; }
   .wb-empty-icon .ic { width: 34px; height: 34px; stroke-width: 1.4; color: var(--muted); }
-  [hidden] { display: none !important; }   /* 위에서 display를 준 버튼도 hidden이면 숨김 */
+  [hidden] { display: none !important; }
+  /* 설정의 사용량 막대: 원색 대신 차분한 색 */
+  .usage-card { border-radius: 10px; background: var(--surface); }
+  .usage-fill { background: var(--accent); }
+  .usage-fill.warn { background: var(--gold); }
+  .usage-fill.limit { background: #b4413a; }
+  .usage-badge { border-radius: 6px; font-weight: 600; }
+  .usage-badge.ok { color: var(--muted); background: var(--bubble); }
+  :root[data-theme=dark] .usage-badge.ok { color: var(--muted); background: var(--bubble); }
+  .usage-badge.warn { color: #8a6a35; background: #a88a5a1f; }
+  :root[data-theme=dark] .usage-badge.warn { color: #d9bf8f; background: #a88a5a2e; }
+  .usage-track { height: 5px; }   /* 위에서 display를 준 버튼도 hidden이면 숨김 */
 </style>
 
 <!-- 도구 아이콘 (선 아이콘 한 벌, 글자색을 따라감) -->
@@ -1551,8 +1567,9 @@ function bookCard(b) {
     cover.append(img);
   } else {
     const ph = h('div', 'wb-book-ph');
-    const ico = b.wb_type === 'pdf' ? '📄' : b.wb_type === 'image' ? '🖼️' : '🧪';
-    ph.append(h('div', 'wb-book-ph-ico', ico), h('div', 'wb-book-ph-name', cleanTitle));
+    const icoEl = h('div', 'wb-book-ph-ico');
+    icoEl.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-${b.wb_type === 'pdf' ? 'file' : b.wb_type === 'image' ? 'image' : 'flask'}"/></svg>`;
+    ph.append(icoEl, h('div', 'wb-book-ph-name', cleanTitle));
     cover.append(ph);
   }
 
@@ -3559,7 +3576,7 @@ function renderUsageCards(data) {
     card.innerHTML =
       `<div class="usage-top"><span class="usage-name">${m.label}</span><span class="usage-badge ${state}">${badgeText}</span></div>` +
       `<div class="usage-track"><div class="usage-fill ${state}" style="width:${remainPct}%"></div></div>` +
-      `<div class="usage-meta"><span>남음 약 ${remainPct}% (${used} / ${limit}회)</span><span>최근 1분: ${m.rpmUsed || 0}/${m.rpmLimit || 5}회</span></div>`;
+      `<div class="usage-meta"><span>오늘 ${used} / ${limit}회 사용 · 남음 약 ${remainPct}%</span><span>최근 1분: ${m.rpmUsed || 0}/${m.rpmLimit || 5}회</span></div>`;
     list.append(card);
 
     const lbl = document.createElement('label');
@@ -3692,7 +3709,9 @@ if (window.TutorWorkbook) {
     onContextChange: () => { updateComposerHint(); syncInkUi(); },
     onSourceChange: (name) => {           // 새 교재를 열었다: 이름 없는 수업이면 파일 이름을 제목으로
       bookDirty = true;
-      if (!lesson.history.length && !lesson.named) { lesson.title = name; $('#title').textContent = name; }
+      // 교재함 카드에 첫 질문 대신 교재 이름이 보이게, 파일 이름을 수업 제목으로 고정한다(나중에 첫 질문이 덮어쓰지 않게)
+      const bookName = String(name || '').replace(/\.pdf$/i, '').trim();
+      if (bookName && !lesson.history.length && !lesson.named) { lesson.title = bookName; lesson.named = true; $('#title').textContent = bookName; }
       save();
     },
     onError: (m) => alert(m),
