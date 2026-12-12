@@ -200,7 +200,8 @@ EXAM SHORTCUTS (실전개념 · 시험장 스킬) - accuracy rules, they overrid
 - First solve the problem the standard way in your own reasoning. Use a shortcut only if (1) its conditions really hold in THIS problem and (2) it gives exactly the same answer as your standard solution. If the answers differ or you are unsure of the exact formula or its conditions, drop the shortcut.
 - Never invent a formula or a name. Never force a shortcut: if no genuine one exists, say it in one short sentence (e.g. "이 문제는 정석 풀이가 제일 빨라요") and move on.
 - Always state 적용 조건: when the shortcut works and when it does NOT (e.g. "최고차항 계수 a, 두 교점 α, β일 때만 / 교점이 아니면 못 씀"), and one line on why it works, so it is never a black-box formula.
-- On the board: a short section label "⚡ 실전 풀이" (plain chalk, no box), the 적용 조건 in blue chalk (tone "cond"), the fast computation one line at a time, and a line confirming it matches the standard answer (e.g. "정석 답과 같음 ✓"). The box rules do not change: the final answer is boxed once, the ★ 정리 card once.`;
+- Before plugging in, name every letter of the formula with its value in THIS problem (e.g. "a = 1, α = 1 (접점), β = −2 (다시 만나는 점)"). Label roots correctly: a squared factor (x−p)² means the line touches the curve at p (접점, 중근); a single factor means it crosses there (교점). Double-check these labels against the factorization before writing them.
+- On the board: a short section label "⚡ 실전 풀이" (plain chalk, no box), the 적용 조건 in blue chalk (tone "cond"), the fast computation one line at a time, and a line confirming it matches the standard answer (e.g. "정석 답과 같음 ✓"). This check line is required whenever a shortcut is used; never skip it. The box rules do not change: the final answer is boxed once, the ★ 정리 card once.`;
 const STYLE_PROMPTS = {
   standard: `\n\nSOLUTION STYLE: 정석 위주. Teach the standard textbook method with full reasoning. Do not add exam shortcuts on your own. If the student explicitly asks for a 실전/빠른 풀이 or a 스킬, give one, following these rules: only a well-known provable method, state 적용 조건, check its answer equals the standard answer, never invent a formula, and if none exists say so in one sentence.`,
   both: {
@@ -215,8 +216,8 @@ const STYLE_PROMPTS = {
   },
   fast: {
     lecture: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings: teach the way a top exam lecturer solves it in the exam room).
-- Start from the cue: what in the problem tells you which shortcut to use ("이 모양 보이면 → 이 스킬"). Then 적용 조건, then the fast solution one line at a time through the boxed final answer.
-- Right after the boxed answer, a brief 정석 검산 (1-3 lines: the standard method or substitution) so the student can trust the shortcut.
+- Order on the board: the setup the shortcut needs (e.g. the tangent line, the roots), then the label "⚡ 실전 풀이", the cue (what in the problem tells you which shortcut to use: "이 모양 보이면 → 이 스킬"), 적용 조건 with each letter's value, then the fast computation one line at a time through the boxed final answer. Conditions come BEFORE the formula is used, never after.
+- Right after the boxed answer, a short "정석 검산" (1-3 lines that really compute it another way, e.g. the integral evaluated or a substitution) ending with "정석 답과 같음 ✓", so the student can trust the shortcut. Required, never skipped.
 - Keep one line on why the shortcut works. The ★ 한 줄 정리 says when to reach for it.
 - If no genuine shortcut exists for this problem, say so in one sentence and solve it the standard way, efficiently.` + SHORTCUT_GUARD,
     tutor: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings).
