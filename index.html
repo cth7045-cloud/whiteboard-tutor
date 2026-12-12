@@ -142,6 +142,16 @@
   #hello p { margin: 0 auto; max-width: 34em; color: var(--muted); word-break: keep-all; text-wrap: balance; }
   #hello h1 { word-break: keep-all; text-wrap: balance; }
   #freshMode { display: none; justify-content: center; margin-top: 14px; }
+  /* 처음 한 번만 보이는 사용 안내 3가지 */
+  #intro { display: none; }
+  body.fresh #intro:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px; margin: 22px auto 0; text-align: left; }
+  .intro-tip { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; row-gap: 3px; align-items: center; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--bubble); }
+  .intro-tip .ic { width: 17px; height: 17px; color: var(--accent); }
+  .intro-tip b { font-size: 13.5px; font-weight: 650; letter-spacing: -0.01em; }
+  .intro-tip span { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+  #introOk { grid-column: 1 / -1; justify-self: center; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); background: none; }
+  #introOk:hover { color: var(--ink, inherit); background: var(--bubble); }
+  @media (max-width: 640px) { body.fresh #intro:not([hidden]) { grid-template-columns: 1fr; gap: 8px; margin-top: 16px; } .intro-tip { padding: 10px 12px; } }
   body.fresh #freshMode { display: flex; }
   .fresh-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bubble); border: 1px solid var(--line); gap: 3px; }
   .fresh-seg .tmode-btn { padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); transition: background .15s, color .15s; }
@@ -834,6 +844,12 @@
             <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>1:1 과외 · 티키타카</button>
           </div>
         </div>
+        <div id="intro" hidden>
+          <div class="intro-tip"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><b>설명 중에도 바로 질문</b><span>막히는 순간 새 질문을 보내면 설명을 멈추고 그것부터 답해요.</span></div>
+          <div class="intro-tip"><svg class="ic" aria-hidden="true"><use href="#i-nib"/></svg><b>칠판에 직접 필기</b><span>칠판 오른쪽 도구로 펜·형광펜·지우개를 골라 그 위에 바로 써요.</span></div>
+          <div class="intro-tip"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>내 교재에 풀이 필기</b><span>사이드바 '교재 · 문제집'에서 PDF를 올리면 문제 옆 여백에 풀이를 적어 줘요.</span></div>
+          <button type="button" id="introOk">알겠어요</button>
+        </div>
       </div>
       <button id="down" title="맨 아래로" aria-label="맨 아래로" hidden>↓</button>
     </div>
@@ -1294,6 +1310,7 @@ function clearReplayUi(restore = true) {
     $('#ann').innerHTML = st.restoreBoard.ann;
     applyRoadmapSnap(st.restoreBoard);
     requestAnimationFrame(() => resizeBoardInk());
+    refitBoard(0);
   }
   if (st.btn) {
     st.btn.textContent = '▶';
@@ -1841,6 +1858,7 @@ function show(l, forceWb = false) {
     }
     requestAnimationFrame(() => resizeBoardInk());
   }
+  refitBoard(0);   // 저장된 칠판을 지금 화면 폭에 맞춰 다시 맞춘다
   closeNav();
   list();
 }
@@ -2153,8 +2171,14 @@ async function* drain(t) {
 // 학생 입력 한 번 → 모델이 await(학생 차례)를 보낼 때까지 턴을 자동으로 이어간다.
 // 지금 턴 응답이 다 도착하면, 그걸 재생하는 동안 다음 턴을 미리 요청해 둔다.
 // parts가 null이면 새 입력 없이 지금 기록으로 다시 요청한다 (다시 시도).
+// 처음 쓰는 학생에게만 사용 안내 3가지를 보여 준다. '알겠어요'를 누르거나 첫 질문을 보내면 다시 안 보인다
+function seenIntro() { try { localStorage.seenIntro = '1'; } catch {} $('#intro')?.setAttribute('hidden', ''); }
+try { if (!localStorage.seenIntro) $('#intro').hidden = false; } catch {}
+$('#introOk').onclick = seenIntro;
+
 async function run(parts) {
   interrupt(); flush();
+  if (!$('#intro').hidden) seenIntro();
   if (paneMode === 'wb') setPaneMode('board');   // 칠판 수업은 칠판에 그려지니, 교재를 보고 있었으면 칠판으로 넘긴다
   const l = lesson;
   const hasNewMedia = Array.isArray(parts) && parts.some(p => p.inlineData);
@@ -2962,8 +2986,20 @@ function penAlong(path, anim) {
   requestAnimationFrame(tick);
 }
 // 화면 크기가 바뀌면 긴 수식 크기를 다시 맞춘다
-let fitTimer;
-addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => document.querySelectorAll('#board .item').forEach(n => window.BoardKit?.fitBoard(n)), 200); });
+// 칠판 폭이 바뀌어도(창 크기, 채팅 칸 끌기, 저장된 수업 열기) 다시 맞춘다.
+// 저장된 수업은 저장할 때의 폭으로 줄여 둔 크기가 남아 있어서, 다른 화면에서 열면 표·식 끝이 잘렸다.
+let fitTimer, fitW = 0;
+function refitBoard(delay = 120, waitIdle = false) {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => {
+    // 판서 중에 스크롤바가 생겨 폭이 조금 바뀐 경우엔, 쓰고 있는 줄을 건드리지 않게 수업이 끝난 뒤 맞춘다
+    if (waitIdle && busy) { refitBoard(800, true); return; }
+    document.querySelectorAll('#board .item').forEach(n => window.BoardKit?.fitBoard(n)); resizeBoardInk();
+  }, delay);
+}
+addEventListener('resize', () => refitBoard(200));
+new ResizeObserver(() => { const w = $('#board').clientWidth; if (w && Math.abs(w - fitW) > 2) { fitW = w; refitBoard(120, true); } }).observe($('#board'));
+document.fonts?.ready.then(() => refitBoard(0));
 
 async function mark(c) {
   const el = document.getElementById('b-' + c.id);
