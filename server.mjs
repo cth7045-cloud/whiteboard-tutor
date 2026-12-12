@@ -206,6 +206,21 @@ export async function* commands(sse, info = {}) {
   }
 }
 
+// 모델이 JSON 문자열 안에 LaTeX 역슬래시를 하나만 써서 생기는 고장을 고친다.
+// "\frac"은 JSON에서 \f(폼 피드)+"rac"가 되어 화면에 "rac{2i}{n}"으로 깨지고,
+// "\sqrt"·"\lim"처럼 JSON에 없는 이스케이프는 명령 전체를 버리게 만든다.
+const NL_TEX = /^(abla|eq|e\b|u\b|ot|otin|i\b|mid|ewline|exists|geq|leq|subseteq)/;
+function fixTexEscapes(s) {
+  return s.replace(/\\([\s\S])/g, (m, c, i) => {
+    const rest = s.slice(i + 2, i + 12);
+    if (c === '\\' || c === '"' || c === '/') return m;
+    if (c === 'u') return /^[0-9a-fA-F]{4}/.test(rest) ? m : '\\\\u';
+    if ('bfrt'.includes(c)) return /^[a-zA-Z]/.test(rest) ? '\\\\' + c : m;
+    if (c === 'n') return NL_TEX.test(rest) ? '\\\\n' : m;
+    return '\\\\' + c;
+  });
+}
+
 // 텍스트에서 최상위 JSON 객체를 완성되는 대로 하나씩 꺼낸다.
 // 한 줄 JSON이든, 여러 줄로 펼친 JSON이든, [ ] 배열이든, ``` 로 감쌌든 상관없다.
 function scanner() {
@@ -221,7 +236,7 @@ function scanner() {
       } else if (ch === '"') str = true;
       else if (ch === '{') depth++;
       else if (ch === '}' && --depth === 0) {
-        try { const c = JSON.parse(cur); if (typeof c.cmd === 'string') yield c; } catch {}
+        try { const c = JSON.parse(fixTexEscapes(cur)); if (typeof c.cmd === 'string') yield c; } catch {}
         cur = '';
       }
     }
@@ -1078,10 +1093,10 @@ http.createServer(async (req, res) => {
       const jsonRes = await r.json();
       const rawText = (jsonRes.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('');
       let parsed;
-      try { parsed = JSON.parse(rawText); } catch {
+      try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {
         const m = /\{[\s\S]*\}/.exec(rawText);
         if (!m) throw new Error('교재 풀이 JSON 파싱 실패');
-        parsed = JSON.parse(m[0]);
+        parsed = JSON.parse(fixTexEscapes(m[0]));
       }
       const out = await sanitizeWorkbookResult(parsed, mode);
       out.meta = { model: r.model || jsonRes.modelVersion || model || MODEL };
