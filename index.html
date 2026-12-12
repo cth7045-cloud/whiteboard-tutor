@@ -3197,6 +3197,7 @@ function renderPenColors() {
     b.onclick = () => {
       boardInkEngine?.setColor(c.hex); wbCtrl?.inkEngine?.setColor(c.hex);
       if (activeTool === 'stroke_eraser' || activeTool === 'area_eraser') applyPenTool('fountain');   // 지우개일 때 색을 고르면 펜으로
+      else if (wrap.id === 'inkBarColors' && !penBarOpen) applyPenTool(activeTool);   // 보기 모드에서 색을 고르면 바로 쓸 수 있게
       renderPenColors();
       syncPenSizeUi();
       if (wrap.id === 'inkBarColors') wrap.hidden = true;
@@ -3214,7 +3215,7 @@ function renderPenColors() {
       const b = h('button', 'ib-size' + (Math.abs(cur - pr[k]) < spec.step * 2 ? ' on' : ''));
       b.type = 'button'; b.title = label; b.setAttribute('aria-label', '굵기 ' + label);
       const d = h('span'); d.style.width = d.style.height = px + 'px'; b.append(d);
-      b.onclick = () => { applyPenWidth(pr[k], true); renderPenColors(); bar.hidden = true; };
+      b.onclick = () => { applyPenWidth(pr[k], true); if (!penBarOpen) applyPenTool(activeTool); renderPenColors(); bar.hidden = true; };
       row.append(b);
     }
     if (row.children.length) bar.append(row);
