@@ -123,7 +123,9 @@
   .editor .note { font-size: 12px; color: var(--muted); }
   .editor .row { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
   .status { color: var(--muted); font-size: 14px; animation: pulse 1.4s ease-in-out infinite; }
-  .status.err { color: var(--danger); animation: none; }
+  .status.err { color: var(--text); animation: none; padding: 10px 14px; border: 1px solid var(--line); border-left: 3px solid #b4413a;
+                border-radius: 10px; background: var(--surface); font-size: 14px; line-height: 1.55; }
+  .status.err .retry { margin-top: 8px; }
   .retry { display: block; margin-top: 8px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 13px; }
   .retry:hover { background: var(--hover); }
   @keyframes pulse { 50% { opacity: .35; } }
@@ -1950,13 +1952,33 @@ function status(text, err = false) {
 }
 const setModel = m => { if (m) tutorBox().querySelector('.model').textContent = MODELS[m] ?? m; };
 // 오류 안내 + 다시 시도. 학생 말이 이미 기록에 있으면 그대로 다시 보내고(중복 없이), 아니면 이어서 설명을 청한다.
-function fail(msg) {
-  // 서버가 다시 켜지는 동안(배포·잠깐 끊김) 오는 HTML 오류 페이지는 학생이 읽을 수 없으니 쉬운 말로 바꾼다
+// 브라우저·Gemini가 주는 영어 오류 문장은 학생이 읽을 수 없으니 쉬운 한국어로 바꾼다
+function friendlyErr(msg) {
+  msg = String(msg || '');
+  // 서버가 다시 켜지는 동안(배포·잠깐 끊김) 오는 HTML 오류 페이지
   if (/<!doctype|<html/i.test(msg)) {
     const code = msg.match(/<title>\s*(\d{3})/i)?.[1];
-    msg = `선생님 서버가 잠깐 다시 켜지는 중이에요${code ? ` (${code})` : ''}. 30초쯤 뒤에 '다시 시도'를 눌러 주세요.`;
+    return `선생님 서버가 잠깐 다시 켜지는 중이에요${code ? ` (${code})` : ''}. 30초쯤 뒤에 '다시 시도'를 눌러 주세요.`;
   }
-  status(msg.slice(0, 300), true);
+  if (/failed to fetch|load failed|networkerror|network ?error|err_internet|err_network/i.test(msg))
+    return navigator.onLine === false
+      ? "인터넷 연결이 끊겼어요. 와이파이나 데이터를 확인한 뒤 '다시 시도'를 눌러 주세요."
+      : "답을 받다가 연결이 끊겼어요. '다시 시도'를 누르면 이어서 설명해요.";
+  if (/input stream|bodystreambuffer|terminated|aborted|premature/i.test(msg))
+    return "답을 받다가 연결이 끊겼어요. '다시 시도'를 누르면 이어서 설명해요.";
+  const g = msg.match(/^Gemini 오류 (\d{3})/);
+  if (g) {
+    const c = +g[1];
+    if (c === 400) return `질문을 처리하지 못했어요 (오류 ${c}). 사진이 너무 크거나 흐리면 다시 찍어 보고, 아니면 질문을 조금 바꿔 '다시 시도'해 주세요.`;
+    if (c === 401 || c === 403) return `선생님 서버의 AI 연결 설정에 문제가 있어요 (오류 ${c}). 관리자에게 알려 주세요.`;
+    return `AI 선생님이 지금 답하지 못했어요 (오류 ${c}). 잠시 뒤 '다시 시도'를 눌러 주세요.`;
+  }
+  // 한글이 하나도 없는 날것의 오류 문장은 일반 안내로
+  if (msg && !/[가-힣]/.test(msg)) return "잠깐 문제가 생겼어요. '다시 시도'를 눌러 주세요.";
+  return msg;
+}
+function fail(msg) {
+  status(friendlyErr(msg).slice(0, 300), true);
   const b = h('button', 'retry', '다시 시도');
   b.onclick = () => run(lesson.history.at(-1)?.role === 'user' ? null : [{ text: CONTINUE }]);
   tutorBox().querySelector('.status').append(b);
@@ -3321,7 +3343,7 @@ async function askWorkbook(q) {
     flush(); save();
   } catch (err) {
     if (err.name !== 'AbortError' && my === gen) {
-      status(String(err.message || err).slice(0, 260), true);
+      status(friendlyErr(err.message || err).slice(0, 260), true);
       const b = h('button', 'retry', '다시 시도');
       b.onclick = () => rewind(i, [{ text: userText }]);
       tutorBox().querySelector('.status')?.append(b);
