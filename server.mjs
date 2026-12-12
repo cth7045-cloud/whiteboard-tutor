@@ -1019,20 +1019,28 @@ http.createServer(async (req, res) => {
       const system = buildTurnSystem(mode, profile, plan, !!noPlanYet);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
-      const r = await callGemini({ system, contents, thinking: level, prefer: model, signal: ac.signal });
+      let r = await callGemini({ system, contents, thinking: level, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r, model || '');
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
-      const info = {};
-      let n = 0, first = '-';
-      for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
-        res.write(JSON.stringify(c) + '\n');
-        if (!n++) first = sec();
+      let info = {}, n = 0, first = '-';
+      // 모델이 가끔 빈 응답이나 엉뚱한 형식(MALFORMED_FUNCTION_CALL 등)으로 끝난다: 학생이 오류를 보기 전에 조용히 한 번 더 받아 본다
+      for (let attempt = 0; ; attempt++) {
+        for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
+          res.write(JSON.stringify(c) + '\n');
+          if (!n++) first = sec();
+        }
+        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}${attempt ? ', 재시도' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 종료 ${info.finishReason ?? '-'}`);
+        if (n || attempt >= 1 || ac.signal.aborted) break;
+        const again = await callGemini({ system, contents, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
+        if (!again?.ok) break;
+        r = again; info = {};
       }
-      console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 종료 ${info.finishReason ?? '-'}`);
-      writeFile(new URL('./last-turn.txt', import.meta.url), info.raw).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
-      if (!n) res.write(JSON.stringify({ cmd: 'error', text: info.error
-        ?? `판서 명령을 못 찾았어요 (종료 사유: ${info.finishReason ?? '없음'}). 모델 응답 앞부분: ${info.raw.slice(0, 200) || '(빈 응답)'}` }) + '\n');
+      writeFile(new URL('./last-turn.txt', import.meta.url), info.raw ?? '').catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
+      if (!n) {
+        if (!info.error) console.log(`빈 턴: 종료 ${info.finishReason ?? '없음'}, 앞부분 ${(info.raw ?? '').slice(0, 200) || '(빈 응답)'}`);
+        res.write(JSON.stringify({ cmd: 'error', text: info.error ?? '설명을 만들다가 잠깐 꼬였어요. \'다시 시도\'를 눌러 주세요.' }) + '\n');
+      }
       return res.end();
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
