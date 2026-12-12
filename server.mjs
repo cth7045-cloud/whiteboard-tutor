@@ -722,7 +722,7 @@ const LOGIN = msg => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"
 form{display:grid;gap:12px;padding:28px;border:1px solid #e6dfcf;border-radius:14px;background:#fff;max-width:320px}input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1}
 input{letter-spacing:.3em;text-align:center}button{background:#1e293b;color:#fff;border:0}p{margin:0;font-size:15px;color:#64748b}.err{color:#dc2626}</style></head>
 <body><form method="post" action="/login"><strong>화이트보드 튜터</strong><p>컴퓨터의 튜터 화면 ⚙️ 설정에 있는 접속 코드 6자리를 넣어 주세요.</p>
-${msg ? `<p class="err">${msg}</p>` : ''}<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" autofocus required><button>들어가기</button></form></body></html>`;
+${msg ? `<p class="err">${msg}</p>` : ''}<input name="code" ${/^\d+$/.test(ACCESS_CODE) ? 'inputmode="numeric" ' : ''}autocomplete="off" maxlength="${Math.max(6, ACCESS_CODE.length)}" autofocus required><button>들어가기</button></form></body></html>`;
 // ── 계정(아이디): cloud-config.json(수파베이스 주소·공개 키)이 있으면 어디서든 로그인해서 쓴다 (렌더·터널·태블릿).
 // 수업 기록은 화면이 수파베이스에 직접 저장하고, 서버는 "초대받아 로그인한 사람인지"만 확인한다.
 // 시험용 사이트는 TUTOR_NO_CLOUD=1로 계정(수파베이스)을 끄고 접속 코드로만 들어간다 (진짜 수업 기록과 섞이지 않게)
