@@ -772,6 +772,62 @@
   .usage-badge.warn { color: #8a6a35; background: #a88a5a1f; }
   :root[data-theme=dark] .usage-badge.warn { color: #d9bf8f; background: #a88a5a2e; }
   .usage-track { height: 5px; }   /* 위에서 display를 준 버튼도 hidden이면 숨김 */
+
+  /* ── 골라서 질문하기 (2026-12-12): 글을 길게 눌러 고르거나, 도구로 감싸서 그 부분만 바로 묻는다 */
+  #askPop { position: fixed; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
+            background: #16181d; color: #fff; box-shadow: 0 6px 24px #0000003d, 0 1px 3px #00000033; user-select: none; -webkit-user-select: none;
+            animation: askIn .14s ease-out; }
+  #askPop button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 999px;
+                   color: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  #askPop button:hover { background: #ffffff1a; }
+  #askPop button .ic { width: 16px; height: 16px; }
+  #askPop .sep { width: 1px; height: 18px; background: #ffffff2e; }
+  #askPop button.sub { font-weight: 500; color: #ffffffcc; }
+  :root[data-theme=dark] #askPop { background: #ececee; color: #16181d; }
+  :root[data-theme=dark] #askPop button:hover { background: #16181d14; }
+  :root[data-theme=dark] #askPop .sep { background: #16181d26; }
+  :root[data-theme=dark] #askPop button.sub { color: #16181dcc; }
+  @keyframes askIn { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  #askLayer { position: fixed; z-index: 55; touch-action: none; cursor: crosshair; background: #16181d0a; }
+  :root[data-theme=dark] #askLayer { background: #ffffff08; }
+  #askLayer svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #askLayer .lasso { fill: #1f2b4d14; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  #askLayer .bbox { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 5; opacity: .7; }
+  #askLayer .hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+                    max-width: calc(100% - 24px); padding: 7px 8px 7px 14px; border-radius: 999px; background: #16181deb; color: #fff;
+                    font-size: 13px; font-weight: 500; box-shadow: 0 4px 18px #00000030; cursor: default; }
+  #askLayer .hint span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #askLayer .hint button { flex: none; height: 28px; padding: 0 11px; border-radius: 999px; background: #ffffff1f; color: #fff; font-size: 12.5px; font-weight: 600; }
+  :root[data-theme=dark] #askLayer .hint { background: #ececeef0; color: #16181d; }
+  :root[data-theme=dark] #askLayer .hint button { background: #16181d1a; color: #16181d; }
+  .ask-mark { position: absolute; z-index: 5; pointer-events: none; border: 1.5px dashed var(--accent); border-radius: 8px;
+              background: #1f2b4d0d; transition: opacity .2s; }
+  :root[data-theme=dark] .ask-mark { background: #aab8e014; }
+
+  #askQuote { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 8px; padding: 8px 8px 8px 12px; border-radius: 12px;
+              background: var(--accent-soft); border-left: 3px solid var(--accent); }
+  #askQuote .aq-body { flex: 1; min-width: 0; }
+  #askQuote .aq-lbl { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--accent); letter-spacing: 0; }
+  #askQuote .aq-lbl .ic { width: 13px; height: 13px; }
+  #askQuote .aq-txt { margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: var(--text); overflow: hidden;
+                      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; overflow-wrap: anywhere; }
+  #askQuote .aq-txt .katex { font-size: 1em; }
+  #askQuote img { flex: none; width: 52px; height: 40px; object-fit: cover; border-radius: 7px; border: 1px solid var(--line); background: #fff; }
+  #askQuote .aq-x { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); }
+  #askQuote .aq-x:hover { background: var(--hover); color: var(--text); }
+  #askQuote .aq-x .ic { width: 15px; height: 15px; }
+  #askChips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -2px 0 8px; }
+  #askChips button { flex: none; height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+                     color: var(--text); font-size: 12.5px; font-weight: 500; }
+  #askChips button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .msg.user .q-sel { margin: 0 0 6px; padding: 6px 10px 6px 10px; border-left: 3px solid var(--accent); border-radius: 4px 10px 10px 4px;
+                     background: #1f2b4d0f; font-size: 13px; color: var(--muted); }
+  :root[data-theme=dark] .msg.user .q-sel { background: #aab8e012; }
+  .msg.user .q-sel .q-lbl { display: block; font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 1px; }
+  .msg.user .q-sel p { margin: 0; color: var(--text); opacity: .82; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; white-space: pre-line; }
+  .msg.user .q-sel img { max-width: 160px; max-height: 110px; border-radius: 6px; margin-top: 4px; display: block; background: #fff; }
 </style>
 
 <!-- 도구 아이콘 (선 아이콘 한 벌, 글자색을 따라감) -->
@@ -787,6 +843,7 @@
   <symbol id="i-marker" viewBox="0 0 24 24"><path d="m9 15-3 3v2h5l2-2"/><path d="M9 15 16.5 4.5l4 3.5-7.5 10z"/><path d="M13.5 21H21"/></symbol>
   <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M5.6 15.4 14.8 6.2a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19H8.4z"/><path d="m9.5 11.5 4.5 4.5M12 19h8"/></symbol>
   <symbol id="i-area" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" stroke-dasharray="3 2.6"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.3 2.1c-.7.3-1.1.9-1.1 1.6v.3M12 16.4v.1"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.8a5 5 0 0 1-4.1-2.2l-2.5-3.6a1.5 1.5 0 0 1 2.4-1.8L9 15"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
@@ -976,6 +1033,7 @@
       <button type="button" class="ib ib-full" data-ibtool="fountain" title="펜" aria-label="펜"><svg class="ic"><use href="#i-nib"/></svg></button>
       <button type="button" class="ib ib-full" data-ibtool="highlighter" title="형광펜" aria-label="형광펜"><svg class="ic"><use href="#i-marker"/></svg></button>
       <button type="button" class="ib ib-full" data-ibtool="stroke_eraser" title="지우개" aria-label="지우개"><svg class="ic"><use href="#i-eraser"/></svg></button>
+      <button type="button" class="ib ib-full" data-ibtool="ask" title="골라서 질문 (궁금한 부분을 감싸면 그 부분만 물어봐요)" aria-label="골라서 질문하기"><svg class="ic"><use href="#i-ask"/></svg></button>
       <button type="button" class="ib ib-full" id="inkBarColor" title="색 바꾸기" aria-label="펜 색 고르기" aria-haspopup="true"><span class="ib-dot" id="inkBarDot"></span></button>
       <div id="inkBarColors" hidden aria-label="펜 색상"></div>
       <span class="ib-sep ib-full"></span>
@@ -1949,16 +2007,28 @@ window.addEventListener('load', () => {
 function userMsg(parts, i) {
   const d = h('div', 'msg user'), body = h('div', 'body'), acts = h('div', 'acts');
   d.dataset.i = i;
+  let qBox = null;      // 골라서 한 질문이면 고른 부분을 인용으로 보여 주고, 같이 보낸 필기 그림도 그 안에 둔다
   for (const p of parts) {
     if (p.inlineData?.mimeType.startsWith('image/')) {
       const img = new Image();
       img.src = `data:${p.inlineData.mimeType};base64,${p.inlineData.data}`;
-      body.append(img);
+      (qBox ?? body).append(img);
     } else if (p.inlineData) body.append(h('p', '', '📄 PDF 첨부'));
     else if (p.text && p.text !== CONTINUE) {
-      const pEl = h('p', '', p.text);
-      pEl.dataset.raw = p.text;
-      if (/^\s*\$[^$]+\$\s*$/.test(p.text)) pEl.classList.add('only-math');   // 빠른 대답처럼 식 하나만 보낸 말풍선: 분수가 너무 작지 않게
+      const sel = parseAsk(p.text);
+      let text = p.text;
+      if (sel) {
+        qBox = h('div', 'q-sel');
+        const sn = h('p', '', askShown(sel.snippet));
+        sn.dataset.raw = sn.textContent;
+        renderChatMath(sn);
+        qBox.append(h('span', 'q-lbl', `${sel.label}에서 고른 부분`), sn);
+        body.append(qBox);
+        text = sel.q;
+      }
+      const pEl = h('p', '', text);
+      pEl.dataset.raw = text;
+      if (/^\s*\$[^$]+\$\s*$/.test(text)) pEl.classList.add('only-math');   // 빠른 대답처럼 식 하나만 보낸 말풍선: 분수가 너무 작지 않게
       renderChatMath(pEl);
       body.append(pEl);
     }
@@ -2050,7 +2120,7 @@ function fail(msg) {
 function setBusy(on) { busy = on; sync(); }
 // 수업 중이고 입력이 비어 있으면 보내기 버튼이 멈추기 버튼이 된다
 function sync() {
-  const stopMode = busy && !$('#msg').value.trim() && !files.length;
+  const stopMode = busy && !$('#msg').value.trim() && !files.length && !askCtx;
   $('#send').textContent = stopMode ? '■' : '↑';
   $('#send').title = stopMode ? '멈추기 (Esc)' : '보내기';
   $('#send').dataset.stop = stopMode ? '1' : '';
@@ -2060,7 +2130,7 @@ function sync() {
 // 교재에서 한 질문(wbAt)이면 교재 쪽으로 다시 묻고, 그 뒤에 AI가 교재에 쓴 필기도 지운다.
 // ponytail: Claude처럼 갈래(1/2)를 남기지 않고 이후 대화를 덮어쓴다. 갈래가 필요하면 marks처럼 history를 갈래별로 보관
 function rewind(i, parts) {
-  const wb = lesson.wbAt?.[i];
+  const wb = lesson.wbAt?.[i], sa = lesson.askAt?.[i];
   stop();
   const l = lesson;
   l.board = l.marks[i] ?? { main: '', side: '', ann: '' };
@@ -2069,17 +2139,21 @@ function rewind(i, parts) {
   for (const k in l.marks) if (+k >= i) delete l.marks[k];
   for (const k in l.models ?? {}) if (+k >= i) delete l.models[k];
   for (const k in l.wbAt ?? {}) if (+k >= i) delete l.wbAt[k];
+  for (const k in l.askAt ?? {}) if (+k >= i) delete l.askAt[k];
   if (!i) { abortPlan(l); l.plan = ''; l.planAsked = false; }
   if (wb) wbCtrl?.dropTurnsFrom(i);
   show(l);
-  wb ? askWorkbook(textParts(parts)) : run(parts);
+  const pa = wb && sa && parseAsk(textParts(parts));
+  if (pa) askWorkbook(pa.q, { label: pa.label, snippet: pa.snippet, saved: sa });   // 교재에서 골라서 한 질문은 같은 쪽·같은 상자를 다시 잘라 묻는다
+  else wb ? askWorkbook(textParts(parts)) : run(parts);
 }
 function edit(d) {
   if (d.querySelector('.editor')) return;
   const i = +d.dataset.i, parts = lesson.history[i]?.parts ?? [];
   const keep = parts.filter(p => p.inlineData);
   const box = h('div', 'editor'), ta = h('textarea'), row = h('div', 'row');
-  ta.value = textParts(parts);
+  const sel = parseAsk(parts.find(p => p.text && p.text !== CONTINUE)?.text);   // 골라서 한 질문은 질문만 고치고 고른 부분은 그대로
+  ta.value = sel ? sel.q : textParts(parts);
   const later = d.nextElementSibling?.matches('.msg');
   const note = h('div', 'note', [keep.length && `첨부 ${keep.length}개는 그대로 보내요.`, later && '보내면 이 아래 대화와 칠판이 이 시점으로 돌아가요.'].filter(Boolean).join(' '));
   const cancel = h('button', 'ghost', '취소'), send = h('button', 'primary', '보내기');
@@ -2092,6 +2166,7 @@ function edit(d) {
   cancel.onclick = () => { box.remove(); d.classList.remove('editing'); };
   send.onclick = () => {
     const t = ta.value.trim();
+    if (sel) return rewind(i, [{ text: askText(sel.label, sel.snippet, t || '이 부분 설명해 줘') }, ...keep]);
     if (t || keep.length) rewind(i, [{ text: t || '이 문제를 가르쳐 줘.' }, ...keep]);
   };
   ta.onkeydown = e => {
@@ -2195,7 +2270,7 @@ async function run(parts) {
   const hasNewMedia = Array.isArray(parts) && parts.some(p => p.inlineData);
   const hadModel = l.history.some(m => m.role === 'model');
   if (parts) {
-    if (!l.history.length && !l.named) l.title = (parts.find(p => p.text)?.text ?? '').slice(0, 80) || '새 수업';
+    if (!l.history.length && !l.named) { const t0 = parts.find(p => p.text)?.text ?? ''; l.title = (parseAsk(t0)?.q ?? t0).slice(0, 80) || '새 수업'; }
     const i = l.history.at(-1)?.role === 'user' ? l.history.length - 1 : l.history.length;
     l.marks[i] ??= snapshot();
     add('user', parts);
@@ -3093,6 +3168,7 @@ $('#msg').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isCompos
 $('#f').onsubmit = async e => {
   e.preventDefault();
   const t = $('#msg').value.trim();
+  if (askCtx) return sendAsk(t || '이 부분 설명해 줘');
   if (!t && !files.length) return busy && stop();
   if (paneMode === 'wb' && wbCtrl?.hasSource() && !files.length) {
     $('#msg').value = ''; sync();
@@ -3420,12 +3496,19 @@ function openWorkbook() {
   setPaneMode('wb');
   closeNav();
 }
-async function askWorkbook(q) {
+// sel: 골라서 한 질문 { label, snippet, focus(고른 부분 정보) | saved(다시 묻기: 저장해 둔 쪽·상자·인용) }
+async function askWorkbook(q, sel = null) {
   if (!wbCtrl?.hasSource()) return openWorkbook();
   interrupt(); flush();
   if (paneMode !== 'wb') setPaneMode('wb');
   const l = lesson;
-  const userText = (q || '').trim() || (wbCtrl.studyMode === 'review' ? '내가 펜으로 푼 풀이를 첨삭해 주세요.' : wbCtrl.studyMode === 'tiki' ? '첫 단계부터 같이 풀어보자!' : '이 문제 풀이 과정을 여백에 설명해 주세요.');
+  const userText = (q || '').trim() || (sel ? '이 부분 설명해 줘' : wbCtrl.studyMode === 'review' ? '내가 펜으로 푼 풀이를 첨삭해 주세요.' : wbCtrl.studyMode === 'tiki' ? '첫 단계부터 같이 풀어보자!' : '이 문제 풀이 과정을 여백에 설명해 주세요.');
+  let focus = sel?.focus || null;
+  if (sel && !focus && sel.saved) {
+    focus = sel.saved.box ? await wbCtrl.focusContextFromBox(sel.saved).catch(() => null) : null;
+    if (sel.saved.quote) focus = { ...(focus || {}), quote: sel.saved.quote };
+  }
+  const shownText = sel ? askText(sel.label, sel.snippet, userText) : userText;
   if (!l.history.length && !l.named) l.title = userText.slice(0, 80) || '교재 풀이';
   $('#title').textContent = showTitle(l);
   if (l.history.at(-1)?.role === 'user') {
@@ -3434,16 +3517,17 @@ async function askWorkbook(q) {
   }
   const i = l.history.length;
   (l.wbAt ??= {})[i] = true;                     // 이 질문은 교재에서 했다 (다시 설명·수정 때 교재로 다시 묻는다)
+  if (sel) (l.askAt ??= {})[i] = { page: focus?.page || 0, box: focus?.box || null, quote: focus?.quote || '' };
   l.marks[i] ??= snapshot();                     // 되돌릴 때 칠판은 그대로 두려고
-  add('user', [{ text: userText }]);
-  userMsg([{ text: userText }], i);
+  add('user', [{ text: shownText }]);
+  userMsg([{ text: shownText }], i);
   document.body.classList.remove('fresh');
   save();
   const ac = new AbortController(), my = gen;
   live.push(ac);                                 // ■·Esc로 멈추면 이 요청도 끊긴다
   setBusy(true); status('여백 찾는 중…');
   try {
-    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, signal: ac.signal, turn: i });
+    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, signal: ac.signal, turn: i, focus });
     if (my !== gen) return;
     const spoken = data.spoken_narration || data.title || '여백에 필기를 남겼어요.';
     const usedModel = data.meta?.model || prefs.model || '';
@@ -3457,7 +3541,7 @@ async function askWorkbook(q) {
     if (err.name !== 'AbortError' && my === gen) {
       status(friendlyErr(err.message || err).slice(0, 260), true);
       const b = h('button', 'retry', '다시 시도');
-      b.onclick = () => rewind(i, [{ text: userText }]);
+      b.onclick = () => rewind(i, [{ text: shownText }]);
       tutorBox().querySelector('.status')?.append(b);
       b.scrollIntoView({ block: 'nearest' });
     }
@@ -3641,6 +3725,8 @@ $('#penUndo').onclick = $('#inkUndo').onclick = () => { getActiveInkEngine()?.un
 $$('#inkBar [data-ibtool]').forEach(b => b.onclick = () => {
   $('#inkBarColors').hidden = true;
   const t = b.dataset.ibtool;
+  if (t === 'ask') { startAskRegion(); return; }
+  endAskRegion();
   if (t === 'hand') { penBarOpen = false; syncInkUi(); return; }
   // 펜 단추는 만년필·볼펜 중 고른 쪽을, 지우개 단추는 고른 지우개를 그대로 쓴다
   applyPenTool(t === 'fountain' && activeTool === 'pen' ? 'pen' : t === 'stroke_eraser' && activeTool === 'area_eraser' ? 'area_eraser' : t);
@@ -3658,6 +3744,318 @@ $('#penClear').onclick = () => { getActiveInkEngine()?.clearPage(true); syncInkU
 $('#board').addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen' && !penBarOpen && paneMode === 'board') { penBarOpen = true; syncInkUi(); }
 });
+
+// ── 골라서 질문하기: 칠판·채팅 글을 길게 눌러(드래그해서) 고르거나, 도구줄의 '골라서 질문'으로 감싸면 그 부분만 바로 묻는다
+// 교재(PDF·사진)는 고른 쪽·상자·PDF 글자·그 자리 AI 필기·확대 그림을 같이 보내고, 칠판은 고른 카드의 원래 내용(id 포함)을 보낸다. 질문 1번 = 호출 1번
+const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
+const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
+// 화면에 보여 줄 때는 카드 id와 그래프·표 원본 설정은 빼고 이름만
+const askShown = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^(그래프|표) \{.*$/gm, '$1');
+const askText = (label, snippet, q) => `【고른 부분 · ${label}】\n${snippet}\n【질문】\n${q}`;
+let askCtx = null, askSel = null, askPopAt = 0;
+// 화면에 그려진 수식을 KaTeX 원문($…$)으로 되돌려 글로 만든다 (모델이 기호를 잘못 읽지 않게)
+function mathTextOf(root) {
+  const c = root.cloneNode(true);
+  c.querySelectorAll('.katex-display').forEach(k => { const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (tex) k.replaceWith(`\n$${tex.trim()}$\n`); });
+  c.querySelectorAll('.katex').forEach(k => { const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (tex) k.replaceWith(`$${tex.trim()}$`); });
+  c.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+  c.querySelectorAll('p, div, li, h2, h3, tr').forEach(b => b.append('\n'));
+  return (c.textContent || '').replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim();
+}
+window.TutorMathText = mathTextOf;
+function rangeMathText(r) {
+  r = r.cloneRange();
+  const k0 = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement)?.closest('.katex');
+  const k1 = (r.endContainer.nodeType === 1 ? r.endContainer : r.endContainer.parentElement)?.closest('.katex');
+  if (k0) r.setStartBefore(k0.closest('.katex-display') || k0);
+  if (k1) r.setEndAfter(k1.closest('.katex-display') || k1);
+  const d = document.createElement('div');
+  d.append(r.cloneContents());
+  return mathTextOf(d);
+}
+const rectsHit = (a, b, min = 0.12) => {
+  const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left), iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return ix > 0 && iy > 0 && ix * iy >= min * Math.max(1, a.width * a.height);
+};
+// 칠판 카드 id → 처음 그릴 때 받은 명령 (기록에서 찾는다)
+function boardCmdMap() {
+  const m = new Map();
+  const eat = s => { for (const ln of String(s || '').split('\n')) { try { const o = JSON.parse(ln); if (o?.id) m.set(String(o.id), o); } catch {} } };
+  for (const msg of lesson?.history ?? []) if (msg.role === 'model') for (const p of msg.parts ?? []) eat(p.text);
+  for (const ln of cur) eat(ln);
+  return m;
+}
+function graphRange(el, rect) {
+  const svg = el.querySelector('svg.bk-graph'), mp = svg?._map;
+  if (!mp || !svg.getScreenCTM) return '';
+  try {
+    const inv = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint();
+    const at = (x, y) => { pt.x = x; pt.y = y; return pt.matrixTransform(inv); };
+    const a = at(Math.max(rect.left, 0), rect.top), b = at(rect.right, rect.bottom), s = mp.s;
+    const X0 = mp.sx(s.x0), X1 = mp.sx(s.x1), Y0 = mp.sy(s.y0), Y1 = mp.sy(s.y1);
+    const fx = X => s.x0 + (X - X0) / (X1 - X0) * (s.x1 - s.x0), fy = Y => s.y0 + (Y - Y0) / (Y1 - Y0) * (s.y1 - s.y0);
+    const r2 = v => Math.round(v * 100) / 100;
+    const xa = r2(Math.max(s.x0, Math.min(fx(a.x), fx(b.x)))), xb = r2(Math.min(s.x1, Math.max(fx(a.x), fx(b.x))));
+    const ya = r2(Math.max(s.y0, Math.min(fy(a.y), fy(b.y)))), yb = r2(Math.min(s.y1, Math.max(fy(a.y), fy(b.y))));
+    return xb > xa ? ` (고른 범위: x ${xa}~${xb}, y ${ya}~${yb})` : '';
+  } catch { return ''; }
+}
+function boardItemText(el, map, rect, partial) {
+  const id = el.id.replace(/^b-/, ''), c = map.get(id);
+  const cap = el.querySelector('.cap')?.textContent?.trim();
+  let t;
+  if (partial) t = partial;
+  else if (c?.cmd === 'latex') t = `$${c.tex}$`;
+  else if (c?.cmd === 'graph') {
+    const { cmd, id: _, ...g } = c;
+    t = `그래프 ${JSON.stringify(g).slice(0, 700)}${rect ? graphRange(el, rect) : ''}`;
+  } else if (c?.cmd === 'table') { const { cmd, id: _, ...g } = c; t = `표 ${JSON.stringify(g).slice(0, 900)}`; }
+  else if (c?.cmd === 'svg') t = `그림${cap ? `: ${cap}` : ''}`;
+  else t = mathTextOf(el);
+  return `[id: ${id}] ${t}`.slice(0, 1200);
+}
+// 칠판에 학생이 펜으로 쓴 부분만 잘라 낸다 (필기가 없으면 null)
+function boardInkCrop(rect) {
+  const cv = $('#boardInk');
+  if (!cv?.width) return null;
+  const cr = cv.getBoundingClientRect();
+  if (!cr.width) return null;
+  const kx = cv.width / cr.width, ky = cv.height / cr.height;
+  const x = Math.max(0, Math.floor((rect.left - cr.left) * kx)), y = Math.max(0, Math.floor((rect.top - cr.top) * ky));
+  const w = Math.min(cv.width - x, Math.ceil(rect.width * kx)), hh = Math.min(cv.height - y, Math.ceil(rect.height * ky));
+  if (w < 4 || hh < 4) return null;
+  try {
+    const px = cv.getContext('2d').getImageData(x, y, w, hh).data;
+    let ink = false;
+    for (let i = 3; i < px.length; i += 16) if (px[i] > 20) { ink = true; break; }
+    if (!ink) return null;
+  } catch { return null; }
+  const sc = Math.min(2, 900 / Math.max(w, hh, 1)), off = document.createElement('canvas');
+  off.width = Math.max(1, Math.round(w * sc)); off.height = Math.max(1, Math.round(hh * sc));
+  const ctx = off.getContext('2d');
+  ctx.fillStyle = '#fffcf4'; ctx.fillRect(0, 0, off.width, off.height);
+  ctx.drawImage(cv, x, y, w, hh, 0, 0, off.width, off.height);
+  return off.toDataURL('image/jpeg', 0.88);
+}
+async function regionContext(rect) {
+  if (paneMode === 'wb' && wbCtrl?.hasSource()) {
+    const focus = wbCtrl.focusFromClientRect(rect);
+    if (!focus) return null;
+    const fc = await wbCtrl.focusContext(focus, rect);
+    const text = (fc.pdf_text || fc.ai_text || '').trim();
+    return { src: 'wb', label: `교재 ${fc.page}쪽`, text: text.slice(0, 600) || '(그림으로 고른 부분)', crop: fc.crop, focus: fc };
+  }
+  const map = boardCmdMap();
+  const items = $$('#board .item').filter(el => rectsHit(el.getBoundingClientRect(), rect, 0.08) || rectsHit(rect, el.getBoundingClientRect(), 0.5));
+  const lines = items.map(el => boardItemText(el, map, rect)).join('\n');
+  const crop = boardInkCrop(rect);
+  if (!lines && !crop) return null;
+  return { src: 'board', label: '칠판', text: lines || '(내가 칠판에 쓴 필기)', crop, focus: null };
+}
+function selectionContext(sel) {
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const r = sel.getRangeAt(0), node = r.commonAncestorContainer, el = node.nodeType === 1 ? node : node.parentElement;
+  if (!el || el.closest('textarea, input, .editor, #askQuote, #f, .pmenu, #nav')) return null;
+  const text = rangeMathText(r).slice(0, 1500);
+  if (text.replace(/\s/g, '').length < 2) return null;
+  const rect = r.getBoundingClientRect();
+  if (el.closest('#board')) {
+    const items = $$('#board .item').filter(it => r.intersectsNode(it));
+    const map = boardCmdMap();
+    const lines = items.length === 1 ? boardItemText(items[0], map, null, text) : items.length ? items.map(it => boardItemText(it, map, null)).join('\n') : text;
+    return { src: 'board', label: '칠판', text: lines, crop: null, focus: null, rect };
+  }
+  if (el.closest('#wbPane') && wbCtrl?.hasSource()) return { src: 'wbsel', label: '교재', text, rect };
+  if (el.closest('#log')) return { src: 'chat', label: '채팅', text, crop: null, focus: null, rect };
+  return null;
+}
+// 고른 글 옆에 뜨는 작은 단추: 질문하기 · 복사
+function hideAskPop() { $('#askPop')?.remove(); askSel = null; }
+function showAskPop(ctx) {
+  hideAskPop();
+  askSel = ctx;
+  const pop = h('div'); pop.id = 'askPop'; pop.setAttribute('role', 'toolbar');
+  const ask = h('button'); ask.type = 'button';
+  ask.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg>이 부분 질문하기';
+  const cp = h('button', 'sub', '복사'); cp.type = 'button';
+  pop.append(ask, h('span', 'sep'), cp);
+  document.body.append(pop);
+  const r = ctx.rect, coarse = matchMedia('(pointer: coarse)').matches;
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let top = coarse ? r.bottom + 12 : r.top - ph - 10;
+  if (top < 8) top = r.bottom + 12;
+  if (top + ph > innerHeight - 8) top = Math.max(8, r.top - ph - 10);
+  pop.style.top = `${Math.round(top)}px`;
+  pop.style.left = `${Math.round(Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)))}px`;
+  pop.addEventListener('pointerdown', e => { askPopAt = Date.now(); e.preventDefault(); });
+  ask.onclick = async () => {
+    const c = askSel; hideAskPop();
+    if (!c) return;
+    if (c.src === 'wbsel') {
+      const got = await regionContext(c.rect).catch(() => null);
+      if (got) setAskCtx({ ...got, text: c.text || got.text });
+    } else setAskCtx(c);
+    getSelection()?.removeAllRanges();
+  };
+  cp.onclick = async () => {
+    const c = askSel; hideAskPop();
+    const plain = String(getSelection()?.toString() || c?.text || '');
+    try { await navigator.clipboard.writeText(plain); showToast('복사했어요'); } catch {}
+    getSelection()?.removeAllRanges();
+  };
+}
+let selTimer = 0;
+function checkSelection() {
+  clearTimeout(selTimer);
+  selTimer = setTimeout(() => {
+    const sel = getSelection();
+    if (!sel || sel.isCollapsed) { if (Date.now() - askPopAt > 500) hideAskPop(); return; }
+    const ctx = selectionContext(sel);
+    ctx ? showAskPop(ctx) : hideAskPop();
+  }, matchMedia('(pointer: coarse)').matches ? 450 : 220);
+}
+document.addEventListener('selectionchange', checkSelection);
+addEventListener('scroll', () => { if (askSel) hideAskPop(); }, true);
+
+// 입력창 위 인용: 고른 부분 + 빠른 질문
+function clearAskCtx() {
+  askCtx?.mark?.remove();
+  askCtx = null;
+  $('#askQuote')?.remove(); $('#askChips')?.remove();
+  updateComposerHint();
+}
+function setAskCtx(ctx) {
+  clearAskCtx();
+  askCtx = ctx;
+  if (paneMode === 'wb' || ctx.src === 'chat') document.body.classList.remove('board-off');
+  const q = h('div'); q.id = 'askQuote';
+  const body = h('div', 'aq-body'), lbl = h('div', 'aq-lbl');
+  lbl.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg>';
+  lbl.append(`${ctx.label}에서 고른 부분`);
+  const txt = h('div', 'aq-txt', askShown(ctx.text).replace(/\n+/g, '  ')); txt.dataset.raw = txt.textContent;
+  renderChatMath(txt);
+  body.append(lbl, txt);
+  q.append(body);
+  if (ctx.crop) { const im = new Image(); im.src = ctx.crop; im.alt = '고른 부분'; q.append(im); }
+  const x = h('button', 'aq-x'); x.type = 'button'; x.title = '고른 부분 빼기'; x.setAttribute('aria-label', '고른 부분 빼기');
+  x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>';
+  x.onclick = clearAskCtx;
+  q.append(x);
+  const chips = h('div'); chips.id = 'askChips';
+  for (const t of ['이 부분 쉽게 다시 설명해 줘', '왜 이렇게 되는 거야?', '비슷한 예시 하나만 더']) {
+    const b = h('button', '', t); b.type = 'button';
+    b.onclick = () => { $('#msg').value = t; $('#f').requestSubmit(); };
+    chips.append(b);
+  }
+  $('#f').prepend(q, chips);
+  $('#msg').placeholder = '고른 부분에 대해 물어보세요';
+  $('#msg').focus({ preventScroll: true });
+  sync();
+}
+async function sendAsk(q) {
+  const c = askCtx;
+  clearAskCtx();
+  const snippet = c.text.slice(0, 1500);
+  const wbRoute = c.src === 'wb' || (c.src === 'chat' && paneMode === 'wb' && wbCtrl?.hasSource() && !files.length);
+  if (wbRoute) {
+    $('#msg').value = ''; sync();
+    return askWorkbook(q, { label: c.label, snippet, focus: c.focus || { quote: snippet } });
+  }
+  const parts = [{ text: askText(c.label, snippet, q) }];
+  if (c.crop) parts.push({ inlineData: { mimeType: 'image/jpeg', data: c.crop.split(',')[1] } });
+  for (const f of files) parts.push({ inlineData: { mimeType: f.type, data: await b64(f) } });
+  $('#msg').value = ''; files = []; drawFiles();
+  run(parts);
+}
+
+// 도구줄 '골라서 질문': 칠판·교재 위를 펜·손가락·마우스로 감싸거나 대각선으로 끈다. 그냥 톡 누르면 그 카드·줄 하나를 고른다
+function startAskRegion() {
+  if ($('#askLayer')) return endAskRegion();
+  hideAskPop();
+  const host = paneMode === 'wb' ? $('#wbViewport') : $('#board');
+  if (!host || host.hidden || (paneMode === 'wb' && !wbCtrl?.hasSource())) return;
+  const layer = h('div'); layer.id = 'askLayer';
+  const place = () => { const r = host.getBoundingClientRect(); Object.assign(layer.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` }); };
+  place();
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  const lasso = document.createElementNS(NS, 'path'), box = document.createElementNS(NS, 'rect');
+  lasso.setAttribute('class', 'lasso'); box.setAttribute('class', 'bbox');
+  svg.append(box, lasso);
+  const hint = h('div', 'hint'), cancel = h('button', '', '취소');
+  cancel.type = 'button';
+  hint.append(h('span', '', matchMedia('(pointer: coarse)').matches ? '궁금한 부분을 손가락이나 펜으로 감싸 주세요' : '궁금한 부분을 끌어서 감싸 주세요'), cancel);
+  layer.append(svg, hint);
+  document.body.append(layer);
+  $('#inkBar [data-ibtool="ask"]')?.classList.add('on');
+  let pts = null, pid = null;
+  const loc = e => { const r = layer.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const drawPts = () => {
+    if (!pts?.length) return;
+    lasso.setAttribute('d', 'M' + pts.map(p => p.join(' ')).join('L'));
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys);
+    box.setAttribute('x', x0); box.setAttribute('y', y0);
+    box.setAttribute('width', Math.max(...xs) - x0); box.setAttribute('height', Math.max(...ys) - y0);
+  };
+  layer.addEventListener('pointerdown', e => {
+    if (e.target.closest('.hint')) return;
+    if (pid != null) { pts = null; pid = null; lasso.removeAttribute('d'); box.removeAttribute('width'); return; }   // 두 손가락이면 다시
+    pid = e.pointerId; pts = [loc(e)];
+    layer.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  layer.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid || !pts) return;
+    for (const ev of e.getCoalescedEvents?.() ?? [e]) pts.push(loc(ev));
+    drawPts();
+  });
+  const up = async e => {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    const got = pts; pts = null;
+    if (!got?.length) return;
+    const lr = layer.getBoundingClientRect();
+    const xs = got.map(p => p[0] + lr.left), ys = got.map(p => p[1] + lr.top);
+    let rect = { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) };
+    if (rect.right - rect.left < 14 && rect.bottom - rect.top < 14) {
+      // 톡 누름: 그 자리의 카드(칠판)나 필기 줄(교재)을 고른다
+      layer.style.pointerEvents = 'none';
+      const hit = document.elementFromPoint(xs[0], ys[0]);
+      layer.style.pointerEvents = '';
+      const it = hit?.closest('#board .item, .wb-step, .wb-block, .wb-final-ans, .wb-inline-note, .wb-graph-label');
+      if (!it) { lasso.removeAttribute('d'); box.removeAttribute('width'); return; }
+      const b = it.getBoundingClientRect();
+      rect = { left: b.left - 2, top: b.top - 2, right: b.right + 2, bottom: b.bottom + 2 };
+    }
+    rect.width = rect.right - rect.left; rect.height = rect.bottom - rect.top;
+    endAskRegion();
+    const ctx = await regionContext(rect).catch(() => null);
+    if (!ctx) { showToast('고른 곳에 글이나 그림이 없어요. 조금 더 넓게 감싸 보세요'); return; }
+    const mark = h('div', 'ask-mark'), hr = host.getBoundingClientRect();
+    Object.assign(mark.style, { left: `${rect.left - hr.left + host.scrollLeft}px`, top: `${rect.top - hr.top + host.scrollTop}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+    host.append(mark);
+    setAskCtx({ ...ctx, mark });
+  };
+  layer.addEventListener('pointerup', up);
+  layer.addEventListener('pointercancel', () => { pid = null; pts = null; lasso.removeAttribute('d'); box.removeAttribute('width'); });
+  layer.addEventListener('wheel', e => { host.scrollBy(e.deltaX, e.deltaY); e.preventDefault(); }, { passive: false });
+  cancel.onclick = endAskRegion;
+  layer._place = place;
+  addEventListener('resize', place);
+  layer._off = () => removeEventListener('resize', place);
+  if (!prefs.askTipSeen) { setPref('askTipSeen', true); showToast('감싼 부분만 골라서 물어봐요. 칠판·채팅 글은 길게 눌러 골라도 돼요.', 5200); }
+}
+function endAskRegion() {
+  const l = $('#askLayer');
+  if (!l) return;
+  l._off?.(); l.remove();
+  $('#inkBar [data-ibtool="ask"]')?.classList.remove('on');
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('#askLayer')) { endAskRegion(); e.stopPropagation(); }
+  else if ($('#askPop')) hideAskPop();
+}, true);
 
 // ── 칠판 도구
 $('#boardClose').onclick = $('#boardBtn').onclick = () => document.body.classList.toggle('board-off');

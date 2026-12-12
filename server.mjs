@@ -137,6 +137,17 @@ const CORE_RULES = `
 - 한국 교과서 용어와 표기를 쓰며, 대학·전공 교재에서는 교재에 적힌 용어와 기호를 그대로 따른다. 한국어와 수식만 쓰고 한자·중국어·일본어는 쓰지 않는다 (예: "포물면"을 "抛物면"으로 쓰지 않기).
 - 문제와 상관없는 용어나 개념을 덧붙이지 않는다.`;
 
+// 학생이 칠판·채팅에서 일부분을 골라 물을 때 (화면이 학생 말 앞에 【고른 부분 · …】 블록을 붙인다)
+const SELECTION_RULE = `
+
+SELECTED-PART QUESTIONS:
+- A student message may start with "【고른 부분 · 칠판】", "【고른 부분 · 채팅】" or similar, then the exact piece they selected, then "【질문】" and their question. The piece is what they are looking at right now; answer about that piece.
+- Start right from that piece (no greeting, no recap of the whole lesson). If it lists board items like [id: t3], point at that item first with {"cmd":"point","id":"t3"} (or highlight it) and then explain. Write only the few new lines you need, one formula per line, in a fresh spot of the board; do not redraw what is already there.
+- A graph selection may give the x·y range the student circled: explain what happens in exactly that range.
+- If an image is attached with the selection, it shows the student's own pen marks over that spot; read them.
+- Keep the answer about that piece only; do not restart the whole problem.
+- In lecture mode: if the lecture had already finished, this is a short side lesson, not a new lecture. Explain that piece completely, close with one line that ties it back, then the single {"cmd":"await"}. If the lecture was cut off by this question, answer it first and then continue the lecture as told above.`;
+
 // 첫 턴은 풀이 계획(검산까지 끝낸 교사용 노트)보다 먼저 시작한다. 계산 문제엔 즉석 계산을 하지 않게 한다
 const NO_PLAN_YET = `
 
@@ -182,7 +193,7 @@ function withoutReview(s) {
 function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false) {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
   if (m === 'lecture') noPlanYet = false;          // 강의형은 계획 없이 한 번에 끝까지 강의한다 (첫 턴만 하고 멈추는 규칙을 주지 않는다)
-  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '')) + about(profile)
+  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + SELECTION_RULE) + about(profile)
     + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
@@ -553,6 +564,23 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
     }
   }
   return r;
+}
+
+// 교재에서 학생이 일부분을 골라 물었을 때 덧붙이는 안내 (상자는 페이지 0~1000, [위, 왼쪽, 아래, 오른쪽])
+function focusPrompt(focus, hasCrop) {
+  if (!focus || typeof focus !== 'object') return '';
+  const clip = (v, n) => String(v ?? '').replace(/\u0000/g, '').slice(0, n).trim();
+  const box = Array.isArray(focus.box) && focus.box.length === 4 && focus.box.every(v => Number.isFinite(+v))
+    ? focus.box.map(v => Math.max(0, Math.min(1000, Math.round(+v)))) : null;
+  const lines = ['=== 학생이 골라서 묻는 부분 ==='];
+  if (box) lines.push(`위치: 이 쪽의 [${box.join(', ')}] 상자 안 (페이지 0~1000, [위, 왼쪽, 아래, 오른쪽]).${hasCrop ? ' 두 번째 그림이 그 부분을 크게 잘라 낸 것입니다.' : ''}`);
+  const pdf = clip(focus.pdf_text, 1800), ai = clip(focus.ai_text, 1500), quote = clip(focus.quote, 1500);
+  if (pdf) lines.push(`그 자리에 인쇄된 글자(PDF 글자층에서 읽음. 수식 기호가 깨져 있을 수 있으니 그림과 맞춰 읽으세요):\n${pdf}`);
+  else if (box) lines.push(focus.scanned ? 'PDF에 글자층이 없는 스캔본입니다. 확대 그림에서 글자·수식을 직접 읽으세요.' : '인쇄된 글자는 그림에서 직접 읽으세요.');
+  if (ai) lines.push(`그 자리에 선생님(AI)이 앞서 써 둔 필기:\n${ai}`);
+  if (quote) lines.push(`채팅 설명에서 고른 글:\n${quote}`);
+  lines.push('답하는 법: 이 부분에 대한 질문에만 답합니다. 페이지의 문제 전체를 처음부터 다시 풀지 말고, 고른 부분에서 출발해 학생이 막힌 점을 풀어 줍니다. target_box는 고른 상자(있으면), problem_marks로 그 부분을 짚고, 필기(steps)는 그 바로 옆 여백에 꼭 필요한 만큼만 씁니다. 고른 부분이 잘려 있어 무엇인지 확실하지 않으면 짐작하지 말고 spoken_narration에서 어느 부분인지 되물으세요.');
+  return lines.join('\n') + '\n\n';
 }
 
 function buildWorkbookSystem(mode, profile) {
@@ -1241,7 +1269,7 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64 } = await readJson(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
       const system = buildWorkbookSystem(mode, profile);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
@@ -1253,7 +1281,8 @@ http.createServer(async (req, res) => {
         : [];
       const prevBlock = prev.length ? `=== 이 쪽에서 앞서 나눈 질문과 풀이 (학생이 이어서 묻는 것일 수 있음) ===\n${prev.join('\n\n')}\n\n` : '';
       const inkNote = has_student_ink ? '학생이 현재 화면 위에 펜으로 필기/풀이를 남겼습니다. 학생 손글씨 내용을 함께 읽어 해석하세요.' : '학생 별도 펜 필기 없음.';
-      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}`;
+      const focusBlock = focusPrompt(focus, Boolean(focus_crop_b64));
+      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${focusBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}`;
       // 시험용 사이트(TUTOR_DEV)에서 키가 없을 때: 미리 써 둔 답(dev/replays/wb-이름.json)으로 교재 필기 화면만 시험
       if (!KEY && process.env.TUTOR_DEV) {
         const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';
@@ -1266,6 +1295,9 @@ http.createServer(async (req, res) => {
       const b64Clean = String(image_b64 || '').replace(/^data:[^;]+;base64,/, '');
       const parts = [{ text: promptText }];
       if (b64Clean) parts.push({ inlineData: { mimeType: image_mime || 'image/jpeg', data: b64Clean } });
+      // 고른 부분 확대 그림 (같은 호출에 두 번째 그림으로: 질문 하나에 호출 한 번)
+      const cropClean = String(focus_crop_b64 || '').replace(/^data:[^;]+;base64,/, '');
+      if (cropClean) parts.push({ text: '[두 번째 그림: 학생이 고른 부분을 크게 잘라 낸 것]' }, { inlineData: { mimeType: 'image/jpeg', data: cropClean } });
       // 화면의 "생각 깊이"를 따른다 (없으면 빠른 'low')
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
       const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal });

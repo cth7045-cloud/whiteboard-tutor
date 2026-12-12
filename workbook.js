@@ -3446,11 +3446,183 @@
       this._syncUi();
     }
 
+    // ── 골라서 질문하기 ────────────────────────────────────────────
+    // 화면에서 고른 사각형(화면 좌표)이 몇 쪽의 어디인지. 상자는 그 쪽 전체를 0~1000으로 본 [위, 왼쪽, 아래, 오른쪽]
+    focusFromClientRect(r) {
+      if (!this.hasSource() || !this._pageSlots?.length || !r) return null;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let best = null, bestD = Infinity;
+      this._pageSlots.forEach((slot, i) => {
+        const s = slot.getBoundingClientRect();
+        if (!s.width || !s.height) return;
+        const dx = cx < s.left ? s.left - cx : cx > s.right ? cx - s.right : 0;
+        const dy = cy < s.top ? s.top - cy : cy > s.bottom ? cy - s.bottom : 0;
+        if (dx + dy < bestD) { bestD = dx + dy; best = { page: i + 1, s }; }
+      });
+      if (!best) return null;
+      const s = best.s, k = (v) => Math.max(0, Math.min(1000, Math.round(v)));
+      const box = [k((r.top - s.top) / s.height * 1000), k((r.left - s.left) / s.width * 1000),
+        k((r.bottom - s.top) / s.height * 1000), k((r.right - s.left) / s.width * 1000)];
+      if (box[2] - box[0] < 3 || box[3] - box[1] < 3) return null;
+      return { page: best.page, box };
+    }
+
+    _pageKeyFor(p) {
+      if (this.sourceType === "pdf") return `pdf:${p}`;
+      if (this.sourceType === "image") return `img:${p - 1}`;
+      if (this.sourceType === "sample") return "sample:1";
+      return "none";
+    }
+
+    // PDF에 글자층이 있으면 상자 안 글자를 읽는다 (스캔본이면 빈 글 → 확대 그림을 모델이 읽음)
+    async _pdfTextIn(page, box) {
+      if (this.sourceType !== "pdf" || !this.pdfDoc) return "";
+      try {
+        const pg = await this.pdfDoc.getPage(page);
+        const vp = pg.getViewport({ scale: 1 });
+        const tc = await pg.getTextContent();
+        const [y0, x0, y1, x1] = box.map((v) => v / 1000);
+        const its = [];
+        for (const it of tc.items || []) {
+          if (!it.str || !it.str.trim()) continue;
+          const t = it.transform || [1, 0, 0, 1, 0, 0];
+          const [vx, vy] = vp.convertToViewportPoint(t[4], t[5]);   // 글자 줄의 왼쪽 아래
+          const hh = Math.max(4, Math.hypot(t[2], t[3]) || it.height || 10);
+          const ww = Math.max(0, it.width || 0);
+          const cx = (vx + ww / 2) / vp.width, cy = (vy - hh * 0.4) / vp.height;
+          if (cx < x0 || cx > x1 || cy < y0 || cy > y1) continue;
+          its.push({ s: it.str, x: vx / vp.width, r: (vx + ww) / vp.width, y: cy, h: hh / vp.height });
+        }
+        if (!its.length) return "";
+        its.sort((a, b) => a.y - b.y || a.x - b.x);
+        const lines = [];
+        for (const it of its) {
+          const ln = lines.at(-1);
+          if (ln && Math.abs(it.y - ln.y) < Math.max(it.h, ln.h) * 0.55) ln.items.push(it);
+          else lines.push({ y: it.y, h: it.h, items: [it] });
+        }
+        const text = lines.map((ln) => {
+          ln.items.sort((a, b) => a.x - b.x);
+          let out = "", prev = null;
+          for (const it of ln.items) {
+            if (prev && it.x - prev.r > ln.h * 0.22 && !/\s$/.test(out) && !/^\s/.test(it.s)) out += " ";
+            out += it.s; prev = it;
+          }
+          return out.replace(/\s+/g, " ").trim();
+        }).filter(Boolean).join("\n");
+        return text.slice(0, 1800);
+      } catch (_) {
+        return "";
+      }
+    }
+
+    // 상자 안에 있는 AI 여백 필기 글 (수식은 KaTeX 원문으로)
+    _aiTextIn(clientRect) {
+      if (!clientRect) return "";
+      const out = [];
+      const roots = [this.marginLayer, this.paperExt].filter(Boolean);
+      for (const root of roots) {
+        // 필기 한 줄(.wb-step 등) 단위로 본다: 긴 풀이 덩어리 중 고른 줄만 가져오려고
+        const els = root.querySelectorAll(".wb-step, .wb-block, .wb-final-ans, .wb-tiki-prompt, .wb-inline-note, .wb-graph-label, .wb-sg-caption");
+        for (const el of els) {
+          if (el.parentElement?.closest(".wb-step, .wb-block, .wb-final-ans, .wb-tiki-prompt")) continue;
+          const b = el.getBoundingClientRect();
+          if (!b.width || !b.height) continue;
+          const ix = Math.min(b.right, clientRect.right) - Math.max(b.left, clientRect.left);
+          const iy = Math.min(b.bottom, clientRect.bottom) - Math.max(b.top, clientRect.top);
+          if (ix <= 0 || iy <= 0 || (ix * iy) / (b.width * b.height) < 0.12) continue;
+          const t = (window.TutorMathText ? window.TutorMathText(el) : el.textContent || "").trim();
+          if (t && !out.includes(t)) out.push(t);
+        }
+      }
+      return out.join("\n").slice(0, 1500);
+    }
+
+    // 고른 부분을 크게 잘라 낸 그림: 원본(PDF는 pdf.js로 다시 그려 선명하게) + 내 필기 + AI 밑줄·화살표
+    async _cropPng(page, box) {
+      const slot = this._pageSlots[page - 1];
+      if (!slot) return "";
+      const sw = slot.offsetWidth || 1, sh = slot.offsetHeight || 1;
+      const by0 = (box[0] / 1000) * sh, bx0 = (box[1] / 1000) * sw, by1 = (box[2] / 1000) * sh, bx1 = (box[3] / 1000) * sw;
+      const padX = Math.max(10, (bx1 - bx0) * 0.06), padY = Math.max(10, (by1 - by0) * 0.06);
+      const cx = Math.max(0, bx0 - padX), cy = Math.max(0, by0 - padY);
+      const cw = Math.min(sw, bx1 + padX) - cx, ch = Math.min(sh, by1 + padY) - cy;
+      if (cw < 4 || ch < 4) return "";
+      const sc = Math.max(1, Math.min(4, 1200 / Math.max(cw, ch)));      // 긴 변 약 1200칸
+      const W = Math.round(cw * sc), H = Math.round(ch * sc);
+      const off = document.createElement("canvas");
+      off.width = W; off.height = H;
+      const ctx = off.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      try {
+        if (this.sourceType === "pdf" && this.pdfDoc) {
+          const pg = await this.pdfDoc.getPage(page);
+          const vp1 = pg.getViewport({ scale: 1 });
+          const vp = pg.getViewport({ scale: (sw / vp1.width) * sc });
+          await pg.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -cx * sc, -cy * sc], intent: "display" }).promise;
+        } else {
+          const src = slot.querySelector("img.wb-media-node") || slot.querySelector(".wb-slot-canvas");
+          const nw = src?.naturalWidth || src?.width || 0, nh = src?.naturalHeight || src?.height || 0;
+          if (src && nw && nh) ctx.drawImage(src, (cx / sw) * nw, (cy / sh) * nh, (cw / sw) * nw, (ch / sh) * nh, 0, 0, W, H);
+        }
+      } catch (_) {}
+      if (this.inkEngine) {
+        ctx.save();
+        ctx.translate(-cx * sc, -cy * sc);
+        try { this.inkEngine.renderPageOnto(this._pageKeyFor(page), ctx, sw * sc, sh * sc); } catch (_) {}
+        ctx.restore();
+      }
+      if (this.aiSvg && page === this._activePageNum && this.aiSvg.childElementCount) {
+        try {
+          const clone = this.aiSvg.cloneNode(true);
+          clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          clone.setAttribute("width", String(sw));
+          clone.setAttribute("height", String(sh));
+          clone.querySelectorAll("[stroke-dasharray='1'],[stroke-dashoffset]").forEach((n) => {
+            n.removeAttribute("stroke-dasharray"); n.removeAttribute("stroke-dashoffset"); n.removeAttribute("pathLength");
+          });
+          const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          ctx.globalCompositeOperation = "multiply";
+          ctx.drawImage(img, cx, cy, cw, ch, 0, 0, W, H);
+          ctx.globalCompositeOperation = "source-over";
+        } catch (_) {}
+      }
+      return off.toDataURL("image/jpeg", 0.9);
+    }
+
+    // 고른 부분의 글·그림을 모은다. 그 쪽으로 활성 레이어를 옮겨 AI 필기까지 보이게 한 뒤 읽는다
+    async focusContext(focus, clientRect) {
+      if (!focus) return null;
+      if (focus.page !== this._activePageNum) this._dockActiveLayer(focus.page);
+      const [pdf_text, crop] = await Promise.all([this._pdfTextIn(focus.page, focus.box), this._cropPng(focus.page, focus.box)]);
+      return { page: focus.page, box: focus.box, pdf_text, ai_text: this._aiTextIn(clientRect), crop, scanned: this.sourceType === "pdf" && !pdf_text };
+    }
+
+    // 다시 설명·수정 때: 저장해 둔 쪽·상자만으로 같은 부분을 다시 잘라 낸다
+    async focusContextFromBox(focus) {
+      if (!focus) return null;
+      if (focus.page !== this._activePageNum) this._dockActiveLayer(focus.page);
+      const slot = this._pageSlots[focus.page - 1];
+      let rect = null;
+      if (slot) {
+        const s = slot.getBoundingClientRect(), b = focus.box;
+        rect = { top: s.top + (b[0] / 1000) * s.height, left: s.left + (b[1] / 1000) * s.width, bottom: s.top + (b[2] / 1000) * s.height, right: s.left + (b[3] / 1000) * s.width };
+      }
+      return this.focusContext(focus, rect);
+    }
+
     async ask(questionText, extra = {}) {
       if (!this.hasSource()) throw new Error("먼저 PDF 문제집이나 문제 사진을 열어 주세요.");
-      // 빠르게 스크롤한 직후 바로 질문해도 지금 화면 가운데 쪽이 캡처되도록 보정
+      const focus = extra.focus || null;
+      // 고른 부분이 있으면 그 쪽을, 아니면 지금 화면 가운데 쪽을 캡처한다 (빠르게 스크롤한 직후에도)
       const { firstVis, lastVis, centerPage } = this._findVisibleRange();
-      if (this._activePageNum < firstVis || this._activePageNum > lastVis) {
+      if (focus?.page) {
+        if (this._activePageNum !== focus.page) this._dockActiveLayer(focus.page);
+      } else if (this._activePageNum < firstVis || this._activePageNum > lastVis) {
         this._dockActiveLayer(centerPage);
       }
       if (this.sourceType === "pdf" && (!this.pdfCanvas || !this.pdfCanvas.width)) {
@@ -3485,6 +3657,15 @@
         profile: extra.profile || "",
         model: extra.model || "",
         thinking: extra.thinking || "",
+        // 학생이 골라서 물은 부분: 그 쪽의 상자(0~1000), PDF 글자층, 그 자리 AI 필기 글, 채팅에서 고른 글, 확대 그림
+        focus: focus ? {
+          box: Array.isArray(focus.box) ? focus.box : null,
+          pdf_text: focus.pdf_text || "",
+          ai_text: focus.ai_text || "",
+          quote: focus.quote || "",
+          scanned: !!focus.scanned,
+        } : null,
+        focus_crop_b64: focus?.crop || "",
       };
       const res = await fetch("/api/workbook/ask", {
         method: "POST",
