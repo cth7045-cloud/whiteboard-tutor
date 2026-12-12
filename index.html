@@ -2000,7 +2000,11 @@ function fallbackPrettyMath(str) {
 }
 // AI가 $를 하나 빼먹으면("$0으로") 그 뒤가 날것으로 보인다 → 짝이 안 맞으면 마지막 홀로 남은 $를 뺀다 ($$·\$는 그대로)
 // $ 없이 쓴 LaTeX(예: "높이: f(x_k) = \\left(\\frac{1}{2}k\\right)^2")가 칠판에 날것으로 보이지 않게 $로 감싼다
+// $ 없이 쓴 여러 줄 수식(\begin{aligned}…\end{aligned})은 통째로 $$…$$ 로 감싼다.
+// 안 그러면 안의 한글(\text{가능한})에서 조각조각 잘려 수식이 깨지고 빨간 원문 글자로 보인다 (킬러 문항 시험에서 발견)
+const BARE_ENV = /\\begin\{([a-zA-Z]+\*?)\}[\s\S]*?\\end\{\1\}/g;
 function wrapBareTex(t) {
+  t = String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((part, i) => i % 2 ? part : part.replace(BARE_ENV, m => `$$${m}$$`)).join('');
   return String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((part, i) => i % 2 ? part
     : part.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ$<>\n]*\\[a-zA-Z]+[^가-힣ㄱ-ㅎㅏ-ㅣ$<>\n]*/g, m => {
         const lead = /^[\s:,.·•]*/.exec(m)[0], rest = m.slice(lead.length), trail = /[\s,.]*$/.exec(rest)[0];
