@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>API 사용 기록 · 화이트보드 튜터 관리자</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root { --text: #2b2a27; --muted: #7a776f; --line: #e6e2d9; --bg: #fbfaf7; --surface: #fff; --soft: #f3f1ea; --accent: #c96442; --bar: #e8b8a5; --good: #2f7d4f; --warn: #a15c07; color-scheme: light; }
+  :root[data-theme=dark] { --text: #e9e6df; --muted: #a29e94; --line: #3b3a37; --bg: #262624; --surface: #30302d; --soft: #2b2a28; --accent: #e08a68; --bar: #7a4a38; --good: #6fcf97; --warn: #f2c14e; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Pretendard Variable", Pretendard, system-ui, "Malgun Gothic", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--muted); }
+  .banner { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; }
+  .banner.free { border-left: 4px solid var(--good); }
+  .banner.paid { border-left: 4px solid var(--accent); }
+  .banner.warn { border-left: 4px solid var(--warn); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .k { font-size: 13px; color: var(--muted); }
+  .card .v { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .card .s { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; overflow-x: auto; }
+  section .hint { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; border-bottom: 1px solid var(--line); padding: 6px 8px; white-space: nowrap; }
+  td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .barcell { min-width: 120px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--bar); }
+  .mix { color: var(--muted); font-size: 12.5px; }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); padding: 18px 4px; text-align: center; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tabs button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+  footer { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  #gate { max-width: 420px; margin: 18vh auto; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="gate" hidden></div>
+<main id="app" hidden>
+  <header>
+    <h1>상황별 API 사용 기록<small id="sub">화이트보드 튜터 관리자</small></h1>
+    <div class="controls">
+      <select id="days" aria-label="기간">
+        <option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option>
+      </select>
+      <select id="site" aria-label="사이트"></select>
+      <button id="reload" type="button">새로고침</button>
+      <button id="csv" type="button">CSV 내려받기</button>
+    </div>
+  </header>
+  <div id="banners"></div>
+  <div class="cards" id="cards"></div>
+  <section>
+    <h2>상황별</h2>
+    <p class="hint">어떤 상황에서 AI를 불렀는지로 묶었어요. '호출당'은 그 상황 한 번에 드는 평균이에요.</p>
+    <div id="bySit"></div>
+  </section>
+  <section>
+    <h2>수업별</h2>
+    <p class="hint">수업 하나(새 수업을 연 때부터)에 몇 번 불렀고 얼마나 들었는지예요. 최근 50개.</p>
+    <div id="byLesson"></div>
+  </section>
+  <section>
+    <h2>날짜별</h2>
+    <div id="byDay"></div>
+  </section>
+  <section>
+    <h2>모델별</h2>
+    <div id="byModel"></div>
+  </section>
+  <section>
+    <h2>최근 호출</h2>
+    <p class="hint">한 줄이 AI 호출 한 번이에요. 최근 100개.</p>
+    <div id="recent"></div>
+  </section>
+  <footer id="foot"></footer>
+</main>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// 이 화면은 숫자와 상황 이름만 보여 준다 (학생 질문 내용·그림·키는 기록에 없다)
+const $ = s => document.querySelector(s);
+try {
+  const theme = JSON.parse(localStorage.prefs || '{}').theme || 'system';
+  if (theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+} catch {}
+const sb = window.TUTOR_CLOUD && window.supabase?.createClient(TUTOR_CLOUD.url, TUTOR_CLOUD.key);
+async function api(url) {
+  const headers = {};
+  const t = sb && (await sb.auth.getSession()).data.session?.access_token;
+  if (t) headers.authorization = `Bearer ${t}`;
+  return fetch(url, { headers, cache: 'no-store' });
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Math.round(n || 0).toLocaleString('ko-KR');
+const kTok = n => (n >= 10000 ? (n / 10000).toFixed(n >= 1000000 ? 0 : 1) + '만' : num(n));
+let DATA = null;
+function usd(v) {
+  if (v == null) return '<span class="muted">-</span>';
+  if (v === 0) return '$0';
+  return '$' + (v < 0.01 ? v.toFixed(5) : v < 1 ? v.toFixed(4) : v.toFixed(2));
+}
+function krw(v) {
+  if (v == null) return '';
+  const w = v * DATA.krwPerUsd;
+  return '약 ' + (w < 1 ? w.toFixed(2) : w < 100 ? w.toFixed(1) : num(w)) + '원';
+}
+const money = v => `${usd(v)}<div class="mix">${krw(v)}</div>`;
+const kstDay = iso => new Date(new Date(iso).getTime() + 9 * 3600_000).toISOString().slice(0, 10);
+const kstTime = iso => { const d = new Date(new Date(iso).getTime() + 9 * 3600_000).toISOString(); return `${d.slice(5, 10).replace('-', '/')} ${d.slice(11, 16)}`; };
+const lessonStart = id => /^\d{12,14}$/.test(id || '') ? kstTime(new Date(+id).toISOString()) : (id || '');
+
+function group(rows, keyFn) {
+  const m = new Map();
+  for (const r of rows) {
+    const k = keyFn(r);
+    let g = m.get(k);
+    if (!g) m.set(k, g = { key: k, calls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, unpriced: 0, ms: 0, msN: 0, sits: new Map(), first: r.at, last: r.at, rows: [] });
+    g.calls++; g.input += r.input; g.cached += r.cached; g.output += r.output; g.thoughts += r.thoughts;
+    if (r.priced) g.usd += r.usd; else g.unpriced++;
+    if (r.ms != null) { g.ms += r.ms; g.msN++; }
+    g.sits.set(r.situation, (g.sits.get(r.situation) || 0) + 1);
+    if (r.at < g.first) g.first = r.at;
+    if (r.at > g.last) g.last = r.at;
+  }
+  return [...m.values()];
+}
+const costCell = g => g.unpriced === g.calls ? '<span class="muted">단가 모름</span>' : money(g.usd) + (g.unpriced ? `<div class="mix">(${g.unpriced}번은 단가 모름)</div>` : '');
+function barCell(v, max) { return `<td class="barcell"><div class="bar" style="width:${max ? Math.max(2, Math.round(v / max * 100)) : 0}%"></div></td>`; }
+
+function render() {
+  const site = $('#site').value;
+  const rows = DATA.rows.filter(r => site === '*' || r.site === site);
+  const free = DATA.billing === 'free';
+  const total = group(rows, () => 'all')[0] || { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, unpriced: 0 };
+  const b = [];
+  b.push(free
+    ? `<div class="banner free"><strong>무료 요금제라 실제로 청구되는 돈은 0원이에요.</strong> 아래 금액은 같은 사용량을 유료 요금제로 썼다면 나왔을 <b>예상 비용</b>이에요. 무료 요금제에서는 돈 대신 하루 호출 횟수 한도가 줄어들어요.</div>`
+    : `<div class="banner paid"><strong>유료 요금제 기준 예상 청구액이에요.</strong> 실제 청구서와 조금 다를 수 있어요 (환율, 세금, 반올림).</div>`);
+  if (DATA.warn) b.push(`<div class="banner warn">${esc(DATA.warn)}</div>`);
+  if (DATA.lastError) b.push(`<div class="banner warn">저장소에 보내지 못한 기록 ${num(DATA.pendingCount)}개가 서버에 남아 있어요. 다시 보내는 중이에요. (${esc(DATA.lastError)})</div>`);
+  $('#banners').innerHTML = b.join('');
+
+  const dayCount = new Set(rows.map(r => kstDay(r.at))).size || 1;
+  $('#cards').innerHTML = [
+    ['AI 호출', num(total.calls) + '번', `하루 평균 ${num(total.calls / dayCount)}번`],
+    ['보낸 토큰 (입력)', kTok(total.input), total.cached ? `그중 캐시 할인 ${kTok(total.cached)}` : '캐시 할인 없음'],
+    ['받은 토큰 (출력 + 생각)', kTok(total.output + total.thoughts), `출력 ${kTok(total.output)} · 생각 ${kTok(total.thoughts)}`],
+    [free ? '유료였다면 예상 비용' : '예상 비용', total.unpriced === total.calls && total.calls ? '단가 모름' : usd(total.usd), krw(total.usd) + (total.unpriced ? ` · ${total.unpriced}번은 단가 모름` : '')],
+  ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const empty = '<div class="empty">이 기간에는 기록이 없어요.</div>';
+  // 상황별
+  const sits = group(rows, r => r.situation).sort((a, b) => b.usd - a.usd || b.calls - a.calls);
+  const maxS = Math.max(...sits.map(g => g.usd), 0);
+  $('#bySit').innerHTML = sits.length ? `<table><thead><tr><th>상황</th><th class="n">호출</th><th class="n">호출당 입력</th><th class="n">호출당 출력+생각</th><th class="n">호출당 비용</th><th class="n">합계 비용</th><th>비중</th></tr></thead><tbody>${
+    sits.map(g => `<tr><td>${esc(g.key)}</td><td class="n">${num(g.calls)}</td><td class="n">${num(g.input / g.calls)}</td><td class="n">${num((g.output + g.thoughts) / g.calls)}</td><td class="n">${g.unpriced === g.calls ? '<span class="muted">-</span>' : money(g.usd / (g.calls - g.unpriced))}</td><td class="n">${costCell(g)}</td>${barCell(g.usd, maxS)}</tr>`).join('')
+  }</tbody></table>` : empty;
+  // 수업별
+  const lessons = group(rows.filter(r => r.lesson), r => r.lesson).sort((a, b) => (a.last < b.last ? 1 : -1)).slice(0, 50);
+  $('#byLesson').innerHTML = lessons.length ? `<table><thead><tr><th>수업 시작</th><th class="n">호출</th><th>무엇에 불렀나</th><th class="n">입력</th><th class="n">출력+생각</th><th class="n">비용</th></tr></thead><tbody>${
+    lessons.map(g => `<tr><td>${esc(lessonStart(g.key))}</td><td class="n">${num(g.calls)}</td><td class="mix">${[...g.sits].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${esc(s)} ${n}`).join(' · ')}</td><td class="n">${kTok(g.input)}</td><td class="n">${kTok(g.output + g.thoughts)}</td><td class="n">${costCell(g)}</td></tr>`).join('')
+  }</tbody></table>` : '<div class="empty">수업 번호가 붙은 기록이 아직 없어요.</div>';
+  // 날짜별
+  const days = group(rows, r => kstDay(r.at)).sort((a, b) => (a.key < b.key ? 1 : -1));
+  const maxD = Math.max(...days.map(g => g.calls), 0);
+  $('#byDay').innerHTML = days.length ? `<table><thead><tr><th>날짜</th><th class="n">호출</th><th class="n">입력</th><th class="n">출력+생각</th><th class="n">비용</th><th>호출 수</th></tr></thead><tbody>${
+    days.map(g => `<tr><td>${g.key}</td><td class="n">${num(g.calls)}</td><td class="n">${kTok(g.input)}</td><td class="n">${kTok(g.output + g.thoughts)}</td><td class="n">${costCell(g)}</td>${barCell(g.calls, maxD)}</tr>`).join('')
+  }</tbody></table>` : empty;
+  // 모델별
+  const models = group(rows, r => r.model || '(모름)').sort((a, b) => b.calls - a.calls);
+  $('#byModel').innerHTML = models.length ? `<table><thead><tr><th>모델</th><th class="n">호출</th><th class="n">입력</th><th class="n">캐시</th><th class="n">출력</th><th class="n">생각</th><th class="n">평균 시간</th><th class="n">비용</th></tr></thead><tbody>${
+    models.map(g => `<tr><td>${esc(g.key)}</td><td class="n">${num(g.calls)}</td><td class="n">${kTok(g.input)}</td><td class="n">${kTok(g.cached)}</td><td class="n">${kTok(g.output)}</td><td class="n">${kTok(g.thoughts)}</td><td class="n">${g.msN ? (g.ms / g.msN / 1000).toFixed(1) + '초' : '-'}</td><td class="n">${costCell(g)}</td></tr>`).join('')
+  }</tbody></table>` : empty;
+  // 최근 호출
+  const rec = rows.slice(0, 100);
+  $('#recent').innerHTML = rec.length ? `<table><thead><tr><th>시각</th><th>상황</th><th>모델</th><th class="n">입력 (캐시)</th><th class="n">출력</th><th class="n">생각</th><th class="n">시간</th><th class="n">비용</th></tr></thead><tbody>${
+    rec.map(r => `<tr><td>${kstTime(r.at)}</td><td>${esc(r.situation)}${site === '*' ? `<div class="mix">${esc(r.site)}</div>` : ''}</td><td class="mix">${esc(r.model)}</td><td class="n">${num(r.input)}${r.cached ? ` <span class="muted">(${num(r.cached)})</span>` : ''}</td><td class="n">${num(r.output)}</td><td class="n">${num(r.thoughts)}</td><td class="n">${r.ms != null ? (r.ms / 1000).toFixed(1) + '초' : '-'}</td><td class="n">${r.priced ? usd(r.usd) : '<span class="muted">-</span>'}</td></tr>`).join('')
+  }</tbody></table>` : empty;
+
+  const src = { cloud: '계정 저장소(수파베이스)에 저장돼서 서버를 다시 켜도 남아요.', file: '이 컴퓨터의 data/api-usage.jsonl 파일에 저장돼요.', memory: '이 서버가 켜진 뒤의 기록만 있어요.' }[DATA.source] || '';
+  $('#foot').innerHTML = [
+    `기록 위치: ${esc(src)} 기록은 숫자와 상황 이름만 남겨요 (학생 질문 내용·그림·키는 없음).`,
+    `단가: Google 공식 가격표(2026-12-12 확인, 유료 Standard, 토큰 100만 개당 달러). 생각 토큰은 출력 단가로 계산해요. 원화는 1달러 = ${num(DATA.krwPerUsd)}원으로 어림했어요. 단가·환율은 저장소의 api-prices.mjs 한 곳에서 고칠 수 있어요.`,
+    DATA.unpricedModels.length ? `단가를 확인하지 못한 모델(토큰만 셈): ${DATA.unpricedModels.map(esc).join(', ')}` : '',
+  ].filter(Boolean).map(t => `<div>${t}</div>`).join('');
+}
+
+function csv() {
+  const site = $('#site').value;
+  const rows = DATA.rows.filter(r => site === '*' || r.site === site);
+  const head = ['시각(KST)', '사이트', '상황', '모델', '수업', '입력', '캐시', '출력', '생각', '시간(초)', '예상비용(USD)'];
+  const lines = [head, ...rows.map(r => [kstDay(r.at) + ' ' + kstTime(r.at).slice(6), r.site, r.situation, r.model, r.lesson ? lessonStart(r.lesson) : '', r.input, r.cached, r.output, r.thoughts, r.ms != null ? (r.ms / 1000).toFixed(1) : '', r.priced ? r.usd.toFixed(6) : ''])]
+    .map(a => a.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(','));
+  const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `api-usage-${kstDay(new Date().toISOString())}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+async function load() {
+  $('#reload').disabled = true;
+  try {
+    const r = await api(`/api/admin/usage?days=${$('#days').value}`);
+    if (r.status === 401 || r.status === 403) {
+      $('#app').hidden = true;
+      $('#gate').hidden = false;
+      $('#gate').innerHTML = '관리자만 볼 수 있는 화면이에요.<br>튜터 화면에서 주인 계정으로 로그인한 뒤 다시 열어 주세요.';
+      return;
+    }
+    if (!r.ok) throw new Error(await r.text());
+    const keep = $('#site').value;
+    DATA = await r.json();
+    const sites = [...new Set([DATA.site, ...DATA.rows.map(x => x.site)])];
+    $('#site').innerHTML = sites.map(s => `<option value="${esc(s)}">${esc(s)}${s === DATA.site ? ' (이 사이트)' : ''}</option>`).join('') + (sites.length > 1 ? '<option value="*">모든 사이트</option>' : '');
+    $('#site').value = keep && [...$('#site').options].some(o => o.value === keep) ? keep : DATA.site;
+    $('#sub').textContent = `화이트보드 튜터 관리자 · 지금 사이트: ${DATA.site}`;
+    $('#gate').hidden = true;
+    $('#app').hidden = false;
+    render();
+  } catch (e) {
+    $('#gate').hidden = false;
+    $('#gate').textContent = '기록을 불러오지 못했어요: ' + String(e.message || e).slice(0, 200);
+  } finally { $('#reload').disabled = false; }
+}
+$('#days').onchange = load;
+$('#site').onchange = render;
+$('#reload').onclick = load;
+$('#csv').onclick = () => DATA && csv();
+load();
+</script>
+</body>
+</html>

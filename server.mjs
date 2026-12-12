@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
+import { recordCall, turnSituation, usageReport } from './usage-log.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // 목소리 프로그램(tts_worker.py)을 돌릴 파이썬. 앞에서부터 있는 걸 쓴다:
@@ -274,6 +275,7 @@ export async function* commands(sse, info = {}) {
       const ev = JSON.parse(line.slice(5));
       if (ev.error) info.error = ev.error.message;
       if (ev.usageMetadata) info.usage = ev.usageMetadata;   // 마지막 조각의 값이 그 호출의 최종 토큰 수
+      if (ev.modelVersion) info.modelVersion = ev.modelVersion;   // 실제로 답한 모델 이름 (별칭일 때 단가 찾기용)
       const cand = ev.candidates?.[0];
       if (cand?.finishReason) info.finishReason = cand.finishReason;
       for (const p of cand?.content?.parts ?? []) {
@@ -1005,6 +1007,22 @@ async function signedIn(req) {
   tokens.set(t, Date.now() + 5 * 60_000);
   return true;
 }
+// 관리자(API 비용 기록을 볼 수 있는 사람): 이 컴퓨터, 접속 코드로 들어온 기기(시험 사이트·태블릿), 또는 계정 주인(맨 처음 가입한 계정)
+const owners = new Map();   // 로그인 토큰 → { owner, until }
+async function isAdmin(req) {
+  if (isLocal(req) || hasCode(req)) return true;
+  const t = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
+  if (!CLOUD || !t) return false;
+  const hit = owners.get(t);
+  if (hit && hit.until > Date.now()) return hit.owner;
+  const r = await fetch(`${CLOUD.url}/rest/v1/rpc/is_owner`, {
+    method: 'POST', headers: { apikey: CLOUD.key, authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: '{}',
+  }).catch(() => null);
+  const owner = Boolean(r?.ok && (await r.json().catch(() => false)) === true);
+  if (owners.size > 200) owners.clear();
+  owners.set(t, { owner, until: Date.now() + 5 * 60_000 });
+  return owner;
+}
 // 들어와도 되면 true. 아니면 코드 입력 화면(또는 401)을 보내고 false
 async function gate(req, res) {
   if (isLocal(req) || hasCode(req)) return true;
@@ -1253,14 +1271,21 @@ http.createServer(async (req, res) => {
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
       let info = {}, n = 0, first = '-', awaited = false;
       // 모델이 가끔 빈 응답이나 엉뚱한 형식(MALFORMED_FUNCTION_CALL 등)으로 끝난다: 학생이 오류를 보기 전에 조용히 한 번 더 받아 본다
+      const sit = turnSituation({ mode, contents, resume });   // 비용 기록용 상황 이름 (내용은 저장하지 않음)
       for (let attempt = 0; ; attempt++) {
-        for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
-          res.write(JSON.stringify(c) + '\n');
-          if (c.cmd === 'await') awaited = true;
-          if (!n++) first = sec();
+        const tCall = Date.now();
+        try {
+          for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
+            res.write(JSON.stringify(c) + '\n');
+            if (c.cmd === 'await') awaited = true;
+            if (!n++) first = sec();
+          }
+        } finally {
+          // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
+          console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
+          logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
+          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · 빈 답 재요청` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
         }
-        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
-        logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
         if (n || attempt >= 1 || ac.signal.aborted) break;
         const again = await callGemini({ system, contents: sent, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
         if (!again?.ok) break;
@@ -1284,7 +1309,11 @@ http.createServer(async (req, res) => {
       const r = await callGemini({ system: PLANNER + modeHint + planStylePrompt(style) + about(profile), contents, thinking: PLAN_THINKING, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r, model || '');
       const info = {};
-      for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
+      try {
+        for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
+      } finally {
+        recordCall({ kind: '풀이 계획', situation: '풀이 계획 (과외 시작)', model: info.modelVersion || r.model, usage: info.usage, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
+      }
       console.log(`풀이 계획 완료: ${sec()}초, ${info.raw.length}자`);
       logUsage('계획', r.model, info.usage);
       writeFile(new URL('./last-plan.txt', import.meta.url), info.raw).catch(() => {});
@@ -1314,6 +1343,21 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('./boardkit.js', import.meta.url)));
     }
+    // 관리자용 API 비용 기록 화면 (학생 화면에는 링크가 안 보인다. 데이터는 아래 /api/admin/usage가 관리자에게만 준다)
+    if (req.method === 'GET' && pathname === '/admin') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+      return res.end(await readFile(new URL('./admin.html', import.meta.url)));
+    }
+    if (req.method === 'GET' && pathname === '/api/admin/check') {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(JSON.stringify({ admin: await isAdmin(req) }));
+    }
+    if (req.method === 'GET' && pathname === '/api/admin/usage') {
+      if (!(await isAdmin(req))) return res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('관리자만 볼 수 있어요.');
+      const days = Number(new URL(req.url, 'http://localhost').searchParams.get('days')) || 30;
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(JSON.stringify(await usageReport(days)));
+    }
     if (req.method === 'GET' && pathname === '/api/usage') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(JSON.stringify(getUsageSnapshot()));
@@ -1328,7 +1372,9 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/api/tts') {
       const { text, voice } = await readJson(req);
       try {
+        const t1 = Date.now();
         const r = await pyCall({ op: 'tts', text: String(text || ''), voice: voice || 'supertonic:F1' }, 25000);
+        if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · Gemini로 읽기', model: r.model, usage: r.usage, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });
         const buf = Buffer.from(r.b64, 'base64');
         res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });
         return res.end(buf);
@@ -1341,6 +1387,7 @@ http.createServer(async (req, res) => {
       const voice = new URL(req.url, 'http://localhost').searchParams.get('voice') || 'supertonic:F1';
       try {
         const r = await pyCall({ op: 'sample', voice }, 25000);
+        if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · 미리듣기', model: r.model, usage: r.usage });
         const buf = Buffer.from(r.b64, 'base64');
         res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });
         return res.end(buf);
@@ -1385,6 +1432,8 @@ http.createServer(async (req, res) => {
       if (!r.ok) return failFrom(res, r, model || '');
       const jsonRes = await r.json();
       logUsage('교재', r.model, jsonRes.usageMetadata);
+      recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}`,
+        model: jsonRes.modelVersion || r.model, usage: jsonRes.usageMetadata, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
       const rawText = (jsonRes.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('');
       let parsed;
       try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {

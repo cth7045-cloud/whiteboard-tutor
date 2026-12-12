@@ -64,6 +64,8 @@ def _handle(req: dict) -> dict:
                         "ok": True,
                         "b64": res["audio_base64"],
                         "mime": res.get("mime_type") or "audio/mpeg",
+                        "usage": res.get("usage"),
+                        "model": res.get("model"),
                     }
                 return {"id": req_id, "ok": False, "error": f"unsupported voice: {voice}"}
 
@@ -78,13 +80,15 @@ def _handle(req: dict) -> dict:
                         "mime": mime or "audio/mpeg",
                     }
                 if voice in config.GEMINI_VOICE_IDS:
-                    raw = gemini_service.generate_gemini_voice_sample(voice)
+                    raw, usage, model = gemini_service.generate_gemini_voice_sample_with_usage(voice)
                     mime = "audio/wav" if raw[:4] == b"RIFF" else "audio/mpeg"
                     return {
                         "id": req_id,
                         "ok": True,
                         "b64": base64.b64encode(raw).decode("ascii"),
                         "mime": mime,
+                        "usage": usage,
+                        "model": model,
                     }
                 return {"id": req_id, "ok": False, "error": f"unsupported sample voice: {voice}"}
 

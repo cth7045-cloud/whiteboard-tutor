@@ -38,6 +38,7 @@
   .icon:hover { background: var(--hover); }
   .grow, .tools > .grow { flex: 1; }
   button.ghost { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  a.btn-link { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; font-size: 14px; white-space: nowrap; }
   button.ghost:hover { background: var(--hover); }
   button.primary { padding: 6px 14px; border-radius: 8px; background: var(--accent); color: #fff; }
   button.danger { padding: 6px 12px; border-radius: 8px; background: var(--danger); color: #fff; }
@@ -1194,6 +1195,11 @@
         <dt>← →</dt><dd>교재 페이지 넘기기</dd>
         <dt>Enter · Shift+Enter</dt><dd>보내기 · 줄 바꿈</dd>
       </dl>
+    </section>
+    <section id="adminSec" hidden>
+      <h3>관리자</h3>
+      <div class="row"><span>상황별 API 사용량 · 예상 비용</span><a class="ghost btn-link" id="adminLink" href="/admin" target="_blank" rel="noopener">기록 보기</a></div>
+      <p class="hint">관리자(이 기기 주인)에게만 보이는 메뉴예요. 학생 계정에는 안 보여요.</p>
     </section>
     <section id="lanSec" hidden>
       <h3>태블릿에서 쓰기</h3>
@@ -4265,7 +4271,12 @@ $('#usageResetBtn').onclick = () => {
   toast('이 기기의 오늘 사용 기록을 초기화했어요');
 };
 $('#settings').addEventListener('close', () => clearInterval(usageTimer));
-$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); $('#settings').showModal(); loadModelUsage(); };
+$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); $('#settings').showModal(); loadModelUsage(); };
+// 관리자에게만 'API 비용 기록' 메뉴를 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
+async function fillAdmin() {
+  const ok = await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true);
+  $('#adminSec').hidden = !ok;
+}
 // 태블릿 접속 주소·코드 (이 컴퓨터에서 열었을 때만 서버가 알려 준다)
 async function fillLan() {
   const r = await fetch('/api/lan').catch(() => null);
@@ -4390,9 +4401,15 @@ if (window.TutorWorkbook) {
 // 서버에 묻는 요청(/api)에는 로그인 표시(토큰)를 붙인다. 렌더처럼 밖에 있는 서버는 이게 있어야 답한다.
 const rawFetch = window.fetch.bind(window);
 window.fetch = async (url, opt = {}) => {
-  if (me && typeof url === 'string' && url.startsWith('/api/')) {
-    const t = (await sb.auth.getSession()).data.session?.access_token;
-    if (t) opt = { ...opt, headers: { ...(opt.headers || {}), authorization: `Bearer ${t}` } };
+  if (typeof url === 'string' && url.startsWith('/api/')) {
+    const headers = { ...(opt.headers || {}) };
+    // 관리자용 API 비용 기록을 수업 단위로 묶는 번호 (수업 시작 시각 숫자만. 제목·내용은 안 보냄)
+    if (/^\d+$/.test(String(lesson?.id ?? ''))) headers['x-tutor-lesson'] = String(lesson.id);
+    if (me) {
+      const t = (await sb.auth.getSession()).data.session?.access_token;
+      if (t) headers.authorization = `Bearer ${t}`;
+    }
+    opt = { ...opt, headers };
   }
   return rawFetch(url, opt);
 };

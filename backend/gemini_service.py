@@ -782,6 +782,21 @@ def generate_studio_storyboard(
     return result
 
 
+def _interaction_usage(interaction: Any) -> dict[str, int] | None:
+    """목소리 호출의 토큰 수 (화이트보드 튜터의 API 비용 기록용). 못 읽으면 None."""
+    u = getattr(interaction, "usage", None)
+    if u is None:
+        return None
+    out: dict[str, int] = {}
+    for k in ("total_input_tokens", "total_output_tokens", "total_thought_tokens", "total_cached_tokens"):
+        try:
+            v = u.get(k) if isinstance(u, dict) else getattr(u, k, None)
+            out[k] = int(v) if isinstance(v, (int, float)) else 0
+        except Exception:
+            out[k] = 0
+    return out if any(out.values()) else None
+
+
 def generate_scene_tts(text: str, voice: str = "Leda") -> dict[str, Any]:
     """Generate expressive Korean narration audio via Gemini 3.8 Flash TTS with MP3 compression & disk cache."""
     ensure_dirs()
@@ -851,6 +866,7 @@ def generate_scene_tts(text: str, voice: str = "Leda") -> dict[str, Any]:
 
     raw_b64 = interaction.output_audio.data
     out_mime = interaction.output_audio.mime_type or "audio/wav"
+    usage = _interaction_usage(interaction)
     audio_bytes = base64.b64decode(raw_b64)
     cache_path = wav_cache
 
@@ -884,6 +900,7 @@ def generate_scene_tts(text: str, voice: str = "Leda") -> dict[str, Any]:
         "model": tts_model,
         "voice": chosen_voice,
         "cached": False,
+        "usage": usage,
     }
 
 
@@ -892,8 +909,16 @@ def generate_gemini_voice_sample(voice: str = "Leda") -> bytes:
     if voice not in GEMINI_VOICE_IDS:
         raise ValueError(f"지원되지 않는 Gemini 음성입니다: {voice}")
     sample_text = "안녕하세요! 수치남 AI 강사입니다. 포물선 $y = x^2$ 와 직선 $y = 2x + 3$ 의 교점도 쉽게 설명해 드릴게요."
+    return generate_gemini_voice_sample_with_usage(voice)[0]
+
+
+def generate_gemini_voice_sample_with_usage(voice: str = "Leda") -> tuple[bytes, dict[str, Any] | None, str]:
+    """미리듣기 소리 + (새로 만들었으면) 토큰 수와 모델 이름. 저장해 둔 소리면 토큰은 None."""
+    if voice not in GEMINI_VOICE_IDS:
+        raise ValueError(f"지원되지 않는 Gemini 음성입니다: {voice}")
+    sample_text = "안녕하세요! 수치남 AI 강사입니다. 포물선 $y = x^2$ 와 직선 $y = 2x + 3$ 의 교점도 쉽게 설명해 드릴게요."
     res = generate_scene_tts(sample_text, voice=voice)
-    return base64.b64decode(res["audio_base64"])
+    return base64.b64decode(res["audio_base64"]), res.get("usage"), str(res.get("model") or "")
 
 
 def synthesize_style_dna(max_videos: int = 12) -> dict[str, Any]:
