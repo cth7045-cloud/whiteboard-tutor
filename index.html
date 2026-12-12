@@ -328,7 +328,6 @@
   .bk-table.bk-plain tr > :first-child { background: none; }
   .bk-table .bk-max { color: #dc2626; } .bk-table .bk-min { color: #1f4fd1; }
   .bk-table .bk-max, .bk-table .bk-min { border-color: var(--ink); }   /* 극대·극소 칸 글씨만 색, 칸 선은 다른 칸과 같은 색 */
-  :root[data-theme=dark] .bk-table .bk-max { color: #f87171; } :root[data-theme=dark] .bk-table .bk-min { color: #93c5fd; }
   .bk-arrow svg { width: 1.5em; height: 1em; vertical-align: -.1em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .item:has(> img), .item:has(> .svg-stage) { align-self: stretch; }
   .item img { display: block; width: 100%; max-width: 440px; }
@@ -359,9 +358,6 @@
   .item .katex .fbox { border-width: 2px; border-color: #d97706; border-radius: 7px 14px 9px 12px / 12px 7px 14px 9px; }
   .item.tone-plain::after { display: none; }
   .item.tone-summary.tone-plain { background: none; padding: 2px 6px; color: #b45309; }
-  :root[data-theme=dark] .item.tone-cond { color: #93c5fd; }
-  :root[data-theme=dark] .item.tone-key { color: #fdba74; }
-  :root[data-theme=dark] .item.tone-trap { color: #fca5a5; }
   /* 칠판을 반으로 나누는 분필 선 (옆판에 뭔가 있을 때만). 색 카드 대신 선 하나로 구역을 나눈다 */
   @container (min-width: 641px) { #side:not(:empty) { border-left: 2px solid color-mix(in srgb, var(--ink) 13%, transparent); padding-left: 18px; margin-left: -18px; align-self: stretch; } }
   .laser-wrap { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 30; transform: translate(-50%, -50%); }
