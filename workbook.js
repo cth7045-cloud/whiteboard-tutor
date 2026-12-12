@@ -2035,7 +2035,8 @@
       let bestCost = Infinity;
       for (const c of candidates) {
         const rect = { x: Math.max(6, Math.min(988 - estW, Math.round(c.x))), y: Math.max(8, Math.min(984 - estH, Math.round(c.y - estH * 0.5))), w: estW, h: estH };
-        const ink = this._boxInkRatio(rect, true);
+        // 바로 옆에 붙어서 '12M'처럼 한 덩어리로 읽히지 않게 둘레까지 본다
+        const ink = this._boxInkRatio({ x: rect.x - 10, y: rect.y - 4, w: rect.w + 20, h: rect.h + 8 }, true);
         const collide = usedLabelRects.some((r) => this._rectsOverlap(rect, r, 4)) ? 10 : 0;
         const cost = collide + ink * 80 + (c.pen || 0); // 인쇄 글자(예: 변 길이 12) 위에 이름표를 겹쳐 쓰지 않게
         if (cost < bestCost) { bestCost = cost; chosen = { ...c, rect }; }
