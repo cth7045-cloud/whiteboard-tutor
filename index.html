@@ -232,6 +232,9 @@
   .pane-seg, .wb-mode-seg { display: flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--bubble); }
   .pane-seg[hidden], .wb-mode-seg[hidden] { display: none; }
   #modelMenu .pane-seg { margin: 0 6px 6px; }
+  .style-seg { margin: 4px 0 8px; }
+  .style-seg .tseg { font-size: 13.5px; }
+  .style-desc { margin: 0; min-height: 2.6em; line-height: 1.45; }
   .pseg, .tseg, .wmode-btn, .wb-mode-seg .tmode-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 8px;
          border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s, box-shadow .15s; }
   .pseg:hover, .tseg:hover, .wmode-btn:hover, .wb-mode-seg .tmode-btn:hover { color: var(--text); }
@@ -1145,6 +1148,16 @@
       <p class="hint">튜터가 알았으면 하는 것. 모든 수업에 적용돼요.</p>
       <textarea id="profile" rows="4" placeholder="예: 고1이고 수학을 어려워해요. 그림으로 천천히 설명해 주세요. 시험 대비 위주로요."></textarea>
     </section>
+    <section id="styleSec">
+      <h3>풀이 스타일</h3>
+      <p class="hint">문제를 어떤 방식으로 풀어 줄지 골라요. 칠판·교재 모두 적용돼요.</p>
+      <div class="pane-seg style-seg" role="radiogroup" aria-label="풀이 스타일">
+        <button type="button" class="tseg" role="radio" data-style="standard">정석 위주</button>
+        <button type="button" class="tseg" role="radio" data-style="both">정석 + 실전</button>
+        <button type="button" class="tseg" role="radio" data-style="fast">실전 위주</button>
+      </div>
+      <p class="hint style-desc" id="styleDesc"></p>
+    </section>
     <section>
       <h3>화면</h3>
       <label class="row">테마
@@ -1255,9 +1268,10 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-3.8-flash': '3.8 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', rate: '1', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', ...savedPrefs };
+const prefs = { theme: 'system', rate: '1', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', ...savedPrefs };
 if (!prefs.voice) prefs.voice = 'supertonic:F1';
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
+if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle = 'standard';
 const setPref = (k, v) => { prefs[k] = v; localStorage.prefs = JSON.stringify(prefs); };
 // lesson.history는 Gemini contents 형식 그대로 서버에 보낸다. marks[i]는 i번째 기록(학생 말) 직전의 칠판 (수정·다시 생성 때 되돌린다)
 let lesson, cur = [], curModel = '', gen = 0, live = [], busy = false, tutorEl = null, files = [], menuFor = null, menuTitleEl = null;
@@ -2209,7 +2223,7 @@ function startPlan(l = lesson) {
   planAbort.set(l, ac);
   const p = fetch('/api/plan', {
     method: 'POST', signal: ac.signal,
-    body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode }),
+    body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle }),
   })
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(t => { if (planAbort.get(l) === ac) { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); } })
@@ -2231,7 +2245,7 @@ function request(contents, resume = false) {
   live.push(ac);
   const t = { cmds: [], awaited: false, finish: '', error: null, done: false, model: '', wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
-  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode };
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle };
   t.finished = (async () => {
     try {
       const r = await fetch('/api/turn', { method: 'POST', body: JSON.stringify(body), signal: ac.signal });
@@ -3534,7 +3548,7 @@ async function askWorkbook(q, sel = null) {
   live.push(ac);                                 // ■·Esc로 멈추면 이 요청도 끊긴다
   setBusy(true); status('여백 찾는 중…');
   try {
-    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, signal: ac.signal, turn: i, focus });
+    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, signal: ac.signal, turn: i, focus });
     if (my !== gen) return;
     const spoken = data.spoken_narration || data.title || '여백에 필기를 남겼어요.';
     const usedModel = data.meta?.model || prefs.model || '';
@@ -4261,6 +4275,18 @@ $('#muteBtn').onclick = () => setMute(!prefs.mute);
 $('#voice').onchange = e => setPref('voice', e.target.value);
 $('#rate').value = prefs.rate;
 $('#rate').onchange = e => setPref('rate', e.target.value);
+// 풀이 스타일: 정석 위주 / 정석 + 실전 / 실전 위주 (서버가 같은 호출 안에서 실전 풀이까지 하고 정석 답과 맞춰 봄)
+const STYLE_DESC = {
+  standard: '교과서 정석 풀이로 차근차근 설명해요. 실전 풀이가 궁금하면 질문할 때 따로 물어보면 돼요.',
+  both: '정석 풀이를 끝까지 한 뒤, 시험장에서 빨리 푸는 법과 그 방법을 쓸 수 있는 조건을 덧붙여요. 빠른 풀이 답은 정석 답과 맞춰 봐요.',
+  fast: '시험장에서 쓰는 빠른 풀이부터 보여 주고, 끝에 정석으로 짧게 검산해요. 쓸 만한 스킬이 없는 문제는 정석으로 풀어요.',
+};
+function syncStyle() {
+  $$('#styleSec [data-style]').forEach(b => { const on = b.dataset.style === prefs.solveStyle; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('#styleDesc').textContent = STYLE_DESC[prefs.solveStyle];
+}
+$('#styleSec').onclick = e => { const b = e.target.closest('[data-style]'); if (b) { setPref('solveStyle', b.dataset.style); syncStyle(); } };
+syncStyle();
 $('#pace').value = prefs.pace;
 $('#pace').onchange = e => setPref('pace', e.target.value);
 $('#export').onclick = async () => {

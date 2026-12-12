@@ -190,10 +190,56 @@ function withoutReview(s) {
     .replace('first output the silent {\\"cmd\\":\\"result\\"} record, then: ', '')
     .replace('first output the silent {"cmd":"result"} record, then: ', '');
 }
-function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false) {
+// 풀이 스타일 (설정 → 풀이 스타일): 정석 위주 / 정석 + 실전 / 실전 위주.
+// 실전 풀이(시험장 스킬)도 같은 호출 안에서 한다 (호출 수 그대로). 과목을 가리지 않게 쓴다 (수학·물리·화학).
+function solveStyle(s) { return s === 'both' || s === 'fast' ? s : 'standard'; }
+const STYLE_NAME = { standard: '정석', both: '정석+실전', fast: '실전' };
+const SHORTCUT_GUARD = `
+EXAM SHORTCUTS (실전개념 · 시험장 스킬) - accuracy rules, they override everything about shortcuts:
+- A shortcut is a well-known, provable fast method that Korean exam lecturers teach for this kind of problem, for example: 이차함수와 직선(또는 두 이차함수) 사이 넓이 = |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 = |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계로 식을 세우지 않고 바로 쓰기, 기함수·대칭 구간 적분, 도표적분(부분적분 반복), 테일러 전개로 극한 한 번에, 특수한 값 대입, 그래프 개형으로 근의 개수 세기, 물리의 에너지 보존·단위(차원) 확인, 화학의 양적 관계 비례식. Use only methods you know exactly and could prove.
+- First solve the problem the standard way in your own reasoning. Use a shortcut only if (1) its conditions really hold in THIS problem and (2) it gives exactly the same answer as your standard solution. If the answers differ or you are unsure of the exact formula or its conditions, drop the shortcut.
+- Never invent a formula or a name. Never force a shortcut: if no genuine one exists, say it in one short sentence (e.g. "이 문제는 정석 풀이가 제일 빨라요") and move on.
+- Always state 적용 조건: when the shortcut works and when it does NOT (e.g. "최고차항 계수 a, 두 교점 α, β일 때만 / 교점이 아니면 못 씀"), and one line on why it works, so it is never a black-box formula.
+- On the board: a short section label "⚡ 실전 풀이" (plain chalk, no box), the 적용 조건 in blue chalk (tone "cond"), the fast computation one line at a time, and a line confirming it matches the standard answer (e.g. "정석 답과 같음 ✓"). The box rules do not change: the final answer is boxed once, the ★ 정리 card once.`;
+const STYLE_PROMPTS = {
+  standard: `\n\nSOLUTION STYLE: 정석 위주. Teach the standard textbook method with full reasoning. Do not add exam shortcuts on your own. If the student explicitly asks for a 실전/빠른 풀이 or a 스킬, give one, following these rules: only a well-known provable method, state 적용 조건, check its answer equals the standard answer, never invent a formula, and if none exists say so in one sentence.`,
+  both: {
+    lecture: `\n\nSOLUTION STYLE: 정석 + 실전 (the student chose this in settings).
+- First teach the complete standard solution as usual, through the boxed final answer.
+- Then, in this same turn, add a short 실전 part (about 3-6 board items, each after its own short speak): "⚡ 실전 풀이 (시험장에서)" label, the cue in the problem that tells you to use the shortcut, 적용 조건, the fast computation, and "정석 답과 같음 ✓".
+- Include a roadmap step for it (e.g. "④ 실전 풀이"), and let the ★ 한 줄 정리 say both the principle and when the shortcut works.
+- For a pure concept explanation with no problem to solve, add the exam-style takeaway (어떤 문제에서 이걸 바로 쓰는지) only if there is a genuine one.` + SHORTCUT_GUARD,
+    tutor: `\n\nSOLUTION STYLE: 정석 + 실전 (the student chose this in settings).
+- Guide the standard solution step by step as usual.
+- After the student reaches the final answer, spend one or two short turns on the 실전 풀이: first ask whether they notice a faster way (what cue in the problem hints at it), then show the shortcut with its 적용 조건 and "정석 답과 같음 ✓".` + SHORTCUT_GUARD,
+  },
+  fast: {
+    lecture: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings: teach the way a top exam lecturer solves it in the exam room).
+- Start from the cue: what in the problem tells you which shortcut to use ("이 모양 보이면 → 이 스킬"). Then 적용 조건, then the fast solution one line at a time through the boxed final answer.
+- Right after the boxed answer, a brief 정석 검산 (1-3 lines: the standard method or substitution) so the student can trust the shortcut.
+- Keep one line on why the shortcut works. The ★ 한 줄 정리 says when to reach for it.
+- If no genuine shortcut exists for this problem, say so in one sentence and solve it the standard way, efficiently.` + SHORTCUT_GUARD,
+    tutor: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings).
+- Guide toward the exam-room method: ask what cue they see first, then introduce the shortcut with its 적용 조건, let them compute with it, and finish with a quick 정석 검산 together.
+- If no genuine shortcut exists for this problem, say so in one sentence and guide the standard way.` + SHORTCUT_GUARD,
+  },
+};
+function stylePrompt(style, mode) {
+  const s = solveStyle(style), p = STYLE_PROMPTS[s];
+  return typeof p === 'string' ? p : p[mode === 'lecture' ? 'lecture' : 'tutor'];
+}
+// 풀이 계획(과외형)에 실전 풀이 칸을 더한다
+function planStylePrompt(style) {
+  const s = solveStyle(style);
+  if (s === 'standard') return '';
+  return `\n\nEXAM SHORTCUT (the student wants ${s === 'fast' ? '실전 위주: the exam-room method first, then a short standard check' : '정석 + 실전: the standard solution, then the exam-room shortcut'}): add this section after CHECK.
+SHORTCUT: name of the well-known shortcut, the cue in the problem that tells you to use it, its exact 적용 조건 (when it works and when it does not), one line on why it works, the fast computation, and its answer.
+SHORTCUT CHECK: confirm the shortcut's answer equals SOLUTION's answer. If it does not, or you are not sure of the exact formula or conditions, or no genuine shortcut exists, write "SHORTCUT: NONE (정석이 가장 빠름)" instead. Never invent a formula.`;
+}
+function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard') {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
   if (m === 'lecture') noPlanYet = false;          // 강의형은 계획 없이 한 번에 끝까지 강의한다 (첫 턴만 하고 멈추는 규칙을 주지 않는다)
-  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + SELECTION_RULE) + about(profile)
+  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + SELECTION_RULE) + stylePrompt(style, m) + about(profile)
     + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
@@ -583,7 +629,32 @@ function focusPrompt(focus, hasCrop) {
   return lines.join('\n') + '\n\n';
 }
 
-function buildWorkbookSystem(mode, profile) {
+// 교재 필기용 풀이 스타일 (칠판의 STYLE_PROMPTS와 같은 뜻, 교재 JSON 칸에 맞춘 말)
+function workbookStyleRules(modeKey, style) {
+  const s = solveStyle(style);
+  const guard = `
+   - 실전 풀이(시험장 스킬)는 강사들이 실제로 가르치는, 증명할 수 있는 잘 알려진 방법만 씁니다(예: 이차함수와 직선 사이 넓이 |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분, 테일러 전개로 극한, 그래프로 근의 개수, 에너지 보존·단위 확인, 화학 양적 관계 비례식).
+   - 먼저 정석으로 끝까지 풀고, 스킬의 조건이 이 문제에서 정말 성립하고 스킬로 낸 답이 정석 답과 똑같을 때만 씁니다. 다르거나 공식·조건이 확실하지 않으면 스킬을 빼세요. 공식이나 이름을 지어내지 않고, 맞는 스킬이 없으면 억지로 만들지 말고 "이 문제는 정석이 가장 빨라요" 한 줄만 씁니다.
+   - 적용 조건(언제 되고 언제 안 되는지)과 왜 되는지 한 줄을 꼭 붙여, 외우기만 하는 공식이 되지 않게 합니다.
+   - solution 맨 끝에 "실전: (스킬 이름) / 조건: ... / 빠른 계산: ... / 정석 답과 같음 ✓" 줄을 붙입니다(스킬이 없으면 "실전: 정석이 가장 빠름").`;
+  if (s === 'standard') return `
+8. 풀이 스타일: 정석 위주. 교과서 정석 풀이로 설명하고 실전 스킬은 덧붙이지 않습니다. 학생이 실전 풀이·빠른 풀이·스킬을 직접 물으면, 잘 알려진 증명 가능한 방법만, 적용 조건과 함께, 정석 답과 맞춰 본 뒤 알려 줍니다(없으면 없다고 한 줄).`;
+  const how = modeKey === 'tiki'
+    ? (s === 'both'
+      ? '정석대로 한 단계씩 주고받다가, 마지막 답까지 끝난 뒤(tiki_done true인 턴)에 steps 끝에 "⚡" 줄 1~3개로 실전 풀이(조건 포함)를 보여 줍니다.'
+      : '첫 턴부터 "이 모양이면 어떤 스킬?"처럼 실전 풀이 쪽으로 이끌고, 스킬의 적용 조건을 짚은 뒤 학생이 스킬로 계산하게 하고, 끝날 때 정석 검산 한 줄을 함께 적습니다.')
+    : modeKey === 'review'
+      ? (s === 'both'
+        ? '첨삭과 올바른 풀이 뒤에 steps 끝에 label "⚡" 줄 1~3개로 시험장에서 더 빨리 푸는 법(조건 포함, "정석 답과 같음 ✓")을 덧붙입니다.'
+        : '학생 풀이를 첨삭한 뒤, 시험장에서 쓰는 빠른 풀이를 label "⚡" 줄로 먼저 보여 주고 정석 검산 한 줄을 붙입니다.')
+      : (s === 'both'
+        ? 'steps는 먼저 정석 풀이를 끝까지 적고, 그 뒤에 label "⚡" 줄 2~4개로 실전 풀이를 덧붙입니다: 스킬 이름과 문제 속 신호, 적용 조건(color "blue"), 빠른 계산, "정석 답과 같음 ✓". 말(spoken_narration)에도 "시험장에서는 이렇게 빨리 풀어요"를 한두 문장 넣습니다.'
+        : 'steps는 시험장 풀이부터: 첫 줄에 문제 속 신호와 쓸 스킬(label "⚡"), 다음 줄에 적용 조건(color "blue"), 그다음 빠른 계산으로 답까지, 마지막 1~2줄은 정석 검산(label "검산"). 말(spoken_narration)도 실전 강사처럼 "이 모양 보이면 바로 ~" 흐름으로.');
+  return `
+8. 풀이 스타일: ${s === 'both' ? '정석 + 실전' : '실전 위주'} (학생이 설정에서 고름). ${how}${guard}`;
+}
+
+function buildWorkbookSystem(mode, profile, style) {
   const modeKey = mode === 'review' || mode === 'tiki' ? mode : 'explain';
   const modeRules = {
     explain: `[풀이 모드 (explain): 1타 강사가 시험지에 직접 필기하듯]
@@ -661,7 +732,7 @@ graph_overlays 종류:
    - final_answer나 마지막 step에는 답과 함께, 이 방법을 언제 쓰는지 한 줄을 붙이면 좋아요(예: "n등분해서 넓이를 구하라 → 끝점 합의 극한").
    - 학생이 나중에 교재만 다시 펼쳐도 복습이 되도록, 필기만 읽어도 풀이 흐름이 이어지게 씁니다.
    - spoken_narration: 필기하는 순서대로 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어 3~6문장("여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!"). 딱딱한 교과서투나 기계적 칭찬 금지. 인사("안녕하세요")나 "자, 오늘은 ~" 같은 도입 멘트 없이 첫 문장부터 바로 본론. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
-7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 spoken_narration에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, problem_marks·graph_overlays·callouts는 빈 배열 [], final_answer는 ""로 비워 두세요.` + CORE_RULES + about(profile);
+7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 spoken_narration에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, problem_marks·graph_overlays·callouts는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + about(profile);
 }
 
 // 제미나이가 위치를 가장 정확히 잡는 형식은 상자 [ymin, xmin, ymax, xmax], 점 [y, x] (0~1000).
@@ -1021,6 +1092,15 @@ if (process.argv.includes('--selftest')) {
   const preferOk = c.model === FALLBACKS.at(-1) && used.join() === [FALLBACKS.at(-1), FALLBACKS[0]].join();
   const reviewOk = REVIEW_NOTES || !/cmd\\?"?:\\?"result/.test(buildTurnSystem('lecture', '', '') + buildTurnSystem('tutor', '', ''));
   if (!reviewOk) console.log('review prompt not stripped');
+  // 풀이 스타일: 정석은 스킬 규칙을 덧붙이지 않고, 둘 다/실전은 모드에 맞는 지시 + 정확도 규칙이 들어간다. 모르는 값은 정석.
+  const L = (st, m = 'lecture') => buildTurnSystem(m, '', '', false, false, st);
+  const styleOk = !L('standard').includes('EXAM SHORTCUTS') && L('nope') === L('standard') && L(undefined) === L('standard')
+    && L('both').includes('정석 + 실전') && L('both').includes('EXAM SHORTCUTS') && L('fast').includes('실전 위주')
+    && L('both', 'tutor').includes('After the student reaches the final answer') && !L('both', 'tutor').includes('this same turn, add a short')
+    && planStylePrompt('standard') === '' && planStylePrompt('fast').includes('SHORTCUT CHECK')
+    && !buildWorkbookSystem('explain', '', 'standard').includes('정석 답과 같음') && buildWorkbookSystem('explain', '', 'both').includes('정석 답과 같음')
+    && buildWorkbookSystem('tiki', '', 'fast').includes('정석 검산');
+  if (!styleOk) console.log('style prompt check failed');
   const modeOk = buildTurnSystem('lecture', '', '').includes('TEACHING MODE: LECTURE')
     && buildTurnSystem('tutor', '', '').includes('TEACHING MODE: 1:1 TUTORING')
     && buildTurnSystem('', '', '').includes('TEACHING MODE: 1:1 TUTORING')
@@ -1112,8 +1192,8 @@ if (process.argv.includes('--selftest')) {
     && JSON.stringify(c20[0]) === JSON.stringify(c21[0]) && JSON.stringify(c19[0]) === JSON.stringify(c20[0]) && JSON.stringify(compactHistory(mk(23))[0]) !== JSON.stringify(c20[0])
     && JSON.stringify(c20[0]).length < JSON.stringify(h20.slice(0, h20.length - c20.length + 1)).length * 0.5;
   if (!compactOk) console.log('compact fail', c20.length, c21.length, c19.length, note.slice(0, 300));
-  const ok = compactOk && reviewOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
+  const ok = compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 
@@ -1161,8 +1241,8 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, model, thinking, mode, noPlanYet, resume } = await readJson(req);
-      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume);
+      const { contents, plan, profile, model, thinking, mode, noPlanYet, resume, style } = await readJson(req);
+      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style);
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -1178,7 +1258,7 @@ http.createServer(async (req, res) => {
           if (c.cmd === 'await') awaited = true;
           if (!n++) first = sec();
         }
-        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
+        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
         logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
         if (n || attempt >= 1 || ac.signal.aborted) break;
         const again = await callGemini({ system, contents: sent, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
@@ -1196,11 +1276,11 @@ http.createServer(async (req, res) => {
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
     if (req.method === 'POST' && req.url === '/api/plan') {
-      const { contents, profile, model, mode } = await readJson(req);
+      const { contents, profile, model, mode, style } = await readJson(req);
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
-      const r = await callGemini({ system: PLANNER + modeHint + about(profile), contents, thinking: PLAN_THINKING, prefer: model, signal: ac.signal });
+      const r = await callGemini({ system: PLANNER + modeHint + planStylePrompt(style) + about(profile), contents, thinking: PLAN_THINKING, prefer: model, signal: ac.signal });
       if (!r.ok) return failFrom(res, r, model || '');
       const info = {};
       for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
@@ -1269,9 +1349,9 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64 } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64, style } = await readJson(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
-      const system = buildWorkbookSystem(mode, profile);
+      const system = buildWorkbookSystem(mode, profile, style);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];

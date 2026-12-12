@@ -3666,6 +3666,7 @@
           scanned: !!focus.scanned,
         } : null,
         focus_crop_b64: focus?.crop || "",
+        style: extra.style || "",                   // 풀이 스타일 (정석 / 정석+실전 / 실전)
       };
       const res = await fetch("/api/workbook/ask", {
         method: "POST",
