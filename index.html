@@ -273,6 +273,7 @@
   .item ul, .item ol { margin: 0; padding-left: 1.2em; }
   .item .katex { font-size: .8em; }
   .item .katex-display { margin: .15em 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .item :not(.katex-display) > .katex { white-space: nowrap; }   /* 글 사이 짧은 식이 0 ≤ x ≤ / 2 처럼 중간에서 끊기지 않게 (넘치면 fitBoard가 카드 글씨를 줄임) */
   .item .katex-display.bk-scroll { scrollbar-width: thin; padding-bottom: 4px; }   /* 줄여도 넘치는 아주 긴 식만 옆으로 밀어 보게 */
   /* 정확한 함수 그래프(graph) — 좌표는 AI가 아니라 화면이 직접 계산한다 */
   .item.bk-graph-item { align-self: stretch; }
