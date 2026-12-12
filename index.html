@@ -2569,7 +2569,7 @@ async function draw(c) {
   if (c.cmd === 'write') {
     if (['cond', 'key', 'trap', 'summary'].includes(c.tone)) el.classList.add('tone-' + c.tone);
     el.innerHTML = clean(c.html ?? '');
-    window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false });   // CDN 실패 시 수식은 원문 그대로
+    window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수는 손글씨처럼 크게
   } else if (c.cmd === 'latex') {
     if (window.katex) katex.render(c.tex ?? '', el, { displayMode: true, throwOnError: false });
     else el.textContent = c.tex ?? '';

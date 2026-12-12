@@ -564,5 +564,28 @@
     }
   }
 
-  window.BoardKit = { parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard, splitAtEquals };
+  // 판서 카드 속 분수는 손으로 쓰듯 크게: \frac → \dfrac. 지수·첨자 안, 분수 속 분수는 그대로 둔다
+  function bigFrac(tex) {
+    if (!/\\frac\b/.test(tex)) return tex;
+    let out = '', i = 0, depth = 0;
+    const script = [];   // 지수/첨자·분수 그룹이 시작된 깊이들
+    let pendScript = false, pendFrac = 0;
+    while (i < tex.length) {
+      const ch = tex[i];
+      if (ch === '\\') {
+        const m = /^\\([a-zA-Z]+|.)/.exec(tex.slice(i)); const name = m[1];
+        if (name === 'frac' && !script.length && !pendScript) { out += '\\dfrac'; pendFrac = 2; i += m[0].length; continue; }
+        if (name === 'frac' || name === 'dfrac' || name === 'tfrac') pendFrac = 2;
+        out += m[0]; i += m[0].length; continue;
+      }
+      if (ch === '^' || ch === '_') { pendScript = true; out += ch; i++; continue; }
+      if (ch === '{') { depth++; if (pendScript || pendFrac > 0) script.push(depth); if (pendFrac > 0) pendFrac--; pendScript = false; out += ch; i++; continue; }
+      if (ch === '}') { if (script.at(-1) === depth) script.pop(); depth--; out += ch; i++; continue; }
+      if (pendScript && !/\s/.test(ch)) pendScript = false;
+      out += ch; i++;
+    }
+    return out;
+  }
+
+  window.BoardKit = { bigFrac, parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard, splitAtEquals };
 })();
