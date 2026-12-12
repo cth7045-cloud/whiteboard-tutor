@@ -465,9 +465,17 @@
     const avail = d.clientWidth, need = mathWidth(d, k);
     fitDisplay.last = `${need}/${avail}`;
     if (!(avail > 0 && need > avail + 1)) { d.classList.remove('bk-scroll'); return 1; }
-    const s = Math.max(minScale, avail / need * 0.98);
-    k.style.fontSize = (s * 100).toFixed(1) + '%';
-    d.classList.toggle('bk-scroll', d.scrollWidth > d.clientWidth + 1);
+    // 글씨 크기는 지금 실제 크기(px)에 비율을 곱해 정한다 (% 로 주면 KaTeX 기본 1.21em과 섞여 엉뚱해진다)
+    const base = parseFloat(getComputedStyle(k).fontSize) || 20;
+    let px = Math.max(minScale, avail / need * 0.98) * base;
+    for (let i = 0; i < 3; i++) {
+      k.style.fontSize = px.toFixed(2) + 'px';
+      const w = mathWidth(d, k);
+      if (w <= avail + 1 || px <= minScale * base + 0.01) break;
+      px = Math.max(minScale * base, px * (avail / w) * 0.98);
+    }
+    d.classList.toggle('bk-scroll', mathWidth(d, k) > d.clientWidth + 1);
+    fitDisplay.last += ` →${(px / base).toFixed(2)}`;
     return avail / need;
   }
 
