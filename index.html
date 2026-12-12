@@ -2309,7 +2309,8 @@ async function* drain(t) {
 // parts가 null이면 새 입력 없이 지금 기록으로 다시 요청한다 (다시 시도).
 // 처음 쓰는 학생에게만 사용 안내 3가지를 보여 준다. '알겠어요'를 누르거나 첫 질문을 보내면 다시 안 보인다
 function seenIntro() { try { localStorage.seenIntro = '1'; } catch {} $('#intro')?.setAttribute('hidden', ''); }
-try { if (!localStorage.seenIntro) $('#intro').hidden = false; } catch {}
+// 주소 끝에 ?intro 를 붙이면 사용 안내를 다시 보여 준다 (폰 화면 확인용)
+try { if (!localStorage.seenIntro || new URLSearchParams(location.search).has('intro')) $('#intro').hidden = false; } catch {}
 $('#introOk').onclick = seenIntro;
 
 async function run(parts) {
