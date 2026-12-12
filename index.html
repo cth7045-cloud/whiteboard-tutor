@@ -284,8 +284,8 @@
   .bk-curve { stroke-width: 2.8; }
   .bk-guide { stroke-width: 1.4; }
   .bk-graph path.bk-shade { stroke: none; opacity: .18; }
-  .bk-tick { font: 12px system-ui, sans-serif; fill: #6b7280; }
-  .bk-ax-lbl { font: italic 16px "Times New Roman", serif; fill: currentColor; }
+  .bk-tick { font: 12px system-ui, sans-serif; fill: #6b7280; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }   /* 곡선이 지나가도 눈금 숫자가 읽히게 */
+  .bk-ax-lbl { font: italic 16px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
   .bk-plabel, .bk-flabel { font-family: "Nanum Pen Script", cursive; font-size: 20px; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 4px; stroke-linejoin: round; }
   /* 증감표·부호표(table): 칸을 한 칸씩 채워 쓴다 */
   .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }

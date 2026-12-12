@@ -284,38 +284,56 @@
     }
 
     // 함수 곡선: 촘촘히 계산해서 끊기는 곳(점근선)은 나눠 그린다
+    const fnLabels = [];
     (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : []).slice(0, 5).forEach((fn, i) => {
       if (typeof fn === 'string') fn = { f: fn };
       let f;
       try { f = parseExpr(fn.f); } catch { return; }
       const a = Array.isArray(fn.domain) ? Math.max(spec.x0, +fn.domain[0]) : spec.x0;
       const b = Array.isArray(fn.domain) ? Math.min(spec.x1, +fn.domain[1]) : spec.x1;
-      const n = 480, segs = [];
+      const n = 480, segs = [], asym = [];
       let cur = [], prev = null;
       for (let k = 0; k <= n; k++) {
         const x = a + (b - a) * k / n, y = f(x);
         const bad = !Number.isFinite(y) || Math.abs(y - spec.y0 - yr / 2) > yr * 6;
-        if (bad || (prev != null && Math.abs(y - prev) > yr * 1.2)) { if (cur.length > 1) segs.push(cur); cur = []; }
+        const jump = !bad && prev != null && Math.abs(y - prev) > yr * 1.2;
+        // 위로 솟았다가 아래에서 다시 나오면(tan, 1/x) 그 사이가 점근선: 선생님처럼 점선으로 그어 준다
+        if (jump && Math.sign(y - (spec.y0 + yr / 2)) !== Math.sign(prev - (spec.y0 + yr / 2)) && (y > spec.y1 || y < spec.y0) && (prev > spec.y1 || prev < spec.y0))
+          asym.push(x - (b - a) / n / 2);
+        if (bad || jump) { if (cur.length > 1) segs.push(cur); cur = []; }
         if (!bad) { cur.push([sx(x), sy(y)]); if (y >= spec.y0 && y <= spec.y1) curvePts.push([sx(x), sy(y)]); }
         prev = bad ? null : y;
       }
       if (cur.length > 1) segs.push(cur);
       const col = color(fn.color, i + (first ? 0 : 1));
+      if (fn.asymptotes !== false) for (const xa of asym.slice(0, 8))
+        g.append(el('path', { class: 'bk-draw bk-guide', d: `M${sx(xa).toFixed(1)} ${sy(spec.y0)}V${sy(spec.y1)}`, stroke: col, 'stroke-dasharray': '3 5', opacity: .55 }));
       segs.forEach(seg => g.append(el('path', {
         class: 'bk-draw bk-curve', d: 'M' + seg.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'),
         stroke: col, pathLength: 1, 'clip-path': `url(#${cid})`, 'stroke-dasharray': fn.dash ? '7 6' : null,
       })));
-      if (fn.label) {
-        // 곡선의 오른쪽 끝(보이는 부분)에 이름표
-        const vis = segs.flat().filter(p => p[1] > PAD.t + 6 && p[1] < H - PAD.b - 6 && p[0] < W - PAD.r - 30);
-        const end = vis.at(-1) || segs.flat().at(-1);
-        if (end) {
-          const t = el('text', { class: 'bk-flabel bk-fade', x: Math.min(end[0], W - PAD.r - 4), y: end[1] - 9, 'text-anchor': 'end', fill: col }, String(fn.label).slice(0, 30));
-          g.append(t);
-          labels.push(guessBox(t));
+      if (fn.label) fnLabels.push({ segs, col, txt: String(fn.label).slice(0, 30) });
+    });
+    // 곡선 이름표: 모든 곡선을 그린 뒤, 자기 곡선 옆이면서 다른 곡선·이름표와 안 겹치는 자리를 고른다
+    for (const L of fnLabels) {
+      const w = L.txt.length * 8.6 + 6, h = 18;
+      const vis = L.segs.flat().filter(p => p[1] > PAD.t + 4 && p[1] < H - PAD.b - 4 && p[0] > PAD.l + 4 && p[0] < W - PAD.r - 4);
+      let best = null;
+      for (let j = vis.length - 1; j >= 0; j -= Math.max(1, Math.floor(vis.length / 24))) {
+        const [px, py] = vis[j];
+        for (const [dx, dy, anc] of [[-6, -10, 'end'], [8, -10, 'start'], [8, 22, 'start'], [-6, 22, 'end']]) {
+          const bx = anc === 'start' ? px + dx : px + dx - w, by = py + dy - 14;
+          let pen = (1 - j / vis.length) * 30;                                  // 오른쪽 끝 가까이를 조금 더 좋아한다
+          if (bx < 2 || bx + w > W - 2 || by < 2 || by + h > H - 2) pen += 1000;
+          for (const q of curvePts) if (q[0] > bx - 3 && q[0] < bx + w + 3 && q[1] > by - 3 && q[1] < by + h + 3) pen += 6;
+          for (const B of labels) if (bx < B.x + B.w + 4 && bx + w + 4 > B.x && by < B.y + B.h + 2 && by + h + 2 > B.y) pen += 500;
+          if (!best || pen < best.pen) best = { pen, x: px + dx, y: py + dy, anc, bx, by };
         }
       }
-    });
+      if (!best) continue;
+      g.append(el('text', { class: 'bk-flabel bk-fade', x: best.x, y: best.y, 'text-anchor': best.anc, fill: L.col }, L.txt));
+      labels.push({ x: best.bx, y: best.by, w, h });
+    }
 
     // 점: 점 + 이름표. 이름표는 곡선·다른 이름표와 덜 겹치는 쪽에 둔다
     for (const pt of [].concat(c.points || []).slice(0, 12)) {
