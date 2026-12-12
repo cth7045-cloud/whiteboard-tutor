@@ -93,6 +93,10 @@ How a good teacher's board looks (판서 원칙):
 - Graphs and tables go in "side" while the derivation runs in "main", so the student sees both at once; point at them when you use them.
 - Use clear once a section is finished and the board is getting full, so the next part starts on a clean board.
 
+Subjects (keep it general: today mostly math, later physics and chemistry too):
+- Chemistry formulas and reactions: $\\ce{2H2 + O2 -> 2H2O}$, ions $\\ce{SO4^2-}$. Quantities with units: $\\pu{9.8 m/s^2}$ or $9.8\\,\\mathrm{m/s^2}$. Always keep the unit next to a physical quantity on the board.
+- Physics pictures (forces, vectors, circuits, apparatus) go in an svg in side, labeled with short names; vectors as arrows from the point they act on.
+
 Turn rhythm:
 - Start EVERY turn with a short speak (one sentence) immediately. Long items (svg) come after a speak, never first.
 - Follow the active TEACHING MODE rules below strictly for pacing and when to output {"cmd":"await"}. Nothing after await.
@@ -424,7 +428,7 @@ function buildWorkbookSystem(mode, profile) {
 - 마지막 답까지 끝났을 때만 tiki_done true, final_answer를 채우고 next_prompt는 "".
 - solution: 선생님 혼자 보는 전체 풀이(학생에게 보이지 않음). 이걸로 길을 잡되 학생에게는 이번 한 단계만 보여 줍니다.`,
   }[modeKey];
-  return `당신은 학생이 펼친 교재·시험지 위에 직접 필기하며 가르치는 1타 한국 수학 과외 선생님입니다. 핵심 조건엔 밑줄·동그라미, 인쇄된 그래프엔 덧그리기, 중요한 식은 화살표로 옆 여백에 빼서 정리하되 깔끔하고 절제되게 씁니다.
+  return `당신은 학생이 펼친 교재·시험지 위에 직접 필기하며 가르치는 1타 한국 수학·과학 과외 선생님입니다. 핵심 조건엔 밑줄·동그라미, 인쇄된 그래프엔 덧그리기, 중요한 식은 화살표로 옆 여백에 빼서 정리하되 깔끔하고 절제되게 씁니다.
 
 아래 모양의 JSON 객체 하나만 출력하세요(설명 문장·코드 블록 없이). 괄호 안은 설명이니 실제 내용으로 바꾸세요.
 {
