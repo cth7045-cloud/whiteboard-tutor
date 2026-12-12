@@ -135,9 +135,9 @@
   #down[hidden] { display: none; }
 
   /* 첫 화면: 인사 + 가운데 입력창 */
-  #hello, #chips { display: none; }
+  #hello { display: none; }
   body.fresh #hello { display: block; text-align: center; }
-  /* 첫 화면: 내용이 화면보다 길면(폰, 첫 사용 안내 카드) 인사 부분만 스크롤되고 입력창은 늘 화면 안에 남는다.
+  /* 첫 화면: 내용이 화면보다 길면(작은 폰·가로 화면) 인사 부분만 스크롤되고 입력창은 늘 화면 안에 남는다.
      예전엔 flex: none + overflow: visible이라 몸통(overflow hidden) 밖으로 밀려나 잘리고 스크롤도 안 됐다 (2026-12-13) */
   body.fresh #log { flex: 0 1 auto; min-height: 0; margin-top: auto; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px; }
   #hello .mark { font-size: 30px; color: var(--accent); }
@@ -145,30 +145,17 @@
   #hello p { margin: 0 auto; max-width: 34em; color: var(--muted); word-break: keep-all; text-wrap: balance; }
   #hello h1 { word-break: keep-all; text-wrap: balance; }
   #freshMode { display: none; justify-content: center; margin-top: 14px; }
-  /* 처음 한 번만 보이는 사용 안내 3가지 */
-  #intro { display: none; }
-  body.fresh #intro:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px; margin: 22px auto 0; text-align: left; }
-  .intro-tip { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; row-gap: 3px; align-items: center; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--bubble); }
-  .intro-tip .ic { width: 17px; height: 17px; color: var(--accent); }
-  .intro-tip b { font-size: 13.5px; font-weight: 650; letter-spacing: -0.01em; }
-  .intro-tip span { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
-  #introOk { grid-column: 1 / -1; justify-self: center; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); background: none; }
-  #introOk:hover { color: var(--ink, inherit); background: var(--bubble); }
-  @media (max-width: 640px) { body.fresh #intro:not([hidden]) { grid-template-columns: 1fr; gap: 8px; margin-top: 16px; } .intro-tip { padding: 10px 12px; } }
   body.fresh #freshMode { display: flex; }
   .fresh-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bubble); border: 1px solid var(--line); gap: 3px; }
   .fresh-seg .tmode-btn { padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); transition: background .15s, color .15s; }
   .fresh-seg .tmode-btn.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px #00000018; }
-  body.fresh #chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 16px auto; }
-  #chips button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; }
-  #chips button:hover { background: var(--hover); }
 
   /* 입력창 */
   #f { position: relative; flex: none; margin: 0 16px 16px; padding: 10px 10px 8px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
        box-shadow: 0 1px 2px #0000000a, 0 6px 20px #00000008; }
   #f:focus-within { border-color: var(--muted); }
   body.fresh #f, body.board-off #f { align-self: center; width: min(720px, calc(100% - 32px)); }
-  body.fresh #f { margin: 0; }
+  body.fresh #f { margin: 0 auto auto; }   /* 예시 질문 버튼을 뺐으니 아래 빈자리(auto)를 입력창이 맡아 인사+입력창이 화면 가운데에 */
   #msg { display: block; width: 100%; min-height: 1.6em; max-height: 200px; padding: 4px 0; border: 0; outline: 0; resize: none;
          background: transparent; field-sizing: content; }
   body.fresh #msg { min-height: 3.2em; }
@@ -641,7 +628,7 @@
     #chat > header { order: 0; }
     /* 칠판 높이는 정해 두되, 화면이 모자라면(작은 폰·가로 화면·긴 입력) 칠판이 줄어들어 입력창이 화면 밖으로 밀리지 않게 */
     #boardPane { order: 1; flex: 0 1 auto; min-height: 140px; height: 48vh; height: 48dvh; border-bottom: 1px solid var(--line); }
-    #log { order: 2; } #f { order: 3; } #chips { order: 4; }
+    #log { order: 2; } #f { order: 3; }
     body.wb-on #boardPane { height: 70vh; height: 70dvh; }          /* 태블릿 세로: 펜으로 풀 교재를 크게 */
     #navBtn { display: inline-grid; }
     #nav, body.nav-off #nav { display: flex; position: fixed; inset: 0 auto 0 0; z-index: 10; transform: translateX(-100%);
@@ -737,10 +724,6 @@
   .fresh-seg .tmode-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 14px; font-size: 13px; }
   .fresh-seg .tmode-btn .ic { width: 15px; height: 15px; }
   .fresh-seg .tmode-btn.active { color: var(--text); box-shadow: 0 1px 3px #00000014, 0 0 0 1px #0000000a; }
-  #chips button { display: inline-flex; align-items: center; gap: 7px; border-radius: 10px; padding: 8px 14px; font-size: 13.5px;
-                  color: var(--muted); transition: color .15s, border-color .15s, background .15s; }
-  #chips button:hover { color: var(--text); border-color: #16181d33; background: var(--surface); }
-  #chips button .ic { width: 15px; height: 15px; }
 
   /* 입력창 */
   #f { border-radius: 16px; box-shadow: 0 1px 2px #0000000a, 0 8px 28px #0000000a; }
@@ -923,12 +906,6 @@
             <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>1:1 과외 · 티키타카</button>
           </div>
         </div>
-        <div id="intro" hidden>
-          <div class="intro-tip"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><b>설명 중에도 바로 질문</b><span>막히는 순간 새 질문을 보내면 설명을 멈추고 그것부터 답해요.</span></div>
-          <div class="intro-tip"><svg class="ic" aria-hidden="true"><use href="#i-nib"/></svg><b>칠판에 직접 필기</b><span>칠판 오른쪽 도구로 펜·형광펜·지우개를 골라 그 위에 바로 써요.</span></div>
-          <div class="intro-tip"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>내 교재에 풀이 필기</b><span>'교재 · 문제집'에 PDF를 올리면 문제 옆 여백에 풀이를 적어 줘요.</span></div>
-          <button type="button" id="introOk">알겠어요</button>
-        </div>
       </div>
       <button id="down" title="맨 아래로" aria-label="맨 아래로" hidden>↓</button>
     </div>
@@ -1032,12 +1009,6 @@
         </div>
       </div>
     </form>
-    <div id="chips">
-      <button type="button" data-q="근의 공식은 왜 성립해?">근의 공식은 왜 성립할까?</button>
-      <button type="button" data-q="미분이 뭔지 그래프로 설명해 줘">미분을 그래프로 이해하기</button>
-      <button type="button" data-file><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>문제 사진 올리기</button>
-      <button type="button" data-wb><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>교재 PDF에 필기</button>
-    </div>
   </main>
 
   <section id="boardPane">
@@ -2307,14 +2278,9 @@ async function* drain(t) {
 // 학생 입력 한 번 → 모델이 await(학생 차례)를 보낼 때까지 턴을 자동으로 이어간다.
 // 지금 턴 응답이 다 도착하면, 그걸 재생하는 동안 다음 턴을 미리 요청해 둔다.
 // parts가 null이면 새 입력 없이 지금 기록으로 다시 요청한다 (다시 시도).
-// 처음 쓰는 학생에게만 사용 안내 3가지를 보여 준다. '알겠어요'를 누르거나 첫 질문을 보내면 다시 안 보인다
-function seenIntro() { try { localStorage.seenIntro = '1'; } catch {} $('#intro')?.setAttribute('hidden', ''); }
-try { if (!localStorage.seenIntro) $('#intro').hidden = false; } catch {}
-$('#introOk').onclick = seenIntro;
 
 async function run(parts) {
   interrupt(); flush();
-  if (!$('#intro').hidden) seenIntro();
   if (paneMode === 'wb') setPaneMode('board');   // 칠판 수업은 칠판에 그려지니, 교재를 보고 있었으면 칠판으로 넘긴다
   const l = lesson;
   const hasNewMedia = Array.isArray(parts) && parts.some(p => p.inlineData);
@@ -3295,13 +3261,6 @@ $('#more').onclick = () => run([{ text: CONTINUE }]);
 $('#practiceBtn').onclick = () => {
   $('#practiceBtn').hidden = true;
   run([{ text: '방금 배운 내용으로 숫자나 조건만 살짝 바꾼 미니 확인 문제 1개만 내줘! 내가 먼저 풀어볼게.' }]);
-};
-$('#chips').onclick = e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.wb !== undefined) openWorkbook();
-  else if (b.dataset.q) { $('#msg').value = b.dataset.q; $('#f').requestSubmit(); }
-  else $('#file').click();
 };
 // ── 입력창 메뉴: + (첨부·칠판/교재·필기 도구) 와 모델(모델·생각 깊이)
 function closeMenus() {
