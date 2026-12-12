@@ -451,10 +451,11 @@
   }
 
   function fitDisplay(d, minScale) {
-    const k = d.querySelector(':scope > .katex');
+    const k = d.querySelector(':scope > .katex') || d.querySelector('.katex');
     if (!k) return 1;
     k.style.fontSize = '';
-    const avail = d.clientWidth, need = Math.max(k.scrollWidth, d.scrollWidth);   // 여러 줄(aligned)은 안쪽이 넘쳐도 k 폭이 그대로라 칸 전체 폭으로 잰다
+    const html = k.querySelector('.katex-html');
+    const avail = d.clientWidth, need = Math.max(k.scrollWidth, d.scrollWidth, html ? Math.ceil(html.getBoundingClientRect().width) : 0);   // 여러 줄(aligned)은 안쪽이 넘쳐도 k 폭이 그대로라 칸 전체 폭으로 잰다
     if (!(avail > 0 && need > avail + 1)) { d.classList.remove('bk-scroll'); return 1; }
     const s = Math.max(minScale, avail / need * 0.98);
     k.style.fontSize = (s * 100).toFixed(1) + '%';
@@ -488,7 +489,7 @@
             item.dataset.split = '1';
             const d2 = item.querySelector('.katex-display');
             const r2 = d2 ? fitDisplay(d2, 0.62) : 1;
-            dbg.push(`${lhsAlone ? 'B' : 'A'}${r2.toFixed(2)} k${d2?.querySelector('.katex')?.scrollWidth} d${d2?.scrollWidth}/${d2?.clientWidth}`);
+            dbg.push(`${lhsAlone ? 'B' : 'A'}${r2.toFixed(2)} k${d2?.querySelector('.katex')?.scrollWidth} d${d2?.scrollWidth}/${d2?.clientWidth} h${Math.round(d2?.querySelector('.katex-html')?.getBoundingClientRect().width)}`);
             if (r2 >= 0.8) break;    // 거의 안 줄여도 들어가면 이 모양으로
           }
         }
