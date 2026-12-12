@@ -379,6 +379,11 @@
   /* 최종 답 상자(\\boxed)도 자로 그은 네모 말고 손으로 두른 느낌으로 */
   .item .katex .fbox { border-width: 2px; border-color: #d97706; border-radius: 7px 14px 9px 12px / 12px 7px 14px 9px; }
   .item.tone-plain::after { display: none; }
+  /* 틀린 줄 긋기(strike): 지우지 않고 빨간 줄을 그어 흐리게 남긴다. 다시 그려도(창 크기 바뀜) 줄이 남게 CSS로 그린다 */
+  .item.struck { opacity: .5; }
+  .item.struck::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 3px; border-radius: 2px; background: #dc2626;
+          transform: rotate(-2deg); pointer-events: none; z-index: 2; animation: strike-in .6s ease-out; }
+  @keyframes strike-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   .item.tone-summary.tone-plain { background: none; padding: 2px 6px; color: #b45309; }
   /* 칠판을 반으로 나누는 분필 선 (옆판에 뭔가 있을 때만). 색 카드 대신 선 하나로 구역을 나눈다 */
   @container (min-width: 781px) { #side:not(:empty) { border-left: 2px solid color-mix(in srgb, var(--ink) 13%, transparent); padding-left: 18px; margin-left: -18px; align-self: stretch; } }
@@ -3072,6 +3077,7 @@ async function draw(c) {
   if (c.cmd === 'point') return pointAt(c);
   if (c.cmd === 'highlight') return mark(c);
   if (c.cmd === 'circle') return circle(c);
+  if (c.cmd === 'strike') return strike(c);
   if (c.cmd === 'svg_add') return drawSvgAdd(c);
   if (c.cmd === 'graph_add') return drawGraphAdd(c);
 
@@ -3193,6 +3199,14 @@ async function mark(c) {
   const col = COLORS[c.color] ?? COLORS.yellow;
   el.style.background = `linear-gradient(${col}, ${col}) 0 0 / 100% 100% no-repeat`;
   await el.animate([{ backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%' }], { duration: 900 * pace(), easing: 'ease-out' }).finished.catch(() => {});
+}
+
+// 앞에서 쓴 줄이 틀렸을 때: 사람 선생님처럼 빨간 줄을 긋고 흐리게 남긴다 (무엇이 틀렸는지 보이게)
+async function strike(c) {
+  const el = document.getElementById('b-' + c.id);
+  if (!el || el.classList.contains('struck')) return;
+  el.classList.add('struck');
+  await sleep(650 * pace());
 }
 
 // 손으로 그린 듯한 동그라미: 살짝 떨리고 시작점을 넘어가는 타원

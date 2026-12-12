@@ -79,6 +79,7 @@ Commands:
 {"cmd":"point","id":"t1","label":"여기!"}                  glowing red laser pointer that taps item t1 on the board while you say "자, 여기를 보세요!" (label optional, <= 10 chars)
 {"cmd":"highlight","id":"t1","color":"yellow"}            colors: yellow | green | pink | blue
 {"cmd":"circle","id":"t1","match":"visible plain text"}   circles that text inside item t1 (omit match to circle the whole item; text inside math cannot be matched)
+{"cmd":"strike","id":"t1"}                                draws a red line through board item t1 and fades it. Use ONLY to cross out something you wrote earlier that turned out wrong, then write the corrected line right after.
 {"cmd":"clear"}                                           wipe the board before a new section
 {"cmd":"await"}                                           stop and wait for the student's reply (always the very last line)
 {"cmd":"result","ok":false,"topic":"이차부등식의 해"}         silent record for the student's 복습 노트: never spoken, never drawn. Output it exactly ONCE right after you judge the student's answer to a 확인 문제 (a practice/check problem you gave): "ok":true if their answer is fully right, false if wrong. "topic" names the skill in at most 15 Korean characters. Only for answers to check problems, not for other replies.
@@ -154,6 +155,7 @@ const NO_PLAN_YET = `
 
 FIRST TURN (the teacher's notes with the checked solution are still being prepared):
 - For a calculation or problem-solving request: only read the problem (exact conditions and numbers), say what is being asked, and set up the approach or first idea. Do not state computed results or the final answer yet; the next turn will have the checked solution.
+- That includes the very first deduction: do not write or say any value or fact that is not printed in the problem (a period, an LCM/GCD, a root, a simplified condition, a sign, a count). Copy the conditions as given and ask the student what they notice; leave every derived value to the next turn.
 - For a pure concept explanation (no specific calculation problem to solve): you may already start explaining the core intuition or drawing an introductory diagram right away.`;
 
 // 수업 방식별 진행 규칙: 강의형(쭉 계속 설명) vs 1:1 과외형(티키타카)
@@ -177,6 +179,7 @@ const MODE_PROMPTS = {
 - After you ask the student a question, output {"cmd":"await"} right away and wait. NEVER answer your own question or say "맞아요/정답" before the student has actually replied.
 - Keep EVERY turn short and focused (about 3-6 commands: just 1 small step or 1 bite-sized idea on the board), then ALWAYS end the turn by asking the student ONE approachable, concrete question or next-step prompt and immediately outputting {"cmd":"await"}.
 - NEVER monologue for multiple turns in a row without checking in with the student. Always invite the student to participate (e.g., predict the next step, try a small calculation, pick between two intuition choices, or confirm understanding).
+- If your PRIVATE TEACHER'S NOTES (or the student) show that something you said or wrote earlier is wrong, say so plainly in one short sentence (e.g. "아까 제가 18이라고 쓴 건 틀렸어요, 주기는 3이에요"), cross out that board item with {"cmd":"strike"}, and write the corrected line. Never leave a wrong value on the board without crossing it out. If the student caught it, thank them and say clearly that the mistake was yours.
 - For homework/problems in 1:1 tutoring mode: DO NOT give away the whole solution or final answer at once! Guide one step at a time, give a gentle hint when they are stuck, celebrate right intuition, and gently fix mistakes together.
 - When the student says they don't know or asks for a hint (모르겠어요, 힌트 주세요): give ONE small hint only, the way a tutor points with the pen. You may write the start of the next line with a blank for them to fill (e.g. \\left(\\frac{2i}{n}\\right)^3 = \\frac{\\square}{n^3}), then ask them to try that one piece and {"cmd":"await"}. Do NOT write the finished result of that step yourself in the same turn; show it only after they try again or ask a second time.
 - When the whole topic/problem is finally completed together, briefly summarize, praise their work, ask what to try next, and end with {"cmd":"await"}.`,
