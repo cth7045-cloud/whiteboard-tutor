@@ -1716,10 +1716,11 @@
           else darkPts.push(pt);
         }
       }
-      const pool = coloredPts.length ? coloredPts : darkPts;
+      let pool = coloredPts.length ? coloredPts : darkPts;
       if (!pool.length) return { x: normX, y: normY };
 
-      if (snapMode === "vertex") {
+      if (snapMode === "vertex") pool = this._curveOnly(pool, G, cx, cy, rad);
+      if (snapMode === "vertex" && pool.length) {
         let minY = Infinity, maxY = -Infinity;
         for (const pt of pool) {
           if (pt.y < minY) minY = pt.y;
@@ -1755,6 +1756,79 @@
       }
       pool.sort((a, b) => a.dist - b.dist);
       return { x: Math.round(pool[0].x), y: Math.round(pool[0].y) };
+    }
+
+    // 꼭짓점 찾기용: 좌표축처럼 길게 곧은 선은 빼고, 찍으려던 자리에서 가장 가까운 곡선 한 줄기만 남긴다
+    // (예전엔 y축 아래 끝을 '가장 낮은 점'으로 잘못 잡아 꼭짓점이 엉뚱한 곳에 찍혔다)
+    _curveOnly(pool, G, cx, cy, rad) {
+      const N = rad * 2 + 1, x0 = cx - rad, y0 = cy - rad;
+      const m = new Uint8Array(N * N), at = new Map();
+      for (const pt of pool) {
+        const px = Math.round((pt.x / 1000) * G) - x0, py = Math.round((pt.y / 1000) * G) - y0;
+        if (px < 0 || py < 0 || px >= N || py >= N) continue;
+        m[py * N + px] = 1; at.set(py * N + px, pt);
+      }
+      const longRun = (get) => { let best = 0, run = 0; for (let k = 0; k < N; k++) { if (get(k)) { run++; if (run > best) best = run; } else run = 0; } return best; };
+      const cut = Math.max(12, Math.round(N * 0.42));
+      const dropCols = [], dropRows = [];
+      for (let c = 0; c < N; c++) if (longRun((k) => m[k * N + c]) >= cut) dropCols.push(c);
+      for (let r = 0; r < N; r++) if (longRun((k) => m[r * N + k]) >= cut) dropRows.push(r);
+      for (const c of dropCols) for (let k = 0; k < N; k++) m[k * N + c] = 0;
+      for (const r of dropRows) for (let k = 0; k < N; k++) m[r * N + k] = 0;
+      // 찍으려던 자리에서 가장 가까운 남은 점
+      let start = -1, bd = Infinity;
+      for (let i = 0; i < N * N; i++) if (m[i]) { const d = Math.hypot((i % N) - rad, Math.floor(i / N) - rad); if (d < bd) { bd = d; start = i; } }
+      if (start < 0) return pool;
+      const seen = new Uint8Array(N * N), out = [], q = [start]; seen[start] = 1;
+      while (q.length) {
+        const i = q.pop(), x = i % N, y = Math.floor(i / N);
+        if (at.has(i)) out.push(at.get(i));
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {   // 지운 축 한 줄은 건너뛰어 이어 준다
+          const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+          const j = ny * N + nx; if (m[j] && !seen[j]) { seen[j] = 1; q.push(j); }
+        }
+      }
+      return out.length >= 4 ? out : pool;
+    }
+
+    // graph_overlays가 가리킨 점에서 이어진 인쇄 선(축·곡선·변)을 따라가 그림 하나의 범위를 잡는다
+    _figureBoxes(gOvs) {
+      const sample = this._getCleanPageSample();
+      if (!sample || !gOvs.length) return [];
+      const { data, G } = sample;
+      const ink = (px, py) => { const i = (py * G + px) * 4; return !(data[i] > 200 && data[i + 1] > 200 && data[i + 2] > 200); };
+      const pts = [];
+      for (const ov of gOvs) {
+        if (!ov) continue;
+        if (ov.x || ov.y) pts.push([ov.x, ov.y]);
+        if (ov.x1 || ov.y1) pts.push([ov.x1, ov.y1]);
+        if (ov.x2 || ov.y2) pts.push([ov.x2, ov.y2]);
+        for (const p of ov.points || []) pts.push(p);
+      }
+      const seen = new Uint8Array(G * G), boxes = [];
+      for (const [nx, ny] of pts) {
+        const cx = Math.round((nx / 1000) * G), cy = Math.round((ny / 1000) * G);
+        let start = -1, bd = 1e9;
+        for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+          const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= G || y >= G || !ink(x, y)) continue;
+          const d = dx * dx + dy * dy; if (d < bd) { bd = d; start = y * G + x; }
+        }
+        if (start < 0 || seen[start]) continue;
+        let x0 = G, y0 = G, x1 = 0, y1 = 0, n = 0; const q = [start]; seen[start] = 1;
+        while (q.length && n < 30000) {
+          const i = q.pop(), x = i % G, y = (i / G) | 0; n++;
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= G || yy >= G) continue;
+            const j = yy * G + xx; if (!seen[j] && ink(xx, yy)) { seen[j] = 1; q.push(j); }
+          }
+        }
+        const b = { x: (x0 / G) * 1000, y: (y0 / G) * 1000, w: ((x1 - x0 + 1) / G) * 1000, h: ((y1 - y0 + 1) / G) * 1000 };
+        // 글자 한 자처럼 작은 덩어리나, 페이지 대부분을 덮는 덩어리(테두리 등)는 그림으로 치지 않는다
+        if (b.w < 60 || b.h < 60 || b.w * b.h > 600000) continue;
+        boxes.push({ x: Math.max(0, b.x - 12), y: Math.max(0, b.y - 10), w: b.w + 24, h: b.h + 20 });
+      }
+      return boxes;
     }
 
     _findCleanNoteSpot(box, noteText, usedRects) {
@@ -2962,6 +3036,8 @@
         segments.push(...ovSegs);
       }
       for (const lr of usedGraphLabels) claimedBoxes.push(lr);
+      // 덧그린 인쇄 그림(그래프·도형) 전체를 비켜 쓴다: 그림 안 빈 곳(포물선 두 팔 사이 등)에 글씨가 끼지 않게
+      for (const fb of this._figureBoxes(gOvs)) claimedBoxes.push(fb);
 
       // ── Zone C: Callouts pulling circled/underlined printed conditions into adjacent clean blank pockets
       const calloutFlows = [];
