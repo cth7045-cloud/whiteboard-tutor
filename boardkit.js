@@ -479,6 +479,7 @@
       const d = item.querySelector('.katex-display');
       if (d) {
         const ratio = fitDisplay(d, 0.62);
+        const dbg = [`w${d.clientWidth} r${ratio.toFixed(2)}`];
         if (ratio < 0.82) {
           for (const lhsAlone of [false, true]) {
             const multi = splitAtEquals(tex, lhsAlone);
@@ -486,9 +487,12 @@
             katex.render(multi, item, { displayMode: true, throwOnError: false });
             item.dataset.split = '1';
             const d2 = item.querySelector('.katex-display');
-            if (!d2 || fitDisplay(d2, 0.62) >= 0.8) break;    // 거의 안 줄여도 들어가면 이 모양으로
+            const r2 = d2 ? fitDisplay(d2, 0.62) : 1;
+            dbg.push(`${lhsAlone ? 'B' : 'A'}${r2.toFixed(2)} k${d2?.querySelector('.katex')?.scrollWidth} d${d2?.scrollWidth}/${d2?.clientWidth}`);
+            if (r2 >= 0.8) break;    // 거의 안 줄여도 들어가면 이 모양으로
           }
         }
+        if (window.TUTOR_DEV) item.title = 'fit ' + dbg.join(' ');
       }
       return;
     }
