@@ -192,7 +192,7 @@
     const s = normSpec(c);
     const sx = x => PAD.l + (x - s.x0) / (s.x1 - s.x0) * (W - PAD.l - PAD.r);
     const sy = y => H - PAD.b - (y - s.y0) / (s.y1 - s.y0) * (H - PAD.t - PAD.b);
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'bk-graph', 'data-spec': JSON.stringify({ x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1 }) });
+    const svg = el('svg', { viewBox: `0 -12 ${W + 16} ${H + 12}`, class: 'bk-graph', 'data-spec': JSON.stringify({ x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1 }) });
     const defs = el('defs');
     const cid = 'clip-' + Math.random().toString(36).slice(2, 8);
     const cp = el('clipPath', { id: cid });
@@ -208,8 +208,8 @@
     const axes = el('g', { class: 'bk-axes' });
     axes.append(el('path', { class: 'bk-draw', d: `M${PAD.l - 8} ${ax}H${W - 6}`, 'marker-end': `url(#${cid}-ar)`, pathLength: 1 }));
     axes.append(el('path', { class: 'bk-draw', d: `M${ay} ${H - PAD.b + 8}V${6}`, 'marker-end': `url(#${cid}-ar)`, pathLength: 1 }));
-    axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: W - 10, y: ax - 8, 'text-anchor': 'end' }, c.xlabel || 'x'));
-    axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: ay + 8, y: 16 }, c.ylabel || 'y'));
+    axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: W - 1, y: ax + 5 }, c.xlabel || 'x'));   // 화살표 끝 오른쪽: 곡선과 안 겹친다
+    axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: ay + 8, y: 4 }, c.ylabel || 'y'));   // 화살표 끝 위쪽 여백
     if (s.x0 <= 0 && s.x1 >= 0 && s.y0 <= 0 && s.y1 >= 0) axes.append(el('text', { class: 'bk-tick bk-fade', x: ay - 5, y: ax + 15, 'text-anchor': 'end' }, 'O'));
     // 눈금: 너무 촘촘하지 않게, 정수 위주. 점 라벨과 같은 값 눈금은 굳이 쓰지 않아도 되지만 학생이 읽기 좋게 남긴다
     const usePi = c.ticks === 'pi' || (c.ticks !== 'num' && s.fns.some(g => /sin|cos|tan/.test(g.f)) && s.x1 - s.x0 >= 3);
@@ -292,21 +292,25 @@
       const a = Array.isArray(fn.domain) ? Math.max(spec.x0, +fn.domain[0]) : spec.x0;
       const b = Array.isArray(fn.domain) ? Math.min(spec.x1, +fn.domain[1]) : spec.x1;
       const n = 480, segs = [], asym = [];
-      let cur = [], prev = null;
+      let cur = [], prev = null, last = null, lastX = null;
+      const out = v => v > spec.y1 || v < spec.y0, mid = spec.y0 + yr / 2;
       for (let k = 0; k <= n; k++) {
         const x = a + (b - a) * k / n, y = f(x);
-        const bad = !Number.isFinite(y) || Math.abs(y - spec.y0 - yr / 2) > yr * 6;
+        const bad = !Number.isFinite(y) || Math.abs(y - mid) > yr * 6;
         const jump = !bad && prev != null && Math.abs(y - prev) > yr * 1.2;
         // 위로 솟았다가 아래에서 다시 나오면(tan, 1/x) 그 사이가 점근선: 선생님처럼 점선으로 그어 준다
-        if (jump && Math.sign(y - (spec.y0 + yr / 2)) !== Math.sign(prev - (spec.y0 + yr / 2)) && (y > spec.y1 || y < spec.y0) && (prev > spec.y1 || prev < spec.y0))
-          asym.push(x - (b - a) / n / 2);
+        if (!bad && last != null && (jump || prev == null) && x - lastX < (b - a) / 20 && out(y) && out(last) && Math.sign(y - mid) !== Math.sign(last - mid)) {
+          const xa = (x + lastX) / 2, xr = Math.abs(xa) < (b - a) * 1e-3 ? 0 : xa, pi = Math.round(xr / (Math.PI / 2)) * (Math.PI / 2);
+          asym.push(Math.abs(xr - pi) < (b - a) / n * 1.5 ? pi : xr);   // π/2 같은 자리는 정확히 맞춘다
+        }
+        if (!bad) { last = y; lastX = x; }
         if (bad || jump) { if (cur.length > 1) segs.push(cur); cur = []; }
         if (!bad) { cur.push([sx(x), sy(y)]); if (y >= spec.y0 && y <= spec.y1) curvePts.push([sx(x), sy(y)]); }
         prev = bad ? null : y;
       }
       if (cur.length > 1) segs.push(cur);
       const col = color(fn.color, i + (first ? 0 : 1));
-      if (fn.asymptotes !== false) for (const xa of asym.slice(0, 8))
+      if (fn.asymptotes !== false) for (const xa of asym.slice(0, 8)) if (!(xa === 0 && spec.y0 <= 0 && spec.y1 >= 0))   // x=0이면 y축이 곧 점근선
         g.append(el('path', { class: 'bk-draw bk-guide', d: `M${sx(xa).toFixed(1)} ${sy(spec.y0)}V${sy(spec.y1)}`, stroke: col, 'stroke-dasharray': '3 5', opacity: .55 }));
       segs.forEach(seg => g.append(el('path', {
         class: 'bk-draw bk-curve', d: 'M' + seg.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'),
