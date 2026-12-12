@@ -1,0 +1,451 @@
+// 칠판 도구 모음: 정확한 함수 그래프(graph · graph_add), 증감표·표(table), 긴 수식 맞추기(fitBoard).
+// AI는 좌표를 눈대중으로 그리지 않고 "식"만 주고, 점은 여기서 직접 계산해 매끈하게 그린다.
+// 그림은 <svg>를 직접 만들어 칠판에 넣으므로 수업 저장(innerHTML)·다시 열기에 그대로 남는다.
+(function () {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // ── 1. 수식 읽기: "x^3-3x^2+2", "2sin(x)", "\frac{1}{x}", "e^{-x^2}" → 계산 함수 ─────────────
+  const FUNCS = {
+    sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan,
+    arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan,
+    sec: v => 1 / Math.cos(v), csc: v => 1 / Math.sin(v), cot: v => 1 / Math.tan(v),
+    sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+    exp: Math.exp, ln: Math.log, log: Math.log10, sqrt: Math.sqrt, abs: Math.abs,
+    floor: Math.floor, ceil: Math.ceil, sgn: Math.sign, sign: Math.sign,
+  };
+  const CONSTS = { pi: Math.PI, e: Math.E };
+  const NAMES = [...Object.keys(FUNCS), ...Object.keys(CONSTS)].sort((a, b) => b.length - a.length);
+
+  function latexToPlain(s) {
+    let t = String(s ?? '');
+    t = t.replace(/^\s*(?:y|f\s*\(\s*x\s*\)|g\s*\(\s*x\s*\)|h\s*\(\s*x\s*\))\s*=\s*/i, '');   // "y = …" 앞부분 떼기
+    t = t.replace(/\\left|\\right|\\displaystyle|\\,|\\;|\\!|\\quad/g, ' ');
+    for (let i = 0; i < 6 && /\\[dt]?frac/.test(t); i++)
+      t = t.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '(($1)/($2))');
+    t = t.replace(/\\sqrt\s*\[([^\]]+)\]\s*\{([^{}]*)\}/g, '(($2)^(1/($1)))');
+    t = t.replace(/\\sqrt\s*\{([^{}]*)\}/g, 'sqrt($1)');
+    t = t.replace(/\\(cdot|times)/g, '*').replace(/\\div/g, '/').replace(/\\pi/g, 'pi');
+    t = t.replace(/\\(arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|sec|csc|cot|ln|log|exp)/g, '$1');
+    t = t.replace(/\\mathrm\{e\}/g, 'e').replace(/\\operatorname\{([a-z]+)\}/g, '$1');
+    t = t.replace(/[{]/g, '(').replace(/[}]/g, ')');
+    t = t.replace(/\*\*/g, '^').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi');
+    t = t.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*([a-z0-9.]+)/gi, 'sqrt($1)');
+    t = t.replace(/²/g, '^2').replace(/³/g, '^3');
+    return t;
+  }
+
+  function tokenize(src) {
+    const s = latexToPlain(src), out = [];
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (/[0-9.]/.test(ch)) {
+        const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i));
+        if (!m) throw new Error('숫자를 읽지 못함');
+        out.push({ t: 'num', v: parseFloat(m[0]) }); i += m[0].length; continue;
+      }
+      if (/[a-z]/i.test(ch)) {
+        const rest = s.slice(i).toLowerCase();
+        const name = NAMES.find(n => rest.startsWith(n) && !(n === 'e' && /^exp/.test(rest)));
+        if (name) { out.push({ t: FUNCS[name] ? 'fn' : 'num', v: FUNCS[name] ? name : CONSTS[name] }); i += name.length; continue; }
+        if (rest[0] === 'x' || rest[0] === 't') { out.push({ t: 'x' }); i++; continue; }
+        throw new Error(`모르는 글자: ${ch}`);
+      }
+      if ('+-*/^(),|'.includes(ch)) { out.push({ t: ch }); i++; continue; }
+      if (ch === '[') { out.push({ t: '(' }); i++; continue; }
+      if (ch === ']') { out.push({ t: ')' }); i++; continue; }
+      throw new Error(`모르는 기호: ${ch}`);
+    }
+    return out;
+  }
+
+  function parseExpr(src) {
+    const tk = tokenize(src);
+    let p = 0;
+    const peek = () => tk[p], eat = t => (tk[p]?.t === t ? tk[p++] : null);
+    const startsAtom = k => k && (k.t === 'num' || k.t === 'x' || k.t === 'fn' || k.t === '(');
+    function expr() {
+      let a = term();
+      for (;;) {
+        if (eat('+')) { const l = a, r = term(); a = x => l(x) + r(x); }
+        else if (eat('-')) { const l = a, r = term(); a = x => l(x) - r(x); }
+        else return a;
+      }
+    }
+    function term() {
+      let a = unary();
+      for (;;) {
+        if (eat('*')) { const l = a, r = unary(); a = x => l(x) * r(x); }
+        else if (eat('/')) { const l = a, r = unary(); a = x => l(x) / r(x); }
+        else if (startsAtom(peek())) { const l = a, r = power(); a = x => l(x) * r(x); }   // 2x, 3(x+1), x sin x
+        else return a;
+      }
+    }
+    function unary() {
+      if (eat('-')) { const a = unary(); return x => -a(x); }
+      if (eat('+')) return unary();
+      return power();
+    }
+    function power() {
+      const b = atom();
+      if (eat('^')) {
+        const e = unary();
+        return x => {
+          const bv = b(x), ev = e(x);
+          // 음수의 1/3제곱 같은 홀수 거듭제곱근은 실수로 계산 (x^(1/3) 그래프가 왼쪽에서도 보이게)
+          if (bv < 0 && !Number.isInteger(ev)) {
+            const q = 1 / ev, n = Math.round(q);
+            if (Math.abs(q - n) < 1e-9 && n % 2) return -Math.pow(-bv, ev);
+          }
+          return Math.pow(bv, ev);
+        };
+      }
+      return b;
+    }
+    function atom() {
+      const k = tk[p++];
+      if (!k) throw new Error('식이 끝남');
+      if (k.t === 'num') { const v = k.v; return () => v; }
+      if (k.t === 'x') return x => x;
+      if (k.t === '(') { const a = expr(); if (!eat(')')) throw new Error('괄호'); return a; }
+      if (k.t === '|') { const a = expr(); if (!eat('|')) throw new Error('절댓값'); return x => Math.abs(a(x)); }
+      if (k.t === 'fn') {
+        const f = FUNCS[k.v];
+        // sin^2 x → (sin x)^2
+        if (peek()?.t === '^') { eat('^'); const e = unary(), arg = power(); return x => Math.pow(f(arg(x)), e(x)); }
+        const arg = peek()?.t === '(' ? atom() : power();
+        return x => f(arg(x));
+      }
+      throw new Error('식을 읽지 못함');
+    }
+    const f = expr();
+    if (p < tk.length) throw new Error('식 뒷부분을 읽지 못함');
+    return f;
+  }
+
+  // ── 2. 그래프 ────────────────────────────────────────────────────────────────────────
+  const PALETTE = { blue: '#1f4fd1', red: '#dc2626', green: '#15803d', orange: '#ea580c', purple: '#7c3aed', black: '#1f2937', gray: '#6b7280', pink: '#db2777' };
+  const color = (c, i = 0) => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : PALETTE[c] || ['#1f4fd1', '#dc2626', '#15803d', '#7c3aed'][i % 4]);
+  const W = 400, H = 300, PAD = { l: 26, r: 18, t: 16, b: 26 };
+  const num = (v, d) => (Number.isFinite(+v) ? +v : d);
+  const fmt = v => {
+    const r = Math.round(v * 1000) / 1000;
+    return String(r).replace('-', '−');
+  };
+  function niceStep(span, want = 7) {
+    const raw = span / want, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    for (const m of [1, 2, 5, 10]) if (raw <= m * mag) return m * mag;
+    return 10 * mag;
+  }
+  // π 단위 눈금 (삼각함수 그래프)
+  function piTicks(a, b) {
+    const span = b - a, unit = span > 4 * Math.PI ? Math.PI : Math.PI / 2;
+    const out = [];
+    for (let k = Math.ceil(a / unit); k * unit <= b + 1e-9; k++) {
+      if (!k) continue;
+      const half = unit < 3;      // π/2 단위
+      const n = half ? k : 2 * k;  // 반π 개수
+      let lbl;
+      if (n % 2 === 0) { const m = n / 2; lbl = m === 1 ? 'π' : m === -1 ? '−π' : `${fmt(m)}π`; }
+      else lbl = n === 1 ? 'π/2' : n === -1 ? '−π/2' : `${fmt(n)}π/2`;
+      out.push({ v: k * unit, lbl });
+    }
+    return out;
+  }
+
+  function el(tag, attrs = {}, text) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  // 사용자의 그래프 사양을 정리 (범위가 없으면 함수 값으로 자동)
+  function normSpec(c) {
+    const fns = (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : [])
+      .map((g, i) => (typeof g === 'string' ? { f: g } : g)).filter(g => g && g.f).slice(0, 5);
+    let [x0, x1] = Array.isArray(c.x) ? c.x.map(Number) : [-5, 5];
+    if (!(x1 > x0)) [x0, x1] = [-5, 5];
+    const comp = fns.map(g => { try { return parseExpr(g.f); } catch { return null; } });
+    let y0, y1;
+    if (Array.isArray(c.y) && +c.y[1] > +c.y[0]) [y0, y1] = c.y.map(Number);
+    else {
+      const ys = [];
+      comp.forEach(f => { if (f) for (let i = 0; i <= 200; i++) { const v = f(x0 + (x1 - x0) * i / 200); if (Number.isFinite(v)) ys.push(v); } });
+      (c.points || []).forEach(pt => Number.isFinite(+pt.y) && ys.push(+pt.y));
+      ys.sort((a, b) => a - b);
+      if (ys.length) {
+        const lo = ys[Math.floor(ys.length * 0.03)], hi = ys[Math.ceil(ys.length * 0.97) - 1];
+        const m = Math.max(0.5, (hi - lo) * 0.12);
+        y0 = Math.min(lo - m, 0 < hi ? Math.min(0, lo - m) : lo - m); y1 = Math.max(hi + m, 0 > lo ? Math.max(0, hi + m) : hi + m);
+        // 원점이 조금만 벗어나면 축이 보이게 넓힌다
+        if (y0 > 0 && y0 < (y1 - y0) * 0.4) y0 = -(y1 - y0) * 0.06;
+        if (y1 < 0 && -y1 < (y1 - y0) * 0.4) y1 = (y1 - y0) * 0.06;
+      } else [y0, y1] = [-5, 5];
+    }
+    return { fns, comp, x0, x1, y0, y1 };
+  }
+
+  function renderGraph(c) {
+    const s = normSpec(c);
+    const sx = x => PAD.l + (x - s.x0) / (s.x1 - s.x0) * (W - PAD.l - PAD.r);
+    const sy = y => H - PAD.b - (y - s.y0) / (s.y1 - s.y0) * (H - PAD.t - PAD.b);
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'bk-graph', 'data-spec': JSON.stringify({ x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1 }) });
+    const defs = el('defs');
+    const cid = 'clip-' + Math.random().toString(36).slice(2, 8);
+    const cp = el('clipPath', { id: cid });
+    cp.append(el('rect', { x: PAD.l - 4, y: PAD.t - 4, width: W - PAD.l - PAD.r + 8, height: H - PAD.t - PAD.b + 8 }));
+    const mk = el('marker', { id: cid + '-ar', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+    mk.append(el('path', { d: 'M1 1 9 5 1 9', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    defs.append(cp, mk);
+    svg.append(defs);
+    svg.dataset.clip = cid;
+
+    // 축: 원점이 범위 밖이면 가장자리에 붙인다
+    const ax = sy(Math.min(Math.max(0, s.y0), s.y1)), ay = sx(Math.min(Math.max(0, s.x0), s.x1));
+    const axes = el('g', { class: 'bk-axes' });
+    axes.append(el('path', { class: 'bk-draw', d: `M${PAD.l - 8} ${ax}H${W - 6}`, 'marker-end': `url(#${cid}-ar)`, pathLength: 1 }));
+    axes.append(el('path', { class: 'bk-draw', d: `M${ay} ${H - PAD.b + 8}V${6}`, 'marker-end': `url(#${cid}-ar)`, pathLength: 1 }));
+    axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: W - 10, y: ax - 8, 'text-anchor': 'end' }, c.xlabel || 'x'));
+    axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: ay + 8, y: 16 }, c.ylabel || 'y'));
+    if (s.x0 <= 0 && s.x1 >= 0 && s.y0 <= 0 && s.y1 >= 0) axes.append(el('text', { class: 'bk-tick bk-fade', x: ay - 5, y: ax + 15, 'text-anchor': 'end' }, 'O'));
+    // 눈금: 너무 촘촘하지 않게, 정수 위주. 점 라벨과 같은 값 눈금은 굳이 쓰지 않아도 되지만 학생이 읽기 좋게 남긴다
+    const usePi = c.ticks === 'pi' || (c.ticks !== 'num' && s.fns.some(g => /sin|cos|tan/.test(g.f)) && s.x1 - s.x0 >= 3);
+    const xt = usePi ? piTicks(s.x0, s.x1) : (() => {
+      const st = niceStep(s.x1 - s.x0), out = [];
+      for (let v = Math.ceil(s.x0 / st) * st; v <= s.x1 + 1e-9; v += st) if (Math.abs(v) > st / 2) out.push({ v, lbl: fmt(v) });
+      return out;
+    })();
+    const yst = niceStep(s.y1 - s.y0, 6), yt = [];
+    for (let v = Math.ceil(s.y0 / yst) * yst; v <= s.y1 + 1e-9; v += yst) if (Math.abs(v) > yst / 2) yt.push({ v, lbl: fmt(v) });
+    const ticks = el('g', { class: 'bk-ticks bk-fade' });
+    xt.forEach(t => {
+      const X = sx(t.v);
+      if (X < PAD.l + 4 || X > W - PAD.r - 2) return;
+      ticks.append(el('path', { d: `M${X} ${ax - 3.5}V${ax + 3.5}`, class: 'bk-tickmark' }));
+      ticks.append(el('text', { class: 'bk-tick', x: X, y: Math.min(H - 4, ax + 17), 'text-anchor': 'middle' }, t.lbl));
+    });
+    yt.forEach(t => {
+      const Y = sy(t.v);
+      if (Y < PAD.t + 6 || Y > H - PAD.b - 2) return;
+      ticks.append(el('path', { d: `M${ay - 3.5} ${Y}H${ay + 3.5}`, class: 'bk-tickmark' }));
+      ticks.append(el('text', { class: 'bk-tick', x: ay - 7, y: Y + 5, 'text-anchor': 'end' }, t.lbl));
+    });
+    svg.append(axes, ticks);
+    svg._map = { sx, sy, s };
+    addLayer(svg, c, true);
+    return svg;
+  }
+
+  // 같은 그래프 위에 덧그리기 (함수·점·점선·넓이). 수학 좌표 그대로 받는다
+  function addLayer(svg, c, first = false) {
+    const spec = svg._map?.s || JSON.parse(svg.dataset.spec || '{}');
+    const sx = x => PAD.l + (x - spec.x0) / (spec.x1 - spec.x0) * (W - PAD.l - PAD.r);
+    const sy = y => H - PAD.b - (y - spec.y0) / (spec.y1 - spec.y0) * (H - PAD.t - PAD.b);
+    const cid = svg.dataset.clip;
+    const g = el('g', { class: 'bk-layer' + (first ? '' : ' bk-added') });
+    const yr = spec.y1 - spec.y0;
+    const labels = [...svg.querySelectorAll('.bk-plabel, .bk-flabel')].map(t => boxOfText(t));
+    const curvePts = [];
+
+    // 넓이 칠하기: f와 g(기본 x축) 사이, from~to
+    for (const sh of [].concat(c.shade || [])) {
+      try {
+        const f = parseExpr(sh.f || '0'), h = parseExpr(sh.g || '0');
+        const a = num(sh.from, spec.x0), b = num(sh.to, spec.x1), n = 120, top = [], bot = [];
+        for (let i = 0; i <= n; i++) {
+          const x = a + (b - a) * i / n, fv = f(x), hv = h(x);
+          if (!Number.isFinite(fv) || !Number.isFinite(hv)) continue;
+          top.push(`${sx(x).toFixed(1)} ${sy(fv).toFixed(1)}`); bot.unshift(`${sx(x).toFixed(1)} ${sy(hv).toFixed(1)}`);
+        }
+        if (top.length > 1) g.append(el('path', { class: 'bk-shade bk-fade', d: `M${top.join('L')}L${bot.join('L')}Z`, fill: color(sh.color || 'blue'), 'clip-path': `url(#${cid})` }));
+        if (sh.label) {
+          const xm = (a + b) / 2, ym = (f(xm) + h(xm)) / 2;
+          if (Number.isFinite(ym)) g.append(el('text', { class: 'bk-plabel bk-fade', x: sx(xm), y: sy(ym) + 5, 'text-anchor': 'middle', fill: color(sh.color || 'blue') }, String(sh.label).slice(0, 24)));
+        }
+      } catch { /* 식이 틀리면 그 칠하기만 건너뛴다 */ }
+    }
+
+    // 점선 보조선: x=c 세로선, y=c 가로선, 두 점 잇기
+    for (const ln of [].concat(c.lines || [])) {
+      let d = '';
+      if (Number.isFinite(+ln.x) && ln.from == null) d = `M${sx(+ln.x)} ${sy(spec.y0)}V${sy(spec.y1)}`;
+      else if (Number.isFinite(+ln.y) && ln.from == null) d = `M${sx(spec.x0)} ${sy(+ln.y)}H${sx(spec.x1)}`;
+      else if (Array.isArray(ln.from) && Array.isArray(ln.to)) d = `M${sx(+ln.from[0])} ${sy(+ln.from[1])}L${sx(+ln.to[0])} ${sy(+ln.to[1])}`;
+      if (!d || d.includes('NaN')) continue;
+      g.append(el('path', { class: 'bk-draw bk-guide', d, stroke: color(ln.color || 'gray'), 'stroke-dasharray': ln.dash === false ? null : '5 5', pathLength: ln.dash === false ? 1 : null, 'clip-path': `url(#${cid})` }));
+      if (ln.label) {
+        const X = Number.isFinite(+ln.x) && ln.from == null ? sx(+ln.x) + 4 : Array.isArray(ln.to) ? sx(+ln.to[0]) + 4 : sx(spec.x1) - 4;
+        const Y = Number.isFinite(+ln.y) && ln.from == null ? sy(+ln.y) - 6 : Array.isArray(ln.to) ? sy(+ln.to[1]) - 6 : PAD.t + 14;
+        g.append(el('text', { class: 'bk-plabel bk-fade', x: X, y: Y, fill: color(ln.color || 'gray'), 'text-anchor': Number.isFinite(+ln.y) && ln.from == null ? 'end' : 'start' }, String(ln.label).slice(0, 24)));
+      }
+    }
+
+    // 함수 곡선: 촘촘히 계산해서 끊기는 곳(점근선)은 나눠 그린다
+    (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : []).slice(0, 5).forEach((fn, i) => {
+      if (typeof fn === 'string') fn = { f: fn };
+      let f;
+      try { f = parseExpr(fn.f); } catch { return; }
+      const a = Array.isArray(fn.domain) ? Math.max(spec.x0, +fn.domain[0]) : spec.x0;
+      const b = Array.isArray(fn.domain) ? Math.min(spec.x1, +fn.domain[1]) : spec.x1;
+      const n = 480, segs = [];
+      let cur = [], prev = null;
+      for (let k = 0; k <= n; k++) {
+        const x = a + (b - a) * k / n, y = f(x);
+        const bad = !Number.isFinite(y) || Math.abs(y - spec.y0 - yr / 2) > yr * 6;
+        if (bad || (prev != null && Math.abs(y - prev) > yr * 1.2)) { if (cur.length > 1) segs.push(cur); cur = []; }
+        if (!bad) { cur.push([sx(x), sy(y)]); if (y >= spec.y0 && y <= spec.y1) curvePts.push([sx(x), sy(y)]); }
+        prev = bad ? null : y;
+      }
+      if (cur.length > 1) segs.push(cur);
+      const col = color(fn.color, i + (first ? 0 : 1));
+      segs.forEach(seg => g.append(el('path', {
+        class: 'bk-draw bk-curve', d: 'M' + seg.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'),
+        stroke: col, pathLength: 1, 'clip-path': `url(#${cid})`, 'stroke-dasharray': fn.dash ? '7 6' : null,
+      })));
+      if (fn.label) {
+        // 곡선의 오른쪽 끝(보이는 부분)에 이름표
+        const vis = segs.flat().filter(p => p[1] > PAD.t + 6 && p[1] < H - PAD.b - 6 && p[0] < W - PAD.r - 30);
+        const end = vis.at(-1) || segs.flat().at(-1);
+        if (end) {
+          const t = el('text', { class: 'bk-flabel bk-fade', x: Math.min(end[0], W - PAD.r - 4), y: end[1] - 9, 'text-anchor': 'end', fill: col }, String(fn.label).slice(0, 30));
+          g.append(t);
+          labels.push(guessBox(t));
+        }
+      }
+    });
+
+    // 점: 점 + 이름표. 이름표는 곡선·다른 이름표와 덜 겹치는 쪽에 둔다
+    for (const pt of [].concat(c.points || []).slice(0, 12)) {
+      const X = sx(+pt.x), Y = sy(+pt.y);
+      if (!Number.isFinite(X) || !Number.isFinite(Y)) continue;
+      const col = color(pt.color || 'red');
+      if (pt.guide) {
+        g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}V${sy(Math.min(Math.max(0, spec.y0), spec.y1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));
+        g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}H${sx(Math.min(Math.max(0, spec.x0), spec.x1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));
+      }
+      g.append(el('circle', { class: 'bk-pop', cx: X, cy: Y, r: pt.open ? 4.2 : 4.6, fill: pt.open ? '#fff' : col, stroke: col, 'stroke-width': 2 }));
+      if (pt.label) {
+        const txt = String(pt.label).slice(0, 26), w = txt.length * 8.6 + 6, h = 18;
+        const cands = [[10, -10, 'start'], [-10, -10, 'end'], [10, 22, 'start'], [-10, 22, 'end'], [0, -14, 'middle'], [0, 26, 'middle']];
+        let best = null;
+        for (const [dx, dy, anc] of cands) {
+          const bx = anc === 'start' ? X + dx : anc === 'end' ? X + dx - w : X - w / 2, by = Y + dy - 14;
+          let pen = 0;
+          if (bx < 2 || bx + w > W - 2 || by < 2 || by + h > H - 2) pen += 1000;
+          for (const q of curvePts) if (q[0] > bx - 2 && q[0] < bx + w + 2 && q[1] > by - 2 && q[1] < by + h + 2) pen += 3;
+          for (const L of labels) if (bx < L.x + L.w && bx + w > L.x && by < L.y + L.h && by + h > L.y) pen += 400;
+          if (!best || pen < best.pen) best = { pen, dx, dy, anc, bx, by };
+        }
+        g.append(el('text', { class: 'bk-plabel bk-fade', x: X + best.dx, y: Y + best.dy, 'text-anchor': best.anc, fill: col }, txt));
+        labels.push({ x: best.bx, y: best.by, w, h });
+      }
+    }
+    svg.append(g);
+    return g;
+  }
+  function guessBox(t) {
+    const x = +t.getAttribute('x'), y = +t.getAttribute('y'), w = (t.textContent.length * 8.6 + 6), anc = t.getAttribute('text-anchor');
+    return { x: anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x, y: y - 14, w, h: 18 };
+  }
+  function boxOfText(t) { return guessBox(t); }
+
+  // 그리는 모습: 축 → 눈금 → 곡선(펜이 따라감) → 점 → 이름표 순서
+  async function animateGraph(target, { pace = 1, pencil } = {}) {
+    const root = target.closest?.('svg') ? target : target;
+    const draws = [...root.querySelectorAll('.bk-draw')], fades = [...root.querySelectorAll('.bk-fade')], pops = [...root.querySelectorAll('.bk-pop')];
+    const hide = [];
+    draws.forEach(p => { if (!p.getAttribute('stroke-dasharray') || p.getAttribute('pathLength')) { p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1'; } else { p.style.opacity = '0'; } hide.push(p); });
+    fades.forEach(n => { n.style.opacity = '0'; });
+    pops.forEach(n => { n.style.opacity = '0'; });
+    const run = async (n, frames, ms) => { await n.animate(frames, { duration: ms * pace, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}); };
+    try {
+      for (const p of draws) {
+        const isCurve = p.classList.contains('bk-curve');
+        const ms = isCurve ? 1500 : p.classList.contains('bk-guide') ? 450 : 500;
+        if (p.style.opacity === '0') { await run(p, [{ opacity: 0 }, { opacity: 1 }], ms); continue; }
+        const anim = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms * pace, easing: isCurve ? 'linear' : 'ease-out', fill: 'forwards' });
+        if (pencil && isCurve) pencil(p, anim, ms * pace);
+        await anim.finished.catch(() => {});
+        if (p.closest('.bk-axes')) fades.filter(n => n.closest('.bk-axes') || n.closest('.bk-ticks')).forEach(n => run(n, [{ opacity: 0 }, { opacity: 1 }], 350));
+      }
+      for (const n of pops) await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260);
+      for (const n of fades) if (getComputedStyle(n).opacity === '0') await run(n, [{ opacity: 0 }, { opacity: 1 }], 320);
+    } finally {
+      // 끝나면(또는 멈추면) 애니메이션 흔적을 지워 저장되는 그림이 깨끗하게
+      draws.forEach(p => { p.getAnimations().forEach(a => a.cancel()); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.style.opacity = ''; });
+      [...fades, ...pops].forEach(n => { n.getAnimations().forEach(a => a.cancel()); n.style.opacity = ''; });
+    }
+  }
+
+  // ── 3. 표 (증감표·부호표·값 표) ──────────────────────────────────────────────────────
+  const ARROWS = { '↗': 'up', '↘': 'down', '→': 'flat', '↑': 'up', '↓': 'down', '/': 'up', '\\': 'down' };
+  function renderTable(c, renderMath) {
+    const rows = (Array.isArray(c.rows) ? c.rows : []).filter(Array.isArray).slice(0, 8).map(r => r.slice(0, 12));
+    const t = document.createElement('table');
+    t.className = 'bk-table' + (c.kind === 'plain' ? ' bk-plain' : '');
+    rows.forEach((r, ri) => {
+      const tr = document.createElement('tr');
+      r.forEach((cell, ci) => {
+        const td = document.createElement(ri === 0 || ci === 0 ? 'th' : 'td');
+        const raw = String(cell ?? '').trim();
+        if (ARROWS[raw] && ci > 0) {
+          td.innerHTML = `<span class="bk-arrow bk-${ARROWS[raw]}" aria-label="${raw === '↗' || raw === '↑' ? '증가' : raw === '→' ? '일정' : '감소'}"><svg viewBox="0 0 40 28"><path d="${ARROWS[raw] === 'up' ? 'M6 23 34 5' : ARROWS[raw] === 'down' ? 'M6 5 34 23' : 'M5 14H35'}"/><path d="${ARROWS[raw] === 'up' ? 'M24 4.5 34 5 30 14' : ARROWS[raw] === 'down' ? 'M30 14 34 23 24 23.5' : 'M27 8 35 14 27 20'}"/></svg></span>`;
+        } else {
+          // 허용: <br>, $수식$, 짧은 글자. 나머지 태그는 글자로
+          td.innerHTML = raw.split(/<br\s*\/?>/i).map(part => part.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))).join('<br>');
+        }
+        if (/극대|극댓값|max/i.test(raw)) td.classList.add('bk-max');
+        if (/극소|극솟값|min/i.test(raw)) td.classList.add('bk-min');
+        tr.append(td);
+      });
+      t.append(tr);
+    });
+    renderMath?.(t);
+    return t;
+  }
+  async function animateTable(t, { pace = 1 } = {}) {
+    const cells = [...t.querySelectorAll('th, td')];
+    t.classList.add('bk-drawing');
+    cells.forEach(c => { c.style.opacity = '0'; });
+    await t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 * pace }).finished.catch(() => {});
+    try {
+      for (const c of cells) {
+        const len = Math.max(1, (c.textContent || '').trim().length);
+        await c.animate([{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }],
+          { duration: Math.min(900, 140 + len * 70) * pace, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
+        c.style.opacity = '';
+      }
+    } finally {
+      cells.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = ''; });
+      t.classList.remove('bk-drawing');
+    }
+  }
+
+  // ── 4. 긴 수식·글자가 칠판 밖으로 잘리지 않게 맞추기 ─────────────────────────────────
+  // 넘치면 그 줄만 조금 작게(최소 62%), 그래도 넘치면 옆으로 밀어 볼 수 있게 표시한다.
+  function fitBoard(item) {
+    if (!item || !item.isConnected) return;
+    item.querySelectorAll('.katex-display').forEach(d => {
+      const k = d.querySelector(':scope > .katex');
+      if (!k) return;
+      k.style.fontSize = '';
+      const avail = d.clientWidth, need = k.scrollWidth;
+      if (avail > 0 && need > avail + 1) {
+        const s = Math.max(0.62, avail / need * 0.98);
+        k.style.fontSize = (s * 100).toFixed(1) + '%';
+        d.classList.toggle('bk-scroll', k.scrollWidth > d.clientWidth + 1);
+      } else d.classList.remove('bk-scroll');
+    });
+    // 글자 카드 안의 짧은 수식이 넘칠 때: 카드 글씨를 살짝 줄인다
+    if (!item.querySelector('.katex-display, svg, table, img')) {
+      item.style.fontSize = '';
+      const avail = item.clientWidth, need = item.scrollWidth;
+      if (avail > 0 && need > avail + 1) item.style.fontSize = (Math.max(0.72, avail / need) * 100).toFixed(1) + '%';
+    }
+  }
+
+  window.BoardKit = { parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard };
+})();

@@ -19,6 +19,8 @@ const PY_EXE = [process.env.TUTOR_PYTHON, join(__dirname, '.venv', 'Scripts', 'p
 const IS_SELFTEST = process.argv.includes('--selftest');
 
 const KEY = process.env.GEMINI_API_KEY;
+// 시험용으로 가짜 제미나이 서버를 가리킬 때만 바꾼다 (평소엔 비워 둠)
+const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
 const MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const PORT = Number(process.env.PORT) || 8787;
 // 생각 수준 (low < medium < high). Hydrogen·3.8 Flash 모두 minimal을 거부한다 (Hydrogen은 xhigh도 있지만 3.8엔 없어서 안 쓴다).
@@ -329,7 +331,7 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
   const send = async (model, hi = true) => {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
       method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
       body: JSON.stringify({
@@ -624,7 +626,7 @@ async function callGemini({ system, contents, thinking, signal, prefer }) {
     for (const wait of i ? [0, 1000] : [0, 1000, 3000]) {   // 첫 모델은 세 번, 나머지는 두 번
       if (wait) await new Promise(ok => setTimeout(ok, wait));
       await r?.body?.cancel();
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+      r = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
         method: 'POST', signal,
         headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
         body: JSON.stringify({
@@ -669,7 +671,8 @@ const readJson = async req => JSON.parse(await readBody(req));
 // 코드는 access-code.txt에 있고, 지우면 새 코드가 생긴다 (그러면 기기마다 다시 넣어야 한다).
 // ponytail: 일반 http라 같은 와이파이에서 엿보면 코드가 보일 수 있다. 밖에서도 쓰게 되면 https(터널 등)로 바꿀 것
 const CODE_FILE = join(__dirname, 'access-code.txt');
-const ACCESS_CODE = (await readFile(CODE_FILE, 'utf8').catch(() => '')).trim() || String(randomInt(100000, 1000000));
+// 시험용 사이트처럼 코드를 렌더 설정에서 정해 두고 싶을 때만 TUTOR_ACCESS_CODE를 쓴다 (평소엔 비워 둠)
+const ACCESS_CODE = (process.env.TUTOR_ACCESS_CODE || '').trim() || (await readFile(CODE_FILE, 'utf8').catch(() => '')).trim() || String(randomInt(100000, 1000000));
 if (!IS_SELFTEST) await writeFile(CODE_FILE, ACCESS_CODE).catch(() => {});
 const isLocalHostHeader = req => {
   const h = String(req.headers.host || '').trim().toLowerCase().replace(/:\d+$/, '');
@@ -693,7 +696,8 @@ input{letter-spacing:.3em;text-align:center}button{background:#1e293b;color:#fff
 ${msg ? `<p class="err">${msg}</p>` : ''}<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" autofocus required><button>들어가기</button></form></body></html>`;
 // ── 계정(아이디): cloud-config.json(수파베이스 주소·공개 키)이 있으면 어디서든 로그인해서 쓴다 (렌더·터널·태블릿).
 // 수업 기록은 화면이 수파베이스에 직접 저장하고, 서버는 "초대받아 로그인한 사람인지"만 확인한다.
-const CLOUD = JSON.parse(await readFile(join(__dirname, 'cloud-config.json'), 'utf8').catch(() => 'null'));
+// 시험용 사이트는 TUTOR_NO_CLOUD=1로 계정(수파베이스)을 끄고 접속 코드로만 들어간다 (진짜 수업 기록과 섞이지 않게)
+const CLOUD = process.env.TUTOR_NO_CLOUD ? null : JSON.parse(await readFile(join(__dirname, 'cloud-config.json'), 'utf8').catch(() => 'null'));
 const tokens = new Map();   // 확인된 로그인 토큰 → 다시 물어볼 시각 (질문마다 수파베이스에 묻지 않게)
 let lastPoke = 0, superOk;  // 수파베이스를 마지막으로 깨운 시각 · 이 서버에 Supertonic이 있는지
 async function signedIn(req) {
@@ -752,7 +756,7 @@ async function failFrom(res, r, lockedModel = '') {
 // 모델 이름이 실제로 있는지 시작할 때 확인한다. 없는 예비 모델로 넘어가면 404만 나기 때문.
 async function checkModels() {
   const st = await Promise.all([MODEL, ...FALLBACKS].map(m =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}`, { headers: { 'x-goog-api-key': KEY } }).then(r => r.status, () => 0)));
+    fetch(`${GEMINI_BASE}/v1beta/models/${m}`, { headers: { 'x-goog-api-key': KEY } }).then(r => r.status, () => 0)));
   if (st[0] === 404) console.log(`⚠️ 주 모델 ${MODEL}을(를) 찾을 수 없어요. GEMINI_MODEL을 확인하세요.`);
   const missing = FALLBACKS.filter((_, i) => st[i + 1] === 404);
   FALLBACKS = FALLBACKS.filter((_, i) => st[i + 1] !== 404);
