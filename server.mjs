@@ -427,7 +427,7 @@ function buildWorkbookSystem(mode, profile) {
 - 지금까지의 티키타카 대화와 학생의 새 손글씨를 보고 먼저 따뜻하게 반응합니다.
 - steps에는 이번 턴에 함께 적을 짧은 단계 딱 1개만. problem_marks는 지금 주목할 조건 1곳 정도만.
 - next_prompt로 물어볼 완성 식·좌표·최솟값·정답은 steps, graph_overlays, graph, spoken_narration 어디에도 미리 쓰지 않습니다. 물어볼 식은 steps[0].math_latex에 빈칸(\\\\square 또는 ?)이 있는 미완성 식으로만 적고, 학생이 맞힌 다음 턴에 완성 식을 적거나 그래프에 덧그립니다.
-- 안 끝났으면 tiki_done false, final_answer "", next_prompt에 짧은 질문 1개, quick_replies에 선택지 2~3개(마지막은 "💡 힌트 주세요").
+- 안 끝났으면 tiki_done false, final_answer "", next_prompt에 짧은 질문 1개, quick_replies에 선택지 2~3개(수식은 $...$로 감싸고, 마지막은 "💡 힌트 주세요").
 - 마지막 답까지 끝났을 때만 tiki_done true, final_answer를 채우고 next_prompt는 "".
 - solution: 선생님 혼자 보는 전체 풀이(학생에게 보이지 않음). 이걸로 길을 잡되 학생에게는 이번 한 단계만 보여 줍니다.`,
   }[modeKey];
@@ -620,7 +620,7 @@ async function sanitizeWorkbookResult(raw, mode) {
       }).filter(Boolean)
     : [];
 
-  out.quick_replies = Array.isArray(out.quick_replies) ? out.quick_replies.map(s => String(s || '').trim().slice(0, 36)).filter(Boolean).slice(0, 3) : [];
+  out.quick_replies = Array.isArray(out.quick_replies) ? out.quick_replies.map(s => String(s || '').trim().slice(0, 60)).filter(Boolean).slice(0, 3) : [];
   out.review_praise = String(out.review_praise || '').trim();
   out.review_mistake = String(out.review_mistake || '').trim();
   out.next_prompt = String(out.next_prompt || '').trim();

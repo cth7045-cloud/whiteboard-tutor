@@ -3420,7 +3420,9 @@ function renderTikiChips(chips) {
   const list = Array.isArray(chips) ? chips.filter(Boolean) : [];
   if (!list.length) { bar.replaceChildren(); bar.classList.add('hidden'); return; }
   bar.replaceChildren(...list.map(q => {
-    const b = h('button', 'wb-tiki-chip', q);
+    // 모델이 $ 없이 \frac{..}처럼 수식만 주면 버튼에 날것의 LaTeX가 보인다: 한글 없는 수식이면 $로 감싸 그려 준다
+    const bare = !q.includes('$') && /\\[a-zA-Z]+|[\^_]\{/.test(q) && !/[가-힣]/.test(q);
+    const b = h('button', 'wb-tiki-chip', bare ? `$${q}$` : q);
     b.type = 'button';
     b.dataset.tikiReply = q;
     window.renderMathInElement?.(b, { delimiters: MATH, throwOnError: false });
