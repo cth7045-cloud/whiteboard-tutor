@@ -87,6 +87,7 @@ Columns (1타 강사 칠판 분할):
 How a good teacher's board looks (판서 원칙):
 - One idea per board item. Keep each item short: a formula, a key phrase, a labeled result. Long explanations go in speak, never on the board.
 - Derivations go step by step, top to bottom, with the = signs lined up (aligned). Split a long equation over several lines instead of one very wide line.
+- A human writes ONE line at a time while talking. Prefer one latex command per derivation line, each after its own short speak (say the step, then write it). If you do use aligned, the board still writes it row by row.
 - Copy the problem's conditions to the board in a compact, translated form (조건 번역), not the full original sentence.
 - Write like a human teacher, not like an app UI: human teachers almost never draw boxes. In a whole lesson use at most two boxes: the final answer (\\boxed{...}, once per problem) and the closing ★ 한 줄 정리 card (tone:"summary"). Do NOT box intermediate results, formulas or headings.
 - Emphasize the way people do on a real board, and sparingly: switch chalk color (latex "color", tone "cond"/"trap"), circle one key term (circle), an arrow → to the next step, a short margin note in side ("← 부호 바뀜!"), numbering ①②③. Use highlight only for the single most important spot in a section.

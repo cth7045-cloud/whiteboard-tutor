@@ -2423,9 +2423,30 @@ const MS_PER_EM = 130, LINE_GAP = 150;
 const PENCIL = '<g class="bob"><path d="M0 0 11-4.5h36v9H11z" fill="#f6b73c" stroke="#0003" stroke-width=".6"/>'
   + '<path d="M11-4.5h36v3H11z" fill="#fcd581"/><path d="M0 0 11-4.5v9z" fill="#f3d9b1"/><path d="M0 0 3.6-1.5v3z" fill="#334155"/>'
   + '<path d="M47-4.5h4v9h-4z" fill="#a8a29e"/><rect x="51" y="-4.5" width="6" height="9" rx="2" fill="#f19c9c"/></g>';
+// 수식·그림의 자리. 여러 줄 수식(aligned·cases 등 \\ 로 줄을 나눈 식)은 한 덩어리라서 그대로 두면 여러 줄이 한꺼번에 써진다 →
+// 줄(칸)마다 따로 자리를 잡아 사람처럼 한 줄씩 쓰게 한다. 표 밖의 앞부분(예: "f(x) = {")은 첫 줄과 함께 쓴다
+function inkRects(el) {
+  const rs = [];
+  for (const n of el.querySelectorAll('.katex .base, img')) {
+    const cells = n.tagName === 'IMG' ? [] : n.querySelectorAll('.mtable > * > .vlist-t > .vlist-r > .vlist > span');
+    const rows = [];
+    for (const c of cells) for (const ch of c.children) if (!ch.classList.contains('pstrut')) {
+      const r = ch.getBoundingClientRect(); if (r.width && r.height) rows.push(r);
+    }
+    if (rows.length < 2) { rs.push(n.getBoundingClientRect()); continue; }
+    rs.push(...rows);
+    const first = rows.reduce((a, b) => (b.top < a.top ? b : a));
+    for (const x of n.querySelectorAll('.mord, .mrel, .mbin, .mopen, .mclose, .mpunct, .minner, .mop')) {
+      if (x.closest('.mtable') || x.querySelector('.mtable')) continue;
+      const r = x.getBoundingClientRect();
+      if (r.width) rs.push({ top: first.top, bottom: first.bottom, left: r.left, right: r.right, width: r.width, height: first.height });
+    }
+  }
+  return rs;
+}
 // 글자·수식·그림이 화면에서 차지하는 자리를 모아, 위아래로 겹치는 것끼리 한 줄로 묶는다 (<br>·자동 줄바꿈도 한 줄씩)
 function inkLines(el, box) {
-  const rs = [...el.querySelectorAll('.katex .base, img')].map(n => n.getBoundingClientRect());
+  const rs = inkRects(el);
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), rg = document.createRange();
   for (let t; (t = w.nextNode());) if (t.data.trim() && !t.parentElement.closest('.katex')) { rg.selectNodeContents(t); rs.push(...rg.getClientRects()); }
   const lines = [];
