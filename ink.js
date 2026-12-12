@@ -29,6 +29,34 @@
     l: { pen: 5.2, fountain: 5.8, highlighter: 34, area_eraser: 32, stroke_eraser: 24 },
   };
 
+  // 화면 해상도(태블릿·폰은 2~3배)에 맞춰 캔버스를 촘촘하게 만들 배율. 아주 큰 캔버스는 메모리 한도 안에서 줄인다
+  const MAX_INK_PIXELS = 12e6;
+  function inkCanvasScale(cssW, cssH) {
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    const byArea = Math.sqrt(MAX_INK_PIXELS / Math.max(1, cssW * cssH));
+    return Math.max(1, Math.min(dpr, byArea));
+  }
+
+  // S펜 옆 버튼(buttons 2) · 지우개 끝(buttons 32)을 누른 채 닿으면 지우개로 쓴다
+  function isPenEraserGesture(e) {
+    if (!e || e.pointerType !== "pen") return false;
+    const b = Number(e.buttons) || 0;
+    return (b & 2) !== 0 || (b & 32) !== 0 || e.button === 2 || e.button === 5;
+  }
+
+  // 펜 버튼으로 길게 누름·오른쪽 클릭 메뉴가 뜨지 않게: 펜이 막 닿았거나 떠 있는 동안의 contextmenu는 막는다
+  let lastPenTs = 0;
+  if (typeof document !== "undefined" && !window.__studyInkCtxGuard) {
+    window.__studyInkCtxGuard = true;
+    const mark = (e) => { if (e.pointerType === "pen") lastPenTs = performance.now(); };
+    document.addEventListener("pointerdown", mark, true);
+    document.addEventListener("pointermove", mark, true);
+    document.addEventListener("pointerup", mark, true);
+    document.addEventListener("contextmenu", (e) => {
+      if (performance.now() - lastPenTs < 1200 || e.target?.closest?.("canvas")) e.preventDefault();
+    }, true);
+  }
+
   function distPt(a, b) {
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
@@ -50,6 +78,8 @@
 
       this.tool = "fountain"; // fountain | pen | highlighter | stroke_eraser | area_eraser (펜·마우스는 늘 이 도구로, 손가락은 화면 이동)
       this.lastDrawTool = "fountain";
+      this.lastEraserTool = "stroke_eraser";   // S펜 옆 버튼을 누른 채 그을 때 쓸 지우개
+      this._btnErasing = false;                // 지금 획이 펜 버튼 지우개로 지우는 중
       this.penColor = "#1e293b";   // 검정 잉크 (빨강은 AI 빨간펜 첨삭과 헷갈려서)
       this.hlColor = "#fef08a";
       this.sizePreset = "m"; // s | m | l
@@ -137,6 +167,7 @@
       if (tool === "fountain" || tool === "pen" || tool === "highlighter") {
         this.lastDrawTool = tool;
       }
+      if (tool === "stroke_eraser" || tool === "area_eraser") this.lastEraserTool = tool;
       this.updateCursor();
     }
 
@@ -187,6 +218,15 @@
       if (!this.canvas) return;
       this.canvas.style.touchAction = "none";
       this.canvas.style.cursor = this.tool === "stroke_eraser" || this.tool === "area_eraser" ? "cell" : "crosshair";
+    }
+
+    // 캔버스 실제 픽셀 / 화면(CSS) 픽셀. 호스트가 canvas.width를 화면 크기 × 배율로 잡아 두면 선이 또렷해진다
+    pixelRatio() {
+      const c = this.canvas;
+      if (!c) return 1;
+      const cw = c.clientWidth;
+      if (cw > 0 && c.width > 0) this._ds = Math.max(1, Math.min(4, c.width / cw));
+      return this._ds || 1;
     }
 
     hasInk(key = this.pageKey) {
@@ -328,8 +368,9 @@
     _tryHoldShapeSnap() {
       const st = this.currentStroke;
       if (!st || st.snapped || st.points.length < 6) return;
-      const W = Math.max(1, this.canvas.width);
-      const H = Math.max(1, this.canvas.height);
+      const ds = this.pixelRatio();
+      const W = Math.max(1, this.canvas.width / ds);
+      const H = Math.max(1, this.canvas.height / ds);
       const ptsPx = st.points.map((pt) => ({ x: pt.x * W, y: pt.y * H }));
       let totalLen = 0;
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -389,7 +430,7 @@
       const py = ptNorm.y * H;
 
       if (mode === "stroke_eraser") {
-        const hitRadius = this.getWidth("stroke_eraser");
+        const hitRadius = this.getWidth("stroke_eraser") * this.pixelRatio();
         const kept = pg.strokes.filter((s) => {
           if (s.snapped?.kind === "line") {
             return pointToSegDistPx(px, py, s.snapped.x1 * W, s.snapped.y1 * H, s.snapped.x2 * W, s.snapped.y2 * H) > hitRadius;
@@ -423,7 +464,7 @@
       }
 
       // area_eraser: split strokes by erasing points inside adjustable radius
-      const areaR = this.getWidth("area_eraser");
+      const areaR = this.getWidth("area_eraser") * this.pixelRatio();
       let changed = false;
       const nextStrokes = [];
       for (const s of pg.strokes) {
@@ -472,6 +513,17 @@
       return false;
     }
 
+    // 펜이 실제로 화면에 닿아 있나 (버튼만 누른 채 띄워 둔 상태와 구별)
+    _penTouching(e) {
+      const b = Number(e.buttons) || 0;
+      return (b & 1) !== 0 || Number(e.pressure) > 0;
+    }
+
+    _strokeTool() {
+      if (this._btnErasing) return this.tool === "area_eraser" || this.tool === "stroke_eraser" ? this.tool : this.lastEraserTool;
+      return this.tool;
+    }
+
     handlePointerDown(e) {
       if (this._handledDownEvent === e) return;
       this._handledDownEvent = e;
@@ -488,6 +540,12 @@
       if (e.pointerType === "mouse" && e.button !== 0) return;
 
       e.preventDefault();
+      // 펜을 띄운 채 옆 버튼만 눌렀다: 아직 닿지 않았으니 그리지 않는다 (닿으면 pointermove에서 지우기 시작)
+      if (isPen && isPenEraserGesture(e) && !this._penTouching(e)) {
+        this.activePenPointerId = e.pointerId;
+        this.stopPan();
+        return;
+      }
       if (isPen) {
         this.activePenPointerId = e.pointerId;
         this.stopPan();   // 손바닥이 먼저 닿아 화면이 끌리던 중이면 멈춤
@@ -497,7 +555,9 @@
       this.drawing = true;
       this.activePointerId = e.pointerId;
       this.lastErased = false;
-      const activeTool = this.tool;
+      // S펜 옆 버튼을 누른 채 닿으면 이번 획만 지우개 (떼면 원래 도구 그대로)
+      this._btnErasing = isPenEraserGesture(e);
+      const activeTool = this._strokeTool();
       const pt = this._normPoint(e);
 
       if (activeTool === "stroke_eraser" || activeTool === "area_eraser") {
@@ -508,7 +568,7 @@
 
       const baseWidth = this.getWidth(activeTool);
       const color = activeTool === "highlighter" ? this.hlColor : this.penColor;
-      const refW = this.opts.scaleWithWidth ? Math.max(1, this.canvas.width || 760) : undefined;
+      const refW = this.opts.scaleWithWidth ? Math.max(1, (this.canvas.width || 760) / this.pixelRatio()) : undefined;
       const pg = this._ensurePage();
       this._pushUndo(pg);
 
@@ -532,13 +592,34 @@
 
       sc.addEventListener("pointermove", (e) => {
         if (this._pan?.id === e.pointerId) return this._panMove(e);
+        if (e.pointerType === "pen" && isPenEraserGesture(e)) {
+          const touching = this._penTouching(e);
+          // 옆 버튼을 누른 채 띄워 두었다가 닿았다 → 지우기 시작
+          if (!this.drawing && touching) { this.handlePointerDown(e); return; }
+          // 버튼을 누른 채 펜을 들었다 → 이번 지우기 끝
+          if (this.drawing && e.pointerId === this.activePointerId && this._btnErasing && !touching) { stop(e, true); return; }
+        }
         if (e.pointerType === "pen" && !this.drawing) {   // 펜을 화면 위에 띄워 둔 동안도 손바닥 무시
           this.lastPenUpTs = performance.now();
           this.stopPan();
         }
         if (!this.drawing || e.pointerId !== this.activePointerId) return;
-        const activeTool = this.tool;
         const pt = this._normPoint(e);
+        // 긋는 도중에 옆 버튼을 누르면 거기서부터 지우개로
+        if (!this._btnErasing && isPenEraserGesture(e)) {
+          this._btnErasing = true;
+          this._clearSnapTimer();
+          if (this.currentStroke) {
+            const cs = this.currentStroke;
+            if (cs.points.length < 2) {   // 점 하나뿐이면 획을 남기지 않는다
+              const pg0 = this._ensurePage();
+              pg0.strokes = pg0.strokes.filter((x) => x !== cs);
+            }
+            this.currentStroke = null;
+            this.redraw();
+          }
+        }
+        const activeTool = this._strokeTool();
 
         if (activeTool === "stroke_eraser" || activeTool === "area_eraser") {
           if (this._eraseAtNorm(pt, activeTool)) this.opts.onInkChange?.();
@@ -548,8 +629,9 @@
 
         const pts = this.currentStroke.points;
         const prev = pts[pts.length - 1];
-        const W = Math.max(1, sc.width);
-        const H = Math.max(1, sc.height);
+        const ds = this.pixelRatio();
+        const W = Math.max(1, sc.width / ds);
+        const H = Math.max(1, sc.height / ds);
         if (Math.hypot((pt.x - prev.x) * W, (pt.y - prev.y) * H) >= 1.4) {
           pts.push({ x: pt.x, y: pt.y, p: pt.p });
           this.redraw();
@@ -563,8 +645,8 @@
         }
       });
 
-      const stop = (e) => {
-        if (e.pointerType === "pen") {
+      const stop = (e, lifted = false) => {
+        if (e.pointerType === "pen" && !lifted) {
           this.lastPenUpTs = performance.now();
           if (this.activePenPointerId === e.pointerId) this.activePenPointerId = null;
         }
@@ -573,6 +655,7 @@
         this._clearSnapTimer();
         this.drawing = false;
         this.activePointerId = null;
+        this._btnErasing = false;
         if (this.currentStroke) {
           // Ensure single-tap dot renders cleanly
           if (this.currentStroke.points.length === 1) {
@@ -631,32 +714,18 @@
         return;
       }
 
-      if (s.tool === "fountain" && pts.length >= 2) {
-        for (let i = 1; i < pts.length; i++) {
-          const p0 = pts[i - 1];
-          const p1 = pts[i];
-          const midP = (p0.p + p1.p) * 0.5;
-          ctx.lineWidth = Math.max(0.4, wBase * (0.58 + 0.92 * midP));
-          ctx.beginPath();
-          if (i === 1) {
-            ctx.moveTo(p0.x * W, p0.y * H);
-            ctx.lineTo(p1.x * W, p1.y * H);
-          } else {
-            const pm = pts[i - 2];
-            const mx1 = ((pm.x + p0.x) * 0.5) * W;
-            const my1 = ((pm.y + p0.y) * 0.5) * H;
-            const mx2 = ((p0.x + p1.x) * 0.5) * W;
-            const my2 = ((p0.y + p1.y) * 0.5) * H;
-            ctx.moveTo(mx1, my1);
-            ctx.quadraticCurveTo(p0.x * W, p0.y * H, mx2, my2);
-          }
-          ctx.stroke();
-        }
+      // 첫 번째 펜(진한 펜): 필압·속도와 상관없이 늘 같은 굵기·같은 진하기. 아주 가늘게 골라도
+      // 화면 픽셀 하나보다 얇아져 흐릿해지지 않게 실제 픽셀 1.3개 이상으로 그린다.
+      if (s.tool === "fountain") ctx.lineWidth = Math.max(wBase, 1.3);
+      else ctx.lineWidth = wBase;
+      if (pts.length === 1) {
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(pts[0].x * W, pts[0].y * H, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
         return;
       }
-
-      ctx.lineWidth = wBase;
       ctx.beginPath();
       ctx.moveTo(pts[0].x * W, pts[0].y * H);
       for (let i = 1; i < pts.length; i++) {
@@ -679,15 +748,17 @@
       this.ctx.clearRect(0, 0, W, H);
       const pg = this.pages.get(this.pageKey);
       if (!pg || !pg.strokes.length) return;
+      const ds = this.pixelRatio();
       for (const s of pg.strokes) {
-        this._drawStroke(this.ctx, s, W, H, 1);
+        this._drawStroke(this.ctx, s, W, H, ds);
       }
     }
 
     renderPageOnto(pageKey, targetCtx, outW, outH) {
       const pg = this.pages.get(String(pageKey || "default"));
       if (!pg || !pg.strokes.length || !targetCtx) return;
-      const ratio = outW / Math.max(1, this.canvas?.width || outW);
+      const cssW = (this.canvas?.width || outW) / this.pixelRatio();
+      const ratio = outW / Math.max(1, cssW);
       // Draw highlighters first in multiply blend so printed math remains razor-sharp
       targetCtx.save();
       targetCtx.globalCompositeOperation = "multiply";
@@ -706,5 +777,5 @@
     }
   }
 
-  window.StudyInk = { StudyInkEngine, PEN_COLORS, HIGHLIGHTER_COLORS, TOOL_WIDTH_SPEC };
+  window.StudyInk = { StudyInkEngine, PEN_COLORS, HIGHLIGHTER_COLORS, TOOL_WIDTH_SPEC, inkCanvasScale, isPenEraserGesture };
 })();

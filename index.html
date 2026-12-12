@@ -261,13 +261,18 @@
   .pen-act .ic { width: 19px; height: 19px; }
   .pen-act:disabled { opacity: 0.35; cursor: default; }
 
-  /* 교재 쪽수: 교재 아래쪽에 떠 있는 알약 (‹ ›는 페이지 양옆 큰 버튼) */
-  #wbPageCtrl { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; padding: 3px; border-radius: 999px;
-                background: #1f2a44e6; box-shadow: 0 6px 18px #1f2a4433; }
+  /* 교재 쪽수: 오른쪽 필기 도구줄 맨 아래, 지금 쪽 위 · 전체 쪽 아래로 (숫자를 누르면 원하는 쪽으로 이동) */
+  #wbPageCtrl { display: block; width: 40px; padding: 2px 0 1px; }
+  #wbPageCtrl.hidden, body:not(.wb-on) #wbPageCtrl, body:not(.wb-ready) #wbPageCtrl { display: none; }
+  #inkBar:has(#wbPageCtrl.hidden) .ib-pg-sep { display: none; }
   #wbPageCtrl .pen-act { display: none; }
-  #wbPageCtrl .wb-page-pill { border: 0; background: transparent; color: #fff; font-size: 13px; padding: 3px 10px; }
-  #wbPageCtrl .wb-page-input { color: #fff; border-bottom-color: #ffffff80; }
-  body:has(#wbTikiBar:not(.hidden)) #wbPageCtrl { bottom: 64px; }
+  #wbPageCtrl .wb-page-pill { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-height: 0; padding: 3px 0 4px;
+                              border: 0; border-radius: 10px; background: transparent; color: var(--text); font-size: 12px; line-height: 1.15; cursor: text; }
+  #wbPageCtrl .wb-page-pill:hover { background: var(--hover); }
+  #wbPageCtrl .wb-page-pill:focus-within { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  #wbPageCtrl .wb-page-input { width: 36px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--text); border-bottom: 1px dashed var(--line); padding-bottom: 1px; }
+  #wbPageCtrl .wb-page-sep { display: none; }
+  #wbPageCtrl #wbPageTotal { font-size: 11px; color: var(--muted, #8a8577); }
 
   /* 칠판·교재 위에 떠 있는 필기 도구줄 (굿노트처럼 메뉴를 열지 않고 바로 바꾼다) */
   #inkBar { position: absolute; right: 10px; top: 10px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -294,7 +299,8 @@
   .ib-size.on { border-color: var(--accent); }
   .ib-size:hover { background: var(--bubble); }
   body.wb-on #inkBar .board-only { display: none; }
-  @media (max-width: 640px) { #inkBar { right: 6px; top: 6px; } #inkBar .ib { width: 38px; height: 38px; } }
+  @media (max-width: 640px) { #inkBar { right: 6px; top: 6px; } #inkBar .ib { width: 38px; height: 38px; } #wbPageCtrl { width: 38px; } }
+  @media (max-height: 560px) { #inkBar { gap: 0; padding: 3px; } #inkBar .ib { width: 34px; height: 34px; } #inkBar .ib-sep { margin: 2px 0; } #wbPageCtrl { width: 34px; } }
 
   #paneGrip { display: none; }
   #board { flex: 1; overflow: auto; position: relative; min-height: 0; padding: 16px 40px 80px; color: var(--ink);
@@ -427,7 +433,7 @@
   .pencil .bob { rotate: -38deg; animation: pen-bob .18s ease-in-out 800 alternate; }
   @keyframes pen-bob { to { translate: .8px -3px; rotate: -33deg; } }
   #boardInk { position: absolute; left: 0; top: 0; z-index: 3; mix-blend-mode: multiply; }
-  #boardInk, #wbInkCanvas { touch-action: none; }   /* 펜은 늘 바로 써지고, 손가락 이동은 ink.js가 직접 굴린다 */
+  #boardInk, #wbInkCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* 펜은 늘 바로 써지고, 손가락 이동은 ink.js가 직접 굴린다 */
   @media (pointer: fine) { #boardInk.idle { pointer-events: none; } }   /* 마우스: 필기 도구를 고르기 전엔 칠판을 가리지 않게 */
 
   /* 교재 PDF + 작은 여백 필기 */
@@ -835,7 +841,7 @@
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-5.5L7 19.5V16a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 4.5 4.5L19.5 6.5"/></symbol>
-  <symbol id="i-nib" viewBox="0 0 24 24"><path d="M12 3.5 17 11l-5 9.5L7 11z"/><circle cx="12" cy="11" r="1.4"/><path d="M12 12.4v8.1"/></symbol>
+  <symbol id="i-inkpen" viewBox="0 0 24 24"><path d="m10.6 15.2 8.6-8.6a2 2 0 0 0-2.8-2.8l-8.6 8.6z"/><path d="m7.8 12.4-1.9 4.5 1.2 1.2 4.5-1.9"/><path d="m6.5 17.5-2.8 2.8"/><path d="m14.6 6.4 2.8 2.8"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="m15.5 4.5 4 4L8 20H4v-4z"/><path d="m13 7 4 4"/></symbol>
   <symbol id="i-marker" viewBox="0 0 24 24"><path d="m9 15-3 3v2h5l2-2"/><path d="M9 15 16.5 4.5l4 3.5-7.5 10z"/><path d="M13.5 21H21"/></symbol>
   <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M5.6 15.4 14.8 6.2a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19H8.4z"/><path d="m9.5 11.5 4.5 4.5M12 19h8"/></symbol>
@@ -946,10 +952,10 @@
             </div>
           </div>
           <div class="pm-sec">
-            <div class="pm-label">필기 <span>· S펜은 바로 써지고, 손가락은 화면을 움직여요</span></div>
+            <div class="pm-label">필기 <span>· S펜은 바로 써지고, 옆 버튼을 누른 채 그으면 지워져요. 손가락은 화면 이동</span></div>
             <div class="pm-row">
               <div class="pen-grp pen-tools">
-                <button type="button" class="ptool on" data-ptool="fountain" title="만년필 (필압 지원)" aria-label="만년필"><svg class="ic"><use href="#i-nib"/></svg></button>
+                <button type="button" class="ptool on" data-ptool="fountain" title="펜 (가늘어도 진하게, 굵기 일정)" aria-label="펜"><svg class="ic"><use href="#i-inkpen"/></svg></button>
                 <button type="button" class="ptool" data-ptool="pen" title="볼펜" aria-label="볼펜"><svg class="ic"><use href="#i-pen"/></svg></button>
                 <button type="button" class="ptool" data-ptool="highlighter" title="형광펜" aria-label="형광펜"><svg class="ic"><use href="#i-marker"/></svg></button>
                 <button type="button" class="ptool" data-ptool="stroke_eraser" title="획 지우개 (한 번에 한 줄 삭제)" aria-label="획 지우개"><svg class="ic"><use href="#i-eraser"/></svg></button>
@@ -1015,7 +1021,7 @@
     <div id="inkBar" role="toolbar" aria-label="필기 도구">
       <button type="button" class="ib ib-min" id="inkBarMin" title="도구줄 접기·펴기" aria-label="필기 도구줄 접기" aria-expanded="true"><svg class="ic"><use href="#i-down"/></svg></button>
       <button type="button" class="ib ib-full board-only" data-ibtool="hand" title="보기 (칠판을 스크롤해요)" aria-label="보기 모드"><svg class="ic"><use href="#i-hand"/></svg></button>
-      <button type="button" class="ib ib-full" data-ibtool="fountain" title="펜" aria-label="펜"><svg class="ic"><use href="#i-nib"/></svg></button>
+      <button type="button" class="ib ib-full" data-ibtool="fountain" title="펜 (S펜 옆 버튼을 누른 채 그으면 지우개)" aria-label="펜"><svg class="ic"><use href="#i-inkpen"/></svg></button>
       <button type="button" class="ib ib-full" data-ibtool="highlighter" title="형광펜" aria-label="형광펜"><svg class="ic"><use href="#i-marker"/></svg></button>
       <button type="button" class="ib ib-full" data-ibtool="stroke_eraser" title="지우개" aria-label="지우개"><svg class="ic"><use href="#i-eraser"/></svg></button>
       <button type="button" class="ib ib-full" data-ibtool="ask" title="골라서 질문 (궁금한 부분을 감싸면 그 부분만 물어봐요)" aria-label="골라서 질문하기"><svg class="ic"><use href="#i-ask"/></svg></button>
@@ -1024,16 +1030,17 @@
       <span class="ib-sep ib-full"></span>
       <button type="button" class="ib ib-full" id="inkUndo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
       <button type="button" class="ib ib-full" id="inkRedo" title="다시 실행" aria-label="다시 실행" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
+      <span class="ib-sep wb-only ib-pg-sep"></span>
+      <span id="wbPageCtrl" class="wb-grp wb-only hidden">
+        <button type="button" class="pen-act" id="wbPrevPage" title="이전 페이지 (←)" aria-label="이전 페이지"><svg class="ic"><use href="#i-left"/></svg></button>
+        <label id="wbPageLabel" class="wb-page-pill" title="숫자를 눌러 원하는 페이지로 바로 이동">
+          <input type="text" id="wbPageInput" class="wb-page-input" inputmode="numeric" enterkeyhint="go" pattern="[0-9]*" value="1" autocomplete="off" aria-label="이동할 페이지 번호" />
+          <span class="wb-page-sep" aria-hidden="true">/</span>
+          <span id="wbPageTotal">1</span>
+        </label>
+        <button type="button" class="pen-act" id="wbNextPage" title="다음 페이지 (→)" aria-label="다음 페이지"><svg class="ic"><use href="#i-right"/></svg></button>
+      </span>
     </div>
-    <span id="wbPageCtrl" class="wb-grp wb-only hidden">
-      <button type="button" class="pen-act" id="wbPrevPage" title="이전 페이지 (←)" aria-label="이전 페이지"><svg class="ic"><use href="#i-left"/></svg></button>
-      <label id="wbPageLabel" class="wb-page-pill" title="숫자를 눌러 원하는 페이지로 바로 이동">
-        <input type="text" id="wbPageInput" class="wb-page-input" inputmode="numeric" enterkeyhint="go" pattern="[0-9]*" value="1" autocomplete="off" aria-label="이동할 페이지 번호" />
-        <span class="wb-page-sep">/</span>
-        <span id="wbPageTotal">1</span>
-      </label>
-      <button type="button" class="pen-act" id="wbNextPage" title="다음 페이지 (→)" aria-label="다음 페이지"><svg class="ic"><use href="#i-right"/></svg></button>
-    </span>
     <div id="board">
       <div id="roadmap" hidden aria-label="오늘의 수업 지도"></div>
       <div class="col" id="main"></div>
@@ -1571,7 +1578,7 @@ async function save(l = lesson) {
     l.board = snapshot();
     const pg = boardInkEngine?.pages?.get(String(l.id));
     l.inkStrokes = pg?.strokes ? boardInkEngine._cloneStrokes(pg.strokes) : [];
-    l.inkSize = [$('#boardInk').width, $('#boardInk').height];
+    l.inkSize = boardInkCssSize();   // 화면(CSS) 크기로 저장 (실제 픽셀은 기기마다 다르다)
     if (wbCtrl && !wbBusy && wbPending !== l) {
       l.wb = wbCtrl.state();
       l.pane = paneMode;
@@ -1926,7 +1933,7 @@ function show(l, forceWb = false) {
       const pg = boardInkEngine._ensurePage(String(l.id));
       pg.strokes = boardInkEngine._cloneStrokes(l.inkStrokes);
       // 저장할 때의 캔버스 크기로 되돌려 둔다 → 아래 resizeBoardInk가 지금 크기에 맞춰 제자리로 옮긴다
-      if (l.inkSize) [$('#boardInk').width, $('#boardInk').height] = l.inkSize;
+      if (l.inkSize) { const c = $('#boardInk'); [c.width, c.height] = l.inkSize; [c.dataset.cw, c.dataset.ch] = l.inkSize; }
       boardInkEngine.redraw();
     }
     requestAnimationFrame(() => resizeBoardInk());
@@ -3338,12 +3345,21 @@ function resizeBoardInk() {
   const w = Math.max(320, b.scrollWidth || b.clientWidth || 640);
   const h = Math.max(320, b.scrollHeight || b.clientHeight || 480);
   c.style.width = ow; c.style.height = oh;
-  if (c.width !== w || c.height !== h) {
-    boardInkEngine?.rescale(c.width / w, c.height / h);
-    c.width = w; c.height = h;
+  // 캔버스 실제 픽셀은 화면 해상도만큼 촘촘하게(태블릿·폰 2~3배) → 가는 선도 흐리지 않고 또렷하다. 글씨 좌표는 화면(CSS) 크기 기준
+  const ds = window.StudyInk?.inkCanvasScale?.(w, h) || 1;
+  const ocw = Number(c.dataset.cw) || c.width, och = Number(c.dataset.ch) || c.height;
+  const pw = Math.round(w * ds), ph = Math.round(h * ds);
+  if (ocw !== w || och !== h || c.width !== pw || c.height !== ph) {
+    if (ocw !== w || och !== h) boardInkEngine?.rescale(ocw / w, och / h);
+    c.width = pw; c.height = ph;
+    c.dataset.cw = w; c.dataset.ch = h;
     c.style.width = `${w}px`; c.style.height = `${h}px`;
     boardInkEngine?.redraw();
   }
+}
+function boardInkCssSize() {
+  const c = $('#boardInk');
+  return [Number(c.dataset.cw) || c.width, Number(c.dataset.ch) || c.height];
 }
 function getActiveInkEngine() {
   return paneMode === 'wb' ? wbCtrl?.inkEngine : boardInkEngine;
@@ -3631,8 +3647,9 @@ async function checkBoardOrWbInk() {
   const pgKey = String(lesson?.id || 'default');
   if (!boardInkEngine?.hasInk(pgKey)) return;
   const b = $('#board'), c = $('#boardInk');
-  const outW = Math.min(1000, Math.max(480, c.width || b.scrollWidth || 800));
-  const outH = Math.round(outW * ((c.height || b.scrollHeight || 600) / Math.max(1, c.width || b.scrollWidth || 800)));
+  const [cw0, ch0] = boardInkCssSize();
+  const outW = Math.min(1000, Math.max(480, cw0 || b.scrollWidth || 800));
+  const outH = Math.round(outW * ((ch0 || b.scrollHeight || 600) / Math.max(1, cw0 || b.scrollWidth || 800)));
   const off = document.createElement('canvas');
   off.width = outW; off.height = outH;
   const ctx = off.getContext('2d');
@@ -3803,7 +3820,7 @@ $$('#inkBar [data-ibtool]').forEach(b => b.onclick = () => {
   if (t === 'ask') { startAskRegion(); return; }
   endAskRegion();
   if (t === 'hand') { penBarOpen = false; syncInkUi(); return; }
-  // 펜 단추는 만년필·볼펜 중 고른 쪽을, 지우개 단추는 고른 지우개를 그대로 쓴다
+  // 펜 단추는 펜·볼펜 중 고른 쪽을, 지우개 단추는 고른 지우개를 그대로 쓴다
   applyPenTool(t === 'fountain' && activeTool === 'pen' ? 'pen' : t === 'stroke_eraser' && activeTool === 'area_eraser' ? 'area_eraser' : t);
 });
 $('#inkBarColor').onclick = e => { e.stopPropagation(); renderPenColors(); $('#inkBarColors').hidden = !$('#inkBarColors').hidden; };

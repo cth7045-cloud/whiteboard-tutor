@@ -701,8 +701,10 @@
         this.paperExt.style.setProperty("--wb-scale", Math.max(0.35, w / REF_STAGE_W).toFixed(4));
       }
       if (this.inkCanvas) {
-        this.inkCanvas.width = w;
-        this.inkCanvas.height = h;
+        // 실제 픽셀은 화면 해상도만큼 촘촘하게(가는 펜 선도 또렷하게). 화면 크기는 CSS(100%)가 맞춘다
+        const ds = window.StudyInk?.inkCanvasScale?.(w, h) || 1;
+        this.inkCanvas.width = Math.round(w * ds);
+        this.inkCanvas.height = Math.round(h * ds);
         this.inkEngine?.redraw();
       }
       this.svgW = 1000;
