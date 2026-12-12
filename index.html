@@ -1396,6 +1396,7 @@ function clearReplayUi(restore = true) {
     $('#side').innerHTML = st.restoreBoard.side;
     $('#ann').innerHTML = st.restoreBoard.ann;
     applyRoadmapSnap(st.restoreBoard);
+    healBoardTex();
     requestAnimationFrame(() => resizeBoardInk());
     refitBoard(0);
   }
@@ -1913,6 +1914,7 @@ function show(l, forceWb = false) {
   $('#side').innerHTML = l.board?.side ?? '';
   $('#ann').innerHTML = l.board?.ann ?? '';
   applyRoadmapSnap(l.board);
+  healBoardTex();   // 예전에 저장된 칠판에 빨간 LaTeX 원문으로 남은 수식을 다시 그린다
   $('#practiceBtn').hidden = true;
   $('#log').replaceChildren($('#hello'), $('#down'));
   l.history.forEach((m, i) => {
@@ -3032,6 +3034,17 @@ function repairTex(t) {
   while (st.length) out += st.pop() === 'lit' ? '\\}' : '}';
   return out;
 }
+// 저장해 둔 칠판(HTML)을 다시 열면 그때 깨진 수식이 그대로 남아 있어, 빨간 원문만 찾아 다시 그린다
+function healBoardTex() {
+  if (!window.katex) return;
+  for (const s of document.querySelectorAll('#board .katex-error')) {
+    const el = s.parentElement;
+    if (!el?.classList.contains('item') || el.childElementCount !== 1) continue;
+    const shown = renderBoardTex(el.dataset.tex || s.textContent, el);
+    if (shown) el.dataset.tex = shown; else delete el.dataset.tex;
+  }
+}
+
 function renderBoardTex(tex, el) {
   if (texOk(tex)) { katex.render(tex, el, { displayMode: true, throwOnError: false }); return tex; }
   const fixed = repairTex(tex);
