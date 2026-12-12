@@ -17,6 +17,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root { --ink: #1f2a44; --paper: #fffcf4; --accent: #c96442;
           --text: #2b2a27; --muted: #7a776f; --line: #e6e2d9; --nav: #f3f1ea; --bg: #fbfaf7; --surface: #fff;
@@ -263,7 +264,7 @@
   body:has(#wbTikiBar:not(.hidden)) #wbPageCtrl { bottom: 64px; }
 
   /* 칠판·교재 위에 떠 있는 필기 도구줄 (굿노트처럼 메뉴를 열지 않고 바로 바꾼다) */
-  #inkBar { position: absolute; right: 10px; top: 10px; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  #inkBar { position: absolute; right: 10px; top: 10px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 2px;
             padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--surface) 92%, transparent);
             border: 1px solid var(--line); box-shadow: 0 6px 20px #1f2a4422; backdrop-filter: blur(6px); }
   body.wb-on:not(.wb-ready) #inkBar { display: none; }
@@ -630,6 +631,95 @@
     #boardPane { display: block !important; height: auto; overflow: visible; }
     #board { background: none; min-height: 0; }
   }
+
+  /* ── 고급 테마 (2026-12-12): 색은 먹색 남색 하나로 절제, 글꼴 Pretendard, 모서리·그림자는 은은하게. 칠판 손글씨는 그대로 */
+  :root { --accent: #1f2b4d; --accent-soft: #e9ecf4; --mark-bg: #1f2b4d; --gold: #a88a5a;
+          --text: #16181d; --muted: #6a6e78; --line: #e6e6e3; --nav: #f4f4f2; --bg: #fafaf9; --surface: #fff;
+          --bubble: #f1f1f0; --thumb: #fff; --hover: #16181d0b; --now: #eef1f8; --paper: #fdfcf8; }
+  :root[data-theme=dark] { --accent: #aab8e0; --accent-soft: #252c40; --mark-bg: #2c3a63;
+          --text: #ececee; --muted: #9b9ea6; --line: #2d2f35; --nav: #18191c; --bg: #131416; --surface: #1d1f23;
+          --bubble: #26282d; --thumb: #33363d; --hover: #ffffff10; --now: #222a3e; }
+  body { font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Malgun Gothic", sans-serif;
+         font-size: 15px; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; font-feature-settings: "ss05"; }
+  ::selection { background: #1f2b4d26; }
+  * { scrollbar-width: thin; scrollbar-color: #16181d26 transparent; }
+  :root[data-theme=dark] * { scrollbar-color: #ffffff26 transparent; }
+
+  /* 사이드바 */
+  .brand { font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em; }
+  #new, #openWb { font-weight: 600; font-size: 14px; padding: 8px 10px; border-radius: 9px; }
+  .plus, .plus.wb-plus { width: 26px; height: 26px; border-radius: 8px; background: var(--surface); color: var(--text);
+                         border: 1px solid var(--line); box-shadow: 0 1px 2px #0000000d; }
+  #new .plus { background: var(--accent); color: #fff; border-color: transparent; }
+  :root[data-theme=dark] #new .plus { color: #0f1320; }
+  .plus .ic { width: 15px; height: 15px; stroke-width: 2; }
+  .search { border-radius: 9px; padding: 6px 10px; gap: 8px; }
+  .search .ic { width: 15px; height: 15px; color: var(--muted); }
+  #list .label { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+  #list li { font-size: 13.5px; padding: 6px 4px 6px 10px; border-radius: 8px; color: var(--text); }
+  #list li.on { background: var(--surface); font-weight: 600; box-shadow: 0 0 0 1px var(--line), 0 1px 2px #0000000a; }
+  #settingsBtn { font-size: 13.5px; gap: 9px; }
+  #settingsBtn .ic { width: 17px; height: 17px; }
+  #navBtn .ic { width: 19px; height: 19px; }
+  #menu { border-radius: 10px; box-shadow: 0 10px 30px #0000001f, 0 0 0 1px #0000000a; border-color: var(--line); }
+  #menu button { font-size: 13.5px; }
+
+  /* 채팅 */
+  #chat > header { border-bottom: 1px solid transparent; }
+  #title { font-weight: 600; font-size: 14.5px; letter-spacing: -0.015em; }
+  #headModeBtn { gap: 5px !important; color: var(--text) !important; font-weight: 600; }
+  #headModeBtn .ic { width: 15px; height: 15px; }
+  .msg.user .body { border-radius: 14px 14px 4px 14px; padding: 9px 14px; }
+  .msg.tutor::before { content: ''; width: 24px; height: 24px; border-radius: 7px; background-color: var(--mark-bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 17 11l-5 9.5L7 11z'/%3E%3Ccircle cx='12' cy='11' r='1.4'/%3E%3C/svg%3E");
+      background-size: 15px; background-position: center; background-repeat: no-repeat; }
+  .msg.tutor > p.now { background: var(--now); box-shadow: 0 0 0 5px var(--now); border-radius: 4px; }
+  .foot .model { font-size: 11.5px; letter-spacing: 0; }
+  .retry { border-radius: 8px; }
+
+  /* 첫 화면 */
+  #hello .mark { display: inline-grid; place-items: center; width: 46px; height: 46px; margin-bottom: 14px; border-radius: 13px;
+                 background: var(--mark-bg); color: #fff; box-shadow: 0 6px 18px #1f2b4d2e; }
+  #hello .mark .ic { width: 24px; height: 24px; stroke-width: 1.7; }
+  #hello h1 { font: 700 30px/1.3 "Pretendard Variable", Pretendard, system-ui, sans-serif; letter-spacing: -0.035em; margin-bottom: 8px; }
+  #hello p { font-size: 14.5px; }
+  .fresh-seg { border-radius: 11px; padding: 3px; background: var(--bubble); border-color: transparent; }
+  .fresh-seg .tmode-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 14px; font-size: 13px; }
+  .fresh-seg .tmode-btn .ic { width: 15px; height: 15px; }
+  .fresh-seg .tmode-btn.active { color: var(--text); box-shadow: 0 1px 3px #00000014, 0 0 0 1px #0000000a; }
+  #chips button { display: inline-flex; align-items: center; gap: 7px; border-radius: 10px; padding: 8px 14px; font-size: 13.5px;
+                  color: var(--muted); transition: color .15s, border-color .15s, background .15s; }
+  #chips button:hover { color: var(--text); border-color: #16181d33; background: var(--surface); }
+  #chips button .ic { width: 15px; height: 15px; }
+
+  /* 입력창 */
+  #f { border-radius: 16px; box-shadow: 0 1px 2px #0000000a, 0 8px 28px #0000000a; }
+  #f:focus-within { border-color: #1f2b4d55; box-shadow: 0 0 0 3px #1f2b4d14, 0 8px 28px #0000000a; }
+  :root[data-theme=dark] #f:focus-within { border-color: #aab8e066; box-shadow: 0 0 0 3px #aab8e01a; }
+  #send { border-radius: 10px; font-weight: 600; }
+  :root[data-theme=dark] #send:not([data-stop="1"]), :root[data-theme=dark] button.primary { color: #0f1320; }
+  #more { border-radius: 8px; }
+  button.ghost, button.primary, button.danger { border-radius: 8px; font-weight: 550; }
+  body.drop::after { background: #1f2b4d14; }
+
+  /* 칠판 둘레: 수업 지도·확인 문제는 차분한 남색 */
+  #board { background-image: radial-gradient(#e7e3d8 1px, transparent 1px); }
+  #roadmap { border-radius: 10px; box-shadow: 0 1px 2px #0000000a; }
+  .rm-step { border-radius: 7px; }
+  .rm-step.active { color: var(--accent); background: var(--accent-soft); border-color: #1f2b4d33; box-shadow: none; }
+  :root[data-theme=dark] .rm-step.active { color: #1f2b4d; background: #e9ecf4; border-color: #1f2b4d33; }
+  .rm-step.done::before { color: var(--gold); }
+  #practiceBtn { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; border-color: var(--line); color: var(--text); background: var(--surface); }
+  #practiceBtn:hover { background: var(--hover); }
+  #practiceBtn .ic { width: 15px; height: 15px; color: var(--accent); }
+  :root[data-theme=dark] #practiceBtn { color: var(--text); background: var(--surface); border-color: var(--line); }
+  #toast { border-radius: 10px; background: #16181deb; }
+  #inkBar { border-radius: 14px; }
+  #inkBar .ib.on { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px #1f2b4d40; }
+  :root[data-theme=dark] #inkBar .ib.on { box-shadow: inset 0 0 0 1px #aab8e055; }
+  .wb-card strong, .wb-sample-link, #installAppBtn { display: inline-flex; align-items: center; gap: 7px; }
+  .wb-card strong .ic, .wb-sample-link .ic, #installAppBtn .ic { width: 16px; height: 16px; }
+  .wb-empty-icon .ic { width: 34px; height: 34px; stroke-width: 1.4; color: var(--muted); }
 </style>
 
 <!-- 도구 아이콘 (선 아이콘 한 벌, 글자색을 따라감) -->
@@ -665,6 +755,14 @@
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 4.5 4"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
   <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/><circle cx="12" cy="12" r="6.6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.2 18a1.7 1.7 0 0 0 1.5 2.5h10.6a1.7 1.7 0 0 0 1.5-2.5l-5.3-9.3V3.5"/><path d="M7.8 14.5h8.4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19.5h14"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
 </svg>
 <div id="app">
@@ -673,32 +771,32 @@
       <span class="brand">화이트보드 튜터</span>
       <button class="icon" id="navClose" title="사이드바 닫기" aria-label="사이드바 닫기">«</button>
     </div>
-    <button id="new" title="새 수업 (Ctrl+Shift+O)"><span class="plus">+</span> 새 수업</button>
-    <button id="openWb" title="PDF·사진 문제집을 펴고 작은 여백에 바로 필기"><span class="plus wb-plus">📖</span> 교재 · 문제집</button>
-    <label class="search">🔍<input type="search" id="search" placeholder="수업 검색" title="수업 검색 (Ctrl+K)" aria-label="수업 검색"></label>
+    <button id="new" title="새 수업 (Ctrl+Shift+O)"><span class="plus"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span> 새 수업</button>
+    <button id="openWb" title="PDF·사진 문제집을 펴고 작은 여백에 바로 필기"><span class="plus wb-plus"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span> 교재 · 문제집</button>
+    <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-zoom"/></svg><input type="search" id="search" placeholder="수업 검색" title="수업 검색 (Ctrl+K)" aria-label="수업 검색"></label>
     <div id="list"></div>
-    <button id="settingsBtn">⚙️ 설정</button>
+    <button id="settingsBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg> 설정</button>
   </aside>
   <div id="navScrim" hidden aria-hidden="true"></div>
 
   <main id="chat">
     <header>
-      <button class="icon" id="navBtn" title="사이드바 열기" aria-label="사이드바 열기">☰</button>
+      <button class="icon" id="navBtn" title="사이드바 열기" aria-label="사이드바 열기"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <span id="title" title="눌러서 이름 바꾸기">새 수업</span>
       <span class="grow"></span>
       <button class="icon" id="muteBtn" title="소리 끄기/켜기" aria-label="소리 끄기/켜기"><svg class="ic"><use href="#i-sound"/></svg></button>
-      <button type="button" id="headModeBtn" title="클릭해서 수업 방식 전환 (강의형 ↔ 1:1 과외)">🎓 강의형</button>
+      <button type="button" id="headModeBtn" title="클릭해서 수업 방식 전환 (강의형 ↔ 1:1 과외)"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>강의형</button>
       <button id="boardBtn" title="칠판 열기">▦ 칠판</button>
     </header>
     <div id="log">
       <div id="hello">
-        <div class="mark">✎</div>
+        <div class="mark"><svg class="ic" aria-hidden="true"><use href="#i-nib"/></svg></div>
         <h1>오늘은 뭘 배워볼까요?</h1>
         <p>질문을 쓰거나 문제 사진을 올리면, 칠판에 쓰고 그리면서 말로 설명해 줘요.</p>
         <div id="freshMode">
           <div class="fresh-seg" role="group" aria-label="수업 방식 선택">
-            <button type="button" class="tmode-btn" data-tmode="lecture" title="인강처럼 중간에 멈추지 않고 처음부터 끝까지 쭉 설명해 줘요">🎓 강의형 · 쭉 설명</button>
-            <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요">💬 1:1 과외 · 티키타카</button>
+            <button type="button" class="tmode-btn" data-tmode="lecture" title="인강처럼 중간에 멈추지 않고 처음부터 끝까지 쭉 설명해 줘요"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>강의형 · 쭉 설명</button>
+            <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>1:1 과외 · 티키타카</button>
           </div>
         </div>
       </div>
@@ -712,7 +810,7 @@
         <button type="button" class="icon" id="mic" title="말로 묻기" aria-label="말로 묻기"><svg class="ic"><use href="#i-mic"/></svg></button>
         <button type="button" class="pm-btn model-btn" id="modelBtn" title="모델 · 생각 깊이" aria-haspopup="menu"><span id="modelLbl">자동</span><svg class="ic"><use href="#i-down"/></svg></button>
         <span class="grow"></span>
-        <button type="button" id="practiceBtn" hidden title="방금 배운 개념으로 숫자만 살짝 바꾼 확인 문제 1개 바로 풀기">🎯 확인 문제</button>
+        <button type="button" id="practiceBtn" hidden title="방금 배운 개념으로 숫자만 살짝 바꾼 확인 문제 1개 바로 풀기"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>확인 문제</button>
         <button type="button" id="more" title="자동 진행이 멈췄을 때 이어서 설명">계속</button>
         <button id="send" title="보내기" aria-label="보내기">↑</button>
       </div>
@@ -805,10 +903,10 @@
       </div>
     </form>
     <div id="chips">
-      <button type="button" data-q="근의 공식은 왜 성립해?">📐 근의 공식은 왜 성립해?</button>
-      <button type="button" data-q="미분이 뭔지 그래프로 설명해 줘">📈 미분을 그래프로</button>
-      <button type="button" data-file>📷 문제 사진 올리기</button>
-      <button type="button" data-wb>📖 교재 PDF · 여백 필기</button>
+      <button type="button" data-q="근의 공식은 왜 성립해?">근의 공식은 왜 성립할까?</button>
+      <button type="button" data-q="미분이 뭔지 그래프로 설명해 줘">미분을 그래프로 이해하기</button>
+      <button type="button" data-file><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>문제 사진 올리기</button>
+      <button type="button" data-wb><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>교재 PDF에 필기</button>
     </div>
   </main>
 
@@ -851,19 +949,19 @@
         <div class="wb-shelf-wrap">
           <div class="wb-shelf-head">
             <div class="wb-shelf-title">
-              <h3>📚 내 교재함</h3>
+              <h3>내 교재함</h3>
               <span id="wbShelfCount" class="wb-shelf-count"></span>
             </div>
             <button type="button" id="wbAddBtn" class="wb-add-btn">+ 교재 추가</button>
           </div>
           <div id="wbShelfGrid" class="wb-shelf-grid"></div>
           <div id="wbShelfEmpty" class="wb-shelf-empty" hidden>
-            <div class="wb-empty-icon">📖</div>
+            <div class="wb-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></div>
             <h4>아직 올려 둔 교재가 없어요</h4>
             <p>PDF 문제집이나 문제 사진을 추가해 두면 여기 책장처럼 차곡차곡 정리돼서 언제든 바로 펼쳐 공부할 수 있어요.</p>
             <div class="wb-empty-actions">
               <button type="button" id="wbAddEmptyBtn" class="wb-add-btn">+ 교재 추가하기</button>
-              <button type="button" id="wbEmptySampleBtn" class="wb-sample-link">🧪 샘플 문제로 먼저 해 보기</button>
+              <button type="button" id="wbEmptySampleBtn" class="wb-sample-link"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg>샘플 문제로 먼저 해 보기</button>
             </div>
           </div>
         </div>
@@ -891,9 +989,9 @@
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <div id="menu" popover>
-  <button data-act="pin">★ 즐겨찾기</button>
-  <button data-act="rename">✎ 이름 바꾸기</button>
-  <button data-act="del" class="danger-text">🗑 삭제</button>
+  <button data-act="pin">즐겨찾기</button>
+  <button data-act="rename">이름 바꾸기</button>
+  <button data-act="del" class="danger-text">삭제</button>
 </div>
 
 <dialog id="settings">
@@ -937,7 +1035,7 @@
       </label>
       <div class="row" id="installRow" hidden>
         <span>전체화면 앱</span>
-        <button type="button" class="primary" id="installAppBtn">📲 앱으로 설치</button>
+        <button type="button" class="primary" id="installAppBtn"><svg class="ic" aria-hidden="true"><use href="#i-install"/></svg>앱으로 설치</button>
       </div>
     </section>
     <section>
@@ -1000,10 +1098,10 @@
     <section>
       <p class="hint">추가한 교재는 내 교재함에 저장되고, 필기와 보던 페이지도 함께 기억해요.</p>
       <div class="wb-grid">
-        <button type="button" id="wbCardPdf" class="wb-card"><strong>📄 PDF 문제집 추가</strong><span>위아래로 스크롤 · 쪽 번호로 바로 이동 · 필기 자동 저장</span></button>
-        <button type="button" id="wbCardImg" class="wb-card"><strong>🖼️ 문제 사진 불러오기</strong><span>캡처·사진 여러 장을 한 권처럼 묶어 보기</span></button>
-        <button type="button" id="wbCardCam" class="wb-card"><strong>📷 카메라로 바로 찍기</strong><span>종이 문제집을 찍어서 바로 시작</span></button>
-        <button type="button" id="wbCardSample" class="wb-card"><strong>🧪 샘플 문제로 먼저 해 보기</strong><span>이차함수 문제 두 개로 바로 체험</span></button>
+        <button type="button" id="wbCardPdf" class="wb-card"><strong><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>PDF 문제집 추가</strong><span>위아래로 스크롤 · 쪽 번호로 바로 이동 · 필기 자동 저장</span></button>
+        <button type="button" id="wbCardImg" class="wb-card"><strong><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>문제 사진 불러오기</strong><span>캡처·사진 여러 장을 한 권처럼 묶어 보기</span></button>
+        <button type="button" id="wbCardCam" class="wb-card"><strong><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>카메라로 바로 찍기</strong><span>종이 문제집을 찍어서 바로 시작</span></button>
+        <button type="button" id="wbCardSample" class="wb-card"><strong><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg>샘플 문제로 먼저 해 보기</strong><span>이차함수 문제 두 개로 바로 체험</span></button>
       </div>
     </section>
   </form>
@@ -1046,6 +1144,7 @@ function applyRoadmapSnap(s) {
 function add(role, parts) {
   const last = lesson.history.at(-1);
   last?.role === role ? last.parts.push(...parts) : lesson.history.push({ role, parts });
+  if (lesson.history.length === 1) updateComposerHint();   // 첫 질문을 보내면 과외 안내문으로
 }
 const kstDayStr = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 function getLocalUsage() {
@@ -1362,7 +1461,7 @@ function warnSave(what, e) {
   const friendly = /maximum allowed size|payload too large|413/i.test(raw)
     ? '파일 용량이 커서 클라우드에 못 올렸어요.'
     : raw.slice(0, 120);
-  if (Date.now() - warnedAt > 60_000) { warnedAt = Date.now(); showToast(`⚠️ ${what}: ${friendly}`, 6000); }
+  if (Date.now() - warnedAt > 60_000) { warnedAt = Date.now(); showToast(`${what}: ${friendly}`, 6000); }
 }
 // 이름·즐겨찾기처럼 목록 순서는 그대로 두고 고칠 때
 async function patch(id, fn) {
@@ -1591,7 +1690,7 @@ function openMenu(l, btn, titleEl = null) {
   menuFor = l;
   menuTitleEl = titleEl;
   const m = $('#menu'), r = btn.getBoundingClientRect();
-  m.querySelector('[data-act=pin]').textContent = l.pinned ? '☆ 즐겨찾기 해제' : '★ 즐겨찾기';
+  m.querySelector('[data-act=pin]').textContent = l.pinned ? '즐겨찾기 해제' : '즐겨찾기';
   m.style.left = Math.min(r.left, innerWidth - 170) + 'px';
   m.style.top = r.bottom + 4 + 'px';
   m.togglePopover(true);
@@ -1728,6 +1827,15 @@ function fallbackPrettyMath(str) {
     .replace(/\^2\b/g, '²').replace(/\^3\b/g, '³');
 }
 // AI가 $를 하나 빼먹으면("$0으로") 그 뒤가 날것으로 보인다 → 짝이 안 맞으면 마지막 홀로 남은 $를 뺀다 ($$·\$는 그대로)
+// $ 없이 쓴 LaTeX(예: "높이: f(x_k) = \\left(\\frac{1}{2}k\\right)^2")가 칠판에 날것으로 보이지 않게 $로 감싼다
+function wrapBareTex(t) {
+  return String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((part, i) => i % 2 ? part
+    : part.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ$<>\n]*\\[a-zA-Z]+[^가-힣ㄱ-ㅎㅏ-ㅣ$<>\n]*/g, m => {
+        const lead = /^[\s:,.·•]*/.exec(m)[0], rest = m.slice(lead.length), trail = /[\s,.]*$/.exec(rest)[0];
+        const core = rest.slice(0, rest.length - trail.length);
+        return core ? `${lead}$${core}$${trail}` : m;
+      })).join('');
+}
 function fixDollars(t) {
   const singles = [...String(t).matchAll(/(?<![\\$])\$(?!\$)/g)].map(m => m.index);
   if (singles.length % 2 === 0) return t;
@@ -1834,7 +1942,7 @@ function fail(msg) {
     const code = msg.match(/<title>\s*(\d{3})/i)?.[1];
     msg = `선생님 서버가 잠깐 다시 켜지는 중이에요${code ? ` (${code})` : ''}. 30초쯤 뒤에 '다시 시도'를 눌러 주세요.`;
   }
-  status('⚠️ ' + msg.slice(0, 300), true);
+  status(msg.slice(0, 300), true);
   const b = h('button', 'retry', '다시 시도');
   b.onclick = () => run(lesson.history.at(-1)?.role === 'user' ? null : [{ text: CONTINUE }]);
   tutorBox().querySelector('.status').append(b);
@@ -2691,7 +2799,7 @@ async function draw(c) {
     // 강조 남발 막기: 한 칠판에 핵심(밑줄) 2개, 정리 상자 1개까지. 넘치면 색만 남기고 밑줄·상자는 뺀다
     const toneCap = { key: 2, summary: 1 }[c.tone];
     if (toneCap && document.querySelectorAll(`#board .item.tone-${c.tone}:not(.tone-plain)`).length >= toneCap) el.classList.add('tone-plain');
-    el.innerHTML = clean(fixDollars(c.html ?? ''));
+    el.innerHTML = clean(wrapBareTex(fixDollars(c.html ?? '')));
     window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => (/\\(sum|int|lim|prod|oint|bigcup|bigcap)\b/.test(t) ? '\\displaystyle ' : '') + BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수·시그마·적분은 손글씨처럼 크게 (글 사이 식도 칠판에선 작게 쓰지 않는다)
   } else if (c.cmd === 'latex') {
     if (window.katex) katex.render(c.tex ?? '', el, { displayMode: true, throwOnError: false });
@@ -3134,7 +3242,7 @@ function setTeachMode(mode, syncWb = false) {
   const next = mode === 'tutor' ? 'tutor' : 'lecture';
   setPref('teachMode', next);
   $$('.tmode-btn[data-tmode]').forEach(b => b.classList.toggle('active', b.dataset.tmode === next));
-  if ($('#headModeBtn')) $('#headModeBtn').textContent = next === 'tutor' ? '💬 1:1 과외' : '🎓 강의형';
+  if ($('#headModeBtn')) $('#headModeBtn').innerHTML = next === 'tutor' ? '<svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>1:1 과외' : '<svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>강의형';
   if (syncWb && wbCtrl && wbCtrl.studyMode !== 'review') {
     wbCtrl.setStudyMode(next === 'tutor' ? 'tiki' : 'explain');
   }
@@ -3148,7 +3256,7 @@ function updateComposerHint() {
       : m === 'tiki'
         ? '선생님 질문에 답해 보세요 · 막히면 "힌트"'
         : '교재에서 모르는 부분을 물어보세요';
-  } else if (prefs.teachMode === 'tutor') {
+  } else if (prefs.teachMode === 'tutor' && lesson?.history?.length) {
     $('#msg').placeholder = '답하거나 질문해 보세요 · 막히면 "힌트"';
   } else {
     $('#msg').placeholder = '궁금한 개념이나 문제를 적어 보세요';
@@ -3198,7 +3306,7 @@ async function askWorkbook(q) {
     flush(); save();
   } catch (err) {
     if (err.name !== 'AbortError' && my === gen) {
-      status('⚠️ ' + String(err.message || err).slice(0, 260), true);
+      status(String(err.message || err).slice(0, 260), true);
       const b = h('button', 'retry', '다시 시도');
       b.onclick = () => rewind(i, [{ text: userText }]);
       tutorBox().querySelector('.status')?.append(b);

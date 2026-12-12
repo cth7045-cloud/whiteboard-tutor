@@ -28,6 +28,8 @@
       .replace(/\\(sin|cos|tan|ln|log|exp)\b/g, '$1').replace(/\\left|\\right/g, '');
     t = t.replace(/\*\*/g, '^').replace(/\^\{([^{}]+)\}|\^(\d+|n|x)/g, (m, a1, a2) => toSup(a1 ?? a2) ?? m);
     t = t.replace(/(\d)\s*\*\s*(?=[a-z(])/gi, '$1').replace(/\s*\*\s*/g, '·');
+    const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', n: 'ₙ', i: 'ᵢ', k: 'ₖ', '+': '₊', '-': '₋' };
+    t = t.replace(/_\{([0-9nik+\-]+)\}|_([0-9]+|[nik])/g, (m, a, b) => [...(a ?? b)].map(ch => SUB[ch] ?? ch).join(''));
     return t;
   }
 
@@ -625,7 +627,8 @@
     if (!item.querySelector('.katex-display, svg, table, img')) {
       item.style.fontSize = '';
       const avail = item.clientWidth, need = item.scrollWidth;
-      if (avail > 0 && need > avail + 1) item.style.fontSize = (Math.max(0.72, avail / need) * 100).toFixed(1) + '%';
+      // %는 부모 글씨 기준이라 칠판 글씨(최대 30px)가 11px까지 작아지던 문제 → 지금 글씨 크기에 곱한다
+      if (avail > 0 && need > avail + 1) item.style.fontSize = (parseFloat(getComputedStyle(item).fontSize) * Math.max(0.72, avail / need)).toFixed(1) + 'px';
     }
   }
 
