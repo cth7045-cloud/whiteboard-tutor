@@ -681,6 +681,7 @@
   body { font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Malgun Gothic", sans-serif;
          font-size: 15px; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; font-feature-settings: "ss05"; }
   ::selection { background: #1f2b4d26; }
+  :root[data-theme=dark] ::selection { background: #aab8e055; }
   * { scrollbar-width: thin; scrollbar-color: #16181d26 transparent; }
   :root[data-theme=dark] * { scrollbar-color: #ffffff26 transparent; }
 
@@ -1949,7 +1950,14 @@ const shown = parts => parts.some(p => p.inlineData || (p.text && p.text !== CON
 const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
 const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
 // 화면에 보여 줄 때는 카드 id와 그래프·표 원본 설정은 빼고 이름만
-const askShown = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표)[^{\n]*?) \{.*$/gm, '$1');
+const askShownRaw = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표)[^{\n]*?) \{.*$/gm, '$1');
+// 교재(PDF) 원본 글층은 분수·시그마가 흩어진 글자로 나올 때가 있어요. 그런 줄은 보여 줄 때만 빼요(AI에게는 글과 그림을 그대로 보내요).
+const brokenLine = l => { const w = l.trim().split(/\s+/).filter(Boolean);
+  if (w.length && !/[가-힣]/.test(l) && w.every(x => x.length <= 3)) return true; if (w.length < 4) return false;
+  const bits = w.filter(x => x.length <= 2 && !/[가-힣]/.test(x)).length; return bits / w.length >= 0.55; };
+const askShown = (t, label = '') => { const s = askShownRaw(t); if (!/^교재/.test(label)) return s;
+  const keep = s.split('\n').filter(l => !brokenLine(l)).join('\n').trim();
+  return keep || '수식 부분 (그림으로 함께 보냈어요)'; };
 let askCtx = null, askSel = null, askPopAt = 0;   // 입력창에 붙은 고른 부분 · 떠 있는 '질문하기' 단추가 가리키는 고른 글
 const askText = (label, snippet, q) => `【고른 부분 · ${label}】\n${snippet}\n【질문】\n${q}`;
 const textParts = parts => parts.filter(p => p.text && p.text !== CONTINUE).map(p => p.text).join('\n');
@@ -2040,7 +2048,7 @@ function userMsg(parts, i) {
       let text = p.text;
       if (sel) {
         qBox = h('div', 'q-sel');
-        const sn = h('p', '', askShown(sel.snippet));
+        const sn = h('p', '', askShown(sel.snippet, sel.label));
         sn.dataset.raw = sn.textContent;
         renderChatMath(sn);
         qBox.append(h('span', 'q-lbl', `${sel.label}에서 고른 부분`), sn);
@@ -3951,7 +3959,7 @@ function setAskCtx(ctx) {
   const body = h('div', 'aq-body'), lbl = h('div', 'aq-lbl');
   lbl.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg>';
   lbl.append(`${ctx.label}에서 고른 부분`);
-  const txt = h('div', 'aq-txt', askShown(ctx.text).replace(/\n+/g, '  ')); txt.dataset.raw = txt.textContent;
+  const txt = h('div', 'aq-txt', askShown(ctx.text, ctx.label).replace(/\n+/g, '  ')); txt.dataset.raw = txt.textContent;
   renderChatMath(txt);
   body.append(lbl, txt);
   q.append(body);
