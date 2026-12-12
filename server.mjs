@@ -210,8 +210,8 @@ const STYLE_PROMPTS = {
   both: {
     lecture: `\n\nSOLUTION STYLE: 정석 + 실전 (the student chose this in settings).
 - First teach the complete standard solution as usual, through the boxed final answer.
-- Then, in this same turn, add the 실전 part: one or more ideas (each about 3-6 board items, each item after its own short speak), each with its "⚡ 실전 풀이 n: 이름" label, the cue, 적용 조건, the fast computation, and "정석 답과 같음 ✓". Do not hold back: if there are several good ideas, show them, strongest first.
-- Plan the ideas before the roadmap and give each its own roadmap step (e.g. "④ 실전 풀이 1: 1/6 공식", "⑤ 실전 풀이 2: 판별식"), and let the ★ 한 줄 정리 say both the principle and when each idea works.
+- Then, in this same turn, add the 실전 part. Default to TWO different ideas ("⚡ 실전 풀이 1" and "⚡ 실전 풀이 2", e.g. a known formula and then a different view of the same problem); add a third if it is genuinely good; drop to one only if no second valid idea exists. Ideas (each about 3-6 board items, each item after its own short speak), each with its "⚡ 실전 풀이 n: 이름" label, the cue, 적용 조건, the fast computation, and "정석 답과 같음 ✓". Do not hold back: if there are several good ideas, show them, strongest first.
+- Plan the ideas BEFORE writing the roadmap, and name them in one roadmap step (e.g. "③ 실전 2가지: 1/6 공식 · 판별식"), keeping the roadmap at 2-4 steps; then really show every idea you named. Let the ★ 한 줄 정리 say both the principle and when each idea works.
 - For a pure concept explanation with no problem to solve, add the exam-style takeaway (어떤 문제에서 이걸 바로 쓰는지) only if there is a genuine one.` + SHORTCUT_GUARD,
     tutor: `\n\nSOLUTION STYLE: 정석 + 실전 (the student chose this in settings).
 - Guide the standard solution step by step as usual.
@@ -221,7 +221,7 @@ const STYLE_PROMPTS = {
     lecture: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings: teach the way a top exam lecturer solves it in the exam room).
 - Order on the board: the setup the shortcut needs (e.g. the tangent line, the roots), then the label "⚡ 실전 풀이", the cue (what in the problem tells you which shortcut to use: "이 모양 보이면 → 이 스킬"), 적용 조건 with each letter's value, then the fast computation one line at a time through the boxed final answer. Conditions come BEFORE the formula is used, never after.
 - Right after the boxed answer, a short "정석 검산" (1-3 lines that really compute it another way, e.g. the integral evaluated or a substitution) ending with "정석 답과 같음 ✓", so the student can trust the shortcut. Required, never skipped.
-- Then add the other good ideas after the check as "⚡ 실전 풀이 2", "⚡ 실전 풀이 3" (each with cue, 적용 조건, computation, "정석 답과 같음 ✓"). Be bold and creative here, and give each idea its own roadmap step.
+- Then, by default, add a SECOND different idea after the check as "⚡ 실전 풀이 2" (and a third "⚡ 실전 풀이 3" if genuinely good; skip only if no second valid idea exists) (each with cue, 적용 조건, computation, "정석 답과 같음 ✓"). Be bold and creative here. Plan the ideas before the roadmap and name them in it (e.g. "③ 실전 2가지: 1/6 공식 · 판별식"), keeping it at 2-4 steps.
 - Keep one line on why each idea works. The ★ 한 줄 정리 says when to reach for it.
 - If no genuine shortcut exists for this problem, say so in one sentence and solve it the standard way, efficiently.` + SHORTCUT_GUARD,
     tutor: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings).
