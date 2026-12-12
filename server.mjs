@@ -196,33 +196,36 @@ function withoutReview(s) {
 function solveStyle(s) { return s === 'both' || s === 'fast' ? s : 'standard'; }
 const STYLE_NAME = { standard: '정석', both: '정석+실전', fast: '실전' };
 const SHORTCUT_GUARD = `
-EXAM SHORTCUTS (실전개념 · 시험장 스킬) - accuracy rules, they override everything about shortcuts:
-- A shortcut is a well-known, provable fast method that Korean exam lecturers teach for this kind of problem, for example: 이차함수와 직선(또는 두 이차함수) 사이 넓이 = |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 = |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계로 식을 세우지 않고 바로 쓰기, 기함수·대칭 구간 적분, 도표적분(부분적분 반복), 테일러 전개로 극한 한 번에, 특수한 값 대입, 그래프 개형으로 근의 개수 세기, 물리의 에너지 보존·단위(차원) 확인, 화학의 양적 관계 비례식. Use only methods you know exactly and could prove.
-- First solve the problem the standard way in your own reasoning. Use a shortcut only if (1) its conditions really hold in THIS problem and (2) it gives exactly the same answer as your standard solution. If the answers differ or you are unsure of the exact formula or its conditions, drop the shortcut.
-- Never invent a formula or a name. Never force a shortcut: if no genuine one exists, say it in one short sentence (e.g. "이 문제는 정석 풀이가 제일 빨라요") and move on.
-- Always state 적용 조건: when the shortcut works and when it does NOT (e.g. "최고차항 계수 a, 두 교점 α, β일 때만 / 교점이 아니면 못 씀"), and one line on why it works, so it is never a black-box formula.
-- Before plugging in, name every letter of the formula with its value in THIS problem (e.g. "a = 1, α = 1 (접점), β = −2 (다시 만나는 점)"). Label roots correctly: a squared factor (x−p)² means the line touches the curve at p (접점, 중근); a single factor means it crosses there (교점). Double-check these labels against the factorization before writing them.
-- On the board: a short section label "⚡ 실전 풀이" (plain chalk, no box), the 적용 조건 in blue chalk (tone "cond"), the fast computation one line at a time, and a line confirming it matches the standard answer (e.g. "정석 답과 같음 ✓"). This check line is required whenever a shortcut is used; never skip it. The box rules do not change: the final answer is boxed once, the ★ 정리 card once.`;
+EXAM SHORTCUTS (실전개념 · 시험장 스킬 · 발상) - the student wants you to hold nothing back here, but every idea must be correct:
+- Be generous and creative. Show the best exam-room ideas a top lecturer would show, and when a problem has more than one good idea, show several (label them "⚡ 실전 풀이 1", "⚡ 실전 풀이 2", ...; usually 1-3, the strongest first). Two kinds count:
+  (a) well-known provable formulas and techniques, for example: 이차함수와 직선(또는 두 이차함수) 사이 넓이 = |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 = |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분(부분적분 반복), 테일러 전개로 극한 한 번에, 그래프 개형으로 근의 개수 세기, 물리의 에너지 보존·단위(차원) 확인, 화학의 양적 관계 비례식;
+  (b) original insights that are not textbook formulas: see it in one picture (넓이·길이·기울기를 그림으로 바로 읽기), symmetry or translation (그래프를 옮겨 계산을 줄이기), ratios and similar figures, plugging in special values or extreme cases (특수값·극단값 대입), working backward from the answer choices or from the goal (역발상), counting the complement (여사건), replacing a messy expression with a substitution, reading the problem as a known shape. Give each original idea a short honest name in Korean (e.g. "그림으로 한 번에", "대칭 이동 발상", "특수값 대입"); never pretend it is a famous named theorem.
+- Accuracy stays strict. First solve the problem the standard way in your own reasoning. Keep an idea only if (1) every condition it needs really holds in THIS problem and (2) it gives exactly the same answer as your standard solution. Drop any idea whose answer differs or whose exact formula or conditions you are unsure of. Never invent a formula or attach a false name. A special-value or answer-choice trick is allowed only where it is logically valid for this problem (e.g. the answer is a constant, or the choices can be told apart); say that limit in 적용 조건.
+- Only if no genuine fast idea exists at all, say so in one short sentence (e.g. "이 문제는 정석 풀이가 제일 빨라요"); do not pad with weak ideas.
+- For every idea state 적용 조건: when it works and when it does NOT (e.g. "최고차항 계수 a, 두 교점 α, β일 때만 / 교점이 아니면 못 씀"), and one line on why it works, so it is never a black-box trick.
+- Before plugging into a formula, name every letter with its value in THIS problem (e.g. "a = 1, α = 1 (접점), β = −2 (다시 만나는 점)"). Label roots correctly: a squared factor (x−p)² means the line touches the curve at p (접점, 중근); a single factor means it crosses there (교점). Double-check these labels against the factorization before writing them.
+- On the board, per idea: a short section label "⚡ 실전 풀이 n: 이름" (plain chalk, no box), the cue in the problem that triggers it ("이 모양 보이면 → 이 발상"), the 적용 조건 in blue chalk (tone "cond"), the fast computation one line at a time, and a line confirming it matches the standard answer (e.g. "정석 답과 같음 ✓"). This check line is required for every idea; never skip it. The box rules do not change: the final answer is boxed once in the whole lesson, the ★ 정리 card once; the ideas' results are NOT boxed again.`;
 const STYLE_PROMPTS = {
   standard: `\n\nSOLUTION STYLE: 정석 위주. Teach the standard textbook method with full reasoning. Do not add exam shortcuts on your own. If the student explicitly asks for a 실전/빠른 풀이 or a 스킬, give one, following these rules: only a well-known provable method, state 적용 조건, check its answer equals the standard answer, never invent a formula, and if none exists say so in one sentence.`,
   both: {
     lecture: `\n\nSOLUTION STYLE: 정석 + 실전 (the student chose this in settings).
 - First teach the complete standard solution as usual, through the boxed final answer.
-- Then, in this same turn, add a short 실전 part (about 3-6 board items, each after its own short speak): "⚡ 실전 풀이 (시험장에서)" label, the cue in the problem that tells you to use the shortcut, 적용 조건, the fast computation, and "정석 답과 같음 ✓".
-- Include a roadmap step for it (e.g. "④ 실전 풀이"), and let the ★ 한 줄 정리 say both the principle and when the shortcut works.
+- Then, in this same turn, add the 실전 part: one or more ideas (each about 3-6 board items, each item after its own short speak), each with its "⚡ 실전 풀이 n: 이름" label, the cue, 적용 조건, the fast computation, and "정석 답과 같음 ✓". Do not hold back: if there are several good ideas, show them, strongest first.
+- Include a roadmap step for it (e.g. "④ 실전 풀이"), and let the ★ 한 줄 정리 say both the principle and when each idea works.
 - For a pure concept explanation with no problem to solve, add the exam-style takeaway (어떤 문제에서 이걸 바로 쓰는지) only if there is a genuine one.` + SHORTCUT_GUARD,
     tutor: `\n\nSOLUTION STYLE: 정석 + 실전 (the student chose this in settings).
 - Guide the standard solution step by step as usual.
-- After the student reaches the final answer, spend one or two short turns on the 실전 풀이: first ask whether they notice a faster way (what cue in the problem hints at it), then show the shortcut with its 적용 조건 and "정석 답과 같음 ✓".` + SHORTCUT_GUARD,
+- After the student reaches the final answer, spend one or two short turns on the 실전 풀이: first ask whether they notice a faster way (what cue in the problem hints at it), then show the shortcut with its 적용 조건 and "정석 답과 같음 ✓". If there are other good ideas (a picture, symmetry, a special value, working backward), show them too, one short turn each.` + SHORTCUT_GUARD,
   },
   fast: {
     lecture: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings: teach the way a top exam lecturer solves it in the exam room).
 - Order on the board: the setup the shortcut needs (e.g. the tangent line, the roots), then the label "⚡ 실전 풀이", the cue (what in the problem tells you which shortcut to use: "이 모양 보이면 → 이 스킬"), 적용 조건 with each letter's value, then the fast computation one line at a time through the boxed final answer. Conditions come BEFORE the formula is used, never after.
 - Right after the boxed answer, a short "정석 검산" (1-3 lines that really compute it another way, e.g. the integral evaluated or a substitution) ending with "정석 답과 같음 ✓", so the student can trust the shortcut. Required, never skipped.
-- Keep one line on why the shortcut works. The ★ 한 줄 정리 says when to reach for it.
+- If there are more good ideas, add them after the check as "⚡ 실전 풀이 2", "⚡ 실전 풀이 3" (each with cue, 적용 조건, computation, "정석 답과 같음 ✓"). Be bold and creative here.
+- Keep one line on why each idea works. The ★ 한 줄 정리 says when to reach for it.
 - If no genuine shortcut exists for this problem, say so in one sentence and solve it the standard way, efficiently.` + SHORTCUT_GUARD,
     tutor: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings).
-- Guide toward the exam-room method: ask what cue they see first, then introduce the shortcut with its 적용 조건, let them compute with it, and finish with a quick 정석 검산 together.
+- Guide toward the exam-room method: ask what cue they see first, then introduce the shortcut with its 적용 조건, let them compute with it, and finish with a quick 정석 검산 together. Afterwards, if the problem has other clever ideas (a picture, symmetry, a special value, working backward), show them generously, one short turn each.
 - If no genuine shortcut exists for this problem, say so in one sentence and guide the standard way.` + SHORTCUT_GUARD,
   },
 };
@@ -235,8 +238,8 @@ function planStylePrompt(style) {
   const s = solveStyle(style);
   if (s === 'standard') return '';
   return `\n\nEXAM SHORTCUT (the student wants ${s === 'fast' ? '실전 위주: the exam-room method first, then a short standard check' : '정석 + 실전: the standard solution, then the exam-room shortcut'}): add this section after CHECK.
-SHORTCUT: name of the well-known shortcut, the cue in the problem that tells you to use it, its exact 적용 조건 (when it works and when it does not), one line on why it works, the fast computation, and its answer.
-SHORTCUT CHECK: confirm the shortcut's answer equals SOLUTION's answer. If it does not, or you are not sure of the exact formula or conditions, or no genuine shortcut exists, write "SHORTCUT: NONE (정석이 가장 빠름)" instead. Never invent a formula.`;
+SHORTCUT: list every good exam-room idea, strongest first (1-3; well-known formulas and original insights such as a picture, symmetry, ratio, special value, working backward). For each: a short honest name, the cue in the problem, its exact 적용 조건 (when it works and when it does not), one line on why it works, the fast computation, and its answer.
+SHORTCUT CHECK: confirm each idea's answer equals SOLUTION's answer; drop any that does not or whose formula or conditions you are not sure of. If none survives, write "SHORTCUT: NONE (정석이 가장 빠름)". Never invent a formula or a false name.`;
 }
 function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard') {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
@@ -636,23 +639,23 @@ function focusPrompt(focus, hasCrop) {
 function workbookStyleRules(modeKey, style) {
   const s = solveStyle(style);
   const guard = `
-   - 실전 풀이(시험장 스킬)는 강사들이 실제로 가르치는, 증명할 수 있는 잘 알려진 방법만 씁니다(예: 이차함수와 직선 사이 넓이 |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분, 테일러 전개로 극한, 그래프로 근의 개수, 에너지 보존·단위 확인, 화학 양적 관계 비례식).
-   - 먼저 정석으로 끝까지 풀고, 스킬의 조건이 이 문제에서 정말 성립하고 스킬로 낸 답이 정석 답과 똑같을 때만 씁니다. 다르거나 공식·조건이 확실하지 않으면 스킬을 빼세요. 공식이나 이름을 지어내지 않고, 맞는 스킬이 없으면 억지로 만들지 말고 "이 문제는 정석이 가장 빨라요" 한 줄만 씁니다.
-   - 적용 조건(언제 되고 언제 안 되는지)과 왜 되는지 한 줄을 꼭 붙여, 외우기만 하는 공식이 되지 않게 합니다.
-   - solution 맨 끝에 "실전: (스킬 이름) / 조건: ... / 빠른 계산: ... / 정석 답과 같음 ✓" 줄을 붙입니다(스킬이 없으면 "실전: 정석이 가장 빠름").`;
+   - 실전 풀이는 아끼지 말고 마음껏 보여 줍니다. 좋은 발상이 여러 개면 여러 개(보통 1~3개, 가장 강한 것부터) 씁니다. 두 종류 모두 좋습니다: (가) 강사들이 실제로 가르치는 증명 가능한 공식·기법(예: 이차함수와 직선 사이 넓이 |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분, 테일러 전개로 극한, 그래프로 근의 개수, 에너지 보존·단위 확인, 화학 양적 관계 비례식), (나) 교과서에 없는 독창적인 발상(그림으로 한 번에 읽기, 대칭·평행 이동, 비율·닮음, 특수값·극단값 대입, 선택지나 목표에서 거꾸로 보기, 여사건, 치환). 독창적인 발상에는 "그림으로 한 번에", "대칭 이동 발상"처럼 솔직한 짧은 이름을 붙이고, 유명한 정리인 척하지 않습니다.
+   - 정확도는 그대로 엄격하게: 먼저 정석으로 끝까지 풀고, 발상마다 조건이 이 문제에서 정말 성립하고 그 답이 정석 답과 똑같을 때만 씁니다. 다르거나 공식·조건이 확실하지 않으면 빼세요. 공식이나 이름을 지어내지 않습니다. 특수값·선택지 대입은 이 문제에서 논리적으로 맞을 때만 쓰고 그 한계를 조건에 적습니다. 정말 쓸 만한 발상이 하나도 없을 때만 "이 문제는 정석이 가장 빨라요" 한 줄만 씁니다.
+   - 발상마다 적용 조건(언제 되고 언제 안 되는지)과 왜 되는지 한 줄을 꼭 붙여, 외우기만 하는 요령이 되지 않게 합니다.
+   - solution 맨 끝에 발상마다 "실전 n: (이름) / 조건: ... / 빠른 계산: ... / 정석 답과 같음 ✓" 줄을 붙입니다(하나도 없으면 "실전: 정석이 가장 빠름").`;
   if (s === 'standard') return `
 8. 풀이 스타일: 정석 위주. 교과서 정석 풀이로 설명하고 실전 스킬은 덧붙이지 않습니다. 학생이 실전 풀이·빠른 풀이·스킬을 직접 물으면, 잘 알려진 증명 가능한 방법만, 적용 조건과 함께, 정석 답과 맞춰 본 뒤 알려 줍니다(없으면 없다고 한 줄).`;
   const how = modeKey === 'tiki'
     ? (s === 'both'
-      ? '정석대로 한 단계씩 주고받다가, 마지막 답까지 끝난 뒤(tiki_done true인 턴)에 steps 끝에 "⚡" 줄 1~3개로 실전 풀이(조건 포함)를 보여 줍니다.'
+      ? '정석대로 한 단계씩 주고받다가, 마지막 답까지 끝난 뒤(tiki_done true인 턴)에 steps 끝에 "⚡" 줄로 실전 풀이(조건 포함)를 보여 줍니다. 좋은 발상이 여러 개면 여러 개.'
       : '첫 턴부터 "이 모양이면 어떤 스킬?"처럼 실전 풀이 쪽으로 이끌고, 스킬의 적용 조건을 짚은 뒤 학생이 스킬로 계산하게 하고, 끝날 때 정석 검산 한 줄을 함께 적습니다.')
     : modeKey === 'review'
       ? (s === 'both'
-        ? '첨삭과 올바른 풀이 뒤에 steps 끝에 label "⚡" 줄 1~3개로 시험장에서 더 빨리 푸는 법(조건 포함, "정석 답과 같음 ✓")을 덧붙입니다.'
+        ? '첨삭과 올바른 풀이 뒤에 steps 끝에 label "⚡" 줄로 시험장에서 더 빨리 푸는 법(조건 포함, "정석 답과 같음 ✓")을 덧붙입니다. 좋은 발상이 여러 개면 여러 개.'
         : '학생 풀이를 첨삭한 뒤, 시험장에서 쓰는 빠른 풀이를 label "⚡" 줄로 먼저 보여 주고 정석 검산 한 줄을 붙입니다.')
       : (s === 'both'
-        ? 'steps는 먼저 정석 풀이를 끝까지 적고, 그 뒤에 label "⚡" 줄 2~4개로 실전 풀이를 덧붙입니다: 스킬 이름과 문제 속 신호, 적용 조건(color "blue"), 빠른 계산, "정석 답과 같음 ✓". 말(spoken_narration)에도 "시험장에서는 이렇게 빨리 풀어요"를 한두 문장 넣습니다.'
-        : 'steps는 시험장 풀이부터: 첫 줄에 문제 속 신호와 쓸 스킬(label "⚡"), 다음 줄에 적용 조건(color "blue"), 그다음 빠른 계산으로 답까지, 마지막 1~2줄은 정석 검산(label "검산"). 말(spoken_narration)도 실전 강사처럼 "이 모양 보이면 바로 ~" 흐름으로.');
+        ? 'steps는 먼저 정석 풀이를 끝까지 적고, 그 뒤에 label "⚡" 줄로 실전 풀이를 덧붙입니다(발상마다 2~4줄, 여러 개 가능): 발상 이름과 문제 속 신호, 적용 조건(color "blue"), 빠른 계산, "정석 답과 같음 ✓". 말(spoken_narration)에도 "시험장에서는 이렇게 빨리 풀어요"를 한두 문장 넣습니다.'
+        : 'steps는 시험장 풀이부터: 첫 줄에 문제 속 신호와 쓸 스킬(label "⚡"), 다음 줄에 적용 조건(color "blue"), 그다음 빠른 계산으로 답까지, 그다음 정석 검산 1~2줄(label "검산"), 다른 좋은 발상이 더 있으면 그 뒤에 "⚡" 줄로 더. 말(spoken_narration)도 실전 강사처럼 "이 모양 보이면 바로 ~" 흐름으로.');
   return `
 8. 풀이 스타일: ${s === 'both' ? '정석 + 실전' : '실전 위주'} (학생이 설정에서 고름). ${how}${guard}`;
 }
