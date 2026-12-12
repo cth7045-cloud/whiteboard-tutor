@@ -546,6 +546,7 @@
         s = Math.max(0.55, s * (avail / tb.scrollWidth) * 0.97);   // 테두리처럼 안 줄어드는 부분이 있어 몇 번 나눠 맞춘다
         tb.style.fontSize = (s * 100).toFixed(1) + '%';
       }
+      if (window.TUTOR_DEV) item.title = `tbl ${tb.scrollWidth}/${avail} s${s.toFixed(2)} item${item.clientWidth}/${item.scrollWidth}`;
       return;
     }
     // 글자 카드 안의 짧은 수식이 넘칠 때: 카드 글씨를 살짝 줄인다
