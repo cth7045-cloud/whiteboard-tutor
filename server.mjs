@@ -207,6 +207,7 @@ export async function* commands(sse, info = {}) {
       if (!line.startsWith('data:')) continue;
       const ev = JSON.parse(line.slice(5));
       if (ev.error) info.error = ev.error.message;
+      if (ev.usageMetadata) info.usage = ev.usageMetadata;   // 마지막 조각의 값이 그 호출의 최종 토큰 수
       const cand = ev.candidates?.[0];
       if (cand?.finishReason) info.finishReason = cand.finishReason;
       for (const p of cand?.content?.parts ?? []) {
@@ -304,7 +305,7 @@ let usageDay = kstDay();
 const usageStats = new Map();  // model → { today, rpm: number[], hits429, lastAt }
 function ensureUsageDay() {
   const d = kstDay();
-  if (d !== usageDay) { usageDay = d; usageStats.clear(); }
+  if (d !== usageDay) { usageDay = d; usageStats.clear(); tokenStats.clear(); }
 }
 function recordUsage(model, status) {
   if (!model) return;
@@ -315,6 +316,19 @@ function recordUsage(model, status) {
   st.rpm = st.rpm.filter(t => now - t < 60_000);
   if (status >= 200 && status < 300) { st.today++; st.rpm.push(now); st.lastAt = now; }
   else if (status === 429) { st.hits429++; st.lastAt = now; }
+}
+// 토큰 사용량: 응답의 usageMetadata를 읽어 서버 로그에 남기고 오늘 합계를 모은다.
+// 캐시(cachedContentTokenCount)는 앞부분이 지난 호출과 똑같아서 할인된 입력 토큰 수 (유료 요금제에서만 돈이 줄어든다)
+const tokenStats = new Map();  // model → { calls, input, cached, output, thoughts }
+function logUsage(tag, model, u) {
+  if (!u) return;
+  ensureUsageDay();
+  const inp = u.promptTokenCount || 0, cached = u.cachedContentTokenCount || 0;
+  const out = u.candidatesTokenCount || 0, th = u.thoughtsTokenCount || 0;
+  let t = tokenStats.get(model);
+  if (!t) { t = { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0 }; tokenStats.set(model, t); }
+  t.calls++; t.input += inp; t.cached += cached; t.output += out; t.thoughts += th;
+  console.log(`토큰(${tag}, ${model || '-'}): 입력 ${inp} (캐시 ${cached}, ${inp ? Math.round(cached / inp * 100) : 0}%), 출력 ${out}, 생각 ${th}`);
 }
 function getUsageSnapshot() {
   ensureUsageDay();
@@ -343,6 +357,7 @@ function getUsageSnapshot() {
         available: remainingSec === 0,
       };
     }),
+    tokens: Object.fromEntries(tokenStats),
   };
 }
 
@@ -1041,7 +1056,8 @@ http.createServer(async (req, res) => {
           res.write(JSON.stringify(c) + '\n');
           if (!n++) first = sec();
         }
-        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}${attempt ? ', 재시도' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 종료 ${info.finishReason ?? '-'}`);
+        console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, 생각 ${level}${attempt ? ', 재시도' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개, 종료 ${info.finishReason ?? '-'}`);
+        logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
         if (n || attempt >= 1 || ac.signal.aborted) break;
         const again = await callGemini({ system, contents, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
         if (!again?.ok) break;
@@ -1065,6 +1081,7 @@ http.createServer(async (req, res) => {
       const info = {};
       for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
       console.log(`풀이 계획 완료: ${sec()}초, ${info.raw.length}자`);
+      logUsage('계획', r.model, info.usage);
       writeFile(new URL('./last-plan.txt', import.meta.url), info.raw).catch(() => {});
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end(info.raw);
@@ -1158,6 +1175,7 @@ http.createServer(async (req, res) => {
       const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal });
       if (!r.ok) return failFrom(res, r, model || '');
       const jsonRes = await r.json();
+      logUsage('교재', r.model, jsonRes.usageMetadata);
       const rawText = (jsonRes.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('');
       let parsed;
       try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {
