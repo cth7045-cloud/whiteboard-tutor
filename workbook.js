@@ -3487,7 +3487,12 @@
         body: JSON.stringify(payload),
         signal: extra.signal,                       // 학생이 멈추면 요청도 끊는다
       });
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        const t = await res.text();
+        // 서버가 다시 켜지는 동안엔 Render가 502/503 HTML 쪽을 돌려준다: 학생에게 HTML을 그대로 보여 주지 않는다
+        if (res.status >= 500 && /<html|<!doctype/i.test(t)) throw new Error("서버가 잠깐 다시 켜지는 중이에요. 10초쯤 뒤에 '다시 시도'를 눌러 주세요.");
+        throw new Error(t.slice(0, 300));
+      }
       const data = await res.json();
       if (extra.turn != null) data.turn = extra.turn; // 몇 번째 질문의 필기인지 (다시 설명·수정 때 이 뒤 필기를 지운다)
       data.question = q;                              // 다음 질문 때 "앞서 나눈 질문"으로 같이 보낸다
