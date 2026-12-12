@@ -294,6 +294,11 @@
                   border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px #1f2a4429; }
   #inkBarColors[hidden] { display: none; }
   #inkBarColors .pdot { width: 34px; height: 34px; }
+  .ib-sizes { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 4px; padding-top: 6px; margin-top: 2px; border-top: 1px solid var(--line); }
+  .ib-size { flex: 1; height: 30px; display: grid; place-items: center; border-radius: 8px; background: none; border: 1px solid transparent; }
+  .ib-size span { display: block; border-radius: 50%; background: currentColor; opacity: .75; }
+  .ib-size.on { border-color: var(--accent); }
+  .ib-size:hover { background: var(--bubble); }
   body.wb-on #inkBar .board-only { display: none; }
   @media (max-width: 640px) { #inkBar { right: 6px; top: 6px; } #inkBar .ib { width: 38px; height: 38px; } }
 
@@ -3197,6 +3202,22 @@ function renderPenColors() {
     };
     return b;
   }));
+  // 칠판 옆 도구줄에서도 굵기를 바로 고르게: 가늘게 · 보통 · 굵게 (자세한 조절은 + 메뉴의 굵기 막대)
+  const bar = $('#inkBarColors');
+  if (bar) {
+    const tool = activeTool || 'fountain', spec = getToolSpec(tool), pr = spec.presets || {};
+    const cur = Number(getActiveInkEngine()?.getWidth?.(tool) ?? prefs.penWidths?.[tool] ?? spec.def);
+    const row = h('div', 'ib-sizes');
+    for (const [k, label, px] of [['s', '가늘게', 4], ['m', '보통', 8], ['l', '굵게', 13]]) {
+      if (pr[k] == null) continue;
+      const b = h('button', 'ib-size' + (Math.abs(cur - pr[k]) < spec.step * 2 ? ' on' : ''));
+      b.type = 'button'; b.title = label; b.setAttribute('aria-label', '굵기 ' + label);
+      const d = h('span'); d.style.width = d.style.height = px + 'px'; b.append(d);
+      b.onclick = () => { applyPenWidth(pr[k], true); renderPenColors(); bar.hidden = true; };
+      row.append(b);
+    }
+    if (row.children.length) bar.append(row);
+  }
 }
 function getToolSpec(tool = activeTool) {
   const specs = window.StudyInk?.TOOL_WIDTH_SPEC;
