@@ -539,13 +539,16 @@
     // 증감표가 칸이 많아 넘치면 표 글씨를 줄인다 (그래도 넘치면 옆으로 밀어 보기)
     const tb = item.querySelector(':scope > table.bk-table');
     if (tb) {
-      tb.style.fontSize = '';
+      tb.style.fontSize = ''; tb.classList.remove('bk-tight');
       const avail = contentWidth(item);
       let s = 0.92;
-      for (let i = 0; i < 5 && avail > 0 && tb.scrollWidth > avail + 1 && s > 0.55; i++) {
-        s = Math.max(0.55, s * (avail / tb.scrollWidth) * 0.97);   // 테두리처럼 안 줄어드는 부분이 있어 몇 번 나눠 맞춘다
+      const shrink = floor => { for (let i = 0; i < 5 && avail > 0 && tb.scrollWidth > avail + 1 && s > floor; i++) {
+        s = Math.max(floor, s * (avail / tb.scrollWidth) * 0.97);   // 테두리처럼 안 줄어드는 부분이 있어 몇 번 나눠 맞춘다
         tb.style.fontSize = (s * 100).toFixed(1) + '%';
-      }
+      } };
+      shrink(0.7);
+      // 칸이 아주 많으면 글씨를 더 줄이기 전에 칸 여백부터 좁힌다 (선생님도 칸을 촘촘히 긋는다)
+      if (avail > 0 && tb.scrollWidth > avail + 1) { tb.classList.add('bk-tight'); s = 0.92; tb.style.fontSize = ''; shrink(0.6); }
       if (window.TUTOR_DEV) item.title = `tbl ${tb.scrollWidth}/${avail} s${s.toFixed(2)} item${item.clientWidth}/${item.scrollWidth}`;
       return;
     }
