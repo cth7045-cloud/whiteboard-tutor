@@ -1250,7 +1250,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache', 'service-worker-allowed': '/' });
       return res.end(await readFile(new URL('./sw.js', import.meta.url)));
     }
-    if (req.method === 'GET' && /^\/icons\/icon-(?:192|512|maskable-512)\.png$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/icons\/tutor-(?:32|64|180|192|512|maskable-512)\.png$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' });
       return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
     }
