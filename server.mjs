@@ -939,20 +939,39 @@ function pointList(v) {
   }).filter(o => o.step || o.part || o.box);
   return out.length ? out : undefined;
 }
+// 점 번호표에서 묻는 문제의 포물선 꼭짓점 찾기: 그 문제에 딸린 그림에 골(또는 꼭대기)이 딱 하나뿐이면 그 점이다. 아니면 0
+function figVertex(desc, target) {
+  const figs = String(desc || '').split(' / ').map(d => {
+    const at = /\[(\d+), (\d+), (\d+), (\d+)\]/.exec(d), tips = [...d.matchAll(/(?<!\d)(\d{1,2})=(?:골|꼭대기)(?=\s|$)/g)].map(m => Number(m[1]));
+    return at && { box: at.slice(1).map(Number), tips };
+  }).filter(Boolean);
+  const mine = target ? figs.filter(({ box: [y0, x0, y1, x1] }) => y0 < target.y + target.h + 60 && y1 > target.y + 20 && x0 < target.x + target.w + 60 && x1 > target.x - 60) : figs;
+  return mine.length === 1 && mine[0].tips.length === 1 ? mine[0].tips[0] : 0;
+}
 // 작은 모델은 그림의 점을 "4번 꼭짓점"이라고 말만 하고 표시를 안 적을 때가 있다: 그 말을 하는 동안 그 점에 동그라미를 친다.
-// 포물선에서 꼭짓점과 대칭축을 말하면서 선은 안 그었으면 그 꼭짓점을 지나는 세로선도 긋는다. 모델이 스스로 그린 것이 있으면 그대로 둔다
-function drawWhatIsSaid(out) {
+// 포물선에서 꼭짓점과 대칭축을 말하면서 선은 안 그었으면 그 꼭짓점을 지나는 세로선도 긋는다. 모델이 스스로 그린 것이 있으면 그대로 둔다.
+// 번호조차 안 말했으면(그림을 아예 잊은 답) 화면이 찾은 포물선의 골·꼭대기를 꼭짓점으로 보고, 말한 좌표도 그 점 옆에 적는다
+function drawWhatIsSaid(out, fig) {
   const all = out.beats.flatMap(b => b.do), noteOnly = all.every(m => m.note != null), lined = all.some(m => m.line != null || m.axis != null || m.vline != null);
   const parabola = /포물선|이차함수/.test(`${out.solution || ''} ${out.beats.map(b => b.say).join(' ')}`);
-  let last = 0, vertex = null, axis = lined || !parabola;
+  const found = noteOnly && parabola ? figVertex(fig?.desc, clampBox(out.target_box, 40, 40)) : 0;
+  let last = 0, vertex = null, axis = lined || !parabola, told = null;
   for (const b of out.beats) {
-    const n = Number(([...b.say.matchAll(DOT_NO)][0] ?? [...b.say.matchAll(DOT_AFTER)][0])?.[1]) || 0, near = b.do.map(m => m.ring ?? m.pt ?? m.near).find(v => typeof v === 'string' || typeof v === 'number');
-    if (/꼭짓점/.test(b.say) && (n || near != null)) vertex = n || near;
+    const named = Number(([...b.say.matchAll(DOT_NO)][0] ?? [...b.say.matchAll(DOT_AFTER)][0])?.[1]) || 0, tip = /꼭짓점/.test(b.say), n = named || (tip ? found : 0);
+    const near = b.do.map(m => m.ring ?? m.pt ?? m.near).find(v => typeof v === 'string' || typeof v === 'number');
+    if (tip && (n || near != null)) vertex = n || near;
+    const at = tip && n && n === found && !told ? /꼭짓점[^()]{0,24}(\([^()]{0,14}\d[^()]{0,6},[^()]{0,14}\d[^()]{0,6}\))/.exec(b.say)?.[1] : null;
+    if (at) { b.do = [{ pt: n, label: at }, ...b.do].slice(0, 6); told = { b, x: at.slice(1).split(',')[0].trim() }; }
     if (n && n !== last && noteOnly) { b.do = [{ ring: n }, ...b.do].slice(0, 6); last = n; }
-    if (!axis && vertex != null && /대칭축|축의 방정식|세로\s*(?:직)?선|수직선/.test(b.say)) { b.do.push({ axis: vertex }); axis = true; }
+    if (!axis && vertex != null && /대칭축|축의 방정식|세로\s*(?:직)?선|수직선/.test(b.say)) {
+      const eq = /(?<![a-z])x\s*=\s*(-?(?:\d+(?:\.\d+)?|\\d?frac\{\d+\}\{\d+\}))/.exec(b.say)?.[1];
+      b.do.push({ axis: vertex, ...(eq ? { label: `x=${eq}` } : {}) }); axis = true;
+    }
   }
+  // 학생이 축을 그려 달라고 했는데 말에서도 빠졌으면, 꼭짓점의 좌표를 말할 때 함께 긋는다
+  if (!axis && told && /대칭축|(?<![xyXY]\s?)축/.test(String(fig?.ask || ''))) told.b.do.push({ axis: vertex, label: `x=${told.x}` });
 }
-async function sanitizeWorkbookResult(raw, mode, hasFig = false) {
+async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 점 번호표, ask 학생의 말 } (그림이 있는 쪽만)
   const out = { ...(raw || {}) };
   // beats: 말 한 토막마다 그 말에 맞춰 긋고 적을 것. 목소리는 say를 이어 붙인 것
   out.beats = (Array.isArray(out.beats) ? out.beats : []).slice(0, 16).map((b, i) => {
@@ -970,9 +989,9 @@ async function sanitizeWorkbookResult(raw, mode, hasFig = false) {
   }).filter(b => b && (b.say || b.do.length || b.steps.length));
   out.fig_points = out.fig_points && typeof out.fig_points === 'object' && !Array.isArray(out.fig_points)
     ? Object.fromEntries(Object.entries(out.fig_points).slice(0, 26).filter(([, v]) => Number.isInteger(Number(v))).map(([k, v]) => [String(k).slice(0, 6), Number(v)])) : {};
-  const dotted = hasFig || Object.keys(out.fig_points).length > 0;
+  const dotted = Boolean(fig) || Object.keys(out.fig_points).length > 0;
   if (dotted) {   // 점 번호를 붙여 보낸 쪽: 번호를 소리 내 말하지 않게
-    drawWhatIsSaid(out);
+    drawWhatIsSaid(out, fig);
     for (const b of out.beats) { b.say = hushDots(b.say, out.fig_points); for (const m of b.do) if (typeof m.note === 'string') m.note = hushDots(m.note, out.fig_points); }
     for (const st of Array.isArray(out.steps) ? out.steps : []) if (st && typeof st.text === 'string') st.text = hushDots(st.text, out.fig_points);
     for (const k of ['chat_reply', 'spoken_narration', 'next_prompt']) out[k] = hushDots(out[k], out.fig_points);
@@ -1422,10 +1441,18 @@ if (process.argv.includes('--selftest')) {
   ];
   const openerOk = openerCases.every(([a, b]) => stripOpener(a) === b);
   if (!openerOk) console.log('opener fail', openerCases.map(([a]) => stripOpener(a)));
-  const said = async (beats, fig_points = {}) => (await sanitizeWorkbookResult({ solution: '이차함수', fig_points, beats }, 'explain', true)).beats;
+  const said = async (beats, fig_points = {}, desc = '', ask = '', at = [170, 70, 230, 380]) => (await sanitizeWorkbookResult({ solution: '이차함수', fig_points, beats, target_box: at }, 'explain', { desc, ask })).beats;
   const s1 = await said([{ say: '여기 4번 꼭짓점을 기준으로 좌우가 포개지니까,' }, { say: '이 세로 직선이 대칭축이 돼요.' }]);
   const s2 = await said([{ say: '꼭짓점은 여기예요.', do: [{ ring: 'V' }] }, { say: '대칭축은 이 선이에요.', do: [{ line: 'VH', ext: true }] }], { V: 4 });
   const s3 = await said([{ say: '점 P를 대칭축에 대해 옮겨요.', do: [{ ring: 'P' }] }], { P: 2 });
+  // 그림을 아예 잊은 답: 점 번호표의 골이 꼭짓점. 다른 문제의 그림이거나 골이 둘이면 손대지 않는다
+  const para = '그림(위치 [247, 104, 523, 343]): 1=선 끝 2=만나는 점 3=선 끝 4=골 5=선 끝 / 그림(위치 [700, 100, 900, 340]): 6=골 7=꼭대기';
+  const forgot = [{ say: '이차함수의 꼭짓점과 최솟값을 구하려면 표준형으로 고쳐요.' }, { say: '그래프의 꼭짓점은 $(2, 3)$이고, 아래로 볼록해요.' }];
+  const s4 = await said(forgot, {}, para, '꼭짓점이랑 대칭축도 표시해 주세요'), s5 = await said(forgot, {}, para, 'x축과 만나는 점은?');
+  const s6 = await said(forgot, {}, para, '', [650, 70, 690, 380]), s7 = await said([{ say: '꼭짓점은 $(p, q)$로 읽어요.' }, { say: '대칭축은 $x=2$예요.' }], {}, para);
+  const forgotOk = s4[0].do[0].ring === 4 && s4[1].do[0].pt === 4 && s4[1].do[0].label === '(2, 3)' && s4[1].do[1].axis === 4 && s4[1].do[1].label === 'x=2'
+    && s5.flatMap(b => b.do).length === 2 && !s6.flatMap(b => b.do).length && s7[0].do.length === 1 && s7[1].do[0].label === 'x=2';
+  if (!forgotOk) console.log('forgot fail', JSON.stringify([s4, s5, s6, s7]));
   const saidOk = s1[0].do[0].ring === 4 && s1[1].do[0].axis === 4 && s1[0].say.startsWith('여기 이 꼭짓점을') && s2.flatMap(b => b.do).length === 2 && s3[0].do.length === 1;
   if (!saidOk) console.log('said fail', JSON.stringify([s1, s2, s3]));
   const hushCases = [
@@ -1481,7 +1508,7 @@ if (process.argv.includes('--selftest')) {
     && Rh.tidy(9) === 2 && Rh.tidy(.1) === .6 && Rh.tidy('1.2') === 1.2 && Rh.tidy('') === 1 && pts.length === 2 && pts[0].box.x === 200 && pts[0].box.h === 30 && pts[1].step === 2 && pts[1].part === 'x-2' && pointList(undefined) === undefined
     && SYSTEM.includes('"point":[{"say"') && buildWorkbookSystem('explain', '', 'standard', true).includes('"point"');
   if (!rhythmOk) console.log('rhythm fail', JSON.stringify({ rA: rA.map(a => a.f), rP, rB, tail: rBig.tail, pts }));
-  const ok = saidOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1691,7 +1718,7 @@ http.createServer(async (req, res) => {
       if (!KEY && process.env.TUTOR_DEV) {
         const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';
         const raw = JSON.parse(await readFile(new URL(`./dev/replays/${name}.json`, import.meta.url), 'utf8'));
-        const out = await sanitizeWorkbookResult(raw, mode, Boolean(fig_b64));
+        const out = await sanitizeWorkbookResult(raw, mode, fig_b64 ? { desc: fig_desc, ask: question } : null);
         out.meta = { model: 'dev-replay' };
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
         return res.end(JSON.stringify(out));
@@ -1704,7 +1731,8 @@ http.createServer(async (req, res) => {
       if (cropClean) parts.push({ text: '[두 번째 그림: 학생이 고른 부분을 크게 잘라 낸 것]' }, { inlineData: { mimeType: 'image/jpeg', data: cropClean } });
       // 인쇄된 그림의 점마다 번호를 붙인 도움 그림 (같은 호출에 함께)
       const figClean = String(fig_b64 || '').replace(/^data:[^;]+;base64,/, '');
-      if (figClean) parts.push({ text: `[그림 점 번호] 이 쪽에 인쇄된 그림마다 화면이 찾은 점에 분홍 번호를 붙인 것. ${String(fig_desc || '').slice(0, 900)}` }, { inlineData: { mimeType: 'image/jpeg', data: figClean } });
+      if (figClean) parts.push({ text: `[그림 점 번호] 이 쪽에 인쇄된 그림마다 화면이 찾은 점에 분홍 번호를 붙인 것. ${String(fig_desc || '').slice(0, 900)}` }, { inlineData: { mimeType: 'image/jpeg', data: figClean } },
+        { text: '묻는 문제에 딸린 그림이 있으면 fig_points와 beats의 do를 비우지 말고, 말하는 순서대로 그 그림 위에 긋습니다. 학생이 표시해 달라고 한 것(꼭짓점, 대칭축, 보조선 등)은 하나도 빠뜨리지 않습니다.' });
       // 화면의 "생각 깊이"를 따른다 (없으면 빠른 'low')
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
       const { wait, skip, swapped } = req.json, tell = waitLines(res, wait);
@@ -1722,7 +1750,7 @@ http.createServer(async (req, res) => {
         if (!m) throw new Error('교재 풀이 JSON 파싱 실패');
         parsed = JSON.parse(fixTexEscapes(m[0]));
       }
-      const out = await sanitizeWorkbookResult(parsed, mode, Boolean(fig_b64));
+      const out = await sanitizeWorkbookResult(parsed, mode, fig_b64 ? { desc: fig_desc, ask: question } : null);
       out.meta = { model: r.model || jsonRes.modelVersion || model || MODEL };
       if (tell) return res.end(JSON.stringify({ cmd: 'answer', data: out }) + '\n');
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });

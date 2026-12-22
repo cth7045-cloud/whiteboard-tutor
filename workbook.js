@@ -3927,7 +3927,7 @@
       }
       const data = await res.json();
       if (extra.turn != null) data.turn = extra.turn; // 몇 번째 질문의 필기인지 (다시 설명·수정 때 이 뒤 필기를 지운다)
-      if (fig && Object.keys(data.fig_points || {}).length) data.fig = { dots: fig.dots, boxes: fig.boxes };
+      if (fig) data.fig = { dots: fig.dots, boxes: fig.boxes };   // 점 이름(fig_points)을 비운 답도 번호로 그을 수 있고, 풀이가 인쇄된 그림 안에 끼지 않는다
       data.question = q;                              // 다음 질문 때 "앞서 나눈 질문"으로 같이 보낸다
 
       if (mode === "tiki") {
