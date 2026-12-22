@@ -948,28 +948,29 @@ function figVertex(desc, target) {
   const mine = target ? figs.filter(({ box: [y0, x0, y1, x1] }) => y0 < target.y + target.h + 60 && y1 > target.y + 20 && x0 < target.x + target.w + 60 && x1 > target.x - 60) : figs;
   return mine.length === 1 && mine[0].tips.length === 1 ? mine[0].tips[0] : 0;
 }
-// 작은 모델은 그림의 점을 "4번 꼭짓점"이라고 말만 하고 표시를 안 적을 때가 있다: 그 말을 하는 동안 그 점에 동그라미를 친다.
-// 포물선에서 꼭짓점과 대칭축을 말하면서 선은 안 그었으면 그 꼭짓점을 지나는 세로선도 긋는다. 모델이 스스로 그린 것이 있으면 그대로 둔다.
-// 번호조차 안 말했으면(그림을 아예 잊은 답) 화면이 찾은 포물선의 골·꼭대기를 꼭짓점으로 보고, 말한 좌표도 그 점 옆에 적는다
+// 작은 모델은 그림의 점을 "4번 꼭짓점"이라고 말만 하고 표시를 안 적거나, {"axis": "x=2"}처럼 점이 아닌 것을 적을 때가 있다.
+// 그 점을 말하는 동안 동그라미를 치고, 포물선이면 꼭짓점의 좌표와 대칭축도 그 말에 맞춰 긋는다. 모델이 스스로 제대로 그린 것은 그대로 둔다
 function drawWhatIsSaid(out, fig) {
-  const all = out.beats.flatMap(b => b.do), noteOnly = all.every(m => m.note != null), lined = all.some(m => m.line != null || m.axis != null || m.vline != null);
-  const parabola = /포물선|이차함수/.test(`${out.solution || ''} ${out.beats.map(b => b.say).join(' ')}`);
-  const found = noteOnly && parabola ? figVertex(fig?.desc, clampBox(out.target_box, 40, 40)) : 0;
-  let last = 0, vertex = null, axis = lined || !parabola, told = null;
+  const all = out.beats.flatMap(b => b.do), noteOnly = all.every(m => m.note != null), names = [...Object.keys(out.fig_points), ...out.beats.flatMap(b => Object.keys(b.points ?? {}))].sort((a, b) => b.length - a.length);
+  // 화면이 그릴 수 있는 점인가: 번호이거나, 짝지어 둔 이름만으로 된 말
+  const real = v => Array.isArray(v) ? v.length > 0 && v.every(real) : v && typeof v === 'object' ? true : Number.isInteger(v) || (typeof v === 'string' && v.trim() !== '' && (/^\s*#?\d{1,2}\s*$/.test(v) || !names.reduce((r, n) => r.split(n).join(''), v).replace(/[\s,-]/g, '')));
+  const numOf = b => Number(([...b.say.matchAll(DOT_NO)][0] ?? [...b.say.matchAll(DOT_AFTER)][0])?.[1]) || 0, nearOf = b => b.do.map(m => m.ring ?? m.pt ?? m.near).find(v => (typeof v === 'string' || typeof v === 'number') && real(v));
+  const parabola = /포물선|이차함수/.test(`${out.solution || ''} ${out.beats.map(b => b.say).join(' ')}`), found = parabola ? figVertex(fig?.desc, clampBox(out.target_box, 40, 40)) : 0;
+  const seen = out.beats.find(b => /꼭짓점/.test(b.say) && !/각형|면체|기둥|뿔/.test(b.say) && (numOf(b) || nearOf(b) != null)), vertex = found || (seen && (numOf(seen) || nearOf(seen))) || null;
+  const xOf = t => /(?<![a-z])x\s*=\s*(-?(?:\d+(?:\.\d+)?|\\d?frac\{\d+\}\{\d+\}))/.exec(t)?.[1];
+  let last = 0, axis = !parabola || all.some(m => [m.line, m.axis, m.vline].some(v => v != null && real(v))), told = all.some(m => /\(.*,.*\)/.test(String(m.label ?? m.note ?? ''))), spot = null, x0 = null;
   for (const b of out.beats) {
-    const named = Number(([...b.say.matchAll(DOT_NO)][0] ?? [...b.say.matchAll(DOT_AFTER)][0])?.[1]) || 0, tip = /꼭짓점/.test(b.say), n = named || (tip ? found : 0);
-    const near = b.do.map(m => m.ring ?? m.pt ?? m.near).find(v => typeof v === 'string' || typeof v === 'number');
-    if (tip && (n || near != null)) vertex = n || near;
-    const at = tip && n && n === found && !told ? /꼭짓점[^()]{0,24}(\([^()]{0,14}\d[^()]{0,6},[^()]{0,14}\d[^()]{0,6}\))/.exec(b.say)?.[1] : null;
-    if (at) { b.do = [{ pt: n, label: at }, ...b.do].slice(0, 6); told = { b, x: at.slice(1).split(',')[0].trim() }; }
+    // 삼각형의 꼭짓점이나, 다른 점에 짝지은 이름(꼭짓점 A)은 포물선의 꼭짓점이 아니다
+    const who = out.fig_points[/꼭짓점\s*(?:인\s*)?([A-Z])(?![a-zA-Z])/.exec(b.say)?.[1]], tip = /꼭짓점/.test(b.say) && !/각형|면체|기둥|뿔/.test(b.say) && !(found && who && who !== found), n = numOf(b) || (tip ? found : 0);
+    for (const m of b.do) if (!axis && vertex != null && (m.axis ?? m.vline) != null) { delete m.vline; m.axis = vertex; axis = true; }
+    const at = tip && found && n === found ? /꼭짓점[^()]{0,24}(\([^()]{0,14}\d[^()]{0,6},[^()]{0,14}\d[^()]{0,6}\))/.exec(b.say)?.[1] : null;
+    if (at) { spot = b; x0 = at.slice(1).split(',')[0].trim(); if (!told) { b.do = [...b.do, { pt: n, label: at }].slice(-6); told = true; } }
+    else if (tip) spot ??= b;
     if (n && n !== last && noteOnly) { b.do = [{ ring: n }, ...b.do].slice(0, 6); last = n; }
-    if (!axis && vertex != null && /대칭축|축의 방정식|세로\s*(?:직)?선|수직선/.test(b.say)) {
-      const eq = /(?<![a-z])x\s*=\s*(-?(?:\d+(?:\.\d+)?|\\d?frac\{\d+\}\{\d+\}))/.exec(b.say)?.[1];
-      b.do.push({ axis: vertex, ...(eq ? { label: `x=${eq}` } : {}) }); axis = true;
-    }
+    if (!axis && vertex != null && /대칭축|축의 방정식|세로\s*(?:직)?선|수직선/.test(b.say)) { const x = xOf(b.say); b.do.push({ axis: vertex, ...(x ? { label: `x=${x}` } : {}) }); axis = true; }
   }
-  // 학생이 축을 그려 달라고 했는데 말에서도 빠졌으면, 꼭짓점의 좌표를 말할 때 함께 긋는다
-  if (!axis && told && /대칭축|(?<![xyXY]\s?)축/.test(String(fig?.ask || ''))) told.b.do.push({ axis: vertex, label: `x=${told.x}` });
+  // 학생이 축을 그려 달라고 했는데 말에서도 빠졌으면, 꼭짓점을 말할 때 함께 긋는다
+  if (!axis && found && spot && /대칭축|(?<![xyXY]\s?)축/.test(String(fig?.ask || ''))) spot.do.push({ axis: vertex, ...(x0 ? { label: `x=${x0}` } : {}) });
 }
 async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 점 번호표, ask 학생의 말 } (그림이 있는 쪽만)
   const out = { ...(raw || {}) };
@@ -1443,16 +1444,20 @@ if (process.argv.includes('--selftest')) {
   if (!openerOk) console.log('opener fail', openerCases.map(([a]) => stripOpener(a)));
   const said = async (beats, fig_points = {}, desc = '', ask = '', at = [170, 70, 230, 380]) => (await sanitizeWorkbookResult({ solution: '이차함수', fig_points, beats, target_box: at }, 'explain', { desc, ask })).beats;
   const s1 = await said([{ say: '여기 4번 꼭짓점을 기준으로 좌우가 포개지니까,' }, { say: '이 세로 직선이 대칭축이 돼요.' }]);
-  const s2 = await said([{ say: '꼭짓점은 여기예요.', do: [{ ring: 'V' }] }, { say: '대칭축은 이 선이에요.', do: [{ line: 'VH', ext: true }] }], { V: 4 });
+  const s2 = await said([{ say: '꼭짓점은 여기예요.', do: [{ ring: 'V' }] }, { say: '대칭축은 이 선이에요.', do: [{ line: 'VH', ext: true }] }], { V: 4, H: 9 });
   const s3 = await said([{ say: '점 P를 대칭축에 대해 옮겨요.', do: [{ ring: 'P' }] }], { P: 2 });
   // 그림을 아예 잊은 답: 점 번호표의 골이 꼭짓점. 다른 문제의 그림이거나 골이 둘이면 손대지 않는다
   const para = '그림(위치 [247, 104, 523, 343]): 1=선 끝 2=만나는 점 3=선 끝 4=골 5=선 끝 / 그림(위치 [700, 100, 900, 340]): 6=골 7=꼭대기';
   const forgot = [{ say: '이차함수의 꼭짓점과 최솟값을 구하려면 표준형으로 고쳐요.' }, { say: '그래프의 꼭짓점은 $(2, 3)$이고, 아래로 볼록해요.' }];
   const s4 = await said(forgot, {}, para, '꼭짓점이랑 대칭축도 표시해 주세요'), s5 = await said(forgot, {}, para, 'x축과 만나는 점은?');
   const s6 = await said(forgot, {}, para, '', [650, 70, 690, 380]), s7 = await said([{ say: '꼭짓점은 $(p, q)$로 읽어요.' }, { say: '대칭축은 $x=2$예요.' }], {}, para);
+  // 축을 꼭짓점보다 먼저 말한 답, 축 자리에 점이 아닌 "x=2"를 적은 답, 이름으로 제대로 그은 답(그대로 둔다)
+  const s8 = await said([{ say: '대칭축은 여기 $x = 2$가 되고,' }, { say: '꼭짓점은 4번 점인 $(2, 3)$이 됩니다.', do: [{ ring: 4 }] }], {}, para);
+  const s9 = await said([{ say: '축은 여기예요.', do: [{ axis: 'x=2', label: 'x=2' }] }], {}, para), s10 = await said([{ say: '대칭축은 이 선이에요.', do: [{ line: 'VH', ext: true }] }], { V: 4, H: 2 }, para);
   const forgotOk = s4[0].do[0].ring === 4 && s4[1].do[0].pt === 4 && s4[1].do[0].label === '(2, 3)' && s4[1].do[1].axis === 4 && s4[1].do[1].label === 'x=2'
-    && s5.flatMap(b => b.do).length === 2 && !s6.flatMap(b => b.do).length && s7[0].do.length === 1 && s7[1].do[0].label === 'x=2';
-  if (!forgotOk) console.log('forgot fail', JSON.stringify([s4, s5, s6, s7]));
+    && s5.flatMap(b => b.do).length === 2 && !s6.flatMap(b => b.do).length && s7[0].do.length === 1 && s7[1].do[0].label === 'x=2'
+    && s8[0].do[0].axis === 4 && s8[0].do[0].label === 'x=2' && s8[1].do.length === 2 && s8[1].do[1].label === '(2, 3)' && s9[0].do.length === 1 && s9[0].do[0].axis === 4 && s10.flatMap(b => b.do).length === 1;
+  if (!forgotOk) console.log('forgot fail', JSON.stringify([s4, s5, s6, s7, s8, s9, s10]));
   const saidOk = s1[0].do[0].ring === 4 && s1[1].do[0].axis === 4 && s1[0].say.startsWith('여기 이 꼭짓점을') && s2.flatMap(b => b.do).length === 2 && s3[0].do.length === 1;
   if (!saidOk) console.log('said fail', JSON.stringify([s1, s2, s3]));
   const hushCases = [
