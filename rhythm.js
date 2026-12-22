@@ -388,7 +388,7 @@
     const B = now, T = B?.talk, hand = +prefs.pace || 1;
     if (!T || T.done || T.pos() >= .97) return seg.length ? [[0, 0], [N, N * hand * .68]] : [];
     const L = leaves(el), KT = leafToks(L), V = L.map(l => l.c).join('');
-    const where = l => { const r = boxOf(l), y = r.top + r.height / 2 - box.top, s = seg.find(g => y >= g.y0 && y <= g.y1) ?? seg[0]; return clamp(s.s + (r.left - box.left - s.ln.l) / Math.max(1, s.ln.r - s.ln.l) * (s.e - s.s), s.s, s.e); };
+    const z = box.k || 1, where = l => { const r = boxOf(l), y = (r.top + r.height / 2 - box.top) / z, s = seg.find(g => y >= g.y0 && y <= g.y1) ?? seg[0]; return clamp(s.s + ((r.left - box.left) / z - s.ln.l) / Math.max(1, s.ln.r - s.ln.l) * (s.e - s.s), s.s, s.e); };
     // 앞줄에서 그대로 옮겨 쓰는 앞부분(예: 'x²-5x+6=')은 말을 기다리지 않는다
     let lead = 0, from = 0; const rel = KT.findIndex((t, i) => i && /^[=<>≤≥≠≈]$/.test(t.k));
     if (rel > 1) { const head = V.slice(0, KT[rel].a); if (head.length > 1 && boardItems().some(o => o !== el && leaves(o).map(l => l.c).join('').includes(head))) { from = rel + 1; lead = KT[from] ? where(L[KT[from].a]) : 0; } }
@@ -504,7 +504,8 @@
   function lookAt(t) {
     const sc = t.bd.id === 'board' ? t.bd : t.bd.closest?.('#pastBoard, .wb-viewport'); if (!sc) return;
     const k = t.k || 1, b = t.bd.getBoundingClientRect(), v = sc.getBoundingClientRect(), y = b.top + (t.pts[0][1] - (t.bd.scrollTop || 0)) * k;
-    if (y < v.top + 50) sc.scrollBy?.({ top: y - v.top - 120, behavior: 'smooth' }); else if (y > v.bottom - 70) sc.scrollBy?.({ top: y - v.bottom + 140, behavior: 'smooth' });
+    const z = sc.closest('#boardFit') ? root.BigBoard?.scale() ?? 1 : 1;      // 확대된 칠판은 굴리는 거리도 칠판 좌표로
+    if (y < v.top + 50) sc.scrollBy?.({ top: (y - v.top - 120) / z, behavior: 'smooth' }); else if (y > v.bottom - 70) sc.scrollBy?.({ top: (y - v.bottom + 140) / z, behavior: 'smooth' });
   }
 
   // ── 11. 기기 목소리의 평소 빠르기: 문장을 끝까지 읽을 때마다 재서 기억한다 (목소리마다 다르다)

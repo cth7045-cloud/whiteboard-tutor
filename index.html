@@ -332,6 +332,9 @@
   @media (max-height: 560px) { #inkBar { gap: 0; padding: 3px; } #inkBar .ib { width: 34px; height: 34px; } #inkBar .ib-sep { margin: 2px 0; } #wbPageCtrl { width: 34px; } }
 
   #paneGrip { display: none; }
+  #boardStage { position: relative; z-index: 0; flex: 1; min-height: 0; overflow: hidden; overflow: clip; }
+  #boardFit { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; container-type: inline-size; transform-origin: 0 0; }
+  body.wb-on #boardStage { display: none; }
   /* .ps-sheet: 간직해 둔 앞 쪽을 펼치는 판 (boardpages.js). 지금 쪽(#board)과 똑같이 보이게 같은 규칙을 쓴다 */
   #board { flex: 1; overflow: auto; min-height: 0; z-index: 0; }
   :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 80px; color: var(--ink); background-color: var(--paper);
@@ -507,6 +510,32 @@
   .pg-item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pg-item.on { background: var(--accent-soft); font-weight: 650; }
   .pg-item.on b { color: var(--accent); }
+  /* 말하는 동안 (bigboard.js). bb-on: 칠판이 채팅 자리까지 덮은 모습, bb-move: 미끄러지는 중, bb-can: 말하는 중인데 채팅이 나와 있다.
+     채팅은 제자리에 있고 칠판 칸이 음수 여백으로 그 위를 덮는다 → 채팅의 배치와 스크롤이 그대로다 */
+  body.bb-on #boardPane { z-index: 5; margin-left: calc(-1 * var(--bbX, 0px)); }
+  body.bb-on:not(.bb-move) :is(#boardStage, #wbPane) { margin-bottom: var(--capH, 56px); }
+  body.bb-on #boardStage { background: radial-gradient(#e7e3d8 1px, transparent 1px) 0 0 / 24px 24px; }
+  body.bb-move #chat, body.bb-move #log, body.bb-move #f { position: relative; z-index: 6; }
+  body.bb-move #chat, body.bb-move #log { background: var(--bg); }
+  body.bb-move #nav { position: relative; z-index: 7; }
+  body.bb-on #pageBar { bottom: calc(10px + var(--capH, 56px)); }
+  body.bb-on #pageMenu { bottom: calc(62px + var(--capH, 56px)); max-height: min(420px, calc(100% - 74px - var(--capH, 56px))); }
+  body.bb-on #toast { bottom: calc(18px + var(--capH, 56px)); }
+  #capBar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; display: grid; grid-template-columns: 1fr minmax(0, 36em) 1fr; align-items: center; gap: 4px 14px;
+            min-height: 56px; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 17px; }
+  #capLine { position: relative; grid-column: 2; min-width: 0; height: 44px; display: grid; place-items: center; overflow: hidden; white-space: nowrap; font-weight: 550; line-height: 1.3; letter-spacing: -0.015em; }
+  #capTxt { display: inline-block; }
+  #capTxt.wait { color: var(--muted); font-weight: 450; }
+  #capProbe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+  #capLine .katex { font-size: 1.04em; line-height: 1.2; }
+  .cap-ctl { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 2px; }
+  #capChat { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; margin-right: 4px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 14px; font-weight: 600; white-space: nowrap; }
+  #capChat:hover { border-color: var(--accent); color: var(--accent); }
+  #capStop { font-size: 13px; }
+  .cap-ctl .icon .ic { width: 20px; height: 20px; }
+  #bigBtn { display: none; position: absolute; right: 10px; bottom: 10px; z-index: 6; align-items: center; gap: 6px; height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 13px;
+            background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: 0 6px 20px #1f2a4422; color: var(--text); font-size: 13.5px; font-weight: 600; backdrop-filter: blur(6px); }
+  body.bb-can #bigBtn { display: inline-flex; }
   body.many-pages .item { scroll-margin-bottom: 60px; }   /* 지금 쓰는 줄이 쪽 번호 밑에 숨지 않게 */
 
   /* 교재 PDF + 작은 여백 필기 */
@@ -726,11 +755,22 @@
     #pageBar { bottom: 18px; } #pageMenu { bottom: 70px; max-height: min(420px, calc(100% - 82px)); }   /* 아래 손잡이와 안 겹치게 */
     #paneGrip:hover span, #paneGrip.drag span, #paneGrip:focus-visible span { background: var(--accent); width: 52px; }
     body.ph #boardPane { height: var(--paneH) !important; }
+    body.bb-on #boardPane { flex: none; margin-left: 0; height: var(--bbH) !important; margin-bottom: calc(-1 * var(--bbY, 0px)); border-bottom-color: transparent; }
+    body.bb-on #paneGrip { display: none; }
+    body.bb-move #f { box-shadow: 0 0 0 48px var(--bg); }
+    body.bb-move #nav { position: fixed; z-index: 10; }
+    #bigBtn { bottom: 22px; }
     body.ph-drag #boardPane { transition: none; user-select: none; }
   }
 
   /* 휴대폰: 칠판·교재를 크게, 입력창은 촘촘하게 */
   @media (max-width: 640px) {
+    /* 자막은 폭을 다 쓰고, 단추는 그 아래 한 줄로 */
+    #capBar { grid-template-columns: minmax(0, 1fr); padding: 4px 10px 8px; font-size: 16px; gap: 2px; }
+    #capLine { grid-column: 1; height: 40px; }
+    .cap-ctl { grid-column: 1; justify-self: stretch; gap: 4px; }
+    #capChat { flex: 1; height: 38px; }
+    .cap-ctl .icon { width: 38px; height: 38px; }
     #boardPane { height: 56dvh; }
     body.wb-on #boardPane { height: 72dvh; }
     #f { margin: 0 10px 10px; padding: 8px 8px 6px 12px; }
@@ -747,7 +787,9 @@
     #nav, #chat, #menu, #wbPageCtrl, #wbLauncher, #wbTikiBar, .wb-edge, .wb-swipe-hint { display: none !important; }
     .wb-viewport { overflow: visible; padding: 0; }
     #app { display: block; height: auto; }
-    #boardPane { display: block !important; height: auto; overflow: visible; }
+    #boardPane { display: block !important; height: auto !important; margin: 0 !important; overflow: visible; }
+    #capBar, #bigBtn { display: none !important; }
+    #boardStage, #boardFit { position: static; width: auto !important; height: auto !important; overflow: visible; transform: none !important; }
     #board { background: none; min-height: 0; }
     /* 칠판 인쇄: 모든 쪽을 따로 그려 둔 것(#printSheets)만 */
     body.pr-on > :not(#printSheets) { display: none !important; }
@@ -1163,6 +1205,8 @@
         <button type="button" class="pen-act" id="wbNextPage" title="다음 페이지 (→)" aria-label="다음 페이지"><svg class="ic"><use href="#i-right"/></svg></button>
       </span>
     </div>
+    <!-- boardFit: 칠판 한 장. 선생님이 말하는 동안 bigboard.js가 이 한 장을 통째로 확대한다 (판서를 다시 배치하지 않아 펜 글씨와 안 어긋난다) -->
+    <div id="boardStage"><div id="boardFit">
     <div id="board">
       <div id="roadmap" hidden aria-label="오늘의 수업 지도"></div>
       <div class="col" id="main"></div>
@@ -1171,6 +1215,7 @@
       <canvas id="boardInk" class="idle"></canvas>
     </div>
     <div id="pastBoard" hidden aria-label="앞 쪽 판서"></div>
+    </div></div>
     <div id="pageBar" role="group" aria-label="칠판 쪽 넘기기" hidden>
       <button type="button" id="pgPrev" title="앞 쪽 (←)" aria-label="앞 쪽"><svg class="ic"><use href="#i-left"/></svg></button>
       <button type="button" id="pgNum" class="pm-btn" title="쪽 목록" aria-haspopup="menu"><span><b id="pgCur">1</b> / <span id="pgAll">1</span></span></button>
@@ -1221,6 +1266,17 @@
       <button type="button" id="wbEdgePrev" class="wb-edge prev hidden" aria-label="이전 페이지">‹</button>
       <button type="button" id="wbEdgeNext" class="wb-edge next hidden" aria-label="다음 페이지">›</button>
       <div id="wbSwipeHint" class="wb-swipe-hint hidden"></div>
+    </div>
+    <!-- 말하는 동안: 채팅이 들어간 자리까지 칠판이 커지고, 그 아래에 자막 한 줄과 꼭 필요한 단추만 남는다 (bigboard.js) -->
+    <button type="button" id="bigBtn" title="채팅을 넣고 칠판을 크게 보기"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>크게</button>
+    <div id="capBar" role="group" aria-label="설명 자막" hidden>
+      <div id="capLine" aria-hidden="true"><span id="capTxt"></span><span id="capProbe"></span></div>
+      <div class="cap-ctl">
+        <button type="button" id="capChat" title="채팅창 꺼내기 (설명은 계속돼요)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>질문하기</button>
+        <button type="button" class="pm-btn speed-btn" id="capSpeed" title="배속" aria-haspopup="menu"><span>1.0</span>배속</button>
+        <button type="button" class="icon" id="capMute" title="소리 끄기/켜기" aria-label="소리 끄기/켜기"><svg class="ic"><use href="#i-sound"/></svg></button>
+        <button type="button" class="icon" id="capStop" title="멈추기 (Esc)" aria-label="멈추기">■</button>
+      </div>
     </div>
   </section>
 </div>
@@ -1388,6 +1444,7 @@
 <script src="/figkit.js"></script>
 <script src="/boardpages.js"></script>
 <script src="/rhythm.js"></script>
+<script src="/bigboard.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1542,7 +1599,7 @@ function clearReplayUi(restore = true) {
   }
 }
 function interrupt() {
-  gen++; live.forEach(c => c.abort()); live = []; stopAudioOnly(); wbCtrl?.stopAudio?.(); Rhythm.idle();
+  gen++; BigBoard.soon(); live.forEach(c => c.abort()); live = []; stopAudioOnly(); wbCtrl?.stopAudio?.(); Rhythm.idle();
   for (const b of ['#board', '#pastBoard']) for (const a of $(b).getAnimations({ subtree: true })) { try { a.finish(); } catch {} }   // 쓰던 판서는 바로 끝까지 보여 준다
   clearReplayUi(true);
   $$('#log .status').forEach(s => s.remove());
@@ -2041,6 +2098,7 @@ async function openLesson(id, forceWb = false) {
 function show(l, forceWb = false) {
   const switching = lesson !== l;   // 다른 수업으로 바뀔 때만 교재를 갈아 끼운다 (수정·다시 설명은 같은 수업)
   if (switching) navPush();         // 뒤로가기로 돌아올 수 있게 지금 화면을 기억
+  if (switching) BigBoard.reset();
   lesson = l;
   l.marks ??= {};
   l.models ??= {};
@@ -2273,7 +2331,7 @@ function fail(msg) {
   tutorBox().querySelector('.status').append(b);
   b.scrollIntoView({ block: 'nearest' });
 }
-function setBusy(on) { busy = on; sync(); BoardPages.sync(); }
+function setBusy(on) { busy = on; sync(); BoardPages.sync(); BigBoard.soon(); }
 // 수업 중이고 입력이 비어 있으면 보내기 버튼이 멈추기 버튼이 된다
 function sync() {
   const stopMode = busy && !$('#msg').value.trim() && !files.length && !askCtx;
@@ -2522,6 +2580,7 @@ function waitView(W, now, since) {
   return v;
 }
 function drawWait(v, W) {
+  BigBoard.wait(v);          // 칠판이 커져 있으면 자막 자리에도
   const box = tutorBox(), put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   let s = box.querySelector('.status.wait');
   if (!s) {
@@ -2947,6 +3006,11 @@ function waitCancelable(ms, my) {
 // 지금 하는 말의 시계 (rhythm.js makeTalk): 글씨·표시·짚기를 그 말이 나오는 순간에 맞춘다
 let talk = null;
 function startSpeech(text, my = gen) {
+  const sp = speechOf(text, my);
+  if (sp.talk) BigBoard.speak(sp, my);     // 채팅을 넣고 칠판을 키우고 자막을 띄운다 (bigboard.js)
+  return sp;
+}
+function speechOf(text, my) {
   const clean = String(text || '').trim();
   if (!clean || my !== gen) return { started: Promise.resolve(), finished: Promise.resolve(), talk: null };
   const T = talk = Rhythm.talkFor(clean);
@@ -3150,7 +3214,7 @@ function playBeatsForWorkbook(parts, onProgress, onDone) {
     if (g.text) g.text += ' ';
     g.spans.push({ i: g.text.length, j: g.text.length + text.length, a, b }); g.text += text; g.b = b; g.c = c; g.tail = q.tail; g.ms = q.ms;
   }
-  const ok = () => !off && my === gen;
+  const ok = () => !off && my === gen, heard = BigBoard.reading();
   const frame = () => new Promise(r => { const t = setTimeout(r, 200); requestAnimationFrame(() => { clearTimeout(t); r(); }); });   // 화면이 가려져 있어도 멈추지 않게
   const flow = async (from, to, ms) => { for (const t0 = Rhythm.lessonNow(); ok();) { const k = ms > 0 ? Math.min(1, (Rhythm.lessonNow() - t0) / ms) : 1; onProgress(from + (to - from) * k); if (k >= 1) break; await frame(); } };
   const where = (g, T, f) => { let p = g.spans[0].a; for (const s of g.spans) { const f0 = T.tl.at(s.i), f1 = T.tl.at(s.j); if (f <= f0) return p; p = s.b; if (f < f1) return s.a + (s.b - s.a) * (f - f0) / (f1 - f0); } return p; };
@@ -3169,8 +3233,8 @@ function playBeatsForWorkbook(parts, onProgress, onDone) {
       if (ok() && g.text && i < groups.length - 1) await Rhythm.wait(Rhythm.breathMs(g.text), my);
     }
     if (ok()) onDone?.();
-  })();
-  return () => { off = true; stopAudioOnly(); };
+  })().finally(heard);
+  return () => { off = true; heard(); stopAudioOnly(); };
 }
 
 // 모델이 쓴 HTML은 허용한 태그만 남긴다 (속성 전부 제거)
@@ -3222,7 +3286,7 @@ function inkLines(el, box) {
   for (let t; (t = w.nextNode());) if (t.data.trim() && !t.parentElement.closest('.katex')) { rg.selectNodeContents(t); rs.push(...rg.getClientRects()); }
   const lines = [];
   for (const r of rs.filter(r => r.width && r.height).sort((a, b) => a.top - b.top)) {
-    const t = r.top - box.top, b = r.bottom - box.top, l = r.left - box.left, rr = r.right - box.left;
+    const z = box.k || 1, t = (r.top - box.top) / z, b = (r.bottom - box.top) / z, l = (r.left - box.left) / z, rr = (r.right - box.left) / z;
     const ln = lines.find(x => Math.min(b, x.b) - Math.max(t, x.t) > Math.min(b - t, x.b - x.t) / 2);
     if (ln) Object.assign(ln, { t: Math.min(ln.t, t), b: Math.max(ln.b, b), l: Math.min(ln.l, l), r: Math.max(ln.r, rr) });
     else lines.push({ t, b, l, r: rr });
@@ -3230,10 +3294,12 @@ function inkLines(el, box) {
   return lines.sort((a, b) => a.t - b.t);
 }
 async function handwrite(el) {
-  const my = gen, box = el.getBoundingClientRect(), lines = inkLines(el, box);
+  const my = gen, { bd, k, kept } = BoardPages.stage(el);
+  if (kept) return;                                     // 줄여서 보여 주는 앞 쪽은 바로 보인다
+  // 아래 길이는 모두 칠판 좌표(확대하기 전 크기): 말하는 동안 커진 칠판(k배)에서도, 커지는 도중에도 글씨와 연필이 맞는다
+  const r = el.getBoundingClientRect(), box = { left: r.left, top: r.top, width: r.width / k, height: r.height / k, k }, lines = inkLines(el, box);
   if (!lines.length) return;                            // 칠판이 안 보이면 기다리지 않는다
-  const f = parseFloat(getComputedStyle(el).fontSize) || 24, W = box.width, { bd, k } = BoardPages.stage(el);
-  if (k !== 1) return;                                  // 줄여서 보여 주는 앞 쪽은 바로 보인다
+  const f = parseFloat(getComputedStyle(el).fontSize) || 24, W = box.width;
   // seg: 줄마다 { ln 자리, s~e 평소 손으로 쓰는 시간 }
   let N = 0;
   const seg = lines.map((ln, i) => {
@@ -3244,7 +3310,7 @@ async function handwrite(el) {
   });
   // 언제 어디까지 쓸지: 말에 나오는 글자는 그 말이 나올 때 (rhythm.js penPlan). [[글씨 자리, 말 시작부터의 시간]…]
   const T = Rhythm.now?.talk, map = Rhythm.penPlan(el, seg, N, box), on = !!T && !T.done && map[0][1] > 0;
-  const here = () => { const b = el.getBoundingClientRect(), bb = bd.getBoundingClientRect(), ox = b.left - bb.left + bd.scrollLeft, oy = b.top - bb.top + bd.scrollTop; return q => [ox + q.x, oy + q.g.tip]; };
+  const here = () => { const b = el.getBoundingClientRect(), bb = bd.getBoundingClientRect(), z = BoardPages.stage(el).k, ox = (b.left - bb.left) / z + bd.scrollLeft, oy = (b.top - bb.top) / z + bd.scrollTop; return q => [ox + q.x, oy + q.g.tip]; };
   const spot = m => { const g = seg.findLast(q => q.s <= m + .01) ?? seg[0]; return { g, x: g.ln.l + (g.ln.r - g.ln.l) * Math.max(0, Math.min(1, (m - g.s) / (g.e - g.s))) }; };
   // 시작할 때까지 기다렸다가, 펜이 그 자리로 옮겨 와서 쓴다
   el.classList.add('fk-wait');
@@ -3567,7 +3633,7 @@ function fillPhotos(root = $('#board')) {
 
 // 곡선을 그리는 동안 연필 끝이 곡선 끝을 따라간다. 앞에 있던 자리에서 시작점까지는 짧게 옮겨 간다
 function penAlong(path, anim) {
-  const host = path.ownerSVGElement, { bd, k: z } = BoardPages.stage(host), H = Rhythm.Hand, t0 = performance.now();
+  const host = path.ownerSVGElement, { bd } = BoardPages.stage(host), H = Rhythm.Hand, t0 = performance.now();
   const from = H.out ? null : H.at, g = H.hold(bd), len = path.getTotalLength();
   H.write();
   const tick = () => {
@@ -3575,7 +3641,7 @@ function penAlong(path, anim) {
     const dur = anim.effect.getTiming().duration || 1, ended = anim.playState === 'finished' || anim.playState === 'idle';
     const k = ended ? 1 : Math.min(1, (anim.currentTime || 0) / dur), p = path.getPointAtLength(len * k), m = (path.closest('mask') ? host : path).getScreenCTM();
     if (!m) return;
-    const bb = bd.getBoundingClientRect(), hb = host.getBoundingClientRect();
+    const bb = bd.getBoundingClientRect(), hb = host.getBoundingClientRect(), z = BoardPages.stage(host).k;
     let x = (Math.max(hb.left, Math.min(hb.right, m.a * p.x + m.c * p.y + m.e)) - bb.left) / z + bd.scrollLeft, y = (Math.max(hb.top, Math.min(hb.bottom, m.b * p.x + m.d * p.y + m.f)) - bb.top) / z + bd.scrollTop;
     const near = Math.min(1, (performance.now() - t0) / 110);
     if (from && near < 1) { x = from[0] + (x - from[0]) * near; y = from[1] + (y - from[1]) * near; }
@@ -3752,8 +3818,8 @@ function setSpeed(v) {
 }
 function syncSpeed() {
   const v = Rhythm.speed();
-  $('#speedLbl').textContent = spdText(v); $('#speedNow').textContent = `${spdText(v)}배속`;
-  $('#speedBtn').classList.toggle('set', v !== 1); $('#speedBtn').setAttribute('aria-label', `배속 ${spdText(v)}`);
+  $('#speedLbl').textContent = $('#capSpeed span').textContent = spdText(v); $('#speedNow').textContent = `${spdText(v)}배속`;
+  for (const b of [$('#speedBtn'), $('#capSpeed')]) { b.classList.toggle('set', v !== 1); b.setAttribute('aria-label', `배속 ${spdText(v)}`); }
   $$('#speedGrid button').forEach(b => { const on = +b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#speedMenu [data-step="-0.1"]').disabled = v <= Rhythm.MIN; $('#speedMenu [data-step="0.1"]').disabled = v >= Rhythm.MAX;
   $('#speed').value = spdText(v);
@@ -3761,11 +3827,14 @@ function syncSpeed() {
 $('#speedGrid').replaceChildren(...SPEEDS.map(v => { const b = h('button', '', spdText(v)); b.type = 'button'; b.dataset.v = v; return b; }));
 for (let v = Rhythm.MIN * 10; v <= Rhythm.MAX * 10; v++) $('#speed').add(new Option(`${spdText(v / 10)}배속`, spdText(v / 10)));
 $('#speed').onchange = e => setSpeed(e.target.value);
-$('#speedBtn').onclick = () => {
-  const m = $('#speedMenu'), b = $('#speedBtn');
+// 단추는 입력창과 자막 줄(bigboard.js) 두 곳에 있고, 메뉴는 하나라 누른 쪽으로 옮겨 연다
+function openSpeed(b) {
+  const m = $('#speedMenu'), host = b.closest('#capBar, #f');
+  if (m.parentElement !== host) { closeMenus(); host.append(m); }
   toggleMenu(b, m);
-  if (!m.hidden) m.style.left = `${Math.max(0, Math.min(b.offsetLeft + b.offsetWidth - m.offsetWidth + 40, $('#f').clientWidth - m.offsetWidth))}px`;
-};
+  if (!m.hidden) m.style.left = `${Math.max(0, Math.min(b.offsetLeft + b.offsetWidth - m.offsetWidth + 40, host.clientWidth - m.offsetWidth - (host.id === 'capBar' ? 8 : 0)))}px`;
+}
+$('#speedBtn').onclick = () => openSpeed($('#speedBtn'));
 $('#speedMenu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.v) { setSpeed(b.dataset.v); setTimeout(closeMenus, 120); } else setSpeed(Rhythm.speed() + +b.dataset.step);
@@ -3803,11 +3872,13 @@ function resizeBoardInk() {
   if (!b || !c || b.hidden) return;
   const ow = c.style.width, oh = c.style.height;
   c.style.width = c.style.height = '0px';
-  const w = Math.max(320, b.scrollWidth || b.clientWidth || 640);
-  const h = Math.max(320, b.scrollHeight || b.clientHeight || 480);
+  const top = b.scrollTop, w = Math.max(320, b.scrollWidth || b.clientWidth || 640);
+  // 판서보다 아래 빈 곳에 쓴 펜 글씨도 담는다: 칠판이 확대돼 보이는 높이가 줄어도 잘리지 않고, 내려서 볼 수 있다
+  const h = Math.max(320, b.scrollHeight || b.clientHeight || 480, inkBottom());
   c.style.width = ow; c.style.height = oh;
+  if (b.scrollTop !== top) b.scrollTop = top;
   // 캔버스 실제 픽셀은 화면 해상도만큼 촘촘하게(태블릿·폰 2~3배) → 가는 선도 흐리지 않고 또렷하다. 글씨 좌표는 화면(CSS) 크기 기준
-  const ds = window.StudyInk?.inkCanvasScale?.(w, h) || 1;
+  const z = BigBoard.scale(), ds = (window.StudyInk?.inkCanvasScale?.(w * z, h * z) || 1) * z;   // 확대된 칠판에서도 또렷하게
   const ocw = Number(c.dataset.cw) || c.width, och = Number(c.dataset.ch) || c.height;
   const pw = Math.round(w * ds), ph = Math.round(h * ds);
   if (ocw !== w || och !== h || c.width !== pw || c.height !== ph) {
@@ -3817,6 +3888,14 @@ function resizeBoardInk() {
     c.style.width = `${w}px`; c.style.height = `${h}px`;
     boardInkEngine?.redraw();
   }
+}
+// 지금 쪽 펜 글씨의 맨 아래(칠판 좌표)
+function inkBottom() {
+  const c = $('#boardInk'), st = boardInkEngine?.pages?.get(boardInkEngine.pageKey)?.strokes, H = Number(c.dataset.ch) || c.height;
+  if (!st?.length) return 0;
+  let y = 0;
+  for (const s of st) { const n = s.snapped; if (n?.kind === 'ellipse') y = Math.max(y, n.cy + n.ry); else if (n?.kind === 'line') y = Math.max(y, n.y1, n.y2); else for (const p of s.points) if (p.y > y) y = p.y; }
+  return Math.ceil(y * H) + 10;
 }
 function boardInkCssSize() {
   const c = $('#boardInk');
@@ -4606,14 +4685,14 @@ function startAskRegion() {
     endAskRegion();
     const ctx = await regionContext(rect).catch(() => null);
     if (!ctx) { showToast('고른 곳에 글이나 그림이 없어요. 조금 더 넓게 감싸 보세요'); return; }
-    const mark = h('div', 'ask-mark'), hr = host.getBoundingClientRect();
-    Object.assign(mark.style, { left: `${rect.left - hr.left + host.scrollLeft}px`, top: `${rect.top - hr.top + host.scrollTop}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+    const mark = h('div', 'ask-mark'), hr = host.getBoundingClientRect(), z = paneMode === 'wb' ? 1 : BigBoard.scale();
+    Object.assign(mark.style, { left: `${(rect.left - hr.left) / z + host.scrollLeft}px`, top: `${(rect.top - hr.top) / z + host.scrollTop}px`, width: `${rect.width / z}px`, height: `${rect.height / z}px` });
     host.append(mark);
     setAskCtx({ ...ctx, mark });
   };
   layer.addEventListener('pointerup', up);
   layer.addEventListener('pointercancel', () => { pid = null; pts = null; lasso.removeAttribute('d'); box.removeAttribute('width'); });
-  layer.addEventListener('wheel', e => { host.scrollBy(e.deltaX, e.deltaY); e.preventDefault(); }, { passive: false });
+  layer.addEventListener('wheel', e => { const z = paneMode === 'wb' ? 1 : BigBoard.scale(); host.scrollBy(e.deltaX / z, e.deltaY / z); e.preventDefault(); }, { passive: false });
   cancel.onclick = endAskRegion;
   layer._place = place;
   addEventListener('resize', place);
@@ -4673,7 +4752,7 @@ $('#installAppBtn')?.addEventListener('click', async () => {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
-function syncMute() { $('#muteBtn use').setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
+function syncMute() { for (const u of $$('#muteBtn use, #capMute use')) u.setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
 function setMute(on) { setPref('mute', on); if (on) stopAudioOnly(); syncMute(); }   // 소리만 끈다: 하던 판서·필기는 읽을 만한 빠르기로 이어진다
 let apiVoices = [], apiVoicesLoaded = false, apiDefaultVoice = 'supertonic:F1';
 async function loadApiVoices() {
@@ -4926,7 +5005,7 @@ const openDialogs = () => $$('dialog[open]').filter(d => !(d.id === 'authDlg' &&
 const menusOpen = () => $$('.pmenu').some(m => !m.hidden);
 const navOn = () => document.body.classList.contains('nav-on');
 function overlayCount() {
-  return (+!!$('#askLayer')) + (+!!$('#askPop')) + (+popOpen($('#menu'))) + openDialogs().length + (+menusOpen()) + (+navOn()) + (+(paneMode === 'board' && BoardPages.open()));
+  return (+!!$('#askLayer')) + (+!!$('#askPop')) + (+popOpen($('#menu'))) + openDialogs().length + (+menusOpen()) + (+navOn()) + (+(paneMode === 'board' && BoardPages.open())) + (+BigBoard.on);
 }
 function screenDepth() { return navStack.length + ((navStack[0] ?? screenNow()).k === 'home' ? 0 : 1); }
 function backRoom() {
@@ -4944,6 +5023,7 @@ async function navBack() {
   if (d) return shut(() => { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); });
   if (menusOpen()) return shut(() => closeMenus());
   if (BoardPages.open() && !navOn() && paneMode === 'board') return shut(() => BoardPages.go(BoardPages.NOW, { quick: true }));   // 앞 쪽을 보던 중이면 지금 쪽으로
+  if (BigBoard.on && !navOn()) { BigBoard.openChat(); return true; }   // 설명 중 커진 칠판에서는 채팅부터 꺼낸다 (저절로 미끄러지는 모션이 있다)
   if (navOn()) { closeNav(); return true; }   // 사이드바는 원래 미끄러져 닫히는 모션이 있다
   const here = screenNow();
   while (navStack.length && sameScreen(navStack.at(-1), here)) navStack.pop();
@@ -4997,7 +5077,7 @@ document.addEventListener('keydown', e => {
     if (eng && (redo ? eng.canRedo() : eng.canUndo())) { e.preventDefault(); redo ? eng.redo() : eng.undo(); syncInkUi(); }
   }
   else if (e.key === 'Escape' && document.body.classList.contains('nav-on')) closeNav();
-  else if (e.key === 'Escape' && busy && !$('#settings').open) stop();
+  else if (e.key === 'Escape' && (busy || BigBoard.speaking()) && !$('#settings').open) busy ? stop() : interrupt();   // 교재 설명은 busy가 먼저 풀린다
 });
 
 if (window.StudyInk && $('#boardInk')) {
@@ -5050,7 +5130,7 @@ if (window.TutorWorkbook) {
     onError: (m) => alert(m),
     onTikiChips: (chips) => renderTikiChips(chips),
     playBeats: (parts, onP, onD) => playBeatsForWorkbook(parts, onP, onD),
-    pen: (bd, x, y) => Rhythm.Hand.trace(bd, ...Rhythm.toStage({ bd, k: 1 })(x, y)),            // 써지는 글씨 끝을 펜이 따라간다
+    pen: (bd, x, y) => { const w = bd.offsetWidth, z = w ? bd.getBoundingClientRect().width / w : 1; Rhythm.Hand.trace(bd, ...Rhythm.toStage({ bd, k: Math.abs(z - 1) < .01 ? 1 : z })(x, y)); },            // 써지는 글씨 끝을 펜이 따라간다
     point: t => { const my = gen; Rhythm.lookAt(t); Rhythm.Hand.touch(t, my).then(() => { if (my === gen) Rhythm.Hand.rest(2200); }); },
     penRest: () => { Rhythm.Hand.still(); Rhythm.Hand.rest(900); },
   });
@@ -5184,6 +5264,7 @@ show(blank());
 navReady = true;   // 여기부터 뒤로가기 기록 (처음 빈 화면은 첫 화면)
 backRoom();
 BoardPages.bind();
+BigBoard.bind();
 initAuth();
 syncInkUi();
 $('#msg').focus();
@@ -5197,12 +5278,14 @@ if (window.TUTOR_DEV && /^#replay=[\w-]+$/.test(location.hash)) (async () => {
   setPaneMode('board');
   $('#title').textContent = '판서 재생: ' + name;
   const cmds = (await r.text()).split('\n').filter(l => l.trim()).map(l => JSON.parse(l)), my = gen, band = new Rhythm.Band(my);
+  setBusy(true);
   for (const [i, c] of cmds.entries()) {
     if (my !== gen) return;
     if (c.cmd === 'speak') { await band.breathe(); band.say(c); prefetchSpeaks(cmds, i); await band.started; tutorLine(c.text ?? ''); }
     else if (c.cmd !== 'await') { if (c.cmd === 'clear') await band.breathe(); await band.draw(c, upToSpeak(cmds, i + 1)).catch(e => console.warn('draw failed', c, e)); }
   }
   await band.end();
+  if (my === gen) setBusy(false);
   document.body.dataset.replayDone = '1';
 })();
 </script>

@@ -272,8 +272,9 @@
 
       // 창 크기·태블릿 방향이 바뀌면 모든 페이지를 새 너비에 다시 맞춘다 (필기·AI 필기는 비율 좌표라 같이 따라온다)
       let fitT = 0;
-      if (this.viewportEl && window.ResizeObserver) new ResizeObserver(() => {
-        const w = this.viewportEl.clientWidth;
+      // refit(): 말하는 동안 칠판 칸을 넓혔다 좁힐 때(bigboard.js)는 다음 화면을 그리기 전에 바로 부른다
+      this.refit = () => {
+        const w = this.viewportEl?.clientWidth;
         if (!w || !this.hasSource() || this.restoring || Math.abs(w - (this._fitW || 0)) < 8) return;
         const curSlot = this._pageSlots[Math.max(0, this._activePageNum - 1)];
         const relFrac = curSlot ? (this.viewportEl.scrollTop - curSlot.offsetTop) / Math.max(1, curSlot.offsetHeight) : 0;
@@ -285,7 +286,8 @@
         }
         clearTimeout(fitT);
         fitT = setTimeout(() => this.setZoom(this.zoom), 150);
-      }).observe(this.viewportEl);
+      };
+      if (this.viewportEl && window.ResizeObserver) new ResizeObserver(() => this.refit()).observe(this.viewportEl);
     }
 
     hasSource() {

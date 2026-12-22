@@ -665,16 +665,18 @@
   const topLevel = s => { let d = 0; for (let i = 0; i < s.length; i++) { if (s[i] === '\\') i++; else if (s[i] === '{') d++; else if (s[i] === '}' && --d < 0) return false; } return d === 0; };
 
   // 수식이 실제로 차지하는 폭: 글자 덩어리(.base)들의 오른쪽 끝까지 (줄여 쓴 글씨 크기와 상관없이 지금 보이는 폭)
+  const zoomed = n => (n.closest?.('#boardFit') ? window.BigBoard?.scale() ?? 1 : 1);   // 말하는 동안 통째로 확대된 칠판: 잰 폭을 원래 크기로 되돌린다
+  const rawWidth = n => (n ? n.getBoundingClientRect().width / zoomed(n) : 0);
   function mathWidth(d, k) {
-    const left = d.getBoundingClientRect().left + d.clientLeft - d.scrollLeft;
+    const z = zoomed(d), x0 = d.getBoundingClientRect().left, off = d.scrollLeft - d.clientLeft;
     let right = 0;
-    k.querySelectorAll('.katex-html .base').forEach(b => { right = Math.max(right, b.getBoundingClientRect().right - left); });
+    k.querySelectorAll('.katex-html .base').forEach(b => { right = Math.max(right, (b.getBoundingClientRect().right - x0) / z + off); });
     return Math.ceil(Math.max(right, k.scrollWidth));
   }
   // 식 하나를 host 안에 쓴다: 한 줄로 안 들어가면(7% 넘게 줄여야 하면) 줄을 바꿔 써 보고, 가장 덜 줄어드는 모양을 남긴다. 돌려주는 값: 들어가는 비율(1이면 그대로)
   function writeFit(host, tex, { display = true, avail = 0, minScale = 0.62 } = {}) {
     const put = t => window.katex.render(t, host, { displayMode: display, throwOnError: false });
-    const measure = () => { const d = display ? host.querySelector('.katex-display') : null; if (d) return fitDisplay(d, minScale); const k = host.querySelector('.katex'), need = k ? k.getBoundingClientRect().width : 0; return need > avail + 1 ? avail / need : 1; };
+    const measure = () => { const d = display ? host.querySelector('.katex-display') : null; if (d) return fitDisplay(d, minScale); const k = host.querySelector('.katex'), need = rawWidth(k); return need > avail + 1 ? avail / need : 1; };
     if (host.dataset.split || !host.querySelector('.katex')) put(tex);
     delete host.dataset.split;
     let best = { r: measure(), t: tex }, now = tex;
@@ -682,7 +684,7 @@
     const room = display ? host.querySelector('.katex-display')?.clientWidth || avail : avail;
     const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;white-space:nowrap;width:max-content';
     host.append(probe);
-    const seen = new Map(), width = t => { if (!seen.has(t)) { window.katex.render(`\\displaystyle ${t}`, probe, { displayMode: false, throwOnError: false }); seen.set(t, probe.querySelector('.katex')?.getBoundingClientRect().width || 0); } return seen.get(t); };
+    const seen = new Map(), width = t => { if (!seen.has(t)) { window.katex.render(`\\displaystyle ${t}`, probe, { displayMode: false, throwOnError: false }); seen.set(t, rawWidth(probe.querySelector('.katex')) || 0); } return seen.get(t); };
     width('x'); const em = parseFloat(getComputedStyle(probe.querySelector('.katex') || probe).fontSize) || 24;
     const tries = [splitAtEquals(tex, false), splitAtEquals(tex, true), room > 0 ? breakTex(tex, width, room, em) : null, room > 0 ? breakTex(tex, width, room * .92, em) : null];
     probe.remove();
@@ -744,7 +746,7 @@
       const src = host.dataset.tex || k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (!src) continue;
       if (d) { host.dataset.tex = src; writeFit(host, src); continue; }
       if (host.dataset.split) { window.katex.render(src, host, { displayMode: false, throwOnError: false }); delete host.dataset.split; }
-      const room = contentWidth(item), wide = host.querySelector('.katex')?.getBoundingClientRect().width || 0;
+      const room = contentWidth(item), wide = rawWidth(host.querySelector('.katex'));
       if (room > 0 && wide > room + 1) { host.dataset.tex = src; writeFit(host, src, { display: false, avail: room }); }
     }
     // 증감표가 칸이 많아 넘치면 표 글씨를 줄인다 (그래도 넘치면 옆으로 밀어 보기)

@@ -170,7 +170,7 @@
   }
   const lastW = [0, 0];
   function widths() {             // 칠판이 가려져 있으면(교재 탭 등) 마지막으로 잰 폭
-    const a = $('#boardPane').clientWidth, b = $('#board').clientWidth;
+    const a = $('#boardFit').clientWidth, b = $('#board').clientWidth;
     if (a && b) { lastW[0] = a; lastW[1] = b; }
     return lastW[1] ? [...lastW] : undefined;
   }
@@ -205,7 +205,7 @@
     } else s.ink.remove();
     s.main.append(...$('#main').childNodes); s.side.append(...$('#side').childNodes); s.ann.append(...$('#ann').childNodes);
     g.append(s.fit);
-    $('#boardPane').append(g);
+    $('#boardFit').append(g);
     return g;
   }
   function wipe() {
@@ -313,7 +313,7 @@
     if (!p) return;
     const rec = pastInk?.pages.get(String(p.pid));
     if (rec && (rec.strokes.length || p.ink?.length)) {
-      if (rec.strokes.length && !kept) p.w = [$('#boardPane').clientWidth || p.w?.[0], $('#pastBoard').clientWidth || p.w?.[1]];
+      if (rec.strokes.length && !kept) p.w = [$('#boardFit').clientWidth || p.w?.[0], $('#pastBoard').clientWidth || p.w?.[1]];
       p.ink = pastInk._cloneStrokes(rec.strokes); p.inkSize = canvasSize();
       undoKeep.set(p, { undo: rec.undoStack, redo: rec.redoStack });
     }
@@ -414,8 +414,11 @@
     target = k;
     return item(id);
   }
-  // 카드가 놓인 판: 연필·레이저·동그라미 자리를 잴 때 쓴다 (k = 줄여 보여 주는 비율)
-  const stage = el => (view && at !== NOW && view.sheet.contains(el) ? { bd: view.sheet, ann: view.ann, k: scale } : { bd: $('#board'), ann: $('#ann'), k: 1 });
+  // 카드가 놓인 판: 연필·레이저·동그라미 자리를 잴 때 쓴다. k: 화면에 보이는 비율(앞 쪽을 줄여 보여 주는 비율 × 말하는 동안 칠판을 키운 배율), kept: 줄여 보여 주는 앞 쪽
+  function stage(el) {
+    const z = window.BigBoard?.scale() ?? 1;
+    return view && at !== NOW && view.sheet.contains(el) ? { bd: view.sheet, ann: view.ann, k: scale * z, kept: scale !== 1 } : { bd: $('#board'), ann: $('#ann'), k: z, kept: false };
+  }
 
   // ── 다시 재생: 그 답을 시작할 때의 쪽부터 다시 넘긴다. 간직한 쪽들은 건드리지 않는다
   function replayInk() {

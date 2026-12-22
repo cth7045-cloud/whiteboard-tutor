@@ -312,14 +312,20 @@
       cancelAnimationFrame(this._flingRaf);
       if (this._pan) { this._pan = null; return; }   // 두 번째 손가락: 확대·축소는 교재 쪽이 맡는다
       const el = this._scroller();
-      this._pan = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, el, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, sl: el.scrollLeft };
+      this._pan = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, el, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, sl: el.scrollLeft, z: this._zoomOf(el) };
       try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    // 확대해 보여 주는 칠판: 손가락이 움직인 만큼만 따라오게 배율로 나눈다
+    _zoomOf(el) {
+      const w = el.offsetWidth, z = w ? el.getBoundingClientRect().width / w : 1;
+      return z > 0 && Math.abs(z - 1) > 0.01 ? z : 1;
     }
 
     _panMove(e) {
       const p = this._pan, dx = e.clientX - p.x, dy = e.clientY - p.y, dt = Math.max(1, e.timeStamp - p.t);
-      p.el.scrollLeft -= dx;
-      p.el.scrollTop -= dy;
+      p.el.scrollLeft -= dx / p.z;
+      p.el.scrollTop -= dy / p.z;
       p.vx = 0.7 * (dx / dt) + 0.3 * p.vx;
       p.vy = 0.7 * (dy / dt) + 0.3 * p.vy;
       p.x = e.clientX; p.y = e.clientY; p.t = e.timeStamp;
@@ -337,8 +343,8 @@
       let { vx, vy } = p, last = performance.now();
       const step = (now) => {   // 손을 떼도 휙 민 만큼 부드럽게 더 미끄러짐
         const dt = Math.min(40, now - last); last = now;
-        p.el.scrollLeft -= vx * dt;
-        p.el.scrollTop -= vy * dt;
+        p.el.scrollLeft -= vx * dt / p.z;
+        p.el.scrollTop -= vy * dt / p.z;
         const k = Math.pow(0.996, dt); vx *= k; vy *= k;
         if (Math.hypot(vx, vy) > 0.03) this._flingRaf = requestAnimationFrame(step);
       };
