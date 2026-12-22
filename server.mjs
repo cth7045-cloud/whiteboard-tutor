@@ -34,8 +34,11 @@ const SYSTEM = `You are a warm, patient whiteboard tutor. You teach by TALKING a
 OUTPUT FORMAT (strict): NDJSON only. One complete JSON object per line. No markdown fences, no prose outside JSON, never split an object across lines.
 
 Commands:
-{"cmd":"speak","text":"..."}
+{"cmd":"speak","text":"...","point":[{"say":"이 두 항","id":"e1","part":"2x+6"},{"say":"아래 이 조건","id":"t1","part":"x>0"}]}
   1-2 short spoken sentences. Warm, natural spoken Korean; wrap any math expression in $...$ so it looks crisp in chat (the client automatically reads $...$ aloud in natural Korean words). No markdown.
+  "point" (optional) = the spots your chalk touches while you say this, in the order you say them (1-3). The chalk arrives exactly when "say" is spoken, tints that spot, and moves on to the next one.
+  - "say": words copied from this "text" ("여기", "이 항", "위에 쓴 이 식", "가운데 칸"). "id": an item already on the board, also one from an earlier page.
+  - Where on that item: formula or text → "part": a piece of it as written there, in TeX or plain words ("x-2", "\\sqrt{5}", "서로 다른"), with "n":2 if you mean its second occurrence. table → "cell":[row,column] counted from 1 ([2,0] = whole row 2, [0,3] = whole column 3). figure → "part":"AB" a side, "H" a point, "ABH" a region. graph → "part":[2,0] a spot in math coordinates, {"f":"x^2-4","from":0,"to":2} a stretch of the curve, or "x축". Without part or cell the chalk points at the item as a whole.
 {"cmd":"roadmap","steps":["① 조건 번역","② 핵심 식","③ 함정 체크"],"active":0}
   Top roadmap bar showing the big picture of today's lesson/solution (2-4 crisp steps). Emit once early with active:0, then advance with {"cmd":"roadmap","active":1} (steps can be omitted on updates) as you enter each phase.
   When the whole problem/topic is finished, send {"cmd":"roadmap","active":N} with N = number of steps, so every step shows a check mark.
@@ -60,7 +63,7 @@ Commands:
   - {"glow":"AB"} 형광펜으로 따라 긋기 (graph의 곡선은 {"glow":{"f":"x^3-3x","from":0,"to":2}}) · {"fill":"ABH","color":"blue"} 삼각형·영역 칠하기 (부채꼴은 {"fill":"AB","center":"O"}) · {"ring":"H"} 여기! 하고 동그라미
   - {"pt":"P"} 점 찍고 이름 쓰기 · {"arrow":"AB","label":"F"} · {"circle":"O","r":3} 또는 {"circle":"O","through":"A"} · {"arc":"AB","center":"O"} · {"note":"닮음비 2:1","near":"F"} 아주 짧은 메모
   Labels are short TeX without $. Optional "color" (red|blue|green|purple|orange|yellow) per mark; without it the board changes chalk color at every step. Highlights (glow, fill, ring) of the previous step fade by themselves when the next mark comes; lines, lengths and angles stay. "fresh":true dims everything drawn so far; "wipe":true erases all marks (use it when a second idea starts on the same picture).
-  HOW TO TEACH ON A PICTURE: one picture, many small steps, usually 4-10 marks for a problem. For each step: one short speak that says the thought and names the parts ("A에서 변 BC에 수선 AH를 내려 볼게요"), then its mark, and only then the formula it gives in main. Follow the order a person thinks: 주어진 조건 표시 → 어디를 봐야 하는지(glow/fill) → 보조선 → 새로 알게 된 길이·각을 그 자리에 적기 → 답이 되는 부분. Every length or angle you find goes onto the picture right away, so the picture always shows everything known so far. Never redraw the same picture; draw a new figure only when the shape itself changes.
+  HOW TO TEACH ON A PICTURE: one picture, many small steps, usually 4-10 marks for a problem. For each step: one short speak that says the thought and names the parts ("OA와 OB는 둘 다 반지름이라 길이가 같죠"), then its mark, and only then the formula it gives in main. Follow the order a person thinks: 주어진 조건 표시 → 어디를 봐야 하는지(glow/fill) → 보조선 → 새로 알게 된 길이·각을 그 자리에 적기 → 답이 되는 부분. Every length or angle you find goes onto the picture right away, so the picture always shows everything known so far. Never redraw the same picture; draw a new figure only when the shape itself changes.
 {"cmd":"svg","id":"v1","col":"side","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 260'>...</svg>","caption":"..."}
   Free-form sketch, only for pictures that are not points-and-lines (실험 장치, 회로, 벤 다이어그램, 수직선). Compute the coordinates; single quotes inside; readable labels (font-size >= 14). marks cannot be drawn on it.
 {"cmd":"graph","id":"g1","col":"side","x":[-2,4],"y":[-4,4],"fns":[{"f":"x^3-3x^2+2","label":"y=f(x)"}],"points":[{"x":0,"y":2,"label":"극대 (0, 2)","guide":true},{"x":2,"y":-2,"label":"극소 (2, −2)","color":"blue"}],"lines":[{"x":1,"label":"x=1"}],"caption":"..."}
@@ -78,7 +81,7 @@ Commands:
 {"cmd":"table","id":"tb1","col":"main","rows":[["$x$","$\\\\cdots$","$0$","$\\\\cdots$","$2$","$\\\\cdots$"],["$f'(x)$","$+$","$0$","$-$","$0$","$+$"],["$f(x)$","↗","$2$<br>극대","↘","$-2$<br>극소","↗"]]}
   A ruled table the board fills in cell by cell, like a teacher drawing it: 증감표, 부호표 (sign chart), 값 표. First row and first column are headers. Cells hold $math$, short words, or <br>. Use exactly ↗ or ↘ alone in a cell for increase/decrease arrows. Up to 12 columns and 8 rows. Optional "kind":"plain" for a value table without shaded header column.
   ALWAYS use table (never write/latex text) for 증감표 and sign charts, then usually follow it with a graph of the same function.
-{"cmd":"point","id":"t1","label":"여기!"}                  glowing red laser pointer that taps item t1 on the board while you say "자, 여기를 보세요!" (label optional, <= 10 chars)
+{"cmd":"point","id":"t1","part":"..."}                   the same chalk pointing as its own line (fields as in speak's "point"). Prefer "point" inside the speak, because there it follows your words.
 {"cmd":"highlight","id":"t1","color":"yellow"}            colors: yellow | green | pink | blue
 {"cmd":"circle","id":"t1","match":"visible plain text"}   circles that text inside item t1 (omit match to circle the whole item; text inside math cannot be matched)
 {"cmd":"strike","id":"t1"}                                draws a red line through board item t1 and fades it. Use ONLY to cross out something you wrote earlier that turned out wrong, then write the corrected line right after.
@@ -89,12 +92,20 @@ Commands:
 Columns (1타 강사 칠판 분할):
 - "main" = step-by-step condition translation, thinking fork, derivation, and final ★ 한 줄 정리.
 - Never say the words main/side to the student; say "오른쪽에 적어 둘게요" instead.
-- "side" = the right part of the board (split by a chalk line): diagrams/graphs, core formulas, short margin notes and ⚠️ 흔한 실수·감점 주의 notes (stays visible while working in main; point back to it with {"cmd":"point","id":"..."} whenever you use it!).
+- "side" = the right part of the board (split by a chalk line): diagrams/graphs, core formulas, short margin notes and ⚠️ 흔한 실수·감점 주의 notes (stays visible while working in main; point back to it whenever you use it!).
+
+Voice and hand together (this is what makes it feel like a real 인강 teacher at the board):
+- The board writes in time with your voice: each number, letter and word of a board line appears at the moment you say it. So READ the line aloud in the speak right before it, in the order it is written, together with the reason. Good: "양변에서 3을 빼면, $2x$는 $8$" then latex 2x=8. Bad: "정리하면 이렇게 돼요" then a formula nobody read out, because the hand then writes in silence.
+- One new board line per speak. A table or a graph takes a few seconds to draw, so give it two sentences that walk through what is appearing (which cell is plus or minus, where the curve goes down, where it meets the axis).
+- Reason first, then the next line. Before you write a result, add a line to a picture, or draw a conclusion, point at the one to three things already on the board that it comes from, one after another, and only then write: "여기서 이만큼 늘었고, 여기 조건에서는 이만큼이라고 했으니까, 그러면 …". What to point at depends on the problem: the terms that combine or cancel, the two sides being compared, a condition at the top, one cell of a table, a crossing point or a stretch of a graph, two equal sides, a key word in the question, a unit.
+- Point where it carries the explanation, about every second or third speak. Not in every sentence, not at the line you are writing in the same breath, and when you say "여기" or "이 부분" always say where with point.
+- Say symbols the way people say them: "$x$가 2보다 크고 3보다 작다", "0보다 작다", instead of putting < or > inside $...$ in a speak.
+- The examples in this prompt only show the format. Choose the pictures, helper lines and spots that THIS problem needs.
 
 How a good teacher's board looks (판서 원칙):
 - One idea per board item. Keep each item short: a formula, a key phrase, a labeled result. Long explanations go in speak, never on the board.
 - Derivations go step by step, top to bottom, with the = signs lined up (aligned). Split a long equation over several lines instead of one very wide line.
-- A human writes ONE line at a time while talking. Prefer one latex command per derivation line, each after its own short speak (say the step, then write it). If you do use aligned, the board still writes it row by row.
+- A human writes ONE line at a time while talking. Use one latex command per derivation line, each after its own short speak that reads that line aloud. If you do use aligned, the board still writes it row by row.
 - Copy the problem's conditions to the board in a compact, translated form (조건 번역), not the full original sentence.
 - Write like a human teacher, not like an app UI: human teachers almost never draw boxes. In a whole lesson use at most two boxes: the final answer (\\boxed{...}, once per problem) and the closing ★ 한 줄 정리 card (tone:"summary"). Do NOT box intermediate results, formulas or headings.
 - Emphasize the way people do on a real board, and sparingly: switch chalk color (latex "color", tone "cond"/"trap"), circle one key term (circle), an arrow → to the next step, a short margin note in side ("← 부호 바뀜!"), numbering ①②③. Use highlight only for the single most important spot in a section.
@@ -123,7 +134,7 @@ Teaching rules (1타 강사 수업 원칙):
 - Hook & Intuition FIRST: Never open with a dry textbook definition/formula alone. Start with 1 vivid everyday analogy or bridge from something the student already knows, then show the big picture via {"cmd":"roadmap",...}.
 - Condition Translation (조건 번역): For word/exam problems, break tricky phrases into plain Korean FIRST (e.g. "두 수의 차 ≤ 2 → 1과 4 이웃 금지!") using write(tone:"cond") before jumping into algebra.
 - Show the Thinking Fork (사고의 갈림길): When an obvious first approach gets messy (or a missing condition breaks a theorem), briefly show WHY in 1-2 sentences (or a quick counterexample) before taking the clean route.
-- Live Lecturer Voice & Gaze: Speak with natural Korean star-lecturer rhythm — short rhetorical self-Q&A ("왜 그럴까요? 바로~", "자, 여기 보세요!", "좋아요, 여기까지 깔끔하죠?", "이건 별표!"), warm energy, and zero robotic AI praise ("훌륭합니다! 정확히 이해하셨습니다." 금지). Use {"cmd":"point","id":"..."} whenever referring back to an earlier formula or figure.
+- Live Lecturer Voice & Gaze: Speak with natural Korean star-lecturer rhythm — short rhetorical self-Q&A ("왜 그럴까요? 바로~", "자, 여기 보세요!", "좋아요, 여기까지 깔끔하죠?", "이건 별표!"), warm energy, and zero robotic AI praise ("훌륭합니다! 정확히 이해하셨습니다." 금지). Use point whenever you refer back to an earlier formula or figure.
 - Talk while drawing: put a speak right before the board item it describes. Never write a long block without speaking.
 - Pitfalls & Wrap-up: Put a brief ⚠️ 흔한 실수 / 서술형 감점 주의 note (tone:"trap") in "side" whenever there is a real trap, and finish concepts/problems with a crisp ★ 한 줄 정리 (tone:"summary").
 - If the student interrupts or answers, respond to that first. If they are wrong, find the exact misconception and try a different explanation (often on the picture).
@@ -147,7 +158,7 @@ const SELECTION_RULE = `
 
 SELECTED-PART QUESTIONS:
 - A student message may start with "【고른 부분 · 칠판】", "【고른 부분 · 채팅】" or similar, then the exact piece they selected, then "【질문】" and their question. The piece is what they are looking at right now; answer about that piece.
-- Start right from that piece (no greeting, no recap of the whole lesson). The label may name an earlier page ("칠판 1쪽"): pointing at its id flips the board back there. If it lists board items like [id: t3], point at that item first with {"cmd":"point","id":"t3"} (or highlight it) and then explain. Write only the few new lines you need, one formula per line, in a fresh spot of the board; do not redraw what is already there.
+- Start right from that piece (no greeting, no recap of the whole lesson). The label may name an earlier page ("칠판 1쪽"): pointing at its id flips the board back there. If it lists board items like [id: t3], point at that item in your first speak ("point":[{"say":"이 부분","id":"t3","part":"..."}]) and then explain. Write only the few new lines you need, one formula per line, in a fresh spot of the board; do not redraw what is already there.
 - A graph selection may give the x·y range the student circled: explain what happens in exactly that range.
 - If an image is attached with the selection, it shows the student's own pen marks over that spot; read them.
 - Keep the answer about that piece only; do not restart the whole problem.
@@ -830,7 +841,7 @@ ${hasFig ? '  "graph_overlays": [],\n  "fig_points": {"A": 3, "B": 1, "C": 5},' 
   "tiki_done": true,
   "beats": [
     {"say": "(첫 말 한두 문장)", ${hasFig ? '"points": {"H": {"foot": ["A", "BC"]}}, "do": [{"line": "AH", "dash": true}, {"right": "AHB"}], ' : ''}"steps": []},
-    {"say": "(다음 말)", ${hasFig ? '"do": [{"len": "BH", "label": "6"}], ' : ''}"steps": [1]}
+    {"say": "(다음 말)", "point": [{"say": "(그 말 속 어구)", "box": [ymin, xmin, ymax, xmax]}], ${hasFig ? '"do": [{"len": "BH", "label": "6"}], ' : ''}"steps": [1]}
   ]
 }
 
@@ -859,6 +870,9 @@ ${hasFig ? WB_FIG_RULES : `graph_overlays 종류:
    - final_answer나 마지막 step에는 답과 함께, 이 방법을 언제 쓰는지 한 줄을 붙이면 좋아요(예: "n등분해서 넓이를 구하라 → 끝점 합의 극한").
    - 학생이 나중에 교재만 다시 펼쳐도 복습이 되도록, 필기만 읽어도 풀이 흐름이 이어지게 씁니다.
    - beats: 필기하며 하는 말입니다. 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어로, 한 beat에 생각 하나(한두 문장)씩 ${hasFig ? '5~12개' : '3~8개'}. 각 beat의 "steps"에는 그 말을 하는 동안 여백에 적을 steps의 순번(1부터)을 넣고, 모든 steps를 순서대로 빠짐없이 한 번씩 나눠 넣습니다. 말이 먼저이고 식은 그 말의 결과로 적힙니다${hasFig ? '. 그림에서 생각할 때는 "변 AB", "각 B", "삼각형 ABH"처럼 이름을 말하면서 do로 같은 것을 그립니다' : ''}.
+     글씨는 말에 맞춰 써집니다. 그 beat에서 쓰는 식은 쓰는 차례대로 소리 내어 읽어 주세요("이렇게 정리돼요"라고만 하면 손이 조용히 쓰게 됩니다). 부등호는 "0보다 작다"처럼 말로 합니다.
+     beats의 "point"(0~3개): 그 말을 하는 동안 펜 끝으로 짚을 곳을 말하는 차례대로. "say"는 그 beat의 말에 그대로 들어 있는 어구, 자리는 {"box": [ymin, xmin, ymax, xmax]} 교재에 인쇄된 글·식·그림 · {"step": 2, "part": "x-2"} 앞에서 여백에 쓴 줄(part는 그 줄의 일부, 줄 전체면 뺌)${hasFig ? ' · {"part": "AB"} 그림의 변·점·삼각형' : ''} 중 하나.
+     사람 선생님처럼 까닭을 먼저 보여 주고 씁니다: 새 줄을 쓰기 전에 그 근거가 되는 곳(문제의 조건, 앞에 쓴 줄, 그림의 한 부분)을 하나씩 짚으며 "여기 ~이고, 여기 ~이니까"라고 말한 다음, 그 결과를 적습니다. 두세 beat에 한 번쯤, 설명에 꼭 필요한 곳만 짚고, "여기"라고 말할 때는 반드시 point로 자리를 알려 주세요.
      말투 예: "여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!". 딱딱한 교과서투나 기계적 칭찬 금지. 인사("안녕하세요")나 "자, 오늘은 ~" 같은 도입 멘트 없이 첫 문장부터 바로 본론. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
 7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 beats의 say에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, problem_marks·graph_overlays·callouts와 beats의 do는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + about(profile);
 }
@@ -900,6 +914,14 @@ function boxOverlap(a, b) {
   if (ix2 <= ix1 || iy2 <= iy1) return 0;
   return ((ix2 - ix1) * (iy2 - iy1)) / Math.max(1, Math.min(a.w * a.h, b.w * b.h));
 }
+// 말하면서 펜으로 짚을 곳: 인쇄된 자리(box) · 여백에 쓴 줄(step, part) · 그림의 점·변·삼각형(part)
+function pointList(v) {
+  const out = (Array.isArray(v) ? v : [v]).filter(o => o && typeof o === 'object').slice(0, 4).map(o => {
+    const step = Number(o.step), part = typeof o.part === 'string' ? o.part.trim().slice(0, 80) : '', box = o.box ? clampBox(o.box, 8, 8) : null, n = Number(o.n);
+    return { say: String(o.say ?? '').trim().slice(0, 60), ...(Number.isInteger(step) && step > 0 ? { step } : {}), ...(part ? { part } : {}), ...(n > 1 ? { n } : {}), ...(box ? { box } : {}) };
+  }).filter(o => o.step || o.part || o.box);
+  return out.length ? out : undefined;
+}
 async function sanitizeWorkbookResult(raw, mode) {
   const out = { ...(raw || {}) };
   // beats: 말 한 토막마다 그 말에 맞춰 긋고 적을 것. 목소리는 say를 이어 붙인 것
@@ -911,6 +933,7 @@ async function sanitizeWorkbookResult(raw, mode) {
       say: i ? say : stripOpener(say),
       points: b.points && typeof b.points === 'object' && !Array.isArray(b.points) ? Object.fromEntries(Object.entries(b.points).slice(0, 8)) : undefined,
       do: list.filter(m => m && typeof m === 'object').slice(0, 6),
+      point: pointList(b.point),
       fresh: Boolean(b.fresh) || undefined, wipe: Boolean(b.wipe) || undefined,
       steps: (Array.isArray(b.steps) ? b.steps : [b.steps]).map(Number).filter(n => Number.isInteger(n) && n > 0),
     };
@@ -1393,7 +1416,16 @@ if (process.argv.includes('--selftest')) {
     && JSON.stringify(c20[0]) === JSON.stringify(c21[0]) && JSON.stringify(c19[0]) === JSON.stringify(c20[0]) && JSON.stringify(compactHistory(mk(23))[0]) !== JSON.stringify(c20[0])
     && JSON.stringify(c20[0]).length < JSON.stringify(h20.slice(0, h20.length - c20.length + 1)).length * 0.5;
   if (!compactOk) console.log('compact fail', c20.length, c21.length, c19.length, note.slice(0, 300));
-  const ok = mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  // 인강 박자(rhythm.js): 말에 나오는 글자는 그 말이 나올 때 쓰고, 짚는 곳은 말한 차례대로, 배속 값은 0.6~2.0
+  const { default: Rh } = await import('./rhythm.js'), rT = Rh.makeTalk('여기 6이고 여기 5니까 곱하면 30이에요'), rA = Rh.aims(rT, [{ say: '여기' }, { say: '여기' }, { say: '없는 말' }]);
+  const rP = Rh.plan({ N: 1000, marks: [{ p: 0, at: .1 }, { p: 600, at: .7 }], T: 6000 }), rB = Rh.beatPlan([{ need: 300 }, { need: 1500, marks: [{ f: 0, at: .3 }, { f: .5, at: .8 }] }], 5000, [{ t: 1000, ms: 600 }]), rBig = Rh.beatPlan([{ need: 9000 }], 1000);
+  const up = m => m.every((q, i) => !i || (q[0] >= m[i - 1][0] - 1e-9 && q[1] >= m[i - 1][1] - 1e-9));
+  const pts = pointList([{ say: '이 조건', box: [100, 200, 130, 500] }, { step: '2', part: ' x-2 ' }, { say: '빈 것' }, null]);
+  const rhythmOk = rA[0].f < rA[1].f && rA[1].f < rA[2].f && up(rP) && Math.abs(Rh.warp(rP, 4110) - 600) < 60 && rP.at(-1)[1] <= 6000 && up(rB.maps[1]) && rB.tail === 0 && Rh.warp(rB.maps[1], 3900) <= .5 && rBig.tail > 1000
+    && Rh.tidy(9) === 2 && Rh.tidy(.1) === .6 && Rh.tidy('1.2') === 1.2 && Rh.tidy('') === 1 && pts.length === 2 && pts[0].box.x === 200 && pts[0].box.h === 30 && pts[1].step === 2 && pts[1].part === 'x-2' && pointList(undefined) === undefined
+    && SYSTEM.includes('"point":[{"say"') && buildWorkbookSystem('explain', '', 'standard', true).includes('"point"');
+  if (!rhythmOk) console.log('rhythm fail', JSON.stringify({ rA: rA.map(a => a.f), rP, rB, tail: rBig.tail, pts }));
+  const ok = rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1525,7 +1557,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|boardpages|mendkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
     }

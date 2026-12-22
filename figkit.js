@@ -615,8 +615,8 @@
 
   // 말 속 어디쯤에서 그을지: 그 이름이 나오는 자리(0~1). 안 나오면 앞뒤 사이를 고르게 나눈다
   function cues(items, text) {
-    const t = clean(text || '').toLowerCase(), n = items.length, at = new Array(n).fill(null); let from = 0;
-    if (t) items.forEach((it, i) => { let best = -1; for (const k of it.key) { const j = t.indexOf(k.toLowerCase(), from); if (j >= 0 && (best < 0 || j < best)) best = j; } if (best >= 0) { at[i] = best / t.length; from = best + 1; } });
+    const t = clean(text || '').toLowerCase(), n = items.length, at = new Array(n).fill(null), W = root.Rhythm?.weigh?.(t); let from = 0;   // W: 글자 수가 아니라 읽는 길이로 (쉼표·마침표에서 쉬는 것까지)
+    if (t) items.forEach((it, i) => { let best = -1; for (const k of it.key) { const j = t.indexOf(k.toLowerCase(), from); if (j >= 0 && (best < 0 || j < best)) best = j; } if (best >= 0) { at[i] = W ? W.cum[best] / W.total : best / t.length; from = best + 1; } });
     for (let i = 0; i < n; i++) if (at[i] == null) { const p = i ? at[i - 1] : 0; let j = i; while (j < n && at[j] == null) j++; const q = j < n ? at[j] : .82; for (let z = i; z < j; z++) at[z] = i === 0 && j === n && n === 1 ? .05 : p + (q - p) * (z - i + (i ? 1 : 0)) / (j - i + (i ? 1 : .0001)); }
     return at.map(v => Math.max(0, Math.min(.9, v)));
   }
@@ -648,26 +648,46 @@
   }
   // o: { pace, pencil, talk(지금 하는 말의 시계 { text, t0, ms }), alive() }
   async function play(res, o = {}) {
-    const F = loadFrame(res.svg), pace = o.pace || 1, items = res.items || [{ steps: res.steps, key: [] }], alive = o.alive || (() => true);
+    const F = loadFrame(res.svg), items = res.items || [{ steps: res.steps, key: [] }], base = items.map(it => it.steps.reduce((s, q) => s + costs(q), 0)), all = base.reduce((a, b) => a + b, 0) + 90 * items.length;
+    const pace = (typeof o.pace === 'function' ? o.pace(all) : o.pace) || 1, alive = o.alive || (() => true);
     hideAll(items);
     if (res.wide && typeof requestAnimationFrame === 'function') { const [a, b] = res.wide, t0 = Date.now(), T = 380 * pace; await new Promise(ok => { const f = () => { const t = alive() ? Math.min(1, (Date.now() - t0) / T) : 1, e = t * t * (3 - 2 * t); res.svg.setAttribute('viewBox', vbox(a.map((v, i) => v + (b[i] - v) * e))); t < 1 ? requestAnimationFrame(f) : ok(); }; f(); setTimeout(() => { res.svg.setAttribute('viewBox', vbox(b)); ok(); }, T + 400); }); }
     const dim = (i, ms) => { for (const [n, v, at] of res.old || []) if (at === i && n.getAttribute('opacity') !== String(v)) { n.setAttribute('opacity', v); if (typeof n.animate === 'function') n.animate([{ opacity: 1 }, { opacity: v }], { duration: ms * pace }); } };
     const aside = (i, ms) => { for (const q of (items[i].move || []).splice(0)) nudge(...q, ms); };
     dim(undefined, 450);
     try {
-      const need = items.map(it => it.steps.reduce((s, q) => s + costs(q), 0) * pace), sum = need.reduce((a, b) => a + b, 0) + 90 * items.length;
-      const now = () => (typeof performance !== 'undefined' ? performance : Date).now(), T = o.talk, end = T ? T.t0 + T.ms : 0, left = end - now(), sync = !!T && left > 700;
+      const need = base.map(v => v * pace), sum = need.reduce((a, b) => a + b, 0) + 90 * items.length;
+      const now = () => (typeof performance !== 'undefined' ? performance : Date).now(), T = o.talk, endAt = () => (T ? T.t0 + T.ms : 0), left = endAt() - now(), sync = !!T && !T.done && left > 700;   // T.t0·T.ms는 배속을 바꾸면 같이 바뀌므로 그때그때 읽는다
       const at = sync ? cues(items, T.text) : null, sp = sync && sum > left ? Math.max(.55, left / sum) : 1;   // 말보다 그릴 게 많으면 조금 빨리 그린다
-      const idle = async ms => { for (const t1 = now() + ms; alive();) { const w = t1 - now(); if (w <= 0) break; await naps(Math.min(w, 90)); } };
+      const idle = async (ms, more = null) => { for (const t1 = now() + ms; alive();) { const w = Math.max(t1 - now(), more ? more() : 0); if (w <= 0 || (more && T.done)) break; await naps(Math.min(w, 90)); } };
       for (let i = 0; i < items.length; i++) {
         // 그 이름이 말에 나오는 때보다 살짝 먼저 긋기 시작한다. 뒤에 남은 것까지 말 안에 끝나야 하면 더 일찍 시작한다
-        if (sync) { const rest = need.slice(i).reduce((a, b) => a + b, 0) * sp, w = Math.min(T.t0 + at[i] * T.ms - 180, end - rest) - now(); await idle(Math.max(i ? 70 * sp : 0, w)); }
+        if (sync) { const rest = need.slice(i).reduce((a, b) => a + b, 0) * sp, w = () => Math.min(T.t0 + at[i] * T.ms - 180, endAt() - rest) - now(); await idle(i ? 70 * sp : 0, w); }
         else if (i) await idle(90 * pace);
         dim(i, 220);   // 다시 쓰는 자리는 앞 글씨를 지우고 쓴다
         aside(i, 260 * pace);
         for (const s of items[i].steps) { if (!alive()) { showNow(s.n); continue; } await drawStep(F, res.svg, s, costs(s) * pace * sp, o); }
       }
     } finally { items.forEach((it, i) => { dim(i, 1); aside(i, 0); for (const s of it.steps) showNow(s.n); }); }
+  }
+
+  // 짚을 곳: "AB"(변) · "H"(점) · "ABH"(삼각형) · "x축" · {f, from, to}(곡선의 한 구간) · [x, y] → 그림 좌표의 점들. 없으면 null
+  function locate(host, part) {
+    const F = loadFrame(host); if (!F || part == null) return null;
+    if (F.kind === 'graph') {
+      readGraph(F, host);
+      const ax = typeof part === 'string' && /^([xy])\s*-?(축|axis)$/.exec(part.trim()), [x0, x1, y0, y1] = F.range || [];
+      if (ax && num(x0)) return { kind: 'path', pts: (ax[1] === 'x' ? [[x0, 0], [x1, 0]] : [[0, y0], [0, y1]]).map(p => px(F, p)) };
+      if (typeof part === 'object' && part.f) {
+        const f = (() => { try { return root.BoardKit?.parseExpr(part.f); } catch { return null; } })(); if (!f) return null;
+        const a = num(part.from) ? +part.from : x0, b = num(part.to) ? +part.to : x1, q = []; for (let i = 0; i <= 24; i++) { const x = a + (b - a) * i / 24, y = f(x); if (Number.isFinite(y) && y >= y0 && y <= y1) q.push(px(F, [x, y])); }
+        return q.length > 1 ? { kind: 'path', pts: q } : null;
+      }
+      if (typeof part === 'object' && !Array.isArray(part) && num(part.x) && num(part.y)) part = [+part.x, +part.y];
+    }
+    if (typeof part === 'string' && !names(F, part)?.every(n => F.pts[n])) return null;
+    const q = line(F, part)?.map(p => px(F, p)); if (!q?.length || q.some(p => !p.every(Number.isFinite))) return null;
+    return { kind: q.length === 1 ? 'dot' : q.length === 2 ? 'path' : 'area', pts: q };
   }
 
   // 저장된 칠판을 다시 열 때: 그리다 만 흔적(숨김·가리개)을 치운다
@@ -677,5 +697,5 @@
     box?.querySelectorAll?.('[mask^="url(#fk-m"]').forEach(n => n.removeAttribute('mask'));
   }
 
-  return { heal, cellKey, render, mark, foresee, play, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
+  return { heal, cellKey, render, mark, foresee, play, locate, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
 });
