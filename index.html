@@ -2457,11 +2457,12 @@ function drawWait(v, W) {
     box.insertBefore(s, box.querySelector('.foot'));
     s.scrollIntoView({ block: 'nearest' });
   }
+  const tall = s.offsetHeight;
   put(s.querySelector('.w-say'), v.say);
   put(s.querySelector('.w-sec'), v.sec >= 3 ? [v.model, `${v.sec}초`].filter(Boolean).join(' · ') : '');
   const more = s.querySelector('.w-more'), go = s.querySelector('.w-go'), was = more.hidden;
   more.hidden = !v.why;
-  if (more.hidden) return;
+  if (more.hidden) { if (s.offsetHeight > tall) s.scrollIntoView({ block: 'nearest' }); return; }   // 말이 두 줄로 늘어나도 아랫줄이 입력창에 안 가리게
   put(more.querySelector('p'), v.why);
   go.hidden = !v.next && !v.retry;
   put(go.querySelector('span'), v.retry ? '다시 받기' : '다른 모델로 받기');
