@@ -2392,8 +2392,7 @@ function askServer(t, url, bodyOf, onLine, skip = swapSkip()) {
 
 // 안내 카드. W: { t: 지금 기다리는 요청(없으면 준비 중), kind, hold: 요청 말고 다른 걸 기다리는 중이면 그 이름, talking: 말하는 중인 문장 수 }
 function watchWait(W, my) {
-  const t0 = Date.now();
-  let since = t0, first = true;
+  let since = Date.now(), first = true;
   const ro = new ResizeObserver(() => $('#log .status.wait')?.scrollIntoView({ block: 'nearest' }));   // 칠판이 열리거나 자판이 올라와 채팅이 좁아져도 안내가 입력창에 안 가리게
   ro.observe($('#log'));
   const off = () => { clearInterval(id); ro.disconnect(); };
