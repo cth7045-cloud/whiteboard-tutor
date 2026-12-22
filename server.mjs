@@ -358,12 +358,18 @@ function stripOpener(t) {
 
 // 도움 그림의 점 번호는 학생에게 안 보인다. 그런데 작은 모델은 가끔 "4번 위치를 보면"처럼 소리 내 말한다 → "이 위치를 보면"으로.
 // 한 말에 번호가 여럿이고 모두 이름(A, B …)이 있으면 이름으로 바꾼다. "1번 문제", "3번째 점", "2번 점수"는 건드리지 않는다
-const DOT_NO = /(?:분홍(?:색)?\s*)?(?<!\d)(\d{1,2})번\s*(?=(?:점|위치|자리|지점|꼭짓점|교점)(?:$|[^가-힣]|[을를이은는가의에과와도로만인]|으로|까지|부터|처럼|입니|예요|하고))/g;
+const DOT_NO = /(?:분홍(?:색)?\s*|(?<![가-힣])점\s*)?(?<!\d)(\d{1,2})번\s*(?=(?:점|위치|자리|지점|꼭짓점|교점)(?:$|[^가-힣]|[을를이은는가의에과와도로만인]|으로|까지|부터|처럼|입니|예요|하고))/g;
+// 번호를 뒤에 붙인 말("점 4를 지나는", "점 4번"). "점 3개", "점 2배", "점 4.5", "x점 3"은 점 번호가 아니다
+const DOT_AFTER = /(?<![가-힣]|[두세네]\s)점\s*(\d{1,2})(?:번(?!째|\s*(?:문제|풀이|보기)))?(?![\d번]|[.,]\d|\s*(?:개|번|배|차|칸|점|쪽|줄|단|만|천|cm|m\b|[+\-×÷*/=<>^°%]))(으로|이에요|예요|이?라(?:고|는|서)|[을를이가은는와과로])?(?=(에서|에|의|이고|이다|입니다|인|까지|부터|처럼|하고|도|만)?(?:$|[^가-힣]|(?<=[을를이가은는와과로에서의고라다인지터럼도만])))/g;
+const JOSA = [['을', '를'], ['이', '가'], ['은', '는'], ['과', '와'], ['으로', '로'], ['이에요', '예요'], ['이라고', '라고'], ['이라는', '라는'], ['이라서', '라서']];
 function hushDots(t, names) {
-  if (typeof t !== 'string' || !/\d번/.test(t)) return t;
-  const ns = [...new Set([...t.matchAll(DOT_NO)].map(m => Number(m[1])))], of = new Map(Object.entries(names ?? {}).filter(([k]) => /^[A-Z]$/.test(k)).map(([k, v]) => [Number(v), k]));
+  if (typeof t !== 'string' || !/\d번|점\s*\d/.test(t)) return t;
+  const ns = [...new Set([...t.matchAll(DOT_NO), ...t.matchAll(DOT_AFTER)].map(m => Number(m[1])))], of = new Map(Object.entries(names ?? {}).filter(([k]) => /^[A-Z]$/.test(k)).map(([k, v]) => [Number(v), k]));
   const byName = ns.length > 1 && ns.every(n => of.has(n));
-  return t.replace(DOT_NO, (_, n) => byName ? `${of.get(Number(n))} ` : '이 ').replace(/(?<![가-힣])점\s*\d{1,2}번(?!째|\s*(?:문제|풀이|보기))/g, '이 점');
+  return t.replace(DOT_NO, (_, n) => byName ? `${of.get(Number(n))} ` : '이 ').replace(DOT_AFTER, (_, n, j = '') => {
+    const name = byName ? of.get(Number(n)) : '', shut = !name || /[LMNR]/.test(name), pair = JOSA.find(p => p.includes(j));
+    return (name ? `점 ${name}` : '이 점') + (pair ? pair[shut ? 0 : 1] : j);
+  });
 }
 
 // 텍스트에서 최상위 JSON 객체를 완성되는 대로 하나씩 꺼낸다.
@@ -940,7 +946,7 @@ function drawWhatIsSaid(out) {
   const parabola = /포물선|이차함수/.test(`${out.solution || ''} ${out.beats.map(b => b.say).join(' ')}`);
   let last = 0, vertex = null, axis = lined || !parabola;
   for (const b of out.beats) {
-    const n = Number([...b.say.matchAll(DOT_NO)][0]?.[1]) || 0, near = b.do.map(m => m.ring ?? m.pt ?? m.near).find(v => typeof v === 'string' || typeof v === 'number');
+    const n = Number(([...b.say.matchAll(DOT_NO)][0] ?? [...b.say.matchAll(DOT_AFTER)][0])?.[1]) || 0, near = b.do.map(m => m.ring ?? m.pt ?? m.near).find(v => typeof v === 'string' || typeof v === 'number');
     if (/꼭짓점/.test(b.say) && (n || near != null)) vertex = n || near;
     if (n && n !== last && noteOnly) { b.do = [{ ring: n }, ...b.do].slice(0, 6); last = n; }
     if (!axis && vertex != null && /대칭축|축의 방정식|세로\s*(?:직)?선|수직선/.test(b.say)) { b.do.push({ axis: vertex }); axis = true; }
@@ -1427,6 +1433,9 @@ if (process.argv.includes('--selftest')) {
     ['분홍색 3번 점에서 수선을 내려요.', '이 점에서 수선을 내려요.'],
     ['1번 점과 5번 점을 이으면 대각선이에요.', 'A 점과 C 점을 이으면 대각선이에요.'],
     ['점 4번을 보세요.', '이 점을 보세요.'],
+    ['여기 꼭짓점인 점 4를 지나는 세로선을 그어요.', '여기 꼭짓점인 이 점을 지나는 세로선을 그어요.'],
+    ['점 1과 점 5를 이으면, 점 5에서 직각이에요.', '점 A와 점 C를 이으면, 점 C에서 직각이에요.'],
+    ['그래프 위의 점 3개와 점 (2, 3), 꼭짓점 2개, 점 2.5 근처', '그래프 위의 점 3개와 점 (2, 3), 꼭짓점 2개, 점 2.5 근처'],
     ['1번 문제에서 3번째 점은 2번 점화식과 달라요. 3번 점수!', '1번 문제에서 3번째 점은 2번 점화식과 달라요. 3번 점수!'],
   ];
   const hushOk = hushCases.every(([a, b]) => hushDots(a, { A: 1, C: 5 }) === b);
