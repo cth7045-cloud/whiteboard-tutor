@@ -1585,9 +1585,12 @@
     // 이 답이 덧그릴 교재 그림 판: 점 이름 → 인쇄된 점의 자리
     _figFrame(res) {
       const FK = window.FigKit, named = Object.entries(res?.fig_points || {});
-      if (!FK || !res?.fig?.dots?.length || !named.length) return null;
+      if (!FK || !res?.fig?.dots?.length) return null;
       const W = this.svgW, H = this.svgH, at = new Map(res.fig.dots.map(([n, x, y]) => [n, [x * W, y * H]]));
-      const used = named.map(([, n]) => at.get(Number(n))).filter(Boolean);
+      // 이름을 짝지은 점 + 이름 없이 번호로 바로 적은 점({"ring": 4})
+      const nums = [], dig = (v, d = 0) => { if (d > 5 || v == null) return; if (typeof v === "number" || (typeof v === "string" && /^#?\d+$/.test(v.trim()))) nums.push(Number(String(v).replace("#", ""))); else if (typeof v === "object") for (const q of Object.values(v)) dig(q, d + 1); };
+      for (const b of res.beats || []) for (const m of b.do || []) for (const k of ["line", "poly", "arrow", "len", "angle", "right", "tick", "fill", "glow", "arc", "ring", "pt", "near", "axis", "vline", "hline"]) dig(m[k]);
+      const used = [...named.map(([, n]) => Number(n)), ...nums].map((n) => at.get(n)).filter(Boolean);
       if (!used.length) return null;
       const inBox = (b, p) => p[0] >= (b.x / 1000) * W - 4 && p[0] <= ((b.x + b.w) / 1000) * W + 4 && p[1] >= (b.y / 1000) * H - 4 && p[1] <= ((b.y + b.h) / 1000) * H + 4;
       const box = (res.fig.boxes || []).map((b) => [b, used.filter((p) => inBox(b, p)).length]).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
@@ -3310,6 +3313,8 @@
       for (const lr of usedGraphLabels) claimedBoxes.push(lr);
       // 덧그린 인쇄 그림(그래프·도형) 전체를 비켜 쓴다: 그림 안 빈 곳(포물선 두 팔 사이 등)에 글씨가 끼지 않게
       for (const fb of this._figureBoxes(gOvs)) claimedBoxes.push(fb);
+      // 이번 답이 그림에 아무것도 안 그렸어도 인쇄된 그림 안에는 풀이를 쓰지 않는다
+      for (const b of res.fig?.boxes || []) if (b.core?.length === 4) { const [x0, y0, x1, y1] = b.core; claimedBoxes.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }); }
 
       // ── Zone C: Callouts pulling circled/underlined printed conditions into adjacent clean blank pockets
       const calloutFlows = [];

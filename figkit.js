@@ -232,6 +232,7 @@
   // "ABC", ["A","B"], [[0,0],"B"] → 점들 (하나라도 모르면 null: 엉뚱한 자리에 긋느니 안 긋는다)
   function line(F, v, depth = 0) {
     if (v == null) return null;
+    if (typeof v === 'string' && F.dots && /^\s*#?\d+\s*$/.test(v)) { const p = point(F, v, depth); return p ? [p] : null; }   // 이름 대신 점 번호로 적었을 때
     if (typeof v === 'string') { const ax = F.kind === 'graph' && /^([xy])\s*-?(축|axis)?$/.exec(v.trim()); if (ax) return [[0, 0], ax[1] === 'x' ? [1, 0] : [0, 1]]; const n = names(F, v); if (!n) return null; const p = n.map(k => F.pts[k]); return p.every(Boolean) ? p : null; }
     if (isXY(v) && !(F.dots && num(v[0]) && F.dots[+v[0]] && F.dots[+v[1]])) { const p = point(F, v, depth); return p ? [p] : null; }
     if (Array.isArray(v)) { const p = v.map(q => point(F, q, depth)); return p.length && p.every(Boolean) ? p : null; }
