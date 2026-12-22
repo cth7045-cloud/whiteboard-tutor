@@ -315,6 +315,7 @@
     const figs = [];
     for (const r of regs) {
       const core = { ...r };
+      if (Math.min(core.x1 - core.x0, core.y1 - core.y0) < base * 0.09) continue;   // 납작한 것은 근호·분수선 같은 큰 수식이다
       // 이름표(A, B, 10 …)까지 품는다. 글줄(가로로 길게 이어진 글자들)은 빼려고 그림에 바짝 붙은 것만
       const near = small.filter(s => gapOf(core, s) < base * 0.03);
       for (const s of near) {
@@ -337,6 +338,7 @@
       for (const s of small) if (s.x0 >= core.x0 && s.x1 <= core.x1 && s.y0 >= core.y0 && s.y1 <= core.y1 && s.w >= 3 * S && s.w < 13 * S && Math.abs(s.w - s.h) <= 2 && s.n > s.w * s.h * 0.7) out.push({ x: (s.x0 + s.x1) / 2 - X0, y: (s.y0 + s.y1) / 2 - Y0, t: 'mark', s: 4 });
       out.sort((a, b) => b.s - a.s);
       const keep = []; for (const p of out) if (p.x > -2 && p.y > -2 && p.x < cw + 2 && p.y < ch + 2 && !keep.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 11 * S)) keep.push(p);
+      if (keep.length > 36) continue;                            // 삽화처럼 점이 너무 많은 그림은 번호를 붙여도 쓸모가 없다
       const dots = keep.slice(0, 30).sort((a, b) => a.y - b.y || a.x - b.x).map((p, i) => ({ n: i + 1, x: +(p.x + X0).toFixed(1), y: +(p.y + Y0).toFixed(1), t: p.t }));
       if (dots.length < 2) continue;
       figs.push({ x: X0, y: Y0, w: cw, h: ch, dots, circles: cs.map(c => ({ x: c.x + X0, y: c.y + Y0, r: c.r })), ink });

@@ -75,6 +75,7 @@
   // 상자 하나: 폭 w, 기준선 위 a, 아래 d, 그릴 것 g
   const ALIEN = /([α-ωΑ-Ω∠△□★⊥∥→⇒≤≥≠≈≡∽∞∴∵−∓⋯…′√·]+)/;
   function layTex(n, z) {
+    if (n.t === 'I') { const zz = z * .72, w = zz * .4; return { w, a: z * .6, d: z * .1, g: [{ s: 'I', x: 0, y: 0, z: zz, alien: true }] }; }   // 손글씨 I는 숫자 1과 똑같이 보인다
     if (n.t != null && ALIEN.test(n.t)) { // 손글씨 글꼴에 없는 기호는 다른 글꼴이 대신 그리므로 크기를 맞춘다
       const R = { w: 0, a: z * .62, d: z * .16, g: [] };
       for (const s of n.t.split(ALIEN)) { if (!s) continue; const q = ALIEN.test(s), zz = q ? z * .72 : z, w = q ? (s === '·' ? zz * .3 : [...s].length * zz * .64) : wide(s, z); if (s.trim()) R.g.push({ s, x: R.w, y: 0, z: zz, alien: q }); R.w += w; }
@@ -188,8 +189,14 @@
     if (v.dot != null) return P(+v.dot) || (v.at ? P(v.at) : null);
     if (v.at != null) return P(v.at);
     if (v.f != null && num(v.x)) { try { const y = root.BoardKit.parseExpr(v.f)(+v.x); return Number.isFinite(y) ? [+v.x, y] : null; } catch { return null; } }
+    if (v.foot != null && !Array.isArray(v.foot)) return P({ foot: [v.foot, v.to ?? v.on ?? v.line ?? v.base] });
+    if (Array.isArray(v.foot) && v.foot.length === 3) return P({ foot: [v.foot[0], [v.foot[1], v.foot[2]]] });
+    if (Array.isArray(v.meet) && v.meet.length === 4) return P({ meet: [[v.meet[0], v.meet[1]], [v.meet[2], v.meet[3]]] });
+    if (v.intersect ?? v.intersection ?? v.cross) return P({ meet: v.intersect ?? v.intersection ?? v.cross });
+    if (v.midpoint) return P({ mid: v.midpoint });
+    if (num(v.x) && num(v.y)) return P([+v.x, +v.y]);
     if (v.mid) { const l = L(v.mid); return l && [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2]; }
-    if (v.on) { const l = L(v.on[0] ?? v.on), t = num(v.on[1]) ? +v.on[1] : num(v.t) ? +v.t : .5; return l && [l[0][0] + (l[1][0] - l[0][0]) * t, l[0][1] + (l[1][1] - l[0][1]) * t]; }
+    if (v.on) { const q = Array.isArray(v.on) && num(v.on[v.on.length - 1]) ? v.on : null, l = L(q ? (q.length > 2 ? q.slice(0, -1) : q[0]) : v.on), t = q ? +q[q.length - 1] : num(v.t) ? +v.t : num(v.ratio) ? +v.ratio : .5; return l && [l[0][0] + (l[1][0] - l[0][0]) * t, l[0][1] + (l[1][1] - l[0][1]) * t]; }
     if (v.foot) { const p = P(v.foot[0]), l = L(v.foot[1]); if (!p || !l) return null; const dx = l[1][0] - l[0][0], dy = l[1][1] - l[0][1], q = dx * dx + dy * dy; if (!q) return null; const t = ((p[0] - l[0][0]) * dx + (p[1] - l[0][1]) * dy) / q; return [l[0][0] + dx * t, l[0][1] + dy * t]; }
     if (v.meet) { const a = L(v.meet[0]), b = L(v.meet[1]); if (!a || !b) return null; const x1 = a[1][0] - a[0][0], y1 = a[1][1] - a[0][1], x2 = b[1][0] - b[0][0], y2 = b[1][1] - b[0][1], d = x1 * y2 - y1 * x2; if (Math.abs(d) < 1e-9 * (Math.hypot(x1, y1) * Math.hypot(x2, y2) + 1e-9)) return null; const t = ((b[0][0] - a[0][0]) * y2 - (b[0][1] - a[0][1]) * x2) / d; return [a[0][0] + x1 * t, a[0][1] + y1 * t]; }
     if (v.mirror) { const f = P({ foot: v.mirror }), p = P(v.mirror[0]); return f && p && [2 * f[0] - p[0], 2 * f[1] - p[1]]; }
@@ -243,6 +250,31 @@
     return V.some((v, i) => Math.abs(v - old[i]) > .5) ? [old, [...V]] : null;
   }
   const vbox = v => [v[0], v[1], v[2] - v[0], v[3] - v[1]].map(r1).join(' ');
+
+  // AI가 조금 다르게 적어도 알아듣게: 다른 이름(dashed, right_angle, segment…)과 여러 개 묶음(["AB","AC"])을 풀어 준다
+  const KINDS = ['line', 'poly', 'arrow', 'len', 'angle', 'right', 'tick', 'fill', 'glow', 'circle', 'arc', 'ring', 'pt', 'note'];
+  const ALIAS = { seg: 'line', segment: 'line', aux: 'line', dashed: 'line', polygon: 'poly', triangle: 'poly', vector: 'arrow', force: 'arrow', length: 'len', measure: 'len', right_angle: 'right', rightAngle: 'right', perp: 'right', perpendicular: 'right', ticks: 'tick', equal: 'tick', shade: 'fill', region: 'fill', area: 'fill', color_fill: 'fill', highlight: 'glow', trace: 'glow', point: 'pt', dot: 'pt', mark_point: 'pt', focus: 'ring', encircle: 'ring', text: 'note', memo: 'note', label_text: 'note' };
+  function norm(F, raw) {
+    if (typeof raw === 'string') { const n = names(F, raw); return n ? [n.length > 2 ? { poly: raw } : n.length === 1 ? { pt: raw } : { line: raw }] : []; }
+    if (!raw || typeof raw !== 'object') return [];
+    let m = { ...raw };
+    const ty = m.type ?? m.kind ?? m.mark;
+    if (typeof ty === 'string') { const k = KINDS.includes(ty) ? ty : ALIAS[ty]; if (k && m[k] == null) { m[k] = m.points ?? m.of ?? m.on ?? m.at ?? m.name ?? m.seg ?? m.value; if (/dash/.test(ty)) m.dash = true; } delete m.type; delete m.kind; delete m.mark; }
+    for (const [a, k] of Object.entries(ALIAS)) if (m[a] != null && m[k] == null && typeof m[a] !== 'boolean') { m[k] = m[a]; if (a === 'dashed') m.dash = true; delete m[a]; }
+    if (m.dashed != null || m.style === 'dashed') m.dash ??= true;
+    if (m.extend != null) m.ext ??= m.extend;
+    if (m.count != null) m.n ??= m.count;
+    if (m.text != null) m.label ??= m.text;
+    if (m.value != null) m.label ??= m.value;
+    const k = KINDS.find(q => m[q] != null); if (!k) return [];
+    if (k === 'circle' && typeof m.circle === 'object' && !Array.isArray(m.circle) && m.circle.center != null) m = { ...m, ...m.circle, circle: m.circle.center, center: undefined };
+    if (k === 'note') m.near ??= m.at ?? m.on ?? m.point ?? m.of;
+    // ["AB","AC"]처럼 이름이 둘 이상인 말이 여럿이면 하나씩 따로
+    const v = m[k];
+    if (Array.isArray(v) && v.length && v.every(q => typeof q === 'string') && v.some(q => (names(F, q)?.length || 0) > 1)) return v.map((q, i) => ({ ...m, [k]: q, label: Array.isArray(m.label) ? m.label[i] : i ? undefined : m.label }));
+    if (typeof v === 'string' && /[,，]/.test(v)) { const w = v.split(/[,，]\s*/).filter(Boolean); if (w.length > 1 && w.every(q => (names(F, q)?.length || 0) > 1)) return w.map((q, i) => ({ ...m, [k]: q, label: i ? undefined : m.label })); }
+    return [m];
+  }
 
   // ── 4. 이름표 자리: 선·다른 글씨와 덜 겹치는 쪽 ────────────────────────────────────────────
   function settle(F, cands, b) {
@@ -456,8 +488,8 @@
     if (photo) { const im = el('image', { x: 0, y: 0, width: F.w, height: F.h, preserveAspectRatio: 'none', 'data-photo': photo.key }); im.setAttribute('href', photo.url); svg.append(im); }
     const prims = [], bad = [];
     if (!photo || c.draw) for (const raw of [].concat(c.draw || [])) {
-      const m = typeof raw === 'string' ? (names(F, raw)?.length > 2 ? { poly: raw } : names(F, raw)?.length === 1 ? { pt: raw } : { line: raw }) : raw; if (!m || typeof m !== 'object') continue;
-      const p = build(F, m, !photo); if (p) prims.push(...p); else bad.push(m);
+      const ms = norm(F, raw); if (!ms.length) bad.push(raw);
+      for (const m of ms) { const p = build(F, m, !photo); if (p) prims.push(...p); else bad.push(m); }
     }
     if (!photo) { // 점 이름: 선을 다 그은 뒤, 겹치지 않는 바깥쪽에
       const hide = new Set([].concat(c.hide || []).map(clean)), used = [];
@@ -485,7 +517,7 @@
     F.fresh = [...new Set([...(F.fresh || []), ...define(F, c.points)])];
     F.turn = c.color && INK[c.color] ? c.color : TURN[F.n % TURN.length];
     const items = [], bad = [];
-    const list = [].concat(c.do ?? c.marks ?? c.draw ?? []).map(m => typeof m === 'string' ? { line: m } : m).filter(m => m && typeof m === 'object').slice(0, 12);
+    const list = [].concat(c.do ?? c.marks ?? c.draw ?? []).flatMap(m => { const n = norm(F, m); if (!n.length && m) bad.push(m); return n; }).slice(0, 14);
     const out = Object.values(F.pts).map(p => px(F, p));
     for (const m of list) if (m.circle != null) { const o = point(F, m.circle), r = radius(F, o, m.r ?? m.through); if (o && r > 0) out.push(px(F, [o[0] - r, o[1] - r]), px(F, [o[0] + r, o[1] + r])); }
     const wide = widen(F, out); if (wide) svg.setAttribute('viewBox', vbox(wide[1]));

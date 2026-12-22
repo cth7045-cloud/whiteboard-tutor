@@ -354,6 +354,7 @@
   .fk-photo { max-width: 520px; }
   .fk-base text, .fk-mark text { font-family: "Nanum Pen Script", cursive; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }
   .fk-base text.fk-sym, .fk-mark text.fk-sym { font-family: "Cambria Math", "Times New Roman", serif; }
+  @container (min-width: 781px) { #side > .item.fk-stick { position: sticky; top: 6px; } }
   .fk-wait { visibility: hidden; }
   .wb-fig .fk-mark text { stroke: #fff; }
   .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }
@@ -2784,7 +2785,7 @@ async function replayTutor(box, btn) {
           if (my !== gen) return;
         }
         await draw(c).catch(e => console.warn('replay draw failed', c, e));
-      } else if (!isWb && c.id) {
+      } else if (!isWb && c.id && c.cmd !== 'mark') {   // 그림 위 표시는 이미 그 그림에 다 남아 있다
         await speakStarted;
         if (my !== gen) return;
         const el = document.getElementById('b-' + c.id);
@@ -3236,6 +3237,8 @@ function placeItem(el, c) {
     if (sw && sw < 300) col = 'main';
   }
   $('#' + col).append(el);
+  // 옆판 맨 아래 그림은 본판 식이 길어져도 화면에 붙어 있게: 식 한 줄 쓰고 그림에 덧그릴 때마다 화면이 오르내리지 않는다
+  if (col === 'side') { $$('#side .fk-stick').forEach(n => n.classList.remove('fk-stick')); if (el.querySelector('svg.fk-fig, svg.bk-graph')) el.classList.add('fk-stick'); }
   window.BoardKit?.fitBoard(el);   // 긴 수식은 그 줄만 살짝 줄여서 잘리지 않게
   resizeBoardInk();
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3267,17 +3270,20 @@ async function drawMark(c) {
 // 원본 사진은 이미 수업 기록에 있으니, 자를 자리와 점만 l.figs에 적어 두고 그림은 필요할 때 다시 잘라 낸다
 const photoCache = new Map();   // 수업 id + 그림 이름 → { url, w, h, dots, ink }
 const SCAN_W = 1240;
-async function photoCanvas(part) {
+async function photoBitmap(part) {
   const bmp = await createImageBitmap(await (await fetch(`data:${part.inlineData.mimeType};base64,${part.inlineData.data}`)).blob());
-  const k = Math.min(1, SCAN_W / bmp.width, 1800 / bmp.height), cv = document.createElement('canvas');
+  return { bmp, k: Math.min(1, SCAN_W / bmp.width, 1800 / bmp.height) };   // k: 점을 찾을 때 쓰는 축소 비율
+}
+async function photoCanvas(part) {
+  const { bmp, k } = await photoBitmap(part), cv = document.createElement('canvas');
   cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
   cv.getContext('2d', { willReadFrequently: true }).drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
   return cv;
 }
-function cropFig(cv, g) {
-  const off = document.createElement('canvas'); off.width = Math.round(g.w); off.height = Math.round(g.h);
-  const ctx = off.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(cv, g.x, g.y, g.w, g.h, 0, 0, off.width, off.height);
+function cropFig(src, g, k = 1, q = 1) {   // k: src가 축소되기 전 원본이면 그 비율, q: 몇 배로 또렷하게
+  const off = document.createElement('canvas'); off.width = Math.round(g.w * q); off.height = Math.round(g.h * q);
+  const ctx = off.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, g.x / k, g.y / k, g.w / k, g.h / k, 0, 0, off.width, off.height);
   const im = ctx.getImageData(0, 0, off.width, off.height); FigScan.whiten(im); ctx.putImageData(im, 0, 0);
   return off;
 }
@@ -3311,7 +3317,7 @@ async function photoFor(key, l = lesson) {
   if (photoCache.has(id)) return photoCache.get(id);
   const p = (async () => {
     const part = l.history[f.i]?.parts?.[f.j]; if (!part?.inlineData) return null;
-    const cv = await photoCanvas(part), off = cropFig(cv, f), s = FigKit.W / f.w;
+    const { bmp, k } = await photoBitmap(part), off = cropFig(bmp, f, k, Math.max(1, Math.min(1 / k, 1100 / Math.max(f.w, f.h)))), s = FigKit.W / off.width; bmp.close?.();   // 원본 사진에서 잘라 또렷하게
     // 이미 인쇄된 선·글자 자리 (손글씨 이름표가 그 위에 안 앉게)
     const { m } = FigScan.inkMask(off.getContext('2d').getImageData(0, 0, off.width, off.height)), ink = new Set();
     for (let y = 0; y < off.height; y++) for (let x = 0; x < off.width; x++) if (m[y * off.width + x]) ink.add(FigKit.cellKey(x * s, y * s));
