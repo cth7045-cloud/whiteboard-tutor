@@ -462,7 +462,7 @@
   }
 
   // 그리는 모습: 축 → 눈금 → 곡선(펜이 따라감) → 점 → 이름표 순서. pace: 빠르기 배율, 또는 평소 걸리는 시간(ms)을 받아 배율을 정하는 함수
-  async function animateGraph(target, { pace = 1, pencil, alive = () => true } = {}) {
+  async function animateGraph(target, { pace = 1, pencil, visit, alive = () => true } = {}) {
     const root = target.closest?.('svg') ? target : target;
     const draws = [...root.querySelectorAll('.bk-draw')], fades = [...root.querySelectorAll('.bk-fade')], pops = [...root.querySelectorAll('.bk-pop')];
     const hide = [];
@@ -483,8 +483,9 @@
         await anim.finished.catch(() => {});
         if (p.closest('.bk-axes')) fades.filter(n => n.closest('.bk-axes') || n.closest('.bk-ticks')).forEach(n => run(n, [{ opacity: 0 }, { opacity: 1 }], 350));
       }
-      for (const n of pops) if (alive()) await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260);
-      for (const n of fades) if (alive() && !n.closest('.bk-axes, .bk-ticks')) await run(n, [{ opacity: 0 }, { opacity: n.classList.contains('bk-shade') ? .18 : 1 }], fadeMs(n));   // 칠하기는 연하게 스며들듯
+      // 점은 찍고 이름표는 쓴다: 연필(visit)이 그 자리로 옮겨 가며 하나씩
+      for (const n of pops) if (alive()) { visit?.(n, 260 * pace); await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260); }
+      for (const n of fades) if (alive() && !n.closest('.bk-axes, .bk-ticks')) { if (!n.classList.contains('bk-shade')) visit?.(n, fadeMs(n) * pace); await run(n, [{ opacity: 0 }, { opacity: n.classList.contains('bk-shade') ? .18 : 1 }], fadeMs(n)); }   // 칠하기는 연하게 스며들듯
     } finally {
       // 끝나면(또는 멈추면) 애니메이션 흔적을 지워 저장되는 그림이 깨끗하게
       draws.forEach(p => { p.getAnimations().forEach(a => a.cancel()); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.style.opacity = ''; });
@@ -518,7 +519,7 @@
     renderMath?.(t);
     return t;
   }
-  async function animateTable(t, { pace = 1, alive = () => true } = {}) {
+  async function animateTable(t, { pace = 1, visit, alive = () => true } = {}) {
     const cells = [...t.querySelectorAll('th, td')];
     // 눈에 보이는 글자만 센다 (수식 뒤에 숨은 원문까지 세면 한 칸에 1초 가까이 걸렸다)
     const cost = c => Math.min(700, 110 + 55 * Math.max(1, (c.textContent || '').trim().length - [...c.querySelectorAll('.katex-mathml')].reduce((a, n) => a + n.textContent.length, 0)));
@@ -529,6 +530,7 @@
     try {
       for (const c of cells) {
         if (!alive()) return;
+        visit?.(c, cost(c) * pace);           // 연필이 칸마다 옮겨 가며 쓴다
         await c.animate([{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }],
           { duration: cost(c) * pace, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
         c.style.opacity = '';

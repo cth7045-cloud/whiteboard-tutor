@@ -416,10 +416,10 @@
     }
     say(c) {
       const text = c.text ?? '', sp = startSpeech(text, this.my);
-      now = this; talk = this.talk = sp.talk; this.text = String(text).trim(); this.pts = []; this.wrote = []; this.rest = 0; this.fit = 1; this.free = false;
+      now = this; talk = this.talk = sp.talk; this.text = String(text).trim(); this.pts = []; this.wrote = []; this.rest = 0; this.fit = 1; this.free = this.drawing = false;
       this.started = sp.started; this.done = sp.finished.then(() => { this.saidAt = lessonNow(); });
       const list = [].concat(c.point ?? []).filter(p => p && typeof p === 'object').slice(0, 6);
-      sp.started.then(() => { if (!isMine(this.my) || !this.talk) return; let from = 0; for (const p of list) from = this.aim(p, from); if (!list.length) this.glance(); });
+      sp.started.then(() => { if (!isMine(this.my) || !this.talk) return; let from = 0; for (const p of list) from = this.aim(p, from); this.glance(); });
     }
     // 짚기 하나를 그 말이 나올 때로 잡아 둔다. 돌려주는 값: 다음 어구를 찾기 시작할 자리
     aim(p, from = 0, auto = false) {
@@ -430,9 +430,9 @@
     async go(o) {
       const T = this.talk, my = this.my, lead = 330;            // 손이 먼저 움직이기 시작해 그 말과 같이 닿는다
       await until(T, o.f - lead / T.ms1, my);
-      if (!isMine(my) || (o.auto && this.free)) return;
+      if (!isMine(my) || (o.auto && (this.free || this.drawing))) return;
       await this.lock(async () => {
-        if (!isMine(my) || (T.pos() - o.f) * T.ms1 > 1500 || (o.auto && this.free)) return;     // 이미 한참 지나간 말은 짚지 않는다
+        if (!isMine(my) || (T.pos() - o.f) * T.ms1 > 1500 || (o.auto && (this.free || this.drawing))) return;     // 이미 한참 지나간 말은 짚지 않는다
         const c = { cmd: 'point', id: o.id };
         if (!o.auto && !(await BoardPages.ready(c))) return;
         const el = o.el ?? BoardPages.item(o.id); if (!el || !isMine(my)) return;
@@ -443,12 +443,12 @@
     }
     // 분필은 하나: 쓰는 동안 짚지 않고, 짚는 동안 쓰지 않는다
     lock(fn) { const p = (this.busy ?? Promise.resolve()).then(fn).catch(e => console.warn('손동작 실패', e)); this.busy = p; return p; }
-    // AI가 짚을 곳을 안 적었을 때: 말에 나온 식이 칠판에 그대로 있으면 그걸 짚는다 (화면을 움직이지는 않는다)
+    // AI가 짚을 곳을 안 적은 말: 말에 나온 식이 칠판에 그대로 있으면 그걸 짚는다 (화면을 움직이지는 않는다). AI가 적은 짚기와는 겹치지 않게 떨어진 때만
     glance() {
-      const T = this.talk, view = BoardPages.root()?.getBoundingClientRect(); if (!view || BoardPages.open()) return;
+      const T = this.talk, view = BoardPages.root()?.getBoundingClientRect(), told = [...this.pts]; if (!view || BoardPages.open()) return;
       const items = boardItems().slice(0, 7); let n = 0, lastF = -1;
       for (const m of T.text.matchAll(MATH)) {
-        if (n >= 2) break; const tex = m[0].replace(/^\$+|\$+$/g, ''), f = T.tl.at(m.index); if (toks(tex).length < 2 || (f - lastF) * T.ms1 < 1300) continue;
+        if (n >= 2) break; const tex = m[0].replace(/^\$+|\$+$/g, ''), f = T.tl.at(m.index); if (toks(tex).length < 2 || /^[a-zA-Z](?:'|\\prime|\^\{?\\prime\}?)*\([a-z]\)$/.test(tex.replace(/\s/g, '')) || (f - lastF) * T.ms1 < 1300 || told.some(p => Math.abs(p.f - f) * T.ms1 < 1500)) continue;
         const name = /^\\?(?:overline\{)?([A-Z]{2,4})\}?$/.exec(tex)?.[1];
         for (const el of items) {
           const svg = name && el.querySelector('svg.fk-fig'), ok = svg ? root.FigKit?.locate?.(svg, name) : !el.querySelector('svg.fk-fig, svg.bk-graph') && findPart(el, tex, 1, true); if (!ok) continue;
@@ -456,6 +456,13 @@
           const o = { id: el.id.replace(/^b-/, ''), el, part: svg ? name : tex, f, auto: true }; o.job = this.go(o); this.pts.push(o); n++; lastF = f; break;
         }
       }
+      if (n || told.length) return;
+      // 식이 없으면 그림·그래프에 적힌 말(x축, 극대, 꼭짓점)을 짚는다. 이 문장이 그림을 새로 그리면 그만둔다
+      const el = items.find(e => { const r = e.getBoundingClientRect(); return e.querySelector('svg.fk-fig, svg.bk-graph') && r.bottom > view.top + 40 && r.top < view.bottom - 40; }); if (!el) return;
+      const ax = el.querySelector('svg.bk-graph') && /\$?([xy])\$?\s*축/.exec(T.text), hits = ax ? [[ax.index, `${ax[1]}축`]] : [];
+      for (const t of el.querySelectorAll('.fk-t, text')) for (const w of t.textContent.match(/[가-힣]{2,}/g) ?? []) { const i = T.text.indexOf(w); if (i >= 0) hits.push([i, w]); }
+      const [i, part] = hits.sort((a, b) => a[0] - b[0])[0] ?? []; if (!part) return;
+      const o = { id: el.id.replace(/^b-/, ''), el, part, f: T.tl.at(i), auto: true }; o.job = this.go(o); this.pts.push(o);
     }
     // 판서 명령 하나. later: 같은 문장에 딸려 이미 도착한 나머지 명령들
     async draw(c, later = []) {
@@ -464,6 +471,7 @@
       if (c.cmd === 'point') { if (T && !T.done) this.aim(c, 0); else await this.lock(async () => { if (!(await BoardPages.ready(c))) return; const el = BoardPages.item(c.id), st = el && BoardPages.stage(el), t = el && target(el, c, st); if (t) { lookAt(t); await Hand.touch(t, this.my); await wait(500, this.my); Hand.rest(); } }); return; }
       if (c.cmd === 'roadmap' || c.cmd === 'result') return draw(c);
       if (c.cmd === 'clear') { Hand.drop(); return draw(c); }
+      if (/^(graph|graph_add|figure|table)$/.test(c.cmd)) this.drawing = true;       // 표·그림을 새로 그리는 동안에는 손이 딴 데로 가지 않는다
       if (c.cmd === 'mark') this.free = true;                        // 그림에 직접 긋는 문장이면 저절로 짚기는 하지 않는다
       // 짚어서 까닭을 보인 다음에 쓴다: 이 글씨를 말하는 때보다 한참 뒤에 짚을 것만 남겨 둔다
       const f = this.cue(c); await Promise.all(this.pts.filter(p => p.f <= f + .3).map(p => p.job)); if (!isMine(this.my)) return;
