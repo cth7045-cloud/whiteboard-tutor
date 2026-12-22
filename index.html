@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/tutor-180.png">
 <title>화이트보드 튜터</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.MendKit?.install()"></script>   <!-- mendkit.js: 틀린 식도 그 자리만 고쳐 그리게 감싼다 -->
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>   <!-- 화학식 \ce{...}, 단위 \pu{...} (과학 과목 대비) -->
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
@@ -705,7 +705,7 @@
           --text: #ececee; --muted: #9b9ea6; --line: #2d2f35; --nav: #18191c; --bg: #131416; --surface: #1d1f23;
           --bubble: #26282d; --thumb: #33363d; --hover: #ffffff10; --now: #222a3e; }
   body { font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Malgun Gothic", sans-serif;
-         font-size: 15px; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; font-feature-settings: "ss05"; }
+         font-size: 15px; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; font-feature-settings: "case"; }   /* 괄호·붙임표를 한글 높이에 맞춤. 예전 값 ss05는 대체 글꼴에서 뜻이 달라 빼기(−)가 ⊖로 보였다 */
   ::selection { background: #1f2b4d26; }
   :root[data-theme=dark] ::selection { background: #aab8e055; }
   * { scrollbar-width: thin; scrollbar-color: #16181d26 transparent; }
@@ -1273,6 +1273,7 @@
 
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/mendkit.js"></script>
 <script src="/ink.js"></script>
 <script src="/workbook.js"></script>
 <script src="/boardkit.js"></script>
@@ -2012,40 +2013,12 @@ const CHAT_MATH = [
   { left: '\\(', right: '\\)', display: false },
 ];
 const pendingChatMath = new Set();
-function fallbackPrettyMath(str) {
-  return String(str ?? '')
-    .replace(/\$\$([^$]+)\$\$/g, (_, m) => m.trim())
-    .replace(/\$([^$]+)\$/g, (_, m) => m.trim())
-    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
-    .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
-    .replace(/\\ge\b|\\geq\b/g, '≥').replace(/\\le\b|\\leq\b/g, '≤')
-    .replace(/\\ne\b|\\neq\b/g, '≠').replace(/\\times\b/g, '×').replace(/\\cdot\b/g, '·')
-    .replace(/\\pm\b/g, '±').replace(/\\pi\b/g, 'π').replace(/\\therefore\b/g, '∴')
-    .replace(/\^2\b/g, '²').replace(/\^3\b/g, '³');
-}
-// AI가 $를 하나 빼먹으면("$0으로") 그 뒤가 날것으로 보인다 → 짝이 안 맞으면 마지막 홀로 남은 $를 뺀다 ($$·\$는 그대로)
-// $ 없이 쓴 LaTeX(예: "높이: f(x_k) = \\left(\\frac{1}{2}k\\right)^2")가 칠판에 날것으로 보이지 않게 $로 감싼다
-// $ 없이 쓴 여러 줄 수식(\begin{aligned}…\end{aligned})은 통째로 $$…$$ 로 감싼다.
-// 안 그러면 안의 한글(\text{가능한})에서 조각조각 잘려 수식이 깨지고 빨간 원문 글자로 보인다 (킬러 문항 시험에서 발견)
-const BARE_ENV = /\\begin\{([a-zA-Z]+\*?)\}[\s\S]*?\\end\{\1\}/g;
-function wrapBareTex(t) {
-  t = String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((part, i) => i % 2 ? part : part.replace(BARE_ENV, m => `$$${m}$$`)).join('');
-  return String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((part, i) => i % 2 ? part
-    : part.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ$<>\n]*\\[a-zA-Z]+[^가-힣ㄱ-ㅎㅏ-ㅣ$<>\n]*/g, m => {
-        const lead = /^[\s:,.·•]*/.exec(m)[0], rest = m.slice(lead.length), trail = /[\s,.]*$/.exec(rest)[0];
-        const core = rest.slice(0, rest.length - trail.length);
-        return core ? `${lead}$${core}$${trail}` : m;
-      })).join('');
-}
-function fixDollars(t) {
-  const singles = [...String(t).matchAll(/(?<![\\$])\$(?!\$)/g)].map(m => m.index);
-  if (singles.length % 2 === 0) return t;
-  const i = singles.at(-1);
-  return t.slice(0, i) + t.slice(i + 1);
-}
-function renderChatMath(el) {
+// KaTeX가 아직 없을 때: 식을 읽기 좋은 글자로
+const fallbackPrettyMath = str => MendKit.splitMath(String(str ?? '')).map(s => (s.m ? MendKit.readable(s.t) : s.t)).join('');
+// 글 속의 $ 짝, $ 없이 쓴 LaTeX, 식 하나의 괄호 짝은 mendkit.js가 맞춘다 (MendKit.text = 채팅, MendKit.html = 칠판 글)
+function renderChatMath(el, bare = true) {   // bare: $ 없이 쓴 LaTeX도 식으로 (학생이 쓴 말은 그대로 두고 $ 짝만 본다)
   if (!el) return;
-  const raw = fixDollars(el.dataset.raw ?? el.textContent ?? '');
+  const raw = (bare ? MendKit.text : MendKit.fixDollars)(el.dataset.raw ?? el.textContent ?? '');
   el.dataset.raw = raw;
   if (!/[$\\]/.test(raw)) return;
   if (window.renderMathInElement) {
@@ -2094,7 +2067,7 @@ function userMsg(parts, i) {
       const pEl = h('p', '', text);
       pEl.dataset.raw = text;
       if (/^\s*\$[^$]+\$\s*$/.test(text)) pEl.classList.add('only-math');   // 빠른 대답처럼 식 하나만 보낸 말풍선: 분수가 너무 작지 않게
-      renderChatMath(pEl);
+      renderChatMath(pEl, false);
       body.append(pEl);
     }
   }
@@ -2501,7 +2474,7 @@ function mathExprToKorean(raw) {
   return s.replace(/[\\{}()[\]$]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function mathToKoreanSpeech(text) {
-  let s = String(text || '').trim();
+  let s = MendKit.text(text || '').trim();   // 화면에 보이는 식과 읽는 식이 같게 $ 짝부터 맞춘다
   if (!s) return '';
   s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => ` ${mathExprToKorean(m)} `)
        .replace(/\$([^$\n]+?)\$/g, (_, m) => ` ${mathExprToKorean(m)} `)
@@ -2993,19 +2966,13 @@ function handwrite(el) {
 // 한 문장을 말한 뒤 숨 고르는 틈
 const breath = my => waitCancelable(450 * pace(), my);
 
-function svgDataUrl(raw, fallbackVb = '0 0 360 260') {
-  const s = String(raw ?? '').trim();
-  let full;
-  if (/^<svg\b/i.test(s)) {
-    full = s.replace(/^<svg(?![^>]*xmlns=)/i, "<svg xmlns='http://www.w3.org/2000/svg'");
-    if (!/viewBox\s*=/i.test(full.slice(0, full.indexOf('>') + 1))) {
-      full = full.replace(/^<svg\b/i, `<svg viewBox='${fallbackVb}'`);
-    }
-  } else {
-    full = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${fallbackVb}'>${s}</svg>`;
-  }
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
+// 문법이 틀린 그림, 못 찾는 화살촉, 겹친 이름표는 mendkit.js가 고친다. others: 같은 그림의 다른 겹 원문, layer: 바탕 위에 덧그리는 겹
+function svgDataUrl(raw, vb = '', others = [], layer = false) {
+  let full = '';
+  try { full = MendKit.svg(raw, { vb, others: others.filter(Boolean), layer }); } catch (e) { console.warn('그림을 못 고쳤어요', e); }
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full || `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${vb || '0 0 360 260'}'></svg>`);
 }
+const svgSource = im => { const s = im.getAttribute('src') || '', i = s.indexOf(','); try { return s.startsWith('data:image/svg+xml') ? decodeURIComponent(s.slice(i + 1)) : ''; } catch { return ''; } };
 
 async function drawSvgAdd(c) {
   const el = document.getElementById('b-' + c.id);
@@ -3025,7 +2992,7 @@ async function drawSvgAdd(c) {
   const layer = document.createElement('div');
   layer.className = 'svg-layer';
   const img = new Image();
-  img.src = svgDataUrl(c.svg, vb);
+  img.src = svgDataUrl(c.svg, vb, [...stage.querySelectorAll('img')].map(svgSource), true);   // 화살촉은 바탕 그림에만 정의돼 있곤 한다 → 다른 겹도 같이 본다
   img.alt = '';
   layer.append(img);
   await img.decode().catch(() => {});
@@ -3057,7 +3024,7 @@ function drawRoadmap(c) {
     }
     const sp = document.createElement('span');
     sp.className = 'rm-step' + (idx < active ? ' done' : idx === active ? ' active' : '');
-    sp.textContent = label;
+    sp.textContent = MendKit.text(label);
     sp.dataset.raw = label;
     if (/[$\\]/.test(label)) window.renderMathInElement?.(sp, { delimiters: MATH, throwOnError: false });   // "$n \to \infty$"가 날것으로 보이지 않게
     rm.append(sp);
@@ -3081,7 +3048,7 @@ async function pointAt(c) {
   if (c.label) {
     const lbl = document.createElement('span');
     lbl.className = 'laser-lbl';
-    lbl.textContent = String(c.label).slice(0, 14);
+    lbl.textContent = [...MendKit.readable(c.label)].slice(0, 14).join('');
     wrap.append(lbl);
   }
   bd.append(wrap);
@@ -3093,55 +3060,38 @@ async function pointAt(c) {
   wrap.remove();
 }
 
-// AI가 쓴 수식에 문법 실수가 있으면 KaTeX는 원문 LaTeX를 빨간 글자로 보여 준다 (킬러 문항 시험에서 \{3,3\} 를 \{3,3} 로 써서 한 덩어리가 통째로 깨짐).
-// ① 흔한 실수(집합 괄호 \{ 를 } 로 닫음, 괄호 짝 안 맞음)를 고쳐 다시 그리고 ② 그래도 안 되면 줄마다 따로 그려 깨진 줄만 읽기 좋은 글자로 둔다
-function texOk(t) { try { katex.renderToString(t, { displayMode: true, throwOnError: true }); return true; } catch { return false; } }
-function repairTex(t) {
-  const st = []; let out = '';
-  for (let i = 0; i < t.length; i++) {
-    const ch = t[i];
-    if (ch === '\\' && i + 1 < t.length) {
-      const nx = t[i + 1];
-      if (nx === '{') st.push('lit'); else if (nx === '}' && st.at(-1) === 'lit') st.pop();
-      out += ch + nx; i++; continue;
-    }
-    if (ch === '{') st.push('grp');
-    else if (ch === '}') {
-      if (st.at(-1) === 'lit') { st.pop(); out += '\\}'; continue; }
-      if (!st.length) continue;          // 여는 짝 없는 } 는 버린다
-      st.pop();
-    }
-    out += ch;
-  }
-  while (st.length) out += st.pop() === 'lit' ? '\\}' : '}';
-  return out;
-}
-// 저장해 둔 칠판(HTML)을 다시 열면 그때 깨진 수식이 그대로 남아 있어, 빨간 원문만 찾아 다시 그린다
-function healBoardTex() {
-  if (!window.katex) return;
-  for (const s of document.querySelectorAll('#board .katex-error')) {
-    const el = s.parentElement;
-    if (!el?.classList.contains('item') || el.childElementCount !== 1) continue;
-    const shown = renderBoardTex(el.dataset.tex || s.textContent, el);
-    if (shown) el.dataset.tex = shown; else delete el.dataset.tex;
-  }
-}
-
+// AI가 쓴 수식에 문법 실수가 있어도 빨간 원문이 보이지 않게, 틀린 자리만 고쳐 그린다 (mendkit.js가 KaTeX를 감싸고 있다).
+// 돌려주는 값: 고쳐진 식 원문. 끝내 식으로 못 그린 조각이 있으면 ''
 function renderBoardTex(tex, el) {
-  if (texOk(tex)) { katex.render(tex, el, { displayMode: true, throwOnError: false }); return tex; }
-  const fixed = repairTex(tex);
-  if (texOk(fixed)) { katex.render(fixed, el, { displayMode: true, throwOnError: false }); return fixed; }
-  const body = /\\begin\{(aligned|align\*?|gathered|cases|array)\}(?:\{[^}]*\})?([\s\S]*)\\end\{\1\}/.exec(tex)?.[2] ?? tex;
-  el.replaceChildren();
-  for (const row of body.split(/\\\\/).map(r => r.replace(/&/g, ' ').trim()).filter(Boolean)) {
-    const d = document.createElement('div');
-    const r = texOk(row) ? row : repairTex(row);
-    if (texOk(r)) katex.render(r, d, { displayMode: true, throwOnError: false });
-    else d.textContent = fallbackPrettyMath(r.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\[,;!]|\\quad/g, ' ').replace(/\\(rightarrow|to)\b/g, '→').replace(/\\implies\b/g, '⇒').replace(/\\\{/g, '{').replace(/\\\}/g, '}'));
-    el.append(d);
-  }
-  return '';
+  const good = MendKit.mend(tex, { displayMode: true });
+  katex.render(good ?? String(tex), el, { displayMode: true, throwOnError: false });
+  return good ?? '';
 }
+const writeHtml = (el, html) => {
+  el.innerHTML = clean(MendKit.html(html ?? ''));
+  window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => (/\\(sum|int|lim|prod|oint|bigcup|bigcap)\b/.test(t) ? '\\displaystyle ' : '') + BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수·시그마·적분은 손글씨처럼 크게 (글 사이 식도 칠판에선 작게 쓰지 않는다)
+};
+// 저장해 둔 칠판(HTML)을 다시 열면 그때 깨진 모습이 그대로 남아 있어, 깨진 것만 찾아 다시 그린다
+const RAWTEX = /\\[a-zA-Z]{2,}|(?<!\\)\$/;   // 글자로 보이는 LaTeX
+function healBoardTex() {
+  if (window.katex) {
+    const map = document.querySelector('#board .item') ? boardCmdMap() : new Map();
+    for (const el of document.querySelectorAll('#board .item')) {
+      const c = map.get(el.id.replace(/^b-/, '')), bad = el.querySelector('.katex-error');
+      if (!bad && !(/^(write|latex)$/.test(c?.cmd) && RAWTEX.test(plainOf(el)))) continue;
+      if (c?.cmd === 'write') { writeHtml(el, c.html); continue; }
+      const tex = c?.cmd === 'latex' ? c.tex : el.childElementCount === 1 && !el.dataset.tex ? bad?.textContent : el.dataset.tex;
+      if (tex && (c?.cmd === 'latex' || bad?.parentElement === el)) { const shown = renderBoardTex(tex, el); if (shown) el.dataset.tex = shown; else delete el.dataset.tex; delete el.dataset.split; continue; }
+      for (const s of el.querySelectorAll('.katex-error')) { const n = document.createElement('span'), t = s.textContent; s.replaceWith(n); katex.render(t, n, { throwOnError: false }); }
+    }
+  }
+  for (const st of document.querySelectorAll('#board .svg-stage')) {   // 화살촉이 사라진 채 저장된 그림
+    const ims = [...st.querySelectorAll('img')], src = ims.map(svgSource);
+    ims.forEach((im, i) => { if (src[i] && !src[i].includes('data-mend')) im.src = svgDataUrl(src[i], st.dataset.vb, src.filter((_, j) => j !== i), !!i); });
+  }
+}
+// 식으로 그려진 것은 빼고, 카드에 글자로 보이는 것만
+function plainOf(el) { const c = el.cloneNode(true); c.querySelectorAll('.katex').forEach(k => k.remove()); return c.textContent; }
 
 async function draw(c) {
   if (c.cmd === 'clear') {
@@ -3168,24 +3118,22 @@ async function draw(c) {
     // 강조 남발 막기: 한 칠판에 핵심(밑줄) 2개, 정리 상자 1개까지. 넘치면 색만 남기고 밑줄·상자는 뺀다
     const toneCap = { key: 2, summary: 1 }[c.tone];
     if (toneCap && document.querySelectorAll(`#board .item.tone-${c.tone}:not(.tone-plain)`).length >= toneCap) el.classList.add('tone-plain');
-    // 괄호가 수식 밖에 있으면 '(' 만 줄 끝에 남고 줄이 바뀌는 일이 있어, 괄호를 수식 안으로 넣는다: ($a>0$) → $(a>0)$
-    el.innerHTML = clean(wrapBareTex(fixDollars(c.html ?? '')).replace(/\(\s*\$([^$\n]+)\$\s*\)/g, '$$($1)$$'));
-    window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => (/\\(sum|int|lim|prod|oint|bigcup|bigcap)\b/.test(t) ? '\\displaystyle ' : '') + BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수·시그마·적분은 손글씨처럼 크게 (글 사이 식도 칠판에선 작게 쓰지 않는다)
+    writeHtml(el, c.html ?? c.text);   // $ 짝·괄호·< 기호까지 맞춰서 (mendkit.js)
   } else if (c.cmd === 'latex') {
-    const shown = window.katex ? renderBoardTex(c.tex ?? '', el) : '';
-    if (!window.katex) el.textContent = c.tex ?? '';
+    const shown = window.katex ? renderBoardTex(c.tex ?? c.latex ?? '', el) : '';
+    if (!window.katex) el.textContent = MendKit.readable(c.tex ?? c.latex ?? '');
     if (shown) el.dataset.tex = shown;   // 화면이 좁으면 "=" 앞에서 줄을 바꿔 다시 쓰려고 원문을 둔다
     if (c.color) el.style.color = c.color;
   } else if (c.cmd === 'svg') {
     // <img>로 넣으면 SVG 안의 스크립트가 실행되지 않는다. .svg-stage로 감싸 보조선(svg_add)을 같은 좌표계 위에 겹쳐 그린다
     const rawSvg = c.svg ?? '';
-    const vb = /viewBox\s*=\s*['"]([^'"]+)['"]/i.exec(rawSvg)?.[1] || '0 0 360 260';
+    const src = svgDataUrl(rawSvg), vb = /viewBox="([^"]+)"/.exec(decodeURIComponent(src))?.[1] || '0 0 360 260';
     const stage = document.createElement('div');
     stage.className = 'svg-stage';
     stage.dataset.vb = vb;
     const img = new Image();
     img.className = 'svg-base';
-    img.src = svgDataUrl(rawSvg, vb);
+    img.src = src;
     img.alt = c.caption ?? '';
     stage.append(img);
     el.append(stage);
@@ -3955,7 +3903,7 @@ async function openReview() {
     const key = r.review?.keys?.at(-1);
     if (key) {
       const k = h('div', 'rv-key');
-      k.innerHTML = clean(wrapBareTex(fixDollars(key)));
+      k.innerHTML = clean(MendKit.html(key));
       window.renderMathInElement?.(k, { delimiters: MATH, throwOnError: false });
       m.append(k);
     }

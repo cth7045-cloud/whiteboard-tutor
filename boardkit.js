@@ -30,7 +30,7 @@
     t = t.replace(/(\d)\s*\*\s*(?=[a-z(])/gi, '$1').replace(/\s*\*\s*/g, '·');
     const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', n: 'ₙ', i: 'ᵢ', k: 'ₖ', '+': '₊', '-': '₋' };
     t = t.replace(/_\{([0-9nik+\-]+)\}|_([0-9]+|[nik])/g, (m, a, b) => [...(a ?? b)].map(ch => SUB[ch] ?? ch).join(''));
-    return t;
+    return /\\[a-zA-Z{}]|[{}]|[\^_]./.test(t) && window.MendKit ? window.MendKit.readable(t) : t;   // 그래도 남은 LaTeX가 코드로 보이지 않게
   }
 
   function latexToPlain(s) {
@@ -263,12 +263,7 @@
     const cid = svg.dataset.clip;
     const g = el('g', { class: 'bk-layer' + (first ? '' : ' bk-added') });
     const yr = spec.y1 - spec.y0;
-    const labels = [...svg.querySelectorAll('.bk-plabel, .bk-flabel')].map(t => boxOfText(t));
-    const curvePts = [];
-    // 앞서 그린 곡선의 점들 (덧그리는 이름표가 이미 있는 곡선 위에 겹치지 않게)
-    const oldPts = [];
-    svg.querySelectorAll('.bk-curve').forEach(p => { const n = (p.getAttribute('d') || '').match(/-?\d+(\.\d+)?/g) || []; for (let i = 0; i + 1 < n.length; i += 2) oldPts.push([+n[i], +n[i + 1]]); });
-    const rectLabels = [];
+    const want = [];   // 이번에 쓸 이름표들 { txt, col, cls, cands: [[x, y, 정렬, 기본 벌점]…] }: 선을 다 그은 뒤 한꺼번에 자리를 잡는다
 
     // 넓이 칠하기: f와 g(기본 x축) 사이, from~to
     for (const sh of [].concat(c.shade || [])) {
@@ -287,7 +282,11 @@
           for (let i = 1; i < 40; i++) { const x = a + (b - a) * i / 40, ht = Math.abs(f(x) - h(x)), sc = ht / yr * Math.min(x - a, b - x) / (b - a);
             if (Number.isFinite(sc) && sc > best) { best = sc; xm = x; } }
           const ym = h(xm) + (f(xm) - h(xm)) * 0.4;
-          if (Number.isFinite(ym)) g.append(el('text', { class: 'bk-plabel bk-fade', x: sx(xm), y: sy(ym) + 5, 'text-anchor': 'middle', fill: color(sh.color || 'blue') }, prettyLabel(sh.label).slice(0, 24)));
+          if (Number.isFinite(ym)) {
+            const cands = [[sx(xm), sy(ym) + 5, 'middle', 0]];
+            for (const fx of [xm, xm + (b - xm) * .35, xm - (xm - a) * .35, xm + (b - xm) * .6]) for (const r of [.25, .55, .75]) { const y = h(fx) + (f(fx) - h(fx)) * r; if (Number.isFinite(y)) cands.push([sx(fx), sy(y) + 5, 'middle', 2 + cands.length * .4]); }
+            want.push({ txt: prettyLabel(sh.label).slice(0, 24), col: color(sh.color || 'blue'), cls: 'bk-plabel', cands, order: 3 });
+          }
         }
       } catch { /* 식이 틀리면 그 칠하기만 건너뛴다 */ }
     }
@@ -318,7 +317,7 @@
             if (sy(0) - sy(Math.max(0, hv)) > 34) cands.push([sx(xm), sy(0) - 8, 'middle', 8 + k * 2]);
           }
           cands.push([PAD.l + 10, PAD.t + 16, 'start', 14], [PAD.l + 10, PAD.t + 38, 'start', 16]);
-          rectLabels.push({ txt: prettyLabel(rc.label).slice(0, 24), col, cands });
+          want.push({ txt: prettyLabel(rc.label).slice(0, 24), col, cls: 'bk-plabel bk-rect', cands, order: 4 });
         }
       } catch { /* 식이 틀리면 그 막대만 건너뛴다 */ }
     }
@@ -332,9 +331,15 @@
       if (!d || d.includes('NaN')) continue;
       g.append(el('path', { class: 'bk-draw bk-guide', d, stroke: color(ln.color || 'gray'), 'stroke-dasharray': ln.dash === false ? null : '5 5', pathLength: ln.dash === false ? 1 : null, 'clip-path': `url(#${cid})` }));
       if (ln.label) {
-        const X = Number.isFinite(+ln.x) && ln.from == null ? sx(+ln.x) + 4 : Array.isArray(ln.to) ? sx(+ln.to[0]) + 4 : sx(spec.x1) - 4;
-        const Y = Number.isFinite(+ln.y) && ln.from == null ? sy(+ln.y) - 6 : Array.isArray(ln.to) ? sy(+ln.to[1]) - 6 : PAD.t + 14;
-        g.append(el('text', { class: 'bk-plabel bk-fade', x: X, y: Y, fill: color(ln.color || 'gray'), 'text-anchor': Number.isFinite(+ln.y) && ln.from == null ? 'end' : 'start' }, prettyLabel(ln.label).slice(0, 24)));
+        // 이름표 자리 후보: 선을 따라가며 위아래(세로선이면 양옆)
+        const cands = [], [x0, y0, x1, y1] = Number.isFinite(+ln.x) && ln.from == null ? [sx(+ln.x), PAD.t, sx(+ln.x), H - PAD.b] : Number.isFinite(+ln.y) && ln.from == null ? [PAD.l, sy(+ln.y), W - PAD.r, sy(+ln.y)] : [sx(+ln.from[0]), sy(+ln.from[1]), sx(+ln.to[0]), sy(+ln.to[1])];
+        const steep = Math.abs(y1 - y0) > Math.abs(x1 - x0), up = steep && y1 > y0;
+        for (const [i, k] of [.97, .86, .74, .6, .45, .3, .16, .04].entries()) {
+          const t = up ? 1 - k : k, X = x0 + (x1 - x0) * t, Y = y0 + (y1 - y0) * t;
+          if (steep) cands.push([X + 6, Y + 6, 'start', i * 1.5], [X - 6, Y + 6, 'end', i * 1.5 + 1]);
+          else cands.push([X, Y - 7, k > .8 ? 'end' : k < .1 ? 'start' : 'middle', i * 1.5], [X, Y + 19, k > .8 ? 'end' : k < .1 ? 'start' : 'middle', i * 1.5 + 1]);
+        }
+        want.push({ txt: prettyLabel(ln.label).slice(0, 24), col: color(ln.color || 'gray'), cls: 'bk-plabel', cands, order: 1 });
       }
     }
 
@@ -360,7 +365,7 @@
         }
         if (!bad) { last = y; lastX = x; }
         if (bad || jump) { if (cur.length > 1) segs.push(cur); cur = []; }
-        if (!bad) { cur.push([sx(x), sy(y)]); if (y >= spec.y0 && y <= spec.y1) curvePts.push([sx(x), sy(y)]); }
+        if (!bad) cur.push([sx(x), sy(y)]);
         prev = bad ? null : y;
       }
       if (cur.length > 1) segs.push(cur);
@@ -373,41 +378,12 @@
       })));
       if (fn.label) fnLabels.push({ segs, col, txt: prettyLabel(fn.label).slice(0, 30) });
     });
-    // 곡선 이름표: 모든 곡선을 그린 뒤, 자기 곡선 옆이면서 다른 곡선·이름표와 안 겹치는 자리를 고른다
+    // 곡선 이름표: 자기 곡선을 따라가며 네 귀퉁이가 후보. 오른쪽 끝 가까이를 조금 더 좋아한다
     for (const L of fnLabels) {
-      const w = L.txt.length * 8.6 + 6, h = 18;
-      const vis = L.segs.flat().filter(p => p[1] > PAD.t + 4 && p[1] < H - PAD.b - 4 && p[0] > PAD.l + 4 && p[0] < W - PAD.r - 4);
-      let best = null;
-      for (let j = vis.length - 1; j >= 0; j -= Math.max(1, Math.floor(vis.length / 24))) {
-        const [px, py] = vis[j];
-        for (const [dx, dy, anc] of [[-6, -10, 'end'], [8, -10, 'start'], [8, 22, 'start'], [-6, 22, 'end']]) {
-          const bx = anc === 'start' ? px + dx : px + dx - w, by = py + dy - 14;
-          let pen = (1 - j / vis.length) * 30;                                  // 오른쪽 끝 가까이를 조금 더 좋아한다
-          if (bx < 2 || bx + w > W - 2 || by < 2 || by + h > H - 2) pen += 1000;
-          for (const q of curvePts) if (q[0] > bx - 3 && q[0] < bx + w + 3 && q[1] > by - 3 && q[1] < by + h + 3) pen += 6;
-          for (const B of labels) if (bx < B.x + B.w + 4 && bx + w + 4 > B.x && by < B.y + B.h + 2 && by + h + 2 > B.y) pen += 500;
-          if (!best || pen < best.pen) best = { pen, x: px + dx, y: py + dy, anc, bx, by };
-        }
-      }
-      if (!best) continue;
-      g.append(el('text', { class: 'bk-flabel bk-fade', x: best.x, y: best.y, 'text-anchor': best.anc, fill: L.col }, L.txt));
-      labels.push({ x: best.bx, y: best.by, w, h });
-    }
-
-    for (const R of rectLabels) {
-      const w = R.txt.length * 8.6 + 6, h = 18, pts = curvePts.concat(oldPts);
-      let best = null;
-      for (const [X, Y, anc, base] of R.cands) {
-        const bx = anc === 'start' ? X : X - w / 2, by = Y - 14;
-        let pen = base;
-        if (bx < 2 || bx + w > W - 2 || by < 2 || by + h > H - PAD.b + 2) pen += 1000;
-        for (const q of pts) if (q[0] > bx - 3 && q[0] < bx + w + 3 && q[1] > by - 3 && q[1] < by + h + 3) pen += 6;
-        for (const B of labels) if (bx < B.x + B.w + 4 && bx + w + 4 > B.x && by < B.y + B.h + 2 && by + h + 2 > B.y) pen += 500;
-        if (!best || pen < best.pen) best = { pen, X, Y, anc, bx, by };
-      }
-      if (!best) continue;
-      g.append(el('text', { class: 'bk-plabel bk-fade bk-rect', x: best.X, y: best.Y, 'text-anchor': best.anc, fill: R.col }, R.txt));
-      labels.push({ x: best.bx, y: best.by, w, h });
+      const vis = L.segs.flat().filter(p => p[1] > PAD.t + 4 && p[1] < H - PAD.b - 4 && p[0] > PAD.l + 4 && p[0] < W - PAD.r - 4), cands = [];
+      for (let j = vis.length - 1; j >= 0; j -= Math.max(1, Math.floor(vis.length / 16)))
+        for (const [dx, dy, anc] of [[-7, -9, 'end'], [8, -9, 'start'], [8, 21, 'start'], [-7, 21, 'end']]) cands.push([vis[j][0] + dx, vis[j][1] + dy, anc, (1 - j / vis.length) * 14]);
+      if (cands.length) want.push({ txt: L.txt, col: L.col, cls: 'bk-flabel', cands, order: 2 });
     }
 
     // 점: 점 + 이름표. 이름표는 곡선·다른 이름표와 덜 겹치는 쪽에 둔다
@@ -421,29 +397,69 @@
       }
       g.append(el('circle', { class: 'bk-pop', 'data-n': /^\$?([A-Z]['′]?\d?)(?![a-zA-Z])/.exec(pt.label || '')?.[1] || null, cx: X, cy: Y, r: pt.open ? 4.2 : 4.6, fill: pt.open ? '#fff' : col, stroke: col, 'stroke-width': 2 }));
       if (pt.label) {
-        const txt = prettyLabel(pt.label).slice(0, 26), w = txt.length * 8.6 + 6, h = 18;
-        const cands = [[10, -10, 'start'], [-10, -10, 'end'], [10, 22, 'start'], [-10, 22, 'end'], [0, -14, 'middle'], [0, 26, 'middle']];
-        let best = null;
-        for (const [dx, dy, anc] of cands) {
-          const bx = anc === 'start' ? X + dx : anc === 'end' ? X + dx - w : X - w / 2, by = Y + dy - 14;
-          let pen = 0;
-          if (bx < 2 || bx + w > W - 2 || by < 2 || by + h > H - 2) pen += 1000;
-          for (const q of curvePts) if (q[0] > bx - 2 && q[0] < bx + w + 2 && q[1] > by - 2 && q[1] < by + h + 2) pen += 3;
-          for (const L of labels) if (bx < L.x + L.w && bx + w > L.x && by < L.y + L.h && by + h > L.y) pen += 400;
-          if (!best || pen < best.pen) best = { pen, dx, dy, anc, bx, by };
-        }
-        g.append(el('text', { class: 'bk-plabel bk-fade', x: X + best.dx, y: Y + best.dy, 'text-anchor': best.anc, fill: col }, txt));
-        labels.push({ x: best.bx, y: best.by, w, h });
+        const cands = [[9, -10, 'start', 0], [-9, -10, 'end', .6], [9, 21, 'start', 1.2], [-9, 21, 'end', 1.8], [0, -13, 'middle', 2], [0, 24, 'middle', 2.4], [11, 6, 'start', 2.4], [-11, 6, 'end', 3],
+          [14, -26, 'start', 7], [-14, -26, 'end', 7.5], [14, 38, 'start', 8], [-14, 38, 'end', 8.5], [26, -12, 'start', 8], [-26, -12, 'end', 8.5], [26, 22, 'start', 9], [-26, 22, 'end', 9.5]].map(([dx, dy, anc, p]) => [X + dx, Y + dy, anc, p]);
+        want.push({ txt: prettyLabel(pt.label).slice(0, 26), col, cls: 'bk-plabel', cands, order: 0 });
       }
     }
     svg.append(g);
+    placeLabels(svg, g, want);
     return g;
   }
-  function guessBox(t) {
-    const x = +t.getAttribute('x'), y = +t.getAttribute('y'), w = (t.textContent.length * 8.6 + 6), anc = t.getAttribute('text-anchor');
-    return { x: anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x, y: y - 14, w, h: 18 };
+
+  // ── 이름표 자리: 그래프 위 글자는 모두 한 규칙으로 놓는다 ─────────────────────────────────
+  // 후보 자리마다 다른 이름표 · 눈금 숫자 · 점 · 곡선 · 점선과 겹치는 만큼 벌점을 매겨 가장 싼 자리에 쓴다.
+  // 나중에 덧그린 선이 앞서 쓴 이름표를 가리면, 그 이름표도 후보(data-c) 가운데 빈자리로 옮긴다.
+  let ruler = null;
+  function penW(s, fs = 20) {   // 손글씨 글꼴의 폭: 글꼴이 와 있으면 재고, 없으면 글꼴에서 뽑아 둔 평균으로
+    try {
+      if (document.fonts?.check?.('20px "Nanum Pen Script"')) { ruler ??= document.createElement('canvas').getContext('2d'); if (ruler) { ruler.font = `${fs}px "Nanum Pen Script", cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; } }
+    } catch { /* 표로 어림 */ }
+    return [...String(s)].reduce((a, c) => a + (/[가-힣①-⑳★□]/.test(c) ? .6 : /[mwMW]/.test(c) ? .61 : /[ (),.:'′|ijl]/.test(c) ? .27 : /[A-Z=+−\-<>×÷≤≥≠→∞√]/.test(c) ? .45 : /[α-ωΑ-Ω]/.test(c) ? .55 : .37), 0) * fs;
   }
-  function boxOfText(t) { return guessBox(t); }
+  const boxAt = (x, y, anc, w, fs = 20) => ({ x: anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x, y: y - fs * .74, w, h: fs * .94 });
+  function boxOfText(t) { const fs = t.classList.contains('bk-tick') ? 12 : t.classList.contains('bk-ax-lbl') ? 16 : 20; return boxAt(+t.getAttribute('x'), +t.getAttribute('y'), t.getAttribute('text-anchor'), fs === 20 ? penW(t.textContent) : t.textContent.length * fs * .56, fs); }
+  function inkPoints(svg) {   // [x, y, 무게]: 곡선은 무겁게, 점선·축은 가볍게
+    const out = [];
+    for (const p of svg.querySelectorAll('.bk-curve, .bk-guide, .bk-axes path')) {
+      const wt = p.classList.contains('bk-curve') ? 3 : p.classList.contains('bk-guide') ? 1.8 : 1.4, q = []; let x = 0, y = 0;
+      for (const [, c, a] of (p.getAttribute('d') || '').matchAll(/([MLHV])([^MLHVZ]*)/g)) { const v = (a.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); if (c === 'H') x = v[0]; else if (c === 'V') y = v[0]; else [x, y] = v; q.push([x, y, c === 'M']); }
+      for (let i = 1; i < q.length; i++) { if (q[i][2]) continue; const [ax, ay] = q[i - 1], [bx, by] = q[i], n = Math.min(200, Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3))); for (let k = 0; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n, wt * (n > 1 ? 1 : .6)]); }
+    }
+    return out;
+  }
+  function placeLabels(svg, g, want) {
+    const ink = inkPoints(svg), R = v => Math.round(v * 10) / 10;
+    const solid = [...svg.querySelectorAll('.bk-ax-lbl')].map(t => ({ ...boxOfText(t), wt: 160 }))
+      .concat([...svg.querySelectorAll('.bk-tick')].map(t => ({ ...boxOfText(t), wt: 60 })), [...svg.querySelectorAll('circle.bk-pop')].map(c => ({ x: +c.getAttribute('cx') - 5, y: +c.getAttribute('cy') - 5, w: 10, h: 10, wt: 90 })));
+    const texts = [...svg.querySelectorAll('.bk-layer text')].filter(t => !t.classList.contains('bk-tick') && !t.classList.contains('bk-ax-lbl')).map(t => ({ t, b: boxOfText(t) }));
+    // figkit이 이 그래프 위에 따로 쓴 글자(길이·각·메모)도 피한다
+    for (const b of svg._fig?.boxes || []) if (!texts.some(q => Math.abs(q.b.x - b[0]) < 6 && Math.abs(q.b.y - b[1]) < 6)) solid.push({ x: b[0], y: b[1], w: b[2], h: b[3], wt: 200 });
+    const over = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    const cost = (B, me) => {
+      let c = 0;
+      c += 900 * (Math.max(0, 1 - B.x) + Math.max(0, B.x + B.w - W - 14)) / B.w + 900 * (Math.max(0, -10 - B.y) + Math.max(0, B.y + B.h - H + 1)) / B.h;
+      for (const q of texts) if (q.t !== me) { const o = over(B, q.b); if (o) c += 60 + 420 * o / Math.min(B.w * B.h, q.b.w * q.b.h); }
+      for (const q of solid) { const o = over(B, q); if (o) c += q.wt * (.15 + o / Math.min(B.w * B.h, q.w * q.h)); }
+      let k = 0; for (const p of ink) if (p[0] > B.x - 1 && p[0] < B.x + B.w + 1 && p[1] > B.y + 1 && p[1] < B.y + B.h - 1) k += p[2];
+      return c + Math.min(90, k * 1.6);
+    };
+    const pick = (cands, w, me) => { let best = null; for (const [x, y, anc, p] of cands) { const c = cost(boxAt(x, y, anc, w), me) + p; if (!best || c < best.c) best = { c, x, y, anc }; } return best; };
+    for (const L of want.sort((a, b) => a.order - b.order)) {
+      const w = penW(L.txt), b = pick(L.cands, w); if (!b) continue;
+      const t = el('text', { class: L.cls + ' bk-fade', x: R(b.x), y: R(b.y), 'text-anchor': b.anc, fill: L.col, 'data-c': JSON.stringify(L.cands.slice(0, 48).map(q => [R(q[0]), R(q[1]), q[2][0], R(q[3])])) }, L.txt);
+      g.append(t); texts.push({ t, b: boxAt(b.x, b.y, b.anc, w) });
+    }
+    // 새로 그은 선에 가려진 옛 이름표를 옮긴다
+    const ANC = { s: 'start', m: 'middle', e: 'end' };
+    for (const q of texts) {
+      if (g.contains(q.t) || !q.t.dataset?.c) continue;
+      const now = cost(q.b, q.t); if (now < 14) continue;
+      let cands; try { cands = JSON.parse(q.t.dataset.c).map(v => [v[0], v[1], ANC[v[2]], v[3]]); } catch { continue; }
+      const w = penW(q.t.textContent), b = pick(cands, w, q.t);
+      if (b && b.c < now * .6) { q.t.setAttribute('x', R(b.x)); q.t.setAttribute('y', R(b.y)); q.t.setAttribute('text-anchor', b.anc); q.b = boxAt(b.x, b.y, b.anc, w); }
+    }
+  }
 
   // 그리는 모습: 축 → 눈금 → 곡선(펜이 따라감) → 점 → 이름표 순서
   async function animateGraph(target, { pace = 1, pencil } = {}) {
@@ -488,7 +504,7 @@
           td.innerHTML = `<span class="bk-arrow bk-${ARROWS[raw]}" aria-label="${raw === '↗' || raw === '↑' ? '증가' : raw === '→' ? '일정' : '감소'}"><svg viewBox="0 0 40 28"><path d="${ARROWS[raw] === 'up' ? 'M6 23 34 5' : ARROWS[raw] === 'down' ? 'M6 5 34 23' : 'M5 14H35'}"/><path d="${ARROWS[raw] === 'up' ? 'M24 4.5 34 5 30 14' : ARROWS[raw] === 'down' ? 'M30 14 34 23 24 23.5' : 'M27 8 35 14 27 20'}"/></svg></span>`;
         } else {
           // 허용: <br>, $수식$, 짧은 글자. 나머지 태그는 글자로
-          td.innerHTML = raw.split(/<br\s*\/?>/i).map(part => part.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))).join('<br>');
+          td.innerHTML = raw.split(/<br\s*\/?>/i).map(part => (window.MendKit ? window.MendKit.text(part) : part).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))).join('<br>');
         }
         if (/극대|극댓값|max/i.test(raw)) td.classList.add('bk-max');
         if (/극소|극솟값|min/i.test(raw)) td.classList.add('bk-min');
