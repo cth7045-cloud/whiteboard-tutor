@@ -266,15 +266,15 @@
   const vbox = v => [v[0], v[1], v[2] - v[0], v[3] - v[1]].map(r1).join(' ');
 
   // AI가 조금 다르게 적어도 알아듣게: 다른 이름(dashed, right_angle, segment…)과 여러 개 묶음(["AB","AC"])을 풀어 준다
-  const KINDS = ['line', 'poly', 'arrow', 'len', 'angle', 'right', 'tick', 'fill', 'glow', 'circle', 'arc', 'ring', 'pt', 'note'];
-  const ALIAS = { seg: 'line', segment: 'line', aux: 'line', dashed: 'line', polygon: 'poly', triangle: 'poly', vector: 'arrow', force: 'arrow', length: 'len', measure: 'len', right_angle: 'right', rightAngle: 'right', perp: 'right', perpendicular: 'right', ticks: 'tick', equal: 'tick', shade: 'fill', region: 'fill', area: 'fill', color_fill: 'fill', highlight: 'glow', trace: 'glow', point: 'pt', dot: 'pt', mark_point: 'pt', focus: 'ring', encircle: 'ring', text: 'note', memo: 'note', label_text: 'note' };
+  const KINDS = ['block', 'line', 'poly', 'arrow', 'len', 'angle', 'right', 'tick', 'fill', 'glow', 'circle', 'arc', 'ring', 'pt', 'note'];
+  const ALIAS = { box: 'block', object: 'block', seg: 'line', segment: 'line', aux: 'line', dashed: 'line', polygon: 'poly', triangle: 'poly', vector: 'arrow', force: 'arrow', length: 'len', measure: 'len', right_angle: 'right', rightAngle: 'right', perp: 'right', perpendicular: 'right', ticks: 'tick', equal: 'tick', shade: 'fill', region: 'fill', area: 'fill', color_fill: 'fill', highlight: 'glow', trace: 'glow', point: 'pt', dot: 'pt', mark_point: 'pt', focus: 'ring', encircle: 'ring', text: 'note', memo: 'note', label_text: 'note' };
   function norm(F, raw) {
     if (typeof raw === 'string') { const n = names(F, raw); return n ? [n.length > 2 ? { poly: raw } : n.length === 1 ? { pt: raw } : { line: raw }] : []; }
     if (!raw || typeof raw !== 'object') return [];
     let m = { ...raw };
     const ty = m.type ?? m.kind ?? m.mark;
     if (/^(axis|vline|hline)$/.test(ty) && m[ty] == null) m[ty] = m.at ?? m.through ?? m.on ?? m.points ?? m.name;
-    if (typeof ty === 'string') { const k = KINDS.includes(ty) ? ty : ALIAS[ty]; if (k && m[k] == null) { m[k] = m.points ?? m.of ?? m.on ?? m.at ?? m.name ?? m.seg ?? m.value; if (/dash/.test(ty)) m.dash = true; } delete m.type; delete m.kind; delete m.mark; }
+    if (typeof ty === 'string') { const k = KINDS.includes(ty) ? ty : ALIAS[ty]; if (k && m[k] == null) { m[k] = (k === 'block' ? m.at : null) ?? m.points ?? m.of ?? m.on ?? m.at ?? m.name ?? m.seg ?? m.value; if (/dash/.test(ty)) m.dash = true; } delete m.type; delete m.kind; delete m.mark; }
     for (const [a, k] of Object.entries(ALIAS)) if (m[a] != null && m[k] == null && typeof m[a] !== 'boolean') { m[k] = m[a]; if (a === 'dashed') m.dash = true; delete m[a]; }
     // 대칭축·점근선: 점 하나만 주면 그 점을 지나는 세로선(가로는 hline)
     for (const [a, run] of [['axis', 'v'], ['vline', 'v'], ['hline', 'h']]) if (m[a] != null && typeof m[a] !== 'boolean' && m.line == null) { m.line = m[a]; m.run = m.dir === 'h' ? 'h' : run; m.ext = true; m.dash ??= true; delete m[a]; }
@@ -302,10 +302,16 @@
     best.alt = cands.map((c, i) => [c[0] - b.w / 2, c[1] - b.h / 2, (c[2] || 0) + i * .4]).sort((p, q) => p[2] - q[2]).slice(0, 16);
     return best;
   }
+  // 이 자리에 쓰면 선에 얼마나 가리나. 긴 글씨는 토막 하나만 깔려도 읽기 어려우므로 가장 심한 토막도 본다
+  function smudge(F, x, y, b) {
+    const all = inkIn(F, x, y, b.w, b.h), n = Math.min(5, Math.round(b.w / b.h * 1.3)); if (n < 3 || !all) return all;
+    let hi = 0; for (let i = 0; i < n; i++) hi = Math.max(hi, inkIn(F, x + b.w * i / n, y, b.w / n, b.h));
+    return Math.max(all, hi * .7);
+  }
   // 한 자리의 점수(작을수록 좋다). 밖으로 나가는 자리는 안으로 밀어 넣은 뒤 겹침을 따진다
   function rate(F, X0, Y0, b, m, pen, own = -1) {
     const V = view(F), x = Math.max(V[0] + 1, Math.min(V[2] - b.w - 1, X0)), y = Math.max(V[1] + 1, Math.min(V[3] - b.h - 1, Y0));
-    let s = pen + 2.2 * (Math.abs(x - X0) + Math.abs(y - Y0)) + inkIn(F, x, y, b.w, b.h) * 120;
+    let s = pen + 2.2 * (Math.abs(x - X0) + Math.abs(y - Y0)) + smudge(F, x, y, b) * 120;
     F.boxes.forEach((q, i) => { if (i !== own && x < q[0] + q[2] + m && x + b.w + m > q[0] && y < q[1] + q[3] + 1 && y + b.h + 1 > q[1]) s += 45; });
     return { s, x, y };
   }
@@ -368,7 +374,7 @@
     const tag = (name, p) => { if (F.seen.includes(name) || name.startsWith('_')) return; F.seen.push(name); const g = mass(), dx = p[0] - g[0], dy = p[1] - g[1], q = Math.hypot(dx, dy) || 1; text(name.replace(/_?(\d+)$/, '_{$1}'), b => { const r = 7 * k + Math.max(b.w, b.h * .8) * .62, bias = [dx / q, dy / q]; return [...around(p, r, bias), ...around(p, r * 1.5, bias).map(c => [c[0], c[1], c[2] + 7]), ...around(p, r * 2, bias).map(c => [c[0], c[1], c[2] + 15])]; }); };
     // 변 옆 자리: 그림 안쪽보다 바깥쪽 먼저
     const beside = (a, b, gap, t = .5) => { const g = mass(), D = hyp(a, b) || 1, nx = -(b[1] - a[1]) / D, ny = (b[0] - a[0]) / D, mx = a[0] + (b[0] - a[0]) * t, my = a[1] + (b[1] - a[1]) * t; let s = (mx - g[0]) * nx + (my - g[1]) * ny >= 0 ? 1 : -1; const want = { up: [0, -1], above: [0, -1], down: [0, 1], below: [0, 1], left: [-1, 0], right: [1, 0] }[m.side]; if (want) s = nx * want[0] + ny * want[1] >= 0 ? 1 : -1; return { nx: nx * s, ny: ny * s, mx, my, D, hard: !!want }; };
-    const sideText = (tex, a, b, gap = 4 * k, o) => { const s = beside(a, b); text(tex, bx => { const r = gap + Math.abs(s.nx) * bx.w / 2 + Math.abs(s.ny) * bx.h / 2, c = []; for (const [t, pen] of [[0, 0], [-.12, 3], [.12, 3], [-.24, 7], [.24, 7]]) for (const f of [1, -1]) for (const g of [0, 16 * k]) c.push([s.mx + (b[0] - a[0]) * t + s.nx * (r + g) * f, s.my + (b[1] - a[1]) * t + s.ny * (r + g) * f, pen + (g ? 14 : 0) + (f < 0 ? (s.hard ? 90 : 9) : 0)]); return c; }, o); };
+    const sideText = (tex, a, b, gap = 4 * k, o) => { const s = beside(a, b); text(tex, bx => { const r = gap + Math.abs(s.nx) * bx.w / 2 + Math.abs(s.ny) * bx.h / 2, c = []; for (const [t, pen] of [[0, 0], [-.12, 3], [.12, 3], [-.24, 7], [.24, 7]]) for (const f of [1, -1]) for (const g of [0, 16 * k]) c.push([s.mx + (b[0] - a[0]) * t + s.nx * (r + g) * f, s.my + (b[1] - a[1]) * t + s.ny * (r + g) * f, pen + (g ? 14 : 0) + (f < 0 ? (s.hard ? 90 : 9) : 0)]); return o?.more ? c.concat(o.more(bx)) : c; }, o); };
 
     // 선분·꺾은선·다각형
     const seg = m.line ?? m.poly ?? m.seg;
@@ -379,11 +385,19 @@
       stroke(q, { dash: m.dash ? `${7 * k} ${5.5 * k}` : null });
       if (m.label != null && m.label !== '') { const n = q.length === 2 ? 0 : (q.length >> 1) - 1; sideText(m.label, q[n], q[n + 1], undefined, { on: onLen(q[n], q[n + 1]) }); }
     }
+    // 물체: 선(빗면·바닥) 위에 얹힌 상자. {"block":"P","on":"OB"}: P에서 OB에 닿아 있고 위쪽에 놓인다
+    else if (m.block != null) {
+      const p = P(m.block), l = L(m.on); if (!p || !l || l.length < 2) return null; const D = hyp(l[0], l[1]); if (!D) return null;
+      const s = num(m.size) && +m.size > 0 ? Math.max(14 * k, Math.min(90 * k, +m.size * Math.abs(F.a[0]))) : 38 * k, h = s * .7; let tx = (l[1][0] - l[0][0]) / D, ty = (l[1][1] - l[0][1]) / D, nx = ty, ny = -tx; if (ny > 0 || (!ny && nx < 0)) { nx = -nx; ny = -ny; }
+      const c = (u, v) => [p[0] + tx * u * s / 2 + nx * v * h, p[1] + ty * u * s / 2 + ny * v * h], q = [c(-1, 0), c(-1, 1), c(1, 1), c(1, 0)];
+      out.push({ k: 'a', d: d(q) + 'Z', c: col, o: .1, q, small: true }); stroke([...q, q[0]]);
+      if (m.label != null && m.label !== '') text(m.label, () => { const g = c(0, .5); return [[...g, 0], ...around(g, 40 * k, [nx, ny]).map(z => [z[0], z[1], z[2] + 8])]; });
+    }
     // 화살표 (힘·벡터·이동)
     else if (m.arrow != null) {
       const q = L(m.arrow); if (!q || q.length < 2) return null; const a = q[0], b = q[q.length - 1], t = Math.atan2(b[1] - a[1], b[0] - a[0]), h = Math.min(12 * k, hyp(a, b) * .4);
       stroke([a, b], { w: w * 1.1, dash: m.dash ? `${7 * k} ${5.5 * k}` : null }); stroke([[b[0] - h * Math.cos(t - .45), b[1] - h * Math.sin(t - .45)], b, [b[0] - h * Math.cos(t + .45), b[1] - h * Math.sin(t + .45)]], { w: w * 1.1 });
-      if (m.label != null && m.label !== '') { if (m.at === 'tip' || hyp(a, b) < 44 * k) text(m.label, bx => around(b, 6 * k + Math.max(bx.w, bx.h) * .6, [Math.cos(t), Math.sin(t)]), { on: 'V' + onLen(a, b).slice(1) }); else sideText(m.label, a, b, 5 * k, { on: 'V' + onLen(a, b).slice(1) }); }
+      if (m.label != null && m.label !== '') { if (m.at === 'tip' || hyp(a, b) < 44 * k) text(m.label, bx => around(b, 6 * k + Math.max(bx.w, bx.h) * .6, [Math.cos(t), Math.sin(t)]), { on: 'V' + onLen(a, b).slice(1) }); else sideText(m.label, a, b, 5 * k, { on: 'V' + onLen(a, b).slice(1), more: bx => around(b, 5 * k + Math.max(bx.w * .56, bx.h * .6), [Math.cos(t), Math.sin(t)]).map(z => [z[0], z[1], z[2] + 12]) }); }   // 옆이 붐비면 화살촉 곁에
     }
     // 길이 표시: 옆으로 살짝 휜 점선 호 + 가운데 길이
     else if (m.len != null) {
@@ -547,6 +561,9 @@
       const x0 = Math.min(...ps.map(p => p[0])), x1 = Math.max(...ps.map(p => p[0])), y0 = Math.min(...ps.map(p => p[1])), y1 = Math.max(...ps.map(p => p[1])), M = 38;
       const s = Math.min((W - 2 * M) / Math.max(1e-6, x1 - x0), 270 / Math.max(1e-6, y1 - y0)); if (!Number.isFinite(s)) return null;
       F.h = Math.round((y1 - y0) * s + 2 * M); F.a = [s, W / 2 - (x0 + x1) / 2 * s, -s, M + y1 * s];
+      // 바닥 선 하나에 상자만 얹은 그림: 상자가 위로 나갈 만큼 자리를 더 둔다
+      const up = Math.max(0, ...[].concat(c.draw || []).flatMap(m => norm(F, m)).map(m => { const p = m.block != null && point(F, m.block), z = num(m.size) && +m.size > 0 ? Math.max(14, Math.min(90, +m.size * s)) : 38; return p ? z + 6 - px(F, p)[1] : 0; }));
+      if (up > 0) { F.h += Math.round(up); F.a[3] += Math.round(up); }
     }
     const svg = el('svg', { viewBox: `0 0 ${F.w} ${F.h}`, class: 'fk-fig' + (photo ? ' fk-photo' : ''), role: 'img', 'aria-label': c.caption || (photo ? '문제 그림' : '그림') });
     if (photo) { const im = el('image', { x: 0, y: 0, width: F.w, height: F.h, preserveAspectRatio: 'none', 'data-photo': photo.key }); im.setAttribute('href', photo.url); svg.append(im); }
