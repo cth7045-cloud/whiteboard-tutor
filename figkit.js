@@ -239,6 +239,7 @@
   // "ABC", ["A","B"], [[0,0],"B"] → 점들 (하나라도 모르면 null: 엉뚱한 자리에 긋느니 안 긋는다)
   function line(F, v, depth = 0) {
     if (v == null) return null;
+    if (typeof v === 'string' && F.dots && /^\s*#?\d+\s*$/.test(v)) { const p = point(F, v, depth); return p ? [p] : null; }   // 이름 대신 점 번호로 적었을 때
     if (typeof v === 'string') { const ax = F.kind === 'graph' && /^([xy])\s*-?(축|axis)?$/.exec(v.trim()); if (ax) return [[0, 0], ax[1] === 'x' ? [1, 0] : [0, 1]]; const n = names(F, v); if (!n) return null; const p = n.map(k => F.pts[k]); return p.every(Boolean) ? p : null; }
     if (isXY(v) && !(F.dots && num(v[0]) && F.dots[+v[0]] && F.dots[+v[1]])) { const p = point(F, v, depth); return p ? [p] : null; }
     if (Array.isArray(v)) { const p = v.map(q => point(F, q, depth)); return p.length && p.every(Boolean) ? p : null; }
@@ -272,8 +273,11 @@
     if (!raw || typeof raw !== 'object') return [];
     let m = { ...raw };
     const ty = m.type ?? m.kind ?? m.mark;
+    if (/^(axis|vline|hline)$/.test(ty) && m[ty] == null) m[ty] = m.at ?? m.through ?? m.on ?? m.points ?? m.name;
     if (typeof ty === 'string') { const k = KINDS.includes(ty) ? ty : ALIAS[ty]; if (k && m[k] == null) { m[k] = m.points ?? m.of ?? m.on ?? m.at ?? m.name ?? m.seg ?? m.value; if (/dash/.test(ty)) m.dash = true; } delete m.type; delete m.kind; delete m.mark; }
     for (const [a, k] of Object.entries(ALIAS)) if (m[a] != null && m[k] == null && typeof m[a] !== 'boolean') { m[k] = m[a]; if (a === 'dashed') m.dash = true; delete m[a]; }
+    // 대칭축·점근선: 점 하나만 주면 그 점을 지나는 세로선(가로는 hline)
+    for (const [a, run] of [['axis', 'v'], ['vline', 'v'], ['hline', 'h']]) if (m[a] != null && typeof m[a] !== 'boolean' && m.line == null) { m.line = m[a]; m.run = m.dir === 'h' ? 'h' : run; m.ext = true; m.dash ??= true; delete m[a]; }
     if (m.dashed != null || m.style === 'dashed') m.dash ??= true;
     if (m.extend != null) m.ext ??= m.extend;
     if (m.count != null) m.n ??= m.count;
@@ -334,12 +338,14 @@
     const t1 = Math.max(1, cut(1)), t0 = Math.max(0, cut(-1));
     return Number.isFinite(t0 + t1) ? [[a[0] - dx * t0, a[1] - dy * t0], [a[0] + dx * t1, a[1] + dy * t1]] : q;
   }
+  // 점 하나 + 늘인 선: 방향을 알면(axis·hline, 또는 이름표가 x=…·y=…) 세로·가로 직선으로 본다
+  const upright = (m, q) => { if (q?.length !== 1 || !m.ext) return q; const t = String(m.label ?? '').replace(/[\s$]/g, ''), run = m.run || (/(^|[^A-Za-z])x=/.test(t) ? 'v' : /(^|[^A-Za-z])y=/.test(t) ? 'h' : ''), [x, y] = q[0]; return run ? [q[0], run === 'h' ? [x + 10, y] : [x, y + 10]] : q; };
   // 앞으로 그을 선을 미리 안다면(교재는 답이 한꺼번에 온다) 그 자리를 찜해, 이름표가 나중에 선에 깔리지 않게 한다
   function foresee(F, steps) {
     const G = { ...F, pts: { ...F.pts }, seen: [...F.seen], boxes: [...F.boxes], ink: new Set() };
     for (const c of steps || []) try {
       define(G, c.points);
-      for (const raw of [].concat(c.do || [])) for (const m of norm(G, raw)) { let q = line(G, m.line ?? m.poly ?? m.arrow)?.map(p => px(G, p)); if (!q || q.length < 2) continue; if (m.ext && q.length === 2) q = reach(G, q); stain(G, q); }
+      for (const raw of [].concat(c.do || [])) for (const m of norm(G, raw)) { let q = upright(m, line(G, m.line ?? m.poly ?? m.arrow)?.map(p => px(G, p))); if (!q || q.length < 2) continue; if (m.ext && q.length === 2) q = reach(G, q); stain(G, q); }
     } catch { /* 미리 보기일 뿐이니 넘어간다 */ }
     for (const i of G.ink) F.ink.add(i);
   }
@@ -367,7 +373,7 @@
     // 선분·꺾은선·다각형
     const seg = m.line ?? m.poly ?? m.seg;
     if (seg != null) {
-      let q = L(seg); if (!q || q.length < 2) return null;
+      let q = upright(m, L(seg)); if (!q || q.length < 2) return null;
       if (m.poly != null && q.length > 2) q = [...q, q[0]];
       if (m.ext && q.length === 2) q = reach(F, q);
       stroke(q, { dash: m.dash ? `${7 * k} ${5.5 * k}` : null });

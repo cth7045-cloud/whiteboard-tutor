@@ -264,6 +264,80 @@
     return found;
   }
 
+  // 점선: 한 줄로 늘어선 짧은 토막들을 이어 한 직선으로 본다. 입체도형의 숨은 모서리나 점선 수선은 덩어리가 잘게 끊겨 있어서
+  // 이어진 선만 보면 그 끝(예: 직육면체의 안 보이는 꼭짓점)을 통째로 놓친다
+  function dashes(cand, lab, w, S) {
+    const D = [];
+    for (const c of cand) {
+      let n = 0, sx = 0, sy = 0; const px = [];
+      for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) if (lab[y * w + x] === c.id) { px.push(x, y); n++; sx += x; sy += y; }
+      const mx = sx / n, my = sy / n; let a = 0, b = 0, d = 0;
+      for (let i = 0; i < px.length; i += 2) { const u = px[i] - mx, v = px[i + 1] - my; a += u * u; b += u * v; d += v * v; }
+      const th = 0.5 * Math.atan2(2 * b, a - d), ux = Math.cos(th), uy = Math.sin(th); let lo = 0, hi = 0, wl = 0, wh = 0;
+      for (let i = 0; i < px.length; i += 2) { const u = px[i] - mx, v = px[i + 1] - my, t = u * ux + v * uy, q = v * ux - u * uy; if (t < lo) lo = t; if (t > hi) hi = t; if (q < wl) wl = q; if (q > wh) wh = q; }
+      const len = hi - lo + 1, wid = wh - wl + 1;
+      if (len < 3 * S || wid > 7 * S || n < len * wid * 0.45) continue;
+      D.push({ c, x: mx, y: my, ux, uy, len, wid, dot: len < wid * 1.7 }); // dot: 토막이 짧아 점처럼 보이는 것. 방향은 못 믿고 줄 선 모양만 본다
+    }
+    const lines = [], used = new Set();
+    const at = (l, p) => { const u = p.x - l.x, v = p.y - l.y; return [u * l.ux + v * l.uy, Math.abs(v * l.ux - u * l.uy)]; };
+    for (const seed of [...D].sort((p, q) => q.len - p.len)) {
+      if (used.has(seed)) continue;
+      let u0 = [seed.ux, seed.uy];
+      if (seed.dot) { // 점 하나로는 방향을 모른다 → 가장 가까운 이웃 쪽으로
+        const q = D.filter(p => p !== seed && !used.has(p) && Math.hypot(p.x - seed.x, p.y - seed.y) < seed.len * 3.2).sort((p, q) => Math.hypot(p.x - seed.x, p.y - seed.y) - Math.hypot(q.x - seed.x, q.y - seed.y))[0];
+        if (!q) continue; const m = Math.hypot(q.x - seed.x, q.y - seed.y); u0 = [(q.x - seed.x) / m, (q.y - seed.y) / m];
+      }
+      const on = [seed]; let l = { x: seed.x, y: seed.y, ux: u0[0], uy: u0[1] }, lo = -seed.len / 2, hi = seed.len / 2, gap = seed.len * 1.5;
+      for (let more = true; more;) {
+        more = false; let best = null;
+        for (const p of D) {
+          if (used.has(p) || on.includes(p)) continue;
+          const [t, off] = at(l, p), g = t > hi ? t - p.len / 2 - hi : t < lo ? lo - t - p.len / 2 : -1;
+          if (g < 0.8 * S || g > gap || p.len > seed.len * 1.7 || p.len < seed.len * 0.35) continue;
+          if (off > (1.6 + (on.length < 3 ? g * 0.09 : g * 0.03)) * S || (!p.dot && Math.abs(p.ux * l.ux + p.uy * l.uy) < (p.len < 9 * S ? 0.86 : 0.95))) continue;
+          if (!best || g < best.g) best = { p, g };
+        }
+        if (!best) break;
+        on.push(best.p); more = true;
+        const f = fitLine(on.map(q => [q.x, q.y])); // 가운데들로 다시 맞춘다
+        const s = f.ux * l.ux + f.uy * l.uy < 0 ? -1 : 1; l = { x: f.mx, y: f.my, ux: f.ux * s, uy: f.uy * s };
+        lo = 1e9; hi = -1e9; for (const q of on) { const t = at(l, q)[0]; lo = Math.min(lo, t - q.len / 2); hi = Math.max(hi, t + q.len / 2); }
+        // 실선과 엇갈리는 자리에서는 토막 하나가 실선에 붙어 사라진다 → 토막 하나 빠진 만큼은 건너뛴다
+        const gs = on.map(q => at(l, q)[0]).sort((a, b) => a - b), st = gs.slice(1).map((v, i) => v - gs[i]).sort((a, b) => a - b)[(on.length - 1) >> 1]; gap = Math.max(4 * S, st * 2.3 - seed.len);
+      }
+      if (on.length < (seed.dot ? 7 : 4) || hi - lo < 34 * S) continue;
+      for (const q of on) used.add(q);
+      const ts = on.map(q => at(l, q)[0]).sort((a, b) => a - b), step = ts.slice(1).map((v, i) => v - ts[i]).sort((a, b) => a - b)[(on.length - 1) >> 1];
+      lines.push({ ...l, lo, hi, step, on });
+    }
+    return lines;
+  }
+  // 점선끼리 만나는 자리와, 점선 끝이 실선에 닿는 자리
+  function dashPoints(lines, ink, S) {
+    const out = [], P = (l, t) => [l.x + l.ux * t, l.y + l.uy * t], near = (l, t) => (t < l.lo ? l.lo - t : t > l.hi ? t - l.hi : Math.min(t - l.lo, l.hi - t));
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+      const a = lines[i], b = lines[j], den = a.ux * b.uy - a.uy * b.ux; if (Math.abs(den) < 0.2) continue;
+      const u = b.x - a.x, v = b.y - a.y, ta = (u * b.uy - v * b.ux) / den, tb = (u * a.uy - v * a.ux) / den, ra = a.step * 1.15 + 3 * S, rb = b.step * 1.15 + 3 * S;
+      if (ta < a.lo - ra || ta > a.hi + ra || tb < b.lo - rb || tb > b.hi + rb) continue;
+      const [x, y] = P(a, ta), end = near(a, ta) < ra && near(b, tb) < rb;
+      out.push({ x, y, t: end ? 'corner' : 'cross', s: end ? 4.6 : 3.7 });
+    }
+    for (const l of lines) for (const dir of [-1, 1]) {
+      const t0 = dir < 0 ? l.lo : l.hi, far = l.step * 1.9 + 3 * S; let inT = null, outT = null;
+      for (let q = 1; q <= far + l.step * 1.5; q += 0.5) {
+        const [x, y] = P(l, t0 + dir * q), hit = ink(Math.round(x), Math.round(y));
+        if (hit) { if (inT === null) { if (q > far) break; inT = q; } outT = q; } else if (inT !== null && q - outT > 1.5) break;
+      }
+      if (inT === null || outT - inT > l.step * 1.4) continue;
+      const [x, y] = P(l, t0 + dir * (outT - Math.min(1.2 * S, (outT - inT) / 2)));
+      out.push({ x, y, t: 'cross', s: 3.8, tip: true });
+    }
+    // 한 꼭짓점에 점선이 셋 모이면 둘씩 만난 자리가 조금씩 다르다 → 가운데로 모은다
+    const done = []; for (const p of out.sort((a, b) => b.s - a.s)) { const q = done.find(d => d.t === p.t && Math.hypot(d.x / d.k - p.x, d.y / d.k - p.y) < 9 * S); if (q) { q.x += p.x; q.y += p.y; q.k++; } else done.push({ ...p, k: 1 }); }
+    return done.map(d => ({ x: d.x / d.k, y: d.y / d.k, t: d.t, s: d.s, tip: d.tip }));
+  }
+
   const TYPE_KO = { corner: '모서리', cross: '만나는 점', end: '선 끝', top: '꼭대기', bottom: '골', center: '원의 중심', mark: '찍힌 점', touch: '닿는 점' };
 
   // ── 5. 한 장에서 그림들을 찾는다. img: { data(RGBA), width, height }
@@ -328,6 +402,8 @@
       const cw = X1 - X0, ch = Y1 - Y0, sub = new Uint8Array(cw * ch), ids = new Set(r.ids);
       // 이 그림에 속한 큰 덩어리 + 그림 안의 선 조각(글자보다 긴 것)
       for (const c of comps) if (!ids.has(c.id) && !junk.has(c.id) && c.x0 >= X0 && c.x1 < X1 && c.y0 >= Y0 && c.y1 < Y1 && Math.max(c.w, c.h) >= base * 0.05) ids.add(c.id);
+      const dl = dashes(comps.filter(c => !r.ids.includes(c.id) && !junk.has(c.id) && c.x0 >= X0 && c.x1 < X1 && c.y0 >= Y0 && c.y1 < Y1 && c.n >= 6 && Math.max(c.w, c.h) < base * 0.08), lab, w, S);
+      for (const l of dl) for (const q of l.on) ids.delete(q.c.id);
       let ink = 0;
       for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (ids.has(lab[(y + Y0) * w + x + X0])) { sub[y * cw + x] = 1; ink++; }
       if (ink / (cw * ch) > 0.33) continue;                      // 사진·로고 같은 까만 덩어리
@@ -336,12 +412,19 @@
       for (const c of cs) out.push({ x: c.x, y: c.y, t: 'center', s: 4.6 });
       // 그림 속 까만 동그란 점(•)도 이름 있는 점이다
       for (const s of small) if (s.x0 >= core.x0 && s.x1 <= core.x1 && s.y0 >= core.y0 && s.y1 <= core.y1 && s.w >= 3 * S && s.w < 13 * S && Math.abs(s.w - s.h) <= 2 && s.n > s.w * s.h * 0.7) out.push({ x: (s.x0 + s.x1) / 2 - X0, y: (s.y0 + s.y1) / 2 - Y0, t: 'mark', s: 4 });
+      const dp = dashPoints(dl, (x, y) => x >= X0 && y >= Y0 && x < X1 && y < Y1 && sub[(y - Y0) * cw + x - X0], S);
+      if (dp.length <= 14) for (const p of dp) {
+        const q = { x: p.x - X0, y: p.y - Y0, t: p.t, s: p.s }; // (점이 이보다 많으면 모눈종이 같은 점선 격자라서 뺀다)
+        // 접선처럼 비스듬히 닿은 자리는 뼈대가 옆으로 밀린다. 거기 닿은 점선 끝이 더 정확하다
+        const o = p.tip && out.find(o => o.t === 'touch' && Math.hypot(o.x - q.x, o.y - q.y) < 13 * S && Math.hypot(o.x - q.x, o.y - q.y) > 4 * S);
+        if (o) { o.x = q.x; o.y = q.y; } else out.push(q);
+      }
       out.sort((a, b) => b.s - a.s);
       const keep = []; for (const p of out) if (p.x > -2 && p.y > -2 && p.x < cw + 2 && p.y < ch + 2 && !keep.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 11 * S)) keep.push(p);
       if (keep.length > 36) continue;                            // 삽화처럼 점이 너무 많은 그림은 번호를 붙여도 쓸모가 없다
       const dots = keep.slice(0, 30).sort((a, b) => a.y - b.y || a.x - b.x).map((p, i) => ({ n: i + 1, x: +(p.x + X0).toFixed(1), y: +(p.y + Y0).toFixed(1), t: p.t }));
       if (dots.length < 2) continue;
-      figs.push({ x: X0, y: Y0, w: cw, h: ch, dots, circles: cs.map(c => ({ x: c.x + X0, y: c.y + Y0, r: c.r })), ink });
+      figs.push({ x: X0, y: Y0, w: cw, h: ch, core: [core.x0, core.y0, core.x1, core.y1], dots, circles: cs.map(c => ({ x: c.x + X0, y: c.y + Y0, r: c.r })), ink });
     }
     figs.sort((a, b) => b.w * b.h - a.w * a.h);
     return figs.slice(0, opt.max || 4).sort((a, b) => a.y - b.y || a.x - b.x);

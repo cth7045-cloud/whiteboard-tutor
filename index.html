@@ -862,12 +862,14 @@
   #practiceBtn { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; border-color: var(--line); color: var(--text); background: var(--surface); }
   #practiceBtn:hover { background: var(--hover); }
   #practiceBtn .ic { width: 15px; height: 15px; color: var(--accent); }
-  /* 좁은 폰에서도 배속·확인 문제·계속·보내기가 한 줄에 다 들어가게 */
-  @media (max-width: 430px) {
+  /* 배속·확인 문제·계속·보내기가 한 줄에 다 들어가게. 화면이 아니라 입력창 너비로 잰다: 컴퓨터에서도 칠판 옆 채팅창은 폰만큼 좁다 */
+  .tools { container: tools / inline-size; }
+  @container tools (max-width: 420px) {
     #practiceBtn { padding: 4px 9px; } #practiceBtn .ic { display: none; }
     .model-btn { padding: 0 3px 0 7px; } #modelLbl { max-width: 62px; overflow: hidden; text-overflow: ellipsis; }
+    .tools .icon { width: 32px; } #more { padding: 4px 10px; } .speed-btn { padding: 0 6px; }
   }
-  @media (max-width: 374px) { .speed-btn i { display: none; } #practiceBtn { font-size: 0; gap: 0; padding: 6px 8px; } #practiceBtn .ic { display: block; } }
+  @container tools (max-width: 354px) { .speed-btn i { display: none; } #practiceBtn { font-size: 0; gap: 0; padding: 6px 8px; } #practiceBtn .ic { display: block; } }
   :root[data-theme=dark] #practiceBtn { color: var(--text); background: var(--surface); border-color: var(--line); }
   #toast { border-radius: 10px; background: #16181deb; }
   #inkBar { border-radius: 14px; }
@@ -1529,6 +1531,7 @@ function clearReplayUi(restore = true) {
   const st = replayState;
   replayState = null;
   BoardPages.replayEnd();
+  $$('#board .item.fk-wait, #ann .fk-wait').forEach(n => n.classList.remove('fk-wait'));   // 다시 쓰려고 감춰 둔 것은 모두 되돌린다
   if (restore && st.restoreBoard) {
     setBoard(st.restoreBoard);
     healBoardTex();
@@ -3036,6 +3039,37 @@ function cmdsForTutorBox(box) {
   return { userIdx, cmds };
 }
 
+// 앞 답을 다시 재생할 때: 그 답이 쓴 글씨·표·그림·동그라미를 감춰 두고, 차례가 오면 제자리에 다시 쓰는 함수를 준다. 뒤에 배운 것은 그대로 둔다
+const REWRITE = /^(write|latex|figure|svg|graph|table)$/;
+function rewinder(seq, cmd0, my) {
+  const over = (p, r) => { const b = p.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; return x > r.left && x < r.right && y > r.top && y < r.bottom; };
+  const items = seq.map((c, i) => (REWRITE.test(c.cmd) ? BoardPages.mine(c.id, cmd0 + i) : null)).filter(Boolean);
+  const rounds = seq.some(c => c.cmd === 'circle') ? [...$('#ann').querySelectorAll('path')] : [];
+  for (const el of items) { const r = el.getBoundingClientRect(); for (const p of rounds) if (r.width && over(p, r)) p.classList.add('ann-o', 'fk-wait'); }
+  items.forEach(el => el.classList.add('fk-wait'));
+  items[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return (c, i) => {
+    if (REWRITE.test(c.cmd)) return async () => {
+      const el = await BoardPages.revisit(c.id, cmd0 + i);
+      if (!el || my !== gen) return;
+      const g = el.querySelector('svg.bk-graph'), t = el.querySelector('table.bk-table'), o = { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen };
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      try {
+        if (BoardPages.stage(el).k !== 1 || !(g || t)) return await handwrite(el);
+        el.classList.remove('fk-wait');
+        await (g ? BoardKit.animateGraph(g, o) : BoardKit.animateTable(t, o));
+      } finally { el.classList.remove('fk-wait'); }
+    };
+    if (c.cmd === 'highlight') return () => mark(c);
+    const el = c.cmd === 'circle' && BoardPages.item(c.id), r = el && el.getBoundingClientRect(), p = r && rounds.find(q => q.classList.contains('fk-wait') && over(q, r));
+    return p ? async () => {
+      p.classList.remove('fk-wait');
+      const an = p.animate([{ strokeDashoffset: '1px' }, { strokeDashoffset: '0px' }], { duration: 1000 * pace(), easing: 'ease-out' });
+      penAlong(p, an); await an.finished.catch(() => {});
+    } : null;
+  };
+}
+
 async function replayTutor(box, btn) {
   if (replayState?.btn === btn) { interrupt(); return; }
   if (busy && !replayState) stop();
@@ -3096,6 +3130,7 @@ async function replayTutor(box, btn) {
     let pIdx = 0;
     const cmd0 = BoardPages.countCmds(userIdx + 1);   // 이 답의 명령이 기록에서 몇 번째부터인지 (어느 쪽에 쓴 것인지 찾으려고)
     BoardPages.begin();
+    const again = !isWb && hasBoardCmds && !canFullRedraw ? rewinder(seq, cmd0, my) : null;   // 앞 답: 이 답이 쓴 것만 감췄다가 말에 맞춰 다시 쓴다
 
     for (let idx = 0; idx < seq.length; idx++) {
       if (my !== gen) return;
@@ -3111,15 +3146,9 @@ async function replayTutor(box, btn) {
       } else if (canFullRedraw || c.cmd === 'point') {
         if (c.cmd === 'clear') { await band.breathe(); if (my !== gen) return; }
         await band.draw(c, upToSpeak(seq, idx + 1)).catch(e => console.warn('replay draw failed', c, e));
-      } else if (!isWb && c.id && c.cmd !== 'mark') {   // 그림 위 표시는 이미 그 그림에 다 남아 있다
-        await band.started;
-        if (my !== gen) return;
-        const el = await BoardPages.revisit(c.id, cmd0 + idx);
-        if (my !== gen) return;
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          await handwrite(el);
-        }
+      } else if (again && c.id && c.cmd !== 'mark') {   // 그림 위 표시는 이미 그 그림에 다 남아 있다
+        const at = again(c, idx);
+        await band.draw(at ? c : { cmd: 'point', id: c.id, part: c.match, say: c.match }, upToSpeak(seq, idx + 1), at).catch(e => console.warn('replay draw failed', c, e));
       }
     }
     await band.end();
@@ -3426,7 +3455,7 @@ async function draw(c) {
     el.append(BoardKit.renderGraph(c));
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
-    await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, alive: () => my === gen });
+    await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen });
     return;
   } else if (c.cmd === 'figure' && window.FigKit) {
     // 도형: AI는 점 이름과 만드는 법만 주고 자리는 화면이 계산한다. photo면 학생이 올린 문제 그림을 그대로 칠판에 놓는다
@@ -3449,7 +3478,7 @@ async function draw(c) {
     el.append(BoardKit.renderTable(c, n => window.renderMathInElement?.(n, { delimiters: MATH, throwOnError: false })));
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
-    await BoardKit.animateTable(el.querySelector('table'), { pace: Rhythm.paceFor, alive: () => my === gen });
+    await BoardKit.animateTable(el.querySelector('table'), { pace: Rhythm.paceFor, visit: penVisit, alive: () => my === gen });
     return;
   } else return;
 
@@ -3480,7 +3509,7 @@ async function drawGraphAdd(c) {
   if (!svg || !window.BoardKit) return;
   const layer = BoardKit.addLayer(svg, c), my = gen;
   svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, alive: () => my === gen });
+  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen });
 }
 
 // 그림 위에 생각을 한 단계 덧그린다: 말에 나오는 순서·시각에 맞춰 선·직각·길이·색칠이 하나씩 그어진다
@@ -3583,6 +3612,16 @@ function penAlong(path, anim) {
     if (ended) H.still(); else requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+}
+// 하나씩 나타나는 것(그래프의 점·이름표, 표의 칸)을 연필이 따라간다: 점은 가서 찍고, 이름표와 칸은 왼쪽에서 오른쪽으로 쓴다.
+// ms: 그것이 나타나는 데 걸리는 시간. 그 안에서 움직이므로 수업이 길어지지 않는다
+function penVisit(n, ms) {
+  const r = n.getBoundingClientRect(); if (!r.width) return;
+  const st = BoardPages.stage(n.ownerSVGElement ?? n), to = Rhythm.toStage(st), H = Rhythm.Hand, cell = /^T[HD]$/.test(n.tagName), dot = n.tagName === 'circle';
+  const y = r.top + r.height * (dot ? .5 : cell ? .62 : .75), a = to(r.left + (dot ? r.width / 2 : cell ? r.width * .3 : 2), y), b = dot ? a : to(cell ? r.left + r.width * .72 : r.right, y);
+  if (H.out) { H.hop(st.bd, ...b, .95, gen); return; }
+  const from = H.at, g = H.hold(st.bd); H.write(); H.set(...b, .95);
+  g.animate([{ transform: H.T(...from, .95) }, { transform: H.T(...a, .95), offset: dot ? .7 : .35 }, { transform: H.T(...b, .95) }], { duration: ms, easing: 'linear' }).finished.then(() => H.still(), () => {});
 }
 // 화면 크기가 바뀌면 긴 수식 크기를 다시 맞춘다
 // 칠판 폭이 바뀌어도(창 크기, 채팅 칸 끌기, 저장된 수업 열기) 다시 맞춘다.
