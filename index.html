@@ -1016,10 +1016,11 @@
       <div id="modelMenu" class="pmenu" hidden aria-label="모델 · 생각 깊이">
         <div class="pm-label">모델</div>
         <div class="pm-list">
-          <button type="button" class="pm-item pm-opt" data-model=""><span>자동<small>Hydrogen → 한도 차면 Helium → 3.8 Flash → Flash Lite</small></span></button>
+          <button type="button" class="pm-item pm-opt" data-model=""><span>자동<small>Hydrogen → 한도 차면 Helium → 3.8 Flash → 3.6 Flash → Flash Lite</small></span></button>
           <button type="button" class="pm-item pm-opt" data-model="gemini-4-hydrogen">Hydrogen</button>
           <button type="button" class="pm-item pm-opt" data-model="gemini-helium">Helium</button>
           <button type="button" class="pm-item pm-opt" data-model="gemini-3.8-flash">3.8 Flash</button>
+          <button type="button" class="pm-item pm-opt" data-model="gemini-3.6-flash">3.6 Flash</button>
           <button type="button" class="pm-item pm-opt" data-model="gemini-flash-lite-latest">Flash Lite</button>
         </div>
         <div class="pm-label">생각 깊이 <span>· 깊을수록 정확, 대신 첫 말이 늦어요</span></div>
@@ -1275,7 +1276,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CONTINUE = '(계속 설명해 주세요)';
 const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자 요청으로 꺼 둠). 다시 켜려면 true로, server.mjs의 REVIEW_NOTES도 같이
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
-const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
+const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
 const prefs = { theme: 'system', rate: '1', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', ...savedPrefs };
 if (!prefs.voice) prefs.voice = 'supertonic:F1';
@@ -3316,7 +3317,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus()
 $('#pmFile').onclick = () => $('#file').click();
 $('#pmCam').onclick = () => $('#camFile').click();
 $('#camFile').onchange = () => { addFiles($('#camFile').files); $('#camFile').value = ''; };
-const MODEL_NAMES = { '': '자동', 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
+const MODEL_NAMES = { '': '자동', 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
 function syncModelUi() {
   $('#modelLbl').textContent = MODEL_NAMES[prefs.model] ?? prefs.model;
   $$('#modelMenu [data-model]').forEach(b => b.classList.toggle('on', b.dataset.model === prefs.model));
@@ -4286,9 +4287,10 @@ function renderUsageCards(data) {
   const local = getLocalUsage().counts;
   const userLim = getUserLimits();
   const baseModels = data?.models?.length ? data.models : [
-    { id: 'gemini-4-hydrogen', label: 'Hydrogen', today: 0, dailyLimit: 25, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
-    { id: 'gemini-helium', label: 'Helium', today: 0, dailyLimit: 25, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-4-hydrogen', label: 'Hydrogen', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-helium', label: 'Helium', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
     { id: 'gemini-3.8-flash', label: '3.8 Flash', today: 0, dailyLimit: 250, rpmUsed: 0, rpmLimit: 10, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-3.6-flash', label: '3.6 Flash', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
     { id: 'gemini-flash-lite-latest', label: 'Flash Lite', today: 0, dailyLimit: 1000, rpmUsed: 0, rpmLimit: 15, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
   ];
   const now = Date.now();
