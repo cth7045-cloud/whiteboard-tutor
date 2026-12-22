@@ -1494,24 +1494,6 @@ http.createServer(async (req, res) => {
   console.log(`http://localhost:${PORT}  (model: ${MODEL}, 생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
   checkModels();
-  // [임시, 라이브에는 안 올림] 시험 사이트에서만: 새 모델이 이 키로 글·교재 형식 둘 다 되는지 한 번씩
-  if (process.env.TUTOR_DEV && KEY && !IS_SELFTEST) (async () => {
-    const img = (await readFile(new URL('./icons/tutor-64.png', import.meta.url))).toString('base64');
-    const ask = async (name, model, body) => {
-      const t = Date.now();
-      const r = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({}));
-      const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').slice(0, 160);
-      console.log(`모델 점검 ${name}: ${r.status}, ${Date.now() - t}ms, 실제 ${j.modelVersion}, 답 ${txt.replace(/\s+/g, ' ')}, ${JSON.stringify(j.error || j.usageMetadata || {}).slice(0, 700)}`);
-    };
-    const json = level => ({ contents: [{ role: 'user', parts: [{ text: '그림에 보이는 것을 {"desc":"..."} JSON으로 짧게' }, { inlineData: { mimeType: 'image/png', data: img } }] }],
-      generationConfig: { responseMimeType: 'application/json', mediaResolution: 'MEDIA_RESOLUTION_HIGH', thinkingConfig: { thinkingLevel: level } } });
-    await Promise.all([
-      ask('3.6 글(high)', 'gemini-3.6-flash', { contents: [{ role: 'user', parts: [{ text: '1+1은? 숫자만.' }] }], generationConfig: { thinkingConfig: { thinkingLevel: 'high' } } }),
-      ask('3.6 교재 형식(low)', 'gemini-3.6-flash', json('low')),
-      ask('Helium 교재 형식(low)', 'gemini-helium', json('low')),
-    ].map(p => p.catch(e => console.log('모델 점검 실패:', e.message))));
-  })();
   if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('tts_worker 예열 참고:', e.message));
   // 브라우저 자동으로 열기 (로그인 때 자동 실행하는 경우엔 --no-open으로 끈다)
   if (process.platform === 'win32' && !process.argv.includes('--no-open')) exec(`start "" http://localhost:${PORT}`);
