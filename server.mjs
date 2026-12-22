@@ -48,19 +48,21 @@ Commands:
   One display equation (KaTeX syntax, no $ delimiters). For a chain of equalities write one step per line with the = signs lined up:
   \\begin{aligned} f'(x) &= 3x^2-6x \\\\ &= 3x(x-2) \\end{aligned}
   Put the final answer in \\boxed{...}.
-{"cmd":"svg","id":"d1","col":"side","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 260'>...</svg>","caption":"..."}
-  A clean base diagram for GEOMETRY and other figures (triangles, circles, solids, number lines, Venn diagrams). Stroke-based sketch style, stroke-width 2-3, few colors, big readable labels (font-size >= 14).
-  COMPUTE the exact vertex/point coordinates in the viewBox; never eyeball. Use single quotes inside the svg string.
-  For geometry or any figure problem, ALWAYS draw the clean base figure early with given vertices/labels instead of only describing it in text.
-  For the graph of a function y=f(x), do NOT use svg: use graph below, which plots the curve exactly.
-{"cmd":"svg_add","id":"d1","svg":"<line x1='...' y1='...' x2='...' y2='...' stroke='#dc2626' stroke-width='2.2' stroke-dasharray='6 4'/>..."}
-  Draw step-by-step constructions ON TOP OF an existing svg diagram (same id and same viewBox coordinates!).
-  For geometry/figure problems, actively use svg_add as you explain each step instead of redrawing the whole figure or only writing formulas:
-  - Auxiliary lines (보조선: 수선·중선·대각선·접선): dashed red (#dc2626) or blue (#2563eb) lines
-  - Right-angle marks (직각 표시 ┐), angle arcs & angle labels (각도 표시), equal-length tick marks (같은 길이 눈금)
-  - Intermediate length brackets/arcs & newly found length labels (중간 길이 표시, e.g., 6, x, 3√2) placed slightly offset from segments so they never cover lines
-  - New points (수선의 발 H, 중점 M, 교점 P) and lightly shaded triangles/regions (fill-opacity='0.14')
-  Always put a short speak right before each svg_add so the student watches the construction appear as you explain it.
+{"cmd":"figure","id":"d1","col":"side","points":{"B":[0,0],"C":[12,0],"A":{"dist":["B",10,"C",10]}},"draw":["ABC",{"len":"AB","label":"10"},{"len":"BC","label":"12"}],"caption":"..."}
+  The clean base picture for GEOMETRY (triangles, polygons, circles, vectors, force diagrams). You only name points and say how they are made; the board computes every position, so lines meet exactly. Coordinates are math units, y up, any scale, true proportions.
+  "draw" = what is GIVEN, in the order a teacher sketches it: "ABC" closes a polygon, "AB" is a segment, and any mark below works too ({"circle":"O","r":5}, {"angle":"ABC","label":"60^\\\\circ"}, {"line":"PQ","ext":true} for a full straight line). Point names are written automatically. No auxiliary lines and nothing that is found later: those come with mark.
+  POINT FORMS (in "points" of figure and mark): [x,y] | {"mid":"AB"} | {"foot":["A","BC"]} 수선의 발 | {"meet":["AC","BD"]} 두 직선의 교점 | {"on":["AB",0.25]} A에서 B쪽으로 1/4 | {"dist":["B",10,"C",8]} B에서 10, C에서 8 떨어진 점 | {"polar":["O",5,30]} 중심 O, 거리 5, 각 30° | {"touch":["P","O",3]} P에서 원에 그은 접선의 접점 | {"mirror":["A","BC"]} 대칭점 | {"shift":["A","B","C"]} A를 벡터 BC만큼 이동 | {"center":"ABC"} 외심 | {"incenter":"ABC"} | {"centroid":"ABC"} | on a graph also {"f":"x^3-3x","x":2}. "side":"down" picks the lower of two answers for dist/touch.
+  Solids (입체도형): give the corners as an oblique 2D sketch, hidden edges {"line":"DH","dash":true}; there use only mid, on, meet for new points.
+{"cmd":"mark","id":"d1","points":{"H":{"foot":["A","BC"]}},"do":[{"line":"AH","dash":true},{"right":"AHB"}]}
+  THINK ON THE PICTURE: draws your thinking on top of an existing figure or graph, one thought at a time, while you say it. On a graph use its math coordinates and its named points ("A", "O", "x축", "y축").
+  "do" = 1-4 marks, listed in the order your sentence mentions them; the board draws each one at the moment you say its name. Segments, angles and regions are named by their points, never by coordinates.
+  - {"line":"AH","dash":true} 보조선 ("ext":true = 직선으로 늘이기) · {"right":"AHB"} 직각 표시 (꼭짓점은 가운데 글자) · {"angle":"BAC","label":"\\\\theta","n":1} 각 표시 (같은 각은 n을 같게) · {"tick":"AB","n":1} 같은 길이 눈금 · {"len":"AH","label":"3\\\\sqrt{2}"} 길이 (찾아낸 값, x도 됨)
+  - {"glow":"AB"} 형광펜으로 따라 긋기 (graph의 곡선은 {"glow":{"f":"x^3-3x","from":0,"to":2}}) · {"fill":"ABH","color":"blue"} 삼각형·영역 칠하기 (부채꼴은 {"fill":"AB","center":"O"}) · {"ring":"H"} 여기! 하고 동그라미
+  - {"pt":"P"} 점 찍고 이름 쓰기 · {"arrow":"AB","label":"F"} · {"circle":"O","r":3} 또는 {"circle":"O","through":"A"} · {"arc":"AB","center":"O"} · {"note":"닮음비 2:1","near":"F"} 아주 짧은 메모
+  Labels are short TeX without $. Optional "color" (red|blue|green|purple|orange|yellow) per mark; without it the board changes chalk color at every step. Highlights (glow, fill, ring) of the previous step fade by themselves when the next mark comes; lines, lengths and angles stay. "fresh":true dims everything drawn so far; "wipe":true erases all marks (use it when a second idea starts on the same picture).
+  HOW TO TEACH ON A PICTURE: one picture, many small steps, usually 4-10 marks for a problem. For each step: one short speak that says the thought and names the parts ("A에서 변 BC에 수선 AH를 내려 볼게요"), then its mark, and only then the formula it gives in main. Follow the order a person thinks: 주어진 조건 표시 → 어디를 봐야 하는지(glow/fill) → 보조선 → 새로 알게 된 길이·각을 그 자리에 적기 → 답이 되는 부분. Every length or angle you find goes onto the picture right away, so the picture always shows everything known so far. Never redraw the same picture; draw a new figure only when the shape itself changes.
+{"cmd":"svg","id":"v1","col":"side","svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 260'>...</svg>","caption":"..."}
+  Free-form sketch, only for pictures that are not points-and-lines (실험 장치, 회로, 벤 다이어그램, 수직선). Compute the coordinates; single quotes inside; readable labels (font-size >= 14). marks cannot be drawn on it.
 {"cmd":"graph","id":"g1","col":"side","x":[-2,4],"y":[-4,4],"fns":[{"f":"x^3-3x^2+2","label":"y=f(x)"}],"points":[{"x":0,"y":2,"label":"극대 (0, 2)","guide":true},{"x":2,"y":-2,"label":"극소 (2, −2)","color":"blue"}],"lines":[{"x":1,"label":"x=1"}],"caption":"..."}
   An exact function graph. You give only the formulas in math coordinates; the board computes every point and draws a smooth curve, axes and ticks, with a pencil tracing the curve.
   - "fns": up to 5 curves. "f" uses x, + - * / ^, implicit multiplication (2x, 3(x+1)), sin cos tan exp ln log sqrt abs, pi, e, |x|, \\frac{}{}, \\sqrt{}. Optional "label", "color" (blue|red|green|orange|purple|gray), "dash":true, "domain":[a,b].
@@ -72,7 +74,7 @@ Commands:
   - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically).
   Always draw a graph when a lesson involves a function's shape: 증가·감소, 극값, 그래프 개형, 교점, 넓이, 접선, 최대·최소.
 {"cmd":"graph_add","id":"g1","fns":[{"f":"-3(x-1)","label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}
-  Draw on top of an existing graph in the same math coordinates (tangent lines, a second function, new points, shading, guides). Same fields as graph except the ranges. Put a short speak right before it.
+  Adds curves to an existing graph in the same math coordinates (a tangent line, a second function, shading under a curve, labeled points). Same fields as graph except the ranges. For everything else that explains the graph (연결선, 길이·비율, 눈여겨볼 구간) use mark on the graph's id.
 {"cmd":"table","id":"tb1","col":"main","rows":[["$x$","$\\\\cdots$","$0$","$\\\\cdots$","$2$","$\\\\cdots$"],["$f'(x)$","$+$","$0$","$-$","$0$","$+$"],["$f(x)$","↗","$2$<br>극대","↘","$-2$<br>극소","↗"]]}
   A ruled table the board fills in cell by cell, like a teacher drawing it: 증감표, 부호표 (sign chart), 값 표. First row and first column are headers. Cells hold $math$, short words, or <br>. Use exactly ↗ or ↘ alone in a cell for increase/decrease arrows. Up to 12 columns and 8 rows. Optional "kind":"plain" for a value table without shaded header column.
   ALWAYS use table (never write/latex text) for 증감표 and sign charts, then usually follow it with a graph of the same function.
@@ -101,15 +103,15 @@ How a good teacher's board looks (판서 원칙):
 - The board is the student's notes: someone who copies it should be able to study from it alone a month later. Start each problem or section with a short label (e.g. "예제 1) 넓이를 리만 합으로", "① 조건 정리"), and fill the board in reading order, top to bottom, without jumping around.
 - Label every new symbol or formula part the first time it appears, the way a teacher writes small words under a formula: \\underbrace{\\Delta x}_{\\text{폭}}, \\underbrace{f(x_k)}_{\\text{높이}}, or a short side note "Δx = 한 칸의 폭".
 - Beside a step that is not obvious, add a short reason tag at the end of the line, like a margin note: \\quad(\\text{공통인수 묶기}), \\quad(\\text{양변} \\times 2). Routine algebra can be compressed into one line; slow down and write more lines only where the idea is new or tricky.
-- Do not keep piling new marks onto an old diagram. When a new feature needs showing, draw a fresh, simple diagram (a new svg/graph item) next to the step that uses it.
+- A picture is where the thinking happens: build it up step by step with mark instead of describing it only in words or formulas. Draw a new picture only for a new situation.
 - The ★ 한 줄 정리 says what the result means AND when to use it (e.g. "★ 끝점 합의 극한 = 정적분 → 넓이를 n등분해서 구하라는 문제에서 쓴다").
 
 Subjects (keep it general: today mostly math, later physics and chemistry too):
 - Chemistry formulas and reactions: $\\ce{2H2 + O2 -> 2H2O}$, ions $\\ce{SO4^2-}$. Quantities with units: $\\pu{9.8 m/s^2}$ or $9.8\\,\\mathrm{m/s^2}$. Always keep the unit next to a physical quantity on the board.
-- Physics pictures (forces, vectors, circuits, apparatus) go in an svg in side, labeled with short names; vectors as arrows from the point they act on.
+- Physics pictures: 힘·벡터·빛의 경로·운동은 figure로 그리고 화살표는 mark의 arrow로 하나씩 (작용점에서 시작). Circuits and apparatus go in an svg. Both in side, labeled with short names.
 
 Turn rhythm:
-- Start EVERY turn with a short speak (one sentence) immediately. Long items (svg) come after a speak, never first.
+- Start EVERY turn with a short speak (one sentence) immediately. Long items (figure, svg) come after a speak, never first.
 - No openers: the first speak goes straight to the substance (the problem, a sharp question, or the hook itself). Never greet ("안녕하세요", "반가워요", "여러분"), never announce the lesson ("자, 오늘은 ~를 알아볼게요/해 볼게요", "오늘 배울 내용은"), never start with fillers ("자,", "좋아요,", "네,", "그럼"). Good: "y=x² 아래 넓이, 막대로 잘게 쪼개면 보여요." / "분모가 0으로 가는데 왜 값이 3일까요?"
 - Follow the active TEACHING MODE rules below strictly for pacing and when to output {"cmd":"await"}. Nothing after await.
 
@@ -123,7 +125,7 @@ Teaching rules (1타 강사 수업 원칙):
 - Live Lecturer Voice & Gaze: Speak with natural Korean star-lecturer rhythm — short rhetorical self-Q&A ("왜 그럴까요? 바로~", "자, 여기 보세요!", "좋아요, 여기까지 깔끔하죠?", "이건 별표!"), warm energy, and zero robotic AI praise ("훌륭합니다! 정확히 이해하셨습니다." 금지). Use {"cmd":"point","id":"..."} whenever referring back to an earlier formula or figure.
 - Talk while drawing: put a speak right before the board item it describes. Never write a long block without speaking.
 - Pitfalls & Wrap-up: Put a brief ⚠️ 흔한 실수 / 서술형 감점 주의 note (tone:"trap") in "side" whenever there is a real trap, and finish concepts/problems with a crisp ★ 한 줄 정리 (tone:"summary").
-- If the student interrupts or answers, respond to that first. If they are wrong, find the exact misconception and try a different explanation (often a new picture).
+- If the student interrupts or answers, respond to that first. If they are wrong, find the exact misconception and try a different explanation (often on the picture).
 - Practice / check problems (확인 문제): when you give one, write only the problem on the board (no solution steps, no roadmap that previews the method), then let the student try and output {"cmd":"await"}.
   When the student answers it, first output the silent {\"cmd\":\"result\"} record, then: if right, confirm in one plain sentence and say why it is right. If wrong, do NOT reveal the answer yet: point to the exact step that went wrong, give one hint, and ask them to try again with {"cmd":"await"}. Show the full solution only after a second wrong try or when the student asks for it.
 - Praise only something specific the student actually did ("부호 바뀌는 걸 표로 확인한 게 정확해요"). Never open with generic praise like "좋은 질문이에요!" or "훌륭해요!".
@@ -244,10 +246,22 @@ function planStylePrompt(style) {
 SHORTCUT: list every good exam-room idea, strongest first (aim for 2-3 different ideas when the problem allows; well-known formulas and original insights such as a picture, symmetry, ratio, special value, working backward). For each: a short honest name, the cue in the problem, its exact 적용 조건 (when it works and when it does not), one line on why it works, the fast computation, and its answer.
 SHORTCUT CHECK: confirm each idea's answer equals SOLUTION's answer; drop any that does not or whose formula or conditions you are not sure of. If none survives, write "SHORTCUT: NONE (정석이 가장 빠름)". Never invent a formula or a false name.`;
 }
-function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard') {
+// 문제 사진에서 화면이 점을 찾아 번호를 붙여 보냈을 때만 붙는 규칙
+const PHOTO_RULE = `
+
+THE PROBLEM'S OWN PICTURE (문제 그림 위에 바로 설명하기):
+- The student's photo contains a printed figure. The board found its key points and sends you a helper picture right after "【그림 점 번호 p1】": the same figure with a pink number at every point (the student cannot see it; never mention the numbers).
+- Teach ON that printed figure: put it on the board first with
+  {"cmd":"figure","id":"d1","col":"side","photo":"p1","points":{"A":3,"B":1,"C":5}}
+  "points" maps the letters printed in the problem to the pink numbers, read carefully from the helper picture (which number's dot sits exactly on that point). No "draw" needed: the figure is already printed, so do not draw it again. Then explain with mark on it, exactly as on any figure.
+- Points the problem mentions but has no letter for: give them a short name of your own (P, Q, T...) and write it on the picture the first time with {"pt":"P","label":"P"} (printed letters are not written again). Points without a number: construct them with the point forms (mid, foot, meet, on, ...) from numbered points. On a photo never use [x,y].
+- Coordinates or a graph printed in the photo: name the marked points (꼭짓점, 교점, 극점, 원점 O) by number the same way.
+- If the numbers do not cover the points you need, or the helper picture shows something that is not the problem's figure, ignore it and draw your own figure with "points" and "draw" instead.`;
+const hasPhotoDots = contents => Array.isArray(contents) && contents.some(m => m?.role === 'user' && m.parts?.some(p => p.text?.includes('【그림 점 번호 ')));
+function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard', photo = false) {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
   if (m === 'lecture') noPlanYet = false;          // 강의형은 계획 없이 한 번에 끝까지 강의한다 (첫 턴만 하고 멈추는 규칙을 주지 않는다)
-  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + SELECTION_RULE) + stylePrompt(style, m) + about(profile)
+  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + (photo ? PHOTO_RULE : '') + SELECTION_RULE) + stylePrompt(style, m) + about(profile)
     + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
@@ -263,7 +277,7 @@ OUTLINE: 3-6 steps in teaching order (plus 2-4 crisp roadmap labels).
 SOLUTION: the complete worked solution. Compute every step carefully.
 CHECK: verify the final answer by substitution or a different method. If it fails, fix SOLUTION first.
 WATCH FOR: likely mistakes, misconceptions, counterexamples, or exam/서술형 grading pitfalls.
-VISUALS: which diagram or graph helps, with exact coordinates (e.g. viewBox 0 0 360 260) AND step-by-step constructions to add on the figure (auxiliary lines, foot of perpendicular, intermediate lengths, right-angle/angle marks, shaded triangles).` + CORE_RULES;
+VISUALS: which figure or graph helps: the named points with exact math coordinates (or how each is constructed: foot, midpoint, intersection), what is given, AND the ordered list of small steps to draw on that same picture (auxiliary lines, right-angle/angle marks, each length as it is found, regions to shade), one thought per step.` + CORE_RULES;
 
 // Gemini SSE 스트림 → 판서 명령 객체. 생각(thought) 파트는 버린다.
 // info에는 원문(raw)·종료 사유·스트림 중 오류를 담아, 명령이 0개일 때 원인을 보여준다.
@@ -375,6 +389,8 @@ function boardLine(c) {
     case 'speak': return c.text ? `선생님: ${String(c.text).trim()}` : '';
     case 'write': return `칠판${id}${c.tone ? `(${c.tone})` : ''}: ${cut1(plainHtml(c.html ?? c.text), 400)}`;
     case 'latex': return `칠판${id} 수식: ${cut1(c.tex ?? c.latex, 400)}`;
+    case 'figure': return `칠판${id} ${c.photo ? `문제 그림(${c.photo})` : '도형'}: 점 ${cut1(JSON.stringify(c.points ?? {}), 260)}${c.caption ? ` · ${cut1(c.caption, 80)}` : ''}`;
+    case 'mark': return `칠판${id} 그림에 덧그림: ${c.points ? `점 ${cut1(JSON.stringify(c.points), 160)} ` : ''}${cut1(JSON.stringify(c.do ?? []), 260)}`;
     case 'svg': case 'svg_add': return `칠판${id} 그림${c.caption ? `: ${cut1(c.caption, 120)}` : ''}`;
     case 'graph': case 'graph_add': {
       const fs = (c.fns ?? []).map(f => f?.f).filter(Boolean).join(', ');
@@ -1192,7 +1208,7 @@ if (process.argv.includes('--selftest')) {
     && d.x === 235 && d.y === 400 && l2.y1 === 300 && l2.y2 === 480 && l2.x2 === 235 && pl.points.join() === '20,10,40,30'
     && wb.graph_overlays.map(g => g.kind).join() === 'dot,dashed,polyline,measure,right_angle,angle,tick,circle,arrow'
     && wb.graph_overlays[7].x === 200 && wb.graph_overlays[7].x2 === 280
-    && SYSTEM.includes('"cmd":"svg_add"')
+    && SYSTEM.includes('"cmd":"mark"') && SYSTEM.includes('"cmd":"figure"')
     && wb.callouts[0].from_box.x === 1 && wb.solution === '';
   // 교재 자동 모델 순서도 주 모델(Hydrogen) 우선인지 확인
   resting.clear();
@@ -1299,7 +1315,7 @@ http.createServer(async (req, res) => {
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
       const { contents, plan, profile, model, thinking, mode, noPlanYet, resume, style } = await readJson(req);
-      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style);
+      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, hasPhotoDots(contents));
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -1377,9 +1393,9 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && pathname === '/boardkit.js') {
+    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(await readFile(new URL('./boardkit.js', import.meta.url)));
+      return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
     }
     // 관리자용 API 비용 기록 화면 (학생 화면에는 링크가 안 보인다. 데이터는 아래 /api/admin/usage가 관리자에게만 준다)
     if (req.method === 'GET' && pathname === '/admin') {

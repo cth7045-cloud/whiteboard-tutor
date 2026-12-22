@@ -345,5 +345,56 @@
     return figs.slice(0, opt.max || 4).sort((a, b) => a.y - b.y || a.x - b.x);
   }
 
-  return { scan, inkMask, TYPE_KO };
+  // ── 화면용 도구 (canvas) ────────────────────────────────────────────────────────
+  // 사진 종이를 스캔한 것처럼 하얗게: 종이 밝기를 완만한 곡면(2차식)으로 맞춰 나눈다. 색칠된 부분은 종이보다 어두우니 그대로 남는다
+  function whiten(img) {
+    const { width: w, height: h, data: d } = img, B = Math.max(10, Math.round(Math.max(w, h) / 36)), blk = [];
+    for (let y0 = 0; y0 < h; y0 += B) for (let x0 = 0; x0 < w; x0 += B) {
+      const px = []; for (let y = y0; y < Math.min(h, y0 + B); y += 2) for (let x = x0; x < Math.min(w, x0 + B); x += 2) { const i = (y * w + x) * 4; px.push([d[i] + d[i + 1] + d[i + 2], i]); }
+      px.sort((a, b) => a[0] - b[0]); const q = px[Math.floor(px.length * .75)], X = (x0 + B / 2) / w * 2 - 1, Y = (y0 + B / 2) / h * 2 - 1; blk.push({ s: q[0], c: [d[q[1]], d[q[1] + 1], d[q[1] + 2]], b: [1, X, Y, X * X, X * Y, Y * Y] });
+    }
+    const solve = (set, val) => { // 최소제곱 6×6
+      const A = Array.from({ length: 6 }, () => new Float64Array(7)); for (const k of set) { const v = val(k); for (let i = 0; i < 6; i++) { for (let j = 0; j < 6; j++) A[i][j] += k.b[i] * k.b[j]; A[i][6] += k.b[i] * v; } }
+      for (let i = 0; i < 6; i++) A[i][i] += 1e-3 * set.length;
+      for (let i = 0; i < 6; i++) { let p = i; for (let r = i + 1; r < 6; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; for (let r = 0; r < 6; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < 7; c++) A[r][c] -= f * A[i][c]; } }
+      return A.map((r, i) => r[6] / r[i]);
+    };
+    const top = blk.map(k => k.s).sort((a, b) => a - b), lim = top[Math.floor(top.length * .5)];
+    let set = blk.filter(k => k.s >= lim - 90); if (set.length < 12) set = blk;
+    for (let it = 0; it < 5; it++) { const f = solve(set, k => k.s), on = blk.filter(k => { const e = k.s - k.b.reduce((t, v, i) => t + v * f[i], 0); return e > -18 && e < 90; }); if (on.length < 12 || on.length === set.length) break; set = on; }
+    const F = [0, 1, 2].map(c => solve(set, k => k.c[c]));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, X = x / w * 2 - 1, Y = y / h * 2 - 1;
+      for (let c = 0; c < 3; c++) { const f = F[c], bg = f[0] + f[1] * X + f[2] * Y + f[3] * X * X + f[4] * X * Y + f[5] * Y * Y; let v = d[i + c] * 255 / Math.max(50, bg); v = (v - 30) * 255 / 212; d[i + c] = v < 0 ? 0 : v > 255 ? 255 : v; }
+    }
+    return img;
+  }
+  // 흰 종이를 투명하게 (선·글자·색칠만 남긴다)
+  function clear(cv) {
+    const ctx = cv.getContext('2d'), im = ctx.getImageData(0, 0, cv.width, cv.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const a = 255 - Math.min(d[i], d[i + 1], d[i + 2]); if (a < 10) { d[i + 3] = 0; continue; } for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, 255 - (255 - d[i + c]) * 255 / a); d[i + 3] = a; }
+    ctx.putImageData(im, 0, 0);
+    return cv;
+  }
+  // 찾은 점마다 번호표를 붙인다 (AI에게만 보여 주는 그림). 번호표는 인쇄된 글자·선을 덜 가리는 쪽에
+  function tag(ctx, dots, k = 1) {
+    const W = ctx.canvas.width, H = ctx.canvas.height, im = ctx.getImageData(0, 0, W, H).data, r = 11 * k, put = [];
+    const dark = (x, y) => { let n = 0, t = 0; for (let b = -r; b <= r; b += 2) for (let a = -r; a <= r; a += 2) { const X = Math.round(x + a), Y = Math.round(y + b); if (X < 0 || Y < 0 || X >= W || Y >= H) { n += 2; t++; continue; } t++; const i = (Y * W + X) * 4; if (im[i] + im[i + 1] + im[i + 2] < 480) n++; } return n / t; };
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `bold ${Math.round(15 * k)}px Arial, sans-serif`; ctx.lineWidth = 1.6 * k;
+    for (const d of dots) {
+      let best = null;
+      for (const R of [18, 27, 38]) for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6 - Math.PI / 4, x = d.x + R * k * Math.cos(a), y = d.y + R * k * Math.sin(a); let c = dark(x, y) * 60 + R * .25;
+        for (const q of put) { const g = Math.hypot(q[0] - x, q[1] - y); if (g < 2.1 * r) c += 60; } for (const q of dots) if (q !== d && Math.hypot(q.x - x, q.y - y) < r + 5 * k) c += 25;
+        if (!best || c < best.c) best = { c, x, y };
+      }
+      put.push([best.x, best.y]);
+      ctx.strokeStyle = ctx.fillStyle = '#e6007e'; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(best.x, best.y); ctx.stroke();
+      ctx.beginPath(); ctx.arc(d.x, d.y, 3.6 * k, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(best.x, best.y, r, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e6007e'; ctx.fillText(String(d.n), best.x, best.y + .5 * k);
+    }
+    ctx.restore();
+  }
+
+  return { scan, inkMask, whiten, clear, tag, TYPE_KO };
 });
