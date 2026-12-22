@@ -1363,6 +1363,19 @@ if (process.argv.includes('--selftest')) {
   const rowsOk = fixRowBreaks('$\\begin{aligned}(x-1)(x-3) &< 0 \\ 1 < x &< 3\\end{aligned}$') === '$\\begin{aligned}(x-1)(x-3) &< 0 \\\\ 1 < x &< 3\\end{aligned}$'
     && fixRowBreaks('$\\begin{aligned}a &= b \\ c\\end{aligned}$') === '$\\begin{aligned}a &= b \\ c\\end{aligned}$';
   if (!rowsOk) console.log('rows fail');
+  // 화면 쪽 글·식 고치기(mendkit.js)에서 KaTeX 없이 볼 수 있는 것: $ 짝, $ 없는 LaTeX, 식 속 < 기호, 괄호 짝
+  await import('./mendkit.js');
+  const M = globalThis.MendKit, mendCases = [
+    [M.text("$x$가 $2$로 갈 때 3x-1$이 $5$로 간다는 것을 $\\varepsilon$과 엮어요."), "$x$가 $2$로 갈 때 $3x-1$이 $5$로 간다는 것을 $\\varepsilon$과 엮어요."],
+    [M.text('$0으로 나눌 수 없어요'), '$0$으로 나눌 수 없어요'],
+    [M.text('$속력 = \\frac{거리}{시간}$ 이에요.'), '$속력 = \\frac{거리}{시간}$ 이에요.'],
+    [M.text('높이: f(x) = \\frac{1}{2}x'), '높이: $f(x) = \\frac{1}{2}x$'],
+    [M.text('$\\frac{1}{2$ 이고 $x$'), '$\\frac{1}{2}$ 이고 $x$'],
+    [M.html('<b>$0<x<3$</b> 에서 $f(x)<g(x)$'), '<b>$0&lt;x&lt;3$</b> 에서 $f(x)&lt;g(x)$'],
+    [M.balance('\\{3,3(x)}'), '\\{3,3(x)\\}'], [M.balance('\\left( x+1'), '\\left( x+1\\right.'], [M.pre('농도 10%'), '농도 10\\%'], [M.readable('\\frac{1}{2}mv^2'), '1/2mv²'],
+  ];
+  const mendOk = mendCases.every(([a, b]) => a === b);
+  if (!mendOk) console.log('mend fail', mendCases.filter(([a, b]) => a !== b));
   // 긴 수업 줄이기: 앞부분은 학생 기록 하나로, 최근 것은 그대로, 지금 문제 사진은 남기고, 경계는 몇 번에 한 번만 움직인다
   const img = d => ({ inlineData: { mimeType: 'image/png', data: d } });
   const mk = n => Array.from({ length: n }, (_, i) => i % 2
@@ -1378,7 +1391,7 @@ if (process.argv.includes('--selftest')) {
     && JSON.stringify(c20[0]) === JSON.stringify(c21[0]) && JSON.stringify(c19[0]) === JSON.stringify(c20[0]) && JSON.stringify(compactHistory(mk(23))[0]) !== JSON.stringify(c20[0])
     && JSON.stringify(c20[0]).length < JSON.stringify(h20.slice(0, h20.length - c20.length + 1)).length * 0.5;
   if (!compactOk) console.log('compact fail', c20.length, c21.length, c19.length, note.slice(0, 300));
-  const ok = compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1510,7 +1523,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
     }
