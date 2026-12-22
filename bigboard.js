@@ -30,7 +30,7 @@
     return out;
   }
   const stopOf = t => (/[.!?。？！…]["'”’)\]]*$/.test(t) && !/^\d+[.)]$/.test(t) ? 2 : /[,;:]$/.test(t) ? 1 : 0);
-  // 조각을 한 줄에 max까지 담는다. w: 조각 폭들, gap: 띄어쓰기 폭. 문장·쉼표 뒤에서 끊는 것을 좋아하고, 한 낱말만 덜렁 남는 줄을 싫어한다. 돌려주는 값: 줄마다 [첫 조각, 끝 조각]
+  // 조각을 한 줄에 max까지 담는다. w: 조각 폭들, gap: 띄어쓰기 폭. 문장·쉼표 뒤에서 끊는 것을 좋아하고(한 줄에 되도록 한 문장), 한 낱말만 덜렁 남는 줄을 싫어한다. 돌려주는 값: 줄마다 [첫 조각, 끝 조각]
   function lines(B, w, gap, max) {
     const n = B.length, best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0); best[0] = 0;
     for (let j = 1; j <= n; j++) {
@@ -39,7 +39,7 @@
         sum += w[i - 1] + (i < j ? gap : 0); if (i < j && stopOf(B[i - 1].t) === 2) inner++;
         if (sum > max && i < j) break;
         const fill = Math.min(1, sum / max), end = stopOf(B[j - 1].t), start = i === 1 ? 2 : stopOf(B[i - 2].t);
-        const c = best[i - 1] + .3 + (1 - fill) ** 2 * .5 + (j === n ? 0 : [.45, .12, 0][end]) + inner * .35 + (fill < .3 && !(start === 2 && (end === 2 || j === n)) ? .5 : 0);
+        const c = best[i - 1] + .3 + (1 - fill) ** 2 * .5 + (j === n ? 0 : [.45, .12, 0][end]) + inner * .7 + (fill < .3 && !(start === 2 && (end === 2 || j === n)) ? .5 : 0);
         if (c < best[j] - 1e-9) { best[j] = c; from[j] = i - 1; }
       }
     }
@@ -182,7 +182,7 @@
     let seq = 0, waiting = false;
     const ALL = [['$$', '$$'], ['$', '$'], ['\\[', '\\]'], ['\\(', '\\)']].map(([left, right]) => ({ left, right, display: false }));
     function cut(text) {
-      const probe = el('#capProbe'), box = el('#capLine'), fs = px(getComputedStyle(box).fontSize) || 17, max = Math.min(box.clientWidth || 600, fs * 36) - 4;
+      const probe = el('#capProbe'), box = el('#capLine'), fs = px(getComputedStyle(box).fontSize) || 17, max = Math.min(box.clientWidth || 600, fs * 32) - 4;
       const draw = L => {
         for (const p of L) { p.n = doc.createElement('span'); p.n.textContent = p.t; if (/[$\\]/.test(p.t)) { try { root.renderMathInElement(p.n, { delimiters: ALL, throwOnError: false }); } catch { p.n.textContent = fallbackPrettyMath(p.t); } } }
         probe.replaceChildren(...L.map(p => p.n)); for (const p of L) p.w = rect(p.n).width || p.t.length * fs * .9; probe.replaceChildren(); return L;
@@ -220,6 +220,7 @@
   function check() {
     clearTimeout(tid);
     const talk = speaking();
+    if (on && !enabled()) move(false);                          // 말하는 도중 설정에서 껐다
     if (talk && now.began) {
       if (!on && composing()) held = true;                      // 글을 쓰고 있던 학생에게서 입력창을 빼앗지 않는다
       if (!on && !held && usable() && !windows() && !handsOn()) enter();

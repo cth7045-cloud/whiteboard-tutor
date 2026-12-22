@@ -521,7 +521,7 @@
   body.bb-on #pageBar { bottom: calc(10px + var(--capH, 56px)); }
   body.bb-on #pageMenu { bottom: calc(62px + var(--capH, 56px)); max-height: min(420px, calc(100% - 74px - var(--capH, 56px))); }
   body.bb-on #toast { bottom: calc(18px + var(--capH, 56px)); }
-  #capBar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; display: grid; grid-template-columns: 1fr minmax(0, 36em) 1fr; align-items: center; gap: 4px 14px;
+  #capBar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; display: grid; grid-template-columns: 1fr minmax(0, 32em) 1fr; align-items: center; gap: 4px 14px;
             min-height: 56px; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 17px; }
   #capLine { position: relative; grid-column: 2; min-width: 0; height: 44px; display: grid; place-items: center; overflow: hidden; white-space: nowrap; font-weight: 550; line-height: 1.3; letter-spacing: -0.015em; }
   #capTxt { display: inline-block; }
@@ -1340,6 +1340,7 @@
       <label class="row">테마
         <select id="theme"><option value="system">시스템 설정 따르기</option><option value="light">밝게</option><option value="dark">어둡게</option></select>
       </label>
+      <label class="row">설명할 때 칠판 크게 보기 <input type="checkbox" id="bigOn"></label>
       <div class="row" id="installRow" hidden>
         <span>전체화면 앱</span>
         <button type="button" class="primary" id="installAppBtn"><svg class="ic" aria-hidden="true"><use href="#i-install"/></svg>앱으로 설치</button>
@@ -4925,6 +4926,8 @@ $('#profile').oninput = e => setPref('profile', e.target.value);
 $('#theme').value = prefs.theme;
 $('#theme').onchange = e => { setPref('theme', e.target.value); applyTheme(); };
 $('#voiceOn').onchange = e => setMute(!e.target.checked);
+$('#bigOn').checked = BigBoard.enabled();
+$('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
 $('#voice').onchange = e => setPref('voice', e.target.value);
 // 풀이 스타일: 정석 위주 / 정석 + 실전 / 실전 위주 (서버가 같은 호출 안에서 실전 풀이까지 하고 정석 답과 맞춰 봄)
