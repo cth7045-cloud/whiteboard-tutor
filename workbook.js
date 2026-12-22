@@ -1580,16 +1580,19 @@
       let y = 0; for (const t of tiles) { a.drawImage(t, 0, y); y += t.height + gap; }
       return {
         image: all.toDataURL("image/jpeg", 0.85), desc: desc.join(" / "), dots,
-        boxes: figs.map((g) => ({ x: (g.x / w) * 1000, y: (g.y / h) * 1000, w: (g.w / w) * 1000, h: (g.h / h) * 1000 })),
+        boxes: figs.map((g) => ({ x: (g.x / w) * 1000, y: (g.y / h) * 1000, w: (g.w / w) * 1000, h: (g.h / h) * 1000, core: g.core?.map((v, i) => +((v / (i % 2 ? h : w)) * 1000).toFixed(1)) })),
       };
     }
 
     // 이 답이 덧그릴 교재 그림 판: 점 이름 → 인쇄된 점의 자리
     _figFrame(res) {
       const FK = window.FigKit, named = Object.entries(res?.fig_points || {});
-      if (!FK || !res?.fig?.dots?.length || !named.length) return null;
+      if (!FK || !res?.fig?.dots?.length) return null;
       const W = this.svgW, H = this.svgH, at = new Map(res.fig.dots.map(([n, x, y]) => [n, [x * W, y * H]]));
-      const used = named.map(([, n]) => at.get(Number(n))).filter(Boolean);
+      // 이름을 짝지은 점 + 이름 없이 번호로 바로 적은 점({"ring": 4})
+      const nums = [], dig = (v, d = 0) => { if (d > 5 || v == null) return; if (typeof v === "number" || (typeof v === "string" && /^#?\d+$/.test(v.trim()))) nums.push(Number(String(v).replace("#", ""))); else if (typeof v === "object") for (const q of Object.values(v)) dig(q, d + 1); };
+      for (const b of res.beats || []) for (const m of b.do || []) for (const k of ["line", "poly", "arrow", "len", "angle", "right", "tick", "fill", "glow", "arc", "ring", "pt", "near", "axis", "vline", "hline"]) dig(m[k]);
+      const used = [...named.map(([, n]) => Number(n)), ...nums].map((n) => at.get(n)).filter(Boolean);
       if (!used.length) return null;
       const inBox = (b, p) => p[0] >= (b.x / 1000) * W - 4 && p[0] <= ((b.x + b.w) / 1000) * W + 4 && p[1] >= (b.y / 1000) * H - 4 && p[1] <= ((b.y + b.h) / 1000) * H + 4;
       const box = (res.fig.boxes || []).map((b) => [b, used.filter((p) => inBox(b, p)).length]).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
@@ -1599,7 +1602,9 @@
       F.inkAt = (x, y, w, h) => this._boxInkRatio({ x: (x / W) * 1000, y: (y / H) * 1000, w: (w / W) * 1000, h: (h / H) * 1000 });
       // 늘인 직선(대칭축 따위)은 이 그림 언저리까지만
       const xs = used.map((p) => p[0]), ys = used.map((p) => p[1]), B = box ? [(box.x / 1000) * W, (box.y / 1000) * H, ((box.x + box.w) / 1000) * W, ((box.y + box.h) / 1000) * H] : [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40];
-      F.clip = [Math.max(4, B[0] - 6), Math.max(4, B[1] - 6), Math.min(W - 4, B[2] + 6), Math.min(H - 4, B[3] + 6)];
+      // core는 글자를 뺀 선만의 자리. 상자(box)는 둘레의 문제 글까지 조금 품어서 그대로 쓰면 축이 글 위를 지난다
+      const C = box?.core?.length === 4 ? box.core.map((v, i) => (v / 1000) * (i % 2 ? H : W)) : null, e = C ? 8 : 6, [x0, y0, x1, y1] = C || B;
+      F.clip = [Math.max(4, x0 - e), Math.max(4, y0 - e), Math.min(W - 4, x1 + e), Math.min(H - 4, y1 + e)];
       // 교재에 이미 인쇄된 이름은 다시 쓰지 않는다
       for (const [k, n] of named) { const p = at.get(Number(n)), name = FK.clean(k); if (p && name) { F.pts[name] = p; F.seen.push(name); } }
       return { F, box };
@@ -1617,6 +1622,8 @@
         host = document.createElementNS(SVG_NS, "g");
         host.setAttribute("class", "wb-fig");
         host._fig = fr.F;
+        // 같은 그림을 또 물었을 때: 앞 답이 적어 둔 이름표 자리를 비켜 쓴다
+        for (const ov of this.overlays) if (ov.figHost?._fig?.boxes) fr.F.boxes.push(...ov.figHost._fig.boxes);
         group.appendChild(host);
       }
       FK.foresee(host._fig, res.beats);
@@ -1635,6 +1642,18 @@
       });
       host.removeAttribute("data-fig");
       return drew ? { host, box: fr.box } : null;
+    }
+
+    // 같은 인쇄 그림에 두 번 덧그렸으면 지금 설명하는 것만 또렷하게, 앞 답의 표시는 흐리게 (선생님이 살짝 지우고 다시 그리듯)
+    _frontFig(entry) {
+      const b = entry?.figBox; if (!entry?.figHost || !b) return;
+      entry.figHost.style.transition = "opacity .4s"; entry.figHost.style.opacity = "";
+      for (const ov of this.overlays) {
+        const o = ov.figBox; if (ov === entry || !ov.figHost || !o || ov.figHost === entry.figHost) continue;
+        if (ov.res?.study_mode === "tiki" && entry.res?.study_mode === "tiki") continue;   // 티키타카에서 자리를 옮겨 이어 쓴 것은 한 설명이다
+        const w = Math.min(b.x + b.w, o.x + o.w) - Math.max(b.x, o.x), h = Math.min(b.y + b.h, o.y + o.h) - Math.max(b.y, o.y);
+        if (w > 0 && h > 0 && w * h > 0.6 * Math.min(b.w * b.h, o.w * o.h)) { ov.figHost.style.transition = "opacity .4s"; ov.figHost.style.opacity = ".28"; }
+      }
     }
 
     _figSeg(st, r, host, o) {
@@ -2510,8 +2529,8 @@
       const sw = Math.max(1, this.mediaStageEl?.clientWidth || 1);
       const sh = Math.max(1, this.mediaStageEl?.clientHeight || 1);
       this.overlays.forEach((ov) => {
-        if (ov.isExt) return;
-        const nodes = [ov.card, ...(ov.calloutFlows || [])].filter((el) => el?.isConnected && el.offsetWidth > 0);
+        // 풀이가 아래 종이로 넘어간 답도, 여백으로 빼 온 메모는 이 쪽에 남아 있다 (안 세면 다음 답이 그 위에 겹쳐 쓴다)
+        const nodes = [ov.isExt ? null : ov.card, ...(ov.calloutFlows || [])].filter((el) => el?.isConnected && el.offsetWidth > 0);
         for (const el of nodes) {
           maskRect({
             x: (el.offsetLeft / sw) * 1000,
@@ -3023,6 +3042,7 @@
         if (cb) { try { cb(); } catch (_) {} }
       };
       this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
+      this._frontFig(entry);
       this._applyProgress(entry, entry.timeline?.beats ? 0 : 0.04);
 
       // 말 토막마다 그 말에 맞춰 그림 표시·여백 줄·짚기가 나온다. 배속은 화면의 시계(rhythm.js)가 맡는다
@@ -3106,7 +3126,7 @@
       return true;
     }
 
-    _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null, minFz = 0) {
+    _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null, minFz = 0, asSaved = false) {
       if (!this.mediaStageEl || !flowEl.isConnected || !box) return false;
       const stageW = Math.max(1, this.mediaStageEl.clientWidth || REF_STAGE_W);
       const wbScale = Math.max(0.35, stageW / REF_STAGE_W);
@@ -3148,7 +3168,14 @@
       const canMulti = !isCallout && !graphEl && stepCount >= 2 && normW >= 290 && normW > normH * 2.1;
       const multiClass = stepCount >= 3 && normW >= 510 && normH <= 76 ? "wb-3col" : "wb-2col";
       let fittedFz = 0;
-      if (canMulti && normH < 96) {
+      // 예전에 저장한 수업은 여백의 높이 대신 "다 쓴 글씨의 높이"만 남아 있어, 다시 열면 얕은 여백으로 잘못 알고 두 줄 단으로 갈랐다.
+      // 그래서 한 단과 여러 단으로 다 써 보고, 저장된 높이(글씨 높이 + 4)에 더 가까운 쪽을 원래 모양으로 본다
+      if (asSaved && canMulti) {
+        const gap = (cls) => { const fz = runLadder(cls); return fz ? { fz, off: Math.abs(availPxH - 4 - flowEl.offsetHeight) } : null; };
+        const many = gap(multiClass), one = gap("");
+        if (one && (!many || one.off < many.off)) fittedFz = one.fz;
+      }
+      if (fittedFz) { /* 저장된 그대로 */ } else if (canMulti && normH < 96) {
         fittedFz = runLadder(multiClass) || runLadder("");
       } else {
         fittedFz = runLadder("");
@@ -3295,6 +3322,8 @@
       for (const lr of usedGraphLabels) claimedBoxes.push(lr);
       // 덧그린 인쇄 그림(그래프·도형) 전체를 비켜 쓴다: 그림 안 빈 곳(포물선 두 팔 사이 등)에 글씨가 끼지 않게
       for (const fb of this._figureBoxes(gOvs)) claimedBoxes.push(fb);
+      // 이번 답이 그림에 아무것도 안 그렸어도 인쇄된 그림 안에는 풀이를 쓰지 않는다
+      for (const b of res.fig?.boxes || []) if (b.core?.length === 4) { const [x0, y0, x1, y1] = b.core; claimedBoxes.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }); }
 
       // ── Zone C: Callouts pulling circled/underlined printed conditions into adjacent clean blank pockets
       const calloutFlows = [];
@@ -3425,7 +3454,7 @@
         const candidatePockets = forcedExt
           ? []
           : forcedBox
-            ? [forcedBox]
+            ? [{ ...forcedBox, h: forcedBox.fitH || forcedBox.h }]
             : this._findBlankPockets(target, res.blank_space_box, !!res.graph, false, claimedBoxes, 6);
 
         if (candidatePockets.length && this.marginLayer) {
@@ -3433,7 +3462,8 @@
           let bestTight = null;
           // 자세한 필기는 줄이 많다: 먼저 문제 가까이에서 읽기 편한 글씨(13.5) 이상으로 들어가는 여백을 찾고, 없으면 가까운 여백에 맞춰 줄인다
           const tcyMain = target.y + target.h * 0.5;
-          for (const minFz of forcedBox ? [0] : [13.5, 0]) {
+          // 그래도 12보다 작아야만 들어가는 틈이나 다른 문제 옆의 먼 여백에는 쓰지 않고 아래 종이로 간다(깨알 글씨, 엉뚱한 문제 옆 풀이를 막는다)
+          for (const minFz of forcedBox ? [0] : [13.5, 12]) {
           if (resolvedBox) break;
           for (const cand of candidatePockets) {
             if (minFz > 0 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320) continue;
@@ -3443,7 +3473,7 @@
             flowEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;
             flowEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
             flowEl.style.width = `${(testBox.w / 10).toFixed(2)}%`;
-            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null, minFz) && this._flowInkRatio(flowEl) <= 0.002;
+            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null, minFz, Boolean(forcedBox && !forcedBox.fitH)) && this._flowInkRatio(flowEl) <= 0.002;
             if (fits) {
               const usedH = Math.max(40, Math.ceil(((flowEl.offsetHeight + 4) / stageH) * 1000));
               resolvedBox = { x: testBox.x, y: testBox.y, w: testBox.w, h: Math.min(testBox.h, usedH), maxCleanH: testBox.h };
@@ -3454,7 +3484,7 @@
             const actualRect = { x: testBox.x, y: testBox.y, w: testBox.w, h: actualHNorm };
             const overflow = flowEl.offsetHeight - (testBox.h / 1000) * stageH;
             if (
-              flowEl.offsetTop + flowEl.offsetHeight <= stageH - 2 &&
+              forcedBox && flowEl.offsetTop + flowEl.offsetHeight <= stageH - 2 &&
               this._boxInkRatio(actualRect, true) <= 0.025 &&
               this._flowInkRatio(flowEl) <= 0.002 &&
               (!bestTight || overflow < bestTight.overflow)
@@ -3506,7 +3536,7 @@
       const timeline = this._finalizeTimeline(segments, plan);
       const entry = {
         res,
-        marginBox: resolvedBox ? { x: resolvedBox.x, y: resolvedBox.y, w: resolvedBox.w, h: resolvedBox.h } : null,
+        marginBox: resolvedBox ? { x: resolvedBox.x, y: resolvedBox.y, w: resolvedBox.w, h: resolvedBox.h, fitH: forcedBox && !forcedBox.fitH ? undefined : resolvedBox.maxCleanH || resolvedBox.h } : null,
         maxCleanH: resolvedBox ? (resolvedBox.maxCleanH || resolvedBox.h) : null,
         isExt: useExt,
         group,
@@ -3515,9 +3545,11 @@
         allDomNodes,
         timeline,
         figHost: figBeats?.host || null,
+        figBox: figBeats?.box || null,
         rafId: 0,
       };
       this.overlays.push(entry);
+      this._frontFig(entry);
       if (flowEl && res.study_mode === "tiki" && !res.tiki_done && !instant) this.activeTikiEntry = entry;
 
       const removeEntry = () => this._removeEntry(entry);
@@ -3547,6 +3579,7 @@
       entry.group.remove();
       entry.allDomNodes.forEach((n) => n.remove());
       this.overlays = this.overlays.filter((x) => x !== entry);
+      if (entry.figHost) this._frontFig([...this.overlays].reverse().find((o) => o.figHost && o.figBox && entry.figBox && Math.hypot(o.figBox.x - entry.figBox.x, o.figBox.y - entry.figBox.y) < 60));
       if (this.activeTikiEntry === entry) { this.activeTikiEntry = null; this.opts.onTikiChips?.([]); }
       if (this.paperExt && !this.paperExt.querySelector(".wb-ink-flow")) this.paperExt.classList.add("hidden");
     }
@@ -3896,7 +3929,7 @@
       }
       const data = await res.json();
       if (extra.turn != null) data.turn = extra.turn; // 몇 번째 질문의 필기인지 (다시 설명·수정 때 이 뒤 필기를 지운다)
-      if (fig && Object.keys(data.fig_points || {}).length) data.fig = { dots: fig.dots, boxes: fig.boxes };
+      if (fig) data.fig = { dots: fig.dots, boxes: fig.boxes };   // 점 이름(fig_points)을 비운 답도 번호로 그을 수 있고, 풀이가 인쇄된 그림 안에 끼지 않는다
       data.question = q;                              // 다음 질문 때 "앞서 나눈 질문"으로 같이 보낸다
 
       if (mode === "tiki") {

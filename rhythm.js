@@ -368,8 +368,14 @@
     if (typeof part === 'string' && part.trim()) { const L = findPart(el, part, +p.n || 1), b = L && lineBox(L); if (b) return under(b, st); }
     // 카드 전체: 글이면 첫 줄, 그림이면 가운데
     const L = svg ? [] : leaves(el), b = L.length ? lineBox(L) : null; if (b) return under(b, st);
-    const r = el.getBoundingClientRect(); if (!r.width) return null;
+    const r = inkRect(svg) ?? el.getBoundingClientRect(); if (!r.width) return null;
     return { ...st, kind: 'dot', pts: [toStage(st)(r.left + r.width / 2, r.top + r.height / 2)], r: 20 };
+  }
+  // 그림이 카드 왼쪽에 작게 있어도 빈 곳이 아니라 그려진 부분의 가운데를 짚도록
+  function inkRect(svg) {
+    const m = svg?.getScreenCTM?.(), o = svg?.getBoundingClientRect(); let b = null; try { b = svg.getBBox(); } catch { } if (!m || !b?.width || !b.height || !o.width) return null;
+    const xs = [b.x, b.x + b.width].map(x => m.a * x + m.e), ys = [b.y, b.y + b.height].map(y => m.d * y + m.f), left = Math.max(o.left, xs[0]), right = Math.min(o.right, xs[1]), top = Math.max(o.top, ys[0]), bottom = Math.min(o.bottom, ys[1]);
+    return right > left && bottom > top ? { left, top, width: right - left, height: bottom - top } : null;
   }
 
   // ── 10. 박자 맞추는 사람: 문장 하나와 그 문장에 딸린 판서·짚기를 묶어 진행한다

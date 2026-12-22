@@ -105,7 +105,7 @@
   .msg.tutor .sol { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); }
   .msg.tutor .sol p { margin: 0; line-height: 1.7; word-break: keep-all; }
   #log .katex { font-size: 1.04em; line-height: 1.25; }
-  #log .katex-display { margin: 6px 0; overflow-x: auto; overflow-y: hidden; }
+  #log .katex-display { margin: 2px 0; padding: 4px 0; overflow-x: auto; overflow-y: hidden; }
   #log .msg.user .katex { font-size: 1.02em; }
   #log .msg.user p.only-math .katex { font-size: 1.45em; }
   .acts, .foot { display: flex; align-items: center; gap: 2px; min-height: 28px; }
@@ -351,11 +351,12 @@
           border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 40px; position: relative; z-index: 1;
           word-break: keep-all; overflow-wrap: anywhere; }   /* 한글이 단어 중간에서 끊기지 않게 */
   .item h2, .item h3 { margin: 0; font-weight: 400; } .item h2 { font-size: 1.5em; } .item h3 { font-size: 1.2em; }
+  .item :is(b, strong) { font-synthesis-weight: none; -webkit-text-stroke: .03em currentColor; } .item .katex { -webkit-text-stroke: 0; }   /* 손글씨 글꼴엔 굵은 글씨가 없어 브라우저가 억지로 부풀리는데, "중"의 ㅈ처럼 속이 비는 글자가 있었다 → 같은 색 테두리로 굵게 */
   .item ul, .item ol { margin: 0; padding-left: 1.2em; }
   .item .katex { font-size: .8em; }
-  .item .katex-display { margin: .15em 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .item .katex-display { margin: -.05em 0; padding: .2em 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }   /* 안쪽 여백: 분수 속 분수의 아랫줄이 계산보다 몇 픽셀 내려와 잘리던 문제 */
   .item :not(.katex-display) > .katex { white-space: nowrap; }   /* 글 사이 짧은 식이 0 ≤ x ≤ / 2 처럼 중간에서 끊기지 않게 (넘치면 fitBoard가 카드 글씨를 줄임) */
-  .item .katex-display.bk-scroll { scrollbar-width: thin; padding-bottom: 4px; }   /* 줄여도 넘치는 아주 긴 식만 옆으로 밀어 보게 */
+  .item .katex-display.bk-scroll { scrollbar-width: thin; padding-bottom: calc(.2em + 3px); }   /* 줄여도 넘치는 아주 긴 식만 옆으로 밀어 보게 */
   /* 정확한 함수 그래프(graph) — 좌표는 AI가 아니라 화면이 직접 계산한다 */
   .item.bk-graph-item { align-self: stretch; }
   .bk-graph { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }

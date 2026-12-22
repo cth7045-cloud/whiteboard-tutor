@@ -58,7 +58,7 @@
   const small = () => matchMedia('(max-width: 900px)').matches;
   const touch = () => matchMedia('(hover: none), (pointer: coarse)').matches;
   const MS = 360, EASE = 'cubic-bezier(.32,.72,0,1)';
-  const DEFAULT_ON = true;
+  const DEFAULT_ON = false;   // 라이브 진짜 화면에서 확인하는 동안만 꺼 둠. 설정에서 켜면 보인다
 
   let on = false;        // 칠판이 커져 있다
   let held = false;      // 학생이 채팅을 꺼냈다(또는 글을 쓰고 있다): 이 설명이 끝날 때까지 다시 넣지 않는다

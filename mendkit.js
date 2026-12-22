@@ -268,7 +268,20 @@
     flush();
     return out;
   }
-  const clean2 = s => s.replace(/\\\(([\s\S]*?)\\\)/g, (m, a) => `$${a.trim()}$`).replace(/\\\[([\s\S]*?)\\\]/g, (m, a) => `$$${a.trim()}$$`);
+  // 식 속 글에 $가 또 든 것("$S=84 \\text{ (단, $a>0$)}$")은 안쪽 $가 바깥 식을 끊어 뒤에 } 가 글자로 남는다 → \\text{ (단, }a>0\\text{)} 처럼 풀어 쓴다
+  function flatText(t) {
+    if (!t.includes('$')) return t;
+    let out = '', at = 0, m; TEXTCMD.lastIndex = 0;
+    while ((m = TEXTCMD.exec(t))) {
+      const e = groupEnd(t, m.index + m[0].length - 1), p = e > 0 ? t.slice(m.index + m[0].length, e).split(/(?<!\\)\$/) : []; if (p.length < 2) continue;
+      let g = p.length % 2 ? p.map((x, i) => (i % 2 ? x.trim() + ' ' : x ? m[0] + x + '}' : '')).join('') : m[0] + p.join('') + '}';   // 짝이 안 맞는 $는 버린다
+      if (/^\s*[_^]/.test(t.slice(e + 1))) g = `{${g}}`;
+      out += t.slice(at, m.index) + g; at = TEXTCMD.lastIndex = e + 1;
+    }
+    TEXTCMD.lastIndex = 0;
+    return out + t.slice(at);
+  }
+  const clean2 = s => flatText(s).replace(/\\\(([\s\S]*?)\\\)/g, (m, a) => `$${a.trim()}$`).replace(/\\\[([\s\S]*?)\\\]/g, (m, a) => `$$${a.trim()}$$`);
   // 앞에서부터 차례로 훑어 글과 식으로 나눈다 (KaTeX auto-render와 같은 방식) → [{ m: 0 글 | 1 $…$ | 2 $$…$$, t }]
   function splitMath(t) {
     const out = []; let i = 0, at = 0;
@@ -327,7 +340,13 @@
   // 식 하나의 { } 짝이 안 맞으면 auto-render가 끝을 못 찾아 그 뒤 글까지 전부 코드로 남긴다 → 미리 맞춘다
   const evenBraces = s => { let d = 0; for (let i = 0; i < s.length; i++) { if (s[i] === '\\') i++; else if (s[i] === '{') d++; else if (s[i] === '}' && --d < 0) return false; } return d === 0; };
   const sealed = t => splitMath(t).map(s => (s.m ? '$'.repeat(s.m) + (evenBraces(s.t) ? s.t : balance(s.t)) + '$'.repeat(s.m) : s.t)).join('');
-  const text = t => sealed(wrapBare(fixDollars(String(t ?? '').replace(JUNK, ''))));
+  // "$x가 5$로"처럼 조사까지 식 안에 넣은 것: 조사는 글로 뺀다 → "$x$가 $5$로"
+  const JOSA = /(?<=[A-Za-z0-9}')\]])(?:은|는|이|가|을|를|와|과|의|에서|에|으로|로|도|이고|이면)(?=\s+[-(\\A-Za-z0-9])/g;
+  const outJosa = t => splitMath(t).map(s => {
+    if (!s.m) return s.t; const q = '$'.repeat(s.m); if (s.m > 1 || !hanRe.test(s.t) || s.t.includes('\\begin')) return q + s.t + q;
+    return q + s.t.replace(JOSA, (m, at) => (evenBraces(s.t.slice(0, at)) ? `$${m}$` : m)).replace(/\$\s+(?=[-(\\A-Za-z0-9])/g, ' $') + q;
+  }).join('');
+  const text = t => sealed(wrapBare(outJosa(fixDollars(String(t ?? '').replace(JUNK, '')))));
 
   // 칠판 글(HTML): 태그가 아닌 < 는 글자다. "$a<b$"의 "<b"가 태그로 읽혀 식 뒤쪽이 통째로 사라지던 것
   const TAG = /<\/?(?:b|i|u|em|strong|br|hr|ul|ol|li|h[1-6]|p|span|sub|sup|div|font|small|big|mark|code|pre|table|thead|tbody|tr|td|th|a|img|center|s|del|ins|blockquote|svg|script|style)(?:\s+[a-zA-Z-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>$]+))?)*\s*\/?>/gi;

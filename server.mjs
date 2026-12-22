@@ -54,12 +54,13 @@ Commands:
 {"cmd":"figure","id":"d1","col":"side","points":{"B":[0,0],"C":[12,0],"A":{"dist":["B",10,"C",10]}},"draw":["ABC",{"len":"AB","label":"10"},{"len":"BC","label":"12"}],"caption":"..."}
   The clean base picture for GEOMETRY (triangles, polygons, circles, vectors, force diagrams). You only name points and say how they are made; the board computes every position, so lines meet exactly. Coordinates are math units, y up, any scale, true proportions.
   "draw" = what is GIVEN, in the order a teacher sketches it: "ABC" closes a polygon, "AB" is a segment, and any mark below works too ({"circle":"O","r":5}, {"angle":"ABC","label":"60^\\\\circ"}, {"line":"PQ","ext":true} for a full straight line). Point names are written automatically. No auxiliary lines and nothing that is found later: those come with mark.
-  POINT FORMS (in "points" of figure and mark): [x,y] | {"mid":"AB"} | {"foot":["A","BC"]} 수선의 발 | {"meet":["AC","BD"]} 두 직선의 교점 | {"on":["AB",0.25]} A에서 B쪽으로 1/4 | {"dist":["B",10,"C",8]} B에서 10, C에서 8 떨어진 점 | {"polar":["O",5,30]} 중심 O, 거리 5, 각 30° | {"touch":["P","O",3]} P에서 원에 그은 접선의 접점 | {"mirror":["A","BC"]} 대칭점 | {"shift":["A","B","C"]} A를 벡터 BC만큼 이동 | {"center":"ABC"} 외심 | {"incenter":"ABC"} | {"centroid":"ABC"} | on a graph also {"f":"x^3-3x","x":2}. "side":"down" picks the lower of two answers for dist/touch.
+  POINT FORMS (in "points" of figure and mark): [x,y] | {"mid":"AB"} | {"foot":["A","BC"]} 수선의 발 | {"meet":["AC","BD"]} 두 직선의 교점 | {"on":["AB",0.25]} A에서 B쪽으로 1/4 | {"dist":["B",10,"C",8]} B에서 10, C에서 8 떨어진 점 | {"polar":["O",5,30]} 중심 O, 거리 5, 각 30° | {"touch":["P","O",3]} P에서 원에 그은 접선의 접점 | {"mirror":["A","BC"]} 대칭점 | {"shift":["A","B","C"]} A를 벡터 BC만큼 이동, {"shift":["P",[0,-3]]} P에서 곧장 아래로 3 | {"perp":["P","AC",3]} P에서 AC에 수직으로 3 (위쪽) | {"along":["P","AC",2]} P에서 A→C 방향으로 2 | {"center":"ABC"} 외심 | {"incenter":"ABC"} | {"centroid":"ABC"} | on a graph also {"f":"x^3-3x","x":2}. "side":"down" picks the lower of two answers for dist/touch.
+  FORCES (힘 그림): never guess the end of a force arrow; make it from the surface. 빗면 예: "points":{"O":[0,0],"A":[8,0],"B":[8,4.5],"P":{"on":["OB",0.55]}},"draw":["OAB",{"angle":"AOB","label":"\\\\theta"},{"block":"P","on":"OB"}] (빗면은 비스듬한 변 OB, block = P에 놓인 물체 상자). Then one mark per force from P: 중력 "G":{"shift":["P",[0,-2.4]]}, N "K":{"perp":["P","OB",2.1]}, 빗면 위쪽 f "F":{"along":["P","PB",1.2]} (P에서 꼭대기 B쪽으로 1.2), 빗면 아래쪽 힘은 {"along":["P","PO",1.2]} (바닥 O쪽). The second letter is where the arrow points and the length is always positive: 미끄러져 내려가거나 멈춰 있는 물체의 마찰력은 "PB", 위로 올라가는 물체만 "PO", each with {"arrow":"PG","label":"mg"} and never "fresh", so all the forces stay visible together. Arrow lengths follow the sizes of the forces.
   Solids (입체도형): give the corners as an oblique 2D sketch, hidden edges {"line":"DH","dash":true}; there use only mid, on, meet for new points.
 {"cmd":"mark","id":"d1","points":{"H":{"foot":["A","BC"]}},"do":[{"line":"AH","dash":true},{"right":"AHB"}]}
   THINK ON THE PICTURE: draws your thinking on top of an existing figure or graph, one thought at a time, while you say it. On a graph use its math coordinates and its named points ("A", "O", "x축", "y축").
   "do" = 1-4 marks, listed in the order your sentence mentions them; the board draws each one at the moment you say its name. Segments, angles and regions are named by their points, never by coordinates.
-  - {"line":"AH","dash":true} 보조선 ("ext":true = 직선으로 늘이기) · {"right":"AHB"} 직각 표시 (꼭짓점은 가운데 글자) · {"angle":"BAC","label":"\\\\theta","n":1} 각 표시 (같은 각은 n을 같게) · {"tick":"AB","n":1} 같은 길이 눈금 · {"len":"AH","label":"3\\\\sqrt{2}"} 길이 (찾아낸 값, x도 됨)
+  - {"line":"AH","dash":true} 보조선 ("ext":true = 직선으로 늘이기) · {"axis":"V","label":"x=2"} 점 V를 지나는 세로 직선 (대칭축·점근선, 가로는 "hline") · {"right":"AHB"} 직각 표시 (직각인 점을 가운데에: 삼각형 ECG의 직각이 G면 "EGC") · {"angle":"BAC","label":"\\\\theta","n":1} 각 표시 (같은 각은 n을 같게) · {"tick":"AB","n":1} 같은 길이 눈금 · {"len":"AH","label":"3\\\\sqrt{2}"} 길이 (찾아낸 값, x도 됨)
   - {"glow":"AB"} 형광펜으로 따라 긋기 (graph의 곡선은 {"glow":{"f":"x^3-3x","from":0,"to":2}}) · {"fill":"ABH","color":"blue"} 삼각형·영역 칠하기 (부채꼴은 {"fill":"AB","center":"O"}) · {"ring":"H"} 여기! 하고 동그라미
   - {"pt":"P"} 점 찍고 이름 쓰기 · {"arrow":"AB","label":"F"} · {"circle":"O","r":3} 또는 {"circle":"O","through":"A"} · {"arc":"AB","center":"O"} · {"note":"닮음비 2:1","near":"F"} 아주 짧은 메모
   Labels are short TeX without $. Optional "color" (red|blue|green|purple|orange|yellow) per mark; without it the board changes chalk color at every step. Highlights (glow, fill, ring) of the previous step fade by themselves when the next mark comes; lines, lengths and angles stay. "fresh":true dims everything drawn so far; "wipe":true erases all marks (use it when a second idea starts on the same picture).
@@ -354,6 +355,22 @@ function stripOpener(t) {
   let s = t, prev;
   for (let i = 0; i < 6 && s !== prev; i++) { prev = s; s = s.replace(GREET_SENT, '').replace(LEAD_FILLER, ''); }
   return s.trim() ? s.replace(/^\s+/, '') : t;
+}
+
+// 도움 그림의 점 번호는 학생에게 안 보인다. 그런데 작은 모델은 가끔 "4번 위치를 보면"처럼 소리 내 말한다 → "이 위치를 보면"으로.
+// 한 말에 번호가 여럿이고 모두 이름(A, B …)이 있으면 이름으로 바꾼다. "1번 문제", "3번째 점", "2번 점수"는 건드리지 않는다
+const DOT_NO = /(?:분홍(?:색)?\s*|(?<![가-힣])점\s*)?(?<!\d)(\d{1,2})번\s*(?=(?:점|위치|자리|지점|꼭짓점|교점)(?:$|[^가-힣]|[을를이은는가의에과와도로만인]|으로|까지|부터|처럼|입니|예요|하고))/g;
+// 번호를 뒤에 붙인 말("점 4를 지나는", "점 4번"). "점 3개", "점 2배", "점 4.5", "x점 3"은 점 번호가 아니다
+const DOT_AFTER = /(?<![가-힣]|[두세네]\s)점\s*(\d{1,2})(?:번(?!째|\s*(?:문제|풀이|보기)))?(?![\d번]|[.,]\d|\s*(?:개|번|배|차|칸|점|쪽|줄|단|만|천|cm|m\b|[+\-×÷*/=<>^°%]))(으로|이에요|예요|이?라(?:고|는|서)|[을를이가은는와과로])?(?=(에서|에|의|이고|이다|입니다|인|까지|부터|처럼|하고|도|만)?(?:$|[^가-힣]|(?<=[을를이가은는와과로에서의고라다인지터럼도만])))/g;
+const JOSA = [['을', '를'], ['이', '가'], ['은', '는'], ['과', '와'], ['으로', '로'], ['이에요', '예요'], ['이라고', '라고'], ['이라는', '라는'], ['이라서', '라서']];
+function hushDots(t, names) {
+  if (typeof t !== 'string' || !/\d번|점\s*\d/.test(t)) return t;
+  const ns = [...new Set([...t.matchAll(DOT_NO), ...t.matchAll(DOT_AFTER)].map(m => Number(m[1])))], of = new Map(Object.entries(names ?? {}).filter(([k]) => /^[A-Z]$/.test(k)).map(([k, v]) => [Number(v), k]));
+  const byName = ns.length > 1 && ns.every(n => of.has(n));
+  return t.replace(DOT_NO, (_, n) => byName ? `${of.get(Number(n))} ` : '이 ').replace(DOT_AFTER, (_, n, j = '') => {
+    const name = byName ? of.get(Number(n)) : '', shut = !name || /[LMNR]/.test(name), pair = JOSA.find(p => p.includes(j));
+    return (name ? `점 ${name}` : '이 점') + (pair ? pair[shut ? 0 : 1] : j);
+  });
 }
 
 // 텍스트에서 최상위 JSON 객체를 완성되는 대로 하나씩 꺼낸다.
@@ -782,11 +799,12 @@ function workbookStyleRules(modeKey, style) {
 const WB_FIG_RULES = `
 [그림 위에 생각을 순서대로 덧그리기]
 - "[그림 점 번호]" 그림은 이 쪽에 인쇄된 도형·그래프를 잘라, 화면이 찾은 점마다 분홍 번호를 붙인 것입니다(학생에게는 안 보이니 번호를 말하지 않습니다).
-- 질문한 문제에 그림이 있으면 말로만 풀지 말고 반드시 그 그림 위에서 풉니다. fig_points에 문제에 나온 점 이름을 번호와 짝짓습니다(예: {"A": 3, "B": 1, "C": 5}). 번호의 분홍 점이 정확히 그 점 위에 있는지 보고 고릅니다. 이름이 없는 점은 P, Q처럼 짧은 이름을 새로 붙이고, 처음 쓸 때 {"pt": "P", "label": "P"}로 그림에 적습니다. 이 문제의 그림이 아니면 fig_points는 {}, do는 [].
+- 질문한 문제에 그림이 있으면 말로만 풀지 말고 반드시 그 그림 위에서 풉니다. fig_points에 문제에 나온 점 이름을 번호와 짝짓습니다(예: {"A": 3, "B": 1, "C": 5}). 번호의 분홍 점이 정확히 그 점 위에 있는지 보고 고릅니다. 이름이 없는 점은 P, Q처럼 짧은 이름을 새로 붙이고, 처음 쓸 때 {"pt": "P", "label": "P"}로 그림에 적습니다. 이 문제에 그림이 없을 때만 fig_points는 {}, do는 []. 그림의 점을 말하면서 fig_points나 do를 비우면 화면에는 아무것도 그려지지 않습니다.
 - beats의 "points"로 새 점을 만듭니다(좌표는 절대 쓰지 않음): {"H": {"foot": ["A", "BC"]}} 수선의 발 · {"mid": "AB"} 중점 · {"meet": ["AC", "BD"]} 교점 · {"on": ["AB", 0.25]} 내분점 · {"mirror": ["A", "BC"]} 대칭점 · {"shift": ["A", "B", "C"]} A를 벡터 BC만큼 이동 · {"center": "ABC"} 외심 · {"incenter": "ABC"} · {"centroid": "ABC"}.
 - beats의 "do"는 그 말을 하는 동안 그림 위에 긋는 표시 0~4개. 말에 나오는 순서대로 적으면, 그 이름을 말하는 순간 하나씩 그어집니다:
-  {"line": "AH", "dash": true} 보조선("ext": true면 직선으로 늘임) · {"right": "AHB"} 직각(꼭짓점은 가운데 글자) · {"angle": "BAC", "label": "\\\\theta", "n": 1} 각(같은 각은 n을 같게) · {"tick": "AB", "n": 1} 같은 길이 · {"len": "AH", "label": "3\\\\sqrt{2}"} 새로 알게 된 길이 · {"glow": "AB"} 형광펜으로 따라 긋기 · {"fill": "ABH", "color": "blue"} 영역 칠하기(부채꼴은 {"fill": "AB", "center": "O"}) · {"ring": "H"} 여기! 동그라미 · {"pt": "P", "label": "P"} · {"arrow": "AB", "label": "F"} · {"circle": "O", "through": "A"} · {"arc": "AB", "center": "O"} · {"note": "닮음비 2:1", "near": "F"}
+  {"line": "AH", "dash": true} 보조선("ext": true면 직선으로 늘임) · {"axis": "V", "label": "x=2"} 점 V를 지나는 세로 직선(대칭축·점근선, 가로는 "hline") · {"right": "AHB"} 직각(직각인 점을 가운데에: 삼각형 ECG의 직각이 G면 "EGC") · {"angle": "BAC", "label": "\\\\theta", "n": 1} 각(같은 각은 n을 같게) · {"tick": "AB", "n": 1} 같은 길이 · {"len": "AH", "label": "3\\\\sqrt{2}"} 새로 알게 된 길이 · {"glow": "AB"} 형광펜으로 따라 긋기 · {"fill": "ABH", "color": "blue"} 영역 칠하기(부채꼴은 {"fill": "AB", "center": "O"}) · {"ring": "H"} 여기! 동그라미 · {"pt": "P", "label": "P"} · {"arrow": "AB", "label": "F"} · {"circle": "O", "through": "A"} · {"arc": "AB", "center": "O"} · {"note": "닮음비 2:1", "near": "F"}
   label은 $ 없는 짧은 TeX. 색은 비워 두면 단계마다 바뀝니다. 앞 단계의 형광펜·색칠·동그라미는 저절로 흐려지고 선·길이·각은 남습니다. beat에 "fresh": true를 주면 지금까지 그린 것이 모두 흐려집니다.
+- "그어 보면", "축은 여기"처럼 선을 말했으면 그 beat의 do에 그 선을 반드시 넣습니다(이름표만 적지 않음).
 - 사람이 생각하는 순서를 따릅니다: 주어진 조건을 그림에 표시 → 어디를 볼지(glow/fill) → 보조선 → 새로 알게 된 길이·각을 그 자리에 바로 적기 → 답이 되는 부분. 그림에 이미 인쇄된 선·글자는 다시 그리지 않습니다.
 - 그림에 그리는 것은 모두 beats의 do로만 하고, graph_overlays는 빈 배열 []로 둡니다.`;
 function buildWorkbookSystem(mode, profile, style, hasFig = false) {
@@ -922,7 +940,40 @@ function pointList(v) {
   }).filter(o => o.step || o.part || o.box);
   return out.length ? out : undefined;
 }
-async function sanitizeWorkbookResult(raw, mode) {
+// 점 번호표에서 묻는 문제의 포물선 꼭짓점 찾기: 그 문제에 딸린 그림에 골(또는 꼭대기)이 딱 하나뿐이면 그 점이다. 아니면 0
+function figVertex(desc, target) {
+  const figs = String(desc || '').split(' / ').map(d => {
+    const at = /\[(\d+), (\d+), (\d+), (\d+)\]/.exec(d), tips = [...d.matchAll(/(?<!\d)(\d{1,2})=(?:골|꼭대기)(?=\s|$)/g)].map(m => Number(m[1]));
+    return at && { box: at.slice(1).map(Number), tips };
+  }).filter(Boolean);
+  const mine = target ? figs.filter(({ box: [y0, x0, y1, x1] }) => y0 < target.y + target.h + 60 && y1 > target.y + 20 && x0 < target.x + target.w + 60 && x1 > target.x - 60) : figs;
+  return mine.length === 1 && mine[0].tips.length === 1 ? mine[0].tips[0] : 0;
+}
+// 작은 모델은 그림의 점을 "4번 꼭짓점"이라고 말만 하고 표시를 안 적거나, {"axis": "x=2"}처럼 점이 아닌 것을 적을 때가 있다.
+// 그 점을 말하는 동안 동그라미를 치고, 포물선이면 꼭짓점의 좌표와 대칭축도 그 말에 맞춰 긋는다. 모델이 스스로 제대로 그린 것은 그대로 둔다
+function drawWhatIsSaid(out, fig) {
+  const all = out.beats.flatMap(b => b.do), noteOnly = all.every(m => m.note != null), names = [...Object.keys(out.fig_points), ...out.beats.flatMap(b => Object.keys(b.points ?? {}))].sort((a, b) => b.length - a.length);
+  // 화면이 그릴 수 있는 점인가: 번호이거나, 짝지어 둔 이름만으로 된 말
+  const real = v => Array.isArray(v) ? v.length > 0 && v.every(real) : v && typeof v === 'object' ? true : Number.isInteger(v) || (typeof v === 'string' && v.trim() !== '' && (/^\s*#?\d{1,2}\s*$/.test(v) || !names.reduce((r, n) => r.split(n).join(''), v).replace(/[\s,-]/g, '')));
+  const numOf = b => Number(([...b.say.matchAll(DOT_NO)][0] ?? [...b.say.matchAll(DOT_AFTER)][0])?.[1]) || 0, nearOf = b => b.do.map(m => m.ring ?? m.pt ?? m.near).find(v => (typeof v === 'string' || typeof v === 'number') && real(v));
+  const parabola = /포물선|이차함수/.test(`${out.solution || ''} ${out.beats.map(b => b.say).join(' ')}`), found = parabola ? figVertex(fig?.desc, clampBox(out.target_box, 40, 40)) : 0;
+  const seen = out.beats.find(b => /꼭짓점/.test(b.say) && !/각형|면체|기둥|뿔/.test(b.say) && (numOf(b) || nearOf(b) != null)), vertex = found || (seen && (numOf(seen) || nearOf(seen))) || null;
+  const xOf = t => /(?<![a-z])x\s*=\s*(-?(?:\d+(?:\.\d+)?|\\d?frac\{\d+\}\{\d+\}))/.exec(t)?.[1];
+  let last = 0, axis = !parabola || all.some(m => [m.line, m.axis, m.vline].some(v => v != null && real(v))), told = all.some(m => /\(.*,.*\)/.test(String(m.label ?? m.note ?? ''))), spot = null, x0 = null;
+  for (const b of out.beats) {
+    // 삼각형의 꼭짓점이나, 다른 점에 짝지은 이름(꼭짓점 A)은 포물선의 꼭짓점이 아니다
+    const who = out.fig_points[/꼭짓점\s*(?:인\s*)?([A-Z])(?![a-zA-Z])/.exec(b.say)?.[1]], tip = /꼭짓점/.test(b.say) && !/각형|면체|기둥|뿔/.test(b.say) && !(found && who && who !== found), n = numOf(b) || (tip ? found : 0);
+    for (const m of b.do) if (!axis && vertex != null && (m.axis ?? m.vline) != null) { delete m.vline; m.axis = vertex; axis = true; }
+    const at = tip && found && n === found ? /꼭짓점[^()]{0,24}(\([^()]{0,14}\d[^()]{0,6},[^()]{0,14}\d[^()]{0,6}\))/.exec(b.say)?.[1] : null;
+    if (at) { spot = b; x0 = at.slice(1).split(',')[0].trim(); if (!told) { b.do = [...b.do, { pt: n, label: at }].slice(-6); told = true; } }
+    else if (tip) spot ??= b;
+    if (n && n !== last && noteOnly) { b.do = [{ ring: n }, ...b.do].slice(0, 6); last = n; }
+    if (!axis && vertex != null && /대칭축|축의 방정식|세로\s*(?:직)?선|수직선/.test(b.say)) { const x = xOf(b.say); b.do.push({ axis: vertex, ...(x ? { label: `x=${x}` } : {}) }); axis = true; }
+  }
+  // 학생이 축을 그려 달라고 했는데 말에서도 빠졌으면, 꼭짓점을 말할 때 함께 긋는다
+  if (!axis && found && spot && /대칭축|(?<![xyXY]\s?)축/.test(String(fig?.ask || ''))) spot.do.push({ axis: vertex, ...(x0 ? { label: `x=${x0}` } : {}) });
+}
+async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 점 번호표, ask 학생의 말 } (그림이 있는 쪽만)
   const out = { ...(raw || {}) };
   // beats: 말 한 토막마다 그 말에 맞춰 긋고 적을 것. 목소리는 say를 이어 붙인 것
   out.beats = (Array.isArray(out.beats) ? out.beats : []).slice(0, 16).map((b, i) => {
@@ -940,6 +991,13 @@ async function sanitizeWorkbookResult(raw, mode) {
   }).filter(b => b && (b.say || b.do.length || b.steps.length));
   out.fig_points = out.fig_points && typeof out.fig_points === 'object' && !Array.isArray(out.fig_points)
     ? Object.fromEntries(Object.entries(out.fig_points).slice(0, 26).filter(([, v]) => Number.isInteger(Number(v))).map(([k, v]) => [String(k).slice(0, 6), Number(v)])) : {};
+  const dotted = Boolean(fig) || Object.keys(out.fig_points).length > 0;
+  if (dotted) {   // 점 번호를 붙여 보낸 쪽: 번호를 소리 내 말하지 않게
+    drawWhatIsSaid(out, fig);
+    for (const b of out.beats) { b.say = hushDots(b.say, out.fig_points); for (const m of b.do) if (typeof m.note === 'string') m.note = hushDots(m.note, out.fig_points); }
+    for (const st of Array.isArray(out.steps) ? out.steps : []) if (st && typeof st.text === 'string') st.text = hushDots(st.text, out.fig_points);
+    for (const k of ['chat_reply', 'spoken_narration', 'next_prompt']) out[k] = hushDots(out[k], out.fig_points);
+  }
   if (out.beats.some(b => b.say)) out.spoken_narration = out.beats.map(b => b.say).filter(Boolean).join(' ');
   else if (typeof out.spoken_narration === 'string') out.spoken_narration = stripOpener(out.spoken_narration);
   const target = clampBox(out.target_box, 40, 40) || { x: 80, y: 120, w: 340, h: 200 };
@@ -1051,6 +1109,7 @@ async function sanitizeWorkbookResult(raw, mode) {
   out.study_mode = mode;
   // 채팅에 보여 줄 자세한 풀이. 티키타카는 정답이 미리 보이면 안 되니 빼고 보낸다
   out.solution = mode === 'tiki' ? '' : String(out.solution || '').trim().slice(0, 8000);
+  if (dotted) out.solution = hushDots(out.solution, out.fig_points);
   if (!Array.isArray(out.steps) || !out.steps.length) {
     out.steps = out.callouts.length
       ? []
@@ -1384,6 +1443,36 @@ if (process.argv.includes('--selftest')) {
   ];
   const openerOk = openerCases.every(([a, b]) => stripOpener(a) === b);
   if (!openerOk) console.log('opener fail', openerCases.map(([a]) => stripOpener(a)));
+  const said = async (beats, fig_points = {}, desc = '', ask = '', at = [170, 70, 230, 380]) => (await sanitizeWorkbookResult({ solution: '이차함수', fig_points, beats, target_box: at }, 'explain', { desc, ask })).beats;
+  const s1 = await said([{ say: '여기 4번 꼭짓점을 기준으로 좌우가 포개지니까,' }, { say: '이 세로 직선이 대칭축이 돼요.' }]);
+  const s2 = await said([{ say: '꼭짓점은 여기예요.', do: [{ ring: 'V' }] }, { say: '대칭축은 이 선이에요.', do: [{ line: 'VH', ext: true }] }], { V: 4, H: 9 });
+  const s3 = await said([{ say: '점 P를 대칭축에 대해 옮겨요.', do: [{ ring: 'P' }] }], { P: 2 });
+  // 그림을 아예 잊은 답: 점 번호표의 골이 꼭짓점. 다른 문제의 그림이거나 골이 둘이면 손대지 않는다
+  const para = '그림(위치 [247, 104, 523, 343]): 1=선 끝 2=만나는 점 3=선 끝 4=골 5=선 끝 / 그림(위치 [700, 100, 900, 340]): 6=골 7=꼭대기';
+  const forgot = [{ say: '이차함수의 꼭짓점과 최솟값을 구하려면 표준형으로 고쳐요.' }, { say: '그래프의 꼭짓점은 $(2, 3)$이고, 아래로 볼록해요.' }];
+  const s4 = await said(forgot, {}, para, '꼭짓점이랑 대칭축도 표시해 주세요'), s5 = await said(forgot, {}, para, 'x축과 만나는 점은?');
+  const s6 = await said(forgot, {}, para, '', [650, 70, 690, 380]), s7 = await said([{ say: '꼭짓점은 $(p, q)$로 읽어요.' }, { say: '대칭축은 $x=2$예요.' }], {}, para);
+  // 축을 꼭짓점보다 먼저 말한 답, 축 자리에 점이 아닌 "x=2"를 적은 답, 이름으로 제대로 그은 답(그대로 둔다)
+  const s8 = await said([{ say: '대칭축은 여기 $x = 2$가 되고,' }, { say: '꼭짓점은 4번 점인 $(2, 3)$이 됩니다.', do: [{ ring: 4 }] }], {}, para);
+  const s9 = await said([{ say: '축은 여기예요.', do: [{ axis: 'x=2', label: 'x=2' }] }], {}, para), s10 = await said([{ say: '대칭축은 이 선이에요.', do: [{ line: 'VH', ext: true }] }], { V: 4, H: 2 }, para);
+  const forgotOk = s4[0].do[0].ring === 4 && s4[1].do[0].pt === 4 && s4[1].do[0].label === '(2, 3)' && s4[1].do[1].axis === 4 && s4[1].do[1].label === 'x=2'
+    && s5.flatMap(b => b.do).length === 2 && !s6.flatMap(b => b.do).length && s7[0].do.length === 1 && s7[1].do[0].label === 'x=2'
+    && s8[0].do[0].axis === 4 && s8[0].do[0].label === 'x=2' && s8[1].do.length === 2 && s8[1].do[1].label === '(2, 3)' && s9[0].do.length === 1 && s9[0].do[0].axis === 4 && s10.flatMap(b => b.do).length === 1;
+  if (!forgotOk) console.log('forgot fail', JSON.stringify([s4, s5, s6, s7, s8, s9, s10]));
+  const saidOk = s1[0].do[0].ring === 4 && s1[1].do[0].axis === 4 && s1[0].say.startsWith('여기 이 꼭짓점을') && s2.flatMap(b => b.do).length === 2 && s3[0].do.length === 1;
+  if (!saidOk) console.log('said fail', JSON.stringify([s1, s2, s3]));
+  const hushCases = [
+    ['그래프의 가장 낮은 4번 위치가 꼭짓점이에요.', '그래프의 가장 낮은 이 위치가 꼭짓점이에요.'],
+    ['분홍색 3번 점에서 수선을 내려요.', '이 점에서 수선을 내려요.'],
+    ['1번 점과 5번 점을 이으면 대각선이에요.', 'A 점과 C 점을 이으면 대각선이에요.'],
+    ['점 4번을 보세요.', '이 점을 보세요.'],
+    ['여기 꼭짓점인 점 4를 지나는 세로선을 그어요.', '여기 꼭짓점인 이 점을 지나는 세로선을 그어요.'],
+    ['점 1과 점 5를 이으면, 점 5에서 직각이에요.', '점 A와 점 C를 이으면, 점 C에서 직각이에요.'],
+    ['그래프 위의 점 3개와 점 (2, 3), 꼭짓점 2개, 점 2.5 근처', '그래프 위의 점 3개와 점 (2, 3), 꼭짓점 2개, 점 2.5 근처'],
+    ['1번 문제에서 3번째 점은 2번 점화식과 달라요. 3번 점수!', '1번 문제에서 3번째 점은 2번 점화식과 달라요. 3번 점수!'],
+  ];
+  const hushOk = hushCases.every(([a, b]) => hushDots(a, { A: 1, C: 5 }) === b);
+  if (!hushOk) console.log('hush fail', hushCases.map(([a]) => hushDots(a, { A: 1, C: 5 })));
   const rowsOk = fixRowBreaks('$\\begin{aligned}(x-1)(x-3) &< 0 \\ 1 < x &< 3\\end{aligned}$') === '$\\begin{aligned}(x-1)(x-3) &< 0 \\\\ 1 < x &< 3\\end{aligned}$'
     && fixRowBreaks('$\\begin{aligned}a &= b \\ c\\end{aligned}$') === '$\\begin{aligned}a &= b \\ c\\end{aligned}$';
   if (!rowsOk) console.log('rows fail');
@@ -1397,6 +1486,7 @@ if (process.argv.includes('--selftest')) {
     [M.text('$\\frac{1}{2$ 이고 $x$'), '$\\frac{1}{2}$ 이고 $x$'],
     [M.html('<b>$0<x<3$</b> 에서 $f(x)<g(x)$'), '<b>$0&lt;x&lt;3$</b> 에서 $f(x)&lt;g(x)$'],
     [M.text('정지마찰력 f_s를, (x-1)^2 앞의 a_n>0'), '정지마찰력 $f_s$를, $(x-1)^2$ 앞의 $a_n>0$'], [M.text('my_file.js, user_id, https://a.com/x_1'), 'my_file.js, user_id, https://a.com/x_1'], [M.pre('f_max=3'), 'f_{\\mathrm{max}}=3'],
+    [M.text('넓이는 $S = 84 \\text{ (단, $a>0$)}$ 입니다.'), '넓이는 $S = 84 \\text{ (단, }a>0 \\text{)}$ 입니다.'], [M.text('$\\text{축 $x=2$}$'), '$\\text{축 }x=2$'], [M.text('$x가 5$로, $속도 v$'), '$x$가 $5$로, $속도 v$'],
     [M.balance('\\{3,3(x)}'), '\\{3,3(x)\\}'], [M.balance('\\left( x+1'), '\\left( x+1\\right.'], [M.pre('농도 10%'), '농도 10\\%'], [M.readable('\\frac{1}{2}mv^2'), '1/2mv²'],
   ];
   const mendOk = mendCases.every(([a, b]) => a === b);
@@ -1430,8 +1520,8 @@ if (process.argv.includes('--selftest')) {
   const capOk = bB[1].t === '$x^2 + 1 = 0$을' && bS.join(' ') === bT && bS.every(t => t.length <= 26) && bS[0].endsWith('볼게요.') && Bb.lines([], [], 1, 10).length === 0 && Bb.lines([{ t: 'a' }], [99], 1, 10).length === 1
     && Bb.zoomFor(1280, 900, 744) === 1.35 && Bb.zoomFor(900, 900, 744) === 1 && Bb.zoomFor(1280, 900, 400) === 1.12;
   if (!capOk) console.log('caption fail', JSON.stringify(bS), Bb.zoomFor(1280, 900, 744));
-  const ok = capOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
+  const ok = capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 
@@ -1480,7 +1570,8 @@ http.createServer(async (req, res) => {
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
       const { contents, plan, profile, model, thinking, mode, noPlanYet, resume, style } = await readJson(req);
-      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, hasPhotoDots(contents));
+      const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
+      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots);
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -1499,6 +1590,7 @@ http.createServer(async (req, res) => {
         const tCall = Date.now();
         try {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
+            if (dots) { if (c.cmd === 'figure' && c.points) dotNames = c.points; for (const k of ['text', 'html']) if (typeof c[k] === 'string') c[k] = hushDots(c[k], dotNames); }
             res.write(JSON.stringify(c) + '\n');
             if (c.cmd === 'await') awaited = true;
             if (!n++) first = sec();
@@ -1638,7 +1730,7 @@ http.createServer(async (req, res) => {
       if (!KEY && process.env.TUTOR_DEV) {
         const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';
         const raw = JSON.parse(await readFile(new URL(`./dev/replays/${name}.json`, import.meta.url), 'utf8'));
-        const out = await sanitizeWorkbookResult(raw, mode);
+        const out = await sanitizeWorkbookResult(raw, mode, fig_b64 ? { desc: fig_desc, ask: question } : null);
         out.meta = { model: 'dev-replay' };
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
         return res.end(JSON.stringify(out));
@@ -1651,7 +1743,8 @@ http.createServer(async (req, res) => {
       if (cropClean) parts.push({ text: '[두 번째 그림: 학생이 고른 부분을 크게 잘라 낸 것]' }, { inlineData: { mimeType: 'image/jpeg', data: cropClean } });
       // 인쇄된 그림의 점마다 번호를 붙인 도움 그림 (같은 호출에 함께)
       const figClean = String(fig_b64 || '').replace(/^data:[^;]+;base64,/, '');
-      if (figClean) parts.push({ text: `[그림 점 번호] 이 쪽에 인쇄된 그림마다 화면이 찾은 점에 분홍 번호를 붙인 것. ${String(fig_desc || '').slice(0, 900)}` }, { inlineData: { mimeType: 'image/jpeg', data: figClean } });
+      if (figClean) parts.push({ text: `[그림 점 번호] 이 쪽에 인쇄된 그림마다 화면이 찾은 점에 분홍 번호를 붙인 것. ${String(fig_desc || '').slice(0, 900)}` }, { inlineData: { mimeType: 'image/jpeg', data: figClean } },
+        { text: '묻는 문제에 딸린 그림이 있으면 fig_points와 beats의 do를 비우지 말고, 말하는 순서대로 그 그림 위에 긋습니다. 학생이 표시해 달라고 한 것(꼭짓점, 대칭축, 보조선 등)은 하나도 빠뜨리지 않습니다.' });
       // 화면의 "생각 깊이"를 따른다 (없으면 빠른 'low')
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
       const { wait, skip, swapped } = req.json, tell = waitLines(res, wait);
@@ -1669,7 +1762,7 @@ http.createServer(async (req, res) => {
         if (!m) throw new Error('교재 풀이 JSON 파싱 실패');
         parsed = JSON.parse(fixTexEscapes(m[0]));
       }
-      const out = await sanitizeWorkbookResult(parsed, mode);
+      const out = await sanitizeWorkbookResult(parsed, mode, fig_b64 ? { desc: fig_desc, ask: question } : null);
       out.meta = { model: r.model || jsonRes.modelVersion || model || MODEL };
       if (tell) return res.end(JSON.stringify({ cmd: 'answer', data: out }) + '\n');
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
