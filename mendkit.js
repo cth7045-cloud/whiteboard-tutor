@@ -27,7 +27,8 @@
   const COLORARG = /\\(?:textcolor|color|colorbox|cellcolor)\s*\{[^{}]*\}|\\fcolorbox\s*\{[^{}]*\}\s*\{[^{}]*\}/;
   const KEEP = new RegExp(COLORARG.source + '|\\\\[\\s\\S]|[%#]', 'g');
   // 그리기 전에 늘 하는 손질: %는 TeX에서 '여기부터 줄 끝까지 무시'라서 "10% = …"가 "10"만 남는다. 학생에게 보일 식의 %·#는 늘 글자다
-  const pre = t => String(t ?? '').replace(JUNK, '').replace(/\u00a0/g, ' ').replace(KEEP, m => (m === '%' ? '\\%' : m === '#' ? '\\#' : m));
+  const WORDSUB = /_(max|min|net|tot|total|avg|ave|end|ext|eff|rel|air)(?![a-zA-Z])/g;   // v_max → 첫 글자만 아래첨자가 되지 않게 낱말 통째로
+  const pre = t => String(t ?? '').replace(JUNK, '').replace(/\u00a0/g, ' ').replace(KEEP, m => (m === '%' ? '\\%' : m === '#' ? '\\#' : m)).replace(WORDSUB, '_{\\mathrm{$1}}');
 
   // \text{…} 묶음마다 속을 fn으로 바꾼다
   const TEXTCMD = /\\(?:text(?:bf|it|rm|sf|tt|normal|up|md)?|mbox|hbox|emph)(?![a-zA-Z])\s*\{/g;
@@ -312,7 +313,17 @@
   }
   const ENVRE = /\\begin\{([a-zA-Z]+\*?)\}[\s\S]*?\\end\{\1\}/g;
   const onText = (t, f) => splitMath(t).map(s => (s.m ? '$'.repeat(s.m) + s.t + '$'.repeat(s.m) : f(s.t))).join('');
-  const wrapBare = t => onText(onText(String(t ?? ''), s => s.replace(ENVRE, m => `$$${m}$$`)), wrapRun);
+  // $ 없이 쓴 짧은 식: "정지마찰력 f_s를", "(x-1)^2 앞의", "y=x^2+1에서" → 식으로 (my_file.js·주소·낱말은 그대로)
+  const SUBRE = /(?:[A-Za-z]_(?:\{[^{}]{1,10}\}|max|min|net|tot|avg|end|[A-Za-z0-9])|(?:[A-Za-z]|\d{1,4}|\))\^(?:\{[^{}]{1,10}\}|-?\d{1,3}|-?[A-Za-z]))(?![A-Za-z0-9])/;
+  const wrapSub = s => s.replace(/(?<![\w\\\/.@:&#])[-(]{0,2}[A-Za-z0-9](?:[\w+\-=()^{}*|'≤≥]|[<>](?=[\d=-]))*(?![\w@\/\\]|[.:]\w)/g, m => {
+    if (!/[_^]/.test(m) || !SUBRE.test(m)) return m;
+    let core = m.replace(/[-+=*|(]+$/, ''); while (core.endsWith(')') && !evenParens(core)) core = core.slice(0, -1);
+    const lead = evenParens(core) ? '' : (/^[-(]+/.exec(core) || [''])[0], body = core.slice(lead.length);
+    if (!evenParens(body) || !evenBraces(body) || !SUBRE.test(body)) return m;
+    if ((body.replace(/_(?:max|min|net|tot|avg|end)(?![A-Za-z])/g, '').match(/[A-Za-z]{4,}|__/g) || []).length) return m;
+    return `${lead}$${body.replace(/([_^])(-\w+|\d{2,})/g, '$1{$2}').replace(/(?<![A-Za-z\\])(log|ln|sin|cos|tan)(?=[_^(])/g, '\\$1')}$${m.slice(core.length)}`;
+  });
+  const wrapBare = t => onText(onText(onText(String(t ?? ''), s => s.replace(ENVRE, m => `$$${m}$$`)), wrapRun), wrapSub);
   // 식 하나의 { } 짝이 안 맞으면 auto-render가 끝을 못 찾아 그 뒤 글까지 전부 코드로 남긴다 → 미리 맞춘다
   const evenBraces = s => { let d = 0; for (let i = 0; i < s.length; i++) { if (s[i] === '\\') i++; else if (s[i] === '{') d++; else if (s[i] === '}' && --d < 0) return false; } return d === 0; };
   const sealed = t => splitMath(t).map(s => (s.m ? '$'.repeat(s.m) + (evenBraces(s.t) ? s.t : balance(s.t)) + '$'.repeat(s.m) : s.t)).join('');

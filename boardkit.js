@@ -570,12 +570,21 @@
   // width(식) = 한 줄로 썼을 때의 폭(px), avail = 쓸 수 있는 폭
   const REL = /^(?::=|=|<|>|\\(?:leq?|geq?|leqslant|geqslant|neq?|approx|equiv|sim|cong|propto|coloneqq)(?![a-zA-Z]))/;
   const ARROW = /^\\(?:Rightarrow|Longrightarrow|implies|iff|Leftrightarrow|Longleftrightarrow|therefore|because|longrightarrow)(?![a-zA-Z])/;   // 다음 식으로 넘어가는 기호: 여기가 가장 자연스러운 줄바꿈
+  function bars(tex) {   // 묶음 밖에서 짝이 맞는 절댓값 막대 |…| 의 자리들 (짝이 안 맞거나 f(x)|_{x=1} 같은 막대는 뺀다)
+    const at = []; let d = 0;
+    for (const m of tex.matchAll(/\\(?:left|right)\s*(?:\\[a-zA-Z]+|\\[\s\S]|[\s\S])?|\\[a-zA-Z]+|\\[\s\S]|[\s\S]/g)) {
+      const t = m[0];
+      if (/^\\left/.test(t) || /^\\(?:begin|lvert|lVert)$/.test(t) || /^[{([]$/.test(t)) d++; else if (/^\\right(?![a-z])/.test(t) || /^\\(?:end|rvert|rVert)$/.test(t) || /^[})\]]$/.test(t)) d = Math.max(0, d - 1);
+      else if (!d && (t === '|' || t === '\\|' || t === '\\vert' || t === '\\Vert') && !(at.length % 2 === 0 && /^\s*_/.test(tex.slice(m.index + t.length)))) at.push(m.index);
+    }
+    return new Set(at.length % 2 ? [] : at);
+  }
   function atoms(tex, deep = false) {   // 묶음 밖에서 끊을 수 있는 자리마다 자른 조각 [{ t, p: 끊는 값(작을수록 먼저), rel, q }]
-    const out = [{ t: '', p: 0 }]; let d = 0;
+    const out = [{ t: '', p: 0 }], bar = bars(tex); let d = 0, abs = false;   // abs: |…| 안에서는 끊지 않는다
     const next = (p, o = {}) => { if (out.at(-1).t.trim() || out.length === 1 && o.q) out.push({ t: '', p, ...o }); else Object.assign(out.at(-1), { p: Math.min(p, out.at(-1).p), ...o }); };
     for (let i = 0; i < tex.length;) {
       const rest = tex.slice(i), c = /^\\([a-zA-Z]+|[\s\S]?)/.exec(rest), prev = out.map(a => a.t).join('').trimEnd();
-      if (d === 0) {
+      if (d === 0 && !abs) {
         const q = /^(?:\\q?quad(?![a-zA-Z])\s*|\\[ ;]\s*(?=\\text))+/.exec(rest); if (q) { next(1, { q: true, s: q[0].trim() + ' ' }); i += q[0].length; continue; }
         const w = ARROW.exec(rest); if (w) { if (prev) next(1, { q: true }); out.at(-1).t += w[0]; i += w[0].length; continue; }
         const r = REL.exec(rest); if (r) { if (prev && !/(?:[=<>^_(]|\\(?:leq?|geq?|not))$/.test(prev)) next(2, { rel: true, r: true }); out.at(-1).t += r[0]; i += r[0].length; continue; }
@@ -584,6 +593,7 @@
         if (deep && /^\\text\s*\{/.test(rest) && /\\text\s*\{[^{}]*\s\}$/.test(out.map(a => a.t).join(''))) next(12);
         if (rest[0] === ',') { out.at(-1).t += ','; next(4); i++; continue; }
       }
+      if (bar.has(i)) abs = !abs;
       if (c) {
         if (/^(left|begin)$/.test(c[1]) || c[1] === '{') d++; else if (/^(right|end)$/.test(c[1]) || c[1] === '}') d--;
         let m = c[0]; if (/^(left|right)$/.test(c[1])) m += /^\s*(?:\\[a-zA-Z]+|\\[\s\S]|[\s\S])?/.exec(rest.slice(m.length))[0]; if (/^(begin|end)$/.test(c[1])) m += /^\s*(?:\{[^{}]*\})*/.exec(rest.slice(m.length))[0];
