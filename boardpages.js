@@ -300,6 +300,7 @@
       pastInk.pages.set(pastInk.pageKey, { strokes: pastInk._cloneStrokes(p.ink ?? []), undoStack: u?.undo ?? [], redoStack: u?.redo ?? [] });
     }
     place();
+    pastInk?.redraw();     // 크기가 저장할 때와 똑같으면 sizeInk가 그냥 돌아가 펜 글씨가 안 그려졌다 (화면 배율 1인 PC)
     document.fonts?.ready.then(() => { if (at === k && !kept) { fitItems(view.sheet); sizeInk(); } });
   }
   // 보던 앞 쪽에 새로 쓴 것(펜 글씨, 선생님이 덧그린 표시)을 그 쪽에 적어 둔다
