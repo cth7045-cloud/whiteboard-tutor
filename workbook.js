@@ -3848,7 +3848,7 @@
         fig_b64: fig?.image || "", fig_desc: fig?.desc || "",   // 인쇄된 그림의 점 번호표 (그림이 있는 쪽만)
         style: extra.style || "",                   // 풀이 스타일 (정석 / 정석+실전 / 실전)
       };
-      const res = await fetch("/api/workbook/ask", {
+      const res = await (extra.fetch || fetch)("/api/workbook/ask", {   // extra.fetch: 기다림 안내가 달린 요청 (index.html askWorkbook)
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
