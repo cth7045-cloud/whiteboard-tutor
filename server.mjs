@@ -59,7 +59,7 @@ Commands:
 {"cmd":"mark","id":"d1","points":{"H":{"foot":["A","BC"]}},"do":[{"line":"AH","dash":true},{"right":"AHB"}]}
   THINK ON THE PICTURE: draws your thinking on top of an existing figure or graph, one thought at a time, while you say it. On a graph use its math coordinates and its named points ("A", "O", "x축", "y축").
   "do" = 1-4 marks, listed in the order your sentence mentions them; the board draws each one at the moment you say its name. Segments, angles and regions are named by their points, never by coordinates.
-  - {"line":"AH","dash":true} 보조선 ("ext":true = 직선으로 늘이기) · {"right":"AHB"} 직각 표시 (꼭짓점은 가운데 글자) · {"angle":"BAC","label":"\\\\theta","n":1} 각 표시 (같은 각은 n을 같게) · {"tick":"AB","n":1} 같은 길이 눈금 · {"len":"AH","label":"3\\\\sqrt{2}"} 길이 (찾아낸 값, x도 됨)
+  - {"line":"AH","dash":true} 보조선 ("ext":true = 직선으로 늘이기) · {"axis":"V","label":"x=2"} 점 V를 지나는 세로 직선 (대칭축·점근선, 가로는 "hline") · {"right":"AHB"} 직각 표시 (직각인 점을 가운데에: 삼각형 ECG의 직각이 G면 "EGC") · {"angle":"BAC","label":"\\\\theta","n":1} 각 표시 (같은 각은 n을 같게) · {"tick":"AB","n":1} 같은 길이 눈금 · {"len":"AH","label":"3\\\\sqrt{2}"} 길이 (찾아낸 값, x도 됨)
   - {"glow":"AB"} 형광펜으로 따라 긋기 (graph의 곡선은 {"glow":{"f":"x^3-3x","from":0,"to":2}}) · {"fill":"ABH","color":"blue"} 삼각형·영역 칠하기 (부채꼴은 {"fill":"AB","center":"O"}) · {"ring":"H"} 여기! 하고 동그라미
   - {"pt":"P"} 점 찍고 이름 쓰기 · {"arrow":"AB","label":"F"} · {"circle":"O","r":3} 또는 {"circle":"O","through":"A"} · {"arc":"AB","center":"O"} · {"note":"닮음비 2:1","near":"F"} 아주 짧은 메모
   Labels are short TeX without $. Optional "color" (red|blue|green|purple|orange|yellow) per mark; without it the board changes chalk color at every step. Highlights (glow, fill, ring) of the previous step fade by themselves when the next mark comes; lines, lengths and angles stay. "fresh":true dims everything drawn so far; "wipe":true erases all marks (use it when a second idea starts on the same picture).
@@ -795,8 +795,9 @@ const WB_FIG_RULES = `
 - 질문한 문제에 그림이 있으면 말로만 풀지 말고 반드시 그 그림 위에서 풉니다. fig_points에 문제에 나온 점 이름을 번호와 짝짓습니다(예: {"A": 3, "B": 1, "C": 5}). 번호의 분홍 점이 정확히 그 점 위에 있는지 보고 고릅니다. 이름이 없는 점은 P, Q처럼 짧은 이름을 새로 붙이고, 처음 쓸 때 {"pt": "P", "label": "P"}로 그림에 적습니다. 이 문제의 그림이 아니면 fig_points는 {}, do는 [].
 - beats의 "points"로 새 점을 만듭니다(좌표는 절대 쓰지 않음): {"H": {"foot": ["A", "BC"]}} 수선의 발 · {"mid": "AB"} 중점 · {"meet": ["AC", "BD"]} 교점 · {"on": ["AB", 0.25]} 내분점 · {"mirror": ["A", "BC"]} 대칭점 · {"shift": ["A", "B", "C"]} A를 벡터 BC만큼 이동 · {"center": "ABC"} 외심 · {"incenter": "ABC"} · {"centroid": "ABC"}.
 - beats의 "do"는 그 말을 하는 동안 그림 위에 긋는 표시 0~4개. 말에 나오는 순서대로 적으면, 그 이름을 말하는 순간 하나씩 그어집니다:
-  {"line": "AH", "dash": true} 보조선("ext": true면 직선으로 늘임) · {"right": "AHB"} 직각(꼭짓점은 가운데 글자) · {"angle": "BAC", "label": "\\\\theta", "n": 1} 각(같은 각은 n을 같게) · {"tick": "AB", "n": 1} 같은 길이 · {"len": "AH", "label": "3\\\\sqrt{2}"} 새로 알게 된 길이 · {"glow": "AB"} 형광펜으로 따라 긋기 · {"fill": "ABH", "color": "blue"} 영역 칠하기(부채꼴은 {"fill": "AB", "center": "O"}) · {"ring": "H"} 여기! 동그라미 · {"pt": "P", "label": "P"} · {"arrow": "AB", "label": "F"} · {"circle": "O", "through": "A"} · {"arc": "AB", "center": "O"} · {"note": "닮음비 2:1", "near": "F"}
+  {"line": "AH", "dash": true} 보조선("ext": true면 직선으로 늘임) · {"axis": "V", "label": "x=2"} 점 V를 지나는 세로 직선(대칭축·점근선, 가로는 "hline") · {"right": "AHB"} 직각(직각인 점을 가운데에: 삼각형 ECG의 직각이 G면 "EGC") · {"angle": "BAC", "label": "\\\\theta", "n": 1} 각(같은 각은 n을 같게) · {"tick": "AB", "n": 1} 같은 길이 · {"len": "AH", "label": "3\\\\sqrt{2}"} 새로 알게 된 길이 · {"glow": "AB"} 형광펜으로 따라 긋기 · {"fill": "ABH", "color": "blue"} 영역 칠하기(부채꼴은 {"fill": "AB", "center": "O"}) · {"ring": "H"} 여기! 동그라미 · {"pt": "P", "label": "P"} · {"arrow": "AB", "label": "F"} · {"circle": "O", "through": "A"} · {"arc": "AB", "center": "O"} · {"note": "닮음비 2:1", "near": "F"}
   label은 $ 없는 짧은 TeX. 색은 비워 두면 단계마다 바뀝니다. 앞 단계의 형광펜·색칠·동그라미는 저절로 흐려지고 선·길이·각은 남습니다. beat에 "fresh": true를 주면 지금까지 그린 것이 모두 흐려집니다.
+- "그어 보면", "축은 여기"처럼 선을 말했으면 그 beat의 do에 그 선을 반드시 넣습니다(이름표만 적지 않음).
 - 사람이 생각하는 순서를 따릅니다: 주어진 조건을 그림에 표시 → 어디를 볼지(glow/fill) → 보조선 → 새로 알게 된 길이·각을 그 자리에 바로 적기 → 답이 되는 부분. 그림에 이미 인쇄된 선·글자는 다시 그리지 않습니다.
 - 그림에 그리는 것은 모두 beats의 do로만 하고, graph_overlays는 빈 배열 []로 둡니다.`;
 function buildWorkbookSystem(mode, profile, style, hasFig = false) {
@@ -1066,6 +1067,7 @@ async function sanitizeWorkbookResult(raw, mode) {
   out.study_mode = mode;
   // 채팅에 보여 줄 자세한 풀이. 티키타카는 정답이 미리 보이면 안 되니 빼고 보낸다
   out.solution = mode === 'tiki' ? '' : String(out.solution || '').trim().slice(0, 8000);
+  if (Object.keys(out.fig_points).length) out.solution = hushDots(out.solution, out.fig_points);
   if (!Array.isArray(out.steps) || !out.steps.length) {
     out.steps = out.callouts.length
       ? []

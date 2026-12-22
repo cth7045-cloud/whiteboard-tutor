@@ -2524,8 +2524,8 @@
       const sw = Math.max(1, this.mediaStageEl?.clientWidth || 1);
       const sh = Math.max(1, this.mediaStageEl?.clientHeight || 1);
       this.overlays.forEach((ov) => {
-        if (ov.isExt) return;
-        const nodes = [ov.card, ...(ov.calloutFlows || [])].filter((el) => el?.isConnected && el.offsetWidth > 0);
+        // 풀이가 아래 종이로 넘어간 답도, 여백으로 빼 온 메모는 이 쪽에 남아 있다 (안 세면 다음 답이 그 위에 겹쳐 쓴다)
+        const nodes = [ov.isExt ? null : ov.card, ...(ov.calloutFlows || [])].filter((el) => el?.isConnected && el.offsetWidth > 0);
         for (const el of nodes) {
           maskRect({
             x: (el.offsetLeft / sw) * 1000,
