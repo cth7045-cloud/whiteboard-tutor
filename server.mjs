@@ -438,10 +438,10 @@ const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gem
 const resting = new Map();     // 한도에 걸린 모델 → 다시 써 볼 시각
 const kstDay = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 const DEFAULT_USAGE_MODELS = [
-  { id: 'gemini-4-hydrogen', label: 'Hydrogen', daily: 25, rpm: 5 },
-  { id: 'gemini-helium', label: 'Helium', daily: 25, rpm: 5 },
+  { id: 'gemini-4-hydrogen', label: 'Hydrogen', daily: 20, rpm: 5 },
+  { id: 'gemini-helium', label: 'Helium', daily: 20, rpm: 5 },
   { id: 'gemini-3.8-flash', label: '3.8 Flash', daily: 250, rpm: 10 },
-  { id: 'gemini-3.6-flash', label: '3.6 Flash', daily: 25, rpm: 5 },
+  { id: 'gemini-3.6-flash', label: '3.6 Flash', daily: 20, rpm: 5 },
   { id: 'gemini-flash-lite-latest', label: 'Flash Lite', daily: 1000, rpm: 15 },
 ];
 if (!DEFAULT_USAGE_MODELS.some(m => m.id === MODEL)) DEFAULT_USAGE_MODELS.unshift({ id: MODEL, label: MODEL, daily: 500, rpm: 15 });   // 시험 사이트처럼 주 모델을 바꿔 둔 곳
