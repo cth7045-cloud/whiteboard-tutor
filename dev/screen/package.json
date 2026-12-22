@@ -1,0 +1,12 @@
+{
+  "name": "whiteboard-tutor-screen-tests",
+  "private": true,
+  "description": "화면 흉내 시험. 사이트 자체는 이 꾸러미들을 쓰지 않는다.",
+  "engines": { "node": "^20.19.0 || ^22.13.0 || >=24.0.0" },
+  "scripts": { "test": "node run.cjs" },
+  "devDependencies": {
+    "fake-indexeddb": "^6.0.0",
+    "jsdom": "^29.0.0",
+    "katex": "0.16.11"
+  }
+}

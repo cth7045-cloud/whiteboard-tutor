@@ -1733,7 +1733,7 @@ http.createServer(async (req, res) => {
         const out = await sanitizeWorkbookResult(raw, mode, fig_b64 ? { desc: fig_desc, ask: question } : null);
         out.meta = { model: 'dev-replay' };
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        return res.end(JSON.stringify(out));
+        return res.end(JSON.stringify(req.json?.wait ? { cmd: 'answer', data: out } : out) + '\n');   // 화면은 답을 줄(NDJSON)로 받는다
       }
       const b64Clean = String(image_b64 || '').replace(/^data:[^;]+;base64,/, '');
       const parts = [{ text: promptText }];
