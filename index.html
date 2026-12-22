@@ -3428,7 +3428,7 @@ async function draw(c) {
     el.append(BoardKit.renderGraph(c));
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
-    await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, alive: () => my === gen });
+    await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen });
     return;
   } else if (c.cmd === 'figure' && window.FigKit) {
     // 도형: AI는 점 이름과 만드는 법만 주고 자리는 화면이 계산한다. photo면 학생이 올린 문제 그림을 그대로 칠판에 놓는다
@@ -3451,7 +3451,7 @@ async function draw(c) {
     el.append(BoardKit.renderTable(c, n => window.renderMathInElement?.(n, { delimiters: MATH, throwOnError: false })));
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
-    await BoardKit.animateTable(el.querySelector('table'), { pace: Rhythm.paceFor, alive: () => my === gen });
+    await BoardKit.animateTable(el.querySelector('table'), { pace: Rhythm.paceFor, visit: penVisit, alive: () => my === gen });
     return;
   } else return;
 
@@ -3482,7 +3482,7 @@ async function drawGraphAdd(c) {
   if (!svg || !window.BoardKit) return;
   const layer = BoardKit.addLayer(svg, c), my = gen;
   svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, alive: () => my === gen });
+  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen });
 }
 
 // 그림 위에 생각을 한 단계 덧그린다: 말에 나오는 순서·시각에 맞춰 선·직각·길이·색칠이 하나씩 그어진다
@@ -3585,6 +3585,16 @@ function penAlong(path, anim) {
     if (ended) H.still(); else requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+}
+// 하나씩 나타나는 것(그래프의 점·이름표, 표의 칸)을 연필이 따라간다: 점은 가서 찍고, 이름표와 칸은 왼쪽에서 오른쪽으로 쓴다.
+// ms: 그것이 나타나는 데 걸리는 시간. 그 안에서 움직이므로 수업이 길어지지 않는다
+function penVisit(n, ms) {
+  const r = n.getBoundingClientRect(); if (!r.width) return;
+  const st = BoardPages.stage(n.ownerSVGElement ?? n), to = Rhythm.toStage(st), H = Rhythm.Hand, cell = /^T[HD]$/.test(n.tagName), dot = n.tagName === 'circle';
+  const y = r.top + r.height * (dot ? .5 : cell ? .62 : .75), a = to(r.left + (dot ? r.width / 2 : cell ? r.width * .3 : 2), y), b = dot ? a : to(cell ? r.left + r.width * .72 : r.right, y);
+  if (H.out) { H.hop(st.bd, ...b, .95, gen); return; }
+  const from = H.at, g = H.hold(st.bd); H.write(); H.set(...b, .95);
+  g.animate([{ transform: H.T(...from, .95) }, { transform: H.T(...a, .95), offset: dot ? .7 : .35 }, { transform: H.T(...b, .95) }], { duration: ms, easing: 'linear' }).finished.then(() => H.still(), () => {});
 }
 // 화면 크기가 바뀌면 긴 수식 크기를 다시 맞춘다
 // 칠판 폭이 바뀌어도(창 크기, 채팅 칸 끌기, 저장된 수업 열기) 다시 맞춘다.
