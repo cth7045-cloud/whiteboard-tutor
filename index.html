@@ -4287,10 +4287,10 @@ function renderUsageCards(data) {
   const local = getLocalUsage().counts;
   const userLim = getUserLimits();
   const baseModels = data?.models?.length ? data.models : [
-    { id: 'gemini-4-hydrogen', label: 'Hydrogen', today: 0, dailyLimit: 25, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
-    { id: 'gemini-helium', label: 'Helium', today: 0, dailyLimit: 25, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-4-hydrogen', label: 'Hydrogen', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-helium', label: 'Helium', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
     { id: 'gemini-3.8-flash', label: '3.8 Flash', today: 0, dailyLimit: 250, rpmUsed: 0, rpmLimit: 10, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
-    { id: 'gemini-3.6-flash', label: '3.6 Flash', today: 0, dailyLimit: 25, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-3.6-flash', label: '3.6 Flash', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
     { id: 'gemini-flash-lite-latest', label: 'Flash Lite', today: 0, dailyLimit: 1000, rpmUsed: 0, rpmLimit: 15, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
   ];
   const now = Date.now();
