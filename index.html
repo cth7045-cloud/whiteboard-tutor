@@ -862,12 +862,14 @@
   #practiceBtn { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; border-color: var(--line); color: var(--text); background: var(--surface); }
   #practiceBtn:hover { background: var(--hover); }
   #practiceBtn .ic { width: 15px; height: 15px; color: var(--accent); }
-  /* 좁은 폰에서도 배속·확인 문제·계속·보내기가 한 줄에 다 들어가게 */
-  @media (max-width: 430px) {
+  /* 배속·확인 문제·계속·보내기가 한 줄에 다 들어가게. 화면이 아니라 입력창 너비로 잰다: 컴퓨터에서도 칠판 옆 채팅창은 폰만큼 좁다 */
+  .tools { container: tools / inline-size; }
+  @container tools (max-width: 420px) {
     #practiceBtn { padding: 4px 9px; } #practiceBtn .ic { display: none; }
     .model-btn { padding: 0 3px 0 7px; } #modelLbl { max-width: 62px; overflow: hidden; text-overflow: ellipsis; }
+    .tools .icon { width: 32px; } #more { padding: 4px 10px; } .speed-btn { padding: 0 6px; }
   }
-  @media (max-width: 374px) { .speed-btn i { display: none; } #practiceBtn { font-size: 0; gap: 0; padding: 6px 8px; } #practiceBtn .ic { display: block; } }
+  @container tools (max-width: 354px) { .speed-btn i { display: none; } #practiceBtn { font-size: 0; gap: 0; padding: 6px 8px; } #practiceBtn .ic { display: block; } }
   :root[data-theme=dark] #practiceBtn { color: var(--text); background: var(--surface); border-color: var(--line); }
   #toast { border-radius: 10px; background: #16181deb; }
   #inkBar { border-radius: 14px; }
