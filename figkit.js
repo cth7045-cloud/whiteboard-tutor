@@ -292,6 +292,23 @@
   }
   const around = (p, r, bias) => { const a = []; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6; let pen = 0; if (bias) { pen = 7 * (1 - (Math.cos(t) * bias[0] + Math.sin(t) * bias[1])); } a.push([p[0] + r * Math.cos(t), p[1] + r * Math.sin(t) * .92, pen]); } return a; };
 
+  // 직선으로 늘인다: 칠판은 그림판 끝까지, 교재 쪽에서는 그 그림 언저리까지만 (다른 문제를 가로지르지 않게)
+  function reach(F, q) {
+    const [a, b] = q, dx = b[0] - a[0], dy = b[1] - a[1], V0 = view(F), pad = F.clip ? 0 : 8 * F.k, V = F.clip || V0;
+    const cut = s => { let t = 1e9; if (dx * s > 1e-6) t = Math.min(t, (V[2] - pad - a[0]) / (dx * s)); if (dx * s < -1e-6) t = Math.min(t, (V[0] + pad - a[0]) / (dx * s)); if (dy * s > 1e-6) t = Math.min(t, (V[3] - pad - a[1]) / (dy * s)); if (dy * s < -1e-6) t = Math.min(t, (V[1] + pad - a[1]) / (dy * s)); return t; };
+    const t1 = Math.max(1, cut(1)), t0 = Math.max(0, cut(-1));
+    return Number.isFinite(t0 + t1) ? [[a[0] - dx * t0, a[1] - dy * t0], [a[0] + dx * t1, a[1] + dy * t1]] : q;
+  }
+  // 앞으로 그을 선을 미리 안다면(교재는 답이 한꺼번에 온다) 그 자리를 찜해, 이름표가 나중에 선에 깔리지 않게 한다
+  function foresee(F, steps) {
+    const G = { ...F, pts: { ...F.pts }, seen: [...F.seen], boxes: [...F.boxes], ink: new Set() };
+    for (const c of steps || []) try {
+      define(G, c.points);
+      for (const raw of [].concat(c.do || [])) for (const m of norm(G, raw)) { let q = line(G, m.line ?? m.poly ?? m.arrow)?.map(p => px(G, p)); if (!q || q.length < 2) continue; if (m.ext && q.length === 2) q = reach(G, q); stain(G, q); }
+    } catch { /* 미리 보기일 뿐이니 넘어간다 */ }
+    for (const i of G.ink) F.ink.add(i);
+  }
+
   // ── 5. 표시 하나 → 그릴 획들 ───────────────────────────────────────────────────────
   // 획 k: s(선) · a(색칠) · d(점) · t(글씨)
   function build(F, m, base = false) {
@@ -312,10 +329,7 @@
     if (seg != null) {
       let q = L(seg); if (!q || q.length < 2) return null;
       if (m.poly != null && q.length > 2) q = [...q, q[0]];
-      if (m.ext && q.length === 2) { // 직선으로 그림판 끝까지 늘인다
-        const [a, b] = q, dx = b[0] - a[0], dy = b[1] - a[1], pad = 8 * k, V = view(F), cut = s => { let t = 1e9; if (dx * s > 1e-6) t = Math.min(t, (V[2] - pad - a[0]) / (dx * s)); if (dx * s < -1e-6) t = Math.min(t, (V[0] + pad - a[0]) / (dx * s)); if (dy * s > 1e-6) t = Math.min(t, (V[3] - pad - a[1]) / (dy * s)); if (dy * s < -1e-6) t = Math.min(t, (V[1] + pad - a[1]) / (dy * s)); return t; };
-        const t1 = Math.max(1, cut(1)), t0 = Math.max(0, cut(-1)); if (Number.isFinite(t0 + t1)) q = [[a[0] - dx * t0, a[1] - dy * t0], [a[0] + dx * t1, a[1] + dy * t1]];
-      }
+      if (m.ext && q.length === 2) q = reach(F, q);
       stroke(q, { dash: m.dash ? `${7 * k} ${5.5 * k}` : null });
       if (m.label != null && m.label !== '') { const n = q.length === 2 ? 0 : (q.length >> 1) - 1; sideText(m.label, q[n], q[n + 1]); }
     }
@@ -405,12 +419,12 @@
     // 점
     else if (m.pt != null) {
       const list = typeof m.pt === 'string' ? names(F, m.pt) : null, ps = list ? list.map(n => [n, F.pts[n]]) : [[null, point(F, m.pt)]]; if (!ps.length || ps.some(p => !p[1])) return null;
-      for (const [n, p] of ps) { const q = px(F, p); stain(F, [q]); out.push({ k: 'd', x: q[0], y: q[1], r: 4 * k, c: col, open: !!m.open }); if (m.label != null && m.label !== '') { const g = mass(), D = hyp(q, g) || 1; if (n && !F.seen.includes(n)) F.seen.push(n); text(m.label, b => around(q, 7 * k + Math.max(b.w, b.h) * .56, [(q[0] - g[0]) / D, (q[1] - g[1]) / D])); } else if (n) tag(n, q); }
+      for (const [n, p] of ps) { const q = px(F, p); stain(F, [q]); out.push({ k: 'd', x: q[0], y: q[1], r: 4 * k, c: col, open: !!m.open }); if (m.label != null && m.label !== '') { const g = mass(), D = hyp(q, g) || 1; if (n && !F.seen.includes(n)) F.seen.push(n); text(m.label, b => { const u = [(q[0] - g[0]) / D, (q[1] - g[1]) / D], X = b.w / 2 + 5 * k, Y = b.h / 2 + 8 * k; return [...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, j]) => [q[0] + i * X, q[1] + j * Y, 5 * (1 - (i * u[0] + j * u[1]) * .7)]), ...around(q, 7 * k + Math.max(b.w, b.h) * .56, u).map(c => [c[0], c[1], c[2] + 3])]; }); } else if (n) tag(n, q); }
     }
     // 짧은 메모 (점이나 변 옆에)
     else if (m.note != null) {
       const q = m.near != null ? L(m.near) : null; if (!q) return null;
-      if (q.length === 2) sideText(m.note, q[0], q[1], 6 * k); else { const g = mass(), o = q.length === 1 ? q[0] : [q.reduce((s, p) => s + p[0], 0) / q.length, q.reduce((s, p) => s + p[1], 0) / q.length], D = hyp(o, g) || 1; text(m.note, b => q.length > 2 ? [[...o, 0], ...[16, 40, 70, 100].flatMap((r, i) => around(o, r * k).map(c => [c[0], c[1], 3 + i * 5]))] : around(o, 9 * k + Math.max(b.w * .55, b.h * .6), [(o[0] - g[0]) / D, (o[1] - g[1]) / D])); }
+      if (q.length === 2) sideText(m.note, q[0], q[1], 6 * k); else { const g = mass(), o = q.length === 1 ? q[0] : [q.reduce((s, p) => s + p[0], 0) / q.length, q.reduce((s, p) => s + p[1], 0) / q.length], D = hyp(o, g) || 1; text(m.note, b => q.length > 2 ? [[...o, 0], ...[16, 40, 70, 100].flatMap((r, i) => around(o, r * k).map(c => [c[0], c[1], 3 + i * 5]))] : [1, 1.7].flatMap((f, i) => around(o, (9 * k + Math.max(b.w * .55, b.h * .6)) * f, [(o[0] - g[0]) / D, (o[1] - g[1]) / D]).map(c => [c[0], c[1], c[2] + i * 9]))); }
     } else return null;
     // 새로 만든 점(수선의 발·중점)을 처음 쓰면 이름을 붙여 준다
     if (!base && !m.glow && !m.ring && m.pt == null) for (const n of F.fresh || []) if (!F.seen.includes(n) && uses(F, m, n)) { const q = px(F, F.pts[n]); out.push({ k: 'd', x: q[0], y: q[1], r: 3.6 * k, c: col }); tag(n, q); }
@@ -593,5 +607,5 @@
     box?.querySelectorAll?.('[mask^="url(#fk-m"]').forEach(n => n.removeAttribute('mask'));
   }
 
-  return { heal, cellKey, render, mark, play, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
+  return { heal, cellKey, render, mark, foresee, play, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
 });
