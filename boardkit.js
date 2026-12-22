@@ -461,27 +461,31 @@
     }
   }
 
-  // 그리는 모습: 축 → 눈금 → 곡선(펜이 따라감) → 점 → 이름표 순서
-  async function animateGraph(target, { pace = 1, pencil } = {}) {
+  // 그리는 모습: 축 → 눈금 → 곡선(펜이 따라감) → 점 → 이름표 순서. pace: 빠르기 배율, 또는 평소 걸리는 시간(ms)을 받아 배율을 정하는 함수
+  async function animateGraph(target, { pace = 1, pencil, visit, alive = () => true } = {}) {
     const root = target.closest?.('svg') ? target : target;
     const draws = [...root.querySelectorAll('.bk-draw')], fades = [...root.querySelectorAll('.bk-fade')], pops = [...root.querySelectorAll('.bk-pop')];
     const hide = [];
     draws.forEach(p => { if (!p.getAttribute('stroke-dasharray') || p.getAttribute('pathLength')) { p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1'; } else { p.style.opacity = '0'; } hide.push(p); });
     fades.forEach(n => { n.style.opacity = '0'; });
     pops.forEach(n => { n.style.opacity = '0'; });
+    const drawMs = p => (p.classList.contains('bk-curve') ? 1500 : p.classList.contains('bk-guide') ? 450 : 500), fadeMs = n => (n.classList.contains('bk-shade') ? 600 : 320);
+    if (typeof pace === 'function') pace = pace(draws.reduce((a, p) => a + drawMs(p), 0) + pops.length * 260 + fades.reduce((a, n) => a + (n.closest('.bk-axes, .bk-ticks') ? 0 : fadeMs(n)), 0));
     const run = async (n, frames, ms) => { await n.animate(frames, { duration: ms * pace, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}); };
     try {
       for (const p of draws) {
+        if (!alive()) return;                 // 설명을 멈췄으면 나머지는 바로 다 보이게 (아래 finally)
         const isCurve = p.classList.contains('bk-curve');
-        const ms = isCurve ? 1500 : p.classList.contains('bk-guide') ? 450 : 500;
+        const ms = drawMs(p);
         if (p.style.opacity === '0') { await run(p, [{ opacity: 0 }, { opacity: 1 }], ms); continue; }
         const anim = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms * pace, easing: isCurve ? 'linear' : 'ease-out', fill: 'forwards' });
         if (pencil && isCurve) pencil(p, anim, ms * pace);
         await anim.finished.catch(() => {});
         if (p.closest('.bk-axes')) fades.filter(n => n.closest('.bk-axes') || n.closest('.bk-ticks')).forEach(n => run(n, [{ opacity: 0 }, { opacity: 1 }], 350));
       }
-      for (const n of pops) await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260);
-      for (const n of fades) if (getComputedStyle(n).opacity === '0') await run(n, [{ opacity: 0 }, { opacity: n.classList.contains('bk-shade') ? .18 : 1 }], n.classList.contains('bk-shade') ? 600 : 320);   // 칠하기는 연하게 스며들듯
+      // 점은 찍고 이름표는 쓴다: 연필(visit)이 그 자리로 옮겨 가며 하나씩
+      for (const n of pops) if (alive()) { visit?.(n, 260 * pace); await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260); }
+      for (const n of fades) if (alive() && !n.closest('.bk-axes, .bk-ticks')) { if (!n.classList.contains('bk-shade')) visit?.(n, fadeMs(n) * pace); await run(n, [{ opacity: 0 }, { opacity: n.classList.contains('bk-shade') ? .18 : 1 }], fadeMs(n)); }   // 칠하기는 연하게 스며들듯
     } finally {
       // 끝나면(또는 멈추면) 애니메이션 흔적을 지워 저장되는 그림이 깨끗하게
       draws.forEach(p => { p.getAnimations().forEach(a => a.cancel()); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.style.opacity = ''; });
@@ -515,16 +519,20 @@
     renderMath?.(t);
     return t;
   }
-  async function animateTable(t, { pace = 1 } = {}) {
+  async function animateTable(t, { pace = 1, visit, alive = () => true } = {}) {
     const cells = [...t.querySelectorAll('th, td')];
+    // 눈에 보이는 글자만 센다 (수식 뒤에 숨은 원문까지 세면 한 칸에 1초 가까이 걸렸다)
+    const cost = c => Math.min(700, 110 + 55 * Math.max(1, (c.textContent || '').trim().length - [...c.querySelectorAll('.katex-mathml')].reduce((a, n) => a + n.textContent.length, 0)));
+    if (typeof pace === 'function') pace = pace(300 + cells.reduce((a, c) => a + cost(c), 0));
     t.classList.add('bk-drawing');
     cells.forEach(c => { c.style.opacity = '0'; });
     await t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 * pace }).finished.catch(() => {});
     try {
       for (const c of cells) {
-        const len = Math.max(1, (c.textContent || '').trim().length);
+        if (!alive()) return;
+        visit?.(c, cost(c) * pace);           // 연필이 칸마다 옮겨 가며 쓴다
         await c.animate([{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }],
-          { duration: Math.min(900, 140 + len * 70) * pace, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
+          { duration: cost(c) * pace, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
         c.style.opacity = '';
       }
     } finally {
@@ -564,12 +572,21 @@
   // width(식) = 한 줄로 썼을 때의 폭(px), avail = 쓸 수 있는 폭
   const REL = /^(?::=|=|<|>|\\(?:leq?|geq?|leqslant|geqslant|neq?|approx|equiv|sim|cong|propto|coloneqq)(?![a-zA-Z]))/;
   const ARROW = /^\\(?:Rightarrow|Longrightarrow|implies|iff|Leftrightarrow|Longleftrightarrow|therefore|because|longrightarrow)(?![a-zA-Z])/;   // 다음 식으로 넘어가는 기호: 여기가 가장 자연스러운 줄바꿈
+  function bars(tex) {   // 묶음 밖에서 짝이 맞는 절댓값 막대 |…| 의 자리들 (짝이 안 맞거나 f(x)|_{x=1} 같은 막대는 뺀다)
+    const at = []; let d = 0;
+    for (const m of tex.matchAll(/\\(?:left|right)\s*(?:\\[a-zA-Z]+|\\[\s\S]|[\s\S])?|\\[a-zA-Z]+|\\[\s\S]|[\s\S]/g)) {
+      const t = m[0];
+      if (/^\\left/.test(t) || /^\\(?:begin|lvert|lVert)$/.test(t) || /^[{([]$/.test(t)) d++; else if (/^\\right(?![a-z])/.test(t) || /^\\(?:end|rvert|rVert)$/.test(t) || /^[})\]]$/.test(t)) d = Math.max(0, d - 1);
+      else if (!d && (t === '|' || t === '\\|' || t === '\\vert' || t === '\\Vert') && !(at.length % 2 === 0 && /^\s*_/.test(tex.slice(m.index + t.length)))) at.push(m.index);
+    }
+    return new Set(at.length % 2 ? [] : at);
+  }
   function atoms(tex, deep = false) {   // 묶음 밖에서 끊을 수 있는 자리마다 자른 조각 [{ t, p: 끊는 값(작을수록 먼저), rel, q }]
-    const out = [{ t: '', p: 0 }]; let d = 0;
+    const out = [{ t: '', p: 0 }], bar = bars(tex); let d = 0, abs = false;   // abs: |…| 안에서는 끊지 않는다
     const next = (p, o = {}) => { if (out.at(-1).t.trim() || out.length === 1 && o.q) out.push({ t: '', p, ...o }); else Object.assign(out.at(-1), { p: Math.min(p, out.at(-1).p), ...o }); };
     for (let i = 0; i < tex.length;) {
       const rest = tex.slice(i), c = /^\\([a-zA-Z]+|[\s\S]?)/.exec(rest), prev = out.map(a => a.t).join('').trimEnd();
-      if (d === 0) {
+      if (d === 0 && !abs) {
         const q = /^(?:\\q?quad(?![a-zA-Z])\s*|\\[ ;]\s*(?=\\text))+/.exec(rest); if (q) { next(1, { q: true, s: q[0].trim() + ' ' }); i += q[0].length; continue; }
         const w = ARROW.exec(rest); if (w) { if (prev) next(1, { q: true }); out.at(-1).t += w[0]; i += w[0].length; continue; }
         const r = REL.exec(rest); if (r) { if (prev && !/(?:[=<>^_(]|\\(?:leq?|geq?|not))$/.test(prev)) next(2, { rel: true, r: true }); out.at(-1).t += r[0]; i += r[0].length; continue; }
@@ -578,6 +595,7 @@
         if (deep && /^\\text\s*\{/.test(rest) && /\\text\s*\{[^{}]*\s\}$/.test(out.map(a => a.t).join(''))) next(12);
         if (rest[0] === ',') { out.at(-1).t += ','; next(4); i++; continue; }
       }
+      if (bar.has(i)) abs = !abs;
       if (c) {
         if (/^(left|begin)$/.test(c[1]) || c[1] === '{') d++; else if (/^(right|end)$/.test(c[1]) || c[1] === '}') d--;
         let m = c[0]; if (/^(left|right)$/.test(c[1])) m += /^\s*(?:\\[a-zA-Z]+|\\[\s\S]|[\s\S])?/.exec(rest.slice(m.length))[0]; if (/^(begin|end)$/.test(c[1])) m += /^\s*(?:\{[^{}]*\})*/.exec(rest.slice(m.length))[0];
