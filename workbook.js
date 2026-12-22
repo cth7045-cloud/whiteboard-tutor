@@ -3460,11 +3460,11 @@
           let bestTight = null;
           // 자세한 필기는 줄이 많다: 먼저 문제 가까이에서 읽기 편한 글씨(13.5) 이상으로 들어가는 여백을 찾고, 없으면 가까운 여백에 맞춰 줄인다
           const tcyMain = target.y + target.h * 0.5;
-          // 10.5보다 작아야만 들어가는 자리(쪽 맨 위의 얇은 틈 등)는 깨알 글씨가 되므로 쓰지 않고 아래 종이로 간다
-          for (const minFz of forcedBox ? [0] : [13.5, 10.5]) {
+          // 그래도 12보다 작아야만 들어가는 틈이나 다른 문제 옆의 먼 여백에는 쓰지 않고 아래 종이로 간다(깨알 글씨, 엉뚱한 문제 옆 풀이를 막는다)
+          for (const minFz of forcedBox ? [0] : [13.5, 12]) {
           if (resolvedBox) break;
           for (const cand of candidatePockets) {
-            if (minFz > 11 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320) continue;
+            if (minFz > 0 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320) continue;
             const safeW = Math.min(Math.max(115, cand.w), Math.max(115, 988 - cand.x));
             const safeX = Math.min(cand.x, Math.max(10, 988 - safeW));
             const testBox = { x: safeX, y: cand.y, w: safeW, h: cand.h };
