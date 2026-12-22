@@ -614,12 +614,13 @@
     if (c.wipe) { svg.querySelectorAll('.fk-mark').forEach(n => n.remove()); const base = svg.querySelector('.fk-base'); base?.querySelectorAll('.fk-t[opacity="0"]').forEach(n => { n.removeAttribute('opacity'); const b = n.getAttribute('data-box')?.split(' ').map(Number), i = F.boxes.findIndex(z => z[0] === -1e4); if (b && i >= 0) F.boxes[i] = b; }); F.boxes = F.boxes.slice(0, F.nb ?? F.boxes.length); F.seen = F.seen.slice(0, F.ns ?? F.seen.length); if (base) F.n = 0; }
     if (F.nb == null) { F.nb = F.boxes.length; F.ns = F.seen.length; }
     const old = [];
-    svg.querySelectorAll('.fk-mark').forEach(g => { if (c.fresh) { if (g.getAttribute('opacity') !== '0.25') old.push([g, .25]); } });
     svg.querySelectorAll('.fk-mark .fk-em').forEach(n => { if (!n.getAttribute('opacity')) old.push([n, /fk-ring/.test(n.getAttribute('class')) ? .22 : .42]); });
     F.fresh = [...new Set([...(F.fresh || []), ...define(F, c.points)])];
     F.turn = c.color && INK[c.color] ? c.color : TURN[F.n % TURN.length];
     const items = [], bad = [];
     const list = [].concat(c.do ?? c.marks ?? c.draw ?? []).flatMap(m => { const n = norm(F, m); if (!n.length && m) bad.push(m); return n; }).slice(0, 14);
+    // 힘 화살표를 하나씩 얹을 때는 fresh가 와도 앞의 힘을 흐리지 않는다: 힘 그림은 모든 힘이 함께 보여야 한다
+    if (c.fresh && !list.some(m => m.arrow != null && m.label != null && m.label !== '')) svg.querySelectorAll('.fk-mark').forEach(g => { if (g.getAttribute('opacity') !== '0.25') old.push([g, .25]); });
     const out = Object.values(F.pts).map(p => px(F, p));
     for (const m of list) if (m.circle != null) { const o = point(F, m.circle), r = radius(F, o, m.r ?? m.through); if (o && r > 0) out.push(px(F, [o[0] - r, o[1] - r]), px(F, [o[0] + r, o[1] + r])); }
     const wide = widen(F, out); if (wide) svg.setAttribute('viewBox', vbox(wide[1]));
