@@ -3413,12 +3413,13 @@ async function draw(c) {
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     await img.decode().catch(() => {});
   } else if (c.cmd === 'graph' && window.BoardKit) {
+    const my = gen;
     // 함수 그래프: AI는 식만 주고, 점은 화면이 계산해서 매끈하게 그린다 (축 → 곡선을 따라가는 연필 → 점·이름표)
     el.classList.add('bk-graph-item');
     el.append(BoardKit.renderGraph(c));
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
-    await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong });
+    await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, alive: () => my === gen });
     return;
   } else if (c.cmd === 'figure' && window.FigKit) {
     // 도형: AI는 점 이름과 만드는 법만 주고 자리는 화면이 계산한다. photo면 학생이 올린 문제 그림을 그대로 칠판에 놓는다
@@ -3435,12 +3436,13 @@ async function draw(c) {
     await FigKit.play(r, { pace: Rhythm.paceFor, pencil: penAlong, alive: () => my === gen });
     return;
   } else if (c.cmd === 'table' && window.BoardKit) {
+    const my = gen;
     // 증감표·부호표: 선을 긋고 칸을 한 칸씩 채운다
     el.classList.add('bk-table-item');
     el.append(BoardKit.renderTable(c, n => window.renderMathInElement?.(n, { delimiters: MATH, throwOnError: false })));
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
-    await BoardKit.animateTable(el.querySelector('table'), { pace: Rhythm.paceFor });
+    await BoardKit.animateTable(el.querySelector('table'), { pace: Rhythm.paceFor, alive: () => my === gen });
     return;
   } else return;
 
@@ -3469,9 +3471,9 @@ function placeItem(el, c) {
 async function drawGraphAdd(c) {
   const svg = BoardPages.item(c.id)?.querySelector('svg.bk-graph');
   if (!svg || !window.BoardKit) return;
-  const layer = BoardKit.addLayer(svg, c);
+  const layer = BoardKit.addLayer(svg, c), my = gen;
   svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong });
+  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, alive: () => my === gen });
 }
 
 // 그림 위에 생각을 한 단계 덧그린다: 말에 나오는 순서·시각에 맞춰 선·직각·길이·색칠이 하나씩 그어진다

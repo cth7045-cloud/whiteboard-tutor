@@ -2894,7 +2894,7 @@
     // 몇 번째 줄(step)을 어느 말 토막에서 쓰는지. AI가 빠뜨린 줄은 바로 앞 줄과 같은 토막에
     _beatPlan(res) {
       const bs = res?.beats || [];
-      if (bs.length < 2 || bs.filter((b) => b.say).length < 2) return null;
+      if (!bs.some((b) => b.say)) return null;
       const map = new Map(); let prev = 0;
       bs.forEach((b, i) => (b.steps || []).forEach((n) => { if (!map.has(n)) map.set(n, i); }));
       const total = (res.steps || []).length, of = [];

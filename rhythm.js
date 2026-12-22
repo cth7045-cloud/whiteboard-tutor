@@ -461,6 +461,7 @@
       const T = this.talk;
       if (c.cmd === 'point') { if (T && !T.done) this.aim(c, 0); else await this.lock(async () => { if (!(await BoardPages.ready(c))) return; const el = BoardPages.item(c.id), st = el && BoardPages.stage(el), t = el && target(el, c, st); if (t) { lookAt(t); await Hand.touch(t, this.my); await wait(500, this.my); Hand.rest(); } }); return; }
       if (c.cmd === 'roadmap' || c.cmd === 'result') return draw(c);
+      if (c.cmd === 'clear') { Hand.drop(); return draw(c); }
       if (c.cmd === 'mark') this.free = true;                        // 그림에 직접 긋는 문장이면 저절로 짚기는 하지 않는다
       // 짚어서 까닭을 보인 다음에 쓴다: 이 글씨를 말하는 때보다 한참 뒤에 짚을 것만 남겨 둔다
       const f = this.cue(c); await Promise.all(this.pts.filter(p => p.f <= f + .3).map(p => p.job)); if (!isMine(this.my)) return;
