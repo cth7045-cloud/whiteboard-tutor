@@ -1492,6 +1492,15 @@ http.createServer(async (req, res) => {
   console.log(`http://localhost:${PORT}  (model: ${MODEL}, 생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
   checkModels();
+  // [임시, 라이브에 올리기 전 지움] 시험 사이트에서만: 이 키로 Helium이 되는지 짧게 한 번 물어 기록에 남긴다
+  if (process.env.TUTOR_DEV && KEY && !IS_SELFTEST) (async () => {
+    const t = Date.now();
+    const r = await fetch(`${GEMINI_BASE}/v1beta/models/gemini-helium:generateContent`, { method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: '1+1은? 숫자만.' }] }], generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }) });
+    const body = await r.text();
+    console.log(`Helium 점검: ${r.status}, ${Date.now() - t}ms, ${body.replace(/\s+/g, ' ').slice(0, 900)}`);
+  })().catch(e => console.log('Helium 점검 실패:', e.message));
   if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('tts_worker 예열 참고:', e.message));
   // 브라우저 자동으로 열기 (로그인 때 자동 실행하는 경우엔 --no-open으로 끈다)
   if (process.platform === 'win32' && !process.argv.includes('--no-open')) exec(`start "" http://localhost:${PORT}`);
