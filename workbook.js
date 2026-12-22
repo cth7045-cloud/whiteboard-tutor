@@ -3124,7 +3124,7 @@
       return true;
     }
 
-    _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null, minFz = 0) {
+    _autoFitFlow(flowEl, box, stageH, isCallout = false, onRelocateExt = null, minFz = 0, asSaved = false) {
       if (!this.mediaStageEl || !flowEl.isConnected || !box) return false;
       const stageW = Math.max(1, this.mediaStageEl.clientWidth || REF_STAGE_W);
       const wbScale = Math.max(0.35, stageW / REF_STAGE_W);
@@ -3166,7 +3166,14 @@
       const canMulti = !isCallout && !graphEl && stepCount >= 2 && normW >= 290 && normW > normH * 2.1;
       const multiClass = stepCount >= 3 && normW >= 510 && normH <= 76 ? "wb-3col" : "wb-2col";
       let fittedFz = 0;
-      if (canMulti && normH < 96) {
+      // 예전에 저장한 수업은 여백의 높이 대신 "다 쓴 글씨의 높이"만 남아 있어, 다시 열면 얕은 여백으로 잘못 알고 두 줄 단으로 갈랐다.
+      // 그래서 한 단과 여러 단으로 다 써 보고, 저장된 높이(글씨 높이 + 4)에 더 가까운 쪽을 원래 모양으로 본다
+      if (asSaved && canMulti) {
+        const gap = (cls) => { const fz = runLadder(cls); return fz ? { fz, off: Math.abs(availPxH - 4 - flowEl.offsetHeight) } : null; };
+        const many = gap(multiClass), one = gap("");
+        if (one && (!many || one.off < many.off)) fittedFz = one.fz;
+      }
+      if (fittedFz) { /* 저장된 그대로 */ } else if (canMulti && normH < 96) {
         fittedFz = runLadder(multiClass) || runLadder("");
       } else {
         fittedFz = runLadder("");
@@ -3445,7 +3452,7 @@
         const candidatePockets = forcedExt
           ? []
           : forcedBox
-            ? [forcedBox]
+            ? [{ ...forcedBox, h: forcedBox.fitH || forcedBox.h }]
             : this._findBlankPockets(target, res.blank_space_box, !!res.graph, false, claimedBoxes, 6);
 
         if (candidatePockets.length && this.marginLayer) {
@@ -3453,17 +3460,18 @@
           let bestTight = null;
           // 자세한 필기는 줄이 많다: 먼저 문제 가까이에서 읽기 편한 글씨(13.5) 이상으로 들어가는 여백을 찾고, 없으면 가까운 여백에 맞춰 줄인다
           const tcyMain = target.y + target.h * 0.5;
-          for (const minFz of forcedBox ? [0] : [13.5, 0]) {
+          // 10.5보다 작아야만 들어가는 자리(쪽 맨 위의 얇은 틈 등)는 깨알 글씨가 되므로 쓰지 않고 아래 종이로 간다
+          for (const minFz of forcedBox ? [0] : [13.5, 10.5]) {
           if (resolvedBox) break;
           for (const cand of candidatePockets) {
-            if (minFz > 0 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320) continue;
+            if (minFz > 11 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320) continue;
             const safeW = Math.min(Math.max(115, cand.w), Math.max(115, 988 - cand.x));
             const safeX = Math.min(cand.x, Math.max(10, 988 - safeW));
             const testBox = { x: safeX, y: cand.y, w: safeW, h: cand.h };
             flowEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;
             flowEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
             flowEl.style.width = `${(testBox.w / 10).toFixed(2)}%`;
-            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null, minFz) && this._flowInkRatio(flowEl) <= 0.002;
+            const fits = this._autoFitFlow(flowEl, testBox, stageH, false, null, minFz, Boolean(forcedBox && !forcedBox.fitH)) && this._flowInkRatio(flowEl) <= 0.002;
             if (fits) {
               const usedH = Math.max(40, Math.ceil(((flowEl.offsetHeight + 4) / stageH) * 1000));
               resolvedBox = { x: testBox.x, y: testBox.y, w: testBox.w, h: Math.min(testBox.h, usedH), maxCleanH: testBox.h };
@@ -3474,7 +3482,7 @@
             const actualRect = { x: testBox.x, y: testBox.y, w: testBox.w, h: actualHNorm };
             const overflow = flowEl.offsetHeight - (testBox.h / 1000) * stageH;
             if (
-              flowEl.offsetTop + flowEl.offsetHeight <= stageH - 2 &&
+              forcedBox && flowEl.offsetTop + flowEl.offsetHeight <= stageH - 2 &&
               this._boxInkRatio(actualRect, true) <= 0.025 &&
               this._flowInkRatio(flowEl) <= 0.002 &&
               (!bestTight || overflow < bestTight.overflow)
@@ -3526,7 +3534,7 @@
       const timeline = this._finalizeTimeline(segments, plan);
       const entry = {
         res,
-        marginBox: resolvedBox ? { x: resolvedBox.x, y: resolvedBox.y, w: resolvedBox.w, h: resolvedBox.h } : null,
+        marginBox: resolvedBox ? { x: resolvedBox.x, y: resolvedBox.y, w: resolvedBox.w, h: resolvedBox.h, fitH: forcedBox && !forcedBox.fitH ? undefined : resolvedBox.maxCleanH || resolvedBox.h } : null,
         maxCleanH: resolvedBox ? (resolvedBox.maxCleanH || resolvedBox.h) : null,
         isExt: useExt,
         group,
