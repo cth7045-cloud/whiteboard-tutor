@@ -157,7 +157,7 @@
   // ── 새 쪽으로 넘기기 (clear)
   function titleOf(main, side, map) {
     const el = main.querySelector('h2, h3') || [...main.querySelectorAll('.item'), ...side.querySelectorAll('.item')].find(n => n.textContent.trim());
-    const pretty = s => fallbackPrettyMath(String(s).replace(/\$/g, '').replace(/\\[dt]frac/g, '\\frac')).replace(/\\(displaystyle|left|right|quad|[,;! ])/g, ' ').replace(/\\text\{([^}]*)\}/g, '$1')
+    const pretty = s => fallbackPrettyMath(String(s).replace(/\$/g, '').replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '$1/$2')).replace(/\\(displaystyle|left|right|quad|[,;! ])/g, ' ').replace(/\\text\{([^}]*)\}/g, '$1')
       .replace(/\\([a-zA-Z]+)/g, '$1').replace(/[{}\\]/g, '').replace(/\s+/g, ' ').trim();
     let t = el ? pretty(TutorMathText(el).split('\n').find(x => x.trim()) ?? '') : '';
     if (!t) t = pretty((map.querySelector('.rm-step.active') ?? [...map.querySelectorAll('.rm-step')].at(-1))?.dataset.raw ?? '');
