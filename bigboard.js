@@ -134,7 +134,8 @@
   // 보이는 카드 가운데 맨 아래 것의 아래 끝(칠판 좌표): 보이는 높이가 줄어도 방금 쓴 줄은 화면에 남게
   function lowest(sc) {
     const top = rect(sc).top, z = scale(), end = sc.scrollTop + sc.clientHeight + 6; let y = 0;
-    for (const n of sc.querySelectorAll('.item')) { const r = rect(n), b = (r.bottom - top) / z + sc.scrollTop; if (r.height && b <= end && b > y) y = b; }
+    const again = sc.querySelector('.item.fk-wait');                                // 앞 답을 다시 재생하는 중: 이제 다시 쓸 첫 카드가 보이면 된다
+    for (const n of again ? [again] : sc.querySelectorAll('.item')) { const r = rect(n), b = (r.bottom - top) / z + sc.scrollTop; if (r.height && b <= end && b > y) y = b; }
     return y;
   }
   function move(to, quick = false) {

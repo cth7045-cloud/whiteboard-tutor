@@ -380,7 +380,7 @@
     const T = now?.talk, hand = +prefs.pace || 1, room = T && !T.done ? T.left() - T.ms1 * .015 - now.rest * .7 : 0;
     return hand * (room > 0 ? clamp(room / Math.max(1, natural * hand), .5, 1.4) : .7) / spd;
   }
-  const boardItems = () => [...doc.querySelectorAll('#main > .item, #side > .item')].sort((a, b) => (+b.style.order || 0) - (+a.style.order || 0));
+  const boardItems = () => [...doc.querySelectorAll('#main > .item:not(.fk-wait), #side > .item:not(.fk-wait)')].sort((a, b) => (+b.style.order || 0) - (+a.style.order || 0));
   const isMine = my => alive(my);
 
   // 글씨 하나의 계획: 말에 나오는 글자의 자리와 때를 찾아 plan()에 넘긴다. seg: 줄마다 { ln, s, e }(글씨 시간), N: 전체
@@ -464,8 +464,8 @@
       const [i, part] = hits.sort((a, b) => a[0] - b[0])[0] ?? []; if (!part) return;
       const o = { id: el.id.replace(/^b-/, ''), el, part, f: T.tl.at(i), auto: true }; o.job = this.go(o); this.pts.push(o);
     }
-    // 판서 명령 하나. later: 같은 문장에 딸려 이미 도착한 나머지 명령들
-    async draw(c, later = []) {
+    // 판서 명령 하나. later: 같은 문장에 딸려 이미 도착한 나머지 명령들, put: 새로 그리는 대신 할 일 (앞 답 다시 재생)
+    async draw(c, later = [], put = null) {
       await this.started; if (!isMine(this.my)) return;
       const T = this.talk;
       if (c.cmd === 'point') { if (T && !T.done) this.aim(c, 0); else await this.lock(async () => { if (!(await BoardPages.ready(c))) return; const el = BoardPages.item(c.id), st = el && BoardPages.stage(el), t = el && target(el, c, st); if (t) { lookAt(t); await Hand.touch(t, this.my); await wait(500, this.my); Hand.rest(); } }); return; }
@@ -485,7 +485,7 @@
           this.fit = clamp((V * .985 - T.pos() * V - this.rest * .7) / Math.max(1, need), .5, 1.5);
         } else this.fit = T?.done && !own ? .8 : 1;
         Hand.unwash();
-        try { await draw(c); } finally { this.fit = 1; }
+        try { await (put ? put() : draw(c)); } finally { this.fit = 1; }
         this.penAt = lessonNow(); this.wrote.push(c); Hand.rest();
       });
     }
