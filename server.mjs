@@ -24,7 +24,7 @@ const KEY = process.env.GEMINI_API_KEY;
 const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
 const MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const PORT = Number(process.env.PORT) || 8787;
-// 생각 수준 (low < medium < high). Hydrogen·3.8 Flash 모두 minimal을 거부한다 (Hydrogen은 xhigh도 있지만 3.8엔 없어서 안 쓴다).
+// 생각 수준 (low < medium < high). Helium은 minimal·xhigh도 받지만 Hydrogen·3.8 Flash가 minimal을, 3.8이 xhigh를 거부해서 셋 다 되는 값만 쓴다.
 // 튜터(말하기)는 medium, 처음 한 번 도는 풀이 계획은 high로 깊게.
 const THINKING = process.env.GEMINI_THINKING || 'medium';
 const PLAN_THINKING = process.env.GEMINI_PLAN_THINKING || 'high';
@@ -426,23 +426,41 @@ export function compactHistory(contents) {
   return [{ role: 'user', parts: [{ text: note }, ...keepMedia] }, ...contents.slice(cut)];
 }
 
-// 기본은 Hydrogen. 한도(429)가 차면 다음 모델(3.8 Flash)로 바로 넘어가고, 한동안은 처음부터 다음 모델을 쓴다.
+// 기본은 Hydrogen. 한도(429)가 차면 다음 모델(Helium → 3.8 Flash)로 바로 넘어가고, 한동안은 처음부터 다음 모델을 쓴다.
+// 무료 한도는 모델마다 따로 센다. 그래서 Hydrogen이 다 차도 Helium으로 좋은 수업을 더 할 수 있다.
 // 붐빔(503·500)은 잠깐 쉬고 같은 모델로 다시 시도한 뒤 넘어간다.
 const BUSY = [429, 500, 503];
-let FALLBACKS = (process.env.GEMINI_FALLBACK || 'gemini-3.8-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
+let FALLBACKS = (process.env.GEMINI_FALLBACK || 'gemini-helium,gemini-3.8-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
 // thinkingLevel을 받는 모델. 나머지(lite 등)는 지원 값이 달라 400이 날 수 있어 빼고 보낸다
-const LEVELS = new Set([MODEL, 'gemini-4-hydrogen', 'gemini-3.8-flash']);
+const LEVELS = new Set([MODEL, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash']);
+// 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
+const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-flash-lite-latest'];
 const resting = new Map();     // 한도에 걸린 모델 → 다시 써 볼 시각
 const kstDay = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 const DEFAULT_USAGE_MODELS = [
-  { id: MODEL, label: 'Hydrogen', daily: 25, rpm: 5 },
+  { id: 'gemini-4-hydrogen', label: 'Hydrogen', daily: 25, rpm: 5 },
+  { id: 'gemini-helium', label: 'Helium', daily: 25, rpm: 5 },
   { id: 'gemini-3.8-flash', label: '3.8 Flash', daily: 250, rpm: 10 },
   { id: 'gemini-flash-lite-latest', label: 'Flash Lite', daily: 1000, rpm: 15 },
 ];
+if (!DEFAULT_USAGE_MODELS.some(m => m.id === MODEL)) DEFAULT_USAGE_MODELS.unshift({ id: MODEL, label: MODEL, daily: 500, rpm: 15 });   // 시험 사이트처럼 주 모델을 바꿔 둔 곳
 let customLimits = {};
 try { if (process.env.GEMINI_LIMITS) customLimits = JSON.parse(process.env.GEMINI_LIMITS); } catch {}
 let usageDay = kstDay();
 const usageStats = new Map();  // model → { today, rpm: number[], hits429, lastAt }
+// 구글은 무료 한도 숫자를 문서에 적지 않는다. 대신 한도에 걸린 429 응답에 진짜 숫자(quotaValue)가 있어서, 걸릴 때 읽어 게이지에 쓴다
+const learnedLimits = new Map();  // model → { daily?, rpm? }
+function learnLimits(model, text) {
+  let err;
+  try { const j = JSON.parse(text); err = (Array.isArray(j) ? j[0] : j).error; } catch { return; }
+  for (const v of (err?.details || []).flatMap(d => d.violations || [])) {
+    console.log(`${model} 한도 정보: ${v.quotaId || '?'} = ${v.quotaValue ?? '?'}`);
+    const n = Number(v.quotaValue);
+    if (!(n > 0) || !/Requests/i.test(v.quotaId || '')) continue;
+    const kind = /PerDay/i.test(v.quotaId) ? 'daily' : /PerMinute/i.test(v.quotaId) ? 'rpm' : '';
+    if (kind) learnedLimits.set(model, { ...learnedLimits.get(model), [kind]: n });
+  }
+}
 function ensureUsageDay() {
   const d = kstDay();
   if (d !== usageDay) { usageDay = d; usageStats.clear(); tokenStats.clear(); }
@@ -481,7 +499,7 @@ function getUsageSnapshot() {
       const rpmUsed = st.rpm.filter(t => now - t < 60_000).length;
       const until = resting.get(def.id) || 0;
       const remainingSec = until > now ? Math.ceil((until - now) / 1000) : 0;
-      const ov = customLimits[def.id] || {};
+      const ov = { ...learnedLimits.get(def.id), ...customLimits[def.id] };
       const dailyLimit = Math.max(1, Number(ov.daily) || def.daily);
       const rpmLimit = Math.max(1, Number(ov.rpm) || def.rpm);
       return {
@@ -582,8 +600,8 @@ async function pyCall(payload, timeoutMs = 25000) {
 }
 
 async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal }) {
-  const order = [MODEL, 'gemini-3.8-flash', 'gemini-3.5-flash-lite', ...FALLBACKS].filter((v, i, a) => v && a.indexOf(v) === i);
-  const locked = Boolean(modelPrefer && order.includes(modelPrefer));
+  const order = [MODEL, ...FALLBACKS, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter((v, i, a) => v && a.indexOf(v) === i);
+  const locked = Boolean(modelPrefer && (order.includes(modelPrefer) || PICKABLE.includes(modelPrefer)));
   const all = locked ? [modelPrefer] : order;
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
@@ -611,7 +629,9 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
       r = await send(model);
       if (r.status === 429) {
         recordUsage(model, 429);
-        const ms = retryDelay(await r.clone().text()) ?? 10 * 60_000;
+        const t = await r.clone().text();
+        learnLimits(model, t);
+        const ms = retryDelay(t) ?? 10 * 60_000;
         resting.set(model, Date.now() + ms);
         break;
       }
@@ -921,7 +941,7 @@ async function sanitizeWorkbookResult(raw, mode) {
 // prefer: 화면에서 고른 모델. 직접 고른 모델이면 그 모델만 쓰고 다른 모델로 넘어가지 않는다. 비어 있으면(자동) 순서대로 예비 모델 사용.
 async function callGemini({ system, contents, thinking, signal, prefer }) {
   const base = [MODEL, ...FALLBACKS].filter((v, i, a) => v && a.indexOf(v) === i);
-  const locked = Boolean(prefer && base.includes(prefer));
+  const locked = Boolean(prefer && (base.includes(prefer) || PICKABLE.includes(prefer)));
   const all = locked ? [prefer] : base;
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   let r;
@@ -946,7 +966,9 @@ async function callGemini({ system, contents, thinking, signal, prefer }) {
       if (r.status === 429) {   // 한도는 몇 초 기다려도 안 풀린다
         recordUsage(model, 429);
         // ponytail: 대기 시간을 못 읽으면 10분 쉰다. 일일 한도라면 10분마다 한 번씩 헛요청이 생긴다
-        const ms = retryDelay(await r.clone().text()) ?? 10 * 60_000;
+        const t = await r.clone().text();
+        learnLimits(model, t);
+        const ms = retryDelay(t) ?? 10 * 60_000;
         resting.set(model, Date.now() + ms);
         console.log(locked ? `${model} 한도 도달 (429) → 직접 고른 모델이라 넘어가지 않음` : `${model} 한도 도달 (429) → ${Math.round(ms / 1000)}초 동안 다음 모델 사용`);
         break;
@@ -1101,12 +1123,12 @@ if (process.argv.includes('--selftest')) {
   const last = seen.at(-1) ?? [];
   const retryOk = seen.length === 3 + 2 * FALLBACKS.length && last[0].includes(FALLBACKS.at(-1)) && r.status === 503 && (await r.text()).includes('busy')
     && seen[0][1].includes('"thinkingLevel":"high"') && seen[3][1].includes('"thinkingLevel":"high"') && !last[1].includes('thinkingLevel');
-  // Hydrogen 한도(429) → 기다리지 않고 바로 3.8로, 다음 요청은 처음부터 3.8로
+  // Hydrogen 한도(429) → 기다리지 않고 바로 다음 모델(Helium)로, 다음 요청은 처음부터 그 모델로
   const used = [];
   globalThis.fetch = async url => {
     const m = url.split('/models/')[1].split(':')[0];
     used.push(m);
-    return m === MODEL ? new Response('{"error":{"code":429,"details":[{"retryDelay": "30s"}]}}', { status: 429 }) : new Response('ok');
+    return m === MODEL ? new Response('{"error":{"code":429,"details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","quotaValue":"7"}]},{"retryDelay": "30s"}]}}', { status: 429 }) : new Response('ok');
   };
   const a = await callGemini({ system: SYSTEM, contents: [], thinking: 'medium' });
   const b = await callGemini({ system: SYSTEM, contents: [], thinking: 'medium' });
@@ -1187,9 +1209,15 @@ if (process.argv.includes('--selftest')) {
   const lockedStream = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: MODEL });
   const lockedJson = await callGeminiJson({ system: '', contents: [], modelPrefer: MODEL });
   const noFallbackOk = lockedStream.status === 429 && lockedJson.status === 429 && used.every(m => m === MODEL) && used.length === 2;
+  // 메뉴에서 고른 Helium은 Helium만 쓴다
+  used.length = 0;
+  await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-helium' });
+  await callGeminiJson({ system: '', contents: [], modelPrefer: 'gemini-helium' });
+  const heliumOk = used.join() === 'gemini-helium,gemini-helium';
   const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"');
   const uSnap = getUsageSnapshot();
-  const usageOk = Array.isArray(uSnap.models) && uSnap.models.length === 3 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1);
+  const usageOk = Array.isArray(uSnap.models) && uSnap.models.length >= 4 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1 && m.dailyLimit === 7)
+    && uSnap.models.some(m => m.id === 'gemini-helium');
   const openerCases = [
     ['자, 오늘은 $y=x^2$ 그래프 아래 넓이를 구해 볼게요.', '$y=x^2$ 그래프 아래 넓이를 구해 볼게요.'],
     ['안녕하세요~ 여러분! 미분이 왜 기울기일까요?', '미분이 왜 기울기일까요?'],
@@ -1219,8 +1247,8 @@ if (process.argv.includes('--selftest')) {
     && JSON.stringify(c20[0]) === JSON.stringify(c21[0]) && JSON.stringify(c19[0]) === JSON.stringify(c20[0]) && JSON.stringify(compactHistory(mk(23))[0]) !== JSON.stringify(c20[0])
     && JSON.stringify(c20[0]).length < JSON.stringify(h20.slice(0, h20.length - c20.length + 1)).length * 0.5;
   if (!compactOk) console.log('compact fail', c20.length, c21.length, c19.length, note.slice(0, 300));
-  const ok = compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && noFallbackOk && starOk && usageOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} used=${used}`);
+  const ok = compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && noFallbackOk && starOk && usageOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 

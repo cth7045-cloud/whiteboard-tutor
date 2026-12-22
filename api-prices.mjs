@@ -8,6 +8,7 @@
 //   답에 실제 모델 이름(modelVersion)이 오면 그 이름으로 찾는다.
 export const PRICES = {
   'gemini-4-hydrogen': [{ input: 1.50, cached: 0.075, output: 7.50 }],
+  'gemini-helium': [{ input: 1.50, cached: 0.075, output: 7.50 }],   // 2026-12-22 구글 공식 안내(새 모델 소개 쪽)에서 확인
   'gemini-3.8-flash': [
     { until: '2026-12-31', input: 0.75, cached: 0.075, output: 3.75 },
     { input: 1.50, cached: 0.15, output: 7.50 },
