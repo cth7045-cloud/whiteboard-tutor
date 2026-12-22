@@ -3670,7 +3670,7 @@
         focus_crop_b64: focus?.crop || "",
         style: extra.style || "",                   // 풀이 스타일 (정석 / 정석+실전 / 실전)
       };
-      const res = await fetch("/api/workbook/ask", {
+      const res = await (extra.fetch || fetch)("/api/workbook/ask", {   // extra.fetch: 기다림 안내가 달린 요청 (index.html askWorkbook)
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),

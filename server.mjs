@@ -436,6 +436,45 @@ const LEVELS = new Set([MODEL, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8
 // 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
 const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest'];
 const resting = new Map();     // 한도에 걸린 모델 → 다시 써 볼 시각
+
+// ── 답이 늦을 때 '다른 모델로 받기' (2026-12-22): 늦다고 서버가 알아서 바꾸지 않는다. 학생이 단추를 눌렀을 때만 다음 모델로 간다.
+// skip: 학생이 단추로 떠나온 모델들(떠난 순서대로). 그다음 차례부터 묻고, 떠나온 모델은 맨 뒤로 보낸다(다른 모델이 모두 거절할 때만 다시 쓴다).
+// 직접 고른 모델(prefer)도 학생이 단추를 누르면 그 답만은 다음 모델로 넘어간다. 거절(429·503)됐을 때의 규칙은 예전 그대로.
+const uniq = a => a.filter((v, i) => v && a.indexOf(v) === i);
+const family = m => (/flash-lite/.test(m) ? 'flash-lite' : m);   // 이름만 다른 같은 모델은 하나로 친다
+const knownModel = (base, m) => base.includes(m) || PICKABLE.includes(m);
+function modelOrder(base, prefer, skip) {
+  const left = (Array.isArray(skip) ? skip : []).filter(m => typeof m === 'string' && knownModel(base, m)).slice(-12);
+  if (!left.length) {
+    const locked = Boolean(prefer && knownModel(base, prefer));
+    return { all: locked ? [prefer] : base, locked };
+  }
+  const at = base.findIndex(m => family(m) === family(left.at(-1)));
+  const turn = [...base.slice(at + 1), ...base.slice(0, at + 1)];                     // 마지막으로 떠난 모델의 다음 차례부터 한 바퀴
+  const isLeft = m => left.findLastIndex(x => family(x) === family(m));               // 안 떠난 모델은 -1
+  return { all: [...turn.filter(m => isLeft(m) < 0), ...turn.filter(m => isLeft(m) >= 0).sort((a, b) => isLeft(a) - isLeft(b))], locked: false };
+}
+// 지금 모델(cur) 다음에 단추로 갈 수 있는 모델. 한도에 걸려 쉬는 모델은 뺀다. 없으면 ''
+const nextModel = (base, cur, skip) => modelOrder(base, '', [...(Array.isArray(skip) ? skip : []), cur]).all
+  .find(m => family(m) !== family(cur) && !(resting.get(m) > Date.now())) || '';
+
+// 기다리는 화면에 지금 일을 알려 주는 줄. 화면이 wait를 켜서 부를 때만 보낸다:
+// {"cmd":"wait","stage":"ask|open|busy|limit|write|beat","model":"...","next":"..."}
+// beat는 5초마다 보내는 "서버는 살아 있어요" 신호 (인터넷이 끊긴 것과 AI가 오래 생각하는 것을 화면이 구별하게)
+function waitLines(res, on) {
+  if (!on) return undefined;
+  res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
+  res.lines = true;                                                                   // 이제부터 오류도 줄로 보낸다 (failFrom, 맨 아래 catch)
+  const tell = o => { if (!res.writableEnded && !res.destroyed) res.write(JSON.stringify({ cmd: 'wait', ...o }) + '\n'); };
+  const beat = setInterval(() => tell({ stage: 'beat' }), 5000);
+  res.on('close', () => clearInterval(beat));
+  tell({ stage: 'beat' });
+  return tell;
+}
+// 답이 중간에 멈춰서 학생이 다른 모델로 바꿨을 때: 앞부분은 이미 말하고 썼으니 되풀이하지 않게 한다
+const SEAM_NOTE = `\n\nYOUR LAST TURN WAS CUT OFF PARTWAY by a slow connection, not by the student. Everything in your last message has already been spoken aloud and is already on the board.
+- Continue from the very next step, in the same flow, and finish the turn the way the teaching mode asks.
+- Do not greet, do not repeat or rephrase the last sentence, do not write or draw anything that is already on the board again, do not clear the board just to start over, and keep every new id unique.`;
 const kstDay = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 const DEFAULT_USAGE_MODELS = [
   { id: 'gemini-4-hydrogen', label: 'Hydrogen', daily: 20, rpm: 5 },
@@ -600,14 +639,14 @@ async function pyCall(payload, timeoutMs = 25000) {
   });
 }
 
-async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal }) {
-  const order = [MODEL, ...FALLBACKS, 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'].filter((v, i, a) => v && a.indexOf(v) === i);
-  const locked = Boolean(modelPrefer && (order.includes(modelPrefer) || PICKABLE.includes(modelPrefer)));
-  const all = locked ? [modelPrefer] : order;
+// tell을 주면 흘려 받기(stream)로 불러서, 읽는 쪽(readJsonStream)이 풀이를 쓰기 시작했는지 알 수 있다.
+async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal, skip, tell }) {
+  const order = uniq([MODEL, ...FALLBACKS, 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
+  const { all, locked } = modelOrder(order, modelPrefer, skip);
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
   const send = async (model, hi = true) => {
-    const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
+    const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:${tell ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
       method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
       body: JSON.stringify({
@@ -627,7 +666,9 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
   for (const [idx, model] of (ready.length ? ready : all).entries()) {
     for (const wait of idx === 0 ? [0, 800] : [0]) {
       if (wait) await new Promise(ok => setTimeout(ok, wait));
+      tell?.({ stage: 'ask', model, next: nextModel(order, model, skip) });
       r = await send(model);
+      if (BUSY.includes(r.status)) tell?.({ stage: r.status === 429 ? 'limit' : 'busy', model });
       if (r.status === 429) {
         recordUsage(model, 429);
         const t = await r.clone().text();
@@ -640,6 +681,31 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
     }
   }
   return r;
+}
+
+// 교재 답(JSON 하나)을 흘려 받아 generateContent와 같은 모양으로 모은다. 풀이를 쓰기 시작하면·필기 자리로 넘어가면 화면에 알린다
+async function readJsonStream(body, tell) {
+  let buf = '', text = '', part = '', told = 0;
+  const out = { candidates: [{ content: { parts: [] } }] };
+  const eat = line => {
+    if (!line.startsWith('data:')) return;
+    const ev = JSON.parse(line.slice(5));
+    if (ev.error) throw new Error(`Gemini 오류 ${ev.error.code || 500}: ${ev.error.message || ''}`);
+    if (ev.usageMetadata) out.usageMetadata = ev.usageMetadata;
+    if (ev.modelVersion) out.modelVersion = ev.modelVersion;
+    for (const p of ev.candidates?.[0]?.content?.parts ?? []) if (!p.thought && p.text) text += p.text;
+    if (!text) return;
+    const now = /"(?:title|target_box|problem_marks|steps)"\s*:/.test(text) ? 'marks' : 'solution';
+    if (now !== part || Date.now() - told > 1500) { part = now; told = Date.now(); tell({ stage: 'write', part }); }
+  };
+  for await (const chunk of body.pipeThrough(new TextDecoderStream())) {
+    buf += chunk;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) { eat(buf.slice(0, i).trim()); buf = buf.slice(i + 1); }
+  }
+  eat(buf.trim());
+  out.candidates[0].content.parts.push({ text });
+  return out;
 }
 
 // 교재에서 학생이 일부분을 골라 물었을 때 덧붙이는 안내 (상자는 페이지 0~1000, [위, 왼쪽, 아래, 오른쪽])
@@ -940,16 +1006,17 @@ async function sanitizeWorkbookResult(raw, mode) {
 }
 
 // prefer: 화면에서 고른 모델. 직접 고른 모델이면 그 모델만 쓰고 다른 모델로 넘어가지 않는다. 비어 있으면(자동) 순서대로 예비 모델 사용.
-async function callGemini({ system, contents, thinking, signal, prefer }) {
-  const base = [MODEL, ...FALLBACKS].filter((v, i, a) => v && a.indexOf(v) === i);
-  const locked = Boolean(prefer && (base.includes(prefer) || PICKABLE.includes(prefer)));
-  const all = locked ? [prefer] : base;
+// skip·tell: 위의 "답이 늦을 때 '다른 모델로 받기'" 참고
+async function callGemini({ system, contents, thinking, signal, prefer, skip, tell }) {
+  const base = uniq([MODEL, ...FALLBACKS]);
+  const { all, locked } = modelOrder(base, prefer, skip);
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   let r;
   for (const [i, model] of (ready.length ? ready : all).entries()) {
     for (const wait of i ? [0, 1000] : [0, 1000, 3000]) {   // 첫 모델은 세 번, 나머지는 두 번
       if (wait) await new Promise(ok => setTimeout(ok, wait));
       await r?.body?.cancel();
+      tell?.({ stage: 'ask', model, next: nextModel(base, model, skip) });
       r = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
         method: 'POST', signal,
         headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
@@ -964,6 +1031,7 @@ async function callGemini({ system, contents, thinking, signal, prefer }) {
         r.model = model;                                   // 실제로 답한 모델 (화면에 표시)
         return r;
       }
+      tell?.({ stage: r.status === 429 ? 'limit' : 'busy', model });
       if (r.status === 429) {   // 한도는 몇 초 기다려도 안 풀린다
         recordUsage(model, 429);
         // ponytail: 대기 시간을 못 읽으면 10분 쉰다. 일일 한도라면 10분마다 한 번씩 헛요청이 생긴다
@@ -990,7 +1058,7 @@ async function readBody(req) {
   for await (const c of req) chunks.push(c);
   return Buffer.concat(chunks).toString();
 }
-const readJson = async req => JSON.parse(await readBody(req));
+const readJson = async req => (req.json = JSON.parse(await readBody(req)));
 
 // ── 접속 코드: 서버가 와이파이에 열려 있어서, 카페 같은 공용 와이파이에서 남이 내 Gemini 키로 쓰지 못하게 막는다.
 // 이 컴퓨터(localhost)는 그냥 통과. 태블릿 등 다른 기기는 처음 한 번 6자리 코드를 넣으면 1년간 기억한다.
@@ -1082,17 +1150,19 @@ async function gate(req, res) {
   return page(''), false;
 }
 
+const failLine = (res, text) => res.end(JSON.stringify({ cmd: 'error', text }) + '\n');
 async function failFrom(res, r, lockedModel = '') {
   const t = await r.text();
   let msg = t;
   try { const j = JSON.parse(t); msg = (Array.isArray(j) ? j[0] : j).error.message; } catch {}
   console.log(`Gemini 오류 ${r.status}: ${msg}`);
-  res.writeHead(r.status, { 'content-type': 'text/plain; charset=utf-8' });
+  const end = text => res.lines ? failLine(res, text) : res.end(text);                 // 이미 줄로 보내기 시작했으면 오류도 한 줄로
+  if (!res.lines) res.writeHead(r.status, { 'content-type': 'text/plain; charset=utf-8' });
   if (lockedModel && (r.status === 429 || BUSY.includes(r.status))) {
     const why = r.status === 429 ? '사용량 한도에 도달했어요' : '지금 서버가 붐벼요';
-    return res.end(`고르신 모델(${lockedModel})이 ${why}. 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`);
+    return end(`고르신 모델(${lockedModel})이 ${why}. 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`);
   }
-  res.end(BUSY.includes(r.status)
+  end(BUSY.includes(r.status)
     ? '지금 Gemini 서버가 붐벼요. 예비 모델까지 시도했지만 답을 못 받았어요. 잠시 후 다시 시도해 주세요.'
     : `Gemini 오류 ${r.status}: ${msg}`);
 }
@@ -1303,13 +1373,17 @@ http.createServer(async (req, res) => {
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
-      let r = await callGemini({ system, contents: sent, thinking: level, prefer: model, signal: ac.signal });
-      if (!r.ok) return failFrom(res, r, model || '');
-      res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
+      const { wait, skip, swapped, seam } = req.json, tell = waitLines(res, wait);
+      if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
+      const ask = { system: seam ? system + SEAM_NOTE : system, contents: sent, thinking: level, signal: ac.signal, tell };
+      let r = await callGemini({ ...ask, prefer: model, skip });
+      if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
+      if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
       let info = {}, n = 0, first = '-', awaited = false;
       // 모델이 가끔 빈 응답이나 엉뚱한 형식(MALFORMED_FUNCTION_CALL 등)으로 끝난다: 학생이 오류를 보기 전에 조용히 한 번 더 받아 본다
       const sit = turnSituation({ mode, contents, resume });   // 비용 기록용 상황 이름 (내용은 저장하지 않음)
+      if (swapped) sit.situation += ' · 모델 바꿔 받기';
       for (let attempt = 0; ; attempt++) {
         const tCall = Date.now();
         try {
@@ -1325,7 +1399,7 @@ http.createServer(async (req, res) => {
           recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · 빈 답 재요청` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
         }
         if (n || attempt >= 1 || ac.signal.aborted) break;
-        const again = await callGemini({ system, contents: sent, thinking: level, prefer: r.model || model, signal: ac.signal }).catch(() => null);
+        const again = await callGemini({ ...ask, prefer: r.model || model }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
       }
@@ -1344,8 +1418,8 @@ http.createServer(async (req, res) => {
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
-      const r = await callGemini({ system: PLANNER + modeHint + planStylePrompt(style) + about(profile), contents, thinking: PLAN_THINKING, prefer: model, signal: ac.signal });
-      if (!r.ok) return failFrom(res, r, model || '');
+      const r = await callGemini({ system: PLANNER + modeHint + planStylePrompt(style) + about(profile), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal });
+      if (!r.ok) return failFrom(res, r, req.json.skip?.length ? '' : model || '');
       const info = {};
       try {
         for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
@@ -1466,11 +1540,13 @@ http.createServer(async (req, res) => {
       if (cropClean) parts.push({ text: '[두 번째 그림: 학생이 고른 부분을 크게 잘라 낸 것]' }, { inlineData: { mimeType: 'image/jpeg', data: cropClean } });
       // 화면의 "생각 깊이"를 따른다 (없으면 빠른 'low')
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
-      const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal });
-      if (!r.ok) return failFrom(res, r, model || '');
-      const jsonRes = await r.json();
+      const { wait, skip, swapped } = req.json, tell = waitLines(res, wait);
+      if (swapped) console.log(`학생이 단추로 모델을 바꿈(교재): ${[].concat(skip ?? []).at(-1)} 다음 모델로`);
+      const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal, skip, tell });
+      if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
+      const jsonRes = tell ? await readJsonStream(r.body, tell) : await r.json();
       logUsage('교재', r.model, jsonRes.usageMetadata);
-      recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}`,
+      recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}${swapped ? ' · 모델 바꿔 받기' : ''}`,
         model: jsonRes.modelVersion || r.model, usage: jsonRes.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
       const rawText = (jsonRes.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('');
       let parsed;
@@ -1481,12 +1557,14 @@ http.createServer(async (req, res) => {
       }
       const out = await sanitizeWorkbookResult(parsed, mode);
       out.meta = { model: r.model || jsonRes.modelVersion || model || MODEL };
+      if (tell) return res.end(JSON.stringify({ cmd: 'answer', data: out }) + '\n');
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify(out));
     }
     res.writeHead(404).end();
   } catch (e) {
     if (e.name === 'AbortError') return;
+    if (res.lines) return failLine(res, String(e.message));
     if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
     res.end(String(e.message));
   }
