@@ -414,6 +414,8 @@
     target = k;
     return item(id);
   }
+  // 기록의 n번째 명령이 쓴 카드가 지금 쪽에 있으면 준다 (쪽을 넘기지는 않는다)
+  const mine = (id, n) => (id && at === NOW && pageAtCmd(n) === NOW ? find($('#board'), id) : null);
   // 카드가 놓인 판: 연필·레이저·동그라미 자리를 잴 때 쓴다 (k = 줄여 보여 주는 비율)
   const stage = el => (view && at !== NOW && view.sheet.contains(el) ? { bd: view.sheet, ann: view.ann, k: scale } : { bd: $('#board'), ann: $('#ann'), k: 1 });
 
@@ -597,7 +599,7 @@
   }
 
   window.BoardPages = {
-    NOW, bind, turn, ready, item, stage, go, step, reset, flush, sync, rewind, revisit, countCmds, cmdMap, pack, unpack, livePage, print, buildPrint, clearPrint,
+    NOW, bind, turn, ready, item, stage, go, step, reset, flush, sync, rewind, revisit, mine, countCmds, cmdMap, pack, unpack, livePage, print, buildPrint, clearPrint,
     replayFrom, replayEnd, replayDone: () => !rp || rp.k === NOW,
     pinSide, showSide, inkMoved, setPin: v => setPin($('#side'), v), pinned: () => pinOf($('#side')),
     begin() { byHand = false; askPid = askNext; askNext = null; },          // 새 질문: 다시 선생님을 따라간다
