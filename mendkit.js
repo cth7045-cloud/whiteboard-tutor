@@ -268,7 +268,20 @@
     flush();
     return out;
   }
-  const clean2 = s => s.replace(/\\\(([\s\S]*?)\\\)/g, (m, a) => `$${a.trim()}$`).replace(/\\\[([\s\S]*?)\\\]/g, (m, a) => `$$${a.trim()}$$`);
+  // 식 속 글에 $가 또 든 것("$S=84 \\text{ (단, $a>0$)}$")은 안쪽 $가 바깥 식을 끊어 뒤에 } 가 글자로 남는다 → \\text{ (단, }a>0\\text{)} 처럼 풀어 쓴다
+  function flatText(t) {
+    if (!t.includes('$')) return t;
+    let out = '', at = 0, m; TEXTCMD.lastIndex = 0;
+    while ((m = TEXTCMD.exec(t))) {
+      const e = groupEnd(t, m.index + m[0].length - 1), p = e > 0 ? t.slice(m.index + m[0].length, e).split(/(?<!\\)\$/) : []; if (p.length < 2) continue;
+      let g = p.length % 2 ? p.map((x, i) => (i % 2 ? x.trim() + ' ' : x ? m[0] + x + '}' : '')).join('') : m[0] + p.join('') + '}';   // 짝이 안 맞는 $는 버린다
+      if (/^\s*[_^]/.test(t.slice(e + 1))) g = `{${g}}`;
+      out += t.slice(at, m.index) + g; at = TEXTCMD.lastIndex = e + 1;
+    }
+    TEXTCMD.lastIndex = 0;
+    return out + t.slice(at);
+  }
+  const clean2 = s => flatText(s).replace(/\\\(([\s\S]*?)\\\)/g, (m, a) => `$${a.trim()}$`).replace(/\\\[([\s\S]*?)\\\]/g, (m, a) => `$$${a.trim()}$$`);
   // 앞에서부터 차례로 훑어 글과 식으로 나눈다 (KaTeX auto-render와 같은 방식) → [{ m: 0 글 | 1 $…$ | 2 $$…$$, t }]
   function splitMath(t) {
     const out = []; let i = 0, at = 0;
