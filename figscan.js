@@ -341,7 +341,7 @@
       if (keep.length > 36) continue;                            // 삽화처럼 점이 너무 많은 그림은 번호를 붙여도 쓸모가 없다
       const dots = keep.slice(0, 30).sort((a, b) => a.y - b.y || a.x - b.x).map((p, i) => ({ n: i + 1, x: +(p.x + X0).toFixed(1), y: +(p.y + Y0).toFixed(1), t: p.t }));
       if (dots.length < 2) continue;
-      figs.push({ x: X0, y: Y0, w: cw, h: ch, dots, circles: cs.map(c => ({ x: c.x + X0, y: c.y + Y0, r: c.r })), ink });
+      figs.push({ x: X0, y: Y0, w: cw, h: ch, core: [core.x0, core.y0, core.x1, core.y1], dots, circles: cs.map(c => ({ x: c.x + X0, y: c.y + Y0, r: c.r })), ink });
     }
     figs.sort((a, b) => b.w * b.h - a.w * a.h);
     return figs.slice(0, opt.max || 4).sort((a, b) => a.y - b.y || a.x - b.x);

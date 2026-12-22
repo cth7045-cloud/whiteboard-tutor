@@ -1578,7 +1578,7 @@
       let y = 0; for (const t of tiles) { a.drawImage(t, 0, y); y += t.height + gap; }
       return {
         image: all.toDataURL("image/jpeg", 0.85), desc: desc.join(" / "), dots,
-        boxes: figs.map((g) => ({ x: (g.x / w) * 1000, y: (g.y / h) * 1000, w: (g.w / w) * 1000, h: (g.h / h) * 1000 })),
+        boxes: figs.map((g) => ({ x: (g.x / w) * 1000, y: (g.y / h) * 1000, w: (g.w / w) * 1000, h: (g.h / h) * 1000, core: g.core?.map((v, i) => +((v / (i % 2 ? h : w)) * 1000).toFixed(1)) })),
       };
     }
 
@@ -1597,7 +1597,9 @@
       F.inkAt = (x, y, w, h) => this._boxInkRatio({ x: (x / W) * 1000, y: (y / H) * 1000, w: (w / W) * 1000, h: (h / H) * 1000 });
       // 늘인 직선(대칭축 따위)은 이 그림 언저리까지만
       const xs = used.map((p) => p[0]), ys = used.map((p) => p[1]), B = box ? [(box.x / 1000) * W, (box.y / 1000) * H, ((box.x + box.w) / 1000) * W, ((box.y + box.h) / 1000) * H] : [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40];
-      F.clip = [Math.max(4, B[0] - 6), Math.max(4, B[1] - 6), Math.min(W - 4, B[2] + 6), Math.min(H - 4, B[3] + 6)];
+      // core는 글자를 뺀 선만의 자리. 상자(box)는 둘레의 문제 글까지 조금 품어서 그대로 쓰면 축이 글 위를 지난다
+      const C = box?.core?.length === 4 ? box.core.map((v, i) => (v / 1000) * (i % 2 ? H : W)) : null, e = C ? 8 : 6, [x0, y0, x1, y1] = C || B;
+      F.clip = [Math.max(4, x0 - e), Math.max(4, y0 - e), Math.min(W - 4, x1 + e), Math.min(H - 4, y1 + e)];
       // 교재에 이미 인쇄된 이름은 다시 쓰지 않는다
       for (const [k, n] of named) { const p = at.get(Number(n)), name = FK.clean(k); if (p && name) { F.pts[name] = p; F.seen.push(name); } }
       return { F, box };
