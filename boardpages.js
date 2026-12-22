@@ -484,7 +484,7 @@
   }
 
   // ── 인쇄 · PDF: 모든 쪽을 한 쪽씩. 화면에서 보던 배치 그대로 종이 폭에 맞춰 줄이고, 긴 쪽은 줄 사이에서 나눈다
-  const PAPER_W = 700, PAPER_H = 955;
+  const PAPER_W = 700, PAPER_H = 930;
   function cutAt(spans, end, room) {
     const out = [];
     for (let y = 0; y < end - 2;) {
