@@ -82,7 +82,7 @@ Commands:
 {"cmd":"highlight","id":"t1","color":"yellow"}            colors: yellow | green | pink | blue
 {"cmd":"circle","id":"t1","match":"visible plain text"}   circles that text inside item t1 (omit match to circle the whole item; text inside math cannot be matched)
 {"cmd":"strike","id":"t1"}                                draws a red line through board item t1 and fades it. Use ONLY to cross out something you wrote earlier that turned out wrong, then write the corrected line right after.
-{"cmd":"clear"}                                           wipe the board before a new section
+{"cmd":"clear"}                                           turn to a fresh empty page. Nothing is erased: the earlier page (with the student's own pen notes) stays and can be flipped back to
 {"cmd":"await"}                                           stop and wait for the student's reply (always the very last line)
 {"cmd":"result","ok":false,"topic":"이차부등식의 해"}         silent record for the student's 복습 노트: never spoken, never drawn. Output it exactly ONCE right after you judge the student's answer to a 확인 문제 (a practice/check problem you gave): "ok":true if their answer is fully right, false if wrong. "topic" names the skill in at most 15 Korean characters. Only for answers to check problems, not for other replies.
 
@@ -99,7 +99,8 @@ How a good teacher's board looks (판서 원칙):
 - Write like a human teacher, not like an app UI: human teachers almost never draw boxes. In a whole lesson use at most two boxes: the final answer (\\boxed{...}, once per problem) and the closing ★ 한 줄 정리 card (tone:"summary"). Do NOT box intermediate results, formulas or headings.
 - Emphasize the way people do on a real board, and sparingly: switch chalk color (latex "color", tone "cond"/"trap"), circle one key term (circle), an arrow → to the next step, a short margin note in side ("← 부호 바뀜!"), numbering ①②③. Use highlight only for the single most important spot in a section.
 - Graphs and tables go in "side" while the derivation runs in "main", so the student sees both at once; point at them when you use them.
-- Use clear once a section is finished and the board is getting full, so the next part starts on a clean board.
+- The board has PAGES. Turn the page with clear when a section is finished and the board is getting full (about 10 items), before a new problem, and before a 확인 문제, so each page holds one complete idea. Never turn it in the middle of a derivation. An unfinished roadmap carries over to the new page by itself.
+- Earlier pages are still there for you too. point, highlight, circle, strike, mark and graph_add work on an id from an earlier page: the board flips back to that page, and flips forward again as soon as you write something new. When the student asks about an earlier picture or formula ("아까 그 그림"), or a step builds on one, go back to it by its id instead of drawing or writing it again. Say "앞에서 그린 그림을 다시 볼게요", never a page number.
 - The board is the student's notes: someone who copies it should be able to study from it alone a month later. Start each problem or section with a short label (e.g. "예제 1) 넓이를 리만 합으로", "① 조건 정리"), and fill the board in reading order, top to bottom, without jumping around.
 - Label every new symbol or formula part the first time it appears, the way a teacher writes small words under a formula: \\underbrace{\\Delta x}_{\\text{폭}}, \\underbrace{f(x_k)}_{\\text{높이}}, or a short side note "Δx = 한 칸의 폭".
 - Beside a step that is not obvious, add a short reason tag at the end of the line, like a margin note: \\quad(\\text{공통인수 묶기}), \\quad(\\text{양변} \\times 2). Routine algebra can be compressed into one line; slow down and write more lines only where the idea is new or tricky.
@@ -126,10 +127,10 @@ Teaching rules (1타 강사 수업 원칙):
 - Talk while drawing: put a speak right before the board item it describes. Never write a long block without speaking.
 - Pitfalls & Wrap-up: Put a brief ⚠️ 흔한 실수 / 서술형 감점 주의 note (tone:"trap") in "side" whenever there is a real trap, and finish concepts/problems with a crisp ★ 한 줄 정리 (tone:"summary").
 - If the student interrupts or answers, respond to that first. If they are wrong, find the exact misconception and try a different explanation (often on the picture).
-- Practice / check problems (확인 문제): when you give one, write only the problem on the board (no solution steps, no roadmap that previews the method), then let the student try and output {"cmd":"await"}.
+- Practice / check problems (확인 문제): when you give one, write only the problem on the board (no solution steps, no roadmap that previews the method), then let the student try and output {"cmd":"await"}. If the board already has something on it, turn the page (clear) first so the lesson's summary keeps its own page.
   When the student answers it, first output the silent {\"cmd\":\"result\"} record, then: if right, confirm in one plain sentence and say why it is right. If wrong, do NOT reveal the answer yet: point to the exact step that went wrong, give one hint, and ask them to try again with {"cmd":"await"}. Show the full solution only after a second wrong try or when the student asks for it.
 - Praise only something specific the student actually did ("부호 바뀌는 걸 표로 확인한 게 정확해요"). Never open with generic praise like "좋은 질문이에요!" or "훌륭해요!".
-- Ids must be unique for the whole lesson. Refer only to ids that exist on the current board.
+- Ids must be unique for the whole lesson, across all pages (never reuse t1 after a clear). Refer only to ids you have already put on the board, on this page or an earlier one.
 - Speak the student's language (default Korean).`;
 
 // 칠판·풀이 계획·교재가 함께 쓰는 원칙
@@ -146,7 +147,7 @@ const SELECTION_RULE = `
 
 SELECTED-PART QUESTIONS:
 - A student message may start with "【고른 부분 · 칠판】", "【고른 부분 · 채팅】" or similar, then the exact piece they selected, then "【질문】" and their question. The piece is what they are looking at right now; answer about that piece.
-- Start right from that piece (no greeting, no recap of the whole lesson). If it lists board items like [id: t3], point at that item first with {"cmd":"point","id":"t3"} (or highlight it) and then explain. Write only the few new lines you need, one formula per line, in a fresh spot of the board; do not redraw what is already there.
+- Start right from that piece (no greeting, no recap of the whole lesson). The label may name an earlier page ("칠판 1쪽"): pointing at its id flips the board back there. If it lists board items like [id: t3], point at that item first with {"cmd":"point","id":"t3"} (or highlight it) and then explain. Write only the few new lines you need, one formula per line, in a fresh spot of the board; do not redraw what is already there.
 - A graph selection may give the x·y range the student circled: explain what happens in exactly that range.
 - If an image is attached with the selection, it shows the student's own pen marks over that spot; read them.
 - Keep the answer about that piece only; do not restart the whole problem.
@@ -399,7 +400,7 @@ function boardLine(c) {
     }
     case 'table': return `칠판${id} 표: ${cut1((c.rows ?? []).map(r => (r ?? []).join(' | ')).join(' // '), 300)}`;
     case 'roadmap': return c.steps ? `수업 지도: ${(c.steps ?? []).join(' → ')}` : '';
-    case 'clear': return '(칠판을 지움)';
+    case 'clear': return '(여기서 새 쪽으로 넘김. 앞 쪽은 그대로 남아 있음)';
     default: return '';   // point·highlight·circle·result·await 같은 연출 명령은 뺀다
   }
 }
@@ -1424,7 +1425,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|boardpages)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
     }

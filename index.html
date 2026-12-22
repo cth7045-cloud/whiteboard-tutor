@@ -317,15 +317,17 @@
   @media (max-height: 560px) { #inkBar { gap: 0; padding: 3px; } #inkBar .ib { width: 34px; height: 34px; } #inkBar .ib-sep { margin: 2px 0; } #wbPageCtrl { width: 34px; } }
 
   #paneGrip { display: none; }
-  #board { flex: 1; overflow: auto; position: relative; min-height: 0; padding: 16px 40px 80px; color: var(--ink);
+  /* .ps-sheet: 간직해 둔 앞 쪽을 펼치는 판 (boardpages.js). 지금 쪽(#board)과 똑같이 보이게 같은 규칙을 쓴다 */
+  #board { flex: 1; overflow: auto; min-height: 0; z-index: 0; }
+  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 80px; color: var(--ink); background-color: var(--paper);
            display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 32px; align-items: start; align-content: start;
            background-image: radial-gradient(#e6dfcf 1px, transparent 1px); background-size: 24px 24px; }
   #board[hidden] { display: none; }
-  @container (max-width: 640px) { #board { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 60px; } }
+  @container (max-width: 640px) { :is(#board, .ps-sheet) { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 60px; } }
   /* 좁은 화면(폰): 본판(main)과 옆판(side)을 쓴 순서대로 한 줄기로 섞는다. 옆판 카드가 맨 아래로 밀려 안 보이던 문제 */
   /* 칠판 칸이 780px보다 좁으면(노트북에서 채팅과 나란히 볼 때 포함) 두 줄 대신 한 줄기로: 본판이 350px까지 좁아져 식·표가 70%로 쪼그라들던 문제 */
-  @container (max-width: 780px) { #board { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; } #board > .col { display: contents; } }
-  @media screen { #board { padding-right: 68px; } @container (max-width: 640px) { #board { padding-right: 58px; } } }   /* 오른쪽 도구줄 밑으로 판서가 숨지 않게 */
+  @container (max-width: 780px) { :is(#board, .ps-sheet) { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; } :is(#board, .ps-sheet) > .col { display: contents; } }
+  :is(#board, .ps-sheet) { padding-right: 68px; } @container (max-width: 640px) { :is(#board, .ps-sheet) { padding-right: 58px; } }   /* 오른쪽 도구줄 밑으로 판서가 숨지 않게 */
   .col { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .item { font-family: "Nanum Pen Script", cursive; font-size: clamp(19px, 6.2cqi, 30px); line-height: 1.25; padding: 2px 6px;
           border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 40px; position: relative; z-index: 1;
@@ -354,11 +356,16 @@
   .fk-photo { max-width: 520px; }
   .fk-base text, .fk-mark text { font-family: "Nanum Pen Script", cursive; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }
   .fk-base text.fk-sym, .fk-mark text.fk-sym { font-family: "Cambria Math", "Times New Roman", serif; }
-  @container (min-width: 781px) { #side > .item.fk-stick { position: sticky; top: 6px; } }
+  /* 옆판(그림·공식)은 본판 식이 길어져도 옆에 붙어 따라온다. 자리(--side-top)는 boardpages.js showSide가 정하고,
+     옆판에 펜 글씨·동그라미가 생기면(.pinned) 글씨와 그림이 떨어지지 않게 그 자리에 세운다 */
+  @container (min-width: 781px) {
+    :is(#side, .ps-side) { position: sticky; top: var(--side-top, 6px); }
+    :is(#side, .ps-side).pinned { position: relative; top: var(--pin, 0px); }
+  }
   .fk-wait { visibility: hidden; }
   .wb-fig .fk-mark text { stroke: #fff; }
   .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }
-  #board .item { flex-shrink: 0; }   /* 폰(한 줄기 칠판)에서 옆으로 밀리는 표 카드가 높이 0으로 찌그러져 안 보이던 문제 */
+  :is(#board, .ps-sheet) .item { flex-shrink: 0; }   /* 폰(한 줄기 칠판)에서 옆으로 밀리는 표 카드가 높이 0으로 찌그러져 안 보이던 문제 */
   .bk-table { border-collapse: collapse; font-size: .92em; margin: 4px 0; }
   .bk-table th, .bk-table td { border: 1.6px solid currentColor; padding: .12em .6em; text-align: center; vertical-align: middle; white-space: nowrap; min-width: 1.6em; font-weight: 400; }
   .bk-table.bk-tight th, .bk-table.bk-tight td { padding: .1em .22em; min-width: 1.1em; }
@@ -372,10 +379,10 @@
   .item:has(> img), .item:has(> .svg-stage) { align-self: stretch; }
   .item img { display: block; width: 100%; max-width: 440px; }
   /* 1타 강사 칠판 연출: 상단 수업 지도(roadmap), 색 분필 카드(tone), 레이저 포인터(point), 확인 문제 버튼 */
-  #roadmap { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px;
+  :is(#roadmap, .ps-map) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px;
              border-radius: 12px; background: color-mix(in srgb, var(--surface) 78%, transparent);
              border: 1px solid var(--line); margin-bottom: 2px; font-family: inherit; }
-  #roadmap[hidden] { display: none; }
+  :is(#roadmap, .ps-map)[hidden] { display: none; }
   .rm-step { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
              font-size: 13px; font-weight: 500; color: var(--muted); background: transparent;
              border: 1px solid transparent; transition: all .22s ease; }
@@ -404,7 +411,11 @@
   @keyframes strike-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   .item.tone-summary.tone-plain { background: none; padding: 2px 6px; color: #b45309; }
   /* 칠판을 반으로 나누는 분필 선 (옆판에 뭔가 있을 때만). 색 카드 대신 선 하나로 구역을 나눈다 */
-  @container (min-width: 781px) { #side:not(:empty) { border-left: 2px solid color-mix(in srgb, var(--ink) 13%, transparent); padding-left: 18px; margin-left: -18px; align-self: stretch; } }
+  @container (min-width: 781px) {
+    :is(#side, .ps-side):not(:empty) { padding-left: 20px; margin-left: -18px; }
+    :is(#main, .ps-main):has(+ .col:not(:empty)) { align-self: stretch; position: relative; }
+    :is(#main, .ps-main):has(+ .col:not(:empty))::after { content: ""; position: absolute; top: 0; bottom: 0; right: -16px; width: 2px; background: color-mix(in srgb, var(--ink) 13%, transparent); }
+  }
   .laser-wrap { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 30; transform: translate(-50%, -50%); }
   .laser-dot { width: 14px; height: 14px; border-radius: 50%; background: #ef4444;
                box-shadow: 0 0 0 4px rgba(239, 68, 68, .28), 0 0 14px rgba(239, 68, 68, .85);
@@ -449,14 +460,41 @@
   .svg-stage .svg-layer { position: absolute; inset: 0; pointer-events: none; }
   .svg-stage .svg-layer img { display: block; width: 100%; height: 100%; max-width: none; }
   .cap { font-size: clamp(15px, 4.6cqi, 22px); color: #6b7280; }
-  #ann { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+  :is(#ann, .ps-ann) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
   /* 판서하는 연필: 끝이 글씨 끝을 따라가고, 손으로 쓰듯 살짝 까딱인다 (SVG라 칠판 스크롤을 늘리지 않음) */
   .pencil { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 4; }
   .pencil .bob { rotate: -38deg; animation: pen-bob .18s ease-in-out 800 alternate; }
   @keyframes pen-bob { to { translate: .8px -3px; rotate: -33deg; } }
-  #boardInk { position: absolute; left: 0; top: 0; z-index: 3; mix-blend-mode: multiply; }
-  #boardInk, #wbInkCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* 펜은 늘 바로 써지고, 손가락 이동은 ink.js가 직접 굴린다 */
-  @media (pointer: fine) { #boardInk.idle { pointer-events: none; } }   /* 마우스: 필기 도구를 고르기 전엔 칠판을 가리지 않게 */
+  :is(#boardInk, .ps-ink) { position: absolute; left: 0; top: 0; z-index: 3; mix-blend-mode: multiply; }
+  #boardInk, .ps-ink, #wbInkCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* 펜은 늘 바로 써지고, 손가락 이동은 ink.js가 직접 굴린다 */
+  @media (pointer: fine) { :is(#boardInk, .ps-ink).idle { pointer-events: none; } }   /* 마우스: 필기 도구를 고르기 전엔 칠판을 가리지 않게 */
+
+  /* 앞 쪽 보기: 지금 쪽 위를 덮는다 (지금 쪽은 밑에서 계속 써진다) */
+  #pastBoard { position: absolute; inset: 0; z-index: 5; overflow: auto; overscroll-behavior: contain; background: var(--paper); }
+  #pastBoard.leaving { pointer-events: none; }
+  body.wb-on #pastBoard { display: none; }
+  .ps-fit { container-type: inline-size; transform-origin: 0 0; }
+  .ps-box { position: relative; }
+  .ps-box[data-k] { overflow: clip; }
+  .pg-ghost { position: absolute; inset: 0; z-index: 4; overflow: hidden; background: var(--paper); box-shadow: 14px 0 26px #1f2a4426; pointer-events: none; will-change: transform; }
+  /* 쪽 번호와 넘기기: 두 쪽부터, 칠판 왼쪽 아래 빈 자리에 */
+  #pageBar { position: absolute; left: 10px; bottom: 10px; z-index: 7; display: flex; align-items: center; gap: 1px; padding: 3px; border-radius: 13px;
+             background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); box-shadow: 0 6px 20px #1f2a4422; backdrop-filter: blur(6px); }
+  body.wb-on #pageBar { display: none; }
+  #pageBar button { min-width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 10px; color: var(--text); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  #pageBar button:hover:not(:disabled) { background: var(--hover); }
+  #pageBar button:disabled { opacity: .28; cursor: default; }
+  #pageBar .ic { width: 19px; height: 19px; }
+  #pgNum { padding: 0 8px; white-space: nowrap; color: var(--muted) !important; }
+  #pgNum b { font-weight: 700; color: var(--text); }
+  #pgNow { padding: 0 12px; margin-left: 3px; font-weight: 650; color: var(--accent) !important; background: var(--accent-soft); white-space: nowrap; }
+  #pageMenu { left: 10px; bottom: 62px; width: min(320px, calc(100% - 20px)); max-height: min(420px, calc(100% - 74px)); }
+  .pg-item { min-height: 42px; width: 100%; font-size: 14px; }
+  .pg-item b { flex: none; min-width: 34px; font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pg-item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg-item.on { background: var(--accent-soft); font-weight: 650; }
+  .pg-item.on b { color: var(--accent); }
+  body.many-pages .item { scroll-margin-bottom: 60px; }   /* 지금 쓰는 줄이 쪽 번호 밑에 숨지 않게 */
 
   /* 교재 PDF + 작은 여백 필기 */
   #wbPane { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: #f6f1e4; color: #1f2a44; }
@@ -671,6 +709,7 @@
     #paneGrip { display: grid; place-items: center; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 9;
                 width: 88px; height: 16px; cursor: row-resize; touch-action: none; }
     #paneGrip span { width: 40px; height: 5px; border-radius: 3px; background: #1f2a4440; transition: background .15s, width .15s; }
+    #pageBar { bottom: 18px; } #pageMenu { bottom: 70px; max-height: min(420px, calc(100% - 82px)); }   /* 아래 손잡이와 안 겹치게 */
     #paneGrip:hover span, #paneGrip.drag span, #paneGrip:focus-visible span { background: var(--accent); width: 52px; }
     body.ph #boardPane { height: var(--paneH) !important; }
     body.ph-drag #boardPane { transition: none; user-select: none; }
@@ -688,14 +727,30 @@
 
   /* 인쇄·PDF 저장: 칠판(또는 교재 페이지)만. 도구 줄은 빼고 */
   @media print {
-    #inkBar { display: none !important; }
+    #inkBar, #pageBar, #pageMenu { display: none !important; }
     html, body { height: auto; overflow: visible; background: #fff; }
     #nav, #chat, #menu, #wbPageCtrl, #wbLauncher, #wbTikiBar, .wb-edge, .wb-swipe-hint { display: none !important; }
     .wb-viewport { overflow: visible; padding: 0; }
     #app { display: block; height: auto; }
     #boardPane { display: block !important; height: auto; overflow: visible; }
     #board { background: none; min-height: 0; }
+    /* 칠판 인쇄: 모든 쪽을 따로 그려 둔 것(#printSheets)만 */
+    body.pr-on > :not(#printSheets) { display: none !important; }
+    body.pr-on { display: block; }
+    #printSheets { position: static !important; width: auto !important; }
+    .pr-page { page: board; break-after: page; }
+    .pr-page:last-child { break-after: auto; }
   }
+  @page board { margin: 12mm; }
+  #printSheets { position: absolute; left: -30000px; top: 0; width: 700px; color: #1f2a44; }
+  .pr-page { break-inside: avoid; }
+  .pr-page > header { display: flex; justify-content: space-between; gap: 16px; height: 26px; font-size: 11.5px; color: #6b7280; }
+  .pr-page > header span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pr-page > header span:last-child { flex: none; }
+  .pr-win { position: relative; overflow: hidden; }
+  .pr-win > canvas { position: absolute; left: 0; top: 0; mix-blend-mode: multiply; }
+  #printSheets .ps-sheet { background: none; }
+  #printSheets .ps-side:not(.pinned) { position: static; }
 
   /* ── 고급 테마 (2026-12-12): 색은 먹색 남색 하나로 절제, 글꼴 Pretendard, 모서리·그림자는 은은하게. 칠판 손글씨는 그대로 */
   :root { --accent: #1f2b4d; --accent-soft: #e9ecf4; --mark-bg: #1f2b4d; --gold: #a88a5a;
@@ -764,13 +819,13 @@
   body.drop::after { background: #1f2b4d14; }
 
   /* 칠판 둘레: 수업 지도·확인 문제는 차분한 남색 */
-  #board { background-image: radial-gradient(#e7e3d8 1px, transparent 1px); }
-  #roadmap { border-radius: 10px; box-shadow: 0 1px 2px #0000000a; }
+  :is(#board, .ps-sheet) { background-image: radial-gradient(#e7e3d8 1px, transparent 1px); }
+  :is(#roadmap, .ps-map) { border-radius: 10px; box-shadow: 0 1px 2px #0000000a; }
   .rm-step { border-radius: 7px; }
   .rm-step.active { color: var(--accent); background: var(--accent-soft); border-color: #1f2b4d33; box-shadow: none; }
   :root[data-theme=dark] .rm-step.active { color: #1f2b4d; background: #e9ecf4; border-color: #1f2b4d33; }
   /* 어두운 모드에서도 칠판은 밝은 종이라서, 칠판 위 수업 지도는 종이 색에 맞춘다 */
-  :root[data-theme=dark] #roadmap { background: #ffffffb3; border-color: #e4dccb; }
+  :root[data-theme=dark] :is(#roadmap, .ps-map) { background: #ffffffb3; border-color: #e4dccb; }
   :root[data-theme=dark] .rm-step { color: #8a8474; }
   :root[data-theme=dark] .rm-step.done { color: #1f2a44; }
   .rm-step.done::before { color: var(--gold); }
@@ -1072,6 +1127,14 @@
       <svg id="ann"></svg>
       <canvas id="boardInk" class="idle"></canvas>
     </div>
+    <div id="pastBoard" hidden aria-label="앞 쪽 판서"></div>
+    <div id="pageBar" role="group" aria-label="칠판 쪽 넘기기" hidden>
+      <button type="button" id="pgPrev" title="앞 쪽 (←)" aria-label="앞 쪽"><svg class="ic"><use href="#i-left"/></svg></button>
+      <button type="button" id="pgNum" class="pm-btn" title="쪽 목록" aria-haspopup="menu"><span><b id="pgCur">1</b> / <span id="pgAll">1</span></span></button>
+      <button type="button" id="pgNext" title="다음 쪽 (→)" aria-label="다음 쪽"><svg class="ic"><use href="#i-right"/></svg></button>
+      <button type="button" id="pgNow" hidden>지금 쪽으로</button>
+    </div>
+    <div id="pageMenu" class="pmenu" hidden aria-label="쪽 목록"></div>
     <div id="paneGrip" role="separator" aria-orientation="horizontal" aria-label="칠판 높이 조절 (위아래로 끌기)" title="끌어서 칠판 크기 바꾸기 · 두 번 누르면 원래대로" tabindex="0"><span></span></div>
     <div id="wbPane" hidden>
       <input type="file" id="wbPdfInput" accept=".pdf,application/pdf" hidden />
@@ -1203,7 +1266,7 @@
         <dt>Ctrl+Shift+O</dt><dd>새 수업</dd>
         <dt>Ctrl+K</dt><dd>수업 검색</dd>
         <dt>Esc</dt><dd>설명 멈추기</dd>
-        <dt>← →</dt><dd>교재 페이지 넘기기</dd>
+        <dt>← →</dt><dd>칠판 쪽 · 교재 페이지 넘기기</dd>
         <dt>Enter · Shift+Enter</dt><dd>보내기 · 줄 바꿈</dd>
       </dl>
     </section>
@@ -1278,6 +1341,7 @@
 <script src="/boardkit.js"></script>
 <script src="/figscan.js"></script>
 <script src="/figkit.js"></script>
+<script src="/boardpages.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1304,11 +1368,13 @@ const ttsInflight = new Map();
 const blank = () => ({ id: String(Date.now()), title: '새 수업', history: [], plan: '', planAsked: false, marks: {}, models: {}, inkStrokes: [] });
 // 덧그리는 중이던 획의 '아직 안 보임' 표시와, 이 창에서만 통하는 문제 그림 주소(blob:)는 빼고 저장한다 (다시 열 때 fillPhotos가 채운다)
 const boardHtml = id => $(id).innerHTML.replace(/ fk-wait\b/g, '').replace(/ href="blob:[^"]*"/g, '');
-const snapshot = () => ({ main: boardHtml('#main'), side: boardHtml('#side'), ann: $('#ann').innerHTML, roadmap: $('#roadmap').innerHTML, roadmapHidden: $('#roadmap').hidden });
+const snapshot = () => ({ main: boardHtml('#main'), side: boardHtml('#side'), ann: $('#ann').innerHTML, roadmap: $('#roadmap').innerHTML, roadmapHidden: $('#roadmap').hidden,
+  pid: lesson?.pid ?? 1, ...(BoardPages.pinned() != null ? { sideTop: BoardPages.pinned() } : {}) });   // pid: 몇째 쪽인지 (되돌릴 때 그 쪽으로)
 function setBoard(s) {
   $('#main').innerHTML = s?.main ?? ''; $('#side').innerHTML = s?.side ?? ''; $('#ann').innerHTML = s?.ann ?? '';
   window.FigKit?.heal($('#board'));
   applyRoadmapSnap(s);
+  BoardPages.setPin(s?.sideTop ?? null); BoardPages.showSide(null);
   fillPhotos();
 }
 function applyRoadmapSnap(s) {
@@ -1412,6 +1478,7 @@ function clearReplayUi(restore = true) {
   if (!replayState) return;
   const st = replayState;
   replayState = null;
+  BoardPages.replayEnd();
   if (restore && st.restoreBoard) {
     setBoard(st.restoreBoard);
     healBoardTex();
@@ -1426,7 +1493,7 @@ function clearReplayUi(restore = true) {
 }
 function interrupt() {
   gen++; live.forEach(c => c.abort()); live = []; stopAudioOnly(); wbCtrl?.stopAudio?.();
-  $('#board').getAnimations({ subtree: true }).forEach(a => a.finish());   // 쓰던 판서는 바로 끝까지 보여 준다
+  for (const b of ['#board', '#pastBoard']) for (const a of $(b).getAnimations({ subtree: true })) { try { a.finish(); } catch {} }   // 쓰던 판서는 바로 끝까지 보여 준다
   clearReplayUi(true);
   $$('#log .status').forEach(s => s.remove());
   $('#log .now')?.classList.remove('now');
@@ -1606,7 +1673,8 @@ async function save(l = lesson) {
   // ponytail: 칠판은 HTML 그대로 저장. 창 크기가 바뀌면 동그라미 위치가 조금 어긋날 수 있다
   let needBook = false, bookFiles = null;
   if (isCur) {
-    l.board = snapshot();
+    BoardPages.flush(l);
+    l.board = replayState?.restoreBoard ?? snapshot();   // 다시 재생 중이면 재생 도중의 칠판이 아니라 원래 칠판을
     const pg = boardInkEngine?.pages?.get(String(l.id));
     l.inkStrokes = pg?.strokes ? boardInkEngine._cloneStrokes(pg.strokes) : [];
     l.inkSize = boardInkCssSize();   // 화면(CSS) 크기로 저장 (실제 픽셀은 기기마다 다르다)
@@ -1932,6 +2000,7 @@ function show(l, forceWb = false) {
     setPaneMode((forceWb || l.pane === 'wb') && l.wb ? 'wb' : 'board');   // 교재 탭이 보일 때 펼친다 (여백 크기를 재야 해서)
   }
   cur = []; curModel = ''; tutorEl = null;
+  BoardPages.reset();
   setBoard(l.board);
   healBoardTex();   // 예전에 저장된 칠판에 빨간 LaTeX 원문으로 남은 수식을 다시 그린다
   $('#practiceBtn').hidden = true;
@@ -1955,15 +2024,13 @@ function show(l, forceWb = false) {
   $('#title').textContent = showTitle(l);
   $('#log').scrollTop = $('#log').scrollHeight;
   if (boardInkEngine) {
+    // 획을 먼저 넣고 나서 쪽을 연다: setPage가 곧바로 저장을 부르므로, 빈 채로 열면 저장해 둔 펜 글씨가 빈 것으로 덮여 사라졌다
+    const strokes = Array.isArray(l.inkStrokes) ? boardInkEngine._cloneStrokes(l.inkStrokes) : [];
     boardInkEngine.pages.clear();
+    boardInkEngine.pages.set(String(l.id), { strokes, undoStack: [], redoStack: [] });
+    // 저장할 때의 캔버스 크기로 되돌려 둔다 → 아래 resizeBoardInk가 지금 크기에 맞춰 제자리로 옮긴다
+    if (strokes.length && l.inkSize) { const c = $('#boardInk'); [c.width, c.height] = l.inkSize; [c.dataset.cw, c.dataset.ch] = l.inkSize; }
     boardInkEngine.setPage(String(l.id));
-    if (Array.isArray(l.inkStrokes) && l.inkStrokes.length) {
-      const pg = boardInkEngine._ensurePage(String(l.id));
-      pg.strokes = boardInkEngine._cloneStrokes(l.inkStrokes);
-      // 저장할 때의 캔버스 크기로 되돌려 둔다 → 아래 resizeBoardInk가 지금 크기에 맞춰 제자리로 옮긴다
-      if (l.inkSize) { const c = $('#boardInk'); [c.width, c.height] = l.inkSize; [c.dataset.cw, c.dataset.ch] = l.inkSize; }
-      boardInkEngine.redraw();
-    }
     requestAnimationFrame(() => resizeBoardInk());
   }
   refitBoard(0);   // 저장된 칠판을 지금 화면 폭에 맞춰 다시 맞춘다
@@ -2182,7 +2249,7 @@ function fail(msg) {
   tutorBox().querySelector('.status').append(b);
   b.scrollIntoView({ block: 'nearest' });
 }
-function setBusy(on) { busy = on; sync(); }
+function setBusy(on) { busy = on; sync(); BoardPages.sync(); }
 // 수업 중이고 입력이 비어 있으면 보내기 버튼이 멈추기 버튼이 된다
 function sync() {
   const stopMode = busy && !$('#msg').value.trim() && !files.length && !askCtx;
@@ -2198,6 +2265,7 @@ function rewind(i, parts) {
   const wb = lesson.wbAt?.[i], sa = lesson.askAt?.[i];
   stop();
   const l = lesson;
+  BoardPages.rewind(l, i);                     // 그 질문을 하던 쪽으로
   l.board = l.marks[i] ?? { main: '', side: '', ann: '' };
   l.history.length = i;
   l.cut = false;                               // 고친 질문부터 새로 시작하니, 끊긴 강의를 이어 갈 일이 없다
@@ -2326,6 +2394,7 @@ async function* drain(t) {
 
 async function run(parts) {
   interrupt(); flush();
+  BoardPages.begin();
   if (paneMode === 'wb') setPaneMode('board');   // 칠판 수업은 칠판에 그려지니, 교재를 보고 있었으면 칠판으로 넘긴다
   const l = lesson;
   const hasNewMedia = Array.isArray(parts) && parts.some(p => p.inlineData);
@@ -2752,6 +2821,7 @@ async function replayTutor(box, btn) {
     }
     if (canFullRedraw) {
       const m = lesson.marks[userIdx];
+      BoardPages.replayFrom(m);
       setBoard(m);
       resizeBoardInk();
     }
@@ -2760,6 +2830,8 @@ async function replayTutor(box, btn) {
     let speaking = Promise.resolve();
     let speakStarted = Promise.resolve();
     let pIdx = 0;
+    const cmd0 = BoardPages.countCmds(userIdx + 1);   // 이 답의 명령이 기록에서 몇 번째부터인지 (어느 쪽에 쓴 것인지 찾으려고)
+    BoardPages.begin();
 
     for (let idx = 0; idx < seq.length; idx++) {
       if (my !== gen) return;
@@ -2788,7 +2860,8 @@ async function replayTutor(box, btn) {
       } else if (!isWb && c.id && c.cmd !== 'mark') {   // 그림 위 표시는 이미 그 그림에 다 남아 있다
         await speakStarted;
         if (my !== gen) return;
-        const el = document.getElementById('b-' + c.id);
+        const el = await BoardPages.revisit(c.id, cmd0 + idx);
+        if (my !== gen) return;
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           await handwrite(el);
@@ -2797,8 +2870,8 @@ async function replayTutor(box, btn) {
     }
     await speaking;
     if (my !== gen) return;
-    if (replayState) replayState.restoreBoard = null;   // 끝까지 정상 재생됐으면 다시 그린 칠판 유지
-    clearReplayUi(false);
+    if (replayState && BoardPages.replayDone()) replayState.restoreBoard = null;   // 끝까지 정상 재생됐으면 다시 그린 칠판 유지
+    clearReplayUi(true);
     $('#log .now')?.classList.remove('now');
     setBusy(false);
   } catch (_) {
@@ -2964,7 +3037,8 @@ function handwrite(el) {
   const box = el.getBoundingClientRect(), lines = inkLines(el, box);
   if (!lines.length) return Promise.resolve();          // 칠판이 안 보이면 기다리지 않는다
   const f = parseFloat(getComputedStyle(el).fontSize) || 24, W = box.width;
-  const bd = $('#board'), bb = bd.getBoundingClientRect();
+  const { bd, k } = BoardPages.stage(el), bb = bd.getBoundingClientRect();
+  if (k !== 1) return Promise.resolve();                // 줄여서 보여 주는 앞 쪽은 바로 보인다
   const ox = box.left - bb.left + bd.scrollLeft, oy = box.top - bb.top + bd.scrollTop;
   // 보이는 곳: 지금 줄의 윗부분 전체 + 지금 줄의 x까지
   const poly = (y0, x, y1) => `polygon(0 0,${W}px 0,${W}px ${y0}px,${x}px ${y0}px,${x}px ${y1}px,0 ${y1}px)`;
@@ -3008,7 +3082,7 @@ function svgDataUrl(raw, fallbackVb = '0 0 360 260') {
 }
 
 async function drawSvgAdd(c) {
-  const el = document.getElementById('b-' + c.id);
+  const el = BoardPages.item(c.id);
   if (!el || !c.svg) return;
   let stage = el.querySelector('.svg-stage');
   if (!stage) {
@@ -3066,13 +3140,13 @@ function drawRoadmap(c) {
 }
 
 async function pointAt(c) {
-  const el = document.getElementById('b-' + c.id);
+  const el = BoardPages.item(c.id);
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  const bd = $('#board'), bb = bd.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const { bd, k } = BoardPages.stage(el), bb = bd.getBoundingClientRect(), r = el.getBoundingClientRect();
   if (!r.width && !r.height) return;
-  const cx = r.left - bb.left + bd.scrollLeft + Math.min(r.width * 0.5, 160);
-  const cy = r.top - bb.top + bd.scrollTop + r.height * 0.5;
+  const cx = (r.left - bb.left) / k + bd.scrollLeft + Math.min(r.width / k * 0.5, 160);
+  const cy = (r.top - bb.top) / k + bd.scrollTop + r.height / k * 0.5;
   const wrap = document.createElement('div');
   wrap.className = 'laser-wrap';
   wrap.style.left = `${cx}px`;
@@ -3144,11 +3218,9 @@ function renderBoardTex(tex, el) {
 }
 
 async function draw(c) {
-  if (c.cmd === 'clear') {
-    $('#main').replaceChildren(); $('#side').replaceChildren(); $('#ann').replaceChildren();
-    $('#roadmap').replaceChildren(); $('#roadmap').hidden = true;
-    return sleep(700 * pace());
-  }
+  if (c.cmd === 'clear') return BoardPages.turn();   // 지우지 않고 새 쪽으로 넘긴다 (boardpages.js)
+  const myGen = gen;
+  if (!(await BoardPages.ready(c)) || myGen !== gen) return;   // 앞 쪽을 가리키면 그 쪽을 펼치고, 새로 쓸 때는 지금 쪽으로 돌아온다
   if (c.cmd === 'roadmap') { drawRoadmap(c); return; }
   if (c.cmd === 'result') return recordResult(c);   // 칠판에 그리지 않는 조용한 기록 (복습 노트)
   if (c.cmd === 'point') return pointAt(c);
@@ -3237,16 +3309,16 @@ function placeItem(el, c) {
     if (sw && sw < 300) col = 'main';
   }
   $('#' + col).append(el);
-  // 옆판 맨 아래 그림은 본판 식이 길어져도 화면에 붙어 있게: 식 한 줄 쓰고 그림에 덧그릴 때마다 화면이 오르내리지 않는다
-  if (col === 'side') { $$('#side .fk-stick').forEach(n => n.classList.remove('fk-stick')); if (el.querySelector('svg.fk-fig, svg.bk-graph')) el.classList.add('fk-stick'); }
+  // 옆판은 본판 식이 길어져도 화면에 붙어 있다(showSide): 식 한 줄 쓰고 그림에 덧그릴 때마다 화면이 오르내리지 않는다
   window.BoardKit?.fitBoard(el);   // 긴 수식은 그 줄만 살짝 줄여서 잘리지 않게
+  BoardPages.showSide(col === 'side' ? el : null);
   resizeBoardInk();
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // 같은 그래프 위에 덧그리기 (접선·넓이·두 번째 함수 등)
 async function drawGraphAdd(c) {
-  const svg = document.getElementById('b-' + c.id)?.querySelector('svg.bk-graph');
+  const svg = BoardPages.item(c.id)?.querySelector('svg.bk-graph');
   if (!svg || !window.BoardKit) return;
   const layer = BoardKit.addLayer(svg, c);
   svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3257,7 +3329,7 @@ async function drawGraphAdd(c) {
 async function drawMark(c) {
   if (!window.FigKit) return;
   const pick = n => n?.querySelector('svg.fk-fig, svg.bk-graph');
-  const svg = pick(document.getElementById('b-' + c.id)) || [...document.querySelectorAll('#board svg.fk-fig, #board svg.bk-graph')].at(-1);   // id를 잘못 적었으면 마지막 그림에
+  const svg = pick(BoardPages.item(c.id)) || [...document.querySelectorAll('#board svg.fk-fig, #board svg.bk-graph')].at(-1);   // id를 잘못 적었으면 마지막 그림에
   const r = svg && FigKit.mark(svg, c);
   if (!r) return;
   if (r.bad.length) console.warn('그리지 못한 표시', r.bad);
@@ -3330,14 +3402,14 @@ async function photoFor(key, l = lesson) {
   return r;
 }
 // 저장한 칠판을 다시 열었을 때 문제 그림을 채워 넣는다
-function fillPhotos() {
+function fillPhotos(root = $('#board')) {
   const l = lesson;
-  for (const im of document.querySelectorAll('#board image[data-photo]')) if (!im.getAttribute('href')) photoFor(im.getAttribute('data-photo'), l).then(p => { if (p) im.setAttribute('href', p.url); });
+  for (const im of root.querySelectorAll('image[data-photo]')) if (!im.getAttribute('href')) photoFor(im.getAttribute('data-photo'), l).then(p => { if (p) im.setAttribute('href', p.url); });
 }
 
 // 곡선을 그리는 동안 연필 끝이 곡선 끝을 따라간다
 function penAlong(path, anim) {
-  const bd = $('#board'), host = path.ownerSVGElement;
+  const host = path.ownerSVGElement, { bd, k: zoom } = BoardPages.stage(host);
   const pen = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   pen.setAttribute('class', 'pencil');
   pen.innerHTML = `<g>${PENCIL}</g>`;
@@ -3348,7 +3420,7 @@ function penAlong(path, anim) {
     const k = Math.min(1, (anim.currentTime || 0) / dur), p = path.getPointAtLength(len * k), m = (path.closest('mask') ? host : path).getScreenCTM();
     const bb = bd.getBoundingClientRect(), hb = host.getBoundingClientRect();
     const sx = Math.max(hb.left, Math.min(hb.right, m.a * p.x + m.c * p.y + m.e)), sy = Math.max(hb.top, Math.min(hb.bottom, m.b * p.x + m.d * p.y + m.f));
-    pen.firstChild.style.transform = `translate(${sx - bb.left + bd.scrollLeft}px,${sy - bb.top + bd.scrollTop}px) scale(.95)`;
+    pen.firstChild.style.transform = `translate(${(sx - bb.left) / zoom + bd.scrollLeft}px,${(sy - bb.top) / zoom + bd.scrollTop}px) scale(.95)`;
     if (anim.playState === 'finished' || anim.playState === 'idle') pen.remove(); else requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -3362,7 +3434,7 @@ function refitBoard(delay = 120, waitIdle = false) {
   fitTimer = setTimeout(() => {
     // 판서 중에 스크롤바가 생겨 폭이 조금 바뀐 경우엔, 쓰고 있는 줄을 건드리지 않게 수업이 끝난 뒤 맞춘다
     if (waitIdle && busy) { refitBoard(800, true); return; }
-    document.querySelectorAll('#board .item').forEach(n => window.BoardKit?.fitBoard(n)); resizeBoardInk();
+    document.querySelectorAll('#board .item').forEach(n => window.BoardKit?.fitBoard(n)); BoardPages.showSide(null); resizeBoardInk();
   }, delay);
 }
 addEventListener('resize', () => refitBoard(200));
@@ -3370,7 +3442,7 @@ new ResizeObserver(() => { const w = $('#board').clientWidth; if (w && Math.abs(
 document.fonts?.ready.then(() => refitBoard(0));
 
 async function mark(c) {
-  const el = document.getElementById('b-' + c.id);
+  const el = BoardPages.item(c.id);
   if (!el) return;
   const col = COLORS[c.color] ?? COLORS.yellow;
   el.style.background = `linear-gradient(${col}, ${col}) 0 0 / 100% 100% no-repeat`;
@@ -3379,7 +3451,7 @@ async function mark(c) {
 
 // 앞에서 쓴 줄이 틀렸을 때: 사람 선생님처럼 빨간 줄을 긋고 흐리게 남긴다 (무엇이 틀렸는지 보이게)
 async function strike(c) {
-  const el = document.getElementById('b-' + c.id);
+  const el = BoardPages.item(c.id);
   if (!el || el.classList.contains('struck')) return;
   el.classList.add('struck');
   await sleep(650 * pace());
@@ -3387,11 +3459,12 @@ async function strike(c) {
 
 // 손으로 그린 듯한 동그라미: 살짝 떨리고 시작점을 넘어가는 타원
 async function circle(c) {
-  const el = document.getElementById('b-' + c.id);
+  const el = BoardPages.item(c.id);
   if (!el) return;
+  if (el.closest('#side')) BoardPages.pinSide();            // 옆판이 화면을 따라 움직이면 동그라미만 제자리에 남으니 세워 둔다
   const r = (c.match && rectOf(el, c.match)) || el.getBoundingClientRect();
-  const bd = $('#board'), b = bd.getBoundingClientRect();   // #ann은 칠판과 같이 스크롤되므로 내린 만큼 더한다
-  const cx = r.left - b.left + bd.scrollLeft + r.width / 2, cy = r.top - b.top + bd.scrollTop + r.height / 2, rx = r.width / 2 + 12, ry = r.height / 2 + 8;
+  const { bd, ann, k: zoom } = BoardPages.stage(el), b = bd.getBoundingClientRect();   // #ann은 칠판과 같이 스크롤되므로 내린 만큼 더한다
+  const cx = (r.left - b.left + r.width / 2) / zoom + bd.scrollLeft, cy = (r.top - b.top + r.height / 2) / zoom + bd.scrollTop, rx = r.width / zoom / 2 + 12, ry = r.height / zoom / 2 + 8;
   let d = '';
   for (let i = 0; i <= 48; i++) {
     const t = -0.5 + i * (2 * Math.PI + 0.7) / 48, k = 1 + (Math.random() - 0.5) * 0.05;
@@ -3400,7 +3473,7 @@ async function circle(c) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   for (const [k, v] of Object.entries({ d, fill: 'none', stroke: '#dc2626', 'stroke-width': 3, 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': 1 }))
     p.setAttribute(k, v);
-  $('#ann').append(p);
+  ann.append(p);
   await p.animate([{ strokeDashoffset: '1px' }, { strokeDashoffset: '0px' }], { duration: 1000 * pace(), easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
 }
 
@@ -3556,7 +3629,7 @@ function boardInkCssSize() {
   return [Number(c.dataset.cw) || c.width, Number(c.dataset.ch) || c.height];
 }
 function getActiveInkEngine() {
-  return paneMode === 'wb' ? wbCtrl?.inkEngine : boardInkEngine;
+  return paneMode === 'wb' ? wbCtrl?.inkEngine : BoardPages.ink() ?? boardInkEngine;
 }
 function renderPenColors() {
   if (!window.StudyInk) return;
@@ -3646,12 +3719,12 @@ function syncPenSizeUi() {
 }
 function syncInkUi() {
   const eng = getActiveInkEngine();
-  const hasInk = paneMode === 'wb' ? !!wbCtrl?.hasStudentInk() : !!boardInkEngine?.hasInk(String(lesson?.id || 'default'));
+  const hasInk = paneMode === 'wb' ? !!wbCtrl?.hasStudentInk() : !!eng?.hasInk();
   $('#checkInkBtn').hidden = !(hasInk && (paneMode === 'board' || wbCtrl?.hasSource()));
   if ($('#penUndo')) $('#penUndo').disabled = !eng?.canUndo();
   if ($('#penRedo')) $('#penRedo').disabled = !eng?.canRedo();
   document.body.classList.toggle('wb-ready', !!wbCtrl?.hasSource());
-  $('#boardInk')?.classList.toggle('idle', paneMode !== 'board' || !penBarOpen);
+  $$('#boardInk, .ps-ink').forEach(c => c.classList.toggle('idle', paneMode !== 'board' || !penBarOpen));
   if ($('#inkUndo')) $('#inkUndo').disabled = !eng?.canUndo();
   if ($('#inkRedo')) $('#inkRedo').disabled = !eng?.canRedo();
   const viewing = paneMode === 'board' && !penBarOpen;
@@ -3685,6 +3758,7 @@ function setPaneMode(mode) {
   }
   updateComposerHint();
   syncInkUi();
+  BoardPages.sync();
   applyPaneH();
 }
 // 폰·태블릿: 칠판 높이를 끌어서 바꾼 값 (칠판·교재 따로 기억, 화면 높이에 대한 비율)
@@ -3838,10 +3912,10 @@ async function checkBoardOrWbInk() {
     await askWorkbook('내가 펜으로 푼 풀이를 보고 잘한 점과 고쳐야 할 부분을 짚어주세요.');
     return;
   }
-  const pgKey = String(lesson?.id || 'default');
-  if (!boardInkEngine?.hasInk(pgKey)) return;
-  const b = $('#board'), c = $('#boardInk');
-  const [cw0, ch0] = boardInkCssSize();
+  const eng = getActiveInkEngine(), b = BoardPages.root();   // 앞 쪽을 보고 있으면 그 쪽에 쓴 풀이를 보낸다
+  if (!eng?.hasInk()) return;
+  const [cw0, ch0] = BoardPages.inkSize(), where = BoardPages.open() ? BoardPages.label() : '칠판';
+  BoardPages.asked(BoardPages.pid());
   const outW = Math.min(1000, Math.max(480, cw0 || b.scrollWidth || 800));
   const outH = Math.round(outW * ((ch0 || b.scrollHeight || 600) / Math.max(1, cw0 || b.scrollWidth || 800)));
   const off = document.createElement('canvas');
@@ -3850,10 +3924,10 @@ async function checkBoardOrWbInk() {
   ctx.fillStyle = '#fffcf4'; ctx.fillRect(0, 0, outW, outH);
   ctx.fillStyle = '#e6dfcf';
   for (let y = 12; y < outH; y += 24) for (let x = 12; x < outW; x += 24) ctx.fillRect(x, y, 2, 2);
-  boardInkEngine.renderOnto(ctx, outW, outH);
+  eng.renderOnto(ctx, outW, outH);
   const b64Img = off.toDataURL('image/jpeg', 0.78).split(',')[1];
-  const boardSummary = [...$('#main').querySelectorAll('.item')].slice(-4).map(el => el.innerText.trim()).filter(Boolean).join(' / ');
-  const prompt = `내가 칠판에 펜으로 직접 푼 풀이를 사진으로 보냈어.${boardSummary ? `\n(현재 칠판 최근 내용: ${boardSummary})` : ''}\n잘한 부분은 칭찬하고, 틀린 계산이나 빠진 부분만 빨간펜처럼 정확히 짚어서 올바른 다음 풀이를 칠판에 이어서 설명해 줘.`;
+  const boardSummary = [...b.querySelectorAll('.col .item')].slice(-4).map(el => el.innerText.trim()).filter(Boolean).join(' / ');
+  const prompt = `내가 칠판에 펜으로 직접 푼 풀이를 사진으로 보냈어.${boardSummary ? `\n(내가 쓴 ${where}의 최근 내용: ${boardSummary})` : ''}\n잘한 부분은 칭찬하고, 틀린 계산이나 빠진 부분만 빨간펜처럼 정확히 짚어서 올바른 다음 풀이를 칠판에 이어서 설명해 줘.`;
   run([{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: b64Img } }]);
 }
 
@@ -4027,7 +4101,7 @@ $('#inkBarMin').onclick = () => {
 if (prefs.inkBarMin) { $('#inkBar').classList.add('min'); $('#inkBarMin').setAttribute('aria-expanded', 'false'); }
 $('#penRedo').onclick = $('#inkRedo').onclick = () => { getActiveInkEngine()?.redo(); syncInkUi(); };
 $('#penClear').onclick = () => { getActiveInkEngine()?.clearPage(true); syncInkUi(); };
-$('#board').addEventListener('pointerdown', e => {
+for (const id of ['#board', '#pastBoard']) $(id).addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen' && !penBarOpen && paneMode === 'board') { penBarOpen = true; syncInkUi(); }
 });
 
@@ -4057,14 +4131,6 @@ const rectsHit = (a, b, min = 0.12) => {
   const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left), iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
   return ix > 0 && iy > 0 && ix * iy >= min * Math.max(1, a.width * a.height);
 };
-// 칠판 카드 id → 처음 그릴 때 받은 명령 (기록에서 찾는다)
-function boardCmdMap() {
-  const m = new Map();
-  const eat = s => { for (const ln of String(s || '').split('\n')) { try { const o = JSON.parse(ln); if (o?.id) m.set(String(o.id), o); } catch {} } };
-  for (const msg of lesson?.history ?? []) if (msg.role === 'model') for (const p of msg.parts ?? []) eat(p.text);
-  for (const ln of cur) eat(ln);
-  return m;
-}
 function graphRange(el, rect) {
   const svg = el.querySelector('svg.bk-graph[data-spec]');
   if (!svg?.getScreenCTM) return '';
@@ -4101,7 +4167,7 @@ function boardItemText(el, map, rect, partial) {
 }
 // 칠판에 학생이 펜으로 쓴 부분만 잘라 낸다 (필기가 없으면 null)
 function boardInkCrop(rect) {
-  const cv = $('#boardInk');
+  const cv = BoardPages.inkCanvas();
   if (!cv?.width) return null;
   const cr = cv.getBoundingClientRect();
   if (!cr.width) return null;
@@ -4130,12 +4196,12 @@ async function regionContext(rect) {
     const text = (fc.pdf_text || fc.ai_text || '').trim();
     return { src: 'wb', label: `교재 ${fc.page}쪽`, text: text.slice(0, 600) || '(그림으로 고른 부분)', crop: fc.crop, focus: fc };
   }
-  const map = boardCmdMap();
-  const items = $$('#board .item').filter(el => rectsHit(el.getBoundingClientRect(), rect, 0.08) || rectsHit(rect, el.getBoundingClientRect(), 0.5));
+  const map = BoardPages.cmdMap();
+  const items = [...BoardPages.root().querySelectorAll('.item')].filter(el => rectsHit(el.getBoundingClientRect(), rect, 0.08) || rectsHit(rect, el.getBoundingClientRect(), 0.5));
   const lines = items.map(el => boardItemText(el, map, rect)).join('\n');
   const crop = boardInkCrop(rect);
   if (!lines && !crop) return null;
-  return { src: 'board', label: '칠판', text: lines || '(내가 칠판에 쓴 필기)', crop, focus: null };
+  return { src: 'board', label: BoardPages.label(), pid: BoardPages.pid(), text: lines || '(내가 칠판에 쓴 필기)', crop, focus: null };
 }
 function selectionContext(sel) {
   if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
@@ -4144,11 +4210,11 @@ function selectionContext(sel) {
   const text = rangeMathText(r).slice(0, 1500);
   if (text.replace(/\s/g, '').length < 2) return null;
   const rect = r.getBoundingClientRect();
-  if (el.closest('#board')) {
-    const items = $$('#board .item').filter(it => r.intersectsNode(it));
-    const map = boardCmdMap();
+  if (el.closest('#board, #pastBoard')) {
+    const items = [...BoardPages.root().querySelectorAll('.item')].filter(it => r.intersectsNode(it));
+    const map = BoardPages.cmdMap();
     const lines = items.length === 1 ? boardItemText(items[0], map, null, text) : items.length ? items.map(it => boardItemText(it, map, null)).join('\n') : text;
-    return { src: 'board', label: '칠판', text: lines, crop: null, focus: null, rect };
+    return { src: 'board', label: BoardPages.label(), pid: BoardPages.pid(), text: lines, crop: null, focus: null, rect };
   }
   if (el.closest('#wbPane') && wbCtrl?.hasSource()) return { src: 'wbsel', label: '교재', text, rect };
   if (el.closest('#log')) return { src: 'chat', label: '채팅', text, crop: null, focus: null, rect };
@@ -4250,6 +4316,7 @@ async function sendAsk(q) {
   if (c.crop) parts.push({ inlineData: { mimeType: 'image/jpeg', data: c.crop.split(',')[1] } });
   for (const f of files) parts.push({ inlineData: { mimeType: f.type, data: await b64(f) } });
   $('#msg').value = ''; files = []; drawFiles();
+  BoardPages.asked(c.pid);
   run(parts);
 }
 
@@ -4257,7 +4324,7 @@ async function sendAsk(q) {
 function startAskRegion() {
   if ($('#askLayer')) return endAskRegion();
   hideAskPop();
-  const host = paneMode === 'wb' ? $('#wbViewport') : $('#board');
+  const host = paneMode === 'wb' ? $('#wbViewport') : BoardPages.root();
   if (!host || host.hidden || (paneMode === 'wb' && !wbCtrl?.hasSource())) return;
   const layer = h('div'); layer.id = 'askLayer';
   const place = () => { const r = host.getBoundingClientRect(); Object.assign(layer.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` }); };
@@ -4307,7 +4374,7 @@ function startAskRegion() {
       layer.style.pointerEvents = 'none';
       const hit = document.elementFromPoint(xs[0], ys[0]);
       layer.style.pointerEvents = '';
-      const it = hit?.closest('#board .item, .wb-step, .wb-block, .wb-final-ans, .wb-inline-note, .wb-graph-label');
+      const it = hit?.closest('#board .item, #pastBoard .item, .wb-step, .wb-block, .wb-final-ans, .wb-inline-note, .wb-graph-label');
       if (!it) { lasso.removeAttribute('d'); box.removeAttribute('width'); return; }
       const b = it.getBoundingClientRect();
       rect = { left: b.left - 2, top: b.top - 2, right: b.right + 2, bottom: b.bottom + 2 };
@@ -4345,7 +4412,7 @@ document.addEventListener('keydown', e => {
 // ── 칠판 도구
 $('#boardClose').onclick = $('#boardBtn').onclick = () => document.body.classList.toggle('board-off');
 $('#fullBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-$('#printBtn').onclick = () => print();
+$('#printBtn').onclick = () => BoardPages.print();   // 칠판이면 모든 쪽을, 교재면 보고 있는 교재를
 
 // ── 설정: 맞춤 지시, 테마, 음성, 데이터
 const darkQ = matchMedia('(prefers-color-scheme: dark)');
@@ -4638,7 +4705,7 @@ const openDialogs = () => $$('dialog[open]').filter(d => !(d.id === 'authDlg' &&
 const menusOpen = () => $$('.pmenu').some(m => !m.hidden);
 const navOn = () => document.body.classList.contains('nav-on');
 function overlayCount() {
-  return (+!!$('#askLayer')) + (+!!$('#askPop')) + (+popOpen($('#menu'))) + openDialogs().length + (+menusOpen()) + (+navOn());
+  return (+!!$('#askLayer')) + (+!!$('#askPop')) + (+popOpen($('#menu'))) + openDialogs().length + (+menusOpen()) + (+navOn()) + (+(paneMode === 'board' && BoardPages.open()));
 }
 function screenDepth() { return navStack.length + ((navStack[0] ?? screenNow()).k === 'home' ? 0 : 1); }
 function backRoom() {
@@ -4655,6 +4722,7 @@ async function navBack() {
   const d = openDialogs().at(-1);
   if (d) return shut(() => { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); });
   if (menusOpen()) return shut(() => closeMenus());
+  if (BoardPages.open() && !navOn() && paneMode === 'board') return shut(() => BoardPages.go(BoardPages.NOW, { quick: true }));   // 앞 쪽을 보던 중이면 지금 쪽으로
   if (navOn()) { closeNav(); return true; }   // 사이드바는 원래 미끄러져 닫히는 모션이 있다
   const here = screenNow();
   while (navStack.length && sameScreen(navStack.at(-1), here)) navStack.pop();
@@ -4713,8 +4781,9 @@ document.addEventListener('keydown', e => {
 
 if (window.StudyInk && $('#boardInk')) {
   boardInkEngine = new window.StudyInk.StudyInkEngine($('#boardInk'), {
-    onInkChange: () => { syncInkUi(); save(); },
+    onInkChange: () => { BoardPages.inkMoved(); syncInkUi(); save(); },
     onAutoToolChange: (t) => applyPenTool(t),
+    onSwipe: BoardPages.step,
   });
   new ResizeObserver(() => resizeBoardInk()).observe($('#board'));
 }
@@ -4892,6 +4961,7 @@ syncPenSizeUi();
 show(blank());
 navReady = true;   // 여기부터 뒤로가기 기록 (처음 빈 화면은 첫 화면)
 backRoom();
+BoardPages.bind();
 initAuth();
 syncInkUi();
 $('#msg').focus();
