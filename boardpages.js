@@ -142,14 +142,19 @@
   const countCmds = msgs => eachCmd(() => {}, msgs);
   const pageAtCmd = n => { const k = pagesOf(lesson).findIndex(p => p.upto != null && n < p.upto); return k < 0 ? NOW : k; };
   const DEFINES = new Set(['write', 'latex', 'figure', 'svg', 'graph', 'table']);
-  // 보고 있는 쪽의 카드 id → 처음 그릴 때 받은 명령
-  function cmdMap() {
-    const ps = pagesOf(lesson), m = new Map(), p = at === NOW ? null : ps[at];
-    const before = (at === NOW ? ps : ps.slice(0, at)).map(q => q.upto).filter(v => v != null).at(-1) ?? 0;
+  // 그 쪽의 카드 id → 처음 그릴 때 받은 명령 + adds: 나중에(다른 쪽에 가서도) 덧그린 명령
+  function cmdMap(k = at) {
+    const ps = pagesOf(lesson), m = new Map(), p = k === NOW ? null : ps[k], again = new Set();
+    const before = (k === NOW ? ps : ps.slice(0, k)).map(q => q.upto).filter(v => v != null).at(-1) ?? 0;
     const lo = p && p.upto == null ? Infinity : before, hi = p?.upto ?? Infinity;
     eachCmd((ln, n) => {
-      if (n < lo || n >= hi) return;
-      try { const o = JSON.parse(ln); if (o?.id && DEFINES.has(o.cmd)) m.set(String(o.id), o); } catch {}
+      if (n < lo) return;
+      try {
+        const o = JSON.parse(ln), id = String(o?.id ?? '');
+        if (!id) return;
+        if (DEFINES.has(o.cmd)) { if (n < hi) m.set(id, { ...o, adds: [] }); else again.add(id); }
+        else if (/^(graph_add|mark)$/.test(o.cmd) && !again.has(id)) m.get(id)?.adds.push(o);
+      } catch {}
     });
     return m;
   }

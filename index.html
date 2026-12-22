@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/tutor-180.png">
 <title>화이트보드 튜터</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.MendKit?.install()"></script>   <!-- mendkit.js: 틀린 식도 그 자리만 고쳐 그리게 감싼다 -->
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>   <!-- 화학식 \ce{...}, 단위 \pu{...} (과학 과목 대비) -->
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
@@ -760,7 +760,7 @@
           --text: #ececee; --muted: #9b9ea6; --line: #2d2f35; --nav: #18191c; --bg: #131416; --surface: #1d1f23;
           --bubble: #26282d; --thumb: #33363d; --hover: #ffffff10; --now: #222a3e; }
   body { font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Malgun Gothic", sans-serif;
-         font-size: 15px; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; font-feature-settings: "ss05"; }
+         font-size: 15px; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; font-feature-settings: "case"; }   /* 괄호·붙임표를 한글 높이에 맞춤. 예전 값 ss05는 대체 글꼴에서 뜻이 달라 빼기(−)가 ⊖로 보였다 */
   ::selection { background: #1f2b4d26; }
   :root[data-theme=dark] ::selection { background: #aab8e055; }
   * { scrollbar-width: thin; scrollbar-color: #16181d26 transparent; }
@@ -797,6 +797,21 @@
   .msg.tutor > p.now { background: var(--now); box-shadow: 0 0 0 5px var(--now); border-radius: 4px; }
   .foot .model { font-size: 11.5px; letter-spacing: 0; }
   .retry { border-radius: 8px; }
+  /* 답을 기다리는 동안: 지금 하는 일 · 모델 · 몇 초째. 오래 걸리면 '다른 모델로 받기' 단추가 붙는다 */
+  .status.wait, .status.again { animation: none; display: grid; gap: 8px; justify-items: start; word-break: keep-all; scroll-margin: 8px 0 36px; }
+  .msg.tutor:has(> .status:is(.wait, .again)):not(:has(> p)) > .foot { display: none; }   /* 아직 답이 없는데 '다시 재생'·'복사'가 보이지 않게 */
+  .w-line { display: flex; align-items: center; gap: 8px; min-width: 0; line-height: 1.5; }
+  .w-line .ic { width: 17px; height: 17px; flex: none; color: var(--accent); transform-origin: 20% 80%; animation: w-write 1.1s ease-in-out infinite alternate; }
+  @keyframes w-write { from { translate: -1px 0; rotate: -6deg; } to { translate: 3px 0; rotate: 6deg; } }
+  .w-say { color: var(--text); }
+  .w-sec { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .w-more { display: grid; gap: 9px; justify-items: start; box-sizing: border-box; width: min(100%, 420px); padding: 11px 13px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .w-more[hidden], .w-more button[hidden] { display: none; }
+  .w-more p, .status.again p { margin: 0; font-size: 13.5px; line-height: 1.55; }
+  .w-go { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 650; }
+  .w-go:hover { filter: brightness(.97); }
+  .w-go small { font-size: 12px; font-weight: 500; opacity: .8; }
+  @media (prefers-reduced-motion: reduce) { .w-line .ic { animation: none; } }
 
   /* 첫 화면 */
   #hello .mark { display: inline-block; width: 60px; height: 60px; margin-bottom: 14px; border-radius: 15px; box-shadow: 0 6px 18px #1f2b4d38; }
@@ -1336,6 +1351,7 @@
 
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/mendkit.js"></script>
 <script src="/ink.js"></script>
 <script src="/workbook.js"></script>
 <script src="/boardkit.js"></script>
@@ -1509,6 +1525,7 @@ function stop() {
     add('model', [{ text: JSON.stringify({ cmd: 'speak', text: '(멈췄어요)' }) }]);
     tutorLine('(멈췄어요)');
     $('#log .now')?.classList.remove('now');
+    offerAgain();
   }
   save();
 }
@@ -2021,6 +2038,7 @@ function show(l, forceWb = false) {
   });
   $('#log .now')?.classList.remove('now');
   document.body.classList.toggle('fresh', !l.history.length && paneMode !== 'wb');
+  offerAgain();
   $('#title').textContent = showTitle(l);
   $('#log').scrollTop = $('#log').scrollHeight;
   if (boardInkEngine) {
@@ -2048,7 +2066,7 @@ const realParts = parts => (parts || []).filter((p, i, a) => !(p.text?.startsWit
 const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
 const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
 // 화면에 보여 줄 때는 카드 id와 그래프·표 원본 설정은 빼고 이름만
-const askShownRaw = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표)[^{\n]*?) \{.*$/gm, '$1');
+const askShownRaw = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표|도형 그림|그림)[^{\n]*?) \{.*$/gm, '$1');
 // 교재(PDF) 원본 글층은 분수·시그마가 흩어진 글자로 나올 때가 있어요. 그런 줄은 보여 줄 때만 빼요(AI에게는 글과 그림을 그대로 보내요).
 const brokenLine = l => { const w = l.trim().split(/\s+/).filter(Boolean);
   if (w.length && !/[가-힣]/.test(l) && w.every(x => x.length <= 3)) return true; if (w.length < 4) return false;
@@ -2079,40 +2097,12 @@ const CHAT_MATH = [
   { left: '\\(', right: '\\)', display: false },
 ];
 const pendingChatMath = new Set();
-function fallbackPrettyMath(str) {
-  return String(str ?? '')
-    .replace(/\$\$([^$]+)\$\$/g, (_, m) => m.trim())
-    .replace(/\$([^$]+)\$/g, (_, m) => m.trim())
-    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
-    .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
-    .replace(/\\ge\b|\\geq\b/g, '≥').replace(/\\le\b|\\leq\b/g, '≤')
-    .replace(/\\ne\b|\\neq\b/g, '≠').replace(/\\times\b/g, '×').replace(/\\cdot\b/g, '·')
-    .replace(/\\pm\b/g, '±').replace(/\\pi\b/g, 'π').replace(/\\therefore\b/g, '∴')
-    .replace(/\^2\b/g, '²').replace(/\^3\b/g, '³');
-}
-// AI가 $를 하나 빼먹으면("$0으로") 그 뒤가 날것으로 보인다 → 짝이 안 맞으면 마지막 홀로 남은 $를 뺀다 ($$·\$는 그대로)
-// $ 없이 쓴 LaTeX(예: "높이: f(x_k) = \\left(\\frac{1}{2}k\\right)^2")가 칠판에 날것으로 보이지 않게 $로 감싼다
-// $ 없이 쓴 여러 줄 수식(\begin{aligned}…\end{aligned})은 통째로 $$…$$ 로 감싼다.
-// 안 그러면 안의 한글(\text{가능한})에서 조각조각 잘려 수식이 깨지고 빨간 원문 글자로 보인다 (킬러 문항 시험에서 발견)
-const BARE_ENV = /\\begin\{([a-zA-Z]+\*?)\}[\s\S]*?\\end\{\1\}/g;
-function wrapBareTex(t) {
-  t = String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((part, i) => i % 2 ? part : part.replace(BARE_ENV, m => `$$${m}$$`)).join('');
-  return String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((part, i) => i % 2 ? part
-    : part.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ$<>\n]*\\[a-zA-Z]+[^가-힣ㄱ-ㅎㅏ-ㅣ$<>\n]*/g, m => {
-        const lead = /^[\s:,.·•]*/.exec(m)[0], rest = m.slice(lead.length), trail = /[\s,.]*$/.exec(rest)[0];
-        const core = rest.slice(0, rest.length - trail.length);
-        return core ? `${lead}$${core}$${trail}` : m;
-      })).join('');
-}
-function fixDollars(t) {
-  const singles = [...String(t).matchAll(/(?<![\\$])\$(?!\$)/g)].map(m => m.index);
-  if (singles.length % 2 === 0) return t;
-  const i = singles.at(-1);
-  return t.slice(0, i) + t.slice(i + 1);
-}
-function renderChatMath(el) {
+// KaTeX가 아직 없을 때: 식을 읽기 좋은 글자로
+const fallbackPrettyMath = str => MendKit.splitMath(String(str ?? '')).map(s => (s.m ? MendKit.readable(s.t) : s.t)).join('');
+// 글 속의 $ 짝, $ 없이 쓴 LaTeX, 식 하나의 괄호 짝은 mendkit.js가 맞춘다 (MendKit.text = 채팅, MendKit.html = 칠판 글)
+function renderChatMath(el, bare = true) {   // bare: $ 없이 쓴 LaTeX도 식으로 (학생이 쓴 말은 그대로 두고 $ 짝만 본다)
   if (!el) return;
-  const raw = fixDollars(el.dataset.raw ?? el.textContent ?? '');
+  const raw = (bare ? MendKit.text : MendKit.fixDollars)(el.dataset.raw ?? el.textContent ?? '');
   el.dataset.raw = raw;
   if (!/[$\\]/.test(raw)) return;
   if (window.renderMathInElement) {
@@ -2161,7 +2151,7 @@ function userMsg(parts, i) {
       const pEl = h('p', '', text);
       pEl.dataset.raw = text;
       if (/^\s*\$[^$]+\$\s*$/.test(text)) pEl.classList.add('only-math');   // 빠른 대답처럼 식 하나만 보낸 말풍선: 분수가 너무 작지 않게
-      renderChatMath(pEl);
+      renderChatMath(pEl, false);
       body.append(pEl);
     }
   }
@@ -2212,7 +2202,7 @@ function status(text, err = false) {
   const box = tutorBox();
   const s = box.querySelector('.status') ?? box.insertBefore(h('div', 'status'), box.querySelector('.foot'));
   s.textContent = text;
-  s.classList.toggle('err', err);
+  s.className = 'status' + (err ? ' err' : '');   // 기다림 안내 카드였으면 보통 한 줄로 되돌린다
   s.scrollIntoView({ block: 'nearest' });
 }
 const setModel = m => { if (m) tutorBox().querySelector('.model').textContent = MODELS[m] ?? m; };
@@ -2267,8 +2257,9 @@ function rewind(i, parts) {
   const l = lesson;
   BoardPages.rewind(l, i);                     // 그 질문을 하던 쪽으로
   l.board = l.marks[i] ?? { main: '', side: '', ann: '' };
+  const waiting = l.pend?.i === i && l.pend.resume && unanswered(l) === i;
   l.history.length = i;
-  l.cut = false;                               // 고친 질문부터 새로 시작하니, 끊긴 강의를 이어 갈 일이 없다
+  l.cut = waiting;                             // 고친 질문부터 새로 시작하니, 끊긴 강의를 이어 갈 일이 없다 (답을 못 받은 '끊고 질문'만 빼고)
   for (const k in l.marks) if (+k >= i) delete l.marks[k];
   for (const k in l.models ?? {}) if (+k >= i) delete l.models[k];
   for (const k in l.wbAt ?? {}) if (+k >= i) delete l.wbAt[k];
@@ -2324,19 +2315,22 @@ function abortPlan(l = lesson) {
   if (ac) { try { ac.abort(); } catch {} planAbort.delete(l); }
   if (l) planWait.delete(l);
 }
+// 계획이 늦으면 한 번만(25초까지) 기다린다. 그 뒤로는 도착할 때까지 기다리지 않고 바로 답한다 (대답할 때마다 25초씩 또 기다리던 것, 2026-12-22)
+const planLate = new WeakSet();
+const planDue = l => { const p = l && planWait.get(l); return p && !planLate.has(p) ? p : null; };
 function planReady(l, my = gen) {
-  const p = l && planWait.get(l);
+  const p = planDue(l);
   if (!p) return Promise.resolve();
-  return Promise.race([p, waitCancelable(25000, my)]);
+  return Promise.race([p, waitCancelable(25000, my).then(() => { if (my === gen) planLate.add(p); })]);
 }
-function startPlan(l = lesson) {
+function startPlan(l = lesson, skip = swapSkip()) {
   if (!l || l.planAsked) return;
   l.planAsked = true;
   const ac = new AbortController();
   planAbort.set(l, ac);
   const p = fetch('/api/plan', {
     method: 'POST', signal: ac.signal,
-    body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle }),
+    body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle, skip }),
   })
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(t => { if (planAbort.get(l) === ac) { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); } })
@@ -2351,32 +2345,224 @@ function startPlan(l = lesson) {
   planWait.set(l, p);
 }
 
-// 한 턴 요청. 응답은 도착하는 대로 t.cmds에 쌓이고, 재생은 drain()이 뒤따라간다.
-// resume: 강의 도중 학생이 끊고 질문한 뒤의 첫 요청. AI에게 "칠판에 있는 데까지는 이미 했다, 답하고 거기서부터 이어 가라"고 알린다
-function request(contents, resume = false) {
-  const ac = new AbortController();
-  live.push(ac);
-  const t = { cmds: [], awaited: false, finish: '', error: null, done: false, model: '', wake: () => {} };
-  const noPlanYet = !lesson.plan && !!planWait.get(lesson);
-  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle };
-  t.finished = (async () => {
-    try {
-      const r = await fetch('/api/turn', { method: 'POST', body: JSON.stringify(body), signal: ac.signal });
-      if (!r.ok) throw new Error(await httpErrText(r));
-      for await (const c of ndjson(r.body)) {
-        if (c.cmd === 'error') throw new Error(c.text);
-        if (c.cmd === 'meta') t.model = c.model;
-        else if (c.cmd === 'end') t.finish = c.finish ?? '';
-        else if (c.cmd === 'await') t.awaited = true;
-        else t.cmds.push(c);
-        t.wake();
+// ── 기다림 안내와 '다른 모델로 받기' (2026-12-22)
+// 답이 늦어도 사이트가 알아서 모델을 바꾸지 않는다. 지금 무엇을 하는지 보여 주다가, 오래 걸리면 단추를 띄우고 학생이 누를 때만 다음 모델로 간다.
+// 단추를 누르면: 지금 요청을 끊고(서버가 AI 호출도 끊는다) 같은 질문을 다음 모델에게 다시 묻는다. 이미 칠판에 쓴 것이 있으면 그다음부터 이어 받는다.
+// 자동일 때 떠나온 모델은 10분 동안 건너뛴다(질문마다 또 기다리지 않게). 직접 고른 모델이면 그 답 하나만 바꾸고 다음 질문은 고른 모델로.
+const swapMemo = { skip: [], until: 0 };
+const swapSkip = () => (!prefs.model && swapMemo.until > Date.now() ? [...swapMemo.skip] : []);
+const modelName = m => MODELS[m] ?? (/flash-lite/.test(m) ? 'Flash Lite' : m);
+const iga = w => w + (/[mn]$/i.test(w) ? '이' : '가');         // Hydrogen이 · 3.8 Flash가
+// 상황마다 [몇 초부터, 하는 말]. 붐빔·한도·모델 이름·교재에 쓰기 시작한 것은 서버가 알려 주는 진짜 신호이고, 나머지는 흐른 시간에 맞춘 말이다.
+const WAIT_SAY = {
+  lecture: [[0, '질문을 읽고 있어요'], [5, '설명할 순서를 정하고 있어요'], [18, '풀이를 확인하며 판서를 준비하고 있어요']],
+  tutor: [[0, '질문을 읽고 있어요'], [4, '어디서부터 같이 풀지 생각하고 있어요']],
+  reply: [[0, '방금 한 말을 읽고 있어요'], [4, '다음에 무엇을 짚을지 생각하고 있어요']],
+  cut: [[0, '질문을 읽고 있어요'], [4, '어떻게 답할지 생각하고 있어요']],
+  photo: [[0, '사진 속 문제를 읽고 있어요'], [7, '어떻게 풀지 생각하고 있어요'], [20, '풀이를 확인하며 판서를 준비하고 있어요']],
+  pick: [[0, '고른 부분을 보고 있어요'], [5, '어떻게 설명할지 생각하고 있어요']],
+  check: [[0, '펜으로 쓴 풀이를 읽고 있어요'], [6, '맞은 곳과 고칠 곳을 찾고 있어요']],
+  quiz: [[0, '확인 문제를 만들고 있어요'], [7, '답이 맞는지 먼저 풀어 보고 있어요']],
+  next: [[0, '다음 설명을 준비하고 있어요']],
+  plan: [[0, '풀이가 맞는지 한 번 더 확인하고 있어요']],
+  wb: [[0, '교재에서 문제를 읽고 있어요'], [6, '어떻게 풀지 생각하고 있어요']],
+};
+// 단추가 나올 때까지 기다리는 시간(초). 보통 걸리는 시간보다 조금 길게: 강의 시작은 33~38초, 과외 대답은 4~10초쯤 (2026-12-22 라이브에서 잰 값)
+const SLOW_SEC = { lecture: 40, photo: 40, wb: 40, check: 30, tutor: 25, cut: 25, pick: 25, quiz: 25, next: 20, reply: 20 };
+const STALL_SEC = 20;                                          // 답이 오다가 이만큼 새 내용이 없으면 멈춘 것으로 본다
+function waitKind(parts, { lecture, hadModel, resume }) {
+  const text = textParts(parts ?? []);
+  if (!parts || !shown(parts)) return 'next';
+  if (parseAsk(text)) return 'pick';
+  if (text.startsWith('내가 칠판에 펜으로')) return 'check';
+  if (text.startsWith('방금 배운 내용으로')) return 'quiz';
+  if (parts.some(p => p.inlineData)) return 'photo';
+  if (resume || (lecture && hadModel)) return 'cut';
+  return lecture ? 'lecture' : hadModel ? 'reply' : 'tutor';
+}
+
+// 서버에 묻고 한 줄씩 받는다. 기다리는 동안의 소식은 t.w에 적어 두고(안내 카드가 읽는다), 나머지 줄은 onLine으로 넘긴다.
+// t.swap(): 다음 모델로 바꿔 다시 묻기 · t.retry(): 같은 모델로 다시 묻기 (연결이 끊겼을 때)
+function askServer(t, url, bodyOf, onLine, skip = swapSkip()) {
+  const my = gen, w = t.w = { skip: [...skip], swaps: 0, again: '', from: Date.now() };
+  const leave = how => {
+    if (t.done || w.again) return false;
+    w.again = how; t.ac.abort();
+    return true;
+  };
+  t.retry = () => leave('retry');
+  t.swap = () => {
+    if (!w.next || !leave('swap')) return false;
+    w.skip = [...w.skip.filter(m => m !== w.model), w.model];
+    w.swaps++;
+    if (!prefs.model) Object.assign(swapMemo, { skip: [...w.skip], until: Date.now() + 10 * 60_000 });
+    return true;
+  };
+  const hear = c => {
+    const now = Date.now();
+    if (c.stage === 'ask') {
+      if (w.model !== c.model) w.asked = now;
+      w.model = c.model; w.next = c.next || '';
+    } else if (c.stage === 'busy' || c.stage === 'limit') { w.why = c.stage; w.whose = c.model; w.asked = now; }
+    else if (c.stage === 'write') { w.part = c.part; w.moved = now; }
+  };
+  return (async () => {
+    for (;;) {
+      const how = w.again, ac = t.ac = new AbortController();
+      const body = JSON.stringify({ ...bodyOf(), wait: true, skip: w.skip, ...(how === 'swap' && { swapped: true }) });
+      live.push(ac);
+      t.error = null;
+      Object.assign(w, { again: '', how, from: Date.now(), asked: Date.now(), heard: 0, moved: 0, model: '', next: '', why: '', whose: '', part: '' });
+      try {
+        const r = await fetch(url, { method: 'POST', body, signal: ac.signal });
+        if (!r.ok) throw new Error(await httpErrText(r));
+        for await (const c of ndjson(r.body)) {
+          if (w.again) break;                                  // 단추를 누른 뒤에 도착한 옛 답은 버린다
+          w.heard = Date.now();
+          if (c.cmd === 'wait') { hear(c); continue; }
+          if (c.cmd === 'error') throw new Error(c.text);
+          if (c.cmd !== 'meta') w.moved = Date.now();
+          onLine(c);
+          t.wake();
+        }
+      } catch (e) {
+        if (e.name !== 'AbortError' && !w.again) t.error = e;
       }
-    } catch (e) {
-      if (e.name !== 'AbortError') t.error = e;
+      if (!w.again || my !== gen) break;
     }
     t.done = true;
     t.wake();
   })();
+}
+
+// 안내 카드. W: { t: 지금 기다리는 요청(없으면 준비 중), kind, hold: 요청 말고 다른 걸 기다리는 중이면 그 이름, talking: 말하는 중인 문장 수 }
+function watchWait(W, my) {
+  let since = Date.now(), first = true;
+  const ro = new ResizeObserver(() => $('#log .status.wait')?.scrollIntoView({ block: 'nearest' }));   // 칠판이 열리거나 자판이 올라와 채팅이 좁아져도 안내가 입력창에 안 가리게
+  ro.observe($('#log'));
+  const off = () => { clearInterval(id); ro.disconnect(); };
+  const tick = () => {
+    if (my !== gen) return off();
+    const t = W.t, got = !!t?.cmds?.length;
+    if (got) first = false;
+    const waiting = W.hold || !t || (t.dry && !W.talking && !t.awaited);
+    if (!waiting) {
+      since = 0;
+      // 답은 오기 시작했는데 아직 채팅에 첫 말이 안 나온 동안 채팅이 텅 비지 않게
+      if (got && !tutorBox().querySelector('p')) drawWait({ say: '이제 시작할게요' }); else dropWait();
+      return;
+    }
+    const now = Date.now();
+    since ||= now;
+    if (!first && now - since < 900) return;                   // 말과 말 사이의 짧은 쉼에는 띄우지 않는다
+    drawWait(waitView(W, now, since), W);
+  };
+  const id = setInterval(tick, 500);
+  tick();
+  return () => { off(); if (my === gen) dropWait(); };
+}
+function waitView(W, now, since) {
+  const t = W.hold ? null : W.t, w = t?.w, got = !!(t?.cmds?.length || w?.part);
+  const kind = W.hold || (t?.cmds?.length ? 'next' : W.kind);
+  const sec = Math.floor((now - Math.max(since, w?.how ? w.from : 0)) / 1000);              // 화면에 보일 시간: 단추를 누르면 0부터
+  const step = (now - Math.max(since, w?.from ?? 0)) / 1000;
+  const v = { say: WAIT_SAY[kind].findLast(([from]) => step >= from)[1], sec, model: w?.model ? modelName(w.model) : '' };
+  if (!w) return v;
+  if (navigator.onLine === false) return { ...v, say: '인터넷 연결이 끊겼어요', sec: 0, why: '연결이 돌아오면 아래 단추로 다시 받을 수 있어요.', retry: true };
+  if (!w.heard) return step < 7 ? v : { ...v, say: '선생님 서버를 깨우고 있어요', why: step < 15 ? '' : '한동안 쉬던 서버는 깨어나는 데 1~2분 걸리기도 해요.' };
+  if (now - w.heard > 20_000) return { ...v, say: '연결이 끊긴 것 같아요', why: '20초 넘게 서버에서 소식이 없어요. 다시 받으면 이어서 설명해요.', retry: true };
+  if (w.part) v.say = w.part === 'marks' ? '교재 어디에 쓸지 자리를 잡고 있어요' : '풀이를 끝까지 적어 보고 있어요';
+  else if (w.why && now - w.asked < 8000) {
+    const why = w.why === 'limit' ? `${modelName(w.whose)} 한도가 차서` : `${iga(modelName(w.whose))} 붐벼서`;
+    v.say = w.whose === w.model ? `${why} 다시 묻고 있어요` : `${why} ${modelName(w.model)}에게 묻고 있어요`;
+  } else if (w.how === 'swap' && w.model && step < 5) v.say = `${modelName(w.model)}에게 다시 묻고 있어요`;
+  const limit = got ? STALL_SEC : (SLOW_SEC[kind] ?? 25) * (prefs.thinking === 'high' ? 1.5 : 1);
+  const began = w.how ? w.from : Math.min(since, w.from);        // 풀이 확인을 기다린 시간도 학생에게는 기다린 시간이다
+  if (now - (got ? w.moved : began) < limit * 1000 || now - w.asked < 8000) return v;
+  v.say = w.part ? '적던 풀이가 잠깐 멈췄어요' : got ? '설명이 잠깐 멈췄어요' : '평소보다 오래 걸리고 있어요';
+  v.next = w.next ? modelName(w.next) : '';
+  v.why = !v.next ? '바꿀 수 있는 다른 모델이 지금은 없어요. 조금만 더 기다려 주세요.'
+    : t.cmds?.length ? '더 기다려도 되고, 다른 모델이 멈춘 자리부터 이어서 설명하게 해도 돼요.'
+    : w.part ? '더 기다려도 되고, 다른 모델로 처음부터 다시 받아도 돼요.'
+      : '어려운 문제는 1분 넘게 걸리기도 해요. 더 기다려도 되고, 다른 모델로 바로 받아도 돼요.';
+  return v;
+}
+function drawWait(v, W) {
+  const box = tutorBox(), put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  let s = box.querySelector('.status.wait');
+  if (!s) {
+    box.querySelector('.status')?.remove();
+    s = h('div', 'status wait');
+    s.innerHTML = '<div class="w-line"><svg class="ic" aria-hidden="true"><use href="#i-inkpen"/></svg><span class="w-say" role="status"></span><span class="w-sec" aria-hidden="true"></span></div>'
+      + '<div class="w-more" hidden><p></p><button type="button" class="w-go"><span></span><small></small></button></div>';
+    box.insertBefore(s, box.querySelector('.foot'));
+    s.scrollIntoView({ block: 'nearest' });
+  }
+  const tall = s.offsetHeight;
+  put(s.querySelector('.w-say'), v.say);
+  put(s.querySelector('.w-sec'), v.sec >= 3 ? [v.model, `${v.sec}초`].filter(Boolean).join(' · ') : '');
+  const more = s.querySelector('.w-more'), go = s.querySelector('.w-go'), was = more.hidden;
+  more.hidden = !v.why;
+  if (more.hidden) { if (s.offsetHeight > tall) s.scrollIntoView({ block: 'nearest' }); return; }   // 말이 두 줄로 늘어나도 아랫줄이 입력창에 안 가리게
+  put(more.querySelector('p'), v.why);
+  go.hidden = !v.next && !v.retry;
+  put(go.querySelector('span'), v.retry ? '다시 받기' : '다른 모델로 받기');
+  put(go.querySelector('small'), v.retry ? '' : v.next || '');
+  go.onclick = () => {
+    if (v.retry ? W.t?.retry?.() : W.t?.swap?.()) { more.hidden = true; if (!v.retry) W.onSwap?.(W.t.w.skip); }
+  };
+  if (was) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+const dropWait = () => $$('#log .status.wait').forEach(s => s.remove());
+
+// 답을 못 받은 마지막 질문의 자리(없으면 -1): 창을 닫았거나, 연결이 끊겼거나, 답이 오기 전에 멈춘 질문
+const STOPPED = JSON.stringify({ cmd: 'speak', text: '(멈췄어요)' });
+function unanswered(l) {
+  const n = l.history.length, last = l.history[n - 1];
+  if (last?.role === 'user') return n - 1;
+  return last?.role === 'model' && last.parts.map(p => p.text).join('\n') === STOPPED && l.history[n - 2]?.role === 'user' ? n - 2 : -1;
+}
+function offerAgain() {
+  const l = lesson, i = unanswered(l);
+  if (i < 0 || busy) return;
+  const asked = shown(l.history[i].parts), stopped = i < l.history.length - 1;
+  if (!asked && stopped) return;                               // 설명 도중 '계속'을 기다리다 멈춘 것: '계속' 단추가 있다
+  const s = h('div', 'status again'), b = h('button', 'w-go', asked ? '다시 받기' : '이어서 받기');
+  if (!stopped) s.append(h('p', '', asked ? '이 질문은 아직 답을 못 받았어요.' : '설명이 중간에 끊겼어요.'));
+  b.type = 'button';
+  b.onclick = async () => {
+    if (!asked) return run(null);
+    if (l.wbAt?.[i] && !(await bookReady())) return showToast('교재를 먼저 펼친 뒤에 다시 눌러 주세요.');
+    if (lesson === l && !busy) regen();                        // 질문 직전의 칠판으로 되돌리고 같은 질문을 다시 보낸다 (판서가 두 번 나오지 않게)
+  };
+  s.append(b);
+  const box = tutorBox();
+  box.insertBefore(s, box.querySelector('.foot'));
+}
+// 교재에서 한 질문은 교재가 펼쳐져 있어야 다시 물을 수 있다. 다시 연 수업이면 펼쳐질 때까지 잠깐 기다린다
+async function bookReady() {
+  if (paneMode !== 'wb') setPaneMode('wb');
+  for (let k = 0; k < 80 && (wbBusy || wbPending) && !wbCtrl?.hasSource(); k++) await sleep(250);
+  return !!wbCtrl?.hasSource();
+}
+
+// 한 턴 요청. 응답은 도착하는 대로 t.cmds에 쌓이고, 재생은 drain()이 뒤따라간다.
+// resume: 강의 도중 학생이 끊고 질문한 뒤의 첫 요청. AI에게 "칠판에 있는 데까지는 이미 했다, 답하고 거기서부터 이어 가라"고 알린다
+// skip: 같은 답 안에서 이어 받을 때, 학생이 단추로 이미 떠나온 모델들
+function request(contents, resume = false, skip = undefined) {
+  const t = { cmds: [], awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
+  const noPlanYet = !lesson.plan && !!planWait.get(lesson);
+  contents = [...contents];
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle };
+  // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
+  const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
+    { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
+  t.finished = askServer(t, '/api/turn', bodyOf, c => {
+    if (c.cmd === 'meta') t.model = c.model;
+    else if (c.cmd === 'end') t.finish = c.finish ?? '';
+    else if (c.cmd === 'await') t.awaited = true;
+    else t.cmds.push(c);
+  }, skip);
   return t;
 }
 
@@ -2384,7 +2570,7 @@ async function* drain(t) {
   for (let i = 0; ;) {
     if (i < t.cmds.length) yield t.cmds[i++];
     else if (t.done) return;
-    else await new Promise(r => (t.wake = r));
+    else { t.dry = true; await new Promise(r => (t.wake = r)); t.dry = false; }   // dry: 받은 건 다 보여 줬고 다음 줄을 기다리는 중
   }
 }
 
@@ -2411,7 +2597,9 @@ async function run(parts) {
   // 강의형은 한 번 부를 때 처음부터 끝까지 강의하므로, 따로 풀이 계획을 받지 않는다 (호출 한 번 아끼기). 1:1 과외형만 계획을 받는다
   const lecture = prefs.teachMode === 'lecture';
   // 지난 강의가 끝나기 전에 학생이 끊었으면, 이번 요청은 "답하고 끊긴 데서 이어 가기"
-  const resume = lecture && !!l.cut && hadModel;
+  // 답을 못 받은 질문을 그대로 다시 보낼 때(다시 시도)는 처음 보냈을 때의 판단을 따른다
+  const resume = !parts && l.pend?.i === l.history.length - 1 ? l.pend.resume : lecture && !!l.cut && hadModel;
+  l.pend = { i: l.history.length - 1, resume };   // 답을 못 받고 창이 닫히면, 다시 열어 '다시 받기'를 누를 때 쓴다
   // 수업이 시작되면 칠판 자리를 넓히려고, 화면이 넉넉하지 않으면 사이드바를 접는다 (Claude의 아티팩트처럼)
   if (document.body.classList.contains('fresh') && innerWidth < 1400) document.body.classList.add('nav-off');
   document.body.classList.remove('fresh');
@@ -2419,19 +2607,21 @@ async function run(parts) {
   const my = gen;
   $('#practiceBtn').hidden = true;
   setBusy(true);
-  status('생각하는 중…');
+  const W = { t: null, kind: waitKind(parts ?? l.history.at(-1)?.parts, { lecture, hadModel, resume }), hold: '', talking: 0,
+    onSwap: skip => { if (planAbort.get(l)) { abortPlan(l); l.planAsked = false; startPlan(l, [...skip]); } } };   // 늦는 모델에 맡긴 풀이 계획도 끊고 다음 모델에게
+  const endWait = watchWait(W, my);
   try {
     if (hasNewMedia) { await prepPhotos(l, l.history.length - 1).catch(e => console.warn('사진 속 그림 찾기 실패', e)); if (my !== gen) return; }
     if (!lecture) startPlan(l);
     save();
     // 첫 문제의 둘째 턴부터는 검산된 풀이 노트가 올 때까지 잠깐 기다린다 (새 문제 첫 턴이면 바로 시작)
-    if (hadModel && !hasNewMedia && planWait.get(l)) {
-      const waitHint = setTimeout(() => { if (my === gen) status('풀이 검산 정리하는 중…'); }, 350);
+    if (hadModel && !hasNewMedia && planDue(l)) {
+      W.hold = 'plan';
       await planReady(l, my);
-      clearTimeout(waitHint);
+      W.hold = '';
       if (my !== gen) return;
     }
-    let t = request(l.history, resume);
+    let t = W.t = request(l.history, resume);
     l.cut = lecture;                             // 강의가 끝까지 가면 아래에서 false로 바꾼다. 도중에 끊기면 true로 남는다
     // 강의형: 한 번에 끝까지 하니, 출력 한도에 걸려 잘렸거나 AI가 끝 표시 없이 멈춘 경우에만 이어 받는다
     const autoLimit = lecture ? 3 : 2;
@@ -2447,7 +2637,7 @@ async function run(parts) {
         return planReady(l, my).then(() =>
           my === gen ? request([...l.history,
               { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },
-              { role: 'user', parts: [{ text: CONTINUE }] }]) : null);
+              { role: 'user', parts: [{ text: CONTINUE }] }], false, done.w.skip.length ? done.w.skip : undefined) : null);
       });
 
       let speaking = Promise.resolve();
@@ -2465,7 +2655,8 @@ async function run(parts) {
           if (nextSpeak?.text && !prefs.mute) prefetchTts(nextSpeak.text, prefs.voice);
           const sp = startSpeech(c.text ?? '', my);
           speakStarted = sp.started;
-          speaking = sp.finished.then(() => breath(my));
+          W.talking++;
+          speaking = sp.finished.then(() => breath(my)).finally(() => { W.talking--; });
           await speakStarted;
           if (my !== gen) return;
           tutorLine(c.text ?? '');
@@ -2481,11 +2672,10 @@ async function run(parts) {
         }
       }
       await speaking;
-      const waitHint = (!done.awaited || !done.cmds.some(c => c.cmd === 'speak' && String(c.text ?? '').trim())) && !done.error && done.cmds.length && streak < autoLimit
-        ? setTimeout(() => { if (my === gen) status(planWait.get(l) ? '풀이 검산 정리하는 중…' : '다음 설명 준비 중…'); }, 350)
-        : 0;
+      if ((!done.awaited || !done.cmds.some(c => c.cmd === 'speak' && String(c.text ?? '').trim())) && !done.error && done.cmds.length && streak < autoLimit)
+        W.hold = planDue(l) ? 'plan' : 'next';
       const next = await nextP;
-      if (waitHint) clearTimeout(waitHint);
+      W.hold = '';
       if (my !== gen) return;
       if (done.model) { curModel = done.model; setModel(done.model); }
       flush(); save();
@@ -2498,9 +2688,11 @@ async function run(parts) {
         return;                                // 학생 차례(await)이거나 자동 진행 상한
       }
       add('user', [{ text: CONTINUE }]);       // 미리 보낸 요청과 같은 기록이 되도록
-      t = next;
+      t = W.t = next;
+      W.kind = 'next';
     }
   } finally {
+    endWait();
     if (my === gen) { setBusy(false); $('#log .now')?.classList.remove('now'); }
   }
 }
@@ -2552,6 +2744,7 @@ function mathExprToKorean(raw) {
        .replace(/\\infty\b/g, ' 무한대 ').replace(/\\pi\b|π/g, ' 파이 ')
        .replace(/\\theta\b|θ/g, ' 세타 ').replace(/\\alpha\b|α/g, ' 알파 ').replace(/\\beta\b|β/g, ' 베타 ')
        .replace(/\\gamma\b|γ/g, ' 감마 ').replace(/\\Delta\b|\\delta\b|Δ/g, ' 델타 ').replace(/\\lambda\b|λ/g, ' 람다 ')
+       .replace(/\\(?:var)?epsilon\b|ε/g, ' 엡실론 ').replace(/\\mu\b|μ/g, ' 뮤 ').replace(/\\sigma\b|σ/g, ' 시그마 ').replace(/\\omega\b|ω/g, ' 오메가 ').replace(/\\(?:var)?phi\b|φ/g, ' 파이 ').replace(/\\rho\b|ρ/g, ' 로 ')
        .replace(/\\therefore\b|∴/g, ' 따라서 ').replace(/\\because\b|∵/g, ' 왜냐하면 ')
        .replace(/\\in\b|∈/g, ' 에 속하는 ').replace(/\\subset\b|⊂/g, ' 부분집합 ')
        .replace(/\\ge\b|\\geq\b|≥/g, ' 이상 ').replace(/\\le\b|\\leq\b|≤/g, ' 이하 ')
@@ -2570,7 +2763,7 @@ function mathExprToKorean(raw) {
   return s.replace(/[\\{}()[\]$]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function mathToKoreanSpeech(text) {
-  let s = String(text || '').trim();
+  let s = MendKit.text(text || '').trim();   // 화면에 보이는 식과 읽는 식이 같게 $ 짝부터 맞춘다
   if (!s) return '';
   s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => ` ${mathExprToKorean(m)} `)
        .replace(/\$([^$\n]+?)\$/g, (_, m) => ` ${mathExprToKorean(m)} `)
@@ -3067,19 +3260,13 @@ function handwrite(el) {
 // 한 문장을 말한 뒤 숨 고르는 틈
 const breath = my => waitCancelable(450 * pace(), my);
 
-function svgDataUrl(raw, fallbackVb = '0 0 360 260') {
-  const s = String(raw ?? '').trim();
-  let full;
-  if (/^<svg\b/i.test(s)) {
-    full = s.replace(/^<svg(?![^>]*xmlns=)/i, "<svg xmlns='http://www.w3.org/2000/svg'");
-    if (!/viewBox\s*=/i.test(full.slice(0, full.indexOf('>') + 1))) {
-      full = full.replace(/^<svg\b/i, `<svg viewBox='${fallbackVb}'`);
-    }
-  } else {
-    full = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${fallbackVb}'>${s}</svg>`;
-  }
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
+// 문법이 틀린 그림, 못 찾는 화살촉, 겹친 이름표는 mendkit.js가 고친다. others: 같은 그림의 다른 겹 원문, layer: 바탕 위에 덧그리는 겹
+function svgDataUrl(raw, vb = '', others = [], layer = false) {
+  let full = '';
+  try { full = MendKit.svg(raw, { vb, others: others.filter(Boolean), layer }); } catch (e) { console.warn('그림을 못 고쳤어요', e); }
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full || `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${vb || '0 0 360 260'}'></svg>`);
 }
+const svgSource = im => { const s = im.getAttribute('src') || '', i = s.indexOf(','); try { return s.startsWith('data:image/svg+xml') ? decodeURIComponent(s.slice(i + 1)) : ''; } catch { return ''; } };
 
 async function drawSvgAdd(c) {
   const el = BoardPages.item(c.id);
@@ -3099,7 +3286,7 @@ async function drawSvgAdd(c) {
   const layer = document.createElement('div');
   layer.className = 'svg-layer';
   const img = new Image();
-  img.src = svgDataUrl(c.svg, vb);
+  img.src = svgDataUrl(c.svg, vb, [...stage.querySelectorAll('img')].map(svgSource), true);   // 화살촉은 바탕 그림에만 정의돼 있곤 한다 → 다른 겹도 같이 본다
   img.alt = '';
   layer.append(img);
   await img.decode().catch(() => {});
@@ -3131,7 +3318,7 @@ function drawRoadmap(c) {
     }
     const sp = document.createElement('span');
     sp.className = 'rm-step' + (idx < active ? ' done' : idx === active ? ' active' : '');
-    sp.textContent = label;
+    sp.textContent = MendKit.text(label);
     sp.dataset.raw = label;
     if (/[$\\]/.test(label)) window.renderMathInElement?.(sp, { delimiters: MATH, throwOnError: false });   // "$n \to \infty$"가 날것으로 보이지 않게
     rm.append(sp);
@@ -3155,7 +3342,7 @@ async function pointAt(c) {
   if (c.label) {
     const lbl = document.createElement('span');
     lbl.className = 'laser-lbl';
-    lbl.textContent = String(c.label).slice(0, 14);
+    lbl.textContent = [...MendKit.readable(c.label)].slice(0, 14).join('');
     wrap.append(lbl);
   }
   bd.append(wrap);
@@ -3167,55 +3354,38 @@ async function pointAt(c) {
   wrap.remove();
 }
 
-// AI가 쓴 수식에 문법 실수가 있으면 KaTeX는 원문 LaTeX를 빨간 글자로 보여 준다 (킬러 문항 시험에서 \{3,3\} 를 \{3,3} 로 써서 한 덩어리가 통째로 깨짐).
-// ① 흔한 실수(집합 괄호 \{ 를 } 로 닫음, 괄호 짝 안 맞음)를 고쳐 다시 그리고 ② 그래도 안 되면 줄마다 따로 그려 깨진 줄만 읽기 좋은 글자로 둔다
-function texOk(t) { try { katex.renderToString(t, { displayMode: true, throwOnError: true }); return true; } catch { return false; } }
-function repairTex(t) {
-  const st = []; let out = '';
-  for (let i = 0; i < t.length; i++) {
-    const ch = t[i];
-    if (ch === '\\' && i + 1 < t.length) {
-      const nx = t[i + 1];
-      if (nx === '{') st.push('lit'); else if (nx === '}' && st.at(-1) === 'lit') st.pop();
-      out += ch + nx; i++; continue;
-    }
-    if (ch === '{') st.push('grp');
-    else if (ch === '}') {
-      if (st.at(-1) === 'lit') { st.pop(); out += '\\}'; continue; }
-      if (!st.length) continue;          // 여는 짝 없는 } 는 버린다
-      st.pop();
-    }
-    out += ch;
-  }
-  while (st.length) out += st.pop() === 'lit' ? '\\}' : '}';
-  return out;
-}
-// 저장해 둔 칠판(HTML)을 다시 열면 그때 깨진 수식이 그대로 남아 있어, 빨간 원문만 찾아 다시 그린다
-function healBoardTex() {
-  if (!window.katex) return;
-  for (const s of document.querySelectorAll('#board .katex-error')) {
-    const el = s.parentElement;
-    if (!el?.classList.contains('item') || el.childElementCount !== 1) continue;
-    const shown = renderBoardTex(el.dataset.tex || s.textContent, el);
-    if (shown) el.dataset.tex = shown; else delete el.dataset.tex;
-  }
-}
-
+// AI가 쓴 수식에 문법 실수가 있어도 빨간 원문이 보이지 않게, 틀린 자리만 고쳐 그린다 (mendkit.js가 KaTeX를 감싸고 있다).
+// 돌려주는 값: 고쳐진 식 원문. 끝내 식으로 못 그린 조각이 있으면 ''
 function renderBoardTex(tex, el) {
-  if (texOk(tex)) { katex.render(tex, el, { displayMode: true, throwOnError: false }); return tex; }
-  const fixed = repairTex(tex);
-  if (texOk(fixed)) { katex.render(fixed, el, { displayMode: true, throwOnError: false }); return fixed; }
-  const body = /\\begin\{(aligned|align\*?|gathered|cases|array)\}(?:\{[^}]*\})?([\s\S]*)\\end\{\1\}/.exec(tex)?.[2] ?? tex;
-  el.replaceChildren();
-  for (const row of body.split(/\\\\/).map(r => r.replace(/&/g, ' ').trim()).filter(Boolean)) {
-    const d = document.createElement('div');
-    const r = texOk(row) ? row : repairTex(row);
-    if (texOk(r)) katex.render(r, d, { displayMode: true, throwOnError: false });
-    else d.textContent = fallbackPrettyMath(r.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\[,;!]|\\quad/g, ' ').replace(/\\(rightarrow|to)\b/g, '→').replace(/\\implies\b/g, '⇒').replace(/\\\{/g, '{').replace(/\\\}/g, '}'));
-    el.append(d);
-  }
-  return '';
+  const good = MendKit.mend(tex, { displayMode: true });
+  katex.render(good ?? String(tex), el, { displayMode: true, throwOnError: false });
+  return good ?? '';
 }
+const writeHtml = (el, html) => {
+  el.innerHTML = clean(MendKit.html(html ?? ''));
+  window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => (/\\(sum|int|lim|prod|oint|bigcup|bigcap)\b/.test(t) ? '\\displaystyle ' : '') + BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수·시그마·적분은 손글씨처럼 크게 (글 사이 식도 칠판에선 작게 쓰지 않는다)
+};
+// 저장해 둔 칠판(HTML)을 다시 열면 그때 깨진 모습이 그대로 남아 있어, 깨진 것만 찾아 다시 그린다
+const RAWTEX = /\\[a-zA-Z]{2,}|(?<!\\)\$/;   // 글자로 보이는 LaTeX
+function healBoardTex() {
+  if (window.katex) {
+    const map = document.querySelector('#board .item') ? BoardPages.cmdMap(BoardPages.NOW) : new Map();
+    for (const el of document.querySelectorAll('#board .item')) {
+      const c = map.get(el.id.replace(/^b-/, '')), bad = el.querySelector('.katex-error');
+      if (!bad && !(/^(write|latex)$/.test(c?.cmd) && RAWTEX.test(plainOf(el)))) continue;
+      if (c?.cmd === 'write') { writeHtml(el, c.html); continue; }
+      const tex = c?.cmd === 'latex' ? c.tex : el.childElementCount === 1 && !el.dataset.tex ? bad?.textContent : el.dataset.tex;
+      if (tex && (c?.cmd === 'latex' || bad?.parentElement === el)) { const shown = renderBoardTex(tex, el); if (shown) el.dataset.tex = shown; else delete el.dataset.tex; delete el.dataset.split; continue; }
+      for (const s of el.querySelectorAll('.katex-error')) { const n = document.createElement('span'), t = s.textContent; s.replaceWith(n); katex.render(t, n, { throwOnError: false }); }
+    }
+  }
+  for (const st of document.querySelectorAll('#board .svg-stage')) {   // 화살촉이 사라진 채 저장된 그림
+    const ims = [...st.querySelectorAll('img')], src = ims.map(svgSource);
+    ims.forEach((im, i) => { if (src[i] && !src[i].includes('data-mend')) im.src = svgDataUrl(src[i], st.dataset.vb, src.filter((_, j) => j !== i), !!i); });
+  }
+}
+// 식으로 그려진 것은 빼고, 카드에 글자로 보이는 것만
+function plainOf(el) { const c = el.cloneNode(true); c.querySelectorAll('.katex').forEach(k => k.remove()); return c.textContent; }
 
 async function draw(c) {
   if (c.cmd === 'clear') return BoardPages.turn();   // 지우지 않고 새 쪽으로 넘긴다 (boardpages.js)
@@ -3240,24 +3410,22 @@ async function draw(c) {
     // 강조 남발 막기: 한 칠판에 핵심(밑줄) 2개, 정리 상자 1개까지. 넘치면 색만 남기고 밑줄·상자는 뺀다
     const toneCap = { key: 2, summary: 1 }[c.tone];
     if (toneCap && document.querySelectorAll(`#board .item.tone-${c.tone}:not(.tone-plain)`).length >= toneCap) el.classList.add('tone-plain');
-    // 괄호가 수식 밖에 있으면 '(' 만 줄 끝에 남고 줄이 바뀌는 일이 있어, 괄호를 수식 안으로 넣는다: ($a>0$) → $(a>0)$
-    el.innerHTML = clean(wrapBareTex(fixDollars(c.html ?? '')).replace(/\(\s*\$([^$\n]+)\$\s*\)/g, '$$($1)$$'));
-    window.renderMathInElement?.(el, { delimiters: MATH, throwOnError: false, preProcess: t => (/\\(sum|int|lim|prod|oint|bigcup|bigcap)\b/.test(t) ? '\\displaystyle ' : '') + BoardKit.bigFrac(t) });   // CDN 실패 시 수식은 원문 그대로. 분수·시그마·적분은 손글씨처럼 크게 (글 사이 식도 칠판에선 작게 쓰지 않는다)
+    writeHtml(el, c.html ?? c.text);   // $ 짝·괄호·< 기호까지 맞춰서 (mendkit.js)
   } else if (c.cmd === 'latex') {
-    const shown = window.katex ? renderBoardTex(c.tex ?? '', el) : '';
-    if (!window.katex) el.textContent = c.tex ?? '';
+    const shown = window.katex ? renderBoardTex(c.tex ?? c.latex ?? '', el) : '';
+    if (!window.katex) el.textContent = MendKit.readable(c.tex ?? c.latex ?? '');
     if (shown) el.dataset.tex = shown;   // 화면이 좁으면 "=" 앞에서 줄을 바꿔 다시 쓰려고 원문을 둔다
     if (c.color) el.style.color = c.color;
   } else if (c.cmd === 'svg') {
     // <img>로 넣으면 SVG 안의 스크립트가 실행되지 않는다. .svg-stage로 감싸 보조선(svg_add)을 같은 좌표계 위에 겹쳐 그린다
     const rawSvg = c.svg ?? '';
-    const vb = /viewBox\s*=\s*['"]([^'"]+)['"]/i.exec(rawSvg)?.[1] || '0 0 360 260';
+    const src = svgDataUrl(rawSvg), vb = /viewBox="([^"]+)"/.exec(decodeURIComponent(src))?.[1] || '0 0 360 260';
     const stage = document.createElement('div');
     stage.className = 'svg-stage';
     stage.dataset.vb = vb;
     const img = new Image();
     img.className = 'svg-base';
-    img.src = svgDataUrl(rawSvg, vb);
+    img.src = src;
     img.alt = c.caption ?? '';
     stage.append(img);
     el.append(stage);
@@ -3577,7 +3745,7 @@ function syncModelUi() {
 $('#modelMenu').onclick = e => {
   const b = e.target.closest('[data-model], [data-think]');
   if (!b) return;
-  if ('model' in b.dataset) { setPref('model', b.dataset.model); setTimeout(closeMenus); }
+  if ('model' in b.dataset) { setPref('model', b.dataset.model); swapMemo.until = 0; setTimeout(closeMenus); }
   else setPref('thinking', b.dataset.think);
   syncModelUi();
 };
@@ -3880,11 +4048,24 @@ async function askWorkbook(q, sel = null) {
   userMsg([{ text: shownText }], i);
   document.body.classList.remove('fresh');
   save();
-  const ac = new AbortController(), my = gen;
-  live.push(ac);                                 // ■·Esc로 멈추면 이 요청도 끊긴다
-  setBusy(true); status('여백 찾는 중…');
+  const my = gen;
+  setBusy(true);
+  const t = { done: false, dry: true, error: null, wake: () => {} };
+  const endWait = watchWait({ t, kind: sel ? 'pick' : wbCtrl.studyMode === 'review' ? 'check' : 'wb', hold: '', talking: 0 }, my);
+  // 교재 질문도 기다림 안내·'다른 모델로 받기'를 같이 쓴다. ■·Esc로 멈추면 이 요청도 끊긴다(askServer가 live에 넣는다)
+  const send = async (url, { body }) => {
+    const gone = () => { if (my !== gen) throw new DOMException('멈춤', 'AbortError'); };
+    gone();
+    let data = null;
+    const payload = JSON.parse(body);
+    await askServer(t, url, () => payload, c => { if (c.cmd === 'answer') data = c.data; });
+    if (t.error) throw t.error;
+    gone();
+    if (!data) throw new Error("답을 받다가 연결이 끊겼어요. '다시 시도'를 누르면 이어서 설명해요.");
+    return { ok: true, json: async () => data };
+  };
   try {
-    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, signal: ac.signal, turn: i, focus });
+    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, fetch: send, turn: i, focus });
     if (my !== gen) return;
     const spoken = data.spoken_narration || data.title || '여백에 필기를 남겼어요.';
     const usedModel = data.meta?.model || prefs.model || '';
@@ -3903,6 +4084,7 @@ async function askWorkbook(q, sel = null) {
       b.scrollIntoView({ block: 'nearest' });
     }
   } finally {
+    endWait();
     if (my === gen) { setBusy(false); $('#log .now')?.classList.remove('now'); }
   }
 }
@@ -4029,7 +4211,7 @@ async function openReview() {
     const key = r.review?.keys?.at(-1);
     if (key) {
       const k = h('div', 'rv-key');
-      k.innerHTML = clean(wrapBareTex(fixDollars(key)));
+      k.innerHTML = clean(MendKit.html(key));
       window.renderMathInElement?.(k, { delimiters: MATH, throwOnError: false });
       m.append(k);
     }
@@ -4113,6 +4295,8 @@ function mathTextOf(root) {
   c.querySelectorAll('.katex-display').forEach(k => { const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (tex) k.replaceWith(`\n$${tex.trim()}$\n`); });
   c.querySelectorAll('.katex').forEach(k => { const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (tex) k.replaceWith(`$${tex.trim()}$`); });
   c.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+  c.querySelectorAll('svg, .svg-stage').forEach(v => v.replaceWith(' '));   // 그림 속 눈금·이름표는 순서 없는 글자라 빼고, 그림은 pictureText가 말로 옮긴다
+  c.querySelectorAll('td, th').forEach(b => b.append(' '));
   c.querySelectorAll('p, div, li, h2, h3, tr').forEach(b => b.append('\n'));
   return (c.textContent || '').replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim();
 }
@@ -4149,21 +4333,34 @@ function graphRange(el, rect) {
     return xb > xa ? `(고른 범위: x ${xa}~${xb}, y ${ya}~${yb})` : '';
   } catch { return ''; }
 }
+// 그래프·그림·표를 학생이 알아볼 말로: "그래프 y=f(x) · 극대 (-1, 2), 교점 (2, 2)"
+function pictureText(el, c) {
+  const cap = el.querySelector('.cap')?.textContent?.trim() || '', uniq = a => [...new Set(a.map(x => String(x ?? '').trim()).filter(Boolean))];
+  const g = el.querySelector('svg.bk-graph'), t = el.querySelector('table');
+  if (g) {
+    const names = uniq([...g.querySelectorAll('.bk-flabel')].map(n => n.textContent)), marks = uniq([...g.querySelectorAll('.bk-plabel')].map(n => n.textContent)).filter(x => !names.includes(x));
+    if (!names.length && !cap) names.push(...uniq((c?.fns ?? []).map(f => (f?.f || typeof f === 'string') && 'y=' + BoardKit.prettyLabel(f.f ?? f))));
+    return `그래프 ${names.join(', ') || cap}${marks.length ? ` · ${marks.slice(0, 5).join(', ')}` : ''}`.trim();
+  }
+  if (t) return `표 ${cap || `(${uniq([...t.rows].map(r => mathTextOf(r.cells[0]))).slice(0, 4).join(', ')})`}`.trim();
+  if (el.querySelector('svg.fk-fig')) return `도형 그림 ${cap || (Object.keys(c?.points ?? {}).length ? `(점 ${Object.keys(c.points).slice(0, 8).join(', ')})` : '')}`.trim();
+  if (el.querySelector('.svg-stage, img')) {
+    const words = uniq([...el.querySelectorAll('.svg-stage img')].flatMap(im => [...svgSource(im).matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map(m => m[1].replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'))));
+    return `그림 ${cap}${words.length ? ` (${words.slice(0, 8).join(', ')})` : ''}`.trim();
+  }
+  return '';
+}
 function boardItemText(el, map, rect, partial) {
-  const id = el.id.replace(/^b-/, ''), c = map.get(id);
-  const cap = el.querySelector('.cap')?.textContent?.trim();
+  const id = el.id.replace(/^b-/, ''), c = map.get(id), pic = pictureText(el, c);
   let t;
-  if (partial) t = partial;
-  else if (c?.cmd === 'latex') t = `$${c.tex}$`;
-  else if (c?.cmd === 'graph') {
-    const { cmd, id: _, ...g } = c;
-    const rg = rect ? graphRange(el, rect) : '';
-    t = `그래프${rg ? ' ' + rg : ''}${cap ? ` ${cap}` : ''} ${JSON.stringify(g).slice(0, 700)}`;
-  } else if (c?.cmd === 'table') { const { cmd, id: _, ...g } = c; t = `표 ${JSON.stringify(g).slice(0, 900)}`; }
-  else if (c?.cmd === 'figure') { const { cmd, id: _, ...g } = c; t = `도형 그림${cap ? ` ${cap}` : ''} ${JSON.stringify(g).slice(0, 700)}`; }
-  else if (c?.cmd === 'svg') t = `그림${cap ? `: ${cap}` : ''}`;
+  if (pic) {   // 앞은 사람이 읽는 말, 뒤 { } 는 AI만 보는 원래 설정 (화면에 보일 때는 askShownRaw가 뺀다)
+    const { cmd, id: _, adds = [], svg, ...g } = c ?? {}, rg = rect ? graphRange(el, rect) : '';
+    t = `${pic.replace(/[{}\n]/g, ' ')}${rg ? ' ' + rg : ''}`;
+    if (c && c.cmd !== 'svg') t += ` ${JSON.stringify(g).slice(0, 800)}${adds.length ? ` 덧그린 것 ${JSON.stringify(adds.map(({ cmd, id, ...a }) => a)).slice(0, 500)}` : ''}`;
+  } else if (partial) t = partial;
+  else if (c?.cmd === 'latex') t = `$${c.tex ?? c.latex}$`;
   else t = mathTextOf(el);
-  return `[id: ${id}] ${t}`.slice(0, 1200);
+  return `[id: ${id}] ${t}`.slice(0, 1500);
 }
 // 칠판에 학생이 펜으로 쓴 부분만 잘라 낸다 (필기가 없으면 null)
 function boardInkCrop(rect) {
