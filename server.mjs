@@ -356,6 +356,16 @@ function stripOpener(t) {
   return s.trim() ? s.replace(/^\s+/, '') : t;
 }
 
+// 도움 그림의 점 번호는 학생에게 안 보인다. 그런데 작은 모델은 가끔 "4번 위치를 보면"처럼 소리 내 말한다 → "이 위치를 보면"으로.
+// 한 말에 번호가 여럿이고 모두 이름(A, B …)이 있으면 이름으로 바꾼다. "1번 문제", "3번째 점", "2번 점수"는 건드리지 않는다
+const DOT_NO = /(?:분홍(?:색)?\s*)?(?<!\d)(\d{1,2})번\s*(?=(?:점|위치|자리|지점|꼭짓점|교점)(?:$|[^가-힣]|[을를이은는가의에과와도로만인]|으로|까지|부터|처럼|입니|예요|하고))/g;
+function hushDots(t, names) {
+  if (typeof t !== 'string' || !/\d번/.test(t)) return t;
+  const ns = [...new Set([...t.matchAll(DOT_NO)].map(m => Number(m[1])))], of = new Map(Object.entries(names ?? {}).filter(([k]) => /^[A-Z]$/.test(k)).map(([k, v]) => [Number(v), k]));
+  const byName = ns.length > 1 && ns.every(n => of.has(n));
+  return t.replace(DOT_NO, (_, n) => byName ? `${of.get(Number(n))} ` : '이 ').replace(/(?<![가-힣])점\s*\d{1,2}번(?!째|\s*(?:문제|풀이|보기))/g, '이 점');
+}
+
 // 텍스트에서 최상위 JSON 객체를 완성되는 대로 하나씩 꺼낸다.
 // 한 줄 JSON이든, 여러 줄로 펼친 JSON이든, [ ] 배열이든, ``` 로 감쌌든 상관없다.
 function scanner() {
@@ -940,6 +950,11 @@ async function sanitizeWorkbookResult(raw, mode) {
   }).filter(b => b && (b.say || b.do.length || b.steps.length));
   out.fig_points = out.fig_points && typeof out.fig_points === 'object' && !Array.isArray(out.fig_points)
     ? Object.fromEntries(Object.entries(out.fig_points).slice(0, 26).filter(([, v]) => Number.isInteger(Number(v))).map(([k, v]) => [String(k).slice(0, 6), Number(v)])) : {};
+  if (Object.keys(out.fig_points).length) {   // 점 번호를 붙여 보낸 쪽: 번호를 소리 내 말하지 않게
+    for (const b of out.beats) { b.say = hushDots(b.say, out.fig_points); for (const m of b.do) if (typeof m.note === 'string') m.note = hushDots(m.note, out.fig_points); }
+    for (const st of Array.isArray(out.steps) ? out.steps : []) if (st && typeof st.text === 'string') st.text = hushDots(st.text, out.fig_points);
+    for (const k of ['chat_reply', 'spoken_narration', 'next_prompt']) out[k] = hushDots(out[k], out.fig_points);
+  }
   if (out.beats.some(b => b.say)) out.spoken_narration = out.beats.map(b => b.say).filter(Boolean).join(' ');
   else if (typeof out.spoken_narration === 'string') out.spoken_narration = stripOpener(out.spoken_narration);
   const target = clampBox(out.target_box, 40, 40) || { x: 80, y: 120, w: 340, h: 200 };
@@ -1384,6 +1399,15 @@ if (process.argv.includes('--selftest')) {
   ];
   const openerOk = openerCases.every(([a, b]) => stripOpener(a) === b);
   if (!openerOk) console.log('opener fail', openerCases.map(([a]) => stripOpener(a)));
+  const hushCases = [
+    ['그래프의 가장 낮은 4번 위치가 꼭짓점이에요.', '그래프의 가장 낮은 이 위치가 꼭짓점이에요.'],
+    ['분홍색 3번 점에서 수선을 내려요.', '이 점에서 수선을 내려요.'],
+    ['1번 점과 5번 점을 이으면 대각선이에요.', 'A 점과 C 점을 이으면 대각선이에요.'],
+    ['점 4번을 보세요.', '이 점을 보세요.'],
+    ['1번 문제에서 3번째 점은 2번 점화식과 달라요. 3번 점수!', '1번 문제에서 3번째 점은 2번 점화식과 달라요. 3번 점수!'],
+  ];
+  const hushOk = hushCases.every(([a, b]) => hushDots(a, { A: 1, C: 5 }) === b);
+  if (!hushOk) console.log('hush fail', hushCases.map(([a]) => hushDots(a, { A: 1, C: 5 })));
   const rowsOk = fixRowBreaks('$\\begin{aligned}(x-1)(x-3) &< 0 \\ 1 < x &< 3\\end{aligned}$') === '$\\begin{aligned}(x-1)(x-3) &< 0 \\\\ 1 < x &< 3\\end{aligned}$'
     && fixRowBreaks('$\\begin{aligned}a &= b \\ c\\end{aligned}$') === '$\\begin{aligned}a &= b \\ c\\end{aligned}$';
   if (!rowsOk) console.log('rows fail');
@@ -1425,7 +1449,7 @@ if (process.argv.includes('--selftest')) {
     && Rh.tidy(9) === 2 && Rh.tidy(.1) === .6 && Rh.tidy('1.2') === 1.2 && Rh.tidy('') === 1 && pts.length === 2 && pts[0].box.x === 200 && pts[0].box.h === 30 && pts[1].step === 2 && pts[1].part === 'x-2' && pointList(undefined) === undefined
     && SYSTEM.includes('"point":[{"say"') && buildWorkbookSystem('explain', '', 'standard', true).includes('"point"');
   if (!rhythmOk) console.log('rhythm fail', JSON.stringify({ rA: rA.map(a => a.f), rP, rB, tail: rBig.tail, pts }));
-  const ok = rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1475,7 +1499,8 @@ http.createServer(async (req, res) => {
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
       const { contents, plan, profile, model, thinking, mode, noPlanYet, resume, style } = await readJson(req);
-      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, hasPhotoDots(contents));
+      const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
+      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots);
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -1494,6 +1519,7 @@ http.createServer(async (req, res) => {
         const tCall = Date.now();
         try {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
+            if (dots) { if (c.cmd === 'figure' && c.points) dotNames = c.points; for (const k of ['text', 'html']) if (typeof c[k] === 'string') c[k] = hushDots(c[k], dotNames); }
             res.write(JSON.stringify(c) + '\n');
             if (c.cmd === 'await') awaited = true;
             if (!n++) first = sec();

@@ -1617,6 +1617,8 @@
         host = document.createElementNS(SVG_NS, "g");
         host.setAttribute("class", "wb-fig");
         host._fig = fr.F;
+        // 같은 그림을 또 물었을 때: 앞 답이 적어 둔 이름표 자리를 비켜 쓴다
+        for (const ov of this.overlays) if (ov.figHost?._fig?.boxes) fr.F.boxes.push(...ov.figHost._fig.boxes);
         group.appendChild(host);
       }
       FK.foresee(host._fig, res.beats);
@@ -1635,6 +1637,18 @@
       });
       host.removeAttribute("data-fig");
       return drew ? { host, box: fr.box } : null;
+    }
+
+    // 같은 인쇄 그림에 두 번 덧그렸으면 지금 설명하는 것만 또렷하게, 앞 답의 표시는 흐리게 (선생님이 살짝 지우고 다시 그리듯)
+    _frontFig(entry) {
+      const b = entry?.figBox; if (!entry?.figHost || !b) return;
+      entry.figHost.style.transition = "opacity .4s"; entry.figHost.style.opacity = "";
+      for (const ov of this.overlays) {
+        const o = ov.figBox; if (ov === entry || !ov.figHost || !o || ov.figHost === entry.figHost) continue;
+        if (ov.res?.study_mode === "tiki" && entry.res?.study_mode === "tiki") continue;   // 티키타카에서 자리를 옮겨 이어 쓴 것은 한 설명이다
+        const w = Math.min(b.x + b.w, o.x + o.w) - Math.max(b.x, o.x), h = Math.min(b.y + b.h, o.y + o.h) - Math.max(b.y, o.y);
+        if (w > 0 && h > 0 && w * h > 0.6 * Math.min(b.w * b.h, o.w * o.h)) { ov.figHost.style.transition = "opacity .4s"; ov.figHost.style.opacity = ".28"; }
+      }
     }
 
     _figSeg(st, r, host, o) {
@@ -3023,6 +3037,7 @@
         if (cb) { try { cb(); } catch (_) {} }
       };
       this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
+      this._frontFig(entry);
       this._applyProgress(entry, entry.timeline?.beats ? 0 : 0.04);
 
       // 말 토막마다 그 말에 맞춰 그림 표시·여백 줄·짚기가 나온다. 배속은 화면의 시계(rhythm.js)가 맡는다
@@ -3515,9 +3530,11 @@
         allDomNodes,
         timeline,
         figHost: figBeats?.host || null,
+        figBox: figBeats?.box || null,
         rafId: 0,
       };
       this.overlays.push(entry);
+      this._frontFig(entry);
       if (flowEl && res.study_mode === "tiki" && !res.tiki_done && !instant) this.activeTikiEntry = entry;
 
       const removeEntry = () => this._removeEntry(entry);
@@ -3547,6 +3564,7 @@
       entry.group.remove();
       entry.allDomNodes.forEach((n) => n.remove());
       this.overlays = this.overlays.filter((x) => x !== entry);
+      if (entry.figHost) this._frontFig([...this.overlays].reverse().find((o) => o.figHost && o.figBox && entry.figBox && Math.hypot(o.figBox.x - entry.figBox.x, o.figBox.y - entry.figBox.y) < 60));
       if (this.activeTikiEntry === entry) { this.activeTikiEntry = null; this.opts.onTikiChips?.([]); }
       if (this.paperExt && !this.paperExt.querySelector(".wb-ink-flow")) this.paperExt.classList.add("hidden");
     }
