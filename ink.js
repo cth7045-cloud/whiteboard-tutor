@@ -311,7 +311,8 @@
     _panStart(e) {
       cancelAnimationFrame(this._flingRaf);
       if (this._pan) { this._pan = null; return; }   // 두 번째 손가락: 확대·축소는 교재 쪽이 맡는다
-      this._pan = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, el: this._scroller() };
+      const el = this._scroller();
+      this._pan = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, el, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, sl: el.scrollLeft };
       try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
     }
 
@@ -327,6 +328,11 @@
     _panEnd(e) {
       const p = this._pan;
       this._pan = null;
+      // 옆으로 휙 밀기 = 쪽 넘기기 (칠판). 옆으로 스크롤되는 넓은 판이면 그냥 이동
+      const dx = e.clientX - p.x0, dy = e.clientY - p.y0;
+      if (this.opts.onSwipe && e.type === "pointerup" && Math.abs(dx) > 56 && Math.abs(dx) > 1.8 * Math.abs(dy) && e.timeStamp - p.t0 < 800 && Math.abs(p.el.scrollLeft - p.sl) < 2) {
+        if (this.opts.onSwipe(dx < 0 ? 1 : -1)) return;
+      }
       if (e.type === "pointercancel" || e.timeStamp - p.t > 90) return;   // 멈췄다 떼면 미끄러지지 않음
       let { vx, vy } = p, last = performance.now();
       const step = (now) => {   // 손을 떼도 휙 민 만큼 부드럽게 더 미끄러짐
