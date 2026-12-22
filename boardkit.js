@@ -419,7 +419,7 @@
         g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}V${sy(Math.min(Math.max(0, spec.y0), spec.y1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));
         g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}H${sx(Math.min(Math.max(0, spec.x0), spec.x1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));
       }
-      g.append(el('circle', { class: 'bk-pop', cx: X, cy: Y, r: pt.open ? 4.2 : 4.6, fill: pt.open ? '#fff' : col, stroke: col, 'stroke-width': 2 }));
+      g.append(el('circle', { class: 'bk-pop', 'data-n': /^\$?([A-Z]['′]?\d?)(?![a-zA-Z])/.exec(pt.label || '')?.[1] || null, cx: X, cy: Y, r: pt.open ? 4.2 : 4.6, fill: pt.open ? '#fff' : col, stroke: col, 'stroke-width': 2 }));
       if (pt.label) {
         const txt = prettyLabel(pt.label).slice(0, 26), w = txt.length * 8.6 + 6, h = 18;
         const cands = [[10, -10, 'start'], [-10, -10, 'end'], [10, 22, 'start'], [-10, 22, 'end'], [0, -14, 'middle'], [0, 26, 'middle']];

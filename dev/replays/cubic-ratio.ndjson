@@ -1,0 +1,12 @@
+{"cmd":"speak","text":"삼차함수 $y=x^3-3x$예요. 극점 $A$와 $B$부터 찍어 둘게요."}
+{"cmd":"graph","id":"g1","col":"side","x":[-3,3],"y":[-4,4],"fns":[{"f":"x^3-3x","label":"y=f(x)"}],"points":[{"x":-1,"y":2,"label":"A"},{"x":1,"y":-2,"label":"B","color":"blue"}]}
+{"cmd":"speak","text":"$A$에서 접선을 수평으로 그으면, 오른쪽에서 곡선과 한 번 더 만나요. 그 점이 $C$예요."}
+{"cmd":"mark","id":"g1","points":{"C":[2,2]},"do":[{"line":"AC","dash":true},{"pt":"C"}]}
+{"cmd":"speak","text":"반대로 $B$에서 그은 접선은 왼쪽 점 $D$에서 만나고요."}
+{"cmd":"mark","id":"g1","points":{"D":[-2,-2]},"do":[{"line":"BD","dash":true},{"pt":"D"}]}
+{"cmd":"speak","text":"$x$축 위로 내려 보면 이 네 점과 원점이 똑같은 간격으로 놓여 있어요."}
+{"cmd":"mark","id":"g1","points":{"P":[-2,0],"Q":[-1,0],"R":[1,0],"S":[2,0]},"do":[{"line":"DP","dash":true},{"line":"AQ","dash":true},{"line":"BR","dash":true},{"line":"CS","dash":true}]}
+{"cmd":"speak","text":"그래서 극댓값을 갖는 점에서 변곡점 $O$까지가 1이면, $O$에서 $S$까지는 2, 이게 1 대 2 비율 관계예요."}
+{"cmd":"mark","id":"g1","do":[{"len":"QO","label":"1"},{"len":"OS","label":"2"},{"glow":{"f":"x^3-3x","from":-1,"to":2}}]}
+{"cmd":"write","id":"k1","col":"main","tone":"key","html":"극점 : 변곡점 : 다시 만나는 점 = $1:2$"}
+{"cmd":"await"}

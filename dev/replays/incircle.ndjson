@@ -1,0 +1,17 @@
+{"cmd":"speak","text":"이등변삼각형 $ABC$ 안에 원이 딱 맞게 들어 있어요. 이 원의 반지름을 구하는 문제예요."}
+{"cmd":"figure","id":"d1","col":"side","points":{"B":[0,0],"C":[12,0],"A":{"dist":["B",10,"C",10]},"I":{"incenter":"ABC"}},"draw":["ABC",{"len":"AB","label":"10"},{"len":"AC","label":"10"},{"circle":"I","r":3}],"caption":"AB = AC = 10, BC = 12"}
+{"cmd":"write","id":"q","col":"main","tone":"cond","html":"$\\overline{AB}=\\overline{AC}=10,\\ \\overline{BC}=12$ → 내접원의 반지름 $r$?"}
+{"cmd":"speak","text":"이등변이니까 꼭짓점 $A$에서 밑변에 수선 $AH$를 내리면, 원의 중심도 이 선 위에 있어요."}
+{"cmd":"mark","id":"d1","points":{"H":{"foot":["A","BC"]}},"do":[{"line":"AH","dash":true},{"right":"AHC"},{"ring":"I"}]}
+{"cmd":"speak","text":"$BH$와 $HC$는 길이가 같으니까 $BH$는 6이 되고요."}
+{"cmd":"mark","id":"d1","do":[{"tick":"BH"},{"tick":"HC"},{"len":"BH","label":"6"}]}
+{"cmd":"speak","text":"왼쪽 직각삼각형 $ABH$만 보면, 빗변이 10이고 밑변이 6이니까 높이 $AH$는 8이에요."}
+{"cmd":"mark","id":"d1","do":[{"fill":"ABH"},{"glow":"AB"},{"len":"AH","label":"8"}]}
+{"cmd":"latex","id":"e1","col":"main","tex":"\\overline{AH}=\\sqrt{10^2-6^2}=8"}
+{"cmd":"speak","text":"이제 원의 중심 $I$에서 $AB$에 수선 $ID$를 그어요. 이 길이가 바로 반지름 $r$이에요."}
+{"cmd":"mark","id":"d1","fresh":true,"points":{"D":{"foot":["I","AB"]}},"do":[{"line":"ID"},{"right":"IDB"},{"len":"ID","label":"r"},{"len":"IH","label":"r"}]}
+{"cmd":"speak","text":"작은 삼각형 $AID$와 큰 삼각형 $ABH$는 각 $A$를 같이 쓰고 직각도 하나씩 있으니까 닮음이에요."}
+{"cmd":"mark","id":"d1","do":[{"fill":"AID","color":"orange"},{"fill":"ABH","color":"blue"},{"angle":"BAH"}]}
+{"cmd":"latex","id":"e2","col":"main","tex":"\\frac{r}{8-r}=\\frac{6}{10}"}
+{"cmd":"latex","id":"e3","col":"main","tex":"\\boxed{r=3}"}
+{"cmd":"await"}

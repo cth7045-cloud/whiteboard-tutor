@@ -339,7 +339,7 @@
   /* 정확한 함수 그래프(graph) — 좌표는 AI가 아니라 화면이 직접 계산한다 */
   .item.bk-graph-item { align-self: stretch; }
   .bk-graph { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }
-  .bk-graph path:not(.bk-shade) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .bk-graph path:not(.bk-shade):not(.fk-a) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .bk-axes path { stroke: currentColor; stroke-width: 1.6; }
   .bk-tickmark { stroke: currentColor; stroke-width: 1.2; }
   .bk-curve { stroke-width: 2.8; }
@@ -349,6 +349,14 @@
   .bk-ax-lbl { font: italic 16px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   .bk-plabel, .bk-flabel { font-family: "Nanum Pen Script", cursive; font-size: 20px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   /* 증감표·부호표(table): 칸을 한 칸씩 채워 쓴다 */
+  /* 그림 위에 생각을 덧그리는 판 (figkit): 도형·문제 사진·그래프 위의 한 획 한 획 */
+  .fk-fig { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }
+  .fk-photo { max-width: 520px; }
+  .fk-base text, .fk-mark text { font-family: "Nanum Pen Script", cursive; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }
+  .fk-base text.fk-sym, .fk-mark text.fk-sym { font-family: "Cambria Math", "Times New Roman", serif; }
+  @container (min-width: 781px) { #side > .item.fk-stick { position: sticky; top: 6px; } }
+  .fk-wait { visibility: hidden; }
+  .wb-fig .fk-mark text { stroke: #fff; }
   .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }
   #board .item { flex-shrink: 0; }   /* 폰(한 줄기 칠판)에서 옆으로 밀리는 표 카드가 높이 0으로 찌그러져 안 보이던 문제 */
   .bk-table { border-collapse: collapse; font-size: .92em; margin: 4px 0; }
@@ -1282,6 +1290,8 @@
 <script src="/ink.js"></script>
 <script src="/workbook.js"></script>
 <script src="/boardkit.js"></script>
+<script src="/figscan.js"></script>
+<script src="/figkit.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1306,7 +1316,15 @@ let replayState = null;               // 현재 다시 재생 중인 답 ({ btn,
 const ttsBlobCache = new Map();
 const ttsInflight = new Map();
 const blank = () => ({ id: String(Date.now()), title: '새 수업', history: [], plan: '', planAsked: false, marks: {}, models: {}, inkStrokes: [] });
-const snapshot = () => ({ main: $('#main').innerHTML, side: $('#side').innerHTML, ann: $('#ann').innerHTML, roadmap: $('#roadmap').innerHTML, roadmapHidden: $('#roadmap').hidden });
+// 덧그리는 중이던 획의 '아직 안 보임' 표시와, 이 창에서만 통하는 문제 그림 주소(blob:)는 빼고 저장한다 (다시 열 때 fillPhotos가 채운다)
+const boardHtml = id => $(id).innerHTML.replace(/ fk-wait\b/g, '').replace(/ href="blob:[^"]*"/g, '');
+const snapshot = () => ({ main: boardHtml('#main'), side: boardHtml('#side'), ann: $('#ann').innerHTML, roadmap: $('#roadmap').innerHTML, roadmapHidden: $('#roadmap').hidden });
+function setBoard(s) {
+  $('#main').innerHTML = s?.main ?? ''; $('#side').innerHTML = s?.side ?? ''; $('#ann').innerHTML = s?.ann ?? '';
+  window.FigKit?.heal($('#board'));
+  applyRoadmapSnap(s);
+  fillPhotos();
+}
 function applyRoadmapSnap(s) {
   const rm = $('#roadmap');
   rm.innerHTML = s?.roadmap ?? '';
@@ -1409,10 +1427,7 @@ function clearReplayUi(restore = true) {
   const st = replayState;
   replayState = null;
   if (restore && st.restoreBoard) {
-    $('#main').innerHTML = st.restoreBoard.main;
-    $('#side').innerHTML = st.restoreBoard.side;
-    $('#ann').innerHTML = st.restoreBoard.ann;
-    applyRoadmapSnap(st.restoreBoard);
+    setBoard(st.restoreBoard);
     healBoardTex();
     requestAnimationFrame(() => resizeBoardInk());
     refitBoard(0);
@@ -1932,10 +1947,7 @@ function show(l, forceWb = false) {
     setPaneMode((forceWb || l.pane === 'wb') && l.wb ? 'wb' : 'board');   // 교재 탭이 보일 때 펼친다 (여백 크기를 재야 해서)
   }
   cur = []; curModel = ''; tutorEl = null;
-  $('#main').innerHTML = l.board?.main ?? '';
-  $('#side').innerHTML = l.board?.side ?? '';
-  $('#ann').innerHTML = l.board?.ann ?? '';
-  applyRoadmapSnap(l.board);
+  setBoard(l.board);
   healBoardTex();   // 예전에 저장된 칠판에 빨간 LaTeX 원문으로 남은 수식을 다시 그린다
   $('#practiceBtn').hidden = true;
   $('#log').replaceChildren($('#hello'), $('#down'));
@@ -1978,6 +1990,9 @@ function show(l, forceWb = false) {
 
 // ── 채팅 말풍선
 const shown = parts => parts.some(p => p.inlineData || (p.text && p.text !== CONTINUE));
+// 문제 사진 속 그림의 점마다 번호를 붙인 도움 그림(글 + 그림 한 쌍)은 AI만 본다. 학생이 실제로 보낸 것만 남긴다
+const DOT_TAG = '【그림 점 번호 ';
+const realParts = parts => (parts || []).filter((p, i, a) => !(p.text?.startsWith(DOT_TAG) || (p.inlineData && a[i - 1]?.text?.startsWith(DOT_TAG))));
 // 골라서 한 질문의 글 모양: 【고른 부분 · 칠판】 고른 것 【질문】 질문
 const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
 const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
@@ -1992,7 +2007,7 @@ const askShown = (t, label = '') => { const s = askShownRaw(t); if (!/^교재/.t
   return keep || '수식 부분 (그림으로 함께 보냈어요)'; };
 let askCtx = null, askSel = null, askPopAt = 0;   // 입력창에 붙은 고른 부분 · 떠 있는 '질문하기' 단추가 가리키는 고른 글
 const askText = (label, snippet, q) => `【고른 부분 · ${label}】\n${snippet}\n【질문】\n${q}`;
-const textParts = parts => parts.filter(p => p.text && p.text !== CONTINUE).map(p => p.text).join('\n');
+const textParts = parts => realParts(parts).filter(p => p.text && p.text !== CONTINUE).map(p => p.text).join('\n');
 const post = el => $('#down').before(el);
 function act(icon, label, fn, cls = '') {
   const b = h('button', 'act ' + cls, icon);
@@ -2072,6 +2087,7 @@ window.addEventListener('load', () => {
 function userMsg(parts, i) {
   const d = h('div', 'msg user'), body = h('div', 'body'), acts = h('div', 'acts');
   d.dataset.i = i;
+  parts = realParts(parts);
   let qBox = null;      // 골라서 한 질문이면 고른 부분을 인용으로 보여 주고, 같이 보낸 필기 그림도 그 안에 둔다
   for (const p of parts) {
     if (p.inlineData?.mimeType.startsWith('image/')) {
@@ -2206,6 +2222,7 @@ function rewind(i, parts) {
   for (const k in l.models ?? {}) if (+k >= i) delete l.models[k];
   for (const k in l.wbAt ?? {}) if (+k >= i) delete l.wbAt[k];
   for (const k in l.askAt ?? {}) if (+k >= i) delete l.askAt[k];
+  for (const k in l.figs ?? {}) if (l.figs[k].i >= i) delete l.figs[k];
   if (!i) { abortPlan(l); l.plan = ''; l.planAsked = false; }
   if (wb) wbCtrl?.dropTurnsFrom(i);
   show(l);
@@ -2216,7 +2233,7 @@ function rewind(i, parts) {
 function edit(d) {
   if (d.querySelector('.editor')) return;
   const i = +d.dataset.i, parts = lesson.history[i]?.parts ?? [];
-  const keep = parts.filter(p => p.inlineData);
+  const keep = realParts(parts).filter(p => p.inlineData);
   const box = h('div', 'editor'), ta = h('textarea'), row = h('div', 'row');
   const sel = parseAsk(parts.find(p => p.text && p.text !== CONTINUE)?.text);   // 골라서 한 질문은 질문만 고치고 고른 부분은 그대로
   ta.value = sel ? sel.q : textParts(parts);
@@ -2244,7 +2261,7 @@ function regen() {
   const d = $$('#log .msg.user').at(-1);
   if (!d) return;
   const i = +d.dataset.i;
-  rewind(i, lesson.history[i].parts.filter(p => p.inlineData || p.text !== CONTINUE));
+  rewind(i, realParts(lesson.history[i].parts).filter(p => p.inlineData || p.text !== CONTINUE));
 }
 
 // 풀이 계획(교사용 노트): 수업 시작 때(또는 새 문제 사진을 올릴 때) 튜터와 병렬로 돌린다.
@@ -2540,8 +2557,6 @@ async function run(parts) {
   if (document.body.classList.contains('fresh') && innerWidth < 1400) document.body.classList.add('nav-off');
   document.body.classList.remove('fresh');
   $('#title').textContent = showTitle(l);
-  if (!lecture) startPlan(l);
-  save();
   const my = gen;
   $('#practiceBtn').hidden = true;
   setBusy(true);
@@ -2549,6 +2564,9 @@ async function run(parts) {
     onSwap: skip => { if (planAbort.get(l)) { abortPlan(l); l.planAsked = false; startPlan(l, [...skip]); } } };   // 늦는 모델에 맡긴 풀이 계획도 끊고 다음 모델에게
   const endWait = watchWait(W, my);
   try {
+    if (hasNewMedia) { await prepPhotos(l, l.history.length - 1).catch(e => console.warn('사진 속 그림 찾기 실패', e)); if (my !== gen) return; }
+    if (!lecture) startPlan(l);
+    save();
     // 첫 문제의 둘째 턴부터는 검산된 풀이 노트가 올 때까지 잠깐 기다린다 (새 문제 첫 턴이면 바로 시작)
     if (hadModel && !hasNewMedia && planWait.get(l)) {
       W.hold = 'plan';
@@ -2822,12 +2840,16 @@ function waitCancelable(ms, my) {
   });
 }
 
+// 지금 하는 말의 시계: 그림 위 표시를 그 말이 나오는 순간에 맞춰 긋는다 { text, t0(시작 시각), ms(길이) }
+let talk = null;
 function startSpeech(text, my = gen) {
   const clean = String(text || '').trim();
   if (!clean || my !== gen) return { started: Promise.resolve(), finished: Promise.resolve() };
-  if (prefs.mute) return { started: Promise.resolve(), finished: waitCancelable(1000 + clean.length * 70, my) };
-  let markStarted;
-  const started = new Promise(r => (markStarted = r));
+  if (prefs.mute) { talk = { text: clean, t0: performance.now(), ms: 1000 + clean.length * 70 }; return { started: Promise.resolve(), finished: waitCancelable(1000 + clean.length * 70, my) }; }
+  let tell;
+  const started = new Promise(r => (tell = r));
+  let len = 0, told = false;   // len: 소리 파일의 실제 길이(ms). 기기 목소리는 길이를 몰라 글자 수로 어림한다
+  const markStarted = () => { if (!told) { told = true; if (my === gen) talk = { text: clean, t0: performance.now(), ms: len || Math.max(900, mathToKoreanSpeech(clean).length * 140 / (+prefs.rate || 1)) }; } tell(); };
   const finished = (async () => {
     try {
       if (!(prefs.voice || 'supertonic:F1').startsWith('browser:')) {
@@ -2844,6 +2866,7 @@ function startSpeech(text, my = gen) {
             audio.onended = audio.onerror = audio.onpause = ok;
           });
           await audio.play();
+          if (Number.isFinite(audio.duration)) len = audio.duration * 1000 / audio.playbackRate;
           markStarted();
           await Promise.race([done, waitCancelable(25000, my)]);
           if (curAudio === audio) {
@@ -2943,10 +2966,7 @@ async function replayTutor(box, btn) {
     }
     if (canFullRedraw) {
       const m = lesson.marks[userIdx];
-      $('#main').innerHTML = m.main ?? '';
-      $('#side').innerHTML = m.side ?? '';
-      $('#ann').innerHTML = m.ann ?? '';
-      applyRoadmapSnap(m);
+      setBoard(m);
       resizeBoardInk();
     }
 
@@ -2979,7 +2999,7 @@ async function replayTutor(box, btn) {
           if (my !== gen) return;
         }
         await draw(c).catch(e => console.warn('replay draw failed', c, e));
-      } else if (!isWb && c.id) {
+      } else if (!isWb && c.id && c.cmd !== 'mark') {   // 그림 위 표시는 이미 그 그림에 다 남아 있다
         await speakStarted;
         if (my !== gen) return;
         const el = document.getElementById('b-' + c.id);
@@ -3002,6 +3022,65 @@ async function replayTutor(box, btn) {
       setBusy(false);
     }
   }
+}
+
+// 교재: 말 토막(beat)을 차례로 말하면서, 그 토막의 필기·그림 표시가 그 말과 같이 나오게 진행 정도(0~1)를 알려 준다.
+// 기기 목소리는 토막마다 끊어 말하고(끝나는 때를 정확히 안다), AI 목소리는 호출을 아끼려고 150자쯤씩 묶어서 받는다
+function playBeatsForWorkbook(says, onProgress, onDone) {
+  stopAudioOnly();
+  const mySeq = speechSeq, rate = +prefs.rate || 1, voice = prefs.voice || 'supertonic:F1', device = prefs.mute || voice.startsWith('browser:');
+  const lens = says.map(t => Math.max(4, mathToKoreanSpeech(t).length)), sum = lens.reduce((a, b) => a + b, 0), groups = [];
+  let acc = 0, off = false;
+  says.forEach((t, i) => {
+    const a = acc / sum; acc += lens[i];
+    const g = groups.at(-1);
+    if (g && !device && g.len < 150 && !!g.text) { g.text += ' ' + t; g.len += lens[i]; g.b = acc / sum; } else groups.push({ text: String(t || '').trim(), len: lens[i], a, b: acc / sum });
+  });
+  const ok = () => !off && mySeq === speechSeq;
+  // a → b까지 ms 동안 나아간다. stopped()가 참이 되면 남은 만큼을 짧게 마저 채운다
+  const ramp = (g, ms, stopped) => new Promise(res => {
+    const t0 = performance.now(); let tEnd = 0, pEnd = 0;
+    const tick = () => {
+      if (!ok()) return res();
+      const now = performance.now(); let p = Math.min(.995, (now - t0) / ms);
+      if (stopped()) { if (!tEnd) { tEnd = now; pEnd = p; } const k = Math.min(1, (now - tEnd) / 260); p = pEnd + (1 - pEnd) * k; onProgress(g.a + (g.b - g.a) * p); return k < 1 ? requestAnimationFrame(tick) : res(); }
+      onProgress(g.a + (g.b - g.a) * p); requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  const byDevice = async g => {
+    const est = g.len * 140 / rate; let done = false;
+    const least = sleep(est * (prefs.mute || !g.text ? 1 : .55));   // 목소리가 없는 기기에서도 읽을 틈을 준다
+    let begin; const begun = new Promise(r => (begin = r));
+    Promise.all([least, prefs.mute || !g.text ? (begin(), null) : speakBrowser(g.text, mySeq, begin).catch(() => {})]).then(() => { begin(); done = true; });
+    await begun; await ramp(g, est, () => done);
+  };
+  const byAudio = async g => {
+    const url = await fetchTtsBlobUrl(g.text, voice);
+    if (!ok()) return;
+    const audio = sharedAudio; audio.volume = 1; audio.src = url; audio.playbackRate = rate; curAudio = audio;
+    let done = false; audio.onended = audio.onerror = () => { done = true; };
+    await audio.play();
+    await new Promise(res => {
+      const tick = () => {
+        if (!ok()) return res();
+        const dur = Number.isFinite(audio.duration) && audio.duration > .3 ? audio.duration : Math.max(3, g.len * .14);
+        onProgress(g.a + (g.b - g.a) * (done ? 1 : Math.min(.995, audio.currentTime / dur)));
+        done ? res() : requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    if (curAudio === audio) { audio.onended = audio.onerror = audio.onpause = null; curAudio = null; }
+  };
+  (async () => {
+    for (let i = 0; i < groups.length && ok(); i++) {
+      const g = groups[i];
+      if (!device && groups[i + 1]?.text) prefetchTts(groups[i + 1].text, voice);
+      if (device || !g.text) await byDevice(g); else await byAudio(g).catch(() => ok() && byDevice(g));
+    }
+    if (ok()) onDone?.();
+  })();
+  return () => { off = true; stopAudioOnly(); };
 }
 
 function playTtsForWorkbook(text, onProgress, onDone, onFallback) {
@@ -3292,6 +3371,7 @@ async function draw(c) {
   if (c.cmd === 'strike') return strike(c);
   if (c.cmd === 'svg_add') return drawSvgAdd(c);
   if (c.cmd === 'graph_add') return drawGraphAdd(c);
+  if (c.cmd === 'mark') return drawMark(c);
 
   const el = document.createElement('div');
   el.className = 'item';
@@ -3333,6 +3413,20 @@ async function draw(c) {
     placeItem(el, c);
     await BoardKit.animateGraph(el.querySelector('svg'), { pace: pace(), pencil: penAlong });
     return;
+  } else if (c.cmd === 'figure' && window.FigKit) {
+    // 도형: AI는 점 이름과 만드는 법만 주고 자리는 화면이 계산한다. photo면 학생이 올린 문제 그림을 그대로 칠판에 놓는다
+    const my = gen, photo = c.photo ? await photoFor(c.photo) : null;
+    if (my !== gen && !photo && c.photo) return;
+    const r = FigKit.render(c, { photo });
+    if (!r) return;
+    if (r.bad.length) console.warn('그리지 못한 표시', r.bad);
+    el.classList.add('bk-graph-item');
+    el.append(r.svg);
+    if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
+    placeItem(el, c);
+    if (photo) r.svg.querySelector('image').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 * pace(), easing: 'ease-out' });
+    await FigKit.play(r, { pace: pace(), pencil: penAlong, alive: () => my === gen });
+    return;
   } else if (c.cmd === 'table' && window.BoardKit) {
     // 증감표·부호표: 선을 긋고 칸을 한 칸씩 채운다
     el.classList.add('bk-table-item');
@@ -3357,6 +3451,8 @@ function placeItem(el, c) {
     if (sw && sw < 300) col = 'main';
   }
   $('#' + col).append(el);
+  // 옆판 맨 아래 그림은 본판 식이 길어져도 화면에 붙어 있게: 식 한 줄 쓰고 그림에 덧그릴 때마다 화면이 오르내리지 않는다
+  if (col === 'side') { $$('#side .fk-stick').forEach(n => n.classList.remove('fk-stick')); if (el.querySelector('svg.fk-fig, svg.bk-graph')) el.classList.add('fk-stick'); }
   window.BoardKit?.fitBoard(el);   // 긴 수식은 그 줄만 살짝 줄여서 잘리지 않게
   resizeBoardInk();
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3371,6 +3467,88 @@ async function drawGraphAdd(c) {
   await BoardKit.animateGraph(layer, { pace: pace(), pencil: penAlong });
 }
 
+// 그림 위에 생각을 한 단계 덧그린다: 말에 나오는 순서·시각에 맞춰 선·직각·길이·색칠이 하나씩 그어진다
+async function drawMark(c) {
+  if (!window.FigKit) return;
+  const pick = n => n?.querySelector('svg.fk-fig, svg.bk-graph');
+  const svg = pick(document.getElementById('b-' + c.id)) || [...document.querySelectorAll('#board svg.fk-fig, #board svg.bk-graph')].at(-1);   // id를 잘못 적었으면 마지막 그림에
+  const r = svg && FigKit.mark(svg, c);
+  if (!r) return;
+  if (r.bad.length) console.warn('그리지 못한 표시', r.bad);
+  const my = gen;
+  svg.closest('.item')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  await FigKit.play(r, { pace: pace(), pencil: penAlong, talk, alive: () => my === gen });
+}
+
+// ── 문제 사진 속 그림: 점을 찾아 번호를 붙이고(AI에게 보냄), 칠판에 그 그림을 그대로 놓는다
+// 원본 사진은 이미 수업 기록에 있으니, 자를 자리와 점만 l.figs에 적어 두고 그림은 필요할 때 다시 잘라 낸다
+const photoCache = new Map();   // 수업 id + 그림 이름 → { url, w, h, dots, ink }
+const SCAN_W = 1240;
+async function photoBitmap(part) {
+  const bmp = await createImageBitmap(await (await fetch(`data:${part.inlineData.mimeType};base64,${part.inlineData.data}`)).blob());
+  return { bmp, k: Math.min(1, SCAN_W / bmp.width, 1800 / bmp.height) };   // k: 점을 찾을 때 쓰는 축소 비율
+}
+async function photoCanvas(part) {
+  const { bmp, k } = await photoBitmap(part), cv = document.createElement('canvas');
+  cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext('2d', { willReadFrequently: true }).drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
+  return cv;
+}
+function cropFig(src, g, k = 1, q = 1) {   // k: src가 축소되기 전 원본이면 그 비율, q: 몇 배로 또렷하게
+  const off = document.createElement('canvas'); off.width = Math.round(g.w * q); off.height = Math.round(g.h * q);
+  const ctx = off.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, g.x / k, g.y / k, g.w / k, g.h / k, 0, 0, off.width, off.height);
+  const im = ctx.getImageData(0, 0, off.width, off.height); FigScan.whiten(im); ctx.putImageData(im, 0, 0);
+  return off;
+}
+async function prepPhotos(l, i) {
+  const m = l.history[i];
+  if (!window.FigScan || !window.FigKit || m?.role !== 'user') return;
+  const said = textParts(m.parts);
+  if (parseAsk(said) || /^내가 칠판에 펜으로 직접/.test(said)) return;   // 골라 묻기·내 풀이 봐 주기는 문제 그림이 아니다
+  l.figs ??= {};
+  if (Object.values(l.figs).some(f => f.i === i)) return;
+  const pics = m.parts.map((p, j) => [p, j]).filter(([p]) => p.inlineData?.mimeType?.startsWith('image/')).slice(0, 3), add = [];
+  for (const [p, j] of pics) {
+    const cv = await photoCanvas(p);
+    await sleep(0);   // 화면이 멈춘 듯 보이지 않게 한 번 쉰다
+    const figs = FigScan.scan(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), { max: 3 }).filter(g => g.dots.length >= 3);
+    for (const g of figs) {
+      const key = 'p' + (Object.keys(l.figs).length + 1), off = cropFig(cv, g), k = Math.max(1, Math.min(2.2, 860 / Math.max(g.w, g.h)));
+      l.figs[key] = { i, j, x: g.x, y: g.y, w: g.w, h: g.h, dots: g.dots.map(d => [d.n, +(d.x - g.x).toFixed(1), +(d.y - g.y).toFixed(1)]) };
+      const big = document.createElement('canvas'); big.width = Math.round(g.w * k); big.height = Math.round(g.h * k);
+      const ctx = big.getContext('2d', { willReadFrequently: true }); ctx.drawImage(off, 0, 0, big.width, big.height);
+      FigScan.tag(ctx, g.dots.map(d => ({ n: d.n, x: (d.x - g.x) * k, y: (d.y - g.y) * k })), Math.max(1, big.width / 640));
+      add.push({ text: `${DOT_TAG}${key}】 바로 다음 그림은 학생이 올린 사진 속 그림을 잘라, 화면이 찾은 점마다 분홍 번호를 붙인 것 (학생에게는 안 보인다). 점: ${g.dots.map(d => `${d.n}=${FigScan.TYPE_KO[d.t] || '점'}`).join(' ')}` },
+        { inlineData: { mimeType: 'image/jpeg', data: big.toDataURL('image/jpeg', .85).split(',')[1] } });
+    }
+  }
+  m.parts.push(...add);
+}
+async function photoFor(key, l = lesson) {
+  const f = l.figs?.[key]; if (!f) return null;
+  const id = `${l.id}:${key}:${f.i}`;
+  if (photoCache.has(id)) return photoCache.get(id);
+  const p = (async () => {
+    const part = l.history[f.i]?.parts?.[f.j]; if (!part?.inlineData) return null;
+    const { bmp, k } = await photoBitmap(part), off = cropFig(bmp, f, k, Math.max(1, Math.min(1 / k, 1100 / Math.max(f.w, f.h)))), s = FigKit.W / off.width; bmp.close?.();   // 원본 사진에서 잘라 또렷하게
+    // 이미 인쇄된 선·글자 자리 (손글씨 이름표가 그 위에 안 앉게)
+    const { m } = FigScan.inkMask(off.getContext('2d').getImageData(0, 0, off.width, off.height)), ink = new Set();
+    for (let y = 0; y < off.height; y++) for (let x = 0; x < off.width; x++) if (m[y * off.width + x]) ink.add(FigKit.cellKey(x * s, y * s));
+    FigScan.clear(off);   // 흰 종이는 비쳐 보이게: 문제 그림이 칠판에 그대로 그려진 것처럼
+    const blob = await new Promise(r => off.toBlob(r, 'image/png'));
+    return { key, url: URL.createObjectURL(blob), w: f.w, h: f.h, dots: f.dots.map(([n, x, y]) => ({ n, x, y })), ink };
+  })().catch(e => (console.warn('문제 그림을 못 꺼냈어요', e), null));
+  photoCache.set(id, p);
+  const r = await p; if (!r) photoCache.delete(id);
+  return r;
+}
+// 저장한 칠판을 다시 열었을 때 문제 그림을 채워 넣는다
+function fillPhotos() {
+  const l = lesson;
+  for (const im of document.querySelectorAll('#board image[data-photo]')) if (!im.getAttribute('href')) photoFor(im.getAttribute('data-photo'), l).then(p => { if (p) im.setAttribute('href', p.url); });
+}
+
 // 곡선을 그리는 동안 연필 끝이 곡선 끝을 따라간다
 function penAlong(path, anim) {
   const bd = $('#board'), host = path.ownerSVGElement;
@@ -3381,7 +3559,7 @@ function penAlong(path, anim) {
   const len = path.getTotalLength(), dur = anim.effect.getTiming().duration || 1;
   const tick = () => {
     if (!pen.isConnected) return;
-    const k = Math.min(1, (anim.currentTime || 0) / dur), p = path.getPointAtLength(len * k), m = path.getScreenCTM();
+    const k = Math.min(1, (anim.currentTime || 0) / dur), p = path.getPointAtLength(len * k), m = (path.closest('mask') ? host : path).getScreenCTM();
     const bb = bd.getBoundingClientRect(), hb = host.getBoundingClientRect();
     const sx = Math.max(hb.left, Math.min(hb.right, m.a * p.x + m.c * p.y + m.e)), sy = Math.max(hb.top, Math.min(hb.bottom, m.b * p.x + m.d * p.y + m.f));
     pen.firstChild.style.transform = `translate(${sx - bb.left + bd.scrollLeft}px,${sy - bb.top + bd.scrollTop}px) scale(.95)`;
@@ -4144,6 +4322,7 @@ function boardItemText(el, map, rect, partial) {
     const rg = rect ? graphRange(el, rect) : '';
     t = `그래프${rg ? ' ' + rg : ''}${cap ? ` ${cap}` : ''} ${JSON.stringify(g).slice(0, 700)}`;
   } else if (c?.cmd === 'table') { const { cmd, id: _, ...g } = c; t = `표 ${JSON.stringify(g).slice(0, 900)}`; }
+  else if (c?.cmd === 'figure') { const { cmd, id: _, ...g } = c; t = `도형 그림${cap ? ` ${cap}` : ''} ${JSON.stringify(g).slice(0, 700)}`; }
   else if (c?.cmd === 'svg') t = `그림${cap ? `: ${cap}` : ''}`;
   else t = mathTextOf(el);
   return `[id: ${id}] ${t}`.slice(0, 1200);
@@ -4809,6 +4988,8 @@ if (window.TutorWorkbook) {
     onError: (m) => alert(m),
     onTikiChips: (chips) => renderTikiChips(chips),
     playAudio: (text, onP, onD, onFb) => playTtsForWorkbook(text, onP, onD, onFb),
+    playBeats: (says, onP, onD) => playBeatsForWorkbook(says, onP, onD),
+    speechLen: t => mathToKoreanSpeech(t).length,   // 말 토막마다 걸리는 시간 비율 (식은 읽는 말 길이로)
   });
 }
 
