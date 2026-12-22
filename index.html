@@ -2338,7 +2338,7 @@ function waitKind(parts, { lecture, hadModel, resume }) {
 
 // 서버에 묻고 한 줄씩 받는다. 기다리는 동안의 소식은 t.w에 적어 두고(안내 카드가 읽는다), 나머지 줄은 onLine으로 넘긴다.
 // t.swap(): 다음 모델로 바꿔 다시 묻기 · t.retry(): 같은 모델로 다시 묻기 (연결이 끊겼을 때)
-function talk(t, url, bodyOf, onLine, skip = swapSkip()) {
+function askServer(t, url, bodyOf, onLine, skip = swapSkip()) {
   const my = gen, w = t.w = { skip: [...skip], swaps: 0, again: '', from: Date.now() };
   const leave = how => {
     if (t.done || w.again) return false;
@@ -2511,7 +2511,7 @@ function request(contents, resume = false, skip = undefined) {
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
-  t.finished = talk(t, '/api/turn', bodyOf, c => {
+  t.finished = askServer(t, '/api/turn', bodyOf, c => {
     if (c.cmd === 'meta') t.model = c.model;
     else if (c.cmd === 'end') t.finish = c.finish ?? '';
     else if (c.cmd === 'await') t.awaited = true;
@@ -4024,13 +4024,13 @@ async function askWorkbook(q, sel = null) {
   setBusy(true);
   const t = { done: false, dry: true, error: null, wake: () => {} };
   const endWait = watchWait({ t, kind: sel ? 'pick' : wbCtrl.studyMode === 'review' ? 'check' : 'wb', hold: '', talking: 0 }, my);
-  // 교재 질문도 기다림 안내·'다른 모델로 받기'를 같이 쓴다. ■·Esc로 멈추면 이 요청도 끊긴다(talk가 live에 넣는다)
+  // 교재 질문도 기다림 안내·'다른 모델로 받기'를 같이 쓴다. ■·Esc로 멈추면 이 요청도 끊긴다(askServer가 live에 넣는다)
   const send = async (url, { body }) => {
     const gone = () => { if (my !== gen) throw new DOMException('멈춤', 'AbortError'); };
     gone();
     let data = null;
     const payload = JSON.parse(body);
-    await talk(t, url, () => payload, c => { if (c.cmd === 'answer') data = c.data; });
+    await askServer(t, url, () => payload, c => { if (c.cmd === 'answer') data = c.data; });
     if (t.error) throw t.error;
     gone();
     if (!data) throw new Error("답을 받다가 연결이 끊겼어요. '다시 시도'를 누르면 이어서 설명해요.");

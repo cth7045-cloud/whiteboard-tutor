@@ -1333,6 +1333,18 @@ if (process.argv.includes('--selftest')) {
   await callGeminiJson({ system: '', contents: [], modelPrefer: 'gemini-helium' });
   await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.6-flash' });
   const heliumOk = used.join() === 'gemini-helium,gemini-helium,gemini-3.6-flash';
+  // '다른 모델로 받기': 떠나온 모델의 다음 차례부터, 직접 고른 모델이어도 넘어가고, 떠나온 모델은 맨 뒤로. 단추를 안 누르면 순서 그대로
+  resting.clear();
+  used.length = 0;
+  globalThis.fetch = async url => { used.push(url.split('/models/')[1].split(':')[0]); return new Response('{}'); };
+  const heard = [], tell = o => heard.push(o);
+  await callGemini({ system: SYSTEM, contents: [], thinking: 'low', skip: [MODEL], tell });
+  await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.8-flash', skip: ['gemini-3.8-flash'] });
+  await callGeminiJson({ system: '', contents: [], skip: [MODEL, FALLBACKS[0]] });
+  const order = uniq([MODEL, ...FALLBACKS]);
+  const swapOk = used.join() === [FALLBACKS[0], 'gemini-3.6-flash', FALLBACKS[1]].join() && heard[0].stage === 'ask' && heard[0].model === FALLBACKS[0] && heard[0].next === FALLBACKS[1]
+    && modelOrder(order, '', [MODEL]).all.at(-1) === MODEL && modelOrder(order, '', []).all.join() === order.join() && modelOrder(order, '', ['no-such-model']).all.join() === order.join()
+    && nextModel(order, MODEL, order) !== MODEL && nextModel(order, MODEL, order) !== '' && nextModel([MODEL], MODEL, []) === '';
   const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"');
   const uSnap = getUsageSnapshot();
   const usageOk = Array.isArray(uSnap.models) && uSnap.models.length >= 5 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1 && m.dailyLimit === 7)
@@ -1366,8 +1378,8 @@ if (process.argv.includes('--selftest')) {
     && JSON.stringify(c20[0]) === JSON.stringify(c21[0]) && JSON.stringify(c19[0]) === JSON.stringify(c20[0]) && JSON.stringify(compactHistory(mk(23))[0]) !== JSON.stringify(c20[0])
     && JSON.stringify(c20[0]).length < JSON.stringify(h20.slice(0, h20.length - c20.length + 1)).length * 0.5;
   if (!compactOk) console.log('compact fail', c20.length, c21.length, c19.length, note.slice(0, 300));
-  const ok = compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && noFallbackOk && starOk && usageOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} usage=${usageOk} used=${used}`);
+  const ok = compactOk && reviewOk && styleOk && rowsOk && openerOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 
