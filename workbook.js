@@ -1595,6 +1595,9 @@
       const F = FK.newFrame({ kind: "page", w: W, h: H, a: [1, 0, 1, 0], k: Math.max(0.62, Math.min(1.1, figW / 390)) });
       F.dots = Object.fromEntries([...at].map(([n, p]) => [n, p]));
       F.inkAt = (x, y, w, h) => this._boxInkRatio({ x: (x / W) * 1000, y: (y / H) * 1000, w: (w / W) * 1000, h: (h / H) * 1000 });
+      // 늘인 직선(대칭축 따위)은 이 그림 언저리까지만
+      const xs = used.map((p) => p[0]), ys = used.map((p) => p[1]), B = box ? [(box.x / 1000) * W, (box.y / 1000) * H, ((box.x + box.w) / 1000) * W, ((box.y + box.h) / 1000) * H] : [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40];
+      F.clip = [Math.max(4, B[0] - 6), Math.max(4, B[1] - 6), Math.min(W - 4, B[2] + 6), Math.min(H - 4, B[3] + 6)];
       // 교재에 이미 인쇄된 이름은 다시 쓰지 않는다
       for (const [k, n] of named) { const p = at.get(Number(n)), name = FK.clean(k); if (p && name) { F.pts[name] = p; F.seen.push(name); } }
       return { F, box };
@@ -1614,6 +1617,7 @@
         host._fig = fr.F;
         group.appendChild(host);
       }
+      FK.foresee(host._fig, res.beats);
       let drew = 0;
       res.beats.forEach((b, bi) => {
         if (!b.do?.length && !b.points) return;
