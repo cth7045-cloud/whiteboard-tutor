@@ -671,7 +671,7 @@ function focusPrompt(focus, hasCrop) {
   else if (box) lines.push(focus.scanned ? 'PDF에 글자층이 없는 스캔본입니다. 확대 그림에서 글자·수식을 직접 읽으세요.' : '인쇄된 글자는 그림에서 직접 읽으세요.');
   if (ai) lines.push(`그 자리에 선생님(AI)이 앞서 써 둔 필기:\n${ai}`);
   if (quote) lines.push(`채팅 설명에서 고른 글:\n${quote}`);
-  lines.push('답하는 법: 이 부분에 대한 질문에만 답합니다. 페이지의 문제 전체를 처음부터 다시 풀지 말고, 고른 부분에서 출발해 학생이 막힌 점을 풀어 줍니다. target_box는 고른 상자(있으면), problem_marks로 그 부분을 짚고, 필기(steps)는 그 바로 옆 여백에 꼭 필요한 만큼만 씁니다. 고른 부분이 잘려 있어 무엇인지 확실하지 않으면 짐작하지 말고 spoken_narration에서 어느 부분인지 되물으세요.');
+  lines.push('답하는 법: 이 부분에 대한 질문에만 답합니다. 페이지의 문제 전체를 처음부터 다시 풀지 말고, 고른 부분에서 출발해 학생이 막힌 점을 풀어 줍니다. target_box는 고른 상자(있으면), problem_marks로 그 부분을 짚고, 필기(steps)는 그 바로 옆 여백에 꼭 필요한 만큼만 씁니다. 고른 부분이 잘려 있어 무엇인지 확실하지 않으면 짐작하지 말고 말(beats)에서 어느 부분인지 되물으세요.');
   return lines.join('\n') + '\n\n';
 }
 
@@ -694,20 +694,31 @@ function workbookStyleRules(modeKey, style) {
         ? '첨삭과 올바른 풀이 뒤에 steps 끝에 label "⚡" 줄로 시험장에서 더 빨리 푸는 법(조건 포함, "정석 답과 같음 ✓")을 덧붙입니다. 좋은 발상이 여러 개면 여러 개.'
         : '학생 풀이를 첨삭한 뒤, 시험장에서 쓰는 빠른 풀이를 label "⚡" 줄로 먼저 보여 주고 정석 검산 한 줄을 붙입니다.')
       : (s === 'both'
-        ? 'steps는 먼저 정석 풀이를 끝까지 적고, 그 뒤에 label "⚡" 줄로 실전 풀이를 덧붙입니다(발상마다 2~4줄, 여러 개 가능): 발상 이름과 문제 속 신호, 적용 조건(color "blue"), 빠른 계산, "정석 답과 같음 ✓". 말(spoken_narration)에도 "시험장에서는 이렇게 빨리 풀어요"를 한두 문장 넣습니다.'
-        : 'steps는 시험장 풀이부터: 첫 줄에 문제 속 신호와 쓸 스킬(label "⚡"), 다음 줄에 적용 조건(color "blue"), 그다음 빠른 계산으로 답까지, 그다음 정석 검산 1~2줄(label "검산"), 다른 좋은 발상이 더 있으면 그 뒤에 "⚡" 줄로 더. 말(spoken_narration)도 실전 강사처럼 "이 모양 보이면 바로 ~" 흐름으로.');
+        ? 'steps는 먼저 정석 풀이를 끝까지 적고, 그 뒤에 label "⚡" 줄로 실전 풀이를 덧붙입니다(발상마다 2~4줄, 여러 개 가능): 발상 이름과 문제 속 신호, 적용 조건(color "blue"), 빠른 계산, "정석 답과 같음 ✓". 말(beats)에도 "시험장에서는 이렇게 빨리 풀어요"를 한두 문장 넣습니다.'
+        : 'steps는 시험장 풀이부터: 첫 줄에 문제 속 신호와 쓸 스킬(label "⚡"), 다음 줄에 적용 조건(color "blue"), 그다음 빠른 계산으로 답까지, 그다음 정석 검산 1~2줄(label "검산"), 다른 좋은 발상이 더 있으면 그 뒤에 "⚡" 줄로 더. 말(beats)도 실전 강사처럼 "이 모양 보이면 바로 ~" 흐름으로.');
   return `
 8. 풀이 스타일: ${s === 'both' ? '정석 + 실전' : '실전 위주'} (학생이 설정에서 고름). ${how}${guard}`;
 }
 
-function buildWorkbookSystem(mode, profile, style) {
+// 교재 그림 위에 생각을 덧그리는 법. 화면이 인쇄된 그림의 점을 찾아 번호를 붙여 보냈을 때만 붙는다
+const WB_FIG_RULES = `
+[그림 위에 생각을 순서대로 덧그리기]
+- "[그림 점 번호]" 그림은 이 쪽에 인쇄된 도형·그래프를 잘라, 화면이 찾은 점마다 분홍 번호를 붙인 것입니다(학생에게는 안 보이니 번호를 말하지 않습니다).
+- 질문한 문제에 그림이 있으면 말로만 풀지 말고 반드시 그 그림 위에서 풉니다. fig_points에 문제에 나온 점 이름을 번호와 짝짓습니다(예: {"A": 3, "B": 1, "C": 5}). 번호의 분홍 점이 정확히 그 점 위에 있는지 보고 고릅니다. 이름이 없는 점은 P, Q처럼 짧은 이름을 새로 붙이고, 처음 쓸 때 {"pt": "P", "label": "P"}로 그림에 적습니다. 이 문제의 그림이 아니면 fig_points는 {}, do는 [].
+- beats의 "points"로 새 점을 만듭니다(좌표는 절대 쓰지 않음): {"H": {"foot": ["A", "BC"]}} 수선의 발 · {"mid": "AB"} 중점 · {"meet": ["AC", "BD"]} 교점 · {"on": ["AB", 0.25]} 내분점 · {"mirror": ["A", "BC"]} 대칭점 · {"shift": ["A", "B", "C"]} A를 벡터 BC만큼 이동 · {"center": "ABC"} 외심 · {"incenter": "ABC"} · {"centroid": "ABC"}.
+- beats의 "do"는 그 말을 하는 동안 그림 위에 긋는 표시 0~4개. 말에 나오는 순서대로 적으면, 그 이름을 말하는 순간 하나씩 그어집니다:
+  {"line": "AH", "dash": true} 보조선("ext": true면 직선으로 늘임) · {"right": "AHB"} 직각(꼭짓점은 가운데 글자) · {"angle": "BAC", "label": "\\\\theta", "n": 1} 각(같은 각은 n을 같게) · {"tick": "AB", "n": 1} 같은 길이 · {"len": "AH", "label": "3\\\\sqrt{2}"} 새로 알게 된 길이 · {"glow": "AB"} 형광펜으로 따라 긋기 · {"fill": "ABH", "color": "blue"} 영역 칠하기(부채꼴은 {"fill": "AB", "center": "O"}) · {"ring": "H"} 여기! 동그라미 · {"pt": "P", "label": "P"} · {"arrow": "AB", "label": "F"} · {"circle": "O", "through": "A"} · {"arc": "AB", "center": "O"} · {"note": "닮음비 2:1", "near": "F"}
+  label은 $ 없는 짧은 TeX. 색은 비워 두면 단계마다 바뀝니다. 앞 단계의 형광펜·색칠·동그라미는 저절로 흐려지고 선·길이·각은 남습니다. beat에 "fresh": true를 주면 지금까지 그린 것이 모두 흐려집니다.
+- 사람이 생각하는 순서를 따릅니다: 주어진 조건을 그림에 표시 → 어디를 볼지(glow/fill) → 보조선 → 새로 알게 된 길이·각을 그 자리에 바로 적기 → 답이 되는 부분. 그림에 이미 인쇄된 선·글자는 다시 그리지 않습니다.
+- 그림에 그리는 것은 모두 beats의 do로만 하고, graph_overlays는 빈 배열 []로 둡니다.`;
+function buildWorkbookSystem(mode, profile, style, hasFig = false) {
   const modeKey = mode === 'review' || mode === 'tiki' ? mode : 'explain';
   const modeRules = {
     explain: `[풀이 모드 (explain): 1타 강사가 시험지에 직접 필기하듯]
 - problem_marks (0~3개): 지문에서 정말 핵심인 짧은 식·조건만 check(✓), star(★), circle(동그라미), underline(물결 밑줄), highlight(형광펜) 중 알맞게 표시합니다. callouts로 빼 올 식과 같은 자리에는 넣지 않습니다. note는 꼭 필요할 때만 2~4단어(예: "D/4>0"), 주변 줄 간격이 좁으면 "".
-- graph_overlays (0~12개): 인쇄된 도형·그림·그래프가 있으면 새 그래프를 따로 그리지 말고 그 그림 위에 직접 작도·표시하며 설명합니다!
+${hasFig ? '- 인쇄된 도형·그래프 설명은 아래 [그림 위에 생각을 순서대로 덧그리기]대로 beats의 do로 합니다.' : `- graph_overlays (0~12개): 인쇄된 도형·그림·그래프가 있으면 새 그래프를 따로 그리지 말고 그 그림 위에 직접 작도·표시하며 설명합니다!
   · 도형·기하 문제에서는 풀이 단계에 맞춰 그림을 적극 활용하세요: 보조선(수선·중선·대각선·접선)은 "dashed"(또는 "line"/"arrow"), 수선의 발·중점·교점은 "dot"(label "H", "M" 등), 직각 표시는 "right_angle"(at=꼭짓점, from/to=두 변 위의 점), 각도 표시는 "angle"(at, from, to, label), 중간에 구한 길이 표시는 "measure"(from, to, label "6", "x", "3\\sqrt{2}" 등 — 선분 옆에 곡선으로 깔끔히 표시), 같은 길이 표시는 "tick"(from, to, count 1~2), 닮음·합동·직각삼각형 강조는 "polygon"(fill_tint: true), 원 작도는 "circle"(at=중심, to=원 위의 점).
-  · 함수 그래프에서는 꼭짓점·교점 dot에 snap "vertex" 또는 "curve", 대칭축·접선은 "dashed". 점선은 그래프가 그려진 세로 범위 안에서만 긋습니다(위쪽 문제 글씨를 침범하지 않게).
+  · 함수 그래프에서는 꼭짓점·교점 dot에 snap "vertex" 또는 "curve", 대칭축·접선은 "dashed". 점선은 그래프가 그려진 세로 범위 안에서만 긋습니다(위쪽 문제 글씨를 침범하지 않게).`}
 - callouts (0~2개): 핵심 식이나 짧은 조건(문장 전체 말고 식 하나, 폭은 페이지의 1/4 이하)을 동그라미 쳐서 바로 옆 여백으로 빼 와 1~2줄로 정리합니다.
 - steps (여백 풀이): 줄 수 제한은 없습니다. 새 문제 풀이 요청이면 solution의 모든 단계를 요약·생략하지 말고 문제 난이도에 맞게 필요한 만큼(간단한 문제는 간결하게, 복잡한 문제는 긴 과정도 빠짐없이) 한 줄에 "식 + 짧은 이유"로 옮깁니다("→", "i)", "ii)", "∴" 등). 인사말·같은 말 반복만 뺍니다.
 - 한 페이지에 여러 문제가 있으면 학생이 지정한 문제 번호만 정확히 골라 풀고, 소문항 (1)·(2) 등이 있으면 빠뜨리지 말고 번호별로 구분해 풉니다.
@@ -723,8 +734,8 @@ function buildWorkbookSystem(mode, profile, style) {
 - 학생 필기가 전혀 없으면 review_mistake에 "먼저 펜으로 푼 과정을 조금만 적어 주시면 바로 첨삭해 드릴게요!"라고 씁니다.`,
     tiki: `[티키타카 모드 (tiki): 한 단계씩 주고받는 1:1 과외]
 - 지금까지의 티키타카 대화와 학생의 새 손글씨를 보고 먼저 따뜻하게 반응합니다.
-- steps에는 이번 턴에 함께 적을 짧은 단계 딱 1개만. problem_marks는 지금 주목할 조건 1곳 정도만.
-- next_prompt로 물어볼 완성 식·좌표·최솟값·정답은 steps, graph_overlays, graph, spoken_narration 어디에도 미리 쓰지 않습니다. 물어볼 식은 steps[0].math_latex에 빈칸(\\\\square 또는 ?)이 있는 미완성 식으로만 적고, 학생이 맞힌 다음 턴에 완성 식을 적거나 그래프에 덧그립니다.
+- steps에는 이번 턴에 함께 적을 짧은 단계 딱 1개만, beats는 1~3개만. problem_marks는 지금 주목할 조건 1곳 정도만.
+- next_prompt로 물어볼 완성 식·좌표·최솟값·정답은 steps, 그림, graph, beats 어디에도 미리 쓰지 않습니다. 물어볼 식은 steps[0].math_latex에 빈칸(\\\\square 또는 ?)이 있는 미완성 식으로만 적고, 학생이 맞힌 다음 턴에 완성 식을 적거나 그래프에 덧그립니다.
 - 안 끝났으면 tiki_done false, final_answer "", next_prompt에 짧은 질문 1개, quick_replies에 선택지 2~3개(수식은 $...$로 감싸고, 마지막은 "💡 힌트 주세요").
 - 마지막 답까지 끝났을 때만 tiki_done true, final_answer를 채우고 next_prompt는 "".
 - solution: 선생님 혼자 보는 전체 풀이(학생에게 보이지 않음). 이걸로 길을 잡되 학생에게는 이번 한 단계만 보여 줍니다.`,
@@ -737,10 +748,10 @@ function buildWorkbookSystem(mode, profile, style) {
   "title": "(짧은 제목)",
   "target_box": [ymin, xmin, ymax, xmax],
   "problem_marks": [{"kind": "underline", "box": [ymin, xmin, ymax, xmax], "color": "red", "note": ""}],
-  "graph_overlays": [
+${hasFig ? '  "graph_overlays": [],\n  "fig_points": {"A": 3, "B": 1, "C": 5},' : `  "graph_overlays": [
     {"kind": "dot", "at": [y, x], "color": "red", "label": "(새로 알려 줄 좌표)", "snap": "vertex"},
     {"kind": "dashed", "from": [y, x], "to": [y, x], "color": "red", "label": "(축 이름)", "snap": "none"}
-  ],
+  ],`}
   "callouts": [{"from_box": [ymin, xmin, ymax, xmax], "circle_source": true, "color": "blue", "lines": [{"math_latex": "(빼 온 핵심 식)", "text": "(짧은 설명)", "underline": true, "highlight": false}]}],
   "review_praise": "",
   "review_mistake": "",
@@ -750,35 +761,39 @@ function buildWorkbookSystem(mode, profile, style) {
   "next_prompt": "",
   "quick_replies": [],
   "tiki_done": true,
-  "spoken_narration": "(필기하는 순서대로 말하는 설명)"
+  "beats": [
+    {"say": "(첫 말 한두 문장)", ${hasFig ? '"points": {"H": {"foot": ["A", "BC"]}}, "do": [{"line": "AH", "dash": true}, {"right": "AHB"}], ' : ''}"steps": []},
+    {"say": "(다음 말)", ${hasFig ? '"do": [{"len": "BH", "label": "6"}], ' : ''}"steps": [1]}
+  ]
 }
 
 위치: 페이지 전체를 0~1000으로 본 값입니다(위·왼쪽이 0). 상자는 [ymin, xmin, ymax, xmax] = [위, 왼쪽, 아래, 오른쪽], 점은 [y, x] 순서입니다.
-graph_overlays 종류:
+${hasFig ? WB_FIG_RULES : `graph_overlays 종류:
   · dot·label: "at": [y, x]
   · line·dashed·arrow·measure·highlight_seg: "from": [y, x], "to": [y, x] (measure는 중간 길이 표시, label에 길이 적기)
   · tick(같은 길이 눈금): "from": [y, x], "to": [y, x], "count": 1 또는 2
   · right_angle(직각 ┐)·angle(각도 호): "at": [y, x] (꼭짓점), "from": [y, x], "to": [y, x] (두 변 위의 점)
   · circle(원 작도): "at": [y, x] (중심), "to": [y, x] (원 위의 점)
-  · polyline·polygon: "points": [[y, x], ...] (polygon은 "fill_tint": true 가능)
+  · polyline·polygon: "points": [[y, x], ...] (polygon은 "fill_tint": true 가능)`}
 
 1. 가장 먼저 solution을 채우세요. 필기 위치보다 바른 풀이가 먼저입니다.
    - 문제를 교재 사진에서 읽은 그대로 옮기고 → 처음부터 끝까지 단계별로 풀고 → 검산합니다.
    - 한 줄에 한 단계, 수식은 $...$로 감싸고, 마크다운 기호(**, #)는 쓰지 않습니다. 학생이 채팅에서 읽는 자세한 풀이입니다.
-   - steps·final_answer·callouts·graph_overlays 등 나머지 필기는 모두 solution에서 뽑아 쓰고, solution과 다른 말을 하지 않습니다.
+   - steps·final_answer·callouts·그림에 덧그리기 등 나머지 필기는 모두 solution에서 뽑아 쓰고, solution과 다른 말을 하지 않습니다.
    - "이 쪽에서 앞서 나눈 질문과 풀이"가 있으면, 학생이 그중 어느 부분을 이어서 묻는지 보고 거기에 맞춰 답합니다.
 2. target_box: 학생 펜 필기가 보이면 그 영역, 없으면 질문한 문제 블록.
 3. 필기 자리: 빈 여백은 화면이 직접 찾아서 넣습니다. 밑줄·동그라미·덧그리기의 위치만 정확히 잡아 주세요. 그림에 이미 인쇄된 라벨·좌표는 다시 쓰지 않고, 새로 알려 줄 것만 표시합니다.
 4. ${modeRules}
-5. 그래프: 인쇄된 그래프가 있으면 graph_overlays로 그 위에 덧그리고 graph는 null. 인쇄 그래프가 없고 꼭 필요할 때만 graph를 다음 형식으로 만듭니다(변수 x만 쓰는 SymPy 수식): {"x_range":[최소,최대],"y_range":[최소,최대],"curves":[{"expr":"x**2-4*x+7","label":"식","color":"#2563eb"}],"points":[{"x":2,"y":3,"label":"(2,3)"}],"caption":"설명"}.
+5. 그래프: 인쇄된 그래프가 있으면 그 위에 덧그리고 graph는 null. 인쇄 그래프가 없고 꼭 필요할 때만 graph를 다음 형식으로 만듭니다(변수 x만 쓰는 SymPy 수식): {"x_range":[최소,최대],"y_range":[최소,최대],"curves":[{"expr":"x**2-4*x+7","label":"식","color":"#2563eb"}],"points":[{"x":2,"y":3,"label":"(2,3)"}],"caption":"설명"}.
 6. 1타 강사 교재 필기·설명 원칙:
    - callouts: 까다로운 조건이 있으면 첫 callout(파란색)에 문제 속 핵심 조건을 쉬운 한국어로 짧게 번역해 적어 주세요(예: "차가 2 이하 → 1·4 이웃 금지!").
    - steps: 마지막 단계에 학생들이 자주 틀리는 실수나 서술형 감점 포인트가 있으면 짧은 빨간 메모 1줄(label: "⚠️", color: "red")을 덧붙여 주세요.
    - steps: 처음 나오는 기호나 식의 각 부분에는 선생님이 식 아래에 작게 적듯 뜻을 붙여 주세요(예: \\underbrace{\\Delta x}_{\\text{폭}}, 또는 text에 "Δx = 한 칸 폭"). 당연하지 않은 단계에만 text에 "왜"를 짧게 적고(예: "공통인수 묶기", "양변 ×2"), 뻔한 계산은 한 줄로 묶어 줄 수를 아낍니다.
    - final_answer나 마지막 step에는 답과 함께, 이 방법을 언제 쓰는지 한 줄을 붙이면 좋아요(예: "n등분해서 넓이를 구하라 → 끝점 합의 극한").
    - 학생이 나중에 교재만 다시 펼쳐도 복습이 되도록, 필기만 읽어도 풀이 흐름이 이어지게 씁니다.
-   - spoken_narration: 필기하는 순서대로 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어 3~6문장("여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!"). 딱딱한 교과서투나 기계적 칭찬 금지. 인사("안녕하세요")나 "자, 오늘은 ~" 같은 도입 멘트 없이 첫 문장부터 바로 본론. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
-7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 spoken_narration에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, problem_marks·graph_overlays·callouts는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + about(profile);
+   - beats: 필기하며 하는 말입니다. 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어로, 한 beat에 생각 하나(한두 문장)씩 ${hasFig ? '5~12개' : '3~8개'}. 각 beat의 "steps"에는 그 말을 하는 동안 여백에 적을 steps의 순번(1부터)을 넣고, 모든 steps를 순서대로 빠짐없이 한 번씩 나눠 넣습니다. 말이 먼저이고 식은 그 말의 결과로 적힙니다${hasFig ? '. 그림에서 생각할 때는 "변 AB", "각 B", "삼각형 ABH"처럼 이름을 말하면서 do로 같은 것을 그립니다' : ''}.
+     말투 예: "여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!". 딱딱한 교과서투나 기계적 칭찬 금지. 인사("안녕하세요")나 "자, 오늘은 ~" 같은 도입 멘트 없이 첫 문장부터 바로 본론. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
+7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 beats의 say에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, problem_marks·graph_overlays·callouts와 beats의 do는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + about(profile);
 }
 
 // 제미나이가 위치를 가장 정확히 잡는 형식은 상자 [ymin, xmin, ymax, xmax], 점 [y, x] (0~1000).
@@ -820,7 +835,23 @@ function boxOverlap(a, b) {
 }
 async function sanitizeWorkbookResult(raw, mode) {
   const out = { ...(raw || {}) };
-  if (typeof out.spoken_narration === 'string') out.spoken_narration = stripOpener(out.spoken_narration);
+  // beats: 말 한 토막마다 그 말에 맞춰 긋고 적을 것. 목소리는 say를 이어 붙인 것
+  out.beats = (Array.isArray(out.beats) ? out.beats : []).slice(0, 16).map((b, i) => {
+    if (!b || typeof b !== 'object') return null;
+    const say = String(b.say ?? b.text ?? '').trim().slice(0, 600);
+    const list = Array.isArray(b.do) ? b.do : b.do && typeof b.do === 'object' ? [b.do] : [];
+    return {
+      say: i ? say : stripOpener(say),
+      points: b.points && typeof b.points === 'object' && !Array.isArray(b.points) ? Object.fromEntries(Object.entries(b.points).slice(0, 8)) : undefined,
+      do: list.filter(m => m && typeof m === 'object').slice(0, 6),
+      fresh: Boolean(b.fresh) || undefined, wipe: Boolean(b.wipe) || undefined,
+      steps: (Array.isArray(b.steps) ? b.steps : [b.steps]).map(Number).filter(n => Number.isInteger(n) && n > 0),
+    };
+  }).filter(b => b && (b.say || b.do.length || b.steps.length));
+  out.fig_points = out.fig_points && typeof out.fig_points === 'object' && !Array.isArray(out.fig_points)
+    ? Object.fromEntries(Object.entries(out.fig_points).slice(0, 26).filter(([, v]) => Number.isInteger(Number(v))).map(([k, v]) => [String(k).slice(0, 6), Number(v)])) : {};
+  if (out.beats.some(b => b.say)) out.spoken_narration = out.beats.map(b => b.say).filter(Boolean).join(' ');
+  else if (typeof out.spoken_narration === 'string') out.spoken_narration = stripOpener(out.spoken_narration);
   const target = clampBox(out.target_box, 40, 40) || { x: 80, y: 120, w: 340, h: 200 };
   out.target_box = target;
   out.placement = 'margin';
@@ -1451,9 +1482,9 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64, style } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64, style, fig_b64, fig_desc } = await readJson(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
-      const system = buildWorkbookSystem(mode, profile, style);
+      const system = buildWorkbookSystem(mode, profile, style, Boolean(fig_b64));
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];
@@ -1480,6 +1511,9 @@ http.createServer(async (req, res) => {
       // 고른 부분 확대 그림 (같은 호출에 두 번째 그림으로: 질문 하나에 호출 한 번)
       const cropClean = String(focus_crop_b64 || '').replace(/^data:[^;]+;base64,/, '');
       if (cropClean) parts.push({ text: '[두 번째 그림: 학생이 고른 부분을 크게 잘라 낸 것]' }, { inlineData: { mimeType: 'image/jpeg', data: cropClean } });
+      // 인쇄된 그림의 점마다 번호를 붙인 도움 그림 (같은 호출에 함께)
+      const figClean = String(fig_b64 || '').replace(/^data:[^;]+;base64,/, '');
+      if (figClean) parts.push({ text: `[그림 점 번호] 이 쪽에 인쇄된 그림마다 화면이 찾은 점에 분홍 번호를 붙인 것. ${String(fig_desc || '').slice(0, 900)}` }, { inlineData: { mimeType: 'image/jpeg', data: figClean } });
       // 화면의 "생각 깊이"를 따른다 (없으면 빠른 'low')
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
       const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal });

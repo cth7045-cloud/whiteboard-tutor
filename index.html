@@ -355,6 +355,7 @@
   .fk-base text, .fk-mark text { font-family: "Nanum Pen Script", cursive; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }
   .fk-base text.fk-sym, .fk-mark text.fk-sym { font-family: "Cambria Math", "Times New Roman", serif; }
   .fk-wait { visibility: hidden; }
+  .wb-fig .fk-mark text { stroke: #fff; }
   .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }
   #board .item { flex-shrink: 0; }   /* 폰(한 줄기 칠판)에서 옆으로 밀리는 표 카드가 높이 0으로 찌그러져 안 보이던 문제 */
   .bk-table { border-collapse: collapse; font-size: .92em; margin: 4px 0; }
@@ -2808,6 +2809,65 @@ async function replayTutor(box, btn) {
   }
 }
 
+// 교재: 말 토막(beat)을 차례로 말하면서, 그 토막의 필기·그림 표시가 그 말과 같이 나오게 진행 정도(0~1)를 알려 준다.
+// 기기 목소리는 토막마다 끊어 말하고(끝나는 때를 정확히 안다), AI 목소리는 호출을 아끼려고 150자쯤씩 묶어서 받는다
+function playBeatsForWorkbook(says, onProgress, onDone) {
+  stopAudioOnly();
+  const mySeq = speechSeq, rate = +prefs.rate || 1, voice = prefs.voice || 'supertonic:F1', device = prefs.mute || voice.startsWith('browser:');
+  const lens = says.map(t => Math.max(4, mathToKoreanSpeech(t).length)), sum = lens.reduce((a, b) => a + b, 0), groups = [];
+  let acc = 0, off = false;
+  says.forEach((t, i) => {
+    const a = acc / sum; acc += lens[i];
+    const g = groups.at(-1);
+    if (g && !device && g.len < 150 && !!g.text) { g.text += ' ' + t; g.len += lens[i]; g.b = acc / sum; } else groups.push({ text: String(t || '').trim(), len: lens[i], a, b: acc / sum });
+  });
+  const ok = () => !off && mySeq === speechSeq;
+  // a → b까지 ms 동안 나아간다. stopped()가 참이 되면 남은 만큼을 짧게 마저 채운다
+  const ramp = (g, ms, stopped) => new Promise(res => {
+    const t0 = performance.now(); let tEnd = 0, pEnd = 0;
+    const tick = () => {
+      if (!ok()) return res();
+      const now = performance.now(); let p = Math.min(.995, (now - t0) / ms);
+      if (stopped()) { if (!tEnd) { tEnd = now; pEnd = p; } const k = Math.min(1, (now - tEnd) / 260); p = pEnd + (1 - pEnd) * k; onProgress(g.a + (g.b - g.a) * p); return k < 1 ? requestAnimationFrame(tick) : res(); }
+      onProgress(g.a + (g.b - g.a) * p); requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  const byDevice = async g => {
+    const est = g.len * 140 / rate; let done = false;
+    const least = sleep(est * (prefs.mute || !g.text ? 1 : .55));   // 목소리가 없는 기기에서도 읽을 틈을 준다
+    let begin; const begun = new Promise(r => (begin = r));
+    Promise.all([least, prefs.mute || !g.text ? (begin(), null) : speakBrowser(g.text, mySeq, begin).catch(() => {})]).then(() => { begin(); done = true; });
+    await begun; await ramp(g, est, () => done);
+  };
+  const byAudio = async g => {
+    const url = await fetchTtsBlobUrl(g.text, voice);
+    if (!ok()) return;
+    const audio = sharedAudio; audio.volume = 1; audio.src = url; audio.playbackRate = rate; curAudio = audio;
+    let done = false; audio.onended = audio.onerror = () => { done = true; };
+    await audio.play();
+    await new Promise(res => {
+      const tick = () => {
+        if (!ok()) return res();
+        const dur = Number.isFinite(audio.duration) && audio.duration > .3 ? audio.duration : Math.max(3, g.len * .14);
+        onProgress(g.a + (g.b - g.a) * (done ? 1 : Math.min(.995, audio.currentTime / dur)));
+        done ? res() : requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    if (curAudio === audio) { audio.onended = audio.onerror = audio.onpause = null; curAudio = null; }
+  };
+  (async () => {
+    for (let i = 0; i < groups.length && ok(); i++) {
+      const g = groups[i];
+      if (!device && groups[i + 1]?.text) prefetchTts(groups[i + 1].text, voice);
+      if (device || !g.text) await byDevice(g); else await byAudio(g).catch(() => ok() && byDevice(g));
+    }
+    if (ok()) onDone?.();
+  })();
+  return () => { off = true; stopAudioOnly(); };
+}
+
 function playTtsForWorkbook(text, onProgress, onDone, onFallback) {
   const clean = String(text || '').trim();
   if (!clean || prefs.mute) { onFallback?.(); return () => {}; }
@@ -4694,6 +4754,8 @@ if (window.TutorWorkbook) {
     onError: (m) => alert(m),
     onTikiChips: (chips) => renderTikiChips(chips),
     playAudio: (text, onP, onD, onFb) => playTtsForWorkbook(text, onP, onD, onFb),
+    playBeats: (says, onP, onD) => playBeatsForWorkbook(says, onP, onD),
+    speechLen: t => mathToKoreanSpeech(t).length,   // 말 토막마다 걸리는 시간 비율 (식은 읽는 말 길이로)
   });
 }
 

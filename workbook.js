@@ -927,6 +927,7 @@
 
     // restoring: 저장된 수업을 다시 펼칠 때. 이땐 "새 파일을 열었다"고 알리지 않는다 (다시 저장할 필요 없음)
     async loadPdfFile(file, restoring = false, initialPage = 1) {
+      this._figScan = null;
       if (!file) return;
       if (!window.pdfjsLib) {
         this.opts.onError?.("PDF 뷰어를 불러오지 못했어요. 인터넷 연결을 확인하거나 문제 사진으로 열어 보세요.");
@@ -985,6 +986,7 @@
     }
 
     loadImageFiles(fileList, restoring = false) {
+      this._figScan = null;
       const files = Array.from(fileList || []).filter((f) => (f.type || "").startsWith("image/"));
       if (!files.length) return;
       this.files = files;
@@ -1052,6 +1054,7 @@
     }
 
     loadSampleWorkbook(restoring = false) {
+      this._figScan = null;
       this.files = [];
       this._clearPdfDetail();
       this._pageRatios.clear();
@@ -1531,6 +1534,114 @@
         this.inkEngine.renderOnto(octx, outW, outH);
       }
       return off.toDataURL("image/jpeg", 0.86);
+    }
+
+    // ── 인쇄된 그림(도형·그래프)의 점 찾기: 점마다 번호를 붙인 도움 그림을 AI에게 함께 보낸다.
+    // AI는 "A는 3번"처럼 번호만 고르고, 긋는 자리는 화면이 찾은 점 그대로라 인쇄된 꼭짓점에 정확히 맞는다
+    _scanFigures(focus = null) {
+      if (!window.FigScan || !window.FigKit) return null;
+      const key = this._currentPageKey();
+      if (this._figScan?.key !== key) {
+        const src = this.sourceType === "image" ? (this.imageView?.complete ? this.imageView : null) : this.pdfCanvas;
+        const sw = src?.naturalWidth || src?.width, sh = src?.naturalHeight || src?.height;
+        if (!sw || !sh) return null;
+        const w = Math.min(1240, sw), h = Math.round(w * sh / sw), cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(src, 0, 0, w, h);
+        this._figScan = { key, cv, w, h, figs: window.FigScan.scan(ctx.getImageData(0, 0, w, h), { max: 6 }).filter((g) => g.dots.length >= 3) };
+      }
+      const { cv, w, h } = this._figScan;
+      let figs = this._figScan.figs;
+      // 고른 부분이 있으면 그 둘레(같은 문제)의 그림만 보낸다
+      if (focus?.box?.length === 4) {
+        const [y0, x0, y1, x1] = focus.box.map((v, i) => (v / 1000) * (i % 2 ? w : h));
+        figs = figs.filter((g) => Math.hypot(Math.max(0, x0 - g.x - g.w, g.x - x1), Math.max(0, y0 - g.y - g.h, g.y - y1)) < h * 0.24);
+      }
+      figs = [...figs].sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 4).sort((a, b) => a.y - b.y || a.x - b.x);
+      if (!figs.length) return null;
+      let n = 0; const dots = [], desc = [], tiles = [];
+      for (const g of figs) {
+        const k = Math.max(1, Math.min(2, 760 / Math.max(g.w, g.h))), t = document.createElement("canvas");
+        t.width = Math.round(g.w * k); t.height = Math.round(g.h * k);
+        const c = t.getContext("2d", { willReadFrequently: true });
+        c.drawImage(cv, g.x, g.y, g.w, g.h, 0, 0, t.width, t.height);
+        const mine = g.dots.map((d) => ({ n: ++n, x: d.x, y: d.y, t: d.t }));
+        window.FigScan.tag(c, mine.map((d) => ({ n: d.n, x: (d.x - g.x) * k, y: (d.y - g.y) * k })), Math.max(1, t.width / 640));
+        for (const d of mine) dots.push([d.n, +(d.x / w).toFixed(5), +(d.y / h).toFixed(5)]);
+        desc.push(`그림(위치 [${[g.y / h, g.x / w, (g.y + g.h) / h, (g.x + g.w) / w].map((v) => Math.round(v * 1000)).join(", ")}]): ${mine.map((d) => `${d.n}=${window.FigScan.TYPE_KO[d.t] || "점"}`).join(" ")}`);
+        tiles.push(t);
+      }
+      const gap = 20, W = Math.max(...tiles.map((t) => t.width)), H = tiles.reduce((a, t) => a + t.height + gap, -gap), all = document.createElement("canvas");
+      all.width = W; all.height = H;
+      const a = all.getContext("2d"); a.fillStyle = "#fff"; a.fillRect(0, 0, W, H);
+      let y = 0; for (const t of tiles) { a.drawImage(t, 0, y); y += t.height + gap; }
+      return {
+        image: all.toDataURL("image/jpeg", 0.85), desc: desc.join(" / "), dots,
+        boxes: figs.map((g) => ({ x: (g.x / w) * 1000, y: (g.y / h) * 1000, w: (g.w / w) * 1000, h: (g.h / h) * 1000 })),
+      };
+    }
+
+    // 이 답이 덧그릴 교재 그림 판: 점 이름 → 인쇄된 점의 자리
+    _figFrame(res) {
+      const FK = window.FigKit, named = Object.entries(res?.fig_points || {});
+      if (!FK || !res?.fig?.dots?.length || !named.length) return null;
+      const W = this.svgW, H = this.svgH, at = new Map(res.fig.dots.map(([n, x, y]) => [n, [x * W, y * H]]));
+      const used = named.map(([, n]) => at.get(Number(n))).filter(Boolean);
+      if (!used.length) return null;
+      const inBox = (b, p) => p[0] >= (b.x / 1000) * W - 4 && p[0] <= ((b.x + b.w) / 1000) * W + 4 && p[1] >= (b.y / 1000) * H - 4 && p[1] <= ((b.y + b.h) / 1000) * H + 4;
+      const box = (res.fig.boxes || []).map((b) => [b, used.filter((p) => inBox(b, p)).length]).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+      const figW = box ? (box.w / 1000) * W : 300;
+      const F = FK.newFrame({ kind: "page", w: W, h: H, a: [1, 0, 1, 0], k: Math.max(0.62, Math.min(1.1, figW / 390)) });
+      F.dots = Object.fromEntries([...at].map(([n, p]) => [n, p]));
+      F.inkAt = (x, y, w, h) => this._boxInkRatio({ x: (x / W) * 1000, y: (y / H) * 1000, w: (w / W) * 1000, h: (h / H) * 1000 });
+      // 교재에 이미 인쇄된 이름은 다시 쓰지 않는다
+      for (const [k, n] of named) { const p = at.get(Number(n)), name = FK.clean(k); if (p && name) { F.pts[name] = p; F.seen.push(name); } }
+      return { F, box };
+    }
+
+    // 그림 위 표시들을 말 토막(beat) 순서대로 그려 두고, 나타나는 차례(segments)를 만든다
+    _buildFigBeats(res, group, segments, host = null) {
+      const FK = window.FigKit;
+      if (!FK || !(res.beats || []).some((b) => b.do?.length || b.points)) return null;
+      const fr = this._figFrame(res);
+      if (!fr) return null;
+      if (host?._fig) { // 티키타카: 앞 턴까지 그린 그림에 이어서
+        const F = host._fig; Object.assign(F.pts, fr.F.pts); F.dots = fr.F.dots; F.inkAt = fr.F.inkAt; for (const n of fr.F.seen) if (!F.seen.includes(n)) F.seen.push(n);
+      } else {
+        host = document.createElementNS(SVG_NS, "g");
+        host.setAttribute("class", "wb-fig");
+        host._fig = fr.F;
+        group.appendChild(host);
+      }
+      let drew = 0;
+      res.beats.forEach((b, bi) => {
+        if (!b.do?.length && !b.points) return;
+        let r = null;
+        try { r = FK.mark(host, { points: b.points, do: b.do || [], fresh: b.fresh, wipe: b.wipe }); } catch (e) { console.warn("그림 표시 실패", e); }
+        if (!r) return;
+        if (r.bad.length) console.warn("그리지 못한 표시", r.bad);
+        for (const [el, v] of r.old) segments.push({ kind: "dim", el, to: v, from: Number(el.getAttribute("opacity") || 1), weight: 0, beat: bi });
+        for (const [el, v] of r.old) el.setAttribute("opacity", v);
+        const cues = r.items.length && b.say ? FK.cues(r.items, b.say) : [];
+        r.items.forEach((it, i) => it.steps.forEach((st, k) => segments.push(this._figSeg(st, r, host, { beat: bi, cue: k ? null : cues[i] ?? null }))));
+        drew += r.items.length;
+      });
+      host.removeAttribute("data-fig");
+      return drew ? { host, box: fr.box } : null;
+    }
+
+    _figSeg(st, r, host, o) {
+      const FK = window.FigKit, seg = { kind: "fk", st, el: st.n, weight: FK.costs(st) / 760, ...o };
+      if (st.k === "s" && !st.dash) { st.n.setAttribute("pathLength", "1"); st.n.setAttribute("stroke-dasharray", "1"); }
+      else if (st.k === "s" || st.k === "a") { // 점선·색칠은 가리개를 따라 드러난다
+        const F = host._fig, id = `wbm${Math.random().toString(36).slice(2, 9)}`, m = document.createElementNS(SVG_NS, "mask"), q = document.createElementNS(SVG_NS, "path");
+        for (const [k, v] of Object.entries({ id, maskUnits: "userSpaceOnUse", x: -40, y: -40, width: F.w + 80, height: F.h + 80 })) m.setAttribute(k, v);
+        for (const [k, v] of Object.entries({ d: (st.k === "a" && st.b?.d) || st.n.getAttribute("d"), fill: "none", stroke: "#fff", "stroke-width": st.k === "a" ? st.b?.w || 30 : 12 * F.k, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": 1 })) q.setAttribute(k, v);
+        m.appendChild(q); host.appendChild(m);
+        seg.mask = q; seg.maskId = id;
+      }
+      return seg;
     }
 
     // ── Clean Page Pixel Sampler & Text/Curve Ink Snappers
@@ -2749,9 +2860,11 @@
       return `${praise}${mistake}${steps}${ans}${prompt}`;
     }
 
-    _collectFlowSegments(targetRoot, graphObj, segs) {
+    _collectFlowSegments(targetRoot, graphObj, segs, beats = null) {
+      const from = segs.length;
       targetRoot.querySelectorAll(".wb-block").forEach((b) => segs.push({ kind: "wipe", el: b, weight: 0.9 }));
-      Array.from(targetRoot.querySelectorAll(".wb-step")).forEach((stepEl) => {
+      Array.from(targetRoot.querySelectorAll(".wb-step")).forEach((stepEl, si) => {
+        const at = segs.length;
         const lbl = stepEl.querySelector(".wb-st-label");
         if (lbl) segs.push({ kind: "wipe", el: lbl, weight: 0.4 });
         const mth = stepEl.querySelector(".wb-st-math");
@@ -2761,6 +2874,7 @@
           const toks = this._tokenizeElementText(txt);
           if (toks.length) segs.push({ kind: "tokens", tokens: toks, weight: Math.max(0.9, Math.min(3.4, toks.length * 0.18)) });
         }
+        if (beats) for (let i = at; i < segs.length; i++) segs[i].beat = beats.of(si + 1);
       });
       if (graphObj) segs.push({ kind: "graph", graphObj, weight: 3.0 });
       const fin = targetRoot.querySelector(".wb-final-ans");
@@ -2770,9 +2884,41 @@
       }
       const pr = targetRoot.querySelector(".wb-tiki-prompt");
       if (pr) segs.push({ kind: "wipe", el: pr, weight: 0.9 });
+      if (beats) for (let i = from; i < segs.length; i++) segs[i].beat ??= beats.last;
     }
 
-    _finalizeTimeline(segments) {
+    // 몇 번째 줄(step)을 어느 말 토막에서 쓰는지. AI가 빠뜨린 줄은 바로 앞 줄과 같은 토막에
+    _beatPlan(res) {
+      const bs = res?.beats || [];
+      if (bs.length < 2 || bs.filter((b) => b.say).length < 2) return null;
+      const map = new Map(); let prev = 0;
+      bs.forEach((b, i) => (b.steps || []).forEach((n) => { if (!map.has(n)) map.set(n, i); }));
+      const total = (res.steps || []).length, of = [];
+      for (let n = 1; n <= total; n++) { prev = Math.max(prev, map.get(n) ?? prev); of[n] = prev; }
+      if (!map.size) for (let n = 1; n <= total; n++) of[n] = Math.min(bs.length - 1, Math.floor(((n - 0.5) / total) * bs.length));   // 짝을 하나도 안 적었으면 고르게
+      return { of: (n) => of[n] ?? bs.length - 1, last: bs.length - 1, lens: bs.map((b) => Math.max(4, this.opts.speechLen?.(b.say || "") || String(b.say || "").length)) };
+    }
+
+    // 말 토막마다 그 말이 나오는 동안(글자 수 비율) 그 토막의 표시·줄을 차례로 배치한다
+    _beatTimeline(segments, plan) {
+      const sum = plan.lens.reduce((a, b) => a + b, 0), PER = 0.14, UNIT = 0.76;   // 한 글자 약 0.14초, weight 1 = 0.76초
+      let acc = 0;
+      plan.lens.forEach((len, bi) => {
+        const b0 = acc / sum; acc += len; const b1 = acc / sum, T = len * PER;
+        const mine = segments.filter((g) => Math.max(0, Math.min(plan.last, g.beat ?? 0)) === bi), pens = mine.filter((g) => g.weight > 0);
+        const need = pens.reduce((a, g) => a + g.weight * UNIT, 0), sc = need > T * 0.94 ? (T * 0.94) / need : 1;
+        for (const g of mine) if (!(g.weight > 0)) { g.start = b0; g.end = Math.min(b1, b0 + 0.45 / PER / sum); }
+        let t = 0, rest = need * sc;
+        for (const g of pens) {
+          const d = g.weight * UNIT * sc, want = g.cue != null ? g.cue * T - 0.18 : t;
+          t = Math.max(t, Math.min(want, T * 0.97 - rest)); g.start = b0 + ((b1 - b0) * t) / T; t += d; rest -= d; g.end = b0 + ((b1 - b0) * Math.min(T, t)) / T;
+        }
+      });
+      return { segments, totalWeight: segments.reduce((a, g) => a + g.weight, 0), beats: true };
+    }
+
+    _finalizeTimeline(segments, plan = null) {
+      if (plan) return this._beatTimeline(segments, plan);
       let acc = 0;
       const totalWeight = Math.max(1, segments.reduce((s, g) => s + g.weight, 0));
       for (const seg of segments) { seg.start = acc / totalWeight; acc += seg.weight; seg.end = acc / totalWeight; }
@@ -2784,8 +2930,19 @@
       if (!tl) return;
       const p = Math.max(0, Math.min(1, Number(progress) || 0));
       for (const seg of tl.segments) {
-        const sp = p <= seg.start ? 0 : p >= seg.end ? 1 : (p - seg.start) / Math.max(1e-5, seg.end - seg.start);
-        if (seg.kind === "svg") {
+        const sp = p >= seg.end && p > 0 ? 1 : p <= seg.start ? 0 : (p - seg.start) / Math.max(1e-5, seg.end - seg.start);
+        if (seg.kind === "fk") {
+          const el = seg.el, off = sp <= 0.001;
+          el.style.visibility = off ? "hidden" : "";
+          if (seg.mask) {
+            if (sp >= 0.999) el.removeAttribute("mask");
+            else { el.setAttribute("mask", `url(#${seg.maskId})`); seg.mask.style.strokeDashoffset = (1 - sp).toFixed(4); }
+          } else if (seg.st.k === "s") el.style.strokeDashoffset = (1 - sp).toFixed(4);
+          else if (seg.st.k === "d") el.style.opacity = sp.toFixed(2);
+          else el.style.clipPath = sp >= 0.999 ? "none" : `inset(-10% ${((1 - sp) * 104 - 4).toFixed(1)}% -10% -4%)`;
+        } else if (seg.kind === "dim") {
+          seg.el.setAttribute("opacity", (seg.from + (seg.to - seg.from) * sp).toFixed(3));
+        } else if (seg.kind === "svg") {
           seg.el.style.strokeDashoffset = (1 - sp).toFixed(4);
         } else if (seg.kind === "fade") {
           seg.el.style.opacity = sp.toFixed(2);
@@ -2847,7 +3004,7 @@
         if (cb) { try { cb(); } catch (_) {} }
       };
       this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
-      this._applyProgress(entry, 0.04);
+      this._applyProgress(entry, entry.timeline?.beats ? 0 : 0.04);
 
       // 목소리 파일이 없을 때(기기 목소리·소리 끔): 설명을 말하는 시간(한 글자 약 0.14초)만큼 천천히 쓴다
       const estMs = Math.max(3800, Math.min(13000, (entry.timeline?.totalWeight || 7) * 760), Math.min(60000, String(narrationText || "").length * 140));
@@ -2863,7 +3020,10 @@
         entry.rafId = requestAnimationFrame(tick);
       };
 
-      if (narrationText && this.opts.playAudio) {
+      if (entry.timeline?.beats && this.opts.playBeats) {
+        // 말 토막마다 끊어 말하며, 그 말에 맞춰 그림 표시와 여백 줄이 나온다
+        this._cancelAudio = this.opts.playBeats((entry.res?.beats || []).map((b) => b.say || ""), (p) => { if (seq === this._playSeq) this._applyProgress(entry, p); }, finish);
+      } else if (narrationText && this.opts.playAudio) {
         this._cancelAudio = this.opts.playAudio(
           narrationText,
           (p) => { if (seq === this._playSeq) this._applyProgress(entry, Math.max(0.04, p)); },
@@ -2998,12 +3158,17 @@
               else turn.appendChild(gObj.wrapEl);
             }
           }
-          this._collectFlowSegments(turn, gObj, segs);
-          prev.timeline = this._finalizeTimeline(segs);
+          const plan = this._beatPlan(res);
+          const drawn0 = prev.figHost ? prev.figHost.childElementCount : 0;
+          const fb = this._buildFigBeats(res, prev.group, segs, prev.figHost);
+          if (fb) prev.figHost = fb.host;
+          this._collectFlowSegments(turn, gObj, segs, plan);
+          prev.timeline = this._finalizeTimeline(segs, plan);
           if (!prev.isExt && prev.maxCleanH && this.mediaStageEl) {
             const ok = this._autoFitFlow(prev.card, { w: prev.marginBox?.w || 300, h: prev.maxCleanH }, stageH, false, null);
             if (!ok) {
               bodyEl.innerHTML = prevSnapHtml;
+              if (fb) while (fb.host.childElementCount > drawn0) fb.host.lastElementChild.remove();   // 새 자리에 다시 그리므로 여기 그린 것은 치운다
               this._applyProgress(prev, 1);
               this.activeTikiEntry = null;
               this.renderOverlayAnswer(res, false);
@@ -3018,6 +3183,7 @@
         }
       }
 
+      const plan = this._beatPlan(res);
       const group = document.createElementNS(SVG_NS, "g");
       const allDomNodes = [];
       const segments = [];
@@ -3085,6 +3251,9 @@
         const ovSegs = this._buildGraphOverlay(gov, group, allDomNodes, snappedVertices, usedGraphLabels);
         segments.push(...ovSegs);
       }
+      // 그림의 점을 찾아 둔 쪽: 말 토막마다 생각을 그림 위에 차례로 덧그린다
+      const figBeats = this._buildFigBeats(res, group, segments);
+      if (figBeats?.box) { const b = figBeats.box; claimedBoxes.push({ x: Math.max(0, b.x - 12), y: Math.max(0, b.y - 10), w: b.w + 24, h: b.h + 20 }); }
       for (const lr of usedGraphLabels) claimedBoxes.push(lr);
       // 덧그린 인쇄 그림(그래프·도형) 전체를 비켜 쓴다: 그림 안 빈 곳(포물선 두 팔 사이 등)에 글씨가 끼지 않게
       for (const fb of this._figureBoxes(gOvs)) claimedBoxes.push(fb);
@@ -3291,12 +3460,12 @@
           }
         }
 
-        this._collectFlowSegments(bodyEl, graphObj, segments);
+        this._collectFlowSegments(bodyEl, graphObj, segments, plan);
         allDomNodes.push(flowEl);
       }
 
       this.aiSvg.appendChild(group);
-      const timeline = this._finalizeTimeline(segments);
+      const timeline = this._finalizeTimeline(segments, plan);
       const entry = {
         res,
         marginBox: resolvedBox ? { x: resolvedBox.x, y: resolvedBox.y, w: resolvedBox.w, h: resolvedBox.h } : null,
@@ -3307,6 +3476,7 @@
         calloutFlows,
         allDomNodes,
         timeline,
+        figHost: figBeats?.host || null,
         rafId: 0,
       };
       this.overlays.push(entry);
@@ -3409,6 +3579,7 @@
 
     // 교재를 닫고 처음 고르기 화면으로 (새 수업·다른 수업으로 갈 때)
     reset() {
+      this._figScan = null;
       this.stopAudio();
       this.clearAiOverlays(true);
       this.pageOverlaysMap.clear();
@@ -3639,6 +3810,8 @@
             : "이 부분 풀이 과정을 알기 쉽게 설명해 주세요.");
       const imgData = this.captureCompositeDataUrl();
       if (!imgData) throw new Error("현재 화면 캡처에 실패했습니다.");
+      let fig = null;
+      try { fig = this._scanFigures(focus); } catch (e) { console.warn("교재 그림의 점 찾기 실패", e); }
 
       const payload = {
         question: q,
@@ -3668,6 +3841,7 @@
           scanned: !!focus.scanned,
         } : null,
         focus_crop_b64: focus?.crop || "",
+        fig_b64: fig?.image || "", fig_desc: fig?.desc || "",   // 인쇄된 그림의 점 번호표 (그림이 있는 쪽만)
         style: extra.style || "",                   // 풀이 스타일 (정석 / 정석+실전 / 실전)
       };
       const res = await fetch("/api/workbook/ask", {
@@ -3684,12 +3858,14 @@
       }
       const data = await res.json();
       if (extra.turn != null) data.turn = extra.turn; // 몇 번째 질문의 필기인지 (다시 설명·수정 때 이 뒤 필기를 지운다)
+      if (fig && Object.keys(data.fig_points || {}).length) data.fig = { dots: fig.dots, boxes: fig.boxes };
       data.question = q;                              // 다음 질문 때 "앞서 나눈 질문"으로 같이 보낸다
 
       if (mode === "tiki") {
         this.tikiHistory.push({ role: "student", text: q });
         const stepTxt = (data.steps || []).map((s) => `${s.label ? s.label + " " : ""}${s.text}`).join(" / ");
-        this.tikiHistory.push({ role: "ai", text: `${stepTxt} ${data.next_prompt || ""}`.trim() });
+        const drew = (data.beats || []).flatMap((b) => b.do || []);
+        this.tikiHistory.push({ role: "ai", text: `${stepTxt} ${data.next_prompt || ""}${drew.length ? ` (그림에 그린 것: ${JSON.stringify(drew).slice(0, 400)})` : ""}`.trim() });
         if (data.tiki_done) this.tikiHistory = [];
       }
 

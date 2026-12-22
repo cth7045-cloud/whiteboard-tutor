@@ -119,9 +119,9 @@
   const cellKey = (x, y) => (Math.floor(y / CELL) + 200) * 1000 + Math.floor(x / CELL) + 200;   // 그림 밖(음수)도 된다
   function stain(F, pts) { for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[i + 1] || a, n = Math.max(1, Math.ceil(hyp(a, b) / 3)); for (let k = 0; k <= n; k++) F.ink.add(cellKey(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)); } }
   function inkIn(F, x, y, w, h) {
-    if (F.inkAt) return F.inkAt(x, y, w, h);
+    const page = F.inkAt ? F.inkAt(x, y, w, h) : 0;   // 교재에 인쇄된 것 + 여기서 그은 것
     let n = 0, t = 0; for (let yy = y; yy < y + h; yy += CELL) for (let xx = x; xx < x + w; xx += CELL) { t++; if (F.ink.has(cellKey(xx, yy))) n++; }
-    return t ? n / t : 0;
+    return Math.max(page, t ? n / t : 0);
   }
   function saveFrame(svg, F) {
     const { inkAt, ink, pencil, ...rest } = F;
