@@ -284,7 +284,7 @@
   function openPage(k) {
     const p = pagesOf(lesson)[k], v = $('#pastBoard');
     ensureView();
-    v.querySelectorAll('.ask-mark, .laser-wrap, .pencil').forEach(n => n.remove());
+    v.querySelectorAll('.ask-mark, .hand-wash, .pencil').forEach(n => n.remove());
     fill(view, p);
     dirty = false;
     v.hidden = false; v.scrollTop = 0; v.scrollLeft = 0;

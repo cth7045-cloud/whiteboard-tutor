@@ -1524,7 +1524,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
     }
