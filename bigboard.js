@@ -110,8 +110,10 @@
     const L = Math.min(W, o.w), z = zoomFor(W, L, H);
     return { L, H: H / z, z, e: Math.max(0, (W - L * z) / 2), pad: Math.max(0, (W - o.w * Math.min(z, BOOK_MAX)) / 2) };
   }
+  const paper = g => { B().style.setProperty('--bbZ', g.z); B().style.setProperty('--bbE', `${g.e}px`); };       // 칠판 양옆 빈 종이의 점무늬
   function put(g) {               // g가 없으면 채팅이 나와 있는 보통 모습
     const f = el('#boardFit').style;
+    if (g) paper(g);
     f.width = g ? `${g.L}px` : ''; f.height = g ? `${g.H}px` : ''; f.transform = g && (g.z !== 1 || g.e) ? `translate(${g.e}px,0) scale(${g.z})` : '';
     el('#wbPane').style.paddingInline = g?.pad ? `${g.pad}px` : '';
   }
@@ -134,8 +136,9 @@
   // 보이는 카드 가운데 맨 아래 것의 아래 끝(칠판 좌표): 보이는 높이가 줄어도 방금 쓴 줄은 화면에 남게
   function lowest(sc) {
     const top = rect(sc).top, z = scale(), end = sc.scrollTop + sc.clientHeight + 6; let y = 0;
-    const again = sc.querySelector('.item.fk-wait');                                // 앞 답을 다시 재생하는 중: 이제 다시 쓸 첫 카드가 보이면 된다
-    for (const n of again ? [again] : sc.querySelectorAll('.item')) { const r = rect(n), b = (r.bottom - top) / z + sc.scrollTop; if (r.height && b <= end && b > y) y = b; }
+    // 앞 답을 다시 재생하는 중이면(감춰 둔 카드 fk-wait), 이제 다시 쓸 카드와 그 위에 이미 쓴 것까지만 본다
+    const L = [...sc.querySelectorAll('.item')].map(n => ({ r: rect(n), hid: n.classList.contains('fk-wait') })), next = Math.min(...L.filter(q => q.hid).map(q => q.r.top));
+    for (const { r, hid } of L) { const b = (r.bottom - top) / z + sc.scrollTop; if (r.height && b <= end && b > y && (hid ? r.top === next : r.top < next)) y = b; }
     return y;
   }
   function move(to, quick = false) {
@@ -149,6 +152,7 @@
     // ② 자리를 바꾼다. 꺼낼 때도 다 움직일 때까지는 넓은 칸 그대로 둔다: 채팅은 그 위로 미끄러져 온다
     bar.hidden = false; B().classList.add('bb-on'); B().classList.remove('bb-can');
     const o = vars(), g = big(o), goal = to ? g : { L: g.L, H: o.h, z: 1, e: small() ? 0 : rect(el('#chat')).width };
+    paper(g);
     const done = more => {
       if (on) { put(big(vars())); line.fit(); } else { closeSpeed(); B().classList.remove('bb-on'); bar.hidden = true; put(null); if (!board) wbCtrl?.refit?.(); }
       if (sc && more > 0) sc.scrollTop += more;

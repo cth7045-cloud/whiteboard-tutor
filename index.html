@@ -515,7 +515,9 @@
      채팅은 제자리에 있고 칠판 칸이 음수 여백으로 그 위를 덮는다 → 채팅의 배치와 스크롤이 그대로다 */
   body.bb-on #boardPane { z-index: 5; margin-left: calc(-1 * var(--bbX, 0px)); }
   body.bb-on:not(.bb-move) :is(#boardStage, #wbPane) { margin-bottom: var(--capH, 56px); }
-  body.bb-on #boardStage { background: radial-gradient(#e7e3d8 1px, transparent 1px) 0 0 / 24px 24px; }
+  /* 확대된 칠판 양옆 빈 종이: 점무늬를 칠판과 같은 크기·자리로 이어 보이게 */
+  body.bb-on #boardStage { --d: calc(24px * var(--bbZ, 1)); background: radial-gradient(#e7e3d8 calc(1px * var(--bbZ, 1)), transparent calc(1px * var(--bbZ, 1))) var(--bbE, 0px) 0 / var(--d) var(--d); }
+  @media (min-width: 901px) { body.bb-on #board { scrollbar-color: transparent transparent; } }   /* 종이 한가운데에 막대가 떠 보이지 않게 (자리는 그대로 둬 글이 안 밀린다) */
   body.bb-move #chat, body.bb-move #log, body.bb-move #f { position: relative; z-index: 6; }
   body.bb-move #chat, body.bb-move #log { background: var(--bg); }
   body.bb-move #nav { position: relative; z-index: 7; }
