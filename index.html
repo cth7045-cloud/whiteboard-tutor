@@ -473,7 +473,8 @@
   /* 판서하는 연필: 끝이 글씨 끝을 따라가고, 손으로 쓰듯 살짝 까딱인다 (SVG라 칠판 스크롤을 늘리지 않음) */
   .pencil { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 4; }
   .pencil .bob { rotate: -38deg; animation: pen-bob .18s ease-in-out infinite alternate; }
-  .pencil.still .bob { animation: none; }
+  .pencil.still .bob { animation: none; transition: rotate .16s; }
+  .pencil.aim .bob { rotate: 50deg; }   /* 짚을 때는 아래에서 짚는다: 연필 몸이 옆 글자를 가리지 않게 */
   .pencil.gone { opacity: 0; }
   :is(.wb-page-slot, .wb-media-stage, #wbPaperExt) > :is(.pencil, .hand-wash) { z-index: 5; }
   @keyframes pen-bob { to { translate: .8px -3px; rotate: -33deg; } }
@@ -2902,8 +2903,8 @@ async function speakBrowser(text, mySeq = speechSeq, onStart = null, T = null) {
         u.volume = 1;
         curUtterance = u;
         let startFallback = 0, t0 = performance.now(), heard = 0, redo = -1;
-        u.onstart = () => { clearTimeout(startFallback); t0 = performance.now(); if (ci === 0 && at === start) fireStart(); T?.mark(base); };
-        if (ci === 0 && at === start) startFallback = setTimeout(() => { fireStart(); T?.mark(base); }, 180);
+        u.onstart = () => { clearTimeout(startFallback); t0 = performance.now(); if (ci === 0 && at === start) fireStart(); T?.mark(base, true); };
+        if (ci === 0 && at === start) startFallback = setTimeout(() => { fireStart(); T?.mark(base, true); }, 180);
         u.onboundary = e => { if (e.name === 'sentence') return; heard = base + (e.charIndex || 0); T?.mark(heard); };
         const spoken = new Promise(done => {
           u.onend = u.onerror = done;
@@ -2922,7 +2923,7 @@ async function speakBrowser(text, mySeq = speechSeq, onStart = null, T = null) {
         await Promise.race([spoken, sleep((3500 + w * 420) / Math.min(1, rate))]);
         clearTimeout(startFallback); voiceAgain = null;
         if (curUtterance === u) curUtterance = null;
-        if (redo >= 0) { at = redo; T?.mark(redo); await sleep(90); continue; }
+        if (redo >= 0) { at = redo; T?.mark(redo, true); await sleep(90); continue; }
         if (mySeq === speechSeq) Rhythm.learn(prefs.voice, w, performance.now() - t0, rate);
         break;
       }

@@ -115,7 +115,8 @@
     const T = {
       text, spoken, W, tl, ms1: Math.max(700, W.total * per),   // ms1: 1배속일 때의 길이
       begin(o = {}) { if (o.ms1) T.ms1 = o.ms1; src = o.src ?? src; if (state !== 'done') { state = 'on'; p = 0; t0 = lessonNow(); } return T; },
-      mark(i) { if (state === 'on') { p = W.cum[clamp(i, 0, spoken.length)] / W.total; t0 = lessonNow(); } },       // 기기 목소리가 이 글자를 막 말하기 시작했다
+      // 기기 목소리가 이 글자를 막 말하기 시작했다. sure가 아니면 엉뚱하게 크게 뒤로 가는 신호는 버린다
+      mark(i, sure = false) { if (state !== 'on') return; const q = W.cum[clamp(i, 0, spoken.length)] / W.total; if (!sure && q < T.pos() - .25) return; p = q; t0 = lessonNow(); },
       cut() { if (state === 'on') { p = T.pos(); src = null; t0 = lessonNow(); } },      // 소리가 꺼졌다: 남은 말은 읽을 만한 빠르기로 조용히 흐른다
       end() { state = 'done'; },
       pos() { return state === 'done' ? 1 : state === 'wait' ? 0 : src ? clamp(src() || 0, 0, .995) : Math.min(.985, p + (lessonNow() - t0) / T.ms1); },
@@ -281,15 +282,15 @@
       idle?.abort(); idle = null;
       if (!svg) { svg = doc.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pencil'); svg.innerHTML = `<g>${PENCIL}</g>`; out = true; }
       if (home !== bd || !svg.isConnected) { bd.append(svg); if (home !== bd) out = true; home = bd; }
-      svg.classList.remove('gone'); const g = svg.firstChild; for (const n of [svg, g]) n.getAnimations().forEach(a => a.cancel());
+      svg.classList.remove('gone', 'aim'); const g = svg.firstChild; for (const n of [svg, g]) n.getAnimations().forEach(a => a.cancel());
       return g;
     }
     const set = (X, Y, s = size) => { x = X; y = Y; size = s; if (svg) svg.firstChild.style.transform = T(X, Y, s); };
     // 다음 자리로 옮겨 간다. 멀수록 조금 더 걸린다
     const hopMs = (bd, X, Y) => (out || home !== bd ? 120 : clamp(130 + Math.hypot(X - x, Y - y) * .55, 140, 420));
-    async function hop(bd, X, Y, s = size, my) {
+    async function hop(bd, X, Y, s = size, my, pointing = false) {
       const fresh = out || home !== bd, ms = hopMs(bd, X, Y), g = hold(bd), from = T(x, y, size);
-      out = false; set(X, Y, s); svg.classList.add('still');
+      out = false; set(X, Y, s); pointing ? aim() : svg.classList.add('still');
       const a = fresh ? svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms / spd })
         : g.animate([{ transform: from }, { transform: T((parseFloat(from.slice(10)) + X) / 2, Math.min(+from.split(',')[1].split('px')[0], Y) - Math.min(26, ms * .06), s) }, { transform: T(X, Y, s) }], { duration: ms / spd, easing: 'cubic-bezier(.45,.05,.3,1)' });
       await a.finished.catch(() => {});
@@ -316,18 +317,19 @@
       if (fresh) svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
       const k = far > 40 ? .35 : 1; set(k < 1 ? ox + (X - ox) * k : X, k < 1 ? oy + (Y - oy) * k : Y, s);    // 다음 줄로는 미끄러지듯
     }
+    const aim = () => svg?.classList.add('still', 'aim');
     async function reach(t, my) {
       const { bd, pts, kind } = t, n = pts.length, s = clamp((t.h || 26) / 30, .75, 1.15), me = ++tick;
       if (!n) return;
       if (kind === 'dot') {
-        const [X, Y] = pts[0], r = t.r ?? 13; await hop(bd, X + 1, Y + 2, s, my); if (!alive(my)) return;
+        const [X, Y] = pts[0], r = t.r ?? 13; await hop(bd, X + 1, Y + 2, s, my, true); if (!alive(my)) return;
         paintWash(bd, `M${X - .1} ${Y}h.2`, r * 2, kind).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 / spd });
         await tap(2);
       } else {
         const under = kind === 'line', dy = under ? (t.h || 26) * .5 + 3 : 0, D = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + (kind === 'area' ? 'Z' : '');
         const way = kind === 'area' ? [...pts, pts[0]] : pts, len = way.reduce((a, p, i) => a + (i ? Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0), 0);
-        await hop(bd, way[0][0], way[0][1] + dy, s, my); if (!alive(my)) return;
-        const ms = clamp(180 + len * (kind === 'area' ? 1.3 : 2.2), 260, kind === 'area' ? 1300 : 950), g = hold(bd); svg.classList.add('still');
+        await hop(bd, way[0][0], way[0][1] + dy, s, my, true); if (!alive(my)) return;
+        const ms = clamp(180 + len * (kind === 'area' ? 1.3 : 2.2), 260, kind === 'area' ? 1300 : 950), g = hold(bd); aim();
         const w = paintWash(bd, D, under ? (t.h || 26) * 1.06 : 13, kind);
         w.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms / spd, easing: 'linear' });
         let acc = 0; const keys = way.map((p, i) => { acc += i ? Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0; return { offset: len ? clamp(acc / len, 0, 1) : i / (way.length - 1 || 1), transform: T(p[0], p[1] + dy, s) }; });
@@ -336,7 +338,7 @@
         if (alive(my) && me === tick && len < 46) await tap(1);
       }
     }
-    async function tap(n) { const b = svg?.querySelector('.bob'); if (b) await b.animate([{ translate: '0 0' }, { translate: '3px -7px', offset: .45 }, { translate: '0 0' }], { duration: 210 / spd, iterations: n, easing: 'ease-in-out' }).finished.catch(() => {}); }
+    async function tap(n) { const b = svg?.querySelector('.bob'); if (b) await b.animate([{ translate: '0 0' }, { translate: '5px 6px', offset: .45 }, { translate: '0 0' }], { duration: 210 / spd, iterations: n, easing: 'ease-in-out' }).finished.catch(() => {}); }
     return { hold, set, hop, hopMs, rest, fade, drop, unwash, touch, trace, write() { svg?.classList.remove('still'); }, still() { svg?.classList.add('still'); }, get at() { return [x, y]; }, get out() { return out; }, T };
   })();
 
