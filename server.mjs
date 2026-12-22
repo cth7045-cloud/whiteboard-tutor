@@ -426,21 +426,22 @@ export function compactHistory(contents) {
   return [{ role: 'user', parts: [{ text: note }, ...keepMedia] }, ...contents.slice(cut)];
 }
 
-// 기본은 Hydrogen. 한도(429)가 차면 다음 모델(Helium → 3.8 Flash)로 바로 넘어가고, 한동안은 처음부터 다음 모델을 쓴다.
+// 기본은 Hydrogen. 한도(429)가 차면 다음 모델(Helium → 3.8 Flash → 3.6 Flash)로 바로 넘어가고, 한동안은 처음부터 다음 모델을 쓴다.
 // 무료 한도는 모델마다 따로 센다. 그래서 Hydrogen이 다 차도 Helium으로 좋은 수업을 더 할 수 있다.
 // 붐빔(503·500)은 잠깐 쉬고 같은 모델로 다시 시도한 뒤 넘어간다.
 const BUSY = [429, 500, 503];
-let FALLBACKS = (process.env.GEMINI_FALLBACK || 'gemini-helium,gemini-3.8-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
+let FALLBACKS = (process.env.GEMINI_FALLBACK || 'gemini-helium,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
 // thinkingLevel을 받는 모델. 나머지(lite 등)는 지원 값이 달라 400이 날 수 있어 빼고 보낸다
-const LEVELS = new Set([MODEL, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash']);
+const LEVELS = new Set([MODEL, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash']);
 // 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
-const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-flash-lite-latest'];
+const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest'];
 const resting = new Map();     // 한도에 걸린 모델 → 다시 써 볼 시각
 const kstDay = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 const DEFAULT_USAGE_MODELS = [
   { id: 'gemini-4-hydrogen', label: 'Hydrogen', daily: 25, rpm: 5 },
   { id: 'gemini-helium', label: 'Helium', daily: 25, rpm: 5 },
   { id: 'gemini-3.8-flash', label: '3.8 Flash', daily: 250, rpm: 10 },
+  { id: 'gemini-3.6-flash', label: '3.6 Flash', daily: 25, rpm: 5 },
   { id: 'gemini-flash-lite-latest', label: 'Flash Lite', daily: 1000, rpm: 15 },
 ];
 if (!DEFAULT_USAGE_MODELS.some(m => m.id === MODEL)) DEFAULT_USAGE_MODELS.unshift({ id: MODEL, label: MODEL, daily: 500, rpm: 15 });   // 시험 사이트처럼 주 모델을 바꿔 둔 곳
@@ -600,7 +601,7 @@ async function pyCall(payload, timeoutMs = 25000) {
 }
 
 async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal }) {
-  const order = [MODEL, ...FALLBACKS, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter((v, i, a) => v && a.indexOf(v) === i);
+  const order = [MODEL, ...FALLBACKS, 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'].filter((v, i, a) => v && a.indexOf(v) === i);
   const locked = Boolean(modelPrefer && (order.includes(modelPrefer) || PICKABLE.includes(modelPrefer)));
   const all = locked ? [modelPrefer] : order;
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
@@ -1209,15 +1210,16 @@ if (process.argv.includes('--selftest')) {
   const lockedStream = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: MODEL });
   const lockedJson = await callGeminiJson({ system: '', contents: [], modelPrefer: MODEL });
   const noFallbackOk = lockedStream.status === 429 && lockedJson.status === 429 && used.every(m => m === MODEL) && used.length === 2;
-  // 메뉴에서 고른 Helium은 Helium만 쓴다
+  // 메뉴에서 고른 Helium·3.6 Flash는 그 모델만 쓴다
   used.length = 0;
   await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-helium' });
   await callGeminiJson({ system: '', contents: [], modelPrefer: 'gemini-helium' });
-  const heliumOk = used.join() === 'gemini-helium,gemini-helium';
+  await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.6-flash' });
+  const heliumOk = used.join() === 'gemini-helium,gemini-helium,gemini-3.6-flash';
   const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"');
   const uSnap = getUsageSnapshot();
-  const usageOk = Array.isArray(uSnap.models) && uSnap.models.length >= 4 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1 && m.dailyLimit === 7)
-    && uSnap.models.some(m => m.id === 'gemini-helium');
+  const usageOk = Array.isArray(uSnap.models) && uSnap.models.length >= 5 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1 && m.dailyLimit === 7)
+    && ['gemini-helium', 'gemini-3.6-flash'].every(id => uSnap.models.some(m => m.id === id));
   const openerCases = [
     ['자, 오늘은 $y=x^2$ 그래프 아래 넓이를 구해 볼게요.', '$y=x^2$ 그래프 아래 넓이를 구해 볼게요.'],
     ['안녕하세요~ 여러분! 미분이 왜 기울기일까요?', '미분이 왜 기울기일까요?'],

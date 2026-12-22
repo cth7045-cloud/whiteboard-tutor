@@ -13,6 +13,10 @@ export const PRICES = {
     { until: '2026-12-31', input: 0.75, cached: 0.075, output: 3.75 },
     { input: 1.50, cached: 0.15, output: 7.50 },
   ],
+  'gemini-3.6-flash': [   // 3.8 Flash와 같은 값 (2026-12-22 구글 가격 쪽에서 확인)
+    { until: '2026-12-31', input: 0.75, cached: 0.075, output: 3.75 },
+    { input: 1.50, cached: 0.15, output: 7.50 },
+  ],
   'gemini-3.5-flash-lite': [{ input: 0.30, cached: 0.03, output: 2.50 }],
   // 목소리(TTS): 입력은 읽을 글, 출력은 소리 토큰
   'gemini-3.8-flash-tts': [
