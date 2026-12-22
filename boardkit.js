@@ -415,14 +415,14 @@
     try {
       if (document.fonts?.check?.('20px "Nanum Pen Script"')) { ruler ??= document.createElement('canvas').getContext('2d'); if (ruler) { ruler.font = `${fs}px "Nanum Pen Script", cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; } }
     } catch { /* 표로 어림 */ }
-    return [...String(s)].reduce((a, c) => a + (/[가-힣①-⑳★□]/.test(c) ? .6 : /[mwMW]/.test(c) ? .61 : /[ (),.:'′|ijl]/.test(c) ? .27 : /[A-Z=+−\-<>×÷≤≥≠→∞√]/.test(c) ? .45 : /[α-ωΑ-Ω]/.test(c) ? .55 : .37), 0) * fs;
+    return [...String(s)].reduce((a, c) => a + (/[가-힣①-⑳★□]/.test(c) ? .6 : /[mwMW]/.test(c) ? .61 : /[ (),.:'′|ijl]/.test(c) ? .27 : /[A-Z=+−\-<>×÷≤≥≠→∞√]/.test(c) ? .45 : /[α-ωΑ-Ω²³√]/.test(c) ? .55 : .37), 0) * fs;
   }
   const boxAt = (x, y, anc, w, fs = 20) => ({ x: anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x, y: y - fs * .74, w, h: fs * .94 });
   function boxOfText(t) { const fs = t.classList.contains('bk-tick') ? 12 : t.classList.contains('bk-ax-lbl') ? 16 : 20; return boxAt(+t.getAttribute('x'), +t.getAttribute('y'), t.getAttribute('text-anchor'), fs === 20 ? penW(t.textContent) : t.textContent.length * fs * .56, fs); }
   function inkPoints(svg) {   // [x, y, 무게]: 곡선은 무겁게, 점선·축은 가볍게
     const out = [];
     for (const p of svg.querySelectorAll('.bk-curve, .bk-guide, .bk-axes path')) {
-      const wt = p.classList.contains('bk-curve') ? 3 : p.classList.contains('bk-guide') ? 1.8 : 1.4, q = []; let x = 0, y = 0;
+      const wt = p.classList.contains('bk-curve') ? 3 : p.classList.contains('bk-guide') ? 2.2 : 1.4, q = []; let x = 0, y = 0;
       for (const [, c, a] of (p.getAttribute('d') || '').matchAll(/([MLHV])([^MLHVZ]*)/g)) { const v = (a.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); if (c === 'H') x = v[0]; else if (c === 'V') y = v[0]; else [x, y] = v; q.push([x, y, c === 'M']); }
       for (let i = 1; i < q.length; i++) { if (q[i][2]) continue; const [ax, ay] = q[i - 1], [bx, by] = q[i], n = Math.min(200, Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3))); for (let k = 0; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n, wt * (n > 1 ? 1 : .6)]); }
     }
@@ -534,7 +534,6 @@
   }
 
   // ── 4. 긴 수식·글자가 칠판 밖으로 잘리지 않게 맞추기 ─────────────────────────────────
-  // 넘치면 그 줄만 조금 작게(최소 62%), 그래도 넘치면 옆으로 밀어 볼 수 있게 표시한다.
   // 긴 등식을 선생님처럼 "=" 앞에서 줄을 바꿔 쓴다:  A = B = C  →  A = B \\ = C (등호끼리 줄 맞춤)
   function splitAtEquals(tex, lhsAlone = false) {
     if (/\\begin\{|\\\\/.test(tex)) return null;          // 이미 여러 줄이면 손대지 않는다
@@ -554,10 +553,100 @@
     }
     parts.push(tex.slice(last));
     if (parts.length < 3 || parts.some(x => !x.trim())) return null;   // 등호가 2개 이상일 때만
+    if (parts.some(x => /,|\\(?:q?quad|text|Rightarrow|Longrightarrow|implies|iff|Leftrightarrow|therefore)(?![a-zA-Z])/.test(x.replace(/\{[^{}]*\}|\([^()]*\)/g, '')))) return null;   // "x=1, y=2"처럼 식이 여럿이면 등호가 아니라 식 사이에서 끊는다 (breakTex)
     if (lhsAlone)   // 좌변도 길면: 좌변을 한 줄에 쓰고, 그 아래로 = 를 한 칸 들여 줄줄이
       return '\\begin{aligned}&' + parts[0] + '\\\\&\\quad=' + parts.slice(1).join('\\\\&\\quad=') + '\\end{aligned}';
     return '\\begin{aligned}' + parts[0] + '&=' + parts.slice(1).join('\\\\&=') + '\\end{aligned}';
   }
+
+  // ── 긴 식을 줄 바꿔 쓰기 ──
+  // 사람은 식이 길면 글씨를 줄이지 않고 줄을 바꾼다: 설명(\\quad 뒤) → 등호·부등호·화살표 → 더하기·빼기 → 곱하기 순으로 끊고, 이어지는 줄은 등호에 맞추거나 조금 들여 쓴다.
+  // width(식) = 한 줄로 썼을 때의 폭(px), avail = 쓸 수 있는 폭
+  const REL = /^(?::=|=|<|>|\\(?:leq?|geq?|leqslant|geqslant|neq?|approx|equiv|sim|cong|propto|coloneqq)(?![a-zA-Z]))/;
+  const ARROW = /^\\(?:Rightarrow|Longrightarrow|implies|iff|Leftrightarrow|Longleftrightarrow|therefore|because|longrightarrow)(?![a-zA-Z])/;   // 다음 식으로 넘어가는 기호: 여기가 가장 자연스러운 줄바꿈
+  function atoms(tex, deep = false) {   // 묶음 밖에서 끊을 수 있는 자리마다 자른 조각 [{ t, p: 끊는 값(작을수록 먼저), rel, q }]
+    const out = [{ t: '', p: 0 }]; let d = 0;
+    const next = (p, o = {}) => { if (out.at(-1).t.trim() || out.length === 1 && o.q) out.push({ t: '', p, ...o }); else Object.assign(out.at(-1), { p: Math.min(p, out.at(-1).p), ...o }); };
+    for (let i = 0; i < tex.length;) {
+      const rest = tex.slice(i), c = /^\\([a-zA-Z]+|[\s\S]?)/.exec(rest), prev = out.map(a => a.t).join('').trimEnd();
+      if (d === 0) {
+        const q = /^(?:\\q?quad(?![a-zA-Z])\s*|\\[ ;]\s*(?=\\text))+/.exec(rest); if (q) { next(1, { q: true, s: q[0].trim() + ' ' }); i += q[0].length; continue; }
+        const w = ARROW.exec(rest); if (w) { if (prev) next(1, { q: true }); out.at(-1).t += w[0]; i += w[0].length; continue; }
+        const r = REL.exec(rest); if (r) { if (prev && !/(?:[=<>^_(]|\\(?:leq?|geq?|not))$/.test(prev)) next(2, { rel: true, r: true }); out.at(-1).t += r[0]; i += r[0].length; continue; }
+        if (/^(?:[+\-−]|\\[pm][mp](?![a-zA-Z]))/.test(rest)) { const bin = prev && !/(?:[=<>+\-−^_(,|]|\\[a-zA-Z]+)$/.test(prev) || /\\(?:right|end\{\w+\}|prime|pi|theta|alpha|beta|gamma|delta|mu|lambda|omega|cdots|ldots|infty)$/.test(prev); if (bin) next(14, { pm: true }); const m = /^(?:[+\-−]|\\[pm][mp])/.exec(rest)[0]; out.at(-1).t += m; i += m.length; continue; }
+        if (/^\\(?:times|cdot|div)(?![a-zA-Z])/.test(rest) && prev) next(20);
+        if (deep && /^\\text\s*\{/.test(rest) && /\\text\s*\{[^{}]*\s\}$/.test(out.map(a => a.t).join(''))) next(12);
+        if (rest[0] === ',') { out.at(-1).t += ','; next(4); i++; continue; }
+      }
+      if (c) {
+        if (/^(left|begin)$/.test(c[1]) || c[1] === '{') d++; else if (/^(right|end)$/.test(c[1]) || c[1] === '}') d--;
+        let m = c[0]; if (/^(left|right)$/.test(c[1])) m += /^\s*(?:\\[a-zA-Z]+|\\[\s\S]|[\s\S])?/.exec(rest.slice(m.length))[0]; if (/^(begin|end)$/.test(c[1])) m += /^\s*(?:\{[^{}]*\})*/.exec(rest.slice(m.length))[0];
+        out.at(-1).t += m; i += m.length; continue;
+      }
+      if (rest[0] === '{' || !deep && /[([]/.test(rest[0])) d++; else if (rest[0] === '}' || !deep && /[)\]]/.test(rest[0])) d = Math.max(0, d - 1);
+      out.at(-1).t += rest[0]; i++;
+    }
+    const A = out.filter(a => a.t.trim());
+    // "x=1, y=2"처럼 식이 여럿이면 쉼표·화살표에서 끊고, 둘째 식부터의 등호 앞에서는 되도록 끊지 않는다
+    const hasRel = (i, step) => { for (let j = i; j >= 0 && j < A.length; j += step) { if (A[j].rel) return true; if (step > 0 ? j > i && (A[j].q || A[j].p === 4) : A[j].q || A[j].p === 4) return false; } return false; };
+    let later = false;
+    A.forEach((a, i) => {
+      if (i && a.p === 4) { if (hasRel(i, 1) && hasRel(i - 1, -1)) { a.p = .5; a.q = later = true; } }
+      else if (i && a.q && hasRel(i, 1)) later = true;
+      if (a.rel && later) { a.p = 16; a.rel = false; }
+    });
+    return A;
+  }
+  function wrapRow(row, width, avail, em, force = 0) {   // 한 줄 → 여러 줄 ['A &= B', '&\\quad + C', …]
+    const a = wrapWith(atoms(row), width, avail, em, force); if (a && a.c < 100) return a.lines;
+    const words = row.replace(/\\text\s*\{([^{}$]*)\}/g, (m, x) => (x.trim().split(/\s+/).length < 3 ? m : x.split(/(?<=\s)(?=\S)/).map(y => `\\text{${y}}`).join('')));   // 긴 설명은 낱말 사이에서
+    const b = wrapWith(atoms(words, true), width, avail, em, force);                       // 괄호 ( ) 안에서도 끊어 본다
+    return (b && (!a || b.c + 15 < a.c) ? b : a)?.lines || null;
+  }
+  function wrapWith(A, width, avail, em, force) {
+    const n = A.length; if (n < 2) return null;
+    const w = A.map(a => width(a.t)), sum = (i, j) => { let s = 0; for (let k = i; k < j; k++) s += w[k] + (k > i ? em * (A[k].s ? 1 : .28) : 0); return s; }, r0 = A.findIndex(a => a.rel);
+    let best = null;
+    for (const mode of ['rel', 'indent']) {
+      if (mode === 'rel' && r0 < 1) continue;
+      const lhs = mode === 'rel' ? Math.max(force, sum(0, r0)) : 0; if (mode === 'rel' && lhs > avail * .5) continue;
+      const D = Array(n + 1).fill(null); D[0] = { c: 0, from: -1 };
+      for (let i = 0; i < n; i++) if (D[i]) for (let j = i + 1; j <= n; j++) {
+        if (i === 0 && mode === 'rel' && j <= r0) continue;               // 첫 줄에는 등호까지는 쓴다
+        const pad = i === 0 ? 0 : mode === 'rel' ? lhs + (A[i].rel ? 0 : em) : em, W = sum(i, j) + pad + (i === 0 && mode === 'rel' ? lhs - sum(0, r0) : 0), over = Math.max(0, W / avail - 1);
+        let mid = 0; if (j < n && A[j].pm) for (let k = i + 1; k < j; k++) if (A[k].r && !(i === 0 && k === r0)) mid = 14;   // "… = 2 / - 2(…)"처럼 등호 바로 뒤에서 끊기지 않게
+        const c = D[i].c + (i ? 10 + A[i].p : 0) + mid + over * 400 + (j === n && i && sum(i, j) < em * 1.6 ? 6 : 0);
+        if (!D[j] || c < D[j].c) D[j] = { c, from: i };
+      }
+      const cut = []; for (let j = n; j > 0; j = D[j].from) cut.unshift([D[j].from, j]);
+      if (cut.length < 2) continue;
+      const put = (i, j) => A.slice(i, j).map((a, k) => (k && a.s || '') + a.t).join('');
+      const lines = cut.map(([i, j]) => i === 0 ? (mode === 'rel' ? `${put(0, r0)}&${put(r0, j)}` : `&${put(0, j)}`) : `&${mode === 'rel' && A[i].rel ? '' : '\\quad '}${A[i].rel || !/^[+\-−]/.test(A[i].t.trim()) ? '' : '{}'}${put(i, j)}`);
+      if (!best || D[n].c + (mode === 'indent' ? 3 : 0) < best.c) best = { c: D[n].c + (mode === 'indent' ? 3 : 0), lines };
+    }
+    return best;
+  }
+  function breakTex(tex, width, avail, em = 20) {
+    if (/\\tag\b/.test(tex)) return null;
+    let t = tex.trim(), box = false;
+    const b = /^\\boxed\s*\{([\s\S]*)\}$/.exec(t); if (b && topLevel(b[1])) { t = b[1].trim(); box = true; avail -= em * .8; }
+    const env = /^\\begin\{(aligned|align\*?|gathered|split)\}([\s\S]*)\\end\{\1\}$/.exec(t);
+    const rows = env && !/\\begin\{\1\}/.test(env[2]) ? (window.MendKit?.topSplit(env[2], /^\\\\(?:\[[^\]]*\])?/).map(r => r.t.trim()).filter(Boolean) || []) : [t];
+    const lhs = env ? Math.max(0, ...rows.map(r => r.split(/(?<!\\)&/)).filter(c => c.length === 2 && c[0].trim()).map(c => width(c[0]))) : 0;
+    let changed = false;
+    const out = rows.flatMap(r => {
+      const plain = noAmp(r), own = /^\s*&/.test(r) ? lhs : 0;
+      if (width(plain) + own <= avail) return [rows.length > 1 || r.includes('&') ? r : '&' + r];
+      const L = wrapRow(plain, width, avail - own, em, own ? 0 : lhs); if (!L) return [r.includes('&') ? r : '&' + r];
+      changed = true;
+      return own ? L.map((x, i) => (i ? '&\\quad ' + noAmp(x).replace(/^\\quad /, '') : '&' + noAmp(x))) : L;
+    });
+    if (!changed) return null;
+    const multi = `\\begin{aligned}${out.join('\\\\')}\\end{aligned}`;
+    return box ? `\\boxed{${multi}}` : multi;
+  }
+  const noAmp = r => (window.MendKit ? window.MendKit.topSplit(r, /^&/).map(x => x.t).join('') : r);   // 줄 맞춤 표시(&)만 뺀다. cases 같은 안쪽 묶음의 &는 그대로
+  const topLevel = s => { let d = 0; for (let i = 0; i < s.length; i++) { if (s[i] === '\\') i++; else if (s[i] === '{') d++; else if (s[i] === '}' && --d < 0) return false; } return d === 0; };
 
   // 수식이 실제로 차지하는 폭: 글자 덩어리(.base)들의 오른쪽 끝까지 (줄여 쓴 글씨 크기와 상관없이 지금 보이는 폭)
   function mathWidth(d, k) {
@@ -565,6 +654,32 @@
     let right = 0;
     k.querySelectorAll('.katex-html .base').forEach(b => { right = Math.max(right, b.getBoundingClientRect().right - left); });
     return Math.ceil(Math.max(right, k.scrollWidth));
+  }
+  // 식 하나를 host 안에 쓴다: 한 줄로 안 들어가면(7% 넘게 줄여야 하면) 줄을 바꿔 써 보고, 가장 덜 줄어드는 모양을 남긴다. 돌려주는 값: 들어가는 비율(1이면 그대로)
+  function writeFit(host, tex, { display = true, avail = 0, minScale = 0.62 } = {}) {
+    const put = t => window.katex.render(t, host, { displayMode: display, throwOnError: false });
+    const measure = () => { const d = display ? host.querySelector('.katex-display') : null; if (d) return fitDisplay(d, minScale); const k = host.querySelector('.katex'), need = k ? k.getBoundingClientRect().width : 0; return need > avail + 1 ? avail / need : 1; };
+    if (host.dataset.split || !host.querySelector('.katex')) put(tex);
+    delete host.dataset.split;
+    let best = { r: measure(), t: tex }, now = tex;
+    if (best.r >= 0.93) return best.r;
+    const room = display ? host.querySelector('.katex-display')?.clientWidth || avail : avail;
+    const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;white-space:nowrap;width:max-content';
+    host.append(probe);
+    const seen = new Map(), width = t => { if (!seen.has(t)) { window.katex.render(`\\displaystyle ${t}`, probe, { displayMode: false, throwOnError: false }); seen.set(t, probe.querySelector('.katex')?.getBoundingClientRect().width || 0); } return seen.get(t); };
+    width('x'); const em = parseFloat(getComputedStyle(probe.querySelector('.katex') || probe).fontSize) || 24;
+    const tries = [splitAtEquals(tex, false), splitAtEquals(tex, true), room > 0 ? breakTex(tex, width, room, em) : null, room > 0 ? breakTex(tex, width, room * .92, em) : null];
+    probe.remove();
+    for (const t of tries) {
+      if (!t) continue;
+      put(t); now = t;
+      const r = measure();
+      if (r > best.r + .02) best = { r, t };
+      if (r >= 0.93) break;     // 거의 안 줄여도 들어가면 이 모양으로
+    }
+    if (now !== best.t) { put(best.t); measure(); }
+    if (best.t !== tex) host.dataset.split = '1';
+    return best.r;
   }
 
   function fitDisplay(d, minScale) {
@@ -594,35 +709,28 @@
   }
 
   // ── 4. 긴 수식·글자가 칠판 밖으로 잘리지 않게 맞추기 ─────────────────────────────────
-  // 긴 등식은 먼저 "=" 앞에서 줄을 바꾸고, 그래도 넘치면 그 줄만 조금 작게(최소 62%),
+  // 긴 식은 먼저 사람처럼 줄을 바꾸고(writeFit), 더는 끊을 데가 없을 때만 그 줄을 조금 작게(최소 62%),
   // 그래도 넘치면 옆으로 밀어 볼 수 있게 표시한다.
   function fitBoard(item) {
     if (!item || !item.isConnected) return;
     const tex = item.dataset.tex;
     if (tex && window.katex) {
       // 화면 폭이 바뀌면 원래 한 줄 식부터 다시 맞춰 본다
-      if (item.dataset.split) { katex.render(tex, item, { displayMode: true, throwOnError: false }); delete item.dataset.split; }
-      const d = item.querySelector('.katex-display');
-      if (d) {
-        const ratio = fitDisplay(d, 0.62);
-        const dbg = [`w${d.clientWidth} r${ratio.toFixed(2)} [${fitDisplay.last}]`];
-        if (ratio < 0.82) {
-          for (const lhsAlone of [false, true]) {
-            const multi = splitAtEquals(tex, lhsAlone);
-            if (!multi) break;
-            katex.render(multi, item, { displayMode: true, throwOnError: false });
-            item.dataset.split = '1';
-            const d2 = item.querySelector('.katex-display');
-            const r2 = d2 ? fitDisplay(d2, 0.62) : 1;
-            dbg.push(`${lhsAlone ? 'B' : 'A'}${r2.toFixed(3)} [${fitDisplay.last}] k${d2?.querySelector('.katex')?.scrollWidth} d${d2?.scrollWidth}/${d2?.clientWidth} h${Math.round(d2?.querySelector('.katex-html')?.getBoundingClientRect().width)}`);
-            if (r2 >= 0.8) break;    // 거의 안 줄여도 들어가면 이 모양으로
-          }
-        }
-        if (window.TUTOR_DEV) item.title = 'fit ' + dbg.join(' ');
-      }
+      const r = writeFit(item, tex);
+      if (window.TUTOR_DEV) item.title = `fit ${r.toFixed(2)} [${fitDisplay.last}]`;
       return;
     }
-    item.querySelectorAll('.katex-display').forEach(d => fitDisplay(d, 0.62));
+    if (!item.querySelector('table')) item.style.fontSize = '';
+    // 글 카드 속 식: $$…$$ 와, 카드보다 긴 $…$ 도 글씨를 줄이기 전에 줄부터 바꿔 본다
+    if (window.katex) for (const k of item.querySelectorAll('.katex')) {
+      const d = k.parentElement?.classList.contains('katex-display') ? k.parentElement : null, host = (d || k).parentElement;
+      if (!host || host === item || host.closest('table') || host.childElementCount !== 1) continue;
+      const src = host.dataset.tex || k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (!src) continue;
+      if (d) { host.dataset.tex = src; writeFit(host, src); continue; }
+      if (host.dataset.split) { window.katex.render(src, host, { displayMode: false, throwOnError: false }); delete host.dataset.split; }
+      const room = contentWidth(item), wide = host.querySelector('.katex')?.getBoundingClientRect().width || 0;
+      if (room > 0 && wide > room + 1) { host.dataset.tex = src; writeFit(host, src, { display: false, avail: room }); }
+    }
     // 증감표가 칸이 많아 넘치면 표 글씨를 줄인다 (그래도 넘치면 옆으로 밀어 보기)
     const tb = item.querySelector(':scope > table.bk-table');
     if (tb) {
@@ -671,5 +779,5 @@
     return out;
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard, splitAtEquals };
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();

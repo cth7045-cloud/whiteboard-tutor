@@ -120,7 +120,7 @@
   }
 
   let R0 = null, S0 = null;   // KaTeX 원래 함수
-  const withMacros = o => ({ ...o, macros: { ...MACROS, ...(o?.macros || {}) } });
+  const withMacros = o => ({ strict: false, ...o, macros: { ...MACROS, ...(o?.macros || {}) } });
   const errOf = (t, o) => { try { S0(t, { ...withMacros(o), throwOnError: true }); return null; } catch (e) { return e; } };
   // 오류가 말해 주는 그 자리만 고친다. 고칠 게 없으면 null
   function fixOne(t, e) {

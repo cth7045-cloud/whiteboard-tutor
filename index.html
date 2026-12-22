@@ -1982,7 +1982,7 @@ const realParts = parts => (parts || []).filter((p, i, a) => !(p.text?.startsWit
 const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
 const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
 // 화면에 보여 줄 때는 카드 id와 그래프·표 원본 설정은 빼고 이름만
-const askShownRaw = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표)[^{\n]*?) \{.*$/gm, '$1');
+const askShownRaw = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표|도형 그림|그림)[^{\n]*?) \{.*$/gm, '$1');
 // 교재(PDF) 원본 글층은 분수·시그마가 흩어진 글자로 나올 때가 있어요. 그런 줄은 보여 줄 때만 빼요(AI에게는 글과 그림을 그대로 보내요).
 const brokenLine = l => { const w = l.trim().split(/\s+/).filter(Boolean);
   if (w.length && !/[가-힣]/.test(l) && w.every(x => x.length <= 3)) return true; if (w.length < 4) return false;
@@ -2456,6 +2456,7 @@ function mathExprToKorean(raw) {
        .replace(/\\infty\b/g, ' 무한대 ').replace(/\\pi\b|π/g, ' 파이 ')
        .replace(/\\theta\b|θ/g, ' 세타 ').replace(/\\alpha\b|α/g, ' 알파 ').replace(/\\beta\b|β/g, ' 베타 ')
        .replace(/\\gamma\b|γ/g, ' 감마 ').replace(/\\Delta\b|\\delta\b|Δ/g, ' 델타 ').replace(/\\lambda\b|λ/g, ' 람다 ')
+       .replace(/\\(?:var)?epsilon\b|ε/g, ' 엡실론 ').replace(/\\mu\b|μ/g, ' 뮤 ').replace(/\\sigma\b|σ/g, ' 시그마 ').replace(/\\omega\b|ω/g, ' 오메가 ').replace(/\\(?:var)?phi\b|φ/g, ' 파이 ').replace(/\\rho\b|ρ/g, ' 로 ')
        .replace(/\\therefore\b|∴/g, ' 따라서 ').replace(/\\because\b|∵/g, ' 왜냐하면 ')
        .replace(/\\in\b|∈/g, ' 에 속하는 ').replace(/\\subset\b|⊂/g, ' 부분집합 ')
        .replace(/\\ge\b|\\geq\b|≥/g, ' 이상 ').replace(/\\le\b|\\leq\b|≤/g, ' 이하 ')
@@ -3987,6 +3988,8 @@ function mathTextOf(root) {
   c.querySelectorAll('.katex-display').forEach(k => { const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (tex) k.replaceWith(`\n$${tex.trim()}$\n`); });
   c.querySelectorAll('.katex').forEach(k => { const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (tex) k.replaceWith(`$${tex.trim()}$`); });
   c.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+  c.querySelectorAll('svg, .svg-stage').forEach(v => v.replaceWith(' '));   // 그림 속 눈금·이름표는 순서 없는 글자라 빼고, 그림은 pictureText가 말로 옮긴다
+  c.querySelectorAll('td, th').forEach(b => b.append(' '));
   c.querySelectorAll('p, div, li, h2, h3, tr').forEach(b => b.append('\n'));
   return (c.textContent || '').replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim();
 }
@@ -4008,7 +4011,9 @@ const rectsHit = (a, b, min = 0.12) => {
 // 칠판 카드 id → 처음 그릴 때 받은 명령 (기록에서 찾는다)
 function boardCmdMap() {
   const m = new Map();
-  const eat = s => { for (const ln of String(s || '').split('\n')) { try { const o = JSON.parse(ln); if (o?.id) m.set(String(o.id), o); } catch {} } };
+  // 같은 카드에 덧그린 것(graph_add·mark·highlight …)이 처음 명령을 덮어쓰면 그래프인 줄 몰라 뜻 모를 글자가 나온다 → 처음 명령에 붙여 둔다
+  const eat = s => { for (const ln of String(s || '').split('\n')) { try { const o = JSON.parse(ln), k = String(o?.id ?? ''); if (!k) continue;
+    if (/^(write|latex|svg|graph|table|figure)$/.test(o.cmd)) m.set(k, { ...o, adds: [] }); else if (/^(graph_add|mark)$/.test(o.cmd)) m.get(k)?.adds?.push(o); } catch {} } };
   for (const msg of lesson?.history ?? []) if (msg.role === 'model') for (const p of msg.parts ?? []) eat(p.text);
   for (const ln of cur) eat(ln);
   return m;
@@ -4031,21 +4036,34 @@ function graphRange(el, rect) {
     return xb > xa ? `(고른 범위: x ${xa}~${xb}, y ${ya}~${yb})` : '';
   } catch { return ''; }
 }
+// 그래프·그림·표를 학생이 알아볼 말로: "그래프 y=f(x) · 극대 (-1, 2), 교점 (2, 2)"
+function pictureText(el, c) {
+  const cap = el.querySelector('.cap')?.textContent?.trim() || '', uniq = a => [...new Set(a.map(x => String(x ?? '').trim()).filter(Boolean))];
+  const g = el.querySelector('svg.bk-graph'), t = el.querySelector('table');
+  if (g) {
+    const names = uniq([...g.querySelectorAll('.bk-flabel')].map(n => n.textContent)), marks = uniq([...g.querySelectorAll('.bk-plabel')].map(n => n.textContent)).filter(x => !names.includes(x));
+    if (!names.length && !cap) names.push(...uniq((c?.fns ?? []).map(f => (f?.f || typeof f === 'string') && 'y=' + BoardKit.prettyLabel(f.f ?? f))));
+    return `그래프 ${names.join(', ') || cap}${marks.length ? ` · ${marks.slice(0, 5).join(', ')}` : ''}`.trim();
+  }
+  if (t) return `표 ${cap || `(${uniq([...t.rows].map(r => mathTextOf(r.cells[0]))).slice(0, 4).join(', ')})`}`.trim();
+  if (el.querySelector('svg.fk-fig')) return `도형 그림 ${cap || (Object.keys(c?.points ?? {}).length ? `(점 ${Object.keys(c.points).slice(0, 8).join(', ')})` : '')}`.trim();
+  if (el.querySelector('.svg-stage, img')) {
+    const words = uniq([...el.querySelectorAll('.svg-stage img')].flatMap(im => [...svgSource(im).matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map(m => m[1].replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'))));
+    return `그림 ${cap}${words.length ? ` (${words.slice(0, 8).join(', ')})` : ''}`.trim();
+  }
+  return '';
+}
 function boardItemText(el, map, rect, partial) {
-  const id = el.id.replace(/^b-/, ''), c = map.get(id);
-  const cap = el.querySelector('.cap')?.textContent?.trim();
+  const id = el.id.replace(/^b-/, ''), c = map.get(id), pic = pictureText(el, c);
   let t;
-  if (partial) t = partial;
-  else if (c?.cmd === 'latex') t = `$${c.tex}$`;
-  else if (c?.cmd === 'graph') {
-    const { cmd, id: _, ...g } = c;
-    const rg = rect ? graphRange(el, rect) : '';
-    t = `그래프${rg ? ' ' + rg : ''}${cap ? ` ${cap}` : ''} ${JSON.stringify(g).slice(0, 700)}`;
-  } else if (c?.cmd === 'table') { const { cmd, id: _, ...g } = c; t = `표 ${JSON.stringify(g).slice(0, 900)}`; }
-  else if (c?.cmd === 'figure') { const { cmd, id: _, ...g } = c; t = `도형 그림${cap ? ` ${cap}` : ''} ${JSON.stringify(g).slice(0, 700)}`; }
-  else if (c?.cmd === 'svg') t = `그림${cap ? `: ${cap}` : ''}`;
+  if (pic) {   // 앞은 사람이 읽는 말, 뒤 { } 는 AI만 보는 원래 설정 (화면에 보일 때는 askShownRaw가 뺀다)
+    const { cmd, id: _, adds = [], svg, ...g } = c ?? {}, rg = rect ? graphRange(el, rect) : '';
+    t = `${pic.replace(/[{}\n]/g, ' ')}${rg ? ' ' + rg : ''}`;
+    if (c && c.cmd !== 'svg') t += ` ${JSON.stringify(g).slice(0, 800)}${adds.length ? ` 덧그린 것 ${JSON.stringify(adds.map(({ cmd, id, ...a }) => a)).slice(0, 500)}` : ''}`;
+  } else if (partial) t = partial;
+  else if (c?.cmd === 'latex') t = `$${c.tex ?? c.latex}$`;
   else t = mathTextOf(el);
-  return `[id: ${id}] ${t}`.slice(0, 1200);
+  return `[id: ${id}] ${t}`.slice(0, 1500);
 }
 // 칠판에 학생이 펜으로 쓴 부분만 잘라 낸다 (필기가 없으면 null)
 function boardInkCrop(rect) {
