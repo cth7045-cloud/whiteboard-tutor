@@ -116,6 +116,7 @@
       text, spoken, W, tl, ms1: Math.max(700, W.total * per),   // ms1: 1배속일 때의 길이
       begin(o = {}) { if (o.ms1) T.ms1 = o.ms1; src = o.src ?? src; if (state !== 'done') { state = 'on'; p = 0; t0 = lessonNow(); } return T; },
       mark(i) { if (state === 'on') { p = W.cum[clamp(i, 0, spoken.length)] / W.total; t0 = lessonNow(); } },       // 기기 목소리가 이 글자를 막 말하기 시작했다
+      cut() { if (state === 'on') { p = T.pos(); src = null; t0 = lessonNow(); } },      // 소리가 꺼졌다: 남은 말은 읽을 만한 빠르기로 조용히 흐른다
       end() { state = 'done'; },
       pos() { return state === 'done' ? 1 : state === 'wait' ? 0 : src ? clamp(src() || 0, 0, .995) : Math.min(.985, p + (lessonNow() - t0) / T.ms1); },
       get done() { return state === 'done'; }, get on() { return state === 'on'; },
@@ -158,6 +159,42 @@
     }
     return out;
   }
+  // 교재: 말 한 토막(T ms) 동안 그 토막의 표시·줄을 차례로 놓는다.
+  // items: [{ need: 평소 걸리는 시간, cue: 시작할 때(0~1) 또는 marks: [{ f: 글씨 자리(0~1), at: 그 말이 나오는 때(0~1) }] }], stops: 짚느라 손을 떼는 때 [{ t, ms }]
+  // 돌려주는 값: maps[i] = [[글씨 자리(0~1), 시간]…], tail: 말이 끝난 뒤에도 더 써야 하는 시간
+  function beatPlan(items, T, stops = []) {
+    let t = 0, rest = items.reduce((a, it) => a + it.need, 0); const maps = [], S = stops.map(s => ({ ...s })).sort((a, b) => a.t - b.t);
+    const first = it => (it.cue != null ? it.cue * T : it.marks?.length ? it.marks[0].at * T - 90 - it.marks[0].f * it.need : null);
+    for (const [q, it] of items.entries()) {
+      rest -= it.need;
+      const marks = it.cue != null ? [{ p: 0, at: it.cue }] : (it.marks ?? []).map(m => ({ p: m.f * it.need, at: m.at })), now = t ? t + 70 : 0;
+      let m = plan({ N: it.need, marks, T, now, rest, slow: it.cue != null ? 1.25 : marks.length ? 2.6 : 1.8 });
+      // 말에 없는 짧은 글씨(①, →)는 바로 뒤 글씨가 제때 시작되게 그 앞에 붙여 쓴다
+      const j = marks.length ? -1 : items.findIndex((o, i) => i > q && first(o) != null);
+      if (j > 0) { const gap = items.slice(q, j).reduce((a, o) => a + o.need + 70, 0), s = first(items[j]) - gap; if (s < m[0][1]) { const a = Math.max(now, s); m = [[0, a], [it.need, a + it.need * clamp((first(items[j]) - a) / gap, FAST, 1)]]; } }
+      // 짚는 동안에는 쓰지 않는다. 뒤는 조금 서둘러 따라잡는다
+      const out = [[m[0][0], Math.max(m[0][1], t)]];
+      for (let i = 0; i < m.length; i++) {
+        let [p0, c] = out.at(-1); const [p1, t1] = m[i], goal = Math.max(t1, c + (p1 - p0) * FAST);
+        const s = S.find(s => !s.used && s.t < goal && s.t + s.ms > c);
+        if (s) { s.used = true; const k = goal > c ? clamp((s.t - c) / (goal - c), 0, 1) : 0, pm = p0 + (p1 - p0) * k, ta = Math.max(c, s.t); out.push([pm, ta], [pm, ta + s.ms]); [p0, c] = out.at(-1); }
+        out.push([p1, Math.max(t1, c + (p1 - p0) * FAST)]);
+      }
+      maps.push(out.map(([p, x]) => [p / it.need, x])); t = out.at(-1)[1];
+    }
+    const c = clamp(t / T, 1, 1.35); if (c > 1) { for (const m of maps) for (const q of m) q[1] /= c; t /= c; }
+    return { maps, tail: Math.max(0, t - T) };
+  }
+  const warp = (m, t) => { if (t <= m[0][1]) return m[0][0]; for (let i = 1; i < m.length; i++) if (t < m[i][1]) { const [a, x] = m[i - 1], [b, y] = m[i]; return a + (b - a) * (t - x) / Math.max(1e-9, y - x); } return m.at(-1)[0]; };
+  // 짚기 목록을 그 말이 나오는 때(0~1)로. 같은 말이 두 번 나오면 차례대로 찾는다
+  function aims(T, list) {
+    let from = 0, last = -1;
+    return list.map(p => {
+      const at = phraseAt(T.text, p.say, from) ?? phraseAt(T.text, p.say) ?? (typeof p.part === 'string' ? phraseAt(T.text, p.part) : null);
+      last = at ? T.tl.at(at.i) : last < 0 ? .06 : Math.min(.9, last + .18); if (at) from = at.j;
+      return { ...p, f: last };
+    });
+  }
   // 말이 끝난 뒤의 쉼(수업 시간). 한국어 문장 사이 쉼은 0.5~0.6초쯤. 되묻는 말, 중요한 것을 쓴 뒤에는 조금 더 둔다
   function breathMs(text, wrote = []) {
     const t = String(text ?? '').trim();
@@ -175,7 +212,7 @@
     }
   }
 
-  const pure = { weigh, toks, same, align, timeline, phraseAt, plan, breathMs, rough, tidy, MIN, MAX, PER };
+  const pure = { weigh, toks, same, align, timeline, phraseAt, plan, beatPlan, warp, aims, makeTalk, breathMs, rough, tidy, MIN, MAX, PER };
   if (!root.document) return pure;
   // ════ 여기부터 화면 ════
   const doc = root.document, q$ = s => doc.querySelector(s);
@@ -199,6 +236,12 @@
     let s = ''; const at = [];
     L.forEach((l, q) => { const p = L[q - 1]; if (p && (p.n !== l.n || l.i !== p.i + 1)) { s += '\u0001'; at.push(-1); } s += l.c; at.push(q); });
     return toks(s).map(t => ({ k: t.k, a: at[t.i], b: at[t.j - 1] }));
+  }
+  // el의 글자 가운데 말에 나오는 것: { marks: [{ f: 글씨 자리(0~1), at: 말하는 때(0~1) }], next: 다음 줄이 이어서 찾을 말 자리 }
+  function cueMarks(el, tl, from = 0) {
+    const L = leaves(el), KT = leafToks(L), S = tl.toks.slice(from), P = align(KT, S), power = P.reduce((a, [i]) => a + (/^[+\-=*/<>'→≤≥]$/.test(KT[i].k) ? .3 : 1), 0);
+    if (!P.length || power < Math.min(2, KT.length * .5)) return { marks: [], next: from };
+    return { marks: P.map(([i, j]) => ({ f: KT[i].a / L.length, at: tl.at(S[j].i) })), next: from + P.at(-1)[1] + 1 };
   }
   const seenCache = new Map();
   function seen(part, math) {   // 식 조각(LaTeX)이 화면에 그려졌을 때의 글자들
@@ -232,7 +275,7 @@
   // ── 8. 손: 분필 하나가 칠판 위에 머물며 쓰고, 옮겨 가고, 짚는다
   const NS = 'http://www.w3.org/2000/svg';
   const Hand = (() => {
-    let svg = null, home = null, x = 0, y = 0, size = 1, out = true, idle = null, wash = null, tick = 0;
+    let svg = null, home = null, x = 0, y = 0, size = 1, out = true, idle = null, wash = null, tick = 0, held = 0;
     const T = (X, Y, s) => `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${s.toFixed(3)})`;
     function hold(bd) {
       idle?.abort(); idle = null;
@@ -265,7 +308,15 @@
       s.innerHTML = `<path d="${d}" pathLength="1" class="${kind}" style="stroke-width:${w.toFixed(1)}px"/>`; bd.append(s); wash = s; return s.firstChild;
     }
     // t: { bd, k, kind: 'line'|'dot'|'area'|'path', pts: [[x, y]…](칠판 좌표), h: 글자 높이 }
-    async function touch(t, my) {
+    async function touch(t, my) { held++; try { await reach(t, my); } finally { held--; } }
+    // 교재: 써지는 글씨 끝을 매 순간 따라간다 (짚는 중이면 놔둔다)
+    function trace(bd, X, Y, s = .9) {
+      if (held) return; const far = !out && home === bd ? Math.hypot(X - x, Y - y) : 0, [ox, oy] = [x, y], fresh = out || home !== bd;
+      hold(bd); out = false; svg.classList.remove('still');
+      if (fresh) svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
+      const k = far > 40 ? .35 : 1; set(k < 1 ? ox + (X - ox) * k : X, k < 1 ? oy + (Y - oy) * k : Y, s);    // 다음 줄로는 미끄러지듯
+    }
+    async function reach(t, my) {
       const { bd, pts, kind } = t, n = pts.length, s = clamp((t.h || 26) / 30, .75, 1.15), me = ++tick;
       if (!n) return;
       if (kind === 'dot') {
@@ -286,7 +337,7 @@
       }
     }
     async function tap(n) { const b = svg?.querySelector('.bob'); if (b) await b.animate([{ translate: '0 0' }, { translate: '3px -7px', offset: .45 }, { translate: '0 0' }], { duration: 210 / spd, iterations: n, easing: 'ease-in-out' }).finished.catch(() => {}); }
-    return { hold, set, hop, hopMs, rest, fade, drop, unwash, touch, write() { svg?.classList.remove('still'); }, still() { svg?.classList.add('still'); }, get at() { return [x, y]; }, get out() { return out; }, T };
+    return { hold, set, hop, hopMs, rest, fade, drop, unwash, touch, trace, write() { svg?.classList.remove('still'); }, still() { svg?.classList.add('still'); }, get at() { return [x, y]; }, get out() { return out; }, T };
   })();
 
   // ── 9. 짚을 곳 찾기: { id, part, n } 식·글의 일부 · { id, cell: [행, 열] } 표 · { id, part: "AB" } 그림의 점·변·삼각형 · part 없으면 카드 전체
@@ -458,12 +509,12 @@
   const tempoKey = v => `${v || 'default'}`;
   const perOf = (v, r = spd) => tempo[`${tempoKey(v)}@${r}`] ?? tempo[tempoKey(v)] ?? PER;   // 1배속으로 바꿔 잰 글자당 시간
   function learn(v, units, ms, r) {
-    if (units < 8) return; const x = clamp(ms * r / units, 80, 340);
+    const x = ms * r / Math.max(1, units); if (units < 8 || x < 70 || x > 420) return;     // 너무 짧거나 길면 목소리가 없었거나 끊긴 것
     for (const k of [tempoKey(v), `${tempoKey(v)}@${r}`]) tempo[k] = Math.round(tempo[k] ? tempo[k] * .7 + x * .3 : x);
     try { root.localStorage.voiceTempo = JSON.stringify(tempo); } catch {}
   }
 
-  return { ...pure, speed: () => spd, setSpeed, onSpeed: f => subs.add(f), wait, until, lessonNow, makeTalk, talkFor: t => makeTalk(t, { speech, per: perOf(prefs.voice) }), perOf, learn, leaves, findPart, target, penPlan, follow, fit, paceFor, sweep, Hand, Band, inFigure, under, toStage, get now() { return now; }, 
+  return { ...pure, speed: () => spd, setSpeed, onSpeed: f => subs.add(f), wait, until, lessonNow, makeTalk, talkFor: t => makeTalk(t, { speech, per: perOf(prefs.voice) }), perOf, learn, leaves, findPart, cueMarks, target, lookAt, penPlan, follow, fit, paceFor, sweep, Hand, Band, inFigure, under, toStage, get now() { return now; }, 
     // 멈춤: 기다리던 것을 모두 깨우고 분필을 치운다
     idle() { now = null; for (const w of [...waits]) if (w.my !== undefined && w.my !== gen) w.done(); Hand.drop(); }  };
 });

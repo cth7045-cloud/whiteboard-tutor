@@ -475,6 +475,7 @@
   .pencil .bob { rotate: -38deg; animation: pen-bob .18s ease-in-out infinite alternate; }
   .pencil.still .bob { animation: none; }
   .pencil.gone { opacity: 0; }
+  :is(.wb-page-slot, .wb-media-stage, #wbPaperExt) > :is(.pencil, .hand-wash) { z-index: 5; }
   @keyframes pen-bob { to { translate: .8px -3px; rotate: -33deg; } }
   :is(#boardInk, .ps-ink) { position: absolute; left: 0; top: 0; z-index: 3; mix-blend-mode: multiply; }
   #boardInk, .ps-ink, #wbInkCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* 펜은 늘 바로 써지고, 손가락 이동은 ink.js가 직접 굴린다 */
@@ -601,6 +602,7 @@
   #wbMarginLayer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
   #wbPaperExt { width: 100%; padding: 14px 24px 20px; border-radius: 0 0 8px 8px; background: #ffffff; border: none; border-top: 1px solid #e5e7eb; box-shadow: 0 6px 22px #1f2a441a; display: flex; flex-direction: column; gap: 10px; }
   #wbPaperExt .wb-ink-flow { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; }
+  #wbPaperExt { position: relative; }
   .wb-ink-flow { position: absolute; pointer-events: auto; background: transparent; border: none; box-shadow: none; overflow: visible; mix-blend-mode: multiply;
                  font-family: "Nanum Pen Script", cursive; font-size: calc(20px * var(--wb-scale, 1)); line-height: 1.12; color: #1e293b; }
   .wb-ink-flow.wb-callout { font-size: calc(18px * var(--wb-scale, 1)); line-height: 1.1; }
@@ -1471,6 +1473,7 @@ function flush() {
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 const sharedAudio = new Audio();
 sharedAudio.preload = 'auto';
+let hush = null;   // 지금 나오는 소리를 기다리는 곳에 '소리가 끊겼다'고 알리는 함수
 let audioUnlocked = false, speechUnlocked = false, speechSeq = 0, lastSpeechCancelAt = 0, curUtterance = null;
 function unlockAudio() {
   if (!audioUnlocked) {
@@ -1513,6 +1516,7 @@ function stopAudioOnly() {
     } catch {}
     curAudio = null;
   }
+  hush?.(); hush = null;
   curUtterance = null;
   if (typeof speechSynthesis !== 'undefined' && (speechSynthesis.speaking || speechSynthesis.pending)) {
     try { speechSynthesis.cancel(); lastSpeechCancelAt = performance.now(); } catch {}
@@ -2958,7 +2962,7 @@ function startSpeech(text, my = gen) {
           audio.playbackRate = Rhythm.speed(); audio.preservesPitch = true;   // 빨라져도 목소리 높이는 그대로
           curAudio = audio;
           const done = new Promise(ok => {
-            audio.onended = audio.onerror = audio.onpause = ok;
+            audio.onended = audio.onerror = audio.onpause = hush = ok;
           });
           await audio.play();
           audio.playbackRate = Rhythm.speed();
@@ -2970,13 +2974,18 @@ function startSpeech(text, my = gen) {
             audio.onended = audio.onerror = audio.onpause = null;
             curAudio = null;
           }
+          if (prefs.mute && my === gen) { T.cut(); await Rhythm.wait(T.left(), my); }   // 말하는 도중 소리를 껐다
           return;
         } catch (_) {
           // Fall back to browser speech quietly
         }
       }
       if (my !== gen || prefs.mute) return;
-      await speakBrowser(clean, speechSeq, () => { T.begin(); tell(); }, T);
+      const seq = speechSeq;
+      await speakBrowser(clean, seq, () => { T.begin(); tell(); }, T);
+      if (my !== gen) return;
+      if (prefs.mute) { T.cut(); await Rhythm.wait(T.left(), my); }
+      else if (seq === speechSeq && T.pos() < .4) await Rhythm.wait(T.left() * .8, my);   // 목소리가 없는 기기: 읽을 틈을 준다
     } finally {
       T.end(); tell();
     }
@@ -3121,98 +3130,40 @@ async function replayTutor(box, btn) {
   }
 }
 
-// 교재: 말 토막(beat)을 차례로 말하면서, 그 토막의 필기·그림 표시가 그 말과 같이 나오게 진행 정도(0~1)를 알려 준다.
+// 교재: 말 토막(beat)을 차례로 말하면서, 그 토막의 필기·그림 표시·짚기가 그 말과 같이 나오게 진행 정도(0~1)를 알려 준다.
+// parts: [{ text, ms: 말 길이, tail: 말이 끝난 뒤 마저 쓰는 시간 }] (workbook.js _beatTimeline). 배속은 말의 시계(startSpeech의 talk)가 알아서 따른다.
 // 기기 목소리는 토막마다 끊어 말하고(끝나는 때를 정확히 안다), AI 목소리는 호출을 아끼려고 150자쯤씩 묶어서 받는다
-function playBeatsForWorkbook(says, onProgress, onDone) {
+function playBeatsForWorkbook(parts, onProgress, onDone) {
   stopAudioOnly();
-  const mySeq = speechSeq, rate = +prefs.rate || 1, voice = prefs.voice || 'supertonic:F1', device = prefs.mute || voice.startsWith('browser:');
-  const lens = says.map(t => Math.max(4, mathToKoreanSpeech(t).length)), sum = lens.reduce((a, b) => a + b, 0), groups = [];
+  const my = gen, device = prefs.mute || (prefs.voice || 'supertonic:F1').startsWith('browser:'), sum = parts.reduce((a, q) => a + q.ms + q.tail, 0) || 1, groups = [];
   let acc = 0, off = false;
-  says.forEach((t, i) => {
-    const a = acc / sum; acc += lens[i];
-    const g = groups.at(-1);
-    if (g && !device && g.len < 150 && !!g.text) { g.text += ' ' + t; g.len += lens[i]; g.b = acc / sum; } else groups.push({ text: String(t || '').trim(), len: lens[i], a, b: acc / sum });
-  });
-  const ok = () => !off && mySeq === speechSeq;
-  // a → b까지 ms 동안 나아간다. stopped()가 참이 되면 남은 만큼을 짧게 마저 채운다
-  const ramp = (g, ms, stopped) => new Promise(res => {
-    const t0 = performance.now(); let tEnd = 0, pEnd = 0;
-    const tick = () => {
-      if (!ok()) return res();
-      const now = performance.now(); let p = Math.min(.995, (now - t0) / ms);
-      if (stopped()) { if (!tEnd) { tEnd = now; pEnd = p; } const k = Math.min(1, (now - tEnd) / 260); p = pEnd + (1 - pEnd) * k; onProgress(g.a + (g.b - g.a) * p); return k < 1 ? requestAnimationFrame(tick) : res(); }
-      onProgress(g.a + (g.b - g.a) * p); requestAnimationFrame(tick);
-    };
-    tick();
-  });
-  const byDevice = async g => {
-    const est = g.len * 140 / rate; let done = false;
-    const least = sleep(est * (prefs.mute || !g.text ? 1 : .55));   // 목소리가 없는 기기에서도 읽을 틈을 준다
-    let begin; const begun = new Promise(r => (begin = r));
-    Promise.all([least, prefs.mute || !g.text ? (begin(), null) : speakBrowser(g.text, mySeq, begin).catch(() => {})]).then(() => { begin(); done = true; });
-    await begun; await ramp(g, est, () => done);
-  };
-  const byAudio = async g => {
-    const url = await fetchTtsBlobUrl(g.text, voice);
-    if (!ok()) return;
-    const audio = sharedAudio; audio.volume = 1; audio.src = url; audio.playbackRate = rate; curAudio = audio;
-    let done = false; audio.onended = audio.onerror = () => { done = true; };
-    await audio.play();
-    await new Promise(res => {
-      const tick = () => {
-        if (!ok()) return res();
-        const dur = Number.isFinite(audio.duration) && audio.duration > .3 ? audio.duration : Math.max(3, g.len * .14);
-        onProgress(g.a + (g.b - g.a) * (done ? 1 : Math.min(.995, audio.currentTime / dur)));
-        done ? res() : requestAnimationFrame(tick);
-      };
-      tick();
-    });
-    if (curAudio === audio) { audio.onended = audio.onerror = audio.onpause = null; curAudio = null; }
-  };
+  for (const q of parts) {
+    const text = String(q.text || '').trim(), a = acc / sum, b = (acc += q.ms) / sum, c = (acc += q.tail) / sum; let g = groups.at(-1);
+    if (!(g && !device && text && g.text && g.text.length < 150 && g.tail < 1)) groups.push(g = { text: '', spans: [] });
+    if (g.text) g.text += ' ';
+    g.spans.push({ i: g.text.length, j: g.text.length + text.length, a, b }); g.text += text; g.b = b; g.c = c; g.tail = q.tail; g.ms = q.ms;
+  }
+  const ok = () => !off && my === gen;
+  const frame = () => new Promise(r => { const t = setTimeout(r, 200); requestAnimationFrame(() => { clearTimeout(t); r(); }); });   // 화면이 가려져 있어도 멈추지 않게
+  const flow = async (from, to, ms) => { for (const t0 = Rhythm.lessonNow(); ok();) { const k = ms > 0 ? Math.min(1, (Rhythm.lessonNow() - t0) / ms) : 1; onProgress(from + (to - from) * k); if (k >= 1) break; await frame(); } };
+  const where = (g, T, f) => { let p = g.spans[0].a; for (const s of g.spans) { const f0 = T.tl.at(s.i), f1 = T.tl.at(s.j); if (f <= f0) return p; p = s.b; if (f < f1) return s.a + (s.b - s.a) * (f - f0) / (f1 - f0); } return p; };
   (async () => {
     for (let i = 0; i < groups.length && ok(); i++) {
       const g = groups[i];
-      if (!device && groups[i + 1]?.text) prefetchTts(groups[i + 1].text, voice);
-      if (device || !g.text) await byDevice(g); else await byAudio(g).catch(() => ok() && byDevice(g));
+      if (g.text) {
+        const sp = startSpeech(g.text, my), T = sp.talk;
+        for (const n of groups.slice(i + 1, i + 3)) if (n.text) prefetchTts(n.text, prefs.voice);
+        await sp.started;
+        let f = 0;
+        while (ok() && !T.done) { f = T.pos(); onProgress(where(g, T, f)); await frame(); }
+        await flow(where(g, T, f), g.b, 220);
+      } else await flow(g.spans[0].a, g.b, g.ms);
+      if (g.tail > 0) await flow(g.b, g.c, g.tail);
+      if (ok() && g.text && i < groups.length - 1) await Rhythm.wait(Rhythm.breathMs(g.text), my);
     }
     if (ok()) onDone?.();
   })();
   return () => { off = true; stopAudioOnly(); };
-}
-
-function playTtsForWorkbook(text, onProgress, onDone, onFallback) {
-  const clean = String(text || '').trim();
-  if (!clean || prefs.mute) { onFallback?.(); return () => {}; }
-  let cancelled = false, raf = 0;
-  stopAudioOnly();
-  const mySeq = speechSeq;
-  (async () => {
-    if ((prefs.voice || 'supertonic:F1').startsWith('browser:')) throw new Error('browser');
-    const url = await fetchTtsBlobUrl(clean, prefs.voice);
-    if (cancelled || prefs.mute || mySeq !== speechSeq) return;
-    const audio = sharedAudio;
-    audio.volume = 1;
-    audio.src = url;
-    audio.playbackRate = +prefs.rate || 1;
-    curAudio = audio;
-    const loop = () => {
-      if (cancelled || curAudio !== audio) return;
-      const dur = Number.isFinite(audio.duration) && audio.duration > 0.3 ? audio.duration : Math.max(3, clean.length * 0.08);
-      onProgress?.(Math.min(1, audio.currentTime / Math.max(0.4, dur * 0.94)));
-      if (!audio.ended && !audio.paused) raf = requestAnimationFrame(loop);
-    };
-    audio.onended = () => {
-      if (curAudio === audio) { audio.onended = audio.onerror = audio.onpause = null; curAudio = null; }
-      if (!cancelled) { cancelAnimationFrame(raf); onDone?.(); }
-    };
-    await audio.play();
-    raf = requestAnimationFrame(loop);
-  })().catch(() => {
-    if (cancelled || prefs.mute || mySeq !== speechSeq) return;
-    speakBrowser(clean, mySeq).catch(() => {});
-    onFallback?.();
-  });
-  return () => { cancelled = true; cancelAnimationFrame(raf); stopAudioOnly(); };
 }
 
 // 모델이 쓴 HTML은 허용한 태그만 남긴다 (속성 전부 제거)
@@ -4714,7 +4665,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
 function syncMute() { $('#muteBtn use').setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
-function setMute(on) { setPref('mute', on); if (on) { stopAudioOnly(); wbCtrl?.stopAudio?.(); } syncMute(); }
+function setMute(on) { setPref('mute', on); if (on) stopAudioOnly(); syncMute(); }   // 소리만 끈다: 하던 판서·필기는 읽을 만한 빠르기로 이어진다
 let apiVoices = [], apiVoicesLoaded = false, apiDefaultVoice = 'supertonic:F1';
 async function loadApiVoices() {
   try {
@@ -5089,9 +5040,10 @@ if (window.TutorWorkbook) {
     },
     onError: (m) => alert(m),
     onTikiChips: (chips) => renderTikiChips(chips),
-    playAudio: (text, onP, onD, onFb) => playTtsForWorkbook(text, onP, onD, onFb),
-    playBeats: (says, onP, onD) => playBeatsForWorkbook(says, onP, onD),
-    speechLen: t => mathToKoreanSpeech(t).length,   // 말 토막마다 걸리는 시간 비율 (식은 읽는 말 길이로)
+    playBeats: (parts, onP, onD) => playBeatsForWorkbook(parts, onP, onD),
+    pen: (bd, x, y) => Rhythm.Hand.trace(bd, ...Rhythm.toStage({ bd, k: 1 })(x, y)),            // 써지는 글씨 끝을 펜이 따라간다
+    point: t => { const my = gen; Rhythm.lookAt(t); Rhythm.Hand.touch(t, my).then(() => { if (my === gen) Rhythm.Hand.rest(2200); }); },
+    penRest: () => { Rhythm.Hand.still(); Rhythm.Hand.rest(900); },
   });
 }
 

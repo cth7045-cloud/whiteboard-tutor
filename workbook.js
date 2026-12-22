@@ -2876,7 +2876,7 @@
         const txt = stepEl.querySelector(".wb-st-text");
         if (txt) {
           const toks = this._tokenizeElementText(txt);
-          if (toks.length) segs.push({ kind: "tokens", tokens: toks, weight: Math.max(0.9, Math.min(3.4, toks.length * 0.18)) });
+          if (toks.length) segs.push({ kind: "tokens", el: txt, tokens: toks, weight: Math.max(0.9, Math.min(3.4, toks.length * 0.18)) });
         }
         if (beats) for (let i = at; i < segs.length; i++) segs[i].beat = beats.of(si + 1);
       });
@@ -2900,25 +2900,36 @@
       const total = (res.steps || []).length, of = [];
       for (let n = 1; n <= total; n++) { prev = Math.max(prev, map.get(n) ?? prev); of[n] = prev; }
       if (!map.size) for (let n = 1; n <= total; n++) of[n] = Math.min(bs.length - 1, Math.floor(((n - 0.5) / total) * bs.length));   // 짝을 하나도 안 적었으면 고르게
-      return { of: (n) => of[n] ?? bs.length - 1, last: bs.length - 1, lens: bs.map((b) => Math.max(4, this.opts.speechLen?.(b.say || "") || String(b.say || "").length)) };
+      return { of: (n) => of[n] ?? bs.length - 1, last: bs.length - 1, beats: bs };
     }
 
-    // 말 토막마다 그 말이 나오는 동안(글자 수 비율) 그 토막의 표시·줄을 차례로 배치한다
+    // 말 토막마다: 말에 나오는 글자는 그 말이 나올 때 쓰고, 그림 표시는 그 이름을 말할 때 긋는다 (rhythm.js beatPlan).
+    // 시간은 전체 길이(말 + 다 못 쓴 글씨를 마저 쓰는 틈)에 대한 비율(0~1)로 적어 둔다
     _beatTimeline(segments, plan) {
-      const sum = plan.lens.reduce((a, b) => a + b, 0), PER = 0.14, UNIT = 0.76;   // 한 글자 약 0.14초, weight 1 = 0.76초
-      let acc = 0;
-      plan.lens.forEach((len, bi) => {
-        const b0 = acc / sum; acc += len; const b1 = acc / sum, T = len * PER;
-        const mine = segments.filter((g) => Math.max(0, Math.min(plan.last, g.beat ?? 0)) === bi), pens = mine.filter((g) => g.weight > 0);
-        const need = pens.reduce((a, g) => a + g.weight * UNIT, 0), sc = need > T * 0.94 ? (T * 0.94) / need : 1;
-        for (const g of mine) if (!(g.weight > 0)) { g.start = b0; g.end = Math.min(b1, b0 + 0.45 / PER / sum); }
-        let t = 0, rest = need * sc;
-        for (const g of pens) {
-          const d = g.weight * UNIT * sc, want = g.cue != null ? g.cue * T - 0.18 : t;
-          t = Math.max(t, Math.min(want, T * 0.97 - rest)); g.start = b0 + ((b1 - b0) * t) / T; t += d; rest -= d; g.end = b0 + ((b1 - b0) * Math.min(T, t)) / T;
-        }
+      const R = window.Rhythm, UNIT = 760, parts = [], points = [];   // weight 1 = 0.76초
+      const laid = plan.beats.map((b, bi) => {
+        const T = R.talkFor(b.say || ""), mine = segments.filter((g) => Math.max(0, Math.min(plan.last, g.beat ?? 0)) === bi), pens = mine.filter((g) => g.weight > 0);
+        const aims = R.aims(T, b.point || []), stops = aims.map((o) => ({ t: Math.max(0, o.f * T.ms1 - 300), ms: 900 }));
+        let from = 0;
+        const items = pens.map((g) => {
+          const need = g.weight * UNIT; if (g.cue != null) return { need, cue: Math.max(0, g.cue - 180 / T.ms1) };
+          if (!g.el || !["tokens", "wipe", "final"].includes(g.kind)) return { need };
+          const c = R.cueMarks(g.el, T.tl, from); from = c.next; return { need, marks: c.marks };
+        });
+        const { maps, tail } = R.beatPlan(items, T.ms1, stops);
+        parts.push({ text: b.say || "", ms: T.ms1, tail });
+        return { mine, pens, maps, aims, T };
       });
-      return { segments, totalWeight: segments.reduce((a, g) => a + g.weight, 0), beats: true };
+      const sum = parts.reduce((a, q) => a + q.ms + q.tail, 0) || 1;
+      let acc = 0;
+      laid.forEach(({ mine, pens, maps, aims, T }, bi) => {
+        const at = (ms) => (acc + ms) / sum;
+        for (const g of mine) if (!(g.weight > 0)) { g.start = at(0); g.end = at(Math.min(parts[bi].ms, 450)); }
+        pens.forEach((g, i) => { g.warp = maps[i].map(([p, t]) => [p, at(t)]); g.start = g.warp[0][1]; g.end = Math.max(g.start + 1e-6, g.warp.at(-1)[1]); });
+        for (const o of aims) points.push({ ...o, p: at(Math.max(0, o.f * T.ms1 - 300)) });
+        acc += parts[bi].ms + parts[bi].tail;
+      });
+      return { segments, totalWeight: segments.reduce((a, g) => a + g.weight, 0), beats: true, parts, points };
     }
 
     _finalizeTimeline(segments, plan = null) {
@@ -2934,7 +2945,8 @@
       if (!tl) return;
       const p = Math.max(0, Math.min(1, Number(progress) || 0));
       for (const seg of tl.segments) {
-        const sp = p >= seg.end && p > 0 ? 1 : p <= seg.start ? 0 : (p - seg.start) / Math.max(1e-5, seg.end - seg.start);
+        const sp = p >= seg.end && p > 0 ? 1 : p <= seg.start ? 0 : seg.warp ? window.Rhythm.warp(seg.warp, p) : (p - seg.start) / Math.max(1e-5, seg.end - seg.start);
+        seg.sp = sp;
         if (seg.kind === "fk") {
           const el = seg.el, off = sp <= 0.001;
           el.style.visibility = off ? "hidden" : "";
@@ -3003,6 +3015,7 @@
         if (seq !== this._playSeq) return;
         this._cancelEntryAnim(entry);
         this._applyProgress(entry, 1);
+        this.opts.penRest?.();
         const cb = this._onPlayEnd;
         this._onPlayEnd = null;
         if (cb) { try { cb(); } catch (_) {} }
@@ -3010,33 +3023,52 @@
       this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
       this._applyProgress(entry, entry.timeline?.beats ? 0 : 0.04);
 
-      // 목소리 파일이 없을 때(기기 목소리·소리 끔): 설명을 말하는 시간(한 글자 약 0.14초)만큼 천천히 쓴다
-      const estMs = Math.max(3800, Math.min(13000, (entry.timeline?.totalWeight || 7) * 760), Math.min(60000, String(narrationText || "").length * 140));
-      const runTimer = () => {
-        const t0 = performance.now();
-        const tick = (now) => {
-          if (seq !== this._playSeq) return;
-          const p = Math.min(1, (now - t0) / estMs);
-          this._applyProgress(entry, p);
-          if (p < 1) entry.rafId = requestAnimationFrame(tick);
-          else { entry.rafId = 0; finish(); }
-        };
-        entry.rafId = requestAnimationFrame(tick);
-      };
+      // 말 토막마다 그 말에 맞춰 그림 표시·여백 줄·짚기가 나온다. 배속은 화면의 시계(rhythm.js)가 맡는다
+      const tl = entry.timeline || {}, write = (tl.totalWeight || 7) * 760;
+      const one = () => { const ms = narrationText ? window.Rhythm.talkFor(narrationText).ms1 : Math.max(3800, Math.min(13000, write)); return [{ text: narrationText || "", ms, tail: Math.max(0, Math.min(16000, write / 1.35 - ms)) }]; };
+      (tl.points || []).forEach((o) => { o.hit = false; });
+      this._cancelAudio = this.opts.playBeats(tl.beats ? tl.parts : one(), (p) => {
+        if (seq !== this._playSeq) return;
+        this._applyProgress(entry, tl.beats ? p : Math.max(0.04, p));
+        this._moveHand(entry, p);
+      }, finish);
+    }
 
-      if (entry.timeline?.beats && this.opts.playBeats) {
-        // 말 토막마다 끊어 말하며, 그 말에 맞춰 그림 표시와 여백 줄이 나온다
-        this._cancelAudio = this.opts.playBeats((entry.res?.beats || []).map((b) => b.say || ""), (p) => { if (seq === this._playSeq) this._applyProgress(entry, p); }, finish);
-      } else if (narrationText && this.opts.playAudio) {
-        this._cancelAudio = this.opts.playAudio(
-          narrationText,
-          (p) => { if (seq === this._playSeq) this._applyProgress(entry, Math.max(0.04, p)); },
-          finish,
-          runTimer
-        );
-      } else {
-        runTimer();
+    // 펜: 짚을 때가 되면 그곳을 짚고, 아니면 써지는 글씨 끝을 따라간다
+    _moveHand(entry, p) {
+      const tl = entry.timeline;
+      for (const o of tl.points || []) if (!o.hit && p >= o.p) { o.hit = true; let t = null; try { t = this._pointTarget(entry, o); } catch (e) { console.warn("짚기 실패", e); } if (t) this.opts.point?.(t); }
+      let on = null; for (const g of tl.segments) if (g.weight > 0 && g.sp > 0 && g.sp < 1 && (!on || g.start >= on.start)) on = g;
+      const q = on && this._penTip(on); if (q) this.opts.pen?.(q.bd, q.x, q.y);
+    }
+
+    _penTip(g) {   // 지금 써지는 끝 (화면 좌표)
+      const bd = (g.el || g.tokens?.[0] || g.graphObj?.wrapEl)?.closest?.("#wbPaperExt") || this.mediaStageEl;
+      const along = (n, k, ctmOf = n) => { const len = n.getTotalLength?.(), m = ctmOf.getScreenCTM?.(); if (!len || !m) return null; const o = n.getPointAtLength(len * k); return { bd, x: m.a * o.x + m.c * o.y + m.e, y: m.b * o.x + m.d * o.y + m.f }; };
+      const box = (n, k) => { const r = n.getBoundingClientRect(); return r.width || r.height ? { bd, x: r.left + r.width * k, y: r.top + r.height * 0.78 } : null; };
+      if (g.kind === "tokens" || g.kind === "final") { const pos = Math.min(1, g.kind === "final" ? g.sp / 0.85 : g.sp) * g.tokens.length, i = Math.min(g.tokens.length - 1, Math.floor(pos)); return g.tokens[i] ? box(g.tokens[i], pos - i) : null; }
+      if (g.kind === "wipe") return box(g.el, g.sp);
+      if (g.kind === "svg") return along(g.el, g.sp) || box(g.el, g.sp);
+      if (g.kind === "fk") return (g.st.k === "s" || g.st.k === "a") && along(g.mask || g.el, g.sp, g.el.parentNode) || box(g.el, g.sp);
+      if (g.kind === "graph") { const c = g.graphObj.curveItems, k = Math.max(0, Math.min(0.999, (g.sp - 0.22) / 0.58)) * c.length, i = Math.floor(k); return g.sp > 0.22 && g.sp < 0.8 && c[i] ? along(c[i].pathEl, k - i) : null; }
+      return null;
+    }
+
+    // 짚을 곳: { box } 인쇄된 글·식·그림 · { step: n, part } 여백에 쓴 줄(의 일부) · { part: "AB" } 그림의 점·변·삼각형
+    _pointTarget(entry, o) {
+      const R = window.Rhythm, st = this.mediaStageEl, k = { bd: st, k: 1 };
+      if (o.step) {
+        const turns = entry.card?.querySelectorAll(".wb-tiki-turn"), root = turns?.length ? turns[turns.length - 1] : entry.card, el = root?.querySelectorAll(".wb-step")[o.step - 1];
+        if (!el || entry.timeline.segments.some((g) => g.sp < 0.95 && g.el && el.contains(g.el))) return null;   // 아직 안 쓴 줄은 못 짚는다
+        return R.target(el, o, { bd: el.closest("#wbPaperExt") || st, k: 1 });
       }
+      if (o.part != null && entry.figHost) { const t = R.inFigure(entry.figHost, o.part, k); if (t) return t; }
+      if (o.box) {
+        const r = st.getBoundingClientRect(), b = o.box, q = { left: r.left + (b.x / 1000) * r.width, right: r.left + ((b.x + b.w) / 1000) * r.width, top: r.top + (b.y / 1000) * r.height, bottom: r.top + ((b.y + b.h) / 1000) * r.height };
+        if (q.bottom - q.top < 64) return R.under(q, k);
+        const f = R.toStage(k); return { ...k, kind: "area", pts: [f(q.left, q.top), f(q.right, q.top), f(q.right, q.bottom), f(q.left, q.bottom)], h: 26 };   // 큰 그림은 둘레를 한 바퀴
+      }
+      return null;
     }
 
     replayTurn(turn, onFinished = null) {
