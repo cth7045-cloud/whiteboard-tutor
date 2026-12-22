@@ -44,7 +44,7 @@
   }
 
   function renderRichMath(text) {
-    const raw = autoWrapBareLatex(text);
+    const raw = autoWrapBareLatex(window.MendKit ? window.MendKit.text(text) : text);   // $ 짝·괄호 짝부터 맞춘다
     const div = document.createElement("div");
     div.innerHTML = esc(raw).replace(/\n/g, "<br>");
     if (window.renderMathInElement) {
