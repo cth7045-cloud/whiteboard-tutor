@@ -58,7 +58,8 @@
       const out = [];
       while (i < s.length && s[i] !== end) {
         if (s[i] === '^' || s[i] === '_') {
-          const up = s[i] === '^'; i++; const g = group();
+          const up = s[i] === '^'; i++; const word = /^(?:max|min|net|tot|total|avg|end|ext|eff|rel)(?![a-zA-Z])/.exec(s.slice(i));   // f_max: 낱말 통째로 아래첨자
+          if (word) i += word[0].length; const g = word ? { t: word[0] } : group();
           if (up && g.t === '°') { out.push(g); continue; }
           if (up && Array.isArray(g.q) && g.q.length === 1 && g.q[0].t === '°') { out.push(g.q[0]); continue; }
           out.push(up ? { up: g } : { dn: g }); continue;
@@ -200,7 +201,12 @@
     if (v.foot) { const p = P(v.foot[0]), l = L(v.foot[1]); if (!p || !l) return null; const dx = l[1][0] - l[0][0], dy = l[1][1] - l[0][1], q = dx * dx + dy * dy; if (!q) return null; const t = ((p[0] - l[0][0]) * dx + (p[1] - l[0][1]) * dy) / q; return [l[0][0] + dx * t, l[0][1] + dy * t]; }
     if (v.meet) { const a = L(v.meet[0]), b = L(v.meet[1]); if (!a || !b) return null; const x1 = a[1][0] - a[0][0], y1 = a[1][1] - a[0][1], x2 = b[1][0] - b[0][0], y2 = b[1][1] - b[0][1], d = x1 * y2 - y1 * x2; if (Math.abs(d) < 1e-9 * (Math.hypot(x1, y1) * Math.hypot(x2, y2) + 1e-9)) return null; const t = ((b[0][0] - a[0][0]) * y2 - (b[0][1] - a[0][1]) * x2) / d; return [a[0][0] + x1 * t, a[0][1] + y1 * t]; }
     if (v.mirror) { const f = P({ foot: v.mirror }), p = P(v.mirror[0]); return f && p && [2 * f[0] - p[0], 2 * f[1] - p[1]]; }
-    if (v.shift) { const [p, a, b] = v.shift.map(P); return p && a && b ? [p[0] + b[0] - a[0], p[1] + b[1] - a[1]] : null; }
+    if (v.shift) { // ["A","B","C"]: A를 벡터 BC만큼. ["P",[0,-3]] · ["P",0,-3] · ["P","BC"]로도 쓴다 (사진 위에서는 [ ]가 자리라서 뺀다)
+      const w = Array.isArray(v.shift) ? v.shift : [v.shift, v.by ?? v.vector], p = P(w[0]), d = isXY(w[1]) && w.length === 2 ? w[1] : w.length === 3 && num(w[1]) && num(w[2]) ? [w[1], w[2]] : null;
+      if (d) return p && !F.dots && F.kind !== 'page' ? [p[0] + +d[0], p[1] + up * d[1]] : null;
+      const l = w.length === 2 ? L(w[1]) : [P(w[1]), P(w[2])];
+      return p && l && l[0] && l[1] ? [p[0] + l[1][0] - l[0][0], p[1] + l[1][1] - l[0][1]] : null;
+    }
     if (v.polar) { const c = P(v.polar[0]), r = +v.polar[1], t = +v.polar[2] * Math.PI / 180; return c && Number.isFinite(r + t) ? [c[0] + r * Math.cos(t), c[1] + up * r * Math.sin(t)] : null; }
     if (v.dist) { // 두 점에서의 거리로 정해지는 점: ["B",10,"C",10]
       const a = P(v.dist[0]), ra = +v.dist[1], b = P(v.dist[2]), rb = +v.dist[3]; if (!a || !b || !(ra > 0) || !(rb > 0)) return null;
@@ -427,9 +433,12 @@
       if (q.length === 2) sideText(m.note, q[0], q[1], 6 * k); else { const g = mass(), o = q.length === 1 ? q[0] : [q.reduce((s, p) => s + p[0], 0) / q.length, q.reduce((s, p) => s + p[1], 0) / q.length], D = hyp(o, g) || 1; text(m.note, b => q.length > 2 ? [[...o, 0], ...[16, 40, 70, 100].flatMap((r, i) => around(o, r * k).map(c => [c[0], c[1], 3 + i * 5]))] : [1, 1.7].flatMap((f, i) => around(o, (9 * k + Math.max(b.w * .55, b.h * .6)) * f, [(o[0] - g[0]) / D, (o[1] - g[1]) / D]).map(c => [c[0], c[1], c[2] + i * 9]))); }
     } else return null;
     // 새로 만든 점(수선의 발·중점)을 처음 쓰면 이름을 붙여 준다
-    if (!base && !m.glow && !m.ring && m.pt == null) for (const n of F.fresh || []) if (!F.seen.includes(n) && uses(F, m, n)) { const q = px(F, F.pts[n]); out.push({ k: 'd', x: q[0], y: q[1], r: 3.6 * k, c: col }); tag(n, q); }
+    if (!base && !m.glow && !m.ring && m.pt == null) for (const n of F.fresh || []) if (!F.seen.includes(n) && !HELPER.test(n) && uses(F, m, n)) { const q = px(F, F.pts[n]); if (!tipOf(F, m, n)) out.push({ k: 'd', x: q[0], y: q[1], r: 3.6 * k, c: col }); tag(n, q); }
     return out;
   }
+  // 화살표 끝을 잡으려고 만든 점(N_end, tip1, _p)은 이름을 쓰지 않는다. 화살촉 위에는 점을 찍지 않는다
+  const HELPER = /^_|_(?:end|tip|to|head|start|from|top|bot|aux|tmp|help)\d*$|^(?:end|tip|head|start|aux|tmp|help)\d*$/i;
+  const tipOf = (F, m, n) => { const v = m.arrow, l = typeof v === 'string' ? names(F, v) : Array.isArray(v) ? v : null; return !!l && l.at(-1) === n; };
   const uses = (F, m, n) => { const v = m.line ?? m.poly ?? m.seg ?? m.arrow ?? m.len ?? m.angle ?? m.right ?? m.tick ?? m.fill ?? m.circle ?? m.arc ?? m.near; const l = typeof v === 'string' ? names(F, v) : Array.isArray(v) ? v : []; return !!l?.includes(n) || m.through === n || m.center === n; };
   function arcPts(o, a, b, big) {
     const r = hyp(o, a), t0 = Math.atan2(a[1] - o[1], a[0] - o[0]); let dt = Math.atan2(b[1] - o[1], b[0] - o[0]) - t0; while (dt > Math.PI) dt -= 2 * Math.PI; while (dt <= -Math.PI) dt += 2 * Math.PI; if (big) dt -= (Math.sign(dt) || 1) * 2 * Math.PI;
@@ -507,7 +516,7 @@
     }
     if (!photo) { // 점 이름: 선을 다 그은 뒤, 겹치지 않는 바깥쪽에
       const hide = new Set([].concat(c.hide || []).map(clean)), used = [];
-      for (const n of Object.keys(F.pts)) { if (hide.has(n) || n.startsWith('_') || F.seen.includes(n)) continue; const q = px(F, F.pts[n]); const lone = !F.ink.has(cellKey(q[0], q[1])); const p = lone ? build(F, { pt: n }, true) : null; if (p) prims.push(...p); else used.push(n); }
+      for (const n of Object.keys(F.pts)) { if (hide.has(n) || HELPER.test(n) || F.seen.includes(n)) continue; const q = px(F, F.pts[n]); const lone = !F.ink.has(cellKey(q[0], q[1])); const p = lone ? build(F, { pt: n }, true) : null; if (p) prims.push(...p); else used.push(n); }
       for (const n of used) { const p = build(F, { pt: n }, true); if (p) prims.push(...p.filter(x => x.k === 't')); }
     }
     const L0 = paint(F, svg, prims, 'fk-base'); svg._fig = F; saveFrame(svg, F);

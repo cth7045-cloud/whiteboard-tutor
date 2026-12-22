@@ -1372,6 +1372,7 @@ if (process.argv.includes('--selftest')) {
     [M.text('높이: f(x) = \\frac{1}{2}x'), '높이: $f(x) = \\frac{1}{2}x$'],
     [M.text('$\\frac{1}{2$ 이고 $x$'), '$\\frac{1}{2}$ 이고 $x$'],
     [M.html('<b>$0<x<3$</b> 에서 $f(x)<g(x)$'), '<b>$0&lt;x&lt;3$</b> 에서 $f(x)&lt;g(x)$'],
+    [M.text('정지마찰력 f_s를, (x-1)^2 앞의 a_n>0'), '정지마찰력 $f_s$를, $(x-1)^2$ 앞의 $a_n>0$'], [M.text('my_file.js, user_id, https://a.com/x_1'), 'my_file.js, user_id, https://a.com/x_1'], [M.pre('f_max=3'), 'f_{\\mathrm{max}}=3'],
     [M.balance('\\{3,3(x)}'), '\\{3,3(x)\\}'], [M.balance('\\left( x+1'), '\\left( x+1\\right.'], [M.pre('농도 10%'), '농도 10\\%'], [M.readable('\\frac{1}{2}mv^2'), '1/2mv²'],
   ];
   const mendOk = mendCases.every(([a, b]) => a === b);
