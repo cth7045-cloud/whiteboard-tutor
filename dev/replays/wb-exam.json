@@ -1,0 +1,31 @@
+{
+  "solution": "문제: 최고차항의 계수가 1인 이차함수 $f(x)$가 (가) $f(1)=f(3)$, (나) 최솟값 $-1$을 만족시킬 때 $f(5)$의 값\n1) (가)에서 축은 $x=\\frac{1+3}{2}=2$\n2) (나)와 최고차항의 계수 1에서 $f(x)=(x-2)^2-1$\n3) $f(5)=3^2-1=8$\n검산: $f(1)=0$, $f(3)=0$으로 같고 최솟값 $f(2)=-1$ ✓\n답: $8$",
+  "title": "이차함수의 축과 최솟값",
+  "target_box": [90, 50, 300, 490],
+  "graph_overlays": [],
+  "callouts": [],
+  "review_praise": "",
+  "review_mistake": "",
+  "steps": [
+    {"label": "→", "math_latex": "\\frac{1+3}{2}=2", "text": "두 점의 한가운데가 축", "color": "ink", "circle": true},
+    {"label": "→", "math_latex": "f(x)=(x-2)^2-1", "text": "꼭짓점 (2, -1)", "color": "ink"},
+    {"label": "→", "math_latex": "f(5)=3^2-1=8", "text": "", "color": "ink"},
+    {"label": "⚠️", "math_latex": "", "text": "f(1)=f(3)은 함숫값이 같다는 뜻, 0이라는 뜻이 아니에요!", "color": "red"}
+  ],
+  "graph": null,
+  "final_answer": "∴ $f(5)=8$",
+  "next_prompt": "",
+  "quick_replies": [],
+  "tiki_done": true,
+  "beats": [
+    {"say": "구하는 건 f(5)예요. 그러니까 식부터 만들어야겠죠?", "marks": [{"say": "f(5)", "kind": "underline", "box": [242, 57, 260, 172], "color": "red", "note": ""}], "steps": []},
+    {"say": "먼저 최고차항의 계수가 1이고요. 조건 가를 보면 f(1)하고 f(3)이 같대요. 높이가 같은 두 점이면 축은 딱 한가운데죠.", "marks": [
+      {"say": "계수가 1", "kind": "circle", "box": [98, 199, 115, 300], "color": "blue", "note": ""},
+      {"say": "f(1)하고", "kind": "underline", "box": [171, 118, 188, 215], "color": "red", "note": "축 $x=2$"}], "steps": [1]},
+    {"say": "조건 나, 최솟값이 $-1$이래요. 꼭짓점 높이를 알려 준 거예요. 그러면 식은 $(x-2)^2-1$, 이렇게 바로 써져요.", "marks": [
+      {"say": "최솟값이", "kind": "underline", "box": [197, 229, 215, 348], "color": "red", "note": "$(2,-1)$"},
+      {"say": "알려 준", "kind": "slash", "box": [197, 229, 215, 394], "color": "red", "note": ""}], "steps": [2]},
+    {"say": "이제 아까 구하는 거, 여기로 돌아가서 5를 넣으면 $3^2-1$, 8이 나와요.", "point": [{"say": "여기로", "box": [242, 57, 260, 172]}], "steps": [3]},
+    {"say": "그래서 답은 3번이에요. 함숫값이 같다는 말, 0이라는 뜻이 아니라는 것만 조심하세요!", "marks": [{"say": "3번", "kind": "pick", "box": [280, 241, 296, 263], "color": "red", "note": ""}], "steps": [4]}
+  ]
+}

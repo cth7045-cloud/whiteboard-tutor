@@ -1397,6 +1397,7 @@
         }
       }, { passive: true });
 
+      for (const ev of ["wheel", "touchmove"]) vp.addEventListener(ev, () => { this._follow = false; }, { passive: true });
       vp.addEventListener("touchmove", (e) => {
         if (!pinch || e.touches.length !== 2) return;
         e.preventDefault();
@@ -1766,7 +1767,7 @@
     }
 
     // Snap approximate text mark/callout boxes onto the exact printed text line & word gaps
-    _snapTextBox(rawBox) {
+    _snapTextBox(rawBox, lastLine = false) {   // lastLine: 상자가 여러 줄을 덮으면 맨 아랫줄에 (구하는 것은 대개 문장 끝에 있다)
       if (!rawBox) return null;
       const sample = this._getCleanPageSample();
       if (!sample) return { ...rawBox };
@@ -1812,6 +1813,7 @@
       const targetCy = (gy1 + gy2) * 0.5;
       bands.sort((a, b) => Math.abs((a.top + a.bot) * 0.5 - targetCy) - Math.abs((b.top + b.bot) * 0.5 - targetCy));
       let chosen = bands[0];
+      if (lastLine) for (const b of bands) { const c = (b.top + b.bot) * 0.5; if (c > gy1 && c < gy2 && b.top > chosen.top) chosen = b; }
       // Guard against overly tall band (e.g., graph or merged lines)
       if (chosen.bot - chosen.top > 24) return { ...rawBox };
 
@@ -1826,17 +1828,17 @@
       const snapEdge = (pos, isLeft) => {
         // If edge slices inside a dark glyph, snap to nearest clean >=2px whitespace gap (preferring inward slightly so adjacent words aren't swallowed)
         if (!colHas[pos]) return pos;
-        let bestGap = null, bestCost = Infinity;
+        let bestGap = pos, bestCost = 4.5;   // 가까운 틈이 없으면 그 자리 그대로: 안쪽으로 멀리 물러나면 끝 글자를 빼먹는다
         for (let d = -10; d <= 10; d++) {
           const p = pos + d;
           if (p < cxMin + 1 || p > cxMax - 1) continue;
-          const isGap = !colHas[p] && (!colHas[p + (isLeft ? -1 : 1)]);
-          if (!isGap) continue;
+          if (colHas[p]) continue;
+          const thin = colHas[p + (isLeft ? -1 : 1)];   // 한 칸짜리 틈("3에"의 3과 에 사이)도 쓴다: 안 쓰면 끝 글자가 통째로 빠진다
           const inward = isLeft ? d > 0 : d < 0;
-          const cost = Math.abs(d) + (inward ? 0 : 1.8);
+          const cost = Math.abs(d) + (inward ? 0 : 1.8) + (thin ? 1.2 : 0);
           if (cost < bestCost) { bestCost = cost; bestGap = p; }
         }
-        return bestGap !== null ? bestGap : pos;
+        return bestGap;
       };
       let left = snapEdge(gx1, true);
       let right = snapEdge(gx2, false);
@@ -1990,10 +1992,10 @@
       return boxes;
     }
 
-    _findCleanNoteSpot(box, noteText, usedRects) {
+    _findCleanNoteSpot(box, noteText, usedRects, realW = 0, realH = 0) {
       if (!box || !noteText) return null;
-      const estW = Math.min(200, Math.max(46, Math.round(noteText.length * 10.5)));
-      const estH = 26;
+      const estW = Math.ceil(realW) || Math.min(200, Math.max(46, Math.round(noteText.length * 10.5)));
+      const estH = Math.ceil(realH) || 26;
       const cx = box.x + box.w * 0.5;
       const cands = [
         { x: Math.round(box.x), y: Math.round(box.y - estH - 4), w: estW, h: estH },
@@ -2003,8 +2005,17 @@
         { x: Math.round(box.x + box.w + 8), y: Math.round(box.y - 3), w: estW, h: estH },
         { x: Math.round(box.x - estW - 8), y: Math.round(box.y - 3), w: estW, h: estH },
       ];
+      const wall = (from, to) => {
+        const sm = this._getCleanPageSample(); if (!sm) return to;
+        const g = (v) => Math.round((v / 1000) * sm.G), y1 = g(box.y - 6), y2 = g(box.y + box.h + 6), s = Math.sign(to - from);
+        for (let px = g(from); px !== g(to); px += s) { let n = 0; for (let py = y1; py <= y2; py++) if (this._isDarkInkAt(sm, px, py)) n++; if (n >= (y2 - y1 + 1) * 0.9) return (px / sm.G) * 1000; }
+        return to;
+      };
+      const right = wall(box.x + box.w, 988), left = wall(box.x, 8);
+      for (let d = 20; d <= 520 && box.x + box.w + d + estW < right - 4; d += 12) cands.push({ x: Math.round(box.x + box.w + d), y: Math.round(box.y - 3), w: estW, h: estH });
+      for (let d = 20; d <= 260 && box.x - estW - d > left + 4; d += 12) cands.push({ x: Math.round(box.x - estW - d), y: Math.round(box.y - 3), w: estW, h: estH });
       for (const c of cands) {
-        if (c.x < 8 || c.y < 6 || c.x + c.w > 988 || c.y + c.h > 988) continue;
+        if (c.x < left || c.y < 6 || c.x + c.w > right || c.y + c.h > 988) continue;
         if (this._boxInkRatio(c, false) > 0.03) continue;
         if (usedRects.some((r) => this._rectsOverlap(c, r, 3))) continue;
         return c;
@@ -2032,7 +2043,7 @@
 
     // Sleek hand-drawn superellipse/pill (hugs formulas tightly without slicing corner characters)
     _drawHandOval(x, y, w, h, colorHex = "#dc2626") {
-      if (w > 215) return this._drawWavyUnderline(x, y + h, w, colorHex);
+      if (w > 215) return this._drawUnderline(x, y + h, w, colorHex);
       const sx1 = this._sx(x), sy1 = this._sy(y);
       const sw = Math.max(16, this._sx(x + w) - sx1);
       const sh = Math.max(12, this._sy(y + h) - sy1);
@@ -2050,6 +2061,31 @@
         d += `${i ? " L" : "M"} ${(cx + rx * wob * px).toFixed(1)} ${(cy + ry * wob * py).toFixed(1)}`;
       }
       return this._svgPath(d, colorHex, 1.9);
+    }
+
+    _drawUnderline(x, y, w, colorHex) {   // 자 없이 한 번에 죽 긋는 밑줄
+      const x1 = this._sx(x) - 1, x2 = this._sx(x + w) + 2, y1 = this._sy(y) + 4.4;
+      return this._svgPath(`M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${((x1 + x2) / 2).toFixed(1)} ${(y1 + 1.8).toFixed(1)} ${x2.toFixed(1)} ${(y1 - 0.7).toFixed(1)}`, colorHex, 1.9);
+    }
+
+    _drawHandBox(x, y, w, h, colorHex) {
+      const x1 = this._sx(x) - 6, x2 = this._sx(x + w) + 6, y1 = this._sy(y) - 4, y2 = this._sy(y + h) + 4.5, p = (a, b) => `${a.toFixed(1)} ${b.toFixed(1)}`;
+      return this._svgPath(`M ${p(x1, y1 - 1)} L ${p(x1 + 0.8, y2)} L ${p(x2, y2 - 0.8)} L ${p(x2 - 0.6, y1)} L ${p(x1 - 3, y1 + 0.8)}`, colorHex, 1.9);
+    }
+
+    _drawSlash(x, y, h, colorHex) {   // 조건이 끝나는 곳에 / 를 그어 끊어 읽는다
+      const cx = this._sx(x) + 3.5, y1 = this._sy(y) - 4, y2 = this._sy(y + h) + 4;
+      return this._svgPath(`M ${(cx + 3.5).toFixed(1)} ${y1.toFixed(1)} L ${(cx - 3.5).toFixed(1)} ${y2.toFixed(1)}`, colorHex, 2.1);
+    }
+
+    _drawHandCross(x, y, h, colorHex) {
+      const cx = Math.max(10, this._sx(x) - 12), cy = Math.max(10, this._sy(y + h * 0.5)), r = 5.6;
+      return [[-r, -r, r, r], [r, -r, -r, r]].map(([a, b, c, d]) => this._svgPath(`M ${(cx + a).toFixed(1)} ${(cy + b).toFixed(1)} L ${(cx + c).toFixed(1)} ${(cy + d).toFixed(1)}`, colorHex, 2.2));
+    }
+
+    _drawPick(x, y, w, h, colorHex) {   // 정답 선택지: 번호 위에 크게 체크
+      const cy = this._sy(y + h / 2), cx = this._sx(x) + Math.min(this._sx(w), this._sy(h)) / 2;   // 상자가 "④ ㄱ, ㄷ"까지 넓어도 번호 위에
+      return this._svgPath(`M ${(cx - 11).toFixed(1)} ${(cy - 2).toFixed(1)} L ${(cx - 2).toFixed(1)} ${(cy + 9).toFixed(1)} L ${(cx + 17).toFixed(1)} ${(cy - 17).toFixed(1)}`, colorHex, 3);
     }
 
     _drawWavyUnderline(x, y, w, colorHex = "#dc2626") {
@@ -2530,7 +2566,7 @@
       const sh = Math.max(1, this.mediaStageEl?.clientHeight || 1);
       this.overlays.forEach((ov) => {
         // 풀이가 아래 종이로 넘어간 답도, 여백으로 빼 온 메모는 이 쪽에 남아 있다 (안 세면 다음 답이 그 위에 겹쳐 쓴다)
-        const nodes = [ov.isExt ? null : ov.card, ...(ov.calloutFlows || [])].filter((el) => el?.isConnected && el.offsetWidth > 0);
+        const nodes = [ov.isExt ? null : ov.card, ...(ov.allDomNodes || []).filter((n) => n !== ov.card)].filter((el) => el?.isConnected && el.offsetWidth > 0);
         for (const el of nodes) {
           maskRect({
             x: (el.offsetLeft / sw) * 1000,
@@ -2876,7 +2912,8 @@
         const ul = st.underline ? " has-underline" : "";
         const hl = st.highlight ? " has-highlight" : "";
         const lbl = st.label ? `<span class="wb-st-label">${esc(st.label)}</span> ` : "";
-        const math = st.math_latex ? `<span class="wb-st-math">${renderTexInline(st.math_latex)}</span>` : "";
+        const math0 = st.math_latex ? `<span class="wb-st-math">${renderTexInline(st.math_latex)}</span>` : "";
+        const math = math0 && st.circle ? `<span class="wb-ringed">${math0}<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M92 9C70 1 24 0 8 10C-3 20 4 35 30 38C62 41 97 36 98 21C98 11 84 5 66 4"/></svg></span>` : math0;
         const txt = st.text ? `<span class="wb-st-text">${renderRichMath(st.text)}</span>` : "";
         return `<div class="wb-step ${col}${ul}${hl}">${lbl}${math}${math && txt ? " &nbsp;" : ""}${txt}</div>`;
       }).join("");
@@ -2894,6 +2931,8 @@
         if (lbl) segs.push({ kind: "wipe", el: lbl, weight: 0.4 });
         const mth = stepEl.querySelector(".wb-st-math");
         if (mth) segs.push({ kind: "wipe", el: mth, weight: 1.1 });
+        const ring = stepEl.querySelector(".wb-ringed > svg");
+        if (ring) segs.push({ kind: "wipe", el: ring, weight: 0.5 });
         const txt = stepEl.querySelector(".wb-st-text");
         if (txt) {
           const toks = this._tokenizeElementText(txt);
@@ -2929,14 +2968,19 @@
     _beatTimeline(segments, plan) {
       const R = window.Rhythm, UNIT = 760, parts = [], points = [];   // weight 1 = 0.76초
       const laid = plan.beats.map((b, bi) => {
-        const T = R.talkFor(b.say || ""), mine = segments.filter((g) => Math.max(0, Math.min(plan.last, g.beat ?? 0)) === bi), pens = mine.filter((g) => g.weight > 0);
+        const T = R.talkFor(b.say || ""), mine = segments.filter((g) => Math.max(0, Math.min(plan.last, g.beat ?? 0)) === bi);
         const aims = R.aims(T, b.point || []), stops = aims.map((o) => ({ t: Math.max(0, o.f * T.ms1 - 300), ms: 900 }));
         let from = 0;
-        const items = pens.map((g) => {
+        const plan1 = (g) => {
           const need = g.weight * UNIT; if (g.cue != null) return { need, cue: Math.max(0, g.cue - 180 / T.ms1) };
           if (!g.el || !["tokens", "wipe", "final"].includes(g.kind)) return { need };
           const c = R.cueMarks(g.el, T.tl, from); from = c.next; return { need, marks: c.marks };
-        });
+        };
+        // 인쇄 위 표시를 끼워 넣는다: 조건 표시는 그 조건으로 쓰는 글씨보다 먼저, 맞다·틀리다는 말하는 차례에, 정답 체크는 맨 끝에
+        const rows = mine.filter((g) => g.weight > 0 && !g.mark).map((g) => ({ g, it: plan1(g) }));
+        for (let i = rows.length - 1, k = 2; i >= 0; i--) k = rows[i].k = rows[i].it.cue ?? rows[i].it.marks?.[0]?.at ?? k;
+        for (const g of mine) if (g.mark) { const it = plan1(g), k = it.cue ?? 0, i = g.last ? -1 : rows.findIndex((r) => r.k > k || (!g.verdict && !r.g.mark && r.g.kind !== "fk")); rows.splice(i < 0 ? rows.length : i, 0, { g, it, k }); }
+        const pens = rows.map((r) => r.g), items = rows.map((r) => r.it);
         const { maps, tail } = R.beatPlan(items, T.ms1, stops);
         parts.push({ text: b.say || "", ms: T.ms1, tail });
         return { mine, pens, maps, aims, T };
@@ -3044,6 +3088,7 @@
       this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
       this._frontFig(entry);
       this._applyProgress(entry, entry.timeline?.beats ? 0 : 0.04);
+      this._follow = true; this._followed = null; this._hold = 0;
 
       // 말 토막마다 그 말에 맞춰 그림 표시·여백 줄·짚기가 나온다. 배속은 화면의 시계(rhythm.js)가 맡는다
       const tl = entry.timeline || {}, write = (tl.totalWeight || 7) * 760;
@@ -3061,7 +3106,16 @@
       const tl = entry.timeline;
       for (const o of tl.points || []) if (!o.hit && p >= o.p) { o.hit = true; let t = null; try { t = this._pointTarget(entry, o); } catch (e) { console.warn("짚기 실패", e); } if (t) this.opts.point?.(t); }
       let on = null; for (const g of tl.segments) if (g.weight > 0 && g.sp > 0 && g.sp < 1 && (!on || g.start >= on.start)) on = g;
+      if (on && on !== this._followed && performance.now() > this._hold) { this._followed = on; this._show((on.el || on.graphObj?.wrapEl)?.getBoundingClientRect?.()); }
       const q = on && this._penTip(on); if (q) this.opts.pen?.(q.bd, q.x, q.y);
+    }
+
+    // 지금 긋거나 짚는 자리가 화면 밖이면 그 자리로 화면을 옮긴다. 학생이 직접 화면을 움직였으면 이번 설명 동안은 가만히 둔다
+    _show(r, hold = 0) {
+      const vp = this.viewportEl; if (!vp || !this._follow || !r || !(r.width || r.height)) return;
+      if (hold) { this._hold = performance.now() + hold; this._followed = null; }
+      const v = vp.getBoundingClientRect(), top = r.top < v.top + 24 || r.bottom > v.bottom - 84 ? (r.top + r.bottom) / 2 - (v.top + v.height * 0.42) : 0, left = r.right > v.right - 12 || r.left < v.left ? (r.left + r.right) / 2 - (v.left + v.width * 0.5) : 0;
+      if (top || left) vp.scrollBy({ top, left, behavior: "smooth" });
     }
 
     _penTip(g) {   // 지금 써지는 끝 (화면 좌표)
@@ -3082,11 +3136,13 @@
       if (o.step) {
         const turns = entry.card?.querySelectorAll(".wb-tiki-turn"), root = turns?.length ? turns[turns.length - 1] : entry.card, el = root?.querySelectorAll(".wb-step")[o.step - 1];
         if (!el || entry.timeline.segments.some((g) => g.sp < 0.95 && g.el && el.contains(g.el))) return null;   // 아직 안 쓴 줄은 못 짚는다
+        this._show(el.getBoundingClientRect(), 1200);
         return R.target(el, o, { bd: el.closest("#wbPaperExt") || st, k: 1 });
       }
       if (o.part != null && entry.figHost) { const t = R.inFigure(entry.figHost, o.part, k); if (t) return t; }
       if (o.box) {
         const r = st.getBoundingClientRect(), b = o.box, q = { left: r.left + (b.x / 1000) * r.width, right: r.left + ((b.x + b.w) / 1000) * r.width, top: r.top + (b.y / 1000) * r.height, bottom: r.top + ((b.y + b.h) / 1000) * r.height };
+        this._show({ ...q, width: q.right - q.left, height: q.bottom - q.top }, 1200);
         if (q.bottom - q.top < 64) return R.under(q, k);
         const f = R.toStage(k); return { ...k, kind: "area", pts: [f(q.left, q.top), f(q.right, q.top), f(q.right, q.bottom), f(q.left, q.bottom)], h: 26 };   // 큰 그림은 둘레를 한 바퀴
       }
@@ -3097,7 +3153,7 @@
       const playEntry = (entry) => {
         if (!entry) { onFinished?.(); return false; }
         if (entry.card?.isConnected) {
-          try { entry.card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+          if (!entry.timeline?.beats) try { entry.card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
         }
         this._playOverlayWithSync(entry, entry.res?.spoken_narration || "", onFinished);
         return true;
@@ -3190,6 +3246,60 @@
       return fits;
     }
 
+    // 인쇄된 문제 위 표시: 그 조건을 말하는 순간 하나씩 긋고, 뜻·값은 인쇄 바로 옆(막혀 있으면 그 줄 끝)에 적는다.
+    // 돌려주는 값: 새로 만든 것들 (자리를 옮겨 다시 그릴 때 치우려고)
+    _buildMarks(res, preparedCallouts, group, segments, claimedBoxes) {
+      const verdict = (m) => ["check", "cross", "strike"].includes(m.kind);
+      const R = window.Rhythm, marks = (res.problem_marks || []).filter((m) => m?.box), cue = new Map(), placed = [], made = [];
+      (res.beats || []).forEach((b, bi) => { const mine = marks.filter((m) => m.beat === bi); if (mine.length && b.say) R.aims(R.talkFor(b.say), mine).forEach((o, i) => cue.set(mine[i], verdict(mine[i]) && !R.phraseAt(b.say, mine[i].say) ? 0.85 : o.f)); });   // 말에서 못 찾은 맞다·틀리다는 그 말이 끝날 무렵에
+      const st = this.mediaStageEl?.getBoundingClientRect(), used = [];
+      if (st?.width) this.marginLayer?.querySelectorAll(".wb-inline-note, .wb-ink-flow").forEach((n) => { const r = n.getBoundingClientRect(); used.push({ x: ((r.left - st.left) / st.width) * 1000, y: ((r.top - st.top) / st.height) * 1000, w: (r.width / st.width) * 1000, h: (r.height / st.height) * 1000 }); });
+      const boxes = new Map(marks.map((m) => [m, this._snapTextBox(m.box, ["underline", "wavy", "highlight"].includes(m.kind))]));
+      // 글자 옆에 붙는 표시( / ✓ ✕ ★ )의 자리도 메모가 비켜 가게 먼저 맡아 둔다
+      for (const [m, b] of boxes) if (b && ["slash", "check", "cross", "star"].includes(m.kind)) used.push(m.kind === "slash" ? { x: b.x + b.w, y: b.y, w: 12, h: b.h } : { x: b.x - 26, y: b.y, w: 26, h: b.h });
+      for (const pm of marks) {
+        const box = boxes.get(pm);
+        if (!box) continue;
+        // 화살표 메모로 빼 온 식에 또 치거나, 같은 자리에 같은 표시를 두 번 하지 않는다
+        if (["circle", "box", "underline"].includes(pm.kind) && preparedCallouts.some((pc) => pc.fromBox && pc.co.circle_source && this._rectsOverlap(box, pc.fromBox, -4))) continue;
+        if (placed.some((q) => q.kind === pm.kind && this._rectsOverlap(box, q.box, -4))) continue;
+        placed.push({ kind: pm.kind, box });
+        const hex = PEN_HEX[pm.color] || PEN_HEX.red, { x, y, w, h } = box, when = { beat: pm.beat, cue: cue.get(pm), mark: pm.beat != null, verdict: verdict(pm), last: pm.kind === "pick" };
+        const long = 0.25 + w * 0.0025, round = 0.4 + w * 0.0018;   // 실제 손풀이 영상에서 잰 빠르기: 밑줄 0.25~0.55초, 동그라미 0.35~0.6초
+        const [els, weight] = pm.kind === "check" ? [[this._drawHandCheck(x, y, h, hex)], 0.36]
+          : pm.kind === "cross" ? [this._drawHandCross(x, y, h, hex), 0.2]
+          : pm.kind === "pick" ? [[this._drawPick(x, y, w, h, hex)], 0.45]
+          : pm.kind === "star" ? [[this._drawHandStar(x, y, h, hex)], 0.5]
+          : pm.kind === "circle" ? [[this._drawHandOval(x, y, w, h, hex)], round]
+          : pm.kind === "box" ? [[this._drawHandBox(x, y, w, h, hex)], round]
+          : pm.kind === "highlight" ? [[this._drawHighlighterBrush(x, y, w, h, PEN_HEX.yellow)], long]
+          : pm.kind === "strike" ? [[this._drawHandStrike(x, y, w, h, hex)], 0.36]
+          : pm.kind === "slash" ? [[this._drawSlash(x + w, y, h, hex)], 0.3]
+          : pm.kind === "wavy" ? [[this._drawWavyUnderline(x, y + h, w, hex)], long * 1.4]
+          : [[this._drawUnderline(x, y + h, w, hex)], long];
+        for (const el of els) { group.appendChild(el); made.push(el); segments.push({ kind: "svg", el, weight, ...when }); }
+        if (!pm.note || !this.marginLayer) continue;
+        const lbl = document.createElement("div");
+        lbl.className = "wb-inline-note";
+        lbl.style.color = hex === PEN_HEX.yellow ? "#b45309" : hex;
+        lbl.innerHTML = renderRichMath(pm.note);
+        this.marginLayer.appendChild(lbl);
+        const plain = pm.note.replace(/\\[a-z]+|[${}\s]/gi, "");
+        let spot = null;
+        for (const small of [false, true]) {   // 좁으면 조금 작게 한 번 더
+          if (small) lbl.style.fontSize = "calc(11.4px * var(--wb-scale, 1))";
+          spot ??= this._findCleanNoteSpot(box, plain, used, (lbl.offsetWidth / (st?.width || 1)) * 1000, (lbl.offsetHeight / (st?.height || 1)) * 1000);
+          if (spot) break;
+        }
+        if (!spot) { lbl.remove(); continue; }
+        used.push(spot); claimedBoxes.push(spot); made.push(lbl);
+        lbl.style.left = `${(spot.x / 10).toFixed(2)}%`;
+        lbl.style.top = `${(spot.y / 10).toFixed(2)}%`;
+        segments.push({ kind: "wipe", el: lbl, weight: Math.max(0.5, Math.min(2.4, plain.length * 0.2)), ...when });
+      }
+      return made;
+    }
+
     renderOverlayAnswer(res, instant = false, forcedBox = null, forcedExt = null) {
       if (!res || !this.aiSvg) return;
       const target = res.target_box || { x: 80, y: 120, w: 340, h: 200 };
@@ -3225,6 +3335,7 @@
           }
           const plan = this._beatPlan(res);
           const drawn0 = prev.figHost ? prev.figHost.childElementCount : 0;
+          const marked = this._buildMarks(res, [], prev.group, segs, []);
           const fb = this._buildFigBeats(res, prev.group, segs, prev.figHost);
           if (fb) prev.figHost = fb.host;
           this._collectFlowSegments(turn, gObj, segs, plan);
@@ -3233,6 +3344,7 @@
             const ok = this._autoFitFlow(prev.card, { w: prev.marginBox?.w || 300, h: prev.maxCleanH }, stageH, false, null);
             if (!ok) {
               bodyEl.innerHTML = prevSnapHtml;
+              marked.forEach((n) => n.remove());
               if (fb) while (fb.host.childElementCount > drawn0) fb.host.lastElementChild.remove();   // 새 자리에 다시 그리므로 여기 그린 것은 치운다
               this._applyProgress(prev, 1);
               this.activeTikiEntry = null;
@@ -3240,8 +3352,7 @@
               return;
             }
           }
-          // 새로 적는 줄이 화면 밖(교재 아래쪽)에 놓이면 학생이 못 본다: 선생님이 펜을 옮기듯 그 자리로 화면을 옮긴다
-          requestAnimationFrame(() => { try { turn.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {} });
+          prev.allDomNodes.push(...marked);
           this._playOverlayWithSync(prev, res.spoken_narration || "");
           if (res.tiki_done) this.activeTikiEntry = null;
           return;
@@ -3253,7 +3364,6 @@
       const allDomNodes = [];
       const segments = [];
       const claimedBoxes = [];
-      const usedNoteRects = [];
 
       // Pre-snap callout source boxes so problem_marks never create duplicate tangled circles over the exact same formula
       const rawCallouts = Array.isArray(res.callouts) ? res.callouts : [];
@@ -3262,50 +3372,9 @@
         fromBox: co.from_box ? this._snapTextBox(co.from_box) : null,
       }));
 
-      // ── Zone A: Direct problem_marks on printed problem text (ink-snapped, zero-collision inline notes)
-      const marks = Array.isArray(res.problem_marks) ? res.problem_marks : [];
-      const placedMarkBoxes = [];
-      for (const pm of marks) {
-        if (!pm?.box) continue;
-        const snapped = this._snapTextBox(pm.box);
-        if (!snapped) continue;
-        // Skip duplicate circle/underline on exact same formula already circled by a callout
-        const dupCallout = preparedCallouts.some(
-          (pc) => pc.fromBox && pc.co.circle_source && this._rectsOverlap(snapped, pc.fromBox, -4)
-        );
-        if (dupCallout && (pm.kind === "circle" || pm.kind === "underline")) continue;
-        if (placedMarkBoxes.some((mb) => this._rectsOverlap(snapped, mb, -4))) continue;
-        placedMarkBoxes.push(snapped);
-
-        const hex = PEN_HEX[pm.color] || PEN_HEX.red;
-        const { x, y, w, h } = snapped;
-        let pathEl = null;
-        if (pm.kind === "check") pathEl = this._drawHandCheck(x, y, h, hex);
-        else if (pm.kind === "star") pathEl = this._drawHandStar(x, y, h, hex);
-        else if (pm.kind === "circle") pathEl = this._drawHandOval(x, y, w, h, hex);
-        else if (pm.kind === "highlight") pathEl = this._drawHighlighterBrush(x, y, w, h, PEN_HEX.yellow);
-        else if (pm.kind === "strike") pathEl = this._drawHandStrike(x, y, w, h, hex);
-        else pathEl = this._drawWavyUnderline(x, y + h, w, hex);
-        group.appendChild(pathEl);
-        segments.push({ kind: "svg", el: pathEl, weight: 0.36 });
-
-        if (pm.note) {
-          const spot = this._findCleanNoteSpot(snapped, pm.note, usedNoteRects);
-          if (spot) {
-            usedNoteRects.push(spot);
-            claimedBoxes.push(spot);
-            const lbl = document.createElement("div");
-            lbl.className = "wb-inline-note";
-            lbl.style.color = hex === PEN_HEX.yellow ? "#b45309" : hex;
-            lbl.style.left = `${(spot.x / 10).toFixed(2)}%`;
-            lbl.style.top = `${(spot.y / 10).toFixed(2)}%`;
-            lbl.textContent = pm.note;
-            this.marginLayer?.appendChild(lbl);
-            allDomNodes.push(lbl);
-            segments.push({ kind: "wipe", el: lbl, weight: 0.3 });
-          }
-        }
-      }
+      // ── Zone A: 인쇄된 문제 위 표시 (밑줄·동그라미·/·옆에 적는 값)
+      const markNodes = this._buildMarks(res, preparedCallouts, group, segments, claimedBoxes);
+      allDomNodes.push(...markNodes);
 
       // ── Zone B: Direct graph_overlays ON TOP OF printed graphs/figures (dots first so axes lock onto true vertex!)
       const gOvs = Array.isArray(res.graph_overlays) ? res.graph_overlays : [];
@@ -3314,7 +3383,7 @@
       const usedGraphLabels = [];
       for (const gov of orderedGOvs) {
         const ovSegs = this._buildGraphOverlay(gov, group, allDomNodes, snappedVertices, usedGraphLabels);
-        segments.push(...ovSegs);
+        for (const g of ovSegs) segments.push({ ...g, beat: gov.beat });
       }
       // 그림의 점을 찾아 둔 쪽: 말 토막마다 생각을 그림 위에 차례로 덧그린다
       const figBeats = this._buildFigBeats(res, group, segments);
@@ -3328,6 +3397,7 @@
       // ── Zone C: Callouts pulling circled/underlined printed conditions into adjacent clean blank pockets
       const calloutFlows = [];
       for (const { co, fromBox } of preparedCallouts) {
+        const c0 = segments.length;
         const hex = PEN_HEX[co.color] || PEN_HEX.blue;
         const anchorBox = fromBox || target;
         const cPockets = this._findBlankPockets(anchorBox, co.prefer_box, false, true, claimedBoxes, 7);
@@ -3355,7 +3425,7 @@
             const probe = { x: testBox.x, y: testBox.y, w: testBox.w, h: Math.min(testBox.h, hN) };
             const dist = Math.hypot((probe.x + probe.w / 2) - (anchorBox.x + anchorBox.w / 2), (probe.y + probe.h / 2) - (anchorBox.y + anchorBox.h / 2));
             let linkable = dist <= 420;
-            if (linkable) { try { linkable = this._computeSmartArrow(anchorBox, probe, hex).hits <= 10; } catch (_) {} }
+            if (linkable) { try { linkable = this._computeSmartArrow(anchorBox, probe, hex).hits <= 1; } catch (_) {} }
             if (linkable) { chosenBox = testBox; break; }
             if (!fitFallback) fitFallback = testBox;
           }
@@ -3409,7 +3479,7 @@
         );
         if (cDist <= 420) {
           const ap = this._computeSmartArrow(anchorBox, actualBox, hex);
-          if (ap.hits <= 10) {
+          if (ap.hits <= 1) {   // 인쇄된 글을 여러 줄 가로지르는 화살표는 긋지 않는다 (실제 손풀이에도 없었다)
             group.appendChild(ap.shaft);
             group.appendChild(ap.head);
             segments.push({ kind: "svg", el: ap.shaft, weight: 0.42 });
@@ -3420,6 +3490,7 @@
         calloutFlows.push(coEl);
         allDomNodes.push(coEl);
         this._collectFlowSegments(coEl, null, segments);
+        for (const g of segments.slice(c0)) g.beat = co.beat;
       }
 
       // ── Zone D: Main Handwritten Margin Flow (exhausts ALL on-page blank pockets synchronously before #wbPaperExt!)
@@ -3433,7 +3504,6 @@
 
       let resolvedBox = null;
       let useExt = false;
-      let arrowPaths = null;
       let flowEl = null;
 
       if (hasMain) {
@@ -3466,9 +3536,11 @@
           for (const minFz of forcedBox ? [0] : [13.5, 12]) {
           if (resolvedBox) break;
           for (const cand of candidatePockets) {
-            if (minFz > 0 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320) continue;
-            const safeW = Math.min(Math.max(115, cand.w), Math.max(115, 988 - cand.x));
-            const safeX = Math.min(cand.x, Math.max(10, 988 - safeW));
+            const under = cand.y - (target.y + target.h);   // 문제 바로 아래에서 시작하는 긴 빈칸은 한가운데가 멀어도 가까운 자리다
+            if (minFz > 0 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320 && !(under > -40 && under <= 200)) continue;
+            const inset = minFz > 0 && under > -40 && cand.x + cand.w - target.x >= 260 ? Math.max(0, target.x - 12 - cand.x) : 0;
+            const safeW = Math.min(Math.max(115, cand.w - inset), Math.max(115, 988 - cand.x - inset));
+            const safeX = Math.min(cand.x + inset, Math.max(10, 988 - safeW));
             const testBox = { x: safeX, y: cand.y, w: safeW, h: cand.h };
             flowEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;
             flowEl.style.top = `${(testBox.y / 10).toFixed(2)}%`;
@@ -3510,24 +3582,6 @@
           useExt = true;
         }
 
-        // Only add a gentle connector arrow if no callouts already connect this problem and the path is clean & short
-        if (!useExt && resolvedBox && !calloutFlows.length) {
-          const mDist = Math.hypot(
-            (resolvedBox.x + resolvedBox.w * 0.5) - (target.x + target.w * 0.5),
-            (resolvedBox.y + resolvedBox.h * 0.5) - (target.y + target.h * 0.5)
-          );
-          if (mDist <= 300) {
-            const ap = this._computeSmartArrow(target, resolvedBox, PEN_HEX.blue);
-            if (ap.hits <= 2) {
-              arrowPaths = ap;
-              group.appendChild(arrowPaths.shaft);
-              group.appendChild(arrowPaths.head);
-              segments.push({ kind: "svg", el: arrowPaths.shaft, weight: 0.45 });
-              segments.push({ kind: "svg", el: arrowPaths.head, weight: 0.18 });
-            }
-          }
-        }
-
         this._collectFlowSegments(bodyEl, graphObj, segments, plan);
         allDomNodes.push(flowEl);
       }
@@ -3563,10 +3617,6 @@
         if (useExt && this.paperExt) {
           this.paperExt.classList.remove("hidden");
           this.paperExt.appendChild(flowEl);
-          if (!instant) requestAnimationFrame(() => flowEl.scrollIntoView({ behavior: "smooth", block: "nearest" }));
-        } else if (!instant) {
-          // 교재 위 여백에 쓴 필기도 지금 보고 있는 화면 밖이면 그 자리로 화면을 옮긴다
-          requestAnimationFrame(() => { try { flowEl.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {} });
         }
       }
 

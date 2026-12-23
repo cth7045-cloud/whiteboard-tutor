@@ -651,6 +651,9 @@
   .wb-ink-body.wb-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(10px * var(--wb-scale, 1)); row-gap: calc(2px * var(--wb-scale, 1)); align-items: baseline; }
   .wb-ink-body.wb-3col .wb-final-ans { grid-column: 1 / -1; justify-self: start; }
   .wb-step { color: #1e293b; }
+  .wb-ringed { position: relative; }
+  .wb-ringed > svg { position: absolute; left: -0.45em; top: -0.22em; width: calc(100% + 0.9em); height: calc(100% + 0.44em); overflow: visible; pointer-events: none; }
+  .wb-ringed > svg path { fill: none; stroke: #dc2626; stroke-width: 1.7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .wb-step.step-c-blue { color: #1d4ed8; }
   .wb-step.step-c-red { color: #dc2626; }
   .wb-step.step-c-green { color: #15803d; }

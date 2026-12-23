@@ -774,7 +774,7 @@ function focusPrompt(focus, hasCrop) {
   else if (box) lines.push(focus.scanned ? 'PDF에 글자층이 없는 스캔본입니다. 확대 그림에서 글자·수식을 직접 읽으세요.' : '인쇄된 글자는 그림에서 직접 읽으세요.');
   if (ai) lines.push(`그 자리에 선생님(AI)이 앞서 써 둔 필기:\n${ai}`);
   if (quote) lines.push(`채팅 설명에서 고른 글:\n${quote}`);
-  lines.push('답하는 법: 이 부분에 대한 질문에만 답합니다. 페이지의 문제 전체를 처음부터 다시 풀지 말고, 고른 부분에서 출발해 학생이 막힌 점을 풀어 줍니다. target_box는 고른 상자(있으면), problem_marks로 그 부분을 짚고, 필기(steps)는 그 바로 옆 여백에 꼭 필요한 만큼만 씁니다. 고른 부분이 잘려 있어 무엇인지 확실하지 않으면 짐작하지 말고 말(beats)에서 어느 부분인지 되물으세요.');
+  lines.push('답하는 법: 이 부분에 대한 질문에만 답합니다. 페이지의 문제 전체를 처음부터 다시 풀지 말고, 고른 부분에서 출발해 학생이 막힌 점을 풀어 줍니다. target_box는 고른 상자(있으면), 첫 beat의 marks로 그 부분에 표시하고, 필기(steps)는 그 바로 옆 여백에 꼭 필요한 만큼만 씁니다. 고른 부분이 잘려 있어 무엇인지 확실하지 않으면 짐작하지 말고 말(beats)에서 어느 부분인지 되물으세요.');
   return lines.join('\n') + '\n\n';
 }
 
@@ -819,18 +819,18 @@ function buildWorkbookSystem(mode, profile, style, hasFig = false) {
   const modeKey = mode === 'review' || mode === 'tiki' ? mode : 'explain';
   const modeRules = {
     explain: `[풀이 모드 (explain): 1타 강사가 시험지에 직접 필기하듯]
-- problem_marks (0~3개): 지문에서 정말 핵심인 짧은 식·조건만 check(✓), star(★), circle(동그라미), underline(물결 밑줄), highlight(형광펜) 중 알맞게 표시합니다. callouts로 빼 올 식과 같은 자리에는 넣지 않습니다. note는 꼭 필요할 때만 2~4단어(예: "D/4>0"), 주변 줄 간격이 좁으면 "".
+- 인쇄된 문제 위 표시(밑줄·동그라미·옆에 적는 값)는 beats의 "marks"로 합니다. 규칙은 아래 6번의 "문제 위 손풀이 순서".
 ${hasFig ? '- 인쇄된 도형·그래프 설명은 아래 [그림 위에 생각을 순서대로 덧그리기]대로 beats의 do로 합니다.' : `- graph_overlays (0~12개): 인쇄된 도형·그림·그래프가 있으면 새 그래프를 따로 그리지 말고 그 그림 위에 직접 작도·표시하며 설명합니다!
   · 도형·기하 문제에서는 풀이 단계에 맞춰 그림을 적극 활용하세요: 보조선(수선·중선·대각선·접선)은 "dashed"(또는 "line"/"arrow"), 수선의 발·중점·교점은 "dot"(label "H", "M" 등), 직각 표시는 "right_angle"(at=꼭짓점, from/to=두 변 위의 점), 각도 표시는 "angle"(at, from, to, label), 중간에 구한 길이 표시는 "measure"(from, to, label "6", "x", "3\\sqrt{2}" 등 — 선분 옆에 곡선으로 깔끔히 표시), 같은 길이 표시는 "tick"(from, to, count 1~2), 닮음·합동·직각삼각형 강조는 "polygon"(fill_tint: true), 원 작도는 "circle"(at=중심, to=원 위의 점).
   · 함수 그래프에서는 꼭짓점·교점 dot에 snap "vertex" 또는 "curve", 대칭축·접선은 "dashed". 점선은 그래프가 그려진 세로 범위 안에서만 긋습니다(위쪽 문제 글씨를 침범하지 않게).`}
-- callouts (0~2개): 핵심 식이나 짧은 조건(문장 전체 말고 식 하나, 폭은 페이지의 1/4 이하)을 동그라미 쳐서 바로 옆 여백으로 빼 와 1~2줄로 정리합니다.
-- steps (여백 풀이): 줄 수 제한은 없습니다. 새 문제 풀이 요청이면 solution의 모든 단계를 요약·생략하지 말고 문제 난이도에 맞게 필요한 만큼(간단한 문제는 간결하게, 복잡한 문제는 긴 과정도 빠짐없이) 한 줄에 "식 + 짧은 이유"로 옮깁니다("→", "i)", "ii)", "∴" 등). 인사말·같은 말 반복만 뺍니다.
+- callouts (0~1개, 꼭 필요할 때만): marks의 note로는 짧아서 모자라고 steps에도 없는 핵심 식이나 짧은 조건(문장 전체 말고 식 하나, 폭은 페이지의 1/4 이하)을 동그라미 쳐서 바로 옆 여백으로 빼 와 1~2줄로 정리합니다. "beat"에는 그것을 말하는 beat의 순번(1부터).
+- steps (여백 풀이): 줄 수 제한은 없습니다. 새 문제 풀이 요청이면 solution의 모든 단계를 요약·생략하지 말고 문제 난이도에 맞게 필요한 만큼(간단한 문제는 간결하게, 복잡한 문제는 긴 과정도 빠짐없이) 한 줄에 "식 + 짧은 이유"로 옮깁니다("→", "i)", "ii)", "∴" 등). 뒤에서 다시 쓸 중간 결과 줄에는 "circle": true(다 쓴 뒤 동그라미). 인사말·같은 말 반복만 뺍니다.
 - 한 페이지에 여러 문제가 있으면 학생이 지정한 문제 번호만 정확히 골라 풀고, 소문항 (1)·(2) 등이 있으면 빠뜨리지 말고 번호별로 구분해 풉니다.
-- 이미 푼 문제에 대한 추가 질문("이 쪽에서 앞서 나눈 질문과 풀이"의 특정 줄·개념을 되묻는 경우)이면 문제 전체를 처음부터 다시 풀지 말고, 학생이 물은 그 부분만 이해될 때까지 필요한 만큼 설명하며 이미 표시한 problem_marks·callouts는 중복하지 않습니다.
+- 이미 푼 문제에 대한 추가 질문("이 쪽에서 앞서 나눈 질문과 풀이"의 특정 줄·개념을 되묻는 경우)이면 문제 전체를 처음부터 다시 풀지 말고, 학생이 물은 그 부분만 이해될 때까지 필요한 만큼 설명하며 이미 한 표시(marks·callouts)는 되풀이하지 않습니다.
 - review_praise, review_mistake, next_prompt는 "", tiki_done은 true.`,
     review: `[첨삭 모드 (review): 학생 손글씨 풀이 빨간펜 첨삭]
 - 화면에 학생이 펜으로 쓴 풀이를 한 줄씩 꼼꼼히 읽고 채점합니다. target_box는 학생 손글씨 풀이(고칠 줄이나 표시한 문제)를 감쌉니다.
-- problem_marks: 맞게 푼 식에는 초록 check/underline, 실수한 곳에는 빨간 circle/underline/strike.
+- beats의 marks: 맞게 푼 줄을 말할 때 그 줄에 초록 check/underline, 실수한 곳을 말할 때 그 자리에 빨간 circle/underline/strike(note에 고친 값). 학생이 쓴 차례대로 한 줄씩.
 - review_praise: 잘 푼 부분을 초록 펜 한 줄로 따뜻하게 칭찬합니다.
 - review_mistake: 부호·계수·계산이 어긋난 지점을 빨간펜 한 줄로 정확히 짚습니다. 틀린 곳이 없으면 "".
 - steps: 틀린 줄부터 끝까지 올바른 풀이를 줄 수 제한 없이 단계마다 한 줄씩 color "red" 또는 "green"으로 적고, 왜 틀렸는지도 짧게 붙입니다.
@@ -838,7 +838,7 @@ ${hasFig ? '- 인쇄된 도형·그래프 설명은 아래 [그림 위에 생각
 - 학생 필기가 전혀 없으면 review_mistake에 "먼저 펜으로 푼 과정을 조금만 적어 주시면 바로 첨삭해 드릴게요!"라고 씁니다.`,
     tiki: `[티키타카 모드 (tiki): 한 단계씩 주고받는 1:1 과외]
 - 지금까지의 티키타카 대화와 학생의 새 손글씨를 보고 먼저 따뜻하게 반응합니다.
-- steps에는 이번 턴에 함께 적을 짧은 단계 딱 1개만, beats는 1~3개만. problem_marks는 지금 주목할 조건 1곳 정도만.
+- steps에는 이번 턴에 함께 적을 짧은 단계 딱 1개만, beats는 1~3개만. marks는 지금 주목할 조건 1~2곳만(구하는 것 표시는 첫 턴에만).
 - next_prompt로 물어볼 완성 식·좌표·최솟값·정답은 steps, 그림, graph, beats 어디에도 미리 쓰지 않습니다. 물어볼 식은 steps[0].math_latex에 빈칸(\\\\square 또는 ?)이 있는 미완성 식으로만 적고, 학생이 맞힌 다음 턴에 완성 식을 적거나 그래프에 덧그립니다.
 - 안 끝났으면 tiki_done false, final_answer "", next_prompt에 짧은 질문 1개, quick_replies에 선택지 2~3개(수식은 $...$로 감싸고, 마지막은 "💡 힌트 주세요").
 - 마지막 답까지 끝났을 때만 tiki_done true, final_answer를 채우고 next_prompt는 "".
@@ -851,28 +851,27 @@ ${hasFig ? '- 인쇄된 도형·그래프 설명은 아래 [그림 위에 생각
   "solution": "문제: (교재에서 읽은 문제 그대로)\\n1) (첫 단계 식과 이유)\\n2) ...\\n검산: (대입하거나 다른 방법으로 확인)\\n답: (최종 답)",
   "title": "(짧은 제목)",
   "target_box": [ymin, xmin, ymax, xmax],
-  "problem_marks": [{"kind": "underline", "box": [ymin, xmin, ymax, xmax], "color": "red", "note": ""}],
 ${hasFig ? '  "graph_overlays": [],\n  "fig_points": {"A": 3, "B": 1, "C": 5},' : `  "graph_overlays": [
-    {"kind": "dot", "at": [y, x], "color": "red", "label": "(새로 알려 줄 좌표)", "snap": "vertex"},
-    {"kind": "dashed", "from": [y, x], "to": [y, x], "color": "red", "label": "(축 이름)", "snap": "none"}
+    {"kind": "dot", "at": [y, x], "color": "red", "label": "(새로 알려 줄 좌표)", "snap": "vertex", "beat": 2},
+    {"kind": "dashed", "from": [y, x], "to": [y, x], "color": "red", "label": "(축 이름)", "snap": "none", "beat": 2}
   ],`}
-  "callouts": [{"from_box": [ymin, xmin, ymax, xmax], "circle_source": true, "color": "blue", "lines": [{"math_latex": "(빼 온 핵심 식)", "text": "(짧은 설명)", "underline": true, "highlight": false}]}],
+  "callouts": [{"beat": 2, "from_box": [ymin, xmin, ymax, xmax], "circle_source": true, "color": "blue", "lines": [{"math_latex": "(빼 온 핵심 식)", "text": "(짧은 설명)", "underline": true, "highlight": false}]}],
   "review_praise": "",
   "review_mistake": "",
-  "steps": [{"label": "→", "math_latex": "(이 단계의 식)", "text": "(짧은 이유)", "color": "ink", "underline": false, "highlight": false}],
+  "steps": [{"label": "→", "math_latex": "(이 단계의 식)", "text": "(짧은 이유)", "color": "ink", "circle": false, "underline": false, "highlight": false}],
   "graph": null,
   "final_answer": "∴ $(최종 답 수식)$",
   "next_prompt": "",
   "quick_replies": [],
   "tiki_done": true,
   "beats": [
-    {"say": "(첫 말 한두 문장)", ${hasFig ? '"points": {"H": {"foot": ["A", "BC"]}}, "do": [{"line": "AH", "dash": true}, {"right": "AHB"}], ' : ''}"steps": []},
+    {"say": "(구하는 것부터 짚는 첫 말)", "marks": [{"say": "(그 말 속 어구)", "kind": "underline", "box": [ymin, xmin, ymax, xmax], "color": "red", "note": ""}], ${hasFig ? '"points": {"H": {"foot": ["A", "BC"]}}, "do": [{"line": "AH", "dash": true}, {"right": "AHB"}], ' : ''}"steps": []},
     {"say": "(다음 말)", "point": [{"say": "(그 말 속 어구)", "box": [ymin, xmin, ymax, xmax]}], ${hasFig ? '"do": [{"len": "BH", "label": "6"}], ' : ''}"steps": [1]}
   ]
 }
 
 위치: 페이지 전체를 0~1000으로 본 값입니다(위·왼쪽이 0). 상자는 [ymin, xmin, ymax, xmax] = [위, 왼쪽, 아래, 오른쪽], 점은 [y, x] 순서입니다.
-${hasFig ? WB_FIG_RULES : `graph_overlays 종류:
+${hasFig ? WB_FIG_RULES : `graph_overlays 종류("beat"에는 그것을 말하는 beat의 순번, 1부터):
   · dot·label: "at": [y, x]
   · line·dashed·arrow·measure·highlight_seg: "from": [y, x], "to": [y, x] (measure는 중간 길이 표시, label에 길이 적기)
   · tick(같은 길이 눈금): "from": [y, x], "to": [y, x], "count": 1 또는 2
@@ -890,17 +889,20 @@ ${hasFig ? WB_FIG_RULES : `graph_overlays 종류:
 4. ${modeRules}
 5. 그래프: 인쇄된 그래프가 있으면 그 위에 덧그리고 graph는 null. 인쇄 그래프가 없고 꼭 필요할 때만 graph를 다음 형식으로 만듭니다(변수 x만 쓰는 SymPy 수식): {"x_range":[최소,최대],"y_range":[최소,최대],"curves":[{"expr":"x**2-4*x+7","label":"식","color":"#2563eb"}],"points":[{"x":2,"y":3,"label":"(2,3)"}],"caption":"설명"}.
 6. 1타 강사 교재 필기·설명 원칙:
-   - callouts: 까다로운 조건이 있으면 첫 callout(파란색)에 문제 속 핵심 조건을 쉬운 한국어로 짧게 번역해 적어 주세요(예: "차가 2 이하 → 1·4 이웃 금지!").
+   - callouts: note 한 마디로 안 되는 까다로운 조건이 있으면 첫 callout(파란색)에 문제 속 핵심 조건을 쉬운 한국어로 짧게 번역해 적어 주세요(예: "차가 2 이하 → 1·4 이웃 금지!").
    - steps: 마지막 단계에 학생들이 자주 틀리는 실수나 서술형 감점 포인트가 있으면 짧은 빨간 메모 1줄(label: "⚠️", color: "red")을 덧붙여 주세요.
    - steps: 처음 나오는 기호나 식의 각 부분에는 선생님이 식 아래에 작게 적듯 뜻을 붙여 주세요(예: \\underbrace{\\Delta x}_{\\text{폭}}, 또는 text에 "Δx = 한 칸 폭"). 당연하지 않은 단계에만 text에 "왜"를 짧게 적고(예: "공통인수 묶기", "양변 ×2"), 뻔한 계산은 한 줄로 묶어 줄 수를 아낍니다.
    - final_answer나 마지막 step에는 답과 함께, 이 방법을 언제 쓰는지 한 줄을 붙이면 좋아요(예: "n등분해서 넓이를 구하라 → 끝점 합의 극한").
    - 학생이 나중에 교재만 다시 펼쳐도 복습이 되도록, 필기만 읽어도 풀이 흐름이 이어지게 씁니다.
    - beats: 필기하며 하는 말입니다. 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어로, 한 beat에 생각 하나(한두 문장)씩 ${hasFig ? '5~12개' : '3~8개'}. 각 beat의 "steps"에는 그 말을 하는 동안 여백에 적을 steps의 순번(1부터)을 넣고, 모든 steps를 순서대로 빠짐없이 한 번씩 나눠 넣습니다. 말이 먼저이고 식은 그 말의 결과로 적힙니다${hasFig ? '. 그림에서 생각할 때는 "변 AB", "각 B", "삼각형 ABH"처럼 이름을 말하면서 do로 같은 것을 그립니다' : ''}.
      글씨는 말에 맞춰 써집니다. 그 beat에서 쓰는 식은 쓰는 차례대로 소리 내어 읽어 주세요("이렇게 정리돼요"라고만 하면 손이 조용히 쓰게 됩니다). 부등호는 "0보다 작다"처럼 말로 합니다.
+     beats의 "marks"(0~3개): 그 말을 하는 동안 인쇄된 문제 위에 긋는 표시, 말하는 차례대로. "say"는 인쇄된 글자가 아니라 그 beat의 말에 그대로 들어 있는 어구입니다(말이 "니은은 틀렸어요"면 "틀렸어요"). 그 말이 나오는 순간 그어집니다. "box"는 표시할 인쇄 글자만 딱 맞게, 언제나 한 줄 안에서(문장 전체 말고 핵심 식·낱말. 글이 두 줄에 걸치면 뜻이 더 담긴 줄 쪽만). "note"는 그 조건이 뜻하는 값·식을 인쇄 바로 옆에 적는 2~14글자(예: "f(t)=0", "D>0", "①"), 적을 것이 없으면 "".
+     kind: underline(읽은 조건 밑줄) · circle(값·낱말 동그라미) · box(통째로 쓸 식 네모) · wavy("단, ~", "자연수"처럼 놓치기 쉬운 단서에 물결) · slash(조건이 끝나는 곳에 / 를 그어 끊기) · highlight · star · strike · check와 cross(보기 ㄱ·ㄴ·ㄷ이 맞다/틀리다, box는 그 글자) · pick(정답 선택지에 큰 체크, box는 인쇄된 ①~⑤ 번호).
+     문제 위 손풀이 순서(실제 사람의 손풀이 순서): 1) 첫 beat는 언제나 무엇을 구하는지부터 말하고(말투는 그때그때 다르게), 문제에서 구하는 것이 적힌 글자에 표시합니다. 2) 조건은 처음에 몰아서 표시하지 말고, 그 조건을 읽거나 쓰는 beat에서 하나씩 표시하고 뜻·값을 note로 바로 옆에 적습니다. 풀이에 쓰는 조건은 빠짐없이(문제 하나에 보통 3~8개). 3) 그다음 그림·계산. 앞에 표시한 조건을 대입할 때는 point로 그 인쇄 자리에 돌아가 짚고 씁니다. 4) 보기 ㄱ·ㄴ·ㄷ은 하나를 판단한 그 beat에서 바로 check나 cross. 5) 선택지가 인쇄돼 있으면 마지막 beat에서 맞는 번호에 pick, 선택지가 없으면 pick은 쓰지 않습니다. callouts로 빼 온 식과 같은 자리에는 표시하지 않고, marks로 표시한 곳은 그 beat의 point에 또 넣지 않습니다.
      beats의 "point"(0~3개): 그 말을 하는 동안 펜 끝으로 짚을 곳을 말하는 차례대로. "say"는 그 beat의 말에 그대로 들어 있는 어구, 자리는 {"box": [ymin, xmin, ymax, xmax]} 교재에 인쇄된 글·식·그림 · {"step": 2, "part": "x-2"} 앞에서 여백에 쓴 줄(part는 그 줄의 일부, 줄 전체면 뺌)${hasFig ? ' · {"part": "AB"} 그림의 변·점·삼각형' : ''} 중 하나.
      사람 선생님처럼 까닭을 먼저 보여 주고 씁니다: 새 줄을 쓰기 전에 그 근거가 되는 곳(문제의 조건, 앞에 쓴 줄, 그림의 한 부분)을 하나씩 짚으며 "여기 ~이고, 여기 ~이니까"라고 말한 다음, 그 결과를 적습니다. 두세 beat에 한 번쯤, 설명에 꼭 필요한 곳만 짚고, "여기"라고 말할 때는 반드시 point로 자리를 알려 주세요.
      말투 예: "여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!". 딱딱한 교과서투나 기계적 칭찬 금지. 인사("안녕하세요")나 "자, 오늘은 ~" 같은 도입 멘트 없이 첫 문장부터 바로 본론. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
-7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 beats의 say에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, problem_marks·graph_overlays·callouts와 beats의 do는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + about(profile);
+7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 beats의 say에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, graph_overlays·callouts와 beats의 marks·do는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + about(profile);
 }
 
 // 제미나이가 위치를 가장 정확히 잡는 형식은 상자 [ymin, xmin, ymax, xmax], 점 [y, x] (0~1000).
@@ -984,9 +986,11 @@ function drawWhatIsSaid(out, fig) {
 async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 점 번호표, ask 학생의 말 } (그림이 있는 쪽만)
   const out = { ...(raw || {}) };
   // beats: 말 한 토막마다 그 말에 맞춰 긋고 적을 것. 목소리는 say를 이어 붙인 것
+  const said = [], seat = [], beatNo = v => (Number(v) >= 1 ? Math.max(0, seat.findLastIndex(i => i < Number(v))) : undefined);   // AI가 센 순번(1부터) → 화면 순번(0부터, 빈 토막은 빠짐)
   out.beats = (Array.isArray(out.beats) ? out.beats : []).slice(0, 16).map((b, i) => {
     if (!b || typeof b !== 'object') return null;
     const say = String(b.say ?? b.text ?? '').trim().slice(0, 600);
+    for (const m of Array.isArray(b.marks) ? b.marks.slice(0, 4) : []) if (m && typeof m === 'object') said.push({ ...m, beat: i + 1 });
     const list = Array.isArray(b.do) ? b.do : b.do && typeof b.do === 'object' ? [b.do] : [];
     return {
       say: i ? say : stripOpener(say),
@@ -996,7 +1000,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
       fresh: Boolean(b.fresh) || undefined, wipe: Boolean(b.wipe) || undefined,
       steps: (Array.isArray(b.steps) ? b.steps : [b.steps]).map(Number).filter(n => Number.isInteger(n) && n > 0),
     };
-  }).filter(b => b && (b.say || b.do.length || b.steps.length));
+  }).filter((b, i) => b && (b.say || b.do.length || b.steps.length) && seat.push(i));
   out.fig_points = out.fig_points && typeof out.fig_points === 'object' && !Array.isArray(out.fig_points)
     ? Object.fromEntries(Object.entries(out.fig_points).slice(0, 26).filter(([, v]) => Number.isInteger(Number(v))).map(([k, v]) => [String(k).slice(0, 6), Number(v)])) : {};
   const dotted = Boolean(fig) || Object.keys(out.fig_points).length > 0;
@@ -1019,13 +1023,13 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
     out.has_enough_blank_space = false;
     out.blank_space_box = null;
   }
-  const okMarkKinds = new Set(['check', 'star', 'circle', 'underline', 'highlight', 'strike']);
+  const okMarkKinds = new Set(['check', 'cross', 'pick', 'star', 'circle', 'box', 'underline', 'wavy', 'slash', 'highlight', 'strike']);
   const okColors = new Set(['red', 'blue', 'green', 'yellow', 'ink']);
   const mergedMarks = [
     ...(Array.isArray(out.problem_marks) ? out.problem_marks : []),
     ...(Array.isArray(out.pen_marks) ? out.pen_marks : []),
-  ];
-  out.problem_marks = mergedMarks.slice(0, 5).map(pm => {
+  ].slice(0, 5).concat(said);
+  out.problem_marks = mergedMarks.slice(0, 18).map(pm => {
     if (!pm || typeof pm !== 'object') return null;
     const box = clampBox(pm.box, 16, 12);
     if (!box) return null;
@@ -1034,9 +1038,12 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
       color: okColors.has(pm.color) ? pm.color : 'red',
       box,
       note: String(pm.note || '').trim().slice(0, 28),
+      beat: beatNo(pm.beat), say: String(pm.say || '').trim().slice(0, 60) || undefined,
     };
   }).filter(Boolean);
   delete out.pen_marks;
+  // 표시한 자리를 같은 말에서 또 짚지 않는다
+  out.beats.forEach((b, i) => { if (b.point) b.point = b.point.filter(p => !out.problem_marks.some(m => m.beat === i && m.say && m.say === p.say)); });
 
   const okGraphKinds = new Set(['dot', 'line', 'dashed', 'arrow', 'measure', 'right_angle', 'angle', 'tick', 'circle', 'polyline', 'polygon', 'highlight_seg', 'label']);
   const okSnaps = new Set(['vertex', 'curve', 'none']);
@@ -1080,6 +1087,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
           label: String(ov.label || '').trim().slice(0, 28),
           snap: okSnaps.has(ov.snap) ? ov.snap : (kind === 'dot' ? 'curve' : 'none'),
           fill_tint: Boolean(ov.fill_tint),
+          beat: beatNo(ov.beat),
         };
       }).filter(Boolean)
     : [];
@@ -1102,6 +1110,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
         return {
           from_box: fromBox,
           circle_source: co.circle_source !== false,
+          beat: beatNo(co.beat),
           prefer_box: pBox,
           color: ['red', 'blue', 'green', 'ink'].includes(co.color) ? co.color : 'blue',
           lines,
@@ -1130,8 +1139,16 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
       color: ['ink', 'blue', 'red', 'green'].includes(st?.color) ? st.color : 'ink',
       underline: Boolean(st?.underline),
       highlight: Boolean(st?.highlight),
+      circle: Boolean(st?.circle) || undefined,
     }));
   }
+  // 여백 풀이에 있는 식을 메모로 또 빼 오면 같은 글씨가 두 번 나온다: 메모는 빼고 동그라미만 남긴다
+  const bare = s => s.replace(/\\(?:left|right|[,;! ])|[\s{}]/g, ''), wrote = new Set(out.steps.map(st => bare(st.math_latex)).filter(Boolean));
+  out.callouts = out.callouts.filter(co => {
+    co.lines = co.lines.filter(ln => !wrote.has(bare(ln.math_latex)));
+    if (!co.lines.length && co.circle_source) out.problem_marks.push({ kind: 'circle', color: co.color, box: co.from_box, note: '', beat: co.beat });
+    return co.lines.length;
+  });
   if (out.graph && Array.isArray(out.graph.curves) && out.graph.curves.length) {
     try {
       const gRes = await pyCall({ op: 'graph', spec: out.graph }, 8000);
@@ -1395,6 +1412,16 @@ if (process.argv.includes('--selftest')) {
     steps: [{ text: 's' }], solution: '풀이',
   }, 'tiki');
   const [d, l2, pl] = wb.graph_overlays;
+  // 손풀이 순서: beats 안의 표시는 그 말의 순번을 달고 나온다 (빈 토막이 빠지면 순번도 당겨진다)
+  const hand = await sanitizeWorkbookResult({
+    beats: [{ say: '구하는 건 넓이', marks: [{ say: '넓이', kind: 'underline', box: [100, 100, 120, 200] }] }, { say: '' },
+      { say: '정답은 3번', marks: [{ say: '3번', kind: 'pick', box: [500, 300, 520, 320] }, { kind: 'cross', box: ['x'] }], point: [{ say: '3번', box: [500, 300, 520, 320] }, { say: '정답', box: [1, 1, 30, 30] }], steps: [1] }],
+    callouts: [{ beat: 3, from_box: [1, 2, 30, 60], lines: [{ text: 'a' }] }], steps: [{ text: 's', circle: true }],
+  }, 'explain');
+  const dup = await sanitizeWorkbookResult({ steps: [{ math_latex: 'x = \\frac{1+3}{2}' }], callouts: [{ from_box: [1, 2, 30, 60], lines: [{ math_latex: 'x=\\frac{1+3}{2}', text: '축' }] }] }, 'explain');
+  const handOk = hand.problem_marks.map(m => m.kind + m.beat + m.say).join() === 'underline0넓이,pick13번' && hand.callouts[0].beat === 1 && wb.callouts[0].beat === undefined && wb.problem_marks[0].beat === undefined
+    && dup.callouts.length === 0 && dup.problem_marks[0].kind === 'circle' && hand.steps[0].circle === true && hand.beats[1].point.length === 1 && buildWorkbookSystem('explain', '', 'standard').includes('"marks"');
+  if (!handOk) console.log('hand-solving fail', JSON.stringify(hand));
   const boxOk = JSON.stringify(wb.target_box) === '{"x":50,"y":100,"w":400,"h":200}'
     && wb.problem_marks.length === 1 && wb.problem_marks[0].box.x === 120 && wb.problem_marks[0].box.h === 30
     && wb.graph_overlays.length === 9
@@ -1529,7 +1556,7 @@ if (process.argv.includes('--selftest')) {
   const capOk = bB[1].t === '$x^2 + 1 = 0$을' && bS.join(' ') === bT && bS.every(t => t.length <= 26) && bS[0].endsWith('볼게요.') && Bb.lines([], [], 1, 10).length === 0 && Bb.lines([{ t: 'a' }], [99], 1, 10).length === 1
     && Bb.zoomFor(1280, 900, 744) === 1.35 && Bb.zoomFor(900, 900, 744) === 1 && Bb.zoomFor(1280, 900, 400) === 1.12;
   if (!capOk) console.log('caption fail', JSON.stringify(bS), Bb.zoomFor(1280, 900, 744));
-  const ok = capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1769,10 +1796,13 @@ http.createServer(async (req, res) => {
       try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {
         const m = /\{[\s\S]*\}/.exec(rawText);
         if (!m) throw new Error('교재 풀이 JSON 파싱 실패');
-        parsed = JSON.parse(fixTexEscapes(m[0]));
+        try { parsed = JSON.parse(fixTexEscapes(m[0]).replace(/,(\s*[}\]])/g, '$1')); }   // 끝에 남은 쉼표는 지우고 읽는다
+        catch (e) { const p = +/position (\d+)/.exec(e.message)?.[1] || 0; console.warn('교재 답 모양이 깨짐:', JSON.stringify(m[0].slice(Math.max(0, p - 60), p + 40))); throw new Error('AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.'); }
       }
       const out = await sanitizeWorkbookResult(parsed, mode, fig_b64 ? { desc: fig_desc, ask: question } : null);
       out.meta = { model: r.model || jsonRes.modelVersion || model || MODEL };
+      // Flash Lite는 자리를 한 줄쯤 틀리게 짚는다: 맞다·틀리다·정답 표시가 다른 보기에 붙으면 거짓말이 되니 뺀다
+      if (/flash-lite/.test(out.meta.model)) out.problem_marks = out.problem_marks.filter(m => !['check', 'cross', 'pick'].includes(m.kind));
       if (tell) return res.end(JSON.stringify({ cmd: 'answer', data: out }) + '\n');
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify(out));

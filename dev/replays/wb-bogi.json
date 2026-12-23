@@ -1,0 +1,33 @@
+{
+  "solution": "문제: $g(x)=x^2-4x+3$에 대하여 옳은 것만을 <보기>에서 모두 고르기\n1) ㄱ. $g(0)=3$ → 참\n2) ㄴ. $x^2-4x+3=0$의 두 근의 합은 $4$ → 거짓\n3) ㄷ. 축이 $x=2$이고 아래로 볼록하므로 $x>2$에서 증가 → 참\n검산: 두 근은 1, 3이고 합은 4 ✓\n답: ㄱ, ㄷ (④)",
+  "title": "이차함수 보기 판단",
+  "target_box": [90, 515, 380, 950],
+  "graph_overlays": [],
+  "callouts": [],
+  "review_praise": "",
+  "review_mistake": "",
+  "steps": [
+    {"label": "ㄴ.", "math_latex": "(x-1)(x-3)=0", "text": "합은 1+3=4", "color": "ink"},
+    {"label": "ㄷ.", "math_latex": "g(x)=(x-2)^2-1", "text": "축이 x=2, 오른쪽은 올라가요", "color": "ink"}
+  ],
+  "graph": null,
+  "final_answer": "∴ ㄱ, ㄷ",
+  "next_prompt": "",
+  "quick_replies": [],
+  "tiki_done": true,
+  "beats": [
+    {"say": "옳은 걸 고르래요. 식은 이거 하나, 이걸로 셋 다 판단할 거예요.", "marks": [
+      {"say": "옳은 걸", "kind": "underline", "box": [126, 525, 143, 614], "color": "red", "note": ""},
+      {"say": "식은 이거", "kind": "box", "box": [97, 643, 117, 822], "color": "blue", "note": ""}], "steps": []},
+    {"say": "ㄱ부터요. $x$에 0을 넣으면 상수항만 남아서 3, 맞죠.", "marks": [
+      {"say": "0을 넣으면", "kind": "underline", "box": [224, 576, 240, 654], "color": "blue", "note": ""},
+      {"say": "맞죠", "kind": "check", "box": [224, 543, 240, 569], "color": "green", "note": ""}], "steps": []},
+    {"say": "ㄴ은 두 근의 합이네요. 인수분해하면 $(x-1)(x-3)$, 그래서 합은 $1+3$, 4예요. 3이 아니니까 틀렸어요.", "marks": [
+      {"say": "두 근의 합", "kind": "underline", "box": [250, 750, 266, 887], "color": "blue", "note": "합 4"},
+      {"say": "틀렸어요", "kind": "cross", "box": [250, 543, 266, 569], "color": "red", "note": ""}], "steps": [1]},
+    {"say": "ㄷ은 $x$가 2보다 클 때를 묻죠. 식을 $(x-2)^2-1$로 바꾸면 축이 바로 2예요. 축 오른쪽은 계속 올라가니까 맞아요.", "marks": [
+      {"say": "2보다 클 때", "kind": "circle", "box": [302, 576, 319, 625], "color": "blue", "note": "축 오른쪽"},
+      {"say": "맞아요", "kind": "check", "box": [302, 543, 319, 569], "color": "green", "note": ""}], "steps": [2]},
+    {"say": "기역하고 디귿, 그래서 답은 4번입니다.", "marks": [{"say": "4번", "kind": "pick", "box": [384, 525, 400, 545], "color": "red", "note": ""}], "steps": []}
+  ]
+}
