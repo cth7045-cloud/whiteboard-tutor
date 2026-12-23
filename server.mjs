@@ -478,6 +478,14 @@ const BUSY = [429, 500, 503];
 let FALLBACKS = (process.env.GEMINI_FALLBACK || 'gemini-helium,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
 // thinkingLevel을 받는 모델. 나머지(lite 등)는 지원 값이 달라 400이 날 수 있어 빼고 보낸다
 const LEVELS = new Set([MODEL, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash']);
+// 생각하는 모델(위 목록)에만 붙인다. 이런 모델은 첫 글자를 내기 전에 풀이뿐 아니라 할 말과 판서까지 속으로 한 번 다 써 보느라 첫 말이 늦었다.
+// 풀이와 검산은 그대로 시키고, 말과 판서는 바로 쓰게 한다.
+const THINK_NOTE = `
+
+HIDDEN THINKING:
+- Before your first line, solve the problem completely in hidden thinking and check the answer in a second way. Always do this, even when the problem looks easy: once you start writing you cannot take a line back. (A plain concept question, or a short follow-up about something already solved, does not need it.)
+- Keep hidden thinking to that. Do not draft your output there: no spoken sentences, no board lines, no JSON, no comparing of wordings or layouts. Compose those directly as you write them out.`;
+const systemFor = (model, system) => ({ parts: [{ text: LEVELS.has(model) ? system + THINK_NOTE : system }] });
 // 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
 const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest'];
 const resting = new Map();     // 한도에 걸린 모델 → 다시 써 볼 시각
@@ -695,7 +703,7 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
       method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
+        systemInstruction: systemFor(model, system),
         contents,
         generationConfig: {
           responseMimeType: 'application/json',
@@ -1151,7 +1159,7 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
         method: 'POST', signal,
         headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] }, contents,
+          systemInstruction: systemFor(model, system), contents,
           ...(LEVELS.has(model) && { generationConfig: { thinkingConfig: { thinkingLevel: thinking } } }),
         }),
       });
@@ -1323,7 +1331,8 @@ if (process.argv.includes('--selftest')) {
   const r = await callGemini({ system: PLANNER, contents: [], thinking: 'high' });
   const last = seen.at(-1) ?? [];
   const retryOk = seen.length === 3 + 2 * FALLBACKS.length && last[0].includes(FALLBACKS.at(-1)) && r.status === 503 && (await r.text()).includes('busy')
-    && seen[0][1].includes('"thinkingLevel":"high"') && seen[3][1].includes('"thinkingLevel":"high"') && !last[1].includes('thinkingLevel');
+    && seen[0][1].includes('"thinkingLevel":"high"') && seen[3][1].includes('"thinkingLevel":"high"') && !last[1].includes('thinkingLevel')
+    && seen[0][1].includes('HIDDEN THINKING') && seen[3][1].includes('HIDDEN THINKING') && !last[1].includes('HIDDEN THINKING');   // 생각 줄이기 지시는 생각하는 모델에만
   // Hydrogen 한도(429) → 기다리지 않고 바로 다음 모델(Helium)로, 다음 요청은 처음부터 그 모델로
   const used = [];
   globalThis.fetch = async url => {
