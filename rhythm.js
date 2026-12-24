@@ -196,11 +196,11 @@
       return { ...p, f: last };
     });
   }
-  // 말이 끝난 뒤의 쉼(수업 시간). 한국어 문장 사이 쉼은 0.5~0.6초쯤. 되묻는 말, 중요한 것을 쓴 뒤에는 조금 더 둔다
+  // 말이 끝난 뒤의 쉼(수업 시간). 한국어 문장 사이 쉼은 0.5~0.6초쯤. 묻는 말 뒤에는 학생이 생각할 1~2초, 중요한 것을 쓴 뒤에도 조금 더 둔다
   function breathMs(text, wrote = []) {
     const t = String(text ?? '').trim();
     if (wrote.some(c => c.cmd === 'write' && c.tone === 'summary' || /\\boxed/.test(c.tex ?? ''))) return 900;
-    return (/[?？]$/.test(t) ? 780 : 460) + (wrote.some(c => /^(latex|graph|table|figure)$/.test(c.cmd)) ? 160 : 0);
+    return (/[?？]$/.test(t) ? 1300 : 460) + (wrote.some(c => /^(latex|graph|table|figure)$/.test(c.cmd)) ? 160 : 0);
   }
   // 아직 안 쓴 명령에 걸릴 시간 어림 (말 하나에 판서가 여럿일 때 나눠 쓰려고)
   function rough(c) {
@@ -225,7 +225,7 @@
   function leaves(el) {   // 눈에 보이는 글자를 쓴 차례대로 [{ c, n: 글자 마디, i: 몇 번째 }]
     const out = [], w = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n; (n = w.nextNode());) {
-      if (n.parentElement?.closest('.katex-mathml, style, title, desc')) continue;
+      if (n.parentElement?.closest('.katex-mathml, style, title, desc, .tm')) continue;
       for (let i = 0; i < n.data.length; i++) if (!SKIP.test(n.data[i])) out.push({ c: CH[n.data[i]] ?? n.data[i], n, i });
     }
     return out;
@@ -262,6 +262,12 @@
     // 띄어쓰기·괄호가 조금 다르게 적혔을 때: 가장 길게 겹치는 곳
     let best = null; for (const f of forms) for (let i = 0; i < f.length; i++) for (let n = f.length - i; n >= Math.max(2, Math.ceil(f.length * .6)) && n > (best?.n ?? 0); n--) { const j = V.indexOf(f.slice(i, i + n)); if (j >= 0) { best = { j, n }; break; } }
     return best ? L.slice(best.j, best.j + best.n) : null;
+  }
+  // 글자들이 놓인 자리를 줄마다 하나씩, 위에서 아래로. 분수·첨자는 위아래로 나뉘어도 한 덩어리
+  function rowsOf(L) {
+    const rows = [];
+    for (const l of L) { const r = boxOf(l); if (!r.width) continue; const y = r.top + r.height / 2, w = rows.find(o => (y > o.top + 1 && y < o.bottom - 1) || (Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top) > r.height * .5)); if (w) { w.left = Math.min(w.left, r.left); w.right = Math.max(w.right, r.right); w.top = Math.min(w.top, r.top); w.bottom = Math.max(w.bottom, r.bottom); } else rows.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); }
+    return rows.sort((a, b) => a.top - b.top);
   }
   // 글자들이 놓인 자리. 두 줄에 걸치면 글자가 더 많은 줄만
   function lineBox(L) {
@@ -329,7 +335,8 @@
         const under = kind === 'line', dy = under ? (t.h || 26) * .5 + 3 : 0, D = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + (kind === 'area' ? 'Z' : '');
         const way = kind === 'area' ? [...pts, pts[0]] : pts, len = way.reduce((a, p, i) => a + (i ? Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0), 0);
         await hop(bd, way[0][0], way[0][1] + dy, s, my, true); if (!alive(my)) return;
-        const ms = clamp(180 + len * (kind === 'area' ? 1.3 : 2.2), 260, kind === 'area' ? 1300 : 950), g = hold(bd); aim();
+        // 선·구역을 따라갈 때는 그 말이 이어지는 동안 천천히 (강사들의 짚기는 한 번에 1~2초, 그래프를 읽을 때는 더 길다). 글자 밑을 짚을 때는 짧게
+        const ms = Math.max(clamp(180 + len * (kind === 'area' ? 1.3 : 2.2), 260, kind === 'area' ? 1300 : 950), under ? 0 : Math.min((t.room ?? 0) * .75, 600 + len * 9, 3200)), g = hold(bd); aim();
         const w = paintWash(bd, D, under ? (t.h || 26) * 1.06 : 13, kind);
         w.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms / spd, easing: 'linear' });
         let acc = 0; const keys = way.map((p, i) => { acc += i ? Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0; return { offset: len ? clamp(acc / len, 0, 1) : i / (way.length - 1 || 1), transform: T(p[0], p[1] + dy, s) }; });
@@ -442,9 +449,14 @@
         const c = { cmd: 'point', id: o.id };
         if (!o.auto && !(await BoardPages.ready(c))) return;
         const el = o.el ?? BoardPages.item(o.id); if (!el || !isMine(my)) return;
+        if (!o.auto) root.ProbKit?.show(el);
         const { bd, k } = BoardPages.stage(el), t = target(el, o, { bd, k }); if (!t) return;
-        if (!o.auto) lookAt(t);
-        await Hand.touch(t, my); Hand.rest(2600);
+        if (!o.auto) lookAt(t, el);
+        // room: 다음 짚기나 문장 끝까지 남은 시간. with: 두 곳을 견줄 때 그동안 둘 사이를 오간다
+        const next = this.pts.find(p => p.f > o.f), room = () => ((next?.f ?? 1) - T.pos()) * T.ms1, w = o.with && typeof o.with === 'object' ? o.with : null, el2 = w && (w.id == null || w.id === o.id ? el : BoardPages.item(w.id)), t2 = el2 && target(el2, w, BoardPages.stage(el2));
+        t.room = t2 ? 0 : room(); await Hand.touch(t, my);
+        for (let i = 0; t2 && i < 4 && isMine(my) && (!i || room() > 700); i++) { await wait(180, my); if (isMine(my)) await Hand.touch(i % 2 ? t : t2, my); }
+        Hand.rest(/[?？]\s*$/.test(T.text) ? 9000 : 2600);         // 물어본 뒤에는 그 자리에 손을 둔 채 기다린다
       });
     }
     // 분필은 하나: 쓰는 동안 짚지 않고, 짚는 동안 쓰지 않는다
@@ -474,7 +486,7 @@
     async draw(c, later = [], put = null) {
       await this.started; if (!isMine(this.my)) return;
       const T = this.talk;
-      if (c.cmd === 'point') { if (T && !T.done) this.aim(c, 0); else await this.lock(async () => { if (!(await BoardPages.ready(c))) return; const el = BoardPages.item(c.id), st = el && BoardPages.stage(el), t = el && target(el, c, st); if (t) { lookAt(t); await Hand.touch(t, this.my); await wait(500, this.my); Hand.rest(); } }); return; }
+      if (c.cmd === 'point') { if (T && !T.done) this.aim(c, 0); else await this.lock(async () => { if (!(await BoardPages.ready(c))) return; const el = BoardPages.item(c.id), st = el && BoardPages.stage(el), t = el && target(el, c, st); if (t) { lookAt(t, el); await Hand.touch(t, this.my); await wait(500, this.my); Hand.rest(); } }); return; }
       if (c.cmd === 'roadmap' || c.cmd === 'result') return draw(c);
       if (c.cmd === 'clear') { Hand.drop(); return draw(c); }
       if (/^(graph|graph_add|figure|table)$/.test(c.cmd)) this.drawing = true;       // 표·그림을 새로 그리는 동안에는 손이 딴 데로 가지 않는다
@@ -515,11 +527,12 @@
     await g.animate([{ transform: Hand.T(ax, ay, 1) }, { transform: Hand.T(bx, ay, 1) }], { duration: ms, easing: 'ease-out' }).finished.catch(() => {});
   }
   // 짚는 곳이 화면 밖이면 보이게 굴린다
-  function lookAt(t) {
+  function lookAt(t, el) {
+    if (el?.classList.contains('stick')) return;       // 위에 붙어 있는 문제는 늘 보인다
     const sc = t.bd.id === 'board' ? t.bd : t.bd.closest?.('#pastBoard, .wb-viewport'); if (!sc) return;
-    const k = t.k || 1, b = t.bd.getBoundingClientRect(), v = sc.getBoundingClientRect(), y = b.top + (t.pts[0][1] - (t.bd.scrollTop || 0)) * k;
+    const k = t.k || 1, b = t.bd.getBoundingClientRect(), v = sc.getBoundingClientRect(), y = b.top + (t.pts[0][1] - (t.bd.scrollTop || 0)) * k, pad = (parseFloat(getComputedStyle(sc).scrollPaddingTop) || 0) * k;
     const z = sc.closest('#boardFit') ? root.BigBoard?.scale() ?? 1 : 1;      // 확대된 칠판은 굴리는 거리도 칠판 좌표로
-    if (y < v.top + 50) sc.scrollBy?.({ top: (y - v.top - 120) / z, behavior: 'smooth' }); else if (y > v.bottom - 70) sc.scrollBy?.({ top: (y - v.bottom + 140) / z, behavior: 'smooth' });
+    if (y < v.top + pad + 50) sc.scrollBy?.({ top: (y - v.top - pad - 120) / z, behavior: 'smooth' }); else if (y > v.bottom - 70) sc.scrollBy?.({ top: (y - v.bottom + 140) / z, behavior: 'smooth' });
   }
 
   // ── 11. 기기 목소리의 평소 빠르기: 문장을 끝까지 읽을 때마다 재서 기억한다 (목소리마다 다르다)
@@ -532,7 +545,7 @@
     try { root.localStorage.voiceTempo = JSON.stringify(tempo); } catch {}
   }
 
-  return { ...pure, speed: () => spd, setSpeed, onSpeed: f => subs.add(f), wait, until, lessonNow, makeTalk, talkFor: t => makeTalk(t, { speech, per: perOf(prefs.voice) }), perOf, learn, leaves, findPart, cueMarks, target, lookAt, penPlan, follow, fit, paceFor, sweep, Hand, Band, inFigure, under, toStage, get now() { return now; }, 
+  return { ...pure, speed: () => spd, setSpeed, onSpeed: f => subs.add(f), wait, until, lessonNow, makeTalk, talkFor: t => makeTalk(t, { speech, per: perOf(prefs.voice) }), perOf, learn, leaves, findPart, rowsOf, seen, cueMarks, target, lookAt, penPlan, follow, fit, paceFor, sweep, Hand, Band, inFigure, under, toStage, get now() { return now; }, 
     // 멈춤: 기다리던 것을 모두 깨우고 분필을 치운다
     idle() { now = null; for (const w of [...waits]) if (w.my !== undefined && w.my !== gen) w.done(); Hand.drop(); }  };
 });

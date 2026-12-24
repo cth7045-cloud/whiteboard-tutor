@@ -141,7 +141,7 @@
   }
   const countCmds = msgs => eachCmd(() => {}, msgs);
   const pageAtCmd = n => { const k = pagesOf(lesson).findIndex(p => p.upto != null && n < p.upto); return k < 0 ? NOW : k; };
-  const DEFINES = new Set(['write', 'latex', 'figure', 'svg', 'graph', 'table']);
+  const DEFINES = new Set(['problem', 'write', 'latex', 'figure', 'svg', 'graph', 'table']);
   // 그 쪽의 카드 id → 처음 그릴 때 받은 명령 + adds: 나중에(다른 쪽에 가서도) 덧그린 명령
   function cmdMap(k = at) {
     const ps = pagesOf(lesson), m = new Map(), p = k === NOW ? null : ps[k], again = new Set();
@@ -161,7 +161,7 @@
 
   // ── 새 쪽으로 넘기기 (clear)
   function titleOf(main, side, map) {
-    const el = main.querySelector('h2, h3') || [...main.querySelectorAll('.item'), ...side.querySelectorAll('.item')].find(n => n.textContent.trim());
+    const all = [...main.querySelectorAll('.item'), ...side.querySelectorAll('.item')], el = main.querySelector('h2, h3') || all.find(n => !n.classList.contains('prob') && n.textContent.trim()) || all.find(n => n.textContent.trim());   // 따라온 문제보다 그 쪽에서 쓴 것
     const pretty = s => fallbackPrettyMath(String(s).replace(/\$/g, '').replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '$1/$2')).replace(/\\(displaystyle|left|right|quad|[,;! ])/g, ' ').replace(/\\text\{([^}]*)\}/g, '$1')
       .replace(/\\([a-zA-Z]+)/g, '$1').replace(/[{}\\]/g, '').replace(/\s+/g, ' ').trim();
     let t = el ? pretty(TutorMathText(el).split('\n').find(x => x.trim()) ?? '') : '';
@@ -208,9 +208,9 @@
     $('#boardFit').append(g);
     return g;
   }
-  function wipe() {
+  function wipe(stay = null) {       // stay: 아직 풀고 있는 문제는 새 쪽에도 붙어 있다 (probkit.js carry)
     const map = $('#roadmap'), side = $('#side');
-    $('#main').replaceChildren(); side.replaceChildren(); $('#ann').replaceChildren();
+    $('#main').replaceChildren(...(stay ? [stay] : [])); side.replaceChildren(); $('#ann').replaceChildren();
     setPin(side, null); side.style.removeProperty('--side-top');
     // 아직 끝나지 않은 수업 지도는 새 쪽에도 이어서 보인다. 다 끝난 지도는 앞 쪽에만 남는다
     if (!map.querySelector('.rm-step.active')) { map.replaceChildren(); map.hidden = true; }
@@ -219,15 +219,16 @@
   async function turn() {
     if (!byHand) await go(NOW);
     const my = gen, b = $('#board'), eng = boardInkEngine;
-    const blank = !b.querySelector('.item') && (rp || !eng?.hasInk(liveKey()));
-    if (blank) { wipe(); return; }                                                    // 아무것도 안 쓴 쪽은 남기지 않는다
+    const blank = !b.querySelector('.item:not(.carried)') && (rp || !eng?.hasInk(liveKey())), stay = window.ProbKit?.carry() ?? null;
+    if (blank) { wipe(stay); window.ProbKit?.settle(stay); return; }                                                    // 아무것도 안 쓴 쪽은 남기지 않는다
     if (!rp) for (let i = 0; i < 40 && eng?.drawing; i++) await sleep(100);           // 학생이 한 획 긋는 중이면 떼고 나서 넘긴다
     if (my !== gen) return;
     if (!rp) keepLive();
     const g = ghost();
-    wipe();
+    wipe(stay);
     if (rp) replayNext();
     else if (eng) { eng.pages.delete(liveKey()); eng.setPage(liveKey()); }             // 새 쪽은 빈 펜 글씨로 시작 (여기서 저장도 된다)
+    window.ProbKit?.settle(stay);
     resizeBoardInk(); sync();
     if (g) {
       await limit(g.animate([{ transform: 'none' }, { transform: 'translateX(-104%)' }], { duration: 420, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' }).finished, 900);

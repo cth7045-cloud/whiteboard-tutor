@@ -9,7 +9,6 @@
   'use strict';
   const NS = 'http://www.w3.org/2000/svg', W = 400;
   const INK = { red: '#dc2626', blue: '#1f4fd1', green: '#15803d', orange: '#d9650b', purple: '#7c3aed', pink: '#db2777', gray: '#6b7280', yellow: '#facc15', black: 'currentColor', ink: 'currentColor' };
-  const TURN = ['red', 'blue', 'green', 'purple', 'orange'];   // 색을 안 정하면 단계마다 분필 색을 바꾼다
   const colorOf = (c, d) => INK[c] || (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : INK[d] || INK.red);
   const r1 = v => Math.round(v * 10) / 10, num = v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v);
   const hyp = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -616,7 +615,7 @@
     const old = [];
     svg.querySelectorAll('.fk-mark .fk-em').forEach(n => { if (!n.getAttribute('opacity')) old.push([n, /fk-ring/.test(n.getAttribute('class')) ? .22 : .42]); });
     F.fresh = [...new Set([...(F.fresh || []), ...define(F, c.points)])];
-    F.turn = c.color && INK[c.color] ? c.color : TURN[F.n % TURN.length];
+    F.turn = c.color && INK[c.color] ? c.color : F.turn || 'red';   // 색은 뜻이 있을 때만 바뀐다: AI가 정한 색을 다음 단계도 이어 쓴다
     const items = [], bad = [];
     const list = [].concat(c.do ?? c.marks ?? c.draw ?? []).flatMap(m => { const n = norm(F, m); if (!n.length && m) bad.push(m); return n; }).slice(0, 14);
     // 힘 화살표를 하나씩 얹을 때는 fresh가 와도 앞의 힘을 흐리지 않는다: 힘 그림은 모든 힘이 함께 보여야 한다

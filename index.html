@@ -17,7 +17,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>   <!-- 화학식 \ce{...}, 단위 \pu{...} (과학 과목 대비) -->
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root { --ink: #1f2a44; --paper: #fffcf4; --accent: #c96442;
@@ -423,6 +423,26 @@
   /* 최종 답 상자(\\boxed)도 자로 그은 네모 말고 손으로 두른 느낌으로 */
   .item .katex .fbox { border-width: 2px; border-color: #d97706; border-radius: 7px 14px 9px 12px / 12px 7px 14px 9px; }
   .item.tone-plain::after { display: none; }
+  /* 칠판에 띄운 문제(probkit.js): 종이에 인쇄된 글씨처럼. 줄 사이를 넓혀 선생님이 그 위에 쓸 자리를 둔다 */
+  .item.prob { font: 400 clamp(15px, 4.2cqi, 19px)/2 "Nanum Myeongjo", "Noto Serif KR", AppleMyungjo, Batang, serif; color: #1c1f26; background: #fff; padding: 6px 30px 8px 16px; border-radius: 4px; box-shadow: 0 1px 4px #0000001f; align-self: stretch; }
+  .item.prob .katex { font-size: 1.04em; }
+  .pb-photo { display: block; width: min(100%, var(--w, 100%), max(var(--w, 100%) * .74, var(--ar, 1) * 46vh)); height: auto; margin: 6px 0 8px; overflow: visible; }
+  .pb-ch { display: inline-block; margin-right: 1.6em; }
+  .pb-photo text { fill: transparent; white-space: pre; }
+  #board > * > .item.prob.stick, #board > .item.prob.stick { position: sticky; z-index: 2; }   /* 펜 글씨 판(3)보다 아래: 문제 위에도 바로 쓸 수 있게 */
+  .pb-fold { display: none; position: absolute; right: 3px; top: 3px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: #64748b; cursor: pointer; z-index: 3; }
+  .pb-fold::before { content: ""; display: block; width: 8px; height: 8px; margin: 5px auto 0; border: solid currentColor; border-width: 2px 0 0 2px; transform: rotate(45deg); }
+  .prob.folded .pb-fold::before { margin-top: -1px; transform: rotate(225deg); }
+  #board .prob.can-fold .pb-fold { display: grid; place-items: center; } .pb-fold:hover { background: #0000000d; }
+  #board .prob.folded { max-height: 2.9em; overflow: hidden; }
+  #board .prob.folded::after { content: ""; position: absolute; inset: auto 0 0; height: 1.1em; background: linear-gradient(#fff0, #fff); }
+  /* 글·식·문제 위에 덧쓴 표시와 메모 */
+  .tm { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .tm > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .tm path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .tm path.hl { opacity: .42; stroke-linecap: butt; mix-blend-mode: multiply; }
+  .tm-note { position: absolute; white-space: nowrap; font: 400 clamp(17px, 5cqi, 23px)/1 "Nanum Pen Script", cursive; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
+  .tm-note.small { font-size: clamp(15px, 4.1cqi, 18px); } .item .tm-note .katex { font-size: .82em; }
   /* 틀린 줄 긋기(strike): 지우지 않고 빨간 줄을 그어 흐리게 남긴다. 다시 그려도(창 크기 바뀜) 줄이 남게 CSS로 그린다 */
   .item.struck { opacity: .5; }
   .item.struck::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 3px; border-radius: 2px; background: #dc2626;
@@ -1454,6 +1474,7 @@
 <script src="/boardpages.js"></script>
 <script src="/rhythm.js"></script>
 <script src="/bigboard.js"></script>
+<script src="/probkit.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1490,6 +1511,7 @@ function setBoard(s) {
   applyRoadmapSnap(s);
   BoardPages.setPin(s?.sideTop ?? null); BoardPages.showSide(null);
   fillPhotos();
+  window.ProbKit?.repaint();
 }
 function applyRoadmapSnap(s) {
   const rm = $('#roadmap');
@@ -2162,8 +2184,8 @@ function show(l, forceWb = false) {
 // ── 채팅 말풍선
 const shown = parts => parts.some(p => p.inlineData || (p.text && p.text !== CONTINUE));
 // 문제 사진 속 그림의 점마다 번호를 붙인 도움 그림(글 + 그림 한 쌍)은 AI만 본다. 학생이 실제로 보낸 것만 남긴다
-const DOT_TAG = '【그림 점 번호 ';
-const realParts = parts => (parts || []).filter((p, i, a) => !(p.text?.startsWith(DOT_TAG) || (p.inlineData && a[i - 1]?.text?.startsWith(DOT_TAG))));
+const DOT_TAG = '【그림 점 번호 ', LINE_TAG = '【문제 줄 번호 ', isTag = t => t?.startsWith(DOT_TAG) || t?.startsWith(LINE_TAG);   // 화면이 덧붙여 AI에게만 보내는 도움 그림
+const realParts = parts => (parts || []).filter((p, i, a) => !(isTag(p.text) || (p.inlineData && isTag(a[i - 1]?.text))));
 // 골라서 한 질문의 글 모양: 【고른 부분 · 칠판】 고른 것 【질문】 질문
 const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
 const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
@@ -3478,6 +3500,7 @@ function healBoardTex() {
 // 식으로 그려진 것은 빼고, 카드에 글자로 보이는 것만
 function plainOf(el) { const c = el.cloneNode(true); c.querySelectorAll('.katex').forEach(k => k.remove()); return c.textContent; }
 
+const inkOf = c => window.FigKit?.INK[c] ?? c;   // 분필 색 이름(blue, orange …)은 그림 위 표시와 같은 색으로
 async function draw(c) {
   if (c.cmd === 'clear') return BoardPages.turn();   // 지우지 않고 새 쪽으로 넘긴다 (boardpages.js)
   const myGen = gen;
@@ -3494,6 +3517,16 @@ async function draw(c) {
   const el = document.createElement('div');
   el.className = 'item';
   el.id = 'b-' + c.id;
+  if (c.cmd === 'problem' && window.ProbKit) {
+    // 문제를 칠판에 띄운다: 글씨를 쓰는 게 아니라 종이를 붙이듯 한 번에 나타난다
+    const my = gen, sheets = (await Promise.all(ProbKit.sheetKeys(c, lesson.figs).map(k => photoFor(k)))).filter(Boolean);
+    if (my !== gen) return;
+    ProbKit.render(el, c, sheets);
+    if (ProbKit.replace(el)) return;        // 이미 붙어 있는 문제를 또 띄우려 했다
+    placeItem(el, { col: 'main' }); ProbKit.sync();
+    await el.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 420 * pace(), easing: 'ease-out' }).finished.catch(() => {});
+    return;
+  }
   if (c.cmd === 'write') {
     if (['cond', 'key', 'trap', 'summary'].includes(c.tone)) el.classList.add('tone-' + c.tone);
     if (c.tone === 'summary') noteKey(c.html);
@@ -3501,11 +3534,12 @@ async function draw(c) {
     const toneCap = { key: 2, summary: 1 }[c.tone];
     if (toneCap && document.querySelectorAll(`#board .item.tone-${c.tone}:not(.tone-plain)`).length >= toneCap) el.classList.add('tone-plain');
     writeHtml(el, c.html ?? c.text);   // $ 짝·괄호·< 기호까지 맞춰서 (mendkit.js)
+    if (c.color) el.style.color = inkOf(c.color);
   } else if (c.cmd === 'latex') {
     const shown = window.katex ? renderBoardTex(c.tex ?? c.latex ?? '', el) : '';
     if (!window.katex) el.textContent = MendKit.readable(c.tex ?? c.latex ?? '');
     if (shown) el.dataset.tex = shown;   // 화면이 좁으면 "=" 앞에서 줄을 바꿔 다시 쓰려고 원문을 둔다
-    if (c.color) el.style.color = c.color;
+    if (c.color) el.style.color = inkOf(c.color);
   } else if (c.cmd === 'svg') {
     // <img>로 넣으면 SVG 안의 스크립트가 실행되지 않는다. .svg-stage로 감싸 보조선(svg_add)을 같은 좌표계 위에 겹쳐 그린다
     const rawSvg = c.svg ?? '';
@@ -3589,7 +3623,9 @@ async function drawGraphAdd(c) {
 async function drawMark(c) {
   if (!window.FigKit) return;
   const pick = n => n?.querySelector('svg.fk-fig, svg.bk-graph');
-  const svg = pick(BoardPages.item(c.id)) || [...document.querySelectorAll('#board svg.fk-fig, #board svg.bk-graph')].at(-1);   // id를 잘못 적었으면 마지막 그림에
+  const on = BoardPages.item(c.id);
+  if (on && window.ProbKit && !pick(on)) { ProbKit.show(on); return ProbKit.mark(on, c, { talk, my: gen }); }   // 문제·글·식 위에 덧쓰기
+  const svg = pick(on) || [...document.querySelectorAll('#board svg.fk-fig, #board svg.bk-graph')].at(-1);   // id를 잘못 적었으면 마지막 그림에
   const r = svg && FigKit.mark(svg, c);
   if (!r) return;
   if (r.bad.length) console.warn('그리지 못한 표시', r.bad);
@@ -3622,7 +3658,7 @@ function cropFig(src, g, k = 1, q = 1) {   // k: src가 축소되기 전 원본�
 async function prepPhotos(l, i) {
   const m = l.history[i];
   if (!window.FigScan || !window.FigKit || m?.role !== 'user') return;
-  const said = textParts(m.parts);
+  const said = textParts(m.parts.filter(p => !isTag(p.text)));
   if (parseAsk(said) || /^내가 칠판에 펜으로 직접/.test(said)) return;   // 골라 묻기·내 풀이 봐 주기는 문제 그림이 아니다
   l.figs ??= {};
   if (Object.values(l.figs).some(f => f.i === i)) return;
@@ -3630,7 +3666,17 @@ async function prepPhotos(l, i) {
   for (const [p, j] of pics) {
     const cv = await photoCanvas(p);
     await sleep(0);   // 화면이 멈춘 듯 보이지 않게 한 번 쉰다
-    const figs = FigScan.scan(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), { max: 3 }).filter(g => g.dots.length >= 3);
+    const img = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), figs = FigScan.scan(img, { max: 3 }).filter(g => g.dots.length >= 3);
+    await sleep(0);
+    // 인쇄된 글줄마다 번호를 붙여 보내면, AI가 줄 번호와 낱말로 말한 자리를 화면이 정확히 찾는다 (probkit.js)
+    const lines = window.ProbKit ? FigScan.textLines(img, { skip: figs }) : [];
+    if (lines.length) {
+      const key = 't' + (Object.keys(l.figs).length + 1), pad = 36, big = document.createElement('canvas'); big.width = cv.width + pad; big.height = cv.height;
+      l.figs[key] = { i, j, lines: lines.map(o => [o.n, o.x0, o.y0, o.x1, o.y1, o.col]) };
+      const ctx = big.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, big.width, big.height); ctx.drawImage(cv, pad, 0); FigScan.tagLines(ctx, lines, pad);
+      add.push({ text: `${LINE_TAG}${key}】 바로 다음 그림은 학생이 올린 사진의 글줄마다 왼쪽에 분홍 번호를 붙인 것 (학생에게는 안 보인다). 줄 1~${lines.length}` },
+        { inlineData: { mimeType: 'image/jpeg', data: big.toDataURL('image/jpeg', .85).split(',')[1] } });
+    }
     for (const g of figs) {
       const key = 'p' + (Object.keys(l.figs).length + 1), off = cropFig(cv, g), k = Math.max(1, Math.min(2.2, 860 / Math.max(g.w, g.h)));
       l.figs[key] = { i, j, x: g.x, y: g.y, w: g.w, h: g.h, dots: g.dots.map(d => [d.n, +(d.x - g.x).toFixed(1), +(d.y - g.y).toFixed(1)]) };
@@ -3644,11 +3690,21 @@ async function prepPhotos(l, i) {
   m.parts.push(...add);
 }
 async function photoFor(key, l = lesson) {
-  const f = l.figs?.[key]; if (!f) return null;
+  const [name, span] = String(key).split(':'), f = l.figs?.[name]; if (!f || (f.lines && !span)) return null;
   const id = `${l.id}:${key}:${f.i}`;
   if (photoCache.has(id)) return photoCache.get(id);
   const p = (async () => {
     const part = l.history[f.i]?.parts?.[f.j]; if (!part?.inlineData) return null;
+    if (span) {   // 사진 속 글줄 a~b만 (key: "t1:3-9")
+      const [a, b] = span.split('-').map(Number), L = f.lines.filter(o => o[0] >= a && o[0] <= b); if (!L.length) return null;
+      const { bmp, k } = await photoBitmap(part), hs = L.map(o => o[4] - o[2]).sort((x, y) => x - y), h = hs[hs.length >> 1], X = Math.max(0, Math.min(...L.map(o => o[1])) - h * .4), Y = Math.max(0, Math.min(...L.map(o => o[2])) - h * .4);
+      const g = { x: X, y: Y, w: Math.min(bmp.width * k, Math.max(...L.map(o => o[3])) + h * .4) - X, h: Math.min(bmp.height * k, Math.max(...L.map(o => o[4])) + h * .4) - Y };
+      const q = Math.max(1, Math.min(1 / k, 1600 / g.w)), off = cropFig(bmp, g, k, q); bmp.close?.();
+      const { m } = FigScan.inkMask(off.getContext('2d').getImageData(0, 0, off.width, off.height));
+      const lines = L.map(([n, x0, y0, x1, y1]) => { const o = { n, x0: (x0 - X) * q, y0: (y0 - Y) * q, x1: (x1 - X) * q, y1: (y1 - Y) * q }; return { ...o, gaps: FigScan.gapsOf(m, off.width, o) }; });
+      FigScan.clear(off); const blob = await new Promise(r => off.toBlob(r, 'image/png'));
+      return { key, url: URL.createObjectURL(blob), w: off.width, h: off.height, lines };
+    }
     const { bmp, k } = await photoBitmap(part), off = cropFig(bmp, f, k, Math.max(1, Math.min(1 / k, 1100 / Math.max(f.w, f.h)))), s = FigKit.W / off.width; bmp.close?.();   // 원본 사진에서 잘라 또렷하게
     // 이미 인쇄된 선·글자 자리 (손글씨 이름표가 그 위에 안 앉게)
     const { m } = FigScan.inkMask(off.getContext('2d').getImageData(0, 0, off.width, off.height)), ink = new Set();
@@ -3705,7 +3761,7 @@ function refitBoard(delay = 120, waitIdle = false) {
   fitTimer = setTimeout(() => {
     // 판서 중에 스크롤바가 생겨 폭이 조금 바뀐 경우엔, 쓰고 있는 줄을 건드리지 않게 수업이 끝난 뒤 맞춘다
     if (waitIdle && busy) { refitBoard(800, true); return; }
-    document.querySelectorAll('#board .item').forEach(n => window.BoardKit?.fitBoard(n)); BoardPages.showSide(null); resizeBoardInk();
+    document.querySelectorAll('#board .item').forEach(n => window.BoardKit?.fitBoard(n)); BoardPages.showSide(null); window.ProbKit?.sync(); resizeBoardInk();
   }, delay);
 }
 addEventListener('resize', () => refitBoard(200));
@@ -3732,7 +3788,8 @@ async function circle(c) {
   const el = BoardPages.item(c.id);
   if (!el) return;
   if (el.closest('#side')) BoardPages.pinSide();            // 옆판이 화면을 따라 움직이면 동그라미만 제자리에 남으니 세워 둔다
-  const r = (c.match && rectOf(el, c.match)) || el.getBoundingClientRect();
+  const part = c.match && (rectOf(el, c.match) || (L => L && Rhythm.rowsOf(L)[0])(Rhythm.findPart(el, c.match)));   // 식 안의 한 부분도 찾는다
+  const r = part ? { left: part.left, top: part.top, width: part.right - part.left, height: part.bottom - part.top } : el.getBoundingClientRect();
   const { bd, ann, k: zoom } = BoardPages.stage(el), b = bd.getBoundingClientRect();   // #ann은 칠판과 같이 스크롤되므로 내린 만큼 더한다
   const cx = (r.left - b.left + r.width / 2) / zoom + bd.scrollLeft, cy = (r.top - b.top + r.height / 2) / zoom + bd.scrollTop, rx = r.width / zoom / 2 + 12, ry = r.height / zoom / 2 + 8;
   let d = '';
@@ -4443,6 +4500,7 @@ for (const id of ['#board', '#pastBoard']) $(id).addEventListener('pointerdown',
 // 화면에 그려진 수식을 KaTeX 원문($…$)으로 되돌려 글로 만든다 (모델이 기호를 잘못 읽지 않게)
 function mathTextOf(root) {
   const c = root.cloneNode(true);
+  c.querySelectorAll('.tm').forEach(n => n.remove());   // 덧쓴 표시·메모는 카드의 글이 아니다
   c.querySelectorAll('.katex-display').forEach(k => { const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (tex) k.replaceWith(`\n$${tex.trim()}$\n`); });
   c.querySelectorAll('.katex').forEach(k => { const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (tex) k.replaceWith(`$${tex.trim()}$`); });
   c.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
@@ -4509,6 +4567,7 @@ function boardItemText(el, map, rect, partial) {
     t = `${pic.replace(/[{}\n]/g, ' ')}${rg ? ' ' + rg : ''}`;
     if (c && c.cmd !== 'svg') t += ` ${JSON.stringify(g).slice(0, 800)}${adds.length ? ` 덧그린 것 ${JSON.stringify(adds.map(({ cmd, id, ...a }) => a)).slice(0, 500)}` : ''}`;
   } else if (partial) t = partial;
+  else if (el.classList.contains('prob')) t = el.dataset.text || mathTextOf(el);
   else if (c?.cmd === 'latex') t = `$${c.tex ?? c.latex}$`;
   else t = mathTextOf(el);
   return `[id: ${id}] ${t}`.slice(0, 1500);
@@ -5130,7 +5189,7 @@ document.addEventListener('keydown', e => {
 
 if (window.StudyInk && $('#boardInk')) {
   boardInkEngine = new window.StudyInk.StudyInkEngine($('#boardInk'), {
-    onInkChange: () => { BoardPages.inkMoved(); syncInkUi(); save(); },
+    onInkChange: () => { window.ProbKit?.inkMoved(); BoardPages.inkMoved(); syncInkUi(); save(); },
     onAutoToolChange: (t) => applyPenTool(t),
     onSwipe: BoardPages.step,
   });

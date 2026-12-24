@@ -1,0 +1,23 @@
+{"cmd":"speak","text":"여기서 구하는 건 $f(5)$의 값이에요. 이 두 조건에서 출발할게요."}
+{"cmd":"problem","id":"q1","html":"이차함수 $f(x)=x^2+ax+b$가 다음 조건을 만족시킬 때, $f(5)$의 값은?<br>(가) $f(1)=0$<br>(나) 모든 실수 $x$에 대하여 $f(2+x)=f(2-x)$이다.<br>① $6$　　② $7$　　③ $8$　　④ $9$　　⑤ $10$"}
+{"cmd":"mark","id":"q1","do":[{"under":"f(5)의 값","color":"red"}]}
+{"cmd":"roadmap","steps":["① 대칭축","② 식 세우기","③ 값 구하기"],"active":0}
+{"cmd":"speak","text":"승부처는 (나)예요. $f(2+x)=f(2-x)$, 2에서 똑같이 떨어지면 값이 같다는 말이죠? 그러면 대칭축이 $x=2$예요."}
+{"cmd":"mark","id":"q1","color":"blue","do":[{"under":"f(2+x)=f(2-x)"},{"note":"대칭축 $x=2$","by":"f(2-x)","say":"대칭축"}]}
+{"cmd":"speak","text":"그리고 $f(1)=0$이니까 1이 한 근이에요. 그럼 반대쪽 근은 3이겠죠."}
+{"cmd":"mark","id":"q1","color":"blue","do":[{"circle":"f(1)=0"},{"note":"근 1, 3","by":"f(1)=0","say":"반대쪽 근"}]}
+{"cmd":"speak","text":"두 근이 1과 3이니까, $f(x)$는 $(x-1)(x-3)$이에요."}
+{"cmd":"latex","id":"e1","col":"main","tex":"f(x)=(x-1)(x-3)","color":"blue"}
+{"cmd":"speak","text":"그래프로 보면 이 모양이에요. 1에서 2까지 내려갔다가 2에서 3까지 똑같이 올라오죠."}
+{"cmd":"graph","id":"g1","col":"side","x":[-1,5.5],"y":[-2,9],"fns":[{"f":"(x-1)(x-3)","label":"y=f(x)"}],"points":[{"x":1,"y":0,"label":"1"},{"x":3,"y":0,"label":"3"}],"lines":[{"x":2,"label":"x=2"}]}
+{"cmd":"speak","text":"여기 왼쪽과 여기 오른쪽을 번갈아 보면, 축에서 떨어진 거리가 같으면 높이도 같다는 게 보여요. 그렇죠?","point":[{"say":"여기 왼쪽","id":"g1","part":{"f":"(x-1)(x-3)","from":0,"to":2},"with":{"id":"g1","part":{"f":"(x-1)(x-3)","from":4,"to":2}}}]}
+{"cmd":"roadmap","active":2}
+{"cmd":"speak","text":"이제 5를 넣으면 4 곱하기 2, 8이에요."}
+{"cmd":"latex","id":"e2","col":"main","tex":"f(5)=4\\times 2=\\boxed{8}"}
+{"cmd":"mark","id":"e1","do":[{"circle":"x-1"},{"circle":"x-3"}]}
+{"cmd":"speak","text":"그래서 정답은 ③번이에요."}
+{"cmd":"mark","id":"q1","do":[{"pick":"③"}]}
+{"cmd":"clear"}
+{"cmd":"speak","text":"쪽을 넘겨도 문제는 위에 그대로 있어요. 여기 $f(1)=0$도 다시 볼 수 있죠.","point":[{"say":"여기","id":"q1","part":"f(1)=0"}]}
+{"cmd":"write","id":"t9","html":"확인: $f(1)=0$ ✓"}
+{"cmd":"await"}

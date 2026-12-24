@@ -430,6 +430,48 @@
     return figs.slice(0, opt.max || 4).sort((a, b) => a.y - b.y || a.x - b.x);
   }
 
+  // ── 글줄 찾기: 사진 속 인쇄된 글을 한 줄씩. 두 단짜리 시험지는 왼쪽 단을 다 센 뒤 오른쪽 단
+  // skip: scan이 찾은 그림들(그 안의 글자는 글줄이 아니다). 돌려주는 값: [{ n, x0, y0, x1, y1, col }]
+  // ponytail: 기울기를 바로잡지 않는다. 한 줄이 옆줄 높이까지 기운 사진(약 2도 넘게)에서는 줄이 섞일 수 있다
+  function textLines(img, { skip = [], max = 70 } = {}) {
+    const { width: w, height: h } = img, { m } = inkMask(img), all = components(m, w, h).comps.filter(c => c.n > 5 && c.h < h / 8);
+    const hs = all.filter(c => c.h > 6 && c.w < c.h * 4).map(c => c.h).sort((a, b) => a - b); if (hs.length < 4) return [];
+    const S = hs[Math.floor(hs.length * .72)], inFig = c => skip.some(g => { const [a, b, x, y] = g.core ?? [g.x, g.y, g.x + g.w, g.y + g.h], X = (c.x0 + c.x1) / 2, Y = (c.y0 + c.y1) / 2; return X > a - 2 && X < x + 2 && Y > b - 2 && Y < y + 2; });
+    // 긴 가로·세로줄(표 테두리, 밑줄, 단 사이 선)은 글자가 아니다. 짧은 가로줄은 분수일 수 있어 둔다
+    const cs = all.filter(c => c.h < S * 4.5 && c.w < S * 14 && !inFig(c)).sort((a, b) => a.y0 - b.y0), up = cs.map((_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length && cs[j].y0 < cs[i].y1 + S * .4; j++) {
+      const a = cs[i], b = cs[j], oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0), ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), bar = [a, b].some(c => c.w > c.h * 5 && c.w > S * .7);
+      if ((oy >= Math.min(a.h, b.h) * .45 && ox > -S * 1.5) || (ox > 0 && oy > -S * (bar ? .4 : .22))) up[find(j)] = find(i);
+    }
+    const box = L => { const o = { x0: w, y0: h, x1: 0, y1: 0, n: 0 }; for (const c of L) { o.x0 = Math.min(o.x0, c.x0); o.y0 = Math.min(o.y0, c.y0); o.x1 = Math.max(o.x1, c.x1); o.y1 = Math.max(o.y1, c.y1); o.n += c.n; } return o; };
+    const by = new Map(); cs.forEach((c, i) => { const r = find(i); by.has(r) ? by.get(r).push(c) : by.set(r, [c]); });
+    let G = [...by.values()].map(box).filter(g => g.x1 - g.x0 > S * .3 || g.y1 - g.y0 > S * .3);
+    // 두 단: 가운데쯤에 거의 아무 글도 지나지 않는 세로 띠가 있고, 양쪽에 긴 글이 여럿이면
+    let gut = null; for (let x = w * .3; x < w * .7; x += 3) {
+      const over = G.filter(g => g.x0 < x - S * .2 && g.x1 > x + S * .2).length, L = G.filter(g => g.x1 <= x && g.x1 - g.x0 > S * 6), Rr = G.filter(g => g.x0 >= x && g.x1 - g.x0 > S * 6);
+      if (over > Math.max(1, G.length * .05) || L.length < 3 || Rr.length < 3) continue;
+      const room = Math.min(...G.filter(g => g.x0 >= x).map(g => g.x0)) - Math.max(...G.filter(g => g.x1 <= x).map(g => g.x1)); if (!gut || room > gut.room) gut = { x, room };
+    }
+    if (gut && gut.room < S * 1.2) gut = null;
+    for (const g of G) g.col = gut && g.x0 >= gut.x ? 1 : 0;
+    // 같은 단에서 높이가 겹치는 조각은 한 줄 (선택지 ① ② ③처럼 띄엄띄엄 있는 것도)
+    G.sort((a, b) => a.y0 - b.y0); const rows = [];
+    for (const g of G) { const r = rows.find(q => q.col === g.col && Math.min(q.y1, g.y1) - Math.max(q.y0, g.y0) > Math.min(q.y1 - q.y0, g.y1 - g.y0) * .5); if (r) Object.assign(r, box([r, g]), { col: r.col }); else rows.push({ ...g }); }
+    return rows.filter(r => r.y1 - r.y0 > S * .45 && r.x1 - r.x0 > S * .8).sort((a, b) => a.col - b.col || a.y0 - b.y0).slice(0, max).map((r, i) => ({ n: i + 1, x0: r.x0, y0: r.y0, x1: r.x1 + 1, y1: r.y1 + 1, col: r.col }));
+  }
+  // 한 줄에서 잉크가 없는 세로 틈 [[시작, 끝]…]
+  function gapsOf(m, w, { x0, y0, x1, y1 }) {
+    const out = []; let a = null;
+    for (let x = Math.max(0, Math.floor(x0)); x <= x1; x++) { let on = 0; for (let y = Math.max(0, Math.floor(y0)); y < y1; y++) if (m[y * w + x]) { on = 1; break; } if (!on) a ??= x; else if (a != null) { if (x - a >= Math.max(2, (y1 - y0) * .08)) out.push([a, x]); a = null; } }
+    return out;
+  }
+  // 줄마다 왼쪽에 번호를 붙인다 (AI에게만 보여 주는 그림). 왼쪽 여백 pad만큼 종이를 넓혀 둔 그림에 그린다
+  function tagLines(ctx, lines, pad = 0) {
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e6007e'; ctx.strokeStyle = '#e6007e'; ctx.lineWidth = 1.5;
+    for (const l of lines) { const y = (l.y0 + l.y1) / 2, r = 13, x = Math.max(r + 2, l.x0 + pad - r - 6); ctx.font = `bold ${l.n > 9 ? 15 : 17}px Arial, sans-serif`; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e6007e'; ctx.fillText(String(l.n), x, y + .5); }
+    ctx.restore();
+  }
+
   // ── 화면용 도구 (canvas) ────────────────────────────────────────────────────────
   // 사진 종이를 스캔한 것처럼 하얗게: 종이 밝기를 완만한 곡면(2차식)으로 맞춰 나눈다. 색칠된 부분은 종이보다 어두우니 그대로 남는다
   function whiten(img) {
@@ -481,5 +523,5 @@
     ctx.restore();
   }
 
-  return { scan, inkMask, whiten, clear, tag, TYPE_KO };
+  return { scan, inkMask, whiten, clear, tag, textLines, gapsOf, tagLines, TYPE_KO };
 });
