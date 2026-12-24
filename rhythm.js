@@ -292,26 +292,49 @@
     const T = (X, Y, s) => `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${s.toFixed(3)})`;
     function hold(bd) {
       idle?.abort(); idle = null;
-      if (!svg) { svg = doc.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pencil'); svg.innerHTML = `<g>${PENCIL}</g>`; out = true; }
+      if (!svg) { svg = doc.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pencil'); svg.innerHTML = `<g>${PENCIL}</g>`; out = true; }      // 첫 아이는 늘 연필. 로봇(botkit.js)은 그 뒤에 붙는다
       if (home !== bd || !svg.isConnected) { bd.append(svg); if (home !== bd) out = true; home = bd; }
-      svg.classList.remove('gone', 'aim'); const g = svg.firstChild; for (const n of [svg, g]) n.getAnimations().forEach(a => a.cancel());
+      svg.classList.remove('gone', 'aim', 'smile'); const g = svg.firstChild; for (const n of [svg, g]) n.getAnimations().forEach(a => a.cancel());
+      svg.classList.toggle('alone', !bd.matches('#board, .ps-sheet')); bot?.join();      // 교재에서는 인쇄된 글을 가리지 않게 연필만
       return g;
     }
+    // 연필을 든 로봇에게 알려 주는 것: 보이는 칠판(오른쪽 도구줄 빼고)과 이미 쓴 글줄·그림의 자리. pen: 지금 쓰는 카드는 빼고 (띄운 문제 위에 덧쓸 때는 넣고)
+    const zoom = () => home.getBoundingClientRect().width / (home.offsetWidth || 1) || 1;
+    const bot = root.BotKit?.helper?.({ svg: () => svg, pen: () => [x, y, size], out: () => out,
+      view() { const v = (home.id === 'board' ? home : home.closest('#pastBoard') ?? home).getBoundingClientRect(), f = toStage({ bd: home, k: zoom() }), [a, b] = f(v.left, v.top), [c, d] = f(v.right, v.bottom); return [a + 6, b + 4, c - 56, d - 6]; },
+      boxes(pen) {
+        const f = toStage({ bd: home, k: zoom() }), out = [], add = (r, w) => { if (r?.width) out.push([...f(r.left, r.top), ...f(r.right ?? r.left + r.width, r.bottom ?? r.top + r.height), w]); };
+        for (const el of home.querySelectorAll('.item:not(.fk-wait)')) {
+          const r = el.getBoundingClientRect(), [l, t] = f(r.left, r.top), [m, b] = f(r.right, r.bottom); if (!r.width || (pen && !el.matches('.prob') && pen[0] > l - 8 && pen[0] < m + 8 && pen[1] > t - 8 && pen[1] < b + 8)) continue;
+          const g = el.querySelector('svg.fk-fig, svg.bk-graph, img, .svg-stage'); if (g) add(g.matches('svg') ? inkRect(g) : g.getBoundingClientRect(), .4); rowsOf(leaves(el).filter(l => !l.n.parentElement.closest('svg'))).forEach(o => add({ ...o, width: 1 }, 1));
+        }
+        return out;
+      } });
     const set = (X, Y, s = size) => { x = X; y = Y; size = s; if (svg) svg.firstChild.style.transform = T(X, Y, s); };
     // 다음 자리로 옮겨 간다. 멀수록 조금 더 걸린다
     const hopMs = (bd, X, Y) => (out || home !== bd ? 120 : clamp(130 + Math.hypot(X - x, Y - y) * .55, 140, 420));
     async function hop(bd, X, Y, s = size, my, pointing = false, most = 999) {
       const fresh = out || home !== bd, ms = Math.min(most, hopMs(bd, X, Y)), g = hold(bd), from = T(x, y, size);
-      out = false; set(X, Y, s); pointing ? aim() : svg.classList.add('still');
+      out = false; if (fresh || !pointing) bot?.stand(X, Y, s); set(X, Y, s); if (pointing) { aim(); bot?.stand(X, Y, s, true); } else svg.classList.add('still');
       const a = fresh ? svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms / spd })
         : g.animate([{ transform: from }, { transform: T((parseFloat(from.slice(10)) + X) / 2, Math.min(+from.split(',')[1].split('px')[0], Y) - Math.min(26, ms * .06), s) }, { transform: T(X, Y, s) }], { duration: ms / spd, easing: 'cubic-bezier(.45,.05,.3,1)' });
       await a.finished.catch(() => {});
     }
-    // 잠깐 손을 안 쓰면 물러난다
+    // 잠깐 손을 안 쓰면 물러난다. 수업 중에는 로봇이 칠판에 남아, 글씨가 없는 곳으로 비켜서서 학생을 본다
     function rest(ms = 1500) {
       if (!svg || out) return; idle?.abort(); const me = idle = new AbortController();
-      (async () => { for (const end = lessonNow() + ms; !me.signal.aborted && lessonNow() < end;) await wait(Math.min(200, end - lessonNow())); if (!me.signal.aborted) { unwash(); fade(); } })();
+      const stay = () => bot && busy && svg && !svg.classList.contains('alone');
+      const aside = () => {
+        const p = bot.aside(); if (!p) return; const from = T(x, y, size), g = svg.firstChild; svg.classList.remove('aim'); svg.classList.add('still'); set(...p);
+        g.animate([{ transform: from }, { transform: T(...p, size) }], { duration: 620 / spd, easing: 'ease-in-out' }).finished.catch(() => {});
+      };
+      (async () => {
+        for (const t0 = lessonNow(), end = t0 + ms; !me.signal.aborted && lessonNow() < end;) { await wait(Math.min(200, end - lessonNow())); if (!me.signal.aborted && lessonNow() - t0 > 600 && stay() && !svg.classList.contains('aim') && bot.covers()) aside(); }      // 다 쓴 자리가 글씨 위면 바로 비켜선다
+        if (me.signal.aborted) return; unwash(); stay() ? aside() : fade();
+      })();
     }
+    // 수업 끝: 로봇이 한 번 웃고 물러난다
+    function bye() { if (!svg || out) return; if (!bot || svg.classList.contains('alone')) return fade(); svg.classList.remove('aim'); svg.classList.add('smile'); rest(1600); }
     function fade() { if (!svg || out) return; out = true; const s = svg; const a = s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 }); s.classList.add('gone'); a.finished.then(() => { if (out && s === svg) s.remove(); }, () => {}); }
     function drop() { idle?.abort(); idle = null; tick++; wash?.remove(); wash = null; svg?.remove(); svg = null; home = null; out = true; }
     function unwash() { const w = wash; wash = null; if (!w) return; const age = lessonNow() - w._t; const go = () => { const a = w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' }); a.finished.then(() => w.remove(), () => w.remove()); }; age < 700 ? wait(700 - age).then(go) : go(); }
@@ -352,7 +375,7 @@
       }
     }
     async function tap(n) { const b = svg?.querySelector('.bob'); if (b) await b.animate([{ translate: '0 0' }, { translate: '5px 6px', offset: .45 }, { translate: '0 0' }], { duration: 210 / spd, iterations: n, easing: 'ease-in-out' }).finished.catch(() => {}); }
-    return { hold, set, hop, hopMs, rest, fade, drop, unwash, touch, trace, write() { svg?.classList.remove('still'); }, still() { svg?.classList.add('still'); }, get at() { return [x, y]; }, get out() { return out; }, T };
+    return { hold, set, hop, hopMs, rest, fade, drop, unwash, touch, trace, write(draw = false) { svg?.classList.remove('still'); svg?.classList.toggle('draw', draw); }, bye, still() { svg?.classList.add('still'); }, get at() { return [x, y]; }, get out() { return out; }, T };
   })();
 
   // ── 9. 짚을 곳 찾기: { id, part, n } 식·글의 일부 · { id, cell: [행, 열] } 표 · { id, part: "AB" } 그림의 점·변·삼각형 · part 없으면 카드 전체
@@ -521,7 +544,7 @@
       const S = T.tl.toks, A = toks(src), rel = c.cmd === 'latex' ? A.findIndex((t, i) => i && /^[=<>≤≥]$/.test(t.k)) + 1 : 0, P = align(A.slice(rel), S).filter(([i]) => !/^[+\-=*/<>'→]$/.test(A[i + rel].k));
       return P.length >= 2 ? T.tl.at(S[P[0][1]].i) : 0;
     }
-    async end() { await this.breathe(); Hand.fade(); Hand.unwash(); }
+    async end() { await this.breathe(); Hand.bye(); Hand.unwash(); if (prefs.teachMode !== 'tutor') root.BotKit?.mood?.('cheer', 3000); }
   }
   // 형광펜·줄 긋기: 분필이 el의 왼쪽 끝으로 가서 오른쪽 끝까지 긋는다. ms: 지금 배속으로 잰 시간, start: 긋기 시작할 때 부를 것
   async function sweep(el, ms, start) {

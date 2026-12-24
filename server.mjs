@@ -1659,10 +1659,14 @@ if (process.argv.includes('--selftest')) {
     && noted(say1, 'lecture') === 2 && noted(say1, 'tutor') === 1 && noted([...say1, { role: 'model', parts: [] }, ...say1], 'lecture') === 1;
   if (!strokeOk) console.log('stroke fail');
   if (!capOk) console.log('caption fail', JSON.stringify(bS), Bb.zoomFor(1280, 900, 744));
+  // 칠판의 로봇(botkit.js)이 설 자리: 빈 칠판이면 연필 오른쪽 아래, 그 자리에 글이 있으면 비켜서고, 쉴 때 글 위에 있으면 글 없는 곳으로
+  const { default: Bo } = await import('./botkit.js'), see = [0, 0, 600, 500], full = [[100, 100, 400, 130]], stood = Bo.place(120, 100, 1, full, see), gone = Bo.park(200, 135, 1, full, see);
+  const botOk = Bo.place(120, 100, 1, [], see).join() === '47,17' && Bo.hides(120 + stood[0], 100 + stood[1], 1, full) < Bo.hides(167, 117, 1, full) && Bo.park(200, 300, 1, full, see) === null && Bo.hides(...gone, 1, full) === 0;
+  if (!botOk) console.log('robot fail', stood, gone);
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1809,7 +1813,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|probkit|strokekit|voicekit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|probkit|strokekit|voicekit|botkit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
     }
