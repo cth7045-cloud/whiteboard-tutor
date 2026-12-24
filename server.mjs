@@ -91,6 +91,7 @@ Commands:
   - "rects": [{"f":"x^2","from":0,"to":1,"n":5,"rule":"right","label":"R_5"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). For 리만 합·정적분·넓이 lessons, show them: first a small n (4~5), then graph_add a larger n (10~20) so the student sees the bars fill the area.
   - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically).
   Always draw a graph when a lesson involves a function's shape: 증가·감소, 극값, 그래프 개형, 교점, 넓이, 접선, 최대·최소.
+  A problem about things you can draw (직선, 점, 도형, 힘, 회로, 길, 자리 배치) gets its picture right after the problem even when it only asks for a count or a probability: draw a few of them, and before counting show on the picture one case that works (fill) and one that does not (glow).
 {"cmd":"graph_add","id":"g1","fns":[{"tangent":"x^3-3x^2+2","at":1,"label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}
   Adds curves to an existing graph in the same math coordinates (a tangent line, a second function, shading under a curve, labeled points). Same fields as graph except the ranges. For everything else that explains the graph (연결선, 길이·비율, 눈여겨볼 구간) use mark on the graph's id.
 {"cmd":"table","id":"tb1","col":"main","rows":[["$x$","$\\\\cdots$","$0$","$\\\\cdots$","$2$","$\\\\cdots$"],["$f'(x)$","$+$","$0$","$-$","$0$","$+$"],["$f(x)$","↗","$2$<br>극대","↘","$-2$<br>극소","↗"]]}

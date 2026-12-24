@@ -2654,11 +2654,12 @@
         const deep = !isCallout && box.y >= target.y + target.h * 0.65;
         const bx = box.x + box.w * 0.5, by = box.y + (!isCallout && box.y >= target.y - 20 ? Math.min(box.h, 240) : box.h) * 0.5;
         const dx = deep ? Math.max(0, box.x - tcx, tcx - box.x - box.w) : bx - tcx;   // 넓은 빈칸은 문제 바로 밑에서 시작해 쓰므로 옆으로는 멀지 않다
-        const besideOther = !isCallout && box.x < target.x - 60 && box.x + box.w - target.x < 260 ? 160 : deep ? Math.max(0, box.x - target.x - 30) * 0.8 + Math.max(0, 380 - box.x - box.w + Math.max(box.x, target.x)) * 0.4 : 0;   // 문제보다 왼쪽에서 시작할 수밖에 없는 틈은 옆 문제의 자리다. 문제 아래라면 문제의 왼쪽 끝에 맞춰, 두어 줄 내려가더라도 넓은 데에 쓴다
+        const besideOther = !isCallout && box.x < target.x - 60 && box.x + box.w - target.x < 260 ? 160 : deep ? Math.max(0, box.x - target.x - 30) * 0.8 : 0;   // 문제보다 왼쪽에서 시작할 수밖에 없는 틈은 옆 문제의 자리다. 문제 아래라면 문제의 왼쪽 끝에 맞춰 쓴다
+        const thin = isCallout ? 0 : Math.max(0, 380 - box.x - box.w + (deep ? Math.max(box.x, target.x) : box.x)) * 0.8;   // 두어 줄 내려가더라도 넓은 데에 쓴다 (옆의 좁은 틈에 열 글자씩 꺾어 쓰지 않게)
         const above = !isCallout && box.y + box.h <= target.y + 10 ? 250 : 0;   // 제목 위나 앞 문제 밑의 틈에는 이 문제의 풀이를 쓰지 않는다
         const area = box.w * box.h;
         const dy = Math.abs(by - tcy);
-        const dist = besideOther + above + Math.hypot(dx * 0.85, dy * 2.25) + (dy > 300 ? (dy - 300) * 1.4 : 0);
+        const dist = besideOther + above + thin + Math.hypot(dx * 0.85, dy * 2.25) + (dy > 300 ? (dy - 300) * 1.4 : 0);
         const rightOrBelow = (box.x >= target.x + target.w * 0.52 || box.y >= target.y + target.h * 0.65) ? -80 : 0;
         const dividerPen = crossesDivider(tcy, by) ? 950 : 0;
         const sizePref = isCallout
@@ -3227,6 +3228,8 @@
       for (const pm of marks) {
         const box = boxes.get(pm);
         if (!box) continue;
+        // AI가 빈 종이를 가리켰으면 긋지 않는다. ponytail: 학생이 쓴 글씨가 있는 쪽에서는 그 글씨를 가리킨 것일 수 있어 그대로 둔다
+        if (!this.inkEngine?.hasInk(this._currentPageKey()) && this._boxInkRatio(box, true) <= 0.004) continue;
         // 화살표 메모로 빼 온 식에 또 치거나, 같은 자리에 같은 표시를 두 번 하지 않는다
         if (["circle", "box", "underline"].includes(pm.kind) && preparedCallouts.some((pc) => pc.fromBox && pc.co.circle_source && this._rectsOverlap(box, pc.fromBox, -4))) continue;
         if (placed.some((q) => q.kind === pm.kind && this._rectsOverlap(box, q.box, -4))) continue;
