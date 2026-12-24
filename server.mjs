@@ -364,10 +364,10 @@ const CONCEPT_NOTE = `【수업 진행 메모 · 학생은 못 봄】 개념을 
 8. 많이 하는 오해와 그게 왜 틀렸는지 speak 2개 → 쉬운 확인 예 하나를 speak 2~3개로.
 9. ★ 한 줄을 말하고 칠판에도 쓴 뒤(write, tone:"summary") await.
 단계가 바뀔 때 {"cmd":"roadmap","active":번호}. 판서와 이름표에 영어 낱말을 섞지 않는다(기호·단위는 괜찮다). 초등학생이면 공식 대신 말과 그림으로만 한다.
-그림은 칠판에 슥슥 그리는 약도다: 도형 열 개 안팎으로 단순하게, 나오는 것들과 방향 화살표와 짧은 한글 이름표만. 견줄 장면은 둘째 그림에 그린다. svg는 viewBox 0 0 360 260을 채우게 크게, 글자는 15로 가장자리에서 20 넘게 띄우고, 화살촉은 길이 10쯤의 작은 polygon으로 그린다. 그림의 방향과 이름표는 사실과 맞아야 한다: 북극이 해 쪽으로 기운 지구가 북반구 여름, 해 반대쪽으로 기운 지구가 겨울.`;
+그림은 밝은 종이에 진한 색으로 슥슥 그리는 약도다: 도형 열 개 안팎으로 단순하게, 나오는 것들과 방향 화살표와 짧은 한글 이름표만. 견줄 장면은 둘째 그림에 그린다. svg는 viewBox 0 0 360 260을 채우게 크게, 글자는 15로 가장자리에서 20 넘게 띄우고, 화살촉은 길이 10쯤의 작은 polygon으로 그린다. 그림의 방향과 이름표는 사실과 맞아야 한다: 북극이 해 쪽으로 기운 지구가 북반구 여름, 해 반대쪽으로 기운 지구가 겨울.`;
 // 문제 풀이·계산이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 두 메모로 가르칠 뿐이다
 const isConcept = q => !/풀어|풀이|구하|구해|계산|증명|유도|방법|얼마|몇|[=＝]|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족))/.test(q)
-  && (/설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지/.test(q) || (/왜|어떻게/.test(q) && /생기|생겨|변하|변해|바뀌|움직|보이|보여|일어나|돌|뜨|흐르|작동|나타나|떨어|퍼지|만들어/.test(q)));
+  && /설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지|왜|어떻게|달라|다른 점|차이|비교/.test(q);
 const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE).map(p => p.text).join(' '); return !parts.some(p => p.inlineData) && isConcept(q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
 // 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
 const RESUME_NOTE = '【수업 진행 메모 · 학생은 못 봄】 강의 도중에 학생이 끼어든 말이다. 먼저 짧게 답하고, 이어서 멈춘 데서부터 강의를 계속해 ★ 한 줄 정리까지 이번 답에서 끝낸 뒤 await 한다. 칠판에 이미 있는 것은 다시 쓰지 않는다. 학생이 그만하자고 하거나 전혀 다른 것을 물으면 그 말을 따른다.';
@@ -1804,7 +1804,7 @@ if (process.argv.includes('--selftest')) {
   const clSent = cl, clU = clInfo.usage;
   // 자세히 쓰라는 안내는 Claude 강의의 첫 질문에만, 수업 메모 바로 앞에 붙는다
   const noteOf = async mode => { await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: lectureNote([{ role: 'user', parts: [{ text: '문제' }] }], mode) }); return cl.messages[0].content.map(c => (c.text === CLAUDE_NOTE ? 'C' : c.text === LECTURE_NOTE ? 'L' : 'q')).join(''); };
-  const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘'], solve = ['sin 30°는?', '0!은 왜 1이야?', '이 문제를 풀어 설명해줘', '어떤 행렬의 n제곱 쉽게 구하는 방법', '1부터 100까지 더하면 얼마인지 알려줘'];
+  const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘', '화산은 왜 폭발해?', '동물 세포랑 식물 세포는 뭐가 달라?'], solve = ['sin 30°는?', '0!은 왜 1이야?', '이 문제를 풀어 설명해줘', '어떤 행렬의 n제곱 쉽게 구하는 방법', '1부터 100까지 더하면 얼마인지 알려줘'];
   const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && claudeNotes([{ text: teach[0] }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
   clAns = '{"title":"문제 1"}';
   const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
@@ -2036,6 +2036,7 @@ http.createServer(async (req, res) => {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
             if (dots) { if (c.cmd === 'figure' && c.points) dotNames = c.points; for (const k of ['text', 'html']) if (typeof c[k] === 'string') c[k] = hushDots(c[k], dotNames); }
             if (c.cmd === 'figure' && !c.photo && !Object.keys(c.points ?? {}).length) continue;   // 점이 하나도 없는 빈 그림
+            if (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length)) continue;   // 눈금만 있는 빈 그래프
             if (c.cmd === 'beats') { console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
             rd.push(c).forEach(send);
           }
