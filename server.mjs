@@ -685,12 +685,6 @@ const THINK_NOTE = `
 HIDDEN THINKING:
 - Before your first line, solve the problem completely in hidden thinking and check the answer in a second way. Always do this, even when the problem looks easy: once you start writing you cannot take a line back. (A plain concept question, or a short follow-up about something already solved, does not need it.)
 - Keep hidden thinking to that. Do not draft your output there: no spoken sentences, no board lines, no JSON, no comparing of wordings or layouts. Compose those directly as you write them out.`;
-// Haiku에서 '적게'를 고르면 생각을 아예 끈다. 그때는 위 글 대신 이것을 붙인다: 풀기 전에 답부터 말하면 찍은 답이 된다
-const QUICK_NOTE = `
-
-ANSWER RIGHT AWAY:
-- You have no hidden thinking this time. Work the problem out in the order you write it, one small step at a time, and never state a result (least of all the final answer) before the steps that give it.
-- Check the final answer against the conditions before you box it. If you notice a slip, say so in one short sentence, fix that line and go on.`;
 const systemFor = (model, system) => ({ parts: [{ text: LEVELS.has(model) ? system + THINK_NOTE : system }] });
 // 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
 const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest', ...(CLAUDE_KEY ? [CLAUDE] : [])];
@@ -909,12 +903,12 @@ async function askClaude({ system, contents, thinking, signal }) {
   })).filter(m => m.content.length);
   if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: CONTINUE_TEXT });   // 선생님 말로 끝나면 400이 난다
   // 지시문에서 늘 같은 앞부분을 5분 동안 기억시킨다: 다시 읽는 값이 10분의 1이고 답도 빨리 시작한다
-  const quick = thinking === 'low', all = quick ? system + QUICK_NOTE : systemFor(CLAUDE, system).parts[0].text, head = withoutReview(SYSTEM + CORE_RULES), cut = all.startsWith(head) ? head.length : all.length;
+  // 적게 = 생각 끄기. 이때 "속생각 없이 쓰면서 풀어라" 같은 글을 붙이면 안 된다: 생각을 답에 옮겨 적으라는 요구로 본 듯 Claude가 거의 다 거절했다 (2026-12-24, 문서의 reasoning_extraction)
+  const quick = thinking === 'low', all = quick ? system : systemFor(CLAUDE, system).parts[0].text, head = withoutReview(SYSTEM + CORE_RULES), cut = all.startsWith(head) ? head.length : all.length;
   const r = await fetch(`${CLAUDE_BASE}/v1/messages`, {
     method: 'POST', signal, headers: CLAUDE_HEADERS,
     body: JSON.stringify({
       // 한 단계씩 낮춰 부른다: Haiku는 'medium'이면 첫말까지 21초(길면 60초), 'low'면 9초인데 같은 문제 20개를 똑같이 다 맞혔다 (2026-12-24 시험)
-      // 적게 = 생각 끄기, 보통 = low, 깊게 = medium
       model: CLAUDE, stream: true, messages, output_config: { effort: thinking === 'high' ? 'medium' : 'low' }, ...(quick && { thinking: { type: 'disabled' } }),
       max_tokens: 32000,                                    // 생각까지 더한 상한. 긴 강의가 7천쯤이고, 끝없이 생각해도 한 번에 20원쯤에서 멈춘다
       system: [{ type: 'text', text: all.slice(0, cut), cache_control: { type: 'ephemeral' } }, ...(all.length > cut ? [{ type: 'text', text: all.slice(cut) }] : [])],
@@ -946,6 +940,7 @@ async function askClaude({ system, contents, thinking, signal }) {
         else if (ev.type === 'message_delta') {
           count(ev.usage);
           const why = ev.delta?.stop_reason;
+          if (why === 'refusal') console.log(`Claude가 거절함(${quick ? '생각 끔' : '생각 켬'}): ${ev.delta.stop_details?.category ?? '이유 없음'}`);
           say({ ...meta(), ...(why && { candidates: [{ finishReason: { end_turn: 'STOP', stop_sequence: 'STOP', max_tokens: 'MAX_TOKENS', model_context_window_exceeded: 'MAX_TOKENS' }[why] ?? why }] }) });
         } else if (ev.type === 'error') say({ error: { message: ev.error?.message || 'Claude 오류' } });
       }
@@ -1766,7 +1761,7 @@ if (process.argv.includes('--selftest')) {
   clAns = '{"title":"문제 1"}';
   const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
   globalThis.fetch = async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', { status: 529 });
-  const claudeOk = clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && cl.thinking.type === 'disabled' && cl.system[0].text.includes('ANSWER RIGHT AWAY') && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
+  const claudeOk = clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && cl.thinking.type === 'disabled' && cl.system[0].text === '교재' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
     && clSent.messages[0].content.map(c => c.type).join() === 'text,image,document' && clSent.system.length === 2 && clSent.system[0].cache_control && clSent.system[1].text.includes('HIDDEN THINKING')
     && clOut.join() === 'speak,await' && clInfo.finishReason === 'STOP' && clInfo.modelVersion === CLAUDE && clU.promptTokenCount === 1000 && clU.cachedContentTokenCount === 900 && clU.candidatesTokenCount === 30 && clU.thoughtsTokenCount === 20
     && clWb.candidates[0].content.parts[0].text === clAns && cl.system.length === 1 && (await askClaude({ system: '', contents: [], thinking: 'low' })).status === 503
@@ -2013,8 +2008,8 @@ http.createServer(async (req, res) => {
         const cut = n > 0 && !awaited && (info.error || !info.finishReason);
         if (ac.signal.aborted || !(cut ? cuts++ < 3 : !n && attempt < 1)) break;
         if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
-        // 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
-        const again = await callGemini(!cut ? { ...ask, prefer: r.model || model } : { ...ask, system: system + SEAM_NOTE, prefer: model, skip: !model && cuts > 1 ? [r.model] : skip,
+        // Claude의 거절은 똑같이 다시 물으면 또 거절이라, 생각을 켜서 묻는다. 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
+        const again = await callGemini(!cut ? { ...ask, prefer: r.model || model, ...(info.finishReason === 'refusal' && { thinking: 'medium' }) } : { ...ask, system: system + SEAM_NOTE, prefer: model, skip: !model && cuts > 1 ? [r.model] : skip,
           contents: [...sent, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }] }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
