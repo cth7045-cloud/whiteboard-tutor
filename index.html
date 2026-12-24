@@ -1187,10 +1187,9 @@
           <button type="button" class="pm-item pm-opt" data-model="gemini-flash-lite-latest">Flash Lite</button>
           <button type="button" class="pm-item pm-opt" data-model="claude-haiku-5-5" hidden><span>Haiku 5.5<small>Claude · 유료라 쓴 만큼 돈이 들어요</small></span></button>
         </div>
-        <div class="pm-label">생각 깊이 <span>· 깊을수록 정확, 대신 첫 말이 늦어요</span></div>
+        <div class="pm-label">생각 깊이 <span>· 깊게는 더 오래 생각해서 첫 말이 늦어요</span></div>
         <div class="pane-seg">
-          <button type="button" class="tseg" data-think="low">적게</button>
-          <button type="button" class="tseg" data-think="medium">보통</button>
+          <button type="button" class="tseg" data-think="medium">기본</button>
           <button type="button" class="tseg" data-think="high">깊게</button>
         </div>
       </div>
@@ -1487,6 +1486,7 @@ const prefs = { theme: 'system', rate: '1', speed: '', pace: '1', voice: 'supert
 if (!prefs.voice) prefs.voice = 'supertonic:F1';
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle = 'standard';
+if (prefs.thinking !== 'high') prefs.thinking = 'medium';   // 없앤 '적게'를 골라 둔 기기는 '기본'으로 (2026-12-24)
 const setPref = (k, v) => { prefs[k] = v; localStorage.prefs = JSON.stringify(prefs); };
 if (!prefs.speed) prefs.speed = String(prefs.rate || 1);   // 예전 '말하기 속도'로 골라 둔 값을 배속으로 이어받는다
 Rhythm.setSpeed(prefs.speed, true);
