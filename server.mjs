@@ -1261,14 +1261,7 @@ async function readBody(req) {
   for await (const c of req) chunks.push(c);
   return Buffer.concat(chunks).toString();
 }
-const readJson = async req => {
-  const j = JSON.parse(await readBody(req));
-  if (!fromAi(req)) return (req.json = j);
-  // AI 시험 입구: 직접 고른 모델만 쓰고(다른 모델로 안 넘어감), '자동'은 Flash Lite로. 하루 20번뿐인 모델은 주인 몫이 남게 조금만
-  const model = PICKABLE.includes(j.model) ? j.model : AI_MODEL;
-  if (AI_RARE.includes(model) && aiDoor.rare-- <= 0) throw new Error('AI 시험 입구에서 Hydrogen·Helium·3.6 Flash는 한 번 열 때 모두 합쳐 6번까지예요. 3.8 Flash나 Flash Lite를 골라 주세요.');
-  return (req.json = { ...j, model, skip: [], swapped: false });
-};
+const readJson = async req => (req.json = JSON.parse(await readBody(req)));
 
 // ── 접속 코드: 서버가 와이파이에 열려 있어서, 카페 같은 공용 와이파이에서 남이 내 Gemini 키로 쓰지 못하게 막는다.
 // 이 컴퓨터(localhost)는 그냥 통과. 태블릿 등 다른 기기는 처음 한 번 6자리 코드를 넣으면 1년간 기억한다.
@@ -1334,12 +1327,12 @@ async function isAdmin(req) {
 }
 // ── AI 시험 입구(/ai): AI 도우미가 비밀번호 없이 사이트를 직접 써 보는 문. 평소엔 닫혀 있고 주인이 설정 → 관리자에서 연다.
 // 비밀번호나 열쇠 글자가 없으니 열려 있는 동안은 주소를 아는 누구나 들어온다. 그래서 줄 수 있는 것을 좁혀 둔다:
-// 2시간 뒤 저절로 닫힘 · 질문 40번(그중 하루 한도가 작은 모델은 6번) · 계정, 저장된 수업, 목소리, 관리자 화면은 못 씀 · 서버를 다시 켜면 닫힘
-const AI_MODEL = 'gemini-3.5-flash-lite', AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], AI_RARE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.6-flash'], aiDoor = { until: 0, left: 0, rare: 0 };
+// 2시간 뒤 저절로 닫힘(횟수·모델 제한은 없음: 사용자가 정함) · 계정, 저장된 수업, 목소리, 관리자 화면은 못 씀 · 서버를 다시 켜면 닫힘
+const AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], aiDoor = { until: 0 };
 const fromAi = req => Boolean(req.headers['x-tutor-ai']);
-const aiOpen = () => aiDoor.until > Date.now() && aiDoor.left > 0;
-const setAiDoor = open => Object.assign(aiDoor, open ? { until: Date.now() + 2 * 3600_000, left: 40, rare: 6 } : { until: 0, left: 0, rare: 0 });
-const aiMay = req => aiOpen() && req.method === 'POST' && AI_PATHS.includes(req.url) && Number(req.headers['content-length']) <= 20e6 && aiDoor.left-- > 0;
+const aiOpen = () => aiDoor.until > Date.now();
+const setAiDoor = open => { aiDoor.until = open ? Date.now() + 2 * 3600_000 : 0; };
+const aiMay = req => aiOpen() && req.method === 'POST' && AI_PATHS.includes(req.url) && Number(req.headers['content-length']) <= 20e6;
 // 들어와도 되면 true. 아니면 코드 입력 화면(또는 401)을 보내고 false
 async function gate(req, res) {
   // 입구로 들어온 화면은 다른 권한(이 컴퓨터, 접속 코드, 로그인)이 있어도 입구에서 되는 것만 된다
@@ -1627,15 +1620,13 @@ if (process.argv.includes('--selftest')) {
     && pL.length === 2 && pL[0].n === 1 && Math.abs(pL[0].y0 - 30) < 3 && Math.abs(pL[1].x1 - 164) < 5
     && buildTurnSystem('lecture', '', '', false, false, 'standard', false, true).includes('사진 속 문제를 그대로 띄우기') && !buildTurnSystem('lecture', '', '').includes('사진 속 문제를 그대로 띄우기') && buildTurnSystem('tutor', '', '').includes('"cmd":"problem"')
     && hasPhotoLines([{ role: 'user', parts: [{ text: '【문제 줄 번호 t1】 …' }] }]) && !hasPhotoLines([{ role: 'user', parts: [{ text: '문제' }] }]);
-  // AI 시험 입구: 닫혀 있으면 안 되고, 열려도 수업·교재 질문만, 정한 횟수만, 이 컴퓨터에서 와도 똑같이
+  // AI 시험 입구: 닫혀 있거나 2시간이 지나면 안 되고, 열려도 수업·교재 질문만, 이 컴퓨터에서 와도 똑같이
   const ai = (url, method = 'POST', len = '10') => ({ url, method, headers: { 'x-tutor-ai': '1', 'content-length': len }, socket: { remoteAddress: '127.0.0.1' } }), no = { writeHead() { return this; }, end() {} };
   const shut = await gate(ai('/api/turn'), no); setAiDoor(true);
   const doorIn = [await gate(ai('/api/turn'), no), await gate(ai('/api/tts'), no), await gate(ai('/api/ai-door'), no), await gate(ai('/api/admin/usage', 'GET'), no), await gate(ai('/api/turn', 'POST', '99000000'), no), await gate(ai('/api/turn', 'POST', '크기 모름'), no)];
-  const asAi = model => readJson(Object.assign((async function* () { yield Buffer.from(JSON.stringify({ model, skip: ['gemini-3.5-flash-lite'] })); })(), { headers: { 'x-tutor-ai': '1' } })).then(j => j.model + j.skip.length, () => '그만');
-  aiDoor.rare = 1; const oneUsed = aiDoor.left === 39, picks = [await asAi(''), await asAi('no-such'), await asAi('gemini-3.8-flash'), await asAi('gemini-4-hydrogen'), await asAi('gemini-helium'), await asAi('gemini-3.8-flash')].join();
-  aiDoor.left = 1; const lastIn = [await gate(ai('/api/plan'), no), await gate(ai('/api/plan'), no)]; setAiDoor(true); aiDoor.until = Date.now() - 1; const late = await gate(ai('/api/turn'), no); setAiDoor(false);
-  const doorOk = !shut && doorIn.join() === 'true,false,false,false,false,false' && oneUsed && picks === `${AI_MODEL}0,${AI_MODEL}0,gemini-3.8-flash0,gemini-4-hydrogen0,그만,gemini-3.8-flash0` && lastIn.join() === 'true,false' && !late && !aiOpen();
-  if (!doorOk) console.log('ai door fail', { shut, doorIn, oneUsed, picks, lastIn, late });
+  aiDoor.until = Date.now() - 1; const late = await gate(ai('/api/turn'), no); setAiDoor(false);
+  const doorOk = !shut && doorIn.join() === 'true,false,false,false,false,false' && !late && !aiOpen();
+  if (!doorOk) console.log('ai door fail', { shut, doorIn, late });
   if (!probOk) console.log('problem board fail', JSON.stringify({ pW, pL }));
   if (!rhythmOk) console.log('rhythm fail', JSON.stringify({ rA: rA.map(a => a.f), rP, rB, tail: rBig.tail, pts }));
   // 자막(bigboard.js): 식은 쪼개지 않고, 문장 끝에서 줄을 바꾸고, 한 줄 길이를 넘지 않는다. 칠판은 폭과 높이에 맞춰 1~1.35배
@@ -1692,9 +1683,9 @@ http.createServer(async (req, res) => {
     if (!(await gate(req, res))) return;
     if (pathname === '/api/ai-door') {
       if (!(await isAdmin(req))) return res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('관리자만 할 수 있어요.');
-      if (req.method === 'POST') { setAiDoor((await readJson(req)).open === true); console.log(`AI 시험 입구: ${aiOpen() ? '열림 (2시간, 40번)' : '닫힘'}`); }
+      if (req.method === 'POST') { setAiDoor((await readJson(req)).open === true); console.log(`AI 시험 입구: ${aiOpen() ? '열림 (2시간)' : '닫힘'}`); }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      return res.end(JSON.stringify(aiOpen() ? aiDoor : { until: 0, left: 0 }));
+      return res.end(JSON.stringify(aiDoor));
     }
     // 태블릿 접속 주소·코드: 이 컴퓨터에서 연 화면에만 알려 준다
     if (req.method === 'GET' && req.url === '/api/lan') {

@@ -5014,8 +5014,8 @@ async function aiDoor(open) {
   $('#aiDoorBtn').textContent = on ? '닫기' : '열기';
   $('#aiDoorBtn').onclick = () => aiDoor(!on);
   $('#aiDoorHint').textContent = !d ? '지금은 상태를 알 수 없어요. 잠시 뒤에 다시 열어 주세요.'
-    : on ? `열려 있어요. ${new Date(d.until).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}에 저절로 닫혀요. 남은 질문 ${d.left}번 (Hydrogen·Helium·3.6 Flash는 모두 합쳐 ${Math.max(0, d.rare)}번) · 주소 ${location.origin}/ai`
-    : 'AI 도우미가 비밀번호 없이 사이트를 시험해 보는 문이에요. 열면 2시간 동안 주소를 아는 누구나 40번까지 물을 수 있어요. 하루 한도가 작은 Hydrogen·Helium·3.6 Flash는 그중 6번까지만 돼요. 내 수업과 계정은 못 봐요.';
+    : on ? `열려 있어요. ${new Date(d.until).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}에 저절로 닫혀요. 주소 ${location.origin}/ai`
+    : 'AI 도우미가 비밀번호 없이 사이트를 시험해 보는 문이에요. 열면 2시간 동안 주소를 아는 누구나 모든 모델을 제한 없이 쓸 수 있어요. 내 수업과 계정은 못 봐요.';
 }
 // 태블릿 접속 주소·코드 (이 컴퓨터에서 열었을 때만 서버가 알려 준다)
 async function fillLan() {
