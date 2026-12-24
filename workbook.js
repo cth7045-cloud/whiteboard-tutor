@@ -452,6 +452,14 @@
       return "none";
     }
 
+    // 튜터 글씨는 지금 쪽에만 살아 있다. 떠나는 쪽에는 그 모습 그대로 베껴 두어, 두 쪽이 함께 보일 때 앞 쪽의 풀이가 사라지지 않게 한다
+    // ponytail: 이번에 열어 본 쪽만. 저장된 교재를 새로 열면 아직 안 간 쪽의 글씨는 그 쪽에 가야 보인다
+    _keepNotesPicture(pNum) {
+      const slot = this._pageSlots[pNum - 1];
+      if (!slot || !this.overlays.length) return;
+      for (const src of [this.aiSvg, this.marginLayer]) if (src) { const c = src.cloneNode(true); c.removeAttribute("id"); c.classList.add("wb-slot-ai"); c.inert = true; slot.appendChild(c); }
+    }
+
     _paintSlotInkPreview(pNum) {
       const slot = this._pageSlots[pNum - 1];
       if (!slot || pNum === this._activePageNum) return;
@@ -524,8 +532,10 @@
         this._saveCurrentPageOverlays();
         this.tikiHistory = [];
         this.activeTikiEntry = null;
+        this._keepNotesPicture(prevPage);
         this.clearAiOverlays(false);
       }
+      slot.querySelectorAll(".wb-slot-ai").forEach((n) => n.remove());
 
       this._activePageNum = pNum;
       if (this.sourceType === "pdf") this.pdfPage = pNum;
@@ -1194,14 +1204,14 @@
       const key = this._currentPageKey();
       const saved = this.overlays
         .filter((ov) => ov.res)
-        .map((ov) => ({ res: ov.res, marginBox: ov.marginBox ? { ...ov.marginBox } : null, isExt: !!ov.isExt }));
+        .map((ov) => ({ res: ov.res, marginBox: ov.marginBox ? { ...ov.marginBox } : null, isExt: !!ov.isExt, coBoxes: ov.coBoxes }));
       this.pageOverlaysMap.set(key, saved);
     }
 
     _restorePageOverlays(key) {
       const items = this.pageOverlaysMap.get(key) || [];
       for (const it of items) {
-        this.renderOverlayAnswer(it.res, true, it.marginBox, it.isExt);
+        this.renderOverlayAnswer(it.res, true, it.marginBox, it.isExt, it.coBoxes);
       }
     }
 
@@ -2639,10 +2649,14 @@
       const scored = [];
 
       const scorePocket = (box, bonus = 0) => {
-        const bx = box.x + box.w * 0.5, by = box.y + box.h * 0.5;
+        // 문제 옆이나 아래로 길게 빈 칸은 한가운데가 아니라 글이 시작될 윗부분까지의 거리로 본다 (넓을수록 멀다고 보고 제목 위 좁은 틈에 풀이를 쓰던 문제)
+        const deep = !isCallout && box.y >= target.y + target.h * 0.65;
+        const bx = box.x + box.w * 0.5, by = box.y + (!isCallout && box.y >= target.y - 20 ? Math.min(box.h, 240) : box.h) * 0.5;
+        const dx = deep ? Math.max(0, box.x - tcx, tcx - box.x - box.w) : bx - tcx;   // 넓은 빈칸은 문제 바로 밑에서 시작해 쓰므로 옆으로는 멀지 않다
+        const besideOther = !isCallout && box.x < target.x - 60 && box.x + box.w - target.x < 260 ? 160 : 0;   // 문제보다 왼쪽에서 시작할 수밖에 없는 틈은 옆 문제의 자리다
         const area = box.w * box.h;
         const dy = Math.abs(by - tcy);
-        const dist = Math.hypot((bx - tcx) * 0.85, dy * 2.25) + (dy > 300 ? (dy - 300) * 1.4 : 0);
+        const dist = besideOther + Math.hypot(dx * 0.85, dy * 2.25) + (dy > 300 ? (dy - 300) * 1.4 : 0);
         const rightOrBelow = (box.x >= target.x + target.w * 0.52 || box.y >= target.y + target.h * 0.65) ? -80 : 0;
         const dividerPen = crossesDivider(tcy, by) ? 950 : 0;
         const sizePref = isCallout
@@ -3251,7 +3265,8 @@
       return made;
     }
 
-    renderOverlayAnswer(res, instant = false, forcedBox = null, forcedExt = null) {
+    // forcedBox·forcedExt·coBoxes: 저장해 둔 자리 (예전에 저장한 필기에는 coBoxes가 없다 → 그때와 같은 방법으로 자리를 찾는다)
+    renderOverlayAnswer(res, instant = false, forcedBox = null, forcedExt = null, coBoxes = null) {
       if (!res || !this.aiSvg) return;
       const target = res.target_box || { x: 80, y: 120, w: 340, h: 200 };
       const stageW = Math.max(1, this.mediaStageEl?.clientWidth || 720);
@@ -3346,12 +3361,13 @@
       for (const b of res.fig?.boxes || []) if (b.core?.length === 4) { const [x0, y0, x1, y1] = b.core; claimedBoxes.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }); }
 
       // ── Zone C: Callouts pulling circled/underlined printed conditions into adjacent clean blank pockets
-      const calloutFlows = [];
-      for (const { co, fromBox } of preparedCallouts) {
+      const calloutFlows = [], coPlaced = [], old = (forcedBox || forcedExt) && !coBoxes;
+      for (const [ci, { co, fromBox }] of preparedCallouts.entries()) {
         const c0 = segments.length;
         const hex = PEN_HEX[co.color] || PEN_HEX.blue;
-        const anchorBox = fromBox || target;
-        const cPockets = this._findBlankPockets(anchorBox, co.prefer_box, false, true, claimedBoxes, 7);
+        const printed = !fromBox || this._boxInkRatio(fromBox, true) > 0.01;   // AI가 빈 종이를 가리켰으면 동그라미도 화살표도 긋지 않고 문제 곁에 적기만 한다
+        const anchorBox = (printed || old) && fromBox || target;
+        const cPockets = coBoxes?.[ci] ? [coBoxes[ci]] : this._findBlankPockets(anchorBox, co.prefer_box, false, true, claimedBoxes, 7);
         if (!cPockets.length) continue;
 
         const coEl = document.createElement("div");
@@ -3362,7 +3378,10 @@
         this.marginLayer?.appendChild(coEl);
 
         let chosenBox = null, fitFallback = null;
-        for (const cand of cPockets) {
+        for (const cand of coBoxes?.[ci] ? [] : cPockets) {
+          // 문제 아래의 넓은 빈칸이면 옆 문제 밑이 아니라 이 문제 밑에서 시작한다
+          const under = !old && cand.y >= anchorBox.y + anchorBox.h - 10 && cand.x + cand.w - anchorBox.x >= 260 ? Math.max(0, anchorBox.x - 24 - cand.x) : 0;
+          if (under) { cand.x += under; cand.w -= under; }
           const padL = cand.x > 120 ? 12 : 0;
           const safeX = Math.min(cand.x + padL, 880);
           const safeW = Math.min(Math.max(105, cand.w - padL), Math.max(105, 988 - safeX));
@@ -3390,7 +3409,7 @@
         }
         if (!chosenBox) {
           const fb = cPockets[0];
-          const padL = fb.x > 120 ? 12 : 0;
+          const padL = fb.x > 120 && !coBoxes?.[ci] ? 12 : 0;
           const safeX = Math.min(fb.x + padL, 880);
           const safeW = Math.min(Math.max(105, fb.w - padL), Math.max(105, 988 - safeX));
           chosenBox = { x: safeX, y: fb.y, w: safeW, h: fb.h };
@@ -3418,8 +3437,9 @@
         } catch (_) {}
         const actualBox = { x: chosenBox.x, y: chosenBox.y, w: usedNormW, h: Math.min(chosenBox.h, usedNormH) };
         claimedBoxes.push(actualBox);
+        coPlaced[ci] = chosenBox;
 
-        if (co.circle_source && fromBox) {
+        if (co.circle_source && fromBox && printed) {
           const circ = this._drawHandOval(fromBox.x, fromBox.y, fromBox.w, fromBox.h, hex);
           group.appendChild(circ);
           segments.push({ kind: "svg", el: circ, weight: 0.36 });
@@ -3428,7 +3448,7 @@
           (actualBox.x + actualBox.w * 0.5) - (anchorBox.x + anchorBox.w * 0.5),
           (actualBox.y + actualBox.h * 0.5) - (anchorBox.y + anchorBox.h * 0.5)
         );
-        if (cDist <= 420) {
+        if (cDist <= 420 && printed) {
           const ap = this._computeSmartArrow(anchorBox, actualBox, hex);
           if (ap.hits <= 1) {   // 인쇄된 글을 여러 줄 가로지르는 화살표는 긋지 않는다 (실제 손풀이에도 없었다)
             group.appendChild(ap.shaft);
@@ -3544,6 +3564,7 @@
         marginBox: resolvedBox ? { x: resolvedBox.x, y: resolvedBox.y, w: resolvedBox.w, h: resolvedBox.h, fitH: forcedBox && !forcedBox.fitH ? undefined : resolvedBox.maxCleanH || resolvedBox.h } : null,
         maxCleanH: resolvedBox ? (resolvedBox.maxCleanH || resolvedBox.h) : null,
         isExt: useExt,
+        coBoxes: old ? undefined : coPlaced,
         group,
         card: flowEl,
         calloutFlows,

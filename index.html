@@ -648,11 +648,12 @@
   .wb-pdf-detail { position: absolute; z-index: 1; pointer-events: none; display: block; }
   #wbInkCanvas { z-index: 2; mix-blend-mode: multiply; }
   #wbAiSvg { z-index: 3; pointer-events: none; mix-blend-mode: multiply; }
+  .wb-slot-ai { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; mix-blend-mode: multiply; }
   #wbMarginLayer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
   #wbPaperExt { width: 100%; padding: 14px 24px 20px; border-radius: 0 0 8px 8px; background: #ffffff; border: none; border-top: 1px solid #e5e7eb; box-shadow: 0 6px 22px #1f2a441a; display: flex; flex-direction: column; gap: 10px; }
   #wbPaperExt .wb-ink-flow { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; }
   #wbPaperExt { position: relative; }
-  .wb-ink-flow { position: absolute; pointer-events: auto; background: transparent; border: none; box-shadow: none; overflow: visible; mix-blend-mode: multiply;
+  .wb-ink-flow { position: absolute; pointer-events: auto; word-break: keep-all; overflow-wrap: anywhere; background: transparent; border: none; box-shadow: none; overflow: visible; mix-blend-mode: multiply;
                  font-family: "Nanum Pen Script", cursive; font-size: calc(20px * var(--wb-scale, 1)); line-height: 1.12; color: #1e293b; }
   .wb-ink-flow.wb-callout { font-size: calc(18px * var(--wb-scale, 1)); line-height: 1.1; }
   .wb-ink-tools { position: absolute; top: -20px; right: 0; display: inline-flex; gap: 3px; opacity: 0; transition: opacity .15s; z-index: 5; font-family: system-ui, sans-serif; }
@@ -1320,7 +1321,7 @@
       </div>
       <div id="inviteBox" hidden>
         <p class="hint">초대한 이메일만 새로 가입할 수 있어요. 초대받은 사람은 로그인 창의 '가입'에서 자기 비밀번호를 정해요.</p>
-        <div class="row"><input type="email" id="inviteEmail" placeholder="초대할 이메일" autocomplete="off"><button type="button" class="ghost" id="inviteAdd">초대</button></div>
+        <div class="row"><input type="email" id="inviteEmail" placeholder="초대할 이메일" autocomplete="off"><button type="button" class="ghost" id="inviteAdd" style="white-space:nowrap">초대</button></div>
         <ul id="inviteList" class="invites"></ul>
       </div>
     </section>
@@ -2043,9 +2044,14 @@ function openAddBookDlg() {
   if (dlg && !dlg.open) dlg.showModal();
 }
 // 수업 제목: 첫 질문 그대로("y=x^3을 … 구해 보고 싶")보다 공책 제목처럼 짧고 읽기 좋게 (학생이 직접 지은 이름은 그대로)
+// "삼투압이 뭔지 중학생도 알기 쉽게 설명해줘" → "삼투압"
+function askTopic(t) {
+  const s = t.replace(/\s*(?:(?:초등학생|중학생|고등학생|아이|누구)들?(?:도|이|나)?\s*)?(?:알기|이해하기|알아듣기)\s*쉽게/g, '').trim();
+  return /^(\S.{0,24}\S)(?:(?<![넓높길깊차])이|가|은|는)\s*(?:뭔지|무엇인지)(?:\s*(?:좀|자세히|쉽게|간단히))*\s*(?:설명|알려|가르쳐|말)해?\s*\S*$/.exec(s)?.[1] ?? s;
+}
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', n: 'ⁿ', '-': '⁻' };
 function niceTitle(t) {
-  let s = String(t ?? '').replace(/\s*#[\w-]+/g, '').replace(/\$/g, '').replace(/\s+/g, ' ').trim();
+  let s = askTopic(String(t ?? '').replace(/\s*#[\w-]+/g, '').replace(/\$/g, '').replace(/\s+/g, ' ').trim());
   s = s.replace(/\^\{?(-?[0-9n]+)\}?/g, (m, e) => [...e].map(c => SUP[c] ?? c).join(''));
   s = s.replace(/\\(sqrt|pi|infty|to|cdot|times)\b/g, (m, w) => ({ sqrt: '√', pi: 'π', infty: '∞', to: '→', cdot: '·', times: '×' })[w]);
   const raw = s;
@@ -2513,6 +2519,7 @@ function waitKind(parts, { lecture, hadModel, resume }) {
 // 서버에 묻고 한 줄씩 받는다. 기다리는 동안의 소식은 t.w에 적어 두고(안내 카드가 읽는다), 나머지 줄은 onLine으로 넘긴다.
 // t.swap(): 다음 모델로 바꿔 다시 묻기 · t.retry(): 같은 모델로 다시 묻기 (연결이 끊겼을 때)
 function askServer(t, url, bodyOf, onLine, skip = swapSkip()) {
+  VoiceKit.wake();
   const my = gen, w = t.w = { skip: [...skip], swaps: 0, again: '', from: Date.now() };
   const leave = how => {
     if (t.done || w.again) return false;
@@ -2578,7 +2585,7 @@ function watchWait(W, my) {
     if (!waiting) {
       since = 0;
       // 답은 오기 시작했는데 아직 채팅에 첫 말이 안 나온 동안 채팅이 텅 비지 않게
-      if (got && !tutorBox().querySelector('p')) drawWait({ say: '이제 시작할게요' }); else dropWait();
+      if (got && !tutorBox().querySelector(':scope > p')) drawWait({ say: '이제 시작할게요' }); else dropWait();   // 안내 카드 안의 p는 세지 않는다 (0.5초마다 깜빡이던 까닭)
       return;
     }
     const now = Date.now();
@@ -2712,9 +2719,17 @@ async function* drain(t) {
 
 // 짧은 첫 질문은 선생님이 칠판 맨 위에 제목으로 먼저 적는다 (답을 기다리는 동안 칠판이 비어 있지 않게). 문제 글처럼 길거나 수식 기호가 든 것은 적지 않는다
 function boardTitle(text) {
-  const t = String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[.!~]+$/, '').replace(/\s*(증명|유도|정리|비교)(?:을|를)?\s*해\s*(?:줘|주세요|줄래)\??$/, ' $1')
+  const t = askTopic(String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[.!~]+$/, '')).replace(/\s*(증명|유도|정리|비교)(?:을|를)?\s*해\s*(?:줘|주세요|줄래)\??$/, ' $1')
     .replace(/(?:\s*(?:에 대해서?|좀|자세히|쉽게|간단히|차근차근))*\s*(?:알려|설명해|가르쳐|말해)\s*(?:줘|주세요|줄래)\??$/, '').trim();
   return t.length > 1 && [...t].length <= 26 && !/[\^_\\$<>{}&]|https?:|풀어|풀이|구해|^(?:이거|이것|저거|그거|이 ?문제|안녕|네|응)/.test(t) ? t : '';   // "풀어줘" 같은 부탁은 제목이 아니다
+}
+// 사진만 올린 수업은 이름이 모두 "이 문제를 가르쳐 줘."가 된다 → 칠판에 띄운 문제에서 묻는 문장을 이름으로
+function nameByProblem(l, c) {
+  if (l.named || !/^이 ?문제/.test(l.title)) return;
+  const t = (c.html ?? Object.entries(c.lines ?? {}).sort((a, b) => a[0] - b[0]).map(e => e[1]).join(' ')).replace(/<[^>]+>/g, ' ').split(/[①ㄱ㉠]/)[0].replace(/\s+/g, ' ').trim();
+  const q = t.split(/(?<=[.다])\s+/).findLast(s => /[?？]|구하|고르|은가|인가/.test(s)) ?? t;
+  const s = q.replace(/\[[^\]]*\]/g, '').replace(/^\d+[.)]?\s+|^(?:이때|이 때|다음 중|단),?\s*/g, '').replace(/(?:[은는을를이가]|의 값[은을])?\s*(?:\?|구하시오|구하여라|구해라|고르시오).*$/, '').trim();
+  if (s.length > 3) { l.title = s.slice(0, 80); $('#title').textContent = showTitle(l); }
 }
 async function run(parts) {
   interrupt(); flush();
@@ -2793,6 +2808,7 @@ async function run(parts) {
         if (done.model) { curModel = done.model; setModel(done.model); }
         if (title) { cur.push(JSON.stringify(title)); title = null; }     // 답이 오기 시작한 뒤에야 기록에 남긴다 (답을 못 받으면 질문만 남게)
         cur.push(JSON.stringify(c));
+        if (c.cmd === 'problem') nameByProblem(l, c);
         idx++;
         if (c.cmd === 'speak') {
           await band.breathe(c);                 // 앞말이 끝나고 판서도 거의 끝나 숨을 고른 뒤
@@ -2987,7 +3003,9 @@ const VoiceKit = (() => {
     w.postMessage({ id, voice, texts: splitSpeechChunks(text, 120) });
     return Promise.race([made, late(20000)]);
   }
-  return { start, make };
+  // 오래 쉬면 첫 문장이 6초 넘게 걸릴 때가 있다 → 질문을 보낼 때 짧은 말로 미리 깨워 둔다 (AI가 생각하는 동안이라 기다림이 늘지 않는다)
+  const wake = () => { if (state === 'on' && !prefs.mute && prefs.voice?.startsWith('device:')) make('네.', prefs.voice.slice(7)).catch(() => {}); };
+  return { start, make, wake };
 })();
 
 // ── AI 목소리 (Supertonic 무료 로컬 + Gemini AI + 브라우저 예비)
@@ -3525,7 +3543,7 @@ function drawRoadmap(c) {
 // AI가 쓴 수식에 문법 실수가 있어도 빨간 원문이 보이지 않게, 틀린 자리만 고쳐 그린다 (mendkit.js가 KaTeX를 감싸고 있다).
 // 돌려주는 값: 고쳐진 식 원문. 끝내 식으로 못 그린 조각이 있으면 ''
 function renderBoardTex(tex, el) {
-  const good = MendKit.mend(tex, { displayMode: true });
+  const good = MendKit.mend(tex = MendKit.once(String(tex)), { displayMode: true });
   katex.render(good ?? String(tex), el, { displayMode: true, throwOnError: false });
   return good ?? '';
 }
@@ -3667,9 +3685,9 @@ function placeItem(el, c) {
   el.style.order = document.querySelectorAll('#main > .item, #side > .item').length + 1;
   let col = c.col === 'side' ? 'side' : 'main';
   // 옆판이 좁으면 그래프·표는 너무 작아져서 읽기 어렵다 → 본판에 크게 그린다
-  if (col === 'side' && (el.classList.contains('bk-graph-item') || el.classList.contains('bk-table-item'))) {
+  if (col === 'side' && (c.cmd === 'svg' || el.classList.contains('bk-graph-item') || el.classList.contains('bk-table-item'))) {
     const sw = $('#side').clientWidth;
-    if (sw && sw < 300) col = 'main';
+    if (sw && sw < (c.cmd === 'svg' ? 340 : 250)) col = 'main';   // 노트북의 옆판은 282px: 그래프·도형은 들어가지만, 이름표가 붙은 손그림은 글자가 너무 작아진다
   }
   $('#' + col).append(el);
   // 옆판은 본판 식이 길어져도 화면에 붙어 있다(showSide): 식 한 줄 쓰고 그림에 덧그릴 때마다 화면이 오르내리지 않는다
@@ -5261,7 +5279,7 @@ $('#navBtn').onclick = $('#navClose').onclick = toggleNav;
 $('#navScrim').onclick = closeNav;   // 폰·태블릿: 사이드바 바깥(어두운 곳)을 누르면 닫힘
 $('#new').onclick = () => navFwd(newLesson);
 document.addEventListener('keydown', e => {
-  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  const k = (e.key ?? '').toLowerCase(), mod = e.ctrlKey || e.metaKey;   // 자동 완성이 보내는 키 신호에는 key가 없다
   if (mod && !e.shiftKey && k === 'k') { e.preventDefault(); openNav(); $('#search').focus(); }
   else if (mod && e.shiftKey && k === 'o') { e.preventDefault(); newLesson(); }
   else if (mod && (k === 'z' || k === 'y') && !e.target.closest?.('input, textarea, [contenteditable]')) {   // 필기 되돌리기·다시 실행

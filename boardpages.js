@@ -592,7 +592,7 @@
     $('#pgNum').onclick = () => { renderMenu(); toggleMenu($('#pgNum'), $('#pageMenu')); };
     document.addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey) {
-        if (e.key.toLowerCase() === 'p' && !e.shiftKey && paneMode === 'board' && $('#boardPane').clientWidth) { e.preventDefault(); print(); }
+        if (e.key?.toLowerCase() === 'p' && !e.shiftKey && paneMode === 'board' && $('#boardPane').clientWidth) { e.preventDefault(); print(); }
         return;
       }
       if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.shiftKey || paneMode !== 'board' || total() < 2) return;

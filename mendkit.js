@@ -540,10 +540,15 @@
     return new root.XMLSerializer().serializeToString(el);
   }
 
+  const bare = t => String(t).replace(/\\\\(?:\[[^\]]*\])?/g, '⏎').replace(/\\(?:boxed|left|right|displaystyle|q?quad|(?:begin|end)\s*\{aligned\})(?![a-zA-Z])|\\[,;:! ]|[\s&]/g, '').replace(/\\[dt]frac/g, '\\frac'), loose = t => bare(t).replace(/[{}]|\.$/g, '');
+  // 한 줄 안에서 같은 답을 상자로 또 쓴 것: "=24-4π=\boxed{24-4π}" → "=\boxed{24-4π}"
+  function once(tex) {
+    const at = tex.search(/\\boxed\s*\{/), a = tex.indexOf('{', at), b = at < 0 ? -1 : groupEnd(tex, a), left = b < 0 ? null : /^([\s\S]*=)([^=]+)=\s*$/.exec(tex.slice(0, at));
+    return left && bare(left[2]) === bare(tex.slice(a + 1, b)) ? left[1] + ' ' + tex.slice(at) : tex;
+  }
   // 방금 쓴 식의 답을 상자에 넣어 바로 아래에 또 쓰려 할 때: 앞줄에 상자만 두른 식을 돌려준다. 같은 답이 아니면 ''
   // ponytail: 글자가 같은지만 본다. 항의 차례만 바꿔 다시 쓴 답(1+3ⁿ → 3ⁿ+1)은 못 알아본다
   function rebox(prev, tex) {
-    const bare = t => String(t).replace(/\\\\(?:\[[^\]]*\])?/g, '⏎').replace(/\\(?:boxed|left|right|displaystyle|q?quad|(?:begin|end)\s*\{aligned\})(?![a-zA-Z])|\\[,;:! ]|[\s&]/g, '').replace(/\\[dt]frac/g, '\\frac'), loose = t => bare(t).replace(/[{}]|\.$/g, '');
     const at = tex.search(/\\boxed\s*\{/), a = tex.indexOf('{', at), b = at < 0 ? -1 : groupEnd(tex, a);
     if (b < 0 || !prev || loose(tex.slice(b + 1))) return '';
     const left = loose(tex.slice(0, at)), ans = bare(tex.slice(a + 1, b));
@@ -554,5 +559,5 @@
     return '';
   }
 
-  root.MendKit = { MACROS, install, rebox, mend, pre, balance, mendText, topSplit, readable, fixDollars, wrapBare, splitMath, text, html, svg, wide };
+  root.MendKit = { MACROS, install, rebox, once, mend, pre, balance, mendText, topSplit, readable, fixDollars, wrapBare, splitMath, text, html, svg, wide };
 })(typeof window !== 'undefined' ? window : globalThis);

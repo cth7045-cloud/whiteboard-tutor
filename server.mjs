@@ -340,7 +340,7 @@ A concept lesson without the example card q1, or whose speaks hardly point, is u
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a short speak → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]} → your question → await. In later turns, each time you or the student use a condition, mark it on q1 as it is said ({"under":"그 조건의 글"},{"note":"함께 찾은 뜻이나 값","by":"그 조건의 글"}); ㄱ/ㄴ/ㄷ get {"ok":"ㄱ."} or {"no":"ㄴ."} once the student has decided, the final choice gets {"pick":"③"}. (Placeholders: copy the real words of the problem.)`,
 };
 // 강의형 첫 질문 뒤에 붙이는 한마디. 작은 모델은 긴 지시문보다 맨 끝의 이 말을 훨씬 잘 따른다 (수업이 1분짜리 요약으로 끝나던 문제)
-const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 값·사실·뜻·차이 하나만 묻는 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음). 그 밖의 문제나 개념이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). speak 셋 가운데 둘은 point로 칠판을 짚는다. 줄마다 올바른 JSON 한 개.';
+const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 값·사실·뜻·차이 하나만 묻는 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음. 모양·구조·움직임이 있는 내용이면 첫 판서는 그림이다). 그 밖의 문제나 개념이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). speak 셋 가운데 둘은 point로 칠판을 짚는다. 줄마다 올바른 JSON 한 개.';
 // Claude에게만 위 메모 앞에 하나 더 붙인다: Haiku는 계산 결과만 말하고 넘어가거나, 스스로 만든 예를 학생의 문제처럼 냈다 (2026-12-24 시험)
 // "속으로 생각하지 말라"·"생각을 적어라" 같은 말은 넣지 말 것: 답을 통째로 거절당한다(reasoning_extraction)
 // "꼭 지킨다"·"빼지 않는다"처럼 조이지도 말 것: 첫마디가 30~47초까지 늦어졌다 (부드럽게 쓰면 6~22초)
@@ -351,9 +351,30 @@ const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 �
 · 마지막 답은 계산이 끝나는 그 줄에서 \\boxed{}로 쓴다(답이 둘이면 각각의 줄에서). 같은 식을 두 번 쓰지 않는다.
 · note에는 그 조각의 뜻이나 값만 쓴다. 행렬은 "닮음", "닮은꼴"은 도형에만 쓴다.
 · 학생이 방법이나 공식을 물었으면 ★ 바로 앞에서 "이 방법을 못 쓰는 때"를 정확한 조건과 작은 예로 말하고 한 줄 판서한다.`;
-function lectureNote(contents, mode) {
-  if (mode !== 'lecture' || !Array.isArray(contents) || (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData))) return contents;   // 첫 질문이나 새 문제 사진일 때만
-  return contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text: LECTURE_NOTE }] } : m));
+// 개념을 가르쳐 달라는 질문에는 Claude에게 위 두 메모 대신 이것만 준다: 위 메모는 "걸음마다 짧은 판서 하나"라서 계절·삼투압 수업이 그림 없이 글로만 끝났다.
+// 그림을 말로만 설명하고 그리는 줄을 빼먹기도 했는데, 보낼 차례를 번호로 적어 주니 10번 모두 그림이 나왔다 (2026-12-25 시험)
+const CONCEPT_NOTE = `【수업 진행 메모 · 학생은 못 봄】 개념을 그림으로 가르치는 인강 한 편이다. 요약하지 말고 이야기하듯 끝까지 강의한다. 줄마다 올바른 JSON 한 개. 이 차례로 보낸다:
+1. speak: 답을 쉬운 말 한 문장으로.
+2. {"cmd":"beats","list":[…]}: 8~14걸음.
+3. roadmap: 세 단계.
+4. 첫 그림 하나, id는 "g1". 점과 선으로 되는 것은 figure, 함수는 graph, 그 밖의 장면은 svg. 이 줄이 있어야 뒤의 말이 통한다.
+5. 그림 이야기: speak 8~12개. 한 speak에 한 가지씩, 그림 속 이름을 부르며 말한다(무엇이 그려져 있는지 → 무엇이 움직이거나 달라지는지 → 왜 그런지 → 생활 속 비슷한 일). 알아낸 것은 두세 speak마다 한 줄로 짧게 판서한다.
+6. 정의나 공식이 있는 개념이면: 쉬운 숫자로 먼저 해 보고, 그것을 글자로 바꾼 식까지 한 줄에 식 하나씩 이어서 판서한다. 줄마다 앞에 speak 하나로 그 줄이 어디서 나왔는지 말한다.
+7. 가까이 볼 것이나 견줄 장면으로 둘째 그림 하나(id "g2")와 speak 3~5개.
+8. 많이 하는 오해와 그게 왜 틀렸는지 speak 2개 → 쉬운 확인 예 하나를 speak 2~3개로.
+9. ★ 한 줄을 말하고 칠판에도 쓴 뒤(write, tone:"summary") await.
+단계가 바뀔 때 {"cmd":"roadmap","active":번호}. 판서와 이름표에 영어 낱말을 섞지 않는다(기호·단위는 괜찮다). 초등학생이면 공식 대신 말과 그림으로만 한다.
+그림: 말할 것이 다 보이게 그린다(나오는 것들, 움직임과 방향의 화살표, 서로 다른 두 장면, 짧은 한글 이름표). 자리와 방향이 사실과 맞는지 먼저 따져 본다(예: 해가 오른쪽에 있으면, 북극이 오른쪽으로 기운 지구가 북반구 여름). svg는 viewBox 0 0 360 260을 채우게 크게, 글자는 14~16으로 가장자리에서 20 넘게 띄우고 서로 겹치지 않게, 화살촉은 polygon으로 그린다.`;
+// 문제 풀이·계산이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 두 메모로 가르칠 뿐이다
+const isConcept = q => !/풀어|풀이|구하|구해|계산|증명|유도|방법|얼마|몇|[=＝]|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족))/.test(q)
+  && (/설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지/.test(q) || (/왜|어떻게/.test(q) && /생기|생겨|변하|변해|바뀌|움직|보이|보여|일어나|돌|뜨|흐르|작동|나타나|떨어|퍼지|만들어/.test(q)));
+const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE).map(p => p.text).join(' '); return !parts.some(p => p.inlineData) && isConcept(q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
+// 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
+const RESUME_NOTE = '【수업 진행 메모 · 학생은 못 봄】 강의 도중에 학생이 끼어든 말이다. 먼저 짧게 답하고, 이어서 멈춘 데서부터 강의를 계속해 ★ 한 줄 정리까지 이번 답에서 끝낸 뒤 await 한다. 칠판에 이미 있는 것은 다시 쓰지 않는다. 학생이 그만하자고 하거나 전혀 다른 것을 물으면 그 말을 따른다.';
+const noteAtEnd = (contents, text) => contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text }] } : m));
+function lectureNote(contents, mode, resume = false) {
+  if (mode !== 'lecture' || !Array.isArray(contents) || (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData))) return mode === 'lecture' && resume && Array.isArray(contents) ? noteAtEnd(contents, RESUME_NOTE) : contents;   // 첫 질문이나 새 문제 사진일 때만
+  return noteAtEnd(contents, LECTURE_NOTE);
 }
 const hasTag = (contents, tag) => Array.isArray(contents) && contents.some(m => m?.role === 'user' && m.parts?.some(p => p.text?.includes(tag)));
 const hasPhotoDots = contents => hasTag(contents, '【그림 점 번호 '), hasPhotoLines = contents => hasTag(contents, '【문제 줄 번호 ');
@@ -907,9 +928,9 @@ async function pyCall(payload, timeoutMs = 25000) {
 async function askClaude({ system, contents, thinking, signal }) {
   const messages = contents.map(m => ({
     role: m.role === 'model' ? 'assistant' : 'user',
-    content: (m.parts ?? []).flatMap(({ text, inlineData: d }) => d
+    content: (m.parts ?? []).flatMap(({ text, inlineData: d }, i, parts) => d
       ? [{ type: d.mimeType === 'application/pdf' ? 'document' : 'image', source: { type: 'base64', media_type: d.mimeType, data: d.data } }]
-      : text?.trim() ? [...(text === LECTURE_NOTE ? [{ type: 'text', text: CLAUDE_NOTE }] : []), { type: 'text', text }] : []),
+      : text?.trim() ? (text === LECTURE_NOTE ? claudeNotes(parts) : [text]).map(text => ({ type: 'text', text })) : []),
   })).filter(m => m.content.length);
   if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: CONTINUE_TEXT });   // 선생님 말로 끝나면 400이 난다
   // 지시문에서 늘 같은 앞부분을 5분 동안 기억시킨다: 다시 읽는 값이 10분의 1이고 답도 빨리 시작한다
@@ -1095,6 +1116,7 @@ ${hasFig ? '- 인쇄된 도형·그래프 설명은 아래 [그림 위에 생각
 - steps (여백 풀이): 줄 수 제한은 없습니다. 새 문제 풀이 요청이면 solution의 모든 단계를 요약·생략하지 말고 문제 난이도에 맞게 필요한 만큼(간단한 문제는 간결하게, 복잡한 문제는 긴 과정도 빠짐없이) 한 줄에 "식 + 짧은 이유"로 옮깁니다("→", "i)", "ii)", "∴" 등). 뒤에서 다시 쓸 중간 결과 줄에는 "circle": true(다 쓴 뒤 동그라미). 인사말·같은 말 반복만 뺍니다.
 - 한 페이지에 여러 문제가 있으면 학생이 지정한 문제 번호만 정확히 골라 풀고, 소문항 (1)·(2) 등이 있으면 빠뜨리지 말고 번호별로 구분해 풉니다.
 - 이미 푼 문제에 대한 추가 질문("이 쪽에서 앞서 나눈 질문과 풀이"의 특정 줄·개념을 되묻는 경우)이면 문제 전체를 처음부터 다시 풀지 말고, 학생이 물은 그 부분만 이해될 때까지 필요한 만큼 설명하며 이미 한 표시(marks·callouts)는 되풀이하지 않습니다.
+- 학생이 자기 답이나 손글씨가 맞는지 물으면 첫 beat의 say와 첫 steps 줄에서 맞았는지 틀렸는지부터 말하고, 어디에서 갈렸는지 짚은 다음 풉니다. 맞고 틀림 표시(✓·✕·strike)는 인쇄된 글이 아니라 학생 손글씨 위에만 합니다. "학생 답"이 아니라 "쓰신 답"이라고 부릅니다.
 - review_praise, review_mistake, next_prompt는 "", tiki_done은 true.`,
     review: `[첨삭 모드 (review): 학생 손글씨 풀이 빨간펜 첨삭]
 - 화면에 학생이 펜으로 쓴 풀이를 한 줄씩 꼼꼼히 읽고 채점합니다. target_box는 학생 손글씨 풀이(고칠 줄이나 표시한 문제)를 감쌉니다.
@@ -1770,7 +1792,8 @@ if (process.argv.includes('--selftest')) {
   const clSent = cl, clU = clInfo.usage;
   // 자세히 쓰라는 안내는 Claude 강의의 첫 질문에만, 수업 메모 바로 앞에 붙는다
   const noteOf = async mode => { await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: lectureNote([{ role: 'user', parts: [{ text: '문제' }] }], mode) }); return cl.messages[0].content.map(c => (c.text === CLAUDE_NOTE ? 'C' : c.text === LECTURE_NOTE ? 'L' : 'q')).join(''); };
-  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q';
+  const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘'], solve = ['sin 30°는?', '0!은 왜 1이야?', '이 문제를 풀어 설명해줘', '어떤 행렬의 n제곱 쉽게 구하는 방법', '1부터 100까지 더하면 얼마인지 알려줘'];
+  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && claudeNotes([{ text: teach[0] }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
   clAns = '{"title":"문제 1"}';
   const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
   globalThis.fetch = async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', { status: 529 });
@@ -1853,6 +1876,7 @@ if (process.argv.includes('--selftest')) {
     [M.text('넓이는 $S = 84 \\text{ (단, $a>0$)}$ 입니다.'), '넓이는 $S = 84 \\text{ (단, }a>0 \\text{)}$ 입니다.'], [M.text('$\\text{축 $x=2$}$'), '$\\text{축 }x=2$'], [M.text('$x가 5$로, $속도 v$'), '$x$가 $5$로, $속도 v$'],
     [M.balance('\\{3,3(x)}'), '\\{3,3(x)\\}'], [M.balance('\\left( x+1'), '\\left( x+1\\right.'], [M.pre('농도 10%'), '농도 10\\%'],
     [M.rebox('\\begin{aligned} a &= 4+3 \\\\ &= 7 \\end{aligned}', '\\boxed{7}'), '\\begin{aligned} a &= 4+3 \\\\ &= \\boxed{7} \\end{aligned}'], [M.rebox('A=\\begin{pmatrix}1&2\\\\ 3&\\frac12\\end{pmatrix}', 'A=\\boxed{\\begin{pmatrix}1&2\\\\[2mm]3&\\dfrac12\\end{pmatrix}}'), 'A=\\boxed{\\begin{pmatrix}1&2\\\\[2mm]3&\\dfrac12\\end{pmatrix}}'], [M.rebox('x=13', '\\boxed{3}') + M.rebox('a=1', 'T=\\boxed{1}') + M.rebox('x=3', 'x=3'), ''], [M.readable('\\frac{1}{2}mv^2'), '1/2mv²'],
+    [M.once('S=24-4\\pi=\\boxed{24-4\\pi}'), 'S= \\boxed{24-4\\pi}'], [M.once('x=2+1=\\boxed{3}') + M.once('x=\\boxed{3}'), 'x=2+1=\\boxed{3}x=\\boxed{3}'],
   ];
   const mendOk = mendCases.every(([a, b]) => a === b);
   if (!mendOk) console.log('mend fail', mendCases.filter(([a, b]) => a !== b));
@@ -1909,7 +1933,7 @@ if (process.argv.includes('--selftest')) {
   const say1 = [{ role: 'user', parts: [{ text: '질문' }] }], noted = (c, m) => lectureNote(c, m).at(-1).parts.length;
   const strokeOk = ink([10, 10, 50, 15], [10, 30, 50, 35]) === '[[[1,1],[5,1]],[[1,3],[5,3]]]' && ink([10, 10, 50, 15], [45, 10, 50, 50]) === '[[[1,1],[5,5]]]' && ink([28, 10, 33, 50], [10, 28, 50, 33]).startsWith('[[[3,1],[3,5]]')
     && [Sk.place('한')(.2, .2), Sk.place('한')(.9, .2), Sk.place('한')(.5, .9), Sk.place('속')(.5, .1), Sk.place('속')(.5, .55), Sk.place('가')(.2, .9)].join('') === '012010' && Sk.place('x') === null
-    && noted(say1, 'lecture') === 2 && noted(say1, 'tutor') === 1 && noted([...say1, { role: 'model', parts: [] }, ...say1], 'lecture') === 1;
+    && noted(say1, 'lecture') === 2 && noted(say1, 'tutor') === 1 && noted([...say1, { role: 'model', parts: [] }, ...say1], 'lecture') === 1 && lectureNote([...say1, { role: 'model', parts: [] }, ...say1], 'lecture', true).at(-1).parts[1].text === RESUME_NOTE;
   if (!strokeOk) console.log('stroke fail');
   if (!capOk) console.log('caption fail', JSON.stringify(bS), Bb.zoomFor(1280, 900, 744));
   // 칠판의 로봇(botkit.js)이 설 자리: 빈 칠판이면 연필 오른쪽 아래, 그 자리에 글이 있으면 비켜서고, 쉴 때 글 위에 있으면 글 없는 곳으로
@@ -1982,7 +2006,7 @@ http.createServer(async (req, res) => {
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
-      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(sent, mode), thinking: level, signal: ac.signal, tell };
+      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(sent, mode, resume), thinking: level, signal: ac.signal, tell };
       let r = await callGemini({ ...ask, prefer: model, skip });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
@@ -1999,6 +2023,7 @@ http.createServer(async (req, res) => {
         try {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
             if (dots) { if (c.cmd === 'figure' && c.points) dotNames = c.points; for (const k of ['text', 'html']) if (typeof c[k] === 'string') c[k] = hushDots(c[k], dotNames); }
+            if (c.cmd === 'figure' && !c.photo && !Object.keys(c.points ?? {}).length) continue;   // 점이 하나도 없는 빈 그림
             if (c.cmd === 'beats') { console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
             rd.push(c).forEach(send);
           }
@@ -2199,7 +2224,8 @@ http.createServer(async (req, res) => {
   checkModels();
   if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('tts_worker 예열 참고:', e.message));
   // 브라우저 자동으로 열기 (로그인 때 자동 실행하는 경우엔 --no-open으로 끈다)
-  if (process.platform === 'win32' && !process.argv.includes('--no-open')) exec(`start "" http://localhost:${PORT}`);
+  if (process.platform === 'win32' && !process.env.TUTOR_DEV && !process.argv.includes('--no-open'))   // 시험용으로 켤 때는 창을 띄우지 않는다
+    exec(`start "" http://localhost:${PORT}`);
 }).on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? `포트 ${PORT}을(를) 이미 쓰고 있어요. 서버가 이미 켜져 있을 수 있어요: http://localhost:${PORT}` : e.message);
   process.exit(1);
