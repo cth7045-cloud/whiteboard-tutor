@@ -56,7 +56,7 @@ await Promise.all([
   guard('서버 셀프테스트', async () => { const r = await run(process.execPath, ['server.mjs', '--selftest']); return r.ok && /selftest ok/.test(r.out) ? '' : r.out.split('\n').slice(-6).join('\n'); }),
   guard('공개 저장소에 올리면 안 되는 것 없음', async () => {
     const out = files.filter(f => /(^|\/)(access-code\.txt|server\.log|last-[\w-]+\.txt|\.env[^/]*|data\/.*)$/.test(f)).map(f => `${f}: 이 컴퓨터에만 있어야 하는 파일`);
-    const KEYS = /AIza[\w-]{30,}|AQ\.[\w-]{30,}|sb_secret_[\w-]{10,}|sk-[\w-]{20,}|gh[pousr]_\w{30,}|github_pat_\w{20,}|rnd_\w{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[\w-]{20,}\.eyJ[\w-]{20,}\./;
+    const KEYS = /tutorai_[0-9a-f]{20,}|AIza[\w-]{30,}|AQ\.[\w-]{30,}|sb_secret_[\w-]{10,}|sk-[\w-]{20,}|gh[pousr]_\w{30,}|github_pat_\w{20,}|rnd_\w{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[\w-]{20,}\.eyJ[\w-]{20,}\./;
     for (const f of files.filter(f => /\.(mjs|cjs|js|html|md|json|ndjson|py|ps1|txt|yml|yaml|webmanifest)$|Dockerfile$/.test(f) && f !== 'dev/check.mjs')) if (KEYS.test(await text(f).catch(() => ''))) out.push(`${f}: 키처럼 보이는 값이 있음`);
     return out.join('\n');
   }),
