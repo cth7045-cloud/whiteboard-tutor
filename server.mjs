@@ -341,6 +341,16 @@ SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a sh
 };
 // 강의형 첫 질문 뒤에 붙이는 한마디. 작은 모델은 긴 지시문보다 맨 끝의 이 말을 훨씬 잘 따른다 (수업이 1분짜리 요약으로 끝나던 문제)
 const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 값·사실·뜻·차이 하나만 묻는 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음). 그 밖의 문제나 개념이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). speak 셋 가운데 둘은 point로 칠판을 짚는다. 줄마다 올바른 JSON 한 개.';
+// Claude에게만 위 메모 앞에 하나 더 붙인다: Haiku는 계산 결과만 말하고 넘어가거나, 스스로 만든 예를 학생의 문제처럼 냈다 (2026-12-24 시험)
+// "속으로 생각하지 말라"·"생각을 적어라" 같은 말은 넣지 말 것: 답을 통째로 거절당한다(reasoning_extraction)
+// "꼭 지킨다"·"빼지 않는다"처럼 조이지도 말 것: 첫마디가 30~47초까지 늦어졌다 (부드럽게 쓰면 6~22초)
+const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 설명이면 교과서의 풀이처럼 계산 과정을 칠판에 다 보여 준다. 값이나 사실 하나만 묻는 짧은 질문에는 이 안내를 쓰지 않는다. (안내의 말을 speak에 옮기지 않는다)
+· 결과만 쓰지 않는다. 숫자를 넣은 식 → 펼친 식 → 정리한 식을 하나씩 판서한다(행렬식은 전개한 식, 고유벡터는 풀 방정식과 그 해, 행렬의 곱은 한 칸이 어떤 곱의 합인지, 정적분은 끝값을 넣은 식).
+· 판서 한 줄에는 식 하나만 쓰고, 판서 두 줄을 말 없이 잇지 않는다.
+· 학생이 숫자나 문제를 주지 않았으면 간단한 숫자로 예를 만든다. speak로 "예를 들어 이 …로 해 볼게요"라고 먼저 말하고, problem의 글은 "예제. "로 시작한다.
+· 마지막 답은 계산이 끝나는 그 줄에서 \\boxed{}로 쓴다(답이 둘이면 각각의 줄에서). 같은 식을 두 번 쓰지 않는다.
+· note에는 그 조각의 뜻이나 값만 쓴다. 행렬은 "닮음", "닮은꼴"은 도형에만 쓴다.
+· 학생이 방법이나 공식을 물었으면 ★ 바로 앞에서 "이 방법을 못 쓰는 때"를 정확한 조건과 작은 예로 말하고 한 줄 판서한다.`;
 function lectureNote(contents, mode) {
   if (mode !== 'lecture' || !Array.isArray(contents) || (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData))) return contents;   // 첫 질문이나 새 문제 사진일 때만
   return contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text: LECTURE_NOTE }] } : m));
@@ -899,7 +909,7 @@ async function askClaude({ system, contents, thinking, signal }) {
     role: m.role === 'model' ? 'assistant' : 'user',
     content: (m.parts ?? []).flatMap(({ text, inlineData: d }) => d
       ? [{ type: d.mimeType === 'application/pdf' ? 'document' : 'image', source: { type: 'base64', media_type: d.mimeType, data: d.data } }]
-      : text?.trim() ? [{ type: 'text', text }] : []),
+      : text?.trim() ? [...(text === LECTURE_NOTE ? [{ type: 'text', text: CLAUDE_NOTE }] : []), { type: 'text', text }] : []),
   })).filter(m => m.content.length);
   if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: CONTINUE_TEXT });   // 선생님 말로 끝나면 400이 난다
   // 지시문에서 늘 같은 앞부분을 5분 동안 기억시킨다: 다시 읽는 값이 10분의 1이고 답도 빨리 시작한다
@@ -1758,10 +1768,13 @@ if (process.argv.includes('--selftest')) {
   const clInfo = {}, clOut = [];
   for await (const c of commands(clR.body.pipeThrough(new TextDecoderStream()), clInfo)) clOut.push(c.cmd);
   const clSent = cl, clU = clInfo.usage;
+  // 자세히 쓰라는 안내는 Claude 강의의 첫 질문에만, 수업 메모 바로 앞에 붙는다
+  const noteOf = async mode => { await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: lectureNote([{ role: 'user', parts: [{ text: '문제' }] }], mode) }); return cl.messages[0].content.map(c => (c.text === CLAUDE_NOTE ? 'C' : c.text === LECTURE_NOTE ? 'L' : 'q')).join(''); };
+  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q';
   clAns = '{"title":"문제 1"}';
   const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
   globalThis.fetch = async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', { status: 529 });
-  const claudeOk = clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && !cl.thinking && cl.output_config.effort === 'low' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
+  const claudeOk = noteOk && clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && !cl.thinking && cl.output_config.effort === 'low' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
     && clSent.messages[0].content.map(c => c.type).join() === 'text,image,document' && clSent.system.length === 2 && clSent.system[0].cache_control && clSent.system[1].text.includes('HIDDEN THINKING')
     && clOut.join() === 'speak,await' && clInfo.finishReason === 'STOP' && clInfo.modelVersion === CLAUDE && clU.promptTokenCount === 1000 && clU.cachedContentTokenCount === 900 && clU.candidatesTokenCount === 30 && clU.thoughtsTokenCount === 20
     && clWb.candidates[0].content.parts[0].text === clAns && cl.system.length === 1 && (await askClaude({ system: '', contents: [], thinking: 'low' })).status === 503
@@ -1838,7 +1851,8 @@ if (process.argv.includes('--selftest')) {
     [M.html('<b>$0<x<3$</b> 에서 $f(x)<g(x)$'), '<b>$0&lt;x&lt;3$</b> 에서 $f(x)&lt;g(x)$'],
     [M.text('정지마찰력 f_s를, (x-1)^2 앞의 a_n>0'), '정지마찰력 $f_s$를, $(x-1)^2$ 앞의 $a_n>0$'], [M.text('my_file.js, user_id, https://a.com/x_1'), 'my_file.js, user_id, https://a.com/x_1'], [M.pre('f_max=3'), 'f_{\\mathrm{max}}=3'],
     [M.text('넓이는 $S = 84 \\text{ (단, $a>0$)}$ 입니다.'), '넓이는 $S = 84 \\text{ (단, }a>0 \\text{)}$ 입니다.'], [M.text('$\\text{축 $x=2$}$'), '$\\text{축 }x=2$'], [M.text('$x가 5$로, $속도 v$'), '$x$가 $5$로, $속도 v$'],
-    [M.balance('\\{3,3(x)}'), '\\{3,3(x)\\}'], [M.balance('\\left( x+1'), '\\left( x+1\\right.'], [M.pre('농도 10%'), '농도 10\\%'], [M.readable('\\frac{1}{2}mv^2'), '1/2mv²'],
+    [M.balance('\\{3,3(x)}'), '\\{3,3(x)\\}'], [M.balance('\\left( x+1'), '\\left( x+1\\right.'], [M.pre('농도 10%'), '농도 10\\%'],
+    [M.rebox('\\begin{aligned} a &= 4+3 \\\\ &= 7 \\end{aligned}', '\\boxed{7}'), '\\begin{aligned} a &= 4+3 \\\\ &= \\boxed{7} \\end{aligned}'], [M.rebox('A=\\begin{pmatrix}1&2\\\\ 3&\\frac12\\end{pmatrix}', 'A=\\boxed{\\begin{pmatrix}1&2\\\\[2mm]3&\\dfrac12\\end{pmatrix}}'), 'A=\\boxed{\\begin{pmatrix}1&2\\\\[2mm]3&\\dfrac12\\end{pmatrix}}'], [M.rebox('x=13', '\\boxed{3}') + M.rebox('a=1', 'T=\\boxed{1}') + M.rebox('x=3', 'x=3'), ''], [M.readable('\\frac{1}{2}mv^2'), '1/2mv²'],
   ];
   const mendOk = mendCases.every(([a, b]) => a === b);
   if (!mendOk) console.log('mend fail', mendCases.filter(([a, b]) => a !== b));

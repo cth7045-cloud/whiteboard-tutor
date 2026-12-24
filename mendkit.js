@@ -540,5 +540,19 @@
     return new root.XMLSerializer().serializeToString(el);
   }
 
-  root.MendKit = { MACROS, install, mend, pre, balance, mendText, topSplit, readable, fixDollars, wrapBare, splitMath, text, html, svg, wide };
+  // 방금 쓴 식의 답을 상자에 넣어 바로 아래에 또 쓰려 할 때: 앞줄에 상자만 두른 식을 돌려준다. 같은 답이 아니면 ''
+  // ponytail: 글자가 같은지만 본다. 항의 차례만 바꿔 다시 쓴 답(1+3ⁿ → 3ⁿ+1)은 못 알아본다
+  function rebox(prev, tex) {
+    const bare = t => String(t).replace(/\\\\(?:\[[^\]]*\])?/g, '⏎').replace(/\\(?:boxed|left|right|displaystyle|q?quad|(?:begin|end)\s*\{aligned\})(?![a-zA-Z])|\\[,;:! ]|[\s&]/g, '').replace(/\\[dt]frac/g, '\\frac'), loose = t => bare(t).replace(/[{}]|\.$/g, '');
+    const at = tex.search(/\\boxed\s*\{/), a = tex.indexOf('{', at), b = at < 0 ? -1 : groupEnd(tex, a);
+    if (b < 0 || !prev || loose(tex.slice(b + 1))) return '';
+    const left = loose(tex.slice(0, at)), ans = bare(tex.slice(a + 1, b));
+    if (loose(prev) === loose(tex)) return /\\boxed/.test(prev) ? prev : tex;
+    if (/\\boxed/.test(prev) || !loose(prev).startsWith(left)) return '';
+    const [, body, tail = ''] = /^([\s\S]*?)(\s*\\end\s*\{aligned\}\s*)?$/.exec(prev);
+    for (let i = body.lastIndexOf('='); i > 0; i = body.lastIndexOf('=', i - 1)) if (bare(body.slice(i + 1)) === ans) return `${body.slice(0, i + 1)} \\boxed{${body.slice(i + 1).trim()}}${tail}`;
+    return '';
+  }
+
+  root.MendKit = { MACROS, install, rebox, mend, pre, balance, mendText, topSplit, readable, fixDollars, wrapBare, splitMath, text, html, svg, wide };
 })(typeof window !== 'undefined' ? window : globalThis);

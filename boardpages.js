@@ -376,7 +376,7 @@
     for (let k = ps.length - 1; k >= 0; k--) if (holds(ps[k], id)) return k;
     return null;
   }
-  const find = (root, id) => root?.querySelector(`[id=${JSON.stringify('b-' + id)}]`) ?? null;
+  const find = (root, id) => root?.querySelector(['id', 'data-id'].map(k => `[${k}=${JSON.stringify('b-' + id)}]`)) ?? null;   // data-id: 같은 답을 또 쓰려다 상자만 두른 줄의 둘째 이름
   function item(id) {             // 이번 명령이 가리키는 카드
     const past = at !== NOW && view ? find(view.sheet, id) : null;
     return target !== NOW ? past ?? find($('#board'), id) : find($('#board'), id) ?? past;
