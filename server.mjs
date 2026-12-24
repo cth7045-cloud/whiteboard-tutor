@@ -395,7 +395,7 @@ export async function* commands(sse, info = {}) {
     }
   }
   if (info.finishReason === 'STOP' && !info.error) yield* scan.end();   // 끝까지 다 받았는데 닫히지 않은 마지막 줄. 끊긴 답의 반쪽 줄은 버리고 이어 받는다
-  info.mended = scan.mended; info.lost = scan.lost;
+  info.mended = scan.mended; info.lost = scan.lost; info.loose = scan.loose;
 }
 
 // 모델이 JSON 문자열 안에 LaTeX 역슬래시를 하나만 써서 생기는 고장을 고친다.
@@ -505,11 +505,16 @@ function mendJson(s) {
 
 const NEXT_CMD = /\n\s*(\{\s*"cmd"\s*:)$/;
 function scanner() {
-  let depth = 0, str = false, esc = false, cur = '', firstSpeak = true;
+  let depth = 0, str = false, esc = false, cur = '', firstSpeak = true, loose = '';   // loose: 형식 밖에 그냥 적은 글
   function* emit(src) {
+    if (!/^\s*\{\s*(?:["']|cmd)/.test(src)) { loose += src; return; }   // 그냥 적은 글 속의 $\frac{1}{2}$
     const t = fixTexEscapes(src).replace(/^\s*\{\s*"cmd"\s*:\s*"(?:figure|mark|graph)[\s\S]*/, m => m.replace(/([A-Z])_?\{?(?:\\+)?prime\}?/g, "$1'")); let c = null;   // 점 이름 A_prime → A'
     try { c = JSON.parse(t); } catch { c = mendJson(t); if (typeof c?.cmd === 'string' && (c.cmd !== 'speak' || String(c.text ?? '').trim())) scan.mended++; else { scan.lost++; return; } }
-    if (typeof c?.cmd !== 'string') return;
+    if (typeof c?.cmd !== 'string') { loose += ` ${c?.speak ?? c?.text ?? ''}`; return; }
+    if (/^(?:cond|key|trap|summary)$/.test(c.cmd)) { c.tone ??= c.cmd; c.cmd = 'write'; }   // {"cmd":"trap",…}처럼 색 이름을 명령 이름으로 적은 것
+    // 말 한마디 없이 학생에게 차례를 넘기는데 형식 밖에 적은 글이 있으면, 그 글이 할 말이다 (Haiku 과외에서 틀린 답에 선생님이 조용하던 것).
+    // 말이 하나라도 있으면 예전처럼 버린다: 작은 모델이 형식 밖에 적는 글은 혼잣말일 때가 많다
+    if (c.cmd === 'await' && firstSpeak) { const t = loose.replace(/```\w*/g, '').replace(/\s+/g, ' ').trim(); if (/[가-힣]/.test(t)) { scan.loose = t.length; yield { cmd: 'speak', text: stripOpener(t) }; } }
     // 짚기를 다른 이름("$l1$" 따위)으로 적은 것
     if (c.cmd === 'speak' && !c.point) for (const [k, v] of Object.entries(c)) if (k !== 'point' && [v].flat()[0]?.id) { c.point = [v].flat(); delete c[k]; break; }
     // 짚을 곳은 id가 있어야 한다. 따로 떨어져 나온 "with"(함께 짚을 곳)는 앞의 짚기에 붙인다
@@ -523,7 +528,7 @@ function scanner() {
   }
   function* scan(text) {
     for (const ch of text) {
-      if (depth === 0 && ch !== '{') continue;
+      if (depth === 0 && ch !== '{') { loose += ch; continue; }
       cur += ch;
       // 앞줄이 안 닫혔는데 새 명령이 시작됐다: 앞줄만 고쳐 읽고 여기서부터 새로 센다 (따옴표 하나 때문에 뒤 수업이 통째로 사라지던 것)
       const next = ch === ':' && NEXT_CMD.exec(cur);
@@ -902,7 +907,8 @@ async function askClaude({ system, contents, thinking, signal }) {
   const r = await fetch(`${CLAUDE_BASE}/v1/messages`, {
     method: 'POST', signal, headers: CLAUDE_HEADERS,
     body: JSON.stringify({
-      model: CLAUDE, stream: true, messages, output_config: { effort: thinking },
+      // 한 단계씩 낮춰 부른다: Haiku는 'medium'이면 첫말까지 21초(길면 60초), 'low'면 9초인데 같은 문제 20개를 똑같이 다 맞혔다 (2026-12-24 시험)
+      model: CLAUDE, stream: true, messages, output_config: { effort: thinking === 'high' ? 'medium' : 'low' },
       max_tokens: 32000,                                    // 생각까지 더한 상한. 긴 강의가 7천쯤이고, 끝없이 생각해도 한 번에 20원쯤에서 멈춘다
       system: [{ type: 'text', text: all.slice(0, cut), cache_control: { type: 'ephemeral' } }, ...(all.length > cut ? [{ type: 'text', text: all.slice(cut) }] : [])],
     }),
@@ -1615,6 +1621,11 @@ if (process.argv.includes('--selftest')) {
   const lineOk = mended.length === badLines.length && [0, 1, 3, 4, 6].every(i => mended[i].point?.[0]?.id && mended[i].point[0].say) && mended[0].point[0].part === '\\frac{b}{a}' && mended[1].point[0].part === '|x^2-4|=k' && mended[2].color === 'blue' && mended[2].tex.includes('\\text{실수}')
     && mended[4].point[0].say === '6 > 0' && mended[5].text === '그래서 "공통근"이라고 해요.' && mended[7].do[0].under === '구하는 것' && mended[6].point[0].with.id === 'e1';
   if (!lineOk) console.log('line fail', JSON.stringify(mended));
+  // 형식 밖에 그냥 적은 글: 말이 하나도 없는 차례면 말로 바꾸고, 말이 있으면 예전처럼 버린다
+  const loose = async t => { const o = []; for await (const c of commands(ev([{ text: t }]).match(/[\s\S]{1,9}/g))) o.push(`${c.cmd}:${c.text ?? c.tone ?? ''}`); return o.join('|'); };
+  const looseOk = await loose('3과 5는 곱이 $\\frac{30}{2}$라서 안 맞아요.\n{"cmd":"trap","html":"곱 12"}\n{"cmd":"await"}') === 'write:trap|speak:3과 5는 곱이 $\\frac{30}{2}$라서 안 맞아요.|await:'
+    && await loose('{"speak":"다시 볼까요?"}\n{"cmd":"await"}') === 'speak:다시 볼까요?|await:' && await loose('학생에게 물어보자\n{"cmd":"speak","text":"몇일까요?"}\n{"cmd":"await"}') === 'speak:몇일까요?|await:' && await loose('Okay.\n{"cmd":"await"}') === 'await:';
+  if (!looseOk) console.log('loose fail');
   // 읽지 않은 식에는 읽는 말을 붙이고, 이미 읽은 식·첫말·함정 메모는 그대로 둔다
   const rd = reader(), readOut = [{ cmd: 'speak', text: '판별식을 볼게요.' }, { cmd: 'latex', tex: 'D = b^2 - 4ac' }, { cmd: 'speak', text: '칠판에 적어 볼게요' }, { cmd: 'roadmap', active: 1 }, { cmd: 'latex', tex: '\\begin{aligned} D &= 4b^2 - 4ac \\\\ &= \\boxed{4(b^2 - ac)} \\end{aligned}' },
     { cmd: 'speak', text: '양변을 4로 나누면, $\\frac{D}{4} = b^2 - ac$가 돼요.' }, { cmd: 'latex', tex: '\\dfrac{D}{4} = b^2 - ac' }, { cmd: 'speak', text: '$b - 3 = 0$이고 $c = 0$이 돼요.' }, { cmd: 'latex', tex: '\\begin{aligned} b - 3 &= 0 \\\\ c &= 0 \\end{aligned}' }, { cmd: 'speak', text: '계산이 쉬워졌죠.' }, { cmd: 'write', id: 'w', tone: 'trap', html: '⚠️ $4ac$가 아니라 $ac$' }, { cmd: 'speak', text: '$4ac$가 아니라 $ac$인 걸 조심해요.', point: { say: '조심', id: 'w' } }, { cmd: 'await' }].flatMap(c => rd.push(c)).concat(rd.end());
@@ -1892,7 +1903,7 @@ if (process.argv.includes('--selftest')) {
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = lineOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = lineOk && looseOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1987,6 +1998,7 @@ http.createServer(async (req, res) => {
           console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
           logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
           if (info.mended || info.lost) console.log(`부호가 틀린 줄: 고쳐 읽음 ${info.mended ?? 0}, 못 읽음 ${info.lost ?? 0}`);
+          if (info.loose) console.log(`형식 밖에 적은 글을 말로 바꿈: ${info.loose}자`);
           raws += info.raw ?? '';
           recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · ${cuts ? '끊겨서 이어 받기' : '빈 답 재요청'}` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
         }
