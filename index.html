@@ -1373,12 +1373,14 @@
     <section>
       <h3>음성</h3>
       <label class="row">소리 내어 읽기 <input type="checkbox" id="voiceOn"></label>
-      <div class="row">목소리
+      <div class="row" style="word-break:keep-all">목소리
         <span class="wb-grp">
           <select id="voice"><option value="supertonic:F1">F1 밝은 여성 · 수빈풍 (무료 기본)</option></select>
           <button type="button" class="ghost" id="previewVoice" title="선택한 목소리 미리 듣기">▶ 미리듣기</button>
         </span>
       </div>
+      <p class="hint" id="voiceState" role="status" hidden></p>
+      <p class="hint">F1·M1은 AI가 만든 목소리예요. (Supertonic 3 · <a href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE" target="_blank" rel="noopener">사용 조건</a>)</p>
       <label class="row">배속
         <select id="speed"></select>
       </label>
@@ -2846,10 +2848,13 @@ const VAR_KO = {
   a: '에이', b: '비', c: '씨', d: '디', D: '디', k: '케이',
   m: '엠', n: '엔', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유', v: '브이', w: '더블유',
 };
+const UNIT_KO = { 'm/s': '미터 퍼 세크', m: '미터', s: '초', g: '그램', N: '뉴턴', J: '줄', W: '와트', V: '볼트', A: '암페어', K: '켈빈', L: '리터', C: '쿨롱' };
 function mathExprToKorean(raw) {
   let s = String(raw || '').trim();
   if (!s) return '';
   s = s.replace(/\\left|\\right|\\displaystyle|\\,/g, ' ');
+  s = s.replace(/(\d)[\s~]*\\(?:text|mathrm)\{\s*(m\/s|[a-zA-Z])(\^\{?2\}?)?\s*\}/g, (all, n, u, sq) => (UNIT_KO[u] ? `${n} ${UNIT_KO[u]}${sq ? ' 제곱' : ''} ` : all));   // 3 m/s² → 3 미터 퍼 세크 제곱
+  s = s.replace(/\^\{?\s*\\circ\s*\}?|\\degree\b|°/g, '도 ').replace(/\^\{?\s*\\prime\s*\}?|['′]/g, ' 프라임 ');
   s = s.replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, ' $1 ');
   s = s.replace(/\\mathbb\{R\}/g, ' 실수 ').replace(/\\mathbb\{Z\}/g, ' 정수 ').replace(/\\mathbb\{N\}/g, ' 자연수 ');
   for (let i = 0; i < 3; i++) {
@@ -2886,21 +2891,65 @@ function mathExprToKorean(raw) {
        .replace(/,/g, ' 콤마 ').replace(/²/g, ' 제곱 ').replace(/³/g, ' 세제곱 ').replace(/√/g, ' 루트 ');
   s = s.replace(/(\d)([a-zA-Z])\b/g, '$1 $2').replace(/\b([xyz])([xyz])\b/g, '$1 $2');
   s = s.replace(/\b([a-zA-Z])\b/g, (_, ch) => VAR_KO[ch] || ch);
-  return s.replace(/[\\{}()[\]$]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s.replace(/[\\{}()[\]$]/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/(\S) 는(?= |$)/g, (_, c) => c + (/[013678]/.test(c) || (c >= '가' && (c.charCodeAt(0) - 0xac00) % 28) ? '은' : '는'));   // "3 는 0" → "3은 0"
 }
 function mathToKoreanSpeech(text) {
   let s = MendKit.text(text || '').trim();   // 화면에 보이는 식과 읽는 식이 같게 $ 짝부터 맞춘다
   if (!s) return '';
-  s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => ` ${mathExprToKorean(m)} `)
-       .replace(/\$([^$\n]+?)\$/g, (_, m) => ` ${mathExprToKorean(m)} `)
-       .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => ` ${mathExprToKorean(m)} `)
-       .replace(/\\\((.+?)\\\)/g, (_, m) => ` ${mathExprToKorean(m)} `);
+  const say = (_, m, josa) => ` ${mathExprToKorean(m)}${josa ? '' : ' '}`;   // $f(5)$의 → "에프 5의": 조사는 붙여야 자연스럽게 읽는다
+  s = s.replace(/\$\$([\s\S]+?)\$\$(?=([가-힣])?)/g, say)
+       .replace(/\$([^$\n]+?)\$(?=([가-힣])?)/g, say)
+       .replace(/\\\[([\s\S]+?)\\\](?=([가-힣])?)/g, say)
+       .replace(/\\\((.+?)\\\)(?=([가-힣])?)/g, say);
   s = s.replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/√/g, '루트 ')
        .replace(/≥/g, ' 이상 ').replace(/≤/g, ' 이하 ').replace(/≠/g, ' 같지 않다 ')
        .replace(/±/g, ' 플러스 마이너스 ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
        .replace(/π/g, '파이').replace(/∴/g, '따라서 ').replace(/→/g, '에서 ');
   return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').trim();
 }
+
+// ── 이 기기에서 만드는 AI 목소리 F1·M1 (voicekit.js). 고르면 한 번 받아 두고(200MB, 반쪽짜리 숫자를 못 쓰는 칩은 398MB), 그다음부터는 횟수 제한 없이 쓴다.
+// 받는 중이거나, 못 쓰는 기기거나, 만들다 실패하면 오류를 던진다 → speechOf가 기기 목소리로 이어 읽는다
+const VoiceKit = (() => {
+  const jobs = new Map(), late = ms => new Promise((_, no) => setTimeout(() => no(new Error('늦음')), ms));
+  let w = null, ready = null, state = 'off', seq = 0, broke = 0;   // off → get(받는 중) → warm(준비) → on. 못 쓰면 no
+  const tell = t => { const el = $('#voiceState'); el.textContent = t; el.hidden = !t; };
+  const WHY = { nogpu: '이 기기에서는 F1·M1을 쓸 수 없어서 기본 목소리로 읽어요.', slow: '이 기기에서는 F1·M1을 만드는 속도가 느려서 기본 목소리로 읽어요.', missing: '이 기기에 받아 둔 목소리가 없어서 기본 목소리로 읽어요. 미리듣기를 누르면 받아요.' };
+  function end(st, why) {
+    w?.terminate(); w = ready = null; state = st;
+    for (const j of jobs.values()) j.no(new Error(why)); jobs.clear();
+    tell(WHY[why] ?? `목소리를 준비하지 못해서 기본 목소리로 읽어요. 미리듣기를 누르면 다시 해 봐요. (${why})`);
+  }
+  // mayGet: 사용자가 직접 골랐을 때만 새로 받는다 (데이터 요금)
+  function start(mayGet) {
+    if (ready && !(mayGet && state === 'no')) return ready;
+    state = 'warm'; tell('목소리를 준비하는 중이에요.');
+    ready = new Promise((ok, no) => {
+      w = new Worker('/voicekit.js');
+      const fail = why => { end('no', why); no(new Error(why)); };
+      w.onerror = e => fail(e.message || '오류');
+      w.onmessage = ({ data: m }) => {
+        if (m.get) { state = 'get'; tell(`목소리를 받는 중이에요. ${Math.round(m.get * 100)}% (모두 ${m.mb}MB, 와이파이 추천) 다 받을 때까지는 기본 목소리로 읽어요.`); }
+        else if (m.warm) { state = 'warm'; tell('목소리를 준비하는 중이에요.'); }
+        else if (m.fail) fail(m.fail);
+        else if (m.ready) { if (m.ready < 1.5) return fail('slow'); state = 'on'; localStorage.voiceKit = '1'; navigator.storage?.persist?.().catch(() => {}); tell('F1·M1을 쓸 준비가 됐어요. 횟수 제한이 없어요.'); fillVoices(); ok(); }
+        else { const j = jobs.get(m.id); jobs.delete(m.id); m.err ? j?.no(new Error(m.err)) : (broke = 0, j?.ok(m.blob)); if (m.err) end(++broke > 2 ? 'no' : 'off', m.err); }
+      };
+      w.postMessage({ load: true, mayGet });
+    });
+    ready.catch(() => {});
+    return ready;
+  }
+  async function make(text, voice) {
+    if (state === 'get' || state === 'no') throw new Error(state);
+    await Promise.race([start(false), late(12000)]);
+    const id = ++seq, made = new Promise((ok, no) => jobs.set(id, { ok, no }));
+    w.postMessage({ id, voice, texts: splitSpeechChunks(text, 120) });
+    return Promise.race([made, late(20000)]);
+  }
+  return { start, make };
+})();
 
 // ── AI 목소리 (Supertonic 무료 로컬 + Gemini AI + 브라우저 예비)
 async function fetchTtsBlobUrl(text, voice = prefs.voice) {
@@ -2911,13 +2960,14 @@ async function fetchTtsBlobUrl(text, voice = prefs.voice) {
   if (ttsBlobCache.has(key)) return ttsBlobCache.get(key);
   if (ttsInflight.has(key)) return ttsInflight.get(key);
   const p = (async () => {
-    const r = await fetch('/api/tts', {
+    const own = v.startsWith('device:') && await VoiceKit.make(clean, v.slice(7));
+    const r = own || await fetch('/api/tts', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ text: clean, voice: v }),
     });
-    if (!r.ok) throw new Error(await r.text());
-    const url = URL.createObjectURL(await r.blob());
+    if (!own && !r.ok) throw new Error(await r.text());
+    const url = URL.createObjectURL(own || await r.blob());
     if (ttsBlobCache.size > 40) {
       const oldest = ttsBlobCache.keys().next().value;
       if (oldest) { URL.revokeObjectURL(ttsBlobCache.get(oldest)); ttsBlobCache.delete(oldest); }
@@ -3265,7 +3315,7 @@ async function replayTutor(box, btn) {
 // 기기 목소리는 토막마다 끊어 말하고(끝나는 때를 정확히 안다), AI 목소리는 호출을 아끼려고 150자쯤씩 묶어서 받는다
 function playBeatsForWorkbook(parts, onProgress, onDone) {
   stopAudioOnly();
-  const my = gen, device = prefs.mute || (prefs.voice || 'supertonic:F1').startsWith('browser:'), sum = parts.reduce((a, q) => a + q.ms + q.tail, 0) || 1, groups = [];
+  const my = gen, device = prefs.mute || /^(browser|device):/.test(prefs.voice || ''), sum = parts.reduce((a, q) => a + q.ms + q.tail, 0) || 1, groups = [];
   let acc = 0, off = false;
   for (const q of parts) {
     const text = String(q.text || '').trim(), a = acc / sum, b = (acc += q.ms) / sum, c = (acc += q.tail) / sum; let g = groups.at(-1);
@@ -4851,6 +4901,12 @@ function fillVoices() {
     for (const it of items) og.append(new Option(it.label, it.id));
     frags.push(og);
   }
+  {   // 이 기기에서 만드는 목소리 (voicekit.js). 그래픽 칩을 쓸 수 있는 브라우저에서만
+    const og = document.createElement('optgroup'), can = !!navigator.gpu;
+    og.label = 'AI 목소리 (이 기기에서 만들어요 · 무료, 횟수 제한 없음)';
+    for (const [v, t] of [['F1', 'F1 밝은 여성'], ['M1', 'M1 친근한 남성']]) { const o = new Option(t + (!can ? ' · 이 기기에서는 못 써요' : localStorage.voiceKit ? '' : ' · 처음 한 번 200~400MB 받기'), 'device:' + v); o.disabled = !can; og.append(o); }
+    frags.unshift(og);
+  }
   const ko = speechSynthesis.getVoices().filter(v => v.lang.startsWith('ko'));
   {   // 기기 목소리는 늘 고를 수 있게 (렌더처럼 Supertonic이 없는 곳에선 이게 기본)
     const og = document.createElement('optgroup');
@@ -4877,9 +4933,10 @@ $('#previewVoice').onclick = async () => {
   const btn = $('#previewVoice');
   btn.disabled = true; const was = btn.textContent; btn.textContent = '불러오는 중…';
   try {
-    const r = await fetch(`/api/tts/sample?voice=${encodeURIComponent(v)}`);
-    if (!r.ok) throw new Error(await r.text());
-    const url = URL.createObjectURL(await r.blob());
+    const own = v.startsWith('device:') && (await VoiceKit.start(true), await VoiceKit.make('안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?', v.slice(7)));
+    const r = own || await fetch(`/api/tts/sample?voice=${encodeURIComponent(v)}`);
+    if (!own && !r.ok) throw new Error(await r.text());
+    const url = URL.createObjectURL(own || await r.blob());
     const a = sharedAudio;
     a.volume = 1;
     a.src = url;
@@ -4996,7 +5053,8 @@ $('#voiceOn').onchange = e => setMute(!e.target.checked);
 $('#bigOn').checked = BigBoard.enabled();
 $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
-$('#voice').onchange = e => setPref('voice', e.target.value);
+$('#voice').onchange = e => { setPref('voice', e.target.value); if (e.target.value.startsWith('device:')) VoiceKit.start(true); };
+if ((prefs.voice || '').startsWith('device:') && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 받아 둔 목소리를 미리 준비해 둔다
 // 풀이 스타일: 정석 위주 / 정석 + 실전 / 실전 위주 (서버가 같은 호출 안에서 실전 풀이까지 하고 정석 답과 맞춰 봄)
 const STYLE_DESC = {
   standard: '교과서 정석 풀이로 차근차근 설명해요. 실전 풀이가 궁금하면 질문할 때 따로 물어보면 돼요.',
