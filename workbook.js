@@ -366,7 +366,7 @@
     }
 
     _availPageWidth() {
-      return Math.max(260, (this.viewportEl?.clientWidth || 760) - 28);
+      return Math.max(260, (this.viewportEl?.clientWidth || 760) - (innerWidth > 640 ? 80 : 28));   // 도구 막대가 쪽의 오른쪽 끝(글씨)을 가리지 않게 그만큼 비운다. index.html의 .wb-viewport 오른쪽 여백과 짝
     }
 
     _slotSizeFor(pNum) {
@@ -2548,7 +2548,7 @@
         }
       }
       // Light 4-neighbor (cross) erosion keeps real breathing room around ink without eating narrow bottom/side margins
-      const grid = new Uint8Array(G * G);
+      const grid = new Int8Array(G * G);
       for (let y = 0; y < G; y++) {
         for (let x = 0; x < G; x++) {
           let ok = raw[y * G + x];
@@ -2566,7 +2566,7 @@
         const y1 = Math.max(0, Math.floor((box.y - pad) / 10));
         const x2 = Math.min(G - 1, Math.ceil((box.x + box.w + pad) / 10));
         const y2 = Math.min(G - 1, Math.ceil((box.y + box.h + pad) / 10));
-        for (let yy = y1; yy <= y2; yy++) for (let xx = x1; xx <= x2; xx++) grid[yy * G + xx] = 0;
+        for (let yy = y1; yy <= y2; yy++) for (let xx = x1; xx <= x2; xx++) grid[yy * G + xx] = -100;   // 0이면 "2%쯤은 물려도 된다"에 묻혀, 방금 적은 메모 위에 풀이를 겹쳐 쓴다
       };
       // IMPORTANT: Do NOT blindly mask target_box (actual ink pixels are already masked above!).
       // Only mask explicitly claimed callouts/marks and already rendered overlays.
@@ -2606,6 +2606,7 @@
       // Expand maximally in ALL 4 directions (up, down, left, right) inside [1..99]
       const expandCleanBox = (gx, gy, gw, gh) => {
         let cx = gx, cy = gy, cw = gw, ch = gh;
+        while (ch > 5 && rectPurity(cx, cy, cw, 1) < 0.99) { cy += 1; ch -= 1; }   // 윗줄이 인쇄된 글자 끝을 물고 있으면 그만큼 내려서 쓴다
         while (cx > 1 && rectPurity(cx - 1, cy, 1, ch) >= 0.99) { cx -= 1; cw += 1; }
         while (cx + cw < G - 1 && rectPurity(cx + cw, cy, 1, ch) >= 0.99) cw += 1;
         while (cy > 1 && rectPurity(cx, cy - 1, cw, 1) >= 0.99) { cy -= 1; ch += 1; }
@@ -2653,10 +2654,11 @@
         const deep = !isCallout && box.y >= target.y + target.h * 0.65;
         const bx = box.x + box.w * 0.5, by = box.y + (!isCallout && box.y >= target.y - 20 ? Math.min(box.h, 240) : box.h) * 0.5;
         const dx = deep ? Math.max(0, box.x - tcx, tcx - box.x - box.w) : bx - tcx;   // 넓은 빈칸은 문제 바로 밑에서 시작해 쓰므로 옆으로는 멀지 않다
-        const besideOther = !isCallout && box.x < target.x - 60 && box.x + box.w - target.x < 260 ? 160 : 0;   // 문제보다 왼쪽에서 시작할 수밖에 없는 틈은 옆 문제의 자리다
+        const besideOther = !isCallout && box.x < target.x - 60 && box.x + box.w - target.x < 260 ? 160 : deep ? Math.max(0, box.x - target.x - 30) * 0.8 + Math.max(0, 380 - box.x - box.w + Math.max(box.x, target.x)) * 0.4 : 0;   // 문제보다 왼쪽에서 시작할 수밖에 없는 틈은 옆 문제의 자리다. 문제 아래라면 문제의 왼쪽 끝에 맞춰, 두어 줄 내려가더라도 넓은 데에 쓴다
+        const above = !isCallout && box.y + box.h <= target.y + 10 ? 250 : 0;   // 제목 위나 앞 문제 밑의 틈에는 이 문제의 풀이를 쓰지 않는다
         const area = box.w * box.h;
         const dy = Math.abs(by - tcy);
-        const dist = besideOther + Math.hypot(dx * 0.85, dy * 2.25) + (dy > 300 ? (dy - 300) * 1.4 : 0);
+        const dist = besideOther + above + Math.hypot(dx * 0.85, dy * 2.25) + (dy > 300 ? (dy - 300) * 1.4 : 0);
         const rightOrBelow = (box.x >= target.x + target.w * 0.52 || box.y >= target.y + target.h * 0.65) ? -80 : 0;
         const dividerPen = crossesDivider(tcy, by) ? 950 : 0;
         const sizePref = isCallout
@@ -3503,14 +3505,22 @@
           let bestTight = null;
           // 자세한 필기는 줄이 많다: 먼저 문제 가까이에서 읽기 편한 글씨(13.5) 이상으로 들어가는 여백을 찾고, 없으면 가까운 여백에 맞춰 줄인다
           const tcyMain = target.y + target.h * 0.5;
+          // 오른쪽에 다른 문제가 나란히 있으면(빈 띠 다음에 또 글씨) 그 칸으로 넘어가지 않게 폭을 줄여 먼저 써 본다
+          let colEnd = 988;
+          for (let x = target.x + target.w - 20, gap = 0; x < 960; x += 5) {
+            if (this._boxInkRatio({ x, y: target.y, w: 5, h: target.h }, true) <= 0.002) gap += 5;
+            else if (gap >= 20) { colEnd = x - 12; break; }
+            else gap = 0;
+          }
           // 그래도 12보다 작아야만 들어가는 틈이나 다른 문제 옆의 먼 여백에는 쓰지 않고 아래 종이로 간다(깨알 글씨, 엉뚱한 문제 옆 풀이를 막는다)
-          for (const minFz of forcedBox ? [0] : [13.5, 12]) {
+          for (const [minFz, end] of forcedBox ? [[0, 988]] : colEnd < 988 ? [[13.5, colEnd], [13.5, 988], [12, 988]] : [[13.5, 988], [12, 988]]) {
           if (resolvedBox) break;
           for (const cand of candidatePockets) {
             const under = cand.y - (target.y + target.h);   // 문제 바로 아래에서 시작하는 긴 빈칸은 한가운데가 멀어도 가까운 자리다
             if (minFz > 0 && Math.abs((cand.y + cand.h * 0.5) - tcyMain) > 320 && !(under > -40 && under <= 200)) continue;
             const inset = minFz > 0 && under > -40 && cand.x + cand.w - target.x >= 260 ? Math.max(0, target.x - 12 - cand.x) : 0;
-            const safeW = Math.min(Math.max(115, cand.w - inset), Math.max(115, 988 - cand.x - inset));
+            if (end < 988 && end - cand.x - inset < 200) continue;
+            const safeW = Math.min(Math.max(115, cand.w - inset), Math.max(115, end - cand.x - inset));
             const safeX = Math.min(cand.x + inset, Math.max(10, 988 - safeW));
             const testBox = { x: safeX, y: cand.y, w: safeW, h: cand.h };
             flowEl.style.left = `${(testBox.x / 10).toFixed(2)}%`;

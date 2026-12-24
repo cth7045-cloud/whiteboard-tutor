@@ -636,6 +636,7 @@
     .wb-grid { grid-template-columns: 1fr; }
   }
   .wb-viewport { position: relative; touch-action: pan-x pan-y; flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start; padding: 12px 12px 64px; }
+  @media (min-width: 641px) { .wb-viewport { padding-right: 64px; } }   /* 도구 막대 자리. workbook.js의 _availPageWidth와 짝 */
   .wb-stage-wrap { margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
   .wb-pages-list { display: flex; flex-direction: column; align-items: center; gap: 14px; flex-shrink: 0; user-select: none; -webkit-user-select: none; }
   .wb-page-slot, .wb-media-stage { position: relative; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 6px 22px #1f2a441a; }
