@@ -903,13 +903,13 @@ async function askClaude({ system, contents, thinking, signal }) {
   })).filter(m => m.content.length);
   if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: CONTINUE_TEXT });   // 선생님 말로 끝나면 400이 난다
   // 지시문에서 늘 같은 앞부분을 5분 동안 기억시킨다: 다시 읽는 값이 10분의 1이고 답도 빨리 시작한다
-  // 적게 = 생각 끄기. 이때 "속생각 없이 쓰면서 풀어라" 같은 글을 붙이면 안 된다: 생각을 답에 옮겨 적으라는 요구로 본 듯 Claude가 거의 다 거절했다 (2026-12-24, 문서의 reasoning_extraction)
-  const quick = thinking === 'low', all = quick ? system : systemFor(CLAUDE, system).parts[0].text, head = withoutReview(SYSTEM + CORE_RULES), cut = all.startsWith(head) ? head.length : all.length;
+  // 적게도 생각을 끄지 않는다(보통과 같음). 끄면 첫말은 1.5초인데, 학생의 틀린 답 7개에 모두 "맞아요!"라고 하고 가형 30번은 10개 중 8개를 답 없이 끝냈다 (2026-12-24 시험)
+  const all = systemFor(CLAUDE, system).parts[0].text, head = withoutReview(SYSTEM + CORE_RULES), cut = all.startsWith(head) ? head.length : all.length;
   const r = await fetch(`${CLAUDE_BASE}/v1/messages`, {
     method: 'POST', signal, headers: CLAUDE_HEADERS,
     body: JSON.stringify({
       // 한 단계씩 낮춰 부른다: Haiku는 'medium'이면 첫말까지 21초(길면 60초), 'low'면 9초인데 같은 문제 20개를 똑같이 다 맞혔다 (2026-12-24 시험)
-      model: CLAUDE, stream: true, messages, output_config: { effort: thinking === 'high' ? 'medium' : 'low' }, ...(quick && { thinking: { type: 'disabled' } }),
+      model: CLAUDE, stream: true, messages, output_config: { effort: thinking === 'high' ? 'medium' : 'low' },
       max_tokens: 32000,                                    // 생각까지 더한 상한. 긴 강의가 7천쯤이고, 끝없이 생각해도 한 번에 20원쯤에서 멈춘다
       system: [{ type: 'text', text: all.slice(0, cut), cache_control: { type: 'ephemeral' } }, ...(all.length > cut ? [{ type: 'text', text: all.slice(cut) }] : [])],
     }),
@@ -940,7 +940,7 @@ async function askClaude({ system, contents, thinking, signal }) {
         else if (ev.type === 'message_delta') {
           count(ev.usage);
           const why = ev.delta?.stop_reason;
-          if (why === 'refusal') console.log(`Claude가 거절함(${quick ? '생각 끔' : '생각 켬'}): ${ev.delta.stop_details?.category ?? '이유 없음'}`);
+          if (why === 'refusal') console.log(`Claude가 거절함: ${ev.delta.stop_details?.category ?? '이유 없음'}`);
           say({ ...meta(), ...(why && { candidates: [{ finishReason: { end_turn: 'STOP', stop_sequence: 'STOP', max_tokens: 'MAX_TOKENS', model_context_window_exceeded: 'MAX_TOKENS' }[why] ?? why }] }) });
         } else if (ev.type === 'error') say({ error: { message: ev.error?.message || 'Claude 오류' } });
       }
@@ -1761,7 +1761,7 @@ if (process.argv.includes('--selftest')) {
   clAns = '{"title":"문제 1"}';
   const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
   globalThis.fetch = async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', { status: 529 });
-  const claudeOk = clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && cl.thinking.type === 'disabled' && cl.system[0].text === '교재' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
+  const claudeOk = clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && !cl.thinking && cl.output_config.effort === 'low' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
     && clSent.messages[0].content.map(c => c.type).join() === 'text,image,document' && clSent.system.length === 2 && clSent.system[0].cache_control && clSent.system[1].text.includes('HIDDEN THINKING')
     && clOut.join() === 'speak,await' && clInfo.finishReason === 'STOP' && clInfo.modelVersion === CLAUDE && clU.promptTokenCount === 1000 && clU.cachedContentTokenCount === 900 && clU.candidatesTokenCount === 30 && clU.thoughtsTokenCount === 20
     && clWb.candidates[0].content.parts[0].text === clAns && cl.system.length === 1 && (await askClaude({ system: '', contents: [], thinking: 'low' })).status === 503
@@ -1965,8 +1965,7 @@ http.createServer(async (req, res) => {
       const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents));
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
-      // Haiku는 'low'가 생각을 아예 끄는 것이라, 학생이 '적게'를 골랐을 때만 그렇게 한다
-      const level = noPlanYet && mode !== 'lecture' ? (model === CLAUDE && thinking !== 'low' ? 'medium' : 'low') : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
+      const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
       const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(sent, mode), thinking: level, signal: ac.signal, tell };
@@ -2002,8 +2001,8 @@ http.createServer(async (req, res) => {
         const cut = n > 0 && !awaited && (info.error || !info.finishReason);
         if (ac.signal.aborted || !(cut ? cuts++ < 3 : !n && attempt < 1)) break;
         if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
-        // Claude의 거절은 똑같이 다시 물으면 또 거절이라, 생각을 켜서 묻는다. 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
-        const again = await callGemini(!cut ? { ...ask, prefer: r.model || model, ...(info.finishReason === 'refusal' && { thinking: 'medium' }) } : { ...ask, system: system + SEAM_NOTE, prefer: model, skip: !model && cuts > 1 ? [r.model] : skip,
+        // 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
+        const again = await callGemini(!cut ? { ...ask, prefer: r.model || model } : { ...ask, system: system + SEAM_NOTE, prefer: model, skip: !model && cuts > 1 ? [r.model] : skip,
           contents: [...sent, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }] }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
