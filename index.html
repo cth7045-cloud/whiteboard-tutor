@@ -315,7 +315,7 @@
   #inkBar .ib-dot { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px #00000030; }
   #inkBar .ib-min .ic { width: 16px; height: 16px; transition: transform .18s; }
   #inkBar.min .ib-full { display: none; }
-  #inkBar.min .ib-min .ic { transform: rotate(180deg); }
+  #inkBar .ib-pen, #inkBar.min .ib-min .ic { display: none; } #inkBar.min .ib-min .ib-pen { display: block; width: 20px; height: 20px; }   /* 접으면 펜 하나만 */
   #inkBarColors { position: absolute; right: calc(100% + 8px); top: 0; display: grid; grid-template-columns: repeat(2, 34px); gap: 6px; padding: 8px;
                   border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px #1f2a4429; }
   #inkBarColors[hidden] { display: none; }
@@ -1204,7 +1204,7 @@
 
   <section id="boardPane">
     <div id="inkBar" role="toolbar" aria-label="필기 도구">
-      <button type="button" class="ib ib-min" id="inkBarMin" title="도구줄 접기·펴기" aria-label="필기 도구줄 접기" aria-expanded="true"><svg class="ic"><use href="#i-down"/></svg></button>
+      <button type="button" class="ib ib-min" id="inkBarMin" title="도구줄 접기·펴기" aria-label="필기 도구줄 접기" aria-expanded="true"><svg class="ic"><use href="#i-down"/></svg><svg class="ic ib-pen"><use href="#i-inkpen"/></svg></button>
       <button type="button" class="ib ib-full board-only" data-ibtool="hand" title="보기 (칠판을 스크롤해요)" aria-label="보기 모드"><svg class="ic"><use href="#i-hand"/></svg></button>
       <button type="button" class="ib ib-full" data-ibtool="fountain" title="펜 (S펜 옆 버튼을 누른 채 그으면 지우개)" aria-label="펜"><svg class="ic"><use href="#i-inkpen"/></svg></button>
       <button type="button" class="ib ib-full" data-ibtool="highlighter" title="형광펜" aria-label="형광펜"><svg class="ic"><use href="#i-marker"/></svg></button>
@@ -1333,7 +1333,7 @@
         </span>
       </div>
       <div id="usageList" class="usage-list"></div>
-      <p class="hint" style="margin-top:8px">오늘(한국 시간 자정 기준) 이 사이트에서 보낸 요청으로 계산해요. 한도에 걸리면 실제 복구 남은 시간이 바로 표시됩니다.</p>
+      <p class="hint" style="margin-top:8px">오늘(한국 시간 자정부터) 이 사이트에서 보낸 요청 수예요. 구글의 하루 한도는 오후 5시쯤 다시 차요. 한도에 걸리면 남은 시간이 바로 표시됩니다.</p>
       <details class="usage-edit">
         <summary>일일 한도 기준 직접 수정</summary>
         <div id="usageLimitsGrid" class="usage-edit-grid"></div>
@@ -2223,6 +2223,13 @@ const pendingChatMath = new Set();
 // KaTeX가 아직 없을 때: 식을 읽기 좋은 글자로
 const fallbackPrettyMath = str => MendKit.splitMath(String(str ?? '')).map(s => (s.m ? MendKit.readable(s.t) : s.t)).join('');
 // 글 속의 $ 짝, $ 없이 쓴 LaTeX, 식 하나의 괄호 짝은 mendkit.js가 맞춘다 (MendKit.text = 채팅, MendKit.html = 칠판 글)
+// 식 바로 뒤의 조사·마침표("$x$가", "$5$.")가 다음 줄 첫머리로 떨어지지 않게 식과 한 덩어리로 묶는다
+function glueJosa(el) {
+  for (const k of el.querySelectorAll('.katex')) {
+    const box = k.parentElement !== el && k.parentElement.childNodes.length === 1 ? k.parentElement : k, t = box.nextSibling, m = t?.nodeType === 3 && !k.closest('.katex-display') && /^[가-힣.,?!)’']{1,4}(?=\s|$)/.exec(t.data); if (!m || k.offsetWidth > 160) continue;
+    const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; box.before(s); t.splitText(m[0].length); s.append(box, t);
+  }
+}
 function renderChatMath(el, bare = true) {   // bare: $ 없이 쓴 LaTeX도 식으로 (학생이 쓴 말은 그대로 두고 $ 짝만 본다)
   if (!el) return;
   const raw = (bare ? MendKit.text : MendKit.fixDollars)(el.dataset.raw ?? el.textContent ?? '');
@@ -2232,7 +2239,7 @@ function renderChatMath(el, bare = true) {   // bare: $ 없이 쓴 LaTeX도 식�
     el.textContent = raw;
     try {
       window.renderMathInElement(el, { delimiters: CHAT_MATH, throwOnError: false });
-      pendingChatMath.delete(el);
+      glueJosa(el); pendingChatMath.delete(el);
       return;
     } catch (_) {}
   }
@@ -2673,11 +2680,13 @@ async function bookReady() {
 // 한 턴 요청. 응답은 도착하는 대로 t.cmds에 쌓이고, 재생은 drain()이 뒤따라간다.
 // resume: 강의 도중 학생이 끊고 질문한 뒤의 첫 요청. AI에게 "칠판에 있는 데까지는 이미 했다, 답하고 거기서부터 이어 가라"고 알린다
 // skip: 같은 답 안에서 이어 받을 때, 학생이 단추로 이미 떠나온 모델들
-function request(contents, resume = false, skip = undefined) {
+// seam: 끊긴 답의 뒤를 잇는 요청. AI에게 앞부분은 이미 말하고 썼다고 알린다
+// title: 화면이 칠판에 이미 적은 제목
+function request(contents, resume = false, skip = undefined, seam = false, title = '') {
   const t = { cmds: [], awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
   contents = [...contents];
-  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle };
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, ...(seam && { seam }), ...(title && { title }) };
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
@@ -2702,6 +2711,12 @@ async function* drain(t) {
 // 지금 턴 응답이 다 도착하면, 그걸 재생하는 동안 다음 턴을 미리 요청해 둔다.
 // parts가 null이면 새 입력 없이 지금 기록으로 다시 요청한다 (다시 시도).
 
+// 짧은 첫 질문은 선생님이 칠판 맨 위에 제목으로 먼저 적는다 (답을 기다리는 동안 칠판이 비어 있지 않게). 문제 글처럼 길거나 수식 기호가 든 것은 적지 않는다
+function boardTitle(text) {
+  const t = String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[.!~]+$/, '').replace(/\s*(증명|유도|정리|비교)(?:을|를)?\s*해\s*(?:줘|주세요|줄래)\??$/, ' $1')
+    .replace(/(?:\s*(?:에 대해서?|좀|자세히|쉽게|간단히|차근차근))*\s*(?:알려|설명해|가르쳐|말해)\s*(?:줘|주세요|줄래)\??$/, '').trim();
+  return t.length > 1 && [...t].length <= 26 && !/[\^_\\$<>{}&]|https?:|풀어|풀이|구해|^(?:이거|이것|저거|그거|이 ?문제|안녕|네|응)/.test(t) ? t : '';   // "풀어줘" 같은 부탁은 제목이 아니다
+}
 async function run(parts) {
   interrupt(); flush();
   BoardPages.begin();
@@ -2731,6 +2746,7 @@ async function run(parts) {
   const my = gen;
   $('#practiceBtn').hidden = true;
   setBusy(true);
+  Rhythm.Hand.enter(true);                       // 답을 기다리는 동안에도 선생님은 칠판 앞에 서서 생각한다
   const W = { t: null, kind: waitKind(parts ?? l.history.at(-1)?.parts, { lecture, hadModel, resume }), hold: '', talking: 0,
     onSwap: skip => { if (planAbort.get(l)) { abortPlan(l); l.planAsked = false; startPlan(l, [...skip]); } } };   // 늦는 모델에 맡긴 풀이 계획도 끊고 다음 모델에게
   const endWait = watchWait(W, my);
@@ -2745,7 +2761,12 @@ async function run(parts) {
       W.hold = '';
       if (my !== gen) return;
     }
-    let t = W.t = request(l.history, resume);
+    const only = [...document.querySelectorAll('#board [id^="b-"]')].map(e => e.id).join() === 'b-q0';     // 답을 받기 전에 멈춰서 제목만 있는 칠판
+    const ask = (!hadModel || only) && !hasNewMedia && paneMode === 'board' ? boardTitle(l.history.at(-1)?.parts.find(p => p.text)?.text) : '';
+    if (ask || only) BoardPages.item('q0')?.remove();    // 답을 못 받아 다시 물을 때 제목이 두 번 적히지 않게
+    let title = ask && { cmd: 'write', id: 'q0', col: 'main', html: `<h3>${ask}</h3>` };
+    let t = W.t = request(l.history, resume, undefined, false, ask);
+    const b0 = new Rhythm.Band(my), titled = title && b0.draw(title).then(() => b0.pen).then(() => { if (my === gen && !t.cmds.length) Rhythm.Hand.enter(true); }).catch(e => console.warn('제목 쓰기 실패', e));
     l.cut = lecture;                             // 강의가 끝까지 가면 아래에서 false로 바꾼다. 도중에 끊기면 true로 남는다
     // 강의형: 한 번에 끝까지 하니, 출력 한도에 걸려 잘렸거나 AI가 끝 표시 없이 멈춘 경우에만 이어 받는다
     const autoLimit = lecture ? 3 : 2;
@@ -2761,7 +2782,7 @@ async function run(parts) {
         return planReady(l, my).then(() =>
           my === gen ? request([...l.history,
               { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },
-              { role: 'user', parts: [{ text: CONTINUE }] }], false, done.w.skip.length ? done.w.skip : undefined) : null);
+              { role: 'user', parts: [{ text: CONTINUE }] }], false, done.w.skip.length ? done.w.skip : undefined, !done.finish) : null);
       });
 
       const cmdsList = done.cmds, band = new Rhythm.Band(my);
@@ -2771,6 +2792,7 @@ async function run(parts) {
       for await (const c of drain(done)) {
         if (my !== gen) return;
         if (done.model) { curModel = done.model; setModel(done.model); }
+        if (title) { cur.push(JSON.stringify(title)); title = null; }     // 답이 오기 시작한 뒤에야 기록에 남긴다 (답을 못 받으면 질문만 남게)
         cur.push(JSON.stringify(c));
         idx++;
         if (c.cmd === 'speak') {
@@ -2783,6 +2805,7 @@ async function run(parts) {
           if (my !== gen) return;
           tutorLine(c.text ?? '');
         } else {
+          await titled;                          // 손은 하나: 제목을 다 쓰고 나서
           if (c.cmd === 'clear') { await band.breathe(); if (my !== gen) return; }
           await band.draw(c, upToSpeak(cmdsList, idx + 1)).catch(e => console.warn('draw failed', c, e));
         }
@@ -2845,20 +2868,31 @@ const VAR_KO = {
   m: '엠', n: '엔', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유', v: '브이', w: '더블유',
 };
 const UNIT_KO = { 'm/s': '미터 퍼 세크', m: '미터', s: '초', g: '그램', N: '뉴턴', J: '줄', W: '와트', V: '볼트', A: '암페어', K: '켈빈', L: '리터', C: '쿨롱' };
+// 받침 (0 = 없음, 8 = ㄹ). 숫자와 영어 대문자는 읽는 소리로
+const batchim = c => (c >= '가' && c <= '힣' ? (c.charCodeAt(0) - 0xac00) % 28 : { 0: 21, 1: 8, 3: 16, 6: 1, 7: 8, 8: 8, L: 8, R: 8, M: 16, N: 4 }[c] ?? 0);
+const JOSA = [['은', '는'], ['이', '가'], ['을', '를'], ['과', '와'], ['으로', '로']];
+const josa = (word, j) => { const p = JOSA.find(q => q.includes(j)), b = batchim(word.trim().at(-1) ?? ''); return p ? p[b && !(b === 8 && p[1] === '로') ? 0 : 1] : j; };
 function mathExprToKorean(raw) {
   let s = String(raw || '').trim();
   if (!s) return '';
-  s = s.replace(/\\left|\\right|\\displaystyle|\\,/g, ' ');
+  s = s.replace(/\\(?:left|right|displaystyle|big|Big|bigg|Bigg)(?![a-zA-Z])|\\[,;:! ]/g, ' ').replace(/,?\s*\\q?quad(?![a-zA-Z])/g, ', ').replace(/\\(?:boxed|underline|overline|bar|mathit|underbrace)(?=\s*\{)/g, '').replace(/\\(?:vec|overrightarrow)(?=\s*\{)/g, ' 벡터 ');
   s = s.replace(/(\d)[\s~]*\\(?:text|mathrm)\{\s*(m\/s|[a-zA-Z])(\^\{?2\}?)?\s*\}/g, (all, n, u, sq) => (UNIT_KO[u] ? `${n} ${UNIT_KO[u]}${sq ? ' 제곱' : ''} ` : all));   // 3 m/s² → 3 미터 퍼 세크 제곱
-  s = s.replace(/\^\{?\s*\\circ\s*\}?|\\degree\b|°/g, '도 ').replace(/\^\{?\s*\\prime\s*\}?|['′]/g, ' 프라임 ');
+  s = s.replace(/\^\{\s*\\circ\s*\}|\^\s*\\circ(?![a-zA-Z])|\\degree\b|°/g, '도 ').replace(/\^\{\s*\\prime\s*\}|\^\s*\\prime(?![a-zA-Z])|['′]/g, ' 프라임 ');
   s = s.replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, ' $1 ');
   s = s.replace(/\\mathbb\{R\}/g, ' 실수 ').replace(/\\mathbb\{Z\}/g, ' 정수 ').replace(/\\mathbb\{N\}/g, ' 자연수 ');
-  for (let i = 0; i < 3; i++) {
-    s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, ' $2 분의 $1 ');
-  }
-  s = s.replace(/\\sqrt\[3\]\{([^{}]+)\}/g, ' 세제곱근 $1 ')
+  s = s.replace(/\\lim\s*_\{\s*([^{}]*?)\s*\\(?:to|rightarrow)\s*([^{}]*?)\s*\}/g, (_, x, a) => ` 극한 ${x}‹가› ${a}‹로› 갈 때 `)
+       .replace(/\\(sum|int)\s*_(?:\{([^{}]*)\}|(\w))\s*\^(?:\{([^{}]*)\}|(\w|\\infty))/g, (_, k, a, a1, b, b1) => ` ${k === 'sum' ? '시그마' : '인테그랄'} ${a ?? a1} 부터 ${b ?? b1} 까지 `);
+  // 안쪽 괄호부터 푼다: 분수 안의 루트, 루트 안의 분수
+  for (let i = 0, was; i < 8 && was !== s; i++) {
+    was = s;
+    s = s.replace(/\\sqrt\[3\]\{([^{}]+)\}/g, ' 세제곱근 $1 ')
        .replace(/\\sqrt\[([^{}\]]+)\]\{([^{}]+)\}/g, ' $1 제곱근 $2 ')
-       .replace(/\\sqrt\{([^{}]+)\}/g, ' 루트 $1 ');
+       .replace(/\\sqrt\{([^{}]+)\}/g, ' 루트 $1 ')
+       .replace(/\\[dtc]?frac\{([^{}]+)\}\{([^{}]+)\}/g, ' $2 분의 $1 ')
+       .replace(/\\binom\{([^{}]+)\}\{([^{}]+)\}/g, ' $1 콤비네이션 $2 ')
+       .replace(/([\^_])\{([^{}]*[^{}\s\w.][^{}]*)\}/g, (all, k, t) => (/[\\^_]/.test(t) ? all : k === '_' ? ` ${t} ` : /^\s*-\s*1\s*$/.test(t) ? ' 마이너스 1 제곱 ' : `의 ${t} 제곱 `))
+       .replace(/\^2(?![0-9])/g, ' 제곱 ').replace(/\^3(?![0-9])/g, ' 세제곱 ');
+  }
   s = s.replace(/\^\{\s*2\s*\}|\^2(?![0-9])/g, ' 제곱 ')
        .replace(/\^\{\s*3\s*\}|\^3(?![0-9])/g, ' 세제곱 ')
        .replace(/\^\{\s*-1\s*\}/g, ' 마이너스 1 제곱 ')
@@ -2878,31 +2912,41 @@ function mathExprToKorean(raw) {
        .replace(/\\ne\b|\\neq\b|≠/g, ' 같지 않다 ').replace(/\\approx\b|≈/g, ' 약 ')
        .replace(/\\pm\b|±/g, ' 플러스 마이너스 ').replace(/\\times\b|×/g, ' 곱하기 ')
        .replace(/\\div\b|÷/g, ' 나누기 ').replace(/\\cdot\b|·/g, ' 곱하기 ')
-       .replace(/\\iff\b|⇔/g, ' 필요충분조건 ').replace(/\\implies\b|⇒/g, ' 이면 ')
+       .replace(/\\iff\b|⇔/g, ' 필요충분조건 ').replace(/\\(?:implies|Rightarrow)\b|⇒/g, '이면, ')
+       .replace(/\\angle\b|∠/g, ' 각 ').replace(/\\triangle\b|△/g, ' 삼각형 ').replace(/\\perp\b|⊥/g, ' 수직 ').replace(/\\parallel\b/g, ' 평행 ').replace(/\\cap\b|∩/g, ' 교집합 ').replace(/\\cup\b|∪/g, ' 합집합 ').replace(/\\(?:[cl]?dots|vdots)\b|⋯|…/g, ' 점점점 ')
        .replace(/\\to\b|\\rightarrow\b|→/g, ' 에서 ');
   s = s.replace(/\|([^|]+)\|/g, ' 절댓값 $1 ');
-  s = s.replace(/([A-Za-z0-9가-힣\)\}])\s*-\s*/g, '$1 빼기 ').replace(/(^|[(,=<>+\s])\s*-\s*/g, '$1 마이너스 ');
+  s = s.replace(/((?:^|\s)(?:분의|루트|부터)|의)\s*-\s*/g, '$1 마이너스 ').replace(/(\d)\s*\((?=[\d\s+\-.]+\))/g, '$1 곱하기 ').replace(/([A-Za-z0-9가-힣\)\}])\s*-\s*/g, '$1 빼기 ').replace(/(^|[(,=<>+\s])\s*-\s*/g, '$1 마이너스 ');
   s = s.replace(/=/g, ' 는 ').replace(/\+/g, ' 더하기 ').replace(/\//g, ' 나누기 ')
        .replace(/>/g, ' 크다 ').replace(/</g, ' 작다 ')
-       .replace(/,/g, ' 콤마 ').replace(/²/g, ' 제곱 ').replace(/³/g, ' 세제곱 ').replace(/√/g, ' 루트 ');
-  s = s.replace(/(\d)([a-zA-Z])\b/g, '$1 $2').replace(/\b([xyz])([xyz])\b/g, '$1 $2');
-  s = s.replace(/\b([a-zA-Z])\b/g, (_, ch) => VAR_KO[ch] || ch);
-  return s.replace(/[\\{}()[\]$]/g, ' ').replace(/\s+/g, ' ').trim()
-    .replace(/(\S) 는(?= |$)/g, (_, c) => c + (/[013678]/.test(c) || (c >= '가' && (c.charCodeAt(0) - 0xac00) % 28) ? '은' : '는'));   // "3 는 0" → "3은 0"
+       .replace(/\(([^(),]+),([^(),]+)\)/g, ' $1 콤마 $2 ').replace(/²/g, ' 제곱 ').replace(/³/g, ' 세제곱 ').replace(/√/g, ' 루트 ');
+  s = s.replace(/(\d)([a-zA-Z])\b/g, '$1 $2').replace(/(?<![a-zA-Z])(?!(?:cm|mm|km|kg|mg|ml|mol|dB)(?![a-zA-Z]))[a-z]{2,3}(?![a-zA-Z])/g, w => ' ' + [...w].join(' '));
+  s = s.replace(/\\[a-zA-Z]+/g, ' ').replace(/\b([a-zA-Z])\b/g, (_, ch) => VAR_KO[ch] || ch);
+  return s.replace(/[\\{}()[\]$]/g, ' ').replace(/\s+/g, ' ').replace(/ (?=[,.]|이면,|부터|까지)/g, '').replace(/,(?:\s*,)+/g, ',').trim()
+    .replace(/(\S)\s*‹(.)›/g, (_, c, j) => c + josa(c, j))
+    .replace(/(\S) 는(?= |$)/g, (_, c) => c + josa(c, '는'));   // "3 는 0" → "3은 0"
+}
+// 부등식 하나: 'D > 0' → "디가 0보다 크다". 뒤에 붙은 말(이면·일 때·이고…)까지 자연스럽게 잇는다. 부등식이 아니면 null
+function inequalityToKorean(m, end) {
+  const P = String(m).split(/(\\(?:geq?|leq?|geqslant|leqslant|gt|lt)(?![a-zA-Z])|[<>≥≤])/); if (P.length !== 3 && P.length !== 5) return null;
+  const ko = mathExprToKorean, up = r => /g|>|≥/.test(r), stem = r => (up(r) ? '크' : '작') + (/e|≥|≤/.test(r) ? '거나 같' : ''), last = r => { const t = stem(r), v = t === '크';
+    return /면$/.test(end) ? t + (v ? '면' : '으면') : /고$/.test(end) ? t + '고' : end === '이므로' ? t + (v ? '므로' : '으므로') : /니까$/.test(end) ? t + (v ? '니까' : '으니까') : /^일/.test(end) ? (v ? '클' : t + '을') + end.slice(1) : end === '인' ? (v ? '큰' : t + '은') : end === '이라는' ? t + '다는' : t + '다' + josa('다', end); };
+  if (P.some((p, i) => !(i % 2) && !p.trim())) return null;
+  if (P.length === 3) { const a = ko(P[0]); return `${a}${/=/.test(P[0]) ? ',' : josa(a, '가')} ${ko(P[2])}보다 ${last(P[1])}`; }
+  if (up(P[1]) !== up(P[3])) return null; const x = ko(P[2]), flip = r => (up(r) ? '작' : '크') + (/e|≥|≤/.test(r) ? '거나 같' : '');
+  return `${x}${josa(x, '가')} ${ko(P[0])}보다 ${flip(P[1])}고 ${ko(P[4])}보다 ${last(P[3])}`;
 }
 function mathToKoreanSpeech(text) {
   let s = MendKit.text(text || '').trim();   // 화면에 보이는 식과 읽는 식이 같게 $ 짝부터 맞춘다
   if (!s) return '';
-  const say = (_, m, josa) => ` ${mathExprToKorean(m)}${josa ? '' : ' '}`;   // $f(5)$의 → "에프 5의": 조사는 붙여야 자연스럽게 읽는다
-  s = s.replace(/\$\$([\s\S]+?)\$\$(?=([가-힣])?)/g, say)
-       .replace(/\$([^$\n]+?)\$(?=([가-힣])?)/g, say)
-       .replace(/\\\[([\s\S]+?)\\\](?=([가-힣])?)/g, say)
-       .replace(/\\\((.+?)\\\)(?=([가-힣])?)/g, say);
+  // $f(5)$의 → "에프 5의": 조사는 붙여야 자연스럽게 읽는다. 은·는, 이·가 따위는 읽는 소리의 받침에 맞춘다
+  const say = (_, a, b, c, d, end = '', next) => { const m = a ?? b ?? c ?? d, q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m); return ` ${t}${q ? '' : josa(t, end)}${end || next ? '' : ' '}`; };
+  s = s.replace(/(?:\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|\\\[([\s\S]+?)\\\]|\\\((.+?)\\\))(이?면|이?고|이므로|이?니까|일 때|이라는|(?:인|으로|[은는이가을를과와로])(?=[\s.,!?]|$))?(?=([가-힣])?)/g, say);
   s = s.replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/√/g, '루트 ')
        .replace(/≥/g, ' 이상 ').replace(/≤/g, ' 이하 ').replace(/≠/g, ' 같지 않다 ')
        .replace(/±/g, ' 플러스 마이너스 ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
        .replace(/π/g, '파이').replace(/∴/g, '따라서 ').replace(/→/g, '에서 ');
-  return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').replace(/ (?=[.,!?:](?:\s|$))/g, '').trim();
 }
 
 // ── 이 기기에서 만드는 AI 목소리 F1·M1 (voicekit.js). 고르면 한 번 받아 두고(200MB, 반쪽짜리 숫자를 못 쓰는 칩은 398MB), 그다음부터는 횟수 제한 없이 쓴다.
@@ -3977,6 +4021,7 @@ $('#mic').onclick = () => {
     else run([{ text: q }]);
   };
   r.onend = () => $('#mic').classList.remove('on');
+  r.onerror = e => { if (e.error !== 'aborted') showToast(/not-allowed/.test(e.error) ? '마이크가 막혀 있어요. 주소창 옆 설정에서 마이크를 허용해 주세요.' : e.error === 'no-speech' ? '말소리를 못 들었어요. 다시 눌러 주세요.' : '음성 인식이 안 됐어요. 다시 눌러 주세요.', 3500); };
   $('#mic').classList.add('on');
   r.start();
 };
@@ -4504,7 +4549,7 @@ $('#inkBarMin').onclick = () => {
   $('#inkBar').classList.toggle('min', min); $('#inkBarColors').hidden = true;
   $('#inkBarMin').setAttribute('aria-expanded', !min); setPref('inkBarMin', min);
 };
-if (prefs.inkBarMin) { $('#inkBar').classList.add('min'); $('#inkBarMin').setAttribute('aria-expanded', 'false'); }
+if (prefs.inkBarMin ?? matchMedia('(max-width: 640px)').matches) { $('#inkBar').classList.add('min'); $('#inkBarMin').setAttribute('aria-expanded', 'false'); }
 $('#penRedo').onclick = $('#inkRedo').onclick = () => { getActiveInkEngine()?.redo(); syncInkUi(); };
 $('#penClear').onclick = () => { getActiveInkEngine()?.clearPage(true); syncInkUi(); };
 for (const id of ['#board', '#pastBoard']) $(id).addEventListener('pointerdown', e => {
@@ -5339,7 +5384,6 @@ async function onAccount(user) {
   show(blank());
   navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
   loadApiVoices();
-  $('#dataHint').textContent = me ? '수업은 계정에 저장돼요. 로그인한 어느 기기에서나 이어서 볼 수 있어요.' : '수업은 이 브라우저 안에만 저장돼요. 내보내기로 백업할 수 있어요.';
   if (!me) return window.TUTOR_OPEN || openAuth('로그아웃했어요.');
   await moveLocalLessons();
   list();
@@ -5358,6 +5402,7 @@ async function moveLocalLessons() {
   }
 }
 async function fillAccount() {
+  $('#dataHint').textContent = me ? '수업은 계정에 저장돼요. 로그인한 어느 기기에서나 이어서 볼 수 있어요.' : '수업은 이 브라우저 안에만 저장돼요. 내보내기로 백업할 수 있어요.';
   $('#acctSec').hidden = !sb;
   if (!sb) return;
   $('#acctWho').textContent = me ? `${me.email} 로 로그인함` : '로그인 안 함 · 수업은 이 기기에만 저장돼요';

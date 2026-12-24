@@ -178,10 +178,23 @@
     return n;
   }
 
+  // 두 점을 지나는 직선·접선은 AI가 식을 셈하지 않고 점만 준다 (어림한 식은 점을 비껴 갔다)
+  function lineFn(g) {
+    if (!g || typeof g !== 'object') return g;
+    const T = g.through, num4 = v => +v.toPrecision(10);
+    try {
+      let m, p;
+      if (Array.isArray(T) && T.length > 1 && +T[0][0] !== +T[1][0]) { p = T[0].map(Number); m = (T[1][1] - T[0][1]) / (T[1][0] - T[0][0]); }
+      else if (g.tangent && Number.isFinite(+g.at)) { const f = parseExpr(g.tangent), a = +g.at, h = 1e-4; p = [a, f(a)]; m = (f(a + h) - f(a - h)) / (2 * h); }
+      if (Number.isFinite(m) && p.every(Number.isFinite)) return { ...g, f: `(${num4(m)})*(x-(${num4(p[0])}))+(${num4(p[1])})` };
+    } catch { /* 아래로 */ }
+    return g;
+  }
+
   // 사용자의 그래프 사양을 정리 (범위가 없으면 함수 값으로 자동)
   function normSpec(c) {
     const fns = (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : [])
-      .map((g, i) => (typeof g === 'string' ? { f: g } : g)).filter(g => g && g.f).slice(0, 5);
+      .map(g => (typeof g === 'string' ? { f: g } : lineFn(g))).filter(g => g && g.f).slice(0, 5);
     let [x0, x1] = Array.isArray(c.x) ? c.x.map(Number) : [-5, 5];
     if (!(x1 > x0)) [x0, x1] = [-5, 5];
     const comp = fns.map(g => { try { return parseExpr(g.f); } catch { return null; } });
@@ -201,6 +214,10 @@
         if (y1 < 0 && -y1 < (y1 - y0) * 0.4) y1 = (y1 - y0) * 0.06;
       } else [y0, y1] = [-5, 5];
     }
+    // AI가 적은 범위 밖에 점을 찍으면 상자 밖(제목 위)에 그려졌다: 가까우면 범위를 넓혀 담고, 너무 멀면 그 점은 안 그린다
+    const wide = (a, b, vs) => { const s = b - a, far = vs.filter(v => Number.isFinite(v) && v > a - s * 1.5 && v < b + s * 1.5), lo = Math.min(a, ...far), hi = Math.max(b, ...far); return [lo < a ? lo - s * .08 : a, hi > b ? hi + s * .12 : b]; };
+    const spots = [].concat(c.points || []).filter(Boolean).map(p => [+p.x, +p.y]).concat([].concat(c.lines || []).flatMap(l => (Array.isArray(l?.from) && Array.isArray(l?.to) ? [l.from, l.to] : [])));
+    [x0, x1] = wide(x0, x1, spots.map(p => +p[0])); [y0, y1] = wide(y0, y1, spots.map(p => +p[1]));
     return { fns, comp, x0, x1, y0, y1 };
   }
 
@@ -346,7 +363,7 @@
     // 함수 곡선: 촘촘히 계산해서 끊기는 곳(점근선)은 나눠 그린다
     const fnLabels = [];
     (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : []).slice(0, 5).forEach((fn, i) => {
-      if (typeof fn === 'string') fn = { f: fn };
+      fn = typeof fn === 'string' ? { f: fn } : lineFn(fn);
       let f;
       try { f = parseExpr(fn.f); } catch { return; }
       const a = Array.isArray(fn.domain) ? Math.max(spec.x0, +fn.domain[0]) : spec.x0;
@@ -389,7 +406,7 @@
     // 점: 점 + 이름표. 이름표는 곡선·다른 이름표와 덜 겹치는 쪽에 둔다
     for (const pt of [].concat(c.points || []).slice(0, 12)) {
       const X = sx(+pt.x), Y = sy(+pt.y);
-      if (!Number.isFinite(X) || !Number.isFinite(Y)) continue;
+      if (!Number.isFinite(X) || !Number.isFinite(Y) || X < PAD.l - 6 || X > W - PAD.r + 6 || Y < PAD.t - 6 || Y > H - PAD.b + 6) continue;   // 범위 밖의 점은 상자 밖에 찍지 않는다
       const col = color(pt.color || 'red');
       if (pt.guide) {
         g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}V${sy(Math.min(Math.max(0, spec.y0), spec.y1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));

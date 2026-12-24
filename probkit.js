@@ -126,7 +126,7 @@
     let list = []; try { list = JSON.parse(el.dataset.mk || '[]'); } catch {}
     if (!list.length || !el.offsetWidth) return [];
     const at = frame(el), host = el.parentElement, room = Math.max(el.offsetWidth, (host && getComputedStyle(host).display !== 'contents' ? host.clientWidth : el.offsetWidth) - el.offsetLeft + (host?.offsetLeft ?? 0));
-    const text = root.Rhythm.rowsOf(root.Rhythm.leaves(el)).map(at).map(r => ({ ...r, y: r.y + r.h * .14, h: r.h * .72 })), busy = [...text], deep = el.scrollHeight, out = [], t = layer(el), svg = t.firstChild;
+    const text = root.Rhythm.rowsOf(root.Rhythm.leaves(el)).map(at).map(r => ({ ...r, y: r.y + r.h * .14, h: r.h * .72 })), fold = el.querySelector(':scope > .pb-fold'), busy = [...text, ...(fold?.offsetWidth ? [at(fold.getBoundingClientRect())] : [])], deep = el.scrollHeight, out = [], t = layer(el), svg = t.firstChild;
     // 글씨 위에 메모가 앉지 않게 낱말이 아니라 줄 조각으로 본다. 긴 줄의 빈칸도 막지만 자리는 줄 사이에서 찾으니 괜찮다
     for (const m of list) {
       const L = m.p ? root.Rhythm.findPart(el, m.p, m.n || 1) : root.Rhythm.leaves(el), rows = L ? root.Rhythm.rowsOf(L).map(at).filter(r => r.w > 0) : []; if (!rows.length) { out.push(null); continue; }

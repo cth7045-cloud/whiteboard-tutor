@@ -19,6 +19,11 @@ const files = git.ok ? git.out.split('\n').map(s => s.trim()).filter(Boolean) : 
 if (!git.ok) say(false, 'git으로 파일 목록 보기', git.out);
 
 await Promise.all([
+  guard('식을 읽는 말', async () => {
+    const h = await text('index.html'), f = new Function('MendKit', h.slice(h.indexOf('const VAR_KO'), h.indexOf('// ── 이 기기에서 만드는 AI 목소리')) + '; return mathToKoreanSpeech;')({ text: t => t });
+    return Object.entries({ '$\\frac{4}{\\sin 45^\\circ} = 2R$이에요.': '사인 45도 분의 4는 2 R이에요.', '$D > 0$이면 $\\frac{a}{2R}$이 돼요.': '디가 0보다 크면 2 R 분의 에이가 돼요.', '$2 < x \\le 5$이고 $R = 2, \\quad b = 1$.': '엑스가 2보다 크고 5보다 작거나 같고 R은 2, 비는 1.',
+      '$\\sum_{k=1}^{n} a_k$': '시그마 케이는 1부터 엔까지 에이 케이', '$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$': '엑스는 2 에이 분의 마이너스 비 플러스 마이너스 루트 비 제곱 빼기 4 에이 씨' }).filter(([t, w]) => f(t) !== w).map(([t, w]) => `${t} → ${f(t)} (바라는 것: ${w})`).join('\n');
+  }),
   guard('자바스크립트 문법', async () => {
     const js = files.filter(f => /\.(mjs|cjs|js)$/.test(f)), r = await Promise.all(js.map(async f => [f, await run(process.execPath, ['--check', f])]));
     return r.filter(([, x]) => !x.ok).map(([f, x]) => `${f}: ${x.out.split('\n').find(l => /Error/.test(l)) ?? x.out}`).join('\n');

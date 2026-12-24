@@ -65,6 +65,7 @@
     /* 채팅 아이콘 */ .bot{position:absolute;left:-5px;top:-7px;width:46px;height:58px;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none} .bot:not(.live) *{animation:none!important} body.bb-on #log .bot *{animation-play-state:paused}
     :root[data-theme=dark] .bot .rb{--c1:#8199be;--c2:#6b84aa;--ln:#1c3560}
     /* 칠판 */ .pencil.alone .helper{display:none} .pencil.aim:not(.alone) .bob{rotate:12deg} .helper{transition:opacity .25s} .helper.thin{opacity:.42} .helper .limb{fill:#e8eff5;stroke:#14294d;stroke-linejoin:round} .helper :is(.float,.head,.tassel,.ar){animation:none} body.bot-talk .helper .grin{opacity:0} body.bot-talk .helper .say{opacity:1;animation:rb-say .9s ease-in-out infinite}
+    .rb .dots{display:none} .pencil.think .dots{display:inline} .rb .dots circle{fill:var(--c2);stroke:none;opacity:.35;animation:rb-dot 1.2s ease-in-out infinite} .dots circle:nth-child(2){animation-delay:.2s!important} .dots circle:nth-child(3){animation-delay:.4s!important} @keyframes rb-dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-34px)}}
     .pencil.smile .arc{transform:none;opacity:1} .pencil.smile .oval{transform:scaleY(.1);opacity:0}
     @media (prefers-reduced-motion:reduce){.rb *{animation:none!important;transition:none!important}}
 ` }));
@@ -91,9 +92,10 @@
 
   // ── 3. 칠판의 로봇. H: 연필(rhythm.js Hand)이 알려 주는 것 { svg(), pen(): [x, y, 크기], out(), view(), boxes(쓰는 중인가) }
   const POSE = { face: [0, -8], tell: [-6, -20], look: [-52, -26], write: [-60, -52], glance: [-10, -44], back: [-130, -120] }, clamp = (x, a, z) => Math.max(a, Math.min(z, x)), size = z => clamp(z, .72, 1);
+  const REST = [33, -20];                                            // 쉴 때: 팔을 뻗지 않고 연필을 몸 앞에 든다
   function helper(H) {
     let b = null, seat = SEATS[0], sat = 0;
-    const parts = svg => { let g = svg.querySelector('.helper'); if (!g) { g = doc.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'helper'); g.innerHTML = `<path class="limb"/><g><g transform="scale(.0375) translate(-603 -800)"><g class="rb sm">${board}</g></g></g>`; svg.append(g); g._turn = rig(g); } return g; };
+    const parts = svg => { let g = svg.querySelector('.helper'); if (!g) { g = doc.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'helper'); g.innerHTML = `<path class="limb"/><g><g transform="scale(.0375) translate(-603 -800)"><g class="rb sm">${board}<g class="dots">${[440, 603, 766].map(x => `<circle cx="${x}" cy="-90" r="58"/>`).join('')}</g></g></g></g>`; svg.append(g); g._turn = rig(g); } return g; };
     const alone = () => H.svg()?.classList.contains('alone');
     // 연필이 (X, Y)로 옮겨 가기 전에: 거기서 글씨를 덜 가리는 쪽에 선다
     function stand(X, Y, z, low) {
@@ -104,9 +106,10 @@
     // 손이 한참 쉴 때: 글씨가 없는 곳으로 비켜선 연필 자리. 그대로 있어도 되면 null
     function aside() {
       if (!b || alone()) return null; const [, , z] = H.pen(), s = size(z), B = H.boxes(null), v = H.view(), p = park(b.x, b.y, s, B, v), to = p ?? [b.x, b.y];
-      H.svg().querySelector('.helper').classList.toggle('thin', hides(...to, s, B) > .16); if (!p) return null;
-      seat = SEATS[0]; sat = performance.now(); return [p[0] - seat[0] * s, p[1] - seat[1] * s];
+      H.svg().querySelector('.helper').classList.toggle('thin', hides(...to, s, B) > .16); if (!p && seat === REST) return null;
+      seat = REST; sat = performance.now(); return [to[0] - seat[0] * s, to[1] - seat[1] * s];
     }
+    const easy = () => { seat = REST; };
     function join() { const svg = H.svg(); parts(svg); if (!b) { b = { t: 0 }; requestAnimationFrame(step); } }
     function step(t) {
       const svg = H.svg(); if (!svg?.isConnected || H.out()) { b = null; return; }
@@ -133,7 +136,7 @@
       limb.setAttribute('d', `M${F(0, -1.5)}C${F(.3, -5)} ${F(.75, -5)} ${F(.96, -2.6)}C${F(1.04, -1)} ${F(1.04, 1)} ${F(.96, 2.6)}C${F(.75, 3.6)} ${F(.3, 3.6)} ${F(0, 1.5)}z`);
     }
     const covers = () => !!b && !alone() && hides(b.x, b.y, size(H.pen()[2]), H.boxes(null)) > .1;
-    return { join, stand, aside, covers };
+    return { join, stand, aside, covers, easy };
   }
 
   // ── 4. 채팅의 로봇

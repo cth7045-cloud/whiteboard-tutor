@@ -112,6 +112,14 @@
     // 글자가 아닌 것: 줄(분수·근호·상자)과 그림. way: 연필이 가는 길, 지나간 길만큼 드러난다
     let host = el;
     const bar = (r, ms, way = null) => { const [l, t, x, y] = r; if (x - l > .5 || y - t > .5) items.push({ host, bar: r, loop: !!way, parts: [{ pts: way ?? [[l, (t + y) / 2], [x, (t + y) / 2]] }], ms }); };
+    // 근호: 갈고리(√의 왼쪽)를 긋고 지붕을 얇게 긋는다. 칸을 통째로 열면 안쪽 글씨가 연필보다 먼저 보인다
+    const root_ = n => {
+      const s = n.querySelector('.hide-tail svg'), a = n.querySelector('.svg-align > .mord'); if (!s || later.has(s)) return; later.add(s); host = s;
+      const r = s.getBoundingClientRect(); if (!r.width) return;
+      const [l, t, x, y] = rectOf(r), z = parseFloat(root.getComputedStyle(n).fontSize) || 16, m = Math.min(x, l + (parseFloat(a && root.getComputedStyle(a).paddingLeft) || z * .85) - 1), h = y - t, top = t + z * .14 + .5;
+      items.push({ host, bar: [l, t - 1.5, m, y + 1.5], hook: true, parts: [{ pts: [[l, t + h * .62], [l + (m - l) * .28, t + h * .55], [l + (m - l) * .52, y - 1], [m, t + 1]] }], ms: 320 });
+      bar([m, t - 1.5, x, top], Math.max(160, Math.min(900, (x - m) * 3)));
+    };
     const loop = (r, ms, p = 5) => { const [l, t, x, y] = r; bar(r, ms, [[l + p, t + p], [x - p, t + p], [x - p, y - p], [l + p, y - p], [l + p, t + p]]); };
     const line = n => { if (n && !later.has(n)) { later.add(n); host = n; const r = n.getBoundingClientRect(); if (r.width) { const [l, t, x, y] = rectOf(r); bar([l, t - 1.5, x, y + 1.5], n.matches('svg, img') ? Math.max(350, Math.min(4000, (x - l) * 5)) : 300); } } };
     const text = n => {
@@ -130,7 +138,7 @@
       host = n; if (n.matches('.fbox')) return loop(rectOf(n.getBoundingClientRect()), 900);
       if (vec && n.tagName === 'path') { const b = rectOf(n.getBoundingClientRect()); return bar(b, 300); }
       if (n.matches('.mfrac')) line(n.querySelector('.frac-line'));                         // 분수: 가로줄 → 분모 → 분자 (읽는 차례)
-      if (n.matches('.sqrt')) line(n.querySelector('.hide-tail svg'));                      // 근호부터 긋고 안을 쓴다
+      if (n.matches('.sqrt')) { const k = [...n.childNodes].filter(c => c.classList?.contains('root')); k.forEach(visit); root_(n); return [...n.childNodes].filter(c => !k.includes(c)).forEach(visit); }   // ∛의 작은 3 → 근호 → 안쪽
       if (n.matches('.op-limits')) { const rows = [...n.querySelectorAll(':scope > .vlist-t > .vlist-r > .vlist > span')], own = r => (r.querySelector('.mop, .op-symbol') ? 0 : 1); return rows.sort((p, q) => own(p) - own(q)).forEach(visit); }   // lim을 쓰고 그 밑을 쓴다
       if (n.tagName === 'LI') { const r = n.getBoundingClientRect(), z = parseFloat(root.getComputedStyle(n).fontSize) * F.k; bar(rectOf({ left: r.left - z * 1.15, right: r.left, top: r.top, bottom: r.top + z * 1.3 }), 200); }
       for (const c of [...n.childNodes]) visit(c);

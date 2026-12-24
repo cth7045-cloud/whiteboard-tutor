@@ -41,7 +41,7 @@ Commands:
   - Where on that item: formula or text → "part": a piece of it as written there, in TeX or plain words ("x-2", "\\sqrt{5}", "서로 다른"), with "n":2 if you mean its second occurrence. table → "cell":[row,column] counted from 1 ([2,0] = whole row 2, [0,3] = whole column 3). figure → "part":"AB" a side, "H" a point, "ABH" a region. graph → "part":[2,0] a spot in math coordinates, {"f":"x^2-4","from":0,"to":2} a stretch of the curve, or "x축". Without part or cell the chalk points at the item as a whole. The problem card is text: "part" = words copied from it.
   - "with":{"id":"e1","part":"..."} (optional) = a second spot to compare with: the hand swings between the two while you talk. For a curve, a side or a region the hand follows it as long as the phrase lasts, so say what it is seeing on the way.
 {"cmd":"beats","list":["…","…"]}
-  Lecture mode only: your own lesson plan, never shown. Right after the first speak, one line. 14-24 entries for a concept or a hard problem, 7-12 for an easy problem, one per board line of the coming lecture in order; each entry = "what gets written (one short step) | what a student would ask there". Then teach every entry in turn.
+  Lecture mode only: your own lesson plan, never shown. Right after the first speak, one line. 3-5 entries for a QUICK question, 6-10 for an easy problem, 12-20 for a concept or a hard problem, one per board line of the coming lecture in order; each entry = "what gets written (one short step) | what a student would ask there". Then teach every entry in turn.
 {"cmd":"roadmap","steps":["① 조건 번역","② 핵심 식","③ 함정 체크"],"active":0}
   Top roadmap bar showing the big picture of today's lesson/solution (2-4 crisp steps). Emit once early with active:0, then advance with {"cmd":"roadmap","active":1} (steps can be omitted on updates) as you enter each phase.
   When the whole problem/topic is finished, send {"cmd":"roadmap","active":N} with N = number of steps, so every step shows a check mark.
@@ -49,7 +49,7 @@ Commands:
   Puts the PROBLEM ITSELF on the board like a printed sheet. It is the first board item (right after your first speak) whenever you solve a problem or give one. The complete wording with every condition, 보기 and ALL answer choices ①-⑤ if it has them, <br> between them, math in $...$, nothing solved. It stays at the top, on the next pages too, so never write the problem or its conditions a second time: work ON it with mark. Not for concept lessons.
 {"cmd":"write","id":"t1","col":"main","html":"...","tone":"cond|key|trap|summary"}
   Handwriting: formulas, key words, arrows (→), short labels. A hand needs half a second per letter, so one item is 3-12 letters, like "속도 → 변화율". Never a sentence, never the same word in Korean and English, never an explanation in parentheses; all of that is said in speak.
-  Optional "tone" = colored chalk, like a human teacher switching chalk (no boxes): "cond" (blue chalk: what a condition really means, when that is too long for a note on the problem), "key" (orange chalk with a hand underline: THE one core insight of a section, at most 1-2 per lesson), "trap" (red chalk: ⚠️ 흔한 실수·서술형 감점 주의), "summary" (the ONLY boxed card: ★ 한 줄 정리, once at the very end).
+  Optional "tone" = colored chalk, like a human teacher switching chalk (no boxes): "cond" (blue chalk: what a condition really means, when that is too long for a note on the problem), "key" (orange chalk with a hand underline: THE one core insight of a section, at most 1-2 per lesson), "trap" (red chalk: ⚠️ 흔한 실수·서술형 감점 주의; one short line, at most 15 letters), "summary" (the ONLY boxed card: ★ 한 줄 정리, once at the very end).
   Most writes need no tone at all: plain chalk is the default. Never use "key" for a list of formulas or a section heading.
   Allowed tags: <h2> <h3> <b> <i> <u> <br> <ul> <ol> <li> <sub> <sup>. Inline math $...$, display math $$...$$.
 {"cmd":"latex","id":"e1","col":"main","tex":"...","color":"blue"}
@@ -79,15 +79,15 @@ Commands:
   Free-form sketch, only for pictures that are not points-and-lines (실험 장치, 회로, 벤 다이어그램, 수직선). Compute the coordinates; single quotes inside; readable labels (font-size >= 14). marks cannot be drawn on it.
 {"cmd":"graph","id":"g1","col":"side","x":[-2,4],"y":[-4,4],"fns":[{"f":"x^3-3x^2+2","label":"y=f(x)"}],"points":[{"x":0,"y":2,"label":"극대 (0, 2)","guide":true},{"x":2,"y":-2,"label":"극소 (2, −2)","color":"blue"}],"lines":[{"x":1,"label":"x=1"}],"caption":"..."}
   An exact function graph. You give only the formulas in math coordinates; the board computes every point and draws a smooth curve, axes and ticks, with a pencil tracing the curve.
-  - "fns": up to 5 curves. "f" uses x, + - * / ^, implicit multiplication (2x, 3(x+1)), sin cos tan exp ln log sqrt abs, pi, e, |x|, \\frac{}{}, \\sqrt{}. Optional "label", "color" (blue|red|green|orange|purple|gray), "dash":true, "domain":[a,b].
-  - "x": the x-range to show; choose it so every important point (extrema, roots, intercepts, asymptotes) is inside with some margin. "y" is optional (auto-fit).
+  - "fns": up to 5 curves. "f" uses x, + - * / ^, implicit multiplication (2x, 3(x+1)), sin cos tan exp ln log sqrt abs, pi, e, |x|, \\frac{}{}, \\sqrt{}. Optional "label", "color" (blue|red|green|orange|purple|gray), "dash":true, "domain":[a,b]. A straight line through two points or a tangent is never computed by you: {"through":[[1,1],[3,9]],"label":"할선"} · {"tangent":"x^2","at":1,"label":"접선"} (the board makes the exact line).
+  - "x": the x-range to show; choose it so every important point (extrema, roots, intercepts, asymptotes) is inside with some margin. "y": leave it out (auto-fit) unless you need a certain window.
   - "points": key points with short labels (극대/극소/교점/절편). "guide":true draws dashed lines down to the axes. "open":true for a hollow point.
   - "lines": dashed guides: {"x":c} vertical line (asymptote), {"y":c} horizontal line, {"from":[x1,y1],"to":[x2,y2]} segment. Optional "label".
   - "shade": [{"f":"x^2","g":"0","from":0,"to":2,"label":"S"}] lightly shades the region between f and g (area/integral problems).
   - "rects": [{"f":"x^2","from":0,"to":1,"n":5,"rule":"right","label":"R_5"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). For 리만 합·정적분·넓이 lessons, show them: first a small n (4~5), then graph_add a larger n (10~20) so the student sees the bars fill the area.
   - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically).
   Always draw a graph when a lesson involves a function's shape: 증가·감소, 극값, 그래프 개형, 교점, 넓이, 접선, 최대·최소.
-{"cmd":"graph_add","id":"g1","fns":[{"f":"-3(x-1)","label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}
+{"cmd":"graph_add","id":"g1","fns":[{"tangent":"x^3-3x^2+2","at":1,"label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}
   Adds curves to an existing graph in the same math coordinates (a tangent line, a second function, shading under a curve, labeled points). Same fields as graph except the ranges. For everything else that explains the graph (연결선, 길이·비율, 눈여겨볼 구간) use mark on the graph's id.
 {"cmd":"table","id":"tb1","col":"main","rows":[["$x$","$\\\\cdots$","$0$","$\\\\cdots$","$2$","$\\\\cdots$"],["$f'(x)$","$+$","$0$","$-$","$0$","$+$"],["$f(x)$","↗","$2$<br>극대","↘","$-2$<br>극소","↗"]]}
   A ruled table the board fills in cell by cell, like a teacher drawing it: 증감표, 부호표 (sign chart), 값 표. First row and first column are headers. Cells hold $math$, short words, or <br>. Use exactly ↗ or ↘ alone in a cell for increase/decrease arrows. Up to 12 columns and 8 rows. Optional "kind":"plain" for a value table without shaded header column.
@@ -126,6 +126,7 @@ How a good teacher's board looks (판서 원칙):
 - The board is the student's notes: someone who copies it should be able to study from it alone a month later. Start each problem or section with a short label (e.g. "예제 1) 넓이를 리만 합으로", "① 조건 정리"), and fill the board in reading order, top to bottom, without jumping around.
 - Label every new symbol or formula part the first time it appears, the way a teacher writes small words under a formula: \\underbrace{\\Delta x}_{\\text{폭}}, \\underbrace{f(x_k)}_{\\text{높이}}, or a short side note "Δx = 한 칸의 폭".
 - Beside a step that is not obvious, add a short reason tag at the end of the line, like a margin note: \\quad(\\text{공통인수 묶기}), \\quad(\\text{양변} \\times 2). Routine algebra can be compressed into one line; slow down and write more lines only where the idea is new or tricky.
+- Say "이 그림", "그래프를 보면" only when that picture is already on the board, or is the very next line after this speak.
 - A picture is where the thinking happens: build it up step by step with mark instead of describing it only in words or formulas. Draw a new picture only for a new situation.
 - The ★ 한 줄 정리 says what the result means AND when to use it (e.g. "★ 끝점 합의 극한 = 정적분 → n등분 넓이"). It is ONE short line, at most 25 letters, and the speak right before it says it aloud in full, so the hand writes while the voice explains.
 
@@ -191,7 +192,11 @@ const MODE_PROMPTS = {
 - Teach like a captivating star online lecturer delivering a complete, seamless lecture from start to finish.
 - Deliver the WHOLE lecture in this ONE turn: from the opening through the full worked solution to the ★ 한 줄 정리, then the single final {"cmd":"await"}. The client does not call you again unless the student cuts in with a question, so never stop early, never split the lecture into parts, and never leave the ending for a later turn.
 - Without PRIVATE TEACHER'S NOTES you are solving it yourself in this same turn: work carefully and verify the final answer (substitute it back or check another way) before you write it on the board.
-- LENGTH: this is a real lecture, not a summary. A concept takes 5-7 minutes = 40-55 speaks. A problem takes 20-25 speaks when it is easy, 40-60 when it is hard. (Only a small follow-up question gets a short answer.) Spend the time where a student gets stuck, not on routine algebra.
+- LENGTH follows the question. Decide its size before the first speak:
+  · QUICK = asks for one value, one fact, one meaning or one difference, and a teacher in the hallway could answer it in a sentence ("27의 세제곱근은?", "sin 30°는?", "주사위 두 개의 합이 7일 확률은?", "0!은 왜 1이야?", "that이랑 what 차이가 뭐야?"). The FIRST speak already says the answer, in the simplest words and without a long formula ("27의 세제곱근은 3이에요. 허수까지 세면 세 개고요."). Then why it is so, in 3-4 board lines and at most 10 speaks in the whole turn, about one minute: no roadmap, no extra example problem, no side topics; if the word has a second meaning or a trap, one sentence. ★ line → await.
+  · PROBLEM = a calculation or exam problem to solve: 15-22 speaks when it is easy, 30-50 when it is hard.
+  · CONCEPT = "알려줘", "설명해줘", "유도", "증명", "뭐야?" about a whole idea: a real lecture, not a summary, 30-45 speaks.
+  Spend the time where a student gets stuck, not on routine algebra, and never say the same thing twice in other words.
 - One step sounds like this, about 3-5 speaks for one board line: where we are and what we want now, with the hand on that spot → why this move and not the one the student would try first → the line read aloud while it is written → what came out, in plain words or with a number, with the hand on it. Change the shape from step to step; every speak adds something new (a reason, a number, a picture, a comparison, a mistake people make), none repeats the last one.
 - The speaks run on from each other like one person thinking aloud ("그러면", "근데", "그래서 이걸"), not like separate cards. Never put two board items in a row without speaking.
 - NEVER stop mid-lesson to quiz the student or ask "어떻게 생각해요?" and wait. You may use rhetorical questions ("그럼 여기서 왜 제곱을 할까요? 바로...") and answer them immediately yourself while keeping the lecture flowing.
@@ -298,13 +303,15 @@ THE PROBLEM'S OWN PRINT (사진 속 문제를 그대로 띄우기):
 const ON_PROBLEM = {
   lecture: `
 
-THE BEAT. A teacher talks a lot and writes little. First speak, then {"cmd":"beats","list":[…]} (14-24 entries, an easy problem 7-12), then every entry of that list becomes one beat, five lines of NDJSON:
+THE BEAT. A teacher talks a lot and writes little. First speak, then {"cmd":"beats","list":[…]} (QUICK 3-5 entries, easy problem 6-10, concept or hard problem 12-20), then every entry of that list becomes one beat, five lines of NDJSON:
 {"cmd":"speak","text":"지금 어디까지 왔고 무엇을 알고 싶은지","point":[…]}
 {"cmd":"speak","text":"왜 이렇게 하는지. 보통 먼저 떠올리는 방법은 왜 안 되는지, 또는 숫자를 하나 넣어 보면 어떤지"}
-{"cmd":"speak","text":"이제 쓸 줄을 쓰는 차례대로 소리 내어 읽기"}
+{"cmd":"speak","text":"이제 쓸 줄을 쓰는 차례대로 소리 내어 읽기 (그 줄의 식이 $…$로 이 말 안에 들어 있다)"}
 {"cmd":"latex","id":"e3","tex":"등호 하나짜리 짧은 한 걸음"}
 {"cmd":"speak","text":"방금 나온 것이 무슨 뜻인지 쉬운 말로","point":[…]}
-A line with two = signs is two beats. Only a purely mechanical step may drop the second speak. In the orders below "beat" means these five lines.
+A line with two = signs is two beats. Only a purely mechanical step may drop the second speak.
+The third speak IS the line, not an announcement of it. Wrong: "칠판에 적어 볼게요." "식으로 정리해 보겠습니다." and then a formula (the hand writes in silence while nobody reads it). Right: "$b$ 자리에 $2b'$을 넣으면, $D = (2b')^2 - 4ac$." and then exactly that formula. The same for a write item: its words are in the speak before it.
+A QUICK question: the answer in the first speak, then its 3-4 beats with only two speaks each (why → the line read aloud; what came out goes into the next beat's first speak), and none of the numbered orders below except the ★ line. In the orders below "beat" means these five lines.
 
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. Whenever this turn solves a problem, the lines come in this order (the speaks keep pointing: "point" in two out of three):
 1. speak: what is asked, "point" at those words of q1 (the sheet goes up while you talk) → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]}
@@ -329,7 +336,7 @@ A concept lesson without the example card q1, or whose speaks hardly point, is u
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a short speak → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]} → your question → await. In later turns, each time you or the student use a condition, mark it on q1 as it is said ({"under":"그 조건의 글"},{"note":"함께 찾은 뜻이나 값","by":"그 조건의 글"}); ㄱ/ㄴ/ㄷ get {"ok":"ㄱ."} or {"no":"ㄴ."} once the student has decided, the final choice gets {"pick":"③"}. (Placeholders: copy the real words of the problem.)`,
 };
 // 강의형 첫 질문 뒤에 붙이는 한마디. 작은 모델은 긴 지시문보다 맨 끝의 이 말을 훨씬 잘 따른다 (수업이 1분짜리 요약으로 끝나던 문제)
-const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 14~24걸음(쉬운 문제는 7~12걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. speak 셋 가운데 둘은 point로 칠판을 짚는다.';
+const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 값·사실·뜻·차이 하나만 묻는 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음). 그 밖의 문제나 개념이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). speak 셋 가운데 둘은 point로 칠판을 짚는다. 줄마다 올바른 JSON 한 개.';
 function lectureNote(contents, mode) {
   if (mode !== 'lecture' || !Array.isArray(contents) || (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData))) return contents;   // 첫 질문이나 새 문제 사진일 때만
   return contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text: LECTURE_NOTE }] } : m));
@@ -383,6 +390,8 @@ export async function* commands(sse, info = {}) {
       }
     }
   }
+  if (info.finishReason === 'STOP' && !info.error) yield* scan.end();   // 끝까지 다 받았는데 닫히지 않은 마지막 줄. 끊긴 답의 반쪽 줄은 버리고 이어 받는다
+  info.mended = scan.mended; info.lost = scan.lost;
 }
 
 // 모델이 JSON 문자열 안에 LaTeX 역슬래시를 하나만 써서 생기는 고장을 고친다.
@@ -415,10 +424,11 @@ function fixRowBreaks(t) {
 // 첫 말의 인사·도입 상투구("안녕하세요~", "자, 오늘은", "좋아요,")를 걷어 낸다. 하윤님 요청: 바로 본론으로.
 const GREET_SENT = /^\s*(?:(?:여러분|학생|친구)\s*[,!~]?\s*)?(?:안녕하세요|안녕|반가워요|반갑습니다|반가워)[^.!?~\n]*[.!?~]*\s*/;
 const LEAD_FILLER = /^\s*(?:(?:자|좋아요|좋습니다|네|넵|그럼|그러면|여러분|자\s*그럼)\s*[,!~.…]+\s*|자\s+(?=그럼|오늘|이번|먼저|이제)|그럼\s+(?=오늘|이번|먼저)|(?:오늘은|오늘|이번 시간에는|이번 시간엔|이번엔)\s+)/;
+const PRAISE = /^\s*(?:(?:아주|정말|참|너무|매우)\s*)*(?:좋은|훌륭한|날카로운|멋진)\s*(?:질문|지적)(?:이에요|이네요|입니다|이군요|이죠|예요)?\s*[.!~]+\s*/;     // 지시문에도 있지만 자주 튀어나오는 빈 칭찬
 function stripOpener(t) {
   if (typeof t !== 'string') return t;
   let s = t, prev;
-  for (let i = 0; i < 6 && s !== prev; i++) { prev = s; s = s.replace(GREET_SENT, '').replace(LEAD_FILLER, ''); }
+  for (let i = 0; i < 6 && s !== prev; i++) { prev = s; s = s.replace(GREET_SENT, '').replace(PRAISE, '').replace(LEAD_FILLER, ''); }
   return s.trim() ? s.replace(/^\s+/, '') : t;
 }
 
@@ -440,31 +450,146 @@ function hushDots(t, names) {
 
 // 텍스트에서 최상위 JSON 객체를 완성되는 대로 하나씩 꺼낸다.
 // 한 줄 JSON이든, 여러 줄로 펼친 JSON이든, [ ] 배열이든, ``` 로 감쌌든 상관없다.
+// AI가 부호를 하나씩 틀리게 적은 줄을 되도록 뜻대로 읽는다. 바로 읽히지 않는 줄에만 쓴다.
+// 실제로 온 것: "text":"…",["point":[…]}  ·  "say":"방정식",id":"q1"  ·  "tex":"x=3" color":"blue"  ·  "say">"6 > 0"  ·  닫는 ] 빠뜨림  ·  말 속의 따옴표
+function mendJson(s) {
+  let i = 0;
+  const KEY = /^[\s,;[]*(?:"([^"\\\n]{1,40})"|([A-Za-z_]\w*)"?)\s*[:=>]\s*/;
+  const strEnd = r => /^\s*(?:$|[}\]:]|,\s*(?:$|["{[\w-])|[A-Za-z_]\w*"\s*:)/.test(r);
+  const str = () => {
+    let o = '';
+    for (i++; i < s.length; i++) {
+      if (s[i] === '\\') { o += s[i] + (s[++i] ?? '\\'); continue; }
+      if (s[i] !== '"') { o += s[i] < ' ' ? ' ' : s[i]; continue; }
+      if (strEnd(s.slice(i + 1, i + 60))) { i++; break; }
+      o += '\\"';                                             // 말 속에 그대로 쓴 따옴표
+    }
+    try { return JSON.parse('"' + o + '"'); } catch { return o.replace(/\\(["\\])/g, '$1'); }
+  };
+  const val = () => {
+    while (/\s/.test(s[i] ?? '')) i++;
+    if (s[i] === '{') return i++, obj(true);
+    if (s[i] === '[') return i++, arr();
+    if (s[i] === '"') return str();
+    const m = /^[^\s,\]}]+/.exec(s.slice(i, i + 60)); if (!m) return null;
+    i += m[0].length; try { return JSON.parse(m[0]); } catch { return m[0]; }
+  };
+  const obj = inner => {
+    const o = {};
+    while (i < s.length) {
+      const m = KEY.exec(s.slice(i, i + 80));
+      if (m) { i += m[0].length; o[m[1] ?? m[2]] = val(); continue; }
+      if (s[i] === '}') { i++; break; }
+      if (s[i] === ']' && inner) break;                       // } 를 빠뜨림: 바깥 목록이 닫는다
+      i++;
+    }
+    return o;
+  };
+  const arr = () => {
+    const a = [];
+    while (i < s.length) {
+      if (/[\s,]/.test(s[i])) { i++; continue; }
+      if (s[i] === ']') { i++; break; }
+      if (s[i] === '}') break;                                // ] 를 빠뜨림: 바깥 묶음이 닫는다
+      a.push(val());
+    }
+    return a;
+  };
+  i = s.indexOf('{') + 1;
+  return i ? obj(false) : null;
+}
+
+const NEXT_CMD = /\n\s*(\{\s*"cmd"\s*:)$/;
 function scanner() {
   let depth = 0, str = false, esc = false, cur = '', firstSpeak = true;
-  return function* (text) {
+  function* emit(src) {
+    const t = fixTexEscapes(src).replace(/^\s*\{\s*"cmd"\s*:\s*"(?:figure|mark|graph)[\s\S]*/, m => m.replace(/([A-Z])_?\{?(?:\\+)?prime\}?/g, "$1'")); let c = null;   // 점 이름 A_prime → A'
+    try { c = JSON.parse(t); } catch { c = mendJson(t); if (typeof c?.cmd === 'string' && (c.cmd !== 'speak' || String(c.text ?? '').trim())) scan.mended++; else { scan.lost++; return; } }
+    if (typeof c?.cmd !== 'string') return;
+    // 짚기를 다른 이름("$l1$" 따위)으로 적은 것
+    if (c.cmd === 'speak' && !c.point) for (const [k, v] of Object.entries(c)) if (k !== 'point' && [v].flat()[0]?.id) { c.point = [v].flat(); delete c[k]; break; }
+    // 짚을 곳은 id가 있어야 한다. 따로 떨어져 나온 "with"(함께 짚을 곳)는 앞의 짚기에 붙인다
+    if (c.cmd === 'speak' && c.point) { const P = []; for (const p of [c.point, c.with ? { with: c.with } : []].flat()) if (p?.id) P.push(p); else if (p?.with?.id && P.length) P.at(-1).with ??= p.with; delete c.with; if (P.length) c.point = P; else delete c.point; }
+    // 말 글자의 마크다운 강조(*제곱*, **핵심**)는 채팅에 별표로 보이고 소리로도 읽히므로 별표만 걷어 낸다
+    if (c.cmd === 'speak' && typeof c.text === 'string')
+      c.text = c.text.replace(/\*\*([^*\n$]+)\*\*/g, '$1').replace(/(^|[^*\w$])\*([^*\n$]+)\*(?![*\w])/g, '$1$2');
+    for (const k of ['html', 'text', 'tex', 'latex']) if (typeof c[k] === 'string' && c.cmd !== 'speak') c[k] = fixRowBreaks(c[k]);
+    if (c.cmd === 'speak' && typeof c.text === 'string' && firstSpeak) { firstSpeak = false; c.text = stripOpener(c.text); }
+    yield c;
+  }
+  function* scan(text) {
     for (const ch of text) {
       if (depth === 0 && ch !== '{') continue;
       cur += ch;
+      // 앞줄이 안 닫혔는데 새 명령이 시작됐다: 앞줄만 고쳐 읽고 여기서부터 새로 센다 (따옴표 하나 때문에 뒤 수업이 통째로 사라지던 것)
+      const next = ch === ':' && NEXT_CMD.exec(cur);
+      if (next) { yield* emit(cur.slice(0, next.index)); cur = next[1]; depth = 1; str = esc = false; continue; }
       if (str) {
         if (esc) esc = false;
         else if (ch === '\\') esc = true;
         else if (ch === '"') str = false;
       } else if (ch === '"') str = true;
       else if (ch === '{') depth++;
-      else if (ch === '}' && --depth === 0) {
-        try {
-          const c = JSON.parse(fixTexEscapes(cur));
-          // 말 글자의 마크다운 강조(*제곱*, **핵심**)는 채팅에 별표로 보이고 소리로도 읽히므로 별표만 걷어 낸다
-          if (c.cmd === 'speak' && typeof c.text === 'string')
-            c.text = c.text.replace(/\*\*([^*\n$]+)\*\*/g, '$1').replace(/(^|[^*\w$])\*([^*\n$]+)\*(?![*\w])/g, '$1$2');
-          for (const k of ['html', 'text', 'tex', 'latex']) if (typeof c[k] === 'string' && c.cmd !== 'speak') c[k] = fixRowBreaks(c[k]);
-          if (c.cmd === 'speak' && typeof c.text === 'string' && firstSpeak) { firstSpeak = false; c.text = stripOpener(c.text); }
-          if (typeof c.cmd === 'string') yield c;
-        } catch {}
-        cur = '';
-      }
+      else if (ch === '}' && --depth === 0) { yield* emit(cur); cur = ''; }
     }
+  }
+  scan.end = function* () { if (cur.trim()) yield* emit(cur); cur = ''; depth = 0; };
+  scan.mended = scan.lost = 0;
+  return scan;
+}
+
+// ── 쓰는 식을 읽어 주기: 판서는 말에 나온 글자를 그 말이 나올 때 쓴다(rhythm.js). 식을 읽지 않고 "적어 볼게요"라고만 하면 손이 침묵 속에 따로 논다.
+// 지시문에도 있지만 AI가 자주 빼먹어서, 바로 앞말에 그 줄이 없으면 읽는 말을 붙여 보낸다
+const { default: Rh } = await import('./rhythm.js');
+const bare = t => String(t ?? '').replace(/\\(?:text|mathrm|textbf|mathbf|operatorname)\s*\{([^{}]*)\}/g, ' $1 ').replace(/\\(?:left|right|big|Big|bigg|Bigg|displaystyle|d(?=frac)|t(?=frac)|quad|qquad|[,;:! ])/g, m => (/d|t/.test(m[1]) && m.length === 2 ? '\\' : ' '));
+const signs = t => Rh.toks(bare(t));
+const weightOf = k => (/^[+\-=*/<>'→]$/.test(k) ? .3 : 1);
+function heard(said, wrote) {                                   // 쓸 것 가운데 말에 (차례대로) 나온 몫 0~1
+  const A = signs(wrote), B = signs(said), all = A.reduce((a, t) => a + weightOf(t.k), 0);
+  return all ? Rh.align(A, B).reduce((a, [i]) => a + weightOf(A[i].k), 0) / all : 1;
+}
+// 판서 c를 소리 내어 읽는 글. 읽을 것이 없거나 너무 길면 ''
+function lineOf(c) {
+  if (c.cmd === 'latex') {
+    const rows = String(c.tex ?? c.latex ?? '').replace(/\\(?:begin|end)\{(?:aligned|align\*?|gathered|split)\}/g, '').replace(/\\boxed\s*\{([\s\S]*)\}/g, '$1').replace(/\\q?quad\s*\(?\\text\{[^{}]*\}\)?\s*$/g, '').split(/\\\\(?:\[[^\]]*\])?/).map(r => r.replace(/&/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (/\\begin/.test(rows.join(' '))) return '';                // 표·행렬 모양은 읽지 않는다
+    let n = 0; const out = []; for (const r of rows) { n += signs(r).length; if (n > 44 && out.length) break; out.push(`$${r}$`); }
+    return n > 60 ? '' : out.join(', ');
+  }
+  if (c.cmd !== 'write' || c.tone === 'trap') return '';
+  const t = String(c.html ?? c.text ?? '').replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[★⚠️☆•]/gu, '').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,.]+$/g, '');
+  return t.replace(/\$[^$]*\$/g, 'ㅁㅁㅁ').length > 42 ? '' : t.split(/(\$[^$]*\$)/).map((s, i) => (i % 2 ? s : s.replace(/\s*[→⇒]\s*/g, ', ').replace(/(^|[\s,(])\+(?=[\s,)]|$)/g, '$1플러스').replace(/(^|[\s,(])[-−](?=[\s,)]|$)/g, '$1마이너스'))).join('');
+}
+function readAloud(said, c) {
+  const line = lineOf(c); if (!line || heard(said, line) >= .55) return '';
+  return line.replace(/([^.!?…])$/, '$1.');
+}
+// 명령 흐름에서 말 하나를 다음 판서가 올 때까지 쥐고 있다가, 그 판서를 안 읽었으면 붙여서 내보낸다. 첫말은 바로 내보낸다
+// 읽어 줄 수 없는 판서(긴 메모, ⚠️ 함정)는 바로 뒤에 오는 말이 그 이야기면 말을 먼저 보낸다: 말하는 동안 쓰게
+function reader() {
+  const words = c => String(c.tex ?? c.latex ?? c.html ?? c.text ?? '').replace(/<[^>]+>/g, ' ');
+  let hold = [], first = true, late = null, gone = null;                     // hold: [말, 수업 지도…], gone: 이미 내보내서 더 붙일 수 없는 앞말 (없으면 null)
+  return {
+    push(c) {
+      if (late) {
+        const { before, item, said } = late; late = null;
+        if (c.cmd !== 'speak' || heard(c.text, words(item)) < heard(said, words(item)) + .1) return [...before, item, ...this.push(c)];
+        if (c.point) { c.point = [c.point].flat().filter(p => p?.id !== item.id); if (!c.point.length) delete c.point; }      // 아직 쓰는 중인 것은 짚지 않는다
+        gone = String(c.text ?? ''); return [...before, c, item];
+      }
+      if (c.cmd === 'speak') { const out = hold; if (first) { first = false; gone = String(c.text ?? ''); return [c]; } hold = [c]; gone = null; return out; }
+      if (c.cmd === 'roadmap' && hold.length) { hold.push(c); return []; }
+      const out = hold, s = out[0]; hold = [];
+      if (c.cmd === 'latex' || c.cmd === 'write') {
+        const said = s?.cmd === 'speak' ? s.text : gone ?? '';
+        if (!lineOf(c) && signs(words(c)).length > 3 && heard(said, words(c)) < .55) { late = { before: out, item: c, said }; gone = ''; return []; }
+        if (s?.cmd === 'speak') { const add = readAloud(s.text, c); if (add) s.text = String(s.text).trim().replace(/([^.!?…])$/, '$1.') + ' ' + add; }
+        else if (gone != null) { const add = readAloud(gone, c); if (add) out.push({ cmd: 'speak', text: (/\\boxed/.test(c.tex) ? '그래서 ' : '') + add }); }   // 말 없이 두 줄을 이어 쓸 때
+        gone = '';
+      }
+      return [...out, c];
+    },
+    end() { const out = [...hold, ...(late ? [...late.before, late.item] : [])]; hold = []; late = null; return out; },
   };
 }
 
@@ -488,7 +613,7 @@ function boardLine(c) {
     case 'mark': return `칠판${id} 덧쓴 표시: ${c.points ? `점 ${cut1(JSON.stringify(c.points), 160)} ` : ''}${cut1(JSON.stringify(c.do ?? []), 260)}`;
     case 'svg': case 'svg_add': return `칠판${id} 그림${c.caption ? `: ${cut1(c.caption, 120)}` : ''}`;
     case 'graph': case 'graph_add': {
-      const fs = (c.fns ?? []).map(f => f?.f).filter(Boolean).join(', ');
+      const fs = (c.fns ?? []).map(f => f?.f ?? (f?.tangent ? `${f.tangent}의 x=${f.at} 접선` : f?.through && `직선 ${JSON.stringify(f.through)}`)).filter(Boolean).join(', ');
       const pts = (c.points ?? []).map(p => p?.label).filter(Boolean).join(', ');
       return `칠판${id} 그래프${fs ? `: y=${fs}` : ''}${pts ? ` (점: ${cut1(pts, 120)})` : ''}`;
     }
@@ -594,6 +719,7 @@ function waitLines(res, on) {
 const SEAM_NOTE = `\n\nYOUR LAST TURN WAS CUT OFF PARTWAY by a slow connection, not by the student. Everything in your last message has already been spoken aloud and is already on the board.
 - Continue from the very next step, in the same flow, and finish the turn the way the teaching mode asks.
 - Do not greet, do not repeat or rephrase the last sentence, do not write or draw anything that is already on the board again, do not clear the board just to start over, and keep every new id unique.`;
+const titleNote = t => (t ? `\n\nTHE BOARD ALREADY SHOWS the student's question as its heading, handwritten while you were thinking: ${JSON.stringify(String(t).slice(0, 60))} (id "q0"). Do not write a title or this question again; start with your first speak and go on below it.` : '');
 const kstDay = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 const DEFAULT_USAGE_MODELS = [
   { id: 'gemini-4-hydrogen', label: 'Hydrogen', daily: 20, rpm: 5 },
@@ -1417,6 +1543,19 @@ if (process.argv.includes('--selftest')) {
   const chunks = sse.match(/[\s\S]{1,7}/g);            // SSE 이벤트가 중간에서 잘려 와도 되는지
   const out = [];
   for await (const c of commands(chunks)) out.push(c.cmd);
+  // 부호가 하나씩 틀린 줄도 뜻대로 읽고, 뒤 수업을 삼키지 않는지 (모두 실제로 온 모양)
+  const badLines = ['{"cmd":"speak","text":"양변을 $a$로 나눠요.",["point":[{"say":"$\\frac{b}{a}$","id":"e1","part":"\\frac{b}{a}"}]}', '{"cmd":"speak","text":"좌변을 봐요.","point":[{"say":"방정식",id":"q1","part":"|x^2-4|=k"}]}',
+    '{"cmd":"latex","id":"e4","col":"main","tex":"x = 3 \\quad (\\text{실수})" color":"blue"}', '{"cmd":"speak","text":"모두 구했어요!","point":[{"say":"x = 3","id":"e7"}}', '{"cmd":"speak","text":"양수예요.","point":[{"say">"6 > 0","id":"e7","part":"6 > 0"}]}',
+    '{"cmd":"speak","text":"그래서 "공통근"이라고 해요."}', '{"cmd":"speak","text":"이차함수예요.","$l1$":{"say":"(0, -4)","id":"g1","part":[0,-4]},"with":{"id":"e1"}}', '{"cmd":"mark","id":"q1","do":[{"under":"구하는 것"}]}', '{"cmd":"await"}'];
+  const mended = []; for await (const c of commands((ev([{ text: badLines.join('\n') }]) + `data: {"candidates":[{"finishReason":"STOP"}]}\n\n`).match(/[\s\S]{1,9}/g))) mended.push(c);
+  const lineOk = mended.length === badLines.length && [0, 1, 3, 4, 6].every(i => mended[i].point?.[0]?.id && mended[i].point[0].say) && mended[0].point[0].part === '\\frac{b}{a}' && mended[1].point[0].part === '|x^2-4|=k' && mended[2].color === 'blue' && mended[2].tex.includes('\\text{실수}')
+    && mended[4].point[0].say === '6 > 0' && mended[5].text === '그래서 "공통근"이라고 해요.' && mended[7].do[0].under === '구하는 것' && mended[6].point[0].with.id === 'e1';
+  if (!lineOk) console.log('line fail', JSON.stringify(mended));
+  // 읽지 않은 식에는 읽는 말을 붙이고, 이미 읽은 식·첫말·함정 메모는 그대로 둔다
+  const rd = reader(), readOut = [{ cmd: 'speak', text: '판별식을 볼게요.' }, { cmd: 'latex', tex: 'D = b^2 - 4ac' }, { cmd: 'speak', text: '칠판에 적어 볼게요' }, { cmd: 'roadmap', active: 1 }, { cmd: 'latex', tex: '\\begin{aligned} D &= 4b^2 - 4ac \\\\ &= \\boxed{4(b^2 - ac)} \\end{aligned}' },
+    { cmd: 'speak', text: '양변을 4로 나누면, $\\frac{D}{4} = b^2 - ac$가 돼요.' }, { cmd: 'latex', tex: '\\dfrac{D}{4} = b^2 - ac' }, { cmd: 'speak', text: '$b - 3 = 0$이고 $c = 0$이 돼요.' }, { cmd: 'latex', tex: '\\begin{aligned} b - 3 &= 0 \\\\ c &= 0 \\end{aligned}' }, { cmd: 'speak', text: '계산이 쉬워졌죠.' }, { cmd: 'write', id: 'w', tone: 'trap', html: '⚠️ $4ac$가 아니라 $ac$' }, { cmd: 'speak', text: '$4ac$가 아니라 $ac$인 걸 조심해요.', point: { say: '조심', id: 'w' } }, { cmd: 'await' }].flatMap(c => rd.push(c)).concat(rd.end());
+  const readOk = readOut.map(c => c.cmd).join() === 'speak,speak,latex,speak,roadmap,latex,speak,latex,speak,latex,speak,speak,write,await' && readOut[8].text === '$b - 3 = 0$이고 $c = 0$이 돼요.' && readOut[1].text === '$D = b^2 - 4ac$.' && readOut[3].text === '칠판에 적어 볼게요. $D = 4b^2 - 4ac$, $= 4(b^2 - ac)$.' && readOut[6].text.endsWith('가 돼요.') && readOut[11].text.endsWith('조심해요.') && !readOut[11].point;
+  if (!readOk) console.log('read fail', JSON.stringify(readOut));
   // 계속 503이면: 주 모델 3번 + 예비 모델마다 2번 시도하고, 마지막 오류 내용을 읽을 수 있어야 한다.
   // 생각 수준은 요청한 값이 주 모델에만 들어가야 한다.
   const seen = [];
@@ -1666,7 +1805,7 @@ if (process.argv.includes('--selftest')) {
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = lineOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1733,15 +1872,18 @@ http.createServer(async (req, res) => {
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
-      const { wait, skip, swapped, seam } = req.json, tell = waitLines(res, wait);
+      const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
-      const ask = { system: seam ? system + SEAM_NOTE : system, contents: seam ? sent : lectureNote(sent, mode), thinking: level, signal: ac.signal, tell };
+      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(sent, mode), thinking: level, signal: ac.signal, tell };
       let r = await callGemini({ ...ask, prefer: model, skip });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
-      let info = {}, n = 0, first = '-', awaited = false;
-      // 모델이 가끔 빈 응답이나 엉뚱한 형식(MALFORMED_FUNCTION_CALL 등)으로 끝난다: 학생이 오류를 보기 전에 조용히 한 번 더 받아 본다
+      let info = {}, n = 0, first = '-', awaited = false, raws = '', cuts = 0;
+      const done = [], rd = reader();                           // done: 화면에 보낸 명령들
+      const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); if (c.cmd === 'await') awaited = true; if (!n++) first = sec(); };
+      // 모델이 가끔 빈 응답이나 엉뚱한 형식(MALFORMED_FUNCTION_CALL 등)으로 끝난다: 학생이 오류를 보기 전에 조용히 한 번 더 받아 본다.
+      // 답이 오다가 구글이 붐벼서 끊기기도 한다(503이 답 도중에 옴): 끊긴 자리부터 이어 받는다
       const sit = turnSituation({ mode, contents, resume });   // 비용 기록용 상황 이름 (내용은 저장하지 않음)
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
       for (let attempt = 0; ; attempt++) {
@@ -1750,24 +1892,29 @@ http.createServer(async (req, res) => {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
             if (dots) { if (c.cmd === 'figure' && c.points) dotNames = c.points; for (const k of ['text', 'html']) if (typeof c[k] === 'string') c[k] = hushDots(c[k], dotNames); }
             if (c.cmd === 'beats') { console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
-            res.write(JSON.stringify(c) + '\n');
-            if (c.cmd === 'await') awaited = true;
-            if (!n++) first = sec();
+            rd.push(c).forEach(send);
           }
+          rd.end().forEach(send);
         } finally {
           // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
           console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
           logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
-          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · 빈 답 재요청` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
+          if (info.mended || info.lost) console.log(`부호가 틀린 줄: 고쳐 읽음 ${info.mended ?? 0}, 못 읽음 ${info.lost ?? 0}`);
+          raws += info.raw ?? '';
+          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · ${cuts ? '끊겨서 이어 받기' : '빈 답 재요청'}` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
         }
-        if (n || attempt >= 1 || ac.signal.aborted) break;
-        const again = await callGemini({ ...ask, prefer: r.model || model }).catch(() => null);
+        const cut = n > 0 && !awaited && (info.error || !info.finishReason);
+        if (ac.signal.aborted || !(cut ? cuts++ < 3 : !n && attempt < 1)) break;
+        if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
+        // 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
+        const again = await callGemini(!cut ? { ...ask, prefer: r.model || model } : { ...ask, system: system + SEAM_NOTE, prefer: model, skip: !model && cuts > 1 ? [r.model] : skip,
+          contents: [...sent, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }] }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
       }
       // 끝난 이유를 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
       if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '' }) + '\n');
-      writeFile(new URL('./last-turn.txt', import.meta.url), info.raw ?? '').catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
+      writeFile(new URL('./last-turn.txt', import.meta.url), raws).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) {
         if (!info.error) console.log(`빈 턴: 종료 ${info.finishReason ?? '없음'}, 앞부분 ${(info.raw ?? '').slice(0, 200) || '(빈 응답)'}`);
         res.write(JSON.stringify({ cmd: 'error', text: info.error ?? '설명을 만들다가 잠깐 꼬였어요. \'다시 시도\'를 눌러 주세요.' }) + '\n');
