@@ -149,6 +149,8 @@ function render() {
   b.push(free
     ? `<div class="banner free"><strong>무료 요금제라 실제로 청구되는 돈은 0원이에요.</strong> 아래 금액은 같은 사용량을 유료 요금제로 썼다면 나왔을 <b>예상 비용</b>이에요. 무료 요금제에서는 돈 대신 하루 호출 횟수 한도가 줄어들어요.</div>`
     : `<div class="banner paid"><strong>유료 요금제 기준 예상 청구액이에요.</strong> 실제 청구서와 조금 다를 수 있어요 (환율, 세금, 반올림).</div>`);
+  const paid = rows.filter(r => /^claude/.test(r.model)).reduce((s, r) => s + (r.usd || 0), 0);
+  if (free && paid) b.push(`<div class="banner paid"><strong>Claude는 유료라 실제로 돈이 나가요.</strong> 이 기간에 약 ${usd(paid)} (${krw(paid)})이에요.</div>`);
   if (DATA.warn) b.push(`<div class="banner warn">${esc(DATA.warn)}</div>`);
   if (DATA.lastError) b.push(`<div class="banner warn">저장소에 보내지 못한 기록 ${num(DATA.pendingCount)}개가 서버에 남아 있어요. 다시 보내는 중이에요. (${esc(DATA.lastError)})</div>`);
   $('#banners').innerHTML = b.join('');

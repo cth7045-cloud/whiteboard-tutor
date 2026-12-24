@@ -18,6 +18,8 @@ export const PRICES = {
     { input: 1.50, cached: 0.15, output: 7.50 },
   ],
   'gemini-3.5-flash-lite': [{ input: 0.30, cached: 0.03, output: 2.50 }],
+  // Claude (늘 유료). 2026-12-24 공식 문서에서 확인. 입력이 10만 토큰을 넘는 호출은 통째로 다섯 배(long)
+  'claude-haiku-5-5': [{ input: 0.10, cached: 0.01, output: 0.50, long: { input: 0.50, cached: 0.05, output: 2.50 } }],
   // 목소리(TTS): 입력은 읽을 글, 출력은 소리 토큰
   'gemini-3.8-flash-tts': [
     { until: '2026-12-31', input: 0.50, output: 9.00 },
@@ -43,8 +45,9 @@ export function priceFor(model, at = new Date()) {
 
 // 호출 하나의 예상 비용(달러). 단가를 모르면 null
 export function costUsd(row) {
-  const p = priceFor(row.model, row.at);
+  let p = priceFor(row.model, row.at);
   if (!p) return null;
+  if (p.long && row.input > 100_000) p = p.long;
   const cached = Math.min(row.cached || 0, row.input || 0);
   const fresh = (row.input || 0) - cached;
   return (fresh * p.input + cached * (p.cached ?? p.input) + ((row.output || 0) + (row.thoughts || 0)) * p.output) / 1e6;

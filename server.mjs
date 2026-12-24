@@ -22,6 +22,10 @@ const IS_SELFTEST = process.argv.includes('--selftest');
 const KEY = process.env.GEMINI_API_KEY;
 // 시험용으로 가짜 제미나이 서버를 가리킬 때만 바꾼다 (평소엔 비워 둠)
 const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
+// Claude (유료): 키가 있을 때만 모델 메뉴에 나오고, 직접 골랐을 때만 쓴다. 돈이 드니 자동 순서에는 넣지 않는다
+const CLAUDE = 'claude-haiku-5-5', CLAUDE_KEY = IS_SELFTEST ? 'test' : process.env.ANTHROPIC_API_KEY;
+const CLAUDE_BASE = (process.env.ANTHROPIC_API_BASE || 'https://api.anthropic.com').replace(/\/+$/, '');   // 시험용 가짜 서버를 가리킬 때만 바꾼다
+const CLAUDE_HEADERS = { 'content-type': 'application/json', 'x-api-key': CLAUDE_KEY, 'anthropic-version': '2026-10-21' };
 const MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const PORT = Number(process.env.PORT) || 8787;
 // 생각 수준 (low < medium < high). Helium은 minimal·xhigh도 받지만 Hydrogen·3.8 Flash가 minimal을, 3.8이 xhigh를 거부해서 셋 다 되는 값만 쓴다.
@@ -668,7 +672,7 @@ export function compactHistory(contents) {
 const BUSY = [429, 500, 503];
 let FALLBACKS = (process.env.GEMINI_FALLBACK || 'gemini-helium,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
 // thinkingLevel을 받는 모델. 나머지(lite 등)는 지원 값이 달라 400이 날 수 있어 빼고 보낸다
-const LEVELS = new Set([MODEL, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash']);
+const LEVELS = new Set([MODEL, CLAUDE, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash']);
 // 생각하는 모델(위 목록)에만 붙인다. 이런 모델은 첫 글자를 내기 전에 풀이뿐 아니라 할 말과 판서까지 속으로 한 번 다 써 보느라 첫 말이 늦었다.
 // 풀이와 검산은 그대로 시키고, 말과 판서는 바로 쓰게 한다.
 const THINK_NOTE = `
@@ -678,7 +682,7 @@ HIDDEN THINKING:
 - Keep hidden thinking to that. Do not draft your output there: no spoken sentences, no board lines, no JSON, no comparing of wordings or layouts. Compose those directly as you write them out.`;
 const systemFor = (model, system) => ({ parts: [{ text: LEVELS.has(model) ? system + THINK_NOTE : system }] });
 // 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
-const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest'];
+const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest', ...(CLAUDE_KEY ? [CLAUDE] : [])];
 const resting = new Map();     // 한도에 걸린 모델 → 다시 써 볼 시각
 
 // ── 답이 늦을 때 '다른 모델로 받기' (2026-12-22): 늦다고 서버가 알아서 바꾸지 않는다. 학생이 단추를 눌렀을 때만 다음 모델로 간다.
@@ -884,6 +888,59 @@ async function pyCall(payload, timeoutMs = 25000) {
   });
 }
 
+// Claude에게 묻는다. 이 파일의 나머지는 제미나이 모양만 알기 때문에, 보낼 때와 받을 때 여기서 모양을 바꾼다 (늘 흘려 받기).
+async function askClaude({ system, contents, thinking, signal }) {
+  const messages = contents.map(m => ({
+    role: m.role === 'model' ? 'assistant' : 'user',
+    content: (m.parts ?? []).flatMap(({ text, inlineData: d }) => d
+      ? [{ type: d.mimeType === 'application/pdf' ? 'document' : 'image', source: { type: 'base64', media_type: d.mimeType, data: d.data } }]
+      : text?.trim() ? [{ type: 'text', text }] : []),
+  })).filter(m => m.content.length);
+  if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: CONTINUE_TEXT });   // 선생님 말로 끝나면 400이 난다
+  // 지시문에서 늘 같은 앞부분을 5분 동안 기억시킨다: 다시 읽는 값이 10분의 1이고 답도 빨리 시작한다
+  const all = systemFor(CLAUDE, system).parts[0].text, head = withoutReview(SYSTEM + CORE_RULES), cut = all.startsWith(head) ? head.length : all.length;
+  const r = await fetch(`${CLAUDE_BASE}/v1/messages`, {
+    method: 'POST', signal, headers: CLAUDE_HEADERS,
+    body: JSON.stringify({
+      model: CLAUDE, stream: true, messages, output_config: { effort: thinking },
+      max_tokens: 32000,                                    // 생각까지 더한 상한. 긴 강의가 7천쯤이고, 끝없이 생각해도 한 번에 20원쯤에서 멈춘다
+      system: [{ type: 'text', text: all.slice(0, cut), cache_control: { type: 'ephemeral' } }, ...(all.length > cut ? [{ type: 'text', text: all.slice(cut) }] : [])],
+    }),
+  });
+  if (!r.ok) {                                              // 529(붐빔)·504는 503으로 바꿔 다시 시도하는 규칙을 같이 쓴다
+    const t = await r.text(), sec = r.headers.get('retry-after');
+    let message = t;
+    try { message = JSON.parse(t).error.message; } catch {}
+    return new Response(JSON.stringify({ error: { message }, ...(sec && { retryDelay: `${sec}s` }) }), { status: [504, 529].includes(r.status) ? 503 : r.status });
+  }
+  let buf = '', model = CLAUDE;
+  const u = {};
+  // ponytail: 기억시키는 첫 호출은 그 부분이 1.25배 값인데 그냥 입력으로 센다 (수업당 0.3원쯤 적게 보임)
+  const meta = () => ({ modelVersion: model, usageMetadata: {
+    promptTokenCount: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), cachedContentTokenCount: u.cache_read_input_tokens || 0,
+    candidatesTokenCount: (u.output_tokens || 0) - (u.output_tokens_details?.thinking_tokens || 0), thoughtsTokenCount: u.output_tokens_details?.thinking_tokens || 0 } });
+  const count = x => { for (const k in x) if (x[k] != null) u[k] = x[k]; };
+  const body = r.body.pipeThrough(new TextDecoderStream()).pipeThrough(new TransformStream({
+    transform(chunk, out) {
+      const say = o => out.enqueue(`data: ${JSON.stringify(o)}\n\n`);
+      buf += chunk;
+      for (let i; (i = buf.indexOf('\n')) >= 0; buf = buf.slice(i + 1)) {
+        const line = buf.slice(0, i).trim();
+        if (!line.startsWith('data:')) continue;
+        const ev = JSON.parse(line.slice(5));
+        if (ev.type === 'message_start') { model = ev.message.model || model; count(ev.message.usage); say(meta()); }
+        else if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') say({ candidates: [{ content: { parts: [{ text: ev.delta.text }] } }] });
+        else if (ev.type === 'message_delta') {
+          count(ev.usage);
+          const why = ev.delta?.stop_reason;
+          say({ ...meta(), ...(why && { candidates: [{ finishReason: { end_turn: 'STOP', stop_sequence: 'STOP', max_tokens: 'MAX_TOKENS', model_context_window_exceeded: 'MAX_TOKENS' }[why] ?? why }] }) });
+        } else if (ev.type === 'error') say({ error: { message: ev.error?.message || 'Claude 오류' } });
+      }
+    },
+  })).pipeThrough(new TextEncoderStream());
+  return new Response(body);
+}
+
 // tell을 주면 흘려 받기(stream)로 불러서, 읽는 쪽(readJsonStream)이 풀이를 쓰기 시작했는지 알 수 있다.
 async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal, skip, tell }) {
   const order = uniq([MODEL, ...FALLBACKS, 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
@@ -891,6 +948,7 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
   const send = async (model, hi = true) => {
+    if (model === CLAUDE) return askClaude({ system, contents, thinking, signal });
     const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:${tell ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
       method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
@@ -935,7 +993,7 @@ async function readJsonStream(body, tell) {
   const eat = line => {
     if (!line.startsWith('data:')) return;
     const ev = JSON.parse(line.slice(5));
-    if (ev.error) throw new Error(`Gemini 오류 ${ev.error.code || 500}: ${ev.error.message || ''}`);
+    if (ev.error) throw new Error(`AI 오류 ${ev.error.code || 500}: ${ev.error.message || ''}`);
     if (ev.usageMetadata) out.usageMetadata = ev.usageMetadata;
     if (ev.modelVersion) out.modelVersion = ev.modelVersion;
     for (const p of ev.candidates?.[0]?.content?.parts ?? []) if (!p.thought && p.text) text += p.text;
@@ -1364,7 +1422,7 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
       if (wait) await new Promise(ok => setTimeout(ok, wait));
       await r?.body?.cancel();
       tell?.({ stage: 'ask', model, next: nextModel(base, model, skip) });
-      r = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+      r = model === CLAUDE ? await askClaude({ system, contents, thinking, signal }) : await fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
         method: 'POST', signal,
         headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
         body: JSON.stringify({
@@ -1512,13 +1570,15 @@ async function failFrom(res, r, lockedModel = '') {
   const t = await r.text();
   let msg = t;
   try { const j = JSON.parse(t); msg = (Array.isArray(j) ? j[0] : j).error.message; } catch {}
-  console.log(`Gemini 오류 ${r.status}: ${msg}`);
+  console.log(`${lockedModel === CLAUDE ? 'Claude' : 'Gemini'} 오류 ${r.status}: ${msg}`);
   const end = text => res.lines ? failLine(res, text) : res.end(text);                 // 이미 줄로 보내기 시작했으면 오류도 한 줄로
   if (!res.lines) res.writeHead(r.status, { 'content-type': 'text/plain; charset=utf-8' });
   if (lockedModel && (r.status === 429 || BUSY.includes(r.status))) {
     const why = r.status === 429 ? '사용량 한도에 도달했어요' : '지금 서버가 붐벼요';
     return end(`고르신 모델(${lockedModel})이 ${why}. 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`);
   }
+  // 충전 금액이 떨어지거나 정해 둔 한도를 넘어도 400으로 온다. 자세한 까닭은 서버 기록에 남는다
+  if (lockedModel === CLAUDE) return end(`Claude가 답을 거절했어요 (오류 ${r.status}). 충전 금액과 키를 확인하거나, 다른 모델을 골라 주세요.`);
   end(BUSY.includes(r.status)
     ? '지금 Gemini 서버가 붐벼요. 예비 모델까지 시도했지만 답을 못 받았어요. 잠시 후 다시 시도해 주세요.'
     : `Gemini 오류 ${r.status}: ${msg}`);
@@ -1532,6 +1592,10 @@ async function checkModels() {
   const missing = FALLBACKS.filter((_, i) => st[i + 1] === 404);
   FALLBACKS = FALLBACKS.filter((_, i) => st[i + 1] !== 404);
   console.log(`예비 모델: ${FALLBACKS.join(', ') || '없음'}${missing.length ? ` (없어서 뺌: ${missing.join(', ')})` : ''}`);
+  if (CLAUDE_KEY) {   // 모델 이름만 묻는 공짜 요청으로 키가 맞는지 본다
+    const s = await fetch(`${CLAUDE_BASE}/v1/models/${CLAUDE}`, { headers: CLAUDE_HEADERS }).then(r => r.status, () => 0);
+    console.log(s === 200 ? `${CLAUDE} 연결됨` : `⚠️ ${CLAUDE} 연결 안 됨 (${s}). ANTHROPIC_API_KEY를 확인하세요.`);
+  }
 }
 
 if (process.argv.includes('--selftest')) {
@@ -1667,6 +1731,29 @@ if (process.argv.includes('--selftest')) {
   await callGeminiJson({ system: '', contents: [], modelPrefer: 'gemini-helium' });
   await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.6-flash' });
   const heliumOk = used.join() === 'gemini-helium,gemini-helium,gemini-3.6-flash';
+  // Claude: 보내는 모양(역할·그림·PDF·생각 수준·기억시킬 앞부분), 받은 답(생각은 버리고 글만), 토큰 수, 끝난 이유, 붐빔(529)
+  let cl, clAns = '{"cmd":"speak","text":"답은 2예요."}\n{"cmd":"await"}';
+  globalThis.fetch = async (url, init) => {
+    cl = { url, ...JSON.parse(init.body) };
+    const d = (index, delta) => ({ type: 'content_block_delta', index, delta });
+    const evs = [{ type: 'message_start', message: { model: CLAUDE, usage: { input_tokens: 30, cache_read_input_tokens: 900, cache_creation_input_tokens: 70, output_tokens: 1 } } }, { type: 'ping' }, d(0, { type: 'thinking_delta', thinking: '{"cmd":"thought"}' }), d(0, { type: 'signature_delta', signature: 'x' }),
+      ...clAns.match(/[\s\S]{1,9}/g).map(text => d(1, { type: 'text_delta', text })), { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { input_tokens: null, output_tokens: 50, output_tokens_details: { thinking_tokens: 20 } } }, { type: 'message_stop' }];
+    return new Response(new Blob([evs.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('')]).stream());
+  };
+  const clR = await callGemini({ system: buildTurnSystem('lecture', '', ''), thinking: 'low', prefer: CLAUDE, contents: [
+    { role: 'user', parts: [{ text: '문제' }, { text: '' }, { inlineData: { mimeType: 'image/png', data: 'AA' } }, { inlineData: { mimeType: 'application/pdf', data: 'BB' } }] }, { role: 'model', parts: [{ text: '{"cmd":"await"}' }] }] });
+  const clInfo = {}, clOut = [];
+  for await (const c of commands(clR.body.pipeThrough(new TextDecoderStream()), clInfo)) clOut.push(c.cmd);
+  const clSent = cl, clU = clInfo.usage;
+  clAns = '{"title":"문제 1"}';
+  const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
+  globalThis.fetch = async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', { status: 529 });
+  const claudeOk = clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
+    && clSent.messages[0].content.map(c => c.type).join() === 'text,image,document' && clSent.system.length === 2 && clSent.system[0].cache_control && clSent.system[1].text.includes('HIDDEN THINKING')
+    && clOut.join() === 'speak,await' && clInfo.finishReason === 'STOP' && clInfo.modelVersion === CLAUDE && clU.promptTokenCount === 1000 && clU.cachedContentTokenCount === 900 && clU.candidatesTokenCount === 30 && clU.thoughtsTokenCount === 20
+    && clWb.candidates[0].content.parts[0].text === clAns && cl.system.length === 1 && (await askClaude({ system: '', contents: [], thinking: 'low' })).status === 503
+    && !modelOrder(uniq([MODEL, ...FALLBACKS]), '', []).all.includes(CLAUDE) && nextModel(uniq([MODEL, ...FALLBACKS]), CLAUDE, []) !== '';   // 자동에는 없고, 단추로 떠날 수는 있다
+  if (!claudeOk) console.log('claude fail', clOut, JSON.stringify(clInfo), JSON.stringify(clWb), clSent?.messages);
   // '다른 모델로 받기': 떠나온 모델의 다음 차례부터, 직접 고른 모델이어도 넘어가고, 떠나온 모델은 맨 뒤로. 단추를 안 누르면 순서 그대로
   resting.clear();
   used.length = 0;
@@ -1805,7 +1892,7 @@ if (process.argv.includes('--selftest')) {
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = lineOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = lineOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1843,8 +1930,8 @@ http.createServer(async (req, res) => {
     // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터·접속 코드)
     if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
-      if (req.url.endsWith('?ai')) return res.end('window.TUTOR_CLOUD = null; window.TUTOR_OPEN = true; window.TUTOR_AI = true;');   // 계정에 안 이어진 화면
-      return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\nwindow.TUTOR_DEV = ${Boolean(process.env.TUTOR_DEV)};\n`);
+      if (req.url.endsWith('?ai')) return res.end('window.TUTOR_CLOUD = null; window.TUTOR_OPEN = true; window.TUTOR_AI = true; window.TUTOR_CLAUDE = ' + Boolean(CLAUDE_KEY));   // 계정에 안 이어진 화면
+      return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\nwindow.TUTOR_DEV = ${Boolean(process.env.TUTOR_DEV)};\nwindow.TUTOR_CLAUDE = ${Boolean(CLAUDE_KEY)};\n`);
     }
     if (req.method === 'GET' && pathname === '/ai') {
       res.writeHead(aiOpen() ? 200 : 403, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
@@ -2057,7 +2144,7 @@ http.createServer(async (req, res) => {
       if (swapped) console.log(`학생이 단추로 모델을 바꿈(교재): ${[].concat(skip ?? []).at(-1)} 다음 모델로`);
       const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal, skip, tell });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
-      const jsonRes = tell ? await readJsonStream(r.body, tell) : await r.json();
+      const jsonRes = tell || r.model === CLAUDE ? await readJsonStream(r.body, tell ?? (() => {})) : await r.json();
       logUsage('교재', r.model, jsonRes.usageMetadata);
       recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}${swapped ? ' · 모델 바꿔 받기' : ''}`,
         model: jsonRes.modelVersion || r.model, usage: jsonRes.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });

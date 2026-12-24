@@ -1185,6 +1185,7 @@
           <button type="button" class="pm-item pm-opt" data-model="gemini-3.8-flash">3.8 Flash</button>
           <button type="button" class="pm-item pm-opt" data-model="gemini-3.6-flash">3.6 Flash</button>
           <button type="button" class="pm-item pm-opt" data-model="gemini-flash-lite-latest">Flash Lite</button>
+          <button type="button" class="pm-item pm-opt" data-model="claude-haiku-5-5" hidden><span>Haiku 5.5<small>Claude · 유료라 쓴 만큼 돈이 들어요</small></span></button>
         </div>
         <div class="pm-label">생각 깊이 <span>· 깊을수록 정확, 대신 첫 말이 늦어요</span></div>
         <div class="pane-seg">
@@ -1482,7 +1483,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CONTINUE = '(계속 설명해 주세요)';
 const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자 요청으로 꺼 둠). 다시 켜려면 true로, server.mjs의 REVIEW_NOTES도 같이
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
-const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
+const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite', 'claude-haiku-5-5': 'Haiku 5.5' };
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
 const prefs = { theme: 'system', rate: '1', speed: '', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', ...savedPrefs };
 if (!prefs.voice) prefs.voice = 'supertonic:F1';
@@ -2351,7 +2352,7 @@ function friendlyErr(msg) {
       : "답을 받다가 연결이 끊겼어요. '다시 시도'를 누르면 이어서 설명해요.";
   if (/input stream|bodystreambuffer|terminated|aborted|premature/i.test(msg))
     return "답을 받다가 연결이 끊겼어요. '다시 시도'를 누르면 이어서 설명해요.";
-  const g = msg.match(/^Gemini 오류 (\d{3})/);
+  const g = msg.match(/^(?:Gemini|AI) 오류 (\d{3})/);
   if (g) {
     const c = +g[1];
     if (c === 400) return `질문을 처리하지 못했어요 (오류 ${c}). 사진이 너무 크거나 흐리면 다시 찍어 보고, 아니면 질문을 조금 바꿔 '다시 시도'해 주세요.`;
@@ -3957,7 +3958,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus()
 $('#pmFile').onclick = () => $('#file').click();
 $('#pmCam').onclick = () => $('#camFile').click();
 $('#camFile').onchange = () => { addFiles($('#camFile').files); $('#camFile').value = ''; };
-const MODEL_NAMES = { '': '자동', 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite' };
+const MODEL_NAMES = { '': '자동', ...MODELS };
+// Claude는 서버에 키가 있을 때만 고를 수 있다. 골라 둔 채로 키가 빠지면 자동으로
+$('#modelMenu [data-model^="claude"]').hidden = !window.TUTOR_CLAUDE;
+if (!window.TUTOR_CLAUDE && prefs.model.startsWith('claude')) prefs.model = '';
 function syncModelUi() {
   $('#modelLbl').textContent = MODEL_NAMES[prefs.model] ?? prefs.model;
   $$('#modelMenu [data-model]').forEach(b => b.classList.toggle('on', b.dataset.model === prefs.model));
