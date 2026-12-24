@@ -937,7 +937,8 @@
     .model-btn { padding: 0 3px 0 7px; } #modelLbl { max-width: 62px; overflow: hidden; text-overflow: ellipsis; }
     .tools .icon { width: 32px; } #more { padding: 4px 10px; } .speed-btn { padding: 0 6px; }
   }
-  @container tools (max-width: 354px) { .speed-btn i { display: none; } #practiceBtn { font-size: 0; gap: 0; padding: 6px 8px; } #practiceBtn .ic { display: block; } }
+  @container tools (max-width: 370px) { .speed-btn i { display: none; } #practiceBtn { font-size: 0; gap: 0; padding: 6px 8px; } #practiceBtn .ic { display: block; } }
+  @container tools (max-width: 330px) { .tools .icon { width: 28px; } #modelBtn { flex: 0 1 auto; min-width: 0; padding: 0 5px; } #modelBtn .ic { display: none; } .speed-btn { padding: 0 3px; } #practiceBtn, #more { padding-inline: 6px; } }   /* 가로 1024 태블릿: 모델 이름이 길어도 보내기 단추가 안 잘리게 */
   :root[data-theme=dark] #practiceBtn { color: var(--text); background: var(--surface); border-color: var(--line); }
   #toast { border-radius: 10px; background: #16181deb; }
   #inkBar { border-radius: 14px; }
@@ -3617,6 +3618,7 @@ async function drawGraphAdd(c) {
   const svg = BoardPages.item(c.id)?.querySelector('svg.bk-graph');
   if (!svg || !window.BoardKit) return;
   const layer = BoardKit.addLayer(svg, c), my = gen;
+  window.FigKit?.makeWay(svg, layer, 260);
   svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen });
 }

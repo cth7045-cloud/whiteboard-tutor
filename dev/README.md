@@ -26,6 +26,7 @@ $env:TUTOR_DEV="1"; $env:TUTOR_NO_CLOUD="1"; $env:GEMINI_API_KEY=""; $env:PORT="
   | `cubic-ratio` | 그래프 위에 순서대로 덧그리기 |
   | `incircle` | 삼각형과 내접원, 보조선·직각·길이 |
   | `point-quad` | 분필로 짚어 가며 설명하기, 배속 |
+  | `graph-note` | 그래프에 선을 더 그을 때 먼저 쓴 메모가 비켜 가는지 |
   | `problem` | 문제를 맨 위에 띄우고 그 위에 밑줄·메모·정답 체크, 쪽을 넘겨도 남는지, 휴대폰 폭에서 접히는지 |
   | `broken` | 일부러 틀리게 쓴 식과 그림이 멀쩡하게 고쳐지는지 |
 - **교재**: 사이드바 '교재 · 문제집' → 교재 추가에서 `dev/test-images/workbook-figures.pdf`를 열고, 질문에 `#wb-parabola`나 `#wb-point`(둘 다 1번 포물선, 뒤엣것은 짚어 가며 설명), `#wb-triangle`(2번 이등변삼각형) 중 하나를 적어 보낸다. 미리 써 둔 답이 그 쪽에 필기된다.

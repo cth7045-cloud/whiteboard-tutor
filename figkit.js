@@ -147,14 +147,16 @@
     F.pts.O = [0, 0]; F.seen.push('O'); F.nl = 0;
     return F;
   }
+  // boardkit이 그은 선(M·L·H·V) → 꺾은선들
+  function trace(p) {
+    const out = []; let x = 0, y = 0;
+    for (const [, c, a] of (p.getAttribute('d') || '').matchAll(/([MLHV])([^MLHVZ]*)/g)) { const v = (a.match(/-?\d+(\.\d+)?/g) || []).map(Number); if (c === 'H') x = v[0]; else if (c === 'V') y = v[0]; else [x, y] = v; if (c === 'M' || !out.length) out.push([]); out.at(-1).push([x, y]); }
+    return out;
+  }
   // 그래프에 새로 얹힌 곡선·점(graph_add)까지 그때그때 읽어 들인다
   function readGraph(F, svg) {
     const layers = svg.querySelectorAll('.bk-layer').length; if (F.nl === layers + 1) return; F.nl = layers + 1;
-    svg.querySelectorAll('.bk-curve, .bk-axes path').forEach(p => {
-      const d = p.getAttribute('d') || '';
-      if (/[HV]/.test(d)) { const m = /M([\d.-]+) ([\d.-]+)([HV])([\d.-]+)/.exec(d); if (m) stain(F, [[+m[1], +m[2]], m[3] === 'H' ? [+m[4], +m[2]] : [+m[1], +m[4]]]); return; }
-      const n = (d.match(/-?\d+(\.\d+)?/g) || []).map(Number), q = []; for (let i = 0; i + 1 < n.length; i += 2) q.push([n[i], n[i + 1]]); stain(F, q);
-    });
+    svg.querySelectorAll('.bk-curve, .bk-guide, .bk-axes path').forEach(p => trace(p).forEach(q => stain(F, q)));
     svg.querySelectorAll('.bk-axes text, .bk-ticks text, .bk-layer text').forEach(t => { const x = +t.getAttribute('x'), y = +t.getAttribute('y'), w = wide(t.textContent, /tick/.test(t.getAttribute('class') || '') ? 15 : 20) + 4, an = t.getAttribute('text-anchor'); F.boxes.push([an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x, y - 14, w, 18]); });
     svg.querySelectorAll('circle[data-n]').forEach(t => { const n = clean(t.getAttribute('data-n')); if (!n) return; F.pts[n] ??= un(F, [+t.getAttribute('cx'), +t.getAttribute('cy')]); if (!F.seen.includes(n)) F.seen.push(n); });
   }
@@ -329,6 +331,14 @@
       out.push([n, best.x - x, best.y - y]);
     }
     return out;
+  }
+  // 그래프에 곡선·점선을 더 그을 때(graph_add): 그 선이 앞서 쓴 메모를 가로지르면 메모를 먼저 비켜 놓는다
+  function makeWay(svg, layer, ms = 0) {
+    const F = svg.querySelector('.fk-t[data-alt]') && loadFrame(svg); if (!F || F.kind !== 'graph') return;
+    readGraph(F, svg);
+    const lines = [...layer.querySelectorAll('.bk-curve, .bk-guide')].flatMap(trace).map(q => ({ k: 's', d: 'M' + q.map(p => p.join(' ')).join('L') }));
+    for (const q of dodge(F, svg, lines, [])) nudge(...q, ms);
+    saveFrame(svg, F);
   }
   function nudge(n, dx, dy, ms = 0) {
     const t = (/translate\(([-\d.]+) ([-\d.]+)\)/.exec(n.getAttribute('transform')) || [0, 0, 0]).map(Number); n.setAttribute('transform', `translate(${r1(t[1] + dx)} ${r1(t[2] + dy)})`);
@@ -720,5 +730,5 @@
     box?.querySelectorAll?.('[mask^="url(#fk-m"]').forEach(n => n.removeAttribute('mask'));
   }
 
-  return { heal, cellKey, render, mark, foresee, play, locate, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
+  return { heal, cellKey, render, mark, makeWay, foresee, play, locate, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
 });

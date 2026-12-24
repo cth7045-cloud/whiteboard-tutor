@@ -1,0 +1,9 @@
+{"cmd":"graph","id":"g1","x":[-0.5,3],"y":[-0.5,7],"fns":[{"f":"x^2","label":"y=f(x)"}],"points":[{"x":1,"y":1,"label":"A(1, 1)","guide":true},{"x":2,"y":4,"label":"B(2, 4)","color":"blue"}]}
+{"cmd":"mark","id":"g1","points":{"A":[1,1],"B":[2,4]},"do":[{"line":"AB","color":"blue"},{"note":"평균변화율","near":"B"}]}
+{"cmd":"speak","text":"이제 접선을 그을게요. 먼저 쓴 글자를 비켜 가야 해요."}
+{"cmd":"graph_add","id":"g1","fns":[{"f":"2x-1","label":"접선","color":"red"}]}
+{"cmd":"graph","id":"g2","x":[-2,4.5],"y":[-2,9],"fns":[{"f":"2^x","label":"y=2^x","color":"blue"}],"points":[{"x":1,"y":2,"label":"(1, 2)","guide":true,"color":"blue"},{"x":2,"y":4,"label":"(2, 4)","guide":true,"color":"blue"},{"x":3,"y":8,"label":"(3, 8)","guide":true,"color":"blue"}]}
+{"cmd":"mark","id":"g2","do":[{"arrow":[[0,8],[3,8]],"color":"red"},{"arrow":[[3,8],[3,0]],"color":"red"},{"note":"log₂8 = 3","near":[3,0]}]}
+{"cmd":"mark","id":"g2","do":[{"pt":[0,1],"label":"(0, 1)","color":"blue"},{"note":"log₂1 = 0","near":[0,1]}]}
+{"cmd":"graph_add","id":"g2","fns":[{"f":"x","label":"y=x","color":"gray"},{"f":"log(x)/log(2)","label":"y=log₂x","color":"orange"}],"points":[{"x":2,"y":1,"label":"(2, 1)","color":"orange"}]}
+{"cmd":"end","finish":"STOP"}
