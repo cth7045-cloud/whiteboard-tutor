@@ -357,14 +357,14 @@ const CONCEPT_NOTE = `【수업 진행 메모 · 학생은 못 봄】 개념을 
 1. speak: 답을 쉬운 말 한 문장으로.
 2. {"cmd":"beats","list":[…]}: 8~14걸음.
 3. roadmap: 세 단계.
-4. 첫 그림 하나, id는 "g1". 점과 선으로 되는 것은 figure, 함수는 graph, 그 밖의 장면은 svg. 이 줄이 있어야 뒤의 말이 통한다.
+4. 첫 그림 하나, id는 "g1". 수학 도형은 figure, 함수는 graph, 그 밖의 장면은 svg. 이 줄이 있어야 뒤의 말이 통한다.
 5. 그림 이야기: speak 8~12개. 한 speak에 한 가지씩, 그림 속 이름을 부르며 말한다(무엇이 그려져 있는지 → 무엇이 움직이거나 달라지는지 → 왜 그런지 → 생활 속 비슷한 일). 알아낸 것은 두세 speak마다 한 줄로 짧게 판서한다.
 6. 정의나 공식이 있는 개념이면: 쉬운 숫자로 먼저 해 보고, 그것을 글자로 바꾼 식까지 한 줄에 식 하나씩 이어서 판서한다. 줄마다 앞에 speak 하나로 그 줄이 어디서 나왔는지 말한다.
 7. 가까이 볼 것이나 견줄 장면으로 둘째 그림 하나(id "g2")와 speak 3~5개.
 8. 많이 하는 오해와 그게 왜 틀렸는지 speak 2개 → 쉬운 확인 예 하나를 speak 2~3개로.
 9. ★ 한 줄을 말하고 칠판에도 쓴 뒤(write, tone:"summary") await.
 단계가 바뀔 때 {"cmd":"roadmap","active":번호}. 판서와 이름표에 영어 낱말을 섞지 않는다(기호·단위는 괜찮다). 초등학생이면 공식 대신 말과 그림으로만 한다.
-그림: 말할 것이 다 보이게 그린다(나오는 것들, 움직임과 방향의 화살표, 서로 다른 두 장면, 짧은 한글 이름표). 자리와 방향이 사실과 맞는지 먼저 따져 본다(예: 해가 오른쪽에 있으면, 북극이 오른쪽으로 기운 지구가 북반구 여름). svg는 viewBox 0 0 360 260을 채우게 크게, 글자는 14~16으로 가장자리에서 20 넘게 띄우고 서로 겹치지 않게, 화살촉은 polygon으로 그린다.`;
+그림은 칠판에 슥슥 그리는 약도다: 도형 열 개 안팎으로 단순하게, 나오는 것들과 방향 화살표와 짧은 한글 이름표만. 견줄 장면은 둘째 그림에 그린다. svg는 viewBox 0 0 360 260을 채우게 크게, 글자는 15로 가장자리에서 20 넘게 띄우고, 화살촉은 길이 10쯤의 작은 polygon으로 그린다. 그림의 방향과 이름표는 사실과 맞아야 한다: 북극이 해 쪽으로 기운 지구가 북반구 여름, 해 반대쪽으로 기운 지구가 겨울.`;
 // 문제 풀이·계산이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 두 메모로 가르칠 뿐이다
 const isConcept = q => !/풀어|풀이|구하|구해|계산|증명|유도|방법|얼마|몇|[=＝]|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족))/.test(q)
   && (/설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지/.test(q) || (/왜|어떻게/.test(q) && /생기|생겨|변하|변해|바뀌|움직|보이|보여|일어나|돌|뜨|흐르|작동|나타나|떨어|퍼지|만들어/.test(q)));
@@ -426,7 +426,7 @@ export async function* commands(sse, info = {}) {
     }
   }
   if (info.finishReason === 'STOP' && !info.error) yield* scan.end();   // 끝까지 다 받았는데 닫히지 않은 마지막 줄. 끊긴 답의 반쪽 줄은 버리고 이어 받는다
-  info.mended = scan.mended; info.lost = scan.lost; info.loose = scan.loose;
+  info.mended = scan.mended; info.lost = scan.lost; info.loose = scan.loose; info.saved = scan.saved; info.odd = scan.odd; info.left = scan.left();
 }
 
 // 모델이 JSON 문자열 안에 LaTeX 역슬래시를 하나만 써서 생기는 고장을 고친다.
@@ -536,12 +536,14 @@ function mendJson(s) {
 
 const NEXT_CMD = /\n\s*(\{\s*"cmd"\s*:)$/;
 function scanner() {
-  let depth = 0, str = false, esc = false, cur = '', firstSpeak = true, loose = '';   // loose: 형식 밖에 그냥 적은 글
+  let depth = 0, str = false, esc = false, cur = '', firstSpeak = true, loose = '', pics = 0;   // loose: 형식 밖에 그냥 적은 글
   function* emit(src) {
     if (!/^\s*\{\s*(?:["']|cmd)/.test(src)) { loose += src; return; }   // 그냥 적은 글 속의 $\frac{1}{2}$
     const t = fixTexEscapes(src).replace(/^\s*\{\s*"cmd"\s*:\s*"(?:figure|mark|graph)[\s\S]*/, m => m.replace(/([A-Z])_?\{?(?:\\+)?prime\}?/g, "$1'")); let c = null;   // 점 이름 A_prime → A'
     try { c = JSON.parse(t); } catch { c = mendJson(t); if (typeof c?.cmd === 'string' && (c.cmd !== 'speak' || String(c.text ?? '').trim())) scan.mended++; else { scan.lost++; return; } }
-    if (typeof c?.cmd !== 'string') { loose += ` ${c?.speak ?? c?.text ?? ''}`; return; }
+    if (typeof c?.cmd !== 'string' && /<svg/.test(c?.svg)) { c.cmd = 'svg'; c.id ??= `g${pics + 1}`; scan.saved++; }   // 명령 이름을 빼먹은 그림
+    if (c?.cmd === 'svg') pics++;
+    if (typeof c?.cmd !== 'string') { scan.odd.push(Object.keys(c ?? {}).slice(0, 5).join('·')); loose += ` ${c?.speak ?? c?.text ?? ''}`; return; }
     if (/^(?:cond|key|trap|summary)$/.test(c.cmd)) { c.tone ??= c.cmd; c.cmd = 'write'; }   // {"cmd":"trap",…}처럼 색 이름을 명령 이름으로 적은 것
     // 말 한마디 없이 학생에게 차례를 넘기는데 형식 밖에 적은 글이 있으면, 그 글이 할 말이다 (Haiku 과외에서 틀린 답에 선생님이 조용하던 것).
     // 말이 하나라도 있으면 예전처럼 버린다: 작은 모델이 형식 밖에 적는 글은 혼잣말일 때가 많다
@@ -559,7 +561,13 @@ function scanner() {
   }
   function* scan(text) {
     for (const ch of text) {
-      if (depth === 0 && ch !== '{') { loose += ch; continue; }
+      if (depth === 0 && ch !== '{') {
+        loose += ch;
+        // 형식 밖에 그대로 적은 그림: 말은 그 그림을 짚는데 칠판에는 없던 것 (Haiku 계절 수업, 2026-12-25)
+        const bare = ch === '>' && loose.endsWith('</svg>') && /<svg[\s\S]*$/.exec(loose);
+        if (bare) { loose = loose.slice(0, bare.index); scan.saved++; yield { cmd: 'svg', id: `g${++pics}`, svg: bare[0] }; }
+        continue;
+      }
       cur += ch;
       // 앞줄이 안 닫혔는데 새 명령이 시작됐다: 앞줄만 고쳐 읽고 여기서부터 새로 센다 (따옴표 하나 때문에 뒤 수업이 통째로 사라지던 것)
       const next = ch === ':' && NEXT_CMD.exec(cur);
@@ -573,8 +581,9 @@ function scanner() {
       else if (ch === '}' && --depth === 0) { yield* emit(cur); cur = ''; }
     }
   }
+  scan.left = () => loose.trim().length;
   scan.end = function* () { if (cur.trim()) yield* emit(cur); cur = ''; depth = 0; };
-  scan.mended = scan.lost = 0;
+  scan.mended = scan.lost = scan.saved = 0; scan.odd = [];
   return scan;
 }
 
@@ -1660,6 +1669,9 @@ if (process.argv.includes('--selftest')) {
   const looseOk = await loose('3과 5는 곱이 $\\frac{30}{2}$라서 안 맞아요.\n{"cmd":"trap","html":"곱 12"}\n{"cmd":"await"}') === 'write:trap|speak:3과 5는 곱이 $\\frac{30}{2}$라서 안 맞아요.|await:'
     && await loose('{"speak":"다시 볼까요?"}\n{"cmd":"await"}') === 'speak:다시 볼까요?|await:' && await loose('학생에게 물어보자\n{"cmd":"speak","text":"몇일까요?"}\n{"cmd":"await"}') === 'speak:몇일까요?|await:' && await loose('Okay.\n{"cmd":"await"}') === 'await:';
   if (!looseOk) console.log('loose fail');
+  const picInfo = {}, pics = []; for await (const c of commands(ev([{ text: '{"cmd":"speak","text":"봐요."}\n<svg viewBox="0 0 9 9"><style>.a{fill:red}</style><path d="M0 0"/></svg>\n{"id":"g2","svg":"<svg/>"}\n{"cmd":"svg","id":"g3","svg":"<svg/>"}\n{"svg":"<svg/>"}\n{"note":"가"}\n{"cmd":"await"}' }]).match(/[\s\S]{1,9}/g), picInfo)) pics.push(`${c.cmd}${c.id ?? ''}`);
+  const picOk = pics.join() === 'speak,svgg1,svgg2,svgg3,svgg4,await' && picInfo.saved === 3 && picInfo.odd.join() === 'note';
+  if (!picOk) console.log('pic fail', pics.join(), picInfo.saved, picInfo.odd);
   // 읽지 않은 식에는 읽는 말을 붙이고, 이미 읽은 식·첫말·함정 메모는 그대로 둔다
   const rd = reader(), readOut = [{ cmd: 'speak', text: '판별식을 볼게요.' }, { cmd: 'latex', tex: 'D = b^2 - 4ac' }, { cmd: 'speak', text: '칠판에 적어 볼게요' }, { cmd: 'roadmap', active: 1 }, { cmd: 'latex', tex: '\\begin{aligned} D &= 4b^2 - 4ac \\\\ &= \\boxed{4(b^2 - ac)} \\end{aligned}' },
     { cmd: 'speak', text: '양변을 4로 나누면, $\\frac{D}{4} = b^2 - ac$가 돼요.' }, { cmd: 'latex', tex: '\\dfrac{D}{4} = b^2 - ac' }, { cmd: 'speak', text: '$b - 3 = 0$이고 $c = 0$이 돼요.' }, { cmd: 'latex', tex: '\\begin{aligned} b - 3 &= 0 \\\\ c &= 0 \\end{aligned}' }, { cmd: 'speak', text: '계산이 쉬워졌죠.' }, { cmd: 'write', id: 'w', tone: 'trap', html: '⚠️ $4ac$가 아니라 $ac$' }, { cmd: 'speak', text: '$4ac$가 아니라 $ac$인 걸 조심해요.', point: { say: '조심', id: 'w' } }, { cmd: 'await' }].flatMap(c => rd.push(c)).concat(rd.end());
@@ -1943,7 +1955,7 @@ if (process.argv.includes('--selftest')) {
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = lineOk && looseOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2033,6 +2045,7 @@ http.createServer(async (req, res) => {
           console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
           logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
           if (info.mended || info.lost) console.log(`부호가 틀린 줄: 고쳐 읽음 ${info.mended ?? 0}, 못 읽음 ${info.lost ?? 0}`);
+          if (info.saved || info.odd?.length || info.left > 40) console.log(`형식 밖에 적은 것: 살린 그림 ${info.saved}, 이름 없는 줄 [${info.odd}], 버린 글 ${info.left}자`);   // 내용은 적지 않는다
           if (info.loose) console.log(`형식 밖에 적은 글을 말로 바꿈: ${info.loose}자`);
           raws += info.raw ?? '';
           recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · ${cuts ? '끊겨서 이어 받기' : '빈 답 재요청'}` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
