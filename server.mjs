@@ -379,6 +379,42 @@ function lectureNote(contents, mode, resume = false) {
   if (mode !== 'lecture' || !Array.isArray(contents) || (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData))) return mode === 'lecture' && resume && Array.isArray(contents) ? noteAtEnd(contents, RESUME_NOTE) : contents;   // 첫 질문이나 새 문제 사진일 때만
   return noteAtEnd(contents, LECTURE_NOTE);
 }
+
+// ── 빠진 그림 뒤에서 다시 받기 (2026-12-25): 그림으로 가르쳐야 할 답에 그림이 하나도 없으면, 앞부분이 재생되는 동안 그림 한 토막만 한 번 더 받아 보낸다.
+// 답은 20초 안팎이면 다 오는데 재생은 몇 분이라, 학생이 더 기다리지 않는다. 화면은 받은 토막을 다음 말 앞에 끼워 넣는다 (index.html의 'late')
+const PICTURES = new Set(['figure', 'graph', 'svg']);
+// 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
+const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
+  || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
+const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각형|다각형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈/;
+const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
+// ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
+function pictureMissing(contents, cmds, beats, mode) {
+  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|svg)"/.test(p.text ?? '')))) return false;
+  const speaks = cmds.filter(c => c.cmd === 'speak').map(c => String(c.text ?? ''));
+  if (SHOWN.test(speaks.join(' ')) || beats.some(b => /그림\s*[:：](?!\s*없)/.test(JSON.stringify(b)))) return true;   // 있지도 않은 그림을 말했거나, 그리겠다고 적어 놓고 안 그렸다
+  if (mode !== 'lecture' || contents.some(m => m?.role === 'model')) return false;
+  const asked = (contents.at(-1)?.parts ?? []).map(p => p.text ?? '').join(' ');
+  return isConcept(asked) ? speaks.length >= 10 : DRAWABLE.test(asked + ' ' + cmds.filter(c => c.cmd === 'problem').map(c => c.html ?? Object.values(c.lines ?? {}).join(' ')).join(' '));
+}
+const latePictureNote = (id, mode) => `【학생은 못 보는 메모】 방금 답에 그림이 빠졌다. 그 답은 지금 학생에게 말해 주는 중이고, 그 사이에 끼워 넣을 그림 한 토막만 보낸다. 줄마다 올바른 JSON 한 개, 이 차례로:
+1. speak 하나: "그림으로 볼게요. …"처럼 무엇을 그리는지 한 문장.
+2. 그림 하나, id는 "${id}". 함수는 graph, 직선·도형·힘은 figure, 그 밖의 장면은 svg. 문제에 나온 이름과 숫자 그대로, 사실과 맞게. 개수가 많으면 몇 개만 그린다.
+3. speak 하나와 그 그림 위의 표시 하나(mark, id "${id}")를 번갈아 2~3번: 구하는 것과 그 까닭이 그림의 어디에 보이는지. svg에는 표시를 못 하니 speak만 한다.
+수업의 어느 자리에 들어가도 어색하지 않게 "아까", "다음으로", "마지막으로" 같은 말은 쓰지 않는다. 이미 한 계산이나 답을 되풀이하지 않는다.${mode === 'lecture' ? '' : ' 학생이 아직 못 찾은 답은 그림에도 말에도 넣지 않는다.'} write, latex, roadmap, beats, await는 보내지 않는다. 그림이 도움이 안 되는 질문이면 {"cmd":"none"} 한 줄만 보낸다.`;
+// 받은 줄에서 끼워 넣을 것만: 여는 말 → 그림 → 그 그림을 짚는 말과 표시
+function latePart(cmds, id) {
+  const at = cmds.findIndex(c => PICTURES.has(c.cmd)); if (at < 0) return [];
+  const pic = cmds[at], old = pic.id, lead = cmds.slice(0, at).filter(c => c.cmd === 'speak').slice(-1);
+  const rest = cmds.slice(at + 1).filter(c => c.cmd === 'speak' || (pic.cmd !== 'svg' && ['mark', 'graph_add'].includes(c.cmd))).slice(0, 8);
+  const out = [...(lead.length ? lead : [{ cmd: 'speak', text: '그림으로 볼게요.' }]), pic, ...rest];
+  for (const c of out) {
+    if (c.cmd !== 'speak') { c.id = id; continue; }
+    const p = [c.point ?? []].flat().filter(p => p?.id && p.id === old); delete c.point;       // 아직 칠판에 없을지 모르는 것은 짚지 않는다
+    if (p.length && out.indexOf(c) > 0) c.point = p.map(({ with: _, ...q }) => ({ ...q, id }));
+  }
+  return out;
+}
 const hasTag = (contents, tag) => Array.isArray(contents) && contents.some(m => m?.role === 'user' && m.parts?.some(p => p.text?.includes(tag)));
 const hasPhotoDots = contents => hasTag(contents, '【그림 점 번호 '), hasPhotoLines = contents => hasTag(contents, '【문제 줄 번호 ');
 function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard', photo = false, lines = false) {
@@ -1157,7 +1193,7 @@ ${hasFig ? '  "graph_overlays": [],\n  "fig_points": {"A": 3, "B": 1, "C": 5},' 
     {"kind": "dot", "at": [y, x], "color": "red", "label": "(새로 알려 줄 좌표)", "snap": "vertex", "beat": 2},
     {"kind": "dashed", "from": [y, x], "to": [y, x], "color": "red", "label": "(축 이름)", "snap": "none", "beat": 2}
   ],`}
-  "callouts": [{"beat": 2, "from_box": [ymin, xmin, ymax, xmax], "circle_source": true, "color": "blue", "lines": [{"math_latex": "(빼 온 핵심 식)", "text": "(짧은 설명)", "underline": true, "highlight": false}]}],
+  "callouts": [{"beat": 2, "from_box": [ymin, xmin, ymax, xmax], "from_text": "(from_box에 인쇄된 글자 그대로)", "circle_source": true, "color": "blue", "lines": [{"math_latex": "(빼 온 핵심 식)", "text": "(짧은 설명)", "underline": true, "highlight": false}]}],
   "review_praise": "",
   "review_mistake": "",
   "steps": [{"label": "→", "math_latex": "(이 단계의 식)", "text": "(짧은 이유)", "color": "ink", "circle": false, "underline": false, "highlight": false}],
@@ -1167,7 +1203,7 @@ ${hasFig ? '  "graph_overlays": [],\n  "fig_points": {"A": 3, "B": 1, "C": 5},' 
   "quick_replies": [],
   "tiki_done": true,
   "beats": [
-    {"say": "(구하는 것부터 짚는 첫 말)", "marks": [{"say": "(그 말 속 어구)", "kind": "underline", "box": [ymin, xmin, ymax, xmax], "color": "red", "note": ""}], ${hasFig ? '"points": {"H": {"foot": ["A", "BC"]}}, "do": [{"line": "AH", "dash": true}, {"right": "AHB"}], ' : ''}"steps": []},
+    {"say": "(구하는 것부터 짚는 첫 말)", "marks": [{"say": "(그 말 속 어구)", "kind": "underline", "text": "(표시할 인쇄 글자 그대로)", "box": [ymin, xmin, ymax, xmax], "color": "red", "note": ""}], ${hasFig ? '"points": {"H": {"foot": ["A", "BC"]}}, "do": [{"line": "AH", "dash": true}, {"right": "AHB"}], ' : ''}"steps": []},
     {"say": "(다음 말)", "point": [{"say": "(그 말 속 어구)", "box": [ymin, xmin, ymax, xmax]}], ${hasFig ? '"do": [{"len": "BH", "label": "6"}], ' : ''}"steps": [1]}
   ]
 }
@@ -1198,7 +1234,7 @@ ${hasFig ? WB_FIG_RULES : `graph_overlays 종류("beat"에는 그것을 말하�
    - 학생이 나중에 교재만 다시 펼쳐도 복습이 되도록, 필기만 읽어도 풀이 흐름이 이어지게 씁니다.
    - beats: 필기하며 하는 말입니다. 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어로, 한 beat에 생각 하나(한두 문장)씩 ${hasFig ? '5~12개' : '3~8개'}. 각 beat의 "steps"에는 그 말을 하는 동안 여백에 적을 steps의 순번(1부터)을 넣고, 모든 steps를 순서대로 빠짐없이 한 번씩 나눠 넣습니다. 말이 먼저이고 식은 그 말의 결과로 적힙니다${hasFig ? '. 그림에서 생각할 때는 "변 AB", "각 B", "삼각형 ABH"처럼 이름을 말하면서 do로 같은 것을 그립니다' : ''}.
      글씨는 말에 맞춰 써집니다. 그 beat에서 쓰는 식은 쓰는 차례대로 소리 내어 읽어 주세요("이렇게 정리돼요"라고만 하면 손이 조용히 쓰게 됩니다). 부등호는 "0보다 작다"처럼 말로 합니다.
-     beats의 "marks"(0~3개): 그 말을 하는 동안 인쇄된 문제 위에 긋는 표시, 말하는 차례대로. "say"는 인쇄된 글자가 아니라 그 beat의 말에 그대로 들어 있는 어구입니다(말이 "니은은 틀렸어요"면 "틀렸어요"). 그 말이 나오는 순간 그어집니다. "box"는 표시할 인쇄 글자만 딱 맞게, 언제나 한 줄 안에서(문장 전체 말고 핵심 식·낱말. 글이 두 줄에 걸치면 뜻이 더 담긴 줄 쪽만). "note"는 그 조건이 뜻하는 값·식을 인쇄 바로 옆에 적는 2~14글자(예: "f(t)=0", "D>0", "①"), 적을 것이 없으면 "".
+     beats의 "marks"(0~3개): 그 말을 하는 동안 인쇄된 문제 위에 긋는 표시, 말하는 차례대로. "say"는 인쇄된 글자가 아니라 그 beat의 말에 그대로 들어 있는 어구입니다(말이 "니은은 틀렸어요"면 "틀렸어요"). 그 말이 나오는 순간 그어집니다. "text"는 표시할 글자를 교재에 인쇄된 그대로 옮긴 것입니다(예: "10 N", "(k, 5)", "상수 k의 값". 띄어쓰기까지 그대로, LaTeX로 바꾸지 말고, 학생 손글씨에 표시할 때는 ""). 화면은 이 글자를 찾아 자리를 맞춥니다. "box"는 그 글자만 딱 맞게, 언제나 한 줄 안에서(문장 전체 말고 핵심 식·낱말. 글이 두 줄에 걸치면 뜻이 더 담긴 줄 쪽만). "note"는 그 조건이 뜻하는 값·식을 인쇄 바로 옆에 적는 2~14글자(예: "f(t)=0", "D>0", "①"), 적을 것이 없으면 "".
      kind: underline(읽은 조건 밑줄) · circle(값·낱말 동그라미) · box(통째로 쓸 식 네모) · wavy("단, ~", "자연수"처럼 놓치기 쉬운 단서에 물결) · slash(조건이 끝나는 곳에 / 를 그어 끊기) · highlight · star · strike · check와 cross(보기 ㄱ·ㄴ·ㄷ이 맞다/틀리다, box는 그 글자) · pick(정답 선택지에 큰 체크, box는 인쇄된 ①~⑤ 번호).
      문제 위 손풀이 순서(실제 사람의 손풀이 순서): 1) 첫 beat는 언제나 무엇을 구하는지부터 말하고(말투는 그때그때 다르게), 문제에서 구하는 것이 적힌 글자에 표시합니다. 2) 조건은 처음에 몰아서 표시하지 말고, 그 조건을 읽거나 쓰는 beat에서 하나씩 표시하고 뜻·값을 note로 바로 옆에 적습니다. 풀이에 쓰는 조건은 빠짐없이(문제 하나에 보통 3~8개). 3) 그다음 그림·계산. 앞에 표시한 조건을 대입할 때는 point로 그 인쇄 자리에 돌아가 짚고 씁니다. 4) 보기 ㄱ·ㄴ·ㄷ은 하나를 판단한 그 beat에서 바로 check나 cross. 5) 선택지가 인쇄돼 있으면 마지막 beat에서 맞는 번호에 pick, 선택지가 없으면 pick은 쓰지 않습니다. callouts로 빼 온 식과 같은 자리에는 표시하지 않고, marks로 표시한 곳은 그 beat의 point에 또 넣지 않습니다.
      beats의 "point"(0~3개): 그 말을 하는 동안 펜 끝으로 짚을 곳을 말하는 차례대로. "say"는 그 beat의 말에 그대로 들어 있는 어구, 자리는 {"box": [ymin, xmin, ymax, xmax]} 교재에 인쇄된 글·식·그림 · {"step": 2, "part": "x-2"} 앞에서 여백에 쓴 줄(part는 그 줄의 일부, 줄 전체면 뺌)${hasFig ? ' · {"part": "AB"} 그림의 변·점·삼각형' : ''} 중 하나.
@@ -1339,7 +1375,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
       kind: okMarkKinds.has(pm.kind) ? pm.kind : 'underline',
       color: okColors.has(pm.color) ? pm.color : 'red',
       box,
-      note: String(pm.note || '').trim().slice(0, 28),
+      note: String(pm.note || '').trim().slice(0, 28), text: String(pm.text || '').trim().slice(0, 60) || undefined,
       beat: beatNo(pm.beat), say: String(pm.say || '').trim().slice(0, 60) || undefined,
     };
   }).filter(Boolean);
@@ -1410,7 +1446,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
           : [];
         if (!lines.length) return null;
         return {
-          from_box: fromBox,
+          from_box: fromBox, from_text: String(co.from_text || '').trim().slice(0, 60) || undefined,
           circle_source: co.circle_source !== false,
           beat: beatNo(co.beat),
           prefer_box: pBox,
@@ -1448,7 +1484,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
   const bare = s => s.replace(/\\(?:left|right|[,;! ])|[\s{}]/g, ''), wrote = new Set(out.steps.map(st => bare(st.math_latex)).filter(Boolean));
   out.callouts = out.callouts.filter(co => {
     co.lines = co.lines.filter(ln => !wrote.has(bare(ln.math_latex)));
-    if (!co.lines.length && co.circle_source) out.problem_marks.push({ kind: 'circle', color: co.color, box: co.from_box, note: '', beat: co.beat });
+    if (!co.lines.length && co.circle_source) out.problem_marks.push({ kind: 'circle', color: co.color, box: co.from_box, text: co.from_text, note: '', beat: co.beat });
     return co.lines.length;
   });
   if (out.graph && Array.isArray(out.graph.curves) && out.graph.curves.length) {
@@ -1758,11 +1794,12 @@ if (process.argv.includes('--selftest')) {
     callouts: [{ beat: 3, from_box: [1, 2, 30, 60], lines: [{ text: 'a' }] }], steps: [{ text: 's', circle: true }],
   }, 'explain');
   const dup = await sanitizeWorkbookResult({ steps: [{ math_latex: 'x = \\frac{1+3}{2}' }], callouts: [{ from_box: [1, 2, 30, 60], lines: [{ math_latex: 'x=\\frac{1+3}{2}', text: '축' }] }] }, 'explain');
+  const aimText = (await sanitizeWorkbookResult({ beats: [{ say: 'a', marks: [{ kind: 'circle', text: ' 10 N ', box: [1, 2, 30, 60] }] }], steps: [{ text: 's' }] }, 'explain')).problem_marks[0]?.text;   // 표시할 글자가 화면까지 간다
   const handOk = hand.problem_marks.map(m => m.kind + m.beat + m.say).join() === 'underline0넓이,pick13번' && hand.callouts[0].beat === 1 && wb.callouts[0].beat === undefined && wb.problem_marks[0].beat === undefined
     && dup.callouts.length === 0 && dup.problem_marks[0].kind === 'circle' && hand.steps[0].circle === true && hand.beats[1].point.length === 1 && buildWorkbookSystem('explain', '', 'standard').includes('"marks"');
   if (!handOk) console.log('hand-solving fail', JSON.stringify(hand));
   const boxOk = JSON.stringify(wb.target_box) === '{"x":50,"y":100,"w":400,"h":200}'
-    && wb.problem_marks.length === 1 && wb.problem_marks[0].box.x === 120 && wb.problem_marks[0].box.h === 30
+    && wb.problem_marks.length === 1 && wb.problem_marks[0].box.x === 120 && wb.problem_marks[0].box.h === 30 && aimText === '10 N'
     && wb.graph_overlays.length === 9
     && d.x === 235 && d.y === 400 && l2.y1 === 300 && l2.y2 === 480 && l2.x2 === 235 && pl.points.join() === '20,10,40,30'
     && wb.graph_overlays.map(g => g.kind).join() === 'dot,dashed,polyline,measure,right_angle,angle,tick,circle,arrow'
@@ -1952,13 +1989,21 @@ if (process.argv.includes('--selftest')) {
   if (!strokeOk) console.log('stroke fail');
   if (!capOk) console.log('caption fail', JSON.stringify(bS), Bb.zoomFor(1280, 900, 744));
   // 칠판의 로봇(botkit.js)이 설 자리: 빈 칠판이면 연필 오른쪽 아래, 그 자리에 글이 있으면 비켜서고, 쉴 때 글 위에 있으면 글 없는 곳으로
+  // 빠진 그림: 그릴 문제·그리겠다던 답·있지도 않은 그림을 말한 답만 다시 묻고, 받은 줄에서는 그림 한 토막만 끼워 넣는다
+  const askd = (q, model) => [{ role: 'user', parts: [{ text: q }] }, ...(model ? [{ role: 'model', parts: [{ text: model }] }, { role: 'user', parts: [{ text: '왜요?' }] }] : [])], says = (...t) => t.map(text => ({ cmd: 'speak', text }));
+  const lp = latePart([{ cmd: 'speak', text: '직선을 그려 볼게요.', point: { id: 'e1' } }, { cmd: 'none' }, { cmd: 'figure', id: 'd1', points: { A: [0, 0], B: [1, 0] } }, { cmd: 'latex', tex: 'x' }, { cmd: 'speak', text: 'AB를 봐요.', point: [{ id: 'd1', part: 'AB', with: { id: 'e9' } }, { id: 'e1' }] }, { cmd: 'mark', id: 'd1', do: [{ glow: 'AB' }] }, { cmd: 'await' }], 'late1');
+  const lateOk = pictureMissing(askd('직선 7개로 만들 수 있는 삼각형의 개수는?'), says('세어 봐요.'), [], 'lecture') && pictureMissing(askd('이거 풀어줘'), says('풀어요.'), ['그림: 두 직선', '식'], 'lecture') && pictureMissing(askd('풀어줘'), says('이 그래프에서 보면 커져요.'), [], 'tutor')
+    && !pictureMissing(askd('행렬의 고유벡터를 구해줘'), says('구해요.'), ['그림: 없음'], 'lecture') && !pictureMissing(askd('1000원의 이익을 구해줘'), says('구해요.'), [], 'lecture') && !pictureMissing(askd('직선의 기울기를 구해줘'), [...says('봐요.'), { cmd: 'graph' }], [], 'lecture')
+    && !pictureMissing(askd('직선의 기울기를 구해줘'), says('어떻게 할까요?'), [], 'tutor') && !pictureMissing(askd('풀어줘', '{"cmd":"graph","id":"g1"}'), says('그래프에서 봤죠.'), [], 'lecture')
+    && lp.map(c => c.cmd + (c.id ?? '')).join() === 'speak,figurelate1,speak,marklate1' && !lp[0].point && JSON.stringify(lp[2].point) === '[{"id":"late1","part":"AB"}]' && !latePart([{ cmd: 'none' }], 'late1').length;
+  if (!lateOk) console.log('late fail', JSON.stringify(lp));
   const { default: Bo } = await import('./botkit.js'), see = [0, 0, 600, 500], full = [[100, 100, 400, 130]], stood = Bo.place(120, 100, 1, full, see), gone = Bo.park(200, 135, 1, full, see);
   const botOk = Bo.place(120, 100, 1, [], see).join() === '47,17' && Bo.hides(120 + stood[0], 100 + stood[1], 1, full) < Bo.hides(167, 117, 1, full) && Bo.park(200, 300, 1, full, see) === null && Bo.hides(...gone, 1, full) === 0;
   if (!botOk) console.log('robot fail', stood, gone);
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2028,7 +2073,13 @@ http.createServer(async (req, res) => {
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
       let info = {}, n = 0, first = '-', awaited = false, raws = '', cuts = 0;
       const done = [], rd = reader();                           // done: 화면에 보낸 명령들
-      const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); if (c.cmd === 'await') awaited = true; if (!n++) first = sec(); };
+      const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); sentCmds.push(c); if (c.cmd === 'await') awaited = true; if (!n++) first = sec(); };
+      const sentCmds = [], beats = [];
+      // 사진 속 점 번호를 말에서 걷어 내고, 빈 그림이면 버린다
+      const tidy = c => {
+        if (dots) { if (c.cmd === 'figure' && c.points) dotNames = c.points; for (const k of ['text', 'html']) if (typeof c[k] === 'string') c[k] = hushDots(c[k], dotNames); }
+        return !emptyPicture(c);
+      };
       // 모델이 가끔 빈 응답이나 엉뚱한 형식(MALFORMED_FUNCTION_CALL 등)으로 끝난다: 학생이 오류를 보기 전에 조용히 한 번 더 받아 본다.
       // 답이 오다가 구글이 붐벼서 끊기기도 한다(503이 답 도중에 옴): 끊긴 자리부터 이어 받는다
       const sit = turnSituation({ mode, contents, resume });   // 비용 기록용 상황 이름 (내용은 저장하지 않음)
@@ -2037,10 +2088,8 @@ http.createServer(async (req, res) => {
         const tCall = Date.now();
         try {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
-            if (dots) { if (c.cmd === 'figure' && c.points) dotNames = c.points; for (const k of ['text', 'html']) if (typeof c[k] === 'string') c[k] = hushDots(c[k], dotNames); }
-            if (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2)) continue;   // 점이 없거나 점 하나만 덩그러니 있는 빈 그림
-            if (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length)) continue;   // 눈금만 있는 빈 그래프
-            if (c.cmd === 'beats') { console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
+            if (!tidy(c)) continue;
+            if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
             rd.push(c).forEach(send);
           }
           rd.end().forEach(send);
@@ -2065,6 +2114,22 @@ http.createServer(async (req, res) => {
       }
       // 끝난 이유를 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
       if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '' }) + '\n');
+      // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
+      if (awaited && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode)) {
+        const tLate = Date.now(), id = `late${contents.length}`, got = [], li = {};
+        let why = '';
+        try {
+          const lr = await callGemini({ ...ask, prefer: r.model, skip: undefined, tell: undefined, thinking: 'low', signal: AbortSignal.any([ac.signal, AbortSignal.timeout(30_000)]),
+            contents: [...ask.contents, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: latePictureNote(id, mode) }] }] });
+          if (lr.ok) for await (const c of commands(lr.body.pipeThrough(new TextDecoderStream()), li)) { if (tidy(c)) got.push(c); }
+          else { why = `응답 ${lr.status}`; await lr.body?.cancel(); }
+        } catch (e) { why = e.name; }                         // 못 받아도 수업은 그대로 간다
+        const list = latePart(got, id);
+        if (list.length && !ac.signal.aborted) res.write(JSON.stringify({ cmd: 'late', list }) + '\n');
+        console.log(`빠진 그림: ${list.length ? `${list.find(c => PICTURES.has(c.cmd)).cmd} 받음` : `못 받음(${why || got[0]?.cmd || '빈 답'})`}, ${((Date.now() - tLate) / 1000).toFixed(1)}초`);
+        logUsage('빠진 그림', r.model, li.usage);
+        if (li.usage) recordCall({ kind: sit.kind, situation: '빠진 그림 받기', model: li.modelVersion || r.model, usage: li.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tLate });
+      }
       writeFile(new URL('./last-turn.txt', import.meta.url), raws).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) {
         if (!info.error) console.log(`빈 턴: 종료 ${info.finishReason ?? '없음'}, 앞부분 ${(info.raw ?? '').slice(0, 200) || '(빈 응답)'}`);

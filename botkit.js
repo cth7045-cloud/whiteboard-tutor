@@ -99,7 +99,7 @@
     const alone = () => H.svg()?.classList.contains('alone');
     // 연필이 (X, Y)로 옮겨 가기 전에: 거기서 글씨를 덜 가리는 쪽에 선다
     function stand(X, Y, z, low) {
-      const t = performance.now(); if (alone() || (!low && t - sat < 700)) return; sat = t;
+      const t = performance.now(); if (alone() || (!low && seat !== REST && t - sat < 700)) return; sat = t;
       const s = size(z), B = H.boxes(low ? null : [X, Y]); seat = place(X, Y, s, B, H.view(), low);
       H.svg()?.querySelector('.helper')?.classList.toggle('thin', hides(X + seat[0] * s, Y + seat[1] * s, s, B) > .16);     // 어디 서도 글씨를 가리면 비쳐 보이게
     }

@@ -161,6 +161,7 @@
   #att:empty { display: none; }
   #att { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 220px; padding: 3px 4px 3px 10px; border-radius: 8px; background: var(--bubble); font-size: 13px; }
+  .chip img { width: 44px; height: 44px; flex: none; margin-left: -6px; border-radius: 6px; object-fit: cover; background: #fff; }
   .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip button { width: 22px; height: 22px; flex: none; border-radius: 6px; color: var(--muted); }
   .tools { display: flex; align-items: center; gap: 2px; margin-top: 6px; }
@@ -931,7 +932,7 @@
     .model-btn { padding: 0 3px 0 7px; } #modelLbl { max-width: 62px; overflow: hidden; text-overflow: ellipsis; }
     .tools .icon { width: 32px; } #more { padding: 4px 10px; } .speed-btn { padding: 0 6px; }
   }
-  @container tools (max-width: 370px) { .speed-btn i { display: none; } #practiceBtn { font-size: 0; gap: 0; padding: 6px 8px; } #practiceBtn .ic { display: block; } }
+  @container tools (max-width: 370px) { .speed-btn i { display: none; } #practiceBtn { font-size: 0; gap: 0; padding: 4px 9px; } #practiceBtn::after { content: '문제'; font-size: 12.5px; } }
   @container tools (max-width: 330px) { .tools .icon { width: 28px; } #modelBtn { flex: 0 1 auto; min-width: 0; padding: 0 5px; } #modelBtn .ic { display: none; } .speed-btn { padding: 0 3px; } #practiceBtn, #more { padding-inline: 6px; } }   /* 가로 1024 태블릿: 모델 이름이 길어도 보내기 단추가 안 잘리게 */
   :root[data-theme=dark] #practiceBtn { color: var(--text); background: var(--surface); border-color: var(--line); }
   #toast { border-radius: 10px; background: #16181deb; }
@@ -2563,7 +2564,7 @@ function askServer(t, url, bodyOf, onLine, skip = swapSkip()) {
           t.wake();
         }
       } catch (e) {
-        if (e.name !== 'AbortError' && !w.again) t.error = e;
+        if (e.name !== 'AbortError' && !w.again && !t.all) t.error = e;
       }
       if (!w.again || my !== gen) break;
     }
@@ -2690,26 +2691,31 @@ async function bookReady() {
 // seam: 끊긴 답의 뒤를 잇는 요청. AI에게 앞부분은 이미 말하고 썼다고 알린다
 // title: 화면이 칠판에 이미 적은 제목
 function request(contents, resume = false, skip = undefined, seam = false, title = '') {
-  const t = { cmds: [], awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
+  const t = { cmds: [], at: 0, awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
   contents = [...contents];
   const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, ...(seam && { seam }), ...(title && { title }) };
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
-  t.finished = askServer(t, '/api/turn', bodyOf, c => {
+  t.finished = Promise.race([new Promise(r => (t.ended = r)), askServer(t, '/api/turn', bodyOf, c => {
     if (c.cmd === 'meta') t.model = c.model;
-    else if (c.cmd === 'end') t.finish = c.finish ?? '';
+    else if (c.cmd === 'end') { t.finish = c.finish ?? ''; t.all = true; t.ended(); }      // 답은 여기까지. 뒤에 'late'가 더 올 수 있지만 그것 때문에 수업을 붙잡아 두지 않는다
     else if (c.cmd === 'await') t.awaited = true;
+    else if (c.cmd === 'late') {                 // 답에 빠졌던 그림이 뒤늦게 왔다: 아직 말하지 않은 첫 말 앞에 끼워 넣는다 (문제를 띄우기 전이면 그 뒤에)
+      let k = Math.max(t.at, 1, t.cmds.findIndex(x => x.cmd === 'problem') + 1);
+      while (k < t.cmds.length && t.cmds[k].cmd !== 'speak') k++;
+      t.cmds.splice(k, 0, ...c.list);
+    }
     else { t.cmds.push(c); if (c.cmd === 'speak') t.onSpeak?.(); }
-  }, skip);
+  }, skip)]);
   return t;
 }
 
 async function* drain(t) {
   for (let i = 0; ;) {
-    if (i < t.cmds.length) yield t.cmds[i++];
-    else if (t.done) return;
+    if (i < t.cmds.length) { t.at = i + 1; yield t.cmds[i++]; }
+    else if (t.done || t.all) return;
     else { t.dry = true; await new Promise(r => (t.wake = r)); t.dry = false; }   // dry: 받은 건 다 보여 줬고 다음 줄을 기다리는 중
   }
 }
@@ -3921,7 +3927,9 @@ function drawFiles() {
     const chip = h('span', 'chip'), x = h('button', '', '×');
     x.type = 'button'; x.title = '첨부 빼기';
     x.onclick = () => { files.splice(i, 1); drawFiles(); };
-    chip.append(h('span', '', (f.type.startsWith('image/') ? '🖼️ ' : '📄 ') + f.name), x);
+    const pic = f.type.startsWith('image/') && new Image();      // 어느 사진을 붙였는지 이름 대신 눈으로 알아보게
+    if (pic) { pic.alt = ''; pic.onload = pic.onerror = () => URL.revokeObjectURL(pic.src); pic.src = URL.createObjectURL(f); }
+    chip.append(pic || '📄', h('span', '', f.name), x);
     return chip;
   }));
   sync();

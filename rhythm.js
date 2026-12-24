@@ -298,15 +298,16 @@
       svg.classList.toggle('alone', !bd.matches('#board, .ps-sheet')); bot?.join();      // 교재에서는 인쇄된 글을 가리지 않게 연필만
       return g;
     }
-    // 연필을 든 로봇에게 알려 주는 것: 보이는 칠판(오른쪽 도구줄 빼고)과 이미 쓴 글줄·그림의 자리. pen: 지금 쓰는 카드는 빼고 (띄운 문제 위에 덧쓸 때는 넣고)
+    // 연필을 든 로봇에게 알려 주는 것: 보이는 칠판(오른쪽 도구줄 빼고)과 이미 쓴 글줄·그림의 자리. pen: 지금 쓰는 카드에서는 연필보다 윗줄만 (띄운 문제 위에 덧쓸 때는 다 넣고)
     const zoom = () => home.getBoundingClientRect().width / (home.offsetWidth || 1) || 1;
     const bot = root.BotKit?.helper?.({ svg: () => svg, pen: () => [x, y, size], out: () => out,
       view() { const v = (home.id === 'board' ? home : home.closest('#pastBoard') ?? home).getBoundingClientRect(), f = toStage({ bd: home, k: zoom() }), [a, b] = f(v.left, v.top), [c, d] = f(v.right, v.bottom); return [a + 6, b + 4, c - 56, d - 6]; },
       boxes(pen) {
         const f = toStage({ bd: home, k: zoom() }), out = [], add = (r, w) => { if (r?.width) out.push([...f(r.left, r.top), ...f(r.right ?? r.left + r.width, r.bottom ?? r.top + r.height), w]); };
         for (const el of home.querySelectorAll('.item:not(.fk-wait)')) {
-          const r = el.getBoundingClientRect(), [l, t] = f(r.left, r.top), [m, b] = f(r.right, r.bottom); if (!r.width || (pen && !el.matches('.prob') && pen[0] > l - 8 && pen[0] < m + 8 && pen[1] > t - 8 && pen[1] < b + 8)) continue;
-          const g = el.querySelector('svg.fk-fig, svg.bk-graph, img, .svg-stage'); if (g) add(g.matches('svg') ? inkRect(g) : g.getBoundingClientRect(), .4); rowsOf(leaves(el).filter(l => !l.n.parentElement.closest('svg'))).forEach(o => add({ ...o, width: 1 }, 1));
+          const r = el.getBoundingClientRect(), [l, t] = f(r.left, r.top), [m, b] = f(r.right, r.bottom); if (!r.width) continue; const mine = pen && !el.matches('.prob') && pen[0] > l - 8 && pen[0] < m + 8 && pen[1] > t - 8 && pen[1] < b + 8;
+          const g = el.querySelector('svg.fk-fig, svg.bk-graph, img, .svg-stage'); if (g && !mine) add(g.matches('svg') ? inkRect(g) : g.getBoundingClientRect(), .4);
+          for (const o of rowsOf(leaves(el).filter(l => !l.n.parentElement.closest('svg')))) if (!mine || f(o.left, o.top + (o.bottom - o.top) * 1.2)[1] < pen[1]) add({ ...o, width: 1 }, 1);
         }
         const map = home.querySelector('#roadmap:not([hidden])'); if (map) add(map.getBoundingClientRect(), 1);      // 수업 순서 막대도 가리지 않는다
         return out;

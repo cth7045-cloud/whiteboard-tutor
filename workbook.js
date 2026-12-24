@@ -1843,6 +1843,7 @@
           const p = pos + d;
           if (p < cxMin + 1 || p > cxMax - 1) continue;
           if (colHas[p]) continue;
+          if (rawBox.aimed && (isLeft ? d < -3 || d > 1 : d > 3 || d < -1)) continue;   // 인쇄된 글자로 이미 맞춘 상자(_aimMarks): 안쪽으로 밀면 끝 글자가 빠진다
           const thin = colHas[p + (isLeft ? -1 : 1)];   // 한 칸짜리 틈("3에"의 3과 에 사이)도 쓴다: 안 쓰면 끝 글자가 통째로 빠진다
           const inward = isLeft ? d > 0 : d < 0;
           const cost = Math.abs(d) + (inward ? 0 : 1.8) + (thin ? 1.2 : 0);
@@ -3753,35 +3754,99 @@
       return "none";
     }
 
+    // PDF 글자층의 줄들: [{ y, h, items: [{ s, x, r, y, h }] }] (쪽 전체를 0~1로 본 값. 스캔본이면 빈 목록)
+    async _pdfLines(page, [y0, x0, y1, x1] = [0, 0, 1000, 1000]) {
+      if (this.sourceType !== "pdf" || !this.pdfDoc) return [];
+      const pg = await this.pdfDoc.getPage(page), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
+      const its = [], lines = [];
+      for (const it of tc.items || []) {
+        if (!it.str || !it.str.trim()) continue;
+        const t = it.transform || [1, 0, 0, 1, 0, 0];
+        const [vx, vy] = vp.convertToViewportPoint(t[4], t[5]);   // 글자 줄의 왼쪽 아래
+        const hh = Math.max(4, Math.hypot(t[2], t[3]) || it.height || 10);
+        const ww = Math.max(0, it.width || 0);
+        const cx = (vx + ww / 2) / vp.width, cy = (vy - hh * 0.4) / vp.height;
+        if (cx < x0 / 1000 || cx > x1 / 1000 || cy < y0 / 1000 || cy > y1 / 1000) continue;
+        its.push({ s: it.str, x: vx / vp.width, r: (vx + ww) / vp.width, y: cy, h: hh / vp.height });
+      }
+      its.sort((a, b) => a.y - b.y || a.x - b.x);
+      for (const it of its) {
+        const ln = lines.at(-1);
+        if (ln && Math.abs(it.y - ln.y) < Math.max(it.h, ln.h) * 0.55) ln.items.push(it);
+        else lines.push({ y: it.y, h: it.h, items: [it] });
+      }
+      for (const ln of lines) ln.items.sort((a, b) => a.x - b.x);
+      return lines;
+    }
+
+    // 글자층이 없는 사진·스캔본: 표시할 글자를 비슷한 글꼴로 그려 보고, 그 줄에서 먹이 놓인 모양(세로줄마다의 진하기)이 가장 닮은 자리를 찾는다
+    // ponytail: 글자를 읽는 것이 아니라 모양만 견준다. 손글씨체 책이나 기운 사진이면 닮은 곳이 없어 AI 상자를 그대로 쓴다
+    _aimByShape(m) {
+      const src = this.sourceType === "image" ? this.imageView : this.pdfCanvas, W = src?.naturalWidth || src?.width, H = src?.naturalHeight || src?.height;
+      const line = W && this._snapTextBox({ ...m.box, x: Math.max(0, m.box.x - 40), w: m.box.w + 80 }, false);   // 양옆까지 본다: "x²"만 보면 먹이 적어 줄로 치지 않는다
+      if (!line?.snapped) return null;
+      const reach = 70, tall = 40, x0 = Math.max(0, m.box.x - reach), x1 = Math.min(1000, m.box.x + m.box.w + reach);
+      const sc = tall / ((line.h / 1000) * H), off = document.createElement("canvas"), g = off.getContext("2d", { willReadFrequently: true });
+      const ink = (w, draw) => {   // 세로줄마다의 진하기 (조금 번지게 해서 글꼴 차이를 덜 탄다)
+        off.width = w; off.height = tall; g.fillStyle = "#fff"; g.fillRect(0, 0, w, tall); g.fillStyle = "#000"; draw();
+        const d = g.getImageData(0, 0, w, tall).data, c = new Float32Array(w); let top = 0;
+        for (let i = 0; i < d.length; i += 4) top = Math.max(top, d[i] + d[i + 1] + d[i + 2]);
+        for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < top * 0.72) c[(i / 4) % w]++;
+        return c.map((_, x) => { let s = 0, k = 0; for (let j = -2; j <= 2; j++) if (c[x + j] !== undefined) { s += c[x + j] * (3 - Math.abs(j)); k += 3 - Math.abs(j); } return s / k; });
+      };
+      const wide = Math.round(((x1 - x0) / 1000) * W * sc), page = ink(wide, () => g.drawImage(src, (x0 / 1000) * W, (line.y / 1000) * H, ((x1 - x0) / 1000) * W, (line.h / 1000) * H, 0, 0, wide, tall));
+      const guess = ((m.box.x + m.box.w / 2 - x0) / 1000) * W * sc; let best = null;
+      for (const font of /[A-Za-z]/.test(m.text) ? ["serif", "italic"] : ["serif"]) for (let f = 0.8; f <= 1.21; f += 0.05) {
+        const face = `${font === "italic" ? "italic " : ""}${tall * 1.02}px serif`, set = () => { g.font = face; g.textBaseline = "alphabetic"; g.setTransform(f, 0, 0, 1, 0, 0); g.fillText(m.text, 0, tall * 0.86); g.setTransform(1, 0, 0, 1, 0, 0); };
+        g.font = face; const n = Math.round(g.measureText(m.text).width * f); if (n < 8 || n > wide) continue;
+        const word = ink(n, set), wm = word.reduce((a, b) => a + b, 0) / n, wv = Math.sqrt(word.reduce((a, b) => a + (b - wm) ** 2, 0)) || 1;
+        for (let s = 0; s + n <= wide; s++) {
+          let pm = 0; for (let i = 0; i < n; i++) pm += page[s + i]; pm /= n;
+          let pv = 0, both = 0; for (let i = 0; i < n; i++) { const d = page[s + i] - pm; pv += d * d; both += d * (word[i] - wm); }
+          const like = both / (wv * (Math.sqrt(pv) || 1)), score = like - 0.0022 * Math.abs(s + n / 2 - guess);
+          if (!best || score > best.score) best = { score, like, s, n };
+        }
+      }
+      if (!best || best.like < 0.5) return null;
+      return { x: x0 + (best.s / sc / W) * 1000, y: line.y, w: (best.n / sc / W) * 1000, h: line.h };
+    }
+
+    // AI가 준 상자는 한두 글자씩 빗나간다. 표시할 글자(text)를 같이 받아, PDF 글자층에서 그 글자가 인쇄된 자리를 찾아 상자를 옮긴다
+    async _aimMarks(marks, page) {
+      const want = (marks || []).filter((m) => m?.box && m.text);
+      if (!want.length) return;
+      const lines = await this._pdfLines(page).catch(() => []), pen = document.createElement("canvas").getContext("2d");
+      pen.font = "100px serif";
+      const plain = (s) => s.normalize("NFKC").replace(/[−–—]/g, "-").replace(/[\s$\\{}^_]/g, "");
+      const rows = lines.map((ln) => {
+        const at = []; let str = "";
+        for (const it of ln.items) {   // 글자마다의 자리: 토막 너비를 글자 너비 비율로 나눈다
+          const cs = [...it.s], w = cs.map((c) => pen.measureText(c).width), all = w.reduce((a, b) => a + b, 0) || 1; let x = it.x;
+          cs.forEach((c, i) => { const r = x + ((it.r - it.x) * w[i]) / all; for (const k of plain(c)) { str += k; at.push([x, r]); } x = r; });
+        }
+        return { ...ln, str, at };
+      });
+      const find = (key, b) => {
+        let best = null, cost = 90;   // 이보다 멀면 다른 자리의 같은 글자다
+        for (const ln of rows) for (let i = ln.str.indexOf(key); i >= 0; i = ln.str.indexOf(key, i + 1)) {
+          const x = ln.at[i][0] * 1000, r = ln.at[i + key.length - 1][1] * 1000;
+          const c = Math.abs((x + r) / 2 - b.x - b.w / 2) + 2 * Math.abs(ln.y * 1000 - b.y - b.h / 2);
+          if (c < cost) { cost = c; best = { x, y: (ln.y - ln.h / 2) * 1000, w: r - x, h: ln.h * 1000 }; }
+        }
+        return best;
+      };
+      for (const m of want) {
+        const key = plain(m.text), n = key.length; let hit = null;
+        for (let len = n; !hit && len && len >= n * 0.6; len--) for (let i = 0; !hit && i + len <= n; i++) hit = find(key.slice(i, i + len), m.box);   // 두 줄에 걸쳤거나 몇 글자 다르게 옮겼으면 가장 긴 토막으로
+        hit ??= page === this._activePageNum ? this._aimByShape(m) : null;
+        if (hit) m.box = { ...hit, aimed: true };
+      }
+    }
+
     // PDF에 글자층이 있으면 상자 안 글자를 읽는다 (스캔본이면 빈 글 → 확대 그림을 모델이 읽음)
     async _pdfTextIn(page, box) {
-      if (this.sourceType !== "pdf" || !this.pdfDoc) return "";
       try {
-        const pg = await this.pdfDoc.getPage(page);
-        const vp = pg.getViewport({ scale: 1 });
-        const tc = await pg.getTextContent();
-        const [y0, x0, y1, x1] = box.map((v) => v / 1000);
-        const its = [];
-        for (const it of tc.items || []) {
-          if (!it.str || !it.str.trim()) continue;
-          const t = it.transform || [1, 0, 0, 1, 0, 0];
-          const [vx, vy] = vp.convertToViewportPoint(t[4], t[5]);   // 글자 줄의 왼쪽 아래
-          const hh = Math.max(4, Math.hypot(t[2], t[3]) || it.height || 10);
-          const ww = Math.max(0, it.width || 0);
-          const cx = (vx + ww / 2) / vp.width, cy = (vy - hh * 0.4) / vp.height;
-          if (cx < x0 || cx > x1 || cy < y0 || cy > y1) continue;
-          its.push({ s: it.str, x: vx / vp.width, r: (vx + ww) / vp.width, y: cy, h: hh / vp.height });
-        }
-        if (!its.length) return "";
-        its.sort((a, b) => a.y - b.y || a.x - b.x);
-        const lines = [];
-        for (const it of its) {
-          const ln = lines.at(-1);
-          if (ln && Math.abs(it.y - ln.y) < Math.max(it.h, ln.h) * 0.55) ln.items.push(it);
-          else lines.push({ y: it.y, h: it.h, items: [it] });
-        }
-        const text = lines.map((ln) => {
-          ln.items.sort((a, b) => a.x - b.x);
+        const text = (await this._pdfLines(page, box)).map((ln) => {
           let out = "", prev = null;
           for (const it of ln.items) {
             if (prev && it.x - prev.r > ln.h * 0.22 && !/\s$/.test(out) && !/^\s/.test(it.s)) out += " ";
@@ -3963,6 +4028,9 @@
         throw new Error(t.slice(0, 300));
       }
       const data = await res.json();
+      const from = (data.callouts || []).map((co) => ({ co, box: co.from_box, text: co.from_text }));
+      await this._aimMarks([...(data.problem_marks || []), ...from], focus?.page || this._activePageNum);
+      for (const f of from) f.co.from_box = f.box;
       if (extra.turn != null) data.turn = extra.turn; // 몇 번째 질문의 필기인지 (다시 설명·수정 때 이 뒤 필기를 지운다)
       if (fig) data.fig = { dots: fig.dots, boxes: fig.boxes };   // 점 이름(fig_points)을 비운 답도 번호로 그을 수 있고, 풀이가 인쇄된 그림 안에 끼지 않는다
       data.question = q;                              // 다음 질문 때 "앞서 나눈 질문"으로 같이 보낸다
