@@ -303,7 +303,15 @@ SOLVING A PROBLEM = WRITING ON THE PROBLEM. Whenever this turn solves a problem,
 6. speak: check it on other ground than the solution, with real numbers (plug it back in, the graph, a unit, a size estimate)
 7. speak: look back at the order of thought, "point" touching 2-3 marked spots of q1 in turn ("여기를 보고 …를 떠올렸고, 여기서 …로 바꿨어요") → ★ 한 줄 정리 → await
 Mark only the few words that matter, never a whole sentence. A solution that never marks q1, or skips 6 or 7, is unfinished. (The words in the examples are placeholders: copy the real words of the problem.)
-A CONCEPT lesson has no problem card: open with an everyday analogy or a try with easy numbers, then the picture, then the definition.`,
+
+A CONCEPT LESSON (no problem was given) = TALKING WITH YOUR HAND ON THE PICTURE. Same pointing: "point" in two out of three speaks. The lines come in this order:
+1. speak: an everyday analogy, or a try with easy numbers → roadmap → the picture (graph, figure or table), id "g1"
+2. two to four speaks that stay ON that picture, one thing at a time, each like {"cmd":"speak","text":"…여기…","point":[{"say":"여기","id":"g1","part":…}]} at the spot or stretch it talks about, some followed by {"cmd":"mark","id":"g1","do":[…]} that draws the thing you just said
+3. the definition or formula, then what each piece of it is in the picture: {"cmd":"speak","text":"…","point":[{"say":"말 속 낱말","id":"그 식의 id","part":"식의 한 조각","with":{"id":"g1","part":…}}]} → {"cmd":"mark","id":"그 식의 id","do":[{"under":"식의 한 조각"},{"note":"그림에서 무엇인지","by":"식의 한 조각"}]}
+4. speak: what people usually mix up, and why it is wrong
+5. "바로 써 볼게요": one small example with easy numbers, put up with {"cmd":"problem","id":"q1",…} and solved ON it in 2-4 lines the way described above (mark what is asked, mark each condition when it is used)
+6. speak: look back, "point" touching the picture, the formula and the example in turn → ★ 한 줄 정리 → await
+A concept lesson without the example card q1, or whose speaks hardly point, is unfinished.`,
   tutor: `
 
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a short speak → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]} → your question → await. In later turns, each time you or the student use a condition, mark it on q1 as it is said ({"under":"그 조건의 글"},{"note":"함께 찾은 뜻이나 값","by":"그 조건의 글"}); ㄱ/ㄴ/ㄷ get {"ok":"ㄱ."} or {"no":"ㄴ."} once the student has decided, the final choice gets {"pick":"③"}. (Placeholders: copy the real words of the problem.)`,
@@ -1253,7 +1261,10 @@ async function readBody(req) {
   for await (const c of req) chunks.push(c);
   return Buffer.concat(chunks).toString();
 }
-const readJson = async req => (req.json = JSON.parse(await readBody(req)));
+const readJson = async req => {
+  const j = JSON.parse(await readBody(req));
+  return (req.json = fromAi(req) ? { ...j, model: AI_MODEL, skip: [], swapped: false } : j);   // AI 시험 입구: 화면이 무엇을 고르든 이 모델만
+};
 
 // ── 접속 코드: 서버가 와이파이에 열려 있어서, 카페 같은 공용 와이파이에서 남이 내 Gemini 키로 쓰지 못하게 막는다.
 // 이 컴퓨터(localhost)는 그냥 통과. 태블릿 등 다른 기기는 처음 한 번 6자리 코드를 넣으면 1년간 기억한다.
@@ -1317,8 +1328,18 @@ async function isAdmin(req) {
   owners.set(t, { owner, until: Date.now() + 5 * 60_000 });
   return owner;
 }
+// ── AI 시험 입구(/ai): AI 도우미가 비밀번호 없이 사이트를 직접 써 보는 문. 평소엔 닫혀 있고 주인이 설정 → 관리자에서 연다.
+// 비밀번호나 열쇠 글자가 없으니 열려 있는 동안은 주소를 아는 누구나 들어온다. 그래서 줄 수 있는 것을 좁혀 둔다:
+// 2시간 뒤 저절로 닫힘 · 질문 40번 · Flash Lite만 · 계정, 저장된 수업, 목소리, 관리자 화면은 못 씀 · 서버를 다시 켜면 닫힘
+const AI_MODEL = 'gemini-3.5-flash-lite', AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], aiDoor = { until: 0, left: 0 };
+const fromAi = req => Boolean(req.headers['x-tutor-ai']);
+const aiOpen = () => aiDoor.until > Date.now() && aiDoor.left > 0;
+const setAiDoor = open => Object.assign(aiDoor, open ? { until: Date.now() + 2 * 3600_000, left: 40 } : { until: 0, left: 0 });
+const aiMay = req => aiOpen() && req.method === 'POST' && AI_PATHS.includes(req.url) && Number(req.headers['content-length']) <= 20e6 && aiDoor.left-- > 0;
 // 들어와도 되면 true. 아니면 코드 입력 화면(또는 401)을 보내고 false
 async function gate(req, res) {
+  // 입구로 들어온 화면은 다른 권한(이 컴퓨터, 접속 코드, 로그인)이 있어도 입구에서 되는 것만 된다
+  if (fromAi(req)) return aiMay(req) || (res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end('AI 시험 입구가 닫혔거나, 입구에서는 안 되는 일이에요.'), false);
   if (isLocal(req) || hasCode(req)) return true;
   // 계정을 쓰면: 화면 파일은 누구나 받고(로그인 창이 화면 안에 있다), 질문·목소리(/api)는 로그인해야 쓴다
   if (CLOUD) {
@@ -1602,6 +1623,14 @@ if (process.argv.includes('--selftest')) {
     && pL.length === 2 && pL[0].n === 1 && Math.abs(pL[0].y0 - 30) < 3 && Math.abs(pL[1].x1 - 164) < 5
     && buildTurnSystem('lecture', '', '', false, false, 'standard', false, true).includes('사진 속 문제를 그대로 띄우기') && !buildTurnSystem('lecture', '', '').includes('사진 속 문제를 그대로 띄우기') && buildTurnSystem('tutor', '', '').includes('"cmd":"problem"')
     && hasPhotoLines([{ role: 'user', parts: [{ text: '【문제 줄 번호 t1】 …' }] }]) && !hasPhotoLines([{ role: 'user', parts: [{ text: '문제' }] }]);
+  // AI 시험 입구: 닫혀 있으면 안 되고, 열려도 수업·교재 질문만, 정한 횟수만, 이 컴퓨터에서 와도 똑같이
+  const ai = (url, method = 'POST', len = '10') => ({ url, method, headers: { 'x-tutor-ai': '1', 'content-length': len }, socket: { remoteAddress: '127.0.0.1' } }), no = { writeHead() { return this; }, end() {} };
+  const shut = await gate(ai('/api/turn'), no); setAiDoor(true);
+  const doorIn = [await gate(ai('/api/turn'), no), await gate(ai('/api/tts'), no), await gate(ai('/api/ai-door'), no), await gate(ai('/api/admin/usage', 'GET'), no), await gate(ai('/api/turn', 'POST', '99000000'), no), await gate(ai('/api/turn', 'POST', '크기 모름'), no)];
+  const oneUsed = aiDoor.left === 39, forced = await readJson(Object.assign((async function* () { yield Buffer.from('{"model":"gemini-4-hydrogen","skip":["gemini-3.5-flash-lite"]}'); })(), { headers: { 'x-tutor-ai': '1' } }));
+  aiDoor.left = 1; const lastIn = [await gate(ai('/api/plan'), no), await gate(ai('/api/plan'), no)]; setAiDoor(true); aiDoor.until = Date.now() - 1; const late = await gate(ai('/api/turn'), no); setAiDoor(false);
+  const doorOk = !shut && doorIn.join() === 'true,false,false,false,false,false' && oneUsed && forced.model === AI_MODEL && !forced.skip.length && lastIn.join() === 'true,false' && !late && !aiOpen();
+  if (!doorOk) console.log('ai door fail', { shut, doorIn, oneUsed, forced, lastIn, late });
   if (!probOk) console.log('problem board fail', JSON.stringify({ pW, pL }));
   if (!rhythmOk) console.log('rhythm fail', JSON.stringify({ rA: rA.map(a => a.f), rP, rB, tail: rBig.tail, pts }));
   // 자막(bigboard.js): 식은 쪼개지 않고, 문장 끝에서 줄을 바꾸고, 한 줄 길이를 넘지 않는다. 칠판은 폭과 높이에 맞춰 1~1.35배
@@ -1609,7 +1638,7 @@ if (process.argv.includes('--selftest')) {
   const capOk = bB[1].t === '$x^2 + 1 = 0$을' && bS.join(' ') === bT && bS.every(t => t.length <= 26) && bS[0].endsWith('볼게요.') && Bb.lines([], [], 1, 10).length === 0 && Bb.lines([{ t: 'a' }], [99], 1, 10).length === 1
     && Bb.zoomFor(1280, 900, 744) === 1.35 && Bb.zoomFor(900, 900, 744) === 1 && Bb.zoomFor(1280, 900, 400) === 1.12;
   if (!capOk) console.log('caption fail', JSON.stringify(bS), Bb.zoomFor(1280, 900, 744));
-  const ok = probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -1647,9 +1676,21 @@ http.createServer(async (req, res) => {
     // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터·접속 코드)
     if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
+      if (req.url.endsWith('?ai')) return res.end('window.TUTOR_CLOUD = null; window.TUTOR_OPEN = true; window.TUTOR_AI = true;');   // 계정에 안 이어진 화면
       return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\nwindow.TUTOR_DEV = ${Boolean(process.env.TUTOR_DEV)};\n`);
     }
+    if (req.method === 'GET' && pathname === '/ai') {
+      res.writeHead(aiOpen() ? 200 : 403, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
+      return res.end(aiOpen() ? (await readFile(new URL('./index.html', import.meta.url), 'utf8')).replace('src="/config.js"', 'src="/config.js?ai"')
+        : '<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>AI 시험 입구</title><p>AI 시험 입구가 닫혀 있어요. 주인 계정의 설정 → 관리자에서 열 수 있어요.</p></html>');
+    }
     if (!(await gate(req, res))) return;
+    if (pathname === '/api/ai-door') {
+      if (!(await isAdmin(req))) return res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('관리자만 할 수 있어요.');
+      if (req.method === 'POST') { setAiDoor((await readJson(req)).open === true); console.log(`AI 시험 입구: ${aiOpen() ? '열림 (2시간, 40번)' : '닫힘'}`); }
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(JSON.stringify(aiOpen() ? aiDoor : { until: 0, left: 0 }));
+    }
     // 태블릿 접속 주소·코드: 이 컴퓨터에서 연 화면에만 알려 준다
     if (req.method === 'GET' && req.url === '/api/lan') {
       if (!isLocal(req)) return res.writeHead(403).end();
