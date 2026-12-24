@@ -1263,7 +1263,11 @@ async function readBody(req) {
 }
 const readJson = async req => {
   const j = JSON.parse(await readBody(req));
-  return (req.json = fromAi(req) ? { ...j, model: AI_MODEL, skip: [], swapped: false } : j);   // AI 시험 입구: 화면이 무엇을 고르든 이 모델만
+  if (!fromAi(req)) return (req.json = j);
+  // AI 시험 입구: 직접 고른 모델만 쓰고(다른 모델로 안 넘어감), '자동'은 Flash Lite로. 하루 20번뿐인 모델은 주인 몫이 남게 조금만
+  const model = PICKABLE.includes(j.model) ? j.model : AI_MODEL;
+  if (AI_RARE.includes(model) && aiDoor.rare-- <= 0) throw new Error('AI 시험 입구에서 Hydrogen·Helium·3.6 Flash는 한 번 열 때 모두 합쳐 6번까지예요. 3.8 Flash나 Flash Lite를 골라 주세요.');
+  return (req.json = { ...j, model, skip: [], swapped: false });
 };
 
 // ── 접속 코드: 서버가 와이파이에 열려 있어서, 카페 같은 공용 와이파이에서 남이 내 Gemini 키로 쓰지 못하게 막는다.
@@ -1330,11 +1334,11 @@ async function isAdmin(req) {
 }
 // ── AI 시험 입구(/ai): AI 도우미가 비밀번호 없이 사이트를 직접 써 보는 문. 평소엔 닫혀 있고 주인이 설정 → 관리자에서 연다.
 // 비밀번호나 열쇠 글자가 없으니 열려 있는 동안은 주소를 아는 누구나 들어온다. 그래서 줄 수 있는 것을 좁혀 둔다:
-// 2시간 뒤 저절로 닫힘 · 질문 40번 · Flash Lite만 · 계정, 저장된 수업, 목소리, 관리자 화면은 못 씀 · 서버를 다시 켜면 닫힘
-const AI_MODEL = 'gemini-3.5-flash-lite', AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], aiDoor = { until: 0, left: 0 };
+// 2시간 뒤 저절로 닫힘 · 질문 40번(그중 하루 한도가 작은 모델은 6번) · 계정, 저장된 수업, 목소리, 관리자 화면은 못 씀 · 서버를 다시 켜면 닫힘
+const AI_MODEL = 'gemini-3.5-flash-lite', AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], AI_RARE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.6-flash'], aiDoor = { until: 0, left: 0, rare: 0 };
 const fromAi = req => Boolean(req.headers['x-tutor-ai']);
 const aiOpen = () => aiDoor.until > Date.now() && aiDoor.left > 0;
-const setAiDoor = open => Object.assign(aiDoor, open ? { until: Date.now() + 2 * 3600_000, left: 40 } : { until: 0, left: 0 });
+const setAiDoor = open => Object.assign(aiDoor, open ? { until: Date.now() + 2 * 3600_000, left: 40, rare: 6 } : { until: 0, left: 0, rare: 0 });
 const aiMay = req => aiOpen() && req.method === 'POST' && AI_PATHS.includes(req.url) && Number(req.headers['content-length']) <= 20e6 && aiDoor.left-- > 0;
 // 들어와도 되면 true. 아니면 코드 입력 화면(또는 401)을 보내고 false
 async function gate(req, res) {
@@ -1627,10 +1631,11 @@ if (process.argv.includes('--selftest')) {
   const ai = (url, method = 'POST', len = '10') => ({ url, method, headers: { 'x-tutor-ai': '1', 'content-length': len }, socket: { remoteAddress: '127.0.0.1' } }), no = { writeHead() { return this; }, end() {} };
   const shut = await gate(ai('/api/turn'), no); setAiDoor(true);
   const doorIn = [await gate(ai('/api/turn'), no), await gate(ai('/api/tts'), no), await gate(ai('/api/ai-door'), no), await gate(ai('/api/admin/usage', 'GET'), no), await gate(ai('/api/turn', 'POST', '99000000'), no), await gate(ai('/api/turn', 'POST', '크기 모름'), no)];
-  const oneUsed = aiDoor.left === 39, forced = await readJson(Object.assign((async function* () { yield Buffer.from('{"model":"gemini-4-hydrogen","skip":["gemini-3.5-flash-lite"]}'); })(), { headers: { 'x-tutor-ai': '1' } }));
+  const asAi = model => readJson(Object.assign((async function* () { yield Buffer.from(JSON.stringify({ model, skip: ['gemini-3.5-flash-lite'] })); })(), { headers: { 'x-tutor-ai': '1' } })).then(j => j.model + j.skip.length, () => '그만');
+  aiDoor.rare = 1; const oneUsed = aiDoor.left === 39, picks = [await asAi(''), await asAi('no-such'), await asAi('gemini-3.8-flash'), await asAi('gemini-4-hydrogen'), await asAi('gemini-helium'), await asAi('gemini-3.8-flash')].join();
   aiDoor.left = 1; const lastIn = [await gate(ai('/api/plan'), no), await gate(ai('/api/plan'), no)]; setAiDoor(true); aiDoor.until = Date.now() - 1; const late = await gate(ai('/api/turn'), no); setAiDoor(false);
-  const doorOk = !shut && doorIn.join() === 'true,false,false,false,false,false' && oneUsed && forced.model === AI_MODEL && !forced.skip.length && lastIn.join() === 'true,false' && !late && !aiOpen();
-  if (!doorOk) console.log('ai door fail', { shut, doorIn, oneUsed, forced, lastIn, late });
+  const doorOk = !shut && doorIn.join() === 'true,false,false,false,false,false' && oneUsed && picks === `${AI_MODEL}0,${AI_MODEL}0,gemini-3.8-flash0,gemini-4-hydrogen0,그만,gemini-3.8-flash0` && lastIn.join() === 'true,false' && !late && !aiOpen();
+  if (!doorOk) console.log('ai door fail', { shut, doorIn, oneUsed, picks, lastIn, late });
   if (!probOk) console.log('problem board fail', JSON.stringify({ pW, pL }));
   if (!rhythmOk) console.log('rhythm fail', JSON.stringify({ rA: rA.map(a => a.f), rP, rB, tail: rBig.tail, pts }));
   // 자막(bigboard.js): 식은 쪼개지 않고, 문장 끝에서 줄을 바꾸고, 한 줄 길이를 넘지 않는다. 칠판은 폭과 높이에 맞춰 1~1.35배
