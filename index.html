@@ -496,12 +496,10 @@
   :is(#ann, .ps-ann) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
   /* 판서하는 연필: 끝이 글씨 끝을 따라가고, 손으로 쓰듯 살짝 까딱인다 (SVG라 칠판 스크롤을 늘리지 않음) */
   .pencil { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 4; }
-  .pencil .bob { rotate: -38deg; animation: pen-bob .18s ease-in-out infinite alternate; }
-  .pencil.still .bob { animation: none; transition: rotate .16s; }
+  .pencil .bob { rotate: -38deg; transition: rotate .16s; }
   .pencil.aim .bob { rotate: 50deg; }   /* 짚을 때는 아래에서 짚는다: 연필 몸이 옆 글자를 가리지 않게 */
   .pencil.gone { opacity: 0; }
   :is(.wb-page-slot, .wb-media-stage, #wbPaperExt) > :is(.pencil, .hand-wash) { z-index: 5; }
-  @keyframes pen-bob { to { translate: .8px -3px; rotate: -33deg; } }
   :is(#boardInk, .ps-ink) { position: absolute; left: 0; top: 0; z-index: 3; mix-blend-mode: multiply; }
   #boardInk, .ps-ink, #wbInkCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* 펜은 늘 바로 써지고, 손가락 이동은 ink.js가 직접 굴린다 */
   @media (pointer: fine) { :is(#boardInk, .ps-ink).idle { pointer-events: none; } }   /* 마우스: 필기 도구를 고르기 전엔 칠판을 가리지 않게 */
@@ -680,11 +678,11 @@
   .wb-st-label { font-weight: 700; }
   .wb-st-math .katex, .wb-st-text .katex { font-size: 0.72em; }
   .wb-step.has-underline .wb-st-math, .wb-step.has-underline .wb-st-text { text-decoration: underline wavy; text-underline-offset: 0.2em; }
-  .wb-step.has-highlight { align-self: flex-start; width: fit-content; background: linear-gradient(104deg, rgba(254,240,138,0) 0%, rgba(254,240,138,0.68) 8%, rgba(253,224,71,0.58) 92%, rgba(254,240,138,0) 100%); border-radius: 0.55em; padding: 0.05em 0.35em; display: inline-block; }
+  .wb-step.has-highlight { align-self: flex-start; width: fit-content; background: linear-gradient(104deg, rgba(254,240,138,0) 0%, rgba(254,240,138,0.68) 8%, rgba(253,224,71,0.58) 92%, rgba(254,240,138,0) 100%) no-repeat 0 0 / var(--hl, 100%) 100%; border-radius: 0.55em; padding: 0.05em 0.35em; display: inline-block; }
   .wb-review-praise { color: #15803d; background: transparent; padding: 1px 0; }
   .wb-review-mistake { color: #dc2626; background: transparent; padding: 1px 0; text-decoration: underline wavy #dc2626; text-underline-offset: 0.2em; }
   .wb-final-ans { align-self: flex-start; width: fit-content; display: inline-block; margin-top: 0.1em; padding: 0.1em 0.55em; border-radius: 0.7em; color: #1e293b;
-                  background: linear-gradient(104deg, rgba(254,240,138,0) 0%, rgba(254,240,138,0.82) 8%, rgba(253,224,71,0.72) 92%, rgba(254,240,138,0) 100%); }
+                  background: linear-gradient(104deg, rgba(254,240,138,0) 0%, rgba(254,240,138,0.82) 8%, rgba(253,224,71,0.72) 92%, rgba(254,240,138,0) 100%) no-repeat 0 0 / var(--hl, 100%) 100%; }
   .wb-tiki-prompt { color: #1d4ed8; background: transparent; padding: 2px 0; }
   .wb-tiki-turn { border-top: 1px dashed #1d4ed844; margin-top: 4px; padding-top: 4px; }
   .wb-tiki-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; padding: 7px 14px; background: #fffcf4; border-top: 1px solid #ede7d6; }
@@ -694,7 +692,6 @@
   .wb-mini-graph-wrap { margin: 3px 0; padding: 2px 0; max-width: calc(240px * var(--wb-scale, 1)); background: transparent; border: none; mix-blend-mode: multiply; }
   .wb-mini-graph { width: 100%; height: auto; display: block; overflow: visible; font-family: "Nanum Pen Script", cursive; }
   .wb-sg-caption { font-size: 0.8em; color: #64748b; text-align: center; }
-  .wb-tok { display: inline-block; vertical-align: baseline; white-space: pre-wrap; }
   .wb-edge { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 34px; height: 48px; border-radius: 12px;
              border: 1px solid #0000001e; background: #ffffffe0; color: #1f2a44; font-size: 24px; display: grid; place-items: center; }
   .wb-edge.prev { left: 10px; }
@@ -1478,6 +1475,7 @@
 <script src="/rhythm.js"></script>
 <script src="/bigboard.js"></script>
 <script src="/probkit.js"></script>
+<script src="/strokekit.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2778,7 +2776,7 @@ async function run(parts) {
         cur.push(JSON.stringify(c));
         idx++;
         if (c.cmd === 'speak') {
-          await band.breathe();                  // 앞말과 판서가 다 끝나고 숨을 고른 뒤
+          await band.breathe(c);                 // 앞말이 끝나고 판서도 거의 끝나 숨을 고른 뒤
           if (my !== gen) return;
           band.say(c); warm();
           W.talking++;
@@ -3148,7 +3146,7 @@ function rewinder(seq, cmd0, my) {
     if (REWRITE.test(c.cmd)) return async () => {
       const el = await BoardPages.revisit(c.id, cmd0 + i);
       if (!el || my !== gen) return;
-      const g = el.querySelector('svg.bk-graph'), t = el.querySelector('table.bk-table'), o = { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen };
+      const g = el.querySelector('svg.bk-graph'), t = el.querySelector('table.bk-table'), o = { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen };
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       try {
         if (BoardPages.stage(el).k !== 1 || !(g || t)) return await handwrite(el);
@@ -3232,7 +3230,7 @@ async function replayTutor(box, btn) {
       if (my !== gen) return;
       const c = seq[idx];
       if (c.cmd === 'speak') {
-        await band.breathe();
+        await band.breathe(c);
         if (my !== gen) return;
         const pEl = pEls[pIdx++] || pEls.at(-1);
         band.say(c); prefetchSpeaks(seq, idx);
@@ -3312,96 +3310,57 @@ function clean(html) {
 const COLORS = { yellow: '#fde68a', green: '#bbf7d0', pink: '#fbcfe8', blue: '#bfdbfe' };
 const MATH = [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }];
 
-// ── 판서: 화면에 보이는 한 줄씩, 연필이 끝을 따라가며 쓴다 (한글 한 글자 약 0.12초, 다음 줄로 옮기는 틈 0.15초).
+// ── 판서: 연필이 글자의 획을 하나씩 따라가며 쓴다 (strokekit.js). 쓰는 시간은 글자 수로 잰다 (rhythm.js inkMs: 글자 하나 약 0.2~0.4초).
 // 설정의 '칠판에 쓰는 속도'(pace)가 곱해진다.
 const pace = () => (+prefs.pace || 1) * Rhythm.fit() / Rhythm.speed();   // fit: 그 문장 안에 그림·표를 다 그리려고 맞춘 배율
-const MS_PER_EM = 130, LINE_GAP = 150;
 const PENCIL = '<g class="bob"><path d="M0 0 11-4.5h36v9H11z" fill="#f6b73c" stroke="#0003" stroke-width=".6"/>'
   + '<path d="M11-4.5h36v3H11z" fill="#fcd581"/><path d="M0 0 11-4.5v9z" fill="#f3d9b1"/><path d="M0 0 3.6-1.5v3z" fill="#334155"/>'
   + '<path d="M47-4.5h4v9h-4z" fill="#a8a29e"/><rect x="51" y="-4.5" width="6" height="9" rx="2" fill="#f19c9c"/></g>';
-// 수식·그림의 자리. 여러 줄 수식(aligned·cases 등 \\ 로 줄을 나눈 식)은 한 덩어리라서 그대로 두면 여러 줄이 한꺼번에 써진다 →
-// 줄(칸)마다 따로 자리를 잡아 사람처럼 한 줄씩 쓰게 한다. 표 밖의 앞부분(예: "f(x) = {")은 첫 줄과 함께 쓴다
-function inkRects(el) {
-  const rs = [];
-  for (const n of el.querySelectorAll('.katex .base, img')) {
-    const cells = n.tagName === 'IMG' ? [] : n.querySelectorAll('.mtable > * > .vlist-t > .vlist-r > .vlist > span');
-    const rows = [];
-    for (const c of cells) for (const ch of c.children) if (!ch.classList.contains('pstrut')) {
-      const r = ch.getBoundingClientRect(); if (r.width && r.height) rows.push(r);
+const nextFrame = () => new Promise(r => { const t = setTimeout(r, 200); requestAnimationFrame(() => { clearTimeout(t); r(); }); });   // 화면이 가려져 있어도 멈추지 않게
+// W(strokekit.js writer)를 at()이 알려 주는 자리(0~N)까지 매 순간 써 나간다. 연필은 획을 따라가고, 획과 획 사이에서는 살짝 들린다
+async function inkAlong(W, at, my) {
+  const H = Rhythm.Hand;
+  try {
+    for (let m = at(); my === gen && W.el.isConnected; m = at()) {
+      const q = W.show(Math.min(m, W.N)); if (!q) return;
+      const st = BoardPages.stage(W.el), [x, y] = Rhythm.toStage(st)(...W.out(q)), up = q.up ? 3 : 0;
+      H.hold(st.bd); H.write(); H.set(x + up * .6, y - up, W.size);
+      if (m >= W.N) return;
+      await nextFrame();
     }
-    if (rows.length < 2) { rs.push(n.getBoundingClientRect()); continue; }
-    rs.push(...rows);
-    const first = rows.reduce((a, b) => (b.top < a.top ? b : a));
-    for (const x of n.querySelectorAll('.mord, .mrel, .mbin, .mopen, .mclose, .mpunct, .minner, .mop')) {
-      if (x.closest('.mtable') || x.querySelector('.mtable')) continue;
-      const r = x.getBoundingClientRect();
-      if (r.width) rs.push({ top: first.top, bottom: first.bottom, left: r.left, right: r.right, width: r.width, height: first.height });
-    }
-  }
-  return rs;
+  } finally { W.clear(); H.still(); }
 }
-// 글자·수식·그림이 화면에서 차지하는 자리를 모아, 위아래로 겹치는 것끼리 한 줄로 묶는다 (<br>·자동 줄바꿈도 한 줄씩)
-function inkLines(el, box) {
-  const rs = inkRects(el);
-  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), rg = document.createRange();
-  for (let t; (t = w.nextNode());) if (t.data.trim() && !t.parentElement.closest('.katex')) { rg.selectNodeContents(t); rs.push(...rg.getClientRects()); }
-  const lines = [];
-  for (const r of rs.filter(r => r.width && r.height).sort((a, b) => a.top - b.top)) {
-    const z = box.k || 1, t = (r.top - box.top) / z, b = (r.bottom - box.top) / z, l = (r.left - box.left) / z, rr = (r.right - box.left) / z;
-    const ln = lines.find(x => Math.min(b, x.b) - Math.max(t, x.t) > Math.min(b - t, x.b - x.t) / 2);
-    if (ln) Object.assign(ln, { t: Math.min(ln.t, t), b: Math.max(ln.b, b), l: Math.min(ln.l, l), r: Math.max(ln.r, rr) });
-    else lines.push({ t, b, l, r: rr });
-  }
-  return lines.sort((a, b) => a.t - b.t);
+// 칸 하나·이름표 하나를 ms 동안 쓴다 (ms가 없으면 글자 수만큼)
+async function inkOn(n, ms) {
+  const my = gen; await StrokeKit.ready(); const W = StrokeKit.writer(n); if (!W.N || my !== gen) return; W.size = .9; ms ??= W.N * pace();
+  const st = BoardPages.stage(n.ownerSVGElement ?? n), hop = Math.min(ms * .25, 160), wait = W.show(0);
+  await Rhythm.Hand.hop(st.bd, ...Rhythm.toStage(st)(...W.out(wait)), .9, my, false, hop);
+  const t0 = performance.now(); await inkAlong(W, () => (performance.now() - t0) / Math.max(1, ms - hop) * W.N, my);
 }
 async function handwrite(el) {
-  const my = gen, { bd, k, kept } = BoardPages.stage(el);
+  const my = gen, { bd, kept } = BoardPages.stage(el);
   if (kept) return;                                     // 줄여서 보여 주는 앞 쪽은 바로 보인다
-  // 아래 길이는 모두 칠판 좌표(확대하기 전 크기): 말하는 동안 커진 칠판(k배)에서도, 커지는 도중에도 글씨와 연필이 맞는다
-  const r = el.getBoundingClientRect(), box = { left: r.left, top: r.top, width: r.width / k, height: r.height / k, k }, lines = inkLines(el, box);
-  if (!lines.length) return;                            // 칠판이 안 보이면 기다리지 않는다
-  const f = parseFloat(getComputedStyle(el).fontSize) || 24, W = box.width;
-  // seg: 줄마다 { ln 자리, s~e 평소 손으로 쓰는 시간 }
-  let N = 0;
-  const seg = lines.map((ln, i) => {
-    const y0 = i ? (lines[i - 1].b + ln.t) / 2 : 0, y1 = i < lines.length - 1 ? (ln.b + lines[i + 1].t) / 2 : box.height;
-    const from = i ? N + LINE_GAP : 0;                  // 펜이 다음 줄로 옮겨 가는 동안 다음 줄은 아직 안 보이게
-    N = from + Math.min(4000, 80 + (ln.r - ln.l) / f * MS_PER_EM);
-    return { ln, y0, y1, tip: ln.t + (ln.b - ln.t) * 0.72, s: from, e: N };
-  });
+  el.classList.add('fk-wait'); await StrokeKit.ready(); el.classList.remove('fk-wait');
+  const W = StrokeKit.writer(el); if (!W.N || my !== gen) return;     // 칠판이 안 보이면 기다리지 않는다
+  W.size = (parseFloat(getComputedStyle(el).fontSize) || 24) / 26;
   // 언제 어디까지 쓸지: 말에 나오는 글자는 그 말이 나올 때 (rhythm.js penPlan). [[글씨 자리, 말 시작부터의 시간]…]
-  const T = Rhythm.now?.talk, map = Rhythm.penPlan(el, seg, N, box), on = !!T && !T.done && map[0][1] > 0;
-  const here = () => { const b = el.getBoundingClientRect(), bb = bd.getBoundingClientRect(), z = BoardPages.stage(el).k, ox = (b.left - bb.left) / z + bd.scrollLeft, oy = (b.top - bb.top) / z + bd.scrollTop; return q => [ox + q.x, oy + q.g.tip]; };
-  const spot = m => { const g = seg.findLast(q => q.s <= m + .01) ?? seg[0]; return { g, x: g.ln.l + (g.ln.r - g.ln.l) * Math.max(0, Math.min(1, (m - g.s) / (g.e - g.s))) }; };
+  const T = Rhythm.now?.talk, map = Rhythm.penPlan(el, W), on = !!T && !T.done && map[0][1] > 0;
+  const first = () => Rhythm.toStage(BoardPages.stage(el))(...W.out({ x: W.items[0].parts[0].pts[0][0], y: W.items[0].parts[0].pts[0][1] }));
   // 시작할 때까지 기다렸다가, 펜이 그 자리로 옮겨 와서 쓴다
   el.classList.add('fk-wait');
   try {
-    const xy = here()(spot(0)), hop = Rhythm.Hand.hopMs(bd, ...xy);
-    if (on) await Rhythm.wait(map[0][1] - T.pos() * T.ms1 - hop, my);
+    if (on) await Rhythm.wait(map[0][1] - T.pos() * T.ms1 - Rhythm.Hand.hopMs(bd, ...first()), my);
     if (my !== gen) return;
-    await Rhythm.Hand.hop(bd, ...here()(spot(0)), f / 26, my);
+    await Rhythm.Hand.hop(bd, ...first(), W.size, my);
+    W.show(0);
   } finally { el.classList.remove('fk-wait'); }
-  if (my !== gen) return;
-  const cuts = [...new Set([0, N, ...seg.flatMap(g => [g.s, g.e]), ...map.map(a => a[0])])].sort((a, b) => a - b), to = here();
-  const t0 = on ? Math.max(map[0][1], T.pos() * T.ms1) : 0, times = [];                     // times: [글씨 자리, 시간]
-  map.forEach(([m, t], i) => { const q = map[i + 1]; times.push([m, t]); if (q && q[0] > m) for (const c of cuts) if (c > m && c < q[0]) times.push([c, t + (q[1] - t) * (c - m) / (q[0] - m)]); });
-  const D = Math.max(1, map.at(-1)[1] - map[0][1]);
-  // 보이는 곳: 지금 줄의 윗부분 전체 + 지금 줄의 x까지
-  const poly = ({ g, x }) => `polygon(0 0,${W}px 0,${W}px ${g.y0}px,${x}px ${g.y0}px,${x}px ${g.y1}px,0 ${g.y1}px)`;
-  const clip = [], pen = [];
-  for (const [m, t] of times) {
-    const offset = Math.max(0, Math.min(1, (t - map[0][1]) / D)), q = spot(m), i = seg.indexOf(q.g);
-    if (i && Math.abs(m - q.g.s) < .5) clip.push({ offset, clipPath: poly({ g: seg[i - 1], x: seg[i - 1].ln.r }) });
-    clip.push({ offset, clipPath: poly(q) });
-    pen.push({ offset, transform: Rhythm.Hand.T(...to(q), f / 26) });
-  }
-  const g = Rhythm.Hand.hold(bd), opt = { duration: D };
-  Rhythm.Hand.set(...to(spot(N)), f / 26); Rhythm.Hand.write();
-  const ink = el.animate(clip, opt), hand = g.animate(pen, opt);
-  ink.updatePlaybackRate(Rhythm.speed()); hand.updatePlaybackRate(Rhythm.speed());
-  if (on) Rhythm.follow([ink, hand], t0, T, my);
-  await ink.finished.catch(() => {});
-  Rhythm.Hand.still();
+  if (my !== gen) return W.clear();
+  let t = on ? Math.max(map[0][1], T.pos() * T.ms1) : map[0][1], last = Rhythm.lessonNow();
+  await inkAlong(W, () => {
+    const now = Rhythm.lessonNow(); let d = now - last; last = now;
+    if (on && T.on) d *= Math.max(.45, Math.min(1.9, 1 + (T.pos() * T.ms1 - t) / 800));   // 목소리가 어림보다 빠르거나 느리면 손도 조금 빨라지거나 느려진다
+    t += d; return t >= map.at(-1)[1] ? W.N : Rhythm.warp(map, t);
+  }, my);
 }
 
 // 문법이 틀린 그림, 못 찾는 화살촉, 겹친 이름표는 mendkit.js가 고친다. others: 같은 그림의 다른 겹 원문, layer: 바탕 위에 덧그리는 겹
@@ -3565,7 +3524,7 @@ async function draw(c) {
     el.append(BoardKit.renderGraph(c));
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
-    await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen });
+    await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
     return;
   } else if (c.cmd === 'figure' && window.FigKit) {
     // 도형: AI는 점 이름과 만드는 법만 주고 자리는 화면이 계산한다. photo면 학생이 올린 문제 그림을 그대로 칠판에 놓는다
@@ -3579,7 +3538,7 @@ async function draw(c) {
     if (c.caption) { const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = window.BoardKit?.prettyLabel ? BoardKit.prettyLabel(c.caption) : c.caption; el.append(cap); }
     placeItem(el, c);
     if (photo) r.svg.querySelector('image').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 * pace(), easing: 'ease-out' });
-    await FigKit.play(r, { pace: Rhythm.paceFor, pencil: penAlong, alive: () => my === gen });
+    await FigKit.play(r, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
     return;
   } else if (c.cmd === 'table' && window.BoardKit) {
     const my = gen;
@@ -3620,7 +3579,7 @@ async function drawGraphAdd(c) {
   const layer = BoardKit.addLayer(svg, c), my = gen;
   window.FigKit?.makeWay(svg, layer, 260);
   svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, alive: () => my === gen });
+  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
 }
 
 // 그림 위에 생각을 한 단계 덧그린다: 말에 나오는 순서·시각에 맞춰 선·직각·길이·색칠이 하나씩 그어진다
@@ -3635,7 +3594,7 @@ async function drawMark(c) {
   if (r.bad.length) console.warn('그리지 못한 표시', r.bad);
   const my = gen;
   svg.closest('.item')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  await FigKit.play(r, { pace: pace(), pencil: penAlong, talk, alive: () => my === gen });
+  await FigKit.play(r, { pace: pace(), pencil: penAlong, visit: penVisit, ink: inkOn, talk, alive: () => my === gen });
 }
 
 // ── 문제 사진 속 그림: 점을 찾아 번호를 붙이고(AI에게 보냄), 칠판에 그 그림을 그대로 놓는다
@@ -3728,23 +3687,25 @@ function fillPhotos(root = $('#board')) {
 }
 
 // 곡선을 그리는 동안 연필 끝이 곡선 끝을 따라간다. 앞에 있던 자리에서 시작점까지는 짧게 옮겨 간다
+// 연필이 첫 자리에 닿은 다음에야 긋기 시작한다 (먼저 나가는 잉크가 없게 그동안 anim을 세워 둔다)
 function penAlong(path, anim) {
-  const host = path.ownerSVGElement, { bd } = BoardPages.stage(host), H = Rhythm.Hand, t0 = performance.now();
-  const from = H.out ? null : H.at, g = H.hold(bd), len = path.getTotalLength();
-  H.write();
+  const host = path.ownerSVGElement, { bd } = BoardPages.stage(host), H = Rhythm.Hand, len = path.getTotalLength(); let g = null;
+  const spot = q => {
+    const p = path.getPointAtLength(len * q), m = (path.closest('mask') ? host : path).getScreenCTM();
+    if (!m) return null;
+    const bb = bd.getBoundingClientRect(), hb = host.getBoundingClientRect(), z = BoardPages.stage(host).k;
+    return [(Math.max(hb.left, Math.min(hb.right, m.a * p.x + m.c * p.y + m.e)) - bb.left) / z + bd.scrollLeft, (Math.max(hb.top, Math.min(hb.bottom, m.b * p.x + m.d * p.y + m.f)) - bb.top) / z + bd.scrollTop];
+  };
   const tick = () => {
     if (!g.isConnected) return;
-    const dur = anim.effect.getTiming().duration || 1, ended = anim.playState === 'finished' || anim.playState === 'idle';
-    const k = ended ? 1 : Math.min(1, (anim.currentTime || 0) / dur), p = path.getPointAtLength(len * k), m = (path.closest('mask') ? host : path).getScreenCTM();
-    if (!m) return;
-    const bb = bd.getBoundingClientRect(), hb = host.getBoundingClientRect(), z = BoardPages.stage(host).k;
-    let x = (Math.max(hb.left, Math.min(hb.right, m.a * p.x + m.c * p.y + m.e)) - bb.left) / z + bd.scrollLeft, y = (Math.max(hb.top, Math.min(hb.bottom, m.b * p.x + m.d * p.y + m.f)) - bb.top) / z + bd.scrollTop;
-    const near = Math.min(1, (performance.now() - t0) / 110);
-    if (from && near < 1) { x = from[0] + (x - from[0]) * near; y = from[1] + (y - from[1]) * near; }
-    H.set(x, y, .95);
+    const ended = anim.playState === 'finished' || anim.playState === 'idle', at = spot(ended ? 1 : anim.effect.getComputedTiming().progress ?? 0); if (!at) return;
+    H.set(...at, .95);
     if (ended) H.still(); else requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  const go = () => { if (anim.playState === 'idle') return; if (anim.playState === 'paused') anim.play(); g = H.hold(bd); H.write(); tick(); };
+  const at = spot(0), near = at && !H.out && Math.hypot(at[0] - H.at[0], at[1] - H.at[1]) < 5;
+  if (!at || near) return go();
+  anim.pause(); H.hop(bd, ...at, .95, gen).then(go, go);
 }
 // 하나씩 나타나는 것(그래프의 점·이름표, 표의 칸)을 연필이 따라간다: 점은 가서 찍고, 이름표와 칸은 왼쪽에서 오른쪽으로 쓴다.
 // ms: 그것이 나타나는 데 걸리는 시간. 그 안에서 움직이므로 수업이 길어지지 않는다
@@ -5403,7 +5364,7 @@ if (window.TUTOR_DEV && /^#replay=[\w-]+$/.test(location.hash)) (async () => {
   setBusy(true);
   for (const [i, c] of cmds.entries()) {
     if (my !== gen) return;
-    if (c.cmd === 'speak') { await band.breathe(); band.say(c); prefetchSpeaks(cmds, i); await band.started; tutorLine(c.text ?? ''); }
+    if (c.cmd === 'speak') { await band.breathe(c); if (my !== gen) return; band.say(c); prefetchSpeaks(cmds, i); await band.started; tutorLine(c.text ?? ''); }
     else if (c.cmd !== 'await') { if (c.cmd === 'clear') await band.breathe(); await band.draw(c, upToSpeak(cmds, i + 1)).catch(e => console.warn('draw failed', c, e)); }
   }
   await band.end();

@@ -2874,36 +2874,6 @@
       return { wrapEl, svg, W, H, axisPaths, tickEls, curveItems, pointItems };
     }
 
-    _tokenizeElementText(containerEl) {
-      if (!containerEl) return [];
-      const walk = (node) => {
-        for (const ch of Array.from(node.childNodes)) {
-          if (ch.nodeType === Node.TEXT_NODE) {
-            const raw = ch.nodeValue || "";
-            if (!raw.trim()) continue;
-            const frag = document.createDocumentFragment();
-            const lead = raw.match(/^\s+/);
-            let idx = 0;
-            if (lead) { frag.appendChild(document.createTextNode(lead[0])); idx = lead[0].length; }
-            const rest = raw.slice(idx);
-            const parts = rest.match(/\S{1,3}[ \t]*/g) || [];
-            if (!parts.length && rest) frag.appendChild(document.createTextNode(rest));
-            else for (const part of parts) {
-              const sp = document.createElement("span");
-              sp.className = "wb-tok"; sp.textContent = part;
-              frag.appendChild(sp);
-            }
-            ch.replaceWith(frag);
-          } else if (ch.nodeType === Node.ELEMENT_NODE) {
-            if (ch.classList.contains("katex") || ch.tagName === "CODE") ch.classList.add("wb-tok");
-            else if (ch.tagName !== "BR") walk(ch);
-          }
-        }
-      };
-      walk(containerEl);
-      return Array.from(containerEl.querySelectorAll(".wb-tok"));
-    }
-
     _renderStepsHtml(res) {
       const praise = res.review_praise ? `<div class="wb-review-praise wb-block">✓ ${renderRichMath(res.review_praise)}</div>` : "";
       const mistake = res.review_mistake ? `<div class="wb-review-mistake wb-block">✗ ${renderRichMath(res.review_mistake)}</div>` : "";
@@ -2924,30 +2894,22 @@
 
     _collectFlowSegments(targetRoot, graphObj, segs, beats = null) {
       const from = segs.length;
-      targetRoot.querySelectorAll(".wb-block").forEach((b) => segs.push({ kind: "wipe", el: b, weight: 0.9 }));
+      const ink = (el) => el && segs.push({ kind: "ink", el, weight: Math.max(0.4, window.Rhythm.strokeMs(el) / 760) });   // weight 1 = 0.76초
+      targetRoot.querySelectorAll(".wb-block:not(.wb-tiki-prompt)").forEach(ink);
       Array.from(targetRoot.querySelectorAll(".wb-step")).forEach((stepEl, si) => {
         const at = segs.length;
-        const lbl = stepEl.querySelector(".wb-st-label");
-        if (lbl) segs.push({ kind: "wipe", el: lbl, weight: 0.4 });
-        const mth = stepEl.querySelector(".wb-st-math");
-        if (mth) segs.push({ kind: "wipe", el: mth, weight: 1.1 });
+        ink(stepEl.querySelector(".wb-st-label"));
+        ink(stepEl.querySelector(".wb-st-math"));
         const ring = stepEl.querySelector(".wb-ringed > svg");
         if (ring) segs.push({ kind: "wipe", el: ring, weight: 0.5 });
-        const txt = stepEl.querySelector(".wb-st-text");
-        if (txt) {
-          const toks = this._tokenizeElementText(txt);
-          if (toks.length) segs.push({ kind: "tokens", el: txt, tokens: toks, weight: Math.max(0.9, Math.min(3.4, toks.length * 0.18)) });
-        }
+        ink(stepEl.querySelector(".wb-st-text"));
+        if (stepEl.classList.contains("has-highlight")) segs.push({ kind: "hl", el: stepEl, weight: 0.7 });   // 형광펜은 다 쓴 다음에
         if (beats) for (let i = at; i < segs.length; i++) segs[i].beat = beats.of(si + 1);
       });
       if (graphObj) segs.push({ kind: "graph", graphObj, weight: 3.0 });
       const fin = targetRoot.querySelector(".wb-final-ans");
-      if (fin) {
-        const toks = this._tokenizeElementText(fin);
-        segs.push({ kind: "final", el: fin, tokens: toks, weight: Math.max(1.0, toks.length * 0.18) });
-      }
-      const pr = targetRoot.querySelector(".wb-tiki-prompt");
-      if (pr) segs.push({ kind: "wipe", el: pr, weight: 0.9 });
+      if (fin) { ink(fin); segs.push({ kind: "hl", el: fin, weight: 0.7 }); }
+      ink(targetRoot.querySelector(".wb-tiki-prompt"));
       if (beats) for (let i = from; i < segs.length; i++) segs[i].beat ??= beats.last;
     }
 
@@ -2973,7 +2935,7 @@
         let from = 0;
         const plan1 = (g) => {
           const need = g.weight * UNIT; if (g.cue != null) return { need, cue: Math.max(0, g.cue - 180 / T.ms1) };
-          if (!g.el || !["tokens", "wipe", "final"].includes(g.kind)) return { need };
+          if (!g.el || !["ink", "wipe"].includes(g.kind)) return { need };
           const c = R.cueMarks(g.el, T.tl, from); from = c.next; return { need, marks: c.marks };
         };
         // 인쇄 위 표시를 끼워 넣는다: 조건 표시는 그 조건으로 쓰는 글씨보다 먼저, 맞다·틀리다는 말하는 차례에, 정답 체크는 맨 끝에
@@ -3030,15 +2992,13 @@
         } else if (seg.kind === "wipe") {
           seg.el.style.opacity = sp <= 0.001 ? "0" : "1";
           seg.el.style.clipPath = sp >= 0.999 ? "none" : `inset(0 ${((1 - sp) * 100).toFixed(1)}% 0 0)`;
-        } else if (seg.kind === "tokens") {
-          const n = seg.tokens.length;
-          const pos = sp * n, idx = Math.min(n - 1, Math.floor(pos)), frac = pos - idx;
-          for (let i = 0; i < n; i++) {
-            const tk = seg.tokens[i];
-            if (sp >= 0.999 || i < idx) { tk.style.opacity = "1"; tk.style.clipPath = "none"; }
-            else if (i > idx) { tk.style.opacity = "0"; tk.style.clipPath = "inset(0 100% 0 0)"; }
-            else { tk.style.opacity = "1"; tk.style.clipPath = `inset(0 ${((1 - frac) * 100).toFixed(1)}% 0 0)`; }
-          }
+        } else if (seg.kind === "hl") {
+          if (sp >= 0.999) seg.el.style.removeProperty("--hl"); else seg.el.style.setProperty("--hl", `${(sp * 100).toFixed(1)}%`);
+        } else if (seg.kind === "ink") {     // 획을 따라 쓴다 (strokekit.js)
+          const el = seg.el;
+          if (seg.w && (sp <= 0.001 || sp >= 0.999 || seg.w.width !== el.offsetWidth)) { seg.w.clear(); seg.w = seg.pen = null; }
+          el.style.opacity = sp <= 0.001 ? "0" : "1";
+          if (sp > 0.001 && sp < 0.999) { seg.w ??= window.StrokeKit.writer(el); seg.pen = seg.w.show(sp * seg.w.N); }
         } else if (seg.kind === "graph") {
           const g = seg.graphObj;
           g.wrapEl.style.opacity = sp <= 0.001 ? "0" : "1";
@@ -3053,15 +3013,6 @@
           });
           const ptP = sp <= 0.8 ? 0 : Math.min(1, (sp - 0.8) / 0.2);
           g.pointItems.forEach((pi, i) => { pi.el.style.opacity = Math.max(0, Math.min(1, ptP * Math.max(1, g.pointItems.length) - i)).toFixed(2); });
-        } else if (seg.kind === "final") {
-          const n = seg.tokens.length;
-          seg.el.style.opacity = sp <= 0.001 ? "0" : "1";
-          const textP = Math.min(1, sp / 0.85), pos = textP * n, idx = Math.min(n - 1, Math.floor(pos)), frac = pos - idx;
-          seg.tokens.forEach((tk, i) => {
-            if (textP >= 0.999 || i < idx) { tk.style.opacity = "1"; tk.style.clipPath = "none"; }
-            else if (i > idx) { tk.style.opacity = "0"; tk.style.clipPath = "inset(0 100% 0 0)"; }
-            else { tk.style.opacity = "1"; tk.style.clipPath = `inset(0 ${((1 - frac) * 100).toFixed(1)}% 0 0)`; }
-          });
         }
       }
     }
@@ -3119,11 +3070,11 @@
     }
 
     _penTip(g) {   // 지금 써지는 끝 (화면 좌표)
-      const bd = (g.el || g.tokens?.[0] || g.graphObj?.wrapEl)?.closest?.("#wbPaperExt") || this.mediaStageEl;
+      const bd = (g.el || g.graphObj?.wrapEl)?.closest?.("#wbPaperExt") || this.mediaStageEl;
       const along = (n, k, ctmOf = n) => { const len = n.getTotalLength?.(), m = ctmOf.getScreenCTM?.(); if (!len || !m) return null; const o = n.getPointAtLength(len * k); return { bd, x: m.a * o.x + m.c * o.y + m.e, y: m.b * o.x + m.d * o.y + m.f }; };
       const box = (n, k) => { const r = n.getBoundingClientRect(); return r.width || r.height ? { bd, x: r.left + r.width * k, y: r.top + r.height * 0.78 } : null; };
-      if (g.kind === "tokens" || g.kind === "final") { const pos = Math.min(1, g.kind === "final" ? g.sp / 0.85 : g.sp) * g.tokens.length, i = Math.min(g.tokens.length - 1, Math.floor(pos)); return g.tokens[i] ? box(g.tokens[i], pos - i) : null; }
-      if (g.kind === "wipe") return box(g.el, g.sp);
+      if (g.kind === "ink") { if (!g.pen) return null; const [x, y] = g.w.out(g.pen), up = g.pen.up ? 3 : 0; return { bd, x: x + up * 0.6, y: y - up }; }
+      if (g.kind === "wipe" || g.kind === "hl") return box(g.el, g.sp);
       if (g.kind === "svg") return along(g.el, g.sp) || box(g.el, g.sp);
       if (g.kind === "fk") return (g.st.k === "s" || g.st.k === "a") && along(g.mask || g.el, g.sp, g.el.parentNode) || box(g.el, g.sp);
       if (g.kind === "graph") { const c = g.graphObj.curveItems, k = Math.max(0, Math.min(0.999, (g.sp - 0.22) / 0.58)) * c.length, i = Math.floor(k); return g.sp > 0.22 && g.sp < 0.8 && c[i] ? along(c[i].pathEl, k - i) : null; }
@@ -3295,7 +3246,7 @@
         used.push(spot); claimedBoxes.push(spot); made.push(lbl);
         lbl.style.left = `${(spot.x / 10).toFixed(2)}%`;
         lbl.style.top = `${(spot.y / 10).toFixed(2)}%`;
-        segments.push({ kind: "wipe", el: lbl, weight: Math.max(0.5, Math.min(2.4, plain.length * 0.2)), ...when });
+        segments.push({ kind: "ink", el: lbl, weight: Math.max(0.5, window.Rhythm.inkMs(plain) / 760), ...when });
       }
       return made;
     }

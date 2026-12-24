@@ -656,7 +656,7 @@
 
   // ── 9. 그리는 모습: 한 획씩, 연필이 따라간다 ─────────────────────────────────────────────
   const naps = ms => new Promise(r => setTimeout(r, ms));
-  function costs(s) { return s.k === 's' ? Math.max(200, Math.min(950, 120 + s.len * 2.5)) : s.k === 'a' ? (s.small ? 260 : Math.max(420, Math.min(1100, (s.b?.len || 200) * .8))) : s.k === 'd' ? 170 : Math.max(200, Math.min(620, 90 + s.w * 7)); }
+  function costs(s) { return s.k === 's' ? Math.max(350, Math.min(1900, 200 + s.len * 4.5)) : s.k === 'a' ? (s.small ? 350 : Math.max(600, Math.min(1700, (s.b?.len || 200) * 1.3))) : s.k === 'd' ? 220 : Math.max(350, Math.min(2400, 100 + s.w * 28)); }
   const WAIT = 'fk-wait';
   const showNow = n => { n.classList.remove(WAIT); };
   function hideAll(items) { for (const it of items) for (const s of it.steps) s.n.classList.add(WAIT); }
@@ -664,6 +664,7 @@
     const n = s.n, A = (t, f, e = 'ease-in-out') => t.animate(f, { duration: Math.max(1, ms), easing: e, fill: 'forwards' });
     showNow(n);
     if (typeof n.animate !== 'function') return;
+    if (s.k === 't' && o.ink) return o.ink(n, Math.max(1, ms));     // 이름·길이는 연필이 획을 따라 쓴다
     let an, tmp = [];
     try {
       if (s.k === 's' && !s.dash) { n.setAttribute('pathLength', 1); n.style.strokeDasharray = '1'; an = A(n, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }]); o.pencil?.(n, an, ms); }
@@ -671,7 +672,7 @@
         const id = 'fk-m' + (++uid) + Math.random().toString(36).slice(2, 6), k = el('mask', { id, maskUnits: 'userSpaceOnUse', x: view(F)[0] - 60, y: view(F)[1] - 60, width: F.v[2] - F.v[0] + 120, height: F.v[3] - F.v[1] + 120 });
         const q = el('path', { d: s.k === 'a' ? s.b?.d || n.getAttribute('d') : n.getAttribute('d'), fill: 'none', stroke: '#fff', 'stroke-width': s.k === 'a' ? s.b?.w || 30 : 12 * F.k, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1 }); q.style.strokeDasharray = '1';
         k.append(q); svg.append(k); tmp.push(k); n.setAttribute('mask', `url(#${id})`); an = A(q, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 'linear'); o.pencil?.(q, an, ms);
-      } else if (s.k === 'd') { n.style.transformBox = 'fill-box'; n.style.transformOrigin = 'center'; an = A(n, [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1.35)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], 'ease-out'); }
+      } else if (s.k === 'd') { o.visit?.(n, ms); n.style.transformBox = 'fill-box'; n.style.transformOrigin = 'center'; an = A(n, [{ transform: 'scale(.1)', opacity: 0 }, { transform: 'scale(1.35)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], 'ease-out'); }
       else { n.style.transformBox = 'fill-box'; an = n.animate([{ clipPath: 'inset(-10% 100% -10% -4%)' }, { clipPath: 'inset(-10% -4% -10% -4%)' }], { duration: Math.max(1, ms), easing: 'linear', fill: 'forwards' }); }
       await an.finished.catch(() => {});
     } finally {
@@ -691,7 +692,7 @@
     try {
       const need = base.map(v => v * pace), sum = need.reduce((a, b) => a + b, 0) + 90 * items.length;
       const now = () => (typeof performance !== 'undefined' ? performance : Date).now(), T = o.talk, endAt = () => (T ? T.t0 + T.ms : 0), left = endAt() - now(), sync = !!T && !T.done && left > 700;   // T.t0·T.ms는 배속을 바꾸면 같이 바뀌므로 그때그때 읽는다
-      const at = sync ? cues(items, T.text) : null, sp = sync && sum > left ? Math.max(.55, left / sum) : 1;   // 말보다 그릴 게 많으면 조금 빨리 그린다
+      const at = sync ? cues(items, T.text) : null, sp = sync && sum > left ? Math.max(.75, left / sum) : 1;   // 말보다 그릴 게 많으면 조금 빨리 그린다
       const idle = async (ms, more = null) => { for (const t1 = now() + ms; alive();) { const w = Math.max(t1 - now(), more ? more() : 0); if (w <= 0 || (more && T.done)) break; await naps(Math.min(w, 90)); } };
       for (let i = 0; i < items.length; i++) {
         // 그 이름이 말에 나오는 때보다 살짝 먼저 긋기 시작한다. 뒤에 남은 것까지 말 안에 끝나야 하면 더 일찍 시작한다

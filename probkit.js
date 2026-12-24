@@ -163,11 +163,9 @@
         if (at) { from = at.j; last = T.tl.at(at.i); await R.until(T, last - 260 / T.ms1, my); if (my !== gen) return; }
         const { bd, k } = bdk(), z = pace();
         if (q.note) {
-          const r = q.note.getBoundingClientRect(), f = R.toStage({ bd, k }), y = r.top + r.height * .75, a = f(r.left, y), b = f(r.right, y); R.lookAt({ bd, k, pts: [a] }, el);
+          const r = q.note.getBoundingClientRect(), f = R.toStage({ bd, k }), y = r.top + r.height * .75, a = f(r.left, y); R.lookAt({ bd, k, pts: [a] }, el);
           await R.Hand.hop(bd, ...a, .85, my); if (my !== gen) return; q.note.classList.remove('fk-wait');
-          const ms = clamp(180 + r.width / k * 7, 260, 1500) * z, g = R.Hand.hold(bd); R.Hand.write(); R.Hand.set(...b, .85);
-          q.note.animate([{ clipPath: 'inset(-20% 100% -20% -4%)' }, { clipPath: 'inset(-20% -4% -20% -4%)' }], { duration: ms, easing: 'linear' });
-          await g.animate([{ transform: R.Hand.T(...a, .85) }, { transform: R.Hand.T(...b, .85) }], { duration: ms, easing: 'linear' }).finished.catch(() => {}); R.Hand.still();
+          await inkOn(q.note);
         } else for (const p of q.strokes) {
           const m = p.getScreenCTM(), o = p.getPointAtLength(0), f = R.toStage({ bd, k }), a = f(m.a * o.x + m.e, m.d * o.y + m.f); R.lookAt({ bd, k, pts: [a] }, el);
           await R.Hand.hop(bd, ...a, .95, my); if (my !== gen) return; p.classList.remove('fk-wait');
