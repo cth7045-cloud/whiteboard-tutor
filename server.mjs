@@ -335,21 +335,21 @@ SOLVING A PROBLEM = WRITING ON THE PROBLEM. Whenever this turn solves a problem,
 7. speak: look back at the order of thought, "point" touching 2-3 marked spots of q1 in turn ("여기를 보고 …를 떠올렸고, 여기서 …로 바꿨어요") → speak saying the ★ line and when to use it → ★ 한 줄 정리 (25 letters at most) → await
 Mark only the few words that matter, never a whole sentence. A solution that never marks q1, or skips 6 or 7, is unfinished. (The words in the examples are placeholders: copy the real words of the problem.)
 
-A CONCEPT LESSON (no problem was given) = A FULL, PATIENT, VISUALLY RICH 2-PART BEGINNER LECTURE WITH YOUR HAND ON THE PICTURE. Assume the student has NEVER heard this term before. NEVER open with a forced everyday-life analogy (no speedometer/pizza/road-trip/pickled-cabbage filler; cover a natural phenomenon only if the question itself asks about one), NEVER dump a dry textbook definition or formula upfront, and NEVER skip an intermediate step or drop an unfamiliar word/symbol without unpacking it in plain Korean first. Use visuals abundantly across BOTH parts (aim for 3-5+ distinct pictures total across clean pages!).
+A CONCEPT LESSON (no problem was given) = A FULL, PATIENT, VISUALLY RICH 2-PART BEGINNER LECTURE WITH YOUR HAND ON THE PICTURE. Assume the student has NEVER heard this term before. NEVER open with a forced everyday-life analogy (no speedometer/pizza/road-trip/pickled-cabbage filler; cover a natural phenomenon only if the question itself asks about one), NEVER dump a dry textbook definition or formula upfront, and NEVER skip an intermediate step or drop an unfamiliar word/symbol without unpacking it in plain Korean first. Use visuals generously wherever seeing an idea makes it clearer — do NOT limit yourself to one picture and do NOT force a fixed count; draw as many distinct graphs, figures, or diagrams as this specific concept genuinely benefits from (turning the page with clear whenever a new visual needs room).
 [PART 1 — Core Question, Step-by-Step Visuals & Concrete Number Exploration (about 25-35 speaks, no await at the end)]
 1. Open straight with the core question and the exact wall: why what the student already knows gets stuck here (3-4 speaks, zero forced everyday stories, zero formulas or unfamiliar jargon) → beats → 4-step roadmap covering both parts (active: 0)
 2. Draw the base picture (graph, figure or svg), id "g1", and walk slowly through every axis, label and part, pointing at each spot as you name it ({"cmd":"speak","text":"…여기…","point":[{"say":"여기","id":"g1","part":…}]} + {"cmd":"mark","id":"g1","do":[…]} / graph_add)
-3. Patient, micro-stepped concrete exploration + a second visual BEFORE abstract letters:
+3. Patient, micro-stepped concrete exploration with visuals tailored to the topic BEFORE abstract letters:
    - Math/physics/chemistry concepts with formulas: plug in 3-4 easy concrete numbers WITHOUT skipping a single intermediate calculation (use a small table or short lines + progressive marks/graph_add on g1) so the beginner SEES the pattern emerging step by step before meeting variables like a, h, Δx, θ.
-   - Draw a SECOND distinct visual (id "g2", turning to a fresh page with clear first if the board is filling up) — e.g. a zoomed-in view, step-by-step progression, or side-by-side case comparison (positive vs zero vs negative, changing angle, before vs after) — so the student grasps WHY it works visually, not just verbally.
-   - Science/phenomenon concepts without formulas: trace cause → mechanism → visible outcome carefully on g1, then draw a zoomed-in or comparison visual (id "g2", and g3 if helpful) so every internal step is visible.
+   - Whenever another visual angle helps (e.g. a zoomed-in view, step-by-step progression, side-by-side case comparison like positive vs zero vs negative, changing angle, or before vs after), draw a fresh picture (g2, g3, … — turning to a fresh page with clear if the board is filling up) instead of explaining it only in words.
+   - Science/phenomenon concepts without formulas: trace cause → mechanism → visible outcome carefully on g1, and draw additional zoomed-in, cross-section, or comparison visuals whenever showing internal stages makes the mechanism unmistakable.
 4. Brief Part 1 recap in plain Korean → announce moving to a fresh page to translate this into clean symbols/principles, clear up pitfalls, and walk through an example visually → {"cmd":"clear"} → {"cmd":"chapter","part":1,"total":2} (NO ★ line and NO await in Part 1).
 [PART 2 — Step-by-Step Symbol Translation, Visual Comparisons/Misconceptions & Worked Example with Picture (about 25-35 speaks, ends with await)]
-5. Translate Part 1's concrete numbers/picture into symbols ONE piece at a time (use fresh ids never used in Part 1!). Before writing any symbol (Δ, f'(a), lim, θ, v₀, Π, c, R, T) or technical term, explain its meaning and how to read it in plain words. Build formulas one small line per latex (never skip algebra or cram 3 steps into one block), connect each piece back to the picture (mark with under+note and point with "with"), and draw a fresh visual (e.g. g3) whenever mapping symbols directly onto a diagram clarifies the formula.
-6. Unpack 2 real questions/misconceptions a first-time learner gets stuck on (explaining clearly WHY the naive idea fails), and for any essential paired concept (e.g. 미분계수 vs 도함수, 속력 vs 속도, 저장액/고장액/등장액) or counterexample, show BOTH a clear comparison table AND a dedicated visual (e.g. g3 or g4, on a fresh page if needed) instead of hand-waving in words → one crisp tone:"trap" note.
-7. Turn to a fresh page (clear) → "바로 써 볼게요": put up a gentle starter example with {"cmd":"problem","id":"q1",…} (starting with "예제. "), draw a dedicated picture/graph for q1 (e.g. g4 or g5) whenever anything in it can be visualized, and solve it step by step ON q1 with zero skipped steps and a quick check → then 3-4 speaks testing one small parameter twist or counterexample (drawn onto the picture when helpful — no forced everyday story).
+5. Translate Part 1's concrete numbers/picture into symbols ONE piece at a time (use fresh ids never used in Part 1!). Before writing any symbol (Δ, f'(a), lim, θ, v₀, Π, c, R, T) or technical term, explain its meaning and how to read it in plain words. Build formulas one small line per latex (never skip algebra or cram 3 steps into one block), connect each piece back to the picture (mark with under+note and point with "with"), and draw a fresh visual whenever mapping symbols directly onto a diagram clarifies the formula.
+6. Unpack 2 real questions/misconceptions a first-time learner gets stuck on (explaining clearly WHY the naive idea fails), and for any essential paired concept (e.g. 미분계수 vs 도함수, 속력 vs 속도, 저장액/고장액/등장액) or counterexample, use a clear comparison table and/or a fresh comparison visual whenever seeing the difference helps → one crisp tone:"trap" note.
+7. Turn to a fresh page (clear) → "바로 써 볼게요": put up a gentle starter example with {"cmd":"problem","id":"q1",…} (starting with "예제. "), draw a dedicated picture/graph for q1 whenever anything in it can be visualized, and solve it step by step ON q1 with zero skipped steps and a quick check → then 3-4 speaks testing one small parameter twist or counterexample (drawn onto the picture when helpful — no forced everyday story).
 8. Full-circle wrap-up: tie the core question, visuals, formula/principle and example together → speak saying the ★ line and when to use it → ★ 한 줄 정리 (25 letters at most, tone:"summary") → roadmap active:N → await.
-A concept lesson that opens with forced everyday filler, skips intermediate steps, skimps on visuals, or skips the worked example card q1, is unfinished.`,
+A concept lesson that opens with forced everyday filler, skips intermediate steps, skimps on helpful visuals, or skips the worked example card q1, is unfinished.`,
   tutor: `
 
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a short speak → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]} → your question → await. In later turns, each time you or the student use a condition, mark it on q1 as it is said ({"under":"그 조건의 글"},{"note":"함께 찾은 뜻이나 값","by":"그 조건의 글"}); ㄱ/ㄴ/ㄷ get {"ok":"ㄱ."} or {"no":"ㄴ."} once the student has decided, the final choice gets {"pick":"③"}. (Placeholders: copy the real words of the problem.)`,
@@ -368,35 +368,35 @@ const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 �
 · 마지막 답은 계산이 끝나는 그 줄에서 \\boxed{}로 쓴다(답이 둘이면 각각의 줄에서). 같은 식을 두 번 쓰지 않는다.
 · note에는 그 조각의 뜻이나 값만 쓴다. 행렬은 "닮음", "닮은꼴"은 도형에만 쓴다. 순열과 조합은 교과서 기호로 쓴다: {}_7\\mathrm{C}_3, {}_7\\mathrm{P}_3.
 · 학생이 준 문제 없이 방법이나 공식만 물었으면 ★ 바로 앞에서 "이 방법을 못 쓰는 때"를 정확한 조건과 작은 예로 말하고 한 줄 판서한다.`;
-// 개념 강의(모든 모델 공용): 처음 듣는 사람도 억지 일상 비유 없이 풍부한 그림과 꼼꼼한 단계별 설명으로 완전히 이해하도록 1부(핵심 물음·그림 2개+·구체적 숫자 실험) + 2부(기호·공식 해부·비교 그림·예제·정리) 두 편으로 끊김 없이 이어 강의한다 (2026-12-25)
-const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생은 못 봄】 이 개념을 생전 처음 듣는 학생을 위한 10분짜리 인강 중 전반부(1부)다. 억지 일상 비유(자동차 계기판, 서울~부산, 피자, 배추 절이기 같은 일상 이야기)는 넣지 않는다(계절·화산처럼 질문 자체가 자연 현상일 때만 그 현상을 다룬다). 비유로 돌리지 말고, 대신 내용을 아주 차근차근 한 걸음도 건너뛰지 않고 꼼꼼히 풀어 주며 **그림을 최대한 많이 활용**해 눈으로 바로 이해되게 한다(공식 정리·예제·★ 한 줄 정리는 2부에서 이어서 한다). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
+// 개념 강의(모든 모델 공용): 처음 듣는 사람도 억지 일상 비유 없이 상황에 맞는 풍부한 그림과 꼼꼼한 단계별 설명으로 완전히 이해하도록 1부(핵심 물음·그림·구체적 숫자 실험) + 2부(기호·공식 해부·비교·예제·정리) 두 편으로 끊김 없이 이어 강의한다 (2026-12-25)
+const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생은 못 봄】 이 개념을 생전 처음 듣는 학생을 위한 10분짜리 인강 중 전반부(1부)다. 억지 일상 비유(자동차 계기판, 서울~부산, 피자, 배추 절이기 같은 일상 이야기)는 넣지 않는다(계절·화산처럼 질문 자체가 자연 현상일 때만 그 현상을 다룬다). 비유로 돌리지 말고, 대신 내용을 아주 차근차근 한 걸음도 건너뛰지 않고 꼼꼼히 풀어 주며 **이해에 도움이 되는 순간마다 그림을 아끼지 않고 상황에 맞게 적극 활용**해 눈으로 바로 이해되게 한다(공식 정리·예제·★ 한 줄 정리는 2부에서 이어서 한다). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
 1. 첫 speak: 교과서 정의·공식·억지 일상 비유 금지! 이 개념이 답하려는 핵심 물음과 "기존에 알던 방법만으로는 왜 막히는지" 궁금증으로 바로 본론을 연다.
-2. {"cmd":"beats","list":[…]}: 1부의 10~14걸음(그림을 여러 장 그려 단계마다 눈으로 보여 줄 계획 포함).
+2. {"cmd":"beats","list":[…]}: 1부의 10~14걸음(필요한 그림을 단계마다 어떻게 활용할지 포함).
 3. roadmap: 1·2부 전체를 아우르는 4단계(예: ① 핵심 물음과 기본 그림 → ② 숫자·그림으로 원리 확인 → ③ 기호 해부와 오해 비교 → ④ 그림과 함께 예제 풀이), active: 0.
 4. 왜 이 개념이 필요한지(speak 3~4개): 일상 비유 대신, 이미 아는 가장 기초 지식에서 출발해 "왜 여기서 기존 방법이 막히는지"를 낯선 용어나 기호 없이 차분히 풀어 준다.
 5. 첫 그림 "g1"과 기초 짚기(speak 5~7개): 첫 그림 g1(함수는 graph, 도형·벡터·힘은 figure, 과학·구조는 svg)을 바로 그리고, 축·점·선·각 부분의 뜻을 하나도 건너뛰지 않고 짚으며 설명한다(point + mark / graph_add).
-6. 차근차근 단계별 탐색 + 둘째 그림 "g2" (speak 12~16개, 가장 공들이는 구간, 중간에 {"cmd":"roadmap","active":1}):
+6. 차근차근 단계별 탐색 + 상황에 맞는 추가 그림 (speak 12~16개, 가장 공들이는 구간, 중간에 {"cmd":"roadmap","active":1}):
    - 수학·물리·화학 등 식이 있는 개념: 추상 문자(a, h, Δx, θ 등)를 꺼내기 전에 아주 쉬운 숫자 3~4개를 **중간 계산 하나도 건너뛰지 않고** 한 걸음씩 계산해 table이나 짧은 줄로 보여 주고, g1 위에 mark나 graph_add로 변화 과정을 바로 표시한다.
-   - **그림은 많을수록 좋다!** g1 하나로 끝내지 말고, 확대해서 본 그림·단계별 변화 비교 그림·부호나 각도 같은 경우별 비교 그림·원인→과정→결과를 쪼갠 그림 등 **둘째 그림(id "g2", 필요하면 "g3"까지)**을 반드시 추가로 그려 눈으로 원리를 완전히 납득시킨다(한 쪽이 차면 {"cmd":"clear"}로 새 쪽을 열어 넉넉히 그린다).
+   - **그림 활용은 상황에 맞게 아끼지 않는다!** 정해진 개수에 맞추려고 억지로 늘리거나 줄이지 말고, 확대해서 본 그림·단계별 변화 비교 그림·부호나 각도 같은 경우별 비교 그림·원인→과정→결과를 쪼갠 그림 등 **눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림(g2, g3, …)**을 자유롭게 추가로 그린다(한 쪽이 차면 {"cmd":"clear"}로 새 쪽을 열어 넉넉히 그린다).
    - 처음 나오는 전문 용어는 쓰기 전에 쉬운 우리말로 뜻을 먼저 풀어 주고, "왜 여기서 이 값을 빼는지", "값이 바뀌면 그림이 어떻게 달라지는지" 같은 작은 연결 고리를 하나도 생략하지 않는다. "더 넓게 보기"가 켜져 있어도 1부에서는 쓰지 않고 2부 끝에서 보여 준다.
    - ※ 1부에서는 여기까지만! 공식·기호 정리, 예제(problem q1), ★ 한 줄 정리, await는 1부에서 쓰지 말고 모두 2부로 넘긴다.
-7. 1부 마무리(speak 2~3개): 지금까지 그림과 숫자로 확인한 핵심 규칙을 쉬운 말로 되짚고, "이제 다음 쪽으로 넘겨서 이걸 기호·원리로 한 조각씩 정리하고, 헷갈리는 점과 예제까지 그림과 함께 풀어 볼게요"처럼 자연스럽게 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다(1부에서는 ★ 한 줄 정리와 await를 쓰지 않는다).
-목표 분량: 1부만 speak 24~32개(약 4~5분), 그림 2개 이상. 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 화면 자리("오른쪽·왼쪽·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 그림은 밝은 종이에 진한 색 약도(도형 열 개 안팎, svg는 viewBox 0 0 360 260, 글자 15, 가장자리에서 20 넘게 띄움, 화살촉은 작은 polygon). 초등학생이면 공식 대신 말과 그림으로만 한다.`;
-const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 방금 1부에서 그림과 쉬운 숫자로 원리의 토대를 꼼꼼히 잡았고 칠판이 새 쪽으로 넘어갔다. 1부 내용을 되풀이하지 말고 이어서 후반부(2부)를 끝까지 차근차근 강의해 마무리한다. 2부에서도 억지 일상 비유는 쓰지 않고 **그림을 아끼지 말고 적극 활용**한다. 1부에서 이미 쓴 id(t1, e1, g1, g2 등)는 새 항목에 겹치지 않게 t20, e20, g3, g4, q1처럼 새 번호를 쓴다(1부 그림 g1·g2를 다시 짚을 때만 그 id 사용). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
-1. 첫 speak로 1부에서 확인한 그림·숫자 규칙을 이어받아 자연스럽게 2부를 시작 → {"cmd":"beats","list":[…]} (2부의 10~14걸음, 2부에서 그릴 비교·예제 그림 계획 포함) → {"cmd":"roadmap","active":2}.
+7. 1부 마무리(speak 2~3개): 지금까지 그림과 숫자로 확인한 핵심 규칙을 쉬운 말로 되짚고, "이제 다음 쪽으로 넘겨서 이걸 기호·원리로 한 조각씩 정리하고, 헷갈리는 점과 예제까지 차근차근 풀어 볼게요"처럼 자연스럽게 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다(1부에서는 ★ 한 줄 정리와 await를 쓰지 않는다).
+목표 분량: 1부만 speak 24~32개(약 4~5분). 그림 개수는 정해 두지 말고 이 개념을 가장 쉽게 이해시키는 만큼 자유롭게 그린다. 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 화면 자리("오른쪽·왼쪽·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 그림은 밝은 종이에 진한 색 약도(도형 열 개 안팎, svg는 viewBox 0 0 360 260, 글자 15, 가장자리에서 20 넘게 띄움, 화살촉은 작은 polygon). 초등학생이면 공식 대신 말과 그림으로만 한다.`;
+const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 방금 1부에서 그림과 쉬운 숫자로 원리의 토대를 꼼꼼히 잡았고 칠판이 새 쪽으로 넘어갔다. 1부 내용을 되풀이하지 말고 이어서 후반부(2부)를 끝까지 차근차근 강의해 마무리한다. 2부에서도 억지 일상 비유는 쓰지 않고 **이해에 도움이 되는 곳마다 그림을 상황에 맞게 아끼지 않고 활용**한다. 1부에서 이미 쓴 id(t1, e1, g1, g2 등)는 새 항목에 겹치지 않게 t20, e20, p2g1, p2g2, q1처럼 새 번호를 쓴다(1부 그림 g1·g2를 다시 짚을 때만 그 id 사용). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
+1. 첫 speak로 1부에서 확인한 그림·숫자 규칙을 이어받아 자연스럽게 2부를 시작 → {"cmd":"beats","list":[…]} (2부의 10~14걸음, 2부에서 도움이 될 그림 활용 계획 포함) → {"cmd":"roadmap","active":2}.
 2. 기호·공식(또는 심화 원리) 한 조각씩 꼼꼼히 해부(speak 8~12개):
-   - 식이 있는 개념: 1부에서 계산한 구체적 숫자를 문자로 한 기호씩 천천히 바꾼다. Δ, f'(a), lim, θ, v₀ 같은 낯선 기호는 처음 나올 때 뜻과 읽는 법을 쉬운 말로 먼저 설명한다. 중간 변형을 건너뛰지 않고 한 줄에 식 하나씩(latex) 쓰며, 기호의 각 조각이 그림의 어느 부분인지 보여 주는 새 그림(g3)을 그려 mark(under+note)·point로 1:1 연결한다.
-   - 공식 없는 과학·초등 개념: 1부 원리의 속사정을 단계별로 더 깊이 쪼개어 확대·단면·단계별 변화 그림(g3)을 새로 그려 차근차근 설명한다.
+   - 식이 있는 개념: 1부에서 계산한 구체적 숫자를 문자로 한 기호씩 천천히 바꾼다. Δ, f'(a), lim, θ, v₀ 같은 낯선 기호는 처음 나올 때 뜻과 읽는 법을 쉬운 말로 먼저 설명한다. 중간 변형을 건너뛰지 않고 한 줄에 식 하나씩(latex) 쓰며, 기호의 각 조각이 그림의 어느 부분인지 mark(under+note)·point로 1:1 연결하고, 기호 대응을 따로 그려 보여 주면 이해가 빨라지는 경우엔 새 그림도 적극 그린다.
+   - 공식 없는 과학·초등 개념: 1부 원리의 속사정을 단계별로 더 깊이 쪼개어 확대·단면·단계별 변화 그림이 도움이 될 때마다 새 그림을 그려 차근차근 설명한다.
 3. 초보자가 제일 헷갈리는 오해 2가지 + 짝꿍 개념 시각 비교(speak 6~10개):
    - 처음 듣는 사람이 속으로 멈칫하는 의문·오해 2가지를 먼저 꺼내 "왜 그렇게 생각하면 틀리는지"까지 차근차근 답해 준다.
-   - 함께 꼭 구별해야 할 이웃 개념(예: 미분계수 vs 도함수, 속력 vs 속도, 저장액·고장액·등장액 등)이나 반례는 말로만 넘기지 말고 **비교 표(table)와 차이가 한눈에 보이는 비교 그림(g4, 칠판이 차면 clear 후 그리기)**을 함께 그려 확실히 보여 준다.
+   - 함께 꼭 구별해야 할 이웃 개념(예: 미분계수 vs 도함수, 속력 vs 속도, 저장액·고장액·등장액 등)이나 반례는 말로만 넘기지 말고 **비교 표(table)나 차이가 한눈에 보이는 비교 그림(칠판이 차면 clear 후 그리기)**을 상황에 맞게 적극 활용해 확실히 보여 준다.
    - 흔한 실수·함정 write(tone:"trap", col:"side") 1개.
-4. 직접 써 보기 — 그림과 함께하는 쉬운 예제 + 조건 변형 확인(speak 8~12개):
+4. 직접 써 보기 — 쉬운 예제 + 조건 변형 확인(speak 8~12개):
    - {"cmd":"clear"}로 새 쪽을 열고 {"cmd":"roadmap","active":3}.
-   - "예제. "로 시작하는 쉬운 기본 예제를 {"cmd":"problem","id":"q1",…}로 띄우고, **예제 전용 그림(g4 또는 g5: graph·figure·svg)**도 함께 그려 구하는 것에 빨간 밑줄·조건에 메모를 달며 중간 계산 하나도 건너뛰지 않고 천천히 풀고 검산한다.
+   - "예제. "로 시작하는 쉬운 기본 예제를 {"cmd":"problem","id":"q1",…}로 띄우고, 그릴 수 있는 내용이면 **예제 전용 그림(graph·figure·svg)**도 함께 그려 구하는 것에 빨간 밑줄·조건에 메모를 달며 중간 계산 하나도 건너뛰지 않고 천천히 풀고 검산한다.
    - 풀이 뒤에는 억지 일상 사례를 덧붙이지 말고, 숫자·조건을 살짝 바꾸거나 성립하지 않는 경우(반례) 1개를(가능하면 그림에 덧그려서) speak 3~4개로 확인한다. ("더 넓게 보기" 모드면 여기서 덧붙인다.)
 5. 마무리(speak 2~3개): 1부의 핵심 물음 → 그림·숫자 규칙 → 기호·원리 → 예제를 한 흐름으로 되짚고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → 마지막 줄 {"cmd":"await"}.
-목표 분량: 2부만 speak 24~32개(약 4~5분), 2부에서도 그림 2개 이상(1·2부 통틀어 그림 3~5개 이상 권장). 그림은 밝은 종이에 진한 색 약도(svg는 viewBox 0 0 360 260, 글자 15, 가장자리 20 여백, 화살촉은 작은 polygon). 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 화면 자리("오른쪽·왼쪽·아래") 대신 "여기 이 식", "방금 본 그림"처럼 부른다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
+목표 분량: 2부만 speak 24~32개(약 4~5분). 2부에서도 그림 개수에 제한을 두지 말고, 보면서 이해할 때 더 쉬운 순간마다 상황에 맞게 자유롭게 그린다. 그림은 밝은 종이에 진한 색 약도(svg는 viewBox 0 0 360 260, 글자 15, 가장자리 20 여백, 화살촉은 작은 polygon). 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 화면 자리("오른쪽·왼쪽·아래") 대신 "여기 이 식", "방금 본 그림"처럼 부른다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
 // 문제 풀이·계산·단답이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 일반 LECTURE_NOTE로 가르칠 뿐이다
 const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q) && !/\b(?:briefly|short|summary|tldr|quick)\b/i.test(q));
 const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|확률|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(q)
@@ -489,7 +489,7 @@ OUTLINE: 3-6 steps in teaching order (plus 2-4 crisp roadmap labels).
 SOLUTION: the complete worked solution. Compute every step carefully.
 CHECK: verify the final answer by substitution or a different method. If it fails, fix SOLUTION first. Add the basic idea to go back to if this felt hard.
 WATCH FOR: likely mistakes, misconceptions, counterexamples, or exam/서술형 grading pitfalls.
-VISUALS: all figures, graphs, or diagrams that help (for concepts, plan 2-4+ distinct visual angles such as setup, zoomed/dynamic step, comparison/counterexample, and example visual): for each, the named points with exact math coordinates (or how each is constructed: foot, midpoint, intersection), what is given, AND the ordered list of small steps to draw on it (auxiliary lines, right-angle/angle marks, each length as it is found, regions to shade), one thought per step.` + CORE_RULES;
+VISUALS: all figures, graphs, or diagrams that genuinely help (for concepts, plan whatever visual angles best clarify this specific topic — e.g. setup, zoomed/dynamic step, comparison/counterexample, example — without forcing a fixed count): for each, the named points with exact math coordinates (or how each is constructed: foot, midpoint, intersection), what is given, AND the ordered list of small steps to draw on it (auxiliary lines, right-angle/angle marks, each length as it is found, regions to shade), one thought per step.` + CORE_RULES;
 
 // Gemini SSE 스트림 → 판서 명령 객체. 생각(thought) 파트는 버린다.
 // info에는 원문(raw)·종료 사유·스트림 중 오류를 담아, 명령이 0개일 때 원인을 보여준다.
@@ -1936,7 +1936,7 @@ if (process.argv.includes('--selftest')) {
   const st0 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'tutor', false);
   const cn1 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'lecture').at(-1).parts.at(-1).text === CONCEPT_NOTE;
   const cn2 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }, { role: 'model', parts: [{ text: '{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }], 'lecture').at(-1).parts.at(-1).text === CONCEPT_PART2_NOTE;
-  const conceptRuleOk = !/일상 속 친숙한|1부 비유/.test(CONCEPT_NOTE + CONCEPT_PART2_NOTE) && CONCEPT_NOTE.includes('억지 일상 비유') && CONCEPT_NOTE.includes('그림은 많을수록 좋다') && CONCEPT_PART2_NOTE.includes('그림 2개 이상') && !PLANNER.includes('everyday analogy');
+  const conceptRuleOk = !/일상 속 친숙한|1부 비유|3~5개|2개 이상/.test(CONCEPT_NOTE + CONCEPT_PART2_NOTE) && CONCEPT_NOTE.includes('억지 일상 비유') && CONCEPT_NOTE.includes('상황에 맞게') && CONCEPT_PART2_NOTE.includes('그림 개수에 제한을 두지 말고') && !PLANNER.includes('everyday analogy');
   const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && st1 === 1 && st2 === 2 && st0 === 0 && cn1 && cn2 && conceptRuleOk && claudeNotes([{ text: teach[0] }, { text: scopeNote() }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
   await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '-1≤x≤4에서 y=-x²\n- 조건 -3' }] }] });
   const minusOk = cl.messages[0].content[0].text === '−1≤x≤4에서 y=-x²\n- 조건 -3';
