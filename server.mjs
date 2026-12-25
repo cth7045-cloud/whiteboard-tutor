@@ -2118,7 +2118,19 @@ if (process.argv.includes('--selftest')) {
     && aim({ cmd: 'speak', text: '이거요', point: [{ say: '이거', id: 'd1', part: 'AB' }] }, wall0).point[0].part === 'AB' && ran.map(c => c.cmd + (c.do?.[0]?.under ?? c.do?.[0]?.pick ?? c.active ?? '')).join() === 'problem,mark$y=x^2-4x+3$의 최솟값,roadmap0,speak,latex,mark①,write,roadmap2,await';
   const { default: Fg } = await import('./figkit.js'), fg = Fg.newFrame({}); Fg.define(fg, { B: [0, 0], A: { polar: [0, 4, 60] }, D: { polar: [4, 60] }, E: { polar: ['B', 4, 60] } });
   const fr2 = frame('lecture'); fr2.push({ cmd: 'problem', id: 'q9', html: '$x^3-3x+2$의 극한값을 구하시오.' });
-  const spotOk2 = ['A', 'D', 'E'].every(k => Math.abs(fg.pts[k]?.[0] - 2) < 1e-9 && Math.abs(fg.pts[k][1]) > 3) && fr2.push({ cmd: 'mark', id: 'q9', do: [{ pick: '3' }] }).every(c => !c.do?.some(d => d.pick)) && aim({ cmd: 'speak', text: '분모', point: [{ say: '분모', id: 'e1', part: 'x-2' }, { say: '이것', id: 'e1', part: 'x-2' }] }, wall0).point.length === 1;
+  const wallF = board(); wallF.add({ cmd: 'latex', id: 'e2', tex: '\\frac{4 - 1}{2 - 1} = \\frac{3}{1} = 3' }); wallF.add({ cmd: 'latex', id: 'e3', tex: '\\frac{2.25 - 1}{1.5 - 1} = \\frac{1.25}{0.5} = 2.5' });
+  const atF = (t, nxt = null) => spots(t, wallF, nxt).map(p => `${p.id}:${p.part ?? ''}`).join();
+  const fracSpotOk = atF('분모 $1.1 - 1$은 $0.1$이고, 분자 $1.21 - 1$은 $0.21$이니까 아주 깔끔하게 떨어지죠.') === ''
+    && atF('분모 1.1 - 1은 0.1이고, 분자 1.21 - 1은 0.21이니까 아주 깔끔하게 떨어지죠.') === ''
+    && atF('$1.1 - 1$이 분모이고, $1.21 - 1$이 분자예요.') === ''
+    && atF('분모가 $0$이 되어 버려서 계산이 안 돼요.') === ''
+    && atF('이번엔 $x=1.1$일 때 분자와 분모를 구해 볼게요.') === ''
+    && atF('이제 분모와 분자를 계산해요.', { cmd: 'latex', id: 'e4', tex: '\\frac{1.21 - 1}{1.1 - 1}' }) === ''
+    && atF('여기서 분자 $1.25$를 분모 $0.5$로 나누면 $2.5$가 돼요.') === 'e3:1.25,e3:0.5,e3:2.5'
+    && atF('방금 구한 기울기 $2.5$를 보면') === 'e3:2.5' && atF('앞에 쓴 $25$를 볼게요.') === ''
+    && atF('이번엔 $x$가 $3$일 때') === ''
+    && !aim({ cmd: 'speak', text: '분모 $1.1 - 1$', point: [{ say: '분모', id: 'e3', part: '1.1 - 1' }] }, wallF).point;
+  const spotOk2 = fracSpotOk && ['A', 'D', 'E'].every(k => Math.abs(fg.pts[k]?.[0] - 2) < 1e-9 && Math.abs(fg.pts[k][1]) > 3) && fr2.push({ cmd: 'mark', id: 'q9', do: [{ pick: '3' }] }).every(c => !c.do?.some(d => d.pick)) && aim({ cmd: 'speak', text: '분모', point: [{ say: '분모', id: 'e1', part: 'x-2' }, { say: '이것', id: 'e1', part: 'x-2' }] }, wall0).point.length === 1;
   if (!calcOk || !spotOk || !spotOk2) console.log('program-side fail', spotOk2, JSON.stringify({ calcOk, spotOk, bad: eqBad.filter(t => !wrongEqual(t)), good: eqGood.filter(t => wrongEqual(t)), at: [at('여기서 $(x-2)^2$은 0 이상이에요.'), at('변 AB와 각 ABC를 봐요.'), at('5와 $x$를 봐요.')], ran: ran.map(c => c.cmd + (c.do?.[0]?.under ?? c.do?.[0]?.pick ?? c.active ?? '')).join() }));
   const ok = calcOk && spotOk && spotOk2 && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
@@ -2217,7 +2229,8 @@ http.createServer(async (req, res) => {
         }
       };
       const inspect = checker(lastAsk.some(p => p.inlineData) ? '' : lastAsk.map(p => p.text ?? '').filter(t => !t.startsWith('【') && t !== CONTINUE_TEXT).join(' '), commaLang(lang)); let redo = null, redone = 0, aimed = 0;
-      const give = c => { for (const x of bones.push(c)) { if (x.cmd === 'speak') { const had = !!x.point; aim(x, wall); if (!had && x.point) aimed++; } else wall.add(x); send(x); } };
+      const give = (c, next = null) => { for (const x of bones.push(c)) { if (x.cmd === 'speak') { const had = !!x.point; aim(x, wall, next); if (!had && x.point) aimed++; } else wall.add(x); send(x); } };
+      const feed = batch => batch.forEach((x, i) => give(x, x.cmd === 'speak' ? batch.slice(i + 1).find(y => y.cmd === 'latex' || y.cmd === 'write' || PICTURES.has(y.cmd)) ?? null : null));
       const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); sentCmds.push(c); if (c.cmd === 'await') awaited = true; if (c.cmd === 'chapter') chapterNext = true; if (c.cmd === 'write' && (c.tone === 'summary' || /^\s*★/.test(c.html ?? c.text ?? ''))) hasSummary = true; if (!n++) first = sec(); };
       const sentCmds = [], beats = [];
       // 사진 속 점 번호를 말에서 걷어 내고, 빈 그림이면 버린다
@@ -2239,7 +2252,7 @@ http.createServer(async (req, res) => {
             if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
             if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
             if (c.cmd === 'chapter') {
-              if (cStage === 1 && !hasSummary && !chapterNext) { rd.end().forEach(give); send({ cmd: 'chapter', part: 1, total: 2 }); }
+              if (cStage === 1 && !hasSummary && !chapterNext) { feed(rd.end()); send({ cmd: 'chapter', part: 1, total: 2 }); }
               continue;                                          // 2부나 일반 수업에서는 chapter 명령을 무시해 2부에서 반드시 끝나게 한다
             }
             if (c.cmd === 'await' && cStage === 1 && chapterNext && !hasSummary) continue;   // 1부가 chapter 뒤에 실수로 await를 붙였으면 걷어 낸다
@@ -2252,12 +2265,12 @@ http.createServer(async (req, res) => {
                 contents: kept ? [...sent, { role: 'model', parts: [{ text: plan + kept }] }, { role: 'user', parts: [{ text: bad.note + tongueNote(lang) }] }] : noteAtEnd(ask.contents, bad.note + tongueNote(lang)) }).catch(() => null);
               clearTimeout(timer); redone++;
               console.log(`프로그램 검사: ${bad.kind} 틀림 → ${redo?.ok ? '그 줄부터 다시 받음' : '다시 못 받아 그대로 감'}`);   // 내용은 적지 않는다
-              if (redo?.ok) { rd.undo(); held.forEach(give); break; }
+              if (redo?.ok) { rd.undo(); feed(held); break; }
               redo = null;
             }
-            rd.push(c).forEach(give);
+            feed(rd.push(c));
           }
-          if (!redo) rd.end().forEach(give);
+          if (!redo) feed(rd.end());
         } finally {
           // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
           console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}${cStage ? `·개념${cStage}부` : ''}, ${STYLE_NAME[solveStyle(style)]}${scope === 'wide' ? ', 넓게' : ''}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited || chapterNext ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);

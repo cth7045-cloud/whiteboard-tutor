@@ -404,8 +404,17 @@
       const j = nth ? C[Math.min(nth, C.length) - 1] : likely(L, C, f); return L.slice(j, j + f.length);
     }
     if (exact) return null;
-    // 띄어쓰기·괄호가 조금 다르게 적혔을 때: 가장 길게 겹치는 곳
-    let best = null; for (const f of forms) for (let i = 0; i < f.length; i++) for (let n = f.length - i; n >= Math.max(2, Math.ceil(f.length * .6)) && n > (best?.n ?? 0); n--) { const j = V.indexOf(f.slice(i, i + n)); if (j >= 0) { best = { j, n }; break; } }
+    // 띄어쓰기·괄호가 조금 다르게 적혔을 때: 가장 길게 겹치는 곳 (숫자를 반쪽만 떼어 다른 숫자와 맞추지 않는다)
+    let best = null;
+    for (const f of forms) for (let i = 0; i < f.length; i++) {
+      if (i > 0 && /[\d.]/.test(f[i - 1]) && /[\d.]/.test(f[i])) continue;
+      for (let n = f.length - i; n >= Math.max(2, Math.ceil(f.length * .6)) && n > (best?.n ?? 0); n--) {
+        if (i + n < f.length && /[\d.]/.test(f[i + n - 1]) && /[\d.]/.test(f[i + n])) continue;
+        const sub = f.slice(i, i + n);
+        for (let j = V.indexOf(sub); j >= 0; j = V.indexOf(sub, j + 1)) if (intact(L, j, n)) { best = { j, n }; break; }
+        if (best?.n === n) break;
+      }
+    }
     return best ? L.slice(best.j, best.j + best.n) : null;
   }
   // 글자들이 놓인 자리를 줄마다 하나씩, 위에서 아래로. 분수·첨자는 위아래로 나뉘어도 한 덩어리(식의 한 줄인 .base끼리 먼저 묶는다)

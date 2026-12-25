@@ -20,6 +20,12 @@ function within(A, src) {
 }
 // 식에서 부를 만한 조각: 등호의 양쪽, 괄호 묶음, 분자와 분모
 const FRAC = /\\[dt]?frac\s*\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\s*\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/;
+const FRAC_G = new RegExp(FRAC.source, 'g');
+const fracs = s => [...String(s ?? '').matchAll(FRAC_G)].map(m => [m[1].trim(), m[2].trim()]);
+const texOf = c => c?.cmd === 'latex' ? [boxless(c.tex ?? c.latex)] : c?.cmd === 'write' || c?.cmd === 'problem' ? [...plain(c.html ?? c.text ?? '').matchAll(MATH)].map(m => m[1]) : [];
+const FRAC_NAMED = /^\s*(?:(?:인\s*[가-힣\s]{1,10})?(?:가|이|는|은)|(?:인|의|에\s*있는))?\s*(?:\$\s*([^$]+?)\s*\$|(-?\d+(?:\.\d+)?(?:\s*[+\-−×÷*/]\s*-?\d+(?:\.\d+)?)*)|([a-zA-Z](?:\s*[+\-−]\s*[a-zA-Z0-9]+)+)|([a-zA-Z])(?=[가-힣\s,.)]|$))/;
+const FRAC_BEFORE = /(?:\$\s*([^$]+?)\s*\$|(?<![\d.\w])(-?\d+(?:\.\d+)?(?:\s*[+\-−×÷*/]\s*-?\d+(?:\.\d+)?)*))\s*(?:이|가|은|는|이라는|라는)\s*$/;
+const NEW_STEP = /(?:이번엔|이번에는|다음엔|다음에는|다음으로|새로|만약|예를\s*들어)/, BACK_REF = /(?:이\s*분수|여기|위\s*식|앞의|방금|아까)/;
 const sides = s => s.split(/(?<!\\[lg]|[<>])=|\\(?:approx|Rightarrow|to|implies)(?![a-zA-Z])|\\\\|&/).map(x => x.trim()).filter(Boolean);
 const pieces = s => [...sides(s), ...(s.match(/\([^()]{3,}\)/g) ?? []).map(x => x.slice(1, -1)), ...(FRAC.exec(s)?.slice(1) ?? [])].filter(x => /[a-zA-Z]/.test(x) && Rh.toks(x).length > 2);
 const cjk = lang => !!LK.LANGS[lang]?.cjk, latin = lang => !!lang && lang !== 'ko' && !cjk(lang);
@@ -51,10 +57,11 @@ export function board(lang = 'ko') {
   };
 }
 
-// 문장 하나에서 짚을 곳: [{ say, id, part }] (말하는 차례대로 많아야 셋)
-export function spots(text, B) {
+// 문장 하나에서 짚을 곳: [{ say, id, part }] (말하는 차례대로 많아야 셋). next = 이 말에 이어 바로 쓸 판서
+export function spots(text, B, next = null) {
   const t = String(text ?? ''); if (/^\s*★/.test(t)) return [];             // 정리 줄은 읽으면서 쓰는 때라 손이 바쁘다
   const all = [...B.items.values()].reverse(), page = all[0]?.page, now = all.filter(i => i.page === page || i.cmd === 'problem'), out = [];
+  const nextTex = texOf(next), nextHasFrac = nextTex.some(s => FRAC.test(s));
   const pics = now.filter(i => PIC.test(i.cmd)), fig = pics.find(i => i.cmd === 'figure'), graph = pics.find(i => i.cmd === 'graph'), used = [];
   const put = (i, say, it, part) => { if (it && !used.some(([a, b]) => i < b && i + say.length > a)) { used.push([i, i + say.length]); out.push({ i, say, id: it.id, ...(part != null && { part }) }); return true; } };
   // 1. $식$
@@ -67,18 +74,40 @@ export function spots(text, B) {
     const it = now.find(i => i.tex.some(s => within(A, s))); if (it) put(m.index, m[0], it, tex);
   }
   const bare = t.replace(MATH, s => ' '.repeat(s.length)), lines = now.filter(i => i.cmd === 'latex');
-  // 방금 나온 값: "답은 16", "$7$" (마지막 두 줄의 끝에 적힌 값일 때만)
-  for (const m of t.matchAll(/\$\s*(-?\d+(?:\.\d+)?|\\frac\{\d+\}\{\d+\})\s*\$|(?<![\d.\w^_{$\-−=])(\d+(?:\.\d+)?)(?=[가-힣,.\s?!]|$)/g)) {
+  // 방금 나온 값: "답은 16", "$7$" (마지막 두 줄의 끝에 적힌 값일 때만. 소수점과 새 계산 속 숫자는 건드리지 않는다)
+  for (const m of t.matchAll(/\$\s*(-?\d+(?:\.\d+)?|\\frac\{\d+\}\{\d+\})\s*\$|(?<![\d.\w^_{$\-−=+*/×÷])(\d+(?:\.\d+)?)(?=[가-힣,.\s?!]|$)/g)) {
     const v = m[1] ?? m[2]; if (/^-?[01]$/.test(v) || (m[2] && /\$[^$]*$/.test(t.slice(0, m.index).replace(MATH, '')))) continue;
-    const it = lines.slice(0, 2).find(i => { const e = sides(i.tex[0]).at(-1); return sides(i.tex[0]).length > 1 && e?.replace(/[\s.]|\\[,;]/g, '') === v; });
+    if (m[2] && (/[+\-−×÷*/=]\s*$/.test(t.slice(0, m.index)) || /^\s*[+\-−×÷*/=]/.test(t.slice(m.index + m[0].length)))) continue;
+    if (next?.cmd === 'latex' && nextTex.some(s => within(Rh.toks(v), s))) continue;
+    const vBefore = /(?:\$\s*([a-zA-Z])\s*\$|(?<![a-zA-Z])([a-zA-Z]))\s*(?:가|는|은|에|이)\s*$/.exec(t.slice(0, m.index)), vVar = vBefore?.[1] ?? vBefore?.[2];
+    const it = lines.slice(0, 2).find(i => { const ss = sides(i.tex[0]), e = ss.at(-1); return ss.length > 1 && (!vVar || ss[0]?.replace(/\s/g, '') === vVar) && e?.replace(/\s|\\[,;]|\.$/g, '') === v; });
     if (it && !/^\s*(?:번|개|가지|단계|차|배|분의|제곱|곱하기|더하기|빼기|나누기|부터|보다)/.test(t.slice(m.index + m[0].length))) put(m.index, m[0].trim(), it, v);
   }
   // 말로 읽은 식: "x 빼기 2"
   const H = Rh.toks(bare); if (H.some(k => /^[+\-*]$/.test(k.k))) for (const it of now) for (const pc of it.tex.flatMap(pieces)) {
     const A = Rh.toks(pc), a = H.findIndex((_, i) => A.every((x, k) => x.k === H[i + k]?.k) && !BIN.test(H[i - 1]?.k ?? '') && !BIN.test(H[i + A.length]?.k ?? '')); if (a >= 0) put(H[a].i, bare.slice(H[a].i, H[a + A.length - 1].j), it, pc);
   }
-  // "분자", "분모": 가장 최근에 쓴 분수에서
-  for (const m of bare.matchAll(/(?<![가-힣])분([자모])(?!량)/g)) { const it = now.find(i => i.tex.some(s => FRAC.test(s))), f = it && FRAC.exec(it.tex.findLast(s => FRAC.test(s))); if (f) put(m.index, m[0], it, f[m[1] === '자' ? 1 : 2].trim()); }
+  // "분자", "분모": 뒤에 구체적 식·숫자가 붙으면 그 식이 실제로 들어 있는 분수만 짚고, 없으면 지금 새 분수를 쓰거나 새 계산을 여는 말이 아닐 때만 최근 분수를 짚는다
+  for (const m of bare.matchAll(/(?<![가-힣])분([자모])(?!량)/g)) {
+    const role = m[1] === '자' ? 0 : 1, nm = FRAC_NAMED.exec(t.slice(m.index + 2, m.index + 45)), bm = !nm && FRAC_BEFORE.exec(t.slice(Math.max(0, m.index - 32), m.index));
+    const named = (nm?.[1] ?? nm?.[2] ?? nm?.[3] ?? nm?.[4] ?? bm?.[1] ?? bm?.[2] ?? '').trim();
+    if (named) {
+      const A = Rh.toks(named); if (!A.length) continue;
+      let hit = null;
+      for (const it of now) {
+        for (const fr of it.tex.flatMap(fracs).reverse()) {
+          const part = fr[role], w = within(A, part);
+          if (w || (A.length === 1 && /^[a-zA-Z]$/.test(A[0].k) && Rh.toks(part).some(x => x.k === A[0].k))) { hit = { it, part: w?.all === false ? named : part }; break; }
+        }
+        if (hit) break;
+      }
+      if (hit) put(m.index, m[0], hit.it, hit.part);
+      continue;
+    }
+    if (nextHasFrac || /(?:새|새로운|다음|바뀐|다른|이번)\s*$/.test(t.slice(0, m.index)) || (NEW_STEP.test(t) && !BACK_REF.test(t))) continue;
+    const it = now.find(i => i.tex.some(s => FRAC.test(s))), f = it && fracs(it.tex.findLast(s => FRAC.test(s))).at(-1);
+    if (f) put(m.index, m[0], it, f[role]);
+  }
   // 2. 그냥 말 속의 점 이름과 그림 이름표
   if (fig) for (const m of bare.matchAll(/(?:(점|각|변|선분|높이|빗변|밑변|삼각형|사각형)\s*)?(?<![A-Za-z])([A-Z]'?(?: ?[A-Z]'?){0,3})(?![A-Za-z'])/g)) {
     const n = m[2].replace(/ /g, ''); if ((n.length < 2 && !m[1]) || ![...n.replace(/'/g, '')].every(ch => fig.names.has(ch))) continue;
@@ -101,23 +130,33 @@ export function spots(text, B) {
       if ((/[가-힣]/.test(f) ? f.length >= 8 : latin(B.lang) && f.length >= 14 && b - a > 2) && !/구하시오|구해|입니다|합니다|때문/.test(f) && src.includes(s)) { put(W[a].index, s, q, s); a = b - 1; break; }
     }
   }
-  // 4. 가리키는 말만 있을 때: "이 식", "이 그래프"
+  // 4. 가리키는 말만 있을 때: "이 식", "이 그래프" (지금 새 식·새 그림을 쓰는 말이면 앞의 것을 짚지 않는다)
   if (!out.length) {
     const m = /(?:이|위|아까 그|방금 그?)\s?(식|그래프|그림|표)(?=[은는이가을를에의과와도로 ,]|$)/.exec(t);
-    if (m) put(m.index, m[0], m[1] === '식' ? now.find(i => i.cmd === 'latex') : m[1] === '표' ? null : pics[0]);
-    const g = B.lang && B.lang !== 'ko' && LK.thing(t); if (g) put(g.index, g[0], g.kind === 'eq' ? now.find(i => i.cmd === 'latex') : pics[0]);
+    if (m && !(m[1] === '식' && next?.cmd === 'latex' && /^이\s?식/.test(m[0])) && !(m[1] !== '식' && next && PIC.test(next.cmd) && /^이\s?/.test(m[0])))
+      put(m.index, m[0], m[1] === '식' ? now.find(i => i.cmd === 'latex') : m[1] === '표' ? null : pics[0]);
+    const g = B.lang && B.lang !== 'ko' && LK.thing(t);
+    if (g && !(g.kind === 'eq' && next?.cmd === 'latex') && !(g.kind !== 'eq' && next && PIC.test(next.cmd))) put(g.index, g[0], g.kind === 'eq' ? now.find(i => i.cmd === 'latex') : pics[0]);
   }
   return out.sort((a, b) => a.i - b.i).slice(0, 3).map(({ i, ...p }) => p);
 }
 
-// 말 하나의 짚기를 마무리한다: AI가 적은 것은 두되 엉뚱한 카드를 가리키면 그 글자가 있는 카드로 고치고, 안 적었으면 말에서 찾아 붙인다(많아야 둘)
-export function aim(c, B) {
-  const own = [c.point ?? []].flat().filter(p => p?.id), now = [...B.items.values()].reverse();
-  for (const p of own) {
-    const it = B.items.get(p.id), A = typeof p.part === 'string' && it?.cmd === 'latex' ? Rh.toks(p.part) : []; if (A.length < 2 || it.tex.some(s => within(A, s) || Rh.phraseAt(s, p.part))) continue;
-    const to = now.find(i => i.page === it.page && i.tex.some(s => within(A, s))); if (to) p.id = to.id;
+// 말 하나의 짚기를 마무리한다: AI가 적은 것은 두되 엉뚱한 카드를 가리키면 그 글자가 있는 카드로 고치고(어디에도 없으면 버림), 안 적었으면 말에서 찾아 붙인다(많아야 둘)
+export function aim(c, B, next = null) {
+  const rawOwn = [c.point ?? []].flat().filter(p => p?.id), now = [...B.items.values()].reverse(), own = [];
+  for (const p of rawOwn) {
+    const it = B.items.get(p.id);
+    if (it?.cmd === 'latex' && typeof p.part === 'string' && /[0-9a-zA-Z\\]/.test(p.part) && !/[가-힣]/.test(p.part)) {
+      const A = Rh.toks(p.part);
+      if (A.length && !it.tex.some(s => within(A, s) || Rh.phraseAt(s, p.part))) {
+        const to = now.find(i => i.page === it.page && i.tex.some(s => within(A, s)));
+        if (to) p.id = to.id;
+        else continue;
+      }
+    }
+    own.push(p);
   }
-  const seen = new Set(), P = (own.length ? own : spots(c.text, B)).filter(p => { const k = JSON.stringify([p.id, p.part ?? p.cell ?? p.with ?? p.say]); return !seen.has(k) && seen.add(k); }).slice(0, own.length || 2);   // 한 문장에서 같은 자리는 한 번만
+  const seen = new Set(), P = (rawOwn.length ? own : spots(c.text, B, next)).filter(p => { const k = JSON.stringify([p.id, p.part ?? p.cell ?? p.with ?? p.say]); return !seen.has(k) && seen.add(k); }).slice(0, rawOwn.length ? own.length : 2);   // 한 문장에서 같은 자리는 한 번만
   if (P.length) c.point = P; else delete c.point;
   return c;
 }
