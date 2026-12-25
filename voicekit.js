@@ -73,9 +73,9 @@ function sayable(s) {
 }
 
 const noise = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
-async function say(text, voice) {
-  text = sayable(text); if (!/[.!?…,]$/.test(text)) text += '.';
-  const ids = [...`<ko>${text.normalize('NFKD')}</ko>`].map(c => index[c.codePointAt(0)] ?? -1).filter(i => i >= 0), n = ids.length, st = styles[voice].t;
+async function say(text, voice, lang = 'ko') {                   // lang: Supertonic의 언어 이름 (langkit.js의 vk)
+  text = lang === 'ko' ? sayable(text) : String(text).trim(); if (!/[.!?…,。！？、]$/.test(text)) text += '.';
+  const ids = [...`<${lang}>${text.normalize('NFKD')}</${lang}>`].map(c => index[c.codePointAt(0)] ?? -1).filter(i => i >= 0), n = ids.length, st = styles[voice].t;
   const F = (a, d) => new ort.Tensor('float32', a, d), one = k => F(new Float32Array(k).fill(1), [1, 1, k]);
   const text_ids = new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, n]), text_mask = one(n);
   const sec = (await net.duration_predictor.run({ text_ids, style_dp: st.style_dp, text_mask })).duration.data[0] / VK.speed;
@@ -97,7 +97,7 @@ if (typeof importScripts === 'function') self.onmessage = ({ data: m }) => {
   line = line.then(async () => {
     try {
       if (m.load) return postMessage({ ready: await load(m.mayGet) });
-      const list = []; for (const t of m.texts) list.push(await say(t, m.voice));
+      const list = []; for (const t of m.texts) list.push(await say(t, m.voice, m.lang));
       postMessage({ id: m.id, blob: wav(list, cfg.ae.sample_rate) });
     } catch (e) { postMessage(m.load ? { fail: String(e?.message || e) } : { id: m.id, err: String(e?.message || e) }); }
   });

@@ -431,9 +431,9 @@
   const LBL = 24, TICK = 15, AXIS = 18;     // 그래프 글자 크기: index.html의 .bk-plabel·.bk-tick·.bk-ax-lbl과 같게. 컴퓨터 옆 칸에서는 그래프가 0.7배로 줄어 20·12는 읽기 어려웠다
   function penW(s, fs = LBL) {   // 손글씨 글꼴의 폭: 글꼴이 와 있으면 재고, 없으면 글꼴에서 뽑아 둔 평균으로
     try {
-      if (document.fonts?.check?.('20px "Nanum Pen Script"')) { ruler ??= document.createElement('canvas').getContext('2d'); if (ruler) { ruler.font = `${fs}px "Nanum Pen Script", cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; } }
+      const face = globalThis.LangKit?.hand ?? '"Nanum Pen Script"'; if (document.fonts?.check?.('20px ' + face)) { ruler ??= document.createElement('canvas').getContext('2d'); if (ruler) { ruler.font = `${fs}px ${face}, cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; } }
     } catch { /* 표로 어림 */ }
-    return [...String(s)].reduce((a, c) => a + (/[가-힣①-⑳★□]/.test(c) ? .6 : /[mwMW]/.test(c) ? .61 : /[ (),.:'′|ijl]/.test(c) ? .27 : /[A-Z=+−\-<>×÷≤≥≠→∞√]/.test(c) ? .45 : /[α-ωΑ-Ω²³√]/.test(c) ? .55 : .37), 0) * fs;
+    return [...String(s)].reduce((a, c) => a + (/[\u3040-\u30ff\u3400-\u9fff]/.test(c) ? 1 : /[가-힣①-⑳★□]/.test(c) ? .6 : /[mwMW]/.test(c) ? .61 : /[ (),.:'′|ijl]/.test(c) ? .27 : /[A-Z=+−\-<>×÷≤≥≠→∞√]/.test(c) ? .45 : /[α-ωΑ-Ω²³√]/.test(c) ? .55 : .37), 0) * fs;
   }
   const boxAt = (x, y, anc, w, fs = LBL) => ({ x: anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x, y: y - fs * .74, w, h: fs * .94 });
   function boxOfText(t) { const fs = t.classList.contains('bk-tick') ? TICK : t.classList.contains('bk-ax-lbl') ? AXIS : LBL; return boxAt(+t.getAttribute('x'), +t.getAttribute('y'), t.getAttribute('text-anchor'), fs === LBL ? penW(t.textContent) : t.textContent.length * fs * .56, fs); }
@@ -529,8 +529,8 @@
           // 허용: <br>, $수식$, 짧은 글자. 나머지 태그는 글자로
           td.innerHTML = raw.split(/<br\s*\/?>/i).map(part => (window.MendKit ? window.MendKit.text(part) : part).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))).join('<br>');
         }
-        if (/극대|극댓값|max/i.test(raw)) td.classList.add('bk-max');
-        if (/극소|극솟값|min/i.test(raw)) td.classList.add('bk-min');
+        if (/극대|극댓값|max|máx|極大|cực đại/i.test(raw)) td.classList.add('bk-max');
+        if (/극소|극솟값|min|mín|極小|cực tiểu/i.test(raw)) td.classList.add('bk-min');
         tr.append(td);
       });
       t.append(tr);
@@ -608,7 +608,7 @@
       const rest = tex.slice(i), c = /^\\([a-zA-Z]+|[\s\S]?)/.exec(rest), prev = out.map(a => a.t).join('').trimEnd();
       if (d === 0 && !abs) {
         const q = /^(?:\\q?quad(?![a-zA-Z])\s*|\\[ ;]\s*(?=\\text))+/.exec(rest); if (q) { next(1, { q: true, s: q[0].trim() + ' ' }); i += q[0].length; continue; }
-        if (prev && /^\\text\s*\{\s*(?:또는|그리고|이고|또)\s*\}/.test(rest)) next(3, { q: true });      // "A = 0 / 또는 B = 0"
+        if (prev && /^\\text\s*\{\s*(?:또는|그리고|이고|또|or|and|または|かつ|或|且|hoặc|và|atau|dan|ou?|[ey])\s*\}/.test(rest)) next(3, { q: true });      // "A = 0 / 또는 B = 0"
         const w = ARROW.exec(rest); if (w) { if (prev) next(1, { q: true }); out.at(-1).t += w[0]; i += w[0].length; continue; }
         const r = REL.exec(rest); if (r) { if (prev && !/(?:[=<>^_(]|\\(?:leq?|geq?|not))$/.test(prev)) next(2, { rel: true, r: true }); out.at(-1).t += r[0]; i += r[0].length; continue; }
         if (/^(?:[+\-−]|\\[pm][mp](?![a-zA-Z]))/.test(rest)) { const bin = prev && !/(?:[=<>+\-−^_(,|]|\\[a-zA-Z]+)$/.test(prev) || /\\(?:right|end\{\w+\}|prime|pi|theta|alpha|beta|gamma|delta|mu|lambda|omega|cdots|ldots|infty)$/.test(prev); if (bin) next(14, { pm: true }); const m = /^(?:[+\-−]|\\[pm][mp])/.exec(rest)[0]; out.at(-1).t += m; i += m.length; continue; }

@@ -26,12 +26,13 @@
   function wide(s, size) {
     // 손글씨 글꼴이 실제로 와 있으면 그 폭을 재고, 없으면 표로 어림한다
     try {
-      if (typeof document !== 'undefined' && document.fonts?.check?.('20px "Nanum Pen Script"')) {
+      const face = globalThis.LangKit?.hand ?? '"Nanum Pen Script"';
+      if (typeof document !== 'undefined' && document.fonts?.check?.('20px ' + face)) {
         ruler ??= document.createElement('canvas').getContext('2d');
-        if (ruler) { ruler.font = `${size}px "Nanum Pen Script", cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; }
+        if (ruler) { ruler.font = `${size}px ${face}, cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; }
       }
     } catch { /* 어림으로 */ }
-    let w = 0; for (const ch of s) w += WID[ch] ?? (/[가-힣]/.test(ch) ? .62 : /[α-ωΑ-Ω∠△⊥→⇒≤≥≠≈∞∴□★]/.test(ch) ? .62 : .4);
+    let w = 0; for (const ch of s) w += WID[ch] ?? (/[\u3040-\u30ff\u3400-\u9fff]/.test(ch) ? 1 : /[가-힣]/.test(ch) ? .62 : /[α-ωΑ-Ω∠△⊥→⇒≤≥≠≈∞∴□★]/.test(ch) ? .62 : .4);
     return w * size;
   }
   function readTex(src) {

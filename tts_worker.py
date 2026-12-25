@@ -58,7 +58,7 @@ def _handle(req: dict) -> dict:
                         "mime": res.get("mime_type") or "audio/mpeg",
                     }
                 if voice in config.GEMINI_VOICE_IDS:
-                    res = gemini_service.generate_scene_tts(text, voice=voice)
+                    res = gemini_service.generate_scene_tts(text, voice=voice, lang=str(req.get("lang") or ""))
                     return {
                         "id": req_id,
                         "ok": True,

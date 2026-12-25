@@ -1,5 +1,7 @@
 // 말에 나온 것을 칠판에서 찾아 짚을 곳을 정한다: AI는 말만 하면 되고, 어디를 짚을지는 프로그램이 붙인다.
 // 말 속의 식·점 이름·이름표·문제의 어구가 칠판에 "그대로" 있을 때만 짚는다. 애매하면 짚지 않는다
+// 식·점 이름은 어느 나라 말에서나 같고, 낱말로 찾는 것만 언어(lang)마다 다르다 (langkit.js)
+import LK from './langkit.js';
 const { default: Rh } = await import('./rhythm.js');
 const PIC = /^(?:figure|graph|svg)$/, MATH = /\$\$?([^$]+)\$\$?/g, BIN = /^[+\-=<>≤≥*/]$/;
 const plain = h => String(h ?? '').replace(/<br\s*\/?>|<\/(?:p|li|div|h\d)>/gi, ' \n ').replace(/<\/?[a-z][^<>]*>/gi, '').replace(/&nbsp;/g, ' ');
@@ -20,13 +22,13 @@ function within(A, src) {
 const FRAC = /\\[dt]?frac\s*\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\s*\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/;
 const sides = s => s.split(/(?<!\\[lg]|[<>])=|\\(?:approx|Rightarrow|to|implies)(?![a-zA-Z])|\\\\|&/).map(x => x.trim()).filter(Boolean);
 const pieces = s => [...sides(s), ...(s.match(/\([^()]{3,}\)/g) ?? []).map(x => x.slice(1, -1)), ...(FRAC.exec(s)?.slice(1) ?? [])].filter(x => /[a-zA-Z]/.test(x) && Rh.toks(x).length > 2);
-const wordsOf = t => [...String(t ?? '').matchAll(/[가-힣]{2,}/g)].map(m => m[0]);
+const cjk = lang => !!LK.LANGS[lang]?.cjk, latin = lang => !!lang && lang !== 'ko' && !cjk(lang);
 
 // 칠판에 지금까지 올라간 것들
-export function board() {
+export function board(lang = 'ko') {
   const items = new Map(); let page = 0;
   return {
-    items,
+    items, lang,
     add(c) {
       if (c.cmd === 'clear') { page++; return; }
       const old = items.get(c.id);
@@ -82,8 +84,8 @@ export function spots(text, B) {
     const n = m[2].replace(/ /g, ''); if ((n.length < 2 && !m[1]) || ![...n.replace(/'/g, '')].every(ch => fig.names.has(ch))) continue;
     put(m.index, m[0].trim(), fig, m[1] === '각' && n.length === 3 ? n[1] : n);
   }
-  const ax = graph && /([xy])\s*축/.exec(t.replace(/\$/g, ' ')); if (ax) put(ax.index, ax[0], graph, `${ax[1]}축`);
-  for (const p of pics) for (const l of p.labels) for (const w of wordsOf(l.label)) { const i = bare.search(new RegExp(`(?<![가-힣])${w}`)); if (i >= 0) put(i, w, p, l.x != null && l.y != null && p.cmd === 'graph' ? [+l.x, +l.y] : String(l.label)); }
+  const ax = graph && (/([xy])\s*축/.exec(t.replace(/\$/g, ' ')) ?? LK.axis(t.replace(/\$/g, ' '))); if (ax) put(ax.index, ax[0], graph, `${ax[1]}축`);
+  for (const p of pics) for (const l of p.labels) for (const w of LK.labels(l.label, B.lang)) { const i = bare.search(new RegExp(`(?<![가-힣]${latin(B.lang) ? '|\\p{L}' : ''})${w}`, latin(B.lang) ? 'iu' : 'u')); if (i >= 0) put(i, w, p, l.x != null && l.y != null && p.cmd === 'graph' ? [+l.x, +l.y] : String(l.label)); }
   // 3. 문제에 적힌 어구: 수가 든 낱말(35가지, 10마리), 여섯 글자가 넘게 같은 말
   for (const q of now.filter(i => i.cmd === 'problem' || i.cmd === 'write')) {
     const src = q.text.replace(MATH, s => ' '.repeat(s.length)), flat = src.replace(/\s+/g, '');
@@ -96,13 +98,14 @@ export function spots(text, B) {
       let s = bare.slice(W[a].index, W[b - 1].index + W[b - 1][0].length); if (gap.test(s)) continue;
       for (let k = 0; k < 3 && !src.includes(s); k++) s = s.replace(/(?:이에요|예요|이고|에서|은|는|이|가|을|를|의|[,.?!])$/, '');      // 토씨는 문제에 없을 때만 하나씩 뗀다
       const f = s.replace(/\s+/g, '');
-      if (f.length >= 8 && /[가-힣]/.test(f) && !/구하시오|구해|입니다|합니다|때문/.test(f) && src.includes(s)) { put(W[a].index, s, q, s); a = b - 1; break; }
+      if ((/[가-힣]/.test(f) ? f.length >= 8 : latin(B.lang) && f.length >= 14 && b - a > 2) && !/구하시오|구해|입니다|합니다|때문/.test(f) && src.includes(s)) { put(W[a].index, s, q, s); a = b - 1; break; }
     }
   }
   // 4. 가리키는 말만 있을 때: "이 식", "이 그래프"
   if (!out.length) {
     const m = /(?:이|위|아까 그|방금 그?)\s?(식|그래프|그림|표)(?=[은는이가을를에의과와도로 ,]|$)/.exec(t);
     if (m) put(m.index, m[0], m[1] === '식' ? now.find(i => i.cmd === 'latex') : m[1] === '표' ? null : pics[0]);
+    const g = B.lang && B.lang !== 'ko' && LK.thing(t); if (g) put(g.index, g[0], g.kind === 'eq' ? now.find(i => i.cmd === 'latex') : pics[0]);
   }
   return out.sort((a, b) => a.i - b.i).slice(0, 3).map(({ i, ...p }) => p);
 }
@@ -132,10 +135,10 @@ const CHOICE = /([①②③④⑤])\s*([^①②③④⑤\n]+)/g, bareTex = s => 
 
 // 수업의 틀: AI가 빼먹은 뼈대만 채운다. 문제를 띄우면 묻는 말에 빨간 밑줄, 답이 나오면 보기에 체크, 지도 넘기기, ★ 줄 쓰기.
 // 순서를 바꾸거나 AI가 한 것을 지우지는 않는다. push(c)는 내보낼 명령들
-export function frame(mode = 'lecture') {
+export function frame(mode = 'lecture', lang = 'ko') {
   let card = null, ask = '', steps = [], at = 0, star = false, picked = false, last = null, made = 0;
-  const words = s => [...String(s).matchAll(/[가-힣]{2,}/g)].map(m => m[0].replace(/(?:하기|으로|에서|까지|부터|[은는을를의로과와도])$/, '')).filter(w => w.length > 1);
-  const said = (text, step) => { const w = words(step); return w.length > 0 && w.filter(x => text.includes(x)).length >= Math.max(1, Math.ceil(w.length * .5)); };
+  const words = s => (cjk(lang) ? String(s).match(/[\u4e00-\u9fff]{2}|[\u30a0-\u30ff]{3,}/g) ?? [] : latin(lang) ? String(s).toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) ?? [] : null) ?? [...String(s).matchAll(/[가-힣]{2,}/g)].map(m => m[0].replace(/(?:하기|으로|에서|까지|부터|[은는을를의로과와도])$/, '')).filter(w => w.length > 1);
+  const said = (text, step) => { const w = words(step); if (latin(lang)) text = String(text).toLowerCase(); return w.length > 0 && w.filter(x => text.includes(x)).length >= Math.max(1, Math.ceil(w.length * .5)); };
   const cardText = () => plain(last?.html ?? Object.values(last?.lines ?? {}).join('\n'));
   return {
     get made() { return made; },

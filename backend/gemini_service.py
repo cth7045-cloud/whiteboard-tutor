@@ -797,16 +797,16 @@ def _interaction_usage(interaction: Any) -> dict[str, int] | None:
     return out if any(out.values()) else None
 
 
-def generate_scene_tts(text: str, voice: str = "Leda") -> dict[str, Any]:
+def generate_scene_tts(text: str, voice: str = "Leda", lang: str = "") -> dict[str, Any]:  # lang: 한국어가 아니면 그 언어의 영어 이름
     """Generate expressive Korean narration audio via Gemini 3.8 Flash TTS with MP3 compression & disk cache."""
     ensure_dirs()
-    spoken = math_speech.math_to_korean_speech(text) or str(text or "").strip()
+    spoken = str(text or "").strip() if lang else (math_speech.math_to_korean_speech(text) or str(text or "").strip())
     if not spoken:
         raise ValueError("음성으로 변환할 대사가 비어 있습니다.")
 
     chosen_voice = voice if voice in GEMINI_VOICE_IDS else "Leda"
     safe_voice = re.sub(r"[^A-Za-z0-9_-]", "", chosen_voice) or "Leda"
-    digest = hashlib.sha256(f"v3:gemini:{safe_voice}:{spoken}".encode("utf-8")).hexdigest()[:24]
+    digest = hashlib.sha256(f"v3:gemini:{lang}{safe_voice}:{spoken}".encode("utf-8")).hexdigest()[:24]
     mp3_cache = TTS_CACHE_DIR / f"gemini_{safe_voice}_{digest}.mp3"
     wav_cache = TTS_CACHE_DIR / f"gemini_{safe_voice}_{digest}.wav"
 
@@ -850,7 +850,7 @@ def generate_scene_tts(text: str, voice: str = "Leda") -> dict[str, Any]:
                         "annotations": [
                             {
                                 "type": "speech_metadata",
-                                "style": "warm, expressive, witty Korean math lecturer explaining live at a whiteboard with natural pauses and emphasis on key points",
+                                "style": f"warm, expressive, witty {lang or 'Korean'} math lecturer explaining live at a whiteboard with natural pauses and emphasis on key points",
                             }
                         ],
                     }

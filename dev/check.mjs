@@ -24,6 +24,11 @@ await Promise.all([
     return Object.entries({ '$\\frac{4}{\\sin 45^\\circ} = 2R$이에요.': '사인 45도 분의 4는 2 R이에요.', '$D > 0$이면 $\\frac{a}{2R}$이 돼요.': '디가 0보다 크면 2 R 분의 에이가 돼요.', '$2 < x \\le 5$이고 $R = 2, \\quad b = 1$.': '엑스가 2보다 크고 5보다 작거나 같고 R은 2, 비는 1.',
       '$\\sum_{k=1}^{n} a_k$': '시그마 케이는 1부터 엔까지 에이 케이', '$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$': '엑스는 2 에이 분의 마이너스 비 플러스 마이너스 루트 비 제곱 빼기 4 에이 씨' }).filter(([t, w]) => f(t) !== w).map(([t, w]) => `${t} → ${f(t)} (바라는 것: ${w})`).join('\n');
   }),
+  guard('다른 나라 말 (lang/*.json)', async () => {
+    const { inspectLang } = await import('./lang.mjs'), r = inspectLang(), miss = new Set(Object.values(r.missing).flat());
+    if (miss.size) console.log(`· 번역이 없는 글이 ${miss.size}개 있어요. 다른 언어 화면에 한국어로 나와요 → node dev/lang.mjs`);
+    return r.bad.join('\n');
+  }),
   guard('자바스크립트 문법', async () => {
     const js = files.filter(f => /\.(mjs|cjs|js)$/.test(f)), r = await Promise.all(js.map(async f => [f, await run(process.execPath, ['--check', f])]));
     return r.filter(([, x]) => !x.ok).map(([f, x]) => `${f}: ${x.out.split('\n').find(l => /Error/.test(l)) ?? x.out}`).join('\n');

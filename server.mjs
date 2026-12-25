@@ -14,6 +14,8 @@ import { recordCall, turnSituation, usageReport } from './usage-log.mjs';
 import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook } from './calc.mjs';
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
+import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
+import LangKit from './langkit.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // 목소리 프로그램(tts_worker.py)을 돌릴 파이썬. 앞에서부터 있는 걸 쓴다:
@@ -373,7 +375,8 @@ const CONCEPT_NOTE = `【수업 진행 메모 · 학생은 못 봄】 개념을 
 단계가 바뀔 때 {"cmd":"roadmap","active":번호}. 판서와 이름표에 영어 낱말을 섞지 않는다(기호·단위는 괜찮다). 초등학생이면 공식 대신 말과 그림으로만 한다.
 그림은 밝은 종이에 진한 색으로 슥슥 그리는 약도다: 도형 열 개 안팎으로 단순하게, 나오는 것들과 방향 화살표와 짧은 한글 이름표만. 견줄 장면은 둘째 그림에 그린다. svg는 viewBox 0 0 360 260을 채우게 크게, 글자는 15로 가장자리에서 20 넘게 띄우고, 화살촉은 길이 10쯤의 작은 polygon으로 그린다. 그림의 방향과 이름표는 사실과 맞아야 한다: 북극이 해 쪽으로 기운 지구가 북반구 여름, 해 반대쪽으로 기운 지구가 겨울.`;
 // 문제 풀이·계산이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 두 메모로 가르칠 뿐이다
-const isConcept = q => !/풀어|풀이|구하|구해|계산|증명|유도|방법|얼마|몇|[=＝]|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족))/.test(q)
+const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q));
+const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|유도|방법|얼마|몇|[=＝]|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족))/.test(q)
   && /설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지|왜|어떻게|달라|다른 점|차이|비교/.test(q);
 const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG)).map(p => p.text).join(' '); return !parts.some(p => p.inlineData) && isConcept(q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
 // 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
@@ -390,7 +393,7 @@ const PICTURES = new Set(['figure', 'graph', 'svg']);
 // 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
 const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
   || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
-const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각형|다각형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈|초등|피자/;
+const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각형|다각형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈|초등|피자|\b(?:graph|parabola|circle|triangle|rectangle|segment|tangent|area|coordinate|incline|pulley|spring|circuit|lens|gráfic[ao]s?|parábola|círculo|triángulo|triângulo|área|recta|reta|tangente|plano inclinado|circuito|grafik|lingkaran|segitiga|garis singgung|luas|bidang miring)(?!\p{L})|グラフ|放物線|直線|円|三角形|四角形|接線|面積|座標|斜面|回路|圖形|拋物線|圓|切線|電路|đồ thị|parabol|đường tròn|tam giác|tiếp tuyến|diện tích|mặt phẳng nghiêng|mạch điện/iu;
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
 function pictureMissing(contents, cmds, beats, mode) {
@@ -407,11 +410,11 @@ const latePictureNote = (id, mode) => `【학생은 못 보는 메모】 방금 
 3. speak 하나와 그 그림 위의 표시 하나(mark, id "${id}")를 번갈아 2~3번: 구하는 것과 그 까닭이 그림의 어디에 보이는지. svg에는 표시를 못 하니 speak만 한다.
 수업의 어느 자리에 들어가도 어색하지 않게 "아까", "다음으로", "마지막으로" 같은 말은 쓰지 않는다. 이미 한 계산이나 답을 되풀이하지 않는다.${mode === 'lecture' ? '' : ' 학생이 아직 못 찾은 답은 그림에도 말에도 넣지 않는다.'} write, latex, roadmap, beats, await는 보내지 않는다. 그림이 도움이 안 되는 질문이면 {"cmd":"none"} 한 줄만 보낸다.`;
 // 받은 줄에서 끼워 넣을 것만: 여는 말 → 그림 → 그 그림을 짚는 말과 표시
-function latePart(cmds, id) {
+function latePart(cmds, id, T = teller('ko')) {
   const at = cmds.findIndex(c => PICTURES.has(c.cmd)); if (at < 0) return [];
   const pic = cmds[at], old = pic.id, lead = cmds.slice(0, at).filter(c => c.cmd === 'speak').slice(-1);
   const rest = cmds.slice(at + 1).filter(c => c.cmd === 'speak' || (pic.cmd !== 'svg' && ['mark', 'graph_add'].includes(c.cmd))).slice(0, 8);
-  const out = [...(lead.length ? lead : [{ cmd: 'speak', text: '그림으로 볼게요.' }]), pic, ...rest];
+  const out = [...(lead.length ? lead : [{ cmd: 'speak', text: T`그림으로 볼게요.` }]), pic, ...rest];
   for (const c of out) {
     if (c.cmd !== 'speak') { c.id = id; continue; }
     const p = [c.point ?? []].flat().filter(p => p?.id && p.id === old); delete c.point;       // 아직 칠판에 없을지 모르는 것은 짚지 않는다
@@ -590,7 +593,7 @@ function scanner() {
     if (/^(?:cond|key|trap|summary)$/.test(c.cmd)) { c.tone ??= c.cmd; c.cmd = 'write'; }   // {"cmd":"trap",…}처럼 색 이름을 명령 이름으로 적은 것
     // 말 한마디 없이 학생에게 차례를 넘기는데 형식 밖에 적은 글이 있으면, 그 글이 할 말이다 (Haiku 과외에서 틀린 답에 선생님이 조용하던 것).
     // 말이 하나라도 있으면 예전처럼 버린다: 작은 모델이 형식 밖에 적는 글은 혼잣말일 때가 많다
-    if (c.cmd === 'await' && firstSpeak) { const t = loose.replace(/```\w*/g, '').replace(/\s+/g, ' ').trim(); if (/[가-힣]/.test(t)) { scan.loose = t.length; yield { cmd: 'speak', text: stripOpener(t) }; } }
+    if (c.cmd === 'await' && firstSpeak) { const t = loose.replace(/```\w*/g, '').replace(/\s+/g, ' ').trim(); if (/[가-힣\u3040-\u30ff\u4e00-\u9fff]/.test(t) || (t.length >= 24 && !/[{}]/.test(t) && /\p{L}{3,} \p{L}{2,}/u.test(t))) { scan.loose = t.length; yield { cmd: 'speak', text: stripOpener(t) }; } }
     // 짚기를 다른 이름("$l1$" 따위)으로 적은 것
     if (c.cmd === 'speak' && !c.point) for (const [k, v] of Object.entries(c)) if (k !== 'point' && [v].flat()[0]?.id) { c.point = [v].flat(); delete c[k]; break; }
     // 짚을 곳은 id가 있어야 한다. 따로 떨어져 나온 "with"(함께 짚을 곳)는 앞의 짚기에 붙인다
@@ -634,14 +637,14 @@ function scanner() {
 // 지시문에도 있지만 AI가 자주 빼먹어서, 바로 앞말에 그 줄이 없으면 읽는 말을 붙여 보낸다
 const { default: Rh } = await import('./rhythm.js');
 const bare = t => String(t ?? '').replace(/\\(?:text|mathrm|textbf|mathbf|operatorname)\s*\{([^{}]*)\}/g, ' $1 ').replace(/\\(?:left|right|big|Big|bigg|Bigg|displaystyle|d(?=frac)|t(?=frac)|quad|qquad|[,;:! ])/g, m => (/d|t/.test(m[1]) && m.length === 2 ? '\\' : ' '));
-const signs = t => Rh.toks(bare(t));
+const signs = (t, lang) => Rh.toks(bare(t), lang);
 const weightOf = k => (/^[+\-=*/<>'→]$/.test(k) ? .3 : 1);
-function heard(said, wrote) {                                   // 쓸 것 가운데 말에 (차례대로) 나온 몫 0~1
-  const A = signs(wrote), B = signs(said), all = A.reduce((a, t) => a + weightOf(t.k), 0);
+function heard(said, wrote, lang) {                                   // 쓸 것 가운데 말에 (차례대로) 나온 몫 0~1
+  const A = signs(wrote, lang), B = signs(said, lang), all = A.reduce((a, t) => a + weightOf(t.k), 0);
   return all ? Rh.align(A, B).reduce((a, [i]) => a + weightOf(A[i].k), 0) / all : 1;
 }
 // 판서 c를 소리 내어 읽는 글. 읽을 것이 없거나 너무 길면 ''
-function lineOf(c) {
+function lineOf(c, lang = 'ko') {
   if (c.cmd === 'latex') {
     const rows = String(c.tex ?? c.latex ?? '').replace(/\\(?:begin|end)\{(?:aligned|align\*?|gathered|split)\}/g, '').replace(/\\boxed\s*\{([\s\S]*)\}/g, '$1').replace(/\\q?quad\s*\(?\\text\{[^{}]*\}\)?\s*$/g, '').split(/\\\\(?:\[[^\]]*\])?/).map(r => r.replace(/&/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
     if (/\\begin/.test(rows.join(' '))) return '';                // 표·행렬 모양은 읽지 않는다
@@ -650,22 +653,23 @@ function lineOf(c) {
   }
   if (c.cmd !== 'write' || c.tone === 'trap') return '';
   const t = String(c.html ?? c.text ?? '').replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[★⚠️☆•]/gu, '').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,.]+$/g, '');
-  return t.replace(/\$[^$]*\$/g, 'ㅁㅁㅁ').length > 42 ? '' : t.split(/(\$[^$]*\$)/).map((s, i) => (i % 2 ? s : s.replace(/\s*[→⇒]\s*/g, ', ').replace(/(^|[\s,(])\+(?=[\s,)]|$)/g, '$1플러스').replace(/(^|[\s,(])[-−](?=[\s,)]|$)/g, '$1마이너스'))).join('');
+  return t.replace(/\$[^$]*\$/g, 'ㅁㅁㅁ').length > (lang === 'ko' ? 42 : 80) ? '' : lang !== 'ko' ? t.replace(/\s*[→⇒]\s*/g, ', ') : t.split(/(\$[^$]*\$)/).map((s, i) => (i % 2 ? s : s.replace(/\s*[→⇒]\s*/g, ', ').replace(/(^|[\s,(])\+(?=[\s,)]|$)/g, '$1플러스').replace(/(^|[\s,(])[-−](?=[\s,)]|$)/g, '$1마이너스'))).join('');
 }
-function readAloud(said, c) {
-  const line = lineOf(c); if (!line || heard(said, line) >= .55) return '';
-  return line.replace(/([^.!?…])$/, '$1.');
+function readAloud(said, c, lang) {
+  const line = lineOf(c, lang); if (!line || heard(said, line, lang) >= .55) return '';
+  return ended(line, lang);
 }
+const ended = (s, lang) => String(s).trim().replace(lang === 'ko' ? /([^.!?…])$/ : /([^.!?…。！？:：])$/, LangKit.LANGS[lang]?.cjk ? '$1。' : '$1.');
 // 명령 흐름에서 말 하나를 다음 판서가 올 때까지 쥐고 있다가, 그 판서를 안 읽었으면 붙여서 내보낸다. 첫말은 바로 내보낸다
 // 읽어 줄 수 없는 판서(긴 메모, ⚠️ 함정)는 바로 뒤에 오는 말이 그 이야기면 말을 먼저 보낸다: 말하는 동안 쓰게
-function reader() {
+function reader(lang = 'ko') {
   const words = c => String(c.tex ?? c.latex ?? c.html ?? c.text ?? '').replace(/<[^>]+>/g, ' ');
   let hold = [], first = true, late = null, gone = null;                     // hold: [말, 수업 지도…], gone: 이미 내보내서 더 붙일 수 없는 앞말 (없으면 null)
   return {
     push(c) {
       if (late) {
         const { before, item, said } = late; late = null;
-        if (c.cmd !== 'speak' || heard(c.text, words(item)) < heard(said, words(item)) + .1) return [...before, item, ...this.push(c)];
+        if (c.cmd !== 'speak' || heard(c.text, words(item), lang) < heard(said, words(item), lang) + .1) return [...before, item, ...this.push(c)];
         if (c.point) { c.point = [c.point].flat().filter(p => p?.id !== item.id); if (!c.point.length) delete c.point; }      // 아직 쓰는 중인 것은 짚지 않는다
         gone = String(c.text ?? ''); return [...before, c, item];
       }
@@ -674,9 +678,9 @@ function reader() {
       const out = hold, s = out[0]; hold = [];
       if (c.cmd === 'latex' || c.cmd === 'write') {
         const said = s?.cmd === 'speak' ? s.text : gone ?? '';
-        if (!lineOf(c) && signs(words(c)).length > 3 && heard(said, words(c)) < .55) { late = { before: out, item: c, said }; gone = ''; return []; }
-        if (s?.cmd === 'speak') { const add = readAloud(s.text, c); if (add) s.text = String(s.text).trim().replace(/([^.!?…])$/, '$1.') + ' ' + add; }
-        else if (gone != null) { const add = readAloud(gone, c); if (add) out.push({ cmd: 'speak', text: (/\\boxed/.test(c.tex) ? '그래서 ' : '') + add }); }   // 말 없이 두 줄을 이어 쓸 때
+        if (!lineOf(c, lang) && signs(words(c), lang).length > 3 && heard(said, words(c), lang) < .55) { late = { before: out, item: c, said }; gone = ''; return []; }
+        if (s?.cmd === 'speak') { const add = readAloud(s.text, c, lang); if (add) s.text = ended(s.text, lang) + (LangKit.LANGS[lang]?.cjk ? '' : ' ') + add; }
+        else if (gone != null) { const add = readAloud(gone, c, lang); if (add) out.push({ cmd: 'speak', text: (/\\boxed/.test(c.tex) && lang === 'ko' ? '그래서 ' : '') + add }); }   // 말 없이 두 줄을 이어 쓸 때
         gone = '';
       }
       return [...out, c];
@@ -1587,12 +1591,12 @@ const hasCode = req => (req.headers.cookie || '').split(/;\s*/).some(c => c.star
 const fails = new Map();   // 기기(IP)별 틀린 횟수: 5번 틀리면 15분 잠근다
 const lanUrls = () => Object.values(networkInterfaces()).flat()
   .filter(n => n?.family === 'IPv4' && !n.internal).map(n => `http://${n.address}:${PORT}`);
-const LOGIN = msg => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>화이트보드 튜터</title><style>body{font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#fffcf4;color:#1e293b}
+const LOGIN = (msg, lang = 'ko', T = teller(lang)) => `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${T`화이트보드 튜터`}</title><style>body{font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#fffcf4;color:#1e293b}
 form{display:grid;gap:12px;padding:28px;border:1px solid #e6dfcf;border-radius:14px;background:#fff;max-width:320px}input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1}
 input{letter-spacing:.3em;text-align:center}button{background:#1e293b;color:#fff;border:0}p{margin:0;font-size:15px;color:#64748b}.err{color:#dc2626}</style></head>
-<body><form method="post" action="/login"><strong>화이트보드 튜터</strong><p>컴퓨터의 튜터 화면 ⚙️ 설정에 있는 접속 코드 6자리를 넣어 주세요.</p>
-${msg ? `<p class="err">${msg}</p>` : ''}<input name="code" ${/^\d+$/.test(ACCESS_CODE) ? 'inputmode="numeric" ' : ''}autocomplete="off" maxlength="${Math.max(6, ACCESS_CODE.length)}" autofocus required><button>들어가기</button></form></body></html>`;
+<body><form method="post" action="/login"><strong>${T`화이트보드 튜터`}</strong><p>${T`컴퓨터의 튜터 화면 ⚙️ 설정에 있는 접속 코드 6자리를 넣어 주세요.`}</p>
+${msg ? `<p class="err">${msg}</p>` : ''}<input name="code" ${/^\d+$/.test(ACCESS_CODE) ? 'inputmode="numeric" ' : ''}autocomplete="off" maxlength="${Math.max(6, ACCESS_CODE.length)}" autofocus required><button>${T`들어가기`}</button></form></body></html>`;
 // ── 계정(아이디): cloud-config.json(수파베이스 주소·공개 키)이 있으면 어디서든 로그인해서 쓴다 (렌더·터널·태블릿).
 // 수업 기록은 화면이 수파베이스에 직접 저장하고, 서버는 "초대받아 로그인한 사람인지"만 확인한다.
 // 시험용 사이트는 TUTOR_NO_CLOUD=1로 계정(수파베이스)을 끄고 접속 코드로만 들어간다 (진짜 수업 기록과 섞이지 않게)
@@ -1636,20 +1640,21 @@ const fromAi = req => Boolean(req.headers['x-tutor-ai']);
 const aiKeyOk = req => createHash('sha256').update(String(req.headers['x-tutor-ai'])).digest('hex') === aiDoor.print;
 const aiMay = req => aiKeyOk(req) && req.method === 'POST' && AI_PATHS.includes(req.url) && Number(req.headers['content-length']) <= 20e6;
 // 들어와도 되면 true. 아니면 코드 입력 화면(또는 401)을 보내고 false
-async function gate(req, res) {
+async function gate(req, res, lang = 'ko') {
+  const T = teller(lang);
   // 입구로 들어온 화면은 다른 권한(이 컴퓨터, 접속 코드, 로그인)이 있어도 입구에서 되는 것만 된다
   if (fromAi(req)) return aiMay(req) || (res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end('AI 시험 입구의 열쇠가 없거나 틀렸거나, 입구에서는 안 되는 일이에요.'), false);
   if (isLocal(req) || hasCode(req)) return true;
   // 계정을 쓰면: 화면 파일은 누구나 받고(로그인 창이 화면 안에 있다), 질문·목소리(/api)는 로그인해야 쓴다
   if (CLOUD) {
     if (!req.url.startsWith('/api/') || await signedIn(req)) return true;
-    return res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end('로그인이 필요해요. 페이지를 새로 고쳐 다시 로그인해 주세요.'), false;
+    return res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end(T.err`로그인이 필요해요. 페이지를 새로 고쳐 다시 로그인해 주세요.`), false;
   }
   const ip = clientIp(req), f = fails.get(ip) ?? { n: 0, until: 0 };
-  const page = (msg, status = 200) => res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).end(LOGIN(msg));
+  const page = (msg, status = 200) => res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).end(LOGIN(msg, lang));
   if (req.method === 'POST' && req.url === '/login') {
     const code = (new URLSearchParams(await readBody(req)).get('code') || '').trim();
-    if (f.until > Date.now()) return page('여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 해 주세요.', 429), false;
+    if (f.until > Date.now()) return page(T`여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 해 주세요.`, 429), false;
     if (same(code, ACCESS_CODE)) {
       fails.delete(ip);
       const secure = String(req.headers['x-forwarded-proto'] || '').toLowerCase() === 'https' ? '; Secure' : '';
@@ -1659,14 +1664,15 @@ async function gate(req, res) {
     if (++f.n >= 5) Object.assign(f, { n: 0, until: Date.now() + 15 * 60_000 });
     fails.set(ip, f);
     await new Promise(ok => setTimeout(ok, 1000));
-    return page('코드가 달라요. 다시 확인해 주세요.', 401), false;
+    return page(T`코드가 달라요. 다시 확인해 주세요.`, 401), false;
   }
-  if (req.url.startsWith('/api/')) return res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end('접속 코드가 필요해요. 페이지를 새로 고쳐 주세요.'), false;
+  if (req.url.startsWith('/api/')) return res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end(T.err`접속 코드가 필요해요. 페이지를 새로 고쳐 주세요.`), false;
   return page(''), false;
 }
 
 const failLine = (res, text) => res.end(JSON.stringify({ cmd: 'error', text }) + '\n');
-async function failFrom(res, r, lockedModel = '') {
+async function failFrom(res, r, lockedModel = '', lang = 'ko') {
+  const T = teller(lang), ko = lang === 'ko';
   const t = await r.text();
   let msg = t;
   try { const j = JSON.parse(t); msg = (Array.isArray(j) ? j[0] : j).error.message; } catch {}
@@ -1675,15 +1681,15 @@ async function failFrom(res, r, lockedModel = '') {
   if (!res.lines) res.writeHead(r.status, { 'content-type': 'text/plain; charset=utf-8' });
   if (lockedModel && (r.status === 429 || BUSY.includes(r.status))) {
     const name = DEFAULT_USAGE_MODELS.find(m => m.id === lockedModel)?.label ?? (lockedModel === CLAUDE ? 'Claude' : lockedModel), day = r.status === 429 && DAY_GONE.test(t);
-    const at = new Date(Date.now() + (retryDelay(t) ?? 0) + 60_000).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric' });     // 16:59:59도 "오후 5시"로
-    return end(day ? `고르신 모델(${name})은 오늘 무료 횟수를 다 썼어요. ${at}쯤 다시 채워져요. 그 전에는 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`
-      : r.status === 429 ? `고르신 모델(${name})에 잠깐 사이 너무 많이 물었어요. 1분쯤 뒤에 다시 시도하거나 다른 모델을 골라 보세요.`
-        : `고르신 모델(${name})이 지금 붐벼요. 잠시 뒤 다시 시도하거나 다른 모델을 골라 보세요.`);
+    const at = new Date(Date.now() + (retryDelay(t) ?? 0) + 60_000).toLocaleTimeString(LANGS[lang].tag, { timeZone: ko ? 'Asia/Seoul' : 'UTC', hour: 'numeric' }) + (ko ? '' : ' (UTC)');     // 16:59:59도 "오후 5시"로
+    return end(day ? T.err`고르신 모델(${name})은 오늘 무료 횟수를 다 썼어요. ${at}쯤 다시 채워져요. 그 전에는 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`
+      : r.status === 429 ? T.err`고르신 모델(${name})에 잠깐 사이 너무 많이 물었어요. 1분쯤 뒤에 다시 시도하거나 다른 모델을 골라 보세요.`
+        : T.err`고르신 모델(${name})이 지금 붐벼요. 잠시 뒤 다시 시도하거나 다른 모델을 골라 보세요.`);
   }
   // 충전 금액이 떨어지거나 정해 둔 한도를 넘어도 400으로 온다. 자세한 까닭은 서버 기록에 남는다
-  if (lockedModel === CLAUDE) return end(`Claude가 답을 거절했어요 (오류 ${r.status}). 충전 금액과 키를 확인하거나, 다른 모델을 골라 주세요.`);
+  if (lockedModel === CLAUDE) return end(T.err`Claude가 답을 거절했어요 (오류 ${r.status}). 충전 금액과 키를 확인하거나, 다른 모델을 골라 주세요.`);
   end(BUSY.includes(r.status)
-    ? '지금 Gemini 서버가 붐벼요. 예비 모델까지 시도했지만 답을 못 받았어요. 잠시 후 다시 시도해 주세요.'
+    ? T.err`지금 Gemini 서버가 붐벼요. 예비 모델까지 시도했지만 답을 못 받았어요. 잠시 후 다시 시도해 주세요.`
     : `Gemini 오류 ${r.status}: ${msg}`);
 }
 
@@ -2064,10 +2070,13 @@ if (!KEY) console.warn('GEMINI_API_KEY가 없어요: 시험용(TUTOR_DEV)이라 
 
 http.createServer(async (req, res) => {
   const ac = new AbortController(), t0 = Date.now();
+  let lang = 'ko', T = teller('ko');                    // 이 화면의 언어, T`…`: 그 언어로 하는 말 (lang.mjs)
   const sec = () => ((Date.now() - t0) / 1000).toFixed(1);
   res.on('close', () => ac.abort());                    // 학생이 끊으면 Gemini 호출도 중단
   try {
     const pathname = new URL(req.url, 'http://localhost').pathname;
+    lang = langOf(req, !isLocal(req)); T = teller(lang);
+    if (req.method === 'GET' && (pathname === '/' || pathname === '/ai') && /[?&]lang=/.test(req.url)) res.setHeader('set-cookie', `tutor_lang=${lang}; Max-Age=31536000; Path=/; SameSite=Lax`);
     // 깨어 있는지 확인용 (수파베이스가 10분마다 두드린다). 겸사겸사 수파베이스도 한 번 불러 쉬지 않게 한다
     if (pathname === '/healthz') {
       if (CLOUD && !(lastPoke > Date.now() - 3600_000)) {
@@ -2079,11 +2088,12 @@ http.createServer(async (req, res) => {
     // 전체화면 앱 설치(PWA)용 파일: 크롬·삼성 인터넷이 앱 설치 시 로그인 전에도 읽을 수 있어야 한다
     if (req.method === 'GET' && pathname === '/manifest.webmanifest') {
       res.writeHead(200, { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(await readFile(new URL('./manifest.webmanifest', import.meta.url)));
+      const m = JSON.parse(await readFile(new URL('./manifest.webmanifest', import.meta.url), 'utf8'));
+      return res.end(JSON.stringify(lang === 'ko' ? m : { ...m, lang, name: T`화이트보드 튜터`, short_name: T`화이트보드 튜터`, description: T`칠판 판서와 문제집 여백 필기로 배우는 나만의 AI 과외 선생님` }));
     }
     if (req.method === 'GET' && pathname === '/sw.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache', 'service-worker-allowed': '/' });
-      return res.end(await readFile(new URL('./sw.js', import.meta.url)));
+      return res.end(localize('sw.js', await readFile(new URL('./sw.js', import.meta.url), 'utf8'), lang).replace('<html lang="ko"', `<html lang="${lang}"`));
     }
     if (req.method === 'GET' && /^\/icons\/tutor-(?:32|64|180|192|512|maskable-512)\.png$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' });
@@ -2098,9 +2108,9 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/ai') {
       // 화면만 준다. 열쇠는 주소의 # 뒤에 적어 오고(서버로 안 보내지는 자리), 질문을 보낼 때 화면이 머리말에 넣는다
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
-      return res.end((await readFile(new URL('./index.html', import.meta.url), 'utf8')).replace('src="/config.js"', 'src="/config.js?ai"'));
+      return res.end(localize('index.html', await readFile(new URL('./index.html', import.meta.url), 'utf8'), lang).replace('src="/config.js"', 'src="/config.js?ai"'));
     }
-    if (!(await gate(req, res))) return;
+    if (!(await gate(req, res, lang))) return;
     // 태블릿 접속 주소·코드: 이 컴퓨터에서 연 화면에만 알려 준다
     if (req.method === 'GET' && req.url === '/api/lan') {
       if (!isLocal(req)) return res.writeHead(403).end();
@@ -2111,28 +2121,30 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/api/turn') {
       const { contents, plan, profile, model, thinking, mode, noPlanYet, resume, style, scope, grade } = await readJson(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
-      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), scopePrompt(scope, grade));
-      const sent = compactHistory(contents);
+      const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
+      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName)), lang);
+      const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
-      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(noteAtEnd(sent, scopeNote(scope, style, grade) + scopeLine(scope, style)), mode, resume), thinking: level, signal: ac.signal, tell };
+      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: tail(seam ? sent : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume)), thinking: level, signal: ac.signal, tell };
       let r = await callGemini({ ...ask, prefer: model, skip });
-      if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
+      if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
       let info = {}, n = 0, first = '-', awaited = false, raws = '', cuts = 0;
-      const done = [], rd = reader();                           // done: 화면에 보낸 명령들
+      const done = [], rd = reader(lang);                           // done: 화면에 보낸 명령들
       // 프로그램이 맡는 것 (calc.mjs · spotkit.mjs): 계산과 옮겨 적기 검사, 짚을 곳 찾기, 수업의 틀. 지난 대화에서 칠판에 쓴 것부터 이어받는다
-      const wall = board(), bones = frame(mode === 'lecture' ? 'lecture' : 'tutor'), lastAsk = Array.isArray(contents) ? contents.at(-1)?.parts ?? [] : [];
+      const wall = board(lang), bones = frame(mode === 'lecture' ? 'lecture' : 'tutor', lang), lastAsk = Array.isArray(contents) ? contents.at(-1)?.parts ?? [] : [], asksKo = lastAsk.some(p => p.inlineData || /[가-힣]/.test(p.text ?? ''));
       for (const m of Array.isArray(contents) ? contents : []) if (m?.role === 'model') for (const l of (m.parts ?? []).flatMap(p => String(p.text ?? '').split('\n'))) { try { const c = JSON.parse(l); wall.add(c); bones.seed(c); } catch { } }
-      const inspect = checker(lastAsk.some(p => p.inlineData) ? '' : lastAsk.map(p => p.text ?? '').filter(t => !t.startsWith('【')).join(' ')); let redo = null, redone = 0, aimed = 0;
+      const inspect = checker(lastAsk.some(p => p.inlineData) ? '' : lastAsk.map(p => p.text ?? '').filter(t => !t.startsWith('【')).join(' '), commaLang(lang)); let redo = null, redone = 0, aimed = 0;
       const give = c => { for (const x of bones.push(c)) { if (x.cmd === 'speak') { const had = !!x.point; aim(x, wall); if (!had && x.point) aimed++; } else wall.add(x); send(x); } };
       const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); sentCmds.push(c); if (c.cmd === 'await') awaited = true; if (!n++) first = sec(); };
       const sentCmds = [], beats = [];
       // 사진 속 점 번호를 말에서 걷어 내고, 빈 그림이면 버린다
       const tidy = c => {
+        if (typeof c.cmd === 'string') c.cmd = c.cmd.trim();
         if (dots) { if (c.cmd === 'figure' && c.points) dotNames = c.points; for (const k of ['text', 'html']) if (typeof c[k] === 'string') c[k] = hushDots(c[k], dotNames); }
         return !emptyPicture(c);
       };
@@ -2148,12 +2160,12 @@ http.createServer(async (req, res) => {
             if (!tidy(c)) continue;
             if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
             if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
-            const bad = redone < 2 && inspect(c);
+            const bad = redone < 2 && (leaked(c, lang, asksKo) ?? inspect(c));
             if (bad) {
               // 새 답이 오기 시작한 뒤에야 지금 답을 끊는다: 못 받으면(횟수를 다 썼거나 붐빔) 이 줄 그대로 이어 간다
               const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 40_000), held = rd.held(), kept = [...done, ...held.map(x => JSON.stringify(x))].join('\n'), plan = beats.length ? `${JSON.stringify({ cmd: 'beats', list: beats })}\n` : '';
               redo = await callGemini({ ...ask, ...(kept && { system: system + SEAM_NOTE }), prefer: r.model || model, tell: undefined, signal: AbortSignal.any([ac.signal, stop.signal]),
-                contents: kept ? [...sent, { role: 'model', parts: [{ text: plan + kept }] }, { role: 'user', parts: [{ text: bad.note }] }] : noteAtEnd(ask.contents, bad.note) }).catch(() => null);
+                contents: kept ? [...sent, { role: 'model', parts: [{ text: plan + kept }] }, { role: 'user', parts: [{ text: bad.note + tongueNote(lang) }] }] : noteAtEnd(ask.contents, bad.note + tongueNote(lang)) }).catch(() => null);
               clearTimeout(timer); redone++;
               console.log(`프로그램 검사: ${bad.kind} 틀림 → ${redo?.ok ? '그 줄부터 다시 받음' : '다시 못 받아 그대로 감'}`);   // 내용은 적지 않는다
               if (redo?.ok) { rd.undo(); held.forEach(give); break; }
@@ -2179,7 +2191,7 @@ http.createServer(async (req, res) => {
         if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
         // 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
         const again = await callGemini(!cut ? { ...ask, prefer: r.model || model } : { ...ask, system: system + SEAM_NOTE, prefer: model, skip: !model && cuts > 1 ? [r.model] : skip,
-          contents: [...sent, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }] }).catch(() => null);
+          contents: [...sent, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT + tongueNote(lang) }] }] }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
       }
@@ -2192,11 +2204,11 @@ http.createServer(async (req, res) => {
         let why = '';
         try {
           const lr = await callGemini({ ...ask, prefer: r.model, skip: undefined, tell: undefined, thinking: 'low', signal: AbortSignal.any([ac.signal, AbortSignal.timeout(30_000)]),
-            contents: [...ask.contents, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: latePictureNote(id, mode) }] }] });
-          if (lr.ok) for await (const c of commands(lr.body.pipeThrough(new TextDecoderStream()), li)) { if (tidy(c)) got.push(c); }
+            contents: [...ask.contents, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: latePictureNote(id, mode) + tongueNote(lang) }] }] });
+          if (lr.ok) for await (const c of commands(lr.body.pipeThrough(new TextDecoderStream()), li)) { if (tidy(c) && !leaked(c, lang, asksKo)) got.push(c); }
           else { why = `응답 ${lr.status}`; await lr.body?.cancel(); }
         } catch (e) { why = e.name; }                         // 못 받아도 수업은 그대로 간다
-        const list = latePart(got, id);
+        const list = latePart(got, id, T);
         if (list.length && !ac.signal.aborted) res.write(JSON.stringify({ cmd: 'late', list }) + '\n');
         console.log(`빠진 그림: ${list.length ? `${list.find(c => PICTURES.has(c.cmd)).cmd} 받음` : `못 받음(${why || got[0]?.cmd || '빈 답'})`}, ${((Date.now() - tLate) / 1000).toFixed(1)}초`);
         logUsage('빠진 그림', r.model, li.usage);
@@ -2205,7 +2217,7 @@ http.createServer(async (req, res) => {
       writeFile(new URL('./last-turn.txt', import.meta.url), raws).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) {
         if (!info.error) console.log(`빈 턴: 종료 ${info.finishReason ?? '없음'}, 앞부분 ${(info.raw ?? '').slice(0, 200) || '(빈 응답)'}`);
-        res.write(JSON.stringify({ cmd: 'error', text: info.error ?? '설명을 만들다가 잠깐 꼬였어요. \'다시 시도\'를 눌러 주세요.' }) + '\n');
+        res.write(JSON.stringify({ cmd: 'error', text: info.error ?? T.err`설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.` }) + '\n');
       }
       return res.end();
     }
@@ -2215,8 +2227,8 @@ http.createServer(async (req, res) => {
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
-      const r = await callGemini({ system: PLANNER + modeHint + planStylePrompt(style) + scopePrompt(scope, grade) + about(profile), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal });
-      if (!r.ok) return failFrom(res, r, req.json.skip?.length ? '' : model || '');
+      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile), lang), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal });
+      if (!r.ok) return failFrom(res, r, req.json.skip?.length ? '' : model || '', lang);
       const info = {};
       try {
         for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
@@ -2231,15 +2243,15 @@ http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(await readFile(new URL('./index.html', import.meta.url)));
+      return res.end(localize('index.html', await readFile(new URL('./index.html', import.meta.url), 'utf8'), lang));
     }
     if (req.method === 'GET' && pathname === '/ink.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(await readFile(new URL('./ink.js', import.meta.url)));
+      return res.end(localize('ink.js', await readFile(new URL('./ink.js', import.meta.url), 'utf8'), lang));
     }
     if (req.method === 'GET' && pathname === '/workbook.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(await readFile(new URL('./workbook.js', import.meta.url)));
+      return res.end(localize('workbook.js', await readFile(new URL('./workbook.js', import.meta.url), 'utf8'), lang));
     }
     // 시험용 사이트(TUTOR_DEV)에서만: 판서 재생 파일 (dev/replays/이름.ndjson)
     if (req.method === 'GET' && process.env.TUTOR_DEV && /^\/dev\/replays\/[\w-]+\.ndjson$/.test(pathname)) {
@@ -2248,9 +2260,9 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|probkit|strokekit|voicekit|botkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|probkit|strokekit|voicekit|botkit|langkit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
+      return res.end(localize(pathname.slice(1), await readFile(new URL('.' + pathname, import.meta.url), 'utf8'), pathname === '/langkit.js' ? 'ko' : lang));
     }
     // 관리자용 API 비용 기록 화면 (학생 화면에는 링크가 안 보인다. 데이터는 아래 /api/admin/usage가 관리자에게만 준다)
     if (req.method === 'GET' && pathname === '/admin') {
@@ -2274,15 +2286,16 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/api/voices') {
       // Supertonic(무료 목소리)이 없는 서버(렌더)에선 빼고, 기본 목소리는 기기 목소리로 (제미나이 사용량 아끼기)
       superOk ??= await pyCall({ op: 'voices' }, 20000).then(r => !!r.supertonic, () => undefined);
-      const voices = superOk === false ? VOICES.filter(v => !v.id.startsWith('supertonic:')) : VOICES;
+      let voices = superOk === false ? VOICES.filter(v => !v.id.startsWith('supertonic:')) : VOICES;
+      if (lang !== 'ko') voices = voices.filter(v => !v.id.startsWith('supertonic:')).map(v => ({ id: v.id, label: v.id, group: `Gemini AI ${/여성/.test(v.group) ? '♀' : '♂'}` }));     // 서버의 Supertonic은 한국어만 읽는다
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(JSON.stringify({ default_voice: superOk === false ? 'browser:' : 'supertonic:F1', voices }));
+      return res.end(JSON.stringify({ default_voice: superOk === false || lang !== 'ko' ? 'browser:' : 'supertonic:F1', voices }));
     }
     if (req.method === 'POST' && req.url === '/api/tts') {
       const { text, voice } = await readJson(req);
       try {
         const t1 = Date.now();
-        const r = await pyCall({ op: 'tts', text: String(text || ''), voice: voice || 'supertonic:F1' }, 25000);
+        const r = await pyCall({ op: 'tts', text: String(text || ''), voice: voice || 'supertonic:F1', ...(lang !== 'ko' && { lang: LANGS[lang].en }) }, 25000);
         if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · Gemini로 읽기', model: r.model, usage: r.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });
         const buf = Buffer.from(r.b64, 'base64');
         res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });
@@ -2295,7 +2308,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && req.url.startsWith('/api/tts/sample')) {
       const voice = new URL(req.url, 'http://localhost').searchParams.get('voice') || 'supertonic:F1';
       try {
-        const r = await pyCall({ op: 'sample', voice }, 25000);
+        const r = await pyCall(lang === 'ko' ? { op: 'sample', voice } : { op: 'tts', voice, lang: LANGS[lang].en, text: T`안녕하세요. 오늘은 이 그래프를 같이 볼게요.` }, 25000);
         if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · 미리듣기', model: r.model, usage: r.usage, req });
         const buf = Buffer.from(r.b64, 'base64');
         res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });
@@ -2308,7 +2321,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
       const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
-      const system = buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), scopePrompt(scope, grade));
+      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))), lang);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];
@@ -2319,7 +2332,7 @@ http.createServer(async (req, res) => {
       const prevBlock = prev.length ? `=== 이 쪽에서 앞서 나눈 질문과 풀이 (학생이 이어서 묻는 것일 수 있음) ===\n${prev.join('\n\n')}\n\n` : '';
       const inkNote = has_student_ink ? '학생이 현재 화면 위에 펜으로 필기/풀이를 남겼습니다. 학생 손글씨 내용을 함께 읽어 해석하세요.' : '학생 별도 펜 필기 없음.';
       const focusBlock = focusPrompt(focus, Boolean(focus_crop_b64));
-      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${focusBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${scopeNote(scope, style, grade)}`;
+      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${focusBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${ko ? scopeNote(scope, style, grade) : ''}`;
       // 시험용 사이트(TUTOR_DEV)에서 키가 없을 때: 미리 써 둔 답(dev/replays/wb-이름.json)으로 교재 필기 화면만 시험
       if (!KEY && process.env.TUTOR_DEV) {
         const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';
@@ -2339,12 +2352,13 @@ http.createServer(async (req, res) => {
       const figClean = String(fig_b64 || '').replace(/^data:[^;]+;base64,/, '');
       if (figClean) parts.push({ text: `[그림 점 번호] 이 쪽에 인쇄된 그림마다 화면이 찾은 점에 분홍 번호를 붙인 것. ${String(fig_desc || '').slice(0, 900)}` }, { inlineData: { mimeType: 'image/jpeg', data: figClean } },
         { text: '묻는 문제에 딸린 그림이 있으면 fig_points와 beats의 do를 비우지 말고, 말하는 순서대로 그 그림 위에 긋습니다. 학생이 표시해 달라고 한 것(꼭짓점, 대칭축, 보조선 등)은 하나도 빠뜨리지 않습니다.' });
+      if (!ko) parts.push({ text: tongueNote(lang) });
       // 화면의 "생각 깊이"를 따른다 (없으면 빠른 'low')
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
       const { wait, skip, swapped } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈(교재): ${[].concat(skip ?? []).at(-1)} 다음 모델로`);
       const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal, skip, tell });
-      if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
+      if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
       let jsonRes = tell || r.model === CLAUDE ? await readJsonStream(r.body, tell ?? (() => {})) : await r.json();
       logUsage('교재', r.model, jsonRes.usageMetadata);
       recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}${swapped ? ' · 모델 바꿔 받기' : ''}`,
@@ -2353,14 +2367,14 @@ http.createServer(async (req, res) => {
       let parsed;
       try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {
         const m = /\{[\s\S]*\}/.exec(rawText);
-        if (!m) throw new Error('교재 풀이 JSON 파싱 실패');
+        if (!m) throw new Error(T`AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.`);
         try { parsed = JSON.parse(fixTexEscapes(m[0]).replace(/,(\s*[}\]])/g, '$1')); }   // 끝에 남은 쉼표는 지우고 읽는다
-        catch (e) { const p = +/position (\d+)/.exec(e.message)?.[1] || 0; console.warn('교재 답 모양이 깨짐:', JSON.stringify(m[0].slice(Math.max(0, p - 60), p + 40))); throw new Error('AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.'); }
+        catch (e) { const p = +/position (\d+)/.exec(e.message)?.[1] || 0; console.warn('교재 답 모양이 깨짐:', JSON.stringify(m[0].slice(Math.max(0, p - 60), p + 40))); throw new Error(T`AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.`); }
       }
       const wrong = wrongInBook(parsed, mode);
       if (wrong) {                                              // 틀린 계산이 있으면 한 번만 다시 받는다. 못 받으면 처음 답 그대로
         let fixed = false;
-        const t1 = Date.now(), r2 = await callGeminiJson({ system, contents: [{ role: 'user', parts }, { role: 'model', parts: [{ text: rawText }] }, { role: 'user', parts: [{ text: wrong }] }], modelPrefer: r.model || model, thinking: level, signal: AbortSignal.any([ac.signal, AbortSignal.timeout(60_000)]) }).catch(() => null);
+        const t1 = Date.now(), r2 = await callGeminiJson({ system, contents: [{ role: 'user', parts }, { role: 'model', parts: [{ text: rawText }] }, { role: 'user', parts: [{ text: wrong + tongueNote(lang) }] }], modelPrefer: r.model || model, thinking: level, signal: AbortSignal.any([ac.signal, AbortSignal.timeout(60_000)]) }).catch(() => null);
         try {
           if (r2?.ok) { const j2 = r2.model === CLAUDE ? await readJsonStream(r2.body, () => {}) : await r2.json(), p2 = JSON.parse(fixTexEscapes(/\{[\s\S]*\}/.exec(textOf(j2))[0]));
             recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: '교재 필기 · 틀린 계산 다시 받기', model: j2.modelVersion || r2.model, usage: j2.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });

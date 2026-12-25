@@ -6,6 +6,7 @@
 // index.html의 전역($, gen, live, prefs …)은 부를 때만 쓴다. 이 파일이 먼저 읽힌다. 앞쪽 순수 계산은 server.mjs --selftest에서도 돈다.
 (function (root, make) { const api = make(root); if (typeof module === 'object' && module.exports) module.exports = api; else root.Rhythm = api; })(typeof self !== 'undefined' ? self : globalThis, function (root) {
   'use strict';
+  const LK = root.LangKit ?? (typeof require === 'function' ? require('./langkit.js') : null), NOW = LK?.now ?? 'ko', CJK = !!LK?.lang?.cjk, LAT = NOW !== 'ko' && !CJK;     // 지금 화면의 언어 (langkit.js). 한국어면 아래의 다른 나라 말 규칙은 쓰지 않는다
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const real = () => (root.performance ?? Date).now();
 
@@ -38,12 +39,13 @@
 
   // ── 2. 말의 길이: 한글 한 글자 = 1. 쉼표·마침표는 쉬는 만큼 더한다
   const PER = 163;   // 글자 하나에 걸리는 시간(ms). 한국어 낭독은 쉼을 빼면 1초에 약 6글자
-  const STOP = { ',': 1.6, ';': 1.6, ':': 1.2, '.': 3, '!': 3, '?': 3.2, '…': 3, '。': 3, '？': 3.2, '！': 3 };
+  const STOP = { '，': 1.6, '、': 1.6, ',': 1.6, ';': 1.6, ':': 1.2, '.': 3, '!': 3, '?': 3.2, '…': 3, '。': 3, '？': 3.2, '！': 3 };
   function weigh(s) {   // cum[i] = i번째 글자 앞까지의 길이
-    s = String(s ?? ''); const cum = new Array(s.length + 1).fill(0), last = s.replace(/[\s.!?…。？！,;:]+$/, '').length;
+    s = String(s ?? ''); const word = new Set(); if (NOW !== 'ko') for (const m of s.matchAll(/[\p{L}\p{M}]{2,}/gu)) for (let i = m.index; i < m.index + m[0].length; i++) word.add(i);     // 영어 같은 말의 낱말 속 글자는 짧다
+    const cum = new Array(s.length + 1).fill(0), last = s.replace(/[\s.!?…。？！,;:]+$/, '').length;
     for (let i = 0; i < s.length; i++) {
       const c = s[i];
-      const w = i >= last ? 0 : /[가-힣]/.test(c) ? 1 : /\d/.test(c) ? 1 : c === '.' && /\d/.test(s[i + 1] || '') && /\d/.test(s[i - 1] || '') ? 1 : /[A-Za-z]/.test(c) ? 1.6 : STOP[c] ?? (/\s/.test(c) ? .12 : 0);
+      const w = i >= last ? 0 : /[가-힣]/.test(c) ? 1 : /[\u3040-\u30ff]/.test(c) ? .8 : /[\u3400-\u9fff]/.test(c) ? 1.4 : word.has(i) ? LK.lang.per ?? .42 : /\d/.test(c) ? 1 : c === '.' && /\d/.test(s[i + 1] || '') && /\d/.test(s[i - 1] || '') ? 1 : /[A-Za-z]/.test(c) ? 1.6 : STOP[c] ?? (/\s/.test(c) ? .12 : 0);
       cum[i + 1] = cum[i] + w;
     }
     return { cum, total: Math.max(1, cum[s.length]) };
@@ -56,8 +58,21 @@
   const WORD = { 더하기: '+', 더하면: '+', 플러스: '+', 빼기: '-', 빼면: '-', 마이너스: '-', 곱하기: '*', 곱하면: '*', 루트: '√', 제곱: '2', 세제곱: '3', 무한대: '∞', 파이: 'π', 시그마: 'Σ', 인테그랄: '∫', 사인: 'sin', 코사인: 'cos', 탄젠트: 'tan', 로그: 'log', 세타: 'θ' };
   const CH = { '−': '-', '–': '-', '′': "'", '’': "'", '⋅': '*', '·': '*', '×': '*', '÷': '/', '⩽': '≤', '⩾': '≥', '°': '∘', '²': '2', '³': '3', '∑': 'Σ', 'ϵ': 'ε', 'ϕ': 'φ' };
   // 글(또는 LaTeX)을 기호로: [{ k: 기호, i, j: 글 속 자리 }]
-  function toks(s) {
-    s = String(s ?? ''); const out = [], re = /\\(?:begin|end)\s*\{[^{}]*\}|\\([a-zA-Z]+)|\d+(?:\.\d+)?|[가-힣]+|[A-Za-z]|[+\-−–=<>≤≥≠±*×·⋅÷/'′’√∞∫ΣΠ∑∠→≈²³α-ωΑ-Ωϵϕ]/g;
+  // 다른 나라 말의 글: 낱말을 먼저 떼어 낸다. $…$ 밖의 낱말(소문자가 든 세 글자 이상)은 통째로 하나, 한자·가타카나는 한 글자가 하나, 히라가나와 두 글자 낱말은 버린다
+  const langRe = {}, ACC = /[^\x00-\x7f]/, SMALL = /^(?:is|of|to|in|so|we|if|it|at|on|an|as|be|by|do|me|my|no|or|up|us|go|de|la|el|en|es|un|su|se|lo|al|si|di|ke|da|em|um|os|ao|na)$/i;
+  function wordToks(s, lang, put) {
+    const W = LK.word1(lang), R = langRe[lang] ??= new RegExp(`${Object.keys(W).sort((a, b) => b.length - a.length).map(w => (/^[\p{L}\p{M}]+$/u.test(w) && !LK.LANGS[lang].cjk ? `(?<![\\p{L}\\\\])${w}(?!\\p{L})` : w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('|') || '(?!)'}|(?<![\\p{L}\\\\])[\\p{L}\\p{M}]{2,}|[\\u30a1-\\u30ff\\u3400-\\u9fff]`, 'giu');
+    const math = [...s.matchAll(MATH)].map(m => [m.index, m.index + m[0].length]);
+    return s.replace(R, (t, i) => {
+      if (math.some(([a, b]) => i >= a && i < b)) return t; const k = W[t.toLowerCase()];
+      if (k) put(k, i, t.length); else if (/^[\u3040-\u309f]+$/.test(t)) ; else if (/[\u3040-\u30ff\u3400-\u9fff]/.test(t)) [...t].forEach((c, q) => /[\u30a1-\u30ff\u3400-\u9fff]/.test(c) && put(c, i + q, 1));
+      else if (/^[A-Z]+$/.test(t) || FN.test(t) || /^(?:abc|xyz|ab[xy]|[ab]xy)$/.test(t) || (t.length < 3 && !ACC.test(t) && !SMALL.test(t))) return t; else if (t.length > 2 || ACC.test(t)) put(t.toLowerCase(), i, t.length);
+      return ' '.repeat(t.length);
+    });
+  }
+  function toks(s, lang = NOW) {
+    s = String(s ?? ''); const out = []; if (lang !== 'ko' && LK) s = wordToks(s, lang, (k, i, n) => out.push({ k, i, j: i + n }));
+    const re = /\\(?:begin|end)\s*\{[^{}]*\}|\\([a-zA-Z]+)|\d+(?:\.\d+)?|[가-힣]+|[A-Za-z]|[+\-−–=<>≤≥≠±*×·⋅÷/'′’√∞∫ΣΠ∑∠→≈²³α-ωΑ-Ωϵϕ]/g;
     for (let m; (m = re.exec(s));) {
       const t = m[0]; let k = t; if (!m[1] && t[0] === '\\') continue;      // \begin{aligned}은 글자가 아니다
       if (m[1]) { if (FN.test(m[1])) k = m[1]; else if (TEXSYM[m[1]]) k = TEXSYM[m[1]]; else continue; }
@@ -66,6 +81,7 @@
       else k = CH[t] ?? t;
       out.push({ k, i: m.index, j: m.index + t.length });
     }
+    if (lang !== 'ko') out.sort((a, b) => a.i - b.i);
     // 영어 함수 이름은 글자 하나씩이 아니라 통째로
     for (let i = 0; i + 1 < out.length; i++) for (const n of [3, 2]) { const g = out.slice(i, i + n); if (g.length === n && g.every((x, q) => /^[a-z]$/.test(x.k) && (!q || x.i === g[q - 1].j)) && FN.test(g.map(x => x.k).join(''))) { out.splice(i, n, { k: g.map(x => x.k).join(''), i: g[0].i, j: g[n - 1].j }); break; } }
     return out;
@@ -73,11 +89,11 @@
   const HAN = /^[가-힣]+$/;
   function same(a, b) {
     if (a === b) return true;
-    if (!HAN.test(a) || !HAN.test(b)) return false;
+    if (!HAN.test(a) || !HAN.test(b)) { if (a.length < 4 || b.length < 4 || !/^\p{L}/u.test(a)) return false; let n = 0; while (n < a.length && a[n] === b[n]) n++; return n >= 4 && n >= Math.min(a.length, b.length) - 1; }     // vertex · vertices는 다르고 graph · graphs는 같다
     let n = 0; while (n < a.length && n < b.length && a[n] === b[n]) n++;
     return n >= 2 || (n === 1 && Math.min(a.length, b.length) === 1);
   }
-  const heavy = k => (/^[+\-=*/<>'→]$/.test(k) ? .4 : HAN.test(k) ? 1.2 : 1);
+  const heavy = k => (/^[+\-=*/<>'→]$/.test(k) ? .4 : HAN.test(k) ? 1.2 : /^[\u30a1-\u30ff\u3400-\u9fff]$/.test(k) ? .6 : 1);
   // 두 목록에서 차례가 맞는 짝 [판서 번호, 말 번호]
   function align(A, B) {
     const n = A.length, m = B.length, D = Array.from({ length: n + 1 }, () => new Float32Array(m + 1));
@@ -101,7 +117,7 @@
   // 말 속의 어구(say)가 나오는 때. from: 이 자리 뒤에서부터 (같은 "여기"가 두 번 나올 때)
   function phraseAt(text, say, from = 0) {
     const sq = s => { const map = []; let o = ''; for (let i = 0; i < s.length; i++) if (!/[\s$.,!?~'"“”‘’]/.test(s[i])) { map.push(i); o += s[i]; } return { o, map }; };
-    const T = sq(String(text ?? '')), S = sq(String(say ?? '')).o; if (!S) return null;
+    const T = sq(String(text ?? '')), S0 = sq(String(say ?? '')).o, low = NOW !== 'ko' && S0.length > 3, S = low ? S0.toLowerCase() : S0; if (!S) return null; if (low) T.o = [...Array(T.o.length)].map((_, i) => { const c = T.o[i].toLowerCase(); return c.length === 1 ? c : T.o[i]; }).join('');     // 이름표 Vertex와 말 속의 vertex
     const f = T.map.findIndex(i => i >= from); if (f < 0) return null;
     // "10루트3"과 $10\sqrt{3}$, "θ"와 \theta는 같은 말. 짧은 글자(n, 4)는 \frac의 a나 14의 4에 걸리지 않게 기호로 먼저 찾는다
     const sign = () => { const A = toks(say), B = A.length ? toks(text).filter(t => t.i >= from) : [], q = B.findIndex((_, j) => A.every((a, k) => B[j + k] && same(a.k, B[j + k].k))); return q < 0 ? null : { i: B[q].i, j: B[q + A.length - 1].j }; };
@@ -221,7 +237,8 @@
   }
 
   // 사람이 그 글자를 손으로 쓰는 데 걸리는 시간(ms). 강사 네 분을 재니 식의 글자 하나 0.4~0.7초, 손풀이 메모 0.35~0.5초였다 (강사 분석.md 4-2)
-  const inkMs = s => { let t = 0; for (const c of String(s ?? '')) t += /\s/.test(c) ? 0 : /[가-힣]/.test(c) ? 420 : /[A-Za-z0-9α-ωΑ-Ω∫Σ√]/.test(c) ? 340 : 220; return t; };
+  // 영어 같은 말은 낱말 하나에 글자가 두세 배 많고 이어 쓰니 글자마다 짧게, 한자는 획이 많으니 길게
+  const inkMs = s => { let t = 0; if (LAT) s = String(s ?? '').replace(/[\p{L}\p{M}]{3,}/gu, w => { t += w.length * 210; return ''; }); for (const c of String(s ?? '')) t += /\s/.test(c) ? 0 : /[\u3400-\u9fff]/.test(c) ? 700 : /[가-힣\u3040-\u30ff]/.test(c) ? 420 : /[A-Za-z0-9α-ωΑ-Ω∫Σ√]/.test(c) ? 340 : 220; return t; };
 
   const pure = { inkMs, weigh, toks, same, align, timeline, phraseAt, spoken, plan, beatPlan, warp, aims, makeTalk, breathMs, rough, tidy, MIN, MAX, PER };
   if (!root.document) return pure;
@@ -467,7 +484,7 @@
       const L = !svg && !sketch && typeof w === 'string' ? findPart(el, w, +p.n || 0, w !== part) : null, b = L && lineBox(L); if (b) return under(b, st);
     }
     // 카드 전체: 글이면 한 줄짜리만(여러 줄이면 "이 식"처럼 통째로 가리킬 때만), 그림이면 가운데
-    const all = svg || sketch ? [] : leaves(el), pic = !all.length, whole = !say || THIS.test(say);
+    const all = svg || sketch ? [] : leaves(el), pic = !all.length, whole = !say || THIS.test(say) || (NOW !== 'ko' && LK.THIS.test(say));
     if (!whole && (pic || rowsOf(all).length > 1)) return null;
     const b = pic ? null : lineBox(all); if (b) return under(b, st);
     const r = inkRect(svg) ?? (sketch ?? el).getBoundingClientRect(); if (!r.width) return null;
@@ -577,8 +594,8 @@
       if (n) return;
       // 식이 없으면 그림·그래프에 적힌 말(x축, 극대, 꼭짓점)을 짚는다. 이 문장이 그림을 새로 그리면 그만둔다
       const el = items.find(e => { const r = e.getBoundingClientRect(); return e.querySelector('svg.fk-fig, svg.bk-graph, .svg-stage') && r.bottom > view.top + 40 && r.top < view.bottom - 40; }); if (!el) return;
-      const ax = el.querySelector('svg.bk-graph') && /\$?([xy])\$?\s*축/.exec(T.text), hits = ax ? [[ax.index, `${ax[1]}축`]] : [];
-      const stage = el.querySelector('.svg-stage'); for (const t of stage ? sketchWords(stage).map(o => o.t) : el.querySelectorAll('.fk-t, text')) for (const w of t.textContent.match(/[가-힣]{2,}/g) ?? []) { const i = T.text.indexOf(w); if (i >= 0) hits.push([i, w]); }
+      const ax = el.querySelector('svg.bk-graph') && LK.axis(T.text), hits = ax ? [ax] : [];
+      const stage = el.querySelector('.svg-stage'); for (const t of stage ? sketchWords(stage).map(o => o.t) : el.querySelectorAll('.fk-t, text')) for (const w of LK.labels(t.textContent)) { const i = T.text.indexOf(w); if (i >= 0) hits.push([i, w]); }
       const [i, part] = hits.sort((a, b) => a[0] - b[0])[0] ?? []; if (!part) return;
       const o = { id: el.id.replace(/^b-/, ''), el, part, f: T.tl.at(i), auto: true }; o.job = this.go(o); this.pts.push(o);
     }
@@ -641,7 +658,7 @@
 
   // ── 11. 기기 목소리의 평소 빠르기: 문장을 끝까지 읽을 때마다 재서 기억한다 (목소리마다 다르다)
   let tempo = {}; try { tempo = JSON.parse(root.localStorage.voiceTempo || '{}') || {}; } catch {}
-  const tempoKey = v => `${v || 'default'}`;
+  const tempoKey = v => `${v || 'default'}${NOW === 'ko' ? '' : '·' + NOW}`;
   const perOf = (v, r = spd) => tempo[`${tempoKey(v)}@${r}`] ?? tempo[tempoKey(v)] ?? PER;   // 1배속으로 바꿔 잰 글자당 시간
   function learn(v, units, ms, r) {
     const x = ms * r / Math.max(1, units); if (units < 8 || x < 70 || x > 420) return;     // 너무 짧거나 길면 목소리가 없었거나 끊긴 것

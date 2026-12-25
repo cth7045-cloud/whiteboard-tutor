@@ -26,6 +26,7 @@
   const BARE_LATEX_RE = /\\(?:d?frac|tfrac|sqrt|partial|i{1,3}nt|oint|sum|prod|lim|vec|hat|bar|overline|underline|cdot|times|div|pm|mp|le|leq|ge|geq|ne|neq|approx|equiv|infty|alpha|beta|gamma|delta|theta|lambda|mu|pi|sigma|omega|phi|psi|sin|cos|tan|csc|sec|cot|ln|log|exp|left|right|text|mathbf|mathrm|mathbb|binom)\b/;
 
   function autoWrapBareLatex(raw) {
+    if (window.LangKit && window.LangKit.now !== "ko") return String(raw ?? "");     // 아래 규칙은 한글과 식을 가리는 것이다. 다른 말은 MendKit.text가 이미 감쌌다
     // $...$ 구분자가 없는 줄에 \frac, \sqrt 같은 LaTeX 명령이 그대로 들어온 경우 자동으로 $...$로 감싼다
     return String(raw ?? "").split("\n").map((line) => {
       if (!BARE_LATEX_RE.test(line)) return line;

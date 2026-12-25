@@ -16,14 +16,14 @@
     '\\circled': '\\textcircled{#1}', '\\degreeCelsius': '^\\circ\\mathrm{C}', '\\celsius': '^\\circ\\mathrm{C}', '\\textcelsius': '{}^\\circ\\mathrm{C}', '\\ohm': '\\Omega', '\\micro': '\\mu',
     '\\SI': '#1\\,\\mathrm{#2}', '\\qty': '#1\\,\\mathrm{#2}', '\\si': '\\mathrm{#1}', '\\unit': '\\mathrm{#1}', '\\num': '#1',
     '\\abs': '\\left|#1\\right|', '\\norm': '\\left\\|#1\\right\\|', '\\dv': '\\frac{d#1}{d#2}', '\\pdv': '\\frac{\\partial #1}{\\partial #2}', '\\dd': '\\mathrm{d}#1',
-    '\\sgn': '\\operatorname{sgn}', '\\lcm': '\\operatorname{lcm}', '\\arccot': '\\operatorname{arccot}', '\\sech': '\\operatorname{sech}', '\\csch': '\\operatorname{csch}', '\\rank': '\\operatorname{rank}', '\\Var': '\\operatorname{Var}',
+    '\\sen': '\\operatorname{sen}', '\\sgn': '\\operatorname{sgn}', '\\lcm': '\\operatorname{lcm}', '\\arccot': '\\operatorname{arccot}', '\\sech': '\\operatorname{sech}', '\\csch': '\\operatorname{csch}', '\\rank': '\\operatorname{rank}', '\\Var': '\\operatorname{Var}',
     '\\mathds': '\\mathbb{#1}', '\\mathbbm': '\\mathbb{#1}', '\\cancelto': '\\cancel{#2}^{#1}', '\\parallelogram': '\\text{▱}', '\\qed': '\\square', '\\hfill': '\\quad', '\\hfil': '\\quad', '\\nCr': '{}_{#1}\\mathrm{C}_{#2}', '\\nPr': '{}_{#1}\\mathrm{P}_{#2}',
     '\\smallskip': '', '\\medskip': '', '\\bigskip': '', '\\noindent': '', '\\centering': '', '\\newpage': '', '\\par': '\\quad ',
   };
   for (const [c, m] of Object.entries(DUAL)) MACROS[c] = `\\TextOrMath{$${m}$}{${m}}`;
 
   const JUNK = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff\ufffd]/g;   // 눈에 안 보이는 글자
-  const HAN = '가-힣ㄱ-ㅎㅏ-ㅣ';
+  const HAN = '가-힣ㄱ-ㅎㅏ-ㅣ\u3040-\u30ff\u3400-\u9fff';     // 식이 아니라 글인 글자 (한글, 가나, 한자)
   const COLORARG = /\\(?:textcolor|color|colorbox|cellcolor)\s*\{[^{}]*\}|\\fcolorbox\s*\{[^{}]*\}\s*\{[^{}]*\}/;
   const KEEP = new RegExp(COLORARG.source + '|\\\\[\\s\\S]|[%#]', 'g');
   // 그리기 전에 늘 하는 손질: %는 TeX에서 '여기부터 줄 끝까지 무시'라서 "10% = …"가 "10"만 남는다. 학생에게 보일 식의 %·#는 늘 글자다
@@ -346,7 +346,18 @@
     if (!s.m) return s.t; const q = '$'.repeat(s.m); if (s.m > 1 || !hanRe.test(s.t) || s.t.includes('\\begin')) return q + s.t + q;
     return q + s.t.replace(JOSA, (m, at) => (evenBraces(s.t.slice(0, at)) ? `$${m}$` : m)).replace(/\$\s+(?=[-(\\A-Za-z0-9])/g, ' $') + q;
   }).join('');
-  const text = t => sealed(wrapBare(outJosa(fixDollars(String(t ?? '').replace(JUNK, '')))));
+  // 영어처럼 로마 글자로 쓰는 말은 낱말과 식의 글자가 같아서, 위의 고치기가 글까지 식으로 본다
+  // → 낱말을 잠깐 한글 표(ㅉ으로 시작하는 두 글자)로 가려 놓고 고친 뒤 되돌린다. 한국어·일본어·중국어 화면에서는 하지 않는다
+  const LATIN = root.LangKit && root.LangKit.now !== 'ko' && !root.LangKit.lang.cjk, V0 = 0xc9dc, VN = 580;
+  const WORDRE = /(?<![\\\p{L}\p{M}_^])(?<!\\(?:begin|end|operatorname|mathrm|(?:text)?color(?:box)?)\*?\s*\{)[\p{L}\p{M}]{2,}(?:['’][\p{L}\p{M}]+)*/gu;
+  const MATHY = /^(?:a?(?:sin|cos|tan)h?|arc\w+|sen|tg|cot|sec|csc|log|ln|lim|max|min|det|exp|gcd|lcm|mod|dim|ker|[A-Z]+|abc|xyz|ab[xy]|[ab]xy|[\u0370-\u03ff]+)$/, SHORT = /^(?:is|of|to|in|so|we|if|it|at|on|an|as|be|by|do|me|my|no|or|up|us|go|de|la|el|en|es|un|su|se|lo|al|si|di|ke|da|em|um|os|ao|na|ou|te|tu|ya)$/i;
+  const isWord = w => (/[^\x00-\x7f]/.test(w) && !/^[\u0370-\u03ff]+$/.test(w)) || (w.length > 2 ? !MATHY.test(w) && /[aeiouy]/i.test(w) : SHORT.test(w));
+  function veiled(t, f) {
+    if (!LATIN) return f(t);
+    const W = [], s = t.replace(WORDRE, w => (isWord(w) ? String.fromCharCode(V0 + (W.push(w) - 1) % VN, V0 + Math.floor((W.length - 1) / VN)) + '쯯'.repeat(Math.max(0, Math.ceil(w.length / 2) - 2)) : w));
+    return f(s).replace(/([\uc9dc-\ucc1f])([\uc9dc-\ucc1f])쯯*/g, (m, a, b) => W[a.charCodeAt(0) - V0 + (b.charCodeAt(0) - V0) * VN] ?? m);
+  }
+  const text = t => veiled(String(t ?? '').replace(JUNK, ''), s => sealed(wrapBare(outJosa(fixDollars(s)))));
 
   // 칠판 글(HTML): 태그가 아닌 < 는 글자다. "$a<b$"의 "<b"가 태그로 읽혀 식 뒤쪽이 통째로 사라지던 것
   const TAG = /<\/?(?:b|i|u|em|strong|br|hr|ul|ol|li|h[1-6]|p|span|sub|sup|div|font|small|big|mark|code|pre|table|thead|tbody|tr|td|th|a|img|center|s|del|ins|blockquote|svg|script|style)(?:\s+[a-zA-Z-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>$]+))?)*\s*\/?>/gi;
@@ -408,7 +419,7 @@
   }
 
   // 글자 폭 어림 (글꼴을 재지 않고): 글자 크기 1일 때
-  const WIDE = c => (/[\u0300-\u036f\u20d0-\u20ff]/.test(c) ? 0 : /[가-힣ㄱ-ㅣ①-⑳]/.test(c) ? .96 : /[⁰¹²³⁴-⁾ⁿ₀-₎ₐ-ₜˣᵏᵃᵇᵐᵗ]/.test(c) ? .36 : /[ilj.,:;'′|!]/.test(c) ? .28 : /[\s()[\]tfr\-·°]/.test(c) ? .34 : /[A-Zmw×=+<>≤≥≠−→⇒%]/.test(c) ? .66 : .52);
+  const WIDE = c => (/[\u0300-\u036f\u20d0-\u20ff]/.test(c) ? 0 : /[가-힣ㄱ-ㅣ①-⑳\u3040-\u30ff\u3400-\u9fff]/.test(c) ? .96 : /[⁰¹²³⁴-⁾ⁿ₀-₎ₐ-ₜˣᵏᵃᵇᵐᵗ]/.test(c) ? .36 : /[ilj.,:;'′|!]/.test(c) ? .28 : /[\s()[\]tfr\-·°]/.test(c) ? .34 : /[A-Zmw×=+<>≤≥≠−→⇒%]/.test(c) ? .66 : .52);
   const wide = (s, fs = 1) => [...String(s)].reduce((a, c) => a + WIDE(c), 0) * fs;
   // transform을 곱해 간다 [a b c d e f]
   const mul = (p, q) => [p[0] * q[0] + p[2] * q[1], p[1] * q[0] + p[3] * q[1], p[0] * q[2] + p[2] * q[3], p[1] * q[2] + p[3] * q[3], p[0] * q[4] + p[2] * q[5] + p[4], p[1] * q[4] + p[3] * q[5] + p[5]];

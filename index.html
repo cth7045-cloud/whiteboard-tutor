@@ -343,7 +343,7 @@
   @container (max-width: 780px) { :is(#board, .ps-sheet) { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; } :is(#board, .ps-sheet) > .col { display: contents; } }
   :is(#board, .ps-sheet) { padding-right: 68px; } @container (max-width: 640px) { :is(#board, .ps-sheet) { padding-right: 58px; } }   /* 오른쪽 도구줄 밑으로 판서가 숨지 않게 */
   .col { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-  .item { font-family: "Nanum Pen Script", cursive; font-size: clamp(19px, 6.2cqi, 30px); line-height: 1.25; padding: 2px 6px;
+  .item { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: clamp(19px, 6.2cqi, 30px); line-height: 1.25; padding: 2px 6px;
           border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 40px; position: relative; z-index: 1;
           word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }   /* 한글이 단어 중간에서 끊기지 않게, 마지막 줄에 낱말 하나만 남지 않게 */
   .item h2, .item h3 { margin: 0; font-weight: 400; } .item h2 { font-size: 1.5em; } .item h3 { font-size: 1.2em; }
@@ -364,12 +364,12 @@
   .bk-graph path.bk-shade { stroke: none; opacity: .18; }
   .bk-tick { font: 15px system-ui, sans-serif; fill: #6b7280; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 3px; stroke-linejoin: round; }   /* 곡선이 지나가도 눈금 숫자가 읽히게 */
   .bk-ax-lbl { font: italic 18px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
-  .bk-plabel, .bk-flabel { font-family: "Nanum Pen Script", cursive; font-size: 24px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  .bk-plabel, .bk-flabel { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: 24px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   /* 증감표·부호표(table): 칸을 한 칸씩 채워 쓴다 */
   /* 그림 위에 생각을 덧그리는 판 (figkit): 도형·문제 사진·그래프 위의 한 획 한 획 */
   .fk-fig { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }
   .fk-photo { max-width: 520px; }
-  .fk-base text, .fk-mark text { font-family: "Nanum Pen Script", cursive; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }
+  .fk-base text, .fk-mark text { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }
   .fk-base text.fk-sym, .fk-mark text.fk-sym { font-family: "Cambria Math", "Times New Roman", serif; }
   /* 옆판(그림·공식)은 본판 식이 길어져도 옆에 붙어 따라온다. 자리(--side-top)는 boardpages.js showSide가 정하고,
      옆판에 펜 글씨·동그라미가 생기면(.pinned) 글씨와 그림이 떨어지지 않게 그 자리에 세운다 */
@@ -437,7 +437,7 @@
   .tm > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .tm path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
   .tm path.hl { opacity: .42; stroke-linecap: butt; mix-blend-mode: multiply; }
-  .tm-note { position: absolute; white-space: nowrap; font: 400 clamp(17px, 5cqi, 23px)/1 "Nanum Pen Script", cursive; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
+  .tm-note { position: absolute; white-space: nowrap; font: var(--hand-w, 400) clamp(17px, 5cqi, 23px)/1 var(--hand, "Nanum Pen Script"), cursive; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
   .tm-note.small { font-size: clamp(15px, 4.1cqi, 18px); } .item .tm-note .katex { font-size: .82em; }
   /* 틀린 줄 긋기(strike): 지우지 않고 빨간 줄을 그어 흐리게 남긴다. 다시 그려도(창 크기 바뀜) 줄이 남게 CSS로 그린다 */
   .item.struck { opacity: .5; }
@@ -630,13 +630,13 @@
   #wbPaperExt .wb-ink-flow { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; }
   #wbPaperExt { position: relative; }
   .wb-ink-flow { position: absolute; pointer-events: auto; word-break: keep-all; overflow-wrap: anywhere; background: transparent; border: none; box-shadow: none; overflow: visible; mix-blend-mode: multiply;
-                 font-family: "Nanum Pen Script", cursive; font-size: calc(20px * var(--wb-scale, 1)); line-height: 1.12; color: #1e293b; }
+                 font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: calc(20px * var(--wb-scale, 1)); line-height: 1.12; color: #1e293b; }
   .wb-ink-flow.wb-callout { font-size: calc(18px * var(--wb-scale, 1)); line-height: 1.1; }
   .wb-ink-tools { position: absolute; top: -20px; right: 0; display: inline-flex; gap: 3px; opacity: 0; transition: opacity .15s; z-index: 5; font-family: system-ui, sans-serif; }
   .wb-ink-flow:hover .wb-ink-tools { opacity: 0.92; }
   .wb-mn-btn { border: 1px solid #1f2a4424; background: #ffffffeb; border-radius: 5px; font-size: 10.5px; padding: 1px 5px; color: #1f2a44; }
-  .wb-inline-note { position: absolute; pointer-events: none; background: transparent; font-family: "Nanum Pen Script", cursive; font-size: calc(14px * var(--wb-scale, 1)); line-height: 1.05; mix-blend-mode: multiply; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
-  .wb-graph-label { position: absolute; pointer-events: none; background: transparent; font-family: "Nanum Pen Script", cursive; font-size: calc(15.5px * var(--wb-scale, 1)); font-weight: 700; line-height: 1.05; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 5px #fff; transform: translate(0, -50%); }
+  .wb-inline-note { position: absolute; pointer-events: none; background: transparent; font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: calc(14px * var(--wb-scale, 1)); line-height: 1.05; mix-blend-mode: multiply; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
+  .wb-graph-label { position: absolute; pointer-events: none; background: transparent; font-family: var(--hand, "Nanum Pen Script"), cursive; font-size: calc(15.5px * var(--wb-scale, 1)); font-weight: 700; line-height: 1.05; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 5px #fff; transform: translate(0, -50%); }
   .wb-graph-label .katex { font-size: 0.72em; }
   .wb-ink-body { display: flex; flex-direction: column; gap: calc(2px * var(--wb-scale, 1)); }
   .wb-ink-body.wb-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(12px * var(--wb-scale, 1)); row-gap: calc(2px * var(--wb-scale, 1)); align-items: baseline; }
@@ -665,7 +665,7 @@
   .wb-tiki-chip .katex { font-size: 1.3em; }
   .wb-tiki-chip:hover { background: #1d4ed8; color: #fff; }
   .wb-mini-graph-wrap { margin: 3px 0; padding: 2px 0; max-width: calc(240px * var(--wb-scale, 1)); background: transparent; border: none; mix-blend-mode: multiply; }
-  .wb-mini-graph { width: 100%; height: auto; display: block; overflow: visible; font-family: "Nanum Pen Script", cursive; }
+  .wb-mini-graph { width: 100%; height: auto; display: block; overflow: visible; font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); }
   .wb-sg-caption { font-size: 0.8em; color: #64748b; text-align: center; }
   .wb-edge { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 34px; height: 48px; border-radius: 12px;
              border: 1px solid #0000001e; background: #ffffffe0; color: #1f2a44; font-size: 24px; display: grid; place-items: center; }
@@ -1324,7 +1324,7 @@
       <div id="capLine" aria-hidden="true"><span id="capTxt"></span><span id="capProbe"></span></div>
       <div class="cap-ctl">
         <button type="button" id="capChat" title="채팅창 꺼내기 (설명은 계속돼요)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>질문하기</button>
-        <button type="button" class="pm-btn speed-btn" id="capSpeed" title="배속" aria-haspopup="menu"><span>1.0</span>배속</button>
+        <button type="button" class="pm-btn speed-btn" id="capSpeed" title="배속" aria-haspopup="menu"><span>1.0</span>배<i style="font-style:normal">속</i></button>
         <button type="button" class="icon" id="capMute" title="소리 끄기/켜기" aria-label="소리 끄기/켜기"><svg class="ic"><use href="#i-sound"/></svg></button>
         <button type="button" class="icon" id="capStop" title="멈추기 (Esc)" aria-label="멈추기">■</button>
       </div>
@@ -1356,6 +1356,7 @@
   <button type="button" class="icon" id="setClose" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
   <div id="setBody">
     <section role="tabpanel" id="set-general" aria-labelledby="setT-general">
+      <label class="set-row"><span>언어<small>화면과 수업이 고른 언어로 바뀌어요</small></span><select class="lang-pick"></select></label>
       <label class="set-row"><span>테마</span>
         <select id="theme"><option value="system">시스템 설정</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label>
       <label class="set-row"><span>설명할 때 칠판 크게 보기<small>설명하는 동안 칠판을 키우고, 말은 자막으로 보여 줘요</small></span><input type="checkbox" role="switch" id="bigOn"></label>
@@ -1422,6 +1423,7 @@
       <input type="email" id="authEmail" placeholder="이메일" autocomplete="username" required>
       <input type="password" id="authPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" minlength="6" required>
       <p class="hint" id="authMsg" role="status"></p>
+      <select class="lang-pick" aria-label="언어"></select>
       <div class="row"><button type="button" class="ghost" id="authLocal">로그인 없이 이 기기에서만</button>
         <span class="wb-grp"><button type="button" class="ghost" id="authSignup">가입</button><button class="primary" id="authLogin">로그인</button></span>
       </div>
@@ -1462,6 +1464,7 @@
 
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/langkit.js"></script>
 <script src="/mendkit.js"></script>
 <script src="/ink.js"></script>
 <script src="/workbook.js"></script>
@@ -2061,7 +2064,8 @@ function niceTitle(t) {
   s = s.replace(/\s*(같이|좀|자세히|차근차근)?\s*(구해|풀어|설명해|알려|가르쳐|그려|정리해)\s*(보고\s*싶어요?|주세요|줘요?|줄래요?|주실래요?|볼래요?)\s*[.!?~]*$/, (m, a, v) => NOUN[v] ?? '');
   s = s.replace(/\s*(을|를)?\s*(구|풀|계산)하는\s*(방법|법)을?\s*(모르겠어요?|알고\s*싶어요?)\s*[.!?~]*$/, (m, j, v) => ({ 구: ' 구하기', 풀: ' 풀기', 계산: ' 계산' })[v]);
   if (s.replace(/\s/g, '').length < 6) s = raw;
-  if (s.length > 30) { const cut = s.lastIndexOf(' ', 30); s = s.slice(0, cut > 16 ? cut : 30).replace(/[\s,·(]+$/, '') + '…'; }
+  const most = LangKit.now === 'ko' || LangKit.lang.cjk ? 30 : 46;     // 영어 같은 말은 글자가 좁고 길다
+  if (s.length > most) { const cut = s.lastIndexOf(' ', most); s = s.slice(0, cut > 16 ? cut : most).replace(/[\s,·(]+$/, '') + '…'; }
   return s || String(t ?? '') || '새 수업';
 }
 const showTitle = l => (l.named ? l.title : niceTitle(l.title)) || '새 수업';
@@ -2196,12 +2200,13 @@ const realParts = parts => (parts || []).filter((p, i, a) => !(isTag(p.text) || 
 const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
 const parseAsk = t => { const m = ASK_RE.exec(String(t || '')); return m && { label: m[1], snippet: m[2], q: m[3] }; };
 // 화면에 보여 줄 때는 카드 id와 그래프·표 원본 설정은 빼고 이름만
-const askShownRaw = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표|도형 그림|그림)[^{\n]*?) \{.*$/gm, '$1');
+const askShownRaw = t => String(t || '').replace(/\[id: [^\]]+\]\s*/g, '').replace(/^((?:그래프|표|도형 그림|그림)[^{\n]*?) \{.*$/gm, '$1').replace(/^([^{\n]*?) \{".*$/gm, '$1');
 // 교재(PDF) 원본 글층은 분수·시그마가 흩어진 글자로 나올 때가 있어요. 그런 줄은 보여 줄 때만 빼요(AI에게는 글과 그림을 그대로 보내요).
 const brokenLine = l => { const w = l.trim().split(/\s+/).filter(Boolean);
-  if (w.length && !/[가-힣]/.test(l) && w.every(x => x.length <= 3)) return true; if (w.length < 4) return false;
-  const bits = w.filter(x => x.length <= 2 && !/[가-힣]/.test(x)).length; return bits / w.length >= 0.55; };
-const askShown = (t, label = '') => { const s = askShownRaw(t); if (!/^교재/.test(label)) return s;
+  const KO = /[가-힣\u3040-\u30ff\u3400-\u9fff]/, tiny = LangKit.now === 'ko' || LangKit.lang.cjk ? 2 : 1;
+  if (w.length && !KO.test(l) && w.every(x => x.length <= 3)) return true; if (w.length < 4) return false;
+  const bits = w.filter(x => x.length <= tiny && !KO.test(x)).length; return bits / w.length >= 0.55; };
+const askShown = (t, label = '') => { const s = askShownRaw(t); if (!label.startsWith('교재')) return s;
   const keep = s.split('\n').filter(l => !brokenLine(l)).join('\n').trim();
   return keep || '수식 부분 (그림으로 함께 보냈어요)'; };
 let askCtx = null, askSel = null, askPopAt = 0;   // 입력창에 붙은 고른 부분 · 떠 있는 '질문하기' 단추가 가리키는 고른 글
@@ -2233,7 +2238,7 @@ const fallbackPrettyMath = str => MendKit.splitMath(String(str ?? '')).map(s => 
 // 식 바로 뒤의 조사·마침표("$x$가", "$5$.")가 다음 줄 첫머리로 떨어지지 않게 식과 한 덩어리로 묶는다
 function glueJosa(el) {
   for (const k of el.querySelectorAll('.katex')) {
-    const box = k.parentElement !== el && k.parentElement.childNodes.length === 1 ? k.parentElement : k, t = box.nextSibling, m = t?.nodeType === 3 && !k.closest('.katex-display') && /^[가-힣.,?!)’']{1,4}(?=\s|$)/.exec(t.data); if (!m || k.offsetWidth > 160) continue;
+    const box = k.parentElement !== el && k.parentElement.childNodes.length === 1 ? k.parentElement : k, t = box.nextSibling, m = t?.nodeType === 3 && !k.closest('.katex-display') && /^[가-힣.,?!)’']{1,4}(?=\s|$)/.exec(t.data); if (!m || (k.offsetWidth || (k.querySelector('.katex-html')?.textContent.length ?? 0) * 9) > 160) continue;     // 채팅이 숨어 있으면 폭이 0이라 글자 수로 어림한다 (긴 식이 묶여 옆으로 넘쳤다)
     const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; box.before(s); t.splitText(m[0].length); s.append(box, t);
   }
 }
@@ -2366,7 +2371,7 @@ function friendlyErr(msg) {
     return `AI 선생님이 지금 답하지 못했어요 (오류 ${c}). 잠시 뒤 '다시 시도'를 눌러 주세요.`;
   }
   // 한글이 하나도 없는 날것의 오류 문장은 일반 안내로
-  if (msg && !/[가-힣]/.test(msg)) return "잠깐 문제가 생겼어요. '다시 시도'를 눌러 주세요.";
+  if (msg && !(LangKit.now === 'ko' ? /[가-힣]/ : /\u2063/).test(msg)) return "잠깐 문제가 생겼어요. '다시 시도'를 눌러 주세요.";
   return msg;
 }
 function fail(msg) {
@@ -2489,7 +2494,7 @@ function startPlan(l = lesson, skip = swapSkip()) {
 const swapMemo = { skip: [], until: 0 };
 const swapSkip = () => (!prefs.model && swapMemo.until > Date.now() ? [...swapMemo.skip] : []);
 const modelName = m => MODELS[m] ?? (/flash-lite/.test(m) ? 'Flash Lite' : m);
-const iga = w => w + (/[mn]$/i.test(w) ? '이' : '가');         // Hydrogen이 · 3.8 Flash가
+const iga = w => (LangKit.now !== 'ko' ? w : w + (/[mn]$/i.test(w) ? '이' : '가'));         // Hydrogen이 · 3.8 Flash가
 // 상황마다 [몇 초부터, 하는 말]. 붐빔·한도·모델 이름·교재에 쓰기 시작한 것은 서버가 알려 주는 진짜 신호이고, 나머지는 흐른 시간에 맞춘 말이다.
 const WAIT_SAY = {
   lecture: [[0, '질문을 읽고 있어요'], [5, '설명할 순서를 정하고 있어요'], [18, '풀이를 확인하며 판서를 준비하고 있어요']],
@@ -2727,15 +2732,16 @@ async function* drain(t) {
 
 // 짧은 첫 질문은 선생님이 칠판 맨 위에 제목으로 먼저 적는다 (답을 기다리는 동안 칠판이 비어 있지 않게). 문제 글처럼 길거나 수식 기호가 든 것은 적지 않는다
 function boardTitle(text) {
+  if (LangKit.now !== 'ko') { const t = String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[.!~。]+$/, ''); return t.length > 1 && [...t].length <= (LangKit.lang.cjk ? 26 : 44) && !/[\^_\\$<>{}&=]|https?:/.test(t) && !LangKit.SOLVE.test(t) && !LangKit.VAGUE.test(t) ? t : ''; }
   const t = askTopic(String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[.!~]+$/, '')).replace(/\s*(증명|유도|정리|비교)(?:을|를)?\s*해\s*(?:줘|주세요|줄래)\??$/, ' $1')
     .replace(/(?:\s*(?:에 대해서?|좀|자세히|쉽게|간단히|차근차근))*\s*(?:알려|설명해|가르쳐|말해)\s*(?:줘|주세요|줄래)\??$/, '').trim();
   return t.length > 1 && [...t].length <= 26 && !/[\^_\\$<>{}&]|https?:|풀어|풀이|구해|^(?:이거|이것|저거|그거|이 ?문제|안녕|네|응)/.test(t) ? t : '';   // "풀어줘" 같은 부탁은 제목이 아니다
 }
 // 사진만 올린 수업은 이름이 모두 "이 문제를 가르쳐 줘."가 된다 → 칠판에 띄운 문제에서 묻는 문장을 이름으로
 function nameByProblem(l, c) {
-  if (l.named || !/^이 ?문제/.test(l.title)) return;
+  if (l.named || !(/^이 ?문제/.test(l.title) || l.title === '이 문제를 가르쳐 줘.')) return;
   const t = (c.html ?? Object.entries(c.lines ?? {}).sort((a, b) => a[0] - b[0]).map(e => e[1]).join(' ')).replace(/<[^>]+>/g, ' ').split(/[①ㄱ㉠]/)[0].replace(/\s+/g, ' ').trim();
-  const q = t.split(/(?<=[.다])\s+/).findLast(s => /[?？]|구하|고르|은가|인가/.test(s)) ?? t;
+  const q = t.split(/(?<=[.다])\s+/).findLast(s => /[?？]|구하|고르|은가|인가/.test(s) || LangKit.SOLVE.test(s)) ?? t;
   const s = q.replace(/\[[^\]]*\]/g, '').replace(/^\d+[.)]?\s+|^(?:이때|이 때|다음 중|단),?\s*/g, '').replace(/(?:[은는을를이가]|의 값[은을])?\s*(?:\?|구하시오|구하여라|구해라|고르시오).*$/, '').trim();
   if (s.length > 3) { l.title = s.slice(0, 80); $('#title').textContent = showTitle(l); }
 }
@@ -2962,6 +2968,7 @@ function inequalityToKorean(m, end) {
 function mathToKoreanSpeech(text) {
   let s = MendKit.text(text || '').trim();   // 화면에 보이는 식과 읽는 식이 같게 $ 짝부터 맞춘다
   if (!s) return '';
+  if ((globalThis.LangKit?.now ?? 'ko') !== 'ko') return LangKit.speech(s);
   // $f(5)$의 → "에프 5의": 조사는 붙여야 자연스럽게 읽는다. 은·는, 이·가 따위는 읽는 소리의 받침에 맞춘다
   const say = (_, a, b, c, d, end = '', next) => { const m = a ?? b ?? c ?? d, q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m); return ` ${t}${q ? '' : josa(t, end)}${end || next ? '' : ' '}`; };
   s = s.replace(/(?:\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|\\\[([\s\S]+?)\\\]|\\\((.+?)\\\))(이?면|이?고|이므로|이?니까|일 때|이라는|(?:인|으로|[은는이가을를과와로])(?=[\s.,!?]|$))?(?=([가-힣])?)/g, say);
@@ -3005,10 +3012,11 @@ const VoiceKit = (() => {
     return ready;
   }
   async function make(text, voice) {
+    if (!LangKit.lang.vk) throw new Error('lang');              // 이 언어를 못 읽는 목소리 → 기기 목소리로
     if (state === 'get' || state === 'no') throw new Error(state);
     await Promise.race([start(false), late(12000)]);
     const id = ++seq, made = new Promise((ok, no) => jobs.set(id, { ok, no }));
-    w.postMessage({ id, voice, texts: splitSpeechChunks(text, 120) });
+    w.postMessage({ id, voice, lang: LangKit.lang.vk, texts: splitSpeechChunks(text, 120) });
     return Promise.race([made, late(20000)]);
   }
   // 오래 쉬면 첫 문장이 6초 넘게 걸릴 때가 있다 → 질문을 보낼 때 짧은 말로 미리 깨워 둔다 (AI가 생각하는 동안이라 기다림이 늘지 않는다)
@@ -3052,7 +3060,7 @@ function splitSpeechChunks(text, maxLen = 130) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   if (!clean) return [];
   if (clean.length <= maxLen) return [clean];
-  const parts = clean.split(/(?<=[.!?。？！])\s+|\n+/).filter(Boolean);
+  const parts = clean.split(/(?<=[.!?])\s+|(?<=[。？！])\s*|\n+/).filter(Boolean);
   const chunks = [];
   for (const part of parts) {
     if (part.length <= maxLen) {
@@ -3063,7 +3071,7 @@ function splitSpeechChunks(text, maxLen = 130) {
       }
       continue;
     }
-    const sub = part.split(/(?<=[,;:])\s+/).filter(Boolean);
+    const sub = part.split(/(?<=[,;:])\s+|(?<=[，、；：])\s*/).filter(Boolean);
     let buf = '';
     for (const s of sub) {
       if (s.length > maxLen) {
@@ -3104,8 +3112,9 @@ async function speakBrowser(text, mySeq = speechSeq, onStart = null, T = null) {
         if (speechSynthesis.paused) { try { speechSynthesis.resume(); } catch {} }
         const chunk = cleanSpeak.slice(at, end), rate = Rhythm.speed(), base = at;
         const u = new SpeechSynthesisUtterance(chunk);
-        u.lang = /[가-힣]/.test(chunk) ? 'ko-KR' : 'en-US';
-        u.voice = (u.lang === 'ko-KR' && vs.find(v => v.name === rawName)) || vs.find(v => v.lang.startsWith(u.lang.slice(0, 2))) || null;
+        u.lang = LangKit.now !== 'ko' ? LangKit.lang.tag : /[가-힣]/.test(chunk) ? 'ko-KR' : 'en-US';
+        const fits = v => v.lang.replace('_', '-').startsWith(u.lang.slice(0, 2));
+        u.voice = ((u.lang === 'ko-KR' || LangKit.now !== 'ko') && vs.find(v => v.name === rawName && fits(v))) || vs.find(v => v.lang.replace('_', '-') === u.lang && LangKit.now !== 'ko') || vs.find(fits) || null;
         u.rate = rate;
         u.volume = 1;
         curUtterance = u;
@@ -3758,7 +3767,7 @@ async function prepPhotos(l, i) {
   const m = l.history[i];
   if (!window.FigScan || !window.FigKit || m?.role !== 'user') return;
   const said = textParts(m.parts.filter(p => !isTag(p.text)));
-  if (parseAsk(said) || /^내가 칠판에 펜으로 직접/.test(said)) return;   // 골라 묻기·내 풀이 봐 주기는 문제 그림이 아니다
+  if (parseAsk(said) || said.startsWith('내가 칠판에 펜으로')) return;   // 골라 묻기·내 풀이 봐 주기는 문제 그림이 아니다
   l.figs ??= {};
   if (Object.values(l.figs).some(f => f.i === i)) return;
   const pics = m.parts.map((p, j) => [p, j]).filter(([p]) => p.inlineData?.mimeType?.startsWith('image/')).slice(0, 3), add = [];
@@ -4061,7 +4070,7 @@ $('#mic').onclick = () => {
   if (!SR) return alert('이 브라우저는 음성 인식을 지원하지 않아요. Chrome이나 Edge를 써 주세요.');
   interrupt();
   const r = new SR();
-  r.lang = 'ko-KR';
+  r.lang = LangKit.lang.tag;
   r.onresult = e => {
     const q = e.results[0][0].transcript;
     if (paneMode === 'wb' && wbCtrl?.hasSource()) askWorkbook(q);
@@ -4995,12 +5004,12 @@ function fillVoices() {
     frags.push(og);
   }
   {   // 이 기기에서 만드는 목소리 (voicekit.js). 그래픽 칩을 쓸 수 있는 브라우저에서만
-    const og = document.createElement('optgroup'), can = !!navigator.gpu;
+    const og = document.createElement('optgroup'), can = !!navigator.gpu && !!LangKit.lang.vk;
     og.label = 'AI 목소리 (이 기기에서 만들어요 · 무료, 횟수 제한 없음)';
     for (const [v, t] of [['F1', 'F1 밝은 여성'], ['M1', 'M1 친근한 남성']]) { const o = new Option(t + (!can ? ' · 이 기기에서는 못 써요' : localStorage.voiceKit ? '' : ' · 처음 한 번 200~400MB 받기'), 'device:' + v); o.disabled = !can; og.append(o); }
     frags.unshift(og);
   }
-  const ko = speechSynthesis.getVoices().filter(v => v.lang.startsWith('ko'));
+  const ko = speechSynthesis.getVoices().filter(v => v.lang.startsWith(LangKit.lang.tag.slice(0, 2)));
   {   // 기기 목소리는 늘 고를 수 있게 (렌더처럼 Supertonic이 없는 곳에선 이게 기본)
     const og = document.createElement('optgroup');
     og.label = '브라우저 기본 음성 (예비)';
@@ -5150,8 +5159,12 @@ $('#bigOn').checked = BigBoard.enabled();
 $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
 $('#voice').onchange = e => { setPref('voice', e.target.value); if (e.target.value.startsWith('device:')) VoiceKit.start(true); };
-if ((prefs.voice || '').startsWith('device:') && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 받아 둔 목소리를 미리 준비해 둔다
+if ((prefs.voice || '').startsWith('device:') && LangKit.lang.vk && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 받아 둔 목소리를 미리 준비해 둔다
 // 풀이 스타일과 배우는 범위: 고르면 아래 설명이 바뀐다. 범위의 학년별 순서표와 규칙은 서버의 course.mjs
+for (const el of document.querySelectorAll('.lang-pick')) {   // 언어는 쿠키에 둔다: 서버가 화면을 내보낼 때부터 알아야 한다 (lang.mjs)
+  el.append(...Object.entries(LangKit.LANGS).map(([k, l]) => new Option(l.name, k))); el.value = LangKit.now;
+  el.onchange = () => { document.cookie = `tutor_lang=${el.value}; Max-Age=31536000; Path=/; SameSite=Lax`; const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(null, '', u); location.reload(); };
+}
 for (const [key, note, says] of [
   ['solveStyle', '#styleDesc', { standard: '교과서 방법으로 차근차근 설명해요', both: '교과서 방법으로 푼 뒤, 시험장에서 빨리 푸는 법도 보여 줘요', fast: '빨리 푸는 법부터 보여 주고, 교과서 방법으로 짧게 확인해요' }],
   ['scope', '#scopeDesc', { course: '그 과목까지 배운 내용으로만 풀어요', wide: '배운 내용으로 푼 뒤, 나중에 배울 방법도 보여 줘요' }],
@@ -5160,7 +5173,7 @@ for (const [key, note, says] of [
   sel.value = prefs[key]; say();
   sel.onchange = () => { setPref(key, sel.value); say(); };
 }
-$('#grade').append(...['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '대1', '대2', '대3', '대4'].map(g => new Option(g, g)));   // course.mjs의 GRADES와 같게
+$('#grade').append(...['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '대1', '대2', '대3', '대4'].map((g, i) => new Option(LangKit.grade(i, g), g)));   // course.mjs의 GRADES와 같게
 $('#grade').value = prefs.grade;
 $('#grade').onchange = e => setPref('grade', e.target.value);
 $('#pace').value = prefs.pace;
@@ -5338,7 +5351,7 @@ function renderTikiChips(chips) {
   if (!list.length) { bar.replaceChildren(); bar.classList.add('hidden'); return; }
   bar.replaceChildren(...list.map(q => {
     // 모델이 $ 없이 \frac{..}처럼 수식만 주면 버튼에 날것의 LaTeX가 보인다: 한글 없는 수식이면 $로 감싸 그려 준다
-    const bare = !q.includes('$') && /\\[a-zA-Z]+|[\^_]\{/.test(q) && !/[가-힣]/.test(q);
+    const bare = !q.includes('$') && /\\[a-zA-Z]+|[\^_]\{/.test(q) && !/[가-힣]|\p{L}{3}/u.test(q.replace(/\\[a-zA-Z]+/g, ' '));
     const b = h('button', 'wb-tiki-chip', bare ? `$${q}$` : q);
     b.type = 'button';
     b.dataset.tikiReply = q;

@@ -12,6 +12,13 @@
 
   // ── 1. 자막 나누기 (화면 없이도 도는 순수 계산. server.mjs --selftest에서도 돈다)
   const MATH = /\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/g;
+  const CJK = !!root.LangKit?.lang.cjk, SEP = CJK ? '' : ' ';
+  function bitsCjk({ a, t }) {
+    const out = []; let at = 0; const seg = new Intl.Segmenter(root.LangKit.lang.tag, { granularity: 'word' });
+    const plain = (i, j) => { for (const s of seg.segment(t.slice(i, j))) (/^[\s、。，．！？：；」』）)]+$/.test(s.segment) && out.length ? (out.at(-1).t += s.segment, out.at(-1).b += s.segment.length) : out.push({ a: a + i + s.index, b: a + i + s.index + s.segment.length, t: s.segment })); };
+    for (const m of t.matchAll(MATH)) { plain(at, m.index); at = m.index + m[0].length; out.push({ a: a + m.index, b: a + at, t: m[0] }); }
+    plain(at, t.length); return out;
+  }
   // 글을 띄어쓰기로 나눈 조각 [{ a, b, t }]. 식($…$)은 쪼개지 않고, 식에 붙은 조사("$x$는")도 식과 한 조각
   function bits(text) {
     text = String(text ?? ''); const cut = new Array(text.length).fill(false), out = [];
@@ -19,7 +26,7 @@
     for (const m of text.matchAll(MATH)) { plain(at, m.index); at = m.index + m[0].length; }
     plain(at, text.length);
     for (let i = 0; i < text.length;) { if (cut[i]) { i++; continue; } let j = i; while (j < text.length && !cut[j]) j++; out.push({ a: i, b: j, t: text.slice(i, j) }); i = j; }
-    return out;
+    return CJK ? out.flatMap(bitsCjk) : out;
   }
   // 한 줄에 다 안 들어가는 긴 식은 = 앞에서 나눈다: $A=B=C$는 → $A$ · $=B$ · $=C$는. 괄호·분수 속의 =는 건드리지 않는다(MendKit.topSplit)
   const REL = /^(?:[=<>]|\\(?:leq?|geq?|leqslant|geqslant|neq?|approx|Rightarrow|iff|Leftrightarrow)(?![a-zA-Z]))/;
@@ -193,7 +200,7 @@
         probe.replaceChildren(...L.map(p => p.n)); for (const p of L) p.w = rect(p.n).width || p.t.length * fs * .9; probe.replaceChildren(); return L;
       };
       const P = draw(bits(text)).flatMap(p => { const q = p.w > max ? split(p) : [p]; return q.length > 1 ? draw(q) : q; });
-      return lines(P, P.map(p => p.w), fs * .28, max).map(([i, j]) => ({ a: P[i].a, nodes: P.slice(i, j + 1).flatMap((p, q) => (q ? [' ', p.n] : [p.n])) }));
+      return lines(P, P.map(p => p.w), CJK ? 0 : fs * .28, max).map(([i, j]) => ({ a: P[i].a, nodes: P.slice(i, j + 1).flatMap((p, q) => (q && SEP ? [SEP, p.n] : [p.n])) }));
     }
     function put(nodes, cls = '') {
       const t = el('#capTxt'); t.className = cls; t.replaceChildren(...nodes); fit();

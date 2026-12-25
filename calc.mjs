@@ -225,13 +225,14 @@ export function lostNumbers(asked, card) {
 
 // 수업 한 번을 지켜보는 검사관: 보내기 전에 명령을 하나씩 넣으면, 틀렸을 때만 { kind, note }(AI에게 다시 시킬 말)를 준다.
 // 같은 것을 다시 보내오면 두 번째는 받아들인다: 일부러 보인 틀린 예이거나 이쪽이 잘못 읽은 것일 수 있다
-export function checker(asked = '') {
-  const told = new Set(), ONPURPOSE = /틀[가-힣]|잘못|실수|오해|함정|안 [돼되]|아니|착각|모순|말이 안|≠|[✗✕❌⚠]/;
+export function checker(asked = '', comma = false) {     // comma: 소수점을 쉼표로 쓰는 말(3{,}5)
+  const told = new Set(), ONPURPOSE = /틀[가-힣]|잘못|실수|오해|함정|안 [돼되]|아니|착각|모순|말이 안|≠|[✗✕❌⚠]|\b(?:mistakes?|wrong(?:ly)?|incorrect(?:ly)?|trap|not|errors?|erro|errad[oa]|equivocad[oa]|incorrect[oa]|falso|trampa|armadilha|cuidado|salah|keliru|bukan|jebakan)\b|間違|誤|ミス|注意|ではな|ではあり|錯|陷阱|不是|不等|(?<!\p{L})(?:sai|nhầm|lỗi|bẫy|không phải|não)(?!\p{L})/iu;
   let card = '', prev = '', before = '';
   const HID = '방금 보내려던 줄과 그 줄을 읽던 말은 학생이 보지도 듣지도 못했으니, "다시 계산하면" 같은 말 없이 바른 줄부터 자연스럽게 이어서 끝까지 한다. 이 메모 이야기는 하지 않는다.';
   const once = (kind, key, note) => (told.has(kind + key) ? null : (told.add(kind + key), { kind, note: `【학생은 못 보는 메모】 ${note} ${HID}` }));
-  return c => {
-    const text = String(c.text ?? c.html ?? Object.values(c.lines ?? {}).join(' ')); let r = null;
+  const dot = c => (comma ? JSON.parse(JSON.stringify(c).replace(/(\d)(?:\{,\}|,)(?=\d)/g, '$1.')) : c);
+  return raw => {
+    const c = /^(?:latex|speak|write)$/.test(raw?.cmd) ? dot(raw) : raw, text = String(c.text ?? c.html ?? Object.values(c.lines ?? {}).join(' ')); let r = null;
     if (c.cmd === 'problem') {
       const lost = lostNumbers(asked, text);
       if (lost.length) r = once('문제 옮기기', lost.join(), `학생이 낸 문제에 있는 ${lost.join(', ')}이(가) 방금 옮겨 적은 문제에서 빠지거나 바뀌었다. 학생의 글: ${JSON.stringify(asked.slice(0, 600))} 숫자와 부호를 하나도 빠뜨리지 말고 problem부터 다시 보내고, 풀이도 그 문제로 한다.`);
