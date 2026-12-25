@@ -993,7 +993,8 @@ async function askClaude({ system, contents, thinking, signal }) {
     role: m.role === 'model' ? 'assistant' : 'user',
     content: (m.parts ?? []).flatMap(({ text, inlineData: d }, i, parts) => d
       ? [{ type: d.mimeType === 'application/pdf' ? 'document' : 'image', source: { type: 'base64', media_type: d.mimeType, data: d.data } }]
-      : text?.trim() ? (text === LECTURE_NOTE ? claudeNotes(parts) : [text]).map(text => ({ type: 'text', text })) : []),
+      // 줄이 "-1≤x≤4"로 시작하면 Haiku가 목록의 줄표로 알고 떼어 버려서 다른 문제를 풀었다(3번 중 3번, 2026-12-25) → 수학 빼기표로 바꿔 보낸다
+      : text?.trim() ? (text === LECTURE_NOTE ? claudeNotes(parts) : [text]).map(text => ({ type: 'text', text: text.replace(/^([ \t]*)-(?=[\d.a-z(|√∞π])/gim, '$1−') })) : []),
   })).filter(m => m.content.length);
   if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: CONTINUE_TEXT });   // 선생님 말로 끝나면 400이 난다
   // 지시문에서 늘 같은 앞부분을 5분 동안 기억시킨다: 다시 읽는 값이 10분의 1이고 답도 빨리 시작한다
@@ -1872,10 +1873,12 @@ if (process.argv.includes('--selftest')) {
   const noteOf = async mode => { await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: lectureNote([{ role: 'user', parts: [{ text: '문제' }] }], mode) }); return cl.messages[0].content.map(c => (c.text === CLAUDE_NOTE ? 'C' : c.text === LECTURE_NOTE ? 'L' : 'q')).join(''); };
   const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘', '화산은 왜 폭발해?', '동물 세포랑 식물 세포는 뭐가 달라?'], solve = ['sin 30°는?', '0!은 왜 1이야?', '이 문제를 풀어 설명해줘', '어떤 행렬의 n제곱 쉽게 구하는 방법', '1부터 100까지 더하면 얼마인지 알려줘'];
   const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && claudeNotes([{ text: teach[0] }, { text: scopeNote() }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
+  await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '-1≤x≤4에서 y=-x²\n- 조건 -3' }] }] });
+  const minusOk = cl.messages[0].content[0].text === '−1≤x≤4에서 y=-x²\n- 조건 -3';
   clAns = '{"title":"문제 1"}';
   const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
   globalThis.fetch = async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', { status: 529 });
-  const claudeOk = noteOk && clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && !cl.thinking && cl.output_config.effort === 'low' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
+  const claudeOk = noteOk && minusOk && clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && !cl.thinking && cl.output_config.effort === 'low' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
     && clSent.messages[0].content.map(c => c.type).join() === 'text,image,document' && clSent.system.length === 2 && clSent.system[0].cache_control && clSent.system[1].text.includes('HIDDEN THINKING')
     && clOut.join() === 'speak,await' && clInfo.finishReason === 'STOP' && clInfo.modelVersion === CLAUDE && clU.promptTokenCount === 1000 && clU.cachedContentTokenCount === 900 && clU.candidatesTokenCount === 30 && clU.thoughtsTokenCount === 20
     && clWb.candidates[0].content.parts[0].text === clAns && cl.system.length === 1 && (await askClaude({ system: '', contents: [], thinking: 'low' })).status === 503
