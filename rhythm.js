@@ -451,7 +451,9 @@
   }
   const THIS = /^(?:여기|이|저|그|위|앞|아까|방금)|그림|그래프|도형|모양|식|표|문제/;      // 카드를 통째로 가리키는 말
   function target(el, p, st) {
-    const part = p.part ?? p.match, say = typeof p.say === 'string' ? p.say.trim() : '', svg = el.matches?.('svg') ? el : el.querySelector('svg.fk-fig, svg.bk-graph'), sketch = el.querySelector?.('.svg-stage');
+    const say = typeof p.say === 'string' ? p.say.trim() : '', angle = /(?:^|[\s직인$])각(?![가-힣]*형)|∠|\\angle/.test(say) && /^[A-Z]{3}$/.test(p.part);
+    // "각 B"라며 ABC를 적어 오면 삼각형 전체가 아니라 그 꼭짓점
+    const part = angle ? p.part[1] : p.part ?? p.match, svg = el.matches?.('svg') ? el : el.querySelector('svg.fk-fig, svg.bk-graph'), sketch = el.querySelector?.('.svg-stage');
     if (Array.isArray(p.cell) && el.querySelector('table')) {
       const [r, c] = p.cell.map(Number), rows = [...el.querySelectorAll('tr')], cells = r > 0 && c > 0 ? [rows[r - 1]?.children[c - 1]] : r > 0 ? [...(rows[r - 1]?.children ?? [])] : c > 0 ? rows.map(o => o.children[c - 1]) : [];
       const bs = cells.filter(Boolean).map(n => n.getBoundingClientRect()); if (!bs.length) return null;
