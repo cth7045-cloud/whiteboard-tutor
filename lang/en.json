@@ -524,5 +524,19 @@
  "칠판 판서와 문제집 여백 필기로 배우는 나만의 AI 과외 선생님": "Your own AI tutor that teaches on a whiteboard and in the margins of your workbook",
  "설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.": "Something got tangled while preparing the explanation. Press 'Try again'.",
  "안녕하세요. 오늘은 이 그래프를 같이 볼게요.": "Hello. Today let's look at this graph together.",
- "AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.": "The AI sent its answer in a broken form. Please send it again."
+ "AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.": "The AI sent its answer in a broken form. Please send it again.",
+ "수업 재생 탐색": "Lesson replay seek bar",
+ "일시정지 (Space)": "Pause (Space)",
+ "일시정지": "Pause",
+ "이어서 재생 (Space)": "Resume (Space)",
+ "이어서 재생": "Resume",
+ "10초 뒤로 (←)": "Back 10s (←)",
+ "10초 뒤로": "Back 10 seconds",
+ "10초 앞으로 (→)": "Forward 10s (→)",
+ "10초 앞으로": "Forward 10 seconds",
+ "재생 위치 이동": "Seek playback position",
+ "재생 멈추기": "Stop replay",
+ "재생 · 일시정지 (다시 듣기)": "Play / Pause (Replay)",
+ "10초 뒤로 · 앞으로 (다시 듣기)": "Back / Forward 10s (Replay)",
+ "이 문장부터 다시 듣기": "Play from this sentence"
 }

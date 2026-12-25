@@ -2380,7 +2380,7 @@ http.createServer(async (req, res) => {
       const { text, voice } = await readJson(req);
       try {
         const t1 = Date.now();
-        const r = await pyCall({ op: 'tts', text: String(text || ''), voice: voice || 'supertonic:F1', ...(lang !== 'ko' && { lang: LANGS[lang].en }) }, 25000);
+        const r = await pyCall({ op: 'tts', text: String(text || ''), voice: voice || 'supertonic:F1', ...(lang !== 'ko' && { lang: LANGS[lang].en }) }, 40000);
         if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · Gemini로 읽기', model: r.model, usage: r.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });
         const buf = Buffer.from(r.b64, 'base64');
         res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });

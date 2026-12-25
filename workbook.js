@@ -1504,6 +1504,7 @@
         if (!this.opts.isVisible?.() || !this.hasSource()) return;
         const tag = (document.activeElement?.tagName || "").toUpperCase();
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
+        if (document.body.classList.contains("replaying")) return;
         if (e.key === "ArrowLeft") { e.preventDefault(); this.stepPage(-1); }
         else if (e.key === "ArrowRight") { e.preventDefault(); this.stepPage(1); }
       });
@@ -3050,7 +3051,7 @@
       if (entry?.rafId) { cancelAnimationFrame(entry.rafId); entry.rafId = 0; }
     }
 
-    _playOverlayWithSync(entry, narrationText, onFinished = null) {
+    _playOverlayWithSync(entry, narrationText, onFinished = null, opts = {}) {
       this._playSeq += 1;
       const seq = this._playSeq;
       if (this._cancelAudio) { try { this._cancelAudio(); } catch (_) {} this._cancelAudio = null; }
@@ -3067,18 +3068,24 @@
       };
       this.overlays.forEach((ov) => { if (ov !== entry) { this._cancelEntryAnim(ov); this._applyProgress(ov, 1); } });
       this._frontFig(entry);
-      this._applyProgress(entry, entry.timeline?.beats ? 0 : 0.04);
-      this._follow = true; this._followed = null; this._hold = 0;
-
-      // 말 토막마다 그 말에 맞춰 그림 표시·여백 줄·짚기가 나온다. 배속은 화면의 시계(rhythm.js)가 맡는다
       const tl = entry.timeline || {}, write = (tl.totalWeight || 7) * 760;
       const one = () => { const ms = narrationText ? window.Rhythm.talkFor(narrationText).ms1 : Math.max(3800, Math.min(13000, write)); return [{ text: narrationText || "", ms, tail: Math.max(0, Math.min(16000, write / 1.35 - ms)) }]; };
-      (tl.points || []).forEach((o) => { o.hit = false; });
-      this._cancelAudio = this.opts.playBeats(tl.beats ? tl.parts : one(), (p) => {
+      const parts = tl.beats ? tl.parts : one();
+      const startP = Math.max(0, Math.min(1, Number(opts.startProgress) || 0));
+      this._applyProgress(entry, tl.beats ? startP : Math.max(0.04, startP));
+      this._follow = true; this._followed = null; this._hold = 0;
+      (tl.points || []).forEach((o) => { o.hit = o.p < startP - 0.002; });
+      if (opts.paused) {
+        this._cancelAudio = null;
+        this.opts.penRest?.();
+        return;
+      }
+      this._cancelAudio = this.opts.playBeats(parts, (p) => {
         if (seq !== this._playSeq) return;
         this._applyProgress(entry, tl.beats ? p : Math.max(0.04, p));
         this._moveHand(entry, p);
-      }, finish);
+        opts.onTick?.(p);
+      }, finish, { startProgress: startP });
     }
 
     // 펜: 짚을 때가 되면 그곳을 짚고, 아니면 써지는 글씨 끝을 따라간다
@@ -3129,17 +3136,28 @@
       return null;
     }
 
-    replayTurn(turn, onFinished = null) {
-      const playEntry = (entry) => {
+    replayTurn(turn, onFinished = null, onReady = null) {
+      const bindEntry = (entry) => {
         if (!entry) { onFinished?.(); return false; }
         if (entry.card?.isConnected) {
           if (!entry.timeline?.beats) try { entry.card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
         }
-        this._playOverlayWithSync(entry, entry.res?.spoken_narration || "", onFinished);
+        const tl = entry.timeline || {}, write = (tl.totalWeight || 7) * 760;
+        const narration = entry.res?.spoken_narration || "";
+        const parts = tl.beats ? tl.parts : [{ text: narration, ms: narration ? window.Rhythm.talkFor(narration).ms1 : Math.max(3800, Math.min(13000, write)), tail: Math.max(0, Math.min(16000, write / 1.35 - (narration ? window.Rhythm.talkFor(narration).ms1 : 4000))) }];
+        const totalMs = Math.max(1000, parts.reduce((a, q) => a + q.ms + q.tail, 0));
+        const ctrl = {
+          parts,
+          totalMs,
+          playAt: (p, paused, onTick) => this._playOverlayWithSync(entry, narration, onFinished, { startProgress: p, paused, onTick }),
+          previewAt: (p) => { this._applyProgress(entry, tl.beats ? p : Math.max(0.04, p)); },
+        };
+        if (onReady) onReady(ctrl);
+        else ctrl.playAt(0, false);
         return true;
       };
       const local = [...this.overlays].reverse().find((ov) => ov.res?.turn === turn);
-      if (local) return playEntry(local);
+      if (local) return bindEntry(local);
       // 다른 쪽에 저장된 필기라면 해당 쪽으로 이동한 뒤 재생한다
       let targetPage = 0;
       for (const [k, items] of this.pageOverlaysMap) {
@@ -3157,7 +3175,7 @@
       this.goToPage(targetPage).then(() => {
         if (mySeq !== this._playSeq) return;
         const found = [...this.overlays].reverse().find((ov) => ov.res?.turn === turn);
-        playEntry(found);
+        bindEntry(found);
       }).catch(() => { if (mySeq === this._playSeq) onFinished?.(); });
       return true;
     }

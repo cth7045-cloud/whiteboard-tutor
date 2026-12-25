@@ -49,8 +49,8 @@ async function load(mayGet) {
   }
   // 첫 문장은 준비하느라 느리다: 미리 한 번 말해 보고, 두 번째로 이 기기의 빠르기를 잰다
   await say('안녕하세요. 오늘도 같이 해 볼게요.', 'F1');
-  const t = performance.now(), w = await say('이 조건에서 무엇을 알 수 있는지 하나씩 살펴볼게요.', 'F1'), k = w.length / cfg.ae.sample_rate * 1000 / (performance.now() - t);
-  if (k > 4) steps = 8;                                         // 넉넉히 빠른 기기는 더 곱게
+  const t = performance.now(), w = await say('이 조건에서 무엇을 알 수 있는지 하나씩 살펴볼게요.', 'F1'), k = w.length / cfg.ae.sample_rate * 1000 / Math.max(1, performance.now() - t);
+  if (k > 7) steps = 8;                                         // 아주 빠른 기기만 8단계 (보통 기기는 5단계로 빠르고 안정적으로)
   return k;                                                     // 말 1초를 만드는 데 1/k초
 }
 
@@ -74,32 +74,106 @@ function sayable(s) {
 
 const noise = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 async function say(text, voice, lang = 'ko') {                   // lang: Supertonic의 언어 이름 (langkit.js의 vk)
-  text = lang === 'ko' ? sayable(text) : String(text).trim(); if (!/[.!?…,。！？、]$/.test(text)) text += '.';
-  const ids = [...`<${lang}>${text.normalize('NFKD')}</${lang}>`].map(c => index[c.codePointAt(0)] ?? -1).filter(i => i >= 0), n = ids.length, st = styles[voice].t;
+  text = lang === 'ko' ? sayable(text) : String(text).trim();
+  if (!/[a-zA-Z0-9가-힣\u3040-\u30ff\u3400-\u9fff]/.test(text)) return null;
+  if (!/[.!?…,。！？、]$/.test(text)) text += '.';
+  const st = styles[voice]?.t;
+  if (!st) throw new Error('unknown voice: ' + voice);
+  const ids = [...`<${lang}>${text.normalize('NFKD')}</${lang}>`].map(c => index[c.codePointAt(0)] ?? -1).filter(i => i >= 0), n = ids.length;
+  if (!n) return null;
   const F = (a, d) => new ort.Tensor('float32', a, d), one = k => F(new Float32Array(k).fill(1), [1, 1, k]);
+  const drop = (...ts) => { for (const t of ts) try { t?.dispose?.(); } catch {} };
   const text_ids = new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, n]), text_mask = one(n);
-  const sec = (await net.duration_predictor.run({ text_ids, style_dp: st.style_dp, text_mask })).duration.data[0] / VK.speed;
-  const { text_emb } = await net.text_encoder.run({ text_ids, style_ttl: st.style_ttl, text_mask });
-  const sr = cfg.ae.sample_rate, dim = cfg.ttl.latent_dim * cfg.ttl.chunk_compress_factor, L = Math.ceil(sec * sr / (cfg.ae.base_chunk_size * cfg.ttl.chunk_compress_factor)), latent_mask = one(L);
-  let x = F(Float32Array.from({ length: dim * L }, noise), [1, dim, L]);
-  for (let s = 0; s < steps; s++) x = F((await net.vector_estimator.run({ noisy_latent: x, text_emb, style_ttl: st.style_ttl, latent_mask, text_mask, current_step: F(new Float32Array([s]), [1]), total_step: F(new Float32Array([steps]), [1]) })).denoised_latent.data, [1, dim, L]);
-  return (await net.vocoder.run({ latent: x })).wav_tts.data.slice(0, Math.floor(sec * sr));
+  let text_emb = null, latent_mask = null, x = null;
+  try {
+    const dpOut = await net.duration_predictor.run({ text_ids, style_dp: st.style_dp, text_mask });
+    let sec = dpOut.duration.data[0] / VK.speed;
+    drop(dpOut.duration);
+    if (!Number.isFinite(sec) || sec < 0.08) sec = 0.25;
+    if (sec > 45) sec = 45;
+    const encOut = await net.text_encoder.run({ text_ids, style_ttl: st.style_ttl, text_mask });
+    text_emb = encOut.text_emb;
+    const sr = cfg.ae.sample_rate, dim = cfg.ttl.latent_dim * cfg.ttl.chunk_compress_factor;
+    const L = Math.max(1, Math.ceil(sec * sr / (cfg.ae.base_chunk_size * cfg.ttl.chunk_compress_factor)));
+    latent_mask = one(L);
+    x = F(Float32Array.from({ length: dim * L }, noise), [1, dim, L]);
+    const totalTensor = F(new Float32Array([steps]), [1]);
+    try {
+      for (let s = 0; s < steps; s++) {
+        const stepTensor = F(new Float32Array([s]), [1]);
+        const veOut = await net.vector_estimator.run({ noisy_latent: x, text_emb, style_ttl: st.style_ttl, latent_mask, text_mask, current_step: stepTensor, total_step: totalTensor });
+        const nextX = F(new Float32Array(veOut.denoised_latent.data), [1, dim, L]);
+        drop(stepTensor, veOut.denoised_latent, x);
+        x = nextX;
+      }
+    } finally { drop(totalTensor); }
+    const vocOut = await net.vocoder.run({ latent: x });
+    const out = new Float32Array(vocOut.wav_tts.data.subarray(0, Math.min(vocOut.wav_tts.data.length, Math.max(1, Math.floor(sec * sr)))));
+    drop(vocOut.wav_tts);
+    return out;
+  } finally {
+    drop(x, latent_mask, text_emb, text_mask, text_ids);
+  }
 }
 function wav(list, sr) {
+  if (!list.length) list = [new Float32Array(Math.round(sr * 0.12))];
   const gap = Math.round(sr * .3), n = list.reduce((a, w) => a + w.length, gap * (list.length - 1)), v = new DataView(new ArrayBuffer(44 + n * 2)), str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
   let o = 44; for (const w of list) { for (const a of w) { v.setInt16(o, Math.max(-1, Math.min(1, a)) * 32767, true); o += 2; } o += gap * 2; }
   return new Blob([v.buffer], { type: 'audio/wav' });
 }
 
-let line = Promise.resolve();                                   // 한 번에 하나씩, 온 차례대로
+// 우선순위 큐: 지금 말할 문장(priority 1)이 미리 받기(priority 0)보다 먼저 처리되고, 탐색·멈춤 때 안 시작한 미리 받기는 바로 비운다
+const queue = [], canceled = new Set();
+let working = false;
+function enqueue(m) {
+  const p = m.load ? 2 : (m.priority ?? 1);
+  m._p = p;
+  let idx = queue.length;
+  for (let i = 0; i < queue.length; i++) if (queue[i]._p < p) { idx = i; break; }
+  queue.splice(idx, 0, m);
+  pump();
+}
+async function pump() {
+  if (working) return;
+  working = true;
+  try {
+    while (queue.length) {
+      const m = queue.shift();
+      if (!m.load && canceled.has(m.id)) { canceled.delete(m.id); postMessage({ id: m.id, canceled: true }); continue; }
+      try {
+        if (m.load) { postMessage({ ready: await load(m.mayGet) }); continue; }
+        postMessage({ start: m.id });
+        const list = [];
+        for (const t of m.texts) {
+          if (canceled.has(m.id)) break;
+          const w = await say(t, m.voice, m.lang);
+          if (w && w.length) list.push(w);
+        }
+        if (canceled.has(m.id)) { canceled.delete(m.id); postMessage({ id: m.id, canceled: true }); continue; }
+        postMessage({ id: m.id, blob: wav(list, cfg.ae.sample_rate) });
+      } catch (e) { postMessage(m.load ? { fail: String(e?.message || e) } : { id: m.id, err: String(e?.message || e) }); }
+    }
+  } finally { working = false; }
+}
 if (typeof importScripts === 'function') self.onmessage = ({ data: m }) => {
-  line = line.then(async () => {
-    try {
-      if (m.load) return postMessage({ ready: await load(m.mayGet) });
-      const list = []; for (const t of m.texts) list.push(await say(t, m.voice, m.lang));
-      postMessage({ id: m.id, blob: wav(list, cfg.ae.sample_rate) });
-    } catch (e) { postMessage(m.load ? { fail: String(e?.message || e) } : { id: m.id, err: String(e?.message || e) }); }
-  });
+  if (m.bump != null) {
+    const i = queue.findIndex(q => q.id === m.bump);
+    if (i >= 0 && queue[i]._p < 1) { const [item] = queue.splice(i, 1); item.priority = 1; enqueue(item); }
+    return;
+  }
+  if (m.cancel != null) {
+    const i = queue.findIndex(q => q.id === m.cancel);
+    if (i >= 0) { queue.splice(i, 1); postMessage({ id: m.cancel, canceled: true }); }
+    else canceled.add(m.cancel);
+    return;
+  }
+  if (m.cancelLow) {
+    for (let i = queue.length - 1; i >= 0; i--) {
+      if (queue[i]._p === 0) { const [q] = queue.splice(i, 1); postMessage({ id: q.id, canceled: true }); }
+    }
+    return;
+  }
+  enqueue(m);
 };
 if (typeof module !== 'undefined') module.exports = { sayable };   // 셀프테스트용

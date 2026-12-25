@@ -172,6 +172,15 @@
       }
     } finally { nodes.forEach(n => n.classList.remove('fk-wait')); }
   }
+  function markInstant(el, c) {
+    const add = [].concat(c.do ?? c.marks ?? []).map(norm).filter(Boolean).slice(0, 6).map(m => ({ ...(c.color ? { c: String(c.color) } : {}), ...m }));
+    if (!add.length) return;
+    let old = []; try { old = JSON.parse(el.dataset.mk || '[]'); } catch {}
+    const same = m => old.some(o => o.k === m.k && o.p === m.p && o.t === m.t && (o.n || 1) === (m.n || 1));
+    const list = [...old, ...add.filter(m => !same(m)).map(({ say, ...m }) => m)];
+    el.dataset.mk = JSON.stringify(list);
+    paint(el);
+  }
 
   // ── 5. 문제를 늘 보이게: 짧으면 위에 붙여 두고, 길면 접을 수 있게
   const board = () => doc.getElementById('board'), inked = () => !!boardInkEngine?.hasInk(String(lesson.id));
@@ -224,5 +233,5 @@
     sync();
   }
 
-  return { ...pure, render, mark, paint, sync, show, carry, settle, repaint, sheetKeys, replace, inkMoved };
+  return { ...pure, render, mark, markInstant, paint, sync, show, carry, settle, repaint, sheetKeys, replace, inkMoved };
 });

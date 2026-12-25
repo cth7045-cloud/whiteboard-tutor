@@ -524,5 +524,19 @@
  "칠판 판서와 문제집 여백 필기로 배우는 나만의 AI 과외 선생님": "Seu próprio tutor de IA, que ensina no quadro e nas margens da sua apostila",
  "설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.": "Algo deu errado ao preparar a explicação. Toque em 'Tentar de novo'.",
  "안녕하세요. 오늘은 이 그래프를 같이 볼게요.": "Olá. Hoje vamos ver este gráfico juntos.",
- "AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.": "A resposta da IA veio com defeito. Envie de novo."
+ "AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.": "A resposta da IA veio com defeito. Envie de novo.",
+ "수업 재생 탐색": "Barra de progresso da repetição",
+ "일시정지 (Space)": "Pausar (Space)",
+ "일시정지": "Pausar",
+ "이어서 재생 (Space)": "Continuar (Space)",
+ "이어서 재생": "Continuar",
+ "10초 뒤로 (←)": "Voltar 10 s (←)",
+ "10초 뒤로": "Voltar 10 segundos",
+ "10초 앞으로 (→)": "Avançar 10 s (→)",
+ "10초 앞으로": "Avançar 10 segundos",
+ "재생 위치 이동": "Mover posição de reprodução",
+ "재생 멈추기": "Parar repetição",
+ "재생 · 일시정지 (다시 듣기)": "Reproduzir / Pausar (Repetição)",
+ "10초 뒤로 · 앞으로 (다시 듣기)": "Voltar / Avançar 10 s (Repetição)",
+ "이 문장부터 다시 듣기": "Reproduzir a partir desta frase"
 }

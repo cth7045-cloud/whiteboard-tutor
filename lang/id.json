@@ -524,5 +524,19 @@
  "칠판 판서와 문제집 여백 필기로 배우는 나만의 AI 과외 선생님": "Tutor AI pribadimu yang mengajar di papan tulis dan di tepi buku soal",
  "설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.": "Ada gangguan saat menyiapkan penjelasan. Tekan 'Coba lagi'.",
  "안녕하세요. 오늘은 이 그래프를 같이 볼게요.": "Halo. Hari ini kita lihat grafik ini bersama, ya.",
- "AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.": "Jawaban AI rusak formatnya. Kirim lagi, ya."
+ "AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.": "Jawaban AI rusak formatnya. Kirim lagi, ya.",
+ "수업 재생 탐색": "Bilah pencarian putar ulang pelajaran",
+ "일시정지 (Space)": "Jeda (Space)",
+ "일시정지": "Jeda",
+ "이어서 재생 (Space)": "Lanjutkan (Space)",
+ "이어서 재생": "Lanjutkan",
+ "10초 뒤로 (←)": "Mundur 10 dtk (←)",
+ "10초 뒤로": "Mundur 10 detik",
+ "10초 앞으로 (→)": "Maju 10 dtk (→)",
+ "10초 앞으로": "Maju 10 detik",
+ "재생 위치 이동": "Geser posisi putar",
+ "재생 멈추기": "Hentikan putar ulang",
+ "재생 · 일시정지 (다시 듣기)": "Putar / Jeda (Putar ulang)",
+ "10초 뒤로 · 앞으로 (다시 듣기)": "Mundur / Maju 10 dtk (Putar ulang)",
+ "이 문장부터 다시 듣기": "Putar dari kalimat ini"
 }

@@ -524,5 +524,19 @@
  "칠판 판서와 문제집 여백 필기로 배우는 나만의 AI 과외 선생님": "Gia sư AI của riêng bạn, giảng bài trên bảng và ghi chú ngay bên lề sách bài tập",
  "설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.": "Có trục trặc khi soạn bài giảng. Hãy bấm 'Thử lại'.",
  "안녕하세요. 오늘은 이 그래프를 같이 볼게요.": "Chào bạn. Hôm nay chúng ta cùng xem đồ thị này nhé.",
- "AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.": "AI gửi câu trả lời bị lỗi định dạng. Hãy gửi lại."
+ "AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.": "AI gửi câu trả lời bị lỗi định dạng. Hãy gửi lại.",
+ "수업 재생 탐색": "Thanh tua phát lại bài học",
+ "일시정지 (Space)": "Tạm dừng (Space)",
+ "일시정지": "Tạm dừng",
+ "이어서 재생 (Space)": "Phát tiếp (Space)",
+ "이어서 재생": "Phát tiếp",
+ "10초 뒤로 (←)": "Lùi 10 giây (←)",
+ "10초 뒤로": "Lùi 10 giây",
+ "10초 앞으로 (→)": "Tới 10 giây (→)",
+ "10초 앞으로": "Tới 10 giây",
+ "재생 위치 이동": "Chọn vị trí phát",
+ "재생 멈추기": "Dừng phát lại",
+ "재생 · 일시정지 (다시 듣기)": "Phát / Tạm dừng (Phát lại)",
+ "10초 뒤로 · 앞으로 (다시 듣기)": "Lùi / Tới 10 giây (Phát lại)",
+ "이 문장부터 다시 듣기": "Phát từ câu này"
 }

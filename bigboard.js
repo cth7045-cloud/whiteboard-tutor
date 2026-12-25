@@ -77,7 +77,7 @@
   const has = c => B().classList.contains(c);
   const enabled = () => prefs.bigBoard ?? DEFAULT_ON;
   const usable = () => enabled() && !has('fresh') && !has('board-off') && (paneMode === 'board' || !!wbCtrl?.hasSource());
-  const speaking = () => !!now && now.my === gen && (busy || reads.size > 0 || !now.T.done);
+  const speaking = () => !!(typeof replayState !== 'undefined' && replayState && (replayState.paused || replayState.seeking)) || (!!now && now.my === gen && (busy || reads.size > 0 || !now.T.done));
   const composing = () => !!(el('#msg').value.trim() || files.length || askCtx || doc.querySelector('.msg.editing'));
   const windows = () => openDialogs().length > 0 || menusOpen() || navOn();       // 창·메뉴를 열어 둔 학생의 화면은 바꾸지 않는다
   // 칠판에서 무언가 하는 중(펜으로 긋기, 끌어서 옮기기, 골라서 질문)이면 손을 뗄 때까지 미룬다
@@ -102,17 +102,19 @@
     return o;
   }
   // 커졌을 때의 칸 크기를 CSS 변수로 (모양은 index.html의 body.bb-on 규칙)
+  const repH = () => { const r = el('#repBar'); return r && !r.hidden ? r.offsetHeight : 0; };
   function vars() {
     const o = openSize(), app = el('#app'), end = rect(app).bottom - px(getComputedStyle(app).paddingBottom), st = B().style;
     const h = Math.max(o.all, end - o.top);
     st.setProperty('--bbX', small() ? '0px' : `${rect(el('#chat')).width}px`);
     st.setProperty('--bbH', `${h}px`); st.setProperty('--bbY', `${h - o.all}px`);
     st.setProperty('--capH', `${el('#capBar').offsetHeight}px`);
+    st.setProperty('--repH', `${repH()}px`);
     return o;
   }
   // 커진 모습: 칠판 한 장의 폭 L·높이 H(칠판 좌표), 배율 z, 왼쪽 여백 e, 교재 양옆 여백 pad
   function big(o) {
-    const p = el('#boardPane'), W = p.clientWidth, H = p.clientHeight - el('#capBar').offsetHeight;
+    const p = el('#boardPane'), W = p.clientWidth, H = p.clientHeight - el('#capBar').offsetHeight - repH();
     if (small()) return { L: W, H, z: 1, e: 0, pad: 0 };
     const L = Math.min(W, o.w), z = zoomFor(W, L, H);
     return { L, H: H / z, z, e: Math.max(0, (W - L * z) / 2), pad: Math.max(0, (W - o.w * Math.min(z, BOOK_MAX)) / 2) };
@@ -225,20 +227,29 @@
       if (waiting && el('#capTxt').textContent === s) return; const first = !waiting; seq++; waiting = true;
       if (first) put([s], 'wait'); else { el('#capTxt').textContent = s; fit(); }
     }
-    return { follow, wait, fit, clear() { seq++; waiting = false; el('#capTxt').replaceChildren(); } };
+    function showText(raw) {
+      seq++; waiting = false;
+      const text = MendKit.text(String(raw || '').trim());
+      if (!text) return el('#capTxt').replaceChildren();
+      const L = cut(text);
+      if (L.length) put(L[0].nodes);
+      else put([text]);
+    }
+    return { follow, wait, fit, showText, clear() { seq++; waiting = false; el('#capTxt').replaceChildren(); } };
   })();
 
   // ── 5. 언제 넣고 언제 꺼내나
   function check() {
     clearTimeout(tid);
+    const hold = !!(typeof replayState !== 'undefined' && replayState && (replayState.paused || replayState.seeking));
     const talk = speaking();
     if (on && !enabled()) move(false);                          // 말하는 도중 설정에서 껐다
-    if (talk && now.began) {
+    if (talk && (now?.began || hold)) {
       if (!on && composing()) held = true;                      // 글을 쓰고 있던 학생에게서 입력창을 빼앗지 않는다
       if (!on && !held && usable() && !windows() && !handsOn()) enter();
     } else if (!talk && !(on && handsOn())) { if (on) move(false); now = null; held = false; }
-    B().classList.toggle('bb-can', !!(now?.began && talk && !on && usable()));
-    if (now || on) tid = root.setTimeout(check, 300);
+    B().classList.toggle('bb-can', !!((now?.began || hold) && talk && !on && usable()));
+    if (now || on || hold) tid = root.setTimeout(check, 300);
   }
   function enter() {
     if (touch() && doc.activeElement === el('#msg')) el('#msg').blur();             // 폰: 자판이 칠판을 가리지 않게
@@ -279,7 +290,11 @@
     // 확대된 칠판 양옆 빈 종이에서 굴려도 판서가 움직이게
     el('#boardStage').addEventListener('wheel', e => { handAt = Math.max(handAt, performance.now() + 500); if (e.target === el('#boardStage') && !e.ctrlKey) BoardPages.root().scrollTop += e.deltaY / scale(); }, { passive: true });
     new ResizeObserver(relay).observe(el('#boardPane'));
+    if (el('#repBar')) new ResizeObserver(() => {
+      B().style.setProperty('--repH', `${repH()}px`);
+      relay();
+    }).observe(el('#repBar'));
   }
 
-  return { ...pure, bind, speak, wait, check, soon, reading, openChat, reset, scale, relay, speaking, enabled, get on() { return on; } };
+  return { ...pure, bind, speak, wait, check, soon, reading, openChat, reset, scale, relay, speaking, enabled, setCaption: t => line.showText(t), get on() { return on; } };
 });

@@ -236,6 +236,14 @@
     }
     if (my === gen) await sleep((g ? 200 : 500) * pace());
   }
+  function turnInstant() {
+    const b = $('#board'), stay = window.ProbKit?.carry() ?? null;
+    const blank = !b.querySelector('.item:not(.carried)');
+    if (blank) { wipe(stay); window.ProbKit?.settle(stay); return; }
+    wipe(stay);
+    if (rp) replayNext();
+    window.ProbKit?.settle(stay);
+  }
 
   // ── 앞 쪽 펼쳐 보기
   function ensureView() {
@@ -436,6 +444,8 @@
     eng.setPage(rp.key);
   }
   function replayFrom(m) {
+    if (rp) flush();
+    byHand = false;
     go(NOW, { quick: true });
     const k = pagesOf(lesson).findIndex(p => p.pid === (m?.pid ?? 1));
     rp = { k: k < 0 ? NOW : k, key: '', n: 0 };
@@ -596,6 +606,7 @@
         return;
       }
       if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.shiftKey || paneMode !== 'board' || total() < 2) return;
+      if (document.body.classList.contains('replaying')) return;
       if (document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select, [contenteditable], [role=separator]')) return;
       if (step(e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault();
     });
@@ -603,7 +614,7 @@
   }
 
   window.BoardPages = {
-    NOW, bind, turn, ready, item, stage, go, step, reset, flush, sync, rewind, revisit, mine, countCmds, cmdMap, pack, unpack, livePage, print, buildPrint, clearPrint,
+    NOW, bind, turn, turnInstant, ready, item, stage, go, step, reset, flush, sync, rewind, revisit, mine, countCmds, pageAtCmd, cmdMap, pack, unpack, livePage, print, buildPrint, clearPrint,
     replayFrom, replayEnd, replayDone: () => !rp || rp.k === NOW,
     pinSide, showSide, inkMoved, setPin: v => setPin($('#side'), v), pinned: () => pinOf($('#side')),
     begin() { byHand = false; askPid = askNext; askNext = null; },          // 새 질문: 다시 선생님을 따라간다

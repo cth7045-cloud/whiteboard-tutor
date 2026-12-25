@@ -723,6 +723,14 @@
       }
     } finally { items.forEach((it, i) => { dim(i, 1); aside(i, 0); for (const s of it.steps) showNow(s.n); }); }
   }
+  function applyInstant(res) {
+    if (!res) return;
+    for (const [n, v] of res.old || []) n.setAttribute('opacity', v);
+    for (const it of res.items || []) {
+      for (const q of (it.move || []).splice(0)) nudge(...q, 0);
+      for (const s of it.steps || []) showNow(s.n);
+    }
+  }
 
   // 짚을 곳: "AB"(변) · "H"(점) · "ABH"(삼각형) · "x축" · {f, from, to}(곡선의 한 구간) · [x, y] → 그림 좌표의 점들. 없으면 null
   function locate(host, part) {
@@ -750,5 +758,5 @@
     box?.querySelectorAll?.('[mask^="url(#fk-m"]').forEach(n => n.removeAttribute('mask'));
   }
 
-  return { heal, cellKey, render, mark, makeWay, foresee, play, locate, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
+  return { heal, cellKey, render, mark, makeWay, foresee, play, applyInstant, locate, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
 });
