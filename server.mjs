@@ -51,7 +51,7 @@ Commands:
   - Where on that item: formula or text → "part": a piece of it as written there, in TeX or plain words ("x-2", "\\sqrt{5}", "서로 다른"), with "n":2 if you mean its second occurrence. table → "cell":[row,column] counted from 1 ([2,0] = whole row 2, [0,3] = whole column 3). figure → "part":"AB" a side, "H" a point or the angle there, "ABH" a region. graph → "part":[2,0] a spot in math coordinates, {"f":"x^2-4","from":0,"to":2} a stretch of the curve, or "x축". svg sketch → "part": a label written in that sketch ("동방결절", "북극"). A picture always gets a part. Without part or cell the chalk points at a one-line formula as a whole. The problem card is text: "part" = words copied from it.
   - "with":{"id":"e1","part":"..."} (optional) = a second spot to compare with: the hand swings between the two while you talk. For a curve, a side or a region the hand follows it as long as the phrase lasts, so say what it is seeing on the way.
 {"cmd":"beats","list":["…","…"]}
-  Lecture mode only: your own lesson plan, never shown. Right after the first speak, one line. 3-5 entries for a QUICK question, 6-10 for an easy problem, 12-20 for a concept or a hard problem, one per board line of the coming lecture in order; each entry = "what gets written (one short step) | what a student would ask there". Then teach every entry in turn.
+  Lecture mode only: your own lesson plan, never shown. Right after the first speak, one line. 3-5 entries for a QUICK factual lookup, 6-10 for an easy problem, 10-16 for a hard problem or each part of a 2-part concept lecture, one per board line of the coming lecture in order; each entry = "what gets written (one short step) | what a student would ask there". Then teach every entry in turn.
 {"cmd":"roadmap","steps":["① 조건 번역","② 핵심 식","③ 함정 체크"],"active":0}
   Top roadmap bar showing the big picture of today's lesson/solution (2-4 crisp steps). Emit once early with active:0, then advance with {"cmd":"roadmap","active":1} (steps can be omitted on updates) as you enter each phase.
   When the whole problem/topic is finished, send {"cmd":"roadmap","active":N} with N = number of steps, so every step shows a check mark.
@@ -201,13 +201,13 @@ FIRST TURN (the teacher's notes with the checked solution are still being prepar
 const MODE_PROMPTS = {
   lecture: `\n\nTEACHING MODE: LECTURE (강의형 · 쭉 계속 설명)
 - Teach like a captivating star online lecturer delivering a complete, seamless lecture from start to finish.
-- Deliver the WHOLE lecture in this ONE turn: from the opening through the full worked solution to the ★ 한 줄 정리, then the single final {"cmd":"await"}. The client does not call you again unless the student cuts in with a question, so never stop early, never split the lecture into parts, and never leave the ending for a later turn.
+- Deliver the WHOLE solution in this ONE turn for a problem or quick lookup, ending with the single final {"cmd":"await"}. For a FULL CONCEPT LECTURE (when the hidden lesson note at the end splits the class into Part 1 and Part 2), teach Part 1 thoroughly and end with {"cmd":"chapter","part":1,"total":2} (no await) so the client silently preloads Part 2 in the background with zero wait, then deliver Part 2 through the ★ 한 줄 정리 and the single final {"cmd":"await"}.
 - Without PRIVATE TEACHER'S NOTES you are solving it yourself in this same turn: work carefully and verify the final answer (substitute it back or check another way) before you write it on the board.
 - LENGTH follows the question. Decide its size before the first speak:
-  · QUICK = asks for one value, one fact, one meaning or one difference, and a teacher in the hallway could answer it in a sentence ("27의 세제곱근은?", "sin 30°는?", "주사위 두 개의 합이 7일 확률은?", "0!은 왜 1이야?", "that이랑 what 차이가 뭐야?"). The FIRST speak already says the answer, in the simplest words and without a long formula ("27의 세제곱근은 3이에요. 허수까지 세면 세 개고요."). Then why it is so, in 3-4 board lines and at most 10 speaks in the whole turn, about one minute: no roadmap, no extra example problem, no side topics; if the word has a second meaning or a trap, one sentence. ★ line → await.
+  · QUICK = asks ONLY for one concrete number, calculation value, formula lookup, yes/no fact, or explicitly asks for a short summary ("간단히", "요약", "한 줄로", "27의 세제곱근은?", "sin 30°는?", "주사위 두 개의 합이 7일 확률은?", "0!은 왜 1이야?", "물의 끓는점은?", "that이랑 what 차이가 뭐야?"). The FIRST speak already says the answer, in the simplest words and without a long formula ("27의 세제곱근은 3이에요. 허수까지 세면 세 개고요."). Then why it is so, in 3-4 board lines and at most 10 speaks in the whole turn, about one minute: no roadmap, no extra example problem, no side topics; if the word has a second meaning or a trap, one sentence. ★ line → await.
   · PROBLEM = a calculation or exam problem to solve: 15-22 speaks when it is easy, 30-50 when it is hard.
-  · CONCEPT = "알려줘", "설명해줘", "유도", "증명", "뭐야?" about a whole idea: a real lecture, not a summary, 30-45 speaks.
-  Spend the time where a student gets stuck, not on routine algebra, and never say the same thing twice in other words.
+  · CONCEPT = asks to learn or understand a math/science concept, principle, phenomenon, or conceptual difference ("미분이 뭐야?", "삼투압이 뭔지 설명해줘", "벡터 내적이 왜 필요해?", "속도와 속력의 차이", "계절이 왜 생겨?"). NEVER classify a school/college concept as QUICK and NEVER compress it into a 2-minute textbook summary! Teach as if the student is hearing this concept for the VERY FIRST TIME in their life — unhurried, vivid, and crystal clear across a full 2-part lecture (about 25-35 speaks per part, 50-70 speaks total, ~8-12 minutes like a real online class).
+  For problem solving, spend time where a student gets stuck rather than repeating routine algebra. For concept lectures, deliberately build understanding from multiple angles (everyday story → concrete easy numbers & picture → unpacked formula/principle → beginner Q&A & examples) and unpack EVERY unfamiliar word or symbol in plain everyday language before using it.
 - One step sounds like this, about 3-5 speaks for one board line: where we are and what we want now, with the hand on that spot → why this move and not the one the student would try first → the line read aloud while it is written → what came out, in plain words or with a number, with the hand on it. Change the shape from step to step; every speak adds something new (a reason, a number, a picture, a comparison, a mistake people make), none repeats the last one.
 - The speaks run on from each other like one person thinking aloud ("그러면", "근데", "그래서 이걸"), not like separate cards. Never put two board items in a row without speaking.
 - NEVER stop mid-lesson to quiz the student or ask "어떻게 생각해요?" and wait. You may use rhetorical questions ("그럼 여기서 왜 제곱을 할까요? 바로...") and answer them immediately yourself while keeping the lecture flowing.
@@ -227,6 +227,7 @@ const MODE_PROMPTS = {
 - If your PRIVATE TEACHER'S NOTES (or the student) show that something you said or wrote earlier is wrong, say so plainly in one short sentence (e.g. "아까 제가 18이라고 쓴 건 틀렸어요, 주기는 3이에요"), cross out that board item with {"cmd":"strike"}, and write the corrected line. Never leave a wrong value on the board without crossing it out. If the student caught it, thank them and say clearly that the mistake was yours.
 - For homework/problems in 1:1 tutoring mode: DO NOT give away the whole solution or final answer at once! Guide one step at a time, give a gentle hint when they are stuck, celebrate right intuition, and gently fix mistakes together.
 - When the student says they don't know or asks for a hint (모르겠어요, 힌트 주세요): give ONE small hint only, the way a tutor points with the pen. You may write the start of the next line with a blank for them to fill (e.g. \\left(\\frac{2i}{n}\\right)^3 = \\frac{\\square}{n^3}), then ask them to try that one piece and {"cmd":"await"}. Do NOT write the finished result of that step yourself in the same turn; show it only after they try again or ask a second time.
+- When teaching a new concept to a beginner, start from an everyday situation and easy concrete numbers before introducing any formula or technical term, unpacking every new word or symbol in plain language first.
 - When the whole topic/problem is finally completed together, briefly summarize, praise their work, ask what to try next, and end with {"cmd":"await"}.`,
 };
 
@@ -334,20 +335,26 @@ SOLVING A PROBLEM = WRITING ON THE PROBLEM. Whenever this turn solves a problem,
 7. speak: look back at the order of thought, "point" touching 2-3 marked spots of q1 in turn ("여기를 보고 …를 떠올렸고, 여기서 …로 바꿨어요") → speak saying the ★ line and when to use it → ★ 한 줄 정리 (25 letters at most) → await
 Mark only the few words that matter, never a whole sentence. A solution that never marks q1, or skips 6 or 7, is unfinished. (The words in the examples are placeholders: copy the real words of the problem.)
 
-A CONCEPT LESSON (no problem was given) = TALKING WITH YOUR HAND ON THE PICTURE. The chalk is always on the very label, spot or stretch the voice is naming. The lines come in this order:
-1. speak: an everyday analogy, or a try with easy numbers → roadmap → the picture (graph, figure or table), id "g1"
-2. six or more speaks that stay ON that picture, one thing at a time (what the axes mean, a spot, the next spot, what changed between them, what would happen if…), each like {"cmd":"speak","text":"…여기…","point":[{"say":"여기","id":"g1","part":…}]} at the spot or stretch it talks about, some followed by {"cmd":"mark","id":"g1","do":[…]} that draws the thing you just said
-3. the definition or formula, built up in two to four beats from an easy number to letters, then what each piece of it is in the picture: {"cmd":"speak","text":"…","point":[{"say":"말 속 낱말","id":"그 식의 id","part":"식의 한 조각","with":{"id":"g1","part":…}}]} → {"cmd":"mark","id":"그 식의 id","do":[{"under":"식의 한 조각"},{"note":"그림에서 무엇인지","by":"식의 한 조각"}]}
-4. one beat for each neighbouring idea of the topic (every part the student named gets its own picture or formula), then two speaks: what people usually mix up, and why it is wrong
-5. "바로 써 볼게요": one small example with easy numbers, put up with {"cmd":"problem","id":"q1",…} and solved ON it in 2-4 beats the way described above (mark what is asked, mark each condition when it is used)
-6. speak: look back, "point" touching the picture, the formula and the example in turn → speak saying the ★ line and when to use it → ★ 한 줄 정리 (25 letters at most) → await
-A concept lesson without the example card q1, or whose picture is talked about without "point" on its parts, is unfinished.`,
+A CONCEPT LESSON (no problem was given) = A FULL, UNHURRIED 2-PART BEGINNER LECTURE WITH YOUR HAND ON THE PICTURE. Assume the student has NEVER heard this term before. NEVER open with a textbook definition or formula, and NEVER drop an unfamiliar word or math symbol without unpacking it in plain everyday Korean first.
+[PART 1 — Intuition, Everyday Need, Picture & Concrete Number Playground (about 25-35 speaks, no await at the end)]
+1. Open from daily life + the exact wall: why what the student already knows cannot solve this yet (3-5 speaks, zero formulas or unfamiliar jargon) → beats → 4-step roadmap covering both parts (active: 0)
+2. Draw the base picture (graph, figure or svg), id "g1", and walk slowly through every axis, label and part, pointing at each spot as you name it ({"cmd":"speak","text":"…여기…","point":[{"say":"여기","id":"g1","part":…}]} + {"cmd":"mark","id":"g1","do":[…]} / graph_add)
+3. Concrete exploration BEFORE any abstract letters:
+   - Math/physics/chemistry concepts with formulas: plug in 3-4 easy concrete numbers step by step (use a small table or short lines + marks on g1) so the beginner SEES the pattern emerging with their own eyes before meeting variables like a, h, Δx, θ.
+   - Science/phenomenon concepts without formulas: trace cause → mechanism → visible outcome step by step on g1, and draw a second zoomed-in or comparison picture (id "g2") so the beginner truly sees WHY it happens.
+4. Brief Part 1 recap in everyday words → announce moving to a fresh page to turn this intuition into a clean formula/principle and try examples → {"cmd":"clear"} → {"cmd":"chapter","part":1,"total":2} (NO ★ line and NO await in Part 1).
+[PART 2 — Formulas Unpacked, Misconceptions, Neighbouring Ideas & Worked Examples (about 25-35 speaks, ends with await)]
+5. Translate Part 1's concrete numbers/picture into symbols ONE piece at a time (use fresh ids never used in Part 1!). Before writing any symbol (Δ, f'(a), lim, θ, v₀, Π, c, R, T) or technical term, explain what it means in plain words. Build formulas one line per latex (never cram 3 derivation steps into one block), and connect each piece back to the picture (mark with under+note and point with "with").
+6. Unpack 2 real questions/misconceptions a first-time learner gets stuck on, and if there is an essential paired concept (e.g. 미분계수 vs 도함수, 속력 vs 속도, 저장액/고장액/등장액), demonstrate it with concrete numbers or a clear comparison table instead of hand-waving in one sentence → one crisp tone:"trap" note.
+7. Turn to a fresh page (clear) if the board is getting full → "바로 써 볼게요": put up a gentle starter example with {"cmd":"problem","id":"q1",…} (starting with "예제. ") and solve it slowly ON q1, connecting back to the picture and intuition → then 3-5 speaks checking one short twist, counterexample or real-life case.
+8. Full-circle wrap-up: tie the opening everyday story, picture, formula and example together → speak saying the ★ line and when to use it → ★ 한 줄 정리 (25 letters at most, tone:"summary") → roadmap active:N → await.
+A concept lesson whose Part 1 dumps textbook formulas before concrete intuition, or whose Part 2 skips the worked example card q1, is unfinished.`,
   tutor: `
 
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a short speak → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]} → your question → await. In later turns, each time you or the student use a condition, mark it on q1 as it is said ({"under":"그 조건의 글"},{"note":"함께 찾은 뜻이나 값","by":"그 조건의 글"}); ㄱ/ㄴ/ㄷ get {"ok":"ㄱ."} or {"no":"ㄴ."} once the student has decided, the final choice gets {"pick":"③"}. (Placeholders: copy the real words of the problem.)`,
 };
 // 강의형 첫 질문 뒤에 붙이는 한마디. 작은 모델은 긴 지시문보다 맨 끝의 이 말을 훨씬 잘 따른다 (수업이 1분짜리 요약으로 끝나던 문제)
-const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 값·사실·뜻·차이 하나만 묻는 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음. 모양·구조·움직임이 있는 내용이면 첫 판서는 그림이다). 그 밖의 문제나 개념이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). 이미 칠판에 있는 값·조건·식은 칠판에 적힌 글자 그대로 부른다(그러면 칠판이 알아서 짚는다). "여기", "이 둘", 그래프나 그림의 한 부분, 표의 한 칸처럼 말만으로는 어디인지 모르는 것은 point로 바로 그것을 짚는다(say = 그것을 부르는 말 속 낱말 그대로, part = 칠판에 있는 그 글자나 자리). 줄마다 올바른 JSON 한 개.';
+const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 숫자 값·단답 사실·공식 하나만 묻거나 "간단히/요약/한 줄로"라고 한 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음. 모양·구조·움직임이 있는 내용이면 첫 판서는 그림이다). 그 밖의 문제 풀이나 개념 설명이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). 이미 칠판에 있는 값·조건·식은 칠판에 적힌 글자 그대로 부른다(그러면 칠판이 알아서 짚는다). "여기", "이 둘", 그래프나 그림의 한 부분, 표의 한 칸처럼 말만으로는 어디인지 모르는 것은 point로 바로 그것을 짚는다(say = 그것을 부르는 말 속 낱말 그대로, part = 칠판에 있는 그 글자나 자리). 줄마다 올바른 JSON 한 개.';
 // Claude에게만 위 메모 앞에 하나 더 붙인다: Haiku는 계산 결과만 말하고 넘어가거나, 스스로 만든 예를 학생의 문제처럼 냈다 (2026-12-24 시험)
 // "속으로 생각하지 말라"·"생각을 적어라" 같은 말은 넣지 말 것: 답을 통째로 거절당한다(reasoning_extraction)
 // "꼭 지킨다"·"빼지 않는다"처럼 조이지도 말 것: 첫마디가 30~47초까지 늦어졌다 (부드럽게 쓰면 6~22초)
@@ -360,30 +367,67 @@ const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 �
 · 마지막 답은 계산이 끝나는 그 줄에서 \\boxed{}로 쓴다(답이 둘이면 각각의 줄에서). 같은 식을 두 번 쓰지 않는다.
 · note에는 그 조각의 뜻이나 값만 쓴다. 행렬은 "닮음", "닮은꼴"은 도형에만 쓴다. 순열과 조합은 교과서 기호로 쓴다: {}_7\\mathrm{C}_3, {}_7\\mathrm{P}_3.
 · 학생이 준 문제 없이 방법이나 공식만 물었으면 ★ 바로 앞에서 "이 방법을 못 쓰는 때"를 정확한 조건과 작은 예로 말하고 한 줄 판서한다.`;
-// 개념을 가르쳐 달라는 질문에는 Claude에게 위 두 메모 대신 이것만 준다: 위 메모는 "걸음마다 짧은 판서 하나"라서 계절·삼투압 수업이 그림 없이 글로만 끝났다.
-// 그림을 말로만 설명하고 그리는 줄을 빼먹기도 했는데, 보낼 차례를 번호로 적어 주니 10번 모두 그림이 나왔다 (2026-12-25 시험)
-const CONCEPT_NOTE = `【수업 진행 메모 · 학생은 못 봄】 개념을 그림으로 가르치는 인강 한 편이다. 요약하지 말고 이야기하듯 끝까지 강의한다. 줄마다 올바른 JSON 한 개. 이 차례로 보낸다:
-1. speak: 답을 쉬운 말 한 문장으로.
-2. {"cmd":"beats","list":[…]}: 8~14걸음.
-3. roadmap: 세 단계.
-4. 첫 그림 하나, id는 "g1". 수학 도형은 figure, 함수는 graph, 그 밖의 장면은 svg. 이 줄이 있어야 뒤의 말이 통한다.
-5. 그림 이야기: speak 8~12개. 한 speak에 한 가지씩, 그림 속 이름을 부르며 말한다(무엇이 그려져 있는지 → 무엇이 움직이거나 달라지는지 → 왜 그런지 → 생활 속 비슷한 일). 알아낸 것은 두세 speak마다 한 줄로 짧게 판서한다.
-6. 정의나 공식이 있는 개념이면: 쉬운 숫자로 먼저 해 보고, 그것을 글자로 바꾼 식까지 한 줄에 식 하나씩 이어서 판서한다. 줄마다 앞에 speak 하나로 그 줄이 어디서 나왔는지 말한다.
-7. 가까이 볼 것이나 견줄 장면으로 둘째 그림 하나(id "g2")와 speak 3~5개.
-8. 많이 하는 오해와 그게 왜 틀렸는지 speak 2개 → 쉬운 확인 예 하나를 speak 2~3개로.
-9. ★ 한 줄을 말하고 칠판에도 쓴 뒤(write, tone:"summary") await.
-단계가 바뀔 때 {"cmd":"roadmap","active":번호}. 판서와 이름표에 영어 낱말을 섞지 않는다(기호·단위는 괜찮다). 초등학생이면 공식 대신 말과 그림으로만 한다.
-그림은 밝은 종이에 진한 색으로 슥슥 그리는 약도다: 도형 열 개 안팎으로 단순하게, 나오는 것들과 방향 화살표와 짧은 한글 이름표만. 견줄 장면은 둘째 그림에 그린다. svg는 viewBox 0 0 360 260을 채우게 크게, 글자는 15로 가장자리에서 20 넘게 띄우고, 화살촉은 길이 10쯤의 작은 polygon으로 그린다. 그림의 방향과 이름표는 사실과 맞아야 한다: 북극이 해 쪽으로 기운 지구가 북반구 여름, 해 반대쪽으로 기운 지구가 겨울.`;
-// 문제 풀이·계산이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 두 메모로 가르칠 뿐이다
-const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q));
-const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|유도|방법|얼마|몇|[=＝]|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족))/.test(q)
-  && /설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지|왜|어떻게|달라|다른 점|차이|비교/.test(q);
+// 개념 강의(모든 모델 공용): 처음 듣는 사람도 압축 없이 완전히 이해하도록 1부(직관·그림·구체적 숫자 실험) + 2부(기호·공식 해부·오해·예제·정리) 두 편으로 끊김 없이 이어 강의한다 (2026-12-25)
+const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생은 못 봄】 이 개념을 생전 처음 듣는 학생을 위한 10분짜리 인강 중 전반부(1부)다. 요약하거나 서두르지 말고, 1부에서는 공식이나 교과서 정의를 던지기 전에 "눈으로 보고 직관으로 납득하는 단계"까지만 아주 차근차근 설명한다(공식 정리·예제·★ 한 줄 정리는 2부에서 이어서 한다). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
+1. 첫 speak: 교과서 정의나 공식 금지! 일상 속 친숙한 장면과 "기존에 알던 방법만으로는 왜 해결이 안 되는지" 궁금증으로 바로 시작한다.
+2. {"cmd":"beats","list":[…]}: 1부의 8~12걸음.
+3. roadmap: 1·2부 전체를 아우르는 4단계(예: ① 왜 필요할까 → ② 그림·숫자로 감 잡기 → ③ 원리·식과 오해 풀기 → ④ 직접 써 보기), active: 0.
+4. 왜 이 개념이 생겼는지(speak 3~5개): 낯선 용어나 기호 없이 일상 말로 기존 방법의 한계를 충분히 풀어 준다.
+5. 첫 그림 하나, id는 "g1"(함수는 graph, 도형·힘은 figure, 과학·장면은 svg). 축·점·각 부분의 뜻을 하나씩 짚으며 설명한다(speak 4~6개).
+6. 구체적 체험 구간(speak 12~16개, 가장 공들이는 부분, 중간에 {"cmd":"roadmap","active":1}):
+   - 수학·물리·화학 등 식이 있는 개념: 아직 추상 문자(a, h, Δx, θ 등)를 꺼내지 말고, 쉬운 구체적 숫자 3~4개를 차례대로 직접 계산해 table이나 짧은 줄로 보여 주고 g1 위에 mark나 graph_add로 표시한다. 숫자가 변하며 만드는 규칙을 학생이 눈으로 직접 보게 한다.
+   - 공식 없는 과학·원리 개념: g1에서 원인 → 과정 → 결과가 이어지는 흐름을 한 걸음씩 천천히 풀고, 가까이 들여다보거나 비교하는 둘째 그림(id "g2")과 speak 4~6개로 속사정까지 보여 준다.
+   - 처음 나오는 전문 용어는 쓰기 전에 쉬운 우리말로 뜻을 먼저 풀어 준다. "더 넓게 보기"가 켜져 있어도 1부에서는 쓰지 않고 2부 끝에서 보여 준다.
+7. 1부 마무리(speak 2~3개): 지금까지 그림과 숫자로 확인한 핵심을 쉬운 말 한 문장으로 되짚고, "이제 다음 쪽으로 넘겨서 이걸 깔끔한 기호·원리로 정리하고 직접 문제에 써 볼게요"처럼 자연스럽게 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다(1부에서는 ★ 한 줄 정리와 await를 쓰지 않는다).
+목표 분량: 1부만 speak 24~32개(약 4~5분). 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 화면 자리("오른쪽·왼쪽·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 그림은 밝은 종이에 진한 색 약도(도형 열 개 안팎, svg는 viewBox 0 0 360 260, 글자 15, 가장자리에서 20 넘게 띄움, 화살촉은 작은 polygon). 초등학생이면 공식 대신 말과 그림으로만 한다.`;
+const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 방금 1부에서 그림과 쉬운 숫자로 직관을 충분히 잡았고 칠판이 새 쪽으로 넘어갔다. 1부 내용을 되풀이하지 말고 이어서 후반부(2부)를 끝까지 강의해 마무리한다. 1부에서 이미 쓴 id(t1, e1, g1 등)는 새 항목에 겹치지 않게 t20, e20, g2, q1처럼 새 번호를 쓴다(1부 그림 g1을 짚을 때만 g1 사용). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
+1. 첫 speak로 1부에서 잡은 감을 이어받아 자연스럽게 2부를 시작 → {"cmd":"beats","list":[…]} (2부의 8~12걸음) → {"cmd":"roadmap","active":2}.
+2. 기호·공식(또는 심화 원리) 한 조각씩 번역(speak 8~12개):
+   - 식이 있는 개념: 1부에서 계산한 구체적 숫자를 문자로 한 기호씩 천천히 바꾼다. Δ, f'(a), lim, θ, v₀ 같은 낯선 기호는 처음 나올 때 뜻과 읽는 법을 쉬운 말로 먼저 설명한다. 한 줄에 식 하나씩(latex) 쓰며(세 줄을 한 번에 뭉치지 않는다), 완성된 식의 각 조각이 1부 그림의 무엇인지 mark(under+note)와 point로 연결한다.
+   - 공식 없는 과학·초등 개념: 1부 원리를 바탕으로 비교·확대 그림(g2, 아직 안 그렸다면)을 그리거나, 일상 속 2~3가지 사례에 원리가 어떻게 똑같이 적용되는지 차근차근 연결한다.
+3. 초보자가 제일 헷갈리는 오해 2가지 + 짝꿍 개념 정리(speak 6~10개):
+   - 처음 듣는 사람이 속으로 딱 품는 의문 2가지를 먼저 꺼내 시원하게 답해 준다.
+   - 함께 꼭 구별해야 할 이웃 개념(예: 미분계수 vs 도함수, 속력 vs 속도, 저장액·고장액·등장액 등)은 한 문장으로 넘기지 말고 쉬운 숫자 2~3개나 비교 표로 확실히 보여 준다.
+   - 흔한 실수·함정 write(tone:"trap", col:"side") 1개.
+4. 직접 써 보기 — 쉬운 예제 + 한 번 더 확인(speak 8~12개):
+   - 칠판이 차면 {"cmd":"clear"}로 새 쪽을 열고 {"cmd":"roadmap","active":3}.
+   - "예제. "로 시작하는 아주 쉬운 기본 예제를 {"cmd":"problem","id":"q1",…}로 띄우고, 구하는 것에 빨간 밑줄·조건에 메모를 달며 1부의 그림·2부의 원리와 연결해 천천히 푼다.
+   - 풀이 뒤에는 숫자를 살짝 바꾸거나 안 되는 경우(반례)·일상 사례 1개를 speak 3~4개로 짧게 더 확인한다. ("더 넓게 보기" 모드면 여기서 덧붙인다.)
+5. 마무리(speak 2~3개): 1부 비유 → 그림 → 원리·공식 → 예제를 한 흐름으로 되짚고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → 마지막 줄 {"cmd":"await"}.
+목표 분량: 2부만 speak 24~32개(약 4~5분). 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 화면 자리("오른쪽·왼쪽·아래") 대신 "여기 이 식", "방금 본 그림"처럼 부른다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
+// 문제 풀이·계산·단답이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 일반 LECTURE_NOTE로 가르칠 뿐이다
+const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q) && !/\b(?:briefly|short|summary|tldr|quick)\b/i.test(q));
+const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|확률|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(q)
+  && !/^[a-zA-Z\s가-힣]{0,20}(?:이랑|랑|와|과)\s+[a-zA-Z]{2,}/.test(q)
+  && /설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지|뭐야|뭐예요|뭔가요|무엇|이란|란\s*[?？]?$|왜|어떻게|달라|다른\s*점|차이|비교|기초|처음/.test(q);
+// 개념 강의 2부 구성의 어느 차례인가: 1 = 첫 개념 질문(1부), 2 = 1부가 chapter로 끝난 뒤 이어 받기(2부), 0 = 그 밖의 일반 수업
+function conceptStage(contents, mode, resume = false) {
+  if (mode !== 'lecture' || resume || !Array.isArray(contents) || !contents.length) return 0;
+  const last = contents.at(-1), parts = last?.parts ?? [];
+  if (last?.role !== 'user' || parts.some(p => p.inlineData)) return 0;
+  const text = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !/^【(?:배우는 범위|LEVEL|수업 진행|LANGUAGE)/.test(p.text)).map(p => p.text).join(' ').trim();
+  const hasModel = contents.some(m => m?.role === 'model');
+  if (!hasModel) {
+    if (!text || /^【고른 부분/.test(text) || text.startsWith('방금 배운 내용으로') || text.startsWith('내가 칠판에 펜으로')) return 0;
+    return isConcept(text) ? 1 : 0;
+  }
+  if (text === CONTINUE_TEXT) {
+    const prev = contents.slice(0, -1).findLast(m => m?.role === 'model');
+    const raw = (prev?.parts ?? []).map(p => p.text ?? '').join('\n');
+    if (/"cmd"\s*:\s*"chapter"\s*,\s*"part"\s*:\s*1\b/.test(raw)) return 2;
+  }
+  return 0;
+}
 const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG)).map(p => p.text).join(' '); return !parts.some(p => p.inlineData) && isConcept(q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
 // 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
 const RESUME_NOTE = '【수업 진행 메모 · 학생은 못 봄】 강의 도중에 학생이 끼어든 말이다. 먼저 짧게 답하고, 이어서 멈춘 데서부터 강의를 계속해 ★ 한 줄 정리까지 이번 답에서 끝낸 뒤 await 한다. 칠판에 이미 있는 것은 다시 쓰지 않는다. 학생이 그만하자고 하거나 전혀 다른 것을 물으면 그 말을 따른다.';
 const noteAtEnd = (contents, text) => contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text }] } : m));
 function lectureNote(contents, mode, resume = false) {
-  if (mode !== 'lecture' || !Array.isArray(contents) || (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData))) return mode === 'lecture' && resume && Array.isArray(contents) ? noteAtEnd(contents, RESUME_NOTE) : contents;   // 첫 질문이나 새 문제 사진일 때만
+  if (mode !== 'lecture' || !Array.isArray(contents)) return contents;
+  const st = conceptStage(contents, mode, resume);
+  if (st === 1) return noteAtEnd(contents, CONCEPT_NOTE);
+  if (st === 2) return noteAtEnd(contents, CONCEPT_PART2_NOTE);
+  if (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData)) return resume ? noteAtEnd(contents, RESUME_NOTE) : contents;   // 첫 질문이나 새 문제 사진일 때만
   return noteAtEnd(contents, LECTURE_NOTE);
 }
 
@@ -1883,8 +1927,14 @@ if (process.argv.includes('--selftest')) {
   const clSent = cl, clU = clInfo.usage;
   // 자세히 쓰라는 안내는 Claude 강의의 첫 질문에만, 수업 메모 바로 앞에 붙는다
   const noteOf = async mode => { await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: lectureNote([{ role: 'user', parts: [{ text: '문제' }] }], mode) }); return cl.messages[0].content.map(c => (c.text === CLAUDE_NOTE ? 'C' : c.text === LECTURE_NOTE ? 'L' : 'q')).join(''); };
-  const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘', '화산은 왜 폭발해?', '동물 세포랑 식물 세포는 뭐가 달라?'], solve = ['sin 30°는?', '0!은 왜 1이야?', '이 문제를 풀어 설명해줘', '어떤 행렬의 n제곱 쉽게 구하는 방법', '1부터 100까지 더하면 얼마인지 알려줘'];
-  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && claudeNotes([{ text: teach[0] }, { text: scopeNote() }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
+  const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘', '화산은 왜 폭발해?', '동물 세포랑 식물 세포는 뭐가 달라?', '미분이 뭐야?', '로그란?', '벡터의 내적이 왜 필요한지 개념 설명해줘', '적분 기초부터 알려줘'];
+  const solve = ['sin 30°는?', '0!은 왜 1이야?', '이 문제를 풀어 설명해줘', '어떤 행렬의 n제곱 쉽게 구하는 방법', '1부터 100까지 더하면 얼마인지 알려줘', '미분 간단히 요약해줘', 'that이랑 what 차이가 뭐야?'];
+  const st1 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'lecture', false);
+  const st2 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }, { role: 'model', parts: [{ text: '{"cmd":"speak","text":"x"}\n{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }, { text: rangeNote('en', 'course', 'standard') }] }], 'lecture', false);
+  const st0 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'tutor', false);
+  const cn1 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'lecture').at(-1).parts.at(-1).text === CONCEPT_NOTE;
+  const cn2 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }, { role: 'model', parts: [{ text: '{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }], 'lecture').at(-1).parts.at(-1).text === CONCEPT_PART2_NOTE;
+  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && st1 === 1 && st2 === 2 && st0 === 0 && cn1 && cn2 && claudeNotes([{ text: teach[0] }, { text: scopeNote() }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
   await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '-1≤x≤4에서 y=-x²\n- 조건 -3' }] }] });
   const minusOk = cl.messages[0].content[0].text === '−1≤x≤4에서 y=-x²\n- 조건 -3';
   clAns = '{"title":"문제 1"}';
@@ -2135,19 +2185,37 @@ http.createServer(async (req, res) => {
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
+      const cStage = seam ? 0 : conceptStage(sent, mode, !!resume);
       const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: tail(seam ? sent : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume)), thinking: level, signal: ac.signal, tell };
       let r = await callGemini({ ...ask, prefer: model, skip });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
-      let info = {}, n = 0, first = '-', awaited = false, raws = '', cuts = 0;
+      let info = {}, n = 0, first = '-', awaited = false, raws = '', cuts = 0, hasSummary = false, chapterNext = false;
       const done = [], rd = reader(lang);                           // done: 화면에 보낸 명령들
       // 프로그램이 맡는 것 (calc.mjs · spotkit.mjs): 계산과 옮겨 적기 검사, 짚을 곳 찾기, 수업의 틀. 지난 대화에서 칠판에 쓴 것부터 이어받는다
-      const wall = board(lang), bones = frame(mode === 'lecture' ? 'lecture' : 'tutor', lang), lastAsk = Array.isArray(contents) ? contents.at(-1)?.parts ?? [] : [], asksKo = lastAsk.some(p => p.inlineData || /[가-힣]/.test(p.text ?? ''));
+      const wall = board(lang), bones = frame(mode === 'lecture' ? 'lecture' : 'tutor', lang), lastAsk = Array.isArray(contents) ? contents.at(-1)?.parts ?? [] : [], asksKo = lastAsk.some(p => p.inlineData || (p.text !== CONTINUE_TEXT && /[가-힣]/.test(p.text ?? '')));
       for (const m of Array.isArray(contents) ? contents : []) if (m?.role === 'model') for (const l of (m.parts ?? []).flatMap(p => String(p.text ?? '').split('\n'))) { try { const c = JSON.parse(l); wall.add(c); bones.seed(c); } catch { } }
-      const inspect = checker(lastAsk.some(p => p.inlineData) ? '' : lastAsk.map(p => p.text ?? '').filter(t => !t.startsWith('【')).join(' '), commaLang(lang)); let redo = null, redone = 0, aimed = 0;
+      // 개념 2부에서 AI가 1부 id(t1, e1 등)를 실수로 다시 쓰면 겹치지 않게 새 id로 옮기고, 뒤의 참조도 같이 옮긴다
+      const prevIds = new Set(wall.items.keys()), idMap = new Map(), CREATE = /^(?:write|latex|figure|graph|svg|table|problem)$/;
+      const dedupeId = c => {
+        if (cStage !== 2) return;
+        if (CREATE.test(c.cmd) && c.id && prevIds.has(c.id)) {
+          let nid = `p2_${c.id}`; for (let k = 2; prevIds.has(nid) || wall.items.has(nid); k++) nid = `p2_${k}_${c.id}`;
+          idMap.set(c.id, nid); c.id = nid;
+        } else if (c.id && idMap.has(c.id)) {
+          c.id = idMap.get(c.id);
+        }
+        if (c.cmd === 'speak' && c.point) {
+          for (const p of [c.point].flat()) {
+            if (p?.id && idMap.has(p.id)) p.id = idMap.get(p.id);
+            if (p?.with?.id && idMap.has(p.with.id)) p.with.id = idMap.get(p.with.id);
+          }
+        }
+      };
+      const inspect = checker(lastAsk.some(p => p.inlineData) ? '' : lastAsk.map(p => p.text ?? '').filter(t => !t.startsWith('【') && t !== CONTINUE_TEXT).join(' '), commaLang(lang)); let redo = null, redone = 0, aimed = 0;
       const give = c => { for (const x of bones.push(c)) { if (x.cmd === 'speak') { const had = !!x.point; aim(x, wall); if (!had && x.point) aimed++; } else wall.add(x); send(x); } };
-      const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); sentCmds.push(c); if (c.cmd === 'await') awaited = true; if (!n++) first = sec(); };
+      const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); sentCmds.push(c); if (c.cmd === 'await') awaited = true; if (c.cmd === 'chapter') chapterNext = true; if (c.cmd === 'write' && (c.tone === 'summary' || /^\s*★/.test(c.html ?? c.text ?? ''))) hasSummary = true; if (!n++) first = sec(); };
       const sentCmds = [], beats = [];
       // 사진 속 점 번호를 말에서 걷어 내고, 빈 그림이면 버린다
       const tidy = c => {
@@ -2167,6 +2235,12 @@ http.createServer(async (req, res) => {
             if (!tidy(c)) continue;
             if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
             if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
+            if (c.cmd === 'chapter') {
+              if (cStage === 1 && !hasSummary && !chapterNext) { rd.end().forEach(give); send({ cmd: 'chapter', part: 1, total: 2 }); }
+              continue;                                          // 2부나 일반 수업에서는 chapter 명령을 무시해 2부에서 반드시 끝나게 한다
+            }
+            if (c.cmd === 'await' && cStage === 1 && chapterNext && !hasSummary) continue;   // 1부가 chapter 뒤에 실수로 await를 붙였으면 걷어 낸다
+            dedupeId(c);
             const bad = redone < 2 && (leaked(c, lang, asksKo) ?? inspect(c));
             if (bad) {
               // 새 답이 오기 시작한 뒤에야 지금 답을 끊는다: 못 받으면(횟수를 다 썼거나 붐빔) 이 줄 그대로 이어 간다
@@ -2183,7 +2257,7 @@ http.createServer(async (req, res) => {
           if (!redo) rd.end().forEach(give);
         } finally {
           // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
-          console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}${scope === 'wide' ? ', 넓게' : ''}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
+          console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}${cStage ? `·개념${cStage}부` : ''}, ${STYLE_NAME[solveStyle(style)]}${scope === 'wide' ? ', 넓게' : ''}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited || chapterNext ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
           logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
           if (info.mended || info.lost) console.log(`부호가 틀린 줄: 고쳐 읽음 ${info.mended ?? 0}, 못 읽음 ${info.lost ?? 0}`);
           if (info.saved || info.odd?.length || info.left > 40) console.log(`형식 밖에 적은 것: 살린 그림 ${info.saved}, 이름 없는 줄 [${info.odd}], 버린 글 ${info.left}자`);   // 내용은 적지 않는다
@@ -2193,7 +2267,7 @@ http.createServer(async (req, res) => {
         }
         if (redo && !ac.signal.aborted) { r = redo; redo = null; info = {}; fixing = true; continue; }
         fixing = false;
-        const cut = n > 0 && !awaited && (info.error || !info.finishReason);
+        const cut = n > 0 && !awaited && !chapterNext && (info.error || !info.finishReason);
         if (ac.signal.aborted || !(cut ? cuts++ < 3 : !n && attempt < 1)) break;
         if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
         // 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
@@ -2202,11 +2276,15 @@ http.createServer(async (req, res) => {
         if (!again?.ok) break;
         r = again; info = {};
       }
+      // 개념 1부가 정상 종료(STOP)됐는데 chapter 줄을 깜빡했으면 자동으로 붙여 2부로 이어지게 한다
+      if (cStage === 1 && !hasSummary && !awaited && !chapterNext && n >= 8 && info.finishReason === 'STOP' && !ac.signal.aborted) {
+        send({ cmd: 'chapter', part: 1, total: 2 });
+      }
       if (aimed || bones.made) console.log(`프로그램이 채움: 짚기 ${aimed}, 수업 틀 ${bones.made}`);
       // 끝난 이유를 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
       if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '' }) + '\n');
       // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
-      if (awaited && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode)) {
+      if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode)) {
         const tLate = Date.now(), id = `late${contents.length}`, got = [], li = {};
         let why = '';
         try {

@@ -2709,6 +2709,7 @@ function request(contents, resume = false, skip = undefined, seam = false, title
     if (c.cmd === 'meta') t.model = c.model;
     else if (c.cmd === 'end') { t.finish = c.finish ?? ''; t.all = true; t.ended(); }      // 답은 여기까지. 뒤에 'late'가 더 올 수 있지만 그것 때문에 수업을 붙잡아 두지 않는다
     else if (c.cmd === 'await') t.awaited = true;
+    else if (c.cmd === 'chapter') { t.chapter = c; t.cmds.push(c); }
     else if (c.cmd === 'late') {                 // 답에 빠졌던 그림이 뒤늦게 왔다: 아직 말하지 않은 첫 말 앞에 끼워 넣는다 (문제를 띄우기 전이면 그 뒤에)
       let k = Math.max(t.at, 1, t.cmds.findIndex(x => x.cmd === 'problem') + 1);
       while (k < t.cmds.length && t.cmds[k].cmd !== 'speak') k++;
@@ -2801,42 +2802,52 @@ async function run(parts) {
     const autoLimit = lecture ? 3 : 2;
     for (let streak = 0; ; streak++) {
       const done = t;
-      const nextP = done.finished.then(() => {
+      let fireNext, nextReady = new Promise(r => (fireNext = r)), playedSpeaks = 0;
+      const nextP = done.finished.then(async () => {
         // 말(speak) 없이 칠판에만 쓰고 기다리면 학생은 무엇에 답할지 모른다: 그런 턴은 한 번 더 이어서 말하게 한다
         const silent = !done.cmds.some(c => c.cmd === 'speak' && String(c.text ?? '').trim());
         if (my !== gen || (done.awaited && !silent) || done.error || !done.cmds.length || streak >= autoLimit) return null;
-        if (lecture && done.finish && done.finish !== 'MAX_TOKENS') console.log('강의가 학생 차례 표시 없이 끝나서 한 번 더 이어 받아요:', done.finish);
+        if (lecture && done.finish && done.finish !== 'MAX_TOKENS' && !done.chapter) console.log('강의가 학생 차례 표시 없이 끝나서 한 번 더 이어 받아요:', done.finish);
         // 1:1 과외: 학생에게 물어보고 끝난 턴은 학생 차례다. AI가 await를 빼먹어도 이어 가지 않는다 (스스로 "맞아요" 하고 답해 버리던 문제)
         if (prefs.teachMode !== 'lecture' && /[?？]\s*$/.test(done.cmds.filter(c => c.cmd === 'speak').at(-1)?.text ?? '')) return null;
-        return planReady(l, my).then(() =>
-          my === gen ? request([...l.history,
-              { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },
-              { role: 'user', parts: [{ text: CONTINUE }] }], false, done.w.skip.length ? done.w.skip : undefined, !done.finish) : null);
+        // 개념 강의 1부 → 2부: 학생이 초반에 바로 멈추면 2부 호출을 아끼고, 계속 듣고 있으면 1부 중반에 뒤에서 미리 받아 0초 대기
+        if (done.chapter) { await nextReady; if (my !== gen) return null; }
+        await planReady(l, my);
+        if (my !== gen) return null;
+        return request([...l.history,
+            { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },
+            { role: 'user', parts: [{ text: CONTINUE }] }], false, done.w.skip.length ? done.w.skip : undefined, !done.finish && !done.chapter);
       });
 
       const cmdsList = done.cmds, band = new Rhythm.Band(my);
       let idx = -1;
       const warm = () => prefetchSpeaks(cmdsList, idx);
       done.onSpeak = warm;
-      for await (const c of drain(done)) {
-        if (my !== gen) return;
-        if (done.model) { curModel = done.model; setModel(done.model); }
-        if (title) { cur.push(JSON.stringify(title)); title = null; }     // 답이 오기 시작한 뒤에야 기록에 남긴다 (답을 못 받으면 질문만 남게)
-        cur.push(JSON.stringify(c));
-        if (c.cmd === 'problem') nameByProblem(l, c);
-        idx++;
-        if (c.cmd === 'speak') {
-          await band.breathe(c, upToSpeak(cmdsList, idx + 1));      // 앞말이 끝나고 판서도 거의 끝나 숨을 고른 뒤
+      try {
+        for await (const c of drain(done)) {
           if (my !== gen) return;
-          band.say(c); warm();
-          W.talking++;
-          band.done.finally(() => { W.talking--; });
-          band.started.then(() => { if (my === gen) tutorLine(c.text ?? ''); });     // 목소리를 기다리는 동안 다음 식 자리로 손부터 간다 (rhythm.js draw)
-        } else {
-          await titled;                          // 손은 하나: 제목을 다 쓰고 나서
-          if (c.cmd === 'clear') { await band.breathe(); if (my !== gen) return; }
-          await band.draw(c, upToSpeak(cmdsList, idx + 1)).catch(e => console.warn('draw failed', c, e));
+          if (done.model) { curModel = done.model; setModel(done.model); }
+          if (title) { cur.push(JSON.stringify(title)); title = null; }     // 답이 오기 시작한 뒤에야 기록에 남긴다 (답을 못 받으면 질문만 남게)
+          cur.push(JSON.stringify(c));
+          if (c.cmd === 'problem') nameByProblem(l, c);
+          idx++;
+          if (c.cmd === 'chapter') continue;
+          if (c.cmd === 'speak') {
+            await band.breathe(c, upToSpeak(cmdsList, idx + 1));      // 앞말이 끝나고 판서도 거의 끝나 숨을 고른 뒤
+            if (my !== gen) return;
+            if (++playedSpeaks >= 6) fireNext();
+            band.say(c); warm();
+            W.talking++;
+            band.done.finally(() => { W.talking--; });
+            band.started.then(() => { if (my === gen) tutorLine(c.text ?? ''); });     // 목소리를 기다리는 동안 다음 식 자리로 손부터 간다 (rhythm.js draw)
+          } else {
+            await titled;                          // 손은 하나: 제목을 다 쓰고 나서
+            if (c.cmd === 'clear') { await band.breathe(); if (my !== gen) return; }
+            await band.draw(c, upToSpeak(cmdsList, idx + 1)).catch(e => console.warn('draw failed', c, e));
+          }
         }
+      } finally {
+        fireNext();
       }
       await band.breathe();
       if ((!done.awaited || !done.cmds.some(c => c.cmd === 'speak' && String(c.text ?? '').trim())) && !done.error && done.cmds.length && streak < autoLimit)
@@ -3374,7 +3385,7 @@ async function replayTutor(box, btn) {
   }
 
   // 2) 칠판 답변(또는 교재 오버레이가 없는 경우) 다시 재생
-  const hasBoardCmds = cmds.some(c => c.cmd !== 'speak' && c.cmd !== 'meta' && c.cmd !== 'await');
+  const hasBoardCmds = cmds.some(c => c.cmd !== 'speak' && c.cmd !== 'meta' && c.cmd !== 'await' && c.cmd !== 'chapter');
   const canFullRedraw = !isWb && isLastTutor && hasBoardCmds && userIdx >= 0 && !!lesson?.marks?.[userIdx];
   const finalSnap = canFullRedraw ? snapshot() : null;
   replayState = { btn, box, restoreBoard: finalSnap };
@@ -3401,6 +3412,7 @@ async function replayTutor(box, btn) {
     for (let idx = 0; idx < seq.length; idx++) {
       if (my !== gen) return;
       const c = seq[idx];
+      if (c.cmd === 'chapter') continue;
       if (c.cmd === 'speak') {
         await band.breathe(c, upToSpeak(seq, idx + 1));
         if (my !== gen) return;

@@ -110,7 +110,11 @@ export function turnSituation({ mode, contents, resume }) {
   const k = mode === 'lecture' ? '강의' : '과외';
   const sel = /^【고른 부분 · ([^】]+)】/.exec(text);
   if (sel) return { kind: '드래그 질문', situation: `드래그 질문 · ${sel[1].split(/\s/)[0].slice(0, 12)}` };
-  if (text === CONTINUE_TEXT) return { kind: k, situation: `${k} · 자동 이어 받기` };
+  if (text === CONTINUE_TEXT) {
+    const prev = list.slice(0, Math.max(0, li)).findLast(m => m?.role === 'model');
+    const isCh = /"cmd"\s*:\s*"chapter"\s*,\s*"part"\s*:\s*1\b/.test((prev?.parts || []).map(p => p?.text || '').join('\n'));
+    return { kind: k, situation: isCh ? `${k} · 개념 2부 이어 받기` : `${k} · 자동 이어 받기` };
+  }
   if (text.startsWith('방금 배운 내용으로')) return { kind: k, situation: `${k} · 확인 문제` };
   if (text.startsWith('내가 칠판에 펜으로 직접 푼 풀이')) return { kind: k, situation: `${k} · 내 풀이 첨삭` };
   if (resume) return { kind: '강의', situation: '강의 · 끊고 질문' };
