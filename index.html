@@ -750,6 +750,7 @@
   .hint { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
   .sheet textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); resize: vertical; }
   .sheet .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 14px; }
+  .sheet .row .wb-grp, .sheet .row select { min-width: 0; }   /* 긴 목소리 이름이 폰 설정창을 옆으로 밀지 않게 */
   .sheet select { padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
   .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 14px; }
   .keys dt { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
@@ -1357,6 +1358,19 @@
       </div>
       <p class="hint style-desc" id="styleDesc"></p>
     </section>
+    <section id="scopeSec">
+      <h3>배우는 범위</h3>
+      <p class="hint">어디까지 배운 내용으로 설명할지 골라요. 칠판·교재 모두 적용돼요.</p>
+      <div class="pane-seg style-seg" role="radiogroup" aria-label="배우는 범위">
+        <button type="button" class="tseg" role="radio" data-scope="course">교육과정대로</button>
+        <button type="button" class="tseg" role="radio" data-scope="wide">넓게 배우기</button>
+      </div>
+      <p class="hint style-desc" id="scopeDesc"></p>
+      <label class="row">내 학년
+        <select id="grade"><option value="">정하지 않음</option></select>
+      </label>
+      <p class="hint">안 골라도 돼요. "넓이가 뭐야?"처럼 질문만으로 어느 학년 내용인지 알기 어려울 때만 써요.</p>
+    </section>
     <section>
       <h3>화면</h3>
       <label class="row">테마
@@ -1485,10 +1499,11 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite', 'claude-haiku-5-5': 'Haiku 5.5' };
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', rate: '1', speed: '', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', ...savedPrefs };
+const prefs = { theme: 'system', rate: '1', speed: '', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', ...savedPrefs };
 if (!prefs.voice) prefs.voice = 'supertonic:F1';
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle = 'standard';
+if (prefs.scope !== 'wide') prefs.scope = 'course';
 if (prefs.thinking !== 'high') prefs.thinking = 'medium';   // 없앤 '적게'를 골라 둔 기기는 '기본'으로 (2026-12-24)
 const setPref = (k, v) => { prefs[k] = v; localStorage.prefs = JSON.stringify(prefs); };
 if (!prefs.speed) prefs.speed = String(prefs.rate || 1);   // 예전 '말하기 속도'로 골라 둔 값을 배속으로 이어받는다
@@ -2467,7 +2482,7 @@ function startPlan(l = lesson, skip = swapSkip()) {
   planAbort.set(l, ac);
   const p = fetch('/api/plan', {
     method: 'POST', signal: ac.signal,
-    body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle, skip }),
+    body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, skip }),
   })
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(t => { if (planAbort.get(l) === ac) { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); } })
@@ -2695,7 +2710,7 @@ function request(contents, resume = false, skip = undefined, seam = false, title
   const t = { cmds: [], at: 0, awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
   contents = [...contents];
-  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, ...(seam && { seam }), ...(title && { title }) };
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, ...(seam && { seam }), ...(title && { title }) };
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
@@ -4381,7 +4396,7 @@ async function askWorkbook(q, sel = null) {
     return { ok: true, json: async () => data };
   };
   try {
-    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, fetch: send, turn: i, focus });
+    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, fetch: send, turn: i, focus });
     if (my !== gen) return;
     const spoken = data.spoken_narration || data.title || '여백에 필기를 남겼어요.';
     const usedModel = data.meta?.model || prefs.model || '';
@@ -5150,6 +5165,20 @@ function syncStyle() {
 }
 $('#styleSec').onclick = e => { const b = e.target.closest('[data-style]'); if (b) { setPref('solveStyle', b.dataset.style); syncStyle(); } };
 syncStyle();
+// 배우는 범위: 교육과정대로(아직 안 배운 내용은 꺼내지 않음) / 넓게 배우기. 학년별 순서표와 규칙은 서버의 course.mjs
+const SCOPE_DESC = {
+  course: '그 과목까지 배운 내용으로만 풀어요. 고1 문제에 적분이나, 고등학교 문제에 대학 공식을 끌어오지 않아요. 직접 물어보면 언제 배우는 내용인지 말하고 알려 줘요.',
+  wide: '먼저 배운 내용으로 풀고, 그다음 나중에 배울 내용으로 보면 어떤지도 보여 줘요. "고2 내용", "대학 내용"처럼 언제 배우는지 적어 줘요.',
+};
+function syncScope() {
+  $$('#scopeSec [data-scope]').forEach(b => { const on = b.dataset.scope === prefs.scope; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('#scopeDesc').textContent = SCOPE_DESC[prefs.scope];
+}
+$('#scopeSec').onclick = e => { const b = e.target.closest('[data-scope]'); if (b) { setPref('scope', b.dataset.scope); syncScope(); } };
+syncScope();
+$('#grade').append(...['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '대학생'].map(g => new Option(g, g)));   // course.mjs의 GRADES와 같게
+$('#grade').value = prefs.grade;
+$('#grade').onchange = e => setPref('grade', e.target.value);
 $('#pace').value = prefs.pace;
 $('#pace').onchange = e => setPref('pace', e.target.value);
 $('#export').onclick = async () => {

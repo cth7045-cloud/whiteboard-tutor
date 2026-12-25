@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { recordCall, turnSituation, usageReport } from './usage-log.mjs';
+import { scopePrompt, scopeNote, SCOPE_TAG, GRADES } from './course.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // 목소리 프로그램(tts_worker.py)을 돌릴 파이썬. 앞에서부터 있는 걸 쓴다:
@@ -88,7 +89,7 @@ Commands:
   - "points": key points with short labels (극대/극소/교점/절편). "guide":true draws dashed lines down to the axes. "open":true for a hollow point.
   - "lines": dashed guides: {"x":c} vertical line (asymptote), {"y":c} horizontal line, {"from":[x1,y1],"to":[x2,y2]} segment. Optional "label".
   - "shade": [{"f":"x^2","g":"0","from":0,"to":2,"label":"S"}] lightly shades the region between f and g (area/integral problems).
-  - "rects": [{"f":"x^2","from":0,"to":1,"n":5,"rule":"right","label":"R_5"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). For 리만 합·정적분·넓이 lessons, show them: first a small n (4~5), then graph_add a larger n (10~20) so the student sees the bars fill the area.
+  - "rects": [{"f":"x^2","from":0,"to":1,"n":5,"rule":"right","label":"R_5"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). For 리만 합·정적분 lessons, show them: first a small n (4~5), then graph_add a larger n (10~20) so the student sees the bars fill the area.
   - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically).
   Always draw a graph when a lesson involves a function's shape: 증가·감소, 극값, 그래프 개형, 교점, 넓이, 접선, 최대·최소.
   A problem about things you can draw (직선, 점, 도형, 힘, 회로, 길, 자리 배치) gets its picture right after the problem even when it only asks for a count or a probability: draw a few of them, and before counting show on the picture one case that works (fill) and one that does not (glow).
@@ -239,10 +240,10 @@ function solveStyle(s) { return s === 'both' || s === 'fast' ? s : 'standard'; }
 const STYLE_NAME = { standard: '정석', both: '정석+실전', fast: '실전' };
 const SHORTCUT_GUARD = `
 EXAM SHORTCUTS (실전개념 · 시험장 스킬 · 발상) - the student wants you to hold nothing back here, but every idea must be correct:
-- Be generous and creative. Show the best exam-room ideas a top lecturer would show, and when a problem has more than one good idea, show several (label them "⚡ 실전 풀이 1", "⚡ 실전 풀이 2", ...). Aim for 2-3 different ideas whenever the problem allows: a formula AND a different way of seeing it (a picture, a translation or symmetry, the discriminant form, a ratio, a special value). Strongest first. Show only one when nothing else is genuinely good. Second views that often exist: 넓이 문제 → 판별식으로 바로 S = (√D)³/(6a²) (D는 두 식을 뺀 이차식의 판별식, a는 그 이차식의 최고차항 계수), 평행 이동해서 교점을 0으로, 넓이를 직사각형·삼각형 비율로 보기; 극한 → 테일러 전개 / 미분계수의 정의로 보기 / 그래프 기울기로 보기; 정적분 → 기함수·우함수 대칭, 넓이 그림; 방정식·부등식 → 그래프 교점, 근과 계수의 관계; 수열 → 특수값 n=1,2 대입 검산; 경우의 수 → 여사건. Use one only after checking it really fits THIS problem. Two kinds count:
-  (a) well-known provable formulas and techniques, for example: 이차함수와 직선(또는 두 이차함수) 사이 넓이 = |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 = |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분(부분적분 반복), 테일러 전개로 극한 한 번에, 그래프 개형으로 근의 개수 세기, 물리의 에너지 보존·단위(차원) 확인, 화학의 양적 관계 비례식;
+- Be generous and creative. Show the best exam-room ideas a top lecturer would show, and when a problem has more than one good idea, show several (label them "⚡ 실전 풀이 1", "⚡ 실전 풀이 2", ...). Aim for 2-3 different ideas whenever the problem allows: a formula AND a different way of seeing it (a picture, a translation or symmetry, the discriminant form, a ratio, a special value). Strongest first. Show only one when nothing else is genuinely good. Second views that often exist: 넓이 문제 → 판별식으로 바로 S = (√D)³/(6a²) (D는 두 식을 뺀 이차식의 판별식, a는 그 이차식의 최고차항 계수), 평행 이동해서 교점을 0으로, 넓이를 직사각형·삼각형 비율로 보기; 극한 → 미분계수의 정의로 보기 / 그래프 기울기로 보기; 정적분 → 기함수·우함수 대칭, 넓이 그림; 방정식·부등식 → 그래프 교점, 근과 계수의 관계; 수열 → 특수값 n=1,2 대입 검산; 경우의 수 → 여사건. Use one only after checking it really fits THIS problem. Two kinds count:
+  (a) well-known provable formulas and techniques, for example: 이차함수와 직선(또는 두 이차함수) 사이 넓이 = |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 = |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분(부분적분 반복), 그래프 개형으로 근의 개수 세기, 물리의 에너지 보존·단위(차원) 확인, 화학의 양적 관계 비례식;
   (b) original insights that are not textbook formulas: see it in one picture (넓이·길이·기울기를 그림으로 바로 읽기), symmetry or translation (그래프를 옮겨 계산을 줄이기), ratios and similar figures, plugging in special values or extreme cases (특수값·극단값 대입), working backward from the answer choices or from the goal (역발상), counting the complement (여사건), replacing a messy expression with a substitution, reading the problem as a known shape. Give each original idea a short honest name in Korean (e.g. "그림으로 한 번에", "대칭 이동 발상", "특수값 대입"); never pretend it is a famous named theorem.
-- Accuracy stays strict. First solve the problem the standard way in your own reasoning. Keep an idea only if (1) every condition it needs really holds in THIS problem and (2) it gives exactly the same answer as your standard solution. Drop any idea whose answer differs or whose exact formula or conditions you are unsure of. Never invent a formula or attach a false name. A special-value or answer-choice trick is allowed only where it is logically valid for this problem (e.g. the answer is a constant, or the choices can be told apart); say that limit in 적용 조건.
+- Accuracy stays strict. First solve the problem the standard way in your own reasoning. Keep an idea only if (1) every condition it needs really holds in THIS problem, (2) it gives exactly the same answer as your standard solution and (3) the student has already learned everything it uses ("배우는 범위" below; only 넓게 배우기 may go further, with the grade written on it). Drop any idea whose answer differs or whose exact formula or conditions you are unsure of. Never invent a formula or attach a false name. A special-value or answer-choice trick is allowed only where it is logically valid for this problem (e.g. the answer is a constant, or the choices can be told apart); say that limit in 적용 조건.
 - Only if no genuine fast idea exists at all, say so in one short sentence (e.g. "이 문제는 정석 풀이가 제일 빨라요"); do not pad with weak ideas.
 - For every idea state 적용 조건: when it works and when it does NOT (e.g. "최고차항 계수 a, 두 교점 α, β일 때만 / 교점이 아니면 못 씀"), and one line on why it works, so it is never a black-box trick.
 - Before plugging into a formula, name every letter with its value in THIS problem (e.g. "a = 1, α = 1 (접점), β = −2 (다시 만나는 점)"). Label roots correctly: a squared factor (x−p)² means the line touches the curve at p (접점, 중근); a single factor means it crosses there (교점). Double-check these labels against the factorization before writing them.
@@ -262,7 +263,7 @@ const STYLE_PROMPTS = {
   fast: {
     lecture: `\n\nSOLUTION STYLE: 실전 위주 (the student chose this in settings: teach the way a top exam lecturer solves it in the exam room).
 - Order on the board: the setup the shortcut needs (e.g. the tangent line, the roots), then the label "⚡ 실전 풀이", the cue (what in the problem tells you which shortcut to use: "이 모양 보이면 → 이 스킬"), 적용 조건 with each letter's value, then the fast computation one line at a time through the boxed final answer. Conditions come BEFORE the formula is used, never after.
-- Right after the boxed answer, a short "정석 검산" (1-3 lines that really compute it another way, e.g. the integral evaluated or a substitution) ending with "정석 답과 같음 ✓", so the student can trust the shortcut. Required, never skipped.
+- Right after the boxed answer, a short "정석 검산" (1-3 lines that really compute it another way, e.g. a substitution or another method this student has already learned) ending with "정석 답과 같음 ✓", so the student can trust the shortcut. Required, never skipped.
 - Then, by default, add a SECOND different idea after the check as "⚡ 실전 풀이 2" (and a third "⚡ 실전 풀이 3" if genuinely good; skip only if no second valid idea exists) (each with cue, 적용 조건, computation, "정석 답과 같음 ✓"). Be bold and creative here. Plan the ideas before the roadmap and name them in it (e.g. "③ 실전 2가지: 1/6 공식 · 판별식"), keeping it at 2-4 steps.
 - Keep one line on why each idea works. The ★ 한 줄 정리 says when to reach for it.
 - If no genuine shortcut exists for this problem, say so in one sentence and solve it the standard way, efficiently.` + SHORTCUT_GUARD,
@@ -371,7 +372,7 @@ const CONCEPT_NOTE = `【수업 진행 메모 · 학생은 못 봄】 개념을 
 // 문제 풀이·계산이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 두 메모로 가르칠 뿐이다
 const isConcept = q => !/풀어|풀이|구하|구해|계산|증명|유도|방법|얼마|몇|[=＝]|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족))/.test(q)
   && /설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지|왜|어떻게|달라|다른 점|차이|비교/.test(q);
-const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE).map(p => p.text).join(' '); return !parts.some(p => p.inlineData) && isConcept(q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
+const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG)).map(p => p.text).join(' '); return !parts.some(p => p.inlineData) && isConcept(q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
 // 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
 const RESUME_NOTE = '【수업 진행 메모 · 학생은 못 봄】 강의 도중에 학생이 끼어든 말이다. 먼저 짧게 답하고, 이어서 멈춘 데서부터 강의를 계속해 ★ 한 줄 정리까지 이번 답에서 끝낸 뒤 await 한다. 칠판에 이미 있는 것은 다시 쓰지 않는다. 학생이 그만하자고 하거나 전혀 다른 것을 물으면 그 말을 따른다.';
 const noteAtEnd = (contents, text) => contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text }] } : m));
@@ -417,10 +418,10 @@ function latePart(cmds, id) {
 }
 const hasTag = (contents, tag) => Array.isArray(contents) && contents.some(m => m?.role === 'user' && m.parts?.some(p => p.text?.includes(tag)));
 const hasPhotoDots = contents => hasTag(contents, '【그림 점 번호 '), hasPhotoLines = contents => hasTag(contents, '【문제 줄 번호 ');
-function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard', photo = false, lines = false) {
+function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard', photo = false, lines = false, range = '') {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
   if (m === 'lecture') noPlanYet = false;          // 강의형은 계획 없이 한 번에 끝까지 강의한다 (첫 턴만 하고 멈추는 규칙을 주지 않는다)
-  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + (photo ? PHOTO_RULE : '') + (lines ? LINE_RULE : '') + SELECTION_RULE + ON_PROBLEM[m]) + stylePrompt(style, m) + about(profile)
+  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + (photo ? PHOTO_RULE : '') + (lines ? LINE_RULE : '') + SELECTION_RULE + ON_PROBLEM[m]) + stylePrompt(style, m) + range + about(profile)
     + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
@@ -1127,8 +1128,8 @@ function focusPrompt(focus, hasCrop) {
 function workbookStyleRules(modeKey, style) {
   const s = solveStyle(style);
   const guard = `
-   - 실전 풀이는 아끼지 말고 마음껏 보여 줍니다. 문제가 허락하면 서로 다른 발상 2~3개(공식 하나 + 그림·평행 이동·대칭·판별식·비율·특수값 같은 다른 관점)를 가장 강한 것부터 씁니다. 정말 하나뿐일 때만 하나. 두 종류 모두 좋습니다: (가) 강사들이 실제로 가르치는 증명 가능한 공식·기법(예: 이차함수와 직선 사이 넓이 |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분, 테일러 전개로 극한, 그래프로 근의 개수, 에너지 보존·단위 확인, 화학 양적 관계 비례식), (나) 교과서에 없는 독창적인 발상(그림으로 한 번에 읽기, 대칭·평행 이동, 비율·닮음, 특수값·극단값 대입, 선택지나 목표에서 거꾸로 보기, 여사건, 치환). 독창적인 발상에는 "그림으로 한 번에", "대칭 이동 발상"처럼 솔직한 짧은 이름을 붙이고, 유명한 정리인 척하지 않습니다.
-   - 정확도는 그대로 엄격하게: 먼저 정석으로 끝까지 풀고, 발상마다 조건이 이 문제에서 정말 성립하고 그 답이 정석 답과 똑같을 때만 씁니다. 다르거나 공식·조건이 확실하지 않으면 빼세요. 공식이나 이름을 지어내지 않습니다. 특수값·선택지 대입은 이 문제에서 논리적으로 맞을 때만 쓰고 그 한계를 조건에 적습니다. 정말 쓸 만한 발상이 하나도 없을 때만 "이 문제는 정석이 가장 빨라요" 한 줄만 씁니다.
+   - 실전 풀이는 아끼지 말고 마음껏 보여 줍니다. 문제가 허락하면 서로 다른 발상 2~3개(공식 하나 + 그림·평행 이동·대칭·판별식·비율·특수값 같은 다른 관점)를 가장 강한 것부터 씁니다. 정말 하나뿐일 때만 하나. 두 종류 모두 좋습니다: (가) 강사들이 실제로 가르치는 증명 가능한 공식·기법(예: 이차함수와 직선 사이 넓이 |a|(β−α)³/6, 삼차함수와 접선 사이 넓이 |a|(β−α)⁴/12, 삼차함수 비율 관계·변곡점 대칭, 근과 계수의 관계 바로 쓰기, 기함수·대칭 구간 적분, 도표적분, 그래프로 근의 개수, 에너지 보존·단위 확인, 화학 양적 관계 비례식), (나) 교과서에 없는 독창적인 발상(그림으로 한 번에 읽기, 대칭·평행 이동, 비율·닮음, 특수값·극단값 대입, 선택지나 목표에서 거꾸로 보기, 여사건, 치환). 독창적인 발상에는 "그림으로 한 번에", "대칭 이동 발상"처럼 솔직한 짧은 이름을 붙이고, 유명한 정리인 척하지 않습니다.
+   - 정확도는 그대로 엄격하게: 먼저 정석으로 끝까지 풀고, 발상마다 조건이 이 문제에서 정말 성립하고 그 답이 정석 답과 똑같고 아래 "배우는 범위"에서 쓸 수 있는 방법일 때만 씁니다. 다르거나 공식·조건이 확실하지 않으면 빼세요. 공식이나 이름을 지어내지 않습니다. 특수값·선택지 대입은 이 문제에서 논리적으로 맞을 때만 쓰고 그 한계를 조건에 적습니다. 정말 쓸 만한 발상이 하나도 없을 때만 "이 문제는 정석이 가장 빨라요" 한 줄만 씁니다.
    - 발상마다 적용 조건(언제 되고 언제 안 되는지)과 왜 되는지 한 줄을 꼭 붙여, 외우기만 하는 요령이 되지 않게 합니다.
    - solution 맨 끝에 발상마다 "실전 n: (이름) / 조건: ... / 빠른 계산: ... / 정석 답과 같음 ✓" 줄을 붙입니다(하나도 없으면 "실전: 정석이 가장 빠름").`;
   if (s === 'standard') return `
@@ -1160,7 +1161,7 @@ const WB_FIG_RULES = `
 - "그어 보면", "축은 여기"처럼 선을 말했으면 그 beat의 do에 그 선을 반드시 넣습니다(이름표만 적지 않음).
 - 사람이 생각하는 순서를 따릅니다: 주어진 조건을 그림에 표시 → 어디를 볼지(glow/fill) → 보조선 → 새로 알게 된 길이·각을 그 자리에 바로 적기 → 답이 되는 부분. 그림에 이미 인쇄된 선·글자는 다시 그리지 않습니다.
 - 그림에 그리는 것은 모두 beats의 do로만 하고, graph_overlays는 빈 배열 []로 둡니다.`;
-function buildWorkbookSystem(mode, profile, style, hasFig = false) {
+function buildWorkbookSystem(mode, profile, style, hasFig = false, range = '') {
   const modeKey = mode === 'review' || mode === 'tiki' ? mode : 'explain';
   const modeRules = {
     explain: `[풀이 모드 (explain): 1타 강사가 시험지에 직접 필기하듯]
@@ -1248,7 +1249,7 @@ ${hasFig ? WB_FIG_RULES : `graph_overlays 종류("beat"에는 그것을 말하�
      beats의 "point"(0~3개): 그 말을 하는 동안 펜 끝으로 짚을 곳을 말하는 차례대로. "say"는 그 beat의 말에 그대로 들어 있는 어구, 자리는 {"box": [ymin, xmin, ymax, xmax]} 교재에 인쇄된 글·식·그림 · {"step": 2, "part": "x-2"} 앞에서 여백에 쓴 줄(part는 그 줄의 일부, 줄 전체면 뺌)${hasFig ? ' · {"part": "AB"} 그림의 변·점·삼각형' : ''} 중 하나.
      사람 선생님처럼 까닭을 먼저 보여 주고 씁니다: 새 줄을 쓰기 전에 그 근거가 되는 곳(문제의 조건, 앞에 쓴 줄, 그림의 한 부분)을 하나씩 짚으며 "여기 ~이고, 여기 ~이니까"라고 말한 다음, 그 결과를 적습니다. 두세 beat에 한 번쯤, 설명에 꼭 필요한 곳만 짚고, "여기"라고 말할 때는 반드시 point로 자리를 알려 주세요.
      말투 예: "여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!". 딱딱한 교과서투나 기계적 칭찬 금지. 인사("안녕하세요")나 "자, 오늘은 ~" 같은 도입 멘트 없이 첫 문장부터 바로 본론. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
-7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 beats의 say에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, graph_overlays·callouts와 beats의 marks·do는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + about(profile);
+7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 beats의 say에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, graph_overlays·callouts와 beats의 marks·do는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + range + about(profile);
 }
 
 // 제미나이가 위치를 가장 정확히 잡는 형식은 상자 [ymin, xmin, ymax, xmax], 점 [y, x] (0~1000).
@@ -1759,6 +1760,11 @@ if (process.argv.includes('--selftest')) {
     && !buildWorkbookSystem('explain', '', 'standard').includes('정석 답과 같음') && buildWorkbookSystem('explain', '', 'both').includes('정석 답과 같음')
     && buildWorkbookSystem('tiki', '', 'fast').includes('정석 검산');
   if (!styleOk) console.log('style prompt check failed');
+  // 배우는 범위(course.mjs): 기본은 교육과정대로(모르는 값도), 넓게는 이름표를 달아 덧붙인다. 학년은 목록에 있는 것만. 풀이 스타일 지시가 대학 내용을 먼저 권하지 않는다
+  const cs = scopePrompt(), wd = scopePrompt('wide', '고1'), htmlGrades = (await readFile(join(__dirname, 'index.html'), 'utf8')).includes(`[${GRADES.map(g => `'${g}'`).join(', ')}]`);
+  const scopeOk = cs === scopePrompt('x', '없는 학년') && cs.includes('배우는 범위: 교육과정대로') && !cs.includes('더 넓게 보기') && wd.includes('더 넓게 보기') && wd.endsWith('질문의 과목을 따른다.') && wd.includes('학생의 학년: 고1') && !cs.includes('학생의 학년:')
+    && buildTurnSystem('lecture', '', '', false, false, 'both', false, false, cs).includes(cs) && buildWorkbookSystem('explain', '', 'fast', false, cs).includes(cs) && !/테일러|로피탈/.test(L('both') + L('fast') + buildWorkbookSystem('explain', '', 'both')) && htmlGrades;
+  if (!scopeOk) console.log('scope prompt check failed');
   const modeOk = buildTurnSystem('lecture', '', '').includes('TEACHING MODE: LECTURE')
     && buildTurnSystem('tutor', '', '').includes('TEACHING MODE: 1:1 TUTORING')
     && buildTurnSystem('', '', '').includes('TEACHING MODE: 1:1 TUTORING')
@@ -1861,7 +1867,7 @@ if (process.argv.includes('--selftest')) {
   // 자세히 쓰라는 안내는 Claude 강의의 첫 질문에만, 수업 메모 바로 앞에 붙는다
   const noteOf = async mode => { await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: lectureNote([{ role: 'user', parts: [{ text: '문제' }] }], mode) }); return cl.messages[0].content.map(c => (c.text === CLAUDE_NOTE ? 'C' : c.text === LECTURE_NOTE ? 'L' : 'q')).join(''); };
   const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘', '화산은 왜 폭발해?', '동물 세포랑 식물 세포는 뭐가 달라?'], solve = ['sin 30°는?', '0!은 왜 1이야?', '이 문제를 풀어 설명해줘', '어떤 행렬의 n제곱 쉽게 구하는 방법', '1부터 100까지 더하면 얼마인지 알려줘'];
-  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && claudeNotes([{ text: teach[0] }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
+  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && claudeNotes([{ text: teach[0] }, { text: scopeNote() }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
   clAns = '{"title":"문제 1"}';
   const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
   globalThis.fetch = async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', { status: 529 });
@@ -2019,8 +2025,8 @@ if (process.argv.includes('--selftest')) {
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
+  const ok = scopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 
@@ -2074,15 +2080,15 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, model, thinking, mode, noPlanYet, resume, style } = await readJson(req);
+      const { contents, plan, profile, model, thinking, mode, noPlanYet, resume, style, scope, grade } = await readJson(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
-      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents));
+      const system = buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), scopePrompt(scope, grade));
       const sent = compactHistory(contents);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
-      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(sent, mode, resume), thinking: level, signal: ac.signal, tell };
+      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(noteAtEnd(sent, scopeNote(scope, style)), mode, resume), thinking: level, signal: ac.signal, tell };
       let r = await callGemini({ ...ask, prefer: model, skip });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
@@ -2111,7 +2117,7 @@ http.createServer(async (req, res) => {
           rd.end().forEach(send);
         } finally {
           // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
-          console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
+          console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}${scope === 'wide' ? ', 넓게' : ''}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
           logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
           if (info.mended || info.lost) console.log(`부호가 틀린 줄: 고쳐 읽음 ${info.mended ?? 0}, 못 읽음 ${info.lost ?? 0}`);
           if (info.saved || info.odd?.length || info.left > 40) console.log(`형식 밖에 적은 것: 살린 그림 ${info.saved}, 이름 없는 줄 [${info.odd}], 버린 글 ${info.left}자`);   // 내용은 적지 않는다
@@ -2155,11 +2161,11 @@ http.createServer(async (req, res) => {
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
     if (req.method === 'POST' && req.url === '/api/plan') {
-      const { contents, profile, model, mode, style } = await readJson(req);
+      const { contents, profile, model, mode, style, scope, grade } = await readJson(req);
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
-      const r = await callGemini({ system: PLANNER + modeHint + planStylePrompt(style) + about(profile), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal });
+      const r = await callGemini({ system: PLANNER + modeHint + planStylePrompt(style) + scopePrompt(scope, grade) + about(profile), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal });
       if (!r.ok) return failFrom(res, r, req.json.skip?.length ? '' : model || '');
       const info = {};
       try {
@@ -2250,9 +2256,9 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64, style, fig_b64, fig_desc } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
-      const system = buildWorkbookSystem(mode, profile, style, Boolean(fig_b64));
+      const system = buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), scopePrompt(scope, grade));
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];
@@ -2263,7 +2269,7 @@ http.createServer(async (req, res) => {
       const prevBlock = prev.length ? `=== 이 쪽에서 앞서 나눈 질문과 풀이 (학생이 이어서 묻는 것일 수 있음) ===\n${prev.join('\n\n')}\n\n` : '';
       const inkNote = has_student_ink ? '학생이 현재 화면 위에 펜으로 필기/풀이를 남겼습니다. 학생 손글씨 내용을 함께 읽어 해석하세요.' : '학생 별도 펜 필기 없음.';
       const focusBlock = focusPrompt(focus, Boolean(focus_crop_b64));
-      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${focusBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}`;
+      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${focusBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${scopeNote(scope, style)}`;
       // 시험용 사이트(TUTOR_DEV)에서 키가 없을 때: 미리 써 둔 답(dev/replays/wb-이름.json)으로 교재 필기 화면만 시험
       if (!KEY && process.env.TUTOR_DEV) {
         const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';
