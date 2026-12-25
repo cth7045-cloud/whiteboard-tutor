@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { recordCall, turnSituation, usageReport } from './usage-log.mjs';
-import { scopePrompt, scopeNote, SCOPE_TAG, GRADES } from './course.mjs';
+import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // 목소리 프로그램(tts_worker.py)을 돌릴 파이썬. 앞에서부터 있는 걸 쓴다:
@@ -1765,6 +1765,10 @@ if (process.argv.includes('--selftest')) {
   const scopeOk = cs === scopePrompt('x', '없는 학년') && cs.includes('배우는 범위: 교육과정대로') && !cs.includes('더 넓게 보기') && wd.includes('더 넓게 보기') && wd.endsWith('질문의 과목을 따른다.') && wd.includes('학생의 학년: 고1') && !cs.includes('학생의 학년:')
     && buildTurnSystem('lecture', '', '', false, false, 'both', false, false, cs).includes(cs) && buildWorkbookSystem('explain', '', 'fast', false, cs).includes(cs) && !/테일러|로피탈/.test(L('both') + L('fast') + buildWorkbookSystem('explain', '', 'both')) && htmlGrades;
   if (!scopeOk) console.log('scope prompt check failed');
+  // 질문 뒤 한마디: 실전 풀이 말은 실전 스타일에만, 대학생이면 대1 방법으로. 첫 줄에 적는 과목은 넓게 배우기에선 "나중에 보여 줄 것"을 적는다. 순서표에는 대1~대4가 다 있다
+  const N = (...a) => scopeNote(...a), noteScopeOk = N().startsWith(SCOPE_TAG) && !N('course', 'standard').includes('⚡') && N('course', 'both').includes('⚡') && N('wide', 'fast').includes('더 넓게 보기') && N('course', 'standard', '대2').includes('이 학생은 대2') && !N('course', 'standard', '고2').includes('이 학생은')
+    && [scopeLine('course', 'standard'), scopeLine('wide', 'both')].every(l => JSON.parse(l.match(/\{.*\}/)[0]).cmd === 'scope') && ['대1', '대2', '대3', '대4'].every(g => cs.includes(`\n${g} `) && GRADES.includes(g));
+  if (!noteScopeOk) console.log('scope note check failed');
   const modeOk = buildTurnSystem('lecture', '', '').includes('TEACHING MODE: LECTURE')
     && buildTurnSystem('tutor', '', '').includes('TEACHING MODE: 1:1 TUTORING')
     && buildTurnSystem('', '', '').includes('TEACHING MODE: 1:1 TUTORING')
@@ -2025,7 +2029,7 @@ if (process.argv.includes('--selftest')) {
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = scopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2088,7 +2092,7 @@ http.createServer(async (req, res) => {
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
-      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(noteAtEnd(sent, scopeNote(scope, style)), mode, resume), thinking: level, signal: ac.signal, tell };
+      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: seam ? sent : lectureNote(noteAtEnd(sent, scopeNote(scope, style, grade) + scopeLine(scope, style)), mode, resume), thinking: level, signal: ac.signal, tell };
       let r = await callGemini({ ...ask, prefer: model, skip });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
@@ -2111,6 +2115,7 @@ http.createServer(async (req, res) => {
         try {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
             if (!tidy(c)) continue;
+            if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
             if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
             rd.push(c).forEach(send);
           }
@@ -2269,7 +2274,7 @@ http.createServer(async (req, res) => {
       const prevBlock = prev.length ? `=== 이 쪽에서 앞서 나눈 질문과 풀이 (학생이 이어서 묻는 것일 수 있음) ===\n${prev.join('\n\n')}\n\n` : '';
       const inkNote = has_student_ink ? '학생이 현재 화면 위에 펜으로 필기/풀이를 남겼습니다. 학생 손글씨 내용을 함께 읽어 해석하세요.' : '학생 별도 펜 필기 없음.';
       const focusBlock = focusPrompt(focus, Boolean(focus_crop_b64));
-      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${focusBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${scopeNote(scope, style)}`;
+      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${focusBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${scopeNote(scope, style, grade)}`;
       // 시험용 사이트(TUTOR_DEV)에서 키가 없을 때: 미리 써 둔 답(dev/replays/wb-이름.json)으로 교재 필기 화면만 시험
       if (!KEY && process.env.TUTOR_DEV) {
         const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';

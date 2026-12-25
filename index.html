@@ -5176,7 +5176,7 @@ function syncScope() {
 }
 $('#scopeSec').onclick = e => { const b = e.target.closest('[data-scope]'); if (b) { setPref('scope', b.dataset.scope); syncScope(); } };
 syncScope();
-$('#grade').append(...['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '대학생'].map(g => new Option(g, g)));   // course.mjs의 GRADES와 같게
+$('#grade').append(...['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '대1', '대2', '대3', '대4'].map(g => new Option(g, g)));   // course.mjs의 GRADES와 같게
 $('#grade').value = prefs.grade;
 $('#grade').onchange = e => setPref('grade', e.target.value);
 $('#pace').value = prefs.pace;
