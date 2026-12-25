@@ -98,7 +98,8 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 - **말할 때 칠판 크게 + 자막** (모두 켜짐): 설정 → 일반에서 끌 수 있음
 - **답이 늦을 때**: 진행 안내, '다른 모델로 받기', '다시 받기'
 - **교재**: 교재함, 세로 스크롤, 여백 필기, 인쇄 그림 위 표시, 손풀이 순서 표시, 인쇄 글자 맞춤(`_aimMarks`)
-- **모델 자동 순서**: Hydrogen → Helium → 3.8 Flash → 3.6 Flash → Flash Lite
+- **모델 자동 순서**: 2026-12-31까지(구글 반값 단가) `3.8 Flash → 3.6 Flash → Hydrogen → Helium → Flash Lite` 자동 우선, 2027-01-01부터 `Hydrogen → Helium → 3.8 Flash → 3.6 Flash → Flash Lite` 자동 복귀(`server.mjs` `isPromo38`/`autoBase`, `index.html` `window.TUTOR_MODEL` 연동).
+- **유료 요금 기록** (12-26): 렌더 `GEMINI_BILLING=paid` 적용, `api-prices.mjs` 환율 `1,344원` 반영. `/admin`(설정 → 사용량·계정 `기록 보기`)에서 유료 기준 실제 예상 청구 요금(원화 우선·오늘/이번 달/수업별/날짜별/모델별/최근 호출 원화+달러·CSV 원화 열)과 서버 로그·응답 `end.usage`에 회당 예상 요금 기록.
 - **Claude Haiku 5.5** (유료): `ANTHROPIC_API_KEY` 있을 때만 메뉴 노출, 수동 선택 전용(`askClaude()`). 생각 깊이 한 단계 낮춤(기본→low, 깊게→medium). **생각 끄기 금지**(오답을 맞다고 함), 생각을 답에 적으라는 문구 금지(거절됨). 형식 밖 글은 `scanner()`가 말로 변환. 첫 질문에 `CLAUDE_NOTE` 추가("꼭"·"빼지 않는다" 남발 시 첫마디 30~47초 지연 주의).
 - **개념 강의 2부 구성 (12-25)**: 강의형 새 개념 질문(`isConcept`, 단답·요약 제외)은 억지 일상 비유 없이 1부(`CONCEPT_NOTE`: 핵심 물음·그림·단계별 숫자 실험·표→`clear`→`chapter`)와 2부(`CONCEPT_PART2_NOTE`: 기호 해부·오해 2가지·짝꿍 비교·예제 `q1`·★→`await`)로 이어 강의(~8~15분, 그림은 고정 개수 없이 상황에 맞게 활용). 1부 6번째 말 뒤 2부 미리 받기(대기 0초), 중복 id `dedupeId` 치환. 과외형도 비유 없이 그림·쉬운 숫자부터.
 - **목소리** (12-25): 기기 WebGPU F1·M1(`voicekit.js`, Supertonic 3, 무료·무제한, 200~398MB). 우선순위·취소 큐, 시작 기준 35초/로딩 45초, 텐서 해제(`dispose`), 오류 시 자동 복구·1회 재시도, 캐시 150개 LRU. Gemini·기기 목소리 병행.

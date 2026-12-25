@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { recordCall, turnSituation, usageReport } from './usage-log.mjs';
+import { costUsd, BILLING, KRW_PER_USD } from './api-prices.mjs';
 import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook } from './calc.mjs';
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
@@ -32,7 +33,10 @@ const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.
 const CLAUDE = 'claude-haiku-5-5', CLAUDE_KEY = IS_SELFTEST ? 'test' : process.env.ANTHROPIC_API_KEY;
 const CLAUDE_BASE = (process.env.ANTHROPIC_API_BASE || 'https://api.anthropic.com').replace(/\/+$/, '');   // 시험용 가짜 서버를 가리킬 때만 바꾼다
 const CLAUDE_HEADERS = { 'content-type': 'application/json', 'x-api-key': CLAUDE_KEY, 'anthropic-version': '2026-10-21' };
-const MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+// 2026-12-31까지(UTC, 구글 반값 단가 종료 전)는 기본을 3.8 Flash로 두고, 2027-01-01부터 자동으로 Hydrogen 우선으로 복귀
+const PROMO_38_UNTIL = '2026-12-31';
+const isPromo38 = () => new Date().toISOString().slice(0, 10) <= PROMO_38_UNTIL;
+const MODEL = process.env.GEMINI_MODEL || (isPromo38() ? 'gemini-3.8-flash' : 'gemini-4-hydrogen');
 const PORT = Number(process.env.PORT) || 8787;
 // 생각 수준 (low < medium < high). Helium은 minimal·xhigh도 받지만 Hydrogen·3.8 Flash가 minimal을, 3.8이 xhigh를 거부해서 셋 다 되는 값만 쓴다.
 // 튜터(말하기)는 medium, 처음 한 번 도는 풀이 계획은 high로 깊게.
@@ -822,7 +826,16 @@ export function compactHistory(contents) {
 // 무료 한도는 모델마다 따로 센다. 그래서 Hydrogen이 다 차도 Helium으로 좋은 수업을 더 할 수 있다.
 // 붐빔(503·500)은 잠깐 쉬고 같은 모델로 다시 시도한 뒤 넘어간다.
 const BUSY = [429, 500, 503];
-let FALLBACKS = (process.env.GEMINI_FALLBACK || 'gemini-helium,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
+let FALLBACKS = (process.env.GEMINI_FALLBACK || (isPromo38()
+  ? 'gemini-3.6-flash,gemini-4-hydrogen,gemini-helium,gemini-3.5-flash-lite,gemini-flash-lite-latest'
+  : 'gemini-helium,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest')).split(',').map(s => s.trim()).filter(Boolean);
+// 서버가 자정을 넘어 계속 켜져 있어도 2027-01-01이 되면 환경 변수 지정이 없을 때 자동으로 Hydrogen 우선 순서로 돌아간다
+function autoBase(extra = []) {
+  const cur = uniq([MODEL, ...FALLBACKS, ...extra]);
+  if (process.env.GEMINI_MODEL || process.env.GEMINI_FALLBACK || isPromo38() || MODEL !== 'gemini-3.8-flash') return cur;
+  const jan = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
+  return uniq([...jan.filter(m => cur.includes(m)), ...cur]);
+}
 // thinkingLevel을 받는 모델. 나머지(lite 등)는 지원 값이 달라 400이 날 수 있어 빼고 보낸다
 const LEVELS = new Set([MODEL, CLAUDE, 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash']);
 // 생각하는 모델(위 목록)에만 붙인다. 이런 모델은 첫 글자를 내기 전에 풀이뿐 아니라 할 말과 판서까지 속으로 한 번 다 써 보느라 첫 말이 늦었다.
@@ -927,7 +940,9 @@ function logUsage(tag, model, u) {
   let t = tokenStats.get(model);
   if (!t) { t = { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0 }; tokenStats.set(model, t); }
   t.calls++; t.input += inp; t.cached += cached; t.output += out; t.thoughts += th;
-  console.log(`토큰(${tag}, ${model || '-'}): 입력 ${inp} (캐시 ${cached}, ${inp ? Math.round(cached / inp * 100) : 0}%), 출력 ${out}, 생각 ${th}`);
+  const usd = costUsd({ model, input: inp, cached, output: out, thoughts: th });
+  const won = usd == null ? '' : (() => { const w = usd * KRW_PER_USD; return ` → 약 ${w < 10 ? w.toFixed(2) : Math.round(w).toLocaleString('ko-KR')}원 ($${usd < 0.01 ? usd.toFixed(5) : usd.toFixed(4)})`; })();
+  console.log(`토큰(${tag}, ${model || '-'}): 입력 ${inp} (캐시 ${cached}, ${inp ? Math.round(cached / inp * 100) : 0}%), 출력 ${out}, 생각 ${th}${won}`);
 }
 function getUsageSnapshot() {
   ensureUsageDay();
@@ -1113,7 +1128,7 @@ async function askClaude({ system, contents, thinking, signal }) {
 
 // tell을 주면 흘려 받기(stream)로 불러서, 읽는 쪽(readJsonStream)이 풀이를 쓰기 시작했는지 알 수 있다.
 async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal, skip, tell }) {
-  const order = uniq([MODEL, ...FALLBACKS, 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
+  const order = autoBase(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
   const { all, locked } = modelOrder(order, modelPrefer, skip);
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
@@ -1578,7 +1593,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
 // prefer: 화면에서 고른 모델. 직접 고른 모델이면 그 모델만 쓰고 다른 모델로 넘어가지 않는다. 비어 있으면(자동) 순서대로 예비 모델 사용.
 // skip·tell: 위의 "답이 늦을 때 '다른 모델로 받기'" 참고
 async function callGemini({ system, contents, thinking, signal, prefer, skip, tell }) {
-  const base = uniq([MODEL, ...FALLBACKS]);
+  const base = autoBase();
   const { all, locked } = modelOrder(base, prefer, skip);
   const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
   let r;
@@ -1935,14 +1950,14 @@ if (process.argv.includes('--selftest')) {
   const lockedJson = await callGeminiJson({ system: '', contents: [], modelPrefer: MODEL });
   const noFallbackOk = lockedStream.status === 429 && lockedJson.status === 429 && used.every(m => m === MODEL) && used.length === 2;
   // 직접 고른 모델이 1분 횟수만 넘쳤으면 기다렸다 같은 모델에 다시 묻고, 하루치를 다 썼으면 바로 알린다
-  used.length = 0; const told = [], mock = globalThis.fetch, over = (id, s) => new Response(`{"error":{"code":429,"details":[{"violations":[{"quotaId":"${id}","quotaValue":"5"}]},{"retryDelay": "${s}s"}]}}`, { status: 429 });
+  used.length = 0; const prev38Lim = learnedLimits.get('gemini-3.8-flash'), told = [], mock = globalThis.fetch, over = (id, s) => new Response(`{"error":{"code":429,"details":[{"violations":[{"quotaId":"${id}","quotaValue":"5"}]},{"retryDelay": "${s}s"}]}}`, { status: 429 });
   globalThis.fetch = async () => (used.push(1) === 1 ? over('GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 0.05) : new Response('{}'));
   const minuteOk = (await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.8-flash', tell: o => told.push(o) })).ok && used.length === 2 && told.some(o => o.stage === 'limit' && o.sec === 1);
   used.length = 0; globalThis.fetch = async () => (used.push(1), over('GenerateRequestsPerDayPerProjectPerModel-FreeTier', 0.05));
   const spent = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.8-flash', tell: () => {} }); let line = '';
   await failFrom({ lines: true, end: s => { line = s; } }, spent, 'gemini-3.8-flash');
   const limitOk = minuteOk && used.length === 1 && /\(3\.8 Flash\)은 오늘 무료 횟수를 다 썼어요\. (오전|오후) \d+시쯤/.test(line);
-  resting.clear(); learnedLimits.delete('gemini-3.8-flash'); globalThis.fetch = mock;
+  resting.clear(); if (prev38Lim) learnedLimits.set('gemini-3.8-flash', prev38Lim); else learnedLimits.delete('gemini-3.8-flash'); globalThis.fetch = mock;
   // 메뉴에서 고른 Helium·3.6 Flash는 그 모델만 쓴다
   used.length = 0;
   await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-helium' });
@@ -2246,8 +2261,9 @@ http.createServer(async (req, res) => {
     // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터·접속 코드)
     if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
-      if (req.url.endsWith('?ai')) return res.end('window.TUTOR_CLOUD = null; window.TUTOR_OPEN = true; window.TUTOR_AI = true; window.TUTOR_CLAUDE = ' + Boolean(CLAUDE_KEY));   // 계정에 안 이어진 화면
-      return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\nwindow.TUTOR_DEV = ${Boolean(process.env.TUTOR_DEV)};\nwindow.TUTOR_CLAUDE = ${Boolean(CLAUDE_KEY)};\n`);
+      const activeModel = autoBase()[0] || MODEL;
+      if (req.url.endsWith('?ai')) return res.end(`window.TUTOR_CLOUD = null; window.TUTOR_OPEN = true; window.TUTOR_AI = true; window.TUTOR_CLAUDE = ${Boolean(CLAUDE_KEY)}; window.TUTOR_MODEL = ${JSON.stringify(activeModel)};`);   // 계정에 안 이어진 화면
+      return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\nwindow.TUTOR_DEV = ${Boolean(process.env.TUTOR_DEV)};\nwindow.TUTOR_CLAUDE = ${Boolean(CLAUDE_KEY)};\nwindow.TUTOR_MODEL = ${JSON.stringify(activeModel)};\n`);
     }
     if (req.method === 'GET' && pathname === '/ai') {
       // 화면만 준다. 열쇠는 주소의 # 뒤에 적어 오고(서버로 안 보내지는 자리), 질문을 보낼 때 화면이 머리말에 넣는다
@@ -2372,6 +2388,15 @@ http.createServer(async (req, res) => {
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
       let fixing = false;                                        // 지금 받는 것이 틀린 줄을 고쳐 받는 답인가
       let remembered = 0;
+      const turnTotals = { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0 };
+      const addTurnUsage = (u, usedModel) => {
+        if (!u) return;
+        const inp = u.promptTokenCount || 0, cached = u.cachedContentTokenCount || 0, out = u.candidatesTokenCount || 0, th = u.thoughtsTokenCount || 0;
+        if (!inp && !out && !th) return;
+        turnTotals.calls++; turnTotals.input += inp; turnTotals.cached += cached; turnTotals.output += out; turnTotals.thoughts += th;
+        const c = costUsd({ model: usedModel, input: inp, cached, output: out, thoughts: th });
+        if (c != null) turnTotals.usd += c;
+      };
       for (let attempt = 0; ; attempt++) {
         const tCall = Date.now();
         try {
@@ -2409,6 +2434,7 @@ http.createServer(async (req, res) => {
           // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
           console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}${cStage ? `·개념${cStage}부` : ''}, ${STYLE_NAME[solveStyle(style)]}${scope === 'wide' ? ', 넓게' : ''}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited || chapterNext ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
           logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
+          addTurnUsage(info.usage, info.modelVersion || r.model);
           if (info.mended || info.lost) console.log(`부호가 틀린 줄: 고쳐 읽음 ${info.mended ?? 0}, 못 읽음 ${info.lost ?? 0}`);
           if (info.saved || info.odd?.length || info.left > 40) console.log(`형식 밖에 적은 것: 살린 그림 ${info.saved}, 이름 없는 줄 [${info.odd}], 버린 글 ${info.left}자`);   // 내용은 적지 않는다
           if (info.loose) console.log(`형식 밖에 적은 글을 말로 바꿈: ${info.loose}자`);
@@ -2431,8 +2457,8 @@ http.createServer(async (req, res) => {
         send({ cmd: 'chapter', part: 1, total: 2 });
       }
       if (aimed || bones.made) console.log(`프로그램이 채움: 짚기 ${aimed}, 수업 틀 ${bones.made}`);
-      // 끝난 이유를 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
-      if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '' }) + '\n');
+      // 끝난 이유와 이번 턴 토큰·예상 비용을 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
+      if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...turnTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), billing: BILLING } } : {}) }) + '\n');
       // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
       if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode)) {
         const tLate = Date.now(), id = `late${contents.length}`, got = [], li = {};
@@ -2635,7 +2661,7 @@ http.createServer(async (req, res) => {
     res.end(String(e.message));
   }
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
-  console.log(`http://localhost:${PORT}  (model: ${MODEL}, 생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
+  console.log(`http://localhost:${PORT}  (model: ${MODEL}, 요금제: ${BILLING === 'paid' ? '유료' : '무료'}, 생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
   if (shelfInfo.books) console.log(`도서관: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원`);
   checkModels();

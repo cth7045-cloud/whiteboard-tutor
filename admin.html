@@ -53,7 +53,7 @@
     <h1>상황별 API 사용 기록<small id="sub">화이트보드 튜터 관리자</small></h1>
     <div class="controls">
       <select id="days" aria-label="기간">
-        <option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option>
+        <option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="month">이번 달</option><option value="30">최근 30일</option><option value="90">최근 90일</option>
       </select>
       <select id="site" aria-label="사이트"></select>
       <button id="reload" type="button">새로고침</button>
@@ -117,7 +117,7 @@ function krw(v) {
   const w = v * DATA.krwPerUsd;
   return '약 ' + (w < 1 ? w.toFixed(2) : w < 100 ? w.toFixed(1) : num(w)) + '원';
 }
-const money = v => `${usd(v)}<div class="mix">${krw(v)}</div>`;
+const money = v => v == null ? '<span class="muted">-</span>' : (DATA?.billing === 'paid' ? `${krw(v)}<div class="mix">${usd(v)}</div>` : `${usd(v)}<div class="mix">${krw(v)}</div>`);
 const kstDay = iso => new Date(new Date(iso).getTime() + 9 * 3600_000).toISOString().slice(0, 10);
 const kstTime = iso => { const d = new Date(new Date(iso).getTime() + 9 * 3600_000).toISOString(); return `${d.slice(5, 10).replace('-', '/')} ${d.slice(11, 16)}`; };
 const lessonStart = id => /^\d{12,14}$/.test(id || '') ? kstTime(new Date(+id).toISOString()) : (id || '');
@@ -142,13 +142,18 @@ function barCell(v, max) { return `<td class="barcell"><div class="bar" style="w
 
 function render() {
   const site = $('#site').value;
-  const rows = DATA.rows.filter(r => site === '*' || r.site === site);
+  const isMonth = $('#days').value === 'month';
+  const thisMonth = kstDay(new Date().toISOString()).slice(0, 7);
+  const todayKst = kstDay(new Date().toISOString());
+  const siteRows = DATA.rows.filter(r => site === '*' || r.site === site);
+  const rows = isMonth ? siteRows.filter(r => kstDay(r.at).startsWith(thisMonth)) : siteRows;
   const free = DATA.billing === 'free';
   const total = group(rows, () => 'all')[0] || { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, unpriced: 0 };
+  const todayUsd = siteRows.filter(r => kstDay(r.at) === todayKst && r.priced).reduce((s, r) => s + r.usd, 0);
   const b = [];
   b.push(free
     ? `<div class="banner free"><strong>무료 요금제라 실제로 청구되는 돈은 0원이에요.</strong> 아래 금액은 같은 사용량을 유료 요금제로 썼다면 나왔을 <b>예상 비용</b>이에요. 무료 요금제에서는 돈 대신 하루 호출 횟수 한도가 줄어들어요.</div>`
-    : `<div class="banner paid"><strong>유료 요금제 기준 예상 청구액이에요.</strong> 실제 청구서와 조금 다를 수 있어요 (환율, 세금, 반올림).</div>`);
+    : `<div class="banner paid"><strong>유료 요금제 기준 실제 예상 청구액이에요.</strong> Google 결제 크레딧(월 크레딧·선불 잔액)에서 먼저 차감되며, 실제 청구서와 환율·세금·반올림으로 조금 다를 수 있어요.</div>`);
   const paid = rows.filter(r => /^claude/.test(r.model)).reduce((s, r) => s + (r.usd || 0), 0);
   if (free && paid) b.push(`<div class="banner paid"><strong>Claude는 유료라 실제로 돈이 나가요.</strong> 이 기간에 약 ${usd(paid)} (${krw(paid)})이에요.</div>`);
   if (DATA.warn) b.push(`<div class="banner warn">${esc(DATA.warn)}</div>`);
@@ -156,11 +161,13 @@ function render() {
   $('#banners').innerHTML = b.join('');
 
   const dayCount = new Set(rows.map(r => kstDay(r.at))).size || 1;
+  const costMain = total.unpriced === total.calls && total.calls ? '단가 모름' : (free ? usd(total.usd) : krw(total.usd));
+  const costSub = (free ? krw(total.usd) : `${usd(total.usd)} · 오늘 ${krw(todayUsd)}`) + (total.unpriced ? ` · ${total.unpriced}번은 단가 모름` : '');
   $('#cards').innerHTML = [
     ['AI 호출', num(total.calls) + '번', `하루 평균 ${num(total.calls / dayCount)}번`],
     ['보낸 토큰 (입력)', kTok(total.input), total.cached ? `그중 캐시 할인 ${kTok(total.cached)}` : '캐시 할인 없음'],
     ['받은 토큰 (출력 + 생각)', kTok(total.output + total.thoughts), `출력 ${kTok(total.output)} · 생각 ${kTok(total.thoughts)}`],
-    [free ? '유료였다면 예상 비용' : '예상 비용', total.unpriced === total.calls && total.calls ? '단가 모름' : usd(total.usd), krw(total.usd) + (total.unpriced ? ` · ${total.unpriced}번은 단가 모름` : '')],
+    [free ? '유료였다면 예상 비용' : '실제 예상 요금', costMain, costSub],
   ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   const empty = '<div class="empty">이 기간에는 기록이 없어요.</div>';
@@ -189,22 +196,24 @@ function render() {
   // 최근 호출
   const rec = rows.slice(0, 100);
   $('#recent').innerHTML = rec.length ? `<table><thead><tr><th>시각</th><th>상황</th><th>모델</th><th class="n">입력 (캐시)</th><th class="n">출력</th><th class="n">생각</th><th class="n">시간</th><th class="n">비용</th></tr></thead><tbody>${
-    rec.map(r => `<tr><td>${kstTime(r.at)}</td><td>${esc(r.situation)}${site === '*' ? `<div class="mix">${esc(r.site)}</div>` : ''}</td><td class="mix">${esc(r.model)}</td><td class="n">${num(r.input)}${r.cached ? ` <span class="muted">(${num(r.cached)})</span>` : ''}</td><td class="n">${num(r.output)}</td><td class="n">${num(r.thoughts)}</td><td class="n">${r.ms != null ? (r.ms / 1000).toFixed(1) + '초' : '-'}</td><td class="n">${r.priced ? usd(r.usd) : '<span class="muted">-</span>'}</td></tr>`).join('')
+    rec.map(r => `<tr><td>${kstTime(r.at)}</td><td>${esc(r.situation)}${site === '*' ? `<div class="mix">${esc(r.site)}</div>` : ''}</td><td class="mix">${esc(r.model)}</td><td class="n">${num(r.input)}${r.cached ? ` <span class="muted">(${num(r.cached)})</span>` : ''}</td><td class="n">${num(r.output)}</td><td class="n">${num(r.thoughts)}</td><td class="n">${r.ms != null ? (r.ms / 1000).toFixed(1) + '초' : '-'}</td><td class="n">${r.priced ? money(r.usd) : '<span class="muted">-</span>'}</td></tr>`).join('')
   }</tbody></table>` : empty;
 
   const src = { cloud: '계정 저장소(수파베이스)에 저장돼서 서버를 다시 켜도 남아요.', file: '이 컴퓨터의 data/api-usage.jsonl 파일에 저장돼요.', memory: '이 서버가 켜진 뒤의 기록만 있어요.' }[DATA.source] || '';
   $('#foot').innerHTML = [
     `기록 위치: ${esc(src)} 기록은 숫자와 상황 이름만 남겨요 (학생 질문 내용·그림·키는 없음).`,
-    `단가: Google 공식 가격표(2026-12-12 확인, 유료 Standard, 토큰 100만 개당 달러). 생각 토큰은 출력 단가로 계산해요. 원화는 1달러 = ${num(DATA.krwPerUsd)}원으로 어림했어요. 단가·환율은 저장소의 api-prices.mjs 한 곳에서 고칠 수 있어요.`,
+    `단가: Google 공식 가격표(유료 Standard, 토큰 100만 개당 달러 · 3.8 Flash는 2026-12-31까지 반값 단가 자동 적용). 생각 토큰은 출력 단가로 계산해요. 원화는 1달러 = ${num(DATA.krwPerUsd)}원으로 계산했어요. 단가·환율은 저장소의 api-prices.mjs 한 곳에서 고칠 수 있어요.`,
     DATA.unpricedModels.length ? `단가를 확인하지 못한 모델(토큰만 셈): ${DATA.unpricedModels.map(esc).join(', ')}` : '',
   ].filter(Boolean).map(t => `<div>${t}</div>`).join('');
 }
 
 function csv() {
   const site = $('#site').value;
-  const rows = DATA.rows.filter(r => site === '*' || r.site === site);
-  const head = ['시각(KST)', '사이트', '상황', '모델', '수업', '입력', '캐시', '출력', '생각', '시간(초)', '예상비용(USD)'];
-  const lines = [head, ...rows.map(r => [kstDay(r.at) + ' ' + kstTime(r.at).slice(6), r.site, r.situation, r.model, r.lesson ? lessonStart(r.lesson) : '', r.input, r.cached, r.output, r.thoughts, r.ms != null ? (r.ms / 1000).toFixed(1) : '', r.priced ? r.usd.toFixed(6) : ''])]
+  const isMonth = $('#days').value === 'month';
+  const thisMonth = kstDay(new Date().toISOString()).slice(0, 7);
+  const rows = DATA.rows.filter(r => (site === '*' || r.site === site) && (!isMonth || kstDay(r.at).startsWith(thisMonth)));
+  const head = ['시각(KST)', '사이트', '상황', '모델', '수업', '입력', '캐시', '출력', '생각', '시간(초)', '예상비용(KRW)', '예상비용(USD)'];
+  const lines = [head, ...rows.map(r => [kstDay(r.at) + ' ' + kstTime(r.at).slice(6), r.site, r.situation, r.model, r.lesson ? lessonStart(r.lesson) : '', r.input, r.cached, r.output, r.thoughts, r.ms != null ? (r.ms / 1000).toFixed(1) : '', r.priced ? (r.usd * DATA.krwPerUsd).toFixed(2) : '', r.priced ? r.usd.toFixed(6) : ''])]
     .map(a => a.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(','));
   const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
@@ -217,7 +226,8 @@ function csv() {
 async function load() {
   $('#reload').disabled = true;
   try {
-    const r = await api(`/api/admin/usage?days=${$('#days').value}`);
+    const reqDays = $('#days').value === 'month' ? 31 : $('#days').value;
+    const r = await api(`/api/admin/usage?days=${reqDays}`);
     if (r.status === 401 || r.status === 403) {
       $('#app').hidden = true;
       $('#gate').hidden = false;

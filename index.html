@@ -1645,6 +1645,7 @@
       <p class="hint">F1·M1은 AI가 만든 목소리예요. Supertonic 3 · <a href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE" target="_blank" rel="noopener">사용 조건</a></p>
     </section>
     <section role="tabpanel" id="set-usage" aria-labelledby="setT-usage" hidden>
+      <div class="set-row" id="adminUsageSec" hidden><span>API 사용량과 비용<small>관리자에게만 보여요</small></span><a class="btn-link" id="adminUsageLink" href="/admin" target="_blank" rel="noopener">기록 보기</a></div>
       <div class="set-row"><span>오늘 남은 횟수<small>오후 5시쯤(여름에는 4시쯤) 다시 채워져요</small></span><button type="button" class="ghost" id="usageRefreshBtn">새로고침</button></div>
       <div id="usageList"></div>
       <p class="hint">이 사이트에서 보낸 횟수만 세요.</p>
@@ -5007,6 +5008,11 @@ const MODEL_NAMES = { '': '자동', ...MODELS };
 // Claude는 서버에 키가 있을 때만 고를 수 있다. 골라 둔 채로 키가 빠지면 자동으로
 $('#modelMenu [data-model^="claude"]').hidden = !window.TUTOR_CLAUDE;
 if (!window.TUTOR_CLAUDE && prefs.model.startsWith('claude')) prefs.model = '';
+// 서버가 3.8 Flash를 1순위로 쓰는 기간(2026-12-31까지)에는 '자동' 안내 순서도 맞춰서 보여 준다
+if (window.TUTOR_MODEL === 'gemini-3.8-flash') {
+  const sm = $('#modelMenu [data-model=""] small');
+  if (sm) sm.textContent = sm.textContent.replace('Hydrogen', '3.8 Flash').replace('Helium → 3.8 Flash → 3.6 Flash', '3.6 Flash → Hydrogen → Helium');
+}
 function syncModelUi() {
   $('#modelLbl').textContent = MODEL_NAMES[prefs.model] ?? prefs.model;
   $$('#modelMenu [data-model]').forEach(b => b.classList.toggle('on', b.dataset.model === prefs.model));
@@ -6140,6 +6146,7 @@ $('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fill
 async function fillAdmin() {
   const ok = await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true);
   $('#adminSec').hidden = !ok;
+  $('#adminUsageSec').hidden = !ok;
 }
 // 태블릿 접속 주소·코드 (이 컴퓨터에서 열었을 때만 서버가 알려 준다)
 async function fillLan() {
