@@ -1,0 +1,291 @@
+// 사이트 도서관 · 참고 책장 로더 및 검색기 (의존성 없음).
+// 1) 사이트 기본 도서관 폴더(library/*.json)의 책을 불러 학생이 도서관에서 펼쳐 보고 AI 선생님도 수업에 자동 참고한다.
+// 2) 선택적으로 data/shelf/*.json, 환경 변수(TUTOR_SHELF_B64*), 원격 주소(TUTOR_SHELF_URL)로 추가 책도 실을 수 있다.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { GRADES } from './course.mjs';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = join(__dirname, 'library');
+const PRIVATE_DIR = join(__dirname, 'data', 'shelf');
+
+// 학생이 대학 미분학 용어·기법을 콕 집어 물었는지 판별 (고등 교육과정에서도 '로피탈로 풀어 줘'처럼 직접 물으면 course.mjs 규칙대로 답한다)
+const EXPLICIT_UNIV = /로피탈|l['’`]?hopital|테일러|매클로린|taylor|maclaurin|역삼각|arcsin|arccos|arctan|arccot|arcsec|arccsc|sin\s*\^\s*-1|cos\s*\^\s*-1|tan\s*\^\s*-1|쌍곡선\s*함수|역쌍곡선|arsinh|arcosh|artanh|arcoth|sinh|cosh|tanh|sech|csch|coth|오즈번|오스본|라이프니츠|leibniz|코시\s*평균값|뉴턴법|뉴턴-?랩슨|선형근사|국소적\s*선형|극좌표|극곡선|심장형|리마송|렘니스케이트|로그\s*미분|라그랑주\s*나머지|엡실론\s*-?\s*델타|ε\s*-?\s*δ|이항급수|수렴반경|편입\s*수학/i;
+// 다변수·미분방정식·적분 전용 질문에 일변수 미분 기초 카드(2.1)가 잘못 걸리지 않도록 가드
+const OTHER_CALC = /편미분|전미분|미분\s*방정식|상미분|편미분방정식|야코비안|라플라스\s*변환|푸리에|중적분|선적분|면적분|부정적분|치환적분|부분적분|이상적분/;
+const PREFIX_BLOCK_21 = /(?:편|전|음|역|로그|고계|매개변수)\s*미분/;
+
+const rankOf = g => GRADES.indexOf(String(g || '').trim());
+
+export function packShelf(data) {
+  return gzipSync(Buffer.from(JSON.stringify(data), 'utf8'), { level: 9 }).toString('base64');
+}
+
+export function unpackShelf(b64) {
+  const s = String(b64 || '').trim();
+  if (!s) return [];
+  const raw = JSON.parse(gunzipSync(Buffer.from(s, 'base64')).toString('utf8'));
+  return normalizeBooks(raw);
+}
+
+function normalizeBooks(raw) {
+  const arr = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? (Array.isArray(raw.books) ? raw.books : [raw]) : [];
+  return arr.filter(b => b && typeof b === 'object' && Array.isArray(b.cards) && b.cards.length);
+}
+
+// 검색용 정규화: LaTeX 분수·명령 기호를 평문 수식으로 정리해 매칭 정확도를 높인다
+function norm(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\\d?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '$1/$2')
+    .replace(/\\(?:left|right|text|mathrm|operatorname|displaystyle|quad|qquad|,|;|!)/g, ' ')
+    .replace(/\\([a-z]+)/g, '$1')
+    .replace(/[−–—]/g, '-')
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/[·⋅×]/g, '*')
+    .replace(/[$`{}]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const compact = s => s.replace(/\s+/g, '');
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function hasTerm(qNorm, qCompact, term) {
+  const t = norm(term);
+  if (!t) return false;
+  if (/^[a-z]{2,8}$/.test(t)) return new RegExp(`(?<![a-z])${escRe(t)}(?![a-z])`).test(qNorm);
+  if (qNorm.includes(t)) return true;
+  const tc = compact(t);
+  return tc.length >= 2 && /[가-힣\d^/()]/.test(tc) && qCompact.includes(tc);
+}
+
+export function createShelf(initialBooks = []) {
+  const byId = new Map();
+  const addBooks = raw => {
+    for (const b of normalizeBooks(raw)) {
+      const id = String(b.id || b.title || `book-${byId.size + 1}`);
+      byId.set(id, { ...b, id });
+    }
+  };
+  addBooks(initialBooks);
+
+  function stats() {
+    let cards = 0;
+    for (const b of byId.values()) cards += b.cards.length;
+    return { books: byId.size, cards };
+  }
+
+  // 도서관 목록(가벼운 목차·검색용 요약)
+  function catalog() {
+    return [...byId.values()].map(b => ({
+      id: b.id,
+      title: b.title || b.id,
+      subtitle: b.subtitle || '',
+      category: b.category || '기타',
+      levelLabel: b.levelLabel || (b.level === 'univ' ? '대학 · 편입' : '초 · 중 · 고'),
+      color: b.color || '#1f2b4d',
+      badge: b.badge || '',
+      description: b.description || '',
+      pdfUrl: b.pdfUrl || '',
+      chapters: Array.isArray(b.chapters) ? b.chapters : [],
+      cardCount: b.cards.length,
+      sections: b.cards.map(c => ({
+        id: c.id,
+        chapter: c.chapter || '',
+        title: c.title,
+        pages: c.pages || '',
+        minGrade: c.minGrade || '',
+        keys: [...(c.strong || []), ...(c.keys || [])].slice(0, 12),
+      })),
+    }));
+  }
+
+  // 도서관에서 책 한 권 펼치기
+  function bookOf(id) {
+    const b = byId.get(String(id || ''));
+    if (!b) return null;
+    return {
+      id: b.id,
+      title: b.title || b.id,
+      subtitle: b.subtitle || '',
+      category: b.category || '기타',
+      levelLabel: b.levelLabel || '',
+      color: b.color || '#1f2b4d',
+      badge: b.badge || '',
+      description: b.description || '',
+      pdfUrl: b.pdfUrl || '',
+      chapters: Array.isArray(b.chapters) ? b.chapters : [],
+      cards: b.cards.map(c => ({
+        id: c.id,
+        chapter: c.chapter || '',
+        pages: c.pages || '',
+        title: c.title,
+        minGrade: c.minGrade || '',
+        core: c.core || '',
+        flow: c.flow || '',
+        formulas: c.formulas || '',
+        traps: Array.isArray(c.traps) ? c.traps : [],
+        keys: [...(c.strong || []), ...(c.keys || [])].slice(0, 16),
+      })),
+    };
+  }
+
+  function find(query, { grade = '', scope = 'course', max = 2, pin = null } = {}) {
+    if (!byId.size) return [];
+    const hits = [];
+
+    // 도서관에서 학생이 직접 골라 시작한 단원이면 최우선으로 꽂는다
+    let pinnedKey = '';
+    if (pin && typeof pin === 'object' && pin.bookId && pin.cardId) {
+      const pb = byId.get(String(pin.bookId));
+      const pc = pb?.cards?.find(c => String(c.id) === String(pin.cardId));
+      if (pb && pc) {
+        pinnedKey = `${pb.id}:${pc.id}`;
+        hits.push({ book: pb, card: pc, score: 999, strongHits: 99, useHigh: false });
+      }
+    }
+
+    const qNorm = norm(query);
+    if (qNorm.length >= 2) {
+      const qCompact = compact(qNorm);
+      const gRank = rankOf(grade);
+      const wide = scope === 'wide';
+      const explicitUniv = EXPLICIT_UNIV.test(qNorm);
+      const isOtherCalc = OTHER_CALC.test(qNorm) && !explicitUniv;
+      const isPrefix21 = PREFIX_BLOCK_21.test(qNorm);
+
+      for (const book of byId.values()) {
+        for (const card of book.cards) {
+          if (`${book.id}:${card.id}` === pinnedKey) continue;
+          const cRank = Math.max(0, rankOf(card.minGrade || '대1'));
+          const isUnivCard = cRank >= 12;
+
+          // 학년 · 교육과정 범위 안전 가드 (course.mjs 규칙을 절대 깨지 않음)
+          if (isUnivCard) {
+            if (gRank >= 0 && gRank < 12) {
+              if (gRank < 9 && !explicitUniv) continue;
+              if (!wide && !explicitUniv) continue;
+            } else if (gRank < 0 && !wide && !explicitUniv) {
+              continue;
+            }
+          } else if (gRank >= 0 && gRank < cRank && !wide) {
+            const directStrong = (card.strong || []).some(k => hasTerm(qNorm, qCompact, k));
+            if (!directStrong) continue;
+            if (gRank < 9 && card.id !== '2.1' && card.id !== '1.1') continue;
+            if (gRank === 9 && card.id === '2.1' && !/미분계수|도함수|미분이\s*뭐|미분이란|미분\s*기초|미분\s*개념|미분가능/.test(qNorm)) continue;
+          }
+
+          if (isOtherCalc && card.id === '2.1') continue;
+
+          let score = 0;
+          let strongHits = 0;
+          for (const k of card.strong || []) {
+            if (card.id === '2.1' && isPrefix21 && /^미분/.test(k)) continue;
+            if (hasTerm(qNorm, qCompact, k)) { score += 6; strongHits++; }
+          }
+          for (const pair of card.combos || []) {
+            if (Array.isArray(pair) && pair.length >= 2 && pair.every(k => hasTerm(qNorm, qCompact, k))) {
+              score += 7;
+              strongHits++;
+            }
+          }
+          for (const k of card.keys || []) {
+            if (hasTerm(qNorm, qCompact, k)) score += 2;
+          }
+          if (card.title && hasTerm(qNorm, qCompact, card.title)) score += 4;
+
+          if (gRank >= 0 && gRank < 9 && !wide && !strongHits) continue;
+          if (score < 4) continue;
+
+          const useHigh = !isUnivCard && !explicitUniv && (gRank < 12) && !wide;
+          hits.push({ book, card, score, strongHits, useHigh });
+        }
+      }
+    }
+
+    hits.sort((a, b) => b.score - a.score || b.strongHits - a.strongHits);
+    if (!hits.length) return [];
+    const top = [hits[0]];
+    if (max > 1 && hits[1]) {
+      const secondOk = pinnedKey ? hits[1].score >= 6 : hits[1].score >= Math.max(4, hits[0].score * 0.5);
+      if (secondOk) top.push(hits[1]);
+    }
+    return top;
+  }
+
+  function formatCard(hit) {
+    const { card, useHigh } = hit;
+    const title = (useHigh && card.highTitle) || card.title || '';
+    const core = (useHigh && card.highCore) || card.core || '';
+    const flow = (useHigh && card.highFlow) || card.flow || '';
+    const traps = (useHigh && card.highTraps) || card.traps || [];
+    const formulas = (useHigh && card.highFormulas) || card.formulas || '';
+    const lines = [`[${title}]`];
+    if (core) lines.push(`- 핵심: ${core}`);
+    if (flow) lines.push(`- 풀이·사고 흐름: ${flow}`);
+    if (formulas) lines.push(`- 핵심 식: ${formulas}`);
+    if (traps.length) lines.push(`- 자주 틀리는 함정: ${traps.join(' / ')}`);
+    return lines.join('\n');
+  }
+
+  function prompt(query, opts = {}) {
+    const hits = find(query, opts);
+    if (!hits.length) return '';
+    const body = hits.map(formatCard).join('\n\n').slice(0, 1850);
+    return `\n\nSITE LIBRARY REFERENCE (verified curriculum guide from the tutor's built-in library — use its conceptual progression, decision rules, formulas, and pitfall warnings naturally in your teaching; NEVER copy verbatim or cite page numbers; ALWAYS obey the student's grade/curriculum scope above first, and NEVER add forced everyday-life analogies):\n${body}`;
+  }
+
+  return { addBooks, stats, catalog, bookOf, find, prompt };
+}
+
+const activeShelf = createShelf();
+
+function loadDir(dir) {
+  if (!dir || !existsSync(dir)) return;
+  for (const f of readdirSync(dir).filter(n => n.endsWith('.json')).sort()) {
+    try {
+      activeShelf.addBooks(JSON.parse(readFileSync(join(dir, f), 'utf8')));
+    } catch (e) {
+      console.warn(`도서관 책 읽기 실패(${f}):`, e.message);
+    }
+  }
+}
+
+export function initShelf({ dirs = [PUBLIC_DIR, PRIVATE_DIR], env = process.env, skipUrl = false } = {}) {
+  for (const d of dirs) loadDir(d);
+  const keys = ['TUTOR_SHELF_B64', ...Array.from({ length: 20 }, (_, i) => `TUTOR_SHELF_B64_${i + 1}`)];
+  for (const k of keys) {
+    if (!env[k]) continue;
+    try {
+      activeShelf.addBooks(unpackShelf(env[k]));
+    } catch (e) {
+      console.warn(`도서관 환경 변수 읽기 실패(${k}):`, e.message);
+    }
+  }
+  if (!skipUrl && env.TUTOR_SHELF_URL) {
+    const headers = env.TUTOR_SHELF_TOKEN ? { authorization: `Bearer ${env.TUTOR_SHELF_TOKEN}` } : {};
+    fetch(env.TUTOR_SHELF_URL, { headers })
+      .then(async r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const ct = r.headers.get('content-type') || '';
+        const data = /gzip/.test(ct) || env.TUTOR_SHELF_URL.endsWith('.gz')
+          ? JSON.parse(gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8'))
+          : await r.json();
+        activeShelf.addBooks(data);
+        const st = activeShelf.stats();
+        console.log(`도서관(원격) 연결: ${st.books}권 · ${st.cards}개 단원`);
+      })
+      .catch(e => console.warn('도서관 원격 불러오기 실패:', e.message));
+  }
+  return activeShelf.stats();
+}
+
+export const shelfPrompt = (query, opts) => activeShelf.prompt(query, opts);
+export const shelfStats = () => activeShelf.stats();
+export const findShelfCards = (query, opts) => activeShelf.find(query, opts);
+export const libraryCatalog = () => activeShelf.catalog();
+export const libraryBook = id => activeShelf.bookOf(id);
