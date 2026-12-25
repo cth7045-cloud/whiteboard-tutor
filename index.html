@@ -251,9 +251,6 @@
   .pane-seg, .wb-mode-seg { display: flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--bubble); }
   .pane-seg[hidden], .wb-mode-seg[hidden] { display: none; }
   #modelMenu .pane-seg { margin: 0 6px 6px; }
-  .style-seg { margin: 4px 0 8px; }
-  .style-seg .tseg { font-size: 13.5px; }
-  .style-desc { margin: 0; min-height: 2.6em; line-height: 1.45; }
   .pseg, .tseg, .wmode-btn, .wb-mode-seg .tmode-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 8px;
          border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s, box-shadow .15s; }
   .pseg:hover, .tseg:hover, .wmode-btn:hover, .wb-mode-seg .tmode-btn:hover { color: var(--text); }
@@ -464,29 +461,6 @@
   #practiceBtn:hover { background: #dbeafe; }
   :root[data-theme=dark] #practiceBtn { color: #93c5fd; background: rgba(37, 99, 235, .18); border-color: #3b82f6; }
   /* 설정: 모델별 남은 사용량 카드 */
-  .usage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .usage-head h3 { margin: 0; }
-  .usage-list { display: flex; flex-direction: column; gap: 10px; }
-  .usage-card { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-  .usage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-  .usage-name { font-weight: 700; font-size: 13.5px; color: var(--text); }
-  .usage-badge { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
-  .usage-badge.ok { color: #15803d; background: rgba(22, 163, 74, .12); }
-  .usage-badge.warn { color: #b45309; background: rgba(245, 158, 11, .16); }
-  .usage-badge.limit { color: #b91c1c; background: rgba(220, 38, 38, .14); }
-  :root[data-theme=dark] .usage-badge.ok { color: #86efac; background: rgba(34, 197, 94, .18); }
-  :root[data-theme=dark] .usage-badge.warn { color: #fcd34d; background: rgba(245, 158, 11, .2); }
-  :root[data-theme=dark] .usage-badge.limit { color: #fca5a5; background: rgba(239, 68, 68, .22); }
-  .usage-track { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 6px; }
-  .usage-fill { height: 100%; border-radius: 999px; background: #2563eb; transition: width .25s ease; }
-  .usage-fill.warn { background: #f59e0b; }
-  .usage-fill.limit { background: #ef4444; }
-  .usage-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
-  .usage-edit { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
-  .usage-edit summary { cursor: pointer; user-select: none; }
-  .usage-edit-grid { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; margin-top: 8px; }
-  .usage-edit-grid input { width: 84px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px;
-                           background: var(--surface); color: var(--text); text-align: right; font-size: 13px; }
   .svg-stage { position: relative; width: 100%; max-width: 440px; }
   .svg-stage .svg-base { display: block; width: 100%; height: auto; max-width: none; }
   .svg-stage .svg-layer { position: absolute; inset: 0; pointer-events: none; }
@@ -732,15 +706,78 @@
   .rv-empty { font-size: 13.5px; color: var(--muted); padding: 4px 0; }
   @media (max-width: 520px) { .rv-item { flex-direction: column; align-items: stretch; } .rv-acts { justify-content: flex-end; } .rv-stat b { font-size: 18px; } }
 
-  /* 설정 */
-  #settings, #authDlg, #wbAddDlg { width: min(560px, 92vw); max-height: 86vh; max-height: 86dvh; padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); }
+  /* 설정: 왼쪽 메뉴 + 오른쪽에 한 줄에 하나씩(이름 · 짧은 설명 · 고르는 칸). 휴대폰은 화면을 꽉 채우고 메뉴가 위로 간다 */
+  #settings { width: min(760px, 92vw); max-width: none; height: min(600px, 86dvh); max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px;
+              background: var(--bg); color: var(--text); font-size: 14px; word-break: keep-all; }
+  #settings[open] { display: grid; grid-template: auto minmax(0, 1fr) / 196px minmax(0, 1fr); }
+  #settings nav { grid-row: 1 / -1; padding: 18px 10px; overflow-y: auto; background: var(--nav); border-right: 1px solid var(--line); }
+  #settings h2 { margin: 0 0 14px 10px; font-size: 16px; }
+  #settings [role=tablist] { display: grid; gap: 2px; }
+  #settings [role=tab] { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 9px; color: var(--muted); font-weight: 550; white-space: nowrap; }
+  #settings [role=tab] .ic { width: 17px; height: 17px; flex: none; }
+  #settings [role=tab]:hover { color: var(--text); }
+  #settings [role=tab][aria-selected=true] { background: var(--hover); color: var(--text); }
+  #setClose { position: absolute; top: 12px; right: 12px; }
+  #setClose .ic { width: 18px; height: 18px; }
+  #setHead { margin: 0; padding: 17px 24px 13px; border-bottom: 1px solid var(--line); font-size: 16px; }
+  #setBody { overflow-y: auto; padding: 4px 24px 24px; }
+  .set-row { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  #settings section > .set-row:last-child, #settings details > .set-row { border: 0; }
+  .set-row > :first-child { flex: 1; min-width: 0; margin-right: 12px; overflow-wrap: anywhere; }
+  .set-row > label:first-child { flex: 1 0 auto; }   /* 긴 목소리 이름이 이름표를 한 글자씩 쪼개지 않게 */
+  .set-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .set-row > button, .set-row > a { flex: none; }
+  .set-ctl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .set-ctl input { flex: 1; }
+  .set-tall { flex-direction: column; align-items: stretch; }
+  .set-tall > :first-child { flex: none; margin: 0; }
+  #settings button.ghost, #settings a.btn-link { min-height: 34px; padding: 5px 13px; font-size: 13.5px; white-space: nowrap; }
+  #settings .set-danger { color: var(--danger); }
+  #settings .hint a { color: inherit; }
+  #settings select { min-width: 0; max-width: 250px; height: 34px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; text-align: right; text-overflow: ellipsis; cursor: pointer; }
+  #settings select:hover { background: var(--hover); }
+  #settings :is(option, optgroup) { background: var(--surface); }
+  #settings textarea, #inviteEmail, #usageLimitsGrid input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  #settings textarea { resize: vertical; line-height: 1.5; }
+  #settings .hint { margin: 12px 0 0; font-size: 12.5px; }
+  #settings [role=switch] { appearance: none; position: relative; flex: none; width: 40px; height: 24px; margin: 0; border-radius: 99px; background: #85888f73; cursor: pointer; transition: background .15s; }
+  #settings [role=switch]::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: translate .15s; }
+  #settings [role=switch]:checked { background: var(--accent); }
+  #settings [role=switch]:checked::before { translate: 16px 0; }
+  :root[data-theme=dark] #settings [role=switch]:checked::before { background: #16181d; }
+  #settings :is(select, input, textarea, button, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .use-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .use-row span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .use-row b { margin-right: 8px; color: var(--text); font-size: 14px; font-weight: 550; }
+  .use-row i { grid-column: 1 / -1; height: 5px; border-radius: 9px; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 / var(--left) 100% var(--line); }
+  .use-row.warn i { --accent: var(--gold); }
+  .use-row.limit span + span { color: var(--danger); }
+  #settings summary { padding: 14px 0; color: var(--muted); cursor: pointer; }
+  #usageLimitsGrid { display: grid; grid-template-columns: 1fr 96px; gap: 8px 12px; align-items: center; }
+  #usageLimitsGrid input { padding: 5px 10px; text-align: right; }
+  .set-keys { display: flex; gap: 4px; }
+  .set-keys kbd { min-width: 26px; padding: 3px 7px; border-radius: 6px; background: var(--bubble); color: var(--muted); font-family: inherit; font-size: 12.5px; line-height: 1.5; text-align: center; }
+  @media (max-width: 640px) {
+    #settings { width: 100vw; height: 100dvh; border: 0; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+    #settings[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+    #settings nav { grid-row: auto; padding: 16px 0 0; background: none; border: 0; border-bottom: 1px solid var(--line); }
+    #settings h2 { margin: 0 0 8px 20px; font-size: 18px; }
+    #settings [role=tablist] { display: flex; gap: 0; padding: 0 10px; overflow-x: auto; scrollbar-width: none; }
+    #settings [role=tab] { height: 42px; border-radius: 0; font-size: 14.5px; }
+    #settings [role=tab][aria-selected=true] { background: none; box-shadow: inset 0 -2px var(--accent); }
+    #settings [role=tab] .ic, #setHead, #settings #setT-keys { display: none; }   /* 휴대폰에는 자판이 없어 단축키는 뺀다 */
+    #setClose { top: calc(12px + env(safe-area-inset-top)); }
+    #setBody { padding: 6px 20px 24px; }
+    #settings textarea, #inviteEmail { font-size: 16px; }   /* 아이폰은 이보다 작은 글씨 칸을 누르면 화면을 확대한다 */
+  }
+  #authDlg, #wbAddDlg { width: min(560px, 92vw); max-height: 86vh; max-height: 86dvh; padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); }
   #settings::backdrop, #authDlg::backdrop, #wbAddDlg::backdrop { background: #0006; }
   #authDlg { width: min(420px, 92vw); }
   #wbAddDlg { width: min(540px, 92vw); }
-  #authDlg input, #inviteEmail { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
-  #inviteEmail { margin: 0; }
+  #authDlg input { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
   #authMsg.err { color: #dc2626; }
-  .invites { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .invites { margin: 0; padding: 0; list-style: none; }
+  .invites:empty { display: none; }
   .invites li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
   .sheet > header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 12px 20px; border-bottom: 1px solid var(--line); background: var(--bg); }
   .sheet h2 { margin: 0; font-size: 18px; }
@@ -748,12 +785,9 @@
   .sheet section:last-child { border: 0; }
   .sheet h3 { margin: 0 0 4px; font-size: 14px; }
   .hint { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
-  .sheet textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); resize: vertical; }
   .sheet .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 14px; }
-  .sheet .row .wb-grp, .sheet .row select { min-width: 0; }   /* 긴 목소리 이름이 폰 설정창을 옆으로 밀지 않게 */
-  .sheet select { padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
   .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 14px; }
-  .keys dt { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .keys dt { color: var(--muted); font-size: 13px; }
   .keys dd { margin: 0; }
 
   /* 좁은 화면: 칠판 위, 채팅 아래, 사이드바는 덮개 */
@@ -940,21 +974,10 @@
   #inkBar { border-radius: 14px; }
   #inkBar .ib.on { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px #1f2b4d40; }
   :root[data-theme=dark] #inkBar .ib.on { box-shadow: inset 0 0 0 1px #aab8e055; }
-  .wb-card strong, .wb-sample-link, #installAppBtn { display: inline-flex; align-items: center; gap: 7px; }
-  .wb-card strong .ic, .wb-sample-link .ic, #installAppBtn .ic { width: 16px; height: 16px; }
+  .wb-card strong, .wb-sample-link { display: inline-flex; align-items: center; gap: 7px; }
+  .wb-card strong .ic, .wb-sample-link .ic { width: 16px; height: 16px; }
   .wb-empty-icon .ic { width: 34px; height: 34px; stroke-width: 1.4; color: var(--muted); }
   [hidden] { display: none !important; }
-  /* 설정의 사용량 막대: 원색 대신 차분한 색 */
-  .usage-card { border-radius: 10px; background: var(--surface); }
-  .usage-fill { background: var(--accent); }
-  .usage-fill.warn { background: var(--gold); }
-  .usage-fill.limit { background: #b4413a; }
-  .usage-badge { border-radius: 6px; font-weight: 600; }
-  .usage-badge.ok { color: var(--muted); background: var(--bubble); }
-  :root[data-theme=dark] .usage-badge.ok { color: var(--muted); background: var(--bubble); }
-  .usage-badge.warn { color: #8a6a35; background: #a88a5a1f; }
-  :root[data-theme=dark] .usage-badge.warn { color: #d9bf8f; background: #a88a5a2e; }
-  .usage-track { height: 5px; }   /* 위에서 display를 준 버튼도 hidden이면 숨김 */
 
   /* ── 골라서 질문하기 (2026-12-12): 글을 길게 눌러 고르거나, 도구로 감싸서 그 부분만 바로 묻는다 */
   #askPop { position: fixed; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
@@ -1055,6 +1078,9 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
   <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-usage" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20V10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
 </svg>
 <div id="app">
@@ -1314,119 +1340,78 @@
   <button data-act="del" class="danger-text">삭제</button>
 </div>
 
-<dialog id="settings">
-  <form method="dialog" class="sheet">
-    <header><h2>설정</h2><button class="icon" value="close" aria-label="닫기">×</button></header>
-    <section id="acctSec" hidden>
-      <h3>계정</h3>
-      <div class="row"><span id="acctWho"></span>
-        <span class="wb-grp"><button type="button" class="ghost" id="acctLogin">로그인</button><button type="button" class="ghost" id="acctLogout">로그아웃</button></span>
-      </div>
-      <div id="inviteBox" hidden>
-        <p class="hint">초대한 이메일만 새로 가입할 수 있어요. 초대받은 사람은 로그인 창의 '가입'에서 자기 비밀번호를 정해요.</p>
-        <div class="row"><input type="email" id="inviteEmail" placeholder="초대할 이메일" autocomplete="off"><button type="button" class="ghost" id="inviteAdd" style="white-space:nowrap">초대</button></div>
-        <ul id="inviteList" class="invites"></ul>
-      </div>
+<dialog id="settings" closedby="any" aria-labelledby="setTitle">
+  <nav>
+    <h2 id="setTitle">설정</h2>
+    <div role="tablist" aria-label="설정 메뉴">
+      <button type="button" role="tab" id="setT-general" aria-controls="set-general" data-tab="general"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>일반</button>
+      <button type="button" role="tab" id="setT-lesson" aria-controls="set-lesson" data-tab="lesson"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>수업</button>
+      <button type="button" role="tab" id="setT-voice" aria-controls="set-voice" data-tab="voice"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg>음성</button>
+      <button type="button" role="tab" id="setT-usage" aria-controls="set-usage" data-tab="usage"><svg class="ic" aria-hidden="true"><use href="#i-usage"/></svg>사용량</button>
+      <button type="button" role="tab" id="setT-account" aria-controls="set-account" data-tab="account"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>계정·데이터</button>
+      <button type="button" role="tab" id="setT-keys" aria-controls="set-keys" data-tab="keys"><svg class="ic" aria-hidden="true"><use href="#i-keys"/></svg>단축키</button>
+    </div>
+  </nav>
+  <h3 id="setHead"></h3>
+  <button type="button" class="icon" id="setClose" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div id="setBody">
+    <section role="tabpanel" id="set-general" aria-labelledby="setT-general">
+      <label class="set-row"><span>테마</span>
+        <select id="theme"><option value="system">시스템 설정</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label>
+      <label class="set-row"><span>설명할 때 칠판 크게 보기<small>설명하는 동안 칠판을 키우고, 말은 자막으로 보여 줘요</small></span><input type="checkbox" role="switch" id="bigOn"></label>
+      <div class="set-row" id="installRow" hidden><span>앱으로 설치<small>주소창 없이 전체 화면으로 써요</small></span><button type="button" class="ghost" id="installAppBtn">설치</button></div>
+      <div class="set-row set-tall" id="lanSec" hidden><span>태블릿에서 쓰기<small>같은 와이파이의 태블릿에서 이 주소를 열고, 처음 한 번 접속 코드를 넣으세요</small></span>
+        <dl class="keys" id="lanInfo"></dl></div>
     </section>
-    <section id="usageSec">
-      <div class="usage-head">
-        <h3>모델별 남은 사용량</h3>
-        <span class="wb-grp">
-          <button type="button" class="ghost" id="usageRefreshBtn" title="최신 사용량 다시 불러오기">↻ 새로고침</button>
-          <button type="button" class="ghost" id="usageResetBtn" title="이 기기에 기록된 오늘 사용 횟수 초기화">초기화</button>
-        </span>
-      </div>
-      <div id="usageList" class="usage-list"></div>
-      <p class="hint" style="margin-top:8px">이 사이트에서 보낸 요청 수예요. 구글의 하루 한도가 다시 차는 오후 5시쯤(여름에는 4시쯤) 0부터 다시 세요. 한도에 걸리면 남은 시간이 바로 표시됩니다.</p>
-      <details class="usage-edit">
-        <summary>일일 한도 기준 직접 수정</summary>
-        <div id="usageLimitsGrid" class="usage-edit-grid"></div>
+    <section role="tabpanel" id="set-lesson" aria-labelledby="setT-lesson" hidden>
+      <label class="set-row set-tall"><span>맞춤 지시<small>튜터가 알았으면 하는 것을 적어 두면 모든 수업에 적용돼요</small></span>
+        <textarea id="profile" rows="3" placeholder="예: 수학을 어려워해요. 그림으로 천천히 설명해 주세요."></textarea></label>
+      <label class="set-row"><span>내 학년<small>질문만으로 학년을 알기 어려울 때 참고해요</small></span>
+        <select id="grade"><option value="">정하지 않음</option></select></label>
+      <label class="set-row"><span>풀이 스타일<small id="styleDesc"></small></span>
+        <select id="solveStyle"><option value="standard">정석 위주</option><option value="both">정석 + 실전</option><option value="fast">실전 위주</option></select></label>
+      <label class="set-row"><span>배우는 범위<small id="scopeDesc"></small></span>
+        <select id="scope"><option value="course">교육과정대로</option><option value="wide">넓게 배우기</option></select></label>
+      <label class="set-row"><span>칠판에 쓰는 속도</span>
+        <select id="pace"><option value="1.4">천천히</option><option value="1">실제 수업처럼</option><option value="0.6">조금 빠르게</option><option value="0.3">빠르게</option></select></label>
+    </section>
+    <section role="tabpanel" id="set-voice" aria-labelledby="setT-voice" hidden>
+      <label class="set-row"><span>소리 내어 읽기</span><input type="checkbox" role="switch" id="voiceOn"></label>
+      <div class="set-row"><label for="voice">목소리</label>
+        <span class="set-ctl"><select id="voice"><option value="supertonic:F1">F1 밝은 여성 · 수빈풍 (무료 기본)</option></select><button type="button" class="ghost" id="previewVoice" title="선택한 목소리 미리 듣기">미리듣기</button></span></div>
+      <p class="hint" id="voiceState" role="status" hidden></p>
+      <label class="set-row"><span>배속</span><select id="speed"></select></label>
+      <p class="hint">F1·M1은 AI가 만든 목소리예요. Supertonic 3 · <a href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE" target="_blank" rel="noopener">사용 조건</a></p>
+    </section>
+    <section role="tabpanel" id="set-usage" aria-labelledby="setT-usage" hidden>
+      <div class="set-row"><span>오늘 남은 횟수<small>오후 5시쯤(여름에는 4시쯤) 다시 채워져요</small></span><button type="button" class="ghost" id="usageRefreshBtn">새로고침</button></div>
+      <div id="usageList"></div>
+      <p class="hint">이 사이트에서 보낸 횟수만 세요.</p>
+      <details>
+        <summary>하루 한도 직접 고치기</summary>
+        <div id="usageLimitsGrid"></div>
+        <div class="set-row"><span>오늘 횟수 초기화<small>이 기기에 적어 둔 횟수만 0으로 되돌려요</small></span><button type="button" class="ghost" id="usageResetBtn">초기화</button></div>
       </details>
     </section>
-    <section>
-      <h3>맞춤 지시</h3>
-      <p class="hint">튜터가 알았으면 하는 것. 모든 수업에 적용돼요.</p>
-      <textarea id="profile" rows="4" placeholder="예: 고1이고 수학을 어려워해요. 그림으로 천천히 설명해 주세요. 시험 대비 위주로요."></textarea>
+    <section role="tabpanel" id="set-account" aria-labelledby="setT-account" hidden>
+      <div class="set-row"><span><span id="acctWho"></span><small id="dataHint"></small></span><button type="button" class="ghost" id="acctLogin">로그인</button><button type="button" class="ghost" id="acctLogout">로그아웃</button></div>
+      <div class="set-row set-tall" id="inviteBox" hidden><label for="inviteEmail">초대<small>초대한 이메일만 가입할 수 있어요. 비밀번호는 받은 사람이 로그인 창의 '가입'에서 정해요</small></label>
+        <span class="set-ctl"><input type="email" id="inviteEmail" placeholder="초대할 이메일" autocomplete="off"><button type="button" class="ghost" id="inviteAdd">초대</button></span>
+        <ul id="inviteList" class="invites"></ul></div>
+      <div class="set-row" id="adminSec" hidden><span>API 사용량과 비용<small>관리자에게만 보여요</small></span><a class="btn-link" id="adminLink" href="/admin" target="_blank" rel="noopener">기록 보기</a></div>
+      <div class="set-row"><span>모든 수업 내보내기<small>파일 하나로 받아 보관해요</small></span><button type="button" class="ghost" id="export">내보내기</button></div>
+      <div class="set-row"><span>모든 수업 지우기<small>지우면 되돌릴 수 없어요</small></span><button type="button" class="ghost set-danger" id="wipe">모두 지우기</button></div>
     </section>
-    <section id="styleSec">
-      <h3>풀이 스타일</h3>
-      <p class="hint">문제를 어떤 방식으로 풀어 줄지 골라요. 칠판·교재 모두 적용돼요.</p>
-      <div class="pane-seg style-seg" role="radiogroup" aria-label="풀이 스타일">
-        <button type="button" class="tseg" role="radio" data-style="standard">정석 위주</button>
-        <button type="button" class="tseg" role="radio" data-style="both">정석 + 실전</button>
-        <button type="button" class="tseg" role="radio" data-style="fast">실전 위주</button>
-      </div>
-      <p class="hint style-desc" id="styleDesc"></p>
+    <section role="tabpanel" id="set-keys" aria-labelledby="setT-keys" hidden>
+      <div class="set-row"><span>새 수업</span><span class="set-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></span></div>
+      <div class="set-row"><span>수업 검색</span><span class="set-keys"><kbd>Ctrl</kbd><kbd>K</kbd></span></div>
+      <div class="set-row"><span>설명 멈추기</span><span class="set-keys"><kbd>Esc</kbd></span></div>
+      <div class="set-row"><span>칠판 쪽 · 교재 페이지 넘기기</span><span class="set-keys"><kbd>←</kbd><kbd>→</kbd></span></div>
+      <div class="set-row"><span>느리게 · 빠르게 · 1배속</span><span class="set-keys"><kbd>X</kbd><kbd>C</kbd><kbd>Z</kbd></span></div>
+      <div class="set-row"><span>보내기</span><span class="set-keys"><kbd>Enter</kbd></span></div>
+      <div class="set-row"><span>줄 바꿈</span><span class="set-keys"><kbd>Shift</kbd><kbd>Enter</kbd></span></div>
     </section>
-    <section id="scopeSec">
-      <h3>배우는 범위</h3>
-      <p class="hint">어디까지 배운 내용으로 설명할지 골라요. 칠판·교재 모두 적용돼요.</p>
-      <div class="pane-seg style-seg" role="radiogroup" aria-label="배우는 범위">
-        <button type="button" class="tseg" role="radio" data-scope="course">교육과정대로</button>
-        <button type="button" class="tseg" role="radio" data-scope="wide">넓게 배우기</button>
-      </div>
-      <p class="hint style-desc" id="scopeDesc"></p>
-      <label class="row">내 학년
-        <select id="grade"><option value="">정하지 않음</option></select>
-      </label>
-      <p class="hint">안 골라도 돼요. "넓이가 뭐야?"처럼 질문만으로 어느 학년 내용인지 알기 어려울 때만 써요.</p>
-    </section>
-    <section>
-      <h3>화면</h3>
-      <label class="row">테마
-        <select id="theme"><option value="system">시스템 설정 따르기</option><option value="light">밝게</option><option value="dark">어둡게</option></select>
-      </label>
-      <label class="row">설명할 때 칠판 크게 보기 <input type="checkbox" id="bigOn"></label>
-      <div class="row" id="installRow" hidden>
-        <span>전체화면 앱</span>
-        <button type="button" class="primary" id="installAppBtn"><svg class="ic" aria-hidden="true"><use href="#i-install"/></svg>앱으로 설치</button>
-      </div>
-    </section>
-    <section>
-      <h3>음성</h3>
-      <label class="row">소리 내어 읽기 <input type="checkbox" id="voiceOn"></label>
-      <div class="row" style="word-break:keep-all">목소리
-        <span class="wb-grp">
-          <select id="voice"><option value="supertonic:F1">F1 밝은 여성 · 수빈풍 (무료 기본)</option></select>
-          <button type="button" class="ghost" id="previewVoice" title="선택한 목소리 미리 듣기">▶ 미리듣기</button>
-        </span>
-      </div>
-      <p class="hint" id="voiceState" role="status" hidden></p>
-      <p class="hint">F1·M1은 AI가 만든 목소리예요. (Supertonic 3 · <a href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE" target="_blank" rel="noopener">사용 조건</a>)</p>
-      <label class="row">배속
-        <select id="speed"></select>
-      </label>
-      <label class="row">칠판에 쓰는 속도
-        <select id="pace"><option value="1.4">천천히</option><option value="1">실제 수업처럼</option><option value="0.6">조금 빠르게</option><option value="0.3">빠르게</option></select>
-      </label>
-    </section>
-    <section>
-      <h3>단축키</h3>
-      <dl class="keys">
-        <dt>Ctrl+Shift+O</dt><dd>새 수업</dd>
-        <dt>Ctrl+K</dt><dd>수업 검색</dd>
-        <dt>Esc</dt><dd>설명 멈추기</dd>
-        <dt>← →</dt><dd>칠판 쪽 · 교재 페이지 넘기기</dd>
-        <dt>X · C · Z</dt><dd>느리게 · 빠르게 · 1배속</dd>
-        <dt>Enter · Shift+Enter</dt><dd>보내기 · 줄 바꿈</dd>
-      </dl>
-    </section>
-    <section id="adminSec" hidden>
-      <h3>관리자</h3>
-      <div class="row"><span>상황별 API 사용량 · 예상 비용</span><a class="ghost btn-link" id="adminLink" href="/admin" target="_blank" rel="noopener">기록 보기</a></div>
-      <p class="hint">관리자(사이트 주인 계정)에게만 보이는 메뉴예요. 학생에게는 안 보여요.</p>
-    </section>
-    <section id="lanSec" hidden>
-      <h3>태블릿에서 쓰기</h3>
-      <p class="hint">컴퓨터와 같은 와이파이에 연결한 태블릿 브라우저에서 아래 주소를 열고, 처음 한 번 접속 코드를 넣으세요.</p>
-      <dl class="keys" id="lanInfo"></dl>
-    </section>
-    <section>
-      <h3>데이터</h3>
-      <p class="hint" id="dataHint">수업은 이 브라우저 안에만 저장돼요. 내보내기로 백업할 수 있어요.</p>
-      <div class="row"><button type="button" class="ghost" id="export">모든 수업 내보내기</button><button type="button" class="danger" id="wipe">모든 수업 지우기</button></div>
-    </section>
-  </form>
+  </div>
 </dialog>
 
 <dialog id="authDlg">
@@ -5088,17 +5073,13 @@ function renderUsageCards(data) {
     const remainCnt = Math.max(0, limit - used);
     const remainPct = remSec > 0 ? 0 : Math.max(0, Math.min(100, Math.round((remainCnt / limit) * 100)));
     const state = remSec > 0 || remainPct === 0 ? 'limit' : remainPct <= 25 ? 'warn' : 'ok';
-    const badgeText = remSec > 0 ? `한도 도달 · ${fmtRemain(remSec)}` : remainPct === 0 ? '오늘 기준치 도달' : remainPct <= 25 ? '여유 적음' : '사용 가능';
-    const card = document.createElement('div');
-    card.className = 'usage-card';
-    card.innerHTML =
-      `<div class="usage-top"><span class="usage-name">${m.label}</span><span class="usage-badge ${state}">${badgeText}</span></div>` +
-      `<div class="usage-track"><div class="usage-fill ${state}" style="width:${remainPct}%"></div></div>` +
-      `<div class="usage-meta"><span>오늘 ${used} / ${limit}회 사용 · 남음 약 ${remainPct}%</span><span>최근 1분: ${m.rpmUsed || 0}/${m.rpmLimit || 5}회</span></div>`;
+    const say = remSec > 0 ? `${fmtRemain(remSec)} 다시` : remainCnt ? `${remainPct}% 남음` : '오늘은 다 썼어요';
+    const card = h('div', 'use-row ' + state);
+    card.innerHTML = `<span><b>${m.label}</b>${used} / ${limit}회${m.rpmUsed ? ` · 최근 1분 ${m.rpmUsed} / ${m.rpmLimit || 5}회` : ''}</span><span>${say}</span><i style="--left:${remainPct}%"></i>`;
     list.append(card);
 
     const lbl = document.createElement('label');
-    lbl.textContent = `${m.label} 일일 한도`;
+    lbl.textContent = m.label;
     const inp = document.createElement('input');
     inp.type = 'number'; inp.min = '1'; inp.max = '100000'; inp.value = String(limit);
     inp.onchange = () => { setUserLimit(m.id, inp.value); renderUsageCards(lastUsageData); };
@@ -5129,7 +5110,24 @@ $('#usageResetBtn').onclick = () => {
   toast('이 기기의 오늘 사용 기록을 초기화했어요');
 };
 $('#settings').addEventListener('close', () => clearInterval(usageTimer));
-$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); $('#settings').showModal(); loadModelUsage(); };
+function setTab(id) {
+  for (const b of $$('#settings [role=tab]')) {
+    const on = b.dataset.tab === id;
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#set-' + b.dataset.tab).hidden = !on;
+    if (on) $('#setHead').textContent = b.textContent;
+  }
+  $('#setBody').scrollTop = 0;
+}
+$('#settings [role=tablist]').onclick = e => { const b = e.target.closest('[role=tab]'); if (b) setTab(b.dataset.tab); };
+$('#settings [role=tablist]').onkeydown = e => {   // 메뉴에서 화살표로 옮겨 다니기
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], all = $$('#settings [role=tab]').filter(b => b.offsetParent);
+  if (!step) return;
+  e.preventDefault(); e.stopPropagation();
+  const b = all[(all.indexOf(e.target.closest('[role=tab]')) + step + all.length) % all.length];
+  setTab(b.dataset.tab); b.focus();
+};
+$('#setClose').onclick = () => $('#settings').close();
+$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); setTab('general'); $('#settings').showModal(); loadModelUsage(); };
 // 관리자에게만 'API 비용 기록' 메뉴를 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
 async function fillAdmin() {
   const ok = await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true);
@@ -5153,29 +5151,15 @@ $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.ch
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
 $('#voice').onchange = e => { setPref('voice', e.target.value); if (e.target.value.startsWith('device:')) VoiceKit.start(true); };
 if ((prefs.voice || '').startsWith('device:') && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 받아 둔 목소리를 미리 준비해 둔다
-// 풀이 스타일: 정석 위주 / 정석 + 실전 / 실전 위주 (서버가 같은 호출 안에서 실전 풀이까지 하고 정석 답과 맞춰 봄)
-const STYLE_DESC = {
-  standard: '교과서 정석 풀이로 차근차근 설명해요. 실전 풀이가 궁금하면 질문할 때 따로 물어보면 돼요.',
-  both: '정석 풀이를 끝까지 한 뒤, 시험장에서 빨리 푸는 법과 그 방법을 쓸 수 있는 조건을 덧붙여요. 빠른 풀이 답은 정석 답과 맞춰 봐요.',
-  fast: '시험장에서 쓰는 빠른 풀이부터 보여 주고, 끝에 정석으로 짧게 검산해요. 쓸 만한 스킬이 없는 문제는 정석으로 풀어요.',
-};
-function syncStyle() {
-  $$('#styleSec [data-style]').forEach(b => { const on = b.dataset.style === prefs.solveStyle; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-  $('#styleDesc').textContent = STYLE_DESC[prefs.solveStyle];
+// 풀이 스타일과 배우는 범위: 고르면 아래 설명이 바뀐다. 범위의 학년별 순서표와 규칙은 서버의 course.mjs
+for (const [key, note, says] of [
+  ['solveStyle', '#styleDesc', { standard: '교과서 방법으로 차근차근 설명해요', both: '교과서 방법으로 푼 뒤, 시험장에서 빨리 푸는 법도 보여 줘요', fast: '빨리 푸는 법부터 보여 주고, 교과서 방법으로 짧게 확인해요' }],
+  ['scope', '#scopeDesc', { course: '그 과목까지 배운 내용으로만 풀어요', wide: '배운 내용으로 푼 뒤, 나중에 배울 방법도 보여 줘요' }],
+]) {
+  const sel = $('#' + key), say = () => { $(note).textContent = says[sel.value]; };
+  sel.value = prefs[key]; say();
+  sel.onchange = () => { setPref(key, sel.value); say(); };
 }
-$('#styleSec').onclick = e => { const b = e.target.closest('[data-style]'); if (b) { setPref('solveStyle', b.dataset.style); syncStyle(); } };
-syncStyle();
-// 배우는 범위: 교육과정대로(아직 안 배운 내용은 꺼내지 않음) / 넓게 배우기. 학년별 순서표와 규칙은 서버의 course.mjs
-const SCOPE_DESC = {
-  course: '그 과목까지 배운 내용으로만 풀어요. 고1 문제에 적분이나, 고등학교 문제에 대학 공식을 끌어오지 않아요. 직접 물어보면 언제 배우는 내용인지 말하고 알려 줘요.',
-  wide: '먼저 배운 내용으로 풀고, 그다음 나중에 배울 내용으로 보면 어떤지도 보여 줘요. "고2 내용", "대학 내용"처럼 언제 배우는지 적어 줘요.',
-};
-function syncScope() {
-  $$('#scopeSec [data-scope]').forEach(b => { const on = b.dataset.scope === prefs.scope; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-  $('#scopeDesc').textContent = SCOPE_DESC[prefs.scope];
-}
-$('#scopeSec').onclick = e => { const b = e.target.closest('[data-scope]'); if (b) { setPref('scope', b.dataset.scope); syncScope(); } };
-syncScope();
 $('#grade').append(...['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '대1', '대2', '대3', '대4'].map(g => new Option(g, g)));   // course.mjs의 GRADES와 같게
 $('#grade').value = prefs.grade;
 $('#grade').onchange = e => setPref('grade', e.target.value);
@@ -5468,11 +5452,10 @@ async function moveLocalLessons() {
   }
 }
 async function fillAccount() {
-  $('#dataHint').textContent = me ? '수업은 계정에 저장돼요. 로그인한 어느 기기에서나 이어서 볼 수 있어요.' : '수업은 이 브라우저 안에만 저장돼요. 내보내기로 백업할 수 있어요.';
-  $('#acctSec').hidden = !sb;
+  $('#acctWho').textContent = me ? me.email : '로그인 안 함';
+  $('#dataHint').textContent = me ? '로그인한 어느 기기에서나 수업이 이어져요' : '수업은 이 브라우저 안에만 저장돼요';
+  $('#acctLogin').hidden = !sb || !!me; $('#acctLogout').hidden = !me;
   if (!sb) return;
-  $('#acctWho').textContent = me ? `${me.email} 로 로그인함` : '로그인 안 함 · 수업은 이 기기에만 저장돼요';
-  $('#acctLogin').hidden = !!me; $('#acctLogout').hidden = !me;
   const owner = !!me && await sb.rpc('is_owner').then(r => r.data === true, () => false);
   $('#inviteBox').hidden = !owner;
   if (!owner) return;
@@ -5485,6 +5468,7 @@ async function fillAccount() {
     return li;
   }));
 }
+$('#inviteEmail').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('#inviteAdd').click(); };
 $('#inviteAdd').onclick = async () => {
   const email = $('#inviteEmail').value.trim().toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(email)) return $('#inviteEmail').focus();
