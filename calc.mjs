@@ -223,6 +223,94 @@ export function lostNumbers(asked, card) {
   return [...new Set(mine.filter(n => (!bare.includes(n.replace('-', '')) && !word(n)) || (n[0] === '-' && !its.includes(n))))];
 }
 
+// 수치 대입 표(table)의 계산 실수 검사: x=0.1, 0.01, 0.001에 f(x)=x^2+2x 등을 넣었을 때 소수점 자릿수·산술 오타를 잡아낸다.
+// 증감표(↗/↘/+/-)나 설명 문장 표는 건드리지 않는다. 행 방향(1행이 x값)과 열 방향(1열이 x값) 모두 지원.
+const stripCell = s => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/\$/g, '').replace(/^\s*(?:\\approx|≈|≒|=)\s*/, '').trim();
+function parseCellNum(cell) {
+  const s = stripCell(cell);
+  if (!s || /[가-힣↗↘↑↓∞]|\\(?:infty|cdots|ldots|dots|text)/.test(s)) return null;
+  const r = val(tidy(s));
+  if (!r || r.vars.size) return null;
+  const v = r.f({});
+  if (!Number.isFinite(v)) return null;
+  return { v, dec: r.dec, raw: s };
+}
+function checkNumericGrid(rows) {
+  if (!Array.isArray(rows) || rows.length < 2 || !Array.isArray(rows[0]) || rows[0].length < 3) return null;
+  const vMatch = /^\s*(\\[a-zA-Z]+|[a-zA-Z])\s*$/.exec(stripCell(rows[0][0]));
+  if (!vMatch) return null;
+  const varRaw = vMatch[1], varName = varRaw.startsWith('\\') ? varRaw.slice(1) : varRaw;
+  if (varRaw.startsWith('\\') && !GREEK.test(varName)) return null;
+  const xs = rows[0].slice(1).map(parseCellNum);
+  if (xs.filter(Boolean).length < 2) return null;
+
+  const fnVals = new Map();
+  const subFns = expr => expr.replace(/([a-zA-Z])\s*\(\s*[a-zA-Z\\]+\s*\)/g, (m, fn) => (fnVals.has(fn) ? `u_${fn}` : m));
+  const checkVal = (got, truth, xVal, hasTrig, fnExpr, envBase) => {
+    const scale = Math.max(1, Math.abs(truth), Math.abs(got.v));
+    const tol = got.dec >= 0 ? Math.max(2.5 * 10 ** -got.dec, 1e-6 * scale) : 0.51;
+    if (Math.abs(got.v - truth) <= tol) return true;
+    // 삼각함수 표에서 도(°) 기호 없이 30, 45, 60처럼 적었을 때의 오탐 방지
+    if (hasTrig && Math.abs(xVal) >= 5 && fnExpr) {
+      const degTruth = fnExpr.f({ ...envBase, [varName]: xVal * Math.PI / 180 });
+      if (Number.isFinite(degTruth) && Math.abs(got.v - degTruth) <= tol) return true;
+    }
+    return false;
+  };
+
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    if (!Array.isArray(row) || row.length < 2) continue;
+    const hdr = stripCell(row[0]);
+    if (!hdr || /[가-힣]/.test(hdr)) continue;
+    let fnName = '', exprStr = hdr;
+    const def = /^([a-zA-Z])\s*(?:\(\s*[^()]+\s*\))?\s*=\s*(.+)$/.exec(hdr);
+    if (def) { fnName = def[1]; exprStr = def[2].trim(); }
+    const replaced = subFns(exprStr);
+    const parsed = val(tidy(replaced));
+    if (!parsed) continue;
+    const allowedVars = new Set([varName, ...[...fnVals.keys()].map(k => `u_${k}`)]);
+    if ([...parsed.vars].some(v => !allowedVars.has(v))) continue;
+    const hasTrig = /\\(?:sin|cos|tan|sec|csc|cot)(?![a-zA-Z])/.test(tidy(replaced));
+
+    const computed = [];
+    for (let j = 0; j < xs.length; j++) {
+      if (!xs[j]) { computed.push(null); continue; }
+      const e = { [varName]: xs[j].v };
+      let missing = false;
+      for (const [k, arr] of fnVals) {
+        if (parsed.vars.has(`u_${k}`)) {
+          if (arr[j] == null) { missing = true; break; }
+          e[`u_${k}`] = arr[j];
+        }
+      }
+      if (missing) { computed.push(null); continue; }
+      const truth = parsed.f(e);
+      if (!Number.isFinite(truth)) { computed.push(null); continue; }
+      computed.push(truth);
+      const got = parseCellNum(row[j + 1]);
+      if (!got) continue;
+      if (!checkVal(got, truth, xs[j].v, hasTrig, parsed, e)) {
+        return { label: hdr, at: `${varRaw}=${xs[j].raw}`, got: got.raw, want: show(truth) };
+      }
+    }
+    if (fnName && computed.some(v => v != null)) fnVals.set(fnName, computed);
+  }
+  return null;
+}
+export function wrongTable(rows) {
+  if (!Array.isArray(rows) || rows.length < 2) return null;
+  const direct = checkNumericGrid(rows);
+  if (direct) return direct;
+  // 열 방향 표(1열이 x값, 1행이 함수 이름)도 검사
+  const cols = rows[0]?.length || 0;
+  if (cols >= 2 && rows.length >= 3 && rows.every(r => Array.isArray(r) && r.length === cols)) {
+    const tr = Array.from({ length: cols }, (_, c) => rows.map(r => r[c]));
+    return checkNumericGrid(tr);
+  }
+  return null;
+}
+
 // 수업 한 번을 지켜보는 검사관: 보내기 전에 명령을 하나씩 넣으면, 틀렸을 때만 { kind, note }(AI에게 다시 시킬 말)를 준다.
 // 같은 것을 다시 보내오면 두 번째는 받아들인다: 일부러 보인 틀린 예이거나 이쪽이 잘못 읽은 것일 수 있다
 export function checker(asked = '', comma = false) {     // comma: 소수점을 쉼표로 쓰는 말(3{,}5)
@@ -232,10 +320,13 @@ export function checker(asked = '', comma = false) {     // comma: 소수점을 
   const once = (kind, key, note) => (told.has(kind + key) ? null : (told.add(kind + key), { kind, note: `【학생은 못 보는 메모】 ${note} ${HID}` }));
   const dot = c => (comma ? JSON.parse(JSON.stringify(c).replace(/(\d)(?:\{,\}|,)(?=\d)/g, '$1.')) : c);
   return raw => {
-    const c = /^(?:latex|speak|write)$/.test(raw?.cmd) ? dot(raw) : raw, text = String(c.text ?? c.html ?? Object.values(c.lines ?? {}).join(' ')); let r = null;
+    const c = /^(?:latex|speak|write|table)$/.test(raw?.cmd) ? dot(raw) : raw, text = String(c.text ?? c.html ?? Object.values(c.lines ?? {}).join(' ')); let r = null;
     if (c.cmd === 'problem') {
       const lost = lostNumbers(asked, text);
       if (lost.length) r = once('문제 옮기기', lost.join(), `학생이 낸 문제에 있는 ${lost.join(', ')}이(가) 방금 옮겨 적은 문제에서 빠지거나 바뀌었다. 학생의 글: ${JSON.stringify(asked.slice(0, 600))} 숫자와 부호를 하나도 빠뜨리지 말고 problem부터 다시 보내고, 풀이도 그 문제로 한다.`);
+    } else if (c.cmd === 'table' && !ONPURPOSE.test(before)) {
+      const badT = wrongTable(c.rows);
+      if (badT) r = once('표 계산', `${badT.label}@${badT.at}`, `방금 보내려던 표(table)의 계산에 오타가 있다: ${badT.label}에서 ${badT.at}일 때 ${badT.got}(으)로 적었지만 실제 값은 ${badT.want}이다. 표 안의 모든 칸을 소수점 자릿수까지 정확히 다시 계산해 표부터 보내고 자연스럽게 이어서 끝까지 한다.`);
     } else if (['latex', 'speak', 'write'].includes(c.cmd) && !ONPURPOSE.test(`${text} ${c.tone === 'trap' ? '함정' : ''}`) && !(c.cmd === 'latex' && ONPURPOSE.test(before))) {
       const tex = c.cmd === 'latex' ? c.tex ?? c.latex : null, bad = tex != null ? wrongEqual(tex, prev) : mathIn(text).map(t => wrongEqual(t)).find(Boolean);
       if (bad) r = once('계산', `${bad.left}=${bad.right}`, `방금 보내려던 줄에 틀린 계산이 있다: ${bad.left} = ${bad.right}${bad.a !== '' ? ` (왼쪽은 ${bad.a}, 오른쪽은 ${bad.b})` : ' (전개하거나 묶은 것이 서로 다르다)'}. 바르게 계산해서 쓴다. 이미 칠판에 쓴 줄이나 이미 한 말까지 틀렸을 때만 학생에게 솔직하게 고쳐 준다. 네 계산이 맞다면 그대로 다시 보낸다.`);

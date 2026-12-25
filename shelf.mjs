@@ -243,8 +243,15 @@ export function createShelf(initialBooks = []) {
   function prompt(query, opts = {}) {
     const hits = find(query, opts);
     if (!hits.length) return '';
-    const body = hits.map(formatCard).join('\n\n').slice(0, 1850);
-    return `\n\nSITE LIBRARY REFERENCE (verified curriculum guide from the tutor's built-in library — use its conceptual progression, decision rules, formulas, and pitfall warnings naturally in your teaching; NEVER copy verbatim or cite page numbers; ALWAYS obey the student's grade/curriculum scope above first, and NEVER add forced everyday-life analogies):\n${body}`;
+    const pinned = Boolean(opts.pin && opts.pin.bookId && opts.pin.cardId && hits[0]?.score >= 999);
+    const body = hits.map(formatCard).join('\n\n').slice(0, 2400);
+    if (pinned) {
+      return `\n\nPINNED LIBRARY TEXTBOOK SECTION (the student opened this exact textbook chapter from the Site Library — treat this section as the PRIMARY SYLLABUS of this lesson, NOT optional background!
+- Cover EVERY key concept, formula, decision/transformation strategy, growth/comparison rule, and major pitfall listed below across the lesson (in a 2-part concept lecture: Part 1 builds intuition & visuals; Part 2 MUST explicitly teach this section's core formulas, strategic methods like which factor to move to the denominator or growth hierarchy, and all listed traps — do NOT stop at a surface high-school-only intro).
+- Pick a representative worked example (예제) that matches THIS textbook's real level and showcases its core strategy/trap cleanly without circular reasoning.
+- Teach in your own warm voice without verbatim copying or citing page numbers, and NEVER add forced everyday-life analogies):\n${body}`;
+    }
+    return `\n\nSITE LIBRARY REFERENCE (verified curriculum guide from the tutor's built-in library — weave its conceptual progression, decision rules, formulas, and pitfall warnings naturally into your teaching; NEVER copy verbatim or cite page numbers; ALWAYS obey the student's grade/curriculum scope above first, and NEVER add forced everyday-life analogies):\n${body}`;
   }
 
   function pdfSource(id) {

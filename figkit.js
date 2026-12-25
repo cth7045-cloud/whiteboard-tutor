@@ -37,7 +37,7 @@
   }
   function readTex(src) {
     if (root.MendKit?.tiny) src = root.MendKit.tiny(String(src ?? '').replace(/\$/g, ''), (t, low) => `${low ? '_' : '^'}{${t}}`);
-    const s = String(src ?? '').replace(/\$/g, '').replace(/\\left|\\right|\\displaystyle|\\!/g, '').replace(/\\[,;: ]/g, ' ').replace(/\\d?frac(\d)(\d)/g, '\\frac{$1}{$2}').replace(/\\t?d?frac/g, '\\frac').trim();
+    const s = String(src ?? '').replace(/\$/g, '').replace(/->/g, '→').replace(/\\left|\\right|\\displaystyle|\\!/g, '').replace(/\\[,;: ]/g, ' ').replace(/\\d?frac(\d)(\d)/g, '\\frac{$1}{$2}').replace(/\\t?d?frac/g, '\\frac').trim();
     let i = 0;
     const group = () => { while (s[i] === ' ') i++; if (s[i] === '{') { i++; const g = seq('}'); i++; return g; } return atom(); };
     function atom() {
@@ -180,12 +180,17 @@
     }
     return out;
   }
-  // 그래프에서는 "(2, 7)"처럼 글로 적은 좌표도 좌표로, "(1,2)-(1,1.3)"은 두 점으로 (점마다 긋는 오차 선 다섯 개가 통째로 안 그어졌다, 2026-12-25)
+  // 그래프에서는 "(2, 7)"·"[1, 0]"처럼 글로 적은 좌표도 좌표로, "(1,2)-(1,1.3)"·"[1,0] to [0.1,0]"은 두 점으로
   function xy(F, v) {
     if (F.kind !== 'graph' || typeof v !== 'string') return v;
-    const t = v.replace(/\$/g, '').replace(/−/g, '-').trim(), s = t[0] === '(' ? t : `(${t})`, P = /\(\s*(-?[\d.]+(?:\/\d+)?)\s*,\s*(-?[\d.]+(?:\/\d+)?)\s*\)/g, all = [...s.matchAll(P)];
-    if (!all.length || /[^\s\-–~→,;]/.test(s.replace(P, ''))) return v;
-    const q = all.map(m => m.slice(1, 3).map(t => t.split('/').map(Number).reduce((a, b) => a / b))); return q.length > 1 ? q : q[0];
+    const t = v.replace(/\$/g, '').replace(/−/g, '-').trim();
+    const s = /^[(\[]/.test(t) ? t : `(${t})`;
+    const P = /[(\[]\s*(-?[\d.]+(?:\/\d+)?)\s*,\s*(-?[\d.]+(?:\/\d+)?)\s*[)\]]/g;
+    const all = [...s.matchAll(P)];
+    const rest = s.replace(P, '').replace(/\bto\b/gi, '').replace(/->/g, '');
+    if (!all.length || /[^\s\-–~→,;]/.test(rest)) return v;
+    const q = all.map(m => m.slice(1, 3).map(x => x.split('/').map(Number).reduce((a, b) => a / b)));
+    return q.length > 1 ? q : q[0];
   }
   const isXY = v => Array.isArray(v) && v.length === 2 && num(v[0]) && num(v[1]);
   function point(F, v, depth = 0) {

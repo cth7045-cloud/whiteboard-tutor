@@ -13,7 +13,7 @@ import { networkInterfaces } from 'node:os';
 import { recordCall, turnSituation, usageReport } from './usage-log.mjs';
 import { costUsd, BILLING, KRW_PER_USD } from './api-prices.mjs';
 import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
-import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook } from './calc.mjs';
+import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } from './calc.mjs';
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
 import { initShelf, shelfPrompt, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
@@ -392,22 +392,23 @@ const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생�
    - 처음 나오는 전문 용어는 쓰기 전에 쉬운 우리말로 뜻을 먼저 풀어 주고, "왜 여기서 이 값을 빼는지", "값이 바뀌면 그림이 어떻게 달라지는지" 같은 작은 연결 고리를 하나도 생략하지 않는다. "더 넓게 보기"가 켜져 있어도 1부에서는 쓰지 않고 2부 끝에서 보여 준다.
    - ※ 1부에서는 여기까지만! 공식·기호 정리, 예제(problem q1), ★ 한 줄 정리, await는 1부에서 쓰지 말고 모두 2부로 넘긴다.
 7. 1부 마무리(speak 2~3개): 지금까지 그림과 숫자로 확인한 핵심 규칙을 쉬운 말로 되짚고, "이제 다음 쪽으로 넘겨서 이걸 기호·원리로 한 조각씩 정리하고, 헷갈리는 점과 예제까지 차근차근 풀어 볼게요"처럼 자연스럽게 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다(1부에서는 ★ 한 줄 정리와 await를 쓰지 않는다).
-목표 분량: 1부만 speak 24~32개(약 4~5분). 그림 개수는 정해 두지 말고 이 개념을 가장 쉽게 이해시키는 만큼 자유롭게 그린다. 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 화면 자리("오른쪽·왼쪽·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 그림은 밝은 종이에 진한 색 약도(도형 열 개 안팎, svg는 viewBox 0 0 360 260, 글자 15, 가장자리에서 20 넘게 띄움, 화살촉은 작은 polygon). 초등학생이면 공식 대신 말과 그림으로만 한다.`;
+목표 분량: 1부만 speak 24~32개(약 4~5분). 그림 개수는 정해 두지 말고 이 개념을 가장 쉽게 이해시키는 만큼 자유롭게 그린다. 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 칠판 write에 괄호 영어 병기("부정형 (Indeterminate Form)")를 쓰지 않으며, 화면 자리("오른쪽·왼쪽·옆의·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 수치 표(table)의 소수점 자릿수는 직접 대입해 검산한다. 그림은 밝은 종이에 진한 색 약도(도형 열 개 안팎, svg는 viewBox 0 0 360 260, 글자 15, 가장자리에서 20 넘게 띄움, 화살촉은 작은 polygon). 초등학생이면 공식 대신 말과 그림으로만 한다.`;
 const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 방금 1부에서 그림과 쉬운 숫자로 원리의 토대를 꼼꼼히 잡았고 칠판이 새 쪽으로 넘어갔다. 1부 내용을 되풀이하지 말고 이어서 후반부(2부)를 끝까지 차근차근 강의해 마무리한다. 2부에서도 억지 일상 비유는 쓰지 않고 **이해에 도움이 되는 곳마다 그림을 상황에 맞게 아끼지 않고 활용**한다. 1부에서 이미 쓴 id(t1, e1, g1, g2 등)는 새 항목에 겹치지 않게 t20, e20, p2g1, p2g2, q1처럼 새 번호를 쓴다(1부 그림 g1·g2를 다시 짚을 때만 그 id 사용). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
 1. 첫 speak로 1부에서 확인한 그림·숫자 규칙을 이어받아 자연스럽게 2부를 시작 → {"cmd":"beats","list":[…]} (2부의 10~14걸음, 2부에서 도움이 될 그림 활용 계획 포함) → {"cmd":"roadmap","active":2}.
 2. 기호·공식(또는 심화 원리) 한 조각씩 꼼꼼히 해부(speak 8~12개):
    - 식이 있는 개념: 1부에서 계산한 구체적 숫자를 문자로 한 기호씩 천천히 바꾼다. Δ, f'(a), lim, θ, v₀ 같은 낯선 기호는 처음 나올 때 뜻과 읽는 법을 쉬운 말로 먼저 설명한다. 중간 변형을 건너뛰지 않고 한 줄에 식 하나씩(latex) 쓰며, 기호의 각 조각이 그림의 어느 부분인지 mark(under+note)·point로 1:1 연결하고, 기호 대응을 따로 그려 보여 주면 이해가 빨라지는 경우엔 새 그림도 적극 그린다.
+   - 도서관 책 단원(PINNED LIBRARY TEXTBOOK SECTION)이 함께 주어진 경우, 그 단원의 핵심 공식·풀이 전략(변형 요령·증가 속도 서열 등)·자주 틀리는 함정을 2부 안에서 빠짐없이 다룬다.
    - 공식 없는 과학·초등 개념: 1부 원리의 속사정을 단계별로 더 깊이 쪼개어 확대·단면·단계별 변화 그림이 도움이 될 때마다 새 그림을 그려 차근차근 설명한다.
 3. 초보자가 제일 헷갈리는 오해 2가지 + 짝꿍 개념 시각 비교(speak 6~10개):
    - 처음 듣는 사람이 속으로 멈칫하는 의문·오해 2가지를 먼저 꺼내 "왜 그렇게 생각하면 틀리는지"까지 차근차근 답해 준다.
    - 함께 꼭 구별해야 할 이웃 개념(예: 미분계수 vs 도함수, 속력 vs 속도, 저장액·고장액·등장액 등)이나 반례는 말로만 넘기지 말고 **비교 표(table)나 차이가 한눈에 보이는 비교 그림(칠판이 차면 clear 후 그리기)**을 상황에 맞게 적극 활용해 확실히 보여 준다.
    - 흔한 실수·함정 write(tone:"trap", col:"side") 1개.
-4. 직접 써 보기 — 쉬운 예제 + 조건 변형 확인(speak 8~12개):
+4. 직접 써 보기 — 대표 예제 + 조건 변형 확인(speak 8~12개):
    - {"cmd":"clear"}로 새 쪽을 열고 {"cmd":"roadmap","active":3}.
-   - "예제. "로 시작하는 쉬운 기본 예제를 {"cmd":"problem","id":"q1",…}로 띄우고, 그릴 수 있는 내용이면 **예제 전용 그림(graph·figure·svg)**도 함께 그려 구하는 것에 빨간 밑줄·조건에 메모를 달며 중간 계산 하나도 건너뛰지 않고 천천히 풀고 검산한다.
+   - "예제. "로 시작하는 대표 예제를 {"cmd":"problem","id":"q1",…}로 띄우고(도서관 책 단원이 주어진 경우 책 수준에 맞고 순환 논리가 없는 대표 예제를 고른다), 그릴 수 있는 내용이면 **예제 전용 그림(graph·figure·svg)**도 함께 그려 구하는 것에 빨간 밑줄·조건에 메모를 달며 중간 계산 하나도 건너뛰지 않고 천천히 풀고 검산한다.
    - 풀이 뒤에는 억지 일상 사례를 덧붙이지 말고, 숫자·조건을 살짝 바꾸거나 성립하지 않는 경우(반례) 1개를(가능하면 그림에 덧그려서) speak 3~4개로 확인한다. ("더 넓게 보기" 모드면 여기서 덧붙인다.)
 5. 마무리(speak 2~3개): 1부의 핵심 물음 → 그림·숫자 규칙 → 기호·원리 → 예제를 한 흐름으로 되짚고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → 마지막 줄 {"cmd":"await"}.
-목표 분량: 2부만 speak 24~32개(약 4~5분). 2부에서도 그림 개수에 제한을 두지 말고, 보면서 이해할 때 더 쉬운 순간마다 상황에 맞게 자유롭게 그린다. 그림은 밝은 종이에 진한 색 약도(svg는 viewBox 0 0 360 260, 글자 15, 가장자리 20 여백, 화살촉은 작은 polygon). 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 화면 자리("오른쪽·왼쪽·아래") 대신 "여기 이 식", "방금 본 그림"처럼 부른다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
+목표 분량: 2부만 speak 24~32개(약 4~5분). 2부에서도 그림 개수에 제한을 두지 말고, 보면서 이해할 때 더 쉬운 순간마다 상황에 맞게 자유롭게 그린다. 그림은 밝은 종이에 진한 색 약도(svg는 viewBox 0 0 360 260, 글자 15, 가장자리 20 여백, 화살촉은 작은 polygon). 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 칠판 write에 영어 괄호 병기를 쓰지 않으며, 화면 자리("오른쪽·왼쪽·옆의·아래") 대신 "여기 이 식", "방금 본 그림"처럼 부른다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
 // 문제 풀이·계산·단답이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 일반 LECTURE_NOTE로 가르칠 뿐이다
 const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q) && !/\b(?:briefly|short|summary|tldr|quick)\b/i.test(q));
 const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|확률|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(q)
@@ -2161,7 +2162,14 @@ if (process.argv.includes('--selftest')) {
   // 프로그램이 맡는 것: 틀린 등호·검산·옮겨 적기는 잡고 맞는 것과 모르는 모양은 넘어간다. 짚을 곳은 그대로 있는 글자만, 틀은 빠진 것만 채운다
   const eqBad = ['3\\times 4=13', '\\frac34+\\frac56=\\frac{8}{10}', 'f(x)=(x-1)(x-3)=x^2-4x-3', '{}_7\\mathrm{C}_3=21', '-1-4+3=-6'], eqGood = ['3\\times 4=12', 'x^2=2x+3', '1\\,\\text{h}=60\\,\\text{min}', '\\frac{19}{12}=1\\frac{7}{12}', '\\log 2=0.3', '(2+3i)(1-i)=5+i', '3\\times2=6\\text{cm}^2', '\\sin30^\\circ=\\frac12', 'A^2=(I+N)^2=I+2N', '\\sum_{k=1}^{3}k=7'];
   const ck = checker('-1≤x≤4에서 y=x^2-4x+3의 최솟값'), q1 = { cmd: 'problem', id: 'q1', html: '$-1\\le x\\le 4$에서 $y=x^2-4x+3$의 최솟값을 구하시오. ① $-1$ ② $0$ ③ $3$' }, bad13 = { cmd: 'latex', id: 'e1', tex: '3\\times 4=13' };
-  const calcOk = eqBad.every(t => wrongEqual(t)) && !eqGood.some(t => wrongEqual(t)) && !!wrongEqual('=13', '3\\times 4') && !!wrongRoot('$x^2-5x+6=0$', '\\boxed{x=1}') && !wrongRoot('$x^2-5x+6=0$', '\\boxed{x=2}') && !wrongRoot('$x=1$에서 만난다', '\\boxed{x=-2}')
+  const tbBad1 = [['$x$', '$0.1$', '$0.01$', '$0.001$'], ['$f(x)=x^2+2x$', '$0.21$', '$0.0201$', '$0.020001$'], ['$g(x)=\\sin x$', '$0.09983$', '$0.0099998$', '$0.000999998$'], ['$\\frac{f(x)}{g(x)}$', '$2.103$', '$2.010$', '$2.0001$']];
+  const tbBad2 = [['$x$', '$0.1$', '$0.01$', '$0.001$'], ['$f(x)=x^2+2x$', '$0.21$', '$0.0201$', '$0.002001$'], ['$g(x)=\\sin x$', '$0.09983$', '$0.0099998$', '$0.000999998$'], ['$\\frac{f(x)}{g(x)}$', '$2.103$', '$2.010$', '$2.0001$']];
+  const tbGood = [['$x$', '$0.1$', '$0.01$', '$0.001$'], ['$f(x)=x^2+2x$', '$0.21$', '$0.0201$', '$0.002001$'], ['$g(x)=\\sin x$', '$0.09983$', '$0.0099998$', '$0.000999998$'], ['$\\frac{f(x)}{g(x)}$', '$2.103$', '$2.010$', '$2.001$']];
+  const tbSign = [['$x$', '$\\cdots$', '$0$', '$\\cdots$', '$2$', '$\\cdots$'], ["$f'(x)$", '$+$', '$0$', '$-$', '$0$', '$+$'], ['$f(x)$', '↗', '$2$<br>극대', '↘', '$-2$<br>극소', '↗']];
+  const tbColBad = [['$x$', '$f(x)=x^2$'], ['$2$', '$4$'], ['$3$', '$10$']];
+  const tableOk = wrongTable(tbBad1)?.got === '0.020001' && wrongTable(tbBad2)?.got === '2.0001' && !wrongTable(tbGood) && !wrongTable(tbSign) && wrongTable(tbColBad)?.got === '10'
+    && ck({ cmd: 'table', id: 'tb1', rows: tbBad1 })?.kind === '표 계산' && !ck({ cmd: 'table', id: 'tb1', rows: tbGood });
+  const calcOk = tableOk && eqBad.every(t => wrongEqual(t)) && !eqGood.some(t => wrongEqual(t)) && !!wrongEqual('=13', '3\\times 4') && !!wrongRoot('$x^2-5x+6=0$', '\\boxed{x=1}') && !wrongRoot('$x^2-5x+6=0$', '\\boxed{x=2}') && !wrongRoot('$x=1$에서 만난다', '\\boxed{x=-2}')
     && lostNumbers('-1≤x≤4', '$1\\le x\\le 4$').join() === '-1' && ck({ cmd: 'problem', html: '$1\\le x\\le 4$에서 $y=x^2-4x+3$의 최솟값' })?.kind === '문제 옮기기' && !ck(q1) && ck(bad13)?.kind === '계산' && !ck(bad13) && !ck({ cmd: 'speak', text: '$2+2=5$라고 하면 틀려요.' })
     && !!wrongInBook({ steps: [{ math_latex: '2+3=6' }] }) && !wrongInBook({ steps: [{ math_latex: '2+3=5' }], solution: '$2+3=6$' }, 'review');
   const wall0 = board(); [q1, { cmd: 'latex', id: 'e1', tex: 'y=(x-2)^2-1' }, { cmd: 'figure', id: 'd1', points: { A: [0, 1], B: [0, 0], C: [1, 0] }, draw: ['ABC'] }].forEach(wall0.add);
@@ -2344,7 +2352,10 @@ http.createServer(async (req, res) => {
       const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
       const cStage = seam ? 0 : conceptStage(sent, mode, !!resume);
-      const ask = { system: (seam ? system + SEAM_NOTE : system) + titleNote(title), contents: tail(seam ? sent : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume)), thinking: level, signal: ac.signal, tell };
+      // titleNote와 SEAM_NOTE를 systemInstruction이 아닌 contents 끝에 붙여, 1부→2부·후속 턴에서 앞부분 캐시 할인이 깨지지 않게 유지한다
+      const baseContents = seam ? noteAtEnd(sent, SEAM_NOTE.trim()) : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume);
+      const withTitle = title ? noteAtEnd(baseContents, titleNote(title).trim()) : baseContents;
+      const ask = { system, contents: tail(withTitle), thinking: level, signal: ac.signal, tell };
       let r = await callGemini({ ...ask, prefer: model, skip });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
