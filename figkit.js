@@ -215,7 +215,8 @@
       if (v.perp) { [x, y] = [-y, x]; if ((y * up || x) < 0) { x = -x; y = -y; } if (v.side === 'down' || v.side === 'below') { x = -x; y = -y; } }
       return [p[0] + x * r, p[1] + y * r];
     }
-    if (v.polar) { const c = P(v.polar[0]), r = +v.polar[1], t = +v.polar[2] * Math.PI / 180; return c && Number.isFinite(r + t) ? [c[0] + r * Math.cos(t), c[1] + up * r * Math.sin(t)] : null; }
+    if (v.polar) { // [거리, 각]이나 [0, 거리, 각]으로 적어 오면 원점에서 잰다 (AI가 자주 이렇게 적어 꼭짓점이 사라졌다)
+      const w = [].concat(v.polar), o = !F.dots && F.kind !== 'page' && w.every(num) && (w.length === 2 || (w.length === 3 && +w[0] === 0)), c = o ? [0, 0] : P(w[0]), [r, a] = w.slice(-2).map(Number), t = a * Math.PI / 180; return c && Number.isFinite(r + t) ? [c[0] + r * Math.cos(t), c[1] + up * r * Math.sin(t)] : null; }
     if (v.dist) { // 두 점에서의 거리로 정해지는 점: ["B",10,"C",10]
       const a = P(v.dist[0]), ra = +v.dist[1], b = P(v.dist[2]), rb = +v.dist[3]; if (!a || !b || !(ra > 0) || !(rb > 0)) return null;
       const D = hyp(a, b); if (!D || D > ra + rb + 1e-9 || D < Math.abs(ra - rb) - 1e-9) return null;

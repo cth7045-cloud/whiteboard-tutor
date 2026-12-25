@@ -12,6 +12,8 @@ import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { recordCall, turnSituation, usageReport } from './usage-log.mjs';
 import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
+import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook } from './calc.mjs';
+import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // 목소리 프로그램(tts_worker.py)을 돌릴 파이썬. 앞에서부터 있는 걸 쓴다:
@@ -41,7 +43,8 @@ OUTPUT FORMAT (strict): NDJSON only. One complete JSON object per line. No markd
 Commands:
 {"cmd":"speak","text":"...","point":[{"say":"이 두 항","id":"e1","part":"2x+6"},{"say":"아래 이 조건","id":"t1","part":"x>0"}]}
   1-3 spoken sentences, one breath of a teacher talking. Warm, natural spoken Korean; wrap any math expression in $...$ so it looks crisp in chat (the client automatically reads $...$ aloud in natural Korean words). No markdown.
-  "point" (optional) = the spots your chalk touches while you say this, in the order you say them (1-3). The chalk arrives exactly when "say" is spoken, tints that spot, and moves on to the next one.
+  The board finds by itself whatever you name in the very letters that stand on it (a formula in $...$, a side AB, a label of a picture, "35가지") and touches it when you say it, so name things exactly as they are written.
+  "point" (optional) = the spots your words alone do not show ("여기", "이 둘", "끝점", one stretch of a curve, one cell of a table, one piece of a formula), in the order you say them (1-3). The chalk arrives exactly when "say" is spoken, tints that spot, and moves on to the next one.
   - "say": the words of this "text" that name the spot, copied letter for letter ("여기", "이 항", "위에 쓴 이 식", "35가지"); the chalk waits for exactly these words. "id": an item already on the board, also one from an earlier page.
   - Where on that item: formula or text → "part": a piece of it as written there, in TeX or plain words ("x-2", "\\sqrt{5}", "서로 다른"), with "n":2 if you mean its second occurrence. table → "cell":[row,column] counted from 1 ([2,0] = whole row 2, [0,3] = whole column 3). figure → "part":"AB" a side, "H" a point or the angle there, "ABH" a region. graph → "part":[2,0] a spot in math coordinates, {"f":"x^2-4","from":0,"to":2} a stretch of the curve, or "x축". svg sketch → "part": a label written in that sketch ("동방결절", "북극"). A picture always gets a part. Without part or cell the chalk points at a one-line formula as a whole. The problem card is text: "part" = words copied from it.
   - "with":{"id":"e1","part":"..."} (optional) = a second spot to compare with: the hand swings between the two while you talk. For a curve, a side or a region the hand follows it as long as the phrase lasts, so say what it is seeing on the way.
@@ -114,7 +117,7 @@ Voice and hand together (this is what makes it feel like a real 인강 teacher a
 - The board writes in time with your voice: each number, letter and word of a board line appears at the moment you say it. So READ the line aloud in the speak right before it, in the order it is written, together with the reason. Good: "양변에서 3을 빼면, $2x$는 $8$" then latex 2x=8. Bad: "정리하면 이렇게 돼요" then a formula nobody read out, because the hand then writes in silence.
 - The mouth is fast and the hand is slow. The voice carries the lesson and the chalk writes only its bones: two to four speaks for every board line. A table or a graph takes several seconds to draw, so the speak before it walks through what is appearing (which cell is plus or minus, where the curve goes down, where it meets the axis).
 - Reason first, then the next line. Before you write a result, add a line to a picture, or draw a conclusion, point at the one to three things already on the board that it comes from, one after another, and only then write: "여기서 이만큼 늘었고, 여기 조건에서는 이만큼이라고 했으니까, 그러면 …". What to point at depends on the problem: the terms that combine or cancel, the two sides being compared, a condition at the top, one cell of a table, a crossing point or a stretch of a graph, two equal sides, a key word in the question, a unit.
-- The hand goes where the eyes must go. A speak carries a "point" every time it (1) uses a value, term or condition that is already on the board, above all just before the line that comes from it, (2) describes one part of a picture, a graph or a table, (3) compares two things ("with", or 2-3 spots), (4) says "여기", "얘", "이 둘", "아까 그". The spot is the very thing the voice names at that moment: at "35가지" the chalk is on the 35, at "평평한 바닥" on that stretch of the graph. A reason, an everyday comparison, a try with new numbers or a question to the student is told facing the student. In a usual lesson that makes about every other speak.
+- The hand goes where the eyes must go. Name the value, term or condition you are using in the letters it is written in, above all just before the line that comes from it, and the board touches it. Your own "point" goes on a speak that (1) describes one part of a picture, a graph or a table, (2) compares two things ("with", or 2-3 spots), (3) says "여기", "얘", "이 둘", "아까 그", or calls something by another name than the one on the board. The spot is the very thing the voice names at that moment: at "35가지" the chalk is on the 35, at "평평한 바닥" on that stretch of the graph. A reason, an everyday comparison, a try with new numbers or a question to the student is told facing the student.
 - Say symbols the way people say them: "$x$가 2보다 크고 3보다 작다", "0보다 작다", instead of putting < or > inside $...$ in a speak.
 - The examples in this prompt only show the format. Choose the pictures, helper lines and spots that THIS problem needs.
 
@@ -342,7 +345,7 @@ A concept lesson without the example card q1, or whose picture is talked about w
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a short speak → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]} → your question → await. In later turns, each time you or the student use a condition, mark it on q1 as it is said ({"under":"그 조건의 글"},{"note":"함께 찾은 뜻이나 값","by":"그 조건의 글"}); ㄱ/ㄴ/ㄷ get {"ok":"ㄱ."} or {"no":"ㄴ."} once the student has decided, the final choice gets {"pick":"③"}. (Placeholders: copy the real words of the problem.)`,
 };
 // 강의형 첫 질문 뒤에 붙이는 한마디. 작은 모델은 긴 지시문보다 맨 끝의 이 말을 훨씬 잘 따른다 (수업이 1분짜리 요약으로 끝나던 문제)
-const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 값·사실·뜻·차이 하나만 묻는 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음. 모양·구조·움직임이 있는 내용이면 첫 판서는 그림이다). 그 밖의 문제나 개념이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). 이미 칠판에 있는 값·조건·식의 한 조각이나 그림의 한 부분을 말할 때마다 point로 바로 그것을 짚는다(say = 그것을 부르는 말 속 낱말 그대로, part = 칠판에 있는 그 글자나 자리). 줄마다 올바른 JSON 한 개.';
+const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 값·사실·뜻·차이 하나만 묻는 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음. 모양·구조·움직임이 있는 내용이면 첫 판서는 그림이다). 그 밖의 문제나 개념이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). 이미 칠판에 있는 값·조건·식은 칠판에 적힌 글자 그대로 부른다(그러면 칠판이 알아서 짚는다). "여기", "이 둘", 그래프나 그림의 한 부분, 표의 한 칸처럼 말만으로는 어디인지 모르는 것은 point로 바로 그것을 짚는다(say = 그것을 부르는 말 속 낱말 그대로, part = 칠판에 있는 그 글자나 자리). 줄마다 올바른 JSON 한 개.';
 // Claude에게만 위 메모 앞에 하나 더 붙인다: Haiku는 계산 결과만 말하고 넘어가거나, 스스로 만든 예를 학생의 문제처럼 냈다 (2026-12-24 시험)
 // "속으로 생각하지 말라"·"생각을 적어라" 같은 말은 넣지 말 것: 답을 통째로 거절당한다(reasoning_extraction)
 // "꼭 지킨다"·"빼지 않는다"처럼 조이지도 말 것: 첫마디가 30~47초까지 늦어졌다 (부드럽게 쓰면 6~22초)
@@ -678,6 +681,9 @@ function reader() {
       }
       return [...out, c];
     },
+    // 틀린 줄을 버리고 다시 받을 때: 그 줄을 읽어 주려던 말도 함께 버린다
+    held: () => [...(late ? [...late.before, late.item] : []), ...hold.filter(c => c.cmd !== 'speak')],
+    undo() { hold = []; late = null; gone = ''; },
     end() { const out = [...hold, ...(late ? [...late.before, late.item] : [])]; hold = []; late = null; return out; },
   };
 }
@@ -2034,7 +2040,21 @@ if (process.argv.includes('--selftest')) {
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  // 프로그램이 맡는 것: 틀린 등호·검산·옮겨 적기는 잡고 맞는 것과 모르는 모양은 넘어간다. 짚을 곳은 그대로 있는 글자만, 틀은 빠진 것만 채운다
+  const eqBad = ['3\\times 4=13', '\\frac34+\\frac56=\\frac{8}{10}', 'f(x)=(x-1)(x-3)=x^2-4x-3', '{}_7\\mathrm{C}_3=21', '-1-4+3=-6'], eqGood = ['3\\times 4=12', 'x^2=2x+3', '1\\,\\text{h}=60\\,\\text{min}', '\\frac{19}{12}=1\\frac{7}{12}', '\\log 2=0.3', '(2+3i)(1-i)=5+i', '3\\times2=6\\text{cm}^2', '\\sin30^\\circ=\\frac12', 'A^2=(I+N)^2=I+2N', '\\sum_{k=1}^{3}k=7'];
+  const ck = checker('-1≤x≤4에서 y=x^2-4x+3의 최솟값'), q1 = { cmd: 'problem', id: 'q1', html: '$-1\\le x\\le 4$에서 $y=x^2-4x+3$의 최솟값을 구하시오. ① $-1$ ② $0$ ③ $3$' }, bad13 = { cmd: 'latex', id: 'e1', tex: '3\\times 4=13' };
+  const calcOk = eqBad.every(t => wrongEqual(t)) && !eqGood.some(t => wrongEqual(t)) && !!wrongEqual('=13', '3\\times 4') && !!wrongRoot('$x^2-5x+6=0$', '\\boxed{x=1}') && !wrongRoot('$x^2-5x+6=0$', '\\boxed{x=2}') && !wrongRoot('$x=1$에서 만난다', '\\boxed{x=-2}')
+    && lostNumbers('-1≤x≤4', '$1\\le x\\le 4$').join() === '-1' && ck({ cmd: 'problem', html: '$1\\le x\\le 4$에서 $y=x^2-4x+3$의 최솟값' })?.kind === '문제 옮기기' && !ck(q1) && ck(bad13)?.kind === '계산' && !ck(bad13) && !ck({ cmd: 'speak', text: '$2+2=5$라고 하면 틀려요.' })
+    && !!wrongInBook({ steps: [{ math_latex: '2+3=6' }] }) && !wrongInBook({ steps: [{ math_latex: '2+3=5' }], solution: '$2+3=6$' }, 'review');
+  const wall0 = board(); [q1, { cmd: 'latex', id: 'e1', tex: 'y=(x-2)^2-1' }, { cmd: 'figure', id: 'd1', points: { A: [0, 1], B: [0, 0], C: [1, 0] }, draw: ['ABC'] }].forEach(wall0.add);
+  const at = t => spots(t, wall0).map(p => `${p.id}:${p.part ?? ''}`).join(), fr = frame('lecture'), ran = [q1, { cmd: 'roadmap', steps: ['① 완전제곱식', '② 끝점'], active: 0 }, { cmd: 'speak', text: '★ 꼭짓점부터 본다.' }, { cmd: 'latex', tex: '\\boxed{-1}' }, { cmd: 'await' }].flatMap(c => fr.push(structuredClone(c)));
+  const spotOk = at('여기서 $(x-2)^2$은 0 이상이에요.') === 'e1:(x-2)^2' && at('변 AB와 각 ABC를 봐요.') === 'd1:AB,d1:B' && at('5와 $x$를 봐요.') === '' && at('★ $(x-2)^2$') === '' && askOf('삼각형에서 $AC$의 길이를 구하시오.') === '$AC$의 길이' && askOf('물은 왜 얼까요?') === ''
+    && aim({ cmd: 'speak', text: '이거요', point: [{ say: '이거', id: 'd1', part: 'AB' }] }, wall0).point[0].part === 'AB' && ran.map(c => c.cmd + (c.do?.[0]?.under ?? c.do?.[0]?.pick ?? c.active ?? '')).join() === 'problem,mark$y=x^2-4x+3$의 최솟값,roadmap0,speak,latex,mark①,write,roadmap2,await';
+  const { default: Fg } = await import('./figkit.js'), fg = Fg.newFrame({}); Fg.define(fg, { B: [0, 0], A: { polar: [0, 4, 60] }, D: { polar: [4, 60] }, E: { polar: ['B', 4, 60] } });
+  const fr2 = frame('lecture'); fr2.push({ cmd: 'problem', id: 'q9', html: '$x^3-3x+2$의 극한값을 구하시오.' });
+  const spotOk2 = ['A', 'D', 'E'].every(k => Math.abs(fg.pts[k]?.[0] - 2) < 1e-9 && Math.abs(fg.pts[k][1]) > 3) && fr2.push({ cmd: 'mark', id: 'q9', do: [{ pick: '3' }] }).every(c => !c.do?.some(d => d.pick)) && aim({ cmd: 'speak', text: '분모', point: [{ say: '분모', id: 'e1', part: 'x-2' }, { say: '이것', id: 'e1', part: 'x-2' }] }, wall0).point.length === 1;
+  if (!calcOk || !spotOk || !spotOk2) console.log('program-side fail', spotOk2, JSON.stringify({ calcOk, spotOk, bad: eqBad.filter(t => !wrongEqual(t)), good: eqGood.filter(t => wrongEqual(t)), at: [at('여기서 $(x-2)^2$은 0 이상이에요.'), at('변 AB와 각 ABC를 봐요.'), at('5와 $x$를 봐요.')], ran: ran.map(c => c.cmd + (c.do?.[0]?.under ?? c.do?.[0]?.pick ?? c.active ?? '')).join() }));
+  const ok = calcOk && spotOk && spotOk2 && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2104,6 +2124,11 @@ http.createServer(async (req, res) => {
       res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
       let info = {}, n = 0, first = '-', awaited = false, raws = '', cuts = 0;
       const done = [], rd = reader();                           // done: 화면에 보낸 명령들
+      // 프로그램이 맡는 것 (calc.mjs · spotkit.mjs): 계산과 옮겨 적기 검사, 짚을 곳 찾기, 수업의 틀. 지난 대화에서 칠판에 쓴 것부터 이어받는다
+      const wall = board(), bones = frame(mode === 'lecture' ? 'lecture' : 'tutor'), lastAsk = Array.isArray(contents) ? contents.at(-1)?.parts ?? [] : [];
+      for (const m of Array.isArray(contents) ? contents : []) if (m?.role === 'model') for (const l of (m.parts ?? []).flatMap(p => String(p.text ?? '').split('\n'))) { try { const c = JSON.parse(l); wall.add(c); bones.seed(c); } catch { } }
+      const inspect = checker(lastAsk.some(p => p.inlineData) ? '' : lastAsk.map(p => p.text ?? '').filter(t => !t.startsWith('【')).join(' ')); let redo = null, redone = 0, aimed = 0;
+      const give = c => { for (const x of bones.push(c)) { if (x.cmd === 'speak') { const had = !!x.point; aim(x, wall); if (!had && x.point) aimed++; } else wall.add(x); send(x); } };
       const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); sentCmds.push(c); if (c.cmd === 'await') awaited = true; if (!n++) first = sec(); };
       const sentCmds = [], beats = [];
       // 사진 속 점 번호를 말에서 걷어 내고, 빈 그림이면 버린다
@@ -2115,6 +2140,7 @@ http.createServer(async (req, res) => {
       // 답이 오다가 구글이 붐벼서 끊기기도 한다(503이 답 도중에 옴): 끊긴 자리부터 이어 받는다
       const sit = turnSituation({ mode, contents, resume });   // 비용 기록용 상황 이름 (내용은 저장하지 않음)
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
+      let fixing = false;                                        // 지금 받는 것이 틀린 줄을 고쳐 받는 답인가
       for (let attempt = 0; ; attempt++) {
         const tCall = Date.now();
         try {
@@ -2122,9 +2148,20 @@ http.createServer(async (req, res) => {
             if (!tidy(c)) continue;
             if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
             if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
-            rd.push(c).forEach(send);
+            const bad = redone < 2 && inspect(c);
+            if (bad) {
+              // 새 답이 오기 시작한 뒤에야 지금 답을 끊는다: 못 받으면(횟수를 다 썼거나 붐빔) 이 줄 그대로 이어 간다
+              const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 40_000), held = rd.held(), kept = [...done, ...held.map(x => JSON.stringify(x))].join('\n'), plan = beats.length ? `${JSON.stringify({ cmd: 'beats', list: beats })}\n` : '';
+              redo = await callGemini({ ...ask, ...(kept && { system: system + SEAM_NOTE }), prefer: r.model || model, tell: undefined, signal: AbortSignal.any([ac.signal, stop.signal]),
+                contents: kept ? [...sent, { role: 'model', parts: [{ text: plan + kept }] }, { role: 'user', parts: [{ text: bad.note }] }] : noteAtEnd(ask.contents, bad.note) }).catch(() => null);
+              clearTimeout(timer); redone++;
+              console.log(`프로그램 검사: ${bad.kind} 틀림 → ${redo?.ok ? '그 줄부터 다시 받음' : '다시 못 받아 그대로 감'}`);   // 내용은 적지 않는다
+              if (redo?.ok) { rd.undo(); held.forEach(give); break; }
+              redo = null;
+            }
+            rd.push(c).forEach(give);
           }
-          rd.end().forEach(send);
+          if (!redo) rd.end().forEach(give);
         } finally {
           // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
           console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}, ${STYLE_NAME[solveStyle(style)]}${scope === 'wide' ? ', 넓게' : ''}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
@@ -2133,8 +2170,10 @@ http.createServer(async (req, res) => {
           if (info.saved || info.odd?.length || info.left > 40) console.log(`형식 밖에 적은 것: 살린 그림 ${info.saved}, 이름 없는 줄 [${info.odd}], 버린 글 ${info.left}자`);   // 내용은 적지 않는다
           if (info.loose) console.log(`형식 밖에 적은 글을 말로 바꿈: ${info.loose}자`);
           raws += info.raw ?? '';
-          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · ${cuts ? '끊겨서 이어 받기' : '빈 답 재요청'}` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
+          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · ${fixing ? '틀린 줄 다시 받기' : cuts ? '끊겨서 이어 받기' : '빈 답 재요청'}` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
         }
+        if (redo && !ac.signal.aborted) { r = redo; redo = null; info = {}; fixing = true; continue; }
+        fixing = false;
         const cut = n > 0 && !awaited && (info.error || !info.finishReason);
         if (ac.signal.aborted || !(cut ? cuts++ < 3 : !n && attempt < 1)) break;
         if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
@@ -2144,6 +2183,7 @@ http.createServer(async (req, res) => {
         if (!again?.ok) break;
         r = again; info = {};
       }
+      if (aimed || bones.made) console.log(`프로그램이 채움: 짚기 ${aimed}, 수업 틀 ${bones.made}`);
       // 끝난 이유를 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
       if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '' }) + '\n');
       // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
@@ -2305,17 +2345,28 @@ http.createServer(async (req, res) => {
       if (swapped) console.log(`학생이 단추로 모델을 바꿈(교재): ${[].concat(skip ?? []).at(-1)} 다음 모델로`);
       const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal, skip, tell });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '');
-      const jsonRes = tell || r.model === CLAUDE ? await readJsonStream(r.body, tell ?? (() => {})) : await r.json();
+      let jsonRes = tell || r.model === CLAUDE ? await readJsonStream(r.body, tell ?? (() => {})) : await r.json();
       logUsage('교재', r.model, jsonRes.usageMetadata);
       recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}${swapped ? ' · 모델 바꿔 받기' : ''}`,
         model: jsonRes.modelVersion || r.model, usage: jsonRes.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
-      const rawText = (jsonRes.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('');
+      const textOf = j => (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join(''), rawText = textOf(jsonRes);
       let parsed;
       try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {
         const m = /\{[\s\S]*\}/.exec(rawText);
         if (!m) throw new Error('교재 풀이 JSON 파싱 실패');
         try { parsed = JSON.parse(fixTexEscapes(m[0]).replace(/,(\s*[}\]])/g, '$1')); }   // 끝에 남은 쉼표는 지우고 읽는다
         catch (e) { const p = +/position (\d+)/.exec(e.message)?.[1] || 0; console.warn('교재 답 모양이 깨짐:', JSON.stringify(m[0].slice(Math.max(0, p - 60), p + 40))); throw new Error('AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.'); }
+      }
+      const wrong = wrongInBook(parsed, mode);
+      if (wrong) {                                              // 틀린 계산이 있으면 한 번만 다시 받는다. 못 받으면 처음 답 그대로
+        let fixed = false;
+        const t1 = Date.now(), r2 = await callGeminiJson({ system, contents: [{ role: 'user', parts }, { role: 'model', parts: [{ text: rawText }] }, { role: 'user', parts: [{ text: wrong }] }], modelPrefer: r.model || model, thinking: level, signal: AbortSignal.any([ac.signal, AbortSignal.timeout(60_000)]) }).catch(() => null);
+        try {
+          if (r2?.ok) { const j2 = r2.model === CLAUDE ? await readJsonStream(r2.body, () => {}) : await r2.json(), p2 = JSON.parse(fixTexEscapes(/\{[\s\S]*\}/.exec(textOf(j2))[0]));
+            recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: '교재 필기 · 틀린 계산 다시 받기', model: j2.modelVersion || r2.model, usage: j2.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });
+            if (p2.solution || p2.steps?.length) { parsed = p2; jsonRes = j2; fixed = true; } }
+        } catch (e) { if (ac.signal.aborted) throw e; }
+        console.log(`프로그램 검사(교재): 계산 틀림 → ${fixed ? '다시 받음' : '다시 못 받아 그대로 감'} ${((Date.now() - t1) / 1000).toFixed(1)}초`);
       }
       const out = await sanitizeWorkbookResult(parsed, mode, fig_b64 ? { desc: fig_desc, ask: question } : null);
       out.meta = { model: r.model || jsonRes.modelVersion || model || MODEL };
