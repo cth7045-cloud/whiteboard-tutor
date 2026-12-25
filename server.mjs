@@ -64,7 +64,7 @@ Commands:
   The clean base picture for GEOMETRY (triangles, polygons, circles, vectors, force diagrams). You only name points and say how they are made; the board computes every position, so lines meet exactly. Coordinates are math units, y up, any scale, true proportions.
   "draw" = what is GIVEN, in the order a teacher sketches it: "ABC" closes a polygon, "AB" is a segment, and any mark below works too ({"circle":"O","r":5}, {"angle":"ABC","label":"60^\\\\circ"}, {"line":"PQ","ext":true} for a full straight line). Point names are written automatically. No auxiliary lines and nothing that is found later: those come with mark.
   POINT FORMS (in "points" of figure and mark): [x,y] | {"mid":"AB"} | {"foot":["A","BC"]} 수선의 발 | {"meet":["AC","BD"]} 두 직선의 교점 | {"on":["AB",0.25]} A에서 B쪽으로 1/4 | {"dist":["B",10,"C",8]} B에서 10, C에서 8 떨어진 점 | {"polar":["O",5,30]} 중심 O, 거리 5, 각 30° | {"touch":["P","O",3]} P에서 원에 그은 접선의 접점 | {"mirror":["A","BC"]} 대칭점 | {"shift":["A","B","C"]} A를 벡터 BC만큼 이동, {"shift":["P",[0,-3]]} P에서 곧장 아래로 3 | {"perp":["P","AC",3]} P에서 AC에 수직으로 3 (위쪽) | {"along":["P","AC",2]} P에서 A→C 방향으로 2 | {"center":"ABC"} 외심 | {"incenter":"ABC"} | {"centroid":"ABC"} | on a graph also {"f":"x^3-3x","x":2}. "side":"down" picks the lower of two answers for dist/touch.
-  FORCES (힘 그림): never guess the end of a force arrow; make it from the surface. 빗면 예: "points":{"O":[0,0],"A":[8,0],"B":[8,4.5],"P":{"on":["OB",0.55]}},"draw":["OAB",{"angle":"AOB","label":"\\\\theta"},{"block":"P","on":"OB"}] (빗면은 비스듬한 변 OB, block = P에 놓인 물체 상자). Then one mark per force from P: 중력 "G":{"shift":["P",[0,-2.4]]}, N "K":{"perp":["P","OB",2.1]}, 빗면 위쪽 f "F":{"along":["P","PB",1.2]} (P에서 꼭대기 B쪽으로 1.2), 빗면 아래쪽 힘은 {"along":["P","PO",1.2]} (바닥 O쪽). The second letter is where the arrow points and the length is always positive: 미끄러져 내려가거나 멈춰 있는 물체의 마찰력은 "PB", 위로 올라가는 물체만 "PO", each with {"arrow":"PG","label":"mg"} and never "fresh", so all the forces stay visible together. Arrow lengths follow the sizes of the forces.
+  FORCES (힘 그림): never guess the end of a force arrow; make it from the surface. 빗면 예: "points":{"O":[0,0],"A":[8,0],"B":[8,4.5],"P":{"on":["OB",0.55]}},"draw":["OAB",{"angle":"AOB","label":"\\\\theta"},{"block":"P","on":"OB"}] (빗면은 비스듬한 변 OB, block = P에 놓인 물체 상자). Then one mark per force from P: 중력 "G":{"shift":["P",[0,-2.4]]}, N "K":{"perp":["P","OB",2.1]}, 빗면 위쪽 f "F":{"along":["P","PB",1.2]} (P에서 꼭대기 B쪽으로 1.2), 빗면 아래쪽 힘은 {"along":["P","PO",1.2]} (바닥 O쪽). The second letter is where the arrow points and the length is always positive: 미끄러져 내려가거나 멈춰 있는 물체의 마찰력은 "PB", 위로 올라가는 물체만 "PO". 중력 쪼개기는 G에서 빗면에 내린 발로: "S":{"foot":["G","OB"]}, "C":{"shift":["P","S","G"]} → PS가 mg\\sin\\theta (빗면 아래쪽), PC가 mg\\cos\\theta (빗면을 누르는 쪽). Each with {"arrow":"PG","label":"mg"} and never "fresh", so all the forces stay visible together. Arrow lengths follow the sizes of the forces.
   Solids (입체도형): give the corners as an oblique 2D sketch, hidden edges {"line":"DH","dash":true}; there use only mid, on, meet for new points.
 {"cmd":"mark","id":"d1","points":{"H":{"foot":["A","BC"]}},"do":[{"line":"AH","dash":true},{"right":"AHB"}]}
   THINK ON THE PICTURE: draws your thinking on top of an existing figure or graph, one thought at a time, while you say it. On a graph use its math coordinates and its named points ("A", "O", "x축", "y축").
@@ -386,7 +386,7 @@ const PICTURES = new Set(['figure', 'graph', 'svg']);
 // 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
 const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
   || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
-const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각형|다각형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈/;
+const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각형|다각형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈|초등|피자/;
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
 function pictureMissing(contents, cmds, beats, mode) {
@@ -808,18 +808,18 @@ const SEAM_NOTE = `\n\nYOUR LAST TURN WAS CUT OFF PARTWAY by a slow connection, 
 - Continue from the very next step, in the same flow, and finish the turn the way the teaching mode asks.
 - Do not greet, do not repeat or rephrase the last sentence, do not write or draw anything that is already on the board again, do not clear the board just to start over, and keep every new id unique.`;
 const titleNote = t => (t ? `\n\nTHE BOARD ALREADY SHOWS the student's question as its heading, handwritten while you were thinking: ${JSON.stringify(String(t).slice(0, 60))} (id "q0"). Do not write a title or this question again; start with your first speak and go on below it.` : '');
-const kstDay = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+const quotaDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });   // 구글 무료 횟수는 미국 서부 자정(한국 오후 4~5시)에 다시 찬다. 화면의 quotaDay와 같게
 const DEFAULT_USAGE_MODELS = [
   { id: 'gemini-4-hydrogen', label: 'Hydrogen', daily: 20, rpm: 5 },
   { id: 'gemini-helium', label: 'Helium', daily: 20, rpm: 5 },
-  { id: 'gemini-3.8-flash', label: '3.8 Flash', daily: 250, rpm: 10 },
+  { id: 'gemini-3.8-flash', label: '3.8 Flash', daily: 20, rpm: 5 },
   { id: 'gemini-3.6-flash', label: '3.6 Flash', daily: 20, rpm: 5 },
   { id: 'gemini-flash-lite-latest', label: 'Flash Lite', daily: 1000, rpm: 15 },
 ];
 if (!DEFAULT_USAGE_MODELS.some(m => m.id === MODEL)) DEFAULT_USAGE_MODELS.unshift({ id: MODEL, label: MODEL, daily: 500, rpm: 15 });   // 시험 사이트처럼 주 모델을 바꿔 둔 곳
 let customLimits = {};
 try { if (process.env.GEMINI_LIMITS) customLimits = JSON.parse(process.env.GEMINI_LIMITS); } catch {}
-let usageDay = kstDay();
+let usageDay = quotaDay();
 const usageStats = new Map();  // model → { today, rpm: number[], hits429, lastAt }
 // 구글은 무료 한도 숫자를 문서에 적지 않는다. 대신 한도에 걸린 429 응답에 진짜 숫자(quotaValue)가 있어서, 걸릴 때 읽어 게이지에 쓴다
 const learnedLimits = new Map();  // model → { daily?, rpm? }
@@ -835,7 +835,7 @@ function learnLimits(model, text) {
   }
 }
 function ensureUsageDay() {
-  const d = kstDay();
+  const d = quotaDay();
   if (d !== usageDay) { usageDay = d; usageStats.clear(); tokenStats.clear(); }
 }
 function recordUsage(model, status) {
@@ -894,6 +894,20 @@ function getUsageSnapshot() {
 
 // 429 응답의 RetryInfo.retryDelay("37s")를 밀리초로. 없으면 null
 const retryDelay = text => { const m = /"retryDelay":\s*"(\d+(?:\.\d+)?)s"/.exec(text); return m ? m[1] * 1000 : null; };
+const DAY_GONE = /PerDay|per day/i;      // 하루치를 다 쓴 429. 아니면 1분에 보낼 수 있는 횟수만 넘친 것
+// 한도(429)에 걸렸을 때: 언제 풀리는지 적어 둔다. 학생이 직접 고른 모델이 1분 횟수만 넘쳤으면 그만큼 기다리고 true (다른 모델로는 안 바꾼다)
+async function limitHit(r, model, hold, tell) {
+  recordUsage(model, 429);
+  const t = await r.clone().text();
+  learnLimits(model, t);
+  const ms = retryDelay(t) ?? 10 * 60_000;       // ponytail: 대기 시간을 못 읽으면 10분 쉰다. 일일 한도라면 10분마다 한 번씩 헛요청이 생긴다
+  resting.set(model, Date.now() + ms);
+  if (!hold || !tell || ms > 65_000 || DAY_GONE.test(t)) return false;
+  console.log(`${model} 1분 횟수 넘침 → ${Math.ceil(ms / 1000)}초 뒤 다시 물음`);
+  tell({ stage: 'limit', model, sec: Math.ceil(ms / 1000) });
+  await new Promise(ok => setTimeout(ok, ms + 400));
+  return true;
+}
 
 const VOICES = [
   { id: 'supertonic:F1', label: 'F1 밝은 여성 · 수빈풍 (무료 기본)', group: '무료 AI · 여성 (Supertonic 무제한)' },
@@ -1056,17 +1070,11 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
   for (const [idx, model] of (ready.length ? ready : all).entries()) {
     for (const wait of idx === 0 ? [0, 800] : [0]) {
       if (wait) await new Promise(ok => setTimeout(ok, wait));
+      signal?.throwIfAborted();
       tell?.({ stage: 'ask', model, next: nextModel(order, model, skip) });
       r = await send(model);
       if (BUSY.includes(r.status)) tell?.({ stage: r.status === 429 ? 'limit' : 'busy', model });
-      if (r.status === 429) {
-        recordUsage(model, 429);
-        const t = await r.clone().text();
-        learnLimits(model, t);
-        const ms = retryDelay(t) ?? 10 * 60_000;
-        resting.set(model, Date.now() + ms);
-        break;
-      }
+      if (r.status === 429) { if (await limitHit(r, model, locked && !wait, tell)) continue; break; }
       if (!BUSY.includes(r.status)) { if (r.ok) recordUsage(model, r.status); r.model = model; return r; }
     }
   }
@@ -1508,6 +1516,7 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
   for (const [i, model] of (ready.length ? ready : all).entries()) {
     for (const wait of i ? [0, 1000] : [0, 1000, 3000]) {   // 첫 모델은 세 번, 나머지는 두 번
       if (wait) await new Promise(ok => setTimeout(ok, wait));
+      signal?.throwIfAborted();
       await r?.body?.cancel();
       tell?.({ stage: 'ask', model, next: nextModel(base, model, skip) });
       r = model === CLAUDE ? await askClaude({ system, contents, thinking, signal }) : await fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
@@ -1525,14 +1534,9 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
         return r;
       }
       tell?.({ stage: r.status === 429 ? 'limit' : 'busy', model });
-      if (r.status === 429) {   // 한도는 몇 초 기다려도 안 풀린다
-        recordUsage(model, 429);
-        // ponytail: 대기 시간을 못 읽으면 10분 쉰다. 일일 한도라면 10분마다 한 번씩 헛요청이 생긴다
-        const t = await r.clone().text();
-        learnLimits(model, t);
-        const ms = retryDelay(t) ?? 10 * 60_000;
-        resting.set(model, Date.now() + ms);
-        console.log(locked ? `${model} 한도 도달 (429) → 직접 고른 모델이라 넘어가지 않음` : `${model} 한도 도달 (429) → ${Math.round(ms / 1000)}초 동안 다음 모델 사용`);
+      if (r.status === 429) {
+        if (await limitHit(r, model, locked && wait < 3000, tell)) continue;
+        console.log(`${model} 한도 도달 (429) → ${locked ? '직접 고른 모델이라 넘어가지 않음' : '다음 모델 사용'}`);
         break;
       }
       console.log(`${model} 붐빔 (${r.status})`);
@@ -1662,8 +1666,11 @@ async function failFrom(res, r, lockedModel = '') {
   const end = text => res.lines ? failLine(res, text) : res.end(text);                 // 이미 줄로 보내기 시작했으면 오류도 한 줄로
   if (!res.lines) res.writeHead(r.status, { 'content-type': 'text/plain; charset=utf-8' });
   if (lockedModel && (r.status === 429 || BUSY.includes(r.status))) {
-    const why = r.status === 429 ? '사용량 한도에 도달했어요' : '지금 서버가 붐벼요';
-    return end(`고르신 모델(${lockedModel})이 ${why}. 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`);
+    const name = DEFAULT_USAGE_MODELS.find(m => m.id === lockedModel)?.label ?? (lockedModel === CLAUDE ? 'Claude' : lockedModel), day = r.status === 429 && DAY_GONE.test(t);
+    const at = new Date(Date.now() + (retryDelay(t) ?? 0) + 60_000).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric' });     // 16:59:59도 "오후 5시"로
+    return end(day ? `고르신 모델(${name})은 오늘 무료 횟수를 다 썼어요. ${at}쯤 다시 채워져요. 그 전에는 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`
+      : r.status === 429 ? `고르신 모델(${name})에 잠깐 사이 너무 많이 물었어요. 1분쯤 뒤에 다시 시도하거나 다른 모델을 골라 보세요.`
+        : `고르신 모델(${name})이 지금 붐벼요. 잠시 뒤 다시 시도하거나 다른 모델을 골라 보세요.`);
   }
   // 충전 금액이 떨어지거나 정해 둔 한도를 넘어도 400으로 온다. 자세한 까닭은 서버 기록에 남는다
   if (lockedModel === CLAUDE) return end(`Claude가 답을 거절했어요 (오류 ${r.status}). 충전 금액과 키를 확인하거나, 다른 모델을 골라 주세요.`);
@@ -1822,6 +1829,15 @@ if (process.argv.includes('--selftest')) {
   const lockedStream = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: MODEL });
   const lockedJson = await callGeminiJson({ system: '', contents: [], modelPrefer: MODEL });
   const noFallbackOk = lockedStream.status === 429 && lockedJson.status === 429 && used.every(m => m === MODEL) && used.length === 2;
+  // 직접 고른 모델이 1분 횟수만 넘쳤으면 기다렸다 같은 모델에 다시 묻고, 하루치를 다 썼으면 바로 알린다
+  used.length = 0; const told = [], mock = globalThis.fetch, over = (id, s) => new Response(`{"error":{"code":429,"details":[{"violations":[{"quotaId":"${id}","quotaValue":"5"}]},{"retryDelay": "${s}s"}]}}`, { status: 429 });
+  globalThis.fetch = async () => (used.push(1) === 1 ? over('GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 0.05) : new Response('{}'));
+  const minuteOk = (await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.8-flash', tell: o => told.push(o) })).ok && used.length === 2 && told.some(o => o.stage === 'limit' && o.sec === 1);
+  used.length = 0; globalThis.fetch = async () => (used.push(1), over('GenerateRequestsPerDayPerProjectPerModel-FreeTier', 0.05));
+  const spent = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.8-flash', tell: () => {} }); let line = '';
+  await failFrom({ lines: true, end: s => { line = s; } }, spent, 'gemini-3.8-flash');
+  const limitOk = minuteOk && used.length === 1 && /\(3\.8 Flash\)은 오늘 무료 횟수를 다 썼어요\. (오전|오후) \d+시쯤/.test(line);
+  resting.clear(); learnedLimits.delete('gemini-3.8-flash'); globalThis.fetch = mock;
   // 메뉴에서 고른 Helium·3.6 Flash는 그 모델만 쓴다
   used.length = 0;
   await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-helium' });
@@ -2003,8 +2019,8 @@ if (process.argv.includes('--selftest')) {
   // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
   const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
   if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
-  const ok = lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
+  const ok = limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 

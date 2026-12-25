@@ -269,10 +269,14 @@
     let best = null; for (const f of forms) for (let i = 0; i < f.length; i++) for (let n = f.length - i; n >= Math.max(2, Math.ceil(f.length * .6)) && n > (best?.n ?? 0); n--) { const j = V.indexOf(f.slice(i, i + n)); if (j >= 0) { best = { j, n }; break; } }
     return best ? L.slice(best.j, best.j + best.n) : null;
   }
-  // 글자들이 놓인 자리를 줄마다 하나씩, 위에서 아래로. 분수·첨자는 위아래로 나뉘어도 한 덩어리
+  // 글자들이 놓인 자리를 줄마다 하나씩, 위에서 아래로. 분수·첨자는 위아래로 나뉘어도 한 덩어리(식의 한 줄인 .base끼리 먼저 묶는다)
   function rowsOf(L) {
-    const rows = [];
-    for (const l of L) { const r = boxOf(l); if (!r.width) continue; const y = r.top + r.height / 2, w = rows.find(o => (y > o.top + 1 && y < o.bottom - 1) || (Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top) > r.height * .5)); if (w) { w.left = Math.min(w.left, r.left); w.right = Math.max(w.right, r.right); w.top = Math.min(w.top, r.top); w.bottom = Math.max(w.bottom, r.bottom); } else rows.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); }
+    const rows = [], parts = new Map();
+    for (const l of L) {
+      const b = boxOf(l); if (!b.width) continue; const base = l.n?.parentElement?.closest('.katex-html > .base'), key = base && !base.querySelector('.mtable') ? base : l, o = parts.get(key);
+      parts.set(key, o ? { left: Math.min(o.left, b.left), right: Math.max(o.right, b.right), top: Math.min(o.top, b.top), bottom: Math.max(o.bottom, b.bottom) } : { left: b.left, right: b.right, top: b.top, bottom: b.bottom });
+    }
+    for (const r of parts.values()) { r.height = r.bottom - r.top; const y = r.top + r.height / 2, w = rows.find(o => (y > o.top + 1 && y < o.bottom - 1) || (Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top) > r.height * .5)); if (w) { w.left = Math.min(w.left, r.left); w.right = Math.max(w.right, r.right); w.top = Math.min(w.top, r.top); w.bottom = Math.max(w.bottom, r.bottom); } else rows.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); }
     return rows.sort((a, b) => a.top - b.top);
   }
   // 글자들이 놓인 자리. 두 줄에 걸치면 글자가 더 많은 줄만

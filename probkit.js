@@ -115,7 +115,7 @@
     const tail = Math.max(...busy.filter(b => b.y < a.y + a.h && b.y + b.h > a.y).map(b => b.x + b.w), a.x + a.w) + 10; xs.push(tail);
     for (const y of ys) for (const x0 of xs) {
       const x = clamp(x0, 0, Math.max(0, X1 - w)), q = { x, y, w, h }; if (y < -h * .7 || y > Y1) continue;
-      const over = busy.reduce((s, b) => s + hit(q, b), 0) / (w * h), far = Math.hypot(x + w / 2 - a.x - a.w / 2, (y + h / 2 - a.y - a.h / 2) * 1.6), v = over * 2400 + far;
+      const over = busy.reduce((s, b) => s + hit({ x, y: y + h * .12, w, h: h * .76 }, b), 0) / (w * h), far = Math.hypot(x + w / 2 - a.x - a.w / 2, (y + h / 2 - a.y - a.h / 2) * 1.6), v = over * 2400 + far + Math.max(0, -y) * 8;      // 카드 위로 넘치는 자리는 되도록 피한다
       if (!best || v < best.v) best = { ...q, v, over };
     }
     return best;

@@ -428,14 +428,15 @@
   // 후보 자리마다 다른 이름표 · 눈금 숫자 · 점 · 곡선 · 점선과 겹치는 만큼 벌점을 매겨 가장 싼 자리에 쓴다.
   // 나중에 덧그린 선이 앞서 쓴 이름표를 가리면, 그 이름표도 후보(data-c) 가운데 빈자리로 옮긴다.
   let ruler = null;
-  function penW(s, fs = 20) {   // 손글씨 글꼴의 폭: 글꼴이 와 있으면 재고, 없으면 글꼴에서 뽑아 둔 평균으로
+  const LBL = 24, TICK = 15, AXIS = 18;     // 그래프 글자 크기: index.html의 .bk-plabel·.bk-tick·.bk-ax-lbl과 같게. 컴퓨터 옆 칸에서는 그래프가 0.7배로 줄어 20·12는 읽기 어려웠다
+  function penW(s, fs = LBL) {   // 손글씨 글꼴의 폭: 글꼴이 와 있으면 재고, 없으면 글꼴에서 뽑아 둔 평균으로
     try {
       if (document.fonts?.check?.('20px "Nanum Pen Script"')) { ruler ??= document.createElement('canvas').getContext('2d'); if (ruler) { ruler.font = `${fs}px "Nanum Pen Script", cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; } }
     } catch { /* 표로 어림 */ }
     return [...String(s)].reduce((a, c) => a + (/[가-힣①-⑳★□]/.test(c) ? .6 : /[mwMW]/.test(c) ? .61 : /[ (),.:'′|ijl]/.test(c) ? .27 : /[A-Z=+−\-<>×÷≤≥≠→∞√]/.test(c) ? .45 : /[α-ωΑ-Ω²³√]/.test(c) ? .55 : .37), 0) * fs;
   }
-  const boxAt = (x, y, anc, w, fs = 20) => ({ x: anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x, y: y - fs * .74, w, h: fs * .94 });
-  function boxOfText(t) { const fs = t.classList.contains('bk-tick') ? 12 : t.classList.contains('bk-ax-lbl') ? 16 : 20; return boxAt(+t.getAttribute('x'), +t.getAttribute('y'), t.getAttribute('text-anchor'), fs === 20 ? penW(t.textContent) : t.textContent.length * fs * .56, fs); }
+  const boxAt = (x, y, anc, w, fs = LBL) => ({ x: anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x, y: y - fs * .74, w, h: fs * .94 });
+  function boxOfText(t) { const fs = t.classList.contains('bk-tick') ? TICK : t.classList.contains('bk-ax-lbl') ? AXIS : LBL; return boxAt(+t.getAttribute('x'), +t.getAttribute('y'), t.getAttribute('text-anchor'), fs === LBL ? penW(t.textContent) : t.textContent.length * fs * .56, fs); }
   function inkPoints(svg) {   // [x, y, 무게]: 곡선은 무겁게, 점선·축은 가볍게
     const out = [];
     for (const p of svg.querySelectorAll('.bk-curve, .bk-guide, .bk-axes path')) {
@@ -607,6 +608,7 @@
       const rest = tex.slice(i), c = /^\\([a-zA-Z]+|[\s\S]?)/.exec(rest), prev = out.map(a => a.t).join('').trimEnd();
       if (d === 0 && !abs) {
         const q = /^(?:\\q?quad(?![a-zA-Z])\s*|\\[ ;]\s*(?=\\text))+/.exec(rest); if (q) { next(1, { q: true, s: q[0].trim() + ' ' }); i += q[0].length; continue; }
+        if (prev && /^\\text\s*\{\s*(?:또는|그리고|이고|또)\s*\}/.test(rest)) next(3, { q: true });      // "A = 0 / 또는 B = 0"
         const w = ARROW.exec(rest); if (w) { if (prev) next(1, { q: true }); out.at(-1).t += w[0]; i += w[0].length; continue; }
         const r = REL.exec(rest); if (r) { if (prev && !/(?:[=<>^_(]|\\(?:leq?|geq?|not))$/.test(prev)) next(2, { rel: true, r: true }); out.at(-1).t += r[0]; i += r[0].length; continue; }
         if (/^(?:[+\-−]|\\[pm][mp](?![a-zA-Z]))/.test(rest)) { const bin = prev && !/(?:[=<>+\-−^_(,|]|\\[a-zA-Z]+)$/.test(prev) || /\\(?:right|end\{\w+\}|prime|pi|theta|alpha|beta|gamma|delta|mu|lambda|omega|cdots|ldots|infty)$/.test(prev); if (bin) next(14, { pm: true }); const m = /^(?:[+\-−]|\\[pm][mp])/.exec(rest)[0]; out.at(-1).t += m; i += m.length; continue; }

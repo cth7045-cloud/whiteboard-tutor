@@ -404,7 +404,7 @@
     }
     // 화살표 (힘·벡터·이동)
     else if (m.arrow != null) {
-      const q = L(m.arrow); if (!q || q.length < 2) return null; const a = q[0], b = q[q.length - 1], t = Math.atan2(b[1] - a[1], b[0] - a[0]), h = Math.min(12 * k, hyp(a, b) * .4);
+      const q = L(m.arrow); if (!q || q.length < 2 || hyp(q[0], q[q.length - 1]) < 1) return null; const a = q[0], b = q[q.length - 1], t = Math.atan2(b[1] - a[1], b[0] - a[0]), h = Math.min(12 * k, hyp(a, b) * .4);
       stroke([a, b], { w: w * 1.1, dash: m.dash ? `${7 * k} ${5.5 * k}` : null }); stroke([[b[0] - h * Math.cos(t - .45), b[1] - h * Math.sin(t - .45)], b, [b[0] - h * Math.cos(t + .45), b[1] - h * Math.sin(t + .45)]], { w: w * 1.1 });
       if (m.label != null && m.label !== '') { if (m.at === 'tip' || hyp(a, b) < 44 * k) text(m.label, bx => around(b, 6 * k + Math.max(bx.w, bx.h) * .6, [Math.cos(t), Math.sin(t)]), { on: 'V' + onLen(a, b).slice(1) }); else sideText(m.label, a, b, 5 * k, { on: 'V' + onLen(a, b).slice(1), more: bx => around(b, 5 * k + Math.max(bx.w * .56, bx.h * .6), [Math.cos(t), Math.sin(t)]).map(z => [z[0], z[1], z[2] + 12]) }); }   // 옆이 붐비면 화살촉 곁에
     }
