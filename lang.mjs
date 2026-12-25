@@ -90,7 +90,7 @@ export function langOf(req, guess = false) {
   const q = known(/[?&]lang=([\w-]+)/.exec(req.url ?? '')?.[1]) ?? known(/(?:^|;\s*)tutor_lang=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1]); if (q || !guess) return q ?? 'ko';
   const want = String(req.headers['accept-language'] ?? '').toLowerCase().split(',').map(s => s.trim().split(';')[0]); if (want.some(w => /^ko\b/.test(w))) return 'ko';
   for (const w of want) { const k = known(w) ?? (/^zh\b/.test(w) ? 'zh-TW' : /^pt\b/.test(w) ? 'pt-BR' : /^in\b/.test(w) ? 'id' : known(w.split('-')[0])); if (k) return k; }
-  return 'ko';
+  return want.some(w => /^[a-z]{2}/.test(w)) ? 'en' : 'ko';     // 안 넣은 말(독일어 등)이면 영어, 말을 안 밝히면 한국어
 }
 const pages = new Map();
 // 화면 파일 하나를 그 나라 말로. 한국어면 그대로

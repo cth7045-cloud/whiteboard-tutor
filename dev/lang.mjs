@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { DICT, SKIP, swap } from '../lang.mjs';
+import { DICT, SKIP, langOf, swap } from '../lang.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), read = f => readFileSync(join(ROOT, f), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
 export const FILES = ['index.html', 'workbook.js', 'ink.js', 'boardkit.js', 'figscan.js', 'figkit.js', 'mendkit.js', 'boardpages.js', 'rhythm.js', 'bigboard.js', 'probkit.js', 'strokekit.js', 'voicekit.js', 'botkit.js', 'sw.js'];
@@ -36,6 +36,7 @@ function tryLangs() {
   is('en 축', en.LangKit.axis('crosses the $x$-axis')?.[1], 'x축'); is('vi 축', vi.LangKit.axis('cắt trục tung')?.[1], 'y축');
   is('en 낱말', en.Rhythm.toks('the vertex $x=1$', 'en').map(t => t.k), ['the', 'vertex', 'x', '=', '1']);
   is('ja 말의 길이', ja.Rhythm.weigh('頂点です').total > 3 && en.Rhythm.weigh('vertex').total < 4, true);
+  for (const [a, b] of [['ko-KR,ko;q=0.9,en;q=0.8', 'ko'], ['en-US,en;q=0.9,ko;q=0.8', 'ko'], ['ja,en;q=0.8', 'ja'], ['zh-CN', 'zh-TW'], ['pt-PT', 'pt-BR'], ['de', 'en'], ['', 'ko'], ['*', 'ko']]) is('브라우저의 말 ' + a, langOf({ url: '/', headers: { 'accept-language': a } }, true), b);
   return bad;
 }
 // { bad: 고쳐야 하는 것, missing: { 언어: [빠진 글] }, old: 이제 안 쓰는 글 수 }
