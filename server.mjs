@@ -17,6 +17,7 @@ import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } 
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
 import { initShelf, shelfPrompt, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
+import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
 import LangKit from './langkit.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -2209,9 +2210,11 @@ if (process.argv.includes('--selftest')) {
   const shMid = sh.prompt('0/0 극한', { grade: '중2', scope: 'course' });
   const shNone = sh.prompt('삼투압이 뭔지 설명해줘', { grade: '대1', scope: 'wide' });
   const shPin = sh.prompt('쉽게 설명해줘', { grade: '고2', scope: 'course', pin: { bookId: 'test-book', cardId: '1.2' } });
+  const shCatBook = createShelf([{ id: 'b2', order: 2, catalogOnly: true, title: '카탈로그책', cards: [{ id: '1.1', title: '로피탈', strong: ['로피탈'], core: '핵심' }] }, { id: 'b1', order: 1, title: '첫책', cards: [{ id: '1.1', title: '기초', core: '기초' }] }]);
+  const shCatOnlyOk = shCatBook.prompt('로피탈 알려줘', { grade: '대1' }) === '' && shCatBook.prompt('알려줘', { grade: '대1', pin: { bookId: 'b2', cardId: '1.1' } }).includes('PINNED LIBRARY TEXTBOOK SECTION') && shCatBook.catalog().map(x => x.id).join() === 'b1,b2';
   const shCat = sh.catalog(), shBook = sh.bookOf('test-book');
   const shQ = shelfQueryOf([{ role: 'user', parts: [{ text: '테일러 전개 설명해줘' }] }, { role: 'model', parts: [{ text: '{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }]);
-  const shelfOk = unpacked.length === 1 && unpacked[0].id === 'test-book' && sh.stats().cards === 2
+  const shelfOk = shCatOnlyOk && unpacked.length === 1 && unpacked[0].id === 'test-book' && sh.stats().cards === 2
     && shHi.includes('고등용 좌우극한 함정') && !shHi.includes('로피탈 핵심') && !shHi.includes('ε-δ')
     && shHiExp.includes('로피탈 핵심') && shUni.includes('로피탈 핵심') && shWide.includes('로피탈 핵심')
     && shCombo.includes('로피탈 핵심') && shPin.includes('로피탈 핵심')
@@ -2226,6 +2229,55 @@ if (process.argv.includes('--selftest')) {
 if (!KEY && !process.env.TUTOR_DEV) { console.error('GEMINI_API_KEY 환경변수를 먼저 설정하세요.'); process.exit(1); }
 if (!KEY) console.warn('GEMINI_API_KEY가 없어요: 시험용(TUTOR_DEV)이라 판서 재생만 됩니다.');
 const shelfInfo = initShelf();
+let toeicAudioCache = null;
+async function getToeicAudioIndex() {
+  if (toeicAudioCache) return toeicAudioCache;
+  const p = join(__dirname, 'library', 'audio', 'toeic-audio.json');
+  if (!existsSync(p)) return {};
+  toeicAudioCache = JSON.parse(await readFile(p, 'utf8'));
+  return toeicAudioCache;
+}
+function streamLocalRange(req, res, file, contentType) {
+  const size = statSync(file).size;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+  if (m) {
+    const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2] || 0));
+    const end = m[2] && m[1] ? Math.min(size - 1, Number(m[2])) : size - 1;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= size || start > end) {
+      res.writeHead(416, { 'content-range': `bytes */${size}` });
+      return res.end();
+    }
+    res.writeHead(206, {
+      'content-type': contentType,
+      'accept-ranges': 'bytes',
+      'content-range': `bytes ${start}-${end}/${size}`,
+      'content-length': end - start + 1,
+      'cache-control': 'private, max-age=3600',
+    });
+    if (req.method === 'HEAD') return res.end();
+    return createReadStream(file, { start, end }).pipe(res);
+  }
+  res.writeHead(200, {
+    'content-type': contentType,
+    'accept-ranges': 'bytes',
+    'content-length': size,
+    'cache-control': 'private, max-age=3600',
+  });
+  if (req.method === 'HEAD') return res.end();
+  return createReadStream(file).pipe(res);
+}
+async function streamUpstreamRange(req, res, fwd, contentType) {
+  if (!fwd.ok && fwd.status !== 206) {
+    res.writeHead(fwd.status === 404 ? 404 : 502, { 'content-type': 'text/plain; charset=utf-8' });
+    return res.end(fwd.status === 404 ? '파일을 찾을 수 없어요.' : '클라우드 저장소에서 파일을 불러오지 못했어요.');
+  }
+  const hdrs = { 'content-type': contentType, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=3600' };
+  for (const k of ['content-range', 'content-length']) { const v = fwd.headers.get(k); if (v) hdrs[k] = v; }
+  res.writeHead(fwd.status, hdrs);
+  if (req.method === 'HEAD' || !fwd.body) return res.end();
+  for await (const chunk of fwd.body) res.write(chunk);
+  return res.end();
+}
 
 http.createServer(async (req, res) => {
   const ac = new AbortController(), t0 = Date.now();
@@ -2297,47 +2349,38 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(JSON.stringify(book));
     }
-    // 도서관 PDF 스트리밍(Range 지원): pdf.js가 보고 있는 쪽만 빠르게 받아온다
+    // 도서관 PDF 스트리밍(Range 지원): 로컬 파일 · 비공개 GCS · 외부 주소 모두 지원
     if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/library/pdf') {
       const id = new URL(req.url, 'http://localhost').searchParams.get('id') || '';
       const src = libraryPdfSource(id);
-      if (!src) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('PDF 책을 찾을 수 없어요.');
-      if (src.file) {
-        const size = statSync(src.file).size;
-        const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
-        if (m) {
-          let start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2] || 0));
-          let end = m[2] && m[1] ? Math.min(size - 1, Number(m[2])) : size - 1;
-          if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= size || start > end) {
-            res.writeHead(416, { 'content-range': `bytes */${size}` });
-            return res.end();
-          }
-          res.writeHead(206, {
-            'content-type': 'application/pdf',
-            'accept-ranges': 'bytes',
-            'content-range': `bytes ${start}-${end}/${size}`,
-            'content-length': end - start + 1,
-            'cache-control': 'private, max-age=3600',
-          });
-          if (req.method === 'HEAD') return res.end();
-          return createReadStream(src.file, { start, end }).pipe(res);
-        }
-        res.writeHead(200, {
-          'content-type': 'application/pdf',
-          'accept-ranges': 'bytes',
-          'content-length': size,
-          'cache-control': 'private, max-age=3600',
-        });
-        if (req.method === 'HEAD') return res.end();
-        return createReadStream(src.file).pipe(res);
+      if (!src) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('PDF 책이 아직 클라우드 저장소에 연결되지 않았어요.');
+      if (src.file) return streamLocalRange(req, res, src.file, 'application/pdf');
+      const fwd = src.gcsObject
+        ? await gcsFetch(src.gcsObject, { method: req.method, range: req.headers.range || '', signal: ac.signal })
+        : await fetch(src.url, { method: req.method, headers: req.headers.range ? { range: req.headers.range } : {}, signal: ac.signal });
+      return streamUpstreamRange(req, res, fwd, 'application/pdf');
+    }
+    // 도서관 토익 음원 목록 · MP3 스트리밍(Range 지원)
+    if (req.method === 'GET' && pathname === '/api/library/audio-index') {
+      const id = new URL(req.url, 'http://localhost').searchParams.get('id') || '';
+      const all = await getToeicAudioIndex();
+      const bookAudio = all[id];
+      if (!bookAudio) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('음원이 없는 교재예요.');
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, max-age=3600' });
+      return res.end(JSON.stringify(bookAudio));
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/library/audio') {
+      const sp = new URL(req.url, 'http://localhost').searchParams;
+      const id = sp.get('id') || '', kind = sp.get('kind') || '', name = sp.get('name') || '';
+      if (!/^[a-z0-9-]+$/.test(id) || (kind !== 'sec' && kind !== 'item') || !/^[A-Za-z0-9_-]{1,64}$/.test(name)) {
+        return res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' }).end('잘못된 음원 주소예요.');
       }
-      const fwd = await fetch(src.url, { method: req.method, headers: req.headers.range ? { range: req.headers.range } : {}, signal: ac.signal });
-      const hdrs = { 'content-type': 'application/pdf', 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=3600' };
-      for (const k of ['content-range', 'content-length']) { const v = fwd.headers.get(k); if (v) hdrs[k] = v; }
-      res.writeHead(fwd.status, hdrs);
-      if (req.method === 'HEAD' || !fwd.body) return res.end();
-      for await (const chunk of fwd.body) res.write(chunk);
-      return res.end();
+      const obj = `audio/${id}/${kind}/${name}.mp3`;
+      const local = localObjectFile(obj);
+      if (local) return streamLocalRange(req, res, local, 'audio/mpeg');
+      if (!gcsConfigured()) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('음원 저장소가 아직 연결되지 않았어요.');
+      const fwd = await gcsFetch(obj, { method: req.method, range: req.headers.range || '', signal: ac.signal });
+      return streamUpstreamRange(req, res, fwd, 'audio/mpeg');
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {

@@ -6,6 +6,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { GRADES } from './course.mjs';
+import { gcsConfigured, localObjectFile } from './gcs.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, 'library');
@@ -79,19 +80,22 @@ export function createShelf(initialBooks = []) {
     return { books: byId.size, cards };
   }
 
-  // 도서관 목록(가벼운 목차·검색용 요약)
+  // 도서관 목록(가벼운 목차·검색용 요약, order 순 정렬)
   function catalog() {
-    return [...byId.values()].map(b => ({
+    return [...byId.values()].sort((a, b) => (a.order ?? 999) - (b.order ?? 999)).map(b => ({
       id: b.id,
+      order: b.order ?? 999,
       title: b.title || b.id,
       subtitle: b.subtitle || '',
       category: b.category || '기타',
       levelLabel: b.levelLabel || (b.level === 'univ' ? '대학 · 편입' : '초 · 중 · 고'),
+      subject: b.subject || '',
       color: b.color || '#1f2b4d',
       badge: b.badge || '',
       cover: b.cover || '',
       description: b.description || '',
-      hasPdf: Boolean(b.pdfFile || b.pdfUrl),
+      hasPdf: Boolean(b.pdfFile || b.pdfUrl || b.pdfObject),
+      hasAudio: Boolean(b.hasAudio),
       pdfPages: Number(b.pdfPages) || 0,
       pdfOffset: Number(b.pdfOffset) || 0,
       pdfUrl: b.pdfUrl || '',
@@ -114,15 +118,18 @@ export function createShelf(initialBooks = []) {
     if (!b) return null;
     return {
       id: b.id,
+      order: b.order ?? 999,
       title: b.title || b.id,
       subtitle: b.subtitle || '',
       category: b.category || '기타',
       levelLabel: b.levelLabel || '',
+      subject: b.subject || '',
       color: b.color || '#1f2b4d',
       badge: b.badge || '',
       cover: b.cover || '',
       description: b.description || '',
-      hasPdf: Boolean(b.pdfFile || b.pdfUrl),
+      hasPdf: Boolean(b.pdfFile || b.pdfUrl || b.pdfObject),
+      hasAudio: Boolean(b.hasAudio),
       pdfPages: Number(b.pdfPages) || 0,
       pdfOffset: Number(b.pdfOffset) || 0,
       pdfUrl: b.pdfUrl || '',
@@ -167,6 +174,7 @@ export function createShelf(initialBooks = []) {
       const isPrefix21 = PREFIX_BLOCK_21.test(qNorm);
 
       for (const book of byId.values()) {
+        if (book.catalogOnly) continue;   // 목차·열람 전용 책은 도서관에서 직접 골랐을 때(pin)만 수업에 연결해 오매칭을 막는다
         for (const card of book.cards) {
           if (`${book.id}:${card.id}` === pinnedKey) continue;
           const cRank = Math.max(0, rankOf(card.minGrade || '대1'));
@@ -226,13 +234,14 @@ export function createShelf(initialBooks = []) {
   }
 
   function formatCard(hit) {
-    const { card, useHigh } = hit;
+    const { book, card, useHigh, score } = hit;
     const title = (useHigh && card.highTitle) || card.title || '';
     const core = (useHigh && card.highCore) || card.core || '';
     const flow = (useHigh && card.highFlow) || card.flow || '';
     const traps = (useHigh && card.highTraps) || card.traps || [];
     const formulas = (useHigh && card.highFormulas) || card.formulas || '';
-    const lines = [`[${title}]`];
+    const ch = (book?.chapters || []).find(x => x.id === card.chapter)?.title || '';
+    const lines = [score >= 999 && book ? `[${book.title}${book.subtitle ? ` (${book.subtitle})` : ''} · ${ch ? `${ch} · ` : ''}${card.id} ${title}]` : `[${title}]`];
     if (core) lines.push(`- 핵심: ${core}`);
     if (flow) lines.push(`- 풀이·사고 흐름: ${flow}`);
     if (formulas) lines.push(`- 핵심 식: ${formulas}`);
@@ -257,11 +266,16 @@ export function createShelf(initialBooks = []) {
   function pdfSource(id) {
     const b = byId.get(String(id || ''));
     if (!b) return null;
+    if (b.pdfObject) {
+      const local = localObjectFile(b.pdfObject);
+      if (local) return { file: local, name: `${b.id}.pdf` };
+    }
     if (b.pdfFile) {
       const safe = basename(String(b.pdfFile));
       const file = join(PUBLIC_DIR, 'pdfs', safe);
       if (existsSync(file)) return { file, name: safe };
     }
+    if (b.pdfObject && gcsConfigured()) return { gcsObject: String(b.pdfObject), name: `${b.id}.pdf` };
     if (b.pdfUrl) return { url: String(b.pdfUrl), name: `${b.id}.pdf` };
     return null;
   }
