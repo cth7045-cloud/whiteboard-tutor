@@ -590,5 +590,19 @@
  "핵심 개념": "Core concept",
  "풀이 · 사고 흐름": "Problem-solving flow",
  "핵심 공식": "Key formulas",
- "자주 틀리는 함정": "Common pitfalls"
+ "자주 틀리는 함정": "Common pitfalls",
+ "PDF 뷰어를 불러오지 못했어요.": "Could not load the PDF viewer.",
+ "교재를 펼치지 못했어요:": "Could not open the textbook:",
+ "책장": "Bookshelf",
+ "{0}개 단원 · {1}쪽": "{0} sections · {1}p",
+ "책 본문": "Book pages",
+ "핵심 정리": "Key summary",
+ "이전 쪽": "Previous page",
+ "책 쪽 번호": "Book page number",
+ "필기하며 공부": "Study with pen",
+ "책 본문을 펼치는 중…": "Opening book pages…",
+ "책 본문을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.": "Could not load the book pages. Please try again shortly.",
+ "{0}쪽 불러오는 중…": "Loading page {0}…",
+ "PDF 뷰어를 불러오지 못했어요. 잠시 후 다시 열어 주세요.": "Could not load the PDF viewer. Please try reopening shortly.",
+ "도서관 교재": "Library textbook"
 }

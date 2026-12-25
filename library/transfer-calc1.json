@@ -8,6 +8,10 @@
   "level": "univ",
   "color": "#1f2b4d",
   "badge": "1-1",
+  "cover": "/library/covers/transfer-calc1.jpg",
+  "pdfFile": "transfer-calc1.pdf",
+  "pdfPages": 691,
+  "pdfOffset": 6,
   "description": "예비 기초함수부터 극한·미분법·도함수 응용·필수 8대 매클로린 전개·극좌표까지 20개 단원과 시험장 30초 판별표 3종을 담았어요.",
   "chapters": [
     { "id": "0", "title": "제0장 예비 기초 함수" },
@@ -463,7 +467,7 @@
     {
       "id": "A.4",
       "chapter": "A",
-      "pages": "681–682",
+      "pages": "681–685",
       "title": "도함수 응용·증명 정리 판별표",
       "minGrade": "대1",
       "strong": ["정리 선택", "증명 정리 비교", "중간값 vs 평균값", "롤 vs 평균값", "미분학 함정 총정리", "도함수 응용 정리"],

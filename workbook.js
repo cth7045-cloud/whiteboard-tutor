@@ -113,6 +113,7 @@
       this.pageLabel = "";
       this.coverThumb = "";     // 교재함 표지 미리보기 (가벼운 JPEG data URL)
       this.files = [];          // 지금 펼친 원본 파일 (수업과 함께 저장)
+      this.libMeta = null;      // 도서관에서 펼친 PDF 책 정보 ({ id, title, cover })
       this.restoring = false;   // 저장된 수업을 다시 펼치는 중
 
       this.overlays = [];
@@ -969,6 +970,7 @@
       this.pdfPage = startPage;
       this.sourceType = "pdf";
       this.files = [file];
+      this.libMeta = null;
 
       try {
         const p1 = await doc.getPage(1);
@@ -994,6 +996,64 @@
       if (!restoring) this.opts.onSourceChange?.(file.name);
     }
 
+    // 도서관의 PDF 책을 Range 스트리밍으로 바로 펼친다 (원하는 쪽부터 필기·AI 첨삭 가능)
+    async loadPdfUrl(url, meta = {}, restoring = false, initialPage = 1) {
+      this._figScan = null;
+      if (!url) return;
+      if (!window.pdfjsLib) {
+        this.opts.onError?.("PDF 뷰어를 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
+        return;
+      }
+      initPdfWorker();
+      this._clearPdfCache();
+      this._clearPdfDetail();
+      this._pageRatios.clear();
+      this._imgNatW.clear();
+      if (!restoring) { this.coverThumb = meta.cover || ""; this.zoom = 1.0; }
+      this.pageOverlaysMap.clear();
+      this.inkEngine?.pages.clear();
+      this.clearAiOverlays(true);
+
+      const srcOpt = { url, httpHeaders: meta.headers || {}, disableAutoFetch: true, disableStream: false };
+      let doc;
+      try {
+        doc = await window.pdfjsLib.getDocument(srcOpt).promise;
+      } catch (_) {
+        doc = await window.pdfjsLib.getDocument({ ...srcOpt, disableWorker: true }).promise;
+      }
+      this.pdfDoc = doc;
+      this.pdfTotal = doc.numPages || 1;
+      const startPage = Math.max(1, Math.min(this.pdfTotal, Math.trunc(Number(initialPage) || 1)));
+      this.pdfPage = startPage;
+      this.sourceType = "pdf";
+      this.files = [];
+      this.libMeta = meta.id ? { id: meta.id, title: meta.title || "", cover: meta.cover || "" } : null;
+
+      try {
+        const p1 = await doc.getPage(startPage);
+        const bvp = p1.getViewport({ scale: 1.0 });
+        this._defaultPageRatio = Math.max(0.4, Math.min(3.0, bvp.height / Math.max(1, bvp.width)));
+        this._pageRatios.set(startPage, this._defaultPageRatio);
+      } catch (_) {
+        this._defaultPageRatio = 1.414;
+      }
+
+      this._showViewport();
+      await new Promise((r) => requestAnimationFrame(r));
+      this._buildPageSlots(this.pdfTotal);
+      if (this.viewportEl) {
+        this._ignoreScrollDockUntil = performance.now() + 260;
+        const targetSlot = this._pageSlots[startPage - 1];
+        this.viewportEl.scrollTop = startPage > 1 && targetSlot ? Math.max(0, targetSlot.offsetTop - 12) : 0;
+      }
+      this._dockActiveLayer(startPage, { skipSave: true, skipRestore: true, skipDetail: true });
+      await this._syncVisiblePages(true);
+      const title = meta.title || "도서관 교재";
+      this.pageLabel = `${title} (${this.pdfPage}/${this.pdfTotal}쪽)`;
+      this._syncUi();
+      if (!restoring) this.opts.onSourceChange?.(title);
+    }
+
     async _renderPdfPage(pageNum) {
       return this.goToPage(pageNum);
     }
@@ -1003,6 +1063,7 @@
       const files = Array.from(fileList || []).filter((f) => (f.type || "").startsWith("image/"));
       if (!files.length) return;
       this.files = files;
+      this.libMeta = null;
       this._clearPdfDetail();
       this._pageRatios.clear();
       this._imgNatW.clear();
@@ -3669,6 +3730,7 @@
         page: this.sourceType === "pdf" ? this.pdfPage : this.imageIdx,
         total: this.sourceType === "pdf" ? this.pdfTotal : this.sourceType === "image" ? this.imageUrls.length : 1,
         cover: this.coverThumb || undefined,
+        ...(this.libMeta ? { lib: this.libMeta } : {}),
         mode: this.studyMode,
         ink,
         notes: Object.fromEntries(this.pageOverlaysMap),
@@ -3682,7 +3744,10 @@
 
     async _restore(files, type, st) {
       this.coverThumb = st.cover || "";
-      if (type === "pdf") await this.loadPdfFile(files?.[0], true, st.page > 1 ? st.page : 1);
+      if (type === "pdf" && st.lib?.id) {
+        const headers = (await this.opts.getAuthHeaders?.()) || {};
+        await this.loadPdfUrl(`/api/library/pdf?id=${encodeURIComponent(st.lib.id)}`, { ...st.lib, headers }, true, st.page > 1 ? st.page : 1);
+      } else if (type === "pdf") await this.loadPdfFile(files?.[0], true, st.page > 1 ? st.page : 1);
       else if (type === "image") this.loadImageFiles(files, true);
       else if (type === "sample") this.loadSampleWorkbook(true);
       if (!this.hasSource()) return;
@@ -3739,6 +3804,7 @@
       this.pdfTotal = 0;
       this.pdfPage = 1;
       this.imageIdx = 0;
+      this.libMeta = null;
       this._pageTurnSeq += 1;
       this._turningPage = false;
       this._pdfMeta = null;

@@ -590,5 +590,19 @@
  "핵심 개념": "Concepto clave",
  "풀이 · 사고 흐름": "Flujo de resolución",
  "핵심 공식": "Fórmulas clave",
- "자주 틀리는 함정": "Trampas frecuentes"
+ "자주 틀리는 함정": "Trampas frecuentes",
+ "PDF 뷰어를 불러오지 못했어요.": "No se pudo cargar el visor de PDF.",
+ "교재를 펼치지 못했어요:": "No se pudo abrir el libro:",
+ "책장": "Estantería",
+ "{0}개 단원 · {1}쪽": "{0} temas · {1} págs.",
+ "책 본문": "Páginas del libro",
+ "핵심 정리": "Resumen clave",
+ "이전 쪽": "Página anterior",
+ "책 쪽 번호": "Número de página",
+ "필기하며 공부": "Estudiar con lápiz",
+ "책 본문을 펼치는 중…": "Abriendo páginas del libro…",
+ "책 본문을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.": "No se pudieron cargar las páginas. Inténtalo de nuevo en un momento.",
+ "{0}쪽 불러오는 중…": "Cargando página {0}…",
+ "PDF 뷰어를 불러오지 못했어요. 잠시 후 다시 열어 주세요.": "No se pudo cargar el visor de PDF. Vuelve a abrirlo en un momento.",
+ "도서관 교재": "Libro de la biblioteca"
 }

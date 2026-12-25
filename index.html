@@ -859,10 +859,10 @@
   }
   #authDlg, #wbAddDlg, #libDlg { width: min(560px, 92vw); max-height: 86vh; max-height: 86dvh; padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); }
   #settings::backdrop, #authDlg::backdrop, #wbAddDlg::backdrop, #libDlg::backdrop { background: #0006; }
-  /* 도서관 */
-  #libDlg { width: min(940px, 94vw); max-width: none; height: min(700px, 88dvh); max-height: none; overflow: hidden; word-break: keep-all; }
+  /* 도서관: 정면 전시 책장 + 책 본문 직접 보기 */
+  #libDlg { width: min(1220px, 96vw); max-width: none; height: min(860px, 92dvh); max-height: none; overflow: hidden; word-break: keep-all; }
   #libDlg[open] { display: flex; flex-direction: column; }
-  .lib-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 13px 14px 13px 18px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .lib-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); background: var(--bg); }
   .lib-head h2 { margin: 0; font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lib-back { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; font-weight: 600; white-space: nowrap; }
   .lib-back:hover { background: var(--hover); }
@@ -871,25 +871,51 @@
   .lib-search .ic { width: 15px; height: 15px; flex: none; }
   .lib-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13.5px; }
   .lib-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-  #libShelfView { flex: 1; overflow-y: auto; padding: 16px 20px 24px; }
+  #libShelfView { flex: 1; overflow-y: auto; padding: 18px 24px 32px; background: linear-gradient(180deg, #f3efe6 0%, var(--bg) 100%); }
+  :root[data-theme=dark] #libShelfView { background: radial-gradient(ellipse at 50% 0%, rgba(255,240,215,0.05), transparent 62%), #16171b; }
   .lib-pills { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 12px; }
   .lib-pill { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 600; }
   .lib-pill:hover { color: var(--text); border-color: var(--accent); }
   .lib-pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   :root[data-theme=dark] .lib-pill.on { color: #0f1320; }
-  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .lib-book { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: left; overflow: hidden; transition: transform .14s, box-shadow .14s, border-color .14s; }
-  .lib-book::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--book-c, var(--accent)); }
-  .lib-book:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 22px #00000012; }
-  .lib-book-top { display: flex; align-items: center; gap: 6px; }
+  /* 정면 전시 책장: 나무 선반 위에 책 표지가 정면으로 서 있는 서점·도서관 디스플레이 */
+  .lib-shelf-groups { display: flex; flex-direction: column; gap: 28px; }
+  .lib-shelf-group-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 12px 4px; }
+  .lib-shelf-group-head h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+  .lib-shelf-group-head span { font-size: 12.5px; color: var(--muted); }
+  .lib-shelf-case { display: flex; flex-direction: column; gap: 30px; }
+  .lib-shelf-row { position: relative; padding: 18px 22px 0; border-radius: 14px; background: linear-gradient(180deg, rgba(160,130,95,0.08) 0%, rgba(160,130,95,0.02) 78%, rgba(90,65,40,0.07) 100%); }
+  :root[data-theme=dark] .lib-shelf-row { background: linear-gradient(180deg, rgba(255,244,226,0.03) 0%, rgba(0,0,0,0.06) 75%, rgba(0,0,0,0.22) 100%); }
+  .lib-shelf-books { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 28px; padding-bottom: 0; }
+  .lib-plank { position: relative; height: 16px; margin: 0 -22px; border-radius: 3px 3px 6px 6px;
+               background: linear-gradient(180deg, #ead9c0 0%, #d4b892 26%, #b9956b 78%, #9f7c55 100%);
+               box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 10px 22px rgba(48,30,10,0.2), 0 3px 6px rgba(48,30,10,0.14); }
+  :root[data-theme=dark] .lib-plank { background: linear-gradient(180deg, #574638 0%, #403329 28%, #2e241c 80%, #221a14 100%);
+               box-shadow: inset 0 1px 0 rgba(255,232,205,0.2), 0 12px 24px rgba(0,0,0,0.55), 0 3px 6px rgba(0,0,0,0.4); }
+  .lib-book-slot { display: flex; flex-direction: column; align-items: center; flex: none; width: 174px; text-align: center; padding: 0; background: none; }
+  .lib-book-cover { position: relative; width: 174px; aspect-ratio: 1 / 1.414; border-radius: 3px 7px 7px 3px; overflow: hidden; background: #faf8f3;
+                    box-shadow: 3px 0 0 #ece6da, 5px 0 0 #d6cec0, 0 14px 24px -8px rgba(0,0,0,0.42), 0 4px 8px rgba(0,0,0,0.22);
+                    transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease; }
+  :root[data-theme=dark] .lib-book-cover { box-shadow: 3px 0 0 #d8d1c4, 5px 0 0 #9f988c, 0 16px 28px -6px rgba(0,0,0,0.72), 0 4px 10px rgba(0,0,0,0.5); }
+  .lib-book-cover::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 16px; z-index: 2; pointer-events: none;
+                            background: linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.34) 24%, rgba(0,0,0,0.12) 48%, rgba(255,255,255,0.1) 62%, transparent 100%); }
+  .lib-book-cover::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+  .lib-book-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lib-book-fallback { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: 18px 14px 16px 22px; text-align: left; color: #fff; background: var(--book-c, #1f2b4d); }
+  .lib-book-fallback strong { font-size: 16px; line-height: 1.35; }
+  .lib-book-fallback small { font-size: 12px; opacity: .82; }
+  .lib-book-slot:hover .lib-book-cover, .lib-book-slot:focus-visible .lib-book-cover { transform: translateY(-9px) scale(1.02);
+                    box-shadow: 4px 0 0 #ece6da, 6px 0 0 #d6cec0, 0 24px 36px -8px rgba(0,0,0,0.48), 0 8px 14px rgba(0,0,0,0.25); }
+  .lib-book-slot:focus-visible { outline: none; }
+  .lib-book-slot:focus-visible .lib-book-cover { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .lib-book-stand-shadow { width: 162px; height: 6px; margin-top: -5px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,0.52) 0%, transparent 72%); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .lib-book-slot:hover .lib-book-stand-shadow { opacity: .55; transform: scaleX(.9); }
+  .lib-shelf-labels { display: flex; flex-wrap: nowrap; gap: 28px; padding: 10px 22px 4px; }
+  .lib-book-plaque { flex: none; width: 174px; text-align: center; cursor: pointer; }
+  .lib-book-plaque strong { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.35; color: var(--text); }
+  .lib-book-plaque span { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
   .lib-badge { padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; }
-  .lib-lvl { font-size: 11.5px; color: var(--muted); font-weight: 550; }
-  .lib-book h3 { margin: 2px 0 0; font-size: 16px; font-weight: 700; line-height: 1.35; }
-  .lib-book .lib-sub { font-size: 12.5px; color: var(--muted); margin-top: -4px; }
-  .lib-book p { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; flex: 1; }
-  .lib-book-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
-  .lib-book-foot b { color: var(--accent); font-weight: 650; }
-  .lib-hits { margin-top: 18px; }
+  .lib-hits { margin-top: 22px; }
   .lib-hits h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 650; }
   .lib-hit-list { display: grid; gap: 6px; }
   .lib-hit { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; }
@@ -897,9 +923,11 @@
   .lib-hit-id { flex: none; min-width: 34px; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .lib-hit-t { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lib-hit-b { flex: none; font-size: 12px; color: var(--muted); }
+
+  /* 책 펼치기: 왼쪽 목차 + 오른쪽 책 본문(PDF) / 단원 핵심 정리 */
   #libBookView { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-  #libChaps { flex: none; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--nav); }
-  .lib-split { flex: 1; min-height: 0; display: grid; grid-template-columns: 276px minmax(0, 1fr); overflow: hidden; }
+  #libChaps { flex: none; padding: 9px 18px; border-bottom: 1px solid var(--line); background: var(--nav); }
+  .lib-split { flex: 1; min-height: 0; display: grid; grid-template-columns: 272px minmax(0, 1fr); overflow: hidden; }
   #libToc { overflow-y: auto; padding: 10px; border-right: 1px solid var(--line); background: var(--nav); display: flex; flex-direction: column; gap: 3px; }
   .lib-toc-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 9px; text-align: left; font-size: 13.5px; color: var(--text); }
   .lib-toc-item:hover { background: var(--hover); }
@@ -907,25 +935,48 @@
   .lib-toc-id { flex: none; min-width: 32px; font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .lib-toc-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lib-toc-pg { flex: none; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  #libDetail { overflow-y: auto; padding: 18px 22px 26px; display: flex; flex-direction: column; gap: 14px; }
-  .lib-det-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .lib-det-top h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; flex: 1 1 220px; }
-  .lib-det-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  .lib-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .lib-acts button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; font-weight: 650; }
-  .lib-acts button .ic { width: 15px; height: 15px; }
-  .lib-sec { padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-  .lib-sec h4 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
-  .lib-sec p { margin: 0; font-size: 14px; line-height: 1.7; }
+  #libDetail { min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+  .lib-det-head { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 11px 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .lib-det-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lib-seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--bubble); border: 1px solid var(--line); gap: 2px; }
+  .lib-seg button { height: 28px; padding: 0 11px; border-radius: 7px; font-size: 12.5px; font-weight: 650; color: var(--muted); white-space: nowrap; }
+  .lib-seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px #00000018; }
+  .lib-pager { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+  .lib-pager button { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); display: inline-grid; place-items: center; color: var(--text); }
+  .lib-pager button:hover:not(:disabled) { background: var(--hover); }
+  .lib-pager button:disabled { opacity: .4; cursor: default; }
+  .lib-pager button .ic { width: 15px; height: 15px; }
+  .lib-pg-box { display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .lib-pg-box input { width: 3.4ch; border: 0; outline: 0; background: transparent; text-align: center; font-weight: 700; color: var(--text); }
+  .lib-zoom-val { min-width: 38px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lib-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .lib-acts button { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+  .lib-acts button .ic { width: 14px; height: 14px; }
+  .lib-sec-title { font-size: 14px; font-weight: 700; color: var(--text); margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lib-reader-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; padding: 18px 20px 32px; display: flex; flex-direction: column; align-items: center; gap: 18px; background: #eae6dc; }
+  :root[data-theme=dark] .lib-reader-body { background: #141518; }
+  .lib-pdf-page { position: relative; flex: none; background: #fff; border-radius: 6px; box-shadow: 0 6px 22px rgba(0,0,0,0.18); overflow: hidden; }
+  :root[data-theme=dark] .lib-pdf-page { box-shadow: 0 8px 26px rgba(0,0,0,0.55); }
+  .lib-pdf-page canvas { display: block; width: 100%; height: 100%; }
+  .lib-pdf-pgnum { position: absolute; right: 10px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(22,24,29,0.68); color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .lib-pdf-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #8c877c; font-size: 13px; }
+  .lib-sec-nav { flex: none; display: flex; justify-content: space-between; gap: 10px; width: 100%; max-width: 780px; padding-top: 6px; }
+  .lib-sec-nav button { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-size: 13.5px; font-weight: 600; }
+  .lib-sec-nav button:hover { border-color: var(--accent); color: var(--accent); }
+  .lib-summary-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .lib-sec { flex: none; padding: 15px 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .lib-sec h4 { margin: 0 0 8px; font-size: 13.5px; font-weight: 700; color: var(--accent); }
+  .lib-sec p { margin: 0; font-size: 14.5px; line-height: 1.78; }
   .lib-sec.lib-formula { background: var(--paper); color: var(--ink); border-color: #e4dccb; overflow-x: auto; }
   .lib-sec.lib-formula h4 { color: #1f2b4d; }
-  .lib-sec.lib-formula .katex { font-size: 1.04em; }
+  .lib-sec.lib-formula p { line-height: 2.15; overflow-wrap: anywhere; }
+  .lib-sec.lib-formula .katex { font-size: 1.05em; }
   .lib-sec.lib-trap { border-left: 3px solid var(--danger); }
   .lib-sec.lib-trap h4 { color: var(--danger); }
-  .lib-sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; font-size: 13.8px; line-height: 1.65; }
+  .lib-sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; font-size: 14px; line-height: 1.72; }
   .lib-empty { padding: 40px 16px; text-align: center; color: var(--muted); font-size: 14px; }
-  .lib-mob-toc { display: none; align-self: flex-start; }
-  @media (max-width: 740px) {
+  .lib-mob-toc { display: none; }
+  @media (max-width: 820px) {
     .lib-split { grid-template-columns: minmax(0, 1fr); }
     #libBookView:not(.show-det) #libDetail { display: none; }
     #libBookView.show-det #libToc { display: none; }
@@ -936,8 +987,16 @@
     .lib-head { padding: 10px 12px; gap: 7px; }
     .lib-search { max-width: none; }
     .lib-search input { font-size: 16px; }
-    #libShelfView { padding: 12px 14px 20px; }
-    #libDetail { padding: 14px 16px 24px; }
+    #libShelfView { padding: 14px 12px 24px; }
+    .lib-shelf-row { padding: 14px 14px 0; }
+    .lib-plank { margin: 0 -14px; }
+    .lib-shelf-books { gap: 18px 18px; }
+    .lib-shelf-labels { gap: 12px 18px; padding: 8px 14px 4px; }
+    .lib-book-slot, .lib-book-cover, .lib-book-plaque { width: 134px; }
+    .lib-book-stand-shadow { width: 122px; }
+    .lib-det-head { padding: 9px 12px; }
+    .lib-reader-body { padding: 12px 10px 24px; }
+    .lib-summary-body { padding: 14px 14px 24px; }
   }
   #authDlg { width: min(420px, 92vw); }
   #wbAddDlg { width: min(540px, 92vw); }
@@ -5235,7 +5294,7 @@ async function restoreWb() {
   try {
     const files = await store().getBook(l.id);
     if (lesson === l) {
-      if (l.wb.type !== 'sample' && (!files || !files.length)) {
+      if (l.wb.type !== 'sample' && !l.wb.lib?.id && (!files || !files.length)) {
         showToast('이 대용량 교재는 원래 열었던 기기에 저장돼 있어요. 이 기기에서도 보려면 같은 파일을 다시 열어 주세요.', 6000);
         renderBookShelf();
       } else {
@@ -6366,11 +6425,41 @@ $('#navBtn').onclick = $('#navClose').onclick = toggleNav;
 $('#navScrim').onclick = closeNav;   // 폰·태블릿: 사이드바 바깥(어두운 곳)을 누르면 닫힘
 $('#new').onclick = () => navFwd(newLesson);
 
-// ── 사이트 도서관: 책장·단원 핵심 카드 탐색 및 원클릭 수업 시작
-const libState = { books: [], cache: new Map(), cat: 'ALL', book: null, chap: 'ALL', cardId: '', loaded: false };
+// ── 사이트 도서관: 정면 전시 책장 · 책 본문(PDF) 직접 보기 · 원클릭 수업·필기 시작
+const libState = { books: [], cache: new Map(), pdfDocs: new Map(), cat: 'ALL', book: null, chap: 'ALL', cardId: '', tab: 'book', zoom: 1.0, curPdfPage: 1, loaded: false, renderSeq: 0, obs: null };
+async function authHeaders() {
+  const headers = {};
+  if (window.TUTOR_AI) headers['x-tutor-ai'] = location.hash.slice(1) || '1';
+  if (me && sb) {
+    const t = (await sb.auth.getSession()).data.session?.access_token;
+    if (t) headers.authorization = `Bearer ${t}`;
+  }
+  return headers;
+}
 function renderLibMath(el) {
   if (!el || !window.renderMathInElement) return;
   try { window.renderMathInElement(el, { delimiters: MATH, throwOnError: false }); } catch {}
+}
+function libCardRange(book, card) {
+  const off = Number(book?.pdfOffset) || 0, maxP = Number(book?.pdfPages) || 1;
+  const nums = String(card?.pages || '').match(/\d+/g)?.map(Number) || [];
+  if (!nums.length) return [1, Math.min(maxP, 12)];
+  const a = Math.max(1, Math.min(maxP, nums[0] + off));
+  const b = Math.max(a, Math.min(maxP, (nums[1] ?? nums[0]) + off));
+  return [a, b];
+}
+async function getLibPdfDoc(book) {
+  if (libState.pdfDocs.has(book.id)) return libState.pdfDocs.get(book.id);
+  for (let t = 0; t < 30 && !window.pdfjsLib; t++) await sleep(120);
+  if (!window.pdfjsLib) throw new Error('PDF 뷰어를 불러오지 못했어요.');
+  if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  }
+  const url = `/api/library/pdf?id=${encodeURIComponent(book.id)}`;
+  const opt = { url, httpHeaders: await authHeaders(), disableAutoFetch: true, disableStream: false };
+  const p = window.pdfjsLib.getDocument(opt).promise.catch(() => window.pdfjsLib.getDocument({ ...opt, disableWorker: true }).promise);
+  libState.pdfDocs.set(book.id, p);
+  try { return await p; } catch (e) { libState.pdfDocs.delete(book.id); throw e; }
 }
 async function openLibrary() {
   closeNav();
@@ -6414,8 +6503,12 @@ async function openLibBook(bookId, focusCardId = '') {
   libState.book = book;
   libState.chap = 'ALL';
   libState.cardId = focusCardId || book.cards?.[0]?.id || '';
+  libState.tab = book.hasPdf ? 'book' : 'summary';
+  libState.zoom = 1.0;
+  const curCard = book.cards?.find(c => c.id === libState.cardId) || book.cards?.[0];
+  libState.curPdfPage = curCard ? libCardRange(book, curCard)[0] : 1;
   $('#libSearch').value = '';
-  $('#libBookView').classList.toggle('show-det', !!focusCardId);
+  $('#libBookView').classList.toggle('show-det', !!focusCardId || innerWidth > 820);
   renderLibView();
 }
 function startLibLesson(book, card, kind) {
@@ -6437,6 +6530,24 @@ function startLibLesson(book, card, kind) {
       : `${card.title} 개념을 처음부터 차근차근 설명해 줘`;
   run([{ text: ask }]);
 }
+async function openLibInWorkbook(book, card, pdfPage) {
+  if (!book?.hasPdf || !wbCtrl) return;
+  $('#libDlg').close();
+  closeNav();
+  stop();
+  const l = blank();
+  l.title = book.title;
+  l.named = true;
+  if (card) l.shelfPin = { bookId: book.id, cardId: card.id };
+  show(l);
+  openWorkbook();
+  try {
+    const headers = await authHeaders();
+    await wbCtrl.loadPdfUrl(`/api/library/pdf?id=${encodeURIComponent(book.id)}`, { id: book.id, title: book.title, cover: book.cover, headers }, false, pdfPage || 1);
+  } catch (e) {
+    showToast('교재를 펼치지 못했어요: ' + (e?.message || ''));
+  }
+}
 function renderLibView() {
   const b = libState.book, q = $('#libSearch').value.trim().toLowerCase();
   $('#libBack').hidden = !b;
@@ -6444,7 +6555,7 @@ function renderLibView() {
   $('#libBookView').hidden = !b;
   $('#libHeadTitle').textContent = b ? b.title : '도서관';
   $('#libSearch').placeholder = b ? '이 책에서 단원 검색' : '책 · 단원 · 공식 검색';
-  if (!b) renderLibShelf(q);
+  if (!b) { libState.obs?.disconnect(); renderLibShelf(q); }
   else renderLibBook(b, q);
 }
 function renderLibShelf(q) {
@@ -6469,21 +6580,53 @@ function renderLibShelf(q) {
       || (b.sections || []).some(matchSec);
   });
   const grid = $('#libGrid');
-  grid.replaceChildren(...shown.map(b => {
-    const card = h('button', 'lib-book');
-    card.type = 'button';
-    card.style.setProperty('--book-c', b.color || '#1f2b4d');
-    const top = h('div', 'lib-book-top');
-    if (b.badge) top.append(h('span', 'lib-badge', b.badge));
-    if (b.levelLabel) top.append(h('span', 'lib-lvl', b.levelLabel));
-    const foot = h('div', 'lib-book-foot');
-    foot.append(h('span', '', `${b.cardCount}개 단원`), h('b', '', '펼쳐 보기 →'));
-    card.append(top, h('h3', '', b.title));
-    if (b.subtitle) card.append(h('div', 'lib-sub', b.subtitle));
-    if (b.description) card.append(h('p', '', b.description));
-    card.append(foot);
-    card.onclick = () => openLibBook(b.id);
-    return card;
+  grid.className = 'lib-shelf-groups';
+  const byCat = new Map();
+  for (const b of shown) {
+    const k = b.category || '책장';
+    if (!byCat.has(k)) byCat.set(k, []);
+    byCat.get(k).push(b);
+  }
+  const slotW = innerWidth <= 640 ? 152 : 202;
+  const perRow = Math.max(2, Math.floor((($('#libShelfView')?.clientWidth || Math.min(1180, innerWidth - 40)) - 36) / slotW));
+  grid.replaceChildren(...[...byCat].map(([cat, list]) => {
+    const grp = h('section', 'lib-shelf-group');
+    const head = h('div', 'lib-shelf-group-head');
+    head.append(h('h3', '', cat), h('span', '', `${list.length}권`));
+    const sCase = h('div', 'lib-shelf-case');
+    for (let i = 0; i < list.length; i += perRow) {
+      const chunk = list.slice(i, i + perRow);
+      const wrap = h('div');
+      const row = h('div', 'lib-shelf-row'), booksEl = h('div', 'lib-shelf-books'), labels = h('div', 'lib-shelf-labels');
+      for (const b of chunk) {
+        const slot = h('button', 'lib-book-slot');
+        slot.type = 'button';
+        slot.title = b.title;
+        const cov = h('div', 'lib-book-cover');
+        if (b.cover) {
+          const im = new Image(); im.src = b.cover; im.alt = b.title; im.loading = 'lazy';
+          cov.append(im);
+        } else {
+          const fb = h('div', 'lib-book-fallback');
+          fb.style.setProperty('--book-c', b.color || '#1f2b4d');
+          fb.append(h('small', '', b.badge || b.category), h('strong', '', b.title), h('small', '', b.subtitle || b.levelLabel));
+          cov.append(fb);
+        }
+        slot.append(cov, h('div', 'lib-book-stand-shadow'));
+        slot.onclick = () => openLibBook(b.id);
+        booksEl.append(slot);
+
+        const pq = h('div', 'lib-book-plaque');
+        pq.append(h('strong', '', b.title), h('span', '', b.pdfPages ? `${b.cardCount}개 단원 · ${b.pdfPages}쪽` : `${b.cardCount}개 단원`));
+        pq.onclick = () => openLibBook(b.id);
+        labels.append(pq);
+      }
+      row.append(booksEl, h('div', 'lib-plank'));
+      wrap.append(row, labels);
+      sCase.append(wrap);
+    }
+    grp.append(head, sCase);
+    return grp;
   }));
   const hitsBox = $('#libSearchHits');
   if (q) {
@@ -6513,7 +6656,8 @@ function renderLibShelf(q) {
   else if (!shown.length && libState.loaded) { empty.textContent = '검색 결과가 없어요'; empty.hidden = false; }
   else empty.hidden = true;
 }
-function renderLibBook(b, q) {
+function renderLibBook(b, q, targetPdfPage = 0) {
+  libState.obs?.disconnect();
   const chBox = $('#libChaps');
   const chaps = Array.isArray(b.chapters) ? b.chapters : [];
   chBox.replaceChildren();
@@ -6538,57 +6682,225 @@ function renderLibBook(b, q) {
     item.type = 'button';
     item.append(h('span', 'lib-toc-id', c.id), h('span', 'lib-toc-title', c.title));
     if (c.pages) item.append(h('span', 'lib-toc-pg', `p.${c.pages}`));
-    item.onclick = () => { libState.cardId = c.id; $('#libBookView').classList.add('show-det'); renderLibBook(b, $('#libSearch').value.trim().toLowerCase()); };
+    item.onclick = () => {
+      libState.cardId = c.id;
+      libState.curPdfPage = libCardRange(b, c)[0];
+      $('#libBookView').classList.add('show-det');
+      renderLibBook(b, $('#libSearch').value.trim().toLowerCase());
+    };
     return item;
   }));
   if (!cards.length) toc.append(h('div', 'lib-empty', '검색 결과가 없어요'));
   const det = $('#libDetail'), cur = cards.find(c => c.id === libState.cardId);
   if (!cur) { det.replaceChildren(h('div', 'lib-empty', '왼쪽 목차에서 단원을 골라 주세요')); return; }
+
+  const [pStart, pEnd] = libCardRange(b, cur);
+  const off = Number(b.pdfOffset) || 0, totalBookP = Math.max(1, (Number(b.pdfPages) || pEnd) - off);
+  const showPdf = b.hasPdf && libState.tab === 'book';
+  const initPdfP = targetPdfPage || (libState.curPdfPage >= pStart && libState.curPdfPage <= pEnd ? libState.curPdfPage : pStart);
+  libState.curPdfPage = initPdfP;
+
+  const head = h('div', 'lib-det-head'), row1 = h('div', 'lib-det-row'), row2 = h('div', 'lib-det-row');
   const mobBack = h('button', 'lib-back lib-mob-toc');
   mobBack.type = 'button';
   mobBack.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>목차';
   mobBack.onclick = () => $('#libBookView').classList.remove('show-det');
-  const top = h('div', 'lib-det-top');
-  top.append(h('span', 'lib-badge', cur.id), h('h3', '', cur.title));
-  const meta = h('div', 'lib-det-meta');
-  if (cur.minGrade) meta.append(h('span', '', cur.minGrade));
-  if (cur.pages) meta.append(h('span', '', `p.${cur.pages}`));
-  if (meta.childNodes.length) top.append(meta);
+  row1.append(mobBack);
+
+  if (b.hasPdf) {
+    const seg = h('div', 'lib-seg');
+    const tBook = h('button', showPdf ? 'on' : '', '책 본문'); tBook.type = 'button';
+    tBook.onclick = () => { libState.tab = 'book'; renderLibBook(b, $('#libSearch').value.trim().toLowerCase()); };
+    const tSum = h('button', !showPdf ? 'on' : '', '핵심 정리'); tSum.type = 'button';
+    tSum.onclick = () => { libState.tab = 'summary'; renderLibBook(b, $('#libSearch').value.trim().toLowerCase()); };
+    seg.append(tBook, tSum);
+    row1.append(seg);
+  }
+  row1.append(h('span', 'lib-sec-title', `${cur.id} ${cur.title}`));
+
+  let pgInput = null;
+  if (showPdf) {
+    const pager = h('div', 'lib-pager');
+    const bPrev = h('button'); bPrev.type = 'button'; bPrev.title = '이전 쪽'; bPrev.innerHTML = '<svg class="ic"><use href="#i-left"/></svg>';
+    const bNext = h('button'); bNext.type = 'button'; bNext.title = '다음 쪽'; bNext.innerHTML = '<svg class="ic"><use href="#i-right"/></svg>';
+    const pgBox = h('label', 'lib-pg-box');
+    pgInput = document.createElement('input');
+    pgInput.type = 'text'; pgInput.inputMode = 'numeric'; pgInput.value = String(Math.max(1, initPdfP - off));
+    pgInput.setAttribute('aria-label', '책 쪽 번호');
+    pgBox.append(pgInput, h('span', '', `/ ${totalBookP}`));
+    const bOut = h('button'); bOut.type = 'button'; bOut.title = '작게 보기'; bOut.innerHTML = '<svg class="ic"><use href="#i-minus"/></svg>';
+    const zLbl = h('span', 'lib-zoom-val', `${Math.round(libState.zoom * 100)}%`);
+    const bIn = h('button'); bIn.type = 'button'; bIn.title = '크게 보기'; bIn.innerHTML = '<svg class="ic"><use href="#i-plus"/></svg>';
+    const jumpBookPage = bp => {
+      const targetPdf = Math.max(1, Math.min(Number(b.pdfPages) || pEnd, Math.round(bp) + off));
+      if (targetPdf >= pStart && targetPdf <= pEnd) {
+        const slot = det.querySelector(`.lib-pdf-page[data-p="${targetPdf}"]`);
+        if (slot) { slot.scrollIntoView({ behavior: 'smooth', block: 'start' }); libState.curPdfPage = targetPdf; pgInput.value = String(Math.max(1, targetPdf - off)); return; }
+      }
+      const owner = (b.cards || []).find(c => { const [s, e] = libCardRange(b, c); return targetPdf >= s && targetPdf <= e; });
+      if (owner) { libState.chap = 'ALL'; libState.cardId = owner.id; renderLibBook(b, '', targetPdf); }
+      else { renderLibBook(b, '', targetPdf); }
+    };
+    pgInput.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const v = parseInt(pgInput.value, 10); if (Number.isFinite(v)) jumpBookPage(v); pgInput.blur(); } };
+    bPrev.onclick = () => jumpBookPage(Math.max(1, (libState.curPdfPage - off) - 1));
+    bNext.onclick = () => jumpBookPage(Math.min(totalBookP, (libState.curPdfPage - off) + 1));
+    bOut.onclick = () => { libState.zoom = Math.max(0.75, +(libState.zoom - 0.15).toFixed(2)); renderLibBook(b, $('#libSearch').value.trim().toLowerCase(), libState.curPdfPage); };
+    bIn.onclick = () => { libState.zoom = Math.min(2.0, +(libState.zoom + 0.15).toFixed(2)); renderLibBook(b, $('#libSearch').value.trim().toLowerCase(), libState.curPdfPage); };
+    pager.append(bPrev, pgBox, bNext, bOut, zLbl, bIn);
+    row1.append(pager);
+  }
 
   const acts = h('div', 'lib-acts');
-  const bLec = h('button', 'primary'); bLec.type = 'button'; bLec.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>강의 듣기';
+  if (b.hasPdf) {
+    const bWb = h('button', 'primary'); bWb.type = 'button'; bWb.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-inkpen"/></svg>필기하며 공부';
+    bWb.onclick = () => openLibInWorkbook(b, cur, libState.curPdfPage || pStart);
+    acts.append(bWb);
+  }
+  const bLec = h('button', b.hasPdf ? 'ghost' : 'primary'); bLec.type = 'button'; bLec.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>강의 듣기';
   bLec.onclick = () => startLibLesson(b, cur, 'lecture');
   const bTut = h('button', 'ghost'); bTut.type = 'button'; bTut.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>1:1 과외';
   bTut.onclick = () => startLibLesson(b, cur, 'tutor');
   const bTrp = h('button', 'ghost'); bTrp.type = 'button'; bTrp.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>함정 집중 점검';
   bTrp.onclick = () => startLibLesson(b, cur, 'trap');
   acts.append(bLec, bTut, bTrp);
+  row2.append(acts);
+  head.append(row1, row2);
 
-  const secs = [mobBack, top, acts];
-  const addSec = (title, text, cls = '') => {
-    if (!text) return;
-    const s = h('section', 'lib-sec' + (cls ? ' ' + cls : ''));
-    s.append(h('h4', '', title), h('p', '', text));
-    secs.push(s);
-  };
-  addSec('핵심 개념', cur.core);
-  addSec('풀이 · 사고 흐름', cur.flow);
-  addSec('핵심 공식', cur.formulas, 'lib-formula');
-  if (cur.traps?.length) {
-    const s = h('section', 'lib-sec lib-trap'), ul = h('ul');
-    ul.append(...cur.traps.map(t => h('li', '', t)));
-    s.append(h('h4', '', '자주 틀리는 함정'), ul);
-    secs.push(s);
+  if (showPdf) {
+    const body = h('div', 'lib-reader-body');
+    det.replaceChildren(head, body);
+    mountLibPdfReader(b, cur, body, pgInput, initPdfP);
+  } else {
+    const body = h('div', 'lib-summary-body');
+    const addSec = (title, text, cls = '') => {
+      if (!text) return;
+      const s = h('section', 'lib-sec' + (cls ? ' ' + cls : ''));
+      s.append(h('h4', '', title), h('p', '', text));
+      body.append(s);
+    };
+    addSec('핵심 개념', cur.core);
+    addSec('풀이 · 사고 흐름', cur.flow);
+    addSec('핵심 공식', cur.formulas, 'lib-formula');
+    if (cur.traps?.length) {
+      const s = h('section', 'lib-sec lib-trap'), ul = h('ul');
+      ul.append(...cur.traps.map(t => h('li', '', t)));
+      s.append(h('h4', '', '자주 틀리는 함정'), ul);
+      body.append(s);
+    }
+    det.replaceChildren(head, body);
+    renderLibMath(body);
   }
-  det.replaceChildren(...secs);
-  det.scrollTop = 0;
-  renderLibMath(det);
+}
+async function mountLibPdfReader(book, card, body, pgInput, startPdfP) {
+  const seq = ++libState.renderSeq;
+  const off = Number(book.pdfOffset) || 0;
+  let [pStart, pEnd] = libCardRange(book, card);
+  if (startPdfP < pStart || startPdfP > pEnd) { pStart = startPdfP; pEnd = Math.min(Number(book.pdfPages) || startPdfP, startPdfP + 15); }
+  const msg = h('div', 'lib-empty', '책 본문을 펼치는 중…');
+  body.append(msg);
+  let doc;
+  try { doc = await getLibPdfDoc(book); } catch {
+    if (seq === libState.renderSeq) msg.textContent = '책 본문을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+    return;
+  }
+  if (seq !== libState.renderSeq) return;
+  msg.remove();
+  const availW = Math.max(280, Math.min(820, (body.clientWidth || 760) - 40)) * libState.zoom;
+  let ratio = 1.414;
+  try { const vp1 = (await doc.getPage(startPdfP)).getViewport({ scale: 1 }); ratio = vp1.height / Math.max(1, vp1.width); } catch {}
+  const slots = [];
+  const frag = document.createDocumentFragment();
+  for (let p = pStart; p <= pEnd; p++) {
+    const slot = h('div', 'lib-pdf-page');
+    slot.dataset.p = String(p);
+    slot.style.width = `${Math.round(availW)}px`;
+    slot.style.height = `${Math.round(availW * ratio)}px`;
+    const ld = h('div', 'lib-pdf-loading', `${Math.max(1, p - off)}쪽 불러오는 중…`);
+    const tag = h('span', 'lib-pdf-pgnum', `p.${Math.max(1, p - off)}`);
+    slot.append(ld, tag);
+    frag.append(slot);
+    slots.push(slot);
+  }
+  const allCards = book.cards || [], idx = allCards.findIndex(c => c.id === card.id);
+  const nav = h('div', 'lib-sec-nav');
+  if (idx > 0) {
+    const prevC = allCards[idx - 1], bp = h('button', '', `← ${prevC.id} ${prevC.title}`); bp.type = 'button';
+    bp.onclick = () => { libState.cardId = prevC.id; libState.curPdfPage = libCardRange(book, prevC)[0]; renderLibBook(book, $('#libSearch').value.trim().toLowerCase()); };
+    nav.append(bp);
+  } else nav.append(h('span'));
+  if (idx >= 0 && idx < allCards.length - 1) {
+    const nextC = allCards[idx + 1], bn = h('button', '', `${nextC.id} ${nextC.title} →`); bn.type = 'button';
+    bn.onclick = () => { libState.cardId = nextC.id; libState.curPdfPage = libCardRange(book, nextC)[0]; renderLibBook(book, $('#libSearch').value.trim().toLowerCase()); };
+    nav.append(bn);
+  }
+  frag.append(nav);
+  body.append(frag);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rendering = new Set();
+  const paintPage = async slot => {
+    const p = Number(slot.dataset.p);
+    if (seq !== libState.renderSeq || slot.dataset.done === '1' || rendering.has(p)) return;
+    rendering.add(p);
+    try {
+      const page = await doc.getPage(p);
+      if (seq !== libState.renderSeq) return;
+      const vp1 = page.getViewport({ scale: 1 });
+      const cssW = Math.round(availW), cssH = Math.round(availW * (vp1.height / Math.max(1, vp1.width)));
+      slot.style.width = `${cssW}px`; slot.style.height = `${cssH}px`;
+      const vp = page.getViewport({ scale: (cssW / Math.max(1, vp1.width)) * dpr });
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(vp.width)); c.height = Math.max(1, Math.round(vp.height));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      if (seq !== libState.renderSeq) { c.width = 0; c.height = 0; return; }
+      slot.querySelector('canvas')?.remove();
+      slot.querySelector('.lib-pdf-loading')?.remove();
+      slot.prepend(c);
+      slot.dataset.done = '1';
+    } catch {} finally { rendering.delete(p); }
+  };
+  const dropPage = slot => {
+    const c = slot.querySelector('canvas');
+    if (c) { c.width = 0; c.height = 0; c.remove(); delete slot.dataset.done; }
+  };
+  const obs = new IntersectionObserver(entries => {
+    if (seq !== libState.renderSeq) return;
+    for (const e of entries) {
+      if (e.isIntersecting) paintPage(e.target);
+    }
+  }, { root: body, rootMargin: '650px 0px' });
+  for (const s of slots) obs.observe(s);
+  libState.obs = obs;
+
+  const targetSlot = slots.find(s => Number(s.dataset.p) === startPdfP) || slots[0];
+  if (targetSlot && startPdfP > pStart) targetSlot.scrollIntoView({ block: 'start' });
+  paintPage(targetSlot);
+  const nextSlot = slots[slots.indexOf(targetSlot) + 1];
+  if (nextSlot) paintPage(nextSlot);
+
+  let st = 0;
+  body.onscroll = () => {
+    clearTimeout(st);
+    st = setTimeout(() => {
+      if (seq !== libState.renderSeq) return;
+      const mid = body.scrollTop + body.clientHeight * 0.35;
+      let curS = slots[0];
+      for (const s of slots) if (s.offsetTop <= mid) curS = s; else break;
+      const p = Number(curS?.dataset.p) || pStart;
+      libState.curPdfPage = p;
+      if (pgInput && document.activeElement !== pgInput) pgInput.value = String(Math.max(1, p - off));
+      for (const s of slots) if (Math.abs(Number(s.dataset.p) - p) > 5) dropPage(s);
+    }, 90);
+  };
 }
 $('#openLib').onclick = openLibrary;
 $('#libClose').onclick = () => $('#libDlg').close();
 $('#libBack').onclick = () => { libState.book = null; $('#libSearch').value = ''; renderLibView(); };
 $('#libSearch').oninput = () => renderLibView();
 $('#libDlg').addEventListener('click', e => { if (e.target === $('#libDlg')) $('#libDlg').close(); });
+$('#libDlg').addEventListener('close', () => { libState.obs?.disconnect(); libState.renderSeq++; });
 document.addEventListener('keydown', e => {
   const k = (e.key ?? '').toLowerCase(), mod = e.ctrlKey || e.metaKey;   // 자동 완성이 보내는 키 신호에는 key가 없다
   if (mod && !e.shiftKey && k === 'k') { e.preventDefault(); openNav(); $('#search').focus(); }
@@ -6637,6 +6949,7 @@ function renderTikiChips(chips) {
 if (window.TutorWorkbook) {
   wbCtrl = new window.TutorWorkbook.WorkbookController({
     isVisible: () => paneMode === 'wb' && !document.body.classList.contains('board-off') && !document.body.classList.contains('fresh'),
+    getAuthHeaders: authHeaders,
     onInkChange: () => { syncInkUi(); clearTimeout(wbSaveT); wbSaveT = setTimeout(save, 800); },
     onAutoToolChange: (t) => applyPenTool(t),
     onContextChange: () => { updateComposerHint(); syncInkUi(); },

@@ -2,7 +2,7 @@
 // 1) 사이트 기본 도서관 폴더(library/*.json)의 책을 불러 학생이 도서관에서 펼쳐 보고 AI 선생님도 수업에 자동 참고한다.
 // 2) 선택적으로 data/shelf/*.json, 환경 변수(TUTOR_SHELF_B64*), 원격 주소(TUTOR_SHELF_URL)로 추가 책도 실을 수 있다.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { GRADES } from './course.mjs';
@@ -89,7 +89,11 @@ export function createShelf(initialBooks = []) {
       levelLabel: b.levelLabel || (b.level === 'univ' ? '대학 · 편입' : '초 · 중 · 고'),
       color: b.color || '#1f2b4d',
       badge: b.badge || '',
+      cover: b.cover || '',
       description: b.description || '',
+      hasPdf: Boolean(b.pdfFile || b.pdfUrl),
+      pdfPages: Number(b.pdfPages) || 0,
+      pdfOffset: Number(b.pdfOffset) || 0,
       pdfUrl: b.pdfUrl || '',
       chapters: Array.isArray(b.chapters) ? b.chapters : [],
       cardCount: b.cards.length,
@@ -116,7 +120,11 @@ export function createShelf(initialBooks = []) {
       levelLabel: b.levelLabel || '',
       color: b.color || '#1f2b4d',
       badge: b.badge || '',
+      cover: b.cover || '',
       description: b.description || '',
+      hasPdf: Boolean(b.pdfFile || b.pdfUrl),
+      pdfPages: Number(b.pdfPages) || 0,
+      pdfOffset: Number(b.pdfOffset) || 0,
       pdfUrl: b.pdfUrl || '',
       chapters: Array.isArray(b.chapters) ? b.chapters : [],
       cards: b.cards.map(c => ({
@@ -239,7 +247,19 @@ export function createShelf(initialBooks = []) {
     return `\n\nSITE LIBRARY REFERENCE (verified curriculum guide from the tutor's built-in library — use its conceptual progression, decision rules, formulas, and pitfall warnings naturally in your teaching; NEVER copy verbatim or cite page numbers; ALWAYS obey the student's grade/curriculum scope above first, and NEVER add forced everyday-life analogies):\n${body}`;
   }
 
-  return { addBooks, stats, catalog, bookOf, find, prompt };
+  function pdfSource(id) {
+    const b = byId.get(String(id || ''));
+    if (!b) return null;
+    if (b.pdfFile) {
+      const safe = basename(String(b.pdfFile));
+      const file = join(PUBLIC_DIR, 'pdfs', safe);
+      if (existsSync(file)) return { file, name: safe };
+    }
+    if (b.pdfUrl) return { url: String(b.pdfUrl), name: `${b.id}.pdf` };
+    return null;
+  }
+
+  return { addBooks, stats, catalog, bookOf, pdfSource, find, prompt };
 }
 
 const activeShelf = createShelf();
@@ -289,3 +309,4 @@ export const shelfStats = () => activeShelf.stats();
 export const findShelfCards = (query, opts) => activeShelf.find(query, opts);
 export const libraryCatalog = () => activeShelf.catalog();
 export const libraryBook = id => activeShelf.bookOf(id);
+export const libraryPdfSource = id => activeShelf.pdfSource(id);

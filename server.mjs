@@ -3,7 +3,7 @@
 // 검사:  node server.mjs --selftest
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import { exec, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,7 @@ import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.m
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook } from './calc.mjs';
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
-import { initShelf, shelfPrompt, libraryCatalog, libraryBook, createShelf, packShelf, unpackShelf } from './shelf.mjs';
+import { initShelf, shelfPrompt, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
 import LangKit from './langkit.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -2235,6 +2235,14 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' });
       return res.end(await readFile(new URL('.' + pathname, import.meta.url)));
     }
+    // 도서관 책 표지 그림: <img>는 로그인 헤더를 붙이지 못하므로 아이콘과 같이 바로 보낸다
+    if (req.method === 'GET' && /^\/library\/covers\/[\w.-]+\.(?:jpe?g|png|webp)$/i.test(pathname)) {
+      const p = join(__dirname, pathname.slice(1));
+      if (!existsSync(p)) return res.writeHead(404).end();
+      const ct = /\.png$/i.test(pathname) ? 'image/png' : /\.webp$/i.test(pathname) ? 'image/webp' : 'image/jpeg';
+      res.writeHead(200, { 'content-type': ct, 'cache-control': 'public, max-age=86400' });
+      return res.end(await readFile(p));
+    }
     // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터·접속 코드)
     if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
@@ -2264,6 +2272,48 @@ http.createServer(async (req, res) => {
       if (!book) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('책을 찾을 수 없어요.');
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(JSON.stringify(book));
+    }
+    // 도서관 PDF 스트리밍(Range 지원): pdf.js가 보고 있는 쪽만 빠르게 받아온다
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/library/pdf') {
+      const id = new URL(req.url, 'http://localhost').searchParams.get('id') || '';
+      const src = libraryPdfSource(id);
+      if (!src) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('PDF 책을 찾을 수 없어요.');
+      if (src.file) {
+        const size = statSync(src.file).size;
+        const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+        if (m) {
+          let start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2] || 0));
+          let end = m[2] && m[1] ? Math.min(size - 1, Number(m[2])) : size - 1;
+          if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= size || start > end) {
+            res.writeHead(416, { 'content-range': `bytes */${size}` });
+            return res.end();
+          }
+          res.writeHead(206, {
+            'content-type': 'application/pdf',
+            'accept-ranges': 'bytes',
+            'content-range': `bytes ${start}-${end}/${size}`,
+            'content-length': end - start + 1,
+            'cache-control': 'private, max-age=3600',
+          });
+          if (req.method === 'HEAD') return res.end();
+          return createReadStream(src.file, { start, end }).pipe(res);
+        }
+        res.writeHead(200, {
+          'content-type': 'application/pdf',
+          'accept-ranges': 'bytes',
+          'content-length': size,
+          'cache-control': 'private, max-age=3600',
+        });
+        if (req.method === 'HEAD') return res.end();
+        return createReadStream(src.file).pipe(res);
+      }
+      const fwd = await fetch(src.url, { method: req.method, headers: req.headers.range ? { range: req.headers.range } : {}, signal: ac.signal });
+      const hdrs = { 'content-type': 'application/pdf', 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=3600' };
+      for (const k of ['content-range', 'content-length']) { const v = fwd.headers.get(k); if (v) hdrs[k] = v; }
+      res.writeHead(fwd.status, hdrs);
+      if (req.method === 'HEAD' || !fwd.body) return res.end();
+      for await (const chunk of fwd.body) res.write(chunk);
+      return res.end();
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
