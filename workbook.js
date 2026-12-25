@@ -47,7 +47,7 @@
   function renderRichMath(text) {
     const raw = autoWrapBareLatex(window.MendKit ? window.MendKit.text(text) : text);   // $ 짝·괄호 짝부터 맞춘다
     const div = document.createElement("div");
-    div.innerHTML = esc(raw).replace(/\n/g, "<br>");
+    div.innerHTML = (window.MendKit ? window.MendKit.tiny(esc(raw)) : esc(raw)).replace(/\n/g, "<br>");
     if (window.renderMathInElement) {
       try {
         window.renderMathInElement(div, { delimiters: MATH_DELIMS, throwOnError: false });
@@ -1649,7 +1649,7 @@
         for (const [el, v] of r.old) segments.push({ kind: "dim", el, to: v, from: Number(el.getAttribute("opacity") || 1), weight: 0, beat: bi });
         for (const [el, v] of r.old) el.setAttribute("opacity", v);
         const cues = r.items.length && b.say ? FK.cues(r.items, b.say) : [];
-        r.items.forEach((it, i) => it.steps.forEach((st, k) => segments.push(this._figSeg(st, r, host, { beat: bi, cue: k ? null : cues[i] ?? null }))));
+        r.items.forEach((it, i) => it.steps.forEach((st, k) => segments.push(this._figSeg(st, r, host, { beat: bi, cue: k ? null : cues[i] ?? null, sure: cues.sure?.[i], more: k > 0 }))));
         drew += r.items.length;
       });
       host.removeAttribute("data-fig");
@@ -2958,12 +2958,22 @@
           const c = R.cueMarks(g.el, T.tl, from); from = c.next; return { need, marks: c.marks };
         };
         // 인쇄 위 표시를 끼워 넣는다: 조건 표시는 그 조건으로 쓰는 글씨보다 먼저, 맞다·틀리다는 말하는 차례에, 정답 체크는 맨 끝에
-        const rows = mine.filter((g) => g.weight > 0 && !g.mark).map((g) => ({ g, it: plan1(g) }));
+        const rows = mine.filter((g) => g.weight > 0 && !g.mark && g.kind !== "fk").map((g) => ({ g, it: plan1(g) }));
         for (let i = rows.length - 1, k = 2; i >= 0; i--) k = rows[i].k = rows[i].it.cue ?? rows[i].it.marks?.[0]?.at ?? k;
-        for (const g of mine) if (g.mark) { const it = plan1(g), k = it.cue ?? 0, i = g.last ? -1 : rows.findIndex((r) => r.k > k || (!g.verdict && !r.g.mark && r.g.kind !== "fk")); rows.splice(i < 0 ? rows.length : i, 0, { g, it, k }); }
+        const put = (g, i, it, k) => rows.splice(i < 0 ? rows.length : i, 0, { g, it, k });
+        // 그림에 긋는 것도 그 이름을 말하는 차례에. 말에 없는 것은 바로 읽는 글씨가 늦어지지 않게 그 글씨를 쓴 다음에
+        let prev = null, was = false; for (const g of mine) if (g.kind === "fk" && g.weight > 0) {
+          const it = plan1(g), after = rows.findIndex((r) => r.g === prev) + 1, k = it.cue ?? rows[after - 1]?.k ?? 0, j = rows.findIndex((r) => r.it.marks?.length);
+          const late = g.sure === false && j >= 0 && rows[j].it.marks[0].at * T.ms1 < rows.slice(0, j).reduce((a, r) => a + r.it.need, it.need);
+          put(g, after && (g.more || (late && was)) ? after : late ? j + 1 : rows.findIndex((r) => r.k > k), late ? { need: it.need } : it, k); prev = g; was = late;
+        }
+        // 메모는 읽는 글씨를 가장 덜 늦추는 자리에 (메모 하나를 먼저 쓰느라 그 문장의 식이 3초 넘게 늦던 것, 2026-12-25)
+        const lateness = (L) => { let t = 0; return L.reduce((a, r) => { const at = Math.min(r.k, 1) * T.ms1, d = Math.max(0, t - at); t = Math.max(t, at) + r.it.need; return a + d * (r.g.mark ? 0.3 : 1); }, 0); };
+        const best = (r) => { let i = 0, m = Infinity; for (let j = 0; j <= rows.length; j++) { const v = lateness([...rows.slice(0, j), r, ...rows.slice(j)]); if (v < m - 1) [i, m] = [j, v]; } return i; };
+        for (const g of mine) if (g.mark) { const it = plan1(g), k = it.cue ?? 0, i = g.last ? -1 : g.kind === "ink" ? best({ g, it, k }) : rows.findIndex((r) => r.k > (g.verdict || r.g.mark || r.g.kind === "fk" ? k : k - 1000 / T.ms1)); put(g, i, it, k); }
         const pens = rows.map((r) => r.g), items = rows.map((r) => r.it);
         const { maps, tail } = R.beatPlan(items, T.ms1, stops);
-        parts.push({ text: b.say || "", ms: T.ms1, tail });
+        parts.push({ text: b.say || "", ms: T.ms1, tail, T });
         return { mine, pens, maps, aims, T };
       });
       const sum = parts.reduce((a, q) => a + q.ms + q.tail, 0) || 1;
@@ -3220,8 +3230,8 @@
     // 돌려주는 값: 새로 만든 것들 (자리를 옮겨 다시 그릴 때 치우려고)
     _buildMarks(res, preparedCallouts, group, segments, claimedBoxes) {
       const verdict = (m) => ["check", "cross", "strike"].includes(m.kind);
-      const R = window.Rhythm, marks = (res.problem_marks || []).filter((m) => m?.box), cue = new Map(), placed = [], made = [];
-      (res.beats || []).forEach((b, bi) => { const mine = marks.filter((m) => m.beat === bi); if (mine.length && b.say) R.aims(R.talkFor(b.say), mine).forEach((o, i) => cue.set(mine[i], verdict(mine[i]) && !R.phraseAt(b.say, mine[i].say) ? 0.85 : o.f)); });   // 말에서 못 찾은 맞다·틀리다는 그 말이 끝날 무렵에
+      const R = window.Rhythm, marks = (res.problem_marks || []).filter((m) => m?.box), cue = new Map(), said = new Map(), placed = [], made = [];
+      (res.beats || []).forEach((b, bi) => { const mine = marks.filter((m) => m.beat === bi); if (!mine.length || !b.say) return; const T = R.talkFor(b.say); R.aims(T, mine).forEach((o, i) => cue.set(mine[i], verdict(mine[i]) && !R.phraseAt(b.say, mine[i].say) ? 0.85 : o.f)); for (const m of mine) if (m.note) said.set(m, R.markAt(T, { t: m.note })?.f); });   // 말에서 못 찾은 맞다·틀리다는 그 말이 끝날 무렵에. 메모는 그 내용을 말할 때
       const st = this.mediaStageEl?.getBoundingClientRect(), used = [];
       if (st?.width) this.marginLayer?.querySelectorAll(".wb-inline-note, .wb-ink-flow").forEach((n) => { const r = n.getBoundingClientRect(); used.push({ x: ((r.left - st.left) / st.width) * 1000, y: ((r.top - st.top) / st.height) * 1000, w: (r.width / st.width) * 1000, h: (r.height / st.height) * 1000 }); });
       const boxes = new Map(marks.map((m) => [m, this._snapTextBox(m.box, ["underline", "wavy", "highlight"].includes(m.kind))]));
@@ -3267,7 +3277,7 @@
         used.push(spot); claimedBoxes.push(spot); made.push(lbl);
         lbl.style.left = `${(spot.x / 10).toFixed(2)}%`;
         lbl.style.top = `${(spot.y / 10).toFixed(2)}%`;
-        segments.push({ kind: "ink", el: lbl, weight: Math.max(0.5, window.Rhythm.inkMs(plain) / 760), ...when });
+        segments.push({ kind: "ink", el: lbl, weight: Math.max(0.5, window.Rhythm.inkMs(plain) / 760), ...when, ...(said.get(pm) > (when.cue ?? 0) ? { cue: said.get(pm) } : {}) });
       }
       return made;
     }

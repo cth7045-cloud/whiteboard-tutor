@@ -156,11 +156,9 @@
     const nodes = fresh.flatMap(q => (q ? q.strokes ?? [q.note] : [])); nodes.forEach(n => n.classList.add('fk-wait'));
     const R = root.Rhythm, bdk = () => BoardPages.stage(el);
     try {
-      let from = 0, last = -1;
-      for (const [i, q] of fresh.entries()) {
-        if (!q) continue; if (my !== gen) return;
-        const say = add[i].say ?? (add[i].k === 'note' && !add[i].p ? '' : add[i].p), at = T && !T.done && say ? R.phraseAt(T.text, say, from) ?? R.phraseAt(T.text, say) : null;
-        if (at) { from = at.j; last = T.tl.at(at.i); await R.until(T, last - 260 / T.ms1, my); if (my !== gen) return; }
+      let from = 0, last = 0; const when = add.map(m => { const a = T && !T.done ? R.markAt(T, m, from) : null; if (a) from = a.j; return last = a?.f ?? last; });      // 말에 없는 것은 앞의 것에 이어서
+      for (const i of [...fresh.keys()].filter(i => fresh[i]).sort((a, b) => when[a] - when[b])) {
+        const q = fresh[i]; if (when[i] > 0) await R.until(T, when[i] - 260 / T.ms1, my); if (my !== gen) return;
         const { bd, k } = bdk(), z = pace();
         if (q.note) {
           const r = q.note.getBoundingClientRect(), f = R.toStage({ bd, k }), y = r.top + r.height * .75, a = f(r.left, y); R.lookAt({ bd, k, pts: [a] }, el);

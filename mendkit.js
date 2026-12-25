@@ -197,6 +197,9 @@
     in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', supset: '⊃', cup: '∪', cap: '∩', emptyset: '∅', varnothing: '∅', forall: '∀', exists: '∃', cdots: '⋯', ldots: '…', dots: '…', vdots: '⋮', circ: '°', degree: '°', prime: '′', square: '□', bigstar: '★', star: '⋆', bullet: '•', quad: ' ', qquad: '  ', ell: 'ℓ', hbar: 'ℏ', Re: 'Re', Im: 'Im', mid: '|', vert: '|', Vert: '‖', langle: '⟨', rangle: '⟩', lbrace: '{', rbrace: '}' };
   const UP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻', '−': '⁻', '+': '⁺', '(': '⁽', ')': '⁾', n: 'ⁿ', x: 'ˣ', i: 'ⁱ', k: 'ᵏ', t: 'ᵗ', a: 'ᵃ', b: 'ᵇ', m: 'ᵐ', '°': '°', '′': '′' };
   const DN = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', '-': '₋', '+': '₊', n: 'ₙ', i: 'ᵢ', k: 'ₖ', x: 'ₓ', a: 'ₐ', e: 'ₑ', s: 'ₛ', t: 'ₜ', m: 'ₘ', r: 'ᵣ', p: 'ₚ', o: 'ₒ', j: 'ⱼ', h: 'ₕ', l: 'ₗ', u: 'ᵤ', v: 'ᵥ' };
+  // x², Aⁿ, CO₂처럼 작은 글자로 바로 쓴 것은 손글씨 글꼴에 없어서 다른 글꼴로 굵게 튀어 보인다 → 보통 글자를 작게 쓰도록 put(글자, 아래인가)로 바꾼다. $…$ 안은 그대로 (2026-12-25)
+  const TINY = /\$[^$]*\$|[²³¹⁰ⁱ⁴-⁾ⁿˣᵏᵐᵗᵃᵇ]+|[₀-₎ₐ-ₜᵢⱼᵣᵤᵥ]+/g;
+  const tiny = (s, put = (t, low) => (low ? `<sub>${t}</sub>` : `<sup>${t}</sup>`)) => String(s ?? '').replace(TINY, m => (m[0] === '$' ? m : put(m.normalize('NFKC').replace(/−/g, '-'), /[₀-ₜᵢⱼᵣᵤᵥ]/.test(m))));
   // rich: 위·아래 첨자 글자가 흔한 글꼴에 없는 것(ₛ, ᵏ)은 표시(\u0004 아래 · \u0006 위 … \u0005)를 남겨 그림에서 작은 글자로 쓴다
   const PLAINUP = /^[0-9+\-−n°′()]*$/, PLAINDN = /^[0-9+\-]*$/;
   function readable(tex, rich = false) {
@@ -527,12 +530,12 @@
   }
   // 그림 속 글자의 "f_s", "$\\theta$"를 읽히게: 첨자는 작은 글자(tspan)로
   function writeRich(t, fs) {
-    const s = (/^\s/.test(t.data) ? ' ' : '') + readable(t.data, true) + (/\s$/.test(t.data) ? ' ' : ''), P = t.parentNode, D = t.ownerDocument; let back = 0;
+    const s = (/^\s/.test(t.data) ? ' ' : '') + tiny(readable(t.data, true), (x, low) => `${low ? '\u0004' : '\u0006'}${x}\u0005`) + (/\s$/.test(t.data) ? ' ' : ''), P = t.parentNode, D = t.ownerDocument; let back = 0;
     for (const x of s.split(/([\u0004\u0006][^\u0005]*\u0005)/)) {
       if (!x) continue;
       const sub = x[0] === '\u0004', sup = x[0] === '\u0006', up = sub ? fs * .22 : sup ? -fs * .38 : 0;
       if (!up && !back) { P.insertBefore(D.createTextNode(x), t); continue; }
-      const q = D.createElementNS(NS, 'tspan'); q.setAttribute('dy', (up - back).toFixed(1)); if (up) q.setAttribute('font-size', (fs * .7).toFixed(1)); q.textContent = up ? x.slice(1, -1) : x; back = up; P.insertBefore(q, t);
+      const q = D.createElementNS(NS, 'tspan'); q.setAttribute('dy', (up - back).toFixed(1)); if (up) { q.setAttribute('font-size', (fs * .7).toFixed(1)); q.setAttribute('data-s', sub ? '_' : '^'); } q.textContent = up ? x.slice(1, -1) : x; back = up; P.insertBefore(q, t);
     }
     t.remove();
   }
@@ -544,7 +547,7 @@
     if (layer && vb) el.setAttribute('viewBox', vb);                         // 덧그림은 바탕 그림과 같은 좌표여야 제자리에 온다
     else if (!el.getAttribute('viewBox')) el.setAttribute('viewBox', w > 0 && h > 0 ? `0 0 ${w} ${h}` : vb || '0 0 360 260');
     if (layer) { el.removeAttribute('width'); el.removeAttribute('height'); }
-    for (const n of el.querySelectorAll('text')) { const W = n.ownerDocument.createTreeWalker(n, 4); const ts = []; for (let t; (t = W.nextNode());) if (/\\[a-zA-Z]|\$|[_^]/.test(t.data)) ts.push(t); ts.forEach(t => writeRich(t, parseFloat(styleOf(n, 'font-size')) || 16)); }
+    for (const n of el.querySelectorAll('text')) { const W = n.ownerDocument.createTreeWalker(n, 4); const ts = []; for (let t; (t = W.nextNode());) if (/\\[a-zA-Z]|\$|[_^²³¹⁰⁴-⁾ⁿˣ₀-₎ₐ-ₜ]/.test(t.data)) ts.push(t); ts.forEach(t => writeRich(t, parseFloat(styleOf(n, 'font-size')) || 16)); }
     try { mendRefs(el, mates); } catch (e) { console.warn('그림의 화살촉을 못 고쳤어요', e); }
     if (!el.hasAttribute('data-mend')) { try { spread(el, mates); } catch (e) { console.warn('이름표 자리를 못 고쳤어요', e); } }
     el.setAttribute('data-mend', '1');
@@ -570,5 +573,5 @@
     return '';
   }
 
-  root.MendKit = { MACROS, install, rebox, once, mend, pre, balance, mendText, topSplit, readable, fixDollars, wrapBare, splitMath, text, html, svg, wide };
+  root.MendKit = { tiny, rich: writeRich, MACROS, install, rebox, once, mend, pre, balance, mendText, topSplit, readable, fixDollars, wrapBare, splitMath, text, html, svg, wide };
 })(typeof window !== 'undefined' ? window : globalThis);

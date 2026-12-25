@@ -22,7 +22,17 @@ await Promise.all([
   guard('식을 읽는 말', async () => {
     const h = await text('index.html'), f = new Function('MendKit', h.slice(h.indexOf('const VAR_KO'), h.indexOf('// ── 이 기기에서 만드는 AI 목소리')) + '; return mathToKoreanSpeech;')({ text: t => t });
     return Object.entries({ '$\\frac{4}{\\sin 45^\\circ} = 2R$이에요.': '사인 45도 분의 4는 2 R이에요.', '$D > 0$이면 $\\frac{a}{2R}$이 돼요.': '디가 0보다 크면 2 R 분의 에이가 돼요.', '$2 < x \\le 5$이고 $R = 2, \\quad b = 1$.': '엑스가 2보다 크고 5보다 작거나 같고 R은 2, 비는 1.',
-      '$\\sum_{k=1}^{n} a_k$': '시그마 케이는 1부터 엔까지 에이 케이', '$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$': '엑스는 2 에이 분의 마이너스 비 플러스 마이너스 루트 비 제곱 빼기 4 에이 씨' }).filter(([t, w]) => f(t) !== w).map(([t, w]) => `${t} → ${f(t)} (바라는 것: ${w})`).join('\n');
+      '$\\sum_{k=1}^{n} a_k$': '시그마 케이는 1부터 엔까지 에이 케이', '$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$': '엑스는 2 에이 분의 마이너스 비 플러스 마이너스 루트 비 제곱 빼기 4 에이 씨',
+      '$\\frac14$이에요.': '4 분의 1이에요.', '$\\frac{x^{2}}{3}$이 돼요.': '3 분의 엑스 제곱이 돼요.', '$\\frac{4}{3}$이 돼요.': '3 분의 4가 돼요.', '$3\\cdot10=30$이에요.': '3 곱하기 10은 30이에요.', '$4(-1)=-4$예요.': '4 곱하기 마이너스 1은 마이너스 4예요.', '${}_7\\mathrm{C}_3$이에요.': '7 씨 3이에요.', '$A^{-1}$이에요.': 'A 인버스예요.',
+      '$A=\\begin{pmatrix}3&1\\\\0&2\\end{pmatrix}$로 해 볼게요.': 'A는 행렬 3 1, 0 2로 해 볼게요.', '$\\int_{-1}^{2}(x+2)\\,dx$를 구해요.': '인테그랄 마이너스 1부터 2까지 엑스 더하기 2 디 엑스를 구해요.', '$\\ce{2H2 + O2 -> 2H2O}$예요.': '2H2 더하기 O2 에서 2H2 O예요.',
+      // 부등식 뒤에 붙은 말
+      '$x\\neq1$인 동안': '엑스가 1이 아닌 동안', '$x-2>0$이어야 해요.': '엑스 빼기 2가 0보다 커야 해요.', '$x<0$에서는 $k\\ge1$이라서': '엑스가 0보다 작은 범위에서는 케이가 1보다 크거나 같아서', '$x\\le4$ 안에 들어요.': '엑스가 4보다 작거나 같은 범위 안에 들어요.', '$x<0$을 풀면 $x\\to0$이에요.': '엑스가 0보다 작다는 식을 풀면 엑스가 0으로 가요.', '$x>3$이라 두 개': '엑스가 3보다 커서 두 개' }).filter(([t, w]) => f(t) !== w).map(([t, w]) => `${t} → ${f(t)} (바라는 것: ${w})`).join('\n');
+  }),
+  guard('그래프에 하는 표시 (figkit.js)', async () => {
+    const K = (await import('../figkit.js')).default, F = K.newFrame({ kind: 'graph', a: [50, 26, -50, 274], range: [0, 6, 0, 5] }), j = v => JSON.stringify(v);
+    globalThis.BoardKit = { parseExpr: () => x => 2 * x };
+    const area = K.build(F, { fill: { f: '2x', from: 0, to: 2 } })?.find(o => o.em === 'fill');
+    return [[K.line(F, '(1,2)-(1,1.3)'), [[1, 2], [1, 1.3]]], [K.point(F, '$(1/2, −3)$'), [.5, -3]], [K.line(F, '(2,3)에서'), null], [area && [area.q[0], area.q[80], area.q.at(-1)], [[26, 274], [126, 74], [26, 274]]]].filter(([a, b]) => j(a) !== j(b)).map(([a, b]) => `${j(a)} (바라는 것: ${j(b)})`).join('\n');
   }),
   guard('다른 나라 말 (lang/*.json)', async () => {
     const { inspectLang } = await import('./lang.mjs'), r = inspectLang(), miss = new Set(Object.values(r.missing).flat());

@@ -212,7 +212,7 @@
     }
     async function follow() {
       const { T, my } = now, me = ++seq; waiting = false;
-      const text = MendKit.text(T.text), L = cut(text), tl = text === T.text ? T.tl : root.Rhythm.timeline(text, mathToKoreanSpeech), at = L.map(l => tl.at(l.a) - 110 / T.ms1);
+      const text = MendKit.text(T.text), L = cut(text), tl = text === T.text ? T.tl : T.lines(text), at = L.map(l => tl.at(l.a) - 110 / T.ms1);
       for (let i = 0; i < L.length;) {
         const p = T.pos(); while (i + 1 < L.length && (T.done || at[i + 1] <= p)) i++;
         put(L[i].nodes); if (++i >= L.length || T.done) return;

@@ -466,7 +466,7 @@
     for (const L of want.sort((a, b) => a.order - b.order)) {
       const w = penW(L.txt), b = pick(L.cands, w); if (!b) continue;
       const t = el('text', { class: L.cls + ' bk-fade', x: R(b.x), y: R(b.y), 'text-anchor': b.anc, fill: L.col, 'data-c': JSON.stringify(L.cands.slice(0, 48).map(q => [R(q[0]), R(q[1]), q[2][0], R(q[3])])) }, L.txt);
-      g.append(t); texts.push({ t, b: boxAt(b.x, b.y, b.anc, w) });
+      g.append(t); window.MendKit?.rich?.(t.firstChild, LBL); texts.push({ t, b: boxAt(b.x, b.y, b.anc, w) });
     }
     // 새로 그은 선에 가려진 옛 이름표를 옮긴다
     const ANC = { s: 'start', m: 'middle', e: 'end' };
@@ -527,7 +527,7 @@
           td.innerHTML = `<span class="bk-arrow bk-${ARROWS[raw]}" aria-label="${raw === '↗' || raw === '↑' ? '증가' : raw === '→' ? '일정' : '감소'}"><svg viewBox="0 0 40 28"><path d="${ARROWS[raw] === 'up' ? 'M6 23 34 5' : ARROWS[raw] === 'down' ? 'M6 5 34 23' : 'M5 14H35'}"/><path d="${ARROWS[raw] === 'up' ? 'M24 4.5 34 5 30 14' : ARROWS[raw] === 'down' ? 'M30 14 34 23 24 23.5' : 'M27 8 35 14 27 20'}"/></svg></span>`;
         } else {
           // 허용: <br>, $수식$, 짧은 글자. 나머지 태그는 글자로
-          td.innerHTML = raw.split(/<br\s*\/?>/i).map(part => (window.MendKit ? window.MendKit.text(part) : part).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))).join('<br>');
+          td.innerHTML = raw.split(/<br\s*\/?>/i).map(part => (window.MendKit ? window.MendKit.text(part) : part).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]))).map(t => window.MendKit?.tiny(t) ?? t).join('<br>');
         }
         if (/극대|극댓값|max|máx|極大|cực đại/i.test(raw)) td.classList.add('bk-max');
         if (/극소|극솟값|min|mín|極小|cực tiểu/i.test(raw)) td.classList.add('bk-min');
