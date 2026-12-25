@@ -51,8 +51,9 @@
     return t;
   }
 
-  function tokenize(src) {
-    const s = latexToPlain(src), out = [];
+  function tokenize(src, params = []) {
+    const s = latexToPlain(src), out = [], pset = new Set((params || []).map(p => String(p).toLowerCase()));
+    const pnames = [...pset].sort((a, b) => b.length - a.length);
     let i = 0;
     while (i < s.length) {
       const ch = s[i];
@@ -64,8 +65,10 @@
       }
       if (/[a-z]/i.test(ch)) {
         const rest = s.slice(i).toLowerCase();
-        const name = NAMES.find(n => rest.startsWith(n) && !(n === 'e' && /^exp/.test(rest)));
+        const name = NAMES.find(n => rest.startsWith(n) && !(n === 'e' && /^exp/.test(rest)) && !(n.length === 1 && pset.has(n)));
         if (name) { out.push({ t: FUNCS[name] ? 'fn' : 'num', v: FUNCS[name] ? name : CONSTS[name] }); i += name.length; continue; }
+        const pn = pnames.find(p => rest.startsWith(p));
+        if (pn) { out.push({ t: 'var', v: pn }); i += pn.length; continue; }
         if (rest[0] === 'x' || rest[0] === 't') { out.push({ t: 'x' }); i++; continue; }
         throw new Error(`모르는 글자: ${ch}`);
       }
@@ -77,30 +80,30 @@
     return out;
   }
 
-  function parseExpr(src) {
-    const tk = tokenize(src);
+  function parseExpr(src, params = []) {
+    const tk = tokenize(src, params);
     let p = 0;
     const peek = () => tk[p], eat = t => (tk[p]?.t === t ? tk[p++] : null);
-    const startsAtom = k => k && (k.t === 'num' || k.t === 'x' || k.t === 'fn' || k.t === '(');
+    const startsAtom = k => k && (k.t === 'num' || k.t === 'x' || k.t === 'var' || k.t === 'fn' || k.t === '(');
     function expr() {
       let a = term();
       for (;;) {
-        if (eat('+')) { const l = a, r = term(); a = x => l(x) + r(x); }
-        else if (eat('-')) { const l = a, r = term(); a = x => l(x) - r(x); }
+        if (eat('+')) { const l = a, r = term(); a = (x, env) => l(x, env) + r(x, env); }
+        else if (eat('-')) { const l = a, r = term(); a = (x, env) => l(x, env) - r(x, env); }
         else return a;
       }
     }
     function term() {
       let a = unary();
       for (;;) {
-        if (eat('*')) { const l = a, r = unary(); a = x => l(x) * r(x); }
-        else if (eat('/')) { const l = a, r = unary(); a = x => l(x) / r(x); }
-        else if (startsAtom(peek())) { const l = a, r = power(); a = x => l(x) * r(x); }   // 2x, 3(x+1), x sin x
+        if (eat('*')) { const l = a, r = unary(); a = (x, env) => l(x, env) * r(x, env); }
+        else if (eat('/')) { const l = a, r = unary(); a = (x, env) => l(x, env) / r(x, env); }
+        else if (startsAtom(peek())) { const l = a, r = power(); a = (x, env) => l(x, env) * r(x, env); }   // 2x, 3(x+1), x sin x, ax
         else return a;
       }
     }
     function unary() {
-      if (eat('-')) { const a = unary(); return x => -a(x); }
+      if (eat('-')) { const a = unary(); return (x, env) => -a(x, env); }
       if (eat('+')) return unary();
       return power();
     }
@@ -108,8 +111,8 @@
       const b = atom();
       if (eat('^')) {
         const e = unary();
-        return x => {
-          const bv = b(x), ev = e(x);
+        return (x, env) => {
+          const bv = b(x, env), ev = e(x, env);
           // 음수의 1/3제곱 같은 홀수 거듭제곱근은 실수로 계산 (x^(1/3) 그래프가 왼쪽에서도 보이게)
           if (bv < 0 && !Number.isInteger(ev)) {
             const q = 1 / ev, n = Math.round(q);
@@ -125,14 +128,15 @@
       if (!k) throw new Error('식이 끝남');
       if (k.t === 'num') { const v = k.v; return () => v; }
       if (k.t === 'x') return x => x;
+      if (k.t === 'var') { const nm = k.v; return (_, env) => +(env?.[nm] ?? 0); }
       if (k.t === '(') { const a = expr(); if (!eat(')')) throw new Error('괄호'); return a; }
-      if (k.t === '|') { const a = expr(); if (!eat('|')) throw new Error('절댓값'); return x => Math.abs(a(x)); }
+      if (k.t === '|') { const a = expr(); if (!eat('|')) throw new Error('절댓값'); return (x, env) => Math.abs(a(x, env)); }
       if (k.t === 'fn') {
         const f = FUNCS[k.v];
         // sin^2 x → (sin x)^2
-        if (peek()?.t === '^') { eat('^'); const e = unary(), arg = power(); return x => Math.pow(f(arg(x)), e(x)); }
+        if (peek()?.t === '^') { eat('^'); const e = unary(), arg = power(); return (x, env) => Math.pow(f(arg(x, env)), e(x, env)); }
         const arg = peek()?.t === '(' ? atom() : power();
-        return x => f(arg(x));
+        return (x, env) => f(arg(x, env));
       }
       throw new Error('식을 읽지 못함');
     }
@@ -140,6 +144,43 @@
     if (p < tk.length) throw new Error('식 뒷부분을 읽지 못함');
     return f;
   }
+
+  // 매개변수(슬라이더) 값 계산과 이름표 속 {식} 치환
+  const envKeys = env => (env ? Object.keys(env) : []);
+  function evalVal(v, env) {
+    if (typeof v === 'number') return v;
+    if (v == null || v === '') return NaN;
+    const s = String(v).trim();
+    if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)) return +s;
+    try { return parseExpr(s, envKeys(env))(0, env || {}); } catch { return NaN; }
+  }
+  function evalLabel(str, env) {
+    const t = String(str ?? ''), keys = envKeys(env);
+    if (!keys.length || !t.includes('{')) return t;
+    const hasKey = new RegExp(`(?:^|[^a-zA-Z])(?:${keys.join('|')})(?![a-zA-Z])`, 'i');
+    return t.replace(/(?<!\\[a-zA-Z]+)\{([^{}]+)\}/g, (m, ex) => {
+      if (!hasKey.test(ex)) return m;
+      const v = evalVal(ex, env);
+      return Number.isFinite(v) ? fmt(v) : m;
+    });
+  }
+  function normSliders(list, forbid = ['x']) {
+    const out = [], seen = new Set(forbid.map(s => s.toLowerCase()));
+    for (const raw of [].concat(list || [])) {
+      if (!raw || typeof raw !== 'object') continue;
+      const name = String(raw.name ?? raw.id ?? '').trim().toLowerCase();
+      if (!/^[a-z]{1,2}$/.test(name) || seen.has(name) || FUNCS[name]) continue;
+      let min = num(raw.min, -3), max = num(raw.max, 3);
+      if (!(max > min)) { min = -3; max = 3; }
+      const rawStep = num(raw.step, 0), step = rawStep > 0 && rawStep <= (max - min) ? rawStep : +((max - min) / 40).toPrecision(2);
+      const val = Math.min(max, Math.max(min, num(raw.value ?? raw.val ?? raw.init, (min + max) / 2)));
+      seen.add(name);
+      out.push({ name, min, max, step, value: val, label: String(raw.label || raw.name || name).slice(0, 20) });
+      if (out.length >= 3) break;
+    }
+    return out;
+  }
+  const envOf = sliders => Object.fromEntries((sliders || []).map(s => [s.name, s.value]));
 
   // ── 2. 그래프 ────────────────────────────────────────────────────────────────────────
   const PALETTE = { blue: '#1f4fd1', red: '#dc2626', green: '#15803d', orange: '#ea580c', purple: '#7c3aed', black: '#1f2937', gray: '#6b7280', pink: '#db2777' };
@@ -178,32 +219,42 @@
     return n;
   }
 
-  // 두 점을 지나는 직선·접선은 AI가 식을 셈하지 않고 점만 준다 (어림한 식은 점을 비껴 갔다)
-  function lineFn(g) {
+  // 두 점을 지나는 직선·접선은 AI가 식을 셈하지 않고 점만 준다 (어림한 식은 점을 비껴 갔다). 슬라이더 매개변수도 지원
+  function lineFn(g, env = {}) {
     if (!g || typeof g !== 'object') return g;
-    const T = g.through, num4 = v => +v.toPrecision(10);
+    const T = g.through, num4 = v => +v.toPrecision(10), keys = envKeys(env);
     try {
       let m, p;
-      if (Array.isArray(T) && T.length > 1 && +T[0][0] !== +T[1][0]) { p = T[0].map(Number); m = (T[1][1] - T[0][1]) / (T[1][0] - T[0][0]); }
-      else if (g.tangent && Number.isFinite(+g.at)) { const f = parseExpr(g.tangent), a = +g.at, h = 1e-4; p = [a, f(a)]; m = (f(a + h) - f(a - h)) / (2 * h); }
-      if (Number.isFinite(m) && p.every(Number.isFinite)) return { ...g, f: `(${num4(m)})*(x-(${num4(p[0])}))+(${num4(p[1])})` };
+      if (Array.isArray(T) && T.length > 1) {
+        const x0 = evalVal(T[0][0], env), y0 = evalVal(T[0][1], env), x1 = evalVal(T[1][0], env), y1 = evalVal(T[1][1], env);
+        if (Number.isFinite(x0) && Number.isFinite(y0) && Number.isFinite(x1) && Number.isFinite(y1) && Math.abs(x1 - x0) > 1e-9) { p = [x0, y0]; m = (y1 - y0) / (x1 - x0); }
+      } else if (g.tangent && g.at != null) {
+        const f = parseExpr(g.tangent, keys), a = evalVal(g.at, env), h = 1e-4;
+        if (Number.isFinite(a)) { p = [a, f(a, env)]; m = (f(a + h, env) - f(a - h, env)) / (2 * h); }
+      }
+      if (Number.isFinite(m) && p?.every(Number.isFinite)) return { ...g, f: `(${num4(m)})*(x-(${num4(p[0])}))+(${num4(p[1])})` };
     } catch { /* 아래로 */ }
     return g;
   }
 
-  // 사용자의 그래프 사양을 정리 (범위가 없으면 함수 값으로 자동)
-  function normSpec(c) {
+  // 사용자의 그래프 사양을 정리 (범위가 없으면 함수 값으로 자동. 슬라이더가 있으면 양끝 값까지 담아 축이 흔들리지 않게)
+  function normSpec(c, env = {}, sliders = []) {
+    const keys = envKeys(env);
     const fns = (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : [])
-      .map(g => (typeof g === 'string' ? { f: g } : lineFn(g))).filter(g => g && g.f).slice(0, 5);
+      .map(g => (typeof g === 'string' ? { f: g } : lineFn(g, env))).filter(g => g && g.f).slice(0, 5);
     let [x0, x1] = Array.isArray(c.x) ? c.x.map(Number) : [-5, 5];
     if (!(x1 > x0)) [x0, x1] = [-5, 5];
-    const comp = fns.map(g => { try { return parseExpr(g.f); } catch { return null; } });
+    const comp = fns.map(g => { try { return parseExpr(g.f, keys); } catch { return null; } });
+    const sampleEnvs = [env];
+    if (sliders.length) { const s0 = sliders[0]; sampleEnvs.push({ ...env, [s0.name]: s0.min }, { ...env, [s0.name]: s0.max }); }
     let y0, y1;
     if (Array.isArray(c.y) && +c.y[1] > +c.y[0]) [y0, y1] = c.y.map(Number);
     else {
       const ys = [];
-      comp.forEach(f => { if (f) for (let i = 0; i <= 200; i++) { const v = f(x0 + (x1 - x0) * i / 200); if (Number.isFinite(v)) ys.push(v); } });
-      (c.points || []).forEach(pt => Number.isFinite(+pt.y) && ys.push(+pt.y));
+      for (const se of sampleEnvs) {
+        comp.forEach(f => { if (f) for (let i = 0; i <= 140; i++) { const v = f(x0 + (x1 - x0) * i / 140, se); if (Number.isFinite(v)) ys.push(v); } });
+        (c.points || []).forEach(pt => { const py = evalVal(pt?.y, se); if (Number.isFinite(py)) ys.push(py); });
+      }
       ys.sort((a, b) => a - b);
       if (ys.length) {
         const lo = ys[Math.floor(ys.length * 0.03)], hi = ys[Math.ceil(ys.length * 0.97) - 1];
@@ -216,13 +267,15 @@
     }
     // AI가 적은 범위 밖에 점을 찍으면 상자 밖(제목 위)에 그려졌다: 가까우면 범위를 넓혀 담고, 너무 멀면 그 점은 안 그린다
     const wide = (a, b, vs) => { const s = b - a, far = vs.filter(v => Number.isFinite(v) && v > a - s * 1.5 && v < b + s * 1.5), lo = Math.min(a, ...far), hi = Math.max(b, ...far); return [lo < a ? lo - s * .08 : a, hi > b ? hi + s * .12 : b]; };
-    const spots = [].concat(c.points || []).filter(Boolean).map(p => [+p.x, +p.y]).concat([].concat(c.lines || []).flatMap(l => (Array.isArray(l?.from) && Array.isArray(l?.to) ? [l.from, l.to] : [])));
-    [x0, x1] = wide(x0, x1, spots.map(p => +p[0])); [y0, y1] = wide(y0, y1, spots.map(p => +p[1]));
+    const spots = sampleEnvs.flatMap(se => [].concat(c.points || []).filter(Boolean).map(p => [evalVal(p.x, se), evalVal(p.y, se)])
+      .concat([].concat(c.lines || []).flatMap(l => (Array.isArray(l?.from) && Array.isArray(l?.to) ? [[evalVal(l.from[0], se), evalVal(l.from[1], se)], [evalVal(l.to[0], se), evalVal(l.to[1], se)]] : []))));
+    [x0, x1] = wide(x0, x1, spots.map(p => p[0])); [y0, y1] = wide(y0, y1, spots.map(p => p[1]));
     return { fns, comp, x0, x1, y0, y1 };
   }
 
   function renderGraph(c) {
-    const s = normSpec(c);
+    const sliders = normSliders(c.sliders), env = envOf(sliders);
+    const s = normSpec(c, env, sliders);
     const sx = x => PAD.l + (x - s.x0) / (s.x1 - s.x0) * (W - PAD.l - PAD.r);
     const sy = y => H - PAD.b - (y - s.y0) / (s.y1 - s.y0) * (H - PAD.t - PAD.b);
     const svg = el('svg', { viewBox: `0 -12 ${W + 16} ${H + 12}`, class: 'bk-graph', 'data-spec': JSON.stringify({ x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1 }) });
@@ -268,13 +321,21 @@
     });
     svg.append(axes, ticks);
     svg._map = { sx, sy, s };
-    addLayer(svg, c, true);
+    if (sliders.length) svg._inter = { base: c, sliders, env, adds: [] };
+    addLayer(svg, c, true, env);
     return svg;
   }
 
-  // 같은 그래프 위에 덧그리기 (함수·점·점선·넓이). 수학 좌표 그대로 받는다
-  function addLayer(svg, c, first = false) {
+  // 같은 그래프 위에 덧그리기 (함수·점·점선·넓이). 수학 좌표 그대로 받는다. 슬라이더 환경(env) 지원
+  function addLayer(svg, c, first = false, envOverride = null) {
     const spec = svg._map?.s || JSON.parse(svg.dataset.spec || '{}');
+    const env = envOverride ?? svg._inter?.env ?? {};
+    const keys = envKeys(env);
+    if (!first && !envOverride && svg._inter) {
+      svg._inter.adds.push(c);
+      const wrap = svg.closest('.bk-graph-item');
+      if (wrap) wrap.dataset.bkInter = JSON.stringify({ base: svg._inter.base, adds: svg._inter.adds, env: svg._inter.env });
+    }
     const sx = x => PAD.l + (x - spec.x0) / (spec.x1 - spec.x0) * (W - PAD.l - PAD.r);
     const sy = y => H - PAD.b - (y - spec.y0) / (spec.y1 - spec.y0) * (H - PAD.t - PAD.b);
     const cid = svg.dataset.clip;
@@ -285,10 +346,11 @@
     // 넓이 칠하기: f와 g(기본 x축) 사이, from~to
     for (const sh of [].concat(c.shade || [])) {
       try {
-        const f = parseExpr(sh.f || '0'), h = parseExpr(sh.g || '0');
-        const a = num(sh.from, spec.x0), b = num(sh.to, spec.x1), n = 120, top = [], bot = [];
+        const f = parseExpr(sh.f || '0', keys), h = parseExpr(sh.g || '0', keys);
+        const fa = evalVal(sh.from, env), fb = evalVal(sh.to, env);
+        const a = Number.isFinite(fa) ? fa : spec.x0, b = Number.isFinite(fb) ? fb : spec.x1, n = 120, top = [], bot = [];
         for (let i = 0; i <= n; i++) {
-          const x = a + (b - a) * i / n, fv = f(x), hv = h(x);
+          const x = a + (b - a) * i / n, fv = f(x, env), hv = h(x, env);
           if (!Number.isFinite(fv) || !Number.isFinite(hv)) continue;
           top.push(`${sx(x).toFixed(1)} ${sy(fv).toFixed(1)}`); bot.unshift(`${sx(x).toFixed(1)} ${sy(hv).toFixed(1)}`);
         }
@@ -296,13 +358,13 @@
         if (sh.label) {
           // 이름표는 칠한 영역의 '넓은 속'에: 높이와 양끝까지 거리가 함께 큰 곳
           let xm = (a + b) / 2, best = -1;
-          for (let i = 1; i < 40; i++) { const x = a + (b - a) * i / 40, ht = Math.abs(f(x) - h(x)), sc = ht / yr * Math.min(x - a, b - x) / (b - a);
+          for (let i = 1; i < 40; i++) { const x = a + (b - a) * i / 40, ht = Math.abs(f(x, env) - h(x, env)), sc = ht / yr * Math.min(x - a, b - x) / Math.max(1e-6, Math.abs(b - a));
             if (Number.isFinite(sc) && sc > best) { best = sc; xm = x; } }
-          const ym = h(xm) + (f(xm) - h(xm)) * 0.4;
+          const ym = h(xm, env) + (f(xm, env) - h(xm, env)) * 0.4;
           if (Number.isFinite(ym)) {
             const cands = [[sx(xm), sy(ym) + 5, 'middle', 0]];
-            for (const fx of [xm, xm + (b - xm) * .35, xm - (xm - a) * .35, xm + (b - xm) * .6]) for (const r of [.25, .55, .75]) { const y = h(fx) + (f(fx) - h(fx)) * r; if (Number.isFinite(y)) cands.push([sx(fx), sy(y) + 5, 'middle', 2 + cands.length * .4]); }
-            want.push({ txt: prettyLabel(sh.label).slice(0, 24), col: color(sh.color || 'blue'), cls: 'bk-plabel', cands, order: 3 });
+            for (const fx of [xm, xm + (b - xm) * .35, xm - (xm - a) * .35, xm + (b - xm) * .6]) for (const r of [.25, .55, .75]) { const y = h(fx, env) + (f(fx, env) - h(fx, env)) * r; if (Number.isFinite(y)) cands.push([sx(fx), sy(y) + 5, 'middle', 2 + cands.length * .4]); }
+            want.push({ txt: prettyLabel(evalLabel(sh.label, env)).slice(0, 24), col: color(sh.color || 'blue'), cls: 'bk-plabel', cands, order: 3 });
           }
         }
       } catch { /* 식이 틀리면 그 칠하기만 건너뛴다 */ }
@@ -313,11 +375,12 @@
     if ([].concat(c.rects || []).length) svg.querySelectorAll('.bk-rect').forEach(n => n.remove());
     for (const rc of [].concat(c.rects || [])) {
       try {
-        const f = parseExpr(rc.f || '0');
-        const a = num(rc.from, spec.x0), b = num(rc.to, spec.x1), n = Math.max(1, Math.min(40, Math.round(num(rc.n, 4))));
+        const f = parseExpr(rc.f || '0', keys);
+        const fa = evalVal(rc.from, env), fb = evalVal(rc.to, env), fn = evalVal(rc.n, env);
+        const a = Number.isFinite(fa) ? fa : spec.x0, b = Number.isFinite(fb) ? fb : spec.x1, n = Math.max(1, Math.min(40, Math.round(Number.isFinite(fn) ? fn : 4)));
         const rule = rc.rule === 'left' || rc.rule === 'mid' ? rc.rule : 'right', dx = (b - a) / n, col = color(rc.color || 'orange');
         for (let i = 0; i < n; i++) {
-          const xl = a + i * dx, xr = xl + dx, xs = rule === 'left' ? xl : rule === 'mid' ? xl + dx / 2 : xr, hv = f(xs);
+          const xl = a + i * dx, xr = xl + dx, xs = rule === 'left' ? xl : rule === 'mid' ? xl + dx / 2 : xr, hv = f(xs, env);
           if (!Number.isFinite(hv)) continue;
           const d = `M${sx(xl).toFixed(1)} ${sy(0).toFixed(1)}V${sy(hv).toFixed(1)}H${sx(xr).toFixed(1)}V${sy(0).toFixed(1)}`;
           g.append(el('path', { class: 'bk-shade bk-fade bk-rect', d: d + 'Z', fill: col, 'clip-path': `url(#${cid})` }));
@@ -328,51 +391,57 @@
           const cands = [];
           for (let k = 0; k < n; k++) {
             const i = (Math.floor(n / 2) + (k % 2 ? -1 : 1) * Math.ceil(k / 2) + n) % n;
-            const xm = a + (i + 0.5) * dx, xs = rule === 'left' ? a + i * dx : rule === 'mid' ? xm : a + (i + 1) * dx, hv = f(xs);
+            const xm = a + (i + 0.5) * dx, xs = rule === 'left' ? a + i * dx : rule === 'mid' ? xm : a + (i + 1) * dx, hv = f(xs, env);
             if (!Number.isFinite(hv)) continue;
             cands.push([sx(xm), Math.max(PAD.t + 14, sy(Math.max(0, hv)) - 8), 'middle', k * 2]);
             if (sy(0) - sy(Math.max(0, hv)) > 34) cands.push([sx(xm), sy(0) - 8, 'middle', 8 + k * 2]);
           }
           cands.push([PAD.l + 10, PAD.t + 16, 'start', 14], [PAD.l + 10, PAD.t + 38, 'start', 16]);
-          want.push({ txt: prettyLabel(rc.label).slice(0, 24), col, cls: 'bk-plabel bk-rect', cands, order: 4 });
+          want.push({ txt: prettyLabel(evalLabel(rc.label, env)).slice(0, 24), col, cls: 'bk-plabel bk-rect', cands, order: 4 });
         }
       } catch { /* 식이 틀리면 그 막대만 건너뛴다 */ }
     }
 
     // 점선 보조선: x=c 세로선, y=c 가로선, 두 점 잇기
     for (const ln of [].concat(c.lines || [])) {
-      let d = '';
-      if (Number.isFinite(+ln.x) && ln.from == null) d = `M${sx(+ln.x)} ${sy(spec.y0)}V${sy(spec.y1)}`;
-      else if (Number.isFinite(+ln.y) && ln.from == null) d = `M${sx(spec.x0)} ${sy(+ln.y)}H${sx(spec.x1)}`;
-      else if (Array.isArray(ln.from) && Array.isArray(ln.to)) d = `M${sx(+ln.from[0])} ${sy(+ln.from[1])}L${sx(+ln.to[0])} ${sy(+ln.to[1])}`;
+      let d = '', lx0, ly0, lx1, ly1;
+      const vx = evalVal(ln.x, env), vy = evalVal(ln.y, env);
+      if (Number.isFinite(vx) && ln.from == null) { d = `M${sx(vx)} ${sy(spec.y0)}V${sy(spec.y1)}`; [lx0, ly0, lx1, ly1] = [sx(vx), PAD.t, sx(vx), H - PAD.b]; }
+      else if (Number.isFinite(vy) && ln.from == null) { d = `M${sx(spec.x0)} ${sy(vy)}H${sx(spec.x1)}`; [lx0, ly0, lx1, ly1] = [PAD.l, sy(vy), W - PAD.r, sy(vy)]; }
+      else if (Array.isArray(ln.from) && Array.isArray(ln.to)) {
+        const fx = evalVal(ln.from[0], env), fy = evalVal(ln.from[1], env), tx = evalVal(ln.to[0], env), ty = evalVal(ln.to[1], env);
+        if (Number.isFinite(fx) && Number.isFinite(fy) && Number.isFinite(tx) && Number.isFinite(ty)) {
+          d = `M${sx(fx)} ${sy(fy)}L${sx(tx)} ${sy(ty)}`; [lx0, ly0, lx1, ly1] = [sx(fx), sy(fy), sx(tx), sy(ty)];
+        }
+      }
       if (!d || d.includes('NaN')) continue;
       g.append(el('path', { class: 'bk-draw bk-guide', d, stroke: color(ln.color || 'gray'), 'stroke-dasharray': ln.dash === false ? null : '5 5', pathLength: ln.dash === false ? 1 : null, 'clip-path': `url(#${cid})` }));
       if (ln.label) {
         // 이름표 자리 후보: 선을 따라가며 위아래(세로선이면 양옆)
-        const cands = [], [x0, y0, x1, y1] = Number.isFinite(+ln.x) && ln.from == null ? [sx(+ln.x), PAD.t, sx(+ln.x), H - PAD.b] : Number.isFinite(+ln.y) && ln.from == null ? [PAD.l, sy(+ln.y), W - PAD.r, sy(+ln.y)] : [sx(+ln.from[0]), sy(+ln.from[1]), sx(+ln.to[0]), sy(+ln.to[1])];
-        const steep = Math.abs(y1 - y0) > Math.abs(x1 - x0), up = steep && y1 > y0;
+        const cands = [], steep = Math.abs(ly1 - ly0) > Math.abs(lx1 - lx0), up = steep && ly1 > ly0;
         for (const [i, k] of [.97, .86, .74, .6, .45, .3, .16, .04].entries()) {
-          const t = up ? 1 - k : k, X = x0 + (x1 - x0) * t, Y = y0 + (y1 - y0) * t;
+          const t = up ? 1 - k : k, X = lx0 + (lx1 - lx0) * t, Y = ly0 + (ly1 - ly0) * t;
           if (steep) cands.push([X + 6, Y + 6, 'start', i * 1.5], [X - 6, Y + 6, 'end', i * 1.5 + 1]);
           else cands.push([X, Y - 7, k > .8 ? 'end' : k < .1 ? 'start' : 'middle', i * 1.5], [X, Y + 19, k > .8 ? 'end' : k < .1 ? 'start' : 'middle', i * 1.5 + 1]);
         }
-        want.push({ txt: prettyLabel(ln.label).slice(0, 24), col: color(ln.color || 'gray'), cls: 'bk-plabel', cands, order: 1 });
+        want.push({ txt: prettyLabel(evalLabel(ln.label, env)).slice(0, 24), col: color(ln.color || 'gray'), cls: 'bk-plabel', cands, order: 1 });
       }
     }
 
     // 함수 곡선: 촘촘히 계산해서 끊기는 곳(점근선)은 나눠 그린다
     const fnLabels = [];
     (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : []).slice(0, 5).forEach((fn, i) => {
-      fn = typeof fn === 'string' ? { f: fn } : lineFn(fn);
+      fn = typeof fn === 'string' ? { f: fn } : lineFn(fn, env);
       let f;
-      try { f = parseExpr(fn.f); } catch { return; }
-      const a = Array.isArray(fn.domain) ? Math.max(spec.x0, +fn.domain[0]) : spec.x0;
-      const b = Array.isArray(fn.domain) ? Math.min(spec.x1, +fn.domain[1]) : spec.x1;
-      const n = 480, segs = [], asym = [];
+      try { f = parseExpr(fn.f, keys); } catch { return; }
+      const d0 = Array.isArray(fn.domain) ? evalVal(fn.domain[0], env) : NaN, d1 = Array.isArray(fn.domain) ? evalVal(fn.domain[1], env) : NaN;
+      const a = Number.isFinite(d0) ? Math.max(spec.x0, d0) : spec.x0;
+      const b = Number.isFinite(d1) ? Math.min(spec.x1, d1) : spec.x1;
+      const n = envOverride ? 260 : 480, segs = [], asym = [];
       let cur = [], prev = null, last = null, lastX = null;
       const out = v => v > spec.y1 || v < spec.y0, mid = spec.y0 + yr / 2;
       for (let k = 0; k <= n; k++) {
-        const x = a + (b - a) * k / n, y = f(x);
+        const x = a + (b - a) * k / n, y = f(x, env);
         const bad = !Number.isFinite(y) || Math.abs(y - mid) > yr * 6;
         const jump = !bad && prev != null && Math.abs(y - prev) > yr * 1.2;
         // 위로 솟았다가 아래에서 다시 나오면(tan, 1/x) 그 사이가 점근선: 선생님처럼 점선으로 그어 준다
@@ -393,7 +462,7 @@
         class: 'bk-draw bk-curve', d: 'M' + seg.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'),
         stroke: col, pathLength: 1, 'clip-path': `url(#${cid})`, 'stroke-dasharray': fn.dash ? '7 6' : null,
       })));
-      if (fn.label) fnLabels.push({ segs, col, txt: prettyLabel(fn.label).slice(0, 30) });
+      if (fn.label) fnLabels.push({ segs, col, txt: prettyLabel(evalLabel(fn.label, env)).slice(0, 30) });
     });
     // 곡선 이름표: 자기 곡선을 따라가며 네 귀퉁이가 후보. 오른쪽 끝 가까이를 조금 더 좋아한다
     for (const L of fnLabels) {
@@ -405,18 +474,19 @@
 
     // 점: 점 + 이름표. 이름표는 곡선·다른 이름표와 덜 겹치는 쪽에 둔다
     for (const pt of [].concat(c.points || []).slice(0, 12)) {
-      const X = sx(+pt.x), Y = sy(+pt.y);
+      const px = evalVal(pt.x, env), py = evalVal(pt.y, env), X = sx(px), Y = sy(py);
       if (!Number.isFinite(X) || !Number.isFinite(Y) || X < PAD.l - 6 || X > W - PAD.r + 6 || Y < PAD.t - 6 || Y > H - PAD.b + 6) continue;   // 범위 밖의 점은 상자 밖에 찍지 않는다
       const col = color(pt.color || 'red');
       if (pt.guide) {
         g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}V${sy(Math.min(Math.max(0, spec.y0), spec.y1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));
         g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}H${sx(Math.min(Math.max(0, spec.x0), spec.x1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));
       }
-      g.append(el('circle', { class: 'bk-pop', 'data-n': /^\$?([A-Z]['′]?\d?)(?![a-zA-Z])/.exec(pt.label || '')?.[1] || null, cx: X, cy: Y, r: pt.open ? 4.2 : 4.6, fill: pt.open ? '#fff' : col, stroke: col, 'stroke-width': 2 }));
-      if (pt.label) {
+      const lbl = pt.label ? evalLabel(pt.label, env) : '';
+      g.append(el('circle', { class: 'bk-pop', 'data-n': /^\$?([A-Z]['′]?\d?)(?![a-zA-Z])/.exec(lbl)?.[1] || null, cx: X, cy: Y, r: pt.open ? 4.2 : 4.6, fill: pt.open ? '#fff' : col, stroke: col, 'stroke-width': 2 }));
+      if (lbl) {
         const cands = [[9, -10, 'start', 0], [-9, -10, 'end', .6], [9, 21, 'start', 1.2], [-9, 21, 'end', 1.8], [0, -13, 'middle', 2], [0, 24, 'middle', 2.4], [11, 6, 'start', 2.4], [-11, 6, 'end', 3],
           [14, -26, 'start', 7], [-14, -26, 'end', 7.5], [14, 38, 'start', 8], [-14, 38, 'end', 8.5], [26, -12, 'start', 8], [-26, -12, 'end', 8.5], [26, 22, 'start', 9], [-26, 22, 'end', 9.5]].map(([dx, dy, anc, p]) => [X + dx, Y + dy, anc, p]);
-        want.push({ txt: prettyLabel(pt.label).slice(0, 26), col, cls: 'bk-plabel', cands, order: 0 });
+        want.push({ txt: prettyLabel(lbl).slice(0, 26), col, cls: 'bk-plabel', cands, order: 0 });
       }
     }
     svg.append(g);
@@ -820,5 +890,524 @@
     return out;
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
+  // ── 2-B. 움직이는 체험 그래프(2D 슬라이더) & 돌려 보는 3D 입체·곡면 그래프 ───────────────────
+  function buildSliderPanel(sliders, env, readout, onUpdate, extraBtns = []) {
+    const box = document.createElement('div');
+    box.className = 'bk-ctrl';
+    let roEl = null;
+    if (readout) {
+      roEl = document.createElement('div');
+      roEl.className = 'bk-readout';
+      roEl.textContent = prettyLabel(evalLabel(readout, env));
+      box.append(roEl);
+    }
+    const inputs = [], vals = [];
+    let animId = 0, playBtn = null;
+    const stopAnim = () => { if (animId) { cancelAnimationFrame(animId); animId = 0; } if (playBtn) { playBtn.classList.remove('on'); playBtn.textContent = '▶ 움직이기'; } };
+    const sync = () => {
+      sliders.forEach((s, i) => { inputs[i].value = String(env[s.name]); vals[i].textContent = fmt(env[s.name]); });
+      if (roEl) roEl.textContent = prettyLabel(evalLabel(readout, env));
+      onUpdate();
+    };
+    sliders.forEach(s => {
+      const row = document.createElement('label'); row.className = 'bk-sl-row';
+      const hd = document.createElement('span'); hd.className = 'bk-sl-hd';
+      const lb = document.createElement('span'); lb.className = 'bk-sl-lbl'; lb.textContent = prettyLabel(s.label);
+      const vl = document.createElement('span'); vl.className = 'bk-sl-val'; vl.textContent = fmt(env[s.name]);
+      hd.append(lb, vl);
+      const inp = document.createElement('input');
+      inp.type = 'range'; inp.className = 'bk-sl-rng';
+      inp.min = String(s.min); inp.max = String(s.max); inp.step = String(s.step); inp.value = String(env[s.name]);
+      inp.addEventListener('pointerdown', e => { stopAnim(); e.stopPropagation(); });
+      inp.addEventListener('input', e => { e.stopPropagation(); env[s.name] = +inp.value; vl.textContent = fmt(env[s.name]); if (roEl) roEl.textContent = prettyLabel(evalLabel(readout, env)); onUpdate(); });
+      row.append(hd, inp); box.append(row);
+      inputs.push(inp); vals.push(vl);
+    });
+    if (sliders.length || extraBtns.length) {
+      const bar = document.createElement('div'); bar.className = 'bk-sl-btns';
+      if (sliders.length) {
+        playBtn = document.createElement('button'); playBtn.type = 'button'; playBtn.className = 'bk-sl-btn'; playBtn.textContent = '▶ 움직이기';
+        const s0 = sliders[0];
+        let dir = 1, lastT = 0;
+        const tick = t => {
+          if (!box.isConnected) return stopAnim();
+          const dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
+          let v = env[s0.name] + dir * (s0.max - s0.min) * dt / 3.8;
+          if (v >= s0.max) { v = s0.max; dir = -1; } else if (v <= s0.min) { v = s0.min; dir = 1; }
+          env[s0.name] = Math.round((v - s0.min) / s0.step) * s0.step + s0.min;
+          env[s0.name] = Math.min(s0.max, Math.max(s0.min, +env[s0.name].toPrecision(6)));
+          sync();
+          animId = requestAnimationFrame(tick);
+        };
+        playBtn.onclick = e => {
+          e.stopPropagation();
+          if (animId) return stopAnim();
+          dir = env[s0.name] >= s0.max - s0.step ? -1 : 1; lastT = 0;
+          playBtn.classList.add('on'); playBtn.textContent = '⏸ 멈춤';
+          animId = requestAnimationFrame(tick);
+        };
+        const rst = document.createElement('button'); rst.type = 'button'; rst.className = 'bk-sl-btn'; rst.textContent = '↺ 처음';
+        rst.onclick = e => { e.stopPropagation(); stopAnim(); sliders.forEach(s => { env[s.name] = s.value; }); sync(); };
+        bar.append(playBtn, rst);
+      }
+      extraBtns.forEach(b => bar.append(b));
+      box.append(bar);
+    }
+    box._sync = sync;
+    box._stop = stopAnim;
+    return box;
+  }
+
+  function mountControls(itemEl, c, savedState = null) {
+    const sliders = normSliders(c.sliders);
+    if (!sliders.length) return;
+    const svg = itemEl.querySelector('svg.bk-graph');
+    if (!svg) return;
+    const env = { ...envOf(sliders), ...(savedState?.env || {}) };
+    const adds = Array.isArray(savedState?.adds) ? savedState.adds : (svg._inter?.adds || []);
+    svg._inter = { base: c, sliders, env, adds };
+    if (!svg._map) {
+      const sp = JSON.parse(svg.dataset.spec || '{}');
+      if (Number.isFinite(sp.x0)) svg._map = { sx: x => PAD.l + (x - sp.x0) / (sp.x1 - sp.x0) * (W - PAD.l - PAD.r), sy: y => H - PAD.b - (y - sp.y0) / (sp.y1 - sp.y0) * (H - PAD.t - PAD.b), s: sp };
+    }
+    const redraw = () => {
+      svg.querySelectorAll('.bk-layer').forEach(n => n.remove());
+      addLayer(svg, c, true, env);
+      for (const a of svg._inter.adds) addLayer(svg, a, false, env);
+      itemEl.dataset.bkInter = JSON.stringify({ base: c, adds: svg._inter.adds, env });
+    };
+    itemEl.querySelector(':scope > .bk-ctrl')?.remove();
+    const panel = buildSliderPanel(sliders, env, c.readout, redraw);
+    const cap = itemEl.querySelector(':scope > .cap');
+    if (cap) cap.before(panel); else itemEl.append(panel);
+    itemEl.dataset.bkInter = JSON.stringify({ base: c, adds, env });
+    if (savedState?.env) redraw();
+  }
+
+  // ── 3D 입체·곡면 그래프: 마우스·손가락으로 자유롭게 회전 + AI가 시점을 바꿔 가며 수업(view3d) ──
+  const PRESETS_3D = { iso: { yaw: 35, pitch: 24 }, top: { yaw: -90, pitch: 88 }, front: { yaw: -90, pitch: 2 }, side: { yaw: 0, pitch: 2 } };
+  const hexRgb = h => {
+    const s = String(h || '#1f4fd1').replace('#', ''), f = s.length === 3 ? s.replace(/./g, c => c + c) : s.padEnd(6, '0');
+    return [parseInt(f.slice(0, 2), 16) || 31, parseInt(f.slice(2, 4), 16) || 79, parseInt(f.slice(4, 6), 16) || 209];
+  };
+  function norm3DBounds(c, env) {
+    const keys = ['y', ...envKeys(env)], pts = [];
+    const push3 = p => { if (Array.isArray(p) && p.length >= 3) { const a = p.map(v => evalVal(v, env)); if (a.every(Number.isFinite)) pts.push(a); } };
+    for (const pt of [].concat(c.points || [])) push3(pt?.at ?? [pt?.x, pt?.y, pt?.z]);
+    for (const e of [].concat(c.edges || [], c.vectors || [])) { push3(e?.from); push3(e?.to); }
+    for (const fc of [].concat(c.faces || [])) for (const p of [].concat(fc?.pts || [])) push3(p);
+    let [x0, x1] = Array.isArray(c.x) && +c.x[1] > +c.x[0] ? c.x.map(Number) : [NaN, NaN];
+    let [y0, y1] = Array.isArray(c.y) && +c.y[1] > +c.y[0] ? c.y.map(Number) : [NaN, NaN];
+    let [z0, z1] = Array.isArray(c.z) && +c.z[1] > +c.z[0] ? c.z.map(Number) : [NaN, NaN];
+    if (!Number.isFinite(x0)) { const xs = pts.map(p => p[0]); [x0, x1] = xs.length ? [Math.min(-1, ...xs) - 0.5, Math.max(1, ...xs) + 0.5] : [-2.5, 2.5]; }
+    if (!Number.isFinite(y0)) { const ys = pts.map(p => p[1]); [y0, y1] = ys.length ? [Math.min(-1, ...ys) - 0.5, Math.max(1, ...ys) + 0.5] : [-2.5, 2.5]; }
+    if (!Number.isFinite(z0)) {
+      const zs = pts.map(p => p[2]);
+      for (const sf of [].concat(c.surfaces || [])) {
+        try {
+          const f = parseExpr(sf.f, keys), sx0 = sf.domain?.[0]?.[0] ?? x0, sx1 = sf.domain?.[0]?.[1] ?? x1, sy0 = sf.domain?.[1]?.[0] ?? y0, sy1 = sf.domain?.[1]?.[1] ?? y1;
+          for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) {
+            const v = f(sx0 + (sx1 - sx0) * i / 10, { ...env, y: sy0 + (sy1 - sy0) * j / 10 });
+            if (Number.isFinite(v) && Math.abs(v) < 1e4) zs.push(v);
+          }
+        } catch {}
+      }
+      for (const cv of [].concat(c.curves || [])) {
+        try {
+          const fz = parseExpr(cv.z ?? '0', ['t', ...envKeys(env)]), [t0, t1] = Array.isArray(cv.t) ? cv.t.map(Number) : [0, 6.283];
+          for (let i = 0; i <= 20; i++) { const v = fz(0, { ...env, t: t0 + (t1 - t0) * i / 20 }); if (Number.isFinite(v)) zs.push(v); }
+        } catch {}
+      }
+      zs.sort((a, b) => a - b);
+      if (zs.length) {
+        const lo = zs[Math.floor(zs.length * 0.02)], hi = zs[Math.ceil(zs.length * 0.98) - 1], m = Math.max(0.4, (hi - lo) * 0.12);
+        z0 = Math.min(lo - m, hi > 0 ? Math.min(0, lo - m) : lo - m); z1 = Math.max(hi + m, lo < 0 ? Math.max(0, hi + m) : hi + m);
+      } else [z0, z1] = [-2, 4];
+    }
+    return { x0, x1, y0, y1, z0, z1 };
+  }
+
+  function renderGraph3D(c, savedState = null) {
+    const sliders = normSliders(c.sliders, ['x', 'y', 'z', 't']);
+    const env = { ...envOf(sliders), ...(savedState?.env || {}) };
+    const p0 = PRESETS_3D[c.preset] || PRESETS_3D.iso;
+    const state = {
+      yaw: Number.isFinite(savedState?.yaw) ? savedState.yaw : Number.isFinite(+c.yaw) ? +c.yaw : p0.yaw,
+      pitch: Number.isFinite(savedState?.pitch) ? savedState.pitch : Number.isFinite(+c.pitch) ? +c.pitch : p0.pitch,
+      spin: !!(savedState?.spin ?? c.spin),
+      env,
+    };
+    const bounds = norm3DBounds(c, env);
+    const wrap = document.createElement('div');
+    wrap.className = 'bk-3d-wrap';
+    const stage = document.createElement('div');
+    stage.className = 'bk-3d-stage';
+    const canvas = document.createElement('canvas');
+    canvas.className = 'bk-3d';
+    const CW = 440, CH = 320, dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = CW * dpr; canvas.height = CH * dpr;
+    const hint = document.createElement('span');
+    hint.className = 'bk-3d-hint';
+    hint.textContent = '끌어서 돌려 보세요';
+    stage.append(canvas, hint);
+    wrap.append(stage);
+
+    const cx = CW / 2, cy = CH / 2 + 6, scale = 112;
+    const { x0, x1, y0, y1, z0, z1 } = bounds;
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, mz = (z0 + z1) / 2;
+    const rx = Math.max(1e-6, (x1 - x0) / 2), ry = Math.max(1e-6, (y1 - y0) / 2), rz = Math.max(1e-6, (z1 - z0) / 2);
+    const norm = (x, y, z) => [(x - mx) / rx, (y - my) / ry, (z - mz) / rz];
+
+    function project(p, yawDeg, pitchDeg) {
+      const yr = yawDeg * Math.PI / 180, pr = pitchDeg * Math.PI / 180;
+      const cyw = Math.cos(yr), syw = Math.sin(yr), cpi = Math.cos(pr), spi = Math.sin(pr);
+      const [nx, ny, nz] = norm(p[0], p[1], p[2]);
+      const u = -nx * syw + ny * cyw;
+      const dxy = nx * cyw + ny * syw;
+      const v = nz * cpi - dxy * spi;
+      const depth = dxy * cpi + nz * spi;
+      const persp = 4.5 / (4.5 - depth * 0.42);
+      return { X: cx + u * scale * persp, Y: cy - v * scale * persp, depth, persp, n: [nx, ny, nz] };
+    }
+
+    const ctx = canvas.getContext('2d');
+    const persist = () => { wrap.dataset.bk3d = JSON.stringify({ spec: c, state: { yaw: +state.yaw.toFixed(1), pitch: +state.pitch.toFixed(1), spin: state.spin, env: state.env } }); };
+
+    function drawLabel(X, Y, text, col = '#1f2937', size = 14) {
+      if (!text) return;
+      ctx.save();
+      ctx.font = `600 ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(253,251,247,0.92)';
+      ctx.strokeText(text, X, Y);
+      ctx.fillStyle = col;
+      ctx.fillText(text, X, Y);
+      ctx.restore();
+    }
+
+    function draw(fast = false) {
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, CW, CH);
+      const P = pt => project(pt, state.yaw, state.pitch);
+      const prims = [];   // { d, draw() } — 깊이순 정렬(화가 알고리즘)
+
+      // 1. xy 바닥 격자 (z=0이 범위 안일 때, 공간감 향상)
+      if (c.axes !== false && z0 <= 0 && z1 >= 0) {
+        const zf = 0;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(100,116,139,0.13)'; ctx.lineWidth = 1;
+        const steps = 4;
+        for (let i = 0; i <= steps; i++) {
+          const xi = x0 + (x1 - x0) * i / steps, yi = y0 + (y1 - y0) * i / steps;
+          const a = P([xi, y0, zf]), b = P([xi, y1, zf]);
+          ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); ctx.stroke();
+          const c1 = P([x0, yi, zf]), c2 = P([x1, yi, zf]);
+          ctx.beginPath(); ctx.moveTo(c1.X, c1.Y); ctx.lineTo(c2.X, c2.Y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 2. 좌표축 x, y, z
+      if (c.axes !== false) {
+        const ox = Math.min(Math.max(0, x0), x1), oy = Math.min(Math.max(0, y0), y1), oz = Math.min(Math.max(0, z0), z1);
+        const axesSpec = [
+          { from: [x0, oy, oz], to: [x1, oy, oz], lbl: c.xlabel || 'x', col: '#475569' },
+          { from: [ox, y0, oz], to: [ox, y1, oz], lbl: c.ylabel || 'y', col: '#475569' },
+          { from: [ox, oy, z0], to: [ox, oy, z1], lbl: c.zlabel || 'z', col: '#475569' },
+        ];
+        for (const ax of axesSpec) {
+          const a = P(ax.from), b = P(ax.to);
+          prims.push({
+            d: (a.depth + b.depth) / 2 - 0.05,
+            draw() {
+              ctx.save();
+              ctx.strokeStyle = ax.col; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); ctx.stroke();
+              const ang = Math.atan2(b.Y - a.Y, b.X - a.X);
+              ctx.fillStyle = ax.col;
+              ctx.beginPath(); ctx.moveTo(b.X, b.Y);
+              ctx.lineTo(b.X - 7 * Math.cos(ang - 0.42), b.Y - 7 * Math.sin(ang - 0.42));
+              ctx.lineTo(b.X - 7 * Math.cos(ang + 0.42), b.Y - 7 * Math.sin(ang + 0.42));
+              ctx.closePath(); ctx.fill();
+              ctx.restore();
+              drawLabel(b.X + 11 * Math.cos(ang), b.Y + 11 * Math.sin(ang), ax.lbl, '#334155', 14);
+            },
+          });
+        }
+      }
+
+      // 3. 곡면 (surfaces): z = f(x, y)
+      const keys2 = ['y', ...envKeys(state.env)], N = fast ? 14 : 18;
+      [].concat(c.surfaces || []).slice(0, 3).forEach((sf, si) => {
+        let f; try { f = parseExpr(sf.f, keys2); } catch { return; }
+        const sx0 = sf.domain?.[0]?.[0] ?? x0, sx1 = sf.domain?.[0]?.[1] ?? x1;
+        const sy0 = sf.domain?.[1]?.[0] ?? y0, sy1 = sf.domain?.[1]?.[1] ?? y1;
+        const [cr, cg, cb] = hexRgb(color(sf.color, si)), baseA = num(sf.alpha, 0.56);
+        const grid = Array.from({ length: N + 1 }, (_, i) => Array.from({ length: N + 1 }, (_, j) => {
+          const x = sx0 + (sx1 - sx0) * i / N, y = sy0 + (sy1 - sy0) * j / N, z = f(x, { ...state.env, y });
+          if (!Number.isFinite(z) || z < z0 - (z1 - z0) * 0.4 || z > z1 + (z1 - z0) * 0.4) return null;
+          return { p: P([x, y, z]), z };
+        }));
+        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+          const q00 = grid[i][j], q10 = grid[i + 1][j], q11 = grid[i + 1][j + 1], q01 = grid[i][j + 1];
+          if (!q00 || !q10 || !q11 || !q01) continue;
+          const d = (q00.p.depth + q10.p.depth + q11.p.depth + q01.p.depth) / 4;
+          // 간단한 방향광·높이 음영으로 입체감 표현
+          const ux = q10.p.n[0] - q00.p.n[0], uy = q10.p.n[1] - q00.p.n[1], uz = q10.p.n[2] - q00.p.n[2];
+          const vx = q01.p.n[0] - q00.p.n[0], vy = q01.p.n[1] - q00.p.n[1], vz = q01.p.n[2] - q00.p.n[2];
+          const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1;
+          const lit = 0.72 + 0.36 * Math.abs((nx * 0.35 + ny * 0.25 + nz * 0.9) / nl);
+          const ht = Math.max(0, Math.min(1, ((q00.z + q11.z) / 2 - z0) / Math.max(1e-6, z1 - z0)));
+          const mix = v => Math.round(Math.min(255, v * lit + ht * 28));
+          prims.push({
+            d,
+            draw() {
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(q00.p.X, q00.p.Y); ctx.lineTo(q10.p.X, q10.p.Y); ctx.lineTo(q11.p.X, q11.p.Y); ctx.lineTo(q01.p.X, q01.p.Y);
+              ctx.closePath();
+              ctx.fillStyle = `rgba(${mix(cr)},${mix(cg)},${mix(cb)},${baseA})`;
+              ctx.fill();
+              ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.28)`; ctx.lineWidth = 0.7;
+              ctx.stroke();
+              ctx.restore();
+            },
+          });
+        }
+        if (sf.label) {
+          const mid = grid[Math.floor(N * 0.72)]?.[Math.floor(N * 0.72)];
+          if (mid) prims.push({ d: mid.p.depth + 0.3, draw: () => drawLabel(mid.p.X, mid.p.Y - 12, prettyLabel(evalLabel(sf.label, state.env)), color(sf.color, si), 14) });
+        }
+      });
+
+      // 4. 다각형 면·단면 (faces)
+      [].concat(c.faces || []).slice(0, 16).forEach((fc, fi) => {
+        const pts = [].concat(fc?.pts || []).map(p => Array.isArray(p) && p.length >= 3 ? p.map(v => evalVal(v, state.env)) : null).filter(p => p && p.every(Number.isFinite));
+        if (pts.length < 3) return;
+        const ps = pts.map(P), d = ps.reduce((a, b) => a + b.depth, 0) / ps.length;
+        const col = color(fc.color, fi), [cr, cg, cb] = hexRgb(col), al = num(fc.alpha, 0.24);
+        prims.push({
+          d,
+          draw() {
+            ctx.save();
+            ctx.beginPath(); ps.forEach((p, i) => i ? ctx.lineTo(p.X, p.Y) : ctx.moveTo(p.X, p.Y)); ctx.closePath();
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${al})`; ctx.fill();
+            ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.restore();
+            if (fc.label) drawLabel(ps.reduce((a, b) => a + b.X, 0) / ps.length, ps.reduce((a, b) => a + b.Y, 0) / ps.length, prettyLabel(evalLabel(fc.label, state.env)), col, 13);
+          },
+        });
+      });
+
+      // 5. 선분·모서리 (edges) & 3D 벡터 화살표 (vectors)
+      const drawSeg = (s, isVec, idx) => {
+        if (!Array.isArray(s?.from) || !Array.isArray(s?.to)) return;
+        const a3 = s.from.map(v => evalVal(v, state.env)), b3 = s.to.map(v => evalVal(v, state.env));
+        if (!a3.every(Number.isFinite) || !b3.every(Number.isFinite)) return;
+        const a = P(a3), b = P(b3), col = color(s.color, idx);
+        prims.push({
+          d: (a.depth + b.depth) / 2 + 0.08,
+          draw() {
+            ctx.save();
+            ctx.strokeStyle = col; ctx.lineWidth = isVec ? 2.6 : 1.9;
+            if (s.dash) ctx.setLineDash([5, 4]);
+            ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); ctx.stroke();
+            if (isVec) {
+              ctx.setLineDash([]);
+              const ang = Math.atan2(b.Y - a.Y, b.X - a.X);
+              ctx.fillStyle = col;
+              ctx.beginPath(); ctx.moveTo(b.X, b.Y);
+              ctx.lineTo(b.X - 10 * Math.cos(ang - 0.38), b.Y - 10 * Math.sin(ang - 0.38));
+              ctx.lineTo(b.X - 10 * Math.cos(ang + 0.38), b.Y - 10 * Math.sin(ang + 0.38));
+              ctx.closePath(); ctx.fill();
+            }
+            ctx.restore();
+            if (s.label) drawLabel(isVec ? b.X + 12 : (a.X + b.X) / 2 + 8, isVec ? b.Y - 10 : (a.Y + b.Y) / 2 - 8, prettyLabel(evalLabel(s.label, state.env)), col, 14);
+          },
+        });
+      };
+      [].concat(c.edges || []).slice(0, 32).forEach((s, i) => drawSeg(s, false, i));
+      [].concat(c.vectors || []).slice(0, 12).forEach((s, i) => drawSeg(s, true, i));
+
+      // 6. 공간 곡선 (curves): (x(t), y(t), z(t))
+      [].concat(c.curves || []).slice(0, 4).forEach((cv, ci) => {
+        let fx, fy, fz;
+        const ck = ['t', ...envKeys(state.env)];
+        try { fx = parseExpr(cv.x ?? '0', ck); fy = parseExpr(cv.y ?? '0', ck); fz = parseExpr(cv.z ?? '0', ck); } catch { return; }
+        const [t0, t1] = Array.isArray(cv.t) ? cv.t.map(v => evalVal(v, state.env)) : [0, 6.283];
+        const col = color(cv.color || 'red', ci), M = 72, pts = [];
+        for (let i = 0; i <= M; i++) {
+          const t = t0 + (t1 - t0) * i / M, ev = { ...state.env, t };
+          const p = [fx(0, ev), fy(0, ev), fz(0, ev)];
+          if (p.every(Number.isFinite)) pts.push(P(p));
+        }
+        for (let i = 1; i < pts.length; i++) {
+          const a = pts[i - 1], b = pts[i];
+          prims.push({ d: (a.depth + b.depth) / 2 + 0.12, draw() { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); ctx.stroke(); ctx.restore(); } });
+        }
+        if (cv.label && pts.length) { const q = pts[Math.floor(pts.length * 0.7)]; prims.push({ d: q.depth + 0.25, draw: () => drawLabel(q.X + 10, q.Y - 10, prettyLabel(evalLabel(cv.label, state.env)), col, 13) }); }
+      });
+
+      // 7. 점 (points) + 바닥 보조선
+      [].concat(c.points || []).slice(0, 16).forEach((pt, pi) => {
+        const raw = pt?.at ?? [pt?.x, pt?.y, pt?.z];
+        if (!Array.isArray(raw) || raw.length < 3) return;
+        const p3 = raw.map(v => evalVal(v, state.env));
+        if (!p3.every(Number.isFinite)) return;
+        const p = P(p3), col = color(pt.color || 'red', pi);
+        if (pt.guide) {
+          const f0 = P([p3[0], p3[1], 0]), fx = P([p3[0], 0, 0]), fy = P([0, p3[1], 0]);
+          prims.push({
+            d: p.depth - 0.05,
+            draw() {
+              ctx.save(); ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1.1; ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.moveTo(p.X, p.Y); ctx.lineTo(f0.X, f0.Y); ctx.lineTo(fx.X, fx.Y); ctx.moveTo(f0.X, f0.Y); ctx.lineTo(fy.X, fy.Y); ctx.stroke();
+              ctx.restore();
+            },
+          });
+        }
+        prims.push({
+          d: p.depth + 0.22,
+          draw() {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(p.X, p.Y, 4.8, 0, Math.PI * 2);
+            ctx.fillStyle = pt.open ? '#fff' : col; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = pt.open ? col : '#fff'; ctx.stroke();
+            ctx.restore();
+            if (pt.label) drawLabel(p.X + 10, p.Y - 12, prettyLabel(evalLabel(pt.label, state.env)), col, 14);
+          },
+        });
+      });
+
+      prims.sort((a, b) => a.d - b.d);
+      for (const q of prims) q.draw();
+      ctx.restore();
+    }
+
+    // 회전 애니메이션 · 자동 회전 · 드래그 회전
+    let spinRaf = 0, viewRaf = 0, lastSpin = 0, dragging = false, lx = 0, ly = 0;
+    const presetBtns = {};
+    let spinBtn = null;
+    const syncButtons = () => {
+      for (const [k, b] of Object.entries(presetBtns)) {
+        const pr = PRESETS_3D[k], dy = Math.abs((((state.yaw - pr.yaw) % 360) + 540) % 360 - 180);
+        b.classList.toggle('on', !state.spin && dy < 4 && Math.abs(state.pitch - pr.pitch) < 4);
+      }
+      if (spinBtn) { spinBtn.classList.toggle('on', state.spin); spinBtn.textContent = state.spin ? '⏸ 회전 멈춤' : '↻ 회전'; }
+    };
+    const stopSpin = () => { state.spin = false; if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = 0; } syncButtons(); };
+    const startSpin = () => {
+      if (spinRaf) return;
+      state.spin = true; lastSpin = 0; syncButtons();
+      const loop = t => {
+        if (!wrap.isConnected || !state.spin) { spinRaf = 0; return; }
+        const dt = Math.min(0.05, (t - (lastSpin || t)) / 1000); lastSpin = t;
+        state.yaw = (state.yaw + dt * 28) % 360;
+        draw(true);
+        spinRaf = requestAnimationFrame(loop);
+      };
+      spinRaf = requestAnimationFrame(loop);
+    };
+    const animateTo = (ty, tp, instant = false) => {
+      if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; }
+      const y1 = Number.isFinite(ty) ? ty : state.yaw, p1 = Math.max(-89, Math.min(89, Number.isFinite(tp) ? tp : state.pitch));
+      if (instant) { state.yaw = y1; state.pitch = p1; draw(false); syncButtons(); persist(); return Promise.resolve(); }
+      const y0 = state.yaw, p0 = state.pitch, dy = (((y1 - y0) % 360) + 540) % 360 - 180, dp = p1 - p0, t0 = performance.now(), dur = 780;
+      return new Promise(done => {
+        const step = t => {
+          if (!wrap.isConnected) { viewRaf = 0; return done(); }
+          const u = Math.min(1, (t - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          state.yaw = y0 + dy * e; state.pitch = p0 + dp * e;
+          draw(u < 1);
+          if (u < 1) viewRaf = requestAnimationFrame(step);
+          else { viewRaf = 0; syncButtons(); persist(); done(); }
+        };
+        viewRaf = requestAnimationFrame(step);
+      });
+    };
+
+    canvas.addEventListener('pointerdown', e => {
+      e.stopPropagation(); e.preventDefault();
+      stopSpin(); if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; }
+      dragging = true; lx = e.clientX; ly = e.clientY;
+      hint.classList.add('gone');
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      e.stopPropagation(); e.preventDefault();
+      const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+      state.yaw = (state.yaw - dx * 0.65) % 360;
+      state.pitch = Math.max(-89, Math.min(89, state.pitch + dy * 0.55));
+      draw(true); syncButtons();
+    });
+    const endDrag = e => { if (!dragging) return; dragging = false; e.stopPropagation(); draw(false); persist(); };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    // 시점 전환 막대 (입체 · 위 · 앞 · 옆 · 자동 회전)
+    const vbar = document.createElement('div');
+    vbar.className = 'bk-3d-bar';
+    for (const [key, label] of [['iso', '입체'], ['top', '위(xy)'], ['front', '앞(xz)'], ['side', '옆(yz)']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'bk-sl-btn'; b.textContent = label;
+      b.onclick = e => { e.stopPropagation(); stopSpin(); hint.classList.add('gone'); animateTo(PRESETS_3D[key].yaw, PRESETS_3D[key].pitch, false); };
+      presetBtns[key] = b; vbar.append(b);
+    }
+    spinBtn = document.createElement('button'); spinBtn.type = 'button'; spinBtn.className = 'bk-sl-btn'; spinBtn.textContent = '↻ 회전';
+    spinBtn.onclick = e => { e.stopPropagation(); hint.classList.add('gone'); if (state.spin) { stopSpin(); draw(false); persist(); } else startSpin(); };
+    vbar.append(spinBtn);
+    wrap.append(vbar);
+
+    let slPanel = null;
+    if (sliders.length || c.readout) {
+      slPanel = buildSliderPanel(sliders, state.env, c.readout, () => { draw(false); persist(); });
+      wrap.append(slPanel);
+    }
+
+    wrap._ctrl3d = {
+      async setView(cmd, instant = false) {
+        stopSpin();
+        if (cmd.slider && typeof cmd.slider === 'object') {
+          for (const [k, v] of Object.entries(cmd.slider)) if (k in state.env && Number.isFinite(+v)) state.env[k] = +v;
+          slPanel?._sync?.();
+        }
+        const pr = cmd.preset && PRESETS_3D[cmd.preset];
+        const ty = Number.isFinite(+cmd.yaw) ? +cmd.yaw : pr ? pr.yaw : state.yaw;
+        const tp = Number.isFinite(+cmd.pitch) ? +cmd.pitch : pr ? pr.pitch : state.pitch;
+        await animateTo(ty, tp, instant);
+        if (cmd.spin === true && !instant) startSpin();
+        else if (cmd.spin === false) stopSpin();
+        persist();
+      },
+    };
+    draw(false); syncButtons(); persist();
+    if (state.spin) startSpin();
+    return wrap;
+  }
+
+  function viewGraph3D(itemEl, c, instant = false) {
+    const wrap = itemEl?.querySelector('.bk-3d-wrap');
+    return wrap?._ctrl3d ? wrap._ctrl3d.setView(c, instant) : Promise.resolve();
+  }
+
+  // 저장된 수업을 다시 열거나 앞 쪽을 펼쳤을 때 움직이는 2D 슬라이더·3D 회전 캔버스를 되살린다
+  function heal(root) {
+    if (!root) return;
+    for (const item of root.querySelectorAll('.bk-graph-item[data-bk-inter]')) {
+      try {
+        const d = JSON.parse(item.dataset.bkInter);
+        if (d?.base?.sliders?.length) mountControls(item, d.base, d);
+      } catch {}
+    }
+    for (const old of root.querySelectorAll('.bk-3d-wrap[data-bk3d]')) {
+      if (old._ctrl3d) continue;
+      try {
+        const d = JSON.parse(old.dataset.bk3d);
+        if (d?.spec) old.replaceWith(renderGraph3D(d.spec, d.state));
+      } catch {}
+    }
+  }
+
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, renderGraph3D, viewGraph3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();

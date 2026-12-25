@@ -3,7 +3,7 @@
 // 식·점 이름은 어느 나라 말에서나 같고, 낱말로 찾는 것만 언어(lang)마다 다르다 (langkit.js)
 import LK from './langkit.js';
 const { default: Rh } = await import('./rhythm.js');
-const PIC = /^(?:figure|graph|svg)$/, MATH = /\$\$?([^$]+)\$\$?/g, BIN = /^[+\-=<>≤≥*/]$/;
+const PIC = /^(?:figure|graph|graph3d|svg)$/, MATH = /\$\$?([^$]+)\$\$?/g, BIN = /^[+\-=<>≤≥*/]$/;
 const plain = h => String(h ?? '').replace(/<br\s*\/?>|<\/(?:p|li|div|h\d)>/gi, ' \n ').replace(/<\/?[a-z][^<>]*>/gi, '').replace(/&nbsp;/g, ' ');
 const boxless = t => String(t ?? '').replace(/\\boxed\s*\{([\s\S]*)\}/, '$1');
 // 식 조각 A가 식 src 안에 하나의 덩어리로 있는가 (35 속의 5, 2x² 속의 2x, 2x+1 속의 x+1은 아니다)
@@ -51,6 +51,7 @@ export function board(lang = 'ko') {
       else if (c.cmd === 'write' || c.cmd === 'problem') { it.text = plain(c.html ?? c.text ?? Object.values(c.lines ?? {}).join(' \n ')); it.tex = [...it.text.matchAll(MATH)].map(m => m[1]); }
       else if (c.cmd === 'figure') { for (const k of Object.keys(c.points ?? {})) if (/^[A-Z]'?$/.test(k)) it.names.add(k); it.labels = [c.draw ?? []].flat().filter(d => d?.label); }
       else if (c.cmd === 'graph') it.labels = [...[c.points ?? []].flat(), ...[c.fns ?? []].flat().map(f => ({ ...f, label: f.label ?? (f.f ? `y=${f.f}` : '') })), ...[c.lines ?? []].flat()].filter(p => p?.label);
+      else if (c.cmd === 'graph3d') it.labels = [...[c.surfaces ?? []].flat(), ...[c.points ?? []].flat(), ...[c.vectors ?? []].flat(), ...[c.edges ?? []].flat(), ...[c.faces ?? []].flat(), ...[c.curves ?? []].flat()].filter(p => p?.label);
       else it.labels = [...String(c.svg ?? '').matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map(m => ({ label: m[1].replace(/<[^>]+>/g, '').trim() }));
       items.delete(c.id); items.set(c.id, it);
     },

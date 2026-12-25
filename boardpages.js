@@ -79,6 +79,7 @@
     s.main.innerHTML = p.main ?? ''; s.side.innerHTML = p.side ?? ''; s.ann.innerHTML = p.ann ?? '';
     unpack(s.sheet);
     window.FigKit?.heal(s.sheet);
+    window.BoardKit?.heal?.(s.sheet);
     setPin(s.side, p.sideTop);
     fillPhotos(s.sheet);
   }
@@ -141,7 +142,7 @@
   }
   const countCmds = msgs => eachCmd(() => {}, msgs);
   const pageAtCmd = n => { const k = pagesOf(lesson).findIndex(p => p.upto != null && n < p.upto); return k < 0 ? NOW : k; };
-  const DEFINES = new Set(['problem', 'write', 'latex', 'figure', 'svg', 'graph', 'table']);
+  const DEFINES = new Set(['problem', 'write', 'latex', 'figure', 'svg', 'graph', 'graph3d', 'table']);
   // 그 쪽의 카드 id → 처음 그릴 때 받은 명령 + adds: 나중에(다른 쪽에 가서도) 덧그린 명령
   function cmdMap(k = at) {
     const ps = pagesOf(lesson), m = new Map(), p = k === NOW ? null : ps[k], again = new Set();
@@ -153,7 +154,7 @@
         const o = JSON.parse(ln), id = String(o?.id ?? '');
         if (!id) return;
         if (DEFINES.has(o.cmd)) { if (n < hi) m.set(id, { ...o, adds: [] }); else again.add(id); }
-        else if (/^(graph_add|mark)$/.test(o.cmd) && !again.has(id)) m.get(id)?.adds.push(o);
+        else if (/^(graph_add|mark|view3d)$/.test(o.cmd) && !again.has(id)) m.get(id)?.adds.push(o);
       } catch {}
     });
     return m;

@@ -4030,6 +4030,7 @@
             a: (ov.res.solution || (ov.res.steps || []).map((s) => `${s.math_latex || ""} ${s.text || ""}`.trim()).join("\n")).slice(0, 1500),
           })),
         profile: extra.profile || "",
+        memory: extra.memory || null,
         model: extra.model || "",
         thinking: extra.thinking || "",
         // 학생이 골라서 물은 부분: 그 쪽의 상자(0~1000), PDF 글자층, 그 자리 AI 필기 글, 채팅에서 고른 글, 확대 그림

@@ -373,6 +373,50 @@
   .bk-ax-lbl { font: italic 18px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   .item sup, .item sub, .tm-note sup, .tm-note sub { font-size: .72em; line-height: 0; }
   .bk-plabel, .bk-flabel { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: 24px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  /* 움직이는 2D 슬라이더 & 돌려 보는 3D 입체 그래프 */
+  :is(#board, .ps-sheet):has(> :is(#boardInk, .ps-ink).idle) .item.bk-graph-item:has(.bk-ctrl, .bk-3d-wrap) { z-index: 4; }
+  .bk-ctrl { margin-top: 6px; padding: 8px 11px; max-width: 460px; border-radius: 11px; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.35;
+             background: color-mix(in srgb, var(--ink) 4.5%, var(--paper, #fffcf4)); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); display: flex; flex-direction: column; gap: 6px; }
+  .bk-readout { font-weight: 700; color: #1d4ed8; font-size: 13.5px; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: 7px; background: rgba(37, 99, 235, .09); align-self: flex-start; }
+  .bk-sl-row { display: flex; flex-direction: column; gap: 3px; cursor: default; }
+  .bk-sl-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--ink); }
+  .bk-sl-lbl { font-weight: 600; font-size: 12.5px; }
+  .bk-sl-val { font-weight: 700; font-variant-numeric: tabular-nums; color: #1d4ed8; font-size: 13px; }
+  .bk-sl-rng { width: 100%; height: 22px; accent-color: #2563eb; cursor: pointer; touch-action: none; }
+  .bk-sl-btns, .bk-3d-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .bk-sl-btn { padding: 4px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: var(--paper, #fffcf4); color: var(--ink);
+               font-family: system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+  .bk-sl-btn:hover { background: color-mix(in srgb, var(--ink) 7%, var(--paper, #fffcf4)); }
+  .bk-sl-btn.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .bk-3d-wrap { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 6px; }
+  .bk-3d-stage { position: relative; width: 100%; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+                 background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--paper, #fffcf4) 98%, #e0e7ff), var(--paper, #fffcf4)); overflow: hidden; }
+  canvas.bk-3d { display: block; width: 100%; height: auto; aspect-ratio: 440 / 320; cursor: grab; touch-action: none; }
+  canvas.bk-3d:active { cursor: grabbing; }
+  .bk-3d-hint { position: absolute; right: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; font-family: system-ui, sans-serif; font-size: 11.5px; font-weight: 600;
+                color: #475569; background: rgba(255, 252, 244, .88); border: 1px solid rgba(15, 23, 42, .1); pointer-events: none; transition: opacity .35s; }
+  .bk-3d-hint.gone { opacity: 0; }
+  .bk-3d-bar { padding: 2px 0; }
+  /* 설정: 학생별 학습 기억장 */
+  #memoryBox { padding: 10px 0 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  #memoryBox[hidden] { display: none; }
+  .mem-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow: auto; }
+  .mem-empty { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .mem-item { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 9px; background: var(--hover); font-size: 13px; }
+  .mem-kind { flex: none; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .mem-kind.k-style { background: rgba(37, 99, 235, .14); color: #1d4ed8; }
+  .mem-kind.k-weak { background: rgba(220, 38, 38, .13); color: #b91c1c; }
+  .mem-kind.k-done { background: rgba(21, 128, 61, .14); color: #15803d; }
+  .mem-kind.k-note { background: rgba(100, 116, 139, .15); color: var(--muted); }
+  :root[data-theme=dark] .mem-kind.k-style { color: #93c5fd; }
+  :root[data-theme=dark] .mem-kind.k-weak { color: #fca5a5; }
+  :root[data-theme=dark] .mem-kind.k-done { color: #86efac; }
+  .mem-txt { flex: 1; min-width: 0; word-break: keep-all; }
+  .mem-del { flex: none; width: 24px; height: 24px; border-radius: 6px; color: var(--muted); display: inline-grid; place-items: center; font-size: 14px; }
+  .mem-del:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
+  .mem-add { display: flex; gap: 6px; align-items: center; }
+  .mem-add input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; }
+  .mem-recent { font-size: 12px; color: var(--muted); line-height: 1.45; }
   /* 증감표·부호표(table): 칸을 한 칸씩 채워 쓴다 */
   /* 그림 위에 생각을 덧그리는 판 (figkit): 도형·문제 사진·그래프 위의 한 획 한 획 */
   .fk-fig { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }
@@ -1432,6 +1476,17 @@
     <section role="tabpanel" id="set-lesson" aria-labelledby="setT-lesson" hidden>
       <label class="set-row set-tall"><span>맞춤 지시<small>튜터가 알았으면 하는 것을 적어 두면 모든 수업에 적용돼요</small></span>
         <textarea id="profile" rows="3" placeholder="예: 수학을 어려워해요. 그림으로 천천히 설명해 주세요."></textarea></label>
+      <label class="set-row"><span>학습 기억장<small>수업 중 파악한 내 취향·약점·배운 주제를 기억해 다음 수업에 반영해요</small></span>
+        <input type="checkbox" role="switch" id="memoryOn"></label>
+      <div id="memoryBox">
+        <ul id="memoryList" class="mem-list"></ul>
+        <div id="memoryRecent" class="mem-recent" hidden></div>
+        <div class="mem-add">
+          <input id="memoryInput" type="text" maxlength="60" placeholder="예: 그래프 위주로 설명해 줘, 부호 실수 자주 함" autocomplete="off">
+          <button type="button" class="ghost" id="memoryAddBtn">추가</button>
+          <button type="button" class="ghost" id="memoryClearBtn">비우기</button>
+        </div>
+      </div>
       <label class="set-row"><span>내 학년<small>질문만으로 학년을 알기 어려울 때 참고해요</small></span>
         <select id="grade"><option value="">정하지 않음</option></select></label>
       <label class="set-row"><span>풀이 스타일<small id="styleDesc"></small></span>
@@ -2235,6 +2290,7 @@ function show(l, forceWb = false) {
   BoardPages.reset();
   setBoard(l.board);
   healBoardTex();   // 예전에 저장된 칠판에 빨간 LaTeX 원문으로 남은 수식을 다시 그린다
+  window.BoardKit?.heal?.($('#board'));   // 움직이는 2D 슬라이더·3D 회전 그래프 되살리기
   $('#practiceBtn').hidden = true;
   $('#log').replaceChildren($('#hello'), $('#down'));
   l.history.forEach((m, i) => {
@@ -2553,7 +2609,7 @@ function startPlan(l = lesson, skip = swapSkip()) {
   planAbort.set(l, ac);
   const p = fetch('/api/plan', {
     method: 'POST', signal: ac.signal,
-    body: JSON.stringify({ contents: l.history, profile: prefs.profile, model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, skip }),
+    body: JSON.stringify({ contents: l.history, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, skip }),
   })
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(t => { if (planAbort.get(l) === ac) { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); } })
@@ -2781,7 +2837,7 @@ function request(contents, resume = false, skip = undefined, seam = false, title
   const t = { cmds: [], at: 0, awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
   contents = [...contents];
-  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, ...(seam && { seam }), ...(title && { title }) };
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, ...(seam && { seam }), ...(title && { title }) };
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
@@ -2912,6 +2968,7 @@ async function run(parts) {
           if (c.cmd === 'problem') nameByProblem(l, c);
           idx++;
           if (c.cmd === 'chapter') continue;
+          if (c.cmd === 'remember') { addMemory(c.kind, c.text, true); continue; }
           if (c.cmd === 'speak') {
             await band.breathe(c, upToSpeak(cmdsList, idx + 1));      // 앞말이 끝나고 판서도 거의 끝나 숨을 고른 뒤
             if (my !== gen) return;
@@ -2940,6 +2997,7 @@ async function run(parts) {
       if (done.error) return fail(done.error.message);
       if (!next) {
         l.cut = false; save();
+        if (done.cmds.length) noteRecentTopic(showTitle(l));
         // 확인 문제 버튼은 수업 지도가 끝까지 체크됐을 때(문제·개념을 다 마쳤을 때)만 보인다. 지도가 없으면 강의형 끝에서만
         const rmDone = $('#roadmap').hidden ? prefs.teachMode === 'lecture' : !$('#roadmap .rm-step.active');
         if (paneMode === 'board' && done.cmds.length && rmDone) $('#practiceBtn').hidden = false;
@@ -3576,7 +3634,7 @@ function buildReplayTimeline(seq, pEls) {
       if (ch && (!chapters.length || acc - chapters.at(-1).ms > 2000)) chapters.push({ ms: acc, label: ch, sIdx: seg.sIdx });
       segs.push(seg);
       acc += durMs;
-    } else if (/^(write|latex|figure|svg|graph|table|problem)$/.test(c.cmd)) {
+    } else if (/^(write|latex|figure|svg|graph|graph3d|table|problem)$/.test(c.cmd)) {
       sawBoard = true;
     }
   }
@@ -3629,9 +3687,14 @@ function placeItemInstant(el, c) {
   window.BoardKit?.fitBoard(el);
 }
 async function drawInstant(c) {
-  if (!c || c.cmd === 'speak' || c.cmd === 'point' || c.cmd === 'result' || c.cmd === 'await' || c.cmd === 'chapter' || c.cmd === 'meta') return;
+  if (!c || c.cmd === 'speak' || c.cmd === 'point' || c.cmd === 'result' || c.cmd === 'remember' || c.cmd === 'await' || c.cmd === 'chapter' || c.cmd === 'meta') return;
   if (c.cmd === 'clear') { BoardPages.turnInstant(); lastTex = []; return; }
   if (c.cmd === 'roadmap') { drawRoadmap(c); return; }
+  if (c.cmd === 'view3d') {
+    const on = BoardPages.item(c.id);
+    if (on && $('#board').contains(on)) window.BoardKit?.viewGraph3D(on, c, true);
+    return;
+  }
   if (c.cmd === 'highlight') {
     const el = BoardPages.item(c.id);
     if (!el || !$('#board').contains(el)) return;
@@ -3737,6 +3800,10 @@ async function drawInstant(c) {
     if (c.caption) el.append(capOf(c));
   } else if (c.cmd === 'graph' && window.BoardKit) {
     el.classList.add('bk-graph-item'); el.append(BoardKit.renderGraph(c));
+    if (c.caption) el.append(capOf(c));
+    if (c.sliders?.length) BoardKit.mountControls(el, c);
+  } else if (c.cmd === 'graph3d' && window.BoardKit) {
+    el.classList.add('bk-graph-item', 'bk-3d-item'); el.append(BoardKit.renderGraph3D(c));
     if (c.caption) el.append(capOf(c));
   } else if (c.cmd === 'figure' && window.FigKit) {
     const photo = c.photo ? await photoFor(c.photo) : null;
@@ -4353,11 +4420,13 @@ async function draw(c) {
   if (!(await BoardPages.ready(c)) || myGen !== gen) return;   // 앞 쪽을 가리키면 그 쪽을 펼치고, 새로 쓸 때는 지금 쪽으로 돌아온다
   if (c.cmd === 'roadmap') { drawRoadmap(c); return; }
   if (c.cmd === 'result') return recordResult(c);   // 칠판에 그리지 않는 조용한 기록 (복습 노트)
+  if (c.cmd === 'remember') return;                  // 학습 기억장은 run()에서 조용히 저장 (다시 듣기 땐 건너뜀)
   if (c.cmd === 'highlight') return mark(c);
   if (c.cmd === 'circle') return circle(c);
   if (c.cmd === 'strike') return strike(c);
   if (c.cmd === 'svg_add') return drawSvgAdd(c);
   if (c.cmd === 'graph_add') return drawGraphAdd(c);
+  if (c.cmd === 'view3d') return drawView3D(c);
   if (c.cmd === 'mark') return drawMark(c);
 
   if (c.cmd === 'latex' && window.katex) {
@@ -4407,12 +4476,21 @@ async function draw(c) {
     await img.decode().catch(() => {});
   } else if (c.cmd === 'graph' && window.BoardKit) {
     const my = gen;
-    // 함수 그래프: AI는 식만 주고, 점은 화면이 계산해서 매끈하게 그린다 (축 → 곡선을 따라가는 연필 → 점·이름표)
+    // 함수 그래프: AI는 식만 주고, 점은 화면이 계산해서 매끈하게 그린다 (축 → 곡선을 따라가는 연필 → 점·이름표). 슬라이더가 있으면 조작 막대도 함께
     el.classList.add('bk-graph-item');
     el.append(BoardKit.renderGraph(c));
     if (c.caption) el.append(capOf(c));
+    if (c.sliders?.length) BoardKit.mountControls(el, c);
     placeItem(el, c);
     await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
+    return;
+  } else if (c.cmd === 'graph3d' && window.BoardKit) {
+    // 3D 입체·곡면 그래프: 끌어서 돌려 보거나 AI가 view3d로 시점을 바꿔 가며 수업
+    el.classList.add('bk-graph-item', 'bk-3d-item');
+    el.append(BoardKit.renderGraph3D(c));
+    if (c.caption) el.append(capOf(c));
+    placeItem(el, c);
+    await el.animate([{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 480 * pace(), easing: 'ease-out' }).finished.catch(() => {});
     return;
   } else if (c.cmd === 'figure' && window.FigKit) {
     // 도형: AI는 점 이름과 만드는 법만 주고 자리는 화면이 계산한다. photo면 학생이 올린 문제 그림을 그대로 칠판에 놓는다
@@ -4468,6 +4546,14 @@ async function drawGraphAdd(c) {
   window.FigKit?.makeWay(svg, layer, 260);
   svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
+}
+
+// 3D 그래프 시점을 부드럽게 회전 (위·앞·옆·입체·자동 회전·슬라이더 이동)
+async function drawView3D(c) {
+  const item = BoardPages.item(c.id);
+  if (!item || !window.BoardKit) return;
+  item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  await BoardKit.viewGraph3D(item, c, false);
 }
 
 // 그림 위에 생각을 한 단계 덧그린다: 말에 나오는 순서·시각에 맞춰 선·직각·길이·색칠이 하나씩 그어진다
@@ -5138,7 +5224,7 @@ async function askWorkbook(q, sel = null) {
     return { ok: true, json: async () => data };
   };
   try {
-    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, fetch: send, turn: i, focus });
+    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, fetch: send, turn: i, focus });
     if (my !== gen) return;
     const spoken = data.spoken_narration || data.title || '여백에 필기를 남겼어요.';
     const usedModel = data.meta?.model || prefs.model || '';
@@ -5885,7 +5971,7 @@ $('#settings [role=tablist]').onkeydown = e => {   // 메뉴에서 화살표로 
   setTab(b.dataset.tab); b.focus();
 };
 $('#setClose').onclick = () => $('#settings').close();
-$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); setTab('general'); $('#settings').showModal(); loadModelUsage(); };
+$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); renderMemory(); setTab('general'); $('#settings').showModal(); loadModelUsage(); };
 // 관리자에게만 'API 비용 기록' 메뉴를 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
 async function fillAdmin() {
   const ok = await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true);
@@ -5901,6 +5987,114 @@ async function fillLan() {
 }
 $('#profile').value = prefs.profile;
 $('#profile').oninput = e => setPref('profile', e.target.value);
+
+// ── 학생별 학습 기억장: 수업 중 파악한 취향·약점·배운 개념과 최근 공부 주제를 저장하고 로그인 시 계정과 동기화
+const MEM_KEY = 'tutor_memory_v1';
+const MEM_LABEL = { style: '취향', weak: '약점', done: '배운 개념', note: '메모' };
+let mem = (() => {
+  try {
+    const d = JSON.parse(localStorage.getItem(MEM_KEY) || 'null');
+    if (d && typeof d === 'object') return { on: d.on !== false, items: Array.isArray(d.items) ? d.items.slice(0, 20) : [], recent: Array.isArray(d.recent) ? d.recent.slice(0, 6) : [], updated: +d.updated || 0 };
+  } catch {}
+  return { on: true, items: [], recent: [], updated: 0 };
+})();
+let memCloudTimer = 0;
+function saveMemory(pushCloud = true) {
+  mem.updated = Date.now();
+  try { localStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch {}
+  if (pushCloud && me && sb) {
+    clearTimeout(memCloudTimer);
+    memCloudTimer = setTimeout(() => { sb.auth.updateUser({ data: { tutor_memory: mem } }).catch(e => console.warn('기억장 동기화 실패', e)); }, 700);
+  }
+}
+function memoryPayload() {
+  if (!mem.on || (!mem.items.length && !mem.recent.length)) return null;
+  return {
+    items: mem.items.slice(0, 20).map(m => ({ kind: m.kind, text: m.text })),
+    recent: mem.recent.slice(0, 6).map(r => ({ title: r.title })),
+  };
+}
+function addMemory(kind, text, auto = false) {
+  if (auto && !mem.on) return false;
+  const clean = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (clean.length < 2) return false;
+  const k = ['style', 'weak', 'done', 'note'].includes(kind) ? kind : 'note';
+  const norm = s => s.replace(/[\s,.?!~]/g, '').toLowerCase();
+  const key = norm(clean);
+  if (mem.items.some(m => norm(m.text) === key || (key.length >= 6 && (norm(m.text).includes(key) || key.includes(norm(m.text)))))) return false;
+  mem.items.unshift({ id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind: k, text: clean, at: Date.now(), auto: !!auto });
+  if (mem.items.length > 20) mem.items.length = 20;
+  saveMemory(true);
+  renderMemory();
+  if (auto) showToast(`기억장에 메모했어요: ${clean}`, 3600);
+  return true;
+}
+function noteRecentTopic(title) {
+  if (!mem.on) return;
+  const t = String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!t || t === '새 수업') return;
+  mem.recent = [{ title: t, at: Date.now() }, ...mem.recent.filter(r => r.title !== t)].slice(0, 6);
+  saveMemory(true);
+}
+function mergeMemoryFromAccount(user) {
+  const remote = user?.user_metadata?.tutor_memory;
+  if (!remote || typeof remote !== 'object') { if (mem.items.length || mem.recent.length) saveMemory(true); return; }
+  const norm = s => String(s || '').replace(/[\s,.?!~]/g, '').toLowerCase();
+  const seen = new Set(), merged = [];
+  const primary = (+remote.updated || 0) >= (+mem.updated || 0) ? [remote, mem] : [mem, remote];
+  for (const src of primary) for (const it of Array.isArray(src.items) ? src.items : []) {
+    const k = norm(it?.text);
+    if (!k || seen.has(k)) continue;
+    seen.add(k); merged.push({ id: it.id || ('m' + merged.length), kind: it.kind || 'note', text: String(it.text).slice(0, 60), at: +it.at || Date.now(), auto: !!it.auto });
+    if (merged.length >= 20) break;
+  }
+  const rSeen = new Set(), rec = [];
+  for (const src of primary) for (const r of Array.isArray(src.recent) ? src.recent : []) {
+    if (!r?.title || rSeen.has(r.title)) continue;
+    rSeen.add(r.title); rec.push({ title: String(r.title).slice(0, 40), at: +r.at || Date.now() });
+    if (rec.length >= 6) break;
+  }
+  mem = { on: primary[0].on !== false, items: merged, recent: rec, updated: Math.max(+remote.updated || 0, +mem.updated || 0) };
+  try { localStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch {}
+  renderMemory();
+}
+function renderMemory() {
+  const on = $('#memoryOn'), box = $('#memoryBox'), ul = $('#memoryList'), rec = $('#memoryRecent');
+  if (!on || !box || !ul) return;
+  on.checked = mem.on;
+  box.hidden = !mem.on;
+  ul.replaceChildren();
+  if (!mem.items.length) {
+    ul.append(h('p', 'mem-empty', '아직 기억해 둔 내용이 없어요. 수업을 듣거나 아래에서 직접 적어 둘 수 있어요.'));
+  } else {
+    for (const it of mem.items) {
+      const li = h('li', 'mem-item');
+      li.append(h('span', `mem-kind k-${it.kind || 'note'}`, MEM_LABEL[it.kind] || MEM_LABEL.note), h('span', 'mem-txt', it.text));
+      const del = h('button', 'mem-del', '×'); del.type = 'button'; del.title = '지우기'; del.setAttribute('aria-label', '지우기');
+      del.onclick = () => { mem.items = mem.items.filter(x => x.id !== it.id); saveMemory(true); renderMemory(); };
+      li.append(del); ul.append(li);
+    }
+  }
+  if (rec) {
+    rec.hidden = !mem.recent.length;
+    if (mem.recent.length) rec.textContent = `최근 공부: ${mem.recent.map(r => r.title).join(' · ')}`;
+  }
+}
+$('#memoryOn').onchange = e => { mem.on = e.target.checked; saveMemory(true); renderMemory(); };
+const submitMemoryInput = () => {
+  const inp = $('#memoryInput'), v = inp.value.trim();
+  if (!v) return;
+  if (addMemory('note', v, false)) inp.value = '';
+  inp.focus();
+};
+$('#memoryAddBtn').onclick = submitMemoryInput;
+$('#memoryInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitMemoryInput(); } };
+$('#memoryClearBtn').onclick = () => {
+  if (!mem.items.length && !mem.recent.length) return;
+  if (!confirm('저장된 학습 기억을 모두 비울까요?')) return;
+  mem.items = []; mem.recent = []; saveMemory(true); renderMemory();
+};
+renderMemory();
 $('#theme').value = prefs.theme;
 $('#theme').onchange = e => { setPref('theme', e.target.value); applyTheme(); };
 $('#voiceOn').onchange = e => setMute(!e.target.checked);
@@ -6193,6 +6387,7 @@ async function onAccount(user) {
   interrupt(); flush();
   if (user) await save();                     // 로그인 직전에 하던 수업은 이 기기에 저장 (로그아웃 땐 미리 저장해 둠)
   me = user;
+  if (me) mergeMemoryFromAccount(me);
   show(blank());
   navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
   loadApiVoices();

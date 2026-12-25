@@ -95,11 +95,16 @@ Commands:
   - "lines": dashed guides: {"x":c} vertical line (asymptote), {"y":c} horizontal line, {"from":[x1,y1],"to":[x2,y2]} segment. Optional "label".
   - "shade": [{"f":"x^2","g":"0","from":0,"to":2,"label":"S"}] lightly shades the region between f and g (area/integral problems).
   - "rects": [{"f":"x^2","from":0,"to":1,"n":5,"rule":"right","label":"R_5"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). For 리만 합·정적분 lessons, show them: first a small n (4~5), then graph_add a larger n (10~20) so the student sees the bars fill the area.
+  - "sliders" (optional, 1-3 interactive parameters): [{"name":"h","min":0.05,"max":2,"step":0.05,"value":1,"label":"간격 h"}] lets the student drag a slider or press play to explore live! Any parameter name can be used inside fns ("a*(x-p)^2+q"), through ([[1,1],["1+h","(1+h)^2"]]), tangent ("at":"a"), points ({"x":"1+h","y":"(1+h)^2"}), lines, shade (from/to), rects (n/from/to), and inside labels/readout using {expr} (e.g. "readout":"기울기 = {2+h}", "label":"B({1+h}, {(1+h)^2})"). Use sliders whenever dragging a parameter makes a changing concept click visually (secant→tangent, Riemann n, translations/amplitude/period, moving intersection).
   - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically).
   Always draw a graph when a lesson involves a function's shape: 증가·감소, 극값, 그래프 개형, 교점, 넓이, 접선, 최대·최소.
   A problem about things you can draw (직선, 점, 도형, 힘, 회로, 길, 자리 배치) gets its picture right after the problem even when it only asks for a count or a probability: draw a few of them, and before counting show on the picture one case that works (fill) and one that does not (glow).
 {"cmd":"graph_add","id":"g1","fns":[{"tangent":"x^3-3x^2+2","at":1,"label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}
   Adds curves to an existing graph in the same math coordinates (a tangent line, a second function, shading under a curve, labeled points). Same fields as graph except the ranges. For everything else that explains the graph (연결선, 길이·비율, 눈여겨볼 구간) use mark on the graph's id.
+{"cmd":"graph3d","id":"d3","col":"side","x":[-2,2],"y":[-2,2],"z":[0,8],"preset":"iso","surfaces":[{"f":"x^2+y^2","color":"blue","alpha":0.55,"label":"z=x^2+y^2"}],"curves":[{"x":"sqrt(c)*cos(t)","y":"sqrt(c)*sin(t)","z":"c","t":[0,6.283],"color":"red","label":"단면 원"}],"faces":[{"pts":[[0,0,0],[2,0,0],[2,2,0],[0,2,0]],"color":"green","alpha":0.2}],"edges":[{"from":[0,0,0],"to":[2,2,2],"dash":true,"color":"gray"}],"vectors":[{"from":[0,0,0],"to":[1,2,3],"color":"purple","label":"a"}],"points":[{"at":[1,1,2],"label":"P(1,1,2)","guide":true}],"sliders":[{"name":"c","min":0.5,"max":6,"step":0.25,"value":2,"label":"높이 c"}],"readout":"반지름 = {sqrt(c)}","caption":"..."}
+  An interactive 3D rotatable graph/solid the student can drag to spin in any direction! Use graph3d whenever teaching 3D concepts or problems: multivariable surfaces z=f(x,y) (회전포물면, 평면, 안장면), 3D solids & cross-sections (정육면체, 정사면체, 단면), 3D space vectors & cross products (공간벡터, 외적, 법선벡터), 3D curves (나선), or 3D physics fields/forces. Include only the arrays you need (surfaces, faces, edges, vectors, curves, points, optional sliders/readout). "preset": "iso" (default 3D) | "top" (xy top view) | "front" (xz profile) | "side" (yz profile).
+{"cmd":"view3d","id":"d3","preset":"top","spin":false}
+  Smoothly rotates an existing graph3d live while you speak! Use this when teaching 3D shapes from multiple angles — e.g. start in "iso", speak about the horizontal cross-section and send {"cmd":"view3d","id":"d3","preset":"top"}, then speak about the side profile and send {"cmd":"view3d","id":"d3","preset":"front"} (or custom "yaw"/"pitch", "spin":true, or "slider":{"c":4}), then return to "iso".
 {"cmd":"table","id":"tb1","col":"main","rows":[["$x$","$\\\\cdots$","$0$","$\\\\cdots$","$2$","$\\\\cdots$"],["$f'(x)$","$+$","$0$","$-$","$0$","$+$"],["$f(x)$","↗","$2$<br>극대","↘","$-2$<br>극소","↗"]]}
   A ruled table the board fills in cell by cell, like a teacher drawing it: 증감표, 부호표 (sign chart), 값 표. First row and first column are headers. Cells hold $math$, short words, or <br>. Use exactly ↗ or ↘ alone in a cell for increase/decrease arrows. Up to 12 columns and 8 rows. Optional "kind":"plain" for a value table without shaded header column.
   ALWAYS use table (never write/latex text) for 증감표 and sign charts, then usually follow it with a graph of the same function.
@@ -108,6 +113,7 @@ Commands:
 {"cmd":"strike","id":"t1"}                                draws a red line through board item t1 and fades it. Use ONLY to cross out something you wrote earlier that turned out wrong, then write the corrected line right after.
 {"cmd":"clear"}                                           turn to a fresh empty page. Nothing is erased: the earlier page (with the student's own pen notes) stays and can be flipped back to
 {"cmd":"await"}                                           stop and wait for the student's reply (always the very last line)
+{"cmd":"remember","kind":"style|weak|done","text":"..."}   silent student memory note (never spoken, never drawn; at most ONCE per turn, ONLY when the student expresses a lasting learning preference, reveals a clear recurring misconception/weakness, or finishes mastering a core concept). Short plain Korean (at most 35 chars). Omit on routine turns.
 {"cmd":"result","ok":false,"topic":"이차부등식의 해"}         silent record for the student's 복습 노트: never spoken, never drawn. Output it exactly ONCE right after you judge the student's answer to a 확인 문제 (a practice/check problem you gave): "ok":true if their answer is fully right, false if wrong. "topic" names the skill in at most 15 Korean characters. Only for answers to check problems, not for other replies.
 
 Columns (1타 강사 칠판 분할):
@@ -377,7 +383,7 @@ const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생�
 5. 첫 그림 "g1"과 기초 짚기(speak 5~7개): 첫 그림 g1(함수는 graph, 도형·벡터·힘은 figure, 과학·구조는 svg)을 바로 그리고, 축·점·선·각 부분의 뜻을 하나도 건너뛰지 않고 짚으며 설명한다(point + mark / graph_add).
 6. 차근차근 단계별 탐색 + 상황에 맞는 추가 그림 (speak 12~16개, 가장 공들이는 구간, 중간에 {"cmd":"roadmap","active":1}):
    - 수학·물리·화학 등 식이 있는 개념: 추상 문자(a, h, Δx, θ 등)를 꺼내기 전에 아주 쉬운 숫자 3~4개를 **중간 계산 하나도 건너뛰지 않고** 한 걸음씩 계산해 table이나 짧은 줄로 보여 주고, g1 위에 mark나 graph_add로 변화 과정을 바로 표시한다.
-   - **그림 활용은 상황에 맞게 아끼지 않는다!** 정해진 개수에 맞추려고 억지로 늘리거나 줄이지 말고, 확대해서 본 그림·단계별 변화 비교 그림·부호나 각도 같은 경우별 비교 그림·원인→과정→결과를 쪼갠 그림 등 **눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림(g2, g3, …)**을 자유롭게 추가로 그린다(한 쪽이 차면 {"cmd":"clear"}로 새 쪽을 열어 넉넉히 그린다).
+   - **그림 활용은 상황에 맞게 아끼지 않는다!** 정해진 개수에 맞추려고 억지로 늘리거나 줄이지 말고, 확대해서 본 그림·단계별 변화 비교 그림·부호나 각도 같은 경우별 비교 그림·원인→과정→결과를 쪼갠 그림 등 **눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림(g2, g3, …)**을 자유롭게 추가로 그린다(한 쪽이 차면 {"cmd":"clear"}로 새 쪽을 열어 넉넉히 그린다). 움직임·변화가 핵심인 개념(할선→접선, 극한, 리만 합, 평행이동, 주기·진폭)은 graph에 sliders를 넣어 학생이 직접 만져 보게 하고, 3차원 개념(다변수 곡면, 공간도형, 공간벡터·외적)은 graph3d로 그린 뒤 view3d로 위·앞·옆·입체를 돌려 가며 설명한다.
    - 처음 나오는 전문 용어는 쓰기 전에 쉬운 우리말로 뜻을 먼저 풀어 주고, "왜 여기서 이 값을 빼는지", "값이 바뀌면 그림이 어떻게 달라지는지" 같은 작은 연결 고리를 하나도 생략하지 않는다. "더 넓게 보기"가 켜져 있어도 1부에서는 쓰지 않고 2부 끝에서 보여 준다.
    - ※ 1부에서는 여기까지만! 공식·기호 정리, 예제(problem q1), ★ 한 줄 정리, await는 1부에서 쓰지 말고 모두 2부로 넘긴다.
 7. 1부 마무리(speak 2~3개): 지금까지 그림과 숫자로 확인한 핵심 규칙을 쉬운 말로 되짚고, "이제 다음 쪽으로 넘겨서 이걸 기호·원리로 한 조각씩 정리하고, 헷갈리는 점과 예제까지 차근차근 풀어 볼게요"처럼 자연스럽게 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다(1부에서는 ★ 한 줄 정리와 await를 쓰지 않는다).
@@ -435,7 +441,7 @@ function lectureNote(contents, mode, resume = false) {
 
 // ── 빠진 그림 뒤에서 다시 받기 (2026-12-25): 그림으로 가르쳐야 할 답에 그림이 하나도 없으면, 앞부분이 재생되는 동안 그림 한 토막만 한 번 더 받아 보낸다.
 // 답은 20초 안팎이면 다 오는데 재생은 몇 분이라, 학생이 더 기다리지 않는다. 화면은 받은 토막을 다음 말 앞에 끼워 넣는다 (index.html의 'late')
-const PICTURES = new Set(['figure', 'graph', 'svg']);
+const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg']);
 // 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
 const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
   || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
@@ -470,10 +476,10 @@ function latePart(cmds, id, T = teller('ko')) {
 }
 const hasTag = (contents, tag) => Array.isArray(contents) && contents.some(m => m?.role === 'user' && m.parts?.some(p => p.text?.includes(tag)));
 const hasPhotoDots = contents => hasTag(contents, '【그림 점 번호 '), hasPhotoLines = contents => hasTag(contents, '【문제 줄 번호 ');
-function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard', photo = false, lines = false, range = '') {
+function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard', photo = false, lines = false, range = '', memory = null) {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
   if (m === 'lecture') noPlanYet = false;          // 강의형은 계획 없이 한 번에 끝까지 강의한다 (첫 턴만 하고 멈추는 규칙을 주지 않는다)
-  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + (photo ? PHOTO_RULE : '') + (lines ? LINE_RULE : '') + SELECTION_RULE + ON_PROBLEM[m]) + stylePrompt(style, m) + range + about(profile)
+  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + (photo ? PHOTO_RULE : '') + (lines ? LINE_RULE : '') + SELECTION_RULE + ON_PROBLEM[m]) + stylePrompt(style, m) + range + about(profile, memory)
     + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
@@ -761,6 +767,10 @@ function boardLine(c) {
       const fs = (c.fns ?? []).map(f => f?.f ?? (f?.tangent ? `${f.tangent}의 x=${f.at} 접선` : f?.through && `직선 ${JSON.stringify(f.through)}`)).filter(Boolean).join(', ');
       const pts = (c.points ?? []).map(p => p?.label).filter(Boolean).join(', ');
       return `칠판${id} 그래프${fs ? `: y=${fs}` : ''}${pts ? ` (점: ${cut1(pts, 120)})` : ''}`;
+    }
+    case 'graph3d': {
+      const sfs = (c.surfaces ?? []).map(s => s?.label || (s?.f ? `z=${s.f}` : '')).filter(Boolean).join(', ');
+      return `칠판${id} 3D 입체 그림${sfs ? `: ${sfs}` : ''}${c.caption ? ` · ${cut1(c.caption, 80)}` : ''}`;
     }
     case 'table': return `칠판${id} 표: ${cut1((c.rows ?? []).map(r => (r ?? []).join(' | ')).join(' // '), 300)}`;
     case 'roadmap': return c.steps ? `수업 지도: ${(c.steps ?? []).join(' → ')}` : '';
@@ -1218,7 +1228,7 @@ const WB_FIG_RULES = `
 - "그어 보면", "축은 여기"처럼 선을 말했으면 그 beat의 do에 그 선을 반드시 넣습니다(이름표만 적지 않음).
 - 사람이 생각하는 순서를 따릅니다: 주어진 조건을 그림에 표시 → 어디를 볼지(glow/fill) → 보조선 → 새로 알게 된 길이·각을 그 자리에 바로 적기 → 답이 되는 부분. 그림에 이미 인쇄된 선·글자는 다시 그리지 않습니다.
 - 그림에 그리는 것은 모두 beats의 do로만 하고, graph_overlays는 빈 배열 []로 둡니다.`;
-function buildWorkbookSystem(mode, profile, style, hasFig = false, range = '') {
+function buildWorkbookSystem(mode, profile, style, hasFig = false, range = '', memory = null) {
   const modeKey = mode === 'review' || mode === 'tiki' ? mode : 'explain';
   const modeRules = {
     explain: `[풀이 모드 (explain): 1타 강사가 시험지에 직접 필기하듯]
@@ -1306,7 +1316,7 @@ ${hasFig ? WB_FIG_RULES : `graph_overlays 종류("beat"에는 그것을 말하�
      beats의 "point"(0~3개): 그 말을 하는 동안 펜 끝으로 짚을 곳을 말하는 차례대로. "say"는 그 beat의 말에 그대로 들어 있는 어구, 자리는 {"box": [ymin, xmin, ymax, xmax]} 교재에 인쇄된 글·식·그림 · {"step": 2, "part": "x-2"} 앞에서 여백에 쓴 줄(part는 그 줄의 일부, 줄 전체면 뺌)${hasFig ? ' · {"part": "AB"} 그림의 변·점·삼각형' : ''} 중 하나.
      사람 선생님처럼 까닭을 먼저 보여 주고 씁니다: 새 줄을 쓰기 전에 그 근거가 되는 곳(문제의 조건, 앞에 쓴 줄, 그림의 한 부분)을 하나씩 짚으며 "여기 ~이고, 여기 ~이니까"라고 말한 다음, 그 결과를 적습니다. 두세 beat에 한 번쯤, 설명에 꼭 필요한 곳만 짚고, "여기"라고 말할 때는 반드시 point로 자리를 알려 주세요.
      말투 예: "여기 조건부터 볼까요?", "처음엔 ~가 떠오르지만 여기서 막혀요, 그래서 ~", "여기서 부호 조심!". 딱딱한 교과서투나 기계적 칭찬 금지. 인사("안녕하세요")나 "자, 오늘은 ~" 같은 도입 멘트 없이 첫 문장부터 바로 본론. 수식은 채팅창에서도 보기 좋게 $...$로 감싸세요.
-7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 beats의 say에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, graph_overlays·callouts와 beats의 marks·do는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + range + about(profile);
+7. 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, solution과 beats의 say에 어느 부분이 안 보이는지 쓰고 확대하거나 다시 찍어 달라고 하세요. 이때 steps에는 그 안내 한 줄만 쓰고, graph_overlays·callouts와 beats의 marks·do는 빈 배열 [], final_answer는 ""로 비워 두세요.` + workbookStyleRules(modeKey, style) + CORE_RULES + range + about(profile, memory);
 }
 
 // 제미나이가 위치를 가장 정확히 잡는 형식은 상자 [ymin, xmin, ymax, xmax], 점 [y, x] (0~1000).
@@ -1603,10 +1613,25 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
   return r;   // 다 실패: 마지막 응답은 오류 내용을 보여주려고 읽지 않은 채 돌려준다
 }
 
-// 설정 화면의 "맞춤 지시" (학년, 목표, 원하는 설명 방식 등)
-const about = profile => profile?.trim()
+// 설정 화면의 "맞춤 지시" + 학생별 학습 기억장(취향·약점·배운 개념·최근 공부 주제)
+const MEM_KIND = { style: '취향', weak: '약점', done: '배운 개념', note: '메모' };
+function memoryPrompt(memory) {
+  if (!memory || typeof memory !== 'object') return '';
+  const items = (Array.isArray(memory.items) ? memory.items : [])
+    .filter(m => m && typeof m.text === 'string' && m.text.trim())
+    .slice(0, 20)
+    .map(m => `- [${MEM_KIND[m.kind] || '메모'}] ${m.text.trim().slice(0, 80)}`);
+  const recent = (Array.isArray(memory.recent) ? memory.recent : [])
+    .filter(r => r && typeof r.title === 'string' && r.title.trim())
+    .slice(0, 6)
+    .map(r => r.title.trim().slice(0, 40));
+  if (!items.length && !recent.length) return '';
+  const body = [...items, ...(recent.length ? [`- [최근 공부한 주제] ${recent.join(', ')}`] : [])].join('\n').slice(0, 1400);
+  return `\n\nSTUDENT MEMORY (remembered from earlier lessons; adapt naturally without announcing "according to my memory", respect preferences, and gently watch out for listed weak spots):\n${body}`;
+}
+const about = (profile, memory = null) => (profile?.trim()
   ? `\n\nABOUT THE STUDENT (written by the student in their settings; adapt your level, pace and style to it):\n${String(profile).slice(0, 2000)}`
-  : '';
+  : '') + memoryPrompt(memory);
 
 async function readBody(req) {
   const chunks = [];
@@ -1961,7 +1986,8 @@ if (process.argv.includes('--selftest')) {
   const swapOk = used.join() === [FALLBACKS[0], 'gemini-3.6-flash', FALLBACKS[1]].join() && heard[0].stage === 'ask' && heard[0].model === FALLBACKS[0] && heard[0].next === FALLBACKS[1]
     && modelOrder(order, '', [MODEL]).all.at(-1) === MODEL && modelOrder(order, '', []).all.join() === order.join() && modelOrder(order, '', ['no-such-model']).all.join() === order.join()
     && nextModel(order, MODEL, order) !== MODEL && nextModel(order, MODEL, order) !== '' && nextModel([MODEL], MODEL, []) === '';
-  const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"');
+  const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"') && SYSTEM.includes('"cmd":"graph3d"') && SYSTEM.includes('"cmd":"view3d"') && SYSTEM.includes('"cmd":"remember"') && PICTURES.has('graph3d')
+    && memoryPrompt({ items: [{ kind: 'weak', text: '부호 실수' }], recent: [{ title: '미분' }] }).includes('[약점] 부호 실수') && memoryPrompt(null) === '';
   const uSnap = getUsageSnapshot();
   const usageOk = Array.isArray(uSnap.models) && uSnap.models.length >= 5 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1 && m.dailyLimit === 7)
     && ['gemini-helium', 'gemini-3.6-flash'].every(id => uSnap.models.some(m => m.id === id));
@@ -2191,10 +2217,10 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, model, thinking, mode, noPlanYet, resume, style, scope, grade } = await readJson(req);
+      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade } = await readJson(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
-      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName)), lang);
+      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory), lang);
       const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -2212,7 +2238,7 @@ http.createServer(async (req, res) => {
       const wall = board(lang), bones = frame(mode === 'lecture' ? 'lecture' : 'tutor', lang), lastAsk = Array.isArray(contents) ? contents.at(-1)?.parts ?? [] : [], asksKo = lastAsk.some(p => p.inlineData || (p.text !== CONTINUE_TEXT && /[가-힣]/.test(p.text ?? '')));
       for (const m of Array.isArray(contents) ? contents : []) if (m?.role === 'model') for (const l of (m.parts ?? []).flatMap(p => String(p.text ?? '').split('\n'))) { try { const c = JSON.parse(l); wall.add(c); bones.seed(c); } catch { } }
       // 개념 2부에서 AI가 1부 id(t1, e1 등)를 실수로 다시 쓰면 겹치지 않게 새 id로 옮기고, 뒤의 참조도 같이 옮긴다
-      const prevIds = new Set(wall.items.keys()), idMap = new Map(), CREATE = /^(?:write|latex|figure|graph|svg|table|problem)$/;
+      const prevIds = new Set(wall.items.keys()), idMap = new Map(), CREATE = /^(?:write|latex|figure|graph|graph3d|svg|table|problem)$/;
       const dedupeId = c => {
         if (cStage !== 2) return;
         if (CREATE.test(c.cmd) && c.id && prevIds.has(c.id)) {
@@ -2244,6 +2270,7 @@ http.createServer(async (req, res) => {
       const sit = turnSituation({ mode, contents, resume });   // 비용 기록용 상황 이름 (내용은 저장하지 않음)
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
       let fixing = false;                                        // 지금 받는 것이 틀린 줄을 고쳐 받는 답인가
+      let remembered = 0;
       for (let attempt = 0; ; attempt++) {
         const tCall = Date.now();
         try {
@@ -2251,6 +2278,12 @@ http.createServer(async (req, res) => {
             if (!tidy(c)) continue;
             if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
             if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
+            if (c.cmd === 'remember') {
+              const txt = String(c.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+              const kind = ['style', 'weak', 'done'].includes(c.kind) ? c.kind : 'note';
+              if (txt.length >= 3 && remembered < 1) { remembered++; send({ cmd: 'remember', kind, text: txt }); }
+              continue;
+            }
             if (c.cmd === 'chapter') {
               if (cStage === 1 && !hasSummary && !chapterNext) { feed(rd.end()); send({ cmd: 'chapter', part: 1, total: 2 }); }
               continue;                                          // 2부나 일반 수업에서는 chapter 명령을 무시해 2부에서 반드시 끝나게 한다
@@ -2324,11 +2357,11 @@ http.createServer(async (req, res) => {
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
     if (req.method === 'POST' && req.url === '/api/plan') {
-      const { contents, profile, model, mode, style, scope, grade } = await readJson(req);
+      const { contents, profile, memory, model, mode, style, scope, grade } = await readJson(req);
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
-      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile), lang), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal });
+      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory), lang), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal });
       if (!r.ok) return failFrom(res, r, req.json.skip?.length ? '' : model || '', lang);
       const info = {};
       try {
@@ -2420,9 +2453,9 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
-      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))), lang);
+      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory), lang);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];
