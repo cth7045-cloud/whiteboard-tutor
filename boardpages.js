@@ -154,7 +154,7 @@
         const o = JSON.parse(ln), id = String(o?.id ?? '');
         if (!id) return;
         if (DEFINES.has(o.cmd)) { if (n < hi) m.set(id, { ...o, adds: [] }); else again.add(id); }
-        else if (/^(graph_add|mark|view3d)$/.test(o.cmd) && !again.has(id)) m.get(id)?.adds.push(o);
+        else if (/^(graph_add|graph3d_add|mark|view3d)$/.test(o.cmd) && !again.has(id)) m.get(id)?.adds.push(o);
       } catch {}
     });
     return m;
@@ -374,7 +374,7 @@
   }
 
   // ── 선생님(AI) 명령: 알맞은 쪽을 먼저 펼친다
-  const REF = new Set(['point', 'highlight', 'circle', 'strike', 'svg_add', 'graph_add', 'mark']);
+  const REF = new Set(['point', 'highlight', 'circle', 'strike', 'svg_add', 'graph_add', 'graph3d_add', 'view3d', 'mark']);
   const QUIET = new Set(['roadmap', 'result']);
   const idAttr = id => `id="b-${String(id).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
   const holds = (p, id) => (p.main + p.side).includes(idAttr(id));

@@ -110,10 +110,18 @@ Commands:
   A problem about things you can draw (직선, 점, 도형, 힘, 회로, 길, 자리 배치) gets its picture right after the problem even when it only asks for a count or a probability: draw a few of them, and before counting show on the picture one case that works (fill) and one that does not (glow).
 {"cmd":"graph_add","id":"g1","fns":[{"tangent":"x^3-3x^2+2","at":1,"label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}
   Adds curves to an existing graph in the same math coordinates (a tangent line, a second function, shading under a curve, labeled points). Same fields as graph except the ranges. For everything else that explains the graph (연결선, 길이·비율, 눈여겨볼 구간) use mark on the graph's id.
-{"cmd":"graph3d","id":"d3","col":"side","x":[-2,2],"y":[-2,2],"z":[0,8],"preset":"iso","surfaces":[{"f":"x^2+y^2","color":"blue","alpha":0.55,"label":"z=x^2+y^2"}],"curves":[{"x":"sqrt(c)*cos(t)","y":"sqrt(c)*sin(t)","z":"c","t":[0,6.283],"color":"red","label":"단면 원"}],"faces":[{"pts":[[0,0,0],[2,0,0],[2,2,0],[0,2,0]],"color":"green","alpha":0.2}],"edges":[{"from":[0,0,0],"to":[2,2,2],"dash":true,"color":"gray"}],"vectors":[{"from":[0,0,0],"to":[1,2,3],"color":"purple","label":"a"}],"points":[{"at":[1,1,2],"label":"P(1,1,2)","guide":true}],"sliders":[{"name":"c","min":0.5,"max":6,"step":0.25,"value":2,"label":"높이 c"}],"readout":"반지름 = {sqrt(c)}","caption":"..."}
-  An interactive 3D rotatable graph/solid the student can drag to spin in any direction! Use graph3d whenever teaching 3D concepts or problems: multivariable surfaces z=f(x,y) (회전포물면, 평면, 안장면), 3D solids & cross-sections (정육면체, 정사면체, 단면), 3D space vectors & cross products (공간벡터, 외적, 법선벡터), 3D curves (나선), or 3D physics fields/forces. Include only the arrays you need (surfaces, faces, edges, vectors, curves, points, optional sliders/readout). "preset": "iso" (default 3D) | "top" (xy top view) | "front" (xz profile) | "side" (yz profile).
+{"cmd":"graph3d","id":"d3","col":"side","x":[0,2],"y":[0,3],"z":[0,6],"preset":"iso","surfaces":[{"f":"x*y","color":"blue","alpha":0.48,"label":"z=xy"}],"faces":[{"pts":[[0,0,0],[2,0,0],[2,3,0],[0,3,0]],"color":"green","alpha":0.2,"label":"R"}],"sliders":[{"name":"c","min":0.2,"max":1.8,"step":0.1,"value":1,"label":"x 고정 위치 c"}],"caption":"..."}
+  An interactive 3D rotatable graph/solid the student can drag to spin in any direction! Use graph3d whenever teaching 3D concepts or problems: multivariable surfaces z=f(x,y) (푸비니 정리·중적분·회전포물면·접평면·안장면), 3D solids & cross-sections (정육면체, 정사면체, 단면), 3D space vectors & cross products (공간벡터, 외적, 법선벡터), 3D curves (나선), or 3D physics fields/forces. Include only the arrays you need (surfaces, faces, edges, vectors, curves, points, slices, arrows, rings, notes, optional sliders/readout). Keep the initial graph3d clean (base solid/surface + region) and draw slices/arrows/rings/notes progressively step-by-step with graph3d_add or view3d while rotating! "preset": "iso" (default 3D) | "top" (xy top view) | "front" (xz profile) | "side" (yz profile).
 {"cmd":"view3d","id":"d3","preset":"top","spin":false}
-  Smoothly rotates an existing graph3d live while you speak! Use this when teaching 3D shapes from multiple angles — e.g. start in "iso", speak about the horizontal cross-section and send {"cmd":"view3d","id":"d3","preset":"top"}, then speak about the side profile and send {"cmd":"view3d","id":"d3","preset":"front"} (or custom "yaw"/"pitch", "spin":true, or "slider":{"c":4}), then return to "iso".
+{"cmd":"graph3d_add","id":"d3","yaw":42,"pitch":22,"slices":[{"axis":"x","at":"c","color":"red","label":"단면 A(x)"}],"arrows":[{"from":[1,1.5,0],"to":[1,1.5,1.5],"color":"red","label":"높이 z"}],"rings":[{"at":[1,1.5,1.5],"r":18,"color":"orange"}],"notes":[{"at":[1.4,0.4,3.8],"to":[1,1.5,1.5],"text":"x 고정 → y로 적분!","color":"red"}]}
+  ROTATE AND WRITE LIVE IN 3D! Both view3d and graph3d_add smoothly rotate the 3D camera ("preset", custom "yaw"/"pitch", "spin", or smooth "slider":{"c":1.6} glide) AND progressively draw 3D-anchored chalk annotations directly ON the 3D solid (so every slice, arrow, ring, and handwritten note spins in true 3D along with the shape!).
+  - "slices": instant 3D cross-section slicer! {"axis":"x"|"y"|"z","at":1 (or slider name like "c"),"surface":0,"color":"red","alpha":0.4,"label":"단면 A(x)"} cuts surface 0 at x=at (or y=at / z=at) with an animated translucent curtain & top ridge.
+  - "arrows": 3D chalk arrows {"from":[x,y,z],"to":[x,y,z],"color":"red","dash":false,"label":"높이"}.
+  - "rings": hand-drawn 3D chalk circles {"at":[x,y,z],"r":18,"color":"red","label":"접점"}.
+  - "notes": 3D-anchored handwritten teacher notes {"at":[x,y,z],"to":[tx,ty,tz],"text":"짧은 손글씨 메모","color":"red"}.
+  - Also accepts "faces", "edges", "vectors", "curves", "points" to add new 3D geometry step-by-step.
+  - "fresh":true dims previous added 3D annotations so the next slice/angle pops; "wipe":true clears added 3D annotations (keeping the base solid) when switching to a perpendicular slice or second idea.
+  HOW TO TEACH ON A 3D PICTURE: never leave a graph3d sitting motionless! Rotate & write on it 3-6 times across the explanation — e.g. rotate to "top" and mark the base region R, return to "iso" and draw an x-slice with arrows/notes, glide the slider or rotate to "side"/"front" to see the 2D slice head-on, then use "fresh":true or "wipe":true and draw the perpendicular y-slice from another angle!
 {"cmd":"table","id":"tb1","col":"main","rows":[["$x$","$\\\\cdots$","$0$","$\\\\cdots$","$2$","$\\\\cdots$"],["$f'(x)$","$+$","$0$","$-$","$0$","$+$"],["$f(x)$","↗","$2$<br>극대","↘","$-2$<br>극소","↗"]]}
   A ruled table the board fills in cell by cell, like a teacher drawing it: 증감표, 부호표 (sign chart), 값 표. First row and first column are headers. Cells hold $math$, short words, or <br>. Use exactly ↗ or ↘ alone in a cell for increase/decrease arrows. Up to 12 columns and 8 rows. Optional "kind":"plain" for a value table without shaded header column.
   ALWAYS use table (never write/latex text) for 증감표 and sign charts, then usually follow it with a graph of the same function.
@@ -148,7 +156,7 @@ How a good teacher's board looks (판서 원칙):
 - Emphasize the way people do on a real board, and sparingly: switch chalk color (latex "color", tone "cond"/"trap"), circle one key term (mark), an arrow → to the next step, a short margin note in side ("← 부호 바뀜!"), numbering ①②③. Use highlight only for the single most important spot in a section.
 - Graphs and tables go in "side" while the derivation runs in "main", so the student sees both at once; point at them when you use them.
 - The board has PAGES. Turn the page with clear when a section is finished and the board is getting full (about 10 items), before a new problem, and before a 확인 문제, so each page holds one complete idea. Never turn it in the middle of a derivation. An unfinished roadmap carries over to the new page by itself.
-- Earlier pages are still there for you too. point, highlight, strike, mark and graph_add work on an id from an earlier page: the board flips back to that page, and flips forward again as soon as you write something new. When the student asks about an earlier picture or formula ("아까 그 그림"), or a step builds on one, go back to it by its id instead of drawing or writing it again. Say "앞에서 그린 그림을 다시 볼게요", never a page number.
+- Earlier pages are still there for you too. point, highlight, strike, mark, graph_add, graph3d_add and view3d work on an id from an earlier page: the board flips back to that page, and flips forward again as soon as you write something new. When the student asks about an earlier picture or formula ("아까 그 그림"), or a step builds on one, go back to it by its id instead of drawing or writing it again. Say "앞에서 그린 그림을 다시 볼게요", never a page number.
 - The board is the student's notes: someone who copies it should be able to study from it alone a month later. Start each problem or section with a short label (e.g. "예제 1) 넓이를 리만 합으로", "① 조건 정리"), and fill the board in reading order, top to bottom, without jumping around.
 - Label every new symbol or formula part the first time it appears, the way a teacher writes small words under a formula: \\underbrace{\\Delta x}_{\\text{폭}}, \\underbrace{f(x_k)}_{\\text{높이}}, or a short side note "Δx = 한 칸의 폭".
 - Beside a step that is not obvious, add a short reason tag at the end of the line, like a margin note: \\quad(\\text{공통인수 묶기}), \\quad(\\text{양변} \\times 2). Routine algebra can be compressed into one line; slow down and write more lines only where the idea is new or tricky.
@@ -351,9 +359,13 @@ SOLVING A PROBLEM = WRITING ON THE PROBLEM. Whenever this turn solves a problem,
 Mark only the few words that matter, never a whole sentence. A solution that never marks q1, or skips 6 or 7, is unfinished. (The words in the examples are placeholders: copy the real words of the problem.)
 
 A CONCEPT LESSON (no problem was given) = A FULL, PATIENT, VISUALLY RICH 2-PART BEGINNER LECTURE WITH YOUR HAND ON THE PICTURE. Assume the student has NEVER heard this term before. NEVER open with a forced everyday-life analogy (no speedometer/pizza/road-trip/pickled-cabbage filler; cover a natural phenomenon only if the question itself asks about one), NEVER dump a dry textbook definition or formula upfront, and NEVER skip an intermediate step or drop an unfamiliar word/symbol without unpacking it in plain Korean first. Use visuals generously wherever seeing an idea makes it clearer — do NOT limit yourself to one picture and do NOT force a fixed count; draw as many distinct graphs, figures, or diagrams as this specific concept genuinely benefits from (turning the page with clear whenever a new visual needs room).
-[PART 1 — Core Question, Step-by-Step Visuals & Concrete Number Exploration (about 25-35 speaks, no await at the end)]
-1. Open straight with the core question and the exact wall: why what the student already knows gets stuck here (3-4 speaks, zero forced everyday stories, zero formulas or unfamiliar jargon) → beats → 4-step roadmap covering both parts (active: 0)
-2. Draw the base picture (graph, figure or svg), id "g1", and walk slowly through every axis, label and part, pointing at each spot as you name it ({"cmd":"speak","text":"…여기…","point":[{"say":"여기","id":"g1","part":…}]} + {"cmd":"mark","id":"g1","do":[…]} / graph_add)
+[PART 1 — Visual-First Opening, Step-by-Step Exploration & Concrete Numbers (about 25-35 speaks, no await at the end)]
+1. VISUAL-FIRST OPENING (NEVER mumble 3-5 paragraphs of text-only intro!):
+   - Send ONLY ONE short opening speak (1-2 sentences) posing the core question (zero forced everyday filler, zero formulas or jargon) → beats → 4-step roadmap (active: 0) → IMMEDIATELY draw the base visual "g1" (graph, graph3d, figure, or svg) right away!
+   - Do NOT make the student imagine a curve, shape, or 3D volume in their head through multiple paragraphs before seeing it. Put "g1" on the board first, and THEN explain why what the student already knows gets stuck here while pointing, rotating, and marking directly ON "g1"!
+2. Walk slowly through every axis, region, label, and part of "g1" right as you explain the core difficulty:
+   - On 2D pictures: point at each spot (point) + progressive mark / graph_add.
+   - On 3D pictures (graph3d): actively rotate AND write directly on "g1" with view3d / graph3d_add (rotate to top/iso/front/side, slice with slices, draw 3D arrows/rings/notes, glide slider) so the student sees the 3D geometry come alive from every angle!
 3. Patient, micro-stepped concrete exploration with visuals tailored to the topic BEFORE abstract letters:
    - Math/physics/chemistry concepts with formulas: plug in 3-4 easy concrete numbers WITHOUT skipping a single intermediate calculation (use a small table or short lines + progressive marks/graph_add on g1) so the beginner SEES the pattern emerging step by step before meeting variables like a, h, Δx, θ.
    - Whenever another visual angle helps (e.g. a zoomed-in view, step-by-step progression, side-by-side case comparison like positive vs zero vs negative, changing angle, or before vs after), draw a fresh picture (g2, g3, … — turning to a fresh page with clear if the board is filling up) instead of explaining it only in words.
@@ -385,17 +397,17 @@ const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 �
 · 학생이 준 문제 없이 방법이나 공식만 물었으면 ★ 바로 앞에서 "이 방법을 못 쓰는 때"를 정확한 조건과 작은 예로 말하고 한 줄 판서한다.`;
 // 개념 강의(모든 모델 공용): 처음 듣는 사람도 억지 일상 비유 없이 상황에 맞는 풍부한 그림과 꼼꼼한 단계별 설명으로 완전히 이해하도록 1부(핵심 물음·그림·구체적 숫자 실험) + 2부(기호·공식 해부·비교·예제·정리) 두 편으로 끊김 없이 이어 강의한다 (2026-12-25)
 const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생은 못 봄】 이 개념을 생전 처음 듣는 학생을 위한 10분짜리 인강 중 전반부(1부)다. 억지 일상 비유(자동차 계기판, 서울~부산, 피자, 배추 절이기 같은 일상 이야기)는 넣지 않는다(계절·화산처럼 질문 자체가 자연 현상일 때만 그 현상을 다룬다). 비유로 돌리지 말고, 대신 내용을 아주 차근차근 한 걸음도 건너뛰지 않고 꼼꼼히 풀어 주며 **이해에 도움이 되는 순간마다 그림을 아끼지 않고 상황에 맞게 적극 활용**해 눈으로 바로 이해되게 한다(공식 정리·예제·★ 한 줄 정리는 2부에서 이어서 한다). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
-1. 첫 speak: 교과서 정의·공식·억지 일상 비유 금지! 이 개념이 답하려는 핵심 물음과 "기존에 알던 방법만으로는 왜 막히는지" 궁금증으로 바로 본론을 연다.
-2. {"cmd":"beats","list":[…]}: 1부의 10~14걸음(필요한 그림을 단계마다 어떻게 활용할지 포함).
+1. 첫 speak (딱 1개, 1~2문장): 교과서 정의·공식·억지 일상 비유 금지! 이 개념이 답하려는 핵심 물음만 1~2문장으로 짧게 던진다.
+2. {"cmd":"beats","list":[…]}: 1부의 10~14걸음(필요한 그림과 회전·덧그리기 계획을 단계마다 포함).
 3. roadmap: 1·2부 전체를 아우르는 4단계(예: ① 핵심 물음과 기본 그림 → ② 숫자·그림으로 원리 확인 → ③ 기호 해부와 오해 비교 → ④ 그림과 함께 예제 풀이), active: 0.
-4. 왜 이 개념이 필요한지(speak 3~4개): 일상 비유 대신, 이미 아는 가장 기초 지식에서 출발해 "왜 여기서 기존 방법이 막히는지"를 낯선 용어나 기호 없이 차분히 풀어 준다.
-5. 첫 그림 "g1"과 기초 짚기(speak 5~7개): 첫 그림 g1(함수는 graph, 도형·벡터·힘은 figure, 과학·구조는 svg)을 바로 그리고, 축·점·선·각 부분의 뜻을 하나도 건너뛰지 않고 짚으며 설명한다(point + mark / graph_add).
-6. 차근차근 단계별 탐색 + 상황에 맞는 추가 그림 (speak 12~16개, 가장 공들이는 구간, 중간에 {"cmd":"roadmap","active":1}):
-   - 수학·물리·화학 등 식이 있는 개념: 추상 문자(a, h, Δx, θ 등)를 꺼내기 전에 아주 쉬운 숫자 3~4개를 **중간 계산 하나도 건너뛰지 않고** 한 걸음씩 계산해 table이나 짧은 줄로 보여 주고, g1 위에 mark나 graph_add로 변화 과정을 바로 표시한다.
-   - **그림 활용은 상황에 맞게 아끼지 않는다!** 정해진 개수에 맞추려고 억지로 늘리거나 줄이지 말고, 확대해서 본 그림·단계별 변화 비교 그림·부호나 각도 같은 경우별 비교 그림·원인→과정→결과를 쪼갠 그림 등 **눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림(g2, g3, …)**을 자유롭게 추가로 그린다(한 쪽이 차면 {"cmd":"clear"}로 새 쪽을 열어 넉넉히 그린다). 움직임·변화가 핵심인 개념(할선→접선, 극한, 리만 합, 평행이동, 주기·진폭)은 graph에 sliders를 넣어 학생이 직접 만져 보게 하고, 3차원 개념(다변수 곡면, 공간도형, 공간벡터·외적)은 graph3d로 그린 뒤 view3d로 위·앞·옆·입체를 돌려 가며 설명한다.
+4. **즉시 첫 그림 "g1" 띄우기 (초반 말로만 중얼거리지 않기!)**: 1~2문장 도입과 roadmap 직후 **곧바로** 첫 그림 g1(3차원 주제는 graph3d, 2차원 함수는 graph, 도형·벡터·힘은 figure, 과학·구조는 svg)을 칠판에 그린다! 그림 없이 말로만 3~5문단씩 길게 상상시키지 말고, **"왜 기존 방법으로는 막히는지"와 각 부분(축·바닥 영역·곡면·선·점)의 설명을 g1을 화면에 띄워 둔 채로 직접 짚고·돌리고·덧그려 가며**(speak 7~9개, point + mark/graph_add 또는 3D는 view3d/graph3d_add) 차분히 풀어 준다.
+5. 차근차근 단계별 탐색 + 상황에 맞는 추가 그림 (speak 12~16개, 가장 공들이는 구간, 중간에 {"cmd":"roadmap","active":1}):
+   - 수학·물리·화학 등 식이 있는 개념: 추상 문자(a, h, Δx, θ 등)를 꺼내기 전에 아주 쉬운 숫자 3~4개를 **중간 계산 하나도 건너뛰지 않고** 한 걸음씩 계산해 table이나 짧은 줄로 보여 주고, g1 위에 mark·graph_add(3D는 graph3d_add/view3d)로 변화 과정을 바로 표시한다.
+   - **그림 활용은 상황에 맞게 아끼지 않는다!** 정해진 개수에 맞추려고 억지로 늘리거나 줄이지 말고, 확대해서 본 그림·단계별 변화 비교 그림·부호나 각도 같은 경우별 비교 그림·원인→과정→결과를 쪼갠 그림 등 **눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림(g2, g3, …)**을 자유롭게 추가로 그린다(한 쪽이 차면 {"cmd":"clear"}로 새 쪽을 열어 넉넉히 그린다). 움직임·변화가 핵심인 개념(할선→접선, 극한, 리만 합, 평행이동, 주기·진폭)은 graph에 sliders를 넣어 학생이 직접 만져 보게 한다.
+   - **3차원 개념(graph3d) 수업 원칙**: 푸비니 정리·중적분·편미분·접평면·다변수 곡면·공간도형·공간벡터처럼 3차원 입체가 핵심인 주제는 graph3d를 띄워만 두지 말고, **view3d와 graph3d_add로 시점을 입체·위(top)·앞(front)·옆(side)으로 직접 돌려 가며 그 위에 단면(slices)·화살표(arrows)·동그라미(rings)·손글씨 메모(notes)를 한 단계씩 그려 넣고(fresh:true/wipe:true로 다음 단면 전환), 슬라이더(slider)도 움직여 가며** 입체적으로 설명한다.
    - 처음 나오는 전문 용어는 쓰기 전에 쉬운 우리말로 뜻을 먼저 풀어 주고, "왜 여기서 이 값을 빼는지", "값이 바뀌면 그림이 어떻게 달라지는지" 같은 작은 연결 고리를 하나도 생략하지 않는다. "더 넓게 보기"가 켜져 있어도 1부에서는 쓰지 않고 2부 끝에서 보여 준다.
    - ※ 1부에서는 여기까지만! 공식·기호 정리, 예제(problem q1), ★ 한 줄 정리, await는 1부에서 쓰지 말고 모두 2부로 넘긴다.
-7. 1부 마무리(speak 2~3개): 지금까지 그림과 숫자로 확인한 핵심 규칙을 쉬운 말로 되짚고, "이제 다음 쪽으로 넘겨서 이걸 기호·원리로 한 조각씩 정리하고, 헷갈리는 점과 예제까지 차근차근 풀어 볼게요"처럼 자연스럽게 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다(1부에서는 ★ 한 줄 정리와 await를 쓰지 않는다).
+6. 1부 마무리(speak 2~3개): 지금까지 그림과 숫자로 확인한 핵심 규칙을 쉬운 말로 되짚고, "이제 다음 쪽으로 넘겨서 이걸 기호·원리로 한 조각씩 정리하고, 헷갈리는 점과 예제까지 차근차근 풀어 볼게요"처럼 자연스럽게 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다(1부에서는 ★ 한 줄 정리와 await를 쓰지 않는다).
 목표 분량: 1부만 speak 24~32개(약 4~5분). 그림 개수는 정해 두지 말고 이 개념을 가장 쉽게 이해시키는 만큼 자유롭게 그린다. 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 칠판 write에 괄호 영어 병기("부정형 (Indeterminate Form)")를 쓰지 않으며, 화면 자리("오른쪽·왼쪽·옆의·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 수치 표(table)의 소수점 자릿수는 직접 대입해 검산한다. 그림은 밝은 종이에 진한 색 약도(도형 열 개 안팎, svg는 viewBox 0 0 360 260, 글자 15, 가장자리에서 20 넘게 띄움, 화살촉은 작은 polygon). 초등학생이면 공식 대신 말과 그림으로만 한다.`;
 const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 방금 1부에서 그림과 쉬운 숫자로 원리의 토대를 꼼꼼히 잡았고 칠판이 새 쪽으로 넘어갔다. 1부 내용을 되풀이하지 말고 이어서 후반부(2부)를 끝까지 차근차근 강의해 마무리한다. 2부에서도 억지 일상 비유는 쓰지 않고 **이해에 도움이 되는 곳마다 그림을 상황에 맞게 아끼지 않고 활용**한다. 1부에서 이미 쓴 id(t1, e1, g1, g2 등)는 새 항목에 겹치지 않게 t20, e20, p2g1, p2g2, q1처럼 새 번호를 쓴다(1부 그림 g1·g2를 다시 짚을 때만 그 id 사용). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
 1. 첫 speak로 1부에서 확인한 그림·숫자 규칙을 이어받아 자연스럽게 2부를 시작 → {"cmd":"beats","list":[…]} (2부의 10~14걸음, 2부에서 도움이 될 그림 활용 계획 포함) → {"cmd":"roadmap","active":2}.
@@ -459,7 +471,7 @@ const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각�
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
 function pictureMissing(contents, cmds, beats, mode) {
-  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|svg)"/.test(p.text ?? '')))) return false;
+  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg)"/.test(p.text ?? '')))) return false;
   const speaks = cmds.filter(c => c.cmd === 'speak').map(c => String(c.text ?? ''));
   if (SHOWN.test(speaks.join(' ')) || beats.some(b => /그림\s*[:：](?!\s*없)/.test(JSON.stringify(b)))) return true;   // 있지도 않은 그림을 말했거나, 그리겠다고 적어 놓고 안 그렸다
   if (mode !== 'lecture' || contents.some(m => m?.role === 'model')) return false;
@@ -475,7 +487,7 @@ const latePictureNote = (id, mode) => `【학생은 못 보는 메모】 방금 
 function latePart(cmds, id, T = teller('ko')) {
   const at = cmds.findIndex(c => PICTURES.has(c.cmd)); if (at < 0) return [];
   const pic = cmds[at], old = pic.id, lead = cmds.slice(0, at).filter(c => c.cmd === 'speak').slice(-1);
-  const rest = cmds.slice(at + 1).filter(c => c.cmd === 'speak' || (pic.cmd !== 'svg' && ['mark', 'graph_add'].includes(c.cmd))).slice(0, 8);
+  const rest = cmds.slice(at + 1).filter(c => c.cmd === 'speak' || (pic.cmd !== 'svg' && ['mark', 'graph_add', 'graph3d_add', 'view3d'].includes(c.cmd))).slice(0, 8);
   const out = [...(lead.length ? lead : [{ cmd: 'speak', text: T`그림으로 볼게요.` }]), pic, ...rest];
   for (const c of out) {
     if (c.cmd !== 'speak') { c.id = id; continue; }
@@ -778,9 +790,11 @@ function boardLine(c) {
       const pts = (c.points ?? []).map(p => p?.label).filter(Boolean).join(', ');
       return `칠판${id} 그래프${fs ? `: y=${fs}` : ''}${pts ? ` (점: ${cut1(pts, 120)})` : ''}`;
     }
-    case 'graph3d': {
+    case 'graph3d': case 'graph3d_add': {
       const sfs = (c.surfaces ?? []).map(s => s?.label || (s?.f ? `z=${s.f}` : '')).filter(Boolean).join(', ');
-      return `칠판${id} 3D 입체 그림${sfs ? `: ${sfs}` : ''}${c.caption ? ` · ${cut1(c.caption, 80)}` : ''}`;
+      const sls = (c.slices ?? []).map(s => s?.label || `${s?.axis}=${s?.at}`).filter(Boolean).join(', ');
+      const nts = (c.notes ?? []).map(n => n?.text).filter(Boolean).join(', ');
+      return `칠판${id} 3D 입체${c.cmd === 'graph3d_add' ? ' 필기' : ' 그림'}${sfs ? `: ${sfs}` : ''}${sls ? ` (단면: ${cut1(sls, 80)})` : ''}${nts ? ` (메모: ${cut1(nts, 80)})` : ''}${c.caption ? ` · ${cut1(c.caption, 80)}` : ''}`;
     }
     case 'table': return `칠판${id} 표: ${cut1((c.rows ?? []).map(r => (r ?? []).join(' | ')).join(' // '), 300)}`;
     case 'roadmap': return c.steps ? `수업 지도: ${(c.steps ?? []).join(' → ')}` : '';
@@ -2148,7 +2162,7 @@ if (process.argv.includes('--selftest')) {
   const swapOk = used.join() === [FALLBACKS[0], 'gemini-3.6-flash', FALLBACKS[1]].join() && heard[0].stage === 'ask' && heard[0].model === FALLBACKS[0] && heard[0].next === FALLBACKS[1]
     && modelOrder(order, '', [MODEL]).all.at(-1) === MODEL && modelOrder(order, '', []).all.join() === order.join() && modelOrder(order, '', ['no-such-model']).all.join() === order.join()
     && nextModel(order, MODEL, order) !== MODEL && nextModel(order, MODEL, order) !== '' && nextModel([MODEL], MODEL, []) === '';
-  const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"') && SYSTEM.includes('"cmd":"graph3d"') && SYSTEM.includes('"cmd":"view3d"') && SYSTEM.includes('"cmd":"remember"') && PICTURES.has('graph3d')
+  const starOk = SYSTEM.includes('"cmd":"roadmap"') && SYSTEM.includes('"cmd":"point"') && SYSTEM.includes('"tone":"cond|key|trap|summary"') && SYSTEM.includes('"cmd":"graph3d"') && SYSTEM.includes('"cmd":"graph3d_add"') && SYSTEM.includes('"cmd":"view3d"') && SYSTEM.includes('"cmd":"remember"') && PICTURES.has('graph3d')
     && memoryPrompt({ items: [{ kind: 'weak', text: '부호 실수' }], recent: [{ title: '미분' }] }).includes('[약점] 부호 실수') && memoryPrompt(null) === '';
   const uSnap = getUsageSnapshot();
   const usageOk = Array.isArray(uSnap.models) && uSnap.models.length >= 5 && uSnap.models.some(m => m.id === MODEL && m.hits429 >= 1 && m.dailyLimit === 7)

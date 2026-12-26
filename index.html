@@ -3966,7 +3966,7 @@ async function drawInstant(c) {
   if (!c || c.cmd === 'speak' || c.cmd === 'point' || c.cmd === 'result' || c.cmd === 'remember' || c.cmd === 'await' || c.cmd === 'chapter' || c.cmd === 'meta') return;
   if (c.cmd === 'clear') { BoardPages.turnInstant(); lastTex = []; return; }
   if (c.cmd === 'roadmap') { drawRoadmap(c); return; }
-  if (c.cmd === 'view3d') {
+  if (c.cmd === 'view3d' || c.cmd === 'graph3d_add') {
     const on = BoardPages.item(c.id);
     if (on && $('#board').contains(on)) window.BoardKit?.viewGraph3D(on, c, true);
     return;
@@ -4702,7 +4702,7 @@ async function draw(c) {
   if (c.cmd === 'strike') return strike(c);
   if (c.cmd === 'svg_add') return drawSvgAdd(c);
   if (c.cmd === 'graph_add') return drawGraphAdd(c);
-  if (c.cmd === 'view3d') return drawView3D(c);
+  if (c.cmd === 'view3d' || c.cmd === 'graph3d_add') return drawView3D(c);
   if (c.cmd === 'mark') return drawMark(c);
 
   if (c.cmd === 'latex' && window.katex) {
@@ -4824,9 +4824,9 @@ async function drawGraphAdd(c) {
   await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
 }
 
-// 3D 그래프 시점을 부드럽게 회전 (위·앞·옆·입체·자동 회전·슬라이더 이동)
+// 3D 그래프 시점을 부드럽게 회전하거나 3D 공간 위에 단면·화살표·동그라미·손글씨 메모를 실시간으로 덧그린다
 async function drawView3D(c) {
-  const item = BoardPages.item(c.id);
+  const item = BoardPages.item(c.id) || [...document.querySelectorAll('#board .bk-3d-item')].at(-1);
   if (!item || !window.BoardKit) return;
   item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   await BoardKit.viewGraph3D(item, c, false);
@@ -4837,6 +4837,7 @@ async function drawMark(c) {
   if (!window.FigKit) return;
   const pick = n => n?.querySelector('svg.fk-fig, svg.bk-graph');
   const on = BoardPages.item(c.id);
+  if (on?.querySelector('.bk-3d-wrap') && window.BoardKit) { on.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return BoardKit.viewGraph3D(on, c, false); }
   if (on && window.ProbKit && !pick(on)) { ProbKit.show(on); return ProbKit.mark(on, c, { talk, my: gen }); }   // 문제·글·식 위에 덧쓰기
   const svg = pick(on) || [...document.querySelectorAll('#board svg.fk-fig, #board svg.bk-graph')].at(-1);   // id를 잘못 적었으면 마지막 그림에
   const r = svg && FigKit.mark(svg, c);
