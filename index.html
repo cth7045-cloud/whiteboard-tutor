@@ -947,7 +947,7 @@
   .lib-pager button:disabled { opacity: .4; cursor: default; }
   .lib-pager button .ic { width: 15px; height: 15px; }
   .lib-pg-box { display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  .lib-pg-box input { width: 3.4ch; border: 0; outline: 0; background: transparent; text-align: center; font-weight: 700; color: var(--text); }
+  .lib-pg-box input { width: 4.8ch; border: 0; outline: 0; background: transparent; text-align: center; font-weight: 700; color: var(--text); }
   .lib-zoom-val { min-width: 38px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .lib-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .lib-acts button { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 650; white-space: nowrap; }
@@ -6654,7 +6654,8 @@ function renderLibShelf(q) {
         booksEl.append(slot);
 
         const pq = h('div', 'lib-book-plaque');
-        const subLine = h('span', '', b.pdfPages ? `${b.cardCount}개 단원 · ${b.pdfPages}쪽` : `${b.cardCount}개 단원`);
+        const bookPages = b.pdfPages ? Math.max(1, b.pdfPages - (Number(b.pdfOffset) || 0)) : 0;
+        const subLine = h('span', '', bookPages ? `${b.cardCount}개 단원 · ${bookPages}쪽` : `${b.cardCount}개 단원`);
         if (b.hasAudio) subLine.append(h('em', 'lib-audio-badge', '음원'));
         pq.append(h('strong', '', b.title), subLine);
         pq.onclick = () => openLibBook(b.id);
