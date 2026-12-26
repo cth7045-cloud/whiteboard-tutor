@@ -469,8 +469,19 @@
     // 다음 자리로 옮겨 간다. 멀수록 조금 더 걸린다
     const hopMs = (bd, X, Y) => (out || home !== bd ? 120 : clamp(130 + Math.hypot(X - x, Y - y) * .55, 140, 420));
     async function hop(bd, X, Y, s = size, my, pointing = false, most = 999) {
-      const fresh = out || home !== bd, ms = Math.min(most, hopMs(bd, X, Y)), g = hold(bd), from = T(x, y, size);
+      const fresh = out || home !== bd, g = hold(bd), solo = !bot || svg.classList.contains('alone');
+      const vis = !fresh && bot?.penAt?.(), from = vis ? T(...vis) : T(x, y, size);
       out = false;
+      if (pointing && !solo) {
+        // 칠판에 로봇이 있을 때: 로봇은 제자리에서 연필을 쥔 채 손을 뻗어 (X, Y) 방향만 가리킨다
+        x = X; y = Y; size = s;
+        aim();
+        if (fresh) await svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 / spd }).finished.catch(() => {});
+        else await wait(130, my);
+        return;
+      }
+      g.querySelector('.bob')?.style.removeProperty('rotate');
+      const ms = Math.min(most, hopMs(bd, X, Y));
       if (pointing) { aim(); } else { bot?.stand(X, Y, s); svg.classList.add('still'); }
       set(X, Y, s);
       const a = fresh ? svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms / spd })
@@ -488,8 +499,9 @@
       if (!svg || out) return; idle?.abort(); const me = idle = new AbortController();
       const stay = () => bot && busy && svg && !svg.classList.contains('alone');
       const aside = () => {
-        const p = bot.aside(); if (!p) return; const from = T(x, y, size), g = svg.firstChild; svg.classList.remove('aim'); svg.classList.add('still'); set(...p);
-        g.animate([{ transform: from }, { transform: T(...p, size) }], { duration: 620 / spd, easing: 'ease-in-out' }).finished.catch(() => {});
+        const vis = bot.penAt?.();
+        const p = bot.aside(); if (!p) return; const from = vis ? T(...vis) : T(x, y, size), g = svg.firstChild; svg.classList.remove('aim'); svg.classList.add('still'); g.querySelector('.bob')?.style.removeProperty('rotate'); set(...p);
+        g.animate([{ transform: from }, { transform: T(...p, size) }], { duration: 420 / spd, easing: 'ease-in-out' }).finished.catch(() => {});
       };
       (async () => {
         for (const t0 = lessonNow(), end = t0 + ms; !me.signal.aborted && lessonNow() < end;) { await wait(Math.min(200, end - lessonNow())); if (!me.signal.aborted && lessonNow() - t0 > 600 && stay() && !svg.classList.contains('aim') && bot.covers()) aside(); }      // 다 쓴 자리가 글씨 위면 바로 비켜선다
@@ -563,7 +575,14 @@
       paintSpotlight(bd, t);
       if (t.room == null || t.room >= 900) await tap(1);
     }
-    async function tap(n) { const b = svg?.querySelector('.bob'); if (b) await b.animate([{ translate: '0 0' }, { translate: '5px 6px', offset: .45 }, { translate: '0 0' }], { duration: 210 / spd, iterations: n, easing: 'ease-in-out' }).finished.catch(() => {}); }
+    async function tap(n) {
+      if (bot && svg?.classList.contains('aim') && !svg.classList.contains('alone')) {
+        for (let i = 0; i < n; i++) { bot.nudge?.(); await wait(240); }
+        return;
+      }
+      const b = svg?.querySelector('.bob');
+      if (b) await b.animate([{ translate: '0 0' }, { translate: '5px 6px', offset: .45 }, { translate: '0 0' }], { duration: 210 / spd, iterations: n, easing: 'ease-in-out' }).finished.catch(() => {});
+    }
     return { hold, set, hop, hopMs, enter, rest, fade, drop, unwash, touch, trace, write(draw = false) { svg?.classList.remove('still'); svg?.classList.toggle('draw', draw); }, bye, still() { svg?.classList.add('still'); }, get at() { return [x, y]; }, get out() { return out; }, T };
   })();
 

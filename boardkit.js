@@ -1371,6 +1371,25 @@
         });
       }
 
+      // 2D 볼록 껍질(Andrew monotone chain): 3차원 곡면 전체의 화면 윤곽 영역을 깔끔히 감싼다
+      const convexHull2D = pts => {
+        if (!pts || pts.length < 3) return pts || [];
+        const sorted = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const lo = [], hi = [];
+        for (const p of sorted) {
+          while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop();
+          lo.push(p);
+        }
+        for (let i = sorted.length - 1; i >= 0; i--) {
+          const p = sorted[i];
+          while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop();
+          hi.push(p);
+        }
+        lo.pop(); hi.pop();
+        return lo.concat(hi);
+      };
+
       // 3. 곡면 (surfaces): z = f(x, y) — 로봇이 등고선 띠를 좌우로 그으며 3차원 곡면을 직접 그려 나간다
       const N = fast ? 14 : 18;
       compiledSurfs.forEach((entry, si) => {
@@ -1384,11 +1403,17 @@
           if (!Number.isFinite(z) || z < z0 - (z1 - z0) * 0.4 || z > z1 + (z1 - z0) * 0.4) return null;
           return { p: P([x, y, z]), z };
         }));
-        const ridge = [];
-        for (let k = 0; k <= N; k++) { const cell = grid[k]?.[k]; if (cell) ridge.push([cell.p.X, cell.p.Y]); }
+        const surfPts = [];
+        for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const cell = grid[i]?.[j]; if (cell) surfPts.push([cell.p.X, cell.p.Y]); }
+        const hull = convexHull2D(surfPts);
         const midCell = grid[Math.floor(N * 0.55)]?.[Math.floor(N * 0.55)] || grid[Math.floor(N / 2)]?.[Math.floor(N / 2)];
-        if (ridge.length >= 2 || midCell) {
-          spots3d.push({ type: 'surface', label: sf.label ? prettyLabel(evalLabel(sf.label, state.env)) : '', kind: ridge.length >= 2 ? 'path' : 'dot', pts: ridge.length >= 2 ? ridge : [[midCell.p.X, midCell.p.Y]] });
+        if (hull.length >= 2 || midCell) {
+          spots3d.push({
+            type: 'surface',
+            label: sf.label ? prettyLabel(evalLabel(sf.label, state.env)) : '',
+            kind: hull.length >= 3 ? 'area' : (hull.length >= 2 ? 'path' : 'dot'),
+            pts: hull.length >= 2 ? hull : [[midCell.p.X, midCell.p.Y]],
+          });
         }
         const sp = baseAnim ? (baseAnim.surfs[si] ?? 0) : 1;
         if (sp <= 0.001) return;
@@ -1554,7 +1579,7 @@
           if (topPts.length < 2) return;
           const poly = [...topPts.map(p => [p.X, p.Y]), ...botPts.slice().reverse().map(p => [p.X, p.Y])];
           const outline = [[botPts[0].X, botPts[0].Y], ...topPts.map(p => [p.X, p.Y]), [botPts.at(-1).X, botPts.at(-1).Y]];
-          spots3d.push({ type: 'slice', label: lblTxt, kind: 'path', pts: topPts.map(p => [p.X, p.Y]), anno: isAnno });
+          spots3d.push({ type: 'slice', label: lblTxt, kind: poly.length >= 3 ? 'area' : 'path', pts: poly.length >= 3 ? poly : topPts.map(p => [p.X, p.Y]), anno: isAnno });
           if (pr.edge <= 0.001 && pr.hatch <= 0.001) return;
           const d = topPts.reduce((a, b) => a + b.depth, 0) / topPts.length + 0.38;
           prims.push({
