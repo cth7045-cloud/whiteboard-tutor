@@ -632,5 +632,14 @@
  "일치하는 음원 번호가 없어요": "Nomor trek tidak ditemukan",
  "이 절에는 음원이 없어요": "Tidak ada audio di bagian ini",
  "▶ 이 절 전체 이어 듣기 ({0}개 연속)": "▶ Putar seluruh bagian ({0} trek)",
- "{0} 전체": "{0} (Lengkap)"
+ "{0} 전체": "{0} (Lengkap)",
+ "같은 과목 다른 편": "Jilid lain dalam mata pelajaran ini",
+ "{0}과목 · {1}권": "{0} mata pelajaran · {1} buku",
+ "왼쪽으로 넘기기": "Geser ke kiri",
+ "오른쪽으로 넘기기": "Geser ke kanan",
+ "{0} ({1}권 묶음)": "{0} (paket {1} buku)",
+ "{0}편": "Jilid {0}",
+ "{0}편 · {1}": "Jilid {0} · {1}",
+ "{0}권 묶음": "Paket {0} buku",
+ "묶음 닫기": "Tutup paket"
 }

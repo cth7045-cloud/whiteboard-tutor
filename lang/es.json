@@ -632,5 +632,14 @@
  "일치하는 음원 번호가 없어요": "No hay pistas que coincidan",
  "이 절에는 음원이 없어요": "No hay audio en esta sección",
  "▶ 이 절 전체 이어 듣기 ({0}개 연속)": "▶ Escuchar toda la sección ({0} pistas)",
- "{0} 전체": "{0} completo"
+ "{0} 전체": "{0} completo",
+ "같은 과목 다른 편": "Otros volúmenes de esta materia",
+ "{0}과목 · {1}권": "{0} materias · {1} libros",
+ "왼쪽으로 넘기기": "Desplazar a la izquierda",
+ "오른쪽으로 넘기기": "Desplazar a la derecha",
+ "{0} ({1}권 묶음)": "{0} (serie de {1} libros)",
+ "{0}편": "Vol. {0}",
+ "{0}편 · {1}": "Vol. {0} · {1}",
+ "{0}권 묶음": "Serie de {0} libros",
+ "묶음 닫기": "Cerrar serie"
 }

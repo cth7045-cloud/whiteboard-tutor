@@ -871,29 +871,59 @@
   .lib-search .ic { width: 15px; height: 15px; flex: none; }
   .lib-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13.5px; }
   .lib-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-  #libShelfView { flex: 1; overflow-y: auto; padding: 18px 24px 32px; background: linear-gradient(180deg, #f3efe6 0%, var(--bg) 100%); }
+  #libShelfView { flex: 1; overflow-x: hidden; overflow-y: auto; padding: 18px 24px 32px; background: linear-gradient(180deg, #f3efe6 0%, var(--bg) 100%); }
   :root[data-theme=dark] #libShelfView { background: radial-gradient(ellipse at 50% 0%, rgba(255,240,215,0.05), transparent 62%), #16171b; }
   .lib-pills { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 12px; }
   .lib-pill { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 600; }
   .lib-pill:hover { color: var(--text); border-color: var(--accent); }
   .lib-pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   :root[data-theme=dark] .lib-pill.on { color: #0f1320; }
-  /* 정면 전시 책장: 나무 선반 위에 책 표지가 정면으로 서 있는 서점·도서관 디스플레이 */
-  .lib-shelf-groups { display: flex; flex-direction: column; gap: 28px; }
-  .lib-shelf-group-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 12px 4px; }
-  .lib-shelf-group-head h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
-  .lib-shelf-group-head span { font-size: 12.5px; color: var(--muted); }
-  .lib-shelf-case { display: flex; flex-direction: column; gap: 30px; }
-  .lib-shelf-row { position: relative; padding: 18px 22px 0; border-radius: 14px; background: linear-gradient(180deg, rgba(160,130,95,0.08) 0%, rgba(160,130,95,0.02) 78%, rgba(90,65,40,0.07) 100%); }
+  /* 정면 전시 책장: 시리즈별 1행 가로 스크롤 나무 선반 + 과목 묶음 세트 */
+  .lib-shelf-groups { display: flex; flex-direction: column; gap: 30px; }
+  .lib-shelf-group { min-width: 0; }
+  .lib-shelf-group-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px 4px; }
+  .lib-shelf-head-l { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .lib-shelf-group-head h3 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
+  .lib-shelf-meta { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .lib-shelf-nav { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+  .lib-shelf-nav[hidden] { display: none; }
+  .lib-shelf-nav button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text);
+                          display: inline-grid; place-items: center; transition: background .15s, border-color .15s, opacity .15s; }
+  .lib-shelf-nav button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .lib-shelf-nav button:disabled { opacity: .34; cursor: default; }
+  .lib-shelf-nav button .ic { width: 15px; height: 15px; }
+  .lib-shelf-rail { position: relative; }
+  .lib-shelf-rail::before, .lib-shelf-rail::after { content: ''; position: absolute; top: 0; bottom: 8px; width: 36px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .lib-shelf-rail::before { left: 0; border-radius: 14px 0 0 14px; background: linear-gradient(90deg, #f3efe6 0%, transparent 100%); }
+  .lib-shelf-rail::after { right: 0; border-radius: 0 14px 14px 0; background: linear-gradient(270deg, #f3efe6 0%, transparent 100%); }
+  :root[data-theme=dark] .lib-shelf-rail::before { background: linear-gradient(90deg, #16171b 0%, transparent 100%); }
+  :root[data-theme=dark] .lib-shelf-rail::after { background: linear-gradient(270deg, #16171b 0%, transparent 100%); }
+  .lib-shelf-rail.can-left::before { opacity: .92; }
+  .lib-shelf-rail.can-right::after { opacity: .92; }
+  .lib-shelf-track { overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+  @supports not selector(::-webkit-scrollbar) {
+    .lib-shelf-track { scrollbar-width: thin; scrollbar-color: rgba(145,120,90,0.34) transparent; }
+    :root[data-theme=dark] .lib-shelf-track { scrollbar-color: rgba(255,236,210,0.22) transparent; }
+  }
+  .lib-shelf-track::-webkit-scrollbar { height: 6px; }
+  .lib-shelf-track::-webkit-scrollbar-track { background: transparent; }
+  .lib-shelf-track::-webkit-scrollbar-thumb { background: rgba(145,120,90,0.28); border-radius: 999px; }
+  .lib-shelf-track::-webkit-scrollbar-thumb:hover { background: rgba(145,120,90,0.48); }
+  :root[data-theme=dark] .lib-shelf-track::-webkit-scrollbar-thumb { background: rgba(255,236,210,0.18); }
+  :root[data-theme=dark] .lib-shelf-track::-webkit-scrollbar-thumb:hover { background: rgba(255,236,210,0.32); }
+  .lib-shelf-inner { width: max-content; min-width: 100%; }
+  .lib-shelf-row { position: relative; padding: 22px 22px 0; border-radius: 14px; background: linear-gradient(180deg, rgba(160,130,95,0.08) 0%, rgba(160,130,95,0.02) 78%, rgba(90,65,40,0.07) 100%); }
   :root[data-theme=dark] .lib-shelf-row { background: linear-gradient(180deg, rgba(255,244,226,0.03) 0%, rgba(0,0,0,0.06) 75%, rgba(0,0,0,0.22) 100%); }
-  .lib-shelf-books { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 28px; padding-bottom: 0; }
+  .lib-shelf-books { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 26px; padding-bottom: 0; }
   .lib-plank { position: relative; height: 16px; margin: 0 -22px; border-radius: 3px 3px 6px 6px;
                background: linear-gradient(180deg, #ead9c0 0%, #d4b892 26%, #b9956b 78%, #9f7c55 100%);
                box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 10px 22px rgba(48,30,10,0.2), 0 3px 6px rgba(48,30,10,0.14); }
   :root[data-theme=dark] .lib-plank { background: linear-gradient(180deg, #574638 0%, #403329 28%, #2e241c 80%, #221a14 100%);
                box-shadow: inset 0 1px 0 rgba(255,232,205,0.2), 0 12px 24px rgba(0,0,0,0.55), 0 3px 6px rgba(0,0,0,0.4); }
-  .lib-book-slot { display: flex; flex-direction: column; align-items: center; flex: none; width: 174px; text-align: center; padding: 0; background: none; }
-  .lib-book-cover { position: relative; width: 174px; aspect-ratio: 1 / 1.414; border-radius: 3px 7px 7px 3px; overflow: hidden; background: #faf8f3;
+  .lib-book-slot { display: flex; flex-direction: column; align-items: center; flex: none; width: 170px; text-align: center; padding: 0; background: none; }
+  .lib-book-slot.is-stack { width: 184px; align-items: flex-start; }
+  .lib-book-stack { position: relative; width: 184px; }
+  .lib-book-cover { position: relative; z-index: 3; width: 170px; aspect-ratio: 1 / 1.414; border-radius: 3px 7px 7px 3px; overflow: hidden; background: #faf8f3;
                     box-shadow: 3px 0 0 #ece6da, 5px 0 0 #d6cec0, 0 14px 24px -8px rgba(0,0,0,0.42), 0 4px 8px rgba(0,0,0,0.22);
                     transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease; }
   :root[data-theme=dark] .lib-book-cover { box-shadow: 3px 0 0 #d8d1c4, 5px 0 0 #9f988c, 0 16px 28px -6px rgba(0,0,0,0.72), 0 4px 10px rgba(0,0,0,0.5); }
@@ -901,23 +931,59 @@
                             background: linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.34) 24%, rgba(0,0,0,0.12) 48%, rgba(255,255,255,0.1) 62%, transparent 100%); }
   .lib-book-cover::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
   .lib-book-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lib-stack-back { position: absolute; width: 170px; aspect-ratio: 1 / 1.414; border-radius: 3px 7px 7px 3px; overflow: hidden; background: #e8e2d5;
+                    box-shadow: 0 8px 18px -6px rgba(0,0,0,0.38); pointer-events: none;
+                    transition: transform .22s cubic-bezier(.2,.8,.2,1), filter .2s ease; }
+  .lib-stack-back img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lib-stack-back.b1 { top: 3px; left: 7px; z-index: 2; filter: brightness(.9); }
+  .lib-stack-back.b2 { top: 6px; left: 14px; z-index: 1; filter: brightness(.78); }
+  .lib-stack-count { position: absolute; top: 8px; right: 8px; z-index: 4; padding: 2px 8px; border-radius: 999px;
+                     background: rgba(15,23,42,0.82); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: -0.01em;
+                     box-shadow: 0 2px 6px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.18); backdrop-filter: blur(4px); }
   .lib-book-fallback { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: 18px 14px 16px 22px; text-align: left; color: #fff; background: var(--book-c, #1f2b4d); }
   .lib-book-fallback strong { font-size: 16px; line-height: 1.35; }
   .lib-book-fallback small { font-size: 12px; opacity: .82; }
-  .lib-book-slot:hover .lib-book-cover, .lib-book-slot:focus-visible .lib-book-cover { transform: translateY(-9px) scale(1.02);
+  .lib-book-slot:hover .lib-book-cover, .lib-book-slot:focus-visible .lib-book-cover,
+  .lib-book-slot.is-open .lib-book-cover { transform: translateY(-9px) scale(1.015);
                     box-shadow: 4px 0 0 #ece6da, 6px 0 0 #d6cec0, 0 24px 36px -8px rgba(0,0,0,0.48), 0 8px 14px rgba(0,0,0,0.25); }
+  .lib-book-slot.is-open .lib-book-cover { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+  .lib-book-slot:hover .lib-stack-back.b1, .lib-book-slot.is-open .lib-stack-back.b1 { transform: translate(3px, -5px) rotate(1.1deg); filter: brightness(.95); }
+  .lib-book-slot:hover .lib-stack-back.b2, .lib-book-slot.is-open .lib-stack-back.b2 { transform: translate(6px, -2px) rotate(2.2deg); filter: brightness(.84); }
   .lib-book-slot:focus-visible { outline: none; }
   .lib-book-slot:focus-visible .lib-book-cover { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .lib-book-stand-shadow { width: 162px; height: 6px; margin-top: -5px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,0.52) 0%, transparent 72%); pointer-events: none; transition: opacity .2s, transform .2s; }
-  .lib-book-slot:hover .lib-book-stand-shadow { opacity: .55; transform: scaleX(.9); }
-  .lib-shelf-labels { display: flex; flex-wrap: nowrap; gap: 28px; padding: 10px 22px 4px; }
-  .lib-book-plaque { flex: none; width: 174px; text-align: center; cursor: pointer; }
+  .lib-book-stand-shadow { width: 160px; height: 6px; margin-top: -5px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,0.52) 0%, transparent 72%); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .lib-book-slot.is-stack .lib-book-stand-shadow { width: 176px; margin-left: 4px; }
+  .lib-book-slot:hover .lib-book-stand-shadow, .lib-book-slot.is-open .lib-book-stand-shadow { opacity: .55; transform: scaleX(.9); }
+  .lib-shelf-labels { display: flex; flex-wrap: nowrap; gap: 26px; padding: 10px 22px 4px; }
+  .lib-book-plaque { flex: none; width: 170px; text-align: center; cursor: pointer; }
+  .lib-book-plaque.is-stack { width: 184px; padding-right: 14px; box-sizing: border-box; }
   .lib-book-plaque strong { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.35; color: var(--text); }
   .lib-book-plaque span { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .lib-vol-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 6px; }
+  .lib-vol-pill { height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text);
+                  font-size: 11.5px; font-weight: 650; line-height: 1; transition: background .15s, border-color .15s, color .15s; }
+  .lib-vol-pill:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .lib-bundle-tray { margin-top: 12px; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+                     box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  :root[data-theme=dark] .lib-bundle-tray { background: #1e2026; box-shadow: 0 10px 28px rgba(0,0,0,0.42); }
+  .lib-bundle-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .lib-bundle-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .lib-bundle-title strong { font-size: 15px; font-weight: 700; }
+  .lib-bundle-vols { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .lib-bundle-vol { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px;
+                    background: var(--bg); text-align: left; transition: border-color .15s, transform .15s, background .15s; }
+  .lib-bundle-vol:hover { border-color: var(--accent); background: var(--hover); transform: translateY(-2px); }
+  .lib-bundle-thumb { position: relative; flex: none; width: 58px; aspect-ratio: 1 / 1.414; border-radius: 3px 6px 6px 3px; overflow: hidden; background: #faf8f3;
+                      box-shadow: 2px 0 0 #e2dcd0, 0 4px 10px rgba(0,0,0,0.22); }
+  .lib-bundle-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lib-bundle-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .lib-bundle-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .lib-bundle-sub { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .lib-bundle-meta { font-size: 12px; color: var(--muted); }
   .lib-badge { padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; }
   .lib-hits { margin-top: 22px; }
   .lib-hits h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 650; }
-  .lib-hit-list { display: grid; gap: 6px; }
+  .lib-hit-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .lib-hit { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; }
   .lib-hit:hover { border-color: var(--accent); background: var(--hover); }
   .lib-hit-id { flex: none; min-width: 34px; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -926,6 +992,12 @@
 
   /* 책 펼치기: 왼쪽 목차 + 오른쪽 책 본문(PDF) / 단원 핵심 정리 */
   #libBookView { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  #libVolBar { flex: none; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 7px 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  #libVolBar[hidden] { display: none; }
+  .lib-vol-subj { flex: none; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-right: 4px; white-space: nowrap; }
+  .lib-vol-tab { flex: none; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .lib-vol-tab:hover { color: var(--text); border-color: var(--accent); }
+  .lib-vol-tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
   #libChaps { flex: none; padding: 9px 18px; border-bottom: 1px solid var(--line); background: var(--nav); }
   .lib-split { flex: 1; min-height: 0; display: grid; grid-template-columns: 272px minmax(0, 1fr); overflow: hidden; }
   #libToc { overflow-y: auto; padding: 10px; border-right: 1px solid var(--line); background: var(--nav); display: flex; flex-direction: column; gap: 3px; }
@@ -1012,12 +1084,19 @@
     .lib-search { max-width: none; }
     .lib-search input { font-size: 16px; }
     #libShelfView { padding: 14px 12px 24px; }
-    .lib-shelf-row { padding: 14px 14px 0; }
+    .lib-shelf-row { padding: 18px 14px 0; }
     .lib-plank { margin: 0 -14px; }
-    .lib-shelf-books { gap: 18px 18px; }
-    .lib-shelf-labels { gap: 12px 18px; padding: 8px 14px 4px; }
-    .lib-book-slot, .lib-book-cover, .lib-book-plaque { width: 134px; }
-    .lib-book-stand-shadow { width: 122px; }
+    .lib-shelf-books { gap: 18px; }
+    .lib-shelf-labels { gap: 18px; padding: 8px 14px 4px; }
+    .lib-book-slot, .lib-book-cover, .lib-stack-back, .lib-book-plaque { width: 132px; }
+    .lib-book-slot.is-stack, .lib-book-stack, .lib-book-plaque.is-stack { width: 144px; }
+    .lib-book-plaque.is-stack { padding-right: 12px; }
+    .lib-stack-back.b1 { left: 6px; }
+    .lib-stack-back.b2 { left: 12px; }
+    .lib-book-stand-shadow { width: 120px; }
+    .lib-book-slot.is-stack .lib-book-stand-shadow { width: 134px; }
+    .lib-bundle-vols { grid-template-columns: minmax(0, 1fr); }
+    #libVolBar { padding: 7px 12px; }
     .lib-det-head { padding: 9px 12px; }
     .lib-reader-body { padding: 12px 10px 24px; }
     .lib-summary-body { padding: 14px 14px 24px; }
@@ -1749,6 +1828,7 @@
       <div id="libEmpty" class="lib-empty" hidden></div>
     </div>
     <div id="libBookView" hidden>
+      <div id="libVolBar" role="tablist" aria-label="같은 과목 다른 편" hidden></div>
       <div id="libChaps" class="lib-pills" role="tablist" aria-label="장 선택"></div>
       <div class="lib-split">
         <div id="libToc" role="list" aria-label="단원 목차"></div>
@@ -6457,7 +6537,44 @@ $('#navScrim').onclick = closeNav;   // 폰·태블릿: 사이드바 바깥(어�
 $('#new').onclick = () => navFwd(newLesson);
 
 // ── 사이트 도서관: 정면 전시 책장 · 책 본문(PDF) 직접 보기 · 원클릭 수업·필기 시작
-const libState = { books: [], cache: new Map(), pdfDocs: new Map(), audioCache: new Map(), cat: 'ALL', book: null, chap: 'ALL', cardId: '', tab: 'book', zoom: 1.0, curPdfPage: 1, loaded: false, renderSeq: 0, obs: null, audioBlob: '', audioEl: null, audioRate: '1', audioAutoNext: false, audioShowAll: false, audioKey: '', audioSeq: 0 };
+const libState = { books: [], cache: new Map(), pdfDocs: new Map(), audioCache: new Map(), cat: 'ALL', openBundle: '', book: null, chap: 'ALL', cardId: '', tab: 'book', zoom: 1.0, curPdfPage: 1, loaded: false, renderSeq: 0, obs: null, shelfRo: null, audioBlob: '', audioEl: null, audioRate: '1', audioAutoNext: false, audioShowAll: false, audioKey: '', audioSeq: 0 };
+function libBookGroupInfo(b) {
+  const cat = b.category || '책장';
+  const rawTitle = String(b.title || '').trim();
+  let subject = String(b.seriesGroup || '').trim();
+  let part = 0;
+  const partTail = rawTitle.match(/\s+(\d+)\s*편$/);
+  if (partTail) part = Number(partTail[1]);
+  if (!part) {
+    const dash = rawTitle.match(/\d+-(\d+)\s*[:：]/);
+    if (dash) part = Number(dash[1]);
+  }
+  if (!part && b.badge) {
+    const bd = String(b.badge).match(/-(\d+)$/);
+    if (bd) part = Number(bd[1]);
+  }
+  if (!subject) {
+    const ci = rawTitle.indexOf(':');
+    if (ci >= 0) subject = rawTitle.slice(ci + 1).replace(/\s+\d+\s*편$/, '').trim();
+    else if (partTail) subject = rawTitle.replace(/\s+\d+\s*편$/, '').trim();
+  }
+  const key = subject ? `${cat}::${subject}` : `${cat}::id:${b.id}`;
+  return { key, subject: subject || rawTitle, part };
+}
+function groupLibBooks(list) {
+  const map = new Map(), order = [];
+  for (const b of list) {
+    const info = libBookGroupInfo(b);
+    let g = map.get(info.key);
+    if (!g) {
+      g = { key: info.key, subject: info.subject, books: [] };
+      map.set(info.key, g);
+      order.push(g);
+    }
+    g.books.push({ book: b, part: info.part || (g.books.length + 1) });
+  }
+  return order;
+}
 function stopLibAudio() {
   libState.audioSeq++;
   if (libState.audioEl) { try { libState.audioEl.pause(); } catch {} libState.audioEl = null; }
@@ -6503,6 +6620,7 @@ async function openLibrary() {
   $('#libDlg').showModal();
   libState.book = null;
   libState.chap = 'ALL';
+  libState.openBundle = '';
   $('#libSearch').value = '';
   renderLibView();
   if (!libState.loaded) {
@@ -6593,9 +6711,23 @@ function renderLibView() {
   $('#libHeadTitle').textContent = b ? b.title : '도서관';
   $('#libSearch').placeholder = b ? '이 책에서 단원 검색' : '책 · 단원 · 공식 검색';
   if (!b) { libState.obs?.disconnect(); renderLibShelf(q); }
-  else renderLibBook(b, q);
+  else { libState.shelfRo?.disconnect(); renderLibBook(b, q); }
+}
+function makeLibCoverNode(b, cls = 'lib-book-cover') {
+  const cov = h('div', cls);
+  if (b.cover) {
+    const im = new Image(); im.src = b.cover; im.alt = b.title; im.loading = 'lazy';
+    cov.append(im);
+  } else {
+    const fb = h('div', 'lib-book-fallback');
+    fb.style.setProperty('--book-c', b.color || '#1f2b4d');
+    fb.append(h('small', '', b.badge || b.category), h('strong', '', b.title), h('small', '', b.subtitle || b.levelLabel));
+    cov.append(fb);
+  }
+  return cov;
 }
 function renderLibShelf(q) {
+  libState.shelfRo?.disconnect();
   const books = libState.books;
   const cats = [...new Set(books.map(b => b.category).filter(Boolean))];
   const catBox = $('#libCats');
@@ -6605,7 +6737,7 @@ function renderLibShelf(q) {
     for (const [val, lbl] of [['ALL', '전체'], ...cats.map(c => [c, c])]) {
       const btn = h('button', 'lib-pill' + (libState.cat === val ? ' on' : ''), lbl);
       btn.type = 'button';
-      btn.onclick = () => { libState.cat = val; renderLibShelf($('#libSearch').value.trim().toLowerCase()); };
+      btn.onclick = () => { libState.cat = val; libState.openBundle = ''; renderLibShelf($('#libSearch').value.trim().toLowerCase()); };
       catBox.append(btn);
     }
   }
@@ -6624,32 +6756,81 @@ function renderLibShelf(q) {
     if (!byCat.has(k)) byCat.set(k, []);
     byCat.get(k).push(b);
   }
-  const slotW = innerWidth <= 640 ? 152 : 202;
-  const perRow = Math.max(2, Math.floor((($('#libShelfView')?.clientWidth || Math.min(1180, innerWidth - 40)) - 36) / slotW));
-  grid.replaceChildren(...[...byCat].map(([cat, list]) => {
+  const syncFns = [];
+  const shelfNodes = [...byCat].map(([cat, list]) => {
+    const groups = groupLibBooks(list);
+    const hasBundles = groups.some(g => g.books.length > 1);
     const grp = h('section', 'lib-shelf-group');
     const head = h('div', 'lib-shelf-group-head');
-    head.append(h('h3', '', cat), h('span', '', `${list.length}권`));
-    const sCase = h('div', 'lib-shelf-case');
-    for (let i = 0; i < list.length; i += perRow) {
-      const chunk = list.slice(i, i + perRow);
-      const wrap = h('div');
-      const row = h('div', 'lib-shelf-row'), booksEl = h('div', 'lib-shelf-books'), labels = h('div', 'lib-shelf-labels');
-      for (const b of chunk) {
+    const headL = h('div', 'lib-shelf-head-l');
+    const countTxt = hasBundles ? `${groups.length}과목 · ${list.length}권` : `${list.length}권`;
+    headL.append(h('h3', '', cat), h('span', 'lib-shelf-meta', countTxt));
+
+    const nav = h('div', 'lib-shelf-nav');
+    const bL = h('button'); bL.type = 'button'; bL.setAttribute('aria-label', '왼쪽으로 넘기기'); bL.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>';
+    const bR = h('button'); bR.type = 'button'; bR.setAttribute('aria-label', '오른쪽으로 넘기기'); bR.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>';
+    nav.append(bL, bR);
+    head.append(headL, nav);
+
+    const rail = h('div', 'lib-shelf-rail');
+    const track = h('div', 'lib-shelf-track');
+    const inner = h('div', 'lib-shelf-inner');
+    const row = h('div', 'lib-shelf-row'), booksEl = h('div', 'lib-shelf-books'), labels = h('div', 'lib-shelf-labels');
+    let openedGroup = null;
+
+    const toggleBundle = key => {
+      const prevScroll = track.scrollLeft;
+      libState.openBundle = libState.openBundle === key ? '' : key;
+      renderLibShelf($('#libSearch').value.trim().toLowerCase());
+      const newTrack = grid.querySelector(`.lib-shelf-track[data-cat="${CSS.escape(cat)}"]`);
+      if (newTrack) { newTrack.style.scrollBehavior = 'auto'; newTrack.scrollLeft = prevScroll; newTrack.style.scrollBehavior = ''; }
+      if (libState.openBundle) {
+        const tray = grid.querySelector('.lib-bundle-tray');
+        tray?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+    track.dataset.cat = cat;
+
+    for (const g of groups) {
+      if (g.books.length > 1) {
+        const isOpen = libState.openBundle === g.key;
+        if (isOpen) openedGroup = g;
+        const lead = g.books[0].book;
+        const anyAudio = g.books.some(x => x.book.hasAudio);
+        const slot = h('button', 'lib-book-slot is-stack' + (isOpen ? ' is-open' : ''));
+        slot.type = 'button';
+        slot.title = `${g.subject} (${g.books.length}권 묶음)`;
+        slot.setAttribute('aria-expanded', String(isOpen));
+        const stack = h('div', 'lib-book-stack');
+        if (g.books.length >= 3) stack.append(makeLibCoverNode(g.books[2].book, 'lib-stack-back b2'));
+        stack.append(makeLibCoverNode(g.books[1].book, 'lib-stack-back b1'));
+        const front = makeLibCoverNode(lead, 'lib-book-cover');
+        front.append(h('span', 'lib-stack-count', `${g.books.length}권`));
+        stack.append(front);
+        slot.append(stack, h('div', 'lib-book-stand-shadow'));
+        slot.onclick = () => toggleBundle(g.key);
+        booksEl.append(slot);
+
+        const pq = h('div', 'lib-book-plaque is-stack');
+        const titleEl = h('strong', '', g.subject);
+        if (anyAudio) titleEl.append(h('em', 'lib-audio-badge', '음원'));
+        titleEl.onclick = () => toggleBundle(g.key);
+        const pills = h('div', 'lib-vol-pills');
+        for (const item of g.books) {
+          const vb = h('button', 'lib-vol-pill', `${item.part}편`);
+          vb.type = 'button';
+          vb.title = item.book.subtitle ? `${item.part}편 · ${item.book.subtitle}` : item.book.title;
+          vb.onclick = e => { e.stopPropagation(); openLibBook(item.book.id); };
+          pills.append(vb);
+        }
+        pq.append(titleEl, pills);
+        labels.append(pq);
+      } else {
+        const b = g.books[0].book;
         const slot = h('button', 'lib-book-slot');
         slot.type = 'button';
         slot.title = b.title;
-        const cov = h('div', 'lib-book-cover');
-        if (b.cover) {
-          const im = new Image(); im.src = b.cover; im.alt = b.title; im.loading = 'lazy';
-          cov.append(im);
-        } else {
-          const fb = h('div', 'lib-book-fallback');
-          fb.style.setProperty('--book-c', b.color || '#1f2b4d');
-          fb.append(h('small', '', b.badge || b.category), h('strong', '', b.title), h('small', '', b.subtitle || b.levelLabel));
-          cov.append(fb);
-        }
-        slot.append(cov, h('div', 'lib-book-stand-shadow'));
+        slot.append(makeLibCoverNode(b, 'lib-book-cover'), h('div', 'lib-book-stand-shadow'));
         slot.onclick = () => openLibBook(b.id);
         booksEl.append(slot);
 
@@ -6661,13 +6842,72 @@ function renderLibShelf(q) {
         pq.onclick = () => openLibBook(b.id);
         labels.append(pq);
       }
-      row.append(booksEl, h('div', 'lib-plank'));
-      wrap.append(row, labels);
-      sCase.append(wrap);
     }
-    grp.append(head, sCase);
+
+    row.append(booksEl, h('div', 'lib-plank'));
+    inner.append(row, labels);
+    track.append(inner);
+    rail.append(track);
+
+    const syncNav = () => {
+      const maxX = Math.max(0, track.scrollWidth - track.clientWidth);
+      const canScroll = maxX > 6;
+      nav.hidden = !canScroll;
+      bL.disabled = track.scrollLeft <= 2;
+      bR.disabled = track.scrollLeft >= maxX - 2;
+      rail.classList.toggle('can-left', canScroll && track.scrollLeft > 4);
+      rail.classList.toggle('can-right', canScroll && track.scrollLeft < maxX - 4);
+    };
+    bL.onclick = () => track.scrollBy({ left: -Math.max(240, Math.round(track.clientWidth * 0.72)), behavior: 'smooth' });
+    bR.onclick = () => track.scrollBy({ left: Math.max(240, Math.round(track.clientWidth * 0.72)), behavior: 'smooth' });
+    track.addEventListener('scroll', syncNav, { passive: true });
+    syncFns.push(syncNav);
+
+    grp.append(head, rail);
+
+    if (openedGroup) {
+      const tray = h('div', 'lib-bundle-tray');
+      const tHead = h('div', 'lib-bundle-head');
+      const tTitle = h('div', 'lib-bundle-title');
+      tTitle.append(h('strong', '', openedGroup.subject), h('span', 'lib-badge', `${openedGroup.books.length}권 묶음`));
+      if (openedGroup.books.some(x => x.book.hasAudio)) tTitle.append(h('em', 'lib-audio-badge', '음원'));
+      const tClose = h('button', 'icon');
+      tClose.type = 'button';
+      tClose.setAttribute('aria-label', '묶음 닫기');
+      tClose.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>';
+      tClose.onclick = () => toggleBundle(openedGroup.key);
+      tHead.append(tTitle, tClose);
+
+      const vols = h('div', 'lib-bundle-vols');
+      for (const item of openedGroup.books) {
+        const vb = item.book;
+        const card = h('button', 'lib-bundle-vol');
+        card.type = 'button';
+        const thumb = makeLibCoverNode(vb, 'lib-bundle-thumb');
+        const info = h('div', 'lib-bundle-info');
+        const tags = h('div', 'lib-bundle-tags');
+        tags.append(h('span', 'lib-badge', `${item.part}편`));
+        if (vb.hasAudio) tags.append(h('em', 'lib-audio-badge', '음원'));
+        const bookPages = vb.pdfPages ? Math.max(1, vb.pdfPages - (Number(vb.pdfOffset) || 0)) : 0;
+        const metaTxt = bookPages ? `${vb.cardCount}개 단원 · ${bookPages}쪽` : `${vb.cardCount}개 단원`;
+        info.append(tags, h('div', 'lib-bundle-sub', vb.subtitle || vb.title), h('div', 'lib-bundle-meta', metaTxt));
+        card.append(thumb, info);
+        card.onclick = () => openLibBook(vb.id);
+        vols.append(card);
+      }
+      tray.append(tHead, vols);
+      grp.append(tray);
+    }
+
     return grp;
-  }));
+  });
+  grid.replaceChildren(...shelfNodes);
+  requestAnimationFrame(() => syncFns.forEach(fn => fn()));
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => syncFns.forEach(fn => fn()));
+    ro.observe(grid);
+    libState.shelfRo = ro;
+  }
   const hitsBox = $('#libSearchHits');
   if (q) {
     const secHits = [];
@@ -6698,6 +6938,22 @@ function renderLibShelf(q) {
 }
 function renderLibBook(b, q, targetPdfPage = 0) {
   libState.obs?.disconnect();
+  const volBar = $('#libVolBar');
+  const myInfo = libBookGroupInfo(b);
+  const sibs = libState.books.filter(x => libBookGroupInfo(x).key === myInfo.key);
+  volBar.replaceChildren();
+  volBar.hidden = sibs.length <= 1;
+  if (sibs.length > 1) {
+    volBar.append(h('span', 'lib-vol-subj', myInfo.subject));
+    sibs.forEach((sbBook, idx) => {
+      const pNum = libBookGroupInfo(sbBook).part || (idx + 1);
+      const lbl = sbBook.subtitle ? `${pNum}편 · ${sbBook.subtitle}` : `${pNum}편`;
+      const btn = h('button', 'lib-vol-tab' + (sbBook.id === b.id ? ' on' : ''), lbl);
+      btn.type = 'button';
+      btn.onclick = () => { if (sbBook.id !== b.id) { stopLibAudio(); openLibBook(sbBook.id); } };
+      volBar.append(btn);
+    });
+  }
   const chBox = $('#libChaps');
   const chaps = Array.isArray(b.chapters) ? b.chapters : [];
   chBox.replaceChildren();
@@ -7121,9 +7377,9 @@ async function mountLibAudioPlayer(book, card, wrap) {
 $('#openLib').onclick = openLibrary;
 $('#libClose').onclick = () => $('#libDlg').close();
 $('#libBack').onclick = () => { stopLibAudio(); libState.book = null; $('#libSearch').value = ''; renderLibView(); };
-$('#libSearch').oninput = () => renderLibView();
+$('#libSearch').oninput = () => { if (!libState.book) libState.openBundle = ''; renderLibView(); };
 $('#libDlg').addEventListener('click', e => { if (e.target === $('#libDlg')) $('#libDlg').close(); });
-$('#libDlg').addEventListener('close', () => { stopLibAudio(); libState.obs?.disconnect(); libState.renderSeq++; });
+$('#libDlg').addEventListener('close', () => { stopLibAudio(); libState.obs?.disconnect(); libState.shelfRo?.disconnect(); libState.renderSeq++; });
 document.addEventListener('keydown', e => {
   const k = (e.key ?? '').toLowerCase(), mod = e.ctrlKey || e.metaKey;   // 자동 완성이 보내는 키 신호에는 key가 없다
   if (mod && !e.shiftKey && k === 'k') { e.preventDefault(); openNav(); $('#search').focus(); }
