@@ -64,7 +64,7 @@
     /* 작은 크기 */ .rb.sm{--w:36} .rb.sm .spark,.rb.sm .b-big{display:none} .rb.sm .b-sm{display:inline} .rb.sm .badge{transform:scale(1.3)} .rb.sm .plate{stroke-width:80} .rb.sm .t{stroke-width:22}
     /* 채팅 아이콘 */ .bot{position:absolute;left:-5px;top:-7px;width:46px;height:58px;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none} .bot:not(.live) *{animation:none!important} body.bb-on #log .bot *{animation-play-state:paused}
     :root[data-theme=dark] .bot .rb{--c1:#8199be;--c2:#6b84aa;--ln:#1c3560}
-    /* 칠판 */ .pencil.alone .helper{display:none} .pencil.aim:not(.alone) .bob{rotate:12deg} .helper{transition:opacity .25s} .helper.thin{opacity:.42} .helper .limb{fill:#e8eff5;stroke:#14294d;stroke-linejoin:round} .helper :is(.float,.head,.tassel,.ar){animation:none} body.bot-talk .helper .grin{opacity:0} body.bot-talk .helper .say{opacity:1;animation:rb-say .9s ease-in-out infinite}
+    /* 칠판 */ .pencil.alone .helper{display:none} .pencil.aim:not(.alone) .bob{rotate:38deg} .helper{transition:opacity .25s} .helper.thin{opacity:.42} .helper .limb{fill:#e8eff5;stroke:#14294d;stroke-linejoin:round} .helper :is(.float,.head,.tassel,.ar){animation:none} body.bot-talk .helper .grin{opacity:0} body.bot-talk .helper .say{opacity:1;animation:rb-say .9s ease-in-out infinite}
     .rb .dots{display:none} .pencil.think .dots{display:inline} .rb .dots circle{fill:var(--c2);stroke:none;opacity:.35;animation:rb-dot 1.2s ease-in-out infinite} .dots circle:nth-child(2){animation-delay:.2s!important} .dots circle:nth-child(3){animation-delay:.4s!important} @keyframes rb-dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-34px)}}
     .pencil.smile .arc{transform:none;opacity:1} .pencil.smile .oval{transform:scaleY(.1);opacity:0}
     @media (prefers-reduced-motion:reduce){.rb *{animation:none!important;transition:none!important}}
@@ -97,17 +97,20 @@
     let b = null, seat = SEATS[0], sat = 0;
     const parts = svg => { let g = svg.querySelector('.helper'); if (!g) { g = doc.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'helper'); g.innerHTML = `<path class="limb"/><g><g transform="scale(.0375) translate(-603 -800)"><g class="rb sm">${board}<g class="dots">${[440, 603, 766].map(x => `<circle cx="${x}" cy="-90" r="58"/>`).join('')}</g></g></g></g>`; svg.append(g); g._turn = rig(g); } return g; };
     const alone = () => H.svg()?.classList.contains('alone');
-    // 연필이 (X, Y)로 옮겨 가기 전에: 거기서 글씨를 덜 가리는 쪽에 선다
+    // 연필이 (X, Y)로 옮겨 가기 전에: 쓸 때는 글씨를 덜 가리는 쪽에 서고, 짚을 때는 몸이 따라 움직이지 않는다
     function stand(X, Y, z, low) {
-      const t = performance.now(); if (alone() || (!low && seat !== REST && t - sat < 700)) return; sat = t;
-      const s = size(z), B = H.boxes(low ? null : [X, Y]); seat = place(X, Y, s, B, H.view(), low);
+      if (low) return;
+      const t = performance.now(); if (alone() || (seat !== REST && t - sat < 700)) return; sat = t;
+      const s = size(z), B = H.boxes([X, Y]); seat = place(X, Y, s, B, H.view(), false);
       H.svg()?.querySelector('.helper')?.classList.toggle('thin', hides(X + seat[0] * s, Y + seat[1] * s, s, B) > .16);     // 어디 서도 글씨를 가리면 비쳐 보이게
     }
-    // 손이 한참 쉴 때: 글씨가 없는 곳으로 비켜선 연필 자리. 그대로 있어도 되면 null
+    // 손이 한참 쉴 때: 글씨가 없는 곳으로 비켜선 연필 자리. 그대로 있어도 되면 null (짚고 난 뒤 펜만 멀리 있으면 손으로 돌아온다)
     function aside() {
-      if (!b || alone()) return null; const [, , z] = H.pen(), s = size(z), B = H.boxes(null), v = H.view(), p = park(b.x, b.y, s, B, v), to = p ?? [b.x, b.y];
-      H.svg().querySelector('.helper').classList.toggle('thin', hides(...to, s, B) > .16); if (!p && seat === REST) return null;
-      seat = REST; sat = performance.now(); return [to[0] - seat[0] * s, to[1] - seat[1] * s];
+      if (!b || alone()) return null; const [px, py, z] = H.pen(), s = size(z), B = H.boxes(null), v = H.view(), p = park(b.x, b.y, s, B, v), to = p ?? [b.x, b.y];
+      H.svg().querySelector('.helper').classList.toggle('thin', hides(...to, s, B) > .16);
+      const rx = to[0] - REST[0] * s, ry = to[1] - REST[1] * s;
+      if (!p && seat === REST && Math.hypot(px - rx, py - ry) < 12) return null;
+      seat = REST; sat = performance.now(); return [rx, ry];
     }
     const easy = () => { seat = REST; };
     function join() { const svg = H.svg(); parts(svg); if (!b) { b = { t: 0 }; requestAnimationFrame(step); } }
@@ -116,23 +119,52 @@
       requestAnimationFrame(step); if (alone()) return;
       const g = parts(svg), pen = svg.firstChild, m = root.DOMMatrix && pen.getAnimations().length ? new DOMMatrix(root.getComputedStyle(pen).transform) : null, [x, y, z] = H.pen(), X = m ? m.e : x, Y = m ? m.f : y, s = size(z), c = svg.classList;
       const first = !b.t, dt = Math.min(80, t - b.t), lp = ms => (first ? 1 : 1 - Math.exp(-dt / ms)), k = lp(170), aim = c.contains('aim'); b.t = t;
-      if (first) Object.assign(b, { px: X, py: Y, moved: t, head: 0, body: -8, lean: 0, tilt: -38, pose: 'face', posed: 0, since: 0, aimed: 0, viewed: -1e9 });
+      if (first) Object.assign(b, { px: X, py: Y, moved: t, head: 0, body: -8, lean: 0, tilt: aim ? 38 : -38, pose: 'face', posed: 0, since: 0, aimed: 0, viewed: -1e9, bScale: s, arm: 24 * s, thin0: false });
       if (t - b.viewed > 300) { b.view = H.view(); b.viewed = t; } const v = b.view;
       const dx = X - b.px, dy = Y - b.py, go = m || Math.hypot(dx, dy) > 24 ? 0 : 1; if (Math.hypot(dx, dy) > .4) b.moved = t; b.px = X; b.py = Y;     // go: 쓰는 중에는 연필이 이 뒤에 한 발 더 나간다 → 손이 연필에서 떨어져 보이지 않게 미리 더한다
-      // 어디를 볼까: 짚을 곳을 먼저 보고 학생에게 설명 · 쓸 때는 반쯤 돌고, 길게 쓰면 한 번 돌아보고 · 그림은 뒤돌아
+      // 어디를 볼까: 짚을 때는 그 자리를 잠깐 보고 학생에게 설명 · 쓸 때는 반쯤 돌고, 길게 쓰면 한 번 돌아보고 · 그림은 뒤돌아
       const busy = t - b.moved < 380; if (!aim) b.aimed = 0; else b.aimed ||= t; if (!busy || aim) b.since = 0; else b.since ||= t; if (t - b.since > 6400) b.since = t;
-      const want = calm ? 'face' : aim ? (busy || t - b.aimed < 500 ? 'look' : 'tell') : !busy ? 'face' : c.contains('draw') ? 'back' : t - b.since > 5300 ? 'glance' : 'write';
+      const want = calm ? 'face' : aim ? (busy || t - b.aimed < 650 ? 'look' : 'tell') : !busy ? 'face' : c.contains('draw') ? 'back' : t - b.since > 5300 ? 'glance' : 'write';
       if (want !== b.pose && t - b.posed > 600) { b.pose = want; b.posed = t; }
-      const [h, w] = POSE[b.pose], h0 = b.head; b.head += (h - b.head) * lp(130); b.body += (w - b.body) * lp(210); g._turn(b.head, b.body);
-      // 몸은 연필을 천천히 따라오고, 너무 멀어지면 딸려 온다. 오른쪽 끝에서는 글줄 아래로 내려선다
-      b.tilt += ((aim ? 12 : -38) - b.tilt) * lp(90); const a = b.tilt * Math.PI / 180, gx = X + dx * go + Math.cos(a) * 16.6 * z, gy = Y + dy * go + Math.sin(a) * 16.6 * z;
-      const want0 = X + seat[0] * s, tx = clamp(want0, v[0] + 20 * s, Math.max(v[0] + 20 * s, v[2] - 20 * s)), ty = Y + seat[1] * s + clamp(want0 - tx, 0, Math.max(0, 40 - seat[1]) * s); if (first) { b.x = tx; b.y = ty; }
-      const o = b.x; b.x += (tx - b.x) * k; b.y += (ty - b.y) * k; const far = Math.hypot(b.x - tx, b.y - ty), R = 18 * s; if (far > R) { b.x = tx + (b.x - tx) * R / far; b.y = ty + (b.y - ty) * R / far; }
-      b.lean = b.lean * .85 + clamp((b.x - o) * 1.6, -8, 8) * .15; const by = b.y + (Math.min(2.2, Math.abs(b.head - h0) * .28) + (calm ? 0 : Math.sin(t / 480) * .9)) * s;     // 둥실둥실
-      g.lastChild.setAttribute('transform', `translate(${b.x.toFixed(1)} ${by.toFixed(1)}) rotate(${b.lean.toFixed(1)}) scale(${s.toFixed(3)})`);
-      // 팔: 어깨에서 연필 쥔 자리까지
-      const r = b.lean * Math.PI / 180, q = -7 * Math.cos(b.body * Math.PI / 180), sx = b.x + s * (q * Math.cos(r) - 11 * Math.sin(r)), sy = by + s * (11 * Math.cos(r) + q * Math.sin(r)), n = Math.hypot(gx - sx, gy - sy) || 1, ax = (gx - sx) / n, ay = (gy - sy) / n, ex = gx + ax * 3.5 * s, ey = gy + ay * 3.5 * s;
-      const F = (d, e) => (sx + (ex - sx) * d - ay * e * s).toFixed(1) + ' ' + (sy + (ey - sy) * d + ax * e * s).toFixed(1), limb = g.firstChild; limb.style.strokeWidth = 1.35 * s;
+      b.tilt += ((aim ? 38 : -38) - b.tilt) * lp(90); const a = b.tilt * Math.PI / 180, gx = X + dx * go + Math.cos(a) * 16.6 * z, gy = Y + dy * go + Math.sin(a) * 16.6 * z;
+      // 짚을 때(aim): 몸은 제자리에 가만히 머물고(처음이면 빈자리에 한 번만 선다) 연필만 짚을 자리를 가리킨다. 쓸 때(!aim): 연필을 따라간다
+      if (aim) {
+        if (first) {
+          const B = H.boxes(null), bx0 = clamp(v[2] - 46 * s, v[0] + 24 * s, Math.max(v[0] + 24 * s, v[2] - 24 * s)), by0 = clamp(Y + 26 * s, v[1] + 52 * s, Math.max(v[1] + 52 * s, v[3] - 44 * s));
+          const pk = park(bx0, by0, s, B, v) ?? [bx0, by0]; b.x = pk[0]; b.y = pk[1]; b.bScale = s; b.thin0 = hides(b.x, b.y, s, B) > .16;
+        }
+        b.lean *= .85;
+        g.classList.toggle('thin', b.thin0 || Math.hypot(X - b.x, Y - b.y) < 38 * b.bScale);
+      } else {
+        b.bScale += (s - b.bScale) * lp(150);
+        const destX = m ? x : X, destY = m ? y : Y, want0 = destX + seat[0] * s, tx = clamp(want0, v[0] + 20 * s, Math.max(v[0] + 20 * s, v[2] - 20 * s)), ty = destY + seat[1] * s + clamp(want0 - tx, 0, Math.max(0, 40 - seat[1]) * s);
+        if (first) { b.x = tx; b.y = ty; b.bScale = s; }
+        const o = b.x; b.x += (tx - b.x) * k; b.y += (ty - b.y) * k;
+        const far = Math.hypot(b.x - tx, b.y - ty), R = 18 * s; if (!m && far > R) { b.x = tx + (b.x - tx) * R / far; b.y = ty + (b.y - ty) * R / far; }
+        b.lean = b.lean * .85 + clamp((b.x - o) * 1.6, -8, 8) * .15;
+      }
+      const bs = b.bScale, [hBase, wBase] = POSE[b.pose];
+      const h = aim && b.pose === 'look' ? clamp((X - b.x) * .18, -46, 38) : hBase, w = aim ? (b.pose === 'look' ? -14 : -10) : wBase;
+      const h0 = b.head; b.head += (h - b.head) * lp(130); b.body += (w - b.body) * lp(210); g._turn(b.head, b.body);
+      const by = b.y + (Math.min(2.2, Math.abs(b.head - h0) * .28) + (calm ? 0 : Math.sin(t / 480) * .9)) * bs;     // 둥실둥실
+      g.lastChild.setAttribute('transform', `translate(${b.x.toFixed(1)} ${by.toFixed(1)}) rotate(${b.lean.toFixed(1)}) scale(${bs.toFixed(3)})`);
+      // 팔: 쓸 때는 어깨에서 연필 쥔 자리까지, 짚을 때는 팔을 자연스럽게 내린 채 펜만 가리키게 둔다
+      const r = b.lean * Math.PI / 180, q = -7 * Math.cos(b.body * Math.PI / 180), sx = b.x + bs * (q * Math.cos(r) - 11 * Math.sin(r)), sy = by + bs * (11 * Math.cos(r) + q * Math.sin(r));
+      const rawDx = gx - sx, rawDy = gy - sy, rawN = Math.hypot(rawDx, rawDy) || 1;
+      let txArm, tyArm;
+      if (aim) {
+        txArm = -9.5 * bs; tyArm = 11.5 * bs;
+      } else if (m && rawN > 46 * bs) {
+        txArm = rawDx / rawN * 36 * bs; tyArm = rawDy / rawN * 36 * bs;
+      } else {
+        const cap = Math.min(rawN, 68 * bs);
+        txArm = rawDx / rawN * cap; tyArm = rawDy / rawN * cap;
+      }
+      if (first || b.adx == null) { b.adx = txArm; b.ady = tyArm; }
+      else if (!aim && !m && rawN <= 68 * bs) { b.adx = txArm; b.ady = tyArm; }
+      else { const ak = lp(85); b.adx += (txArm - b.adx) * ak; b.ady += (tyArm - b.ady) * ak; }
+      const n = Math.hypot(b.adx, b.ady) || 1, ax = b.adx / n, ay = b.ady / n, ex = sx + b.adx + ax * 3.5 * bs, ey = sy + b.ady + ay * 3.5 * bs;
+      const F = (d, e) => (sx + (ex - sx) * d - ay * e * bs).toFixed(1) + ' ' + (sy + (ey - sy) * d + ax * e * bs).toFixed(1), limb = g.firstChild; limb.style.strokeWidth = 1.35 * bs;
       limb.setAttribute('d', `M${F(0, -1.5)}C${F(.3, -5)} ${F(.75, -5)} ${F(.96, -2.6)}C${F(1.04, -1)} ${F(1.04, 1)} ${F(.96, 2.6)}C${F(.75, 3.6)} ${F(.3, 3.6)} ${F(0, 1.5)}z`);
     }
     const covers = () => !!b && !alone() && hides(b.x, b.y, size(H.pen()[2]), H.boxes(null)) > .1;

@@ -377,7 +377,7 @@
   .item sup, .item sub, .tm-note sup, .tm-note sub { font-size: .72em; line-height: 0; }
   .bk-plabel, .bk-flabel { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: 24px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   /* 버튼 없는 직접 조작: 2D 슬라이더(테두리·버튼 없이 깔끔한 한 줄) & 돌려 보는 3D 입체 그래프(칠판 종이 위에 바로 얹힘) */
-  :is(#board, .ps-sheet):has(> :is(#boardInk, .ps-ink).idle) .item.bk-graph-item:has(.bk-ctrl, .bk-3d-wrap) { z-index: 4; }
+  :is(#board, .ps-sheet):has(> :is(#boardInk, .ps-ink).idle) .item.bk-graph-item:has(.bk-ctrl, .bk-3d-wrap) { z-index: 5; }
   .bk-ctrl { margin-top: 4px; padding: 2px 2px 0; max-width: 460px; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.3;
              background: transparent; border: none; display: flex; flex-direction: column; gap: 5px; }
   .bk-readout { font-weight: 700; color: #1d4ed8; font-size: 13.5px; font-variant-numeric: tabular-nums; padding: 1px 4px; align-self: flex-start; }
@@ -468,12 +468,14 @@
   .item .katex .fbox { border-width: 2px; border-color: #d97706; border-radius: 7px 14px 9px 12px / 12px 7px 14px 9px; }
   .item.tone-plain::after { display: none; }
   /* 칠판에 띄운 문제(probkit.js): 종이에 인쇄된 글씨처럼. 줄 사이를 넓혀 선생님이 그 위에 쓸 자리를 둔다 */
-  .item.prob { font: 400 clamp(15px, 4.2cqi, 19px)/2.1 "Nanum Myeongjo", "Noto Serif KR", AppleMyungjo, Batang, serif; color: #1c1f26; background: #fff; padding: 6px 30px 8px 16px; border-radius: 4px; box-shadow: 0 1px 4px #0000001f; align-self: stretch; }
+  .item.prob { font: 400 clamp(15px, 4.2cqi, 19px)/2.1 "Nanum Myeongjo", "Noto Serif KR", AppleMyungjo, Batang, serif; color: #1c1f26; background: #fff; padding: 8px 30px 16px 16px; border-radius: 4px; box-shadow: 0 1px 4px #0000001f; align-self: stretch; }
   .item.prob .katex { font-size: 1.04em; }
   .pb-photo { display: block; width: min(100%, var(--w, 100%), max(var(--w, 100%) * .74, var(--ar, 1) * 46vh)); height: auto; margin: 6px 0 8px; overflow: visible; }
   .pb-ch { display: inline-block; margin-right: 1.6em; }
   .pb-photo text { fill: transparent; white-space: pre; }
-  #board > * > .item.prob.stick, #board > .item.prob.stick { position: sticky; z-index: 2; }   /* 펜 글씨 판(3)보다 아래: 문제 위에도 바로 쓸 수 있게 */
+  /* 위에 고정된 문제: 아래 필기·#ann(2)보다 위, 펜으로 쓸 때는 펜 판(4) 아래 · 감상/조작 중(.idle)에는 3D 그림(5)보다 위(6)에 떠서 겹치지 않게 */
+  #board > * > .item.prob.stick, #board > .item.prob.stick { position: sticky; z-index: 3; box-shadow: 0 6px 18px rgba(15, 23, 42, .10), 0 1px 3px rgba(15, 23, 42, .08); }
+  #board:has(> #boardInk.idle) .item.prob.stick { z-index: 6; }
   .pb-fold { display: none; position: absolute; right: 3px; top: 3px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: #64748b; cursor: pointer; z-index: 3; }
   .pb-fold::before { content: ""; display: block; width: 8px; height: 8px; margin: 5px auto 0; border: solid currentColor; border-width: 2px 0 0 2px; transform: rotate(45deg); }
   .prob.folded .pb-fold::before { margin-top: -1px; transform: rotate(225deg); }
@@ -499,11 +501,18 @@
     :is(#main, .ps-main):has(+ .col:not(:empty)) { align-self: stretch; position: relative; }
     :is(#main, .ps-main):has(+ .col:not(:empty))::after { content: ""; position: absolute; top: 0; bottom: 0; right: -16px; width: 2px; background: color-mix(in srgb, var(--ink) 13%, transparent); }
   }
-  /* 분필로 짚은 자리: 옅은 노란 번짐이 분필을 따라 번지고, 분필이 떠나면 사라진다 (3D 캔버스 위에도 또렷이 보이게 z-index 5) */
-  .hand-wash { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 5; mix-blend-mode: multiply; }
-  .hand-wash path { fill: none; stroke: #ffd76099; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
-  .hand-wash .line { stroke-linecap: butt; }
-  .hand-wash .area { fill: #ffd76052; }
+  /* 짚는 자리: 형광펜으로 긋는 모션 없이 대상 영역 전체를 밝은 빛으로 환하게 비춘다 (고정 문제 6 · 3D 그림 5 위, 글씨 선명도 유지) */
+  .hand-wash { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 7; }
+  .hand-wash .spot-glow { filter: drop-shadow(0 0 9px rgba(250, 204, 21, .90)) drop-shadow(0 0 3px rgba(245, 158, 11, .62)); animation: spot-pulse 1.6s ease-in-out infinite; }
+  .hand-wash .spot-line { fill: rgba(255, 232, 84, .20); stroke: rgba(245, 158, 11, .92); stroke-width: 2.2px; }
+  .hand-wash .spot-area-halo { fill: rgba(254, 240, 138, .18); stroke: rgba(250, 204, 21, .58); stroke-width: 10px; stroke-linejoin: round; }
+  .hand-wash .spot-area { fill: rgba(254, 249, 195, .20); stroke: rgba(245, 158, 11, .96); stroke-width: 2.5px; stroke-linejoin: round; }
+  .hand-wash .spot-path-halo { fill: none; stroke: rgba(250, 204, 21, .42); stroke-width: 13px; stroke-linecap: round; stroke-linejoin: round; }
+  .hand-wash .spot-path { fill: none; stroke: rgba(254, 240, 138, .58); stroke-width: 4.5px; stroke-linecap: round; stroke-linejoin: round; }
+  .hand-wash .spot-dot-halo { fill: rgba(254, 240, 138, .32); }
+  .hand-wash .spot-dot-ring { fill: rgba(255, 251, 235, .14); stroke: rgba(245, 158, 11, .96); stroke-width: 2.5px; }
+  .hand-wash .spot-dot-core { fill: rgba(245, 158, 11, .88); }
+  @keyframes spot-pulse { 0%, 100% { opacity: .92; } 50% { opacity: 1; } }
   #practiceBtn { padding: 4px 11px; border: 1px solid #93c5fd; border-radius: 999px; font-size: 12.5px; font-weight: 600;
                  color: #1d4ed8; background: #eff6ff; transition: background .15s, transform .12s; }
   #practiceBtn:hover { background: #dbeafe; }
@@ -516,12 +525,13 @@
   .cap { font-size: clamp(15px, 4.6cqi, 22px); color: #6b7280; }
   :is(#ann, .ps-ann) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
   /* 판서하는 연필: 끝이 글씨 끝을 따라가고, 손으로 쓰듯 살짝 까딱인다 (SVG라 칠판 스크롤을 늘리지 않음) */
-  .pencil { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 6; }
+  .pencil { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 8; }
   .pencil .bob { rotate: -38deg; transition: rotate .16s; }
   .pencil.aim .bob { rotate: 50deg; }   /* 짚을 때는 아래에서 짚는다: 연필 몸이 옆 글자를 가리지 않게 */
   .pencil.gone { opacity: 0; }
-  :is(.wb-page-slot, .wb-media-stage, #wbPaperExt) > :is(.pencil, .hand-wash) { z-index: 5; }
-  :is(#boardInk, .ps-ink) { position: absolute; left: 0; top: 0; z-index: 3; mix-blend-mode: multiply; }
+  :is(.wb-page-slot, .wb-media-stage, #wbPaperExt) > .hand-wash { z-index: 5; }
+  :is(.wb-page-slot, .wb-media-stage, #wbPaperExt) > .pencil { z-index: 6; }
+  :is(#boardInk, .ps-ink) { position: absolute; left: 0; top: 0; z-index: 4; mix-blend-mode: multiply; }
   #boardInk, .ps-ink, #wbInkCanvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* 펜은 늘 바로 써지고, 손가락 이동은 ink.js가 직접 굴린다 */
   @media (pointer: fine) { :is(#boardInk, .ps-ink).idle { pointer-events: none; } }   /* 마우스: 필기 도구를 고르기 전엔 칠판을 가리지 않게 */
 

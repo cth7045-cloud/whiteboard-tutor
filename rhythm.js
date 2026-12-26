@@ -470,7 +470,9 @@
     const hopMs = (bd, X, Y) => (out || home !== bd ? 120 : clamp(130 + Math.hypot(X - x, Y - y) * .55, 140, 420));
     async function hop(bd, X, Y, s = size, my, pointing = false, most = 999) {
       const fresh = out || home !== bd, ms = Math.min(most, hopMs(bd, X, Y)), g = hold(bd), from = T(x, y, size);
-      out = false; if (fresh || !pointing) bot?.stand(X, Y, s); set(X, Y, s); if (pointing) { aim(); bot?.stand(X, Y, s, true); } else svg.classList.add('still');
+      out = false;
+      if (pointing) { aim(); } else { bot?.stand(X, Y, s); svg.classList.add('still'); }
+      set(X, Y, s);
       const a = fresh ? svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms / spd })
         : g.animate([{ transform: from }, { transform: T((parseFloat(from.slice(10)) + X) / 2, Math.min(+from.split(',')[1].split('px')[0], Y) - Math.min(26, ms * .06), s) }, { transform: T(X, Y, s) }], { duration: ms / spd, easing: 'cubic-bezier(.45,.05,.3,1)' });
       await a.finished.catch(() => {});
@@ -498,11 +500,45 @@
     function bye() { if (!svg || out) return; if (!bot || svg.classList.contains('alone')) return fade(); svg.classList.remove('aim'); svg.classList.add('smile'); rest(1600); }
     function fade() { if (!svg || out) return; out = true; const s = svg; const a = s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 }); s.classList.add('gone'); a.finished.then(() => { if (out && s === svg) s.remove(); }, () => {}); }
     function drop() { idle?.abort(); idle = null; tick++; wash?.remove(); wash = null; svg?.remove(); svg = null; home = null; out = true; }
-    function unwash() { const w = wash; wash = null; if (!w) return; const age = lessonNow() - w._t; const go = () => { const a = w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' }); a.finished.then(() => w.remove(), () => w.remove()); }; age < 700 ? wait(700 - age).then(go) : go(); }
-    // 짚은 자리에 옅은 색이 번지게: pts를 따라 굵기 w로
-    function paintWash(bd, d, w, kind) {
-      unwash(); const s = doc.createElementNS(NS, 'svg'); s.setAttribute('class', 'hand-wash'); s._t = lessonNow();
-      s.innerHTML = `<path d="${d}" pathLength="1" class="${kind}" style="stroke-width:${w.toFixed(1)}px"/>`; bd.append(s); wash = s; return s.firstChild;
+    function unwash(fast = false) { const w = wash; wash = null; if (!w) return; const age = lessonNow() - w._t; const go = () => { const a = w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fast ? 160 : 280, fill: 'forwards' }); a.finished.then(() => w.remove(), () => w.remove()); }; !fast && age < 550 ? wait(550 - age).then(go) : go(); }
+    // 짚은 영역 전체를 형광펜 긋기 없이 밝은 빛으로 환하게 비춘다
+    function paintSpotlight(bd, t) {
+      unwash(true);
+      const { pts, kind } = t, f1 = v => v.toFixed(1), s = doc.createElementNS(NS, 'svg');
+      s.setAttribute('class', 'hand-wash'); s._t = lessonNow();
+      let inner = '';
+      if (kind === 'dot') {
+        const [X, Y] = pts[0], r = clamp(t.r ?? 16, 12, 26);
+        inner = `<circle class="spot-dot-halo" cx="${f1(X)}" cy="${f1(Y)}" r="${f1(r * 1.32)}"/>`
+          + `<circle class="spot-dot-ring" cx="${f1(X)}" cy="${f1(Y)}" r="${f1(r)}"/>`
+          + `<circle class="spot-dot-core" cx="${f1(X)}" cy="${f1(Y)}" r="3.4"/>`;
+      } else if (kind === 'line') {
+        const x0 = Math.min(pts[0][0], pts[1][0]), x1 = Math.max(pts[0][0], pts[1][0]), cy = (pts[0][1] + pts[1][1]) / 2, h = t.h || 26;
+        const padX = 7, padY = Math.max(3, h * .14), w = Math.max(18, x1 - x0 + padX * 2), H = h + padY * 2, rx = Math.min(10, H * .34);
+        inner = `<rect class="spot-line" x="${f1(x0 - padX)}" y="${f1(cy - H / 2)}" width="${f1(w)}" height="${f1(H)}" rx="${f1(rx)}"/>`;
+      } else if (kind === 'area') {
+        const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z';
+        inner = `<path class="spot-area-halo" d="${D}"/><path class="spot-area" d="${D}"/>`;
+      } else {
+        const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L');
+        inner = `<path class="spot-path-halo" d="${D}"/><path class="spot-path" d="${D}"/>`;
+      }
+      s.innerHTML = `<g class="spot-glow">${inner}</g>`;
+      bd.append(s); wash = s;
+      s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 / spd, easing: 'ease-out' });
+      return s;
+    }
+    function midPoint(pts) {
+      if (pts.length === 1) return pts[0];
+      let total = 0; const segs = [];
+      for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(d); total += d; }
+      if (!total) return pts[0];
+      let acc = 0, half = total / 2;
+      for (let i = 0; i < segs.length; i++) {
+        if (acc + segs[i] >= half) { const k = segs[i] ? (half - acc) / segs[i] : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k]; }
+        acc += segs[i];
+      }
+      return pts[pts.length >> 1];
     }
     // t: { bd, k, kind: 'line'|'dot'|'area'|'path', pts: [[x, y]…](칠판 좌표), h: 글자 높이 }
     async function touch(t, my) { held++; try { await reach(t, my); } finally { held--; } }
@@ -517,23 +553,15 @@
     async function reach(t, my) {
       const { bd, pts, kind } = t, n = pts.length, s = clamp((t.h || 26) / 30, .75, 1.15), me = ++tick;
       if (!n) return;
-      if (kind === 'dot') {
-        const [X, Y] = pts[0], r = t.r ?? 13; await hop(bd, X + 1, Y + 2, s, my, true); if (!alive(my)) return;
-        paintWash(bd, `M${X - .1} ${Y}h.2`, r * 2, kind).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 / spd });
-        await tap(t.room < 900 ? 1 : 2);
-      } else {
-        const under = kind === 'line', dy = under ? (t.h || 26) * .5 + 3 : 0, D = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + (kind === 'area' ? 'Z' : '');
-        const way = kind === 'area' ? [...pts, pts[0]] : pts, len = way.reduce((a, p, i) => a + (i ? Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0), 0);
-        await hop(bd, way[0][0], way[0][1] + dy, s, my, true); if (!alive(my)) return;
-        // 선·구역을 따라갈 때는 그 말이 이어지는 동안 천천히 (강사들의 짚기는 한 번에 1~2초, 그래프를 읽을 때는 더 길다). 글자 밑을 짚을 때는 짧게
-        const soon = t.room < 1300, ms = Math.max(clamp(180 + len * (kind === 'area' ? 1.3 : 2.2), 260, kind === 'area' ? 1300 : 950) * (soon ? .6 : 1), under ? 0 : Math.min((t.room ?? 0) * .75, 600 + len * 9, 3200)), g = hold(bd); aim();      // soon: 다음 짚을 곳이 바로 이어진다
-        const w = paintWash(bd, D, under ? (t.h || 26) * 1.06 : 13, kind);
-        w.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms / spd, easing: 'linear' });
-        let acc = 0; const keys = way.map((p, i) => { acc += i ? Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0; return { offset: len ? clamp(acc / len, 0, 1) : i / (way.length - 1 || 1), transform: T(p[0], p[1] + dy, s) }; });
-        const z = way.at(-1); set(z[0], z[1] + dy, s);
-        if (keys.length > 1 && len > 2) await g.animate(keys, { duration: ms / spd, easing: 'linear' }).finished.catch(() => {});
-        if (alive(my) && me === tick && len < 46 && !soon) await tap(1);
-      }
+      // 긋는 동작 없이 대상의 핵심 지점을 펜으로 딱 가리키고, 대상 전체를 밝게 비춘다
+      let ax, ay;
+      if (kind === 'dot') { ax = pts[0][0] + 1; ay = pts[0][1] + 2; }
+      else if (kind === 'line') { ax = (pts[0][0] + pts[1][0]) / 2; ay = (pts[0][1] + pts[1][1]) / 2 + (t.h || 26) * .54 + 3; }
+      else if (kind === 'area') { ax = pts.reduce((a, p) => a + p[0], 0) / n; ay = pts.reduce((a, p) => a + p[1], 0) / n + 4; }
+      else { [ax, ay] = midPoint(pts); }
+      await hop(bd, ax, ay, s, my, true); if (!alive(my) || me !== tick) return;
+      paintSpotlight(bd, t);
+      if (t.room == null || t.room >= 900) await tap(1);
     }
     async function tap(n) { const b = svg?.querySelector('.bob'); if (b) await b.animate([{ translate: '0 0' }, { translate: '5px 6px', offset: .45 }, { translate: '0 0' }], { duration: 210 / spd, iterations: n, easing: 'ease-in-out' }).finished.catch(() => {}); }
     return { hold, set, hop, hopMs, enter, rest, fade, drop, unwash, touch, trace, write(draw = false) { svg?.classList.remove('still'); svg?.classList.toggle('draw', draw); }, bye, still() { svg?.classList.add('still'); }, get at() { return [x, y]; }, get out() { return out; }, T };
