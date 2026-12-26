@@ -1637,7 +1637,7 @@
           <button type="button" class="pm-item pm-opt" data-model="gemini-3.8-flash">3.8 Flash</button>
           <button type="button" class="pm-item pm-opt" data-model="gemini-3.6-flash">3.6 Flash</button>
           <button type="button" class="pm-item pm-opt" data-model="gemini-flash-lite-latest">Flash Lite</button>
-          <button type="button" class="pm-item pm-opt" data-model="claude-haiku-5-5" hidden><span>Haiku 5.5<small>Claude · 유료라 쓴 만큼 돈이 들어요</small></span></button>
+          <button type="button" class="pm-item pm-opt" data-model="claude-haiku-5-5" hidden><span>Haiku 5.5<small>Claude · 빠르고 꼼꼼한 설명</small></span></button>
         </div>
         <div class="pm-label">생각 깊이 <span>· 깊게는 더 오래 생각해서 첫 말이 늦어요</span></div>
         <div class="pane-seg">
@@ -1871,7 +1871,7 @@
   <form class="sheet" id="authForm">
     <header><h2>화이트보드 튜터 로그인</h2></header>
     <section>
-      <p class="hint">아이디는 이메일 주소예요. 처음이면 비밀번호를 정하고 '가입'을 눌러 주세요 (초대받은 이메일만 가입돼요). 로그인하면 어느 기기에서든 같은 수업이 이어져요.</p>
+      <p class="hint">이메일과 비밀번호만 정해 '가입'을 누르면 누구나 바로 시작할 수 있어요. 로그인하면 어느 기기에서든 같은 수업이 이어져요.</p>
       <input type="email" id="authEmail" placeholder="이메일" autocomplete="username" required>
       <input type="password" id="authPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" minlength="6" required>
       <p class="hint" id="authMsg" role="status"></p>
@@ -5229,8 +5229,8 @@ $('#pmFile').onclick = () => $('#file').click();
 $('#pmCam').onclick = () => $('#camFile').click();
 $('#camFile').onchange = () => { addFiles($('#camFile').files); $('#camFile').value = ''; };
 const MODEL_NAMES = { '': '자동', ...MODELS };
-// Claude는 서버에 키가 있고 관리자 계정일 때만 고를 수 있다 (fillAdmin이 확인 후 열어 준다).
-$('#modelMenu [data-model^="claude"]').hidden = true;
+// Claude는 서버에 키가 있을 때 고를 수 있다. 골라 둔 채로 키가 빠지면 자동으로
+$('#modelMenu [data-model^="claude"]').hidden = !window.TUTOR_CLAUDE;
 if (!window.TUTOR_CLAUDE && prefs.model.startsWith('claude')) prefs.model = '';
 // 서버가 3.8 Flash를 1순위로 쓰는 기간(2026-12-31까지)에는 '자동' 안내 순서도 맞춰서 보여 준다
 if (window.TUTOR_MODEL === 'gemini-3.8-flash') {
@@ -6342,16 +6342,39 @@ function fmtRemain(sec) {
 function renderUsageCards(data) {
   const list = $('#usageList'), grid = $('#usageLimitsGrid'), hybBanner = $('#usageHybridBanner');
   if (!list) return;
-  const hyb = Boolean(data?.hybrid);
+  const paidOnly = Boolean(data?.paidOnly);
+  const hyb = Boolean(data?.hybrid) && !paidOnly;
   if (hybBanner) {
-    hybBanner.hidden = !hyb;
-    if (hyb) {
+    hybBanner.hidden = !hyb && !paidOnly;
+    if (paidOnly) {
+      const desc = window.TUTOR_CLAUDE
+        ? '제미나이 유료 모델과 Claude Haiku 5.5를 무료 횟수 제한 없이 빠르게 이용할 수 있어요'
+        : '제미나이 유료 모델을 무료 횟수 제한 없이 빠르게 이용할 수 있어요';
+      hybBanner.replaceChildren(h('strong', '', '유료 모델 전용 계정'), h('span', '', desc));
+    } else if (hyb) {
       const fCnt = Number(data.freeTotalToday) || 0, pCnt = Number(data.paidTotalToday) || 0;
       const detail = (fCnt || pCnt)
         ? `오늘 무료 ${fCnt}회 · 유료 ${pCnt}회 사용했어요`
         : '무료 횟수를 먼저 쓰고, 다 쓰면 자동으로 유료 키로 이어서 답해요';
       hybBanner.replaceChildren(h('strong', '', '무료 키 우선 · 한도 시 유료 자동 전환'), h('span', '', detail));
     }
+  }
+  if (paidOnly) {
+    clearInterval(usageTimer);
+    const items = [
+      { label: '3.8 Flash', sub: '제미나이 유료 기본' },
+      { label: '3.6 Flash', sub: '제미나이 유료' },
+      { label: 'Hydrogen', sub: '제미나이 유료' },
+      { label: 'Helium', sub: '제미나이 유료' },
+      ...(window.TUTOR_CLAUDE ? [{ label: 'Haiku 5.5', sub: 'Claude 유료' }] : []),
+    ];
+    list.replaceChildren(...items.map(it => {
+      const card = h('div', 'use-row ok');
+      card.innerHTML = `<span><b>${it.label}</b>${it.sub}</span><span>바로 이용 가능</span><i style="--left:100%"></i>`;
+      return card;
+    }));
+    grid.replaceChildren();
+    return;
   }
   const local = getLocalUsage().counts;
   const userLim = getUserLimits();
@@ -6431,15 +6454,13 @@ $('#settings [role=tablist]').onkeydown = e => {   // 메뉴에서 화살표로 
 };
 $('#setClose').onclick = () => $('#settings').close();
 $('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); renderMemory(); setTab('general'); $('#settings').showModal(); loadModelUsage(); };
-// 관리자에게만 'API 비용 기록', 한도 수정, 유료 Claude 모델을 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
+// 관리자에게만 'API 비용 기록'과 한도 수정 메뉴를 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
 async function fillAdmin() {
   const canCheck = !sb || !!me || !!window.TUTOR_OPEN;
   const ok = canCheck ? await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true) : false;
   $('#adminSec').hidden = !ok;
   $('#adminUsageSec').hidden = !ok;
   const ulim = $('#usageLimitsDetails'); if (ulim) ulim.hidden = !ok;
-  const cm = $('#modelMenu [data-model^="claude"]'); if (cm) cm.hidden = !(ok && window.TUTOR_CLAUDE);
-  if (!ok && prefs.model.startsWith('claude')) { setPref('model', ''); syncModelUi(); }
 }
 // 태블릿 접속 주소·코드 (이 컴퓨터에서 열었을 때만 서버가 알려 준다)
 async function fillLan() {
@@ -7676,7 +7697,8 @@ async function authGo(signup) {
     : await sb.auth.signInWithPassword({ email, password });
   if (error) {
     const m = error.message || '';
-    return authSay(/database error|not invited/i.test(m) ? '아직 초대받지 않은 이메일이에요. 주인 계정의 설정 → 계정에서 초대해 주세요.'
+    return authSay(/not invited/i.test(m) ? '현재 초대 제한이 켜져 있어요. 잠시 후 다시 시도해 주세요.'
+      : /rate limit|too many/i.test(m) ? '가입 요청이 잠시 몰렸어요. 몇 분 뒤에 다시 시도해 주세요.'
       : /invalid login/i.test(m) ? '이메일이나 비밀번호가 달라요.'
       : /not confirmed/i.test(m) ? '메일함의 확인 메일에서 링크를 먼저 눌러 주세요.'
       : /already registered/i.test(m) ? '이미 가입된 이메일이에요. 로그인을 눌러 주세요.'
@@ -7726,18 +7748,7 @@ async function fillAccount() {
   $('#acctWho').textContent = me ? me.email : '로그인 안 함';
   $('#dataHint').textContent = me ? '로그인한 어느 기기에서나 수업이 이어져요' : '수업은 이 브라우저 안에만 저장돼요';
   $('#acctLogin').hidden = !sb || !!me; $('#acctLogout').hidden = !me;
-  if (!sb) return;
-  const owner = !!me && await sb.rpc('is_owner').then(r => r.data === true, () => false);
-  $('#inviteBox').hidden = !owner;
-  if (!owner) return;
-  const rows = must(await sb.from('invites').select('email').order('created_at'));
-  $('#inviteList').replaceChildren(...rows.map(({ email }) => {
-    const li = h('li', '', email), x = h('button', 'ghost', '빼기');
-    x.type = 'button';
-    x.onclick = async () => { must(await sb.from('invites').delete().eq('email', email)); fillAccount(); };
-    li.append(x);
-    return li;
-  }));
+  $('#inviteBox').hidden = true;   // 누구나 회원가입 가능하도록 개방됨
 }
 $('#inviteEmail').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('#inviteAdd').click(); };
 $('#inviteAdd').onclick = async () => {

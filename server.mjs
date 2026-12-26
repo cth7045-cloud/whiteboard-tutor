@@ -893,11 +893,11 @@ function msUntilQuotaReset() {
 // 호출 순서표 만들기: 무료 키 + 유료 키가 둘 다 있으면
 // - 직접 고른 모델: 그 모델 무료 키 → 한도·미지원이면 같은 모델 유료 키
 // - 자동 선택: 먼저 고품질 모델(LEVELS)들의 무료 키를 차례로 다 쓰고, 모두 차면 약한 Flash Lite로 내려가기 전에 유료 키의 1순위 모델부터 이어서 쓴다
-function geminiPlans(all, locked) {
+function geminiPlans(all, locked, paidOnly = false) {
   const now = Date.now();
-  if (!hasHybrid()) {
+  if (!hasHybrid() || paidOnly) {
     const ready = locked ? all : all.filter(m => !(resting.get(m) > now));
-    return (ready.length ? ready : all).map(model => ({ model, key: KEY, tier: model === CLAUDE || BILLING === 'paid' ? 'paid' : 'free', isHybridFree: false }));
+    return (ready.length ? ready : all).map(model => ({ model, key: model === CLAUDE ? '' : KEY, tier: model === CLAUDE || BILLING === 'paid' || paidOnly ? 'paid' : 'free', isHybridFree: false }));
   }
   const out = [];
   if (locked) {
@@ -1230,10 +1230,11 @@ async function askClaude({ system, contents, thinking, signal }) {
 }
 
 // tell을 주면 흘려 받기(stream)로 불러서, 읽는 쪽(readJsonStream)이 풀이를 쓰기 시작했는지 알 수 있다.
-async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal, skip, tell }) {
-  const order = autoBase(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
+async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal, skip, tell, paidOnly = false }) {
+  const wbBase = autoBase(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
+  const order = paidOnly && CLAUDE_KEY ? uniq([...wbBase.filter(m => LEVELS.has(m)), CLAUDE, ...wbBase.filter(m => !LEVELS.has(m))]) : wbBase;
   const { all, locked } = modelOrder(order, modelPrefer, skip);
-  const plans = geminiPlans(all, locked);
+  const plans = geminiPlans(all, locked, paidOnly);
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
   const send = async (model, apiKey, reqSig, hi = true) => {
     if (model === CLAUDE) return askClaude({ system, contents, thinking, signal: reqSig });
@@ -1716,10 +1717,11 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
 
 // prefer: 화면에서 고른 모델. 직접 고른 모델이면 그 모델만 쓰고 다른 모델로 넘어가지 않는다. 비어 있으면(자동) 순서대로 예비 모델 사용.
 // skip·tell: 위의 "답이 늦을 때 '다른 모델로 받기'" 참고
-async function callGemini({ system, contents, thinking, signal, prefer, skip, tell }) {
-  const base = autoBase();
+async function callGemini({ system, contents, thinking, signal, prefer, skip, tell, paidOnly = false }) {
+  const rawBase = autoBase();
+  const base = paidOnly && CLAUDE_KEY ? uniq([...rawBase.filter(m => LEVELS.has(m)), CLAUDE, ...rawBase.filter(m => !LEVELS.has(m))]) : rawBase;
   const { all, locked } = modelOrder(base, prefer, skip);
-  const plans = geminiPlans(all, locked);
+  const plans = geminiPlans(all, locked, paidOnly);
   let r, paidTried = 0;
   for (const [i, plan] of plans.entries()) {
     const { model, key: apiKey, tier, isHybridFree } = plan;
@@ -1844,17 +1846,33 @@ ${msg ? `<p class="err">${msg}</p>` : ''}<input name="code" ${/^\d+$/.test(ACCES
 // 수업 기록은 화면이 수파베이스에 직접 저장하고, 서버는 "초대받아 로그인한 사람인지"만 확인한다.
 // 시험용 사이트는 TUTOR_NO_CLOUD=1로 계정(수파베이스)을 끄고 접속 코드로만 들어간다 (진짜 수업 기록과 섞이지 않게)
 const CLOUD = process.env.TUTOR_NO_CLOUD ? null : JSON.parse(await readFile(join(__dirname, 'cloud-config.json'), 'utf8').catch(() => 'null'));
-const tokens = new Map();   // 확인된 로그인 토큰 → 다시 물어볼 시각 (질문마다 수파베이스에 묻지 않게)
+const tokens = new Map();   // 확인된 로그인 토큰 → { until, createdAt } (질문마다 수파베이스에 묻지 않게)
+// 이 시각(2026-12-27 01:30 KST) 이후 새로 가입한 계정은 무료 제미나이 키를 거치지 않고 유료 모델(유료 제미나이 키 + Claude Haiku 5.5)만 사용한다
+const PAID_ONLY_AFTER = Date.parse(process.env.TUTOR_PAID_ONLY_AFTER || '2026-12-26T16:30:00Z');
 let lastPoke = 0, superOk;  // 수파베이스를 마지막으로 깨운 시각 · 이 서버에 Supertonic이 있는지
 async function signedIn(req) {
   const t = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
   if (!CLOUD || !t) return false;
-  if (tokens.get(t) > Date.now()) return true;
+  const hit = tokens.get(t);
+  if (hit && hit.until > Date.now()) return true;
   const r = await fetch(`${CLOUD.url}/auth/v1/user`, { headers: { apikey: CLOUD.key, authorization: `Bearer ${t}` } }).catch(() => null);
   if (!r?.ok) return false;
+  const u = await r.json().catch(() => null);
+  const ms = u?.created_at ? Date.parse(u.created_at) : 0;
   if (tokens.size > 500) tokens.clear();
-  tokens.set(t, Date.now() + 5 * 60_000);
+  tokens.set(t, { until: Date.now() + 5 * 60_000, createdAt: Number.isFinite(ms) ? ms : 0 });
   return true;
+}
+async function isPaidOnly(req) {
+  if (isLocal(req) || (!CLOUD && hasCode(req))) return false;
+  const t = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
+  if (!CLOUD || !t) return false;
+  let hit = tokens.get(t);
+  if (!hit || hit.until <= Date.now()) {
+    if (!(await signedIn(req))) return false;
+    hit = tokens.get(t);
+  }
+  return Boolean(hit && hit.createdAt >= PAID_ONLY_AFTER);
 }
 // 관리자(API 비용 기록을 볼 수 있는 사람): 이 컴퓨터, 접속 코드로 들어온 기기(시험 사이트·태블릿), 또는 계정 주인(맨 처음 가입한 계정)
 const owners = new Map();   // 로그인 토큰 → { owner, until }
@@ -2423,9 +2441,19 @@ if (process.argv.includes('--selftest')) {
   const h6 = await callGemini({ system: SYSTEM, contents: [], thinking: 'low' });
   const h6Ok = h6.ok && h6.model === FALLBACKS[0] && h6.keyTier === 'free' && hCalls.join() === `${MODEL}:F,${FALLBACKS[0]}:F` && (freeResting.get(MODEL) || 0) > Date.now() + 60_000;
   FREE_HDR_MS = origFreeMs;
+  // 신규 가입자 유료 전용 모드(paidOnly): 무료 키를 아예 건너뛰고 바로 유료 키(및 Claude)로만 연결
+  freeResting.clear(); hCalls.length = 0;
+  globalThis.fetch = (url, init) => {
+    const m = url.split('/models/')[1].split(':')[0], k = init?.headers?.['x-goog-api-key'];
+    hCalls.push(`${m}:${k === 'FREE-TEST-KEY' ? 'F' : 'P'}`);
+    return Promise.resolve(new Response('{}'));
+  };
+  const h7 = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', paidOnly: true });
+  const h7Plans = geminiPlans(autoBase(), false, true);
+  const h7Ok = h7.ok && h7.keyTier === 'paid' && hCalls.join() === `${MODEL}:P` && h7Plans.every(p => !p.isHybridFree && p.tier === 'paid');
   const hSnap = getUsageSnapshot();
-  const hybridOk = h1Ok && h2Ok && h34Ok && h5.ok && h5.keyTier === 'paid' && h6Ok && hSnap.hybrid === true;
-  if (!hybridOk) console.log('hybrid fail', { h1Ok, h2Ok, h34Ok, h5ok: h5.ok, h5tier: h5.keyTier, h6Ok, hCalls, hyb: hSnap.hybrid });
+  const hybridOk = h1Ok && h2Ok && h34Ok && h5.ok && h5.keyTier === 'paid' && h6Ok && h7Ok && hSnap.hybrid === true;
+  if (!hybridOk) console.log('hybrid fail', { h1Ok, h2Ok, h34Ok, h5ok: h5.ok, h5tier: h5.keyTier, h6Ok, h7Ok, hCalls, hyb: hSnap.hybrid });
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
   const ok = calcOk && spotOk && spotOk2 && shelfOk && hybridOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
@@ -2598,12 +2626,10 @@ http.createServer(async (req, res) => {
       const fwd = await gcsFetch(obj, { method: req.method, range: req.headers.range || '', signal: ac.signal });
       return streamUpstreamRange(req, res, fwd, 'audio/mpeg');
     }
-    // 유료 Claude 모델은 관리자 계정(또는 로컬)만 직접 선택할 수 있게 서버에서도 한 번 더 잠근다
-    const allowModel = async m => (m === CLAUDE && !(await isAdmin(req))) ? '' : m;
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, memory, model: reqModel, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin } = await readJson(req);
-      const model = await allowModel(reqModel);
+      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin } = await readJson(req);
+      const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
       const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
@@ -2617,7 +2643,7 @@ http.createServer(async (req, res) => {
       // titleNote와 SEAM_NOTE를 systemInstruction이 아닌 contents 끝에 붙여, 1부→2부·후속 턴에서 앞부분 캐시 할인이 깨지지 않게 유지한다
       const baseContents = seam ? noteAtEnd(sent, SEAM_NOTE.trim()) : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume);
       const withTitle = title ? noteAtEnd(baseContents, titleNote(title).trim()) : baseContents;
-      const ask = { system, contents: tail(withTitle), thinking: level, signal: ac.signal, tell };
+      const ask = { system, contents: tail(withTitle), thinking: level, signal: ac.signal, tell, paidOnly };
       let r = await callGemini({ ...ask, prefer: model, skip });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
@@ -2763,13 +2789,13 @@ http.createServer(async (req, res) => {
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
     if (req.method === 'POST' && req.url === '/api/plan') {
-      const { contents, profile, memory, model: reqModel, mode, style, scope, grade, shelfPin } = await readJson(req);
-      const model = await allowModel(reqModel);
+      const { contents, profile, memory, model, mode, style, scope, grade, shelfPin } = await readJson(req);
+      const paidOnly = await isPaidOnly(req);
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
       const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
-      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + shelfRef, lang), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal });
+      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + shelfRef, lang), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal, paidOnly });
       if (!r.ok) return failFrom(res, r, req.json.skip?.length ? '' : model || '', lang);
       const info = {};
       try {
@@ -2822,8 +2848,9 @@ http.createServer(async (req, res) => {
       return res.end(JSON.stringify(await usageReport(days, req)));
     }
     if (req.method === 'GET' && pathname === '/api/usage') {
+      const paidOnly = await isPaidOnly(req);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      return res.end(JSON.stringify(getUsageSnapshot()));
+      return res.end(JSON.stringify({ ...getUsageSnapshot(), paidOnly }));
     }
     if (req.method === 'GET' && req.url === '/api/voices') {
       // Supertonic(무료 목소리)이 없는 서버(렌더)에선 빼고, 기본 목소리는 기기 목소리로 (제미나이 사용량 아끼기)
@@ -2861,8 +2888,8 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model: reqModel, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
-      const model = await allowModel(reqModel);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
+      const paidOnly = await isPaidOnly(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
       const wbShelfRef = shelfPrompt([question, focus?.pdf_text, focus?.quote, page_label].filter(Boolean).join(' '), { grade, scope });
       const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbShelfRef, lang);
@@ -2901,7 +2928,7 @@ http.createServer(async (req, res) => {
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
       const { wait, skip, swapped } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈(교재): ${[].concat(skip ?? []).at(-1)} 다음 모델로`);
-      const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal, skip, tell });
+      const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal, skip, tell, paidOnly });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
       let jsonRes = tell || r.model === CLAUDE ? await readJsonStream(r.body, tell ?? (() => {})) : await r.json();
       logUsage('교재', r.model, jsonRes.usageMetadata, r.keyTier);
@@ -2918,7 +2945,7 @@ http.createServer(async (req, res) => {
       const wrong = wrongInBook(parsed, mode);
       if (wrong) {                                              // 틀린 계산이 있으면 한 번만 다시 받는다. 못 받으면 처음 답 그대로
         let fixed = false;
-        const t1 = Date.now(), r2 = await callGeminiJson({ system, contents: [{ role: 'user', parts }, { role: 'model', parts: [{ text: rawText }] }, { role: 'user', parts: [{ text: wrong + tongueNote(lang) }] }], modelPrefer: r.model || model, thinking: level, signal: AbortSignal.any([ac.signal, AbortSignal.timeout(60_000)]) }).catch(() => null);
+        const t1 = Date.now(), r2 = await callGeminiJson({ system, contents: [{ role: 'user', parts }, { role: 'model', parts: [{ text: rawText }] }, { role: 'user', parts: [{ text: wrong + tongueNote(lang) }] }], modelPrefer: r.model || model, thinking: level, signal: AbortSignal.any([ac.signal, AbortSignal.timeout(60_000)]), paidOnly }).catch(() => null);
         try {
           if (r2?.ok) { const j2 = r2.model === CLAUDE ? await readJsonStream(r2.body, () => {}) : await r2.json(), p2 = JSON.parse(fixTexEscapes(/\{[\s\S]*\}/.exec(textOf(j2))[0]));
             recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: '교재 필기 · 틀린 계산 다시 받기', model: j2.modelVersion || r2.model, usage: j2.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1, keyTier: r2.keyTier });
