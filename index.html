@@ -20,6 +20,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+  /* 손글씨 글꼴(Nanum Pen Script)에 없는 그리스 문자(π, θ, α …)·수학 기호가 시스템 기본 글꼴로 유독 커 보이는 현상 방지 */
+  @font-face {
+    font-family: "HandSym";
+    src: local("Cambria Math"), local("Times New Roman"), local("Georgia"), local("AppleMyungjo"), local("Noto Serif"), local("DejaVu Serif"), local("Malgun Gothic"), local("Arial");
+    size-adjust: 66%;
+    unicode-range: U+0370-03FF, U+2190-21FF, U+2200-22FF, U+00B0-00B1, U+00D7, U+00F7;
+  }
   :root { --ink: #1f2a44; --paper: #fffcf4; --accent: #c96442;
           --text: #2b2a27; --muted: #7a776f; --line: #e6e2d9; --nav: #f3f1ea; --bg: #fbfaf7; --surface: #fff;
           --bubble: #efece3; --thumb: #fff; --hover: #0000000d; --now: #fff1c2; --danger: #b42318; color-scheme: light; }
@@ -353,7 +360,7 @@
   @container (max-width: 780px) { :is(#board, .ps-sheet) { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; } :is(#board, .ps-sheet) > .col { display: contents; } }
   :is(#board, .ps-sheet) { padding-right: 68px; } @container (max-width: 640px) { :is(#board, .ps-sheet) { padding-right: 58px; } }   /* 오른쪽 도구줄 밑으로 판서가 숨지 않게 */
   .col { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-  .item { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: clamp(19px, 6.2cqi, 30px); line-height: 1.25; padding: 2px 6px;
+  .item { font-family: var(--hand, "Nanum Pen Script"), "HandSym", cursive; font-weight: var(--hand-w, 400); font-size: clamp(19px, 6.2cqi, 30px); line-height: 1.25; padding: 2px 6px;
           border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 40px; position: relative; z-index: 1;
           word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }   /* 한글이 단어 중간에서 끊기지 않게, 마지막 줄에 낱말 하나만 남지 않게 */
   .item h2, .item h3 { margin: 0; font-weight: 400; } .item h2 { font-size: 1.5em; } .item h3 { font-size: 1.2em; }
@@ -375,7 +382,8 @@
   .bk-tick { font: 15px system-ui, sans-serif; fill: #6b7280; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 3px; stroke-linejoin: round; }   /* 곡선이 지나가도 눈금 숫자가 읽히게 */
   .bk-ax-lbl { font: italic 18px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   .item sup, .item sub, .tm-note sup, .tm-note sub { font-size: .72em; line-height: 0; }
-  .bk-plabel, .bk-flabel { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: 24px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  .bk-plabel, .bk-flabel { font-family: var(--hand, "Nanum Pen Script"), "HandSym", cursive; font-weight: var(--hand-w, 400); font-size: 24px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  .bk-plabel .bk-sym, .bk-flabel .bk-sym { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: .68em; stroke-width: 3px; }
   /* 버튼 없는 직접 조작: 2D 슬라이더(테두리·버튼 없이 깔끔한 한 줄) & 돌려 보는 3D 입체 그래프(칠판 종이 위에 바로 얹힘) */
   :is(#board, .ps-sheet):has(> :is(#boardInk, .ps-ink).idle) .item.bk-graph-item:has(.bk-ctrl, .bk-3d-wrap) { z-index: 5; }
   .bk-ctrl { margin-top: 4px; padding: 2px 2px 0; max-width: 460px; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.3;
@@ -417,7 +425,7 @@
   /* 그림 위에 생각을 덧그리는 판 (figkit): 도형·문제 사진·그래프 위의 한 획 한 획 */
   .fk-fig { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }
   .fk-photo { max-width: 520px; }
-  .fk-base text, .fk-mark text { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }
+  .fk-base text, .fk-mark text { font-family: var(--hand, "Nanum Pen Script"), "HandSym", cursive; font-weight: var(--hand-w, 400); paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }
   .fk-base text.fk-sym, .fk-mark text.fk-sym { font-family: "Cambria Math", "Times New Roman", serif; }
   /* 옆판(그림·공식)은 본판 식이 길어져도 옆에 붙어 따라온다. 자리(--side-top)는 boardpages.js showSide가 정하고,
      옆판에 펜 글씨·동그라미가 생기면(.pinned) 글씨와 그림이 떨어지지 않게 그 자리에 세운다 */
@@ -487,7 +495,7 @@
   .tm > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .tm path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
   .tm path.hl { opacity: .42; stroke-linecap: butt; mix-blend-mode: multiply; }
-  .tm-note { position: absolute; white-space: nowrap; font: var(--hand-w, 400) clamp(17px, 5cqi, 23px)/1 var(--hand, "Nanum Pen Script"), cursive; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
+  .tm-note { position: absolute; white-space: nowrap; font: var(--hand-w, 400) clamp(17px, 5cqi, 23px)/1 var(--hand, "Nanum Pen Script"), "HandSym", cursive; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
   .tm-note.small { font-size: clamp(15px, 4.1cqi, 18px); } .item .tm-note .katex { font-size: .82em; }
   /* 틀린 줄 긋기(strike): 지우지 않고 빨간 줄을 그어 흐리게 남긴다. 다시 그려도(창 크기 바뀜) 줄이 남게 CSS로 그린다 */
   .item.struck { opacity: .5; }
@@ -723,13 +731,13 @@
   #wbPaperExt .wb-ink-flow { position: relative !important; left: auto !important; top: auto !important; width: 100% !important; }
   #wbPaperExt { position: relative; }
   .wb-ink-flow { position: absolute; pointer-events: auto; word-break: keep-all; overflow-wrap: anywhere; background: transparent; border: none; box-shadow: none; overflow: visible; mix-blend-mode: multiply;
-                 font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: calc(20px * var(--wb-scale, 1)); line-height: 1.12; color: #1e293b; }
+                 font-family: var(--hand, "Nanum Pen Script"), "HandSym", cursive; font-weight: var(--hand-w, 400); font-size: calc(20px * var(--wb-scale, 1)); line-height: 1.12; color: #1e293b; }
   .wb-ink-flow.wb-callout { font-size: calc(18px * var(--wb-scale, 1)); line-height: 1.1; }
   .wb-ink-tools { position: absolute; top: -20px; right: 0; display: inline-flex; gap: 3px; opacity: 0; transition: opacity .15s; z-index: 5; font-family: system-ui, sans-serif; }
   .wb-ink-flow:hover .wb-ink-tools { opacity: 0.92; }
   .wb-mn-btn { border: 1px solid #1f2a4424; background: #ffffffeb; border-radius: 5px; font-size: 10.5px; padding: 1px 5px; color: #1f2a44; }
-  .wb-inline-note { position: absolute; pointer-events: none; background: transparent; font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: calc(14px * var(--wb-scale, 1)); line-height: 1.05; mix-blend-mode: multiply; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
-  .wb-graph-label { position: absolute; pointer-events: none; background: transparent; font-family: var(--hand, "Nanum Pen Script"), cursive; font-size: calc(15.5px * var(--wb-scale, 1)); font-weight: 700; line-height: 1.05; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 5px #fff; transform: translate(0, -50%); }
+  .wb-inline-note { position: absolute; pointer-events: none; background: transparent; font-family: var(--hand, "Nanum Pen Script"), "HandSym", cursive; font-weight: var(--hand-w, 400); font-size: calc(14px * var(--wb-scale, 1)); line-height: 1.05; mix-blend-mode: multiply; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 4px #fff; }
+  .wb-graph-label { position: absolute; pointer-events: none; background: transparent; font-family: var(--hand, "Nanum Pen Script"), "HandSym", cursive; font-size: calc(15.5px * var(--wb-scale, 1)); font-weight: 700; line-height: 1.05; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 5px #fff; transform: translate(0, -50%); }
   .wb-graph-label .katex { font-size: 0.72em; }
   .wb-ink-body { display: flex; flex-direction: column; gap: calc(2px * var(--wb-scale, 1)); }
   .wb-ink-body.wb-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(12px * var(--wb-scale, 1)); row-gap: calc(2px * var(--wb-scale, 1)); align-items: baseline; }

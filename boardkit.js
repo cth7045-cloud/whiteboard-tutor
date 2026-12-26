@@ -523,7 +523,7 @@
   const LBL = 24, TICK = 15, AXIS = 18;     // 그래프 글자 크기: index.html의 .bk-plabel·.bk-tick·.bk-ax-lbl과 같게. 컴퓨터 옆 칸에서는 그래프가 0.7배로 줄어 20·12는 읽기 어려웠다
   function penW(s, fs = LBL) {   // 손글씨 글꼴의 폭: 글꼴이 와 있으면 재고, 없으면 글꼴에서 뽑아 둔 평균으로
     try {
-      const face = globalThis.LangKit?.hand ?? '"Nanum Pen Script"'; if (document.fonts?.check?.('20px ' + face)) { ruler ??= document.createElement('canvas').getContext('2d'); if (ruler) { ruler.font = `${fs}px ${face}, cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; } }
+      const face = globalThis.LangKit?.hand ?? '"Nanum Pen Script"'; if (document.fonts?.check?.('20px ' + face)) { ruler ??= document.createElement('canvas').getContext('2d'); if (ruler) { ruler.font = `${fs}px ${face}, "HandSym", cursive`; const w = ruler.measureText(s).width; if (w > 0) return w; } }
     } catch { /* 표로 어림 */ }
     return [...String(s)].reduce((a, c) => a + (/[\u3040-\u30ff\u3400-\u9fff]/.test(c) ? 1 : /[가-힣①-⑳★□]/.test(c) ? .6 : /[mwMW]/.test(c) ? .61 : /[ (),.:'′|ijl]/.test(c) ? .27 : /[A-Z=+−\-<>×÷≤≥≠→∞√]/.test(c) ? .45 : /[α-ωΑ-Ω²³√]/.test(c) ? .55 : .37), 0) * fs;
   }
@@ -555,10 +555,25 @@
       return c + Math.min(90, k * 1.6);
     };
     const pick = (cands, w, me) => { let best = null; for (const [x, y, anc, p] of cands) { const c = cost(boxAt(x, y, anc, w), me) + p; if (!best || c < best.c) best = { c, x, y, anc }; } return best; };
+    // 손글씨 글꼴에 없는 π·θ·α·∞·√ 같은 기호만 크기를 맞춰(bk-sym) 숫자·괄호와 조화롭게 보이게 한다
+    const SYM_RE = /([α-ωΑ-Ω∠△□★⊥∥→⇒≤≥≠≈≡∽∞∴∵−∓⋯…′√·±×÷]+)/;
+    const styleSyms = node => {
+      for (const ch of [...node.childNodes]) {
+        if (ch.nodeType === 3) {
+          if (!SYM_RE.test(ch.data)) continue;
+          for (const part of ch.data.split(SYM_RE)) {
+            if (!part) continue;
+            if (SYM_RE.test(part)) { const sp = el('tspan', { class: 'bk-sym' }, part); node.insertBefore(sp, ch); }
+            else node.insertBefore(document.createTextNode(part), ch);
+          }
+          ch.remove();
+        } else if (ch.nodeType === 1 && !ch.classList.contains('bk-sym')) styleSyms(ch);
+      }
+    };
     for (const L of want.sort((a, b) => a.order - b.order)) {
       const w = penW(L.txt), b = pick(L.cands, w); if (!b) continue;
       const t = el('text', { class: L.cls + ' bk-fade', x: R(b.x), y: R(b.y), 'text-anchor': b.anc, fill: L.col, 'data-c': JSON.stringify(L.cands.slice(0, 48).map(q => [R(q[0]), R(q[1]), q[2][0], R(q[3])])) }, L.txt);
-      g.append(t); window.MendKit?.rich?.(t.firstChild, LBL); texts.push({ t, b: boxAt(b.x, b.y, b.anc, w) });
+      g.append(t); window.MendKit?.rich?.(t.firstChild, LBL); styleSyms(t); texts.push({ t, b: boxAt(b.x, b.y, b.anc, w) });
     }
     // 새로 그은 선에 가려진 옛 이름표를 옮긴다
     const ANC = { s: 'start', m: 'middle', e: 'end' };
@@ -1187,7 +1202,7 @@
       ctx.globalAlpha = alpha;
       const face = globalThis.LangKit?.hand ?? '"Nanum Pen Script"';
       const fs = hand ? size + 8 : size;
-      ctx.font = hand ? `400 ${fs}px ${face}, cursive` : `600 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.font = hand ? `400 ${fs}px ${face}, "HandSym", cursive` : `600 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
       const tw = ctx.measureText(text).width + 10, th = fs * 1.08;
       let cxL = Math.max(tw / 2 + 6, Math.min(CW - tw / 2 - 6, X));
       let cyL = Math.max(th / 2 + 6, Math.min(CH - th / 2 - 6, Y));
