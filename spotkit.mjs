@@ -38,11 +38,24 @@ export function board(lang = 'ko') {
     add(c) {
       if (c.cmd === 'clear') { page++; return; }
       const old = items.get(c.id);
-      if (/^(?:mark|graph_add)$/.test(c.cmd)) {
+      if (/^(?:mark|graph_add|graph3d_add|view3d)$/.test(c.cmd)) {
         if (!old) return;
         for (const k of Object.keys(c.points ?? {})) if (/^[A-Z]'?$/.test(k)) old.names.add(k);
         for (const p of [c.points ?? []].flat()) if (p?.label) old.labels.push(p);
         for (const d of [c.do ?? []].flat()) if (d?.label) old.labels.push({ label: d.label });
+        if (c.cmd === 'graph_add') {
+          for (const f of [c.fns ?? []].flat()) if (f?.label || f?.f) old.labels.push({ ...f, label: f.label ?? `y=${f.f}` });
+          for (const x of [...[c.lines ?? []].flat(), ...[c.shade ?? []].flat(), ...[c.rects ?? []].flat()]) if (x?.label) old.labels.push(x);
+        }
+        if (c.cmd === 'graph3d_add' || c.cmd === 'view3d') {
+          if (c.wipe) old.labels = old.baseLabels ? [...old.baseLabels] : old.labels;
+          for (const x of [...[c.slices ?? []].flat(), ...[c.faces ?? []].flat(), ...[c.arrows ?? []].flat(), ...[c.vectors ?? []].flat(), ...[c.edges ?? []].flat(), ...[c.curves ?? []].flat(), ...[c.rings ?? []].flat()]) {
+            if (x?.label) old.labels.push({ label: x.label });
+          }
+          for (const nt of [c.notes ?? []].flat()) if (nt?.text) old.labels.push({ label: nt.text });
+          if ([c.slices ?? []].flat().length) old.hasSlice = true;
+          if ([c.faces ?? []].flat().length) old.hasFace = true;
+        }
         return;
       }
       if (!c.id || !(c.cmd === 'latex' || c.cmd === 'write' || c.cmd === 'problem' || PIC.test(c.cmd))) return;
@@ -50,8 +63,15 @@ export function board(lang = 'ko') {
       if (c.cmd === 'latex') it.tex = [boxless(c.tex ?? c.latex)];
       else if (c.cmd === 'write' || c.cmd === 'problem') { it.text = plain(c.html ?? c.text ?? Object.values(c.lines ?? {}).join(' \n ')); it.tex = [...it.text.matchAll(MATH)].map(m => m[1]); }
       else if (c.cmd === 'figure') { for (const k of Object.keys(c.points ?? {})) if (/^[A-Z]'?$/.test(k)) it.names.add(k); it.labels = [c.draw ?? []].flat().filter(d => d?.label); }
-      else if (c.cmd === 'graph') it.labels = [...[c.points ?? []].flat(), ...[c.fns ?? []].flat().map(f => ({ ...f, label: f.label ?? (f.f ? `y=${f.f}` : '') })), ...[c.lines ?? []].flat()].filter(p => p?.label);
-      else if (c.cmd === 'graph3d') it.labels = [...[c.surfaces ?? []].flat(), ...[c.points ?? []].flat(), ...[c.vectors ?? []].flat(), ...[c.edges ?? []].flat(), ...[c.faces ?? []].flat(), ...[c.curves ?? []].flat()].filter(p => p?.label);
+      else if (c.cmd === 'graph') it.labels = [...[c.points ?? []].flat(), ...[c.fns ?? []].flat().map(f => ({ ...f, label: f.label ?? (f.f ? `y=${f.f}` : '') })), ...[c.lines ?? []].flat(), ...[c.shade ?? []].flat(), ...[c.rects ?? []].flat()].filter(p => p?.label);
+      else if (c.cmd === 'graph3d') {
+        it.labels = [...[c.surfaces ?? []].flat(), ...[c.slices ?? []].flat(), ...[c.points ?? []].flat(), ...[c.vectors ?? []].flat(), ...[c.arrows ?? []].flat(), ...[c.edges ?? []].flat(), ...[c.faces ?? []].flat(), ...[c.curves ?? []].flat(), ...[c.rings ?? []].flat()].filter(p => p?.label);
+        for (const nt of [c.notes ?? []].flat()) if (nt?.text) it.labels.push({ label: nt.text });
+        it.baseLabels = [...it.labels];
+        it.hasSurf = [c.surfaces ?? []].flat().length > 0;
+        it.hasFace = [c.faces ?? []].flat().length > 0;
+        it.hasSlice = [c.slices ?? []].flat().length > 0;
+      }
       else it.labels = [...String(c.svg ?? '').matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map(m => ({ label: m[1].replace(/<[^>]+>/g, '').trim() }));
       items.delete(c.id); items.set(c.id, it);
     },
@@ -63,14 +83,18 @@ export function spots(text, B, next = null) {
   const t = String(text ?? ''); if (/^\s*★/.test(t)) return [];             // 정리 줄은 읽으면서 쓰는 때라 손이 바쁘다
   const all = [...B.items.values()].reverse(), page = all[0]?.page, now = all.filter(i => i.page === page || i.cmd === 'problem'), out = [];
   const nextTex = texOf(next), nextHasFrac = nextTex.some(s => FRAC.test(s));
-  const pics = now.filter(i => PIC.test(i.cmd)), fig = pics.find(i => i.cmd === 'figure'), graph = pics.find(i => i.cmd === 'graph'), used = [];
+  const pics = now.filter(i => PIC.test(i.cmd)), fig = pics.find(i => i.cmd === 'figure'), graph = pics.find(i => i.cmd === 'graph'), g3d = pics.find(i => i.cmd === 'graph3d'), used = [];
   const put = (i, say, it, part) => { if (it && !used.some(([a, b]) => i < b && i + say.length > a)) { used.push([i, i + say.length]); out.push({ i, say, id: it.id, ...(part != null && { part }) }); return true; } };
   // 1. $식$
   for (const m of t.matchAll(MATH)) {
     const tex = m[1].trim(), A = Rh.toks(tex), name = /^\\?(?:(?:overline|angle|triangle)\s*\{?\s*)?([A-Z]'?(?:[A-Z]'?){0,3})\}?$/.exec(tex)?.[1];
     if (name && fig && [...name.replace(/'/g, '')].every(ch => fig.names.has(ch))) { if (name.length > 1 || /(?:점|각|꼭짓점)\s*$/.test(t.slice(0, m.index)) || /angle/.test(tex)) { put(m.index, m[0], fig, /angle/.test(tex) && name.length === 3 ? name[1] : name); continue; } }
+    const xyz = /^\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?$/.exec(tex.replace(/−/g, '-').replace(/\\left|\\right/g, ''));
+    if (xyz && g3d) { put(m.index, m[0], g3d, [+xyz[1], +xyz[2], +xyz[3]]); continue; }
+    if (g3d && /^[A-Z]$/.test(tex) && g3d.labels.some(l => String(l.label).trim() === tex) && /(?:영역|밑면|바닥|직사각형|면|점)\s*$/.test(t.slice(0, m.index))) { put(m.index, m[0], g3d, tex); continue; }
     const xy = /^\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?$/.exec(tex.replace(/−/g, '-').replace(/\\left|\\right/g, ''));
     if (xy && graph?.labels.some(p => +p.x === +xy[1] && +p.y === +xy[2])) { put(m.index, m[0], graph, [+xy[1], +xy[2]]); continue; }
+    if (g3d && g3d.labels.some(l => l.label && String(l.label).replace(/\s/g, '') === tex.replace(/\s/g, ''))) { put(m.index, m[0], g3d, tex); continue; }
     if (A.length < 2 || /^[A-Za-z\s[\]]+$/.test(tex) || /^[-+\d.,\s]+$/.test(tex) || /^[a-zA-Z](?:'|\\prime)*\s*\(\s*[a-z]\s*\)$/.test(tex)) continue;      // 숫자 하나, 글자 하나, f(x)는 여기저기 있어서 짚지 않는다
     const it = now.find(i => i.tex.some(s => within(A, s))); if (it) put(m.index, m[0], it, tex);
   }
@@ -114,8 +138,25 @@ export function spots(text, B, next = null) {
     const n = m[2].replace(/ /g, ''); if ((n.length < 2 && !m[1]) || ![...n.replace(/'/g, '')].every(ch => fig.names.has(ch))) continue;
     put(m.index, m[0].trim(), fig, m[1] === '각' && n.length === 3 ? n[1] : n);
   }
-  const ax = graph && (/([xy])\s*축/.exec(t.replace(/\$/g, ' ')) ?? LK.axis(t.replace(/\$/g, ' '))); if (ax) put(ax.index, ax[0], graph, `${ax[1]}축`);
+  const axTarget = graph && (!g3d || graph.n > g3d.n) ? graph : g3d || graph;
+  const axZ = g3d && /([z])\s*축/.exec(t.replace(/\$/g, ' '));
+  if (axZ) put(axZ.index, axZ[0], g3d, 'z축');
+  const ax = axTarget && (/([xy])\s*축/.exec(t.replace(/\$/g, ' ')) ?? LK.axis(t.replace(/\$/g, ' '))); if (ax) put(ax.index, ax[0], axTarget, `${ax[1]}축`);
   for (const p of pics) for (const l of p.labels) for (const w of LK.labels(l.label, B.lang)) { const i = bare.search(new RegExp(`(?<![가-힣]${latin(B.lang) ? '|\\p{L}' : ''})${w}`, latin(B.lang) ? 'iu' : 'u')); if (i >= 0) put(i, w, p, l.x != null && l.y != null && p.cmd === 'graph' ? [+l.x, +l.y] : String(l.label)); }
+  if (g3d) {
+    for (const l of g3d.labels) {
+      const s = String(l.label ?? '').trim();
+      if (/^[A-Z]$/.test(s)) {
+        const m = new RegExp(`(?:영역|밑면|바닥|직사각형|면|점)\\s*${s}(?![A-Za-z])`).exec(bare);
+        if (m) put(m.index, m[0], g3d, s);
+      }
+    }
+    for (const [re, ok, part] of [[/(?<![가-힣])(?:단면|슬라이스)/, g3d.hasSlice, '단면'], [/(?<![가-힣])(?:밑면|바닥면|바닥 영역)/, g3d.hasFace, '밑면'], [/(?<![가-힣])(?:곡면|표면|포물면|안장면)/, g3d.hasSurf, '곡면']]) {
+      if (!ok) continue;
+      const m = re.exec(bare);
+      if (m && !out.some(o => o.id === g3d.id && Math.abs(o.i - (m.index + m[0].length)) <= 8)) put(m.index, m[0], g3d, part);
+    }
+  }
   // 3. 문제에 적힌 어구: 수가 든 낱말(35가지, 10마리), 여섯 글자가 넘게 같은 말
   for (const q of now.filter(i => i.cmd === 'problem' || i.cmd === 'write')) {
     const src = q.text.replace(MATH, s => ' '.repeat(s.length)), flat = src.replace(/\s+/g, '');

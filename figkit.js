@@ -534,15 +534,15 @@
   // 색칠은 색연필처럼 지그재그로 칠해 나간다 (그 길이 연필이 지나는 길)
   function brush(q, k, small) {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of q) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-    const wd = Math.max(small ? 9 : 16, Math.min(34, Math.max(x1 - x0, y1 - y0) / 7)) * k, g = []; let flip = false;
+    const wd = Math.max(small ? 8 : 11, Math.min(small ? 16 : 21, Math.max(x1 - x0, y1 - y0) / 8)) * k, g = []; let flip = false;
     // 왼쪽 위에서 오른쪽 아래로, 비스듬한 줄마다 그림 안쪽 구간만
     const ux = .92, uy = -.39, vx = .39, vy = .92, pr = q.map(p => [p[0] * ux + p[1] * uy, p[0] * vx + p[1] * vy]); let v0 = Math.min(...pr.map(p => p[1])), v1 = Math.max(...pr.map(p => p[1]));
-    for (let v = v0 + wd * .3; v < v1 + wd * .4; v += wd * .72) {
+    for (let v = v0 + wd * .28; v < v1 + wd * .35; v += wd * .68) {
       const xs = []; for (let i = 0; i < pr.length; i++) { const a = pr[i], b = pr[(i + 1) % pr.length], vv = Math.min(v, v1 - .01); if ((a[1] <= vv) !== (b[1] <= vv)) xs.push(a[0] + (b[0] - a[0]) * (vv - a[1]) / (b[1] - a[1])); }
       if (xs.length < 2) continue; const lo = Math.min(...xs) - wd * .3, hi = Math.max(...xs) + wd * .3, e = flip ? [hi, lo] : [lo, hi]; flip = !flip;
       for (const u of e) g.push([u * ux + v * vx, u * uy + v * vy]);
     }
-    return g.length > 1 ? { d: 'M' + g.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L'), w: wd * 1.25, len: g.reduce((s, p, i) => s + (i ? hyp(p, g[i - 1]) : 0), 0) } : null;
+    return g.length > 1 ? { d: 'M' + g.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L'), w: wd * 1.28, len: g.reduce((s, p, i) => s + (i ? hyp(p, g[i - 1]) : 0), 0) } : null;
   }
   let uid = 0;
   function paint(F, host, prims, cls) {
@@ -680,7 +680,7 @@
 
   // ── 9. 그리는 모습: 한 획씩, 연필이 따라간다 ─────────────────────────────────────────────
   const naps = ms => new Promise(r => setTimeout(r, ms));
-  function costs(s) { return s.k === 's' ? Math.max(350, Math.min(1900, 200 + s.len * 4.5)) : s.k === 'a' ? (s.small ? 350 : Math.max(600, Math.min(1700, (s.b?.len || 200) * 1.3))) : s.k === 'd' ? 220 : Math.max(350, Math.min(2400, 100 + s.w * 28)); }
+  function costs(s) { return s.k === 's' ? Math.max(350, Math.min(1900, 200 + s.len * 4.5)) : s.k === 'a' ? (s.small ? 420 : Math.max(850, Math.min(2200, (s.b?.len || 240) * 1.65))) : s.k === 'd' ? 220 : Math.max(350, Math.min(2400, 100 + s.w * 28)); }
   const WAIT = 'fk-wait';
   const showNow = n => { n.classList.remove(WAIT); };
   function hideAll(items) { for (const it of items) for (const s of it.steps) s.n.classList.add(WAIT); }

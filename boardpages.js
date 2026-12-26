@@ -238,6 +238,7 @@
     if (my === gen) await sleep((g ? 200 : 500) * pace());
   }
   function turnInstant() {
+    window.Rhythm?.Hand?.drop?.();
     const b = $('#board'), stay = window.ProbKit?.carry() ?? null;
     const blank = !b.querySelector('.item:not(.carried)');
     if (blank) { wipe(stay); window.ProbKit?.settle(stay); return; }

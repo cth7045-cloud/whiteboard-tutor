@@ -358,13 +358,19 @@
       try {
         const f = parseExpr(sh.f || '0', keys), h = parseExpr(sh.g || '0', keys);
         const fa = evalVal(sh.from, env), fb = evalVal(sh.to, env);
-        const a = Number.isFinite(fa) ? fa : spec.x0, b = Number.isFinite(fb) ? fb : spec.x1, n = 120, top = [], bot = [];
+        const a = Number.isFinite(fa) ? fa : spec.x0, b = Number.isFinite(fb) ? fb : spec.x1, n = 120, top = [], bot = [], topPts = [], botPts = [];
         for (let i = 0; i <= n; i++) {
           const x = a + (b - a) * i / n, fv = f(x, env), hv = h(x, env);
           if (!Number.isFinite(fv) || !Number.isFinite(hv)) continue;
-          top.push(`${sx(x).toFixed(1)} ${sy(fv).toFixed(1)}`); bot.unshift(`${sx(x).toFixed(1)} ${sy(hv).toFixed(1)}`);
+          const tx = sx(x), ty = sy(fv), by = sy(hv);
+          top.push(`${tx.toFixed(1)} ${ty.toFixed(1)}`); bot.unshift(`${tx.toFixed(1)} ${by.toFixed(1)}`);
+          topPts.push([tx, ty]); botPts.unshift([tx, by]);
         }
-        if (top.length > 1) g.append(el('path', { class: 'bk-shade bk-fade', d: `M${top.join('L')}L${bot.join('L')}Z`, fill: color(sh.color || 'blue'), 'clip-path': `url(#${cid})` }));
+        if (top.length > 1) {
+          const sp = el('path', { class: 'bk-shade bk-fade', d: `M${top.join('L')}L${bot.join('L')}Z`, fill: color(sh.color || 'blue'), 'clip-path': `url(#${cid})` });
+          sp._poly = [...topPts, ...botPts];
+          g.append(sp);
+        }
         if (sh.label) {
           // 이름표는 칠한 영역의 '넓은 속'에: 높이와 양끝까지 거리가 함께 큰 곳
           let xm = (a + b) / 2, best = -1;
@@ -392,8 +398,11 @@
         for (let i = 0; i < n; i++) {
           const xl = a + i * dx, xr = xl + dx, xs = rule === 'left' ? xl : rule === 'mid' ? xl + dx / 2 : xr, hv = f(xs, env);
           if (!Number.isFinite(hv)) continue;
-          const d = `M${sx(xl).toFixed(1)} ${sy(0).toFixed(1)}V${sy(hv).toFixed(1)}H${sx(xr).toFixed(1)}V${sy(0).toFixed(1)}`;
-          g.append(el('path', { class: 'bk-shade bk-fade bk-rect', d: d + 'Z', fill: col, 'clip-path': `url(#${cid})` }));
+          const xL = sx(xl), xR = sx(xr), y0 = sy(0), yH = sy(hv);
+          const d = `M${xL.toFixed(1)} ${y0.toFixed(1)}V${yH.toFixed(1)}H${xR.toFixed(1)}V${y0.toFixed(1)}`;
+          const rp = el('path', { class: 'bk-shade bk-fade bk-rect', d: d + 'Z', fill: col, 'clip-path': `url(#${cid})` });
+          rp._poly = [[xL, y0], [xL, yH], [xR, yH], [xR, y0]];
+          g.append(rp);
           g.append(el('path', { class: 'bk-draw bk-guide bk-rect', d, stroke: col, pathLength: 1, 'clip-path': `url(#${cid})` }));
         }
         if (rc.label) {
@@ -562,15 +571,70 @@
     }
   }
 
-  // 그리는 모습: 축 → 눈금 → 곡선(펜이 따라감) → 점 → 이름표 순서. pace: 빠르기 배율, 또는 평소 걸리는 시간(ms)을 받아 배율을 정하는 함수
+  // 2D 영역 칠하기(덧칠): 색연필로 지그재그로 칠하는 경로를 만들어 로봇 연필이 직접 칠하게 한다
+  let maskUid = 0;
+  function polyFromPathD(d) {
+    const pts = []; let x = 0, y = 0;
+    for (const [, cmd, args] of String(d || '').matchAll(/([MLHV])([^MLHVZ]*)/g)) {
+      const v = (args.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      if (cmd === 'H' && v.length) { x = v[0]; pts.push([x, y]); }
+      else if (cmd === 'V' && v.length) { y = v[0]; pts.push([x, y]); }
+      else if (v.length >= 2) { x = v[0]; y = v[1]; pts.push([x, y]); }
+    }
+    return pts;
+  }
+  function shadeBrush(pts, small = false) {
+    if (!Array.isArray(pts) || pts.length < 3) return null;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    const span = Math.max(x1 - x0, y1 - y0);
+    if (span < 4) return null;
+    const wd = Math.max(small ? 8 : 11, Math.min(small ? 15 : 20, span / 8));
+    const ux = 0.92, uy = -0.39, vx = 0.39, vy = 0.92;
+    const pr = pts.map(p => [p[0] * ux + p[1] * uy, p[0] * vx + p[1] * vy]);
+    const v0 = Math.min(...pr.map(p => p[1])), v1 = Math.max(...pr.map(p => p[1]));
+    const g = []; let flip = false;
+    for (let v = v0 + wd * 0.28; v < v1 + wd * 0.35; v += wd * 0.68) {
+      const xs = [], vv = Math.min(v, v1 - 0.01);
+      for (let i = 0; i < pr.length; i++) {
+        const a = pr[i], b = pr[(i + 1) % pr.length];
+        if ((a[1] <= vv) !== (b[1] <= vv)) xs.push(a[0] + (b[0] - a[0]) * (vv - a[1]) / (b[1] - a[1]));
+      }
+      if (xs.length < 2) continue;
+      const lo = Math.min(...xs) - wd * 0.32, hi = Math.max(...xs) + wd * 0.32;
+      const e = flip ? [hi, lo] : [lo, hi]; flip = !flip;
+      for (const u of e) g.push([u * ux + v * vx, u * uy + v * vy]);
+    }
+    if (g.length < 2) return null;
+    let len = 0;
+    for (let i = 1; i < g.length; i++) len += Math.hypot(g[i][0] - g[i - 1][0], g[i][1] - g[i - 1][1]);
+    return { d: 'M' + g.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'), w: wd * 1.3, len };
+  }
+
+  // 그리는 모습: 축 → 눈금 → 곡선(펜이 따라감) → 점 → 영역 덧칠(펜이 지그재그로 칠함) → 이름표 순서. pace: 빠르기 배율, 또는 평소 걸리는 시간(ms)을 받아 배율을 정하는 함수
   async function animateGraph(target, { pace = 1, pencil, visit, ink, alive = () => true } = {}) {
     const root = target.closest?.('svg') ? target : target;
+    const svg = root.tagName === 'svg' ? root : root.closest?.('svg');
     const draws = [...root.querySelectorAll('.bk-draw')], fades = [...root.querySelectorAll('.bk-fade')], pops = [...root.querySelectorAll('.bk-pop')];
-    const hide = [];
+    const rectShadeCount = fades.filter(n => n.classList.contains('bk-shade') && n.classList.contains('bk-rect')).length;
+    const brushes = new Map();
+    for (const n of fades) if (n.classList.contains('bk-shade')) {
+      const b = shadeBrush(n._poly || polyFromPathD(n.getAttribute('d')), n.classList.contains('bk-rect'));
+      if (b) brushes.set(n, b);
+    }
+    const hide = [], tmpMasks = [];
     draws.forEach(p => { if (!p.getAttribute('stroke-dasharray') || p.getAttribute('pathLength')) { p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1'; } else { p.style.opacity = '0'; } hide.push(p); });
     fades.forEach(n => { n.style.opacity = '0'; });
     pops.forEach(n => { n.style.opacity = '0'; });
-    const drawMs = p => (p.classList.contains('bk-curve') ? 2400 : p.classList.contains('bk-guide') ? 700 : 900), isText = n => n.tagName === 'text', fadeMs = n => (n.classList.contains('bk-shade') ? 600 : isText(n) ? Math.max(350, Math.min(2400, n.textContent.replace(/\s/g, '').length * 280)) : 320);
+    const drawMs = p => (p.classList.contains('bk-curve') ? 2400 : p.classList.contains('bk-guide') ? 700 : 900), isText = n => n.tagName === 'text';
+    const fadeMs = n => {
+      if (n.classList.contains('bk-shade')) {
+        if (n.classList.contains('bk-rect')) return Math.max(240, Math.min(540, Math.round(2400 / Math.max(1, rectShadeCount))));
+        const b = brushes.get(n);
+        return Math.max(950, Math.min(2100, Math.round((b?.len || 380) * 1.65)));
+      }
+      return isText(n) ? Math.max(350, Math.min(2400, n.textContent.replace(/\s/g, '').length * 280)) : 320;
+    };
     if (typeof pace === 'function') pace = pace(draws.reduce((a, p) => a + drawMs(p), 0) + pops.reduce((a, n) => a + (isText(n) ? fadeMs(n) : 260), 0) + fades.reduce((a, n) => a + (n.closest('.bk-axes, .bk-ticks') ? 0 : fadeMs(n)), 0));
     const run = async (n, frames, ms) => { await n.animate(frames, { duration: ms * pace, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}); };
     try {
@@ -584,14 +648,38 @@
         await anim.finished.catch(() => {});
         if (p.closest('.bk-axes')) fades.filter(n => n.closest('.bk-axes') || n.closest('.bk-ticks')).forEach(n => run(n, [{ opacity: 0 }, { opacity: 1 }], 350));
       }
-      // 점은 찍고 이름표는 쓴다: 연필(visit)이 그 자리로 옮겨 가며 하나씩
+      // 점은 찍고, 색칠은 로봇 연필이 지그재그로 칠하며, 이름표는 획을 따라 쓴다
       const write = async n => { n.style.opacity = ''; await ink(n, fadeMs(n) * pace); };
       for (const n of pops) if (alive()) { if (ink && isText(n)) { await write(n); continue; } visit?.(n, 260 * pace); await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260); }
-      for (const n of fades) if (alive() && !n.closest('.bk-axes, .bk-ticks')) { if (ink && isText(n)) { await write(n); continue; } if (!n.classList.contains('bk-shade')) visit?.(n, fadeMs(n) * pace); await run(n, [{ opacity: 0 }, { opacity: n.classList.contains('bk-shade') ? .18 : 1 }], fadeMs(n)); }   // 칠하기는 연하게 스며들듯
+      for (const n of fades) if (alive() && !n.closest('.bk-axes, .bk-ticks')) {
+        if (ink && isText(n)) { await write(n); continue; }
+        if (n.classList.contains('bk-shade')) {
+          const b = brushes.get(n);
+          if (svg && b && pencil) {
+            const id = 'bk-m' + (++maskUid) + Math.random().toString(36).slice(2, 6);
+            const mk = el('mask', { id, maskUnits: 'userSpaceOnUse', x: -40, y: -40, width: W + 80, height: H + 80 });
+            const q = el('path', { d: b.d, fill: 'none', stroke: '#fff', 'stroke-width': b.w.toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1 });
+            q.style.strokeDasharray = '1'; q.style.strokeDashoffset = '1';
+            mk.append(q); svg.append(mk); tmpMasks.push(mk);
+            n.style.opacity = ''; n.setAttribute('mask', `url(#${id})`);
+            const ms = fadeMs(n) * pace;
+            const anim = q.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: Math.max(1, ms), easing: 'linear', fill: 'forwards' });
+            pencil(q, anim, ms);
+            await anim.finished.catch(() => {});
+            n.removeAttribute('mask'); mk.remove();
+            continue;
+          }
+          await run(n, [{ opacity: 0 }, { opacity: .18 }], fadeMs(n));
+          continue;
+        }
+        visit?.(n, fadeMs(n) * pace);
+        await run(n, [{ opacity: 0 }, { opacity: 1 }], fadeMs(n));
+      }
     } finally {
-      // 끝나면(또는 멈추면) 애니메이션 흔적을 지워 저장되는 그림이 깨끗하게
+      // 끝나면(또는 멈추면) 애니메이션 흔적과 임시 마스크를 지워 저장되는 그림이 깨끗하게
       draws.forEach(p => { p.getAnimations().forEach(a => a.cancel()); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.style.opacity = ''; });
-      [...fades, ...pops].forEach(n => { n.getAnimations().forEach(a => a.cancel()); n.style.opacity = ''; });
+      [...fades, ...pops].forEach(n => { n.getAnimations().forEach(a => a.cancel()); n.style.opacity = ''; n.removeAttribute('mask'); });
+      tmpMasks.forEach(m => m.remove());
     }
   }
 
@@ -903,8 +991,8 @@
     return out;
   }
 
-  // ── 2-B. 움직이는 체험 그래프(2D 슬라이더) & 돌려 보는 3D 입체·곡면 그래프 ───────────────────
-  function buildSliderPanel(sliders, env, readout, onUpdate, extraBtns = []) {
+  // ── 2-B. 버튼 없는 직접 조작(2D 슬라이더) & 돌려 보는 3D 입체·곡면 그래프 ───────────────────
+  function buildSliderPanel(sliders, env, readout, onUpdate) {
     const box = document.createElement('div');
     box.className = 'bk-ctrl';
     let roEl = null;
@@ -915,8 +1003,6 @@
       box.append(roEl);
     }
     const inputs = [], vals = [];
-    let animId = 0, playBtn = null;
-    const stopAnim = () => { if (animId) { cancelAnimationFrame(animId); animId = 0; } if (playBtn) { playBtn.classList.remove('on'); playBtn.textContent = '▶ 움직이기'; } };
     const sync = () => {
       sliders.forEach((s, i) => { inputs[i].value = String(env[s.name]); vals[i].textContent = fmt(env[s.name]); });
       if (roEl) roEl.textContent = prettyLabel(evalLabel(readout, env));
@@ -927,47 +1013,26 @@
       const hd = document.createElement('span'); hd.className = 'bk-sl-hd';
       const lb = document.createElement('span'); lb.className = 'bk-sl-lbl'; lb.textContent = prettyLabel(s.label);
       const vl = document.createElement('span'); vl.className = 'bk-sl-val'; vl.textContent = fmt(env[s.name]);
+      vl.title = '더블클릭하면 처음 값으로 돌아가요';
       hd.append(lb, vl);
       const inp = document.createElement('input');
       inp.type = 'range'; inp.className = 'bk-sl-rng';
       inp.min = String(s.min); inp.max = String(s.max); inp.step = String(s.step); inp.value = String(env[s.name]);
-      inp.addEventListener('pointerdown', e => { stopAnim(); e.stopPropagation(); });
+      inp.addEventListener('pointerdown', e => { e.stopPropagation(); });
       inp.addEventListener('input', e => { e.stopPropagation(); env[s.name] = +inp.value; vl.textContent = fmt(env[s.name]); if (roEl) roEl.textContent = prettyLabel(evalLabel(readout, env)); onUpdate(); });
+      // 버튼 없이 값/이름표를 더블클릭(또는 더블탭)하면 처음 값으로 복귀
+      const resetOne = e => { e.stopPropagation(); env[s.name] = s.value; sync(); };
+      hd.addEventListener('dblclick', resetOne);
+      let lastTap = 0;
+      hd.addEventListener('pointerup', e => {
+        if (e.pointerType === 'mouse') return;
+        const now = Date.now();
+        if (now - lastTap < 320) { lastTap = 0; resetOne(e); } else lastTap = now;
+      });
       row.append(hd, inp); box.append(row);
       inputs.push(inp); vals.push(vl);
     });
-    if (sliders.length || extraBtns.length) {
-      const bar = document.createElement('div'); bar.className = 'bk-sl-btns';
-      if (sliders.length) {
-        playBtn = document.createElement('button'); playBtn.type = 'button'; playBtn.className = 'bk-sl-btn'; playBtn.textContent = '▶ 움직이기';
-        const s0 = sliders[0];
-        let dir = 1, lastT = 0;
-        const tick = t => {
-          if (!box.isConnected) return stopAnim();
-          const dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
-          let v = env[s0.name] + dir * (s0.max - s0.min) * dt / 3.8;
-          if (v >= s0.max) { v = s0.max; dir = -1; } else if (v <= s0.min) { v = s0.min; dir = 1; }
-          env[s0.name] = Math.round((v - s0.min) / s0.step) * s0.step + s0.min;
-          env[s0.name] = Math.min(s0.max, Math.max(s0.min, +env[s0.name].toPrecision(6)));
-          sync();
-          animId = requestAnimationFrame(tick);
-        };
-        playBtn.onclick = e => {
-          e.stopPropagation();
-          if (animId) return stopAnim();
-          dir = env[s0.name] >= s0.max - s0.step ? -1 : 1; lastT = 0;
-          playBtn.classList.add('on'); playBtn.textContent = '⏸ 멈춤';
-          animId = requestAnimationFrame(tick);
-        };
-        const rst = document.createElement('button'); rst.type = 'button'; rst.className = 'bk-sl-btn'; rst.textContent = '↺ 처음';
-        rst.onclick = e => { e.stopPropagation(); stopAnim(); sliders.forEach(s => { env[s.name] = s.value; }); sync(); };
-        bar.append(playBtn, rst);
-      }
-      extraBtns.forEach(b => bar.append(b));
-      box.append(bar);
-    }
     box._sync = sync;
-    box._stop = stopAnim;
     return box;
   }
 
@@ -1060,9 +1125,11 @@
     const sliders = normSliders(c.sliders, ['x', 'y', 'z', 't']);
     const env = { ...envOf(sliders), ...(savedState?.env || {}) };
     const p0 = PRESETS_3D[c.preset] || PRESETS_3D.iso;
+    const initYaw = Number.isFinite(+c.yaw) ? +c.yaw : p0.yaw;
+    const initPitch = Number.isFinite(+c.pitch) ? +c.pitch : p0.pitch;
     const state = {
-      yaw: Number.isFinite(savedState?.yaw) ? savedState.yaw : Number.isFinite(+c.yaw) ? +c.yaw : p0.yaw,
-      pitch: Number.isFinite(savedState?.pitch) ? savedState.pitch : Number.isFinite(+c.pitch) ? +c.pitch : p0.pitch,
+      yaw: Number.isFinite(savedState?.yaw) ? savedState.yaw : initYaw,
+      pitch: Number.isFinite(savedState?.pitch) ? savedState.pitch : initPitch,
       spin: !!(savedState?.spin ?? c.spin),
       env,
       layers: Array.isArray(savedState?.layers) ? savedState.layers.map(l => ({ ...l, prog: 1 })) : [],
@@ -1074,16 +1141,14 @@
     stage.className = 'bk-3d-stage';
     const canvas = document.createElement('canvas');
     canvas.className = 'bk-3d';
-    const CW = 440, CH = 320, dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.title = '끌어서 회전 · 더블클릭하면 원래 각도로 돌아가요';
+    const CW = 620, CH = 420, dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = CW * dpr; canvas.height = CH * dpr;
-    const hint = document.createElement('span');
-    hint.className = 'bk-3d-hint';
-    hint.textContent = '끌어서 돌려 보세요';
-    stage.append(canvas, hint);
+    stage.append(canvas);
     wrap.append(stage);
 
-    // 어느 각도로 돌려도 3차원 입체·축·필기가 캔버스 안에 여유 있게 들어오도록 크기(scale=76)를 맞춘다
-    const cx = CW / 2, cy = CH / 2 + 8, scale = 76;
+    // 어느 각도로 돌려도 3차원 입체·축·필기가 캔버스 안에 여유 있게 들어오도록 고해상도(620×420, scale=122)로 크게 맞춘다
+    const cx = CW / 2, cy = CH / 2 + 16, scale = 122;
     const norm = (x, y, z) => {
       const mx = (bounds.x0 + bounds.x1) / 2, my = (bounds.y0 + bounds.y1) / 2, mz = (bounds.z0 + bounds.z1) / 2;
       const rx = Math.max(1e-6, (bounds.x1 - bounds.x0) / 2), ry = Math.max(1e-6, (bounds.y1 - bounds.y0) / 2), rz = Math.max(1e-6, (bounds.z1 - bounds.z0) / 2);
@@ -1101,51 +1166,141 @@
       const persp = 4.6 / (4.6 - depth * 0.36);
       return { X: cx + u * scale * persp, Y: cy - v * scale * persp, depth, persp, n: [nx, ny, nz] };
     }
+    const toClient = (X, Y) => {
+      const r = canvas.getBoundingClientRect();
+      return [r.left + (X / CW) * r.width, r.top + (Y / CH) * r.height];
+    };
 
     const ctx = canvas.getContext('2d');
     const persist = () => {
-      const savedLayers = state.layers.map(({ prog, ...rest }) => rest);
+      const savedLayers = state.layers.map(({ prog, _prog, ...rest }) => rest);
       wrap.dataset.bk3d = JSON.stringify({ spec: c, state: { yaw: +state.yaw.toFixed(1), pitch: +state.pitch.toFixed(1), spin: state.spin, env: state.env, layers: savedLayers } });
     };
 
-    let placedLabels = [];
-    function drawLabel(X, Y, text, col = '#1f2937', size = 14, hand = false, alpha = 1) {
-      if (!text || alpha <= 0.02) return;
+    let placedLabels = [], spots3d = [], livePenTip = null;
+    let baseAnim = null;   // null이면 완성 상태, 애니메이션 중엔 { axes:[p,p,p], surfs:[p], done:Set, curKey, edge, hatch, p }
+    let cancelAnim = null; // 사용자가 직접 캔버스를 끌면 진행 중인 그리기 애니메이션을 즉시 마무리
+
+    function drawLabel(X, Y, text, col = '#1f2937', size = 15, hand = false, alpha = 1, reveal = 1) {
+      if (!text || alpha <= 0.02 || reveal <= 0.001) return null;
       ctx.save();
       ctx.globalAlpha = alpha;
       const face = globalThis.LangKit?.hand ?? '"Nanum Pen Script"';
-      const fs = hand ? size + 7 : size;
+      const fs = hand ? size + 8 : size;
       ctx.font = hand ? `400 ${fs}px ${face}, cursive` : `600 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-      const tw = ctx.measureText(text).width + 8, th = fs * 1.05;
-      let cxL = Math.max(tw / 2 + 4, Math.min(CW - tw / 2 - 4, X));
-      let cyL = Math.max(th / 2 + 4, Math.min(CH - th / 2 - 4, Y));
+      const tw = ctx.measureText(text).width + 10, th = fs * 1.08;
+      let cxL = Math.max(tw / 2 + 6, Math.min(CW - tw / 2 - 6, X));
+      let cyL = Math.max(th / 2 + 6, Math.min(CH - th / 2 - 6, Y));
       // 3D 각도가 돌아갈 때 이름표끼리 겹치면 위·아래 빈자리로 살짝 비켜 준다
       const hits = (x, y) => placedLabels.some(b => Math.abs(x - b.x) < (tw + b.w) * 0.48 && Math.abs(y - b.y) < (th + b.h) * 0.46);
       if (hits(cxL, cyL)) {
-        for (const dy of [-18, 18, -34, 34, -50, 50]) {
-          const ny = Math.max(th / 2 + 4, Math.min(CH - th / 2 - 4, cyL + dy));
+        for (const dy of [-22, 22, -40, 40, -58, 58]) {
+          const ny = Math.max(th / 2 + 6, Math.min(CH - th / 2 - 6, cyL + dy));
           if (!hits(cxL, ny)) { cyL = ny; break; }
         }
       }
       placedLabels.push({ x: cxL, y: cyL, w: tw, h: th });
+      if (reveal < 0.999) {
+        ctx.beginPath();
+        ctx.rect(cxL - tw / 2 - 4, cyL - th / 2 - 6, (tw + 8) * reveal, th + 12);
+        ctx.clip();
+      }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = hand ? 4.5 : 3.5; ctx.strokeStyle = 'rgba(253,251,247,0.94)';
+      ctx.lineWidth = hand ? 5 : 4; ctx.strokeStyle = 'rgba(255,252,244,0.95)';
       ctx.lineJoin = 'round';
       ctx.strokeText(text, cxL, cyL);
       ctx.fillStyle = col;
       ctx.fillText(text, cxL, cyL);
       ctx.restore();
+      return { x0: cxL - tw / 2, x1: cxL + tw / 2, y: cyL };
     }
-    function drawPenTip(X, Y, col) {
+
+    // 다각형 둘레를 0~1 비율만큼 펜으로 긋고 끝점 좌표 돌려주기
+    function tracePolyline(pts, p) {
+      if (!pts.length || p <= 0) return pts[0] || null;
+      let total = 0; const segs = [];
+      for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(d); total += d; }
+      if (total < 1e-4) return pts[0];
+      const target = total * Math.min(1, p);
+      let acc = 0, tip = pts[0];
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 0; i < segs.length; i++) {
+        const d = segs[i], a = pts[i], b = pts[i + 1];
+        if (acc + d <= target || p >= 0.999) {
+          ctx.lineTo(b[0], b[1]); acc += d; tip = b;
+        } else {
+          const t = d > 1e-4 ? (target - acc) / d : 1;
+          tip = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+          ctx.lineTo(tip[0], tip[1]);
+          break;
+        }
+      }
+      ctx.stroke();
+      return tip;
+    }
+
+    // 3D 면·단면 커튼의 지그재그 색칠(덧칠): 다각형 안에 클리핑해 빗금 띠를 왕복하며 칠하고 펜 끝 좌표를 돌려준다
+    const H_ANG = -0.42, H_UX = Math.cos(H_ANG), H_UY = Math.sin(H_ANG), H_VX = -H_UY, H_VY = H_UX;
+    function fillPolygonHatch(pts, hatchP, cr, cg, cb, alpha) {
+      if (pts.length < 3 || hatchP <= 0.001) return null;
+      if (hatchP >= 0.999) {
+        ctx.save();
+        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`; ctx.fill();
+        ctx.restore();
+        return null;
+      }
+      const pr = pts.map(p => [p[0] * H_UX + p[1] * H_UY, p[0] * H_VX + p[1] * H_VY]);
+      let uMin = 1e9, uMax = -1e9, vMin = 1e9, vMax = -1e9;
+      for (const [u, v] of pr) { uMin = Math.min(uMin, u); uMax = Math.max(uMax, u); vMin = Math.min(vMin, v); vMax = Math.max(vMax, v); }
+      const vSpan = vMax - vMin;
+      if (vSpan < 3) {
+        ctx.save();
+        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha * hatchP})`; ctx.fill();
+        ctx.restore();
+        return pts[Math.floor(pts.length / 2)];
+      }
+      const bands = [], numBands = Math.max(5, Math.min(11, Math.round(vSpan / 18))), step = vSpan / numBands;
+      let totalLen = 0;
+      for (let k = 0; k < numBands; k++) {
+        const vA = vMin + k * step, vB = vA + step, vMid = vA + step * 0.5;
+        const us = [];
+        for (let i = 0; i < pr.length; i++) {
+          const a = pr[i], b = pr[(i + 1) % pr.length];
+          if ((a[1] <= vMid) !== (b[1] <= vMid)) us.push(a[0] + (b[0] - a[0]) * (vMid - a[1]) / (b[1] - a[1]));
+        }
+        const lo = us.length >= 2 ? Math.min(...us) : uMin, hi = us.length >= 2 ? Math.max(...us) : uMax;
+        const even = (k % 2) === 0, len = Math.max(6, hi - lo);
+        bands.push({ vA, vB, vMid, uStart: even ? lo : hi, uEnd: even ? hi : lo, len });
+        totalLen += len;
+      }
+      let target = hatchP * totalLen, active = bands[bands.length - 1], uCur = active.uEnd;
+      for (const b of bands) {
+        if (target <= b.len) { uCur = b.uStart + (b.uEnd - b.uStart) * (target / b.len); active = b; break; }
+        target -= b.len;
+      }
       ctx.save();
-      ctx.beginPath(); ctx.arc(X, Y, 4.2, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.lineWidth = 2.2; ctx.strokeStyle = col; ctx.stroke();
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+      ctx.clip();
+      ctx.transform(H_UX, H_UY, H_VX, H_VY, 0, 0);
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+      if (active.vA > vMin + 0.5) ctx.fillRect(uMin - 24, vMin - 2, uMax - uMin + 48, active.vA - vMin + 2.5);
+      const rx = Math.min(active.uStart, uCur), rw = Math.abs(uCur - active.uStart);
+      if (rw > 0.2) {
+        ctx.fillRect(rx, active.vA - 0.4, rw, step + 1);
+        ctx.strokeStyle = `rgba(${cr},${cg},${cb},${Math.min(0.62, alpha + 0.22)})`;
+        ctx.lineWidth = Math.max(2, step * 0.22); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(active.uStart, active.vMid); ctx.lineTo(uCur, active.vMid); ctx.stroke();
+      }
       ctx.restore();
+      return [uCur * H_UX + active.vMid * H_VX, uCur * H_UY + active.vMid * H_VY];
     }
 
     function draw(fast = false) {
       placedLabels = [];
+      spots3d = [];
+      livePenTip = null;
       const { x0, x1, y0, y1, z0, z1 } = bounds;
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1157,10 +1312,12 @@
         try { return { sf, f: parseExpr(sf.f, keys2) }; } catch { return null; }
       });
 
-      // 1. xy 바닥 격자 (z=0이 범위 안일 때, 공간감 향상)
-      if (c.axes !== false && z0 <= 0 && z1 >= 0) {
+      // 1. xy 바닥 격자 (z=0이 범위 안일 때: x·y축이 그어지면서 함께 드러난다)
+      const gridAlpha = baseAnim ? Math.min(1, ((baseAnim.axes[0] || 0) + (baseAnim.axes[1] || 0)) * 0.6) : 1;
+      if (c.axes !== false && z0 <= 0 && z1 >= 0 && gridAlpha > 0.02) {
         const zf = 0;
         ctx.save();
+        ctx.globalAlpha = gridAlpha;
         ctx.strokeStyle = 'rgba(100,116,139,0.14)'; ctx.lineWidth = 1;
         const steps = 4;
         for (let i = 0; i <= steps; i++) {
@@ -1177,33 +1334,44 @@
       if (c.axes !== false) {
         const ox = Math.min(Math.max(0, x0), x1), oy = Math.min(Math.max(0, y0), y1), oz = Math.min(Math.max(0, z0), z1);
         const axesSpec = [
-          { from: [x0, oy, oz], to: [x1, oy, oz], lbl: c.xlabel || 'x', endV: x1, col: '#475569' },
-          { from: [ox, y0, oz], to: [ox, y1, oz], lbl: c.ylabel || 'y', endV: y1, col: '#475569' },
-          { from: [ox, oy, z0], to: [ox, oy, z1], lbl: c.zlabel || 'z', endV: z1, col: '#475569' },
+          { key: 'x', from: [x0, oy, oz], to: [x1, oy, oz], lbl: c.xlabel || 'x', endV: x1, col: '#475569' },
+          { key: 'y', from: [ox, y0, oz], to: [ox, y1, oz], lbl: c.ylabel || 'y', endV: y1, col: '#475569' },
+          { key: 'z', from: [ox, oy, z0], to: [ox, oy, z1], lbl: c.zlabel || 'z', endV: z1, col: '#475569' },
         ];
-        for (const ax of axesSpec) {
+        axesSpec.forEach((ax, ai) => {
           const a = P(ax.from), b = P(ax.to);
+          spots3d.push({ type: 'axis', key: ax.key, label: ax.lbl, kind: 'path', pts: [[a.X, a.Y], [b.X, b.Y]] });
+          const ap = baseAnim ? (baseAnim.axes[ai] ?? 0) : 1;
+          if (ap <= 0.001) return;
+          const active = Boolean(baseAnim && baseAnim.curKey === `axis:${ai}`);
+          const bx = a.X + (b.X - a.X) * ap, by = a.Y + (b.Y - a.Y) * ap;
+          if (active) livePenTip = [bx, by];
           prims.push({
             d: (a.depth + b.depth) / 2 - 0.05,
             draw() {
               ctx.save();
-              ctx.strokeStyle = ax.col; ctx.lineWidth = 1.4;
-              ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); ctx.stroke();
-              const ang = Math.atan2(b.Y - a.Y, b.X - a.X);
-              ctx.fillStyle = ax.col;
-              ctx.beginPath(); ctx.moveTo(b.X, b.Y);
-              ctx.lineTo(b.X - 7 * Math.cos(ang - 0.42), b.Y - 7 * Math.sin(ang - 0.42));
-              ctx.lineTo(b.X - 7 * Math.cos(ang + 0.42), b.Y - 7 * Math.sin(ang + 0.42));
-              ctx.closePath(); ctx.fill();
+              ctx.strokeStyle = ax.col; ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(bx, by); ctx.stroke();
+              if (ap > 0.85) {
+                const ang = Math.atan2(b.Y - a.Y, b.X - a.X);
+                ctx.fillStyle = ax.col;
+                ctx.beginPath(); ctx.moveTo(bx, by);
+                ctx.lineTo(bx - 8.5 * Math.cos(ang - 0.42), by - 8.5 * Math.sin(ang - 0.42));
+                ctx.lineTo(bx - 8.5 * Math.cos(ang + 0.42), by - 8.5 * Math.sin(ang + 0.42));
+                ctx.closePath(); ctx.fill();
+              }
               ctx.restore();
-              drawLabel(b.X + 12 * Math.cos(ang), b.Y + 12 * Math.sin(ang), ax.lbl, '#334155', 13);
-              if (Math.abs(ax.endV) > 1e-4) drawLabel(b.X - 9 * Math.cos(ang) - 8 * Math.sin(ang), b.Y - 9 * Math.sin(ang) + 8 * Math.cos(ang), fmt(ax.endV), '#64748b', 11);
+              if (ap > 0.9) {
+                const ang = Math.atan2(b.Y - a.Y, b.X - a.X);
+                drawLabel(b.X + 15 * Math.cos(ang), b.Y + 15 * Math.sin(ang), ax.lbl, '#334155', 15);
+                if (Math.abs(ax.endV) > 1e-4) drawLabel(b.X - 11 * Math.cos(ang) - 10 * Math.sin(ang), b.Y - 11 * Math.sin(ang) + 10 * Math.cos(ang), fmt(ax.endV), '#64748b', 12);
+              }
             },
           });
-        }
+        });
       }
 
-      // 3. 곡면 (surfaces): z = f(x, y)
+      // 3. 곡면 (surfaces): z = f(x, y) — 로봇이 등고선 띠를 좌우로 그으며 3차원 곡면을 직접 그려 나간다
       const N = fast ? 14 : 18;
       compiledSurfs.forEach((entry, si) => {
         if (!entry) return;
@@ -1216,102 +1384,165 @@
           if (!Number.isFinite(z) || z < z0 - (z1 - z0) * 0.4 || z > z1 + (z1 - z0) * 0.4) return null;
           return { p: P([x, y, z]), z };
         }));
-        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-          const q00 = grid[i][j], q10 = grid[i + 1][j], q11 = grid[i + 1][j + 1], q01 = grid[i][j + 1];
-          if (!q00 || !q10 || !q11 || !q01) continue;
-          const d = (q00.p.depth + q10.p.depth + q11.p.depth + q01.p.depth) / 4;
-          const ux = q10.p.n[0] - q00.p.n[0], uy = q10.p.n[1] - q00.p.n[1], uz = q10.p.n[2] - q00.p.n[2];
-          const vx = q01.p.n[0] - q00.p.n[0], vy = q01.p.n[1] - q00.p.n[1], vz = q01.p.n[2] - q00.p.n[2];
-          const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1;
-          const lit = 0.72 + 0.36 * Math.abs((nx * 0.35 + ny * 0.25 + nz * 0.9) / nl);
-          const ht = Math.max(0, Math.min(1, ((q00.z + q11.z) / 2 - z0) / Math.max(1e-6, z1 - z0)));
-          const mix = v => Math.round(Math.min(255, v * lit + ht * 28));
-          prims.push({
-            d,
-            draw() {
-              ctx.save();
-              ctx.beginPath();
-              ctx.moveTo(q00.p.X, q00.p.Y); ctx.lineTo(q10.p.X, q10.p.Y); ctx.lineTo(q11.p.X, q11.p.Y); ctx.lineTo(q01.p.X, q01.p.Y);
-              ctx.closePath();
-              ctx.fillStyle = `rgba(${mix(cr)},${mix(cg)},${mix(cb)},${baseA})`;
-              ctx.fill();
-              ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.26)`; ctx.lineWidth = 0.7;
-              ctx.stroke();
-              ctx.restore();
-            },
-          });
+        const ridge = [];
+        for (let k = 0; k <= N; k++) { const cell = grid[k]?.[k]; if (cell) ridge.push([cell.p.X, cell.p.Y]); }
+        const midCell = grid[Math.floor(N * 0.55)]?.[Math.floor(N * 0.55)] || grid[Math.floor(N / 2)]?.[Math.floor(N / 2)];
+        if (ridge.length >= 2 || midCell) {
+          spots3d.push({ type: 'surface', label: sf.label ? prettyLabel(evalLabel(sf.label, state.env)) : '', kind: ridge.length >= 2 ? 'path' : 'dot', pts: ridge.length >= 2 ? ridge : [[midCell.p.X, midCell.p.Y]] });
         }
-        if (sf.label) {
+        const sp = baseAnim ? (baseAnim.surfs[si] ?? 0) : 1;
+        if (sp <= 0.001) return;
+        const PASSES = 6, bandRows = N / PASSES;
+        const passPos = sp * PASSES, curPass = Math.min(PASSES - 1, Math.floor(passPos)), passFrac = Math.min(1, passPos - curPass);
+        const activeSurf = Boolean(baseAnim && baseAnim.curKey === `surf:${si}` && sp < 0.999);
+        const fullPass = sp >= 0.999;
+
+        for (let i = 0; i < N; i++) {
+          const myPass = Math.min(PASSES - 1, Math.floor(i / bandRows));
+          if (!fullPass && myPass > curPass) continue;
+          const even = (myPass % 2) === 0;
+          for (let j = 0; j < N; j++) {
+            if (!fullPass && myPass === curPass) {
+              const fracJ = even ? (j + 0.5) / N : (N - 0.5 - j) / N;
+              if (fracJ > passFrac) continue;
+            }
+            const q00 = grid[i][j], q10 = grid[i + 1][j], q11 = grid[i + 1][j + 1], q01 = grid[i][j + 1];
+            if (!q00 || !q10 || !q11 || !q01) continue;
+            const d = (q00.p.depth + q10.p.depth + q11.p.depth + q01.p.depth) / 4;
+            const ux = q10.p.n[0] - q00.p.n[0], uy = q10.p.n[1] - q00.p.n[1], uz = q10.p.n[2] - q00.p.n[2];
+            const vx = q01.p.n[0] - q00.p.n[0], vy = q01.p.n[1] - q00.p.n[1], vz = q01.p.n[2] - q00.p.n[2];
+            const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1;
+            const lit = 0.72 + 0.36 * Math.abs((nx * 0.35 + ny * 0.25 + nz * 0.9) / nl);
+            const ht = Math.max(0, Math.min(1, ((q00.z + q11.z) / 2 - z0) / Math.max(1e-6, z1 - z0)));
+            const mix = v => Math.round(Math.min(255, v * lit + ht * 28));
+            prims.push({
+              d,
+              draw() {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(q00.p.X, q00.p.Y); ctx.lineTo(q10.p.X, q10.p.Y); ctx.lineTo(q11.p.X, q11.p.Y); ctx.lineTo(q01.p.X, q01.p.Y);
+                ctx.closePath();
+                ctx.fillStyle = `rgba(${mix(cr)},${mix(cg)},${mix(cb)},${baseA})`;
+                ctx.fill();
+                ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.28)`; ctx.lineWidth = 0.8;
+                ctx.stroke();
+                ctx.restore();
+              },
+            });
+          }
+        }
+        // 지금 긋고 있는 곡면 띠의 앞쪽 윤곽선과 로봇 연필 끝 자리
+        if (activeSurf) {
+          const iMid = Math.min(N, Math.max(0, Math.round((curPass + 0.5) * bandRows)));
+          const even = (curPass % 2) === 0;
+          const ribPts = [];
+          for (let k = 0; k <= N; k++) {
+            const j = even ? k : N - k;
+            const cell = grid[iMid]?.[j];
+            if (cell) ribPts.push([cell.p.X, cell.p.Y]);
+          }
+          if (ribPts.length >= 2) {
+            const idxF = passFrac * (ribPts.length - 1), ia = Math.min(ribPts.length - 2, Math.floor(idxF)), tf = idxF - ia;
+            livePenTip = [ribPts[ia][0] + (ribPts[ia + 1][0] - ribPts[ia][0]) * tf, ribPts[ia][1] + (ribPts[ia + 1][1] - ribPts[ia][1]) * tf];
+            prims.push({
+              d: 4.6,
+              draw() {
+                ctx.save();
+                ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.92)`; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+                tracePolyline(ribPts, passFrac);
+                ctx.restore();
+              },
+            });
+          }
+        }
+        if (sf.label && sp > 0.9) {
           const mid = grid[Math.floor(N * 0.72)]?.[Math.floor(N * 0.72)];
-          if (mid) prims.push({ d: mid.p.depth + 0.3, draw: () => drawLabel(mid.p.X, mid.p.Y - 12, prettyLabel(evalLabel(sf.label, state.env)), color(sf.color, si), 13) });
+          if (mid) prims.push({ d: mid.p.depth + 0.3, draw: () => drawLabel(mid.p.X, mid.p.Y - 14, prettyLabel(evalLabel(sf.label, state.env)), color(sf.color, si), 15) });
         }
       });
 
       // 기본 도형 + AI가 단계별로 덧그린 3D 필기 층(state.layers)을 한 규칙으로 그린다
-      const drawLayerSpec = (src, prog = 1, dim = false, isAnno = false) => {
+      const drawLayerSpec = (src, dim = false, isAnno = false, tracker = null) => {
         const op = dim ? 0.3 : 1;
-        const drawSeg = (s, isVec, idx) => {
+        const progOf = (kind, idx) => {
+          if (!tracker) return { p: src.prog ?? 1, edge: src.prog ?? 1, hatch: src.prog ?? 1, active: false };
+          const key = `${kind}:${idx}`;
+          if (tracker.done.has(key)) return { p: 1, edge: 1, hatch: 1, active: false };
+          if (tracker.curKey === key) return { p: tracker.p, edge: tracker.edge, hatch: tracker.hatch, active: true };
+          return { p: 0, edge: 0, hatch: 0, active: false };
+        };
+
+        const drawSeg = (s, isVec, idx, kind) => {
           if (!Array.isArray(s?.from) || !Array.isArray(s?.to)) return;
           const a3 = s.from.map(v => evalVal(v, state.env)), b3 = s.to.map(v => evalVal(v, state.env));
           if (!a3.every(Number.isFinite) || !b3.every(Number.isFinite)) return;
           const a = P(a3), b = P(b3), col = color(s.color || (isAnno ? 'red' : undefined), idx);
+          const lblTxt = s.label ? prettyLabel(evalLabel(s.label, state.env)) : '';
+          spots3d.push({ type: isVec ? 'arrow' : 'edge', label: lblTxt, kind: 'path', pts: [[a.X, a.Y], [b.X, b.Y]], anno: isAnno });
+          const pr = progOf(kind, idx), prog = pr.p;
+          if (prog <= 0.001) return;
           const bx = a.X + (b.X - a.X) * prog, by = a.Y + (b.Y - a.Y) * prog;
+          if (pr.active) livePenTip = [bx, by];
           prims.push({
             d: (a.depth + b.depth) / 2 + (isAnno ? 0.45 : 0.08),
             draw() {
               ctx.save();
               ctx.globalAlpha = op;
-              ctx.strokeStyle = col; ctx.lineWidth = isVec ? 2.8 : (isAnno ? 2.4 : 1.9);
+              ctx.strokeStyle = col; ctx.lineWidth = isVec ? 3.1 : (isAnno ? 2.6 : 2.1);
               ctx.lineCap = 'round';
-              if (s.dash) ctx.setLineDash([5, 4]);
+              if (s.dash) ctx.setLineDash([6, 5]);
               ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(bx, by); ctx.stroke();
               if (isVec && prog > 0.15) {
                 ctx.setLineDash([]);
                 const ang = Math.atan2(b.Y - a.Y, b.X - a.X);
                 ctx.fillStyle = col;
                 ctx.beginPath(); ctx.moveTo(bx, by);
-                ctx.lineTo(bx - 10 * Math.cos(ang - 0.38), by - 10 * Math.sin(ang - 0.38));
-                ctx.lineTo(bx - 10 * Math.cos(ang + 0.38), by - 10 * Math.sin(ang + 0.38));
+                ctx.lineTo(bx - 12 * Math.cos(ang - 0.38), by - 12 * Math.sin(ang - 0.38));
+                ctx.lineTo(bx - 12 * Math.cos(ang + 0.38), by - 12 * Math.sin(ang + 0.38));
                 ctx.closePath(); ctx.fill();
               }
               ctx.restore();
-              if (prog < 0.99 && prog > 0.02) drawPenTip(bx, by, col);
-              if (s.label && prog > 0.55) drawLabel(isVec ? b.X + 12 : (a.X + b.X) / 2 + 8, isVec ? b.Y - 12 : (a.Y + b.Y) / 2 - 10, prettyLabel(evalLabel(s.label, state.env)), col, 14, isAnno, op * Math.min(1, (prog - 0.55) / 0.4));
+              if (lblTxt && prog > 0.65) drawLabel(isVec ? b.X + 14 : (a.X + b.X) / 2 + 10, isVec ? b.Y - 14 : (a.Y + b.Y) / 2 - 12, lblTxt, col, 15, isAnno, op * Math.min(1, (prog - 0.65) / 0.35));
             },
           });
         };
 
-        // 단면 슬라이스 (slices): x=c / y=c 세로 단면 커튼 또는 z=c 가로 단면
+        // 단면 슬라이스 (slices): 테두리를 먼저 펜으로 긋고, 안쪽을 로봇이 지그재그로 덧칠한다
         [].concat(src.slices || []).slice(0, 6).forEach((sl, si) => {
           const ax = String(sl?.axis || 'x').toLowerCase(), atV = evalVal(sl?.at, state.env);
           if (!Number.isFinite(atV)) return;
-          const col = color(sl.color || 'red', si), [cr, cg, cb] = hexRgb(col), al = num(sl.alpha, 0.38) * op;
-          const sIdx = Math.max(0, Math.min(compiledSurfs.length - 1, Number(sl.surface) || 0));
-          const entry = compiledSurfs[sIdx] || compiledSurfs.find(Boolean);
+          const col = color(sl.color || 'red', si), [cr, cg, cb] = hexRgb(col), al = num(sl.alpha, 0.36) * op;
+          const lblTxt = sl.label ? prettyLabel(evalLabel(sl.label, state.env)) : '';
+          const pr = progOf('slice', si);
           if (ax === 'z') {
             const zc = atV;
             const corners = [[x0, y0, zc], [x1, y0, zc], [x1, y1, zc], [x0, y1, zc]].map(P);
+            const poly = corners.map(p => [p.X, p.Y]), closed = [...poly, poly[0]];
+            spots3d.push({ type: 'slice', label: lblTxt, kind: 'area', pts: poly, anno: isAnno });
+            if (pr.edge <= 0.001 && pr.hatch <= 0.001) return;
             const d = corners.reduce((a, b) => a + b.depth, 0) / 4 + 0.35;
             prims.push({
               d,
               draw() {
-                ctx.save(); ctx.globalAlpha = Math.min(1, prog);
-                ctx.beginPath(); corners.forEach((p, i) => i ? ctx.lineTo(p.X, p.Y) : ctx.moveTo(p.X, p.Y)); ctx.closePath();
-                ctx.fillStyle = `rgba(${cr},${cg},${cb},${al * 0.75})`; ctx.fill();
-                ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.stroke();
+                const htTip = fillPolygonHatch(poly, pr.hatch, cr, cg, cb, al * 0.78);
+                ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.setLineDash([6, 4]);
+                const edTip = tracePolyline(closed, pr.edge);
                 ctx.restore();
-                if (sl.label && prog > 0.6) drawLabel(corners[1].X - 8, corners[1].Y - 10, prettyLabel(evalLabel(sl.label, state.env)), col, 14, true, op);
+                if (pr.active) livePenTip = pr.hatch > 0.001 ? htTip : edTip;
+                if (lblTxt && pr.hatch > 0.85) drawLabel(corners[1].X - 10, corners[1].Y - 14, lblTxt, col, 15, true, op);
               },
             });
             return;
           }
+          const sIdx = Math.max(0, Math.min(compiledSurfs.length - 1, Number(sl.surface) || 0));
+          const entry = compiledSurfs[sIdx] || compiledSurfs.find(Boolean);
           if (!entry) return;
           const { sf, f } = entry;
           const sx0 = sf.domain?.[0]?.[0] ?? x0, sx1 = sf.domain?.[0]?.[1] ?? x1;
           const sy0 = sf.domain?.[1]?.[0] ?? y0, sy1 = sf.domain?.[1]?.[1] ?? y1;
-          const M = 28, steps = Math.max(2, Math.round(M * prog)), baseZ = Math.max(z0, Math.min(z1, num(sl.base, 0)));
+          const M = 28, baseZ = Math.max(z0, Math.min(z1, num(sl.base, 0)));
           const topPts = [], botPts = [];
-          for (let i = 0; i <= steps; i++) {
+          for (let i = 0; i <= M; i++) {
             const u = i / M;
             const xv = ax === 'x' ? atV : sx0 + (sx1 - sx0) * u;
             const yv = ax === 'x' ? sy0 + (sy1 - sy0) * u : atV;
@@ -1321,57 +1552,64 @@
             botPts.push(P([xv, yv, baseZ]));
           }
           if (topPts.length < 2) return;
+          const poly = [...topPts.map(p => [p.X, p.Y]), ...botPts.slice().reverse().map(p => [p.X, p.Y])];
+          const outline = [[botPts[0].X, botPts[0].Y], ...topPts.map(p => [p.X, p.Y]), [botPts.at(-1).X, botPts.at(-1).Y]];
+          spots3d.push({ type: 'slice', label: lblTxt, kind: 'path', pts: topPts.map(p => [p.X, p.Y]), anno: isAnno });
+          if (pr.edge <= 0.001 && pr.hatch <= 0.001) return;
           const d = topPts.reduce((a, b) => a + b.depth, 0) / topPts.length + 0.38;
           prims.push({
             d,
             draw() {
-              ctx.save();
-              ctx.beginPath();
-              topPts.forEach((p, i) => i ? ctx.lineTo(p.X, p.Y) : ctx.moveTo(p.X, p.Y));
-              for (let i = botPts.length - 1; i >= 0; i--) ctx.lineTo(botPts[i].X, botPts[i].Y);
-              ctx.closePath();
-              ctx.fillStyle = `rgba(${cr},${cg},${cb},${al})`; ctx.fill();
-              ctx.globalAlpha = op;
-              ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-              ctx.beginPath(); topPts.forEach((p, i) => i ? ctx.lineTo(p.X, p.Y) : ctx.moveTo(p.X, p.Y)); ctx.stroke();
-              ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
-              ctx.beginPath();
-              ctx.moveTo(botPts[0].X, botPts[0].Y); ctx.lineTo(topPts[0].X, topPts[0].Y);
-              ctx.moveTo(botPts.at(-1).X, botPts.at(-1).Y); ctx.lineTo(topPts.at(-1).X, topPts.at(-1).Y);
-              ctx.stroke();
+              const htTip = fillPolygonHatch(poly, pr.hatch, cr, cg, cb, al);
+              ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = 2.9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              let edTip = null;
+              if (pr.edge < 0.999) {
+                edTip = tracePolyline(outline, pr.edge);
+              } else {
+                ctx.beginPath(); topPts.forEach((p, i) => i ? ctx.lineTo(p.X, p.Y) : ctx.moveTo(p.X, p.Y)); ctx.stroke();
+                ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(botPts[0].X, botPts[0].Y); ctx.lineTo(topPts[0].X, topPts[0].Y);
+                ctx.moveTo(botPts.at(-1).X, botPts.at(-1).Y); ctx.lineTo(topPts.at(-1).X, topPts.at(-1).Y);
+                ctx.stroke();
+              }
               ctx.restore();
-              if (prog < 0.99 && prog > 0.02) drawPenTip(topPts.at(-1).X, topPts.at(-1).Y, col);
-              if (sl.label && prog > 0.55) {
+              if (pr.active) livePenTip = pr.hatch > 0.001 ? htTip : edTip;
+              if (lblTxt && pr.hatch > 0.8) {
                 const mid = topPts[Math.floor(topPts.length * 0.55)];
-                drawLabel(mid.X + 4, mid.Y - 16, prettyLabel(evalLabel(sl.label, state.env)), col, 14, true, op * Math.min(1, (prog - 0.55) / 0.4));
+                drawLabel(mid.X + 4, mid.Y - 18, lblTxt, col, 15, true, op * Math.min(1, (pr.hatch - 0.8) / 0.2));
               }
             },
           });
         });
 
-        // 다각형 면·단면 (faces)
+        // 다각형 면·바닥 영역 (faces): 둘레를 펜으로 긋고 안쪽을 지그재그로 덧칠한다
         [].concat(src.faces || []).slice(0, 16).forEach((fc, fi) => {
           const pts = [].concat(fc?.pts || []).map(p => Array.isArray(p) && p.length >= 3 ? p.map(v => evalVal(v, state.env)) : null).filter(p => p && p.every(Number.isFinite));
           if (pts.length < 3) return;
-          const ps = pts.map(P), d = ps.reduce((a, b) => a + b.depth, 0) / ps.length + (isAnno ? 0.32 : 0);
-          const col = color(fc.color, fi), [cr, cg, cb] = hexRgb(col), al = num(fc.alpha, 0.24) * op * prog;
+          const ps = pts.map(P), poly = ps.map(p => [p.X, p.Y]), closed = [...poly, poly[0]];
+          const d = ps.reduce((a, b) => a + b.depth, 0) / ps.length + (isAnno ? 0.32 : 0);
+          const col = color(fc.color, fi), [cr, cg, cb] = hexRgb(col), al = num(fc.alpha, 0.24) * op;
+          const lblTxt = fc.label ? prettyLabel(evalLabel(fc.label, state.env)) : '';
+          spots3d.push({ type: 'face', label: lblTxt, kind: 'area', pts: poly, anno: isAnno });
+          const pr = progOf('face', fi);
+          if (pr.edge <= 0.001 && pr.hatch <= 0.001) return;
           prims.push({
             d,
             draw() {
-              ctx.save();
-              ctx.beginPath(); ps.forEach((p, i) => i ? ctx.lineTo(p.X, p.Y) : ctx.moveTo(p.X, p.Y)); ctx.closePath();
-              ctx.fillStyle = `rgba(${cr},${cg},${cb},${al})`; ctx.fill();
-              ctx.globalAlpha = op * prog;
-              ctx.strokeStyle = col; ctx.lineWidth = isAnno ? 2 : 1.4; ctx.stroke();
+              const htTip = fillPolygonHatch(poly, pr.hatch, cr, cg, cb, al);
+              ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = isAnno ? 2.2 : 1.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              const edTip = tracePolyline(closed, pr.edge);
               ctx.restore();
-              if (fc.label && prog > 0.5) drawLabel(ps.reduce((a, b) => a + b.X, 0) / ps.length, ps.reduce((a, b) => a + b.Y, 0) / ps.length, prettyLabel(evalLabel(fc.label, state.env)), col, 13, isAnno, op);
+              if (pr.active) livePenTip = pr.hatch > 0.001 ? htTip : edTip;
+              if (lblTxt && pr.hatch > 0.78) drawLabel(ps.reduce((a, b) => a + b.X, 0) / ps.length, ps.reduce((a, b) => a + b.Y, 0) / ps.length, lblTxt, col, 15, isAnno, op);
             },
           });
         });
 
         // 선분·모서리 (edges) & 3D 벡터·화살표 (vectors · arrows)
-        [].concat(src.edges || []).slice(0, 32).forEach((s, i) => drawSeg(s, false, i));
-        [].concat(src.vectors || [], src.arrows || []).slice(0, 16).forEach((s, i) => drawSeg(s, true, i));
+        [].concat(src.edges || []).slice(0, 32).forEach((s, i) => drawSeg(s, false, i, 'edge'));
+        [].concat(src.vectors || [], src.arrows || []).slice(0, 16).forEach((s, i) => drawSeg(s, true, i, 'arrow'));
 
         // 공간 곡선 (curves): (x(t), y(t), z(t))
         [].concat(src.curves || []).slice(0, 6).forEach((cv, ci) => {
@@ -1379,18 +1617,25 @@
           const ck = ['t', ...envKeys(state.env)];
           try { fx = parseExpr(cv.x ?? '0', ck); fy = parseExpr(cv.y ?? '0', ck); fz = parseExpr(cv.z ?? '0', ck); } catch { return; }
           const [t0, t1] = Array.isArray(cv.t) ? cv.t.map(v => evalVal(v, state.env)) : [0, 6.283];
-          const col = color(cv.color || 'red', ci), M = 72, upto = Math.max(1, Math.round(M * prog)), pts = [];
-          for (let i = 0; i <= upto; i++) {
+          const col = color(cv.color || 'red', ci), M = 72, allPts = [];
+          for (let i = 0; i <= M; i++) {
             const t = t0 + (t1 - t0) * i / M, ev = { ...state.env, t };
             const p = [fx(0, ev), fy(0, ev), fz(0, ev)];
-            if (p.every(Number.isFinite)) pts.push(P(p));
+            if (p.every(Number.isFinite)) allPts.push(P(p));
           }
+          if (allPts.length < 2) return;
+          const lblTxt = cv.label ? prettyLabel(evalLabel(cv.label, state.env)) : '';
+          spots3d.push({ type: 'curve', label: lblTxt, kind: 'path', pts: allPts.filter((_, k) => k % 3 === 0 || k === allPts.length - 1).map(p => [p.X, p.Y]), anno: isAnno });
+          const pr = progOf('curve', ci), prog = pr.p;
+          if (prog <= 0.001) return;
+          const upto = Math.max(1, Math.min(allPts.length - 1, Math.round((allPts.length - 1) * prog)));
+          const pts = allPts.slice(0, upto + 1);
+          if (pr.active) livePenTip = [pts.at(-1).X, pts.at(-1).Y];
           for (let i = 1; i < pts.length; i++) {
             const a = pts[i - 1], b = pts[i];
-            prims.push({ d: (a.depth + b.depth) / 2 + (isAnno ? 0.42 : 0.12), draw() { ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = isAnno ? 2.8 : 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); ctx.stroke(); ctx.restore(); } });
+            prims.push({ d: (a.depth + b.depth) / 2 + (isAnno ? 0.42 : 0.12), draw() { ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = isAnno ? 3.1 : 2.7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); ctx.stroke(); ctx.restore(); } });
           }
-          if (prog < 0.99 && prog > 0.02 && pts.length) prims.push({ d: 4.9, draw: () => drawPenTip(pts.at(-1).X, pts.at(-1).Y, col) });
-          if (cv.label && pts.length && prog > 0.55) { const q = pts[Math.floor(pts.length * 0.7)]; prims.push({ d: q.depth + 0.5, draw: () => drawLabel(q.X + 10, q.Y - 10, prettyLabel(evalLabel(cv.label, state.env)), col, 13, isAnno, op) }); }
+          if (lblTxt && prog > 0.7) { const q = pts[Math.floor(pts.length * 0.7)]; prims.push({ d: q.depth + 0.5, draw: () => drawLabel(q.X + 12, q.Y - 12, lblTxt, col, 15, isAnno, op) }); }
         });
 
         // 점 (points) + 바닥 보조선
@@ -1400,12 +1645,17 @@
           const p3 = raw.map(v => evalVal(v, state.env));
           if (!p3.every(Number.isFinite)) return;
           const p = P(p3), col = color(pt.color || 'red', pi);
+          const lblTxt = pt.label ? prettyLabel(evalLabel(pt.label, state.env)) : '';
+          spots3d.push({ type: 'point', label: lblTxt, kind: 'dot', pts: [[p.X, p.Y]], anno: isAnno });
+          const pr = progOf('point', pi), prog = pr.p;
+          if (prog <= 0.001) return;
+          if (pr.active) livePenTip = [p.X, p.Y];
           if (pt.guide) {
             const f0 = P([p3[0], p3[1], 0]), fx = P([p3[0], 0, 0]), fy = P([0, p3[1], 0]);
             prims.push({
               d: p.depth - 0.05,
               draw() {
-                ctx.save(); ctx.globalAlpha = op * prog; ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1.1; ctx.setLineDash([4, 4]);
+                ctx.save(); ctx.globalAlpha = op * prog; ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1.25; ctx.setLineDash([5, 4]);
                 ctx.beginPath(); ctx.moveTo(p.X, p.Y); ctx.lineTo(f0.X, f0.Y); ctx.lineTo(fx.X, fx.Y); ctx.moveTo(f0.X, f0.Y); ctx.lineTo(fy.X, fy.Y); ctx.stroke();
                 ctx.restore();
               },
@@ -1414,27 +1664,31 @@
           prims.push({
             d: p.depth + (isAnno ? 0.52 : 0.22),
             draw() {
-              ctx.save(); ctx.globalAlpha = op * prog;
-              ctx.beginPath(); ctx.arc(p.X, p.Y, 4.8 * Math.min(1, prog * 1.4), 0, Math.PI * 2);
+              ctx.save(); ctx.globalAlpha = op * Math.min(1, prog * 1.4);
+              ctx.beginPath(); ctx.arc(p.X, p.Y, 5.4 * Math.min(1, prog * 1.4), 0, Math.PI * 2);
               ctx.fillStyle = pt.open ? '#fff' : col; ctx.fill();
-              ctx.lineWidth = 2; ctx.strokeStyle = pt.open ? col : '#fff'; ctx.stroke();
+              ctx.lineWidth = 2.2; ctx.strokeStyle = pt.open ? col : '#fff'; ctx.stroke();
               ctx.restore();
-              if (pt.label && prog > 0.4) drawLabel(p.X + 10, p.Y - 12, prettyLabel(evalLabel(pt.label, state.env)), col, 14, isAnno, op);
+              if (lblTxt && prog > 0.5) drawLabel(p.X + 12, p.Y - 14, lblTxt, col, 15, isAnno, op);
             },
           });
         });
 
-        // 3D 동그라미 강조 (rings): 3차원 좌표에 고정되어 회전할 때도 함께 돌아가는 손글씨 동그라미
+        // 3D 동그라미 강조 (rings)
         [].concat(src.rings || []).slice(0, 8).forEach((rg, ri) => {
           if (!Array.isArray(rg?.at) || rg.at.length < 3) return;
           const p3 = rg.at.map(v => evalVal(v, state.env));
           if (!p3.every(Number.isFinite)) return;
-          const p = P(p3), col = color(rg.color || 'red', ri), rr = Math.max(10, Math.min(48, num(rg.r, 18))) * p.persp;
+          const p = P(p3), col = color(rg.color || 'red', ri), rr = Math.max(12, Math.min(56, num(rg.r, 20))) * p.persp;
+          const lblTxt = rg.label ? prettyLabel(evalLabel(rg.label, state.env)) : '';
+          spots3d.push({ type: 'ring', label: lblTxt, kind: 'dot', pts: [[p.X, p.Y]], anno: isAnno });
+          const pr = progOf('ring', ri), prog = pr.p;
+          if (prog <= 0.001) return;
           prims.push({
             d: p.depth + 0.65,
             draw() {
-              const steps = 36, upto = Math.max(2, Math.round(steps * prog));
-              ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+              const steps = 40, upto = Math.max(2, Math.round(steps * prog));
+              ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = 2.9; ctx.lineCap = 'round';
               ctx.beginPath();
               let ex = p.X, ey = p.Y;
               for (let i = 0; i <= upto; i++) {
@@ -1443,13 +1697,13 @@
                 i ? ctx.lineTo(ex, ey) : ctx.moveTo(ex, ey);
               }
               ctx.stroke(); ctx.restore();
-              if (prog < 0.99 && prog > 0.02) drawPenTip(ex, ey, col);
-              if (rg.label && prog > 0.55) drawLabel(p.X, p.Y - rr - 10, prettyLabel(evalLabel(rg.label, state.env)), col, 14, true, op * Math.min(1, (prog - 0.55) / 0.4));
+              if (pr.active) livePenTip = [ex, ey];
+              if (lblTxt && prog > 0.7) drawLabel(p.X, p.Y - rr - 14, lblTxt, col, 15, true, op * Math.min(1, (prog - 0.7) / 0.3));
             },
           });
         });
 
-        // 3D 손글씨 메모 + 지시 화살표 (notes): 3차원 공간 좌표에 고정된 선생님 필기
+        // 3D 손글씨 메모 + 지시 화살표 (notes)
         [].concat(src.notes || []).slice(0, 10).forEach((nt, ni) => {
           if (!Array.isArray(nt?.at) || nt.at.length < 3 || !nt.text) return;
           const a3 = nt.at.map(v => evalVal(v, state.env));
@@ -1457,52 +1711,52 @@
           const a = P(a3), col = color(nt.color || 'red', ni);
           const t3 = Array.isArray(nt.to) && nt.to.length >= 3 ? nt.to.map(v => evalVal(v, state.env)) : null;
           const toP = t3 && t3.every(Number.isFinite) ? P(t3) : null;
+          const txt = prettyLabel(evalLabel(nt.text, state.env));
+          spots3d.push({ type: 'note', label: txt, kind: 'dot', pts: [toP ? [toP.X, toP.Y] : [a.X, a.Y]], anno: isAnno });
+          const pr = progOf('note', ni), prog = pr.p;
+          if (prog <= 0.001) return;
           prims.push({
             d: a.depth + 0.72,
             draw() {
-              if (toP) {
-                const bx = a.X + (toP.X - a.X) * prog, by = a.Y + (toP.Y - a.Y) * prog;
-                ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
+              const arrP = toP ? Math.min(1, prog / 0.5) : 1;
+              const txtP = toP ? Math.max(0, Math.min(1, (prog - 0.45) / 0.55)) : prog;
+              if (toP && arrP > 0.001) {
+                const bx = a.X + (toP.X - a.X) * arrP, by = a.Y + (toP.Y - a.Y) * arrP;
+                ctx.save(); ctx.globalAlpha = op; ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
                 ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(bx, by); ctx.stroke();
-                if (prog > 0.25) {
+                if (arrP > 0.25) {
                   const ang = Math.atan2(toP.Y - a.Y, toP.X - a.X);
                   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(bx, by);
-                  ctx.lineTo(bx - 8 * Math.cos(ang - 0.42), by - 8 * Math.sin(ang - 0.42));
-                  ctx.lineTo(bx - 8 * Math.cos(ang + 0.42), by - 8 * Math.sin(ang + 0.42));
+                  ctx.lineTo(bx - 10 * Math.cos(ang - 0.42), by - 10 * Math.sin(ang - 0.42));
+                  ctx.lineTo(bx - 10 * Math.cos(ang + 0.42), by - 10 * Math.sin(ang + 0.42));
                   ctx.closePath(); ctx.fill();
                 }
                 ctx.restore();
-                if (prog < 0.99 && prog > 0.02) drawPenTip(bx, by, col);
+                if (pr.active && arrP < 0.999) livePenTip = [bx, by];
               }
-              drawLabel(a.X, a.Y - (toP ? 12 : 0), prettyLabel(evalLabel(nt.text, state.env)), col, 14, true, op * Math.min(1, prog * 1.3));
+              if (txtP > 0.001) {
+                const box = drawLabel(a.X, a.Y - (toP ? 14 : 0), txt, col, 15, true, op, txtP);
+                if (pr.active && (!toP || arrP >= 0.999) && box) livePenTip = [box.x0 + (box.x1 - box.x0) * txtP, box.y + 4];
+              }
             },
           });
         });
       };
 
-      drawLayerSpec(c, 1, false, false);
-      for (const layer of state.layers) drawLayerSpec(layer, layer.prog ?? 1, Boolean(layer.dim), true);
+      drawLayerSpec(c, false, false, baseAnim);
+      for (const layer of state.layers) drawLayerSpec(layer, Boolean(layer.dim), true, layer._prog || null);
 
       prims.sort((a, b) => a.d - b.d);
       for (const q of prims) q.draw();
       ctx.restore();
     }
 
-    // 회전 애니메이션 · 슬라이더 이동 · 3D 필기 그리기 · 자동 회전 · 드래그 회전
-    let spinRaf = 0, viewRaf = 0, annoRaf = 0, lastSpin = 0, dragging = false, lx = 0, ly = 0;
-    const presetBtns = {};
-    let spinBtn = null;
-    const syncButtons = () => {
-      for (const [k, b] of Object.entries(presetBtns)) {
-        const pr = PRESETS_3D[k], dy = Math.abs((((state.yaw - pr.yaw) % 360) + 540) % 360 - 180);
-        b.classList.toggle('on', !state.spin && dy < 4 && Math.abs(state.pitch - pr.pitch) < 4);
-      }
-      if (spinBtn) { spinBtn.classList.toggle('on', state.spin); spinBtn.textContent = state.spin ? '⏸ 회전 멈춤' : '↻ 회전'; }
-    };
-    const stopSpin = () => { state.spin = false; if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = 0; } syncButtons(); };
+    // 회전 · 슬라이더 이동 · 로봇 펜 3D 그리기 · 드래그 회전 · 더블클릭 초기화
+    let spinRaf = 0, viewRaf = 0, lastSpin = 0, dragging = false, dragMoved = 0, lx = 0, ly = 0, lastTapAt = 0;
+    const stopSpin = () => { state.spin = false; if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = 0; } };
     const startSpin = () => {
       if (spinRaf) return;
-      state.spin = true; lastSpin = 0; syncButtons();
+      state.spin = true; lastSpin = 0;
       const loop = t => {
         if (!wrap.isConnected || !state.spin) { spinRaf = 0; return; }
         const dt = Math.min(0.05, (t - (lastSpin || t)) / 1000); lastSpin = t;
@@ -1520,7 +1774,7 @@
       if (instant) {
         state.yaw = y1; state.pitch = p1;
         for (const k of slKeys) state.env[k] = +targetSliders[k];
-        slPanel?._sync?.(); draw(false); syncButtons(); persist(); return Promise.resolve();
+        slPanel?._sync?.(); draw(false); persist(); return Promise.resolve();
       }
       const y0 = state.yaw, p0 = state.pitch, dy = (((y1 - y0) % 360) + 540) % 360 - 180, dp = p1 - p0;
       if (Math.abs(dy) < 0.2 && Math.abs(dp) < 0.2 && !slKeys.length) return Promise.resolve();
@@ -1534,60 +1788,133 @@
           if (slKeys.length) slPanel?._sync?.();
           draw(u < 1);
           if (u < 1) viewRaf = requestAnimationFrame(step);
-          else { viewRaf = 0; syncButtons(); persist(); done(); }
+          else { viewRaf = 0; persist(); done(); }
         };
         viewRaf = requestAnimationFrame(step);
       });
     };
-    const animateAnno = (layer, instant = false) => {
-      if (annoRaf) { cancelAnimationFrame(annoRaf); annoRaf = 0; }
-      if (instant) { layer.prog = 1; draw(false); persist(); return Promise.resolve(); }
-      layer.prog = 0;
-      const t0 = performance.now(), dur = 640;
-      return new Promise(done => {
-        const step = t => {
-          if (!wrap.isConnected) { annoRaf = 0; return done(); }
-          const u = Math.min(1, (t - t0) / dur);
-          layer.prog = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-          draw(u < 1);
-          if (u < 1) annoRaf = requestAnimationFrame(step);
-          else { layer.prog = 1; annoRaf = 0; draw(false); persist(); done(); }
-        };
-        annoRaf = requestAnimationFrame(step);
+
+    const nextTick = () => new Promise(r => { const id = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(id); r(); }); });
+    const runStroke = async (durMs, onStep, pen, alive, isCanceled, ease = 'linear') => {
+      onStep(0.005); draw(true);
+      if (pen && livePenTip && alive() && !isCanceled()) {
+        const [cx0, cy0] = toClient(livePenTip[0], livePenTip[1]);
+        await pen.hop(cx0, cy0, Math.min(250, Math.max(90, durMs * 0.4)));
+      }
+      const t0 = performance.now(), dur = Math.max(40, durMs);
+      while (wrap.isConnected && alive() && !isCanceled()) {
+        const u = Math.min(1, (performance.now() - t0) / dur);
+        const e = ease === 'inout' ? (u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) : u;
+        onStep(e); draw(u < 1);
+        if (pen && livePenTip) pen.move(...toClient(livePenTip[0], livePenTip[1]));
+        if (u >= 1) break;
+        await nextTick();
+      }
+      onStep(1);
+    };
+
+    // 한 층(기본 입체 또는 추가 필기)의 요소들을 차례대로 로봇이 직접 그어 나간다
+    const buildLayerTasks = (src, tracker, isBase) => {
+      const tasks = [];
+      if (isBase && c.axes !== false) {
+        [0, 1, 2].forEach(ai => tasks.push({ ms: 340, run: (d, pen, al, cx) => runStroke(d, u => { tracker.curKey = `axis:${ai}`; tracker.axes[ai] = u; }, pen, al, cx, 'inout') }));
+      }
+      [].concat(src.faces || []).slice(0, 16).forEach((_, fi) => {
+        const key = `face:${fi}`;
+        tasks.push({ ms: 460, run: (d, pen, al, cx) => runStroke(d, u => { tracker.curKey = key; tracker.edge = u; tracker.hatch = 0; }, pen, al, cx, 'linear') });
+        tasks.push({ ms: 720, run: async (d, pen, al, cx) => { await runStroke(d, u => { tracker.curKey = key; tracker.edge = 1; tracker.hatch = u; }, pen, al, cx, 'linear'); tracker.done.add(key); } });
       });
+      if (isBase) {
+        [].concat(c.surfaces || []).slice(0, 3).forEach((_, si) => {
+          tasks.push({ ms: 1950, run: (d, pen, al, cx) => runStroke(d, u => { tracker.curKey = `surf:${si}`; tracker.surfs[si] = u; }, pen, al, cx, 'linear') });
+        });
+      }
+      [].concat(src.slices || []).slice(0, 6).forEach((_, si) => {
+        const key = `slice:${si}`;
+        tasks.push({ ms: 560, run: (d, pen, al, cx) => runStroke(d, u => { tracker.curKey = key; tracker.edge = u; tracker.hatch = 0; }, pen, al, cx, 'linear') });
+        tasks.push({ ms: 760, run: async (d, pen, al, cx) => { await runStroke(d, u => { tracker.curKey = key; tracker.edge = 1; tracker.hatch = u; }, pen, al, cx, 'linear'); tracker.done.add(key); } });
+      });
+      [].concat(src.edges || []).slice(0, 32).forEach((_, i) => {
+        const key = `edge:${i}`;
+        tasks.push({ ms: 380, run: async (d, pen, al, cx) => { await runStroke(d, u => { tracker.curKey = key; tracker.p = u; }, pen, al, cx, 'inout'); tracker.done.add(key); } });
+      });
+      [].concat(src.vectors || [], src.arrows || []).slice(0, 16).forEach((_, i) => {
+        const key = `arrow:${i}`;
+        tasks.push({ ms: 440, run: async (d, pen, al, cx) => { await runStroke(d, u => { tracker.curKey = key; tracker.p = u; }, pen, al, cx, 'inout'); tracker.done.add(key); } });
+      });
+      [].concat(src.curves || []).slice(0, 6).forEach((_, ci) => {
+        const key = `curve:${ci}`;
+        tasks.push({ ms: 720, run: async (d, pen, al, cx) => { await runStroke(d, u => { tracker.curKey = key; tracker.p = u; }, pen, al, cx, 'linear'); tracker.done.add(key); } });
+      });
+      [].concat(src.points || []).slice(0, 16).forEach((_, pi) => {
+        const key = `point:${pi}`;
+        tasks.push({ ms: 320, run: async (d, pen, al, cx) => { await runStroke(d, u => { tracker.curKey = key; tracker.p = u; }, pen, al, cx, 'inout'); tracker.done.add(key); } });
+      });
+      [].concat(src.rings || []).slice(0, 8).forEach((_, ri) => {
+        const key = `ring:${ri}`;
+        tasks.push({ ms: 540, run: async (d, pen, al, cx) => { await runStroke(d, u => { tracker.curKey = key; tracker.p = u; }, pen, al, cx, 'linear'); tracker.done.add(key); } });
+      });
+      [].concat(src.notes || []).slice(0, 10).forEach((_, ni) => {
+        const key = `note:${ni}`;
+        tasks.push({ ms: 620, run: async (d, pen, al, cx) => { await runStroke(d, u => { tracker.curKey = key; tracker.p = u; }, pen, al, cx, 'linear'); tracker.done.add(key); } });
+      });
+      return tasks;
+    };
+
+    const runTasks = async (tasks, opts = {}, onFinish) => {
+      cancelAnim?.();
+      let canceled = false;
+      const myCancel = () => { canceled = true; };
+      cancelAnim = myCancel;
+      const alive = () => (opts.alive ? opts.alive() : true) && (opts.pen?.alive ? opts.pen.alive() : true);
+      const totalMs = tasks.reduce((a, t) => a + t.ms, 0) || 1000;
+      const k = typeof opts.pace === 'function' ? (opts.pace.length ? opts.pace(totalMs) : opts.pace()) : (opts.pace || 1);
+      try {
+        for (const t of tasks) {
+          if (!wrap.isConnected || !alive() || canceled) break;
+          await t.run(t.ms * k, opts.pen, alive, () => canceled);
+        }
+      } finally {
+        if (cancelAnim === myCancel) cancelAnim = null;
+        onFinish();
+        opts.pen?.done?.();
+        draw(false);
+        persist();
+      }
     };
 
     canvas.addEventListener('pointerdown', e => {
       e.stopPropagation(); e.preventDefault();
       stopSpin(); if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; }
-      dragging = true; lx = e.clientX; ly = e.clientY;
-      hint.classList.add('gone');
+      dragging = true; dragMoved = 0; lx = e.clientX; ly = e.clientY;
       canvas.setPointerCapture?.(e.pointerId);
     });
     canvas.addEventListener('pointermove', e => {
       if (!dragging) return;
       e.stopPropagation(); e.preventDefault();
       const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+      dragMoved += Math.hypot(dx, dy);
+      if (dragMoved > 4 && cancelAnim) cancelAnim();
       state.yaw = (state.yaw - dx * 0.65) % 360;
       state.pitch = Math.max(-89, Math.min(89, state.pitch + dy * 0.55));
-      draw(true); syncButtons();
+      draw(true);
     });
-    const endDrag = e => { if (!dragging) return; dragging = false; e.stopPropagation(); draw(false); persist(); };
+    const endDrag = e => {
+      if (!dragging) return;
+      dragging = false; e.stopPropagation();
+      if (dragMoved < 8 && e.pointerType !== 'mouse') {
+        const now = Date.now();
+        if (now - lastTapAt < 320) { lastTapAt = 0; stopSpin(); animateTo(initYaw, initPitch, null, false); return; }
+        lastTapAt = now;
+      }
+      draw(false); persist();
+    };
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
-
-    // 시점 전환 막대 (입체 · 위 · 앞 · 옆 · 자동 회전)
-    const vbar = document.createElement('div');
-    vbar.className = 'bk-3d-bar';
-    for (const [key, label] of [['iso', '입체'], ['top', '위(xy)'], ['front', '앞(xz)'], ['side', '옆(yz)']]) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'bk-sl-btn'; b.textContent = label;
-      b.onclick = e => { e.stopPropagation(); stopSpin(); hint.classList.add('gone'); animateTo(PRESETS_3D[key].yaw, PRESETS_3D[key].pitch, null, false); };
-      presetBtns[key] = b; vbar.append(b);
-    }
-    spinBtn = document.createElement('button'); spinBtn.type = 'button'; spinBtn.className = 'bk-sl-btn'; spinBtn.textContent = '↻ 회전';
-    spinBtn.onclick = e => { e.stopPropagation(); hint.classList.add('gone'); if (state.spin) { stopSpin(); draw(false); persist(); } else startSpin(); };
-    vbar.append(spinBtn);
-    wrap.append(vbar);
+    canvas.addEventListener('dblclick', e => {
+      e.stopPropagation(); e.preventDefault();
+      stopSpin(); animateTo(initYaw, initPitch, null, false);
+    });
 
     let slPanel = null;
     if (sliders.length || c.readout) {
@@ -1595,8 +1922,18 @@
       wrap.append(slPanel);
     }
 
+    const normKey = s => prettyLabel(String(s ?? '')).replace(/[\s$"'`.,!?~()[\]{}]/g, '').toLowerCase();
     wrap._ctrl3d = {
-      async setView(cmd, instant = false) {
+      async animateBase(opts = {}) {
+        const wasSpin = state.spin;
+        stopSpin();
+        const tracker = { axes: [0, 0, 0], surfs: [].concat(c.surfaces || []).map(() => 0), done: new Set(), curKey: '', edge: 0, hatch: 0, p: 0 };
+        baseAnim = tracker;
+        const tasks = buildLayerTasks(c, tracker, true);
+        await runTasks(tasks, opts, () => { baseAnim = null; });
+        if (wasSpin && (opts.alive ? opts.alive() : true)) startSpin();
+      },
+      async setView(cmd, instant = false, opts = {}) {
         stopSpin();
         const pr = cmd.preset && PRESETS_3D[cmd.preset];
         const ty = Number.isFinite(+cmd.yaw) ? +cmd.yaw : pr ? pr.yaw : state.yaw;
@@ -1614,7 +1951,14 @@
             const layer = { ...picked, dim: false, prog: instant ? 1 : 0 };
             state.layers.push(layer);
             bounds = norm3DBounds(c, state.env, state.layers);
-            await animateAnno(layer, instant);
+            if (instant) {
+              layer.prog = 1; draw(false); persist();
+            } else {
+              const tracker = { done: new Set(), curKey: '', edge: 0, hatch: 0, p: 0 };
+              layer._prog = tracker;
+              const tasks = buildLayerTasks(layer, tracker, false);
+              await runTasks(tasks, opts, () => { delete layer._prog; layer.prog = 1; });
+            }
           } else {
             draw(false); persist();
           }
@@ -1623,20 +1967,82 @@
         else if (cmd.spin === false) stopSpin();
         persist();
       },
+      // 현재 3D 회전 각도 기준으로 특정 좌표·축·단면·면·곡면·이름표의 정확한 화면(viewport) 좌표를 찾아 로봇이 짚게 한다
+      locate(part) {
+        if (part == null || !canvas.isConnected) return null;
+        const r = canvas.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        if (!spots3d.length) draw(false);
+        const P = pt => project(pt, state.yaw, state.pitch);
+        const pack = (kind, pts) => ({ kind, pts: pts.map(([X, Y]) => toClient(X, Y)) });
+        if (Array.isArray(part) && part.length >= 3 && part.every(v => Number.isFinite(evalVal(v, state.env)))) {
+          const p = P(part.map(v => evalVal(v, state.env)));
+          return pack('dot', [[p.X, p.Y]]);
+        }
+        if (typeof part === 'object' && !Array.isArray(part) && Number.isFinite(+part.x) && Number.isFinite(+part.y) && Number.isFinite(+part.z)) {
+          const p = P([+part.x, +part.y, +part.z]);
+          return pack('dot', [[p.X, p.Y]]);
+        }
+        const raw = String(part ?? '').trim();
+        if (!raw) return null;
+        const coord = /^\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?$/.exec(raw.replace(/[$−]/g, ch => ch === '−' ? '-' : ''));
+        if (coord) {
+          const p = P([+coord[1], +coord[2], +coord[3]]);
+          return pack('dot', [[p.X, p.Y]]);
+        }
+        const axM = /^([xyz])\s*-?(?:축|axis)$/i.exec(raw.replace(/\$/g, '').trim());
+        if (axM) {
+          const hit = spots3d.find(s => s.type === 'axis' && s.key === axM[1].toLowerCase());
+          if (hit) return pack(hit.kind, hit.pts);
+        }
+        if (/^원점$/.test(raw)) {
+          const p = P([0, 0, 0]);
+          return pack('dot', [[p.X, p.Y]]);
+        }
+        const key = normKey(raw);
+        const rev = spots3d.slice().reverse();
+        if (key) {
+          let hit = rev.find(s => s.label && normKey(s.label) === key);
+          if (!hit && key.length >= 2) hit = rev.find(s => s.label && (normKey(s.label).includes(key) || (normKey(s.label).length >= 2 && key.includes(normKey(s.label)))));
+          if (!hit && key.length === 1 && /^[a-z]$/.test(key)) hit = rev.find(s => s.type !== 'axis' && s.label && normKey(s.label) === key);
+          if (hit) return pack(hit.kind, hit.pts);
+        }
+        if (/단면|슬라이스|자른\s*면/.test(raw)) { const h = rev.find(s => s.type === 'slice'); if (h) return pack(h.kind, h.pts); }
+        if (/밑면|바닥|영역|직사각형|바닥면/.test(raw)) { const h = rev.find(s => s.type === 'face'); if (h) return pack(h.kind, h.pts); }
+        if (/곡면|표면|지붕|천장|포물면|안장면/.test(raw)) { const h = rev.find(s => s.type === 'surface'); if (h) return pack(h.kind, h.pts); }
+        if (/화살표|벡터|높이/.test(raw)) { const h = rev.find(s => s.type === 'arrow'); if (h) return pack(h.kind, h.pts); }
+        if (/곡선|나선|경로/.test(raw)) { const h = rev.find(s => s.type === 'curve'); if (h) return pack(h.kind, h.pts); }
+        return null;
+      },
+      labels() {
+        return spots3d.filter(s => s.type !== 'axis' && s.label).map(s => s.label);
+      },
     };
-    draw(false); syncButtons(); persist();
+    draw(false); persist();
     if (state.spin) startSpin();
     return wrap;
   }
 
-  function viewGraph3D(itemEl, c, instant = false) {
-    const wrap = itemEl?.querySelector('.bk-3d-wrap');
-    return wrap?._ctrl3d ? wrap._ctrl3d.setView(c, instant) : Promise.resolve();
+  function animateGraph3D(itemEl, opts = {}) {
+    const wrap = itemEl?.classList?.contains('bk-3d-wrap') ? itemEl : itemEl?.querySelector?.('.bk-3d-wrap');
+    return wrap?._ctrl3d ? wrap._ctrl3d.animateBase(opts) : Promise.resolve();
   }
 
-  // 저장된 수업을 다시 열거나 앞 쪽을 펼쳤을 때 움직이는 2D 슬라이더·3D 회전 캔버스를 되살린다
+  function viewGraph3D(itemEl, c, instant = false, opts = {}) {
+    const wrap = itemEl?.classList?.contains('bk-3d-wrap') ? itemEl : itemEl?.querySelector?.('.bk-3d-wrap');
+    return wrap?._ctrl3d ? wrap._ctrl3d.setView(c, instant, opts) : Promise.resolve();
+  }
+
+  function locate3D(itemEl, part) {
+    const wrap = itemEl?.classList?.contains('bk-3d-wrap') ? itemEl : itemEl?.querySelector?.('.bk-3d-wrap');
+    return wrap?._ctrl3d ? wrap._ctrl3d.locate(part) : null;
+  }
+
+  // 저장된 수업을 다시 열거나 앞 쪽을 펼쳤을 때 움직이는 2D 슬라이더·3D 회전 캔버스·임시 마스크를 되살린다
   function heal(root) {
     if (!root) return;
+    root.querySelectorAll?.('mask[id^="bk-m"]').forEach(n => n.remove());
+    root.querySelectorAll?.('[mask^="url(#bk-m"]').forEach(n => n.removeAttribute('mask'));
     for (const item of root.querySelectorAll('.bk-graph-item[data-bk-inter]')) {
       try {
         const d = JSON.parse(item.dataset.bkInter);
@@ -1652,5 +2058,5 @@
     }
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, renderGraph3D, viewGraph3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();

@@ -343,6 +343,9 @@
   :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 96px; color: var(--ink); background-color: var(--paper);
            display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 32px; align-items: start; align-content: start;
            background-image: radial-gradient(#e6dfcf 1px, transparent 1px); background-size: 24px 24px; }
+  /* 옆판이 비어 있을 때는 본판이 칠판 전체 폭을 넓게 써서 메인 그림이 시원하게 크게 보이게 */
+  :is(#board, .ps-sheet):has(> :is(#side, .ps-side):empty) { grid-template-columns: minmax(0, 1fr); }
+  :is(#board, .ps-sheet) > :is(#side, .ps-side):empty { display: none; }
   #board[hidden] { display: none; }
   @container (max-width: 640px) { :is(#board, .ps-sheet) { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 76px; } }
   /* 좁은 화면(폰): 본판(main)과 옆판(side)을 쓴 순서대로 한 줄기로 섞는다. 옆판 카드가 맨 아래로 밀려 안 보이던 문제 */
@@ -373,30 +376,23 @@
   .bk-ax-lbl { font: italic 18px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   .item sup, .item sub, .tm-note sup, .tm-note sub { font-size: .72em; line-height: 0; }
   .bk-plabel, .bk-flabel { font-family: var(--hand, "Nanum Pen Script"), cursive; font-weight: var(--hand-w, 400); font-size: 24px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
-  /* 움직이는 2D 슬라이더 & 돌려 보는 3D 입체 그래프 */
+  /* 버튼 없는 직접 조작: 2D 슬라이더(테두리·버튼 없이 깔끔한 한 줄) & 돌려 보는 3D 입체 그래프(칠판 종이 위에 바로 얹힘) */
   :is(#board, .ps-sheet):has(> :is(#boardInk, .ps-ink).idle) .item.bk-graph-item:has(.bk-ctrl, .bk-3d-wrap) { z-index: 4; }
-  .bk-ctrl { margin-top: 6px; padding: 8px 11px; max-width: 460px; border-radius: 11px; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.35;
-             background: color-mix(in srgb, var(--ink) 4.5%, var(--paper, #fffcf4)); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); display: flex; flex-direction: column; gap: 6px; }
-  .bk-readout { font-weight: 700; color: #1d4ed8; font-size: 13.5px; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: 7px; background: rgba(37, 99, 235, .09); align-self: flex-start; }
-  .bk-sl-row { display: flex; flex-direction: column; gap: 3px; cursor: default; }
-  .bk-sl-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--ink); }
-  .bk-sl-lbl { font-weight: 600; font-size: 12.5px; }
-  .bk-sl-val { font-weight: 700; font-variant-numeric: tabular-nums; color: #1d4ed8; font-size: 13px; }
-  .bk-sl-rng { width: 100%; height: 22px; accent-color: #2563eb; cursor: pointer; touch-action: none; }
-  .bk-sl-btns, .bk-3d-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-  .bk-sl-btn { padding: 4px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: var(--paper, #fffcf4); color: var(--ink);
-               font-family: system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
-  .bk-sl-btn:hover { background: color-mix(in srgb, var(--ink) 7%, var(--paper, #fffcf4)); }
-  .bk-sl-btn.on { background: #2563eb; border-color: #2563eb; color: #fff; }
-  .bk-3d-wrap { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 6px; }
-  .bk-3d-stage { position: relative; width: 100%; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-                 background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--paper, #fffcf4) 98%, #e0e7ff), var(--paper, #fffcf4)); overflow: hidden; }
-  canvas.bk-3d { display: block; width: 100%; height: auto; aspect-ratio: 440 / 320; cursor: grab; touch-action: none; }
+  .bk-ctrl { margin-top: 4px; padding: 2px 2px 0; max-width: 460px; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.3;
+             background: transparent; border: none; display: flex; flex-direction: column; gap: 5px; }
+  .bk-readout { font-weight: 700; color: #1d4ed8; font-size: 13.5px; font-variant-numeric: tabular-nums; padding: 1px 4px; align-self: flex-start; }
+  .bk-sl-row { display: flex; flex-direction: column; gap: 2px; cursor: default; }
+  .bk-sl-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--ink); user-select: none; }
+  .bk-sl-lbl { font-weight: 600; font-size: 12.5px; opacity: .78; }
+  .bk-sl-val { font-weight: 700; font-variant-numeric: tabular-nums; color: #1d4ed8; font-size: 13px; cursor: pointer; }
+  .bk-sl-rng { width: 100%; height: 18px; accent-color: #2563eb; cursor: pointer; touch-action: none; margin: 0; }
+  .bk-3d-wrap { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 4px; }
+  .bk-3d-stage { position: relative; width: 100%; border-radius: 10px; background: transparent; overflow: hidden; }
+  canvas.bk-3d { display: block; width: 100%; height: auto; aspect-ratio: 620 / 420; cursor: grab; touch-action: none; }
   canvas.bk-3d:active { cursor: grabbing; }
-  .bk-3d-hint { position: absolute; right: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; font-family: system-ui, sans-serif; font-size: 11.5px; font-weight: 600;
-                color: #475569; background: rgba(255, 252, 244, .88); border: 1px solid rgba(15, 23, 42, .1); pointer-events: none; transition: opacity .35s; }
-  .bk-3d-hint.gone { opacity: 0; }
-  .bk-3d-bar { padding: 2px 0; }
+  /* 메인 공간에 배치된 주인공 그림(3D 입체·개념 그래프·도형)은 보조 그림보다 훨씬 크고 시원하게 */
+  :is(#main, .ps-main) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: 680px; }
+  :is(#main, .ps-main) .item img { max-width: 640px; }
   /* 설정: 학생별 학습 기억장 */
   #memoryBox { padding: 10px 0 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
   #memoryBox[hidden] { display: none; }
@@ -503,8 +499,8 @@
     :is(#main, .ps-main):has(+ .col:not(:empty)) { align-self: stretch; position: relative; }
     :is(#main, .ps-main):has(+ .col:not(:empty))::after { content: ""; position: absolute; top: 0; bottom: 0; right: -16px; width: 2px; background: color-mix(in srgb, var(--ink) 13%, transparent); }
   }
-  /* 분필로 짚은 자리: 옅은 노란 번짐이 분필을 따라 번지고, 분필이 떠나면 사라진다 */
-  .hand-wash { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 2; mix-blend-mode: multiply; }
+  /* 분필로 짚은 자리: 옅은 노란 번짐이 분필을 따라 번지고, 분필이 떠나면 사라진다 (3D 캔버스 위에도 또렷이 보이게 z-index 5) */
+  .hand-wash { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 5; mix-blend-mode: multiply; }
   .hand-wash path { fill: none; stroke: #ffd76099; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
   .hand-wash .line { stroke-linecap: butt; }
   .hand-wash .area { fill: #ffd76052; }
@@ -520,7 +516,7 @@
   .cap { font-size: clamp(15px, 4.6cqi, 22px); color: #6b7280; }
   :is(#ann, .ps-ann) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
   /* 판서하는 연필: 끝이 글씨 끝을 따라가고, 손으로 쓰듯 살짝 까딱인다 (SVG라 칠판 스크롤을 늘리지 않음) */
-  .pencil { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 4; }
+  .pencil { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 6; }
   .pencil .bob { rotate: -38deg; transition: rotate .16s; }
   .pencil.aim .bob { rotate: 50deg; }   /* 짚을 때는 아래에서 짚는다: 연필 몸이 옆 글자를 가리지 않게 */
   .pencil.gone { opacity: 0; }
@@ -4761,12 +4757,13 @@ async function draw(c) {
     await BoardKit.animateGraph(el.querySelector('svg'), { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
     return;
   } else if (c.cmd === 'graph3d' && window.BoardKit) {
-    // 3D 입체·곡면 그래프: 끌어서 돌려 보거나 AI가 view3d로 시점을 바꿔 가며 수업
+    const my = gen;
+    // 3D 입체·곡면 그래프: 2D 그림처럼 선생님 로봇이 축·바닥면·곡면·도형을 한 획씩 직접 그어 만든다
     el.classList.add('bk-graph-item', 'bk-3d-item');
     el.append(BoardKit.renderGraph3D(c));
     if (c.caption) el.append(capOf(c));
     placeItem(el, c);
-    await el.animate([{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 480 * pace(), easing: 'ease-out' }).finished.catch(() => {});
+    await BoardKit.animateGraph3D(el, { pace: Rhythm.paceFor, pen: makePen3D(el, my), alive: () => my === gen });
     return;
   } else if (c.cmd === 'figure' && window.FigKit) {
     // 도형: AI는 점 이름과 만드는 법만 주고 자리는 화면이 계산한다. photo면 학생이 올린 문제 그림을 그대로 칠판에 놓는다
@@ -4801,6 +4798,8 @@ async function draw(c) {
 function placeItem(el, c) {
   el.style.order = document.querySelectorAll('#main > .item, #side > .item').length + 1;
   let col = c.col === 'side' ? 'side' : 'main';
+  // 문제 풀이 옆 보조 그림이 아니라 개념 설명의 주인공 3D 그림이면 본판(main)에 크게 배치한다
+  if (col === 'side' && c.cmd === 'graph3d' && !document.querySelector('#board .item.prob') && $$('#main > .item').length < 3) col = 'main';
   // 옆판이 좁으면 그래프·표는 너무 작아져서 읽기 어렵다 → 본판에 크게 그린다
   if (col === 'side' && (c.cmd === 'svg' || el.classList.contains('bk-graph-item') || el.classList.contains('bk-table-item'))) {
     const sw = $('#side').clientWidth;
@@ -4814,6 +4813,31 @@ function placeItem(el, c) {
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+// 3D 캔버스 위의 실시간 펜 끝(clientX, clientY)을 칠판 로봇 손(Rhythm.Hand)에 바로 연결한다
+function makePen3D(el, my) {
+  const H = Rhythm.Hand;
+  let active = false;
+  const toXY = (cx, cy) => { const st = BoardPages.stage(el); return [st.bd, ...Rhythm.toStage(st)(cx, cy)]; };
+  return {
+    alive: () => my === gen && el.isConnected,
+    async hop(cx, cy, ms = 220) {
+      if (my !== gen || !el.isConnected) return;
+      const [bd, x, y] = toXY(cx, cy);
+      if (active && !H.out && Math.hypot(x - H.at[0], y - H.at[1]) < 6) { H.hold(bd); H.write(true); H.set(x, y, .95); return; }
+      await H.hop(bd, x, y, .95, my, false, ms);
+      if (my !== gen || !el.isConnected) return;
+      active = true; H.hold(bd); H.write(true); H.set(x, y, .95);
+    },
+    move(cx, cy) {
+      if (my !== gen || !el.isConnected) return;
+      const [bd, x, y] = toXY(cx, cy);
+      if (!active) { H.hold(bd); H.write(true); active = true; }
+      H.set(x, y, .95);
+    },
+    done() { if (active) { H.still(); active = false; } },
+  };
+}
+
 // 같은 그래프 위에 덧그리기 (접선·넓이·두 번째 함수 등)
 async function drawGraphAdd(c) {
   const svg = BoardPages.item(c.id)?.querySelector('svg.bk-graph');
@@ -4824,12 +4848,13 @@ async function drawGraphAdd(c) {
   await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
 }
 
-// 3D 그래프 시점을 부드럽게 회전하거나 3D 공간 위에 단면·화살표·동그라미·손글씨 메모를 실시간으로 덧그린다
+// 3D 그래프 시점을 부드럽게 회전하거나 3D 공간 위에 단면·화살표·동그라미·손글씨 메모를 로봇이 직접 그어 덧그린다
 async function drawView3D(c) {
   const item = BoardPages.item(c.id) || [...document.querySelectorAll('#board .bk-3d-item')].at(-1);
   if (!item || !window.BoardKit) return;
+  const my = gen;
   item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  await BoardKit.viewGraph3D(item, c, false);
+  await BoardKit.viewGraph3D(item, c, false, { pace: Rhythm.paceFor, pen: makePen3D(item, my), alive: () => my === gen });
 }
 
 // 그림 위에 생각을 한 단계 덧그린다: 말에 나오는 순서·시각에 맞춰 선·직각·길이·색칠이 하나씩 그어진다
@@ -4837,7 +4862,11 @@ async function drawMark(c) {
   if (!window.FigKit) return;
   const pick = n => n?.querySelector('svg.fk-fig, svg.bk-graph');
   const on = BoardPages.item(c.id);
-  if (on?.querySelector('.bk-3d-wrap') && window.BoardKit) { on.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return BoardKit.viewGraph3D(on, c, false); }
+  if (on?.querySelector('.bk-3d-wrap') && window.BoardKit) {
+    const my = gen;
+    on.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return BoardKit.viewGraph3D(on, c, false, { pace: Rhythm.paceFor, pen: makePen3D(on, my), alive: () => my === gen });
+  }
   if (on && window.ProbKit && !pick(on)) { ProbKit.show(on); return ProbKit.mark(on, c, { talk, my: gen }); }   // 문제·글·식 위에 덧쓰기
   const svg = pick(on) || [...document.querySelectorAll('#board svg.fk-fig, #board svg.bk-graph')].at(-1);   // id를 잘못 적었으면 마지막 그림에
   const r = svg && FigKit.mark(svg, c);
@@ -4941,7 +4970,7 @@ function fillPhotos(root = $('#board')) {
 // 연필이 첫 자리에 닿은 다음에야 긋기 시작한다 (먼저 나가는 잉크가 없게 그동안 anim을 세워 둔다)
 function penAlong(path, anim) {
   const host = path.ownerSVGElement, { bd } = BoardPages.stage(host), H = Rhythm.Hand, len = path.getTotalLength(); let g = null;
-  const box = path.getBoundingClientRect(), long = Math.hypot(box.width, box.height) > 110;     // 길게 긋는 선은 로봇이 뒤돌아 그린다
+  const box = path.getBoundingClientRect(), long = path.closest('mask') ? len > 110 : Math.hypot(box.width, box.height) > 110;     // 길게 긋는 선과 색칠(덧칠)은 로봇이 칠판 쪽으로 돌아 그린다
   const spot = q => {
     const p = path.getPointAtLength(len * q), m = (path.closest('mask') ? host : path).getScreenCTM();
     if (!m) return null;
