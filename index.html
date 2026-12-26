@@ -1188,6 +1188,13 @@
   #authDlg { width: min(420px, 92vw); }
   #wbAddDlg { width: min(540px, 92vw); }
   #authDlg input { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+  .auth-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 42px; margin: 2px 0 12px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-weight: 600; font-size: 14.5px; transition: background .12s, border-color .12s; }
+  .auth-google:hover { background: var(--hover); border-color: var(--muted); }
+  .auth-google:disabled { opacity: .6; cursor: wait; }
+  .auth-or { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; color: var(--muted); font-size: 12.5px; }
+  .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .auth-legal { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+  .auth-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   #authMsg.err { color: #dc2626; }
   .invites { margin: 0; padding: 0; list-style: none; }
   .invites:empty { display: none; }
@@ -1871,7 +1878,17 @@
   <form class="sheet" id="authForm">
     <header><h2>화이트보드 튜터 로그인</h2></header>
     <section>
-      <p class="hint">이메일과 비밀번호만 정해 '가입'을 누르면 누구나 바로 시작할 수 있어요. 로그인하면 어느 기기에서든 같은 수업이 이어져요.</p>
+      <p class="hint">구글 계정이나 이메일로 누구나 바로 시작할 수 있어요. 로그인하면 어느 기기에서든 같은 수업이 이어져요.</p>
+      <button type="button" class="auth-google" id="authGoogle">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.09A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.29a7.2 7.2 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l3.99-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.09c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Google로 계속하기</span>
+      </button>
+      <div class="auth-or"><span>또는 이메일로 로그인</span></div>
       <input type="email" id="authEmail" placeholder="이메일" autocomplete="username" required>
       <input type="password" id="authPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" minlength="6" required>
       <p class="hint" id="authMsg" role="status"></p>
@@ -1879,6 +1896,7 @@
       <div class="row"><button type="button" class="ghost" id="authLocal">로그인 없이 이 기기에서만</button>
         <span class="wb-grp"><button type="button" class="ghost" id="authSignup">가입</button><button class="primary" id="authLogin">로그인</button></span>
       </div>
+      <p class="auth-legal"><a href="/terms" target="_blank" rel="noopener">이용약관</a> · <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>
     </section>
   </form>
 </dialog>
@@ -7710,6 +7728,20 @@ async function authGo(signup) {
 }
 $('#authForm').onsubmit = e => { e.preventDefault(); authGo(false); };
 $('#authSignup').onclick = () => authGo(true);
+$('#authGoogle').onclick = async () => {
+  if (!sb) return;
+  const btn = $('#authGoogle');
+  btn.disabled = true;
+  authSay('구글 로그인 화면으로 이동하는 중…');
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin },
+  });
+  if (error) {
+    btn.disabled = false;
+    authSay('구글 로그인을 시작하지 못했어요: ' + error.message, true);
+  }
+};
 $('#acctLogin').onclick = () => { $('#settings').close(); openAuth(); };
 $('#acctLogout').onclick = async () => {
   $('#settings').close();
@@ -7722,6 +7754,7 @@ async function onAccount(user) {
   interrupt(); flush();
   if (user) await save();                     // 로그인 직전에 하던 수업은 이 기기에 저장 (로그아웃 땐 미리 저장해 둠)
   me = user;
+  if (me && $('#authDlg').open) { $('#authGoogle').disabled = false; $('#authDlg').close(); }
   if (me) mergeMemoryFromAccount(me);
   show(blank());
   navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
@@ -7761,9 +7794,15 @@ $('#inviteAdd').onclick = async () => {
 };
 async function initAuth() {
   if (!sb) return;
+  const rawHash = location.hash, rawSearch = location.search;
+  const oauthErr = new URLSearchParams(rawSearch).get('error_description') || new URLSearchParams(rawHash.replace(/^#/, '')).get('error_description');
   me = (await sb.auth.getSession()).data.session?.user ?? null;
+  if (/[#&](?:access_token|refresh_token|error)=|[?&](?:code|error)=/.test(rawSearch + rawHash)) {
+    try { history.replaceState(history.state, '', location.pathname); } catch {}
+  }
   sb.auth.onAuthStateChange((_, s) => setTimeout(() => onAccount(s?.user ?? null)));   // 바로 부르면 수파베이스 안에서 멈출 수 있어 한 박자 뒤에
   if (me) { list(); loadApiVoices(); fillAdmin(); moveLocalLessons(); }
+  else if (oauthErr) { openAuth('구글 로그인이 완료되지 않았어요. 다시 시도해 주세요.'); $('#authMsg').classList.add('err'); }
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
 }
 

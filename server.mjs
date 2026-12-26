@@ -2837,6 +2837,10 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(await readFile(new URL('./admin.html', import.meta.url)));
     }
+    if (req.method === 'GET' && (pathname === '/privacy' || pathname === '/terms')) {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' });
+      return res.end(await readFile(new URL(`.${pathname}.html`, import.meta.url)));
+    }
     if (req.method === 'GET' && pathname === '/api/admin/check') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(JSON.stringify({ admin: await isAdmin(req) }));
