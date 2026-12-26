@@ -53,7 +53,7 @@ OUTPUT FORMAT (strict): NDJSON only. One complete JSON object per line. No markd
 
 Commands:
 {"cmd":"speak","text":"...","point":[{"say":"이 두 항","id":"e1","part":"2x+6"},{"say":"아래 이 조건","id":"t1","part":"x>0"}]}
-  1-3 spoken sentences, one breath of a teacher talking. Warm, natural spoken Korean; wrap any math expression in $...$ so it looks crisp in chat (the client automatically reads $...$ aloud in natural Korean words). No markdown.
+  1-3 spoken sentences, one breath of a teacher talking. Warm, natural spoken Korean; wrap any math expression in $...$ so it looks crisp in chat (the client automatically reads $...$ aloud in natural Korean words). No markdown. Never mix English color or operator words into Korean speech (say "주황색", "빼기" or "$x-2$", never "orange색" or "x minus 2").
   The board finds by itself whatever you name in the very letters that stand on it (a formula in $...$, a side AB, a label of a picture, "35가지") and touches it when you say it, so name things exactly as they are written.
   "point" (optional) = the spots your words alone do not show ("여기", "이 둘", "끝점", one stretch of a curve, one cell of a table, one piece of a formula), in the order you say them (1-3). The chalk arrives exactly when "say" is spoken, tints that spot, and moves on to the next one.
   - "say": the words of this "text" that name the spot, copied letter for letter ("여기", "이 항", "위에 쓴 이 식", "35가지"); the chalk waits for exactly these words. "id": an item already on the board, also one from an earlier page.
@@ -101,7 +101,7 @@ Commands:
   - "fns": up to 5 curves. "f" uses x, + - * / ^, implicit multiplication (2x, 3(x+1)), sin cos tan exp ln log sqrt abs, pi, e, |x|, \\frac{}{}, \\sqrt{}. Optional "label", "color" (blue|red|green|orange|purple|gray), "dash":true, "domain":[a,b]. A straight line through two points or a tangent is never computed by you: {"through":[[1,1],[3,9]],"label":"할선"} · {"tangent":"x^2","at":1,"label":"접선"} (the board makes the exact line).
   - "x": the x-range to show; choose it so every important point (extrema, roots, intercepts, asymptotes) is inside with some margin. "y": leave it out (auto-fit) unless you need a certain window.
   - "points": key points with short labels (극대/극소/교점/절편). "guide":true draws dashed lines down to the axes. "open":true for a hollow point.
-  - "lines": dashed guides: {"x":c} vertical line (asymptote), {"y":c} horizontal line, {"from":[x1,y1],"to":[x2,y2]} segment. Optional "label".
+  - "lines": dashed guides: {"x":c} vertical line (asymptote), {"y":c} horizontal line, {"from":[x1,y1],"to":[x2,y2]} segment. Optional "label". Slant/oblique asymptotes (사선 점근선) go in "fns" with "dash":true (e.g. {"f":"x","dash":true,"color":"orange","label":"y=x"}).
   - "shade": [{"f":"x^2","g":"0","from":0,"to":2,"label":"S"}] lightly shades the region between f and g (area/integral problems).
   - "rects": [{"f":"x^2","from":0,"to":1,"n":5,"rule":"right","label":"R_5"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). For 리만 합·정적분 lessons, show them: first a small n (4~5), then graph_add a larger n (10~20) so the student sees the bars fill the area.
   - "sliders" (optional, 1-3 interactive parameters): [{"name":"h","min":0.05,"max":2,"step":0.05,"value":1,"label":"간격 h"}] lets the student drag a slider or press play to explore live! Any parameter name can be used inside fns ("a*(x-p)^2+q"), through ([[1,1],["1+h","(1+h)^2"]]), tangent ("at":"a"), points ({"x":"1+h","y":"(1+h)^2"}), lines, shade (from/to), rects (n/from/to), and inside labels/readout using {expr} (e.g. "readout":"기울기 = {2+h}", "label":"B({1+h}, {(1+h)^2})"). Use sliders whenever dragging a parameter makes a changing concept click visually (secant→tangent, Riemann n, translations/amplitude/period, moving intersection).
@@ -855,6 +855,17 @@ const systemFor = (model, system) => ({ parts: [{ text: LEVELS.has(model) ? syst
 const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest', ...(CLAUDE_KEY ? [CLAUDE] : [])];
 const resting = new Map();     // 유료(또는 단일) 키에서 한도에 걸린 모델 → 다시 써 볼 시각
 const freeResting = new Map(); // 무료 키에서 한도에 걸린 모델 → 다시 써 볼 시각
+let FREE_HDR_MS = Number(process.env.TUTOR_FREE_TIMEOUT_MS) || 25_000;
+let PAID_HDR_MS = Number(process.env.TUTOR_PAID_TIMEOUT_MS) || 55_000;
+function fetchTimed(signal, ms, run) {
+  if (!ms) return run(signal);
+  const tc = new AbortController();
+  const t = setTimeout(() => tc.abort(Object.assign(new Error('timeout'), { name: 'TimeoutError' })), ms);
+  const onAbort = () => tc.abort(signal.reason);
+  signal?.addEventListener('abort', onAbort, { once: true });
+  return Promise.resolve().then(() => run(tc.signal)).finally(() => { clearTimeout(t); signal?.removeEventListener('abort', onAbort); });
+}
+const timeoutResponse = () => new Response('{"error":{"message":"AI 응답이 지연되어 다음 모델로 전환하지 못했어요."}}', { status: 503 });
 function msUntilQuotaReset() {
   // 구글 무료 일일 한도는 미국 서부(America/Los_Angeles) 자정(한국 오후 4~5시)에 초기화된다
   try {
@@ -1210,10 +1221,10 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
   const { all, locked } = modelOrder(order, modelPrefer, skip);
   const plans = geminiPlans(all, locked);
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
-  const send = async (model, apiKey, hi = true) => {
-    if (model === CLAUDE) return askClaude({ system, contents, thinking, signal });
+  const send = async (model, apiKey, reqSig, hi = true) => {
+    if (model === CLAUDE) return askClaude({ system, contents, thinking, signal: reqSig });
     const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:${tell ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
-      method: 'POST', signal,
+      method: 'POST', signal: reqSig,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
         systemInstruction: systemFor(model, system),
@@ -1225,7 +1236,7 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
         },
       }),
     });
-    if (hi && res.status === 400 && /media.?resolution/i.test(await res.clone().text())) return send(model, apiKey, false);
+    if (hi && res.status === 400 && /media.?resolution/i.test(await res.clone().text())) return send(model, apiKey, reqSig, false);
     return res;
   };
   let r;
@@ -1236,7 +1247,19 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
       if (wait) await new Promise(ok => setTimeout(ok, wait));
       signal?.throwIfAborted();
       tell?.({ stage: 'ask', model, next: nextModel(order, model, skip) });
-      r = await send(model, apiKey);
+      const limMs = isHybridFree ? (tell ? FREE_HDR_MS : Math.round(FREE_HDR_MS * 1.6)) : (!locked ? (tell ? PAID_HDR_MS : Math.round(PAID_HDR_MS * 1.4)) : 0);
+      try {
+        r = await fetchTimed(signal, limMs, reqSig => send(model, apiKey, reqSig));
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        if (isHybridFree) {
+          freeResting.set(model, Date.now() + 3 * 60_000);
+          console.log(`${model} 무료 키 응답 지연(교재) → 다음 모델/유료 키로 자동 전환`);
+          break;
+        }
+        if (!locked) { console.log(`${model} 응답 지연(교재) → 다음 모델 시도`); break; }
+        throw err;
+      }
       if (isHybridFree) {
         if (r.status === 429 || [400, 401, 403, 404].includes(r.status)) { await freeLimitHit(r, model); break; }
         if (BUSY.includes(r.status)) break;
@@ -1249,7 +1272,7 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
       if (!BUSY.includes(r.status)) { if (r.ok) recordUsage(model, r.status, tier); r.model = model; r.keyTier = tier; return r; }
     }
   }
-  return r;
+  return r || timeoutResponse();
 }
 
 // 교재 답(JSON 하나)을 흘려 받아 generateContent와 같은 모양으로 모은다. 풀이를 쓰기 시작하면·필기 자리로 넘어가면 화면에 알린다
@@ -1412,7 +1435,7 @@ ${hasFig ? WB_FIG_RULES : `graph_overlays 종류("beat"에는 그것을 말하�
    - final_answer나 마지막 step에는 답과 함께, 이 방법을 언제 쓰는지 한 줄을 붙이면 좋아요(예: "n등분해서 넓이를 구하라 → 끝점 합의 극한").
    - 학생이 나중에 교재만 다시 펼쳐도 복습이 되도록, 필기만 읽어도 풀이 흐름이 이어지게 씁니다.
    - beats: 필기하며 하는 말입니다. 실제 1타 강사가 옆에서 가르치듯 자연스러운 한국어로, 한 beat에 생각 하나(한두 문장)씩 ${hasFig ? '5~12개' : '3~8개'}. 각 beat의 "steps"에는 그 말을 하는 동안 여백에 적을 steps의 순번(1부터)을 넣고, 모든 steps를 순서대로 빠짐없이 한 번씩 나눠 넣습니다. 말이 먼저이고 식은 그 말의 결과로 적힙니다${hasFig ? '. 그림에서 생각할 때는 "변 AB", "각 B", "삼각형 ABH"처럼 이름을 말하면서 do로 같은 것을 그립니다' : ''}.
-     글씨는 말에 맞춰 써집니다. 그 beat에서 쓰는 식은 쓰는 차례대로 소리 내어 읽어 주세요("이렇게 정리돼요"라고만 하면 손이 조용히 쓰게 됩니다). 부등호는 "0보다 작다"처럼 말로 합니다.
+     글씨는 말에 맞춰 써집니다. 그 beat에서 쓰는 식은 쓰는 차례대로 소리 내어 읽어 주세요("이렇게 정리돼요"라고만 하면 손이 조용히 쓰게 됩니다). 부등호는 "0보다 작다"처럼 말로 하고, 한국어 설명에 "minus"·"plus"·"orange색" 같은 영어 낱말을 섞지 마세요("$x-2$", "빼기", "주황색"처럼 자연스러운 한국어로).
      beats의 "marks"(0~3개): 그 말을 하는 동안 인쇄된 문제 위에 긋는 표시, 말하는 차례대로. "say"는 인쇄된 글자가 아니라 그 beat의 말에 그대로 들어 있는 어구입니다(말이 "니은은 틀렸어요"면 "틀렸어요"). 그 말이 나오는 순간 그어집니다. "text"는 표시할 글자를 교재에 인쇄된 그대로 옮긴 것입니다(예: "10 N", "(k, 5)", "상수 k의 값". 띄어쓰기까지 그대로, LaTeX로 바꾸지 말고, 학생 손글씨에 표시할 때는 ""). 화면은 이 글자를 찾아 자리를 맞춥니다. "box"는 그 글자만 딱 맞게, 언제나 한 줄 안에서(문장 전체 말고 핵심 식·낱말. 글이 두 줄에 걸치면 뜻이 더 담긴 줄 쪽만). "note"는 그 조건이 뜻하는 값·식을 인쇄 바로 옆에 적는 2~14글자(예: "f(t)=0", "D>0", "①"), 적을 것이 없으면 "".
      kind: underline(읽은 조건 밑줄) · circle(값·낱말 동그라미) · box(통째로 쓸 식 네모) · wavy("단, ~", "자연수"처럼 놓치기 쉬운 단서에 물결) · slash(조건이 끝나는 곳에 / 를 그어 끊기) · highlight · star · strike · check와 cross(보기 ㄱ·ㄴ·ㄷ이 맞다/틀리다, box는 그 글자) · pick(정답 선택지에 큰 체크, box는 인쇄된 ①~⑤ 번호).
      문제 위 손풀이 순서(실제 사람의 손풀이 순서): 1) 첫 beat는 언제나 무엇을 구하는지부터 말하고(말투는 그때그때 다르게), 문제에서 구하는 것이 적힌 글자에 표시합니다. 2) 조건은 처음에 몰아서 표시하지 말고, 그 조건을 읽거나 쓰는 beat에서 하나씩 표시하고 뜻·값을 note로 바로 옆에 적습니다. 풀이에 쓰는 조건은 빠짐없이(문제 하나에 보통 3~8개). 3) 그다음 그림·계산. 앞에 표시한 조건을 대입할 때는 point로 그 인쇄 자리에 돌아가 짚고 씁니다. 4) 보기 ㄱ·ㄴ·ㄷ은 하나를 판단한 그 beat에서 바로 check나 cross. 5) 선택지가 인쇄돼 있으면 마지막 beat에서 맞는 번호에 pick, 선택지가 없으면 pick은 쓰지 않습니다. callouts로 빼 온 식과 같은 자리에는 표시하지 않고, marks로 표시한 곳은 그 beat의 point에 또 넣지 않습니다.
@@ -1692,14 +1715,26 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
       signal?.throwIfAborted();
       await r?.body?.cancel();
       tell?.({ stage: 'ask', model, next: nextModel(base, model, skip) });
-      r = model === CLAUDE ? await askClaude({ system, contents, thinking, signal }) : await fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-        method: 'POST', signal,
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          systemInstruction: systemFor(model, system), contents,
-          ...(LEVELS.has(model) && { generationConfig: { thinkingConfig: { thinkingLevel: thinking } } }),
-        }),
-      });
+      const limMs = isHybridFree ? FREE_HDR_MS : (!locked ? PAID_HDR_MS : 0);
+      try {
+        r = await fetchTimed(signal, limMs, reqSig => model === CLAUDE ? askClaude({ system, contents, thinking, signal: reqSig }) : fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+          method: 'POST', signal: reqSig,
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            systemInstruction: systemFor(model, system), contents,
+            ...(LEVELS.has(model) && { generationConfig: { thinkingConfig: { thinkingLevel: thinking } } }),
+          }),
+        }));
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        if (isHybridFree) {
+          freeResting.set(model, Date.now() + 3 * 60_000);
+          console.log(`${model} 무료 키 응답 지연 → 다음 모델/유료 키로 자동 전환`);
+          break;
+        }
+        if (!locked) { console.log(`${model} 응답 지연 → 다음 모델 시도`); break; }
+        throw err;
+      }
       if (isHybridFree) {
         if (r.status === 429 || [400, 401, 403, 404].includes(r.status)) { await freeLimitHit(r, model); break; }
         if (BUSY.includes(r.status)) { console.log(`${model} 무료 키 붐빔 (${r.status}) → 다음 시도`); break; }
@@ -1723,7 +1758,7 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
       console.log(`${model} 붐빔 (${r.status})`);
     }
   }
-  return r;   // 다 실패: 마지막 응답은 오류 내용을 보여주려고 읽지 않은 채 돌려준다
+  return r || timeoutResponse();   // 다 실패: 마지막 응답은 오류 내용을 보여주려고 읽지 않은 채 돌려준다
 }
 
 // 설정 화면의 "맞춤 지시" + 학생별 학습 기억장(취향·약점·배운 개념·최근 공부 주제)
@@ -2357,9 +2392,21 @@ if (process.argv.includes('--selftest')) {
     return new Response('{}');
   };
   const h5 = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-4-hydrogen' });
+  // 무료 키가 헤더 없이 오래 멈추면(지연) 타임아웃 후 자동으로 다음 무료 모델로 전환
+  const origFreeMs = FREE_HDR_MS; FREE_HDR_MS = 40;
+  freeResting.clear(); hCalls.length = 0;
+  globalThis.fetch = (url, init) => {
+    const m = url.split('/models/')[1].split(':')[0], k = init?.headers?.['x-goog-api-key'];
+    hCalls.push(`${m}:${k === 'FREE-TEST-KEY' ? 'F' : 'P'}`);
+    if (k === 'FREE-TEST-KEY' && m === MODEL) return new Promise((_, no) => init.signal.addEventListener('abort', () => no(init.signal.reason), { once: true }));
+    return Promise.resolve(new Response('{}'));
+  };
+  const h6 = await callGemini({ system: SYSTEM, contents: [], thinking: 'low' });
+  const h6Ok = h6.ok && h6.model === FALLBACKS[0] && h6.keyTier === 'free' && hCalls.join() === `${MODEL}:F,${FALLBACKS[0]}:F` && (freeResting.get(MODEL) || 0) > Date.now() + 60_000;
+  FREE_HDR_MS = origFreeMs;
   const hSnap = getUsageSnapshot();
-  const hybridOk = h1Ok && h2Ok && h34Ok && h5.ok && h5.keyTier === 'paid' && hCalls.join() === 'gemini-4-hydrogen:F,gemini-4-hydrogen:P' && hSnap.hybrid === true;
-  if (!hybridOk) console.log('hybrid fail', { h1Ok, h2Ok, h34Ok, h5ok: h5.ok, h5tier: h5.keyTier, hCalls, hyb: hSnap.hybrid });
+  const hybridOk = h1Ok && h2Ok && h34Ok && h5.ok && h5.keyTier === 'paid' && h6Ok && hSnap.hybrid === true;
+  if (!hybridOk) console.log('hybrid fail', { h1Ok, h2Ok, h34Ok, h5ok: h5.ok, h5tier: h5.keyTier, h6Ok, hCalls, hyb: hSnap.hybrid });
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
   const ok = calcOk && spotOk && spotOk2 && shelfOk && hybridOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);

@@ -147,11 +147,20 @@
 
   // 매개변수(슬라이더) 값 계산과 이름표 속 {식} 치환
   const envKeys = env => (env ? Object.keys(env) : []);
+  const hasX = v => typeof v === 'string' && /(?:^|[^a-zA-Z])x(?![a-zA-Z])/.test(latexToPlain(v));
+  // 보조선(lines)에 사선 점근선({ y: "x" }, { f: "2x-1" }, { eq: "y=x" })을 넣어도 점선 직선으로 매끈하게 그려 준다
+  const lineAsFn = ln => {
+    if (!ln || typeof ln !== 'object') return null;
+    const expr = ln.f ?? ln.eq ?? (hasX(ln.y) ? ln.y : null);
+    if (!expr || !String(expr).trim()) return null;
+    return { f: String(expr), color: ln.color || 'orange', dash: ln.dash !== false, label: ln.label, asymptotes: false };
+  };
   function evalVal(v, env) {
     if (typeof v === 'number') return v;
     if (v == null || v === '') return NaN;
     const s = String(v).trim();
     if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)) return +s;
+    if (hasX(s)) return NaN;
     try { return parseExpr(s, envKeys(env))(0, env || {}); } catch { return NaN; }
   }
   function evalLabel(str, env) {
@@ -240,8 +249,9 @@
   // 사용자의 그래프 사양을 정리 (범위가 없으면 함수 값으로 자동. 슬라이더가 있으면 양끝 값까지 담아 축이 흔들리지 않게)
   function normSpec(c, env = {}, sliders = []) {
     const keys = envKeys(env);
-    const fns = (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : [])
-      .map(g => (typeof g === 'string' ? { f: g } : lineFn(g, env))).filter(g => g && g.f).slice(0, 5);
+    const oblique = [].concat(c.lines || []).map(lineAsFn).filter(Boolean);
+    const fns = [...(Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : []), ...oblique]
+      .map(g => (typeof g === 'string' ? { f: g } : lineFn(g, env))).filter(g => g && g.f).slice(0, 8);
     let [x0, x1] = Array.isArray(c.x) ? c.x.map(Number) : [-5, 5];
     if (!(x1 > x0)) [x0, x1] = [-5, 5];
     const comp = fns.map(g => { try { return parseExpr(g.f, keys); } catch { return null; } });
@@ -402,8 +412,11 @@
       } catch { /* 식이 틀리면 그 막대만 건너뛴다 */ }
     }
 
-    // 점선 보조선: x=c 세로선, y=c 가로선, 두 점 잇기
+    // 점선 보조선: x=c 세로선, y=c 가로선, 두 점 잇기 (사선 점근선 y=x 등은 아래 곡선으로 자동 연결)
+    const obliqueLines = [];
     for (const ln of [].concat(c.lines || [])) {
+      const asFn = lineAsFn(ln);
+      if (asFn) { obliqueLines.push(asFn); continue; }
       let d = '', lx0, ly0, lx1, ly1;
       const vx = evalVal(ln.x, env), vy = evalVal(ln.y, env);
       if (Number.isFinite(vx) && ln.from == null) { d = `M${sx(vx)} ${sy(spec.y0)}V${sy(spec.y1)}`; [lx0, ly0, lx1, ly1] = [sx(vx), PAD.t, sx(vx), H - PAD.b]; }
@@ -430,7 +443,7 @@
 
     // 함수 곡선: 촘촘히 계산해서 끊기는 곳(점근선)은 나눠 그린다
     const fnLabels = [];
-    (Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : []).slice(0, 5).forEach((fn, i) => {
+    [...(Array.isArray(c.fns) ? c.fns : c.f ? [{ f: c.f, label: c.label }] : []), ...obliqueLines].slice(0, 8).forEach((fn, i) => {
       fn = typeof fn === 'string' ? { f: fn } : lineFn(fn, env);
       let f;
       try { f = parseExpr(fn.f, keys); } catch { return; }

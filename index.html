@@ -340,11 +340,11 @@
   body.wb-on #boardStage { display: none; }
   /* .ps-sheet: 간직해 둔 앞 쪽을 펼치는 판 (boardpages.js). 지금 쪽(#board)과 똑같이 보이게 같은 규칙을 쓴다 */
   #board { flex: 1; overflow: auto; min-height: 0; z-index: 0; }
-  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 80px; color: var(--ink); background-color: var(--paper);
+  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 96px; color: var(--ink); background-color: var(--paper);
            display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 32px; align-items: start; align-content: start;
            background-image: radial-gradient(#e6dfcf 1px, transparent 1px); background-size: 24px 24px; }
   #board[hidden] { display: none; }
-  @container (max-width: 640px) { :is(#board, .ps-sheet) { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 60px; } }
+  @container (max-width: 640px) { :is(#board, .ps-sheet) { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 76px; } }
   /* 좁은 화면(폰): 본판(main)과 옆판(side)을 쓴 순서대로 한 줄기로 섞는다. 옆판 카드가 맨 아래로 밀려 안 보이던 문제 */
   /* 칠판 칸이 780px보다 좁으면(노트북에서 채팅과 나란히 볼 때 포함) 두 줄 대신 한 줄기로: 본판이 350px까지 좁아져 식·표가 70%로 쪼그라들던 문제 */
   @container (max-width: 780px) { :is(#board, .ps-sheet) { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; } :is(#board, .ps-sheet) > .col { display: contents; } }
@@ -871,9 +871,9 @@
   .lib-back { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; font-weight: 600; white-space: nowrap; }
   .lib-back:hover { background: var(--hover); }
   .lib-back .ic { width: 15px; height: 15px; }
-  .lib-search { display: flex; align-items: center; gap: 6px; flex: 1; max-width: 300px; margin-left: auto; padding: 5px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); }
+  .lib-search { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 300px; margin-left: auto; padding: 6px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); }
   .lib-search .ic { width: 15px; height: 15px; flex: none; }
-  .lib-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13.5px; }
+  .lib-search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13.5px; }
   .lib-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
   #libShelfView { flex: 1; overflow-x: hidden; overflow-y: auto; padding: 18px 24px 32px; background: linear-gradient(180deg, #f3efe6 0%, var(--bg) 100%); }
   :root[data-theme=dark] #libShelfView { background: radial-gradient(ellipse at 50% 0%, rgba(255,240,215,0.05), transparent 62%), #16171b; }
@@ -1045,6 +1045,8 @@
   .lib-sec p { margin: 0; font-size: 14.5px; line-height: 1.78; }
   .lib-sec.lib-formula { background: var(--paper); color: var(--ink); border-color: #e4dccb; overflow-x: auto; }
   .lib-sec.lib-formula h4 { color: #1f2b4d; }
+  :root[data-theme=dark] .lib-sec.lib-formula { background: #1c202a; color: var(--text); border-color: #2f3647; }
+  :root[data-theme=dark] .lib-sec.lib-formula h4 { color: var(--accent); }
   .lib-sec.lib-formula p { line-height: 2.15; overflow-wrap: anywhere; }
   .lib-sec.lib-formula .katex { font-size: 1.05em; }
   .lib-sec.lib-trap { border-left: 3px solid var(--danger); }
@@ -6734,7 +6736,8 @@ function renderLibView() {
 function makeLibCoverNode(b, cls = 'lib-book-cover') {
   const cov = h('div', cls);
   if (b.cover) {
-    const im = new Image(); im.src = b.cover; im.alt = b.title; im.loading = 'lazy';
+    const im = new Image(); im.src = b.cover; im.alt = b.title; im.decoding = 'async';
+    if (cls.includes('lib-stack-back')) im.loading = 'lazy';
     cov.append(im);
   } else {
     const fb = h('div', 'lib-book-fallback');
@@ -6922,7 +6925,7 @@ function renderLibShelf(q) {
   grid.replaceChildren(...shelfNodes);
   requestAnimationFrame(() => syncFns.forEach(fn => fn()));
   if (window.ResizeObserver) {
-    const ro = new ResizeObserver(() => syncFns.forEach(fn => fn()));
+    const ro = new ResizeObserver(() => requestAnimationFrame(() => syncFns.forEach(fn => fn())));
     ro.observe(grid);
     libState.shelfRo = ro;
   }
