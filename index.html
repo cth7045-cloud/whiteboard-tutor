@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="themeMeta" content="#fbfaf7">
+<script>(function(){try{var p=JSON.parse(localStorage.prefs||'{}'),t=p.theme||'system',d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';var m=document.getElementById('themeMeta');if(m)m.content=d?'#262624':'#fbfaf7';}catch(e){}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -380,7 +381,7 @@
   .bk-curve { stroke-width: 2.8; }
   .bk-guide { stroke-width: 1.4; }
   .bk-graph path.bk-shade { stroke: none; opacity: .18; }
-  .bk-tick { font: 15px system-ui, sans-serif; fill: #6b7280; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 3px; stroke-linejoin: round; }   /* 곡선이 지나가도 눈금 숫자가 읽히게 */
+  .bk-tick { font: 15px system-ui, sans-serif; fill: #6b7280; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }   /* 곡선이 지나가도 눈금 숫자가 읽히게 */
   .bk-ax-lbl { font: italic 18px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
   .item sup, .item sub, .tm-note sup, .tm-note sub { font-size: .72em; line-height: 0; }
   .bk-plabel, .bk-flabel { font-family: var(--hand, "Nanum Pen Script"), "HandSym", cursive; font-weight: var(--hand-w, 400); font-size: 24px; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
@@ -669,7 +670,7 @@
   #repTrack:focus-visible .rep-rail { box-shadow: 0 0 0 2px var(--accent-soft); }
   #repFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: var(--accent); pointer-events: none; }
   #repMarks { position: absolute; inset: 0; pointer-events: none; }
-  .rep-mark { position: absolute; top: 50%; width: 3px; height: 9px; border-radius: 2px; transform: translate(-50%, -50%); background: var(--surface); box-shadow: 0 0 0 1px var(--muted); opacity: .75; }
+  .rep-mark { position: absolute; top: 50%; width: 2px; height: 10px; border-radius: 1px; transform: translate(-50%, -50%); background: var(--text); opacity: .45; }
   #repThumb { position: absolute; left: 0%; top: 50%; width: 13px; height: 13px; border-radius: 50%; transform: translate(-50%, -50%);
               background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 1px 5px #0004; pointer-events: none; transition: width .12s, height .12s; }
   #repTrack:hover #repThumb, #repTrack.drag #repThumb { width: 16px; height: 16px; }
@@ -1837,7 +1838,7 @@
       <div id="usageHybridBanner" class="use-banner" hidden></div>
       <div id="usageList"></div>
       <p class="hint">이 사이트에서 보낸 횟수만 세요.</p>
-      <details>
+      <details id="usageLimitsDetails" hidden>
         <summary>하루 한도 직접 고치기</summary>
         <div id="usageLimitsGrid"></div>
         <div class="set-row"><span>오늘 횟수 초기화<small>이 기기에 적어 둔 횟수만 0으로 되돌려요</small></span><button type="button" class="ghost" id="usageResetBtn">초기화</button></div>
@@ -5228,8 +5229,8 @@ $('#pmFile').onclick = () => $('#file').click();
 $('#pmCam').onclick = () => $('#camFile').click();
 $('#camFile').onchange = () => { addFiles($('#camFile').files); $('#camFile').value = ''; };
 const MODEL_NAMES = { '': '자동', ...MODELS };
-// Claude는 서버에 키가 있을 때만 고를 수 있다. 골라 둔 채로 키가 빠지면 자동으로
-$('#modelMenu [data-model^="claude"]').hidden = !window.TUTOR_CLAUDE;
+// Claude는 서버에 키가 있고 관리자 계정일 때만 고를 수 있다 (fillAdmin이 확인 후 열어 준다).
+$('#modelMenu [data-model^="claude"]').hidden = true;
 if (!window.TUTOR_CLAUDE && prefs.model.startsWith('claude')) prefs.model = '';
 // 서버가 3.8 Flash를 1순위로 쓰는 기간(2026-12-31까지)에는 '자동' 안내 순서도 맞춰서 보여 준다
 if (window.TUTOR_MODEL === 'gemini-3.8-flash') {
@@ -6430,14 +6431,19 @@ $('#settings [role=tablist]').onkeydown = e => {   // 메뉴에서 화살표로 
 };
 $('#setClose').onclick = () => $('#settings').close();
 $('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); renderMemory(); setTab('general'); $('#settings').showModal(); loadModelUsage(); };
-// 관리자에게만 'API 비용 기록' 메뉴를 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
+// 관리자에게만 'API 비용 기록', 한도 수정, 유료 Claude 모델을 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
 async function fillAdmin() {
-  const ok = await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true);
+  const canCheck = !sb || !!me || !!window.TUTOR_OPEN;
+  const ok = canCheck ? await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true) : false;
   $('#adminSec').hidden = !ok;
   $('#adminUsageSec').hidden = !ok;
+  const ulim = $('#usageLimitsDetails'); if (ulim) ulim.hidden = !ok;
+  const cm = $('#modelMenu [data-model^="claude"]'); if (cm) cm.hidden = !(ok && window.TUTOR_CLAUDE);
+  if (!ok && prefs.model.startsWith('claude')) { setPref('model', ''); syncModelUi(); }
 }
 // 태블릿 접속 주소·코드 (이 컴퓨터에서 열었을 때만 서버가 알려 준다)
 async function fillLan() {
+  if (!/^(?:localhost|127\.0\.0\.1|\[::1\]|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)|\.local$/i.test(location.hostname)) return;
   const r = await fetch('/api/lan').catch(() => null);
   if (!r?.ok) return;
   const { urls, code } = await r.json();
@@ -7697,7 +7703,8 @@ async function onAccount(user) {
   if (me) mergeMemoryFromAccount(me);
   show(blank());
   navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
-  loadApiVoices();
+  if (me || window.TUTOR_OPEN) loadApiVoices();
+  fillAdmin();
   if (!me) return window.TUTOR_OPEN || openAuth('로그아웃했어요.');
   await moveLocalLessons();
   list();
@@ -7745,7 +7752,7 @@ async function initAuth() {
   if (!sb) return;
   me = (await sb.auth.getSession()).data.session?.user ?? null;
   sb.auth.onAuthStateChange((_, s) => setTimeout(() => onAccount(s?.user ?? null)));   // 바로 부르면 수파베이스 안에서 멈출 수 있어 한 박자 뒤에
-  if (me) { list(); loadApiVoices(); moveLocalLessons(); }
+  if (me) { list(); loadApiVoices(); fillAdmin(); moveLocalLessons(); }
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
 }
 
@@ -7755,7 +7762,7 @@ applyTheme();
 applyBoardBg(false);
 setTeachMode(prefs.teachMode, false);
 syncMute();
-loadApiVoices();
+if (!sb || window.TUTOR_OPEN) { loadApiVoices(); fillAdmin(); }
 if (prefs.penWidths) {
   boardInkEngine?.setAllWidths?.(prefs.penWidths);
   wbCtrl?.inkEngine?.setAllWidths?.(prefs.penWidths);

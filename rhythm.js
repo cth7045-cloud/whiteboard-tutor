@@ -491,7 +491,10 @@
     // 아직 아무것도 안 쓴 칠판에도 선생님은 서 있다: 첫 판서를 기다리지 않고 말할 때(또는 생각하는 동안) 나와서 학생을 본다
     function enter(think = false) {
       svg?.classList.toggle('think', think); const bd = doc.getElementById('board'); if (!bot || !busy || (svg && !out) || !bd?.offsetWidth || BoardPages.open()) return;
-      hold(bd); out = false; const v = bd.getBoundingClientRect(), last = [...bd.querySelectorAll('.item')].at(-1)?.getBoundingClientRect(), k = zoom(), f = toStage({ bd, k }), [X, Y] = f(v.left + v.width * .42, clamp((last?.bottom ?? v.top) + 70 * k, v.top + 80 * k, v.bottom - 90 * k));
+      hold(bd); out = false;
+      const v = bd.getBoundingClientRect(), k = zoom(), f = toStage({ bd, k });
+      const itemsBottom = [...bd.querySelectorAll('.item')].reduce((m, el) => Math.max(m, el.getBoundingClientRect().bottom), v.top);
+      const [X, Y] = f(v.left + v.width * .62, clamp(itemsBottom + 105 * k, v.top + 115 * k, v.bottom - 90 * k));
       set(X, Y, 1); bot.easy(); svg.classList.add('still'); svg.classList.toggle('think', think); svg.classList.remove('draw'); svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); rest(700);
     }
     // 잠깐 손을 안 쓰면 물러난다. 수업 중에는 로봇이 칠판에 남아, 글씨가 없는 곳으로 비켜서서 학생을 본다

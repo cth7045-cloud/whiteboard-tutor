@@ -869,7 +869,7 @@ const systemFor = (model, system) => ({ parts: [{ text: LEVELS.has(model) ? syst
 const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest', ...(CLAUDE_KEY ? [CLAUDE] : [])];
 const resting = new Map();     // 유료(또는 단일) 키에서 한도에 걸린 모델 → 다시 써 볼 시각
 const freeResting = new Map(); // 무료 키에서 한도에 걸린 모델 → 다시 써 볼 시각
-let FREE_HDR_MS = Number(process.env.TUTOR_FREE_TIMEOUT_MS) || 25_000;
+let FREE_HDR_MS = Number(process.env.TUTOR_FREE_TIMEOUT_MS) || 12_000;
 let PAID_HDR_MS = Number(process.env.TUTOR_PAID_TIMEOUT_MS) || 55_000;
 function fetchTimed(signal, ms, run) {
   if (!ms) return run(signal);
@@ -2598,9 +2598,12 @@ http.createServer(async (req, res) => {
       const fwd = await gcsFetch(obj, { method: req.method, range: req.headers.range || '', signal: ac.signal });
       return streamUpstreamRange(req, res, fwd, 'audio/mpeg');
     }
+    // 유료 Claude 모델은 관리자 계정(또는 로컬)만 직접 선택할 수 있게 서버에서도 한 번 더 잠근다
+    const allowModel = async m => (m === CLAUDE && !(await isAdmin(req))) ? '' : m;
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin } = await readJson(req);
+      const { contents, plan, profile, memory, model: reqModel, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin } = await readJson(req);
+      const model = await allowModel(reqModel);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
       const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
@@ -2760,7 +2763,8 @@ http.createServer(async (req, res) => {
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
     if (req.method === 'POST' && req.url === '/api/plan') {
-      const { contents, profile, memory, model, mode, style, scope, grade, shelfPin } = await readJson(req);
+      const { contents, profile, memory, model: reqModel, mode, style, scope, grade, shelfPin } = await readJson(req);
+      const model = await allowModel(reqModel);
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
@@ -2857,7 +2861,8 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model: reqModel, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
+      const model = await allowModel(reqModel);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
       const wbShelfRef = shelfPrompt([question, focus?.pdf_text, focus?.quote, page_label].filter(Boolean).join(' '), { grade, scope });
       const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbShelfRef, lang);

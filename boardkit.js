@@ -309,7 +309,8 @@
     axes.append(el('path', { class: 'bk-draw', d: `M${ay} ${H - PAD.b + 8}V${6}`, 'marker-end': `url(#${cid}-ar)`, pathLength: 1 }));
     axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: W - 1, y: ax + 5 }, c.xlabel || 'x'));   // 화살표 끝 오른쪽: 곡선과 안 겹친다
     axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: ay + 8, y: 4 }, c.ylabel || 'y'));   // 화살표 끝 위쪽 여백
-    if (s.x0 <= 0 && s.x1 >= 0 && s.y0 <= 0 && s.y1 >= 0) axes.append(el('text', { class: 'bk-tick bk-fade', x: ay - 5, y: ax + 15, 'text-anchor': 'end' }, 'O'));
+    const tickLbls = el('g', { class: 'bk-ticks-lbl bk-fade' });
+    if (s.x0 <= 0 && s.x1 >= 0 && s.y0 <= 0 && s.y1 >= 0) tickLbls.append(el('text', { class: 'bk-tick', x: ay - 5, y: ax + 15, 'text-anchor': 'end' }, 'O'));
     // 눈금: 너무 촘촘하지 않게, 정수 위주. 점 라벨과 같은 값 눈금은 굳이 쓰지 않아도 되지만 학생이 읽기 좋게 남긴다
     const usePi = c.ticks === 'pi' || (c.ticks !== 'num' && s.fns.some(g => /sin|cos|tan/.test(g.f)) && s.x1 - s.x0 >= 3);
     const xt = usePi ? piTicks(s.x0, s.x1) : (() => {
@@ -324,15 +325,15 @@
       const X = sx(t.v);
       if (X < PAD.l + 4 || X > W - PAD.r - 2) return;
       ticks.append(el('path', { d: `M${X} ${ax - 3.5}V${ax + 3.5}`, class: 'bk-tickmark' }));
-      ticks.append(el('text', { class: 'bk-tick', x: X, y: Math.min(H - 4, ax + 17), 'text-anchor': 'middle' }, t.lbl));
+      tickLbls.append(el('text', { class: 'bk-tick', x: X, y: Math.min(H - 4, ax + 17), 'text-anchor': 'middle' }, t.lbl));
     });
     yt.forEach(t => {
       const Y = sy(t.v);
       if (Y < PAD.t + 6 || Y > H - PAD.b - 2) return;
       ticks.append(el('path', { d: `M${ay - 3.5} ${Y}H${ay + 3.5}`, class: 'bk-tickmark' }));
-      ticks.append(el('text', { class: 'bk-tick', x: ay - 7, y: Y + 5, 'text-anchor': 'end' }, t.lbl));
+      tickLbls.append(el('text', { class: 'bk-tick', x: ay - 7, y: Y + 5, 'text-anchor': 'end' }, t.lbl));
     });
-    svg.append(axes, ticks);
+    svg.append(axes, ticks, tickLbls);
     svg._map = { sx, sy, s };
     if (sliders.length) svg._inter = { base: c, sliders, env, adds: [] };
     addLayer(svg, c, true, env);
@@ -514,7 +515,8 @@
         want.push({ txt: prettyLabel(lbl).slice(0, 26), col, cls: 'bk-plabel', cands, order: 0 });
       }
     }
-    svg.append(g);
+    const tkLbl = svg.querySelector('.bk-ticks-lbl');
+    if (tkLbl) svg.insertBefore(g, tkLbl); else svg.append(g);
     placeLabels(svg, g, want);
     return g;
   }
@@ -653,7 +655,7 @@
       }
       return isText(n) ? Math.max(350, Math.min(2400, n.textContent.replace(/\s/g, '').length * 280)) : 320;
     };
-    if (typeof pace === 'function') pace = pace(draws.reduce((a, p) => a + drawMs(p), 0) + pops.reduce((a, n) => a + (isText(n) ? fadeMs(n) : 260), 0) + fades.reduce((a, n) => a + (n.closest('.bk-axes, .bk-ticks') ? 0 : fadeMs(n)), 0));
+    if (typeof pace === 'function') pace = pace(draws.reduce((a, p) => a + drawMs(p), 0) + pops.reduce((a, n) => a + (isText(n) ? fadeMs(n) : 260), 0) + fades.reduce((a, n) => a + (n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl') ? 0 : fadeMs(n)), 0));
     const run = async (n, frames, ms) => { await n.animate(frames, { duration: ms * pace, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}); };
     try {
       for (const p of draws) {
@@ -664,12 +666,12 @@
         const anim = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms * pace, easing: isCurve ? 'linear' : 'ease-out', fill: 'forwards' });
         pencil?.(p, anim, ms * pace);
         await anim.finished.catch(() => {});
-        if (p.closest('.bk-axes')) fades.filter(n => n.closest('.bk-axes') || n.closest('.bk-ticks')).forEach(n => run(n, [{ opacity: 0 }, { opacity: 1 }], 350));
+        if (p.closest('.bk-axes')) fades.filter(n => n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl')).forEach(n => run(n, [{ opacity: 0 }, { opacity: 1 }], 350));
       }
       // 점은 찍고, 색칠은 로봇 연필이 지그재그로 칠하며, 이름표는 획을 따라 쓴다
       const write = async n => { n.style.opacity = ''; await ink(n, fadeMs(n) * pace); };
       for (const n of pops) if (alive()) { if (ink && isText(n)) { await write(n); continue; } visit?.(n, 260 * pace); await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260); }
-      for (const n of fades) if (alive() && !n.closest('.bk-axes, .bk-ticks')) {
+      for (const n of fades) if (alive() && !n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl')) {
         if (ink && isText(n)) { await write(n); continue; }
         if (n.classList.contains('bk-shade')) {
           const b = brushes.get(n);
