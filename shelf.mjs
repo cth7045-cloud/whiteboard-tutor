@@ -98,6 +98,7 @@ export function createShelf(initialBooks = []) {
       hasAudio: Boolean(b.hasAudio),
       pdfPages: Number(b.pdfPages) || 0,
       pdfOffset: Number(b.pdfOffset) || 0,
+      version: Number(b.version) || 1,
       pdfUrl: b.pdfUrl || '',
       chapters: Array.isArray(b.chapters) ? b.chapters : [],
       cardCount: b.cards.length,
@@ -132,6 +133,7 @@ export function createShelf(initialBooks = []) {
       hasAudio: Boolean(b.hasAudio),
       pdfPages: Number(b.pdfPages) || 0,
       pdfOffset: Number(b.pdfOffset) || 0,
+      version: Number(b.version) || 1,
       pdfUrl: b.pdfUrl || '',
       chapters: Array.isArray(b.chapters) ? b.chapters : [],
       cards: b.cards.map(c => ({

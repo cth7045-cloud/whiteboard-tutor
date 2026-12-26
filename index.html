@@ -6659,7 +6659,7 @@ async function getLibPdfDoc(book) {
   if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
-  const url = `/api/library/pdf?id=${encodeURIComponent(book.id)}`;
+  const url = `/api/library/pdf?id=${encodeURIComponent(book.id)}&v=${encodeURIComponent(book.version || 1)}`;
   const opt = { url, httpHeaders: await authHeaders(), disableAutoFetch: true, disableStream: false };
   const p = window.pdfjsLib.getDocument(opt).promise.catch(() => window.pdfjsLib.getDocument({ ...opt, disableWorker: true }).promise);
   libState.pdfDocs.set(book.id, p);
@@ -6748,7 +6748,7 @@ async function openLibInWorkbook(book, card, pdfPage) {
   openWorkbook();
   try {
     const headers = await authHeaders();
-    await wbCtrl.loadPdfUrl(`/api/library/pdf?id=${encodeURIComponent(book.id)}`, { id: book.id, title: book.title, cover: book.cover, headers }, false, pdfPage || 1);
+    await wbCtrl.loadPdfUrl(`/api/library/pdf?id=${encodeURIComponent(book.id)}&v=${encodeURIComponent(book.version || 1)}`, { id: book.id, title: book.title, cover: book.cover, headers }, false, pdfPage || 1);
   } catch (e) {
     showToast('교재를 펼치지 못했어요: ' + (e?.message || ''));
   }
