@@ -2569,6 +2569,7 @@ http.createServer(async (req, res) => {
     // 도서관 토익 음원 목록 · MP3 스트리밍(Range 지원)
     if (req.method === 'GET' && pathname === '/api/library/audio-index') {
       const id = new URL(req.url, 'http://localhost').searchParams.get('id') || '';
+      if (!libraryBook(id)) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('책을 찾을 수 없어요.');
       const all = await getToeicAudioIndex();
       const bookAudio = all[id];
       if (!bookAudio) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('음원이 없는 교재예요.');
@@ -2581,6 +2582,7 @@ http.createServer(async (req, res) => {
       if (!/^[a-z0-9-]+$/.test(id) || (kind !== 'sec' && kind !== 'item') || !/^[A-Za-z0-9_-]{1,64}$/.test(name)) {
         return res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' }).end('잘못된 음원 주소예요.');
       }
+      if (!libraryBook(id)) return res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('책을 찾을 수 없어요.');
       const obj = `audio/${id}/${kind}/${name}.mp3`;
       const local = localObjectFile(obj);
       if (local) return streamLocalRange(req, res, local, 'audio/mpeg');

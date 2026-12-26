@@ -32,8 +32,9 @@ export function unpackShelf(b64) {
 }
 
 function normalizeBooks(raw) {
+  if (raw && !Array.isArray(raw) && typeof raw === 'object' && raw.hidden) return [];
   const arr = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? (Array.isArray(raw.books) ? raw.books : [raw]) : [];
-  return arr.filter(b => b && typeof b === 'object' && Array.isArray(b.cards) && b.cards.length);
+  return arr.filter(b => b && typeof b === 'object' && !b.hidden && Array.isArray(b.cards) && b.cards.length);
 }
 
 // 검색용 정규화: LaTeX 분수·명령 기호를 평문 수식으로 정리해 매칭 정확도를 높인다
