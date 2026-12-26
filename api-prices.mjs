@@ -32,7 +32,9 @@ export const KRW_PER_USD = 1344;
 
 // 이 사이트가 쓰는 Gemini 키의 요금제. 무료면 실제 청구는 0원이다.
 // 유료로 바꾸면 렌더 환경 변수 GEMINI_BILLING=paid 를 넣는다 (기록 화면이 "실제 청구 예상"으로 보여 줌)
+// GEMINI_FREE_API_KEY와 GEMINI_API_KEY를 둘 다 넣으면 무료 키를 먼저 쓰고, 무료 한도가 찼을 때만 유료 키로 자동 전환된다.
 export const BILLING = (process.env.GEMINI_BILLING || 'free').toLowerCase() === 'paid' ? 'paid' : 'free';
+export const HYBRID = Boolean(process.env.GEMINI_FREE_API_KEY && process.env.GEMINI_API_KEY && process.env.GEMINI_FREE_API_KEY !== process.env.GEMINI_API_KEY);
 
 // 모델 이름으로 단가 찾기: 정확히 같은 이름 → 이름이 단가표 이름으로 시작하는 것(예: -001 같은 꼬리) 중 가장 긴 것
 export function priceFor(model, at = new Date()) {

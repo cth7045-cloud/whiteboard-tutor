@@ -148,12 +148,17 @@ function render() {
   const siteRows = DATA.rows.filter(r => site === '*' || r.site === site);
   const rows = isMonth ? siteRows.filter(r => kstDay(r.at).startsWith(thisMonth)) : siteRows;
   const free = DATA.billing === 'free';
+  const hybrid = Boolean(DATA.hybrid) || (!free && rows.some(r => r.free));
   const total = group(rows, () => 'all')[0] || { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, unpriced: 0 };
+  const freeRows = !free ? rows.filter(r => r.free) : [];
+  const savedUsd = freeRows.reduce((s, r) => s + (r.estUsd || 0), 0);
   const todayUsd = siteRows.filter(r => kstDay(r.at) === todayKst && r.priced).reduce((s, r) => s + r.usd, 0);
   const b = [];
   b.push(free
     ? `<div class="banner free"><strong>무료 요금제라 실제로 청구되는 돈은 0원이에요.</strong> 아래 금액은 같은 사용량을 유료 요금제로 썼다면 나왔을 <b>예상 비용</b>이에요. 무료 요금제에서는 돈 대신 하루 호출 횟수 한도가 줄어들어요.</div>`
-    : `<div class="banner paid"><strong>유료 요금제 기준 실제 예상 청구액이에요.</strong> Google 결제 크레딧(월 크레딧·선불 잔액)에서 먼저 차감되며, 실제 청구서와 환율·세금·반올림으로 조금 다를 수 있어요.</div>`);
+    : hybrid
+      ? `<div class="banner free"><strong>무료 키 우선 · 한도 초과 시 유료 자동 전환 모드예요.</strong> 무료 키로 처리한 호출은 실제 청구 <b>0원</b>으로 계산하고, 유료 키로 넘어간 호출만 아래 예상 요금에 반영했어요.${freeRows.length ? ` 이 기간에 무료 키로 <b>${num(freeRows.length)}번(${krw(savedUsd)})</b>을 아꼈어요.` : ''}</div>`
+      : `<div class="banner paid"><strong>유료 요금제 기준 실제 예상 청구액이에요.</strong> Google 결제 크레딧(월 크레딧·선불 잔액)에서 먼저 차감되며, 실제 청구서와 환율·세금·반올림으로 조금 다를 수 있어요.</div>`);
   const paid = rows.filter(r => /^claude/.test(r.model)).reduce((s, r) => s + (r.usd || 0), 0);
   if (free && paid) b.push(`<div class="banner paid"><strong>Claude는 유료라 실제로 돈이 나가요.</strong> 이 기간에 약 ${usd(paid)} (${krw(paid)})이에요.</div>`);
   if (DATA.warn) b.push(`<div class="banner warn">${esc(DATA.warn)}</div>`);
@@ -162,7 +167,7 @@ function render() {
 
   const dayCount = new Set(rows.map(r => kstDay(r.at))).size || 1;
   const costMain = total.unpriced === total.calls && total.calls ? '단가 모름' : (free ? usd(total.usd) : krw(total.usd));
-  const costSub = (free ? krw(total.usd) : `${usd(total.usd)} · 오늘 ${krw(todayUsd)}`) + (total.unpriced ? ` · ${total.unpriced}번은 단가 모름` : '');
+  const costSub = (free ? krw(total.usd) : `${usd(total.usd)} · 오늘 ${krw(todayUsd)}`) + (freeRows.length ? ` · 무료 ${num(freeRows.length)}회 (${krw(savedUsd)} 절약)` : '') + (total.unpriced ? ` · ${total.unpriced}번은 단가 모름` : '');
   $('#cards').innerHTML = [
     ['AI 호출', num(total.calls) + '번', `하루 평균 ${num(total.calls / dayCount)}번`],
     ['보낸 토큰 (입력)', kTok(total.input), total.cached ? `그중 캐시 할인 ${kTok(total.cached)}` : '캐시 할인 없음'],
@@ -196,7 +201,7 @@ function render() {
   // 최근 호출
   const rec = rows.slice(0, 100);
   $('#recent').innerHTML = rec.length ? `<table><thead><tr><th>시각</th><th>상황</th><th>모델</th><th class="n">입력 (캐시)</th><th class="n">출력</th><th class="n">생각</th><th class="n">시간</th><th class="n">비용</th></tr></thead><tbody>${
-    rec.map(r => `<tr><td>${kstTime(r.at)}</td><td>${esc(r.situation)}${site === '*' ? `<div class="mix">${esc(r.site)}</div>` : ''}</td><td class="mix">${esc(r.model)}</td><td class="n">${num(r.input)}${r.cached ? ` <span class="muted">(${num(r.cached)})</span>` : ''}</td><td class="n">${num(r.output)}</td><td class="n">${num(r.thoughts)}</td><td class="n">${r.ms != null ? (r.ms / 1000).toFixed(1) + '초' : '-'}</td><td class="n">${r.priced ? money(r.usd) : '<span class="muted">-</span>'}</td></tr>`).join('')
+    rec.map(r => `<tr><td>${kstTime(r.at)}</td><td>${esc(r.situation)}${site === '*' ? `<div class="mix">${esc(r.site)}</div>` : ''}</td><td class="mix">${esc(r.model)}</td><td class="n">${num(r.input)}${r.cached ? ` <span class="muted">(${num(r.cached)})</span>` : ''}</td><td class="n">${num(r.output)}</td><td class="n">${num(r.thoughts)}</td><td class="n">${r.ms != null ? (r.ms / 1000).toFixed(1) + '초' : '-'}</td><td class="n">${!free && r.free ? `<span style="color:var(--good);font-weight:600">무료 (0원)</span>${r.estUsd ? `<div class="mix">${krw(r.estUsd)} 절약</div>` : ''}` : r.priced ? money(r.usd) : '<span class="muted">-</span>'}</td></tr>`).join('')
   }</tbody></table>` : empty;
 
   const src = { cloud: '계정 저장소(수파베이스)에 저장돼서 서버를 다시 켜도 남아요.', file: '이 컴퓨터의 data/api-usage.jsonl 파일에 저장돼요.', memory: '이 서버가 켜진 뒤의 기록만 있어요.' }[DATA.source] || '';

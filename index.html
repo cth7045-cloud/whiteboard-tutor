@@ -833,12 +833,16 @@
   #settings [role=switch]:checked::before { translate: 16px 0; }
   :root[data-theme=dark] #settings [role=switch]:checked::before { background: #16181d; }
   #settings :is(select, input, textarea, button, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .use-banner { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--surface); font-size: 13px; line-height: 1.5; }
+  .use-banner strong { display: block; color: var(--text); font-weight: 650; }
+  .use-banner span { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; }
   .use-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
   .use-row span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
   .use-row b { margin-right: 8px; color: var(--text); font-size: 14px; font-weight: 550; }
   .use-row i { grid-column: 1 / -1; height: 5px; border-radius: 9px; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 / var(--left) 100% var(--line); }
   .use-row.warn i { --accent: var(--gold); }
   .use-row.limit span + span { color: var(--danger); }
+  .use-row.paid span + span { color: var(--accent); font-weight: 600; }
   #settings summary { padding: 14px 0; color: var(--muted); cursor: pointer; }
   #usageLimitsGrid { display: grid; grid-template-columns: 1fr 96px; gap: 8px 12px; align-items: center; }
   #usageLimitsGrid input { padding: 5px 10px; text-align: right; }
@@ -1750,6 +1754,7 @@
     <section role="tabpanel" id="set-usage" aria-labelledby="setT-usage" hidden>
       <div class="set-row" id="adminUsageSec" hidden><span>API 사용량과 비용<small>관리자에게만 보여요</small></span><a class="btn-link" id="adminUsageLink" href="/admin" target="_blank" rel="noopener">기록 보기</a></div>
       <div class="set-row"><span>오늘 남은 횟수<small>오후 5시쯤(여름에는 4시쯤) 다시 채워져요</small></span><button type="button" class="ghost" id="usageRefreshBtn">새로고침</button></div>
+      <div id="usageHybridBanner" class="use-banner" hidden></div>
       <div id="usageList"></div>
       <p class="hint">이 사이트에서 보낸 횟수만 세요.</p>
       <details>
@@ -6168,8 +6173,19 @@ function fmtRemain(sec) {
   return m > 0 ? `${m}분 ${s}초 후` : `${s}초 후`;
 }
 function renderUsageCards(data) {
-  const list = $('#usageList'), grid = $('#usageLimitsGrid');
+  const list = $('#usageList'), grid = $('#usageLimitsGrid'), hybBanner = $('#usageHybridBanner');
   if (!list) return;
+  const hyb = Boolean(data?.hybrid);
+  if (hybBanner) {
+    hybBanner.hidden = !hyb;
+    if (hyb) {
+      const fCnt = Number(data.freeTotalToday) || 0, pCnt = Number(data.paidTotalToday) || 0;
+      const detail = (fCnt || pCnt)
+        ? `오늘 무료 ${fCnt}회 · 유료 ${pCnt}회 사용했어요`
+        : '무료 횟수를 먼저 쓰고, 다 쓰면 자동으로 유료 키로 이어서 답해요';
+      hybBanner.replaceChildren(h('strong', '', '무료 키 우선 · 한도 시 유료 자동 전환'), h('span', '', detail));
+    }
+  }
   const local = getLocalUsage().counts;
   const userLim = getUserLimits();
   const baseModels = data?.models?.length ? data.models : [
@@ -6184,16 +6200,18 @@ function renderUsageCards(data) {
   list.replaceChildren();
   grid.replaceChildren();
   for (const m of baseModels) {
-    const used = Math.max(Number(m.today) || 0, Number(local[m.id]) || 0);
+    const used = hyb ? (Number(m.today) || 0) : Math.max(Number(m.today) || 0, Number(local[m.id]) || 0);
     const limit = Math.max(1, Number(userLim[m.id]) || Number(m.dailyLimit) || 25);
     const remSec = m.restingUntil > now ? Math.ceil((m.restingUntil - now) / 1000) : 0;
     if (remSec > 0) anyResting = true;
     const remainCnt = Math.max(0, limit - used);
     const remainPct = remSec > 0 ? 0 : Math.max(0, Math.min(100, Math.round((remainCnt / limit) * 100)));
-    const state = remSec > 0 || remainPct === 0 ? 'limit' : remainPct <= 25 ? 'warn' : 'ok';
-    const say = remSec > 0 ? `${fmtRemain(remSec)} 다시` : remainCnt ? `${remainPct}% 남음` : '오늘은 다 썼어요';
+    const paidSwitch = hyb && (remSec > 0 || remainPct === 0);
+    const state = paidSwitch ? 'paid' : (remSec > 0 || remainPct === 0 ? 'limit' : remainPct <= 25 ? 'warn' : 'ok');
+    const say = paidSwitch ? '유료 자동 전환' : (remSec > 0 ? `${fmtRemain(remSec)} 다시` : remainCnt ? `${remainPct}% 남음` : '오늘은 다 썼어요');
+    const paidSub = hyb && m.paidToday ? ` · 유료 ${m.paidToday}회` : '';
     const card = h('div', 'use-row ' + state);
-    card.innerHTML = `<span><b>${m.label}</b>${used} / ${limit}회${m.rpmUsed ? ` · 최근 1분 ${m.rpmUsed} / ${m.rpmLimit || 5}회` : ''}</span><span>${say}</span><i style="--left:${remainPct}%"></i>`;
+    card.innerHTML = `<span><b>${m.label}</b>${used} / ${limit}회${paidSub}${m.rpmUsed ? ` · 최근 1분 ${m.rpmUsed} / ${m.rpmLimit || 5}회` : ''}</span><span>${say}</span><i style="--left:${remainPct}%"></i>`;
     list.append(card);
 
     const lbl = document.createElement('label');

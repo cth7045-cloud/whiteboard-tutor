@@ -27,7 +27,10 @@ const PY_EXE = [process.env.TUTOR_PYTHON, join(__dirname, '.venv', 'Scripts', 'p
   'C:\\Users\\cth70\\.gemini\\antigravity\\scratch\\suchinam-math-tutor\\.venv\\Scripts\\python.exe'].find(p => p && existsSync(p)) || 'python';
 const IS_SELFTEST = process.argv.includes('--selftest');
 
-const KEY = process.env.GEMINI_API_KEY;
+let KEY = process.env.GEMINI_API_KEY || '';
+let FREE_KEY = process.env.GEMINI_FREE_API_KEY && process.env.GEMINI_FREE_API_KEY !== KEY ? process.env.GEMINI_FREE_API_KEY : '';
+if (!KEY && FREE_KEY) { KEY = FREE_KEY; FREE_KEY = ''; }
+const hasHybrid = () => Boolean(FREE_KEY && KEY && FREE_KEY !== KEY);
 // 시험용으로 가짜 제미나이 서버를 가리킬 때만 바꾼다 (평소엔 비워 둠)
 const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
 // Claude (유료): 키가 있을 때만 모델 메뉴에 나오고, 직접 골랐을 때만 쓴다. 돈이 드니 자동 순서에는 넣지 않는다
@@ -850,7 +853,48 @@ HIDDEN THINKING:
 const systemFor = (model, system) => ({ parts: [{ text: LEVELS.has(model) ? system + THINK_NOTE : system }] });
 // 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
 const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest', ...(CLAUDE_KEY ? [CLAUDE] : [])];
-const resting = new Map();     // 한도에 걸린 모델 → 다시 써 볼 시각
+const resting = new Map();     // 유료(또는 단일) 키에서 한도에 걸린 모델 → 다시 써 볼 시각
+const freeResting = new Map(); // 무료 키에서 한도에 걸린 모델 → 다시 써 볼 시각
+function msUntilQuotaReset() {
+  // 구글 무료 일일 한도는 미국 서부(America/Los_Angeles) 자정(한국 오후 4~5시)에 초기화된다
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit',
+    }).formatToParts(new Date()).map(x => [x.type, Number(x.value)]));
+    const passed = ((p.hour % 24) * 3600 + p.minute * 60 + p.second) * 1000;
+    return Math.max(60_000, 86_400_000 - passed + 120_000);
+  } catch { return 60 * 60_000; }
+}
+// 호출 순서표 만들기: 무료 키 + 유료 키가 둘 다 있으면
+// - 직접 고른 모델: 그 모델 무료 키 → 한도·미지원이면 같은 모델 유료 키
+// - 자동 선택: 먼저 고품질 모델(LEVELS)들의 무료 키를 차례로 다 쓰고, 모두 차면 약한 Flash Lite로 내려가기 전에 유료 키의 1순위 모델부터 이어서 쓴다
+function geminiPlans(all, locked) {
+  const now = Date.now();
+  if (!hasHybrid()) {
+    const ready = locked ? all : all.filter(m => !(resting.get(m) > now));
+    return (ready.length ? ready : all).map(model => ({ model, key: KEY, tier: model === CLAUDE || BILLING === 'paid' ? 'paid' : 'free', isHybridFree: false }));
+  }
+  const out = [];
+  if (locked) {
+    for (const model of all) {
+      if (model === CLAUDE) { out.push({ model, key: '', tier: 'paid', isHybridFree: false }); continue; }
+      if (!(freeResting.get(model) > now)) out.push({ model, key: FREE_KEY, tier: 'free', isHybridFree: true });
+      out.push({ model, key: KEY, tier: 'paid', isHybridFree: false });
+    }
+    return out;
+  }
+  const quality = all.filter(m => m !== CLAUDE && LEVELS.has(m));
+  const lite = all.filter(m => m !== CLAUDE && !LEVELS.has(m));
+  for (const model of quality) if (!(freeResting.get(model) > now)) out.push({ model, key: FREE_KEY, tier: 'free', isHybridFree: true });
+  const paidQ = quality.filter(m => !(resting.get(m) > now));
+  for (const model of (paidQ.length ? paidQ : quality)) out.push({ model, key: KEY, tier: 'paid', isHybridFree: false });
+  for (const model of lite) {
+    if (!(freeResting.get(model) > now)) out.push({ model, key: FREE_KEY, tier: 'free', isHybridFree: true });
+    if (!(resting.get(model) > now)) out.push({ model, key: KEY, tier: 'paid', isHybridFree: false });
+  }
+  if (!out.length) out.push({ model: all[0], key: KEY, tier: 'paid', isHybridFree: false });
+  return out;
+}
 
 // ── 답이 늦을 때 '다른 모델로 받기' (2026-12-22): 늦다고 서버가 알아서 바꾸지 않는다. 학생이 단추를 눌렀을 때만 다음 모델로 간다.
 // skip: 학생이 단추로 떠나온 모델들(떠난 순서대로). 그다음 차례부터 묻고, 떠나온 모델은 맨 뒤로 보낸다(다른 모델이 모두 거절할 때만 다시 쓴다).
@@ -919,22 +963,27 @@ function learnLimits(model, text) {
 }
 function ensureUsageDay() {
   const d = quotaDay();
-  if (d !== usageDay) { usageDay = d; usageStats.clear(); tokenStats.clear(); }
+  if (d !== usageDay) { usageDay = d; usageStats.clear(); tokenStats.clear(); freeResting.clear(); }
 }
-function recordUsage(model, status) {
+function recordUsage(model, status, tier = 'primary') {
   if (!model) return;
   ensureUsageDay();
   const now = Date.now();
   let st = usageStats.get(model);
-  if (!st) { st = { today: 0, rpm: [], hits429: 0, lastAt: 0 }; usageStats.set(model, st); }
+  if (!st) { st = { today: 0, freeToday: 0, paidToday: 0, rpm: [], hits429: 0, lastAt: 0 }; usageStats.set(model, st); }
   st.rpm = st.rpm.filter(t => now - t < 60_000);
-  if (status >= 200 && status < 300) { st.today++; st.rpm.push(now); st.lastAt = now; }
+  if (status >= 200 && status < 300) {
+    st.today++;
+    if (tier === 'free') st.freeToday++;
+    else if (tier === 'paid') st.paidToday++;
+    st.rpm.push(now); st.lastAt = now;
+  }
   else if (status === 429) { st.hits429++; st.lastAt = now; }
 }
 // 토큰 사용량: 응답의 usageMetadata를 읽어 서버 로그에 남기고 오늘 합계를 모은다.
 // 캐시(cachedContentTokenCount)는 앞부분이 지난 호출과 똑같아서 할인된 입력 토큰 수 (유료 요금제에서만 돈이 줄어든다)
 const tokenStats = new Map();  // model → { calls, input, cached, output, thoughts }
-function logUsage(tag, model, u) {
+function logUsage(tag, model, u, keyTier = '') {
   if (!u) return;
   ensureUsageDay();
   const inp = u.promptTokenCount || 0, cached = u.cachedContentTokenCount || 0;
@@ -943,19 +992,30 @@ function logUsage(tag, model, u) {
   if (!t) { t = { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0 }; tokenStats.set(model, t); }
   t.calls++; t.input += inp; t.cached += cached; t.output += out; t.thoughts += th;
   const usd = costUsd({ model, input: inp, cached, output: out, thoughts: th });
-  const won = usd == null ? '' : (() => { const w = usd * KRW_PER_USD; return ` → 약 ${w < 10 ? w.toFixed(2) : Math.round(w).toLocaleString('ko-KR')}원 ($${usd < 0.01 ? usd.toFixed(5) : usd.toFixed(4)})`; })();
-  console.log(`토큰(${tag}, ${model || '-'}): 입력 ${inp} (캐시 ${cached}, ${inp ? Math.round(cached / inp * 100) : 0}%), 출력 ${out}, 생각 ${th}${won}`);
+  const won = usd == null ? '' : (() => {
+    const w = usd * KRW_PER_USD;
+    const fmtW = w < 10 ? w.toFixed(2) : Math.round(w).toLocaleString('ko-KR');
+    if (keyTier === 'free' && BILLING === 'paid') return ` → 0원 (무료키, 약 ${fmtW}원 절약)`;
+    return ` → 약 ${fmtW}원 ($${usd < 0.01 ? usd.toFixed(5) : usd.toFixed(4)})`;
+  })();
+  console.log(`토큰(${tag}, ${model || '-'}${keyTier === 'free' && hasHybrid() ? '·무료' : ''}): 입력 ${inp} (캐시 ${cached}, ${inp ? Math.round(cached / inp * 100) : 0}%), 출력 ${out}, 생각 ${th}${won}`);
 }
 function getUsageSnapshot() {
   ensureUsageDay();
-  const now = Date.now();
+  const now = Date.now(), hyb = hasHybrid();
+  let freeTotalToday = 0, paidTotalToday = 0;
+  for (const st of usageStats.values()) { freeTotalToday += st.freeToday || 0; paidTotalToday += st.paidToday || 0; }
   return {
     day: usageDay,
     now,
+    billing: BILLING,
+    hybrid: hyb,
+    freeTotalToday,
+    paidTotalToday,
     models: DEFAULT_USAGE_MODELS.map(def => {
-      const st = usageStats.get(def.id) || { today: 0, rpm: [], hits429: 0, lastAt: 0 };
+      const st = usageStats.get(def.id) || { today: 0, freeToday: 0, paidToday: 0, rpm: [], hits429: 0, lastAt: 0 };
       const rpmUsed = st.rpm.filter(t => now - t < 60_000).length;
-      const until = resting.get(def.id) || 0;
+      const until = (hyb ? freeResting.get(def.id) : resting.get(def.id)) || 0;
       const remainingSec = until > now ? Math.ceil((until - now) / 1000) : 0;
       const ov = { ...learnedLimits.get(def.id), ...customLimits[def.id] };
       const dailyLimit = Math.max(1, Number(ov.daily) || def.daily);
@@ -963,14 +1023,18 @@ function getUsageSnapshot() {
       return {
         id: def.id,
         label: def.label,
-        today: st.today,
+        today: hyb ? (st.freeToday || 0) : st.today,
+        freeToday: st.freeToday || 0,
+        paidToday: st.paidToday || 0,
+        totalToday: st.today,
         dailyLimit,
         rpmUsed,
         rpmLimit,
         restingUntil: remainingSec ? until : 0,
         remainingSec,
         hits429: st.hits429,
-        available: remainingSec === 0,
+        available: hyb ? !(resting.get(def.id) > now) : remainingSec === 0,
+        freeAvailable: remainingSec === 0,
       };
     }),
     tokens: Object.fromEntries(tokenStats),
@@ -982,7 +1046,7 @@ const retryDelay = text => { const m = /"retryDelay":\s*"(\d+(?:\.\d+)?)s"/.exec
 const DAY_GONE = /PerDay|per day/i;      // 하루치를 다 쓴 429. 아니면 1분에 보낼 수 있는 횟수만 넘친 것
 // 한도(429)에 걸렸을 때: 언제 풀리는지 적어 둔다. 학생이 직접 고른 모델이 1분 횟수만 넘쳤으면 그만큼 기다리고 true (다른 모델로는 안 바꾼다)
 async function limitHit(r, model, hold, tell) {
-  recordUsage(model, 429);
+  recordUsage(model, 429, hasHybrid() ? 'paid' : 'primary');
   const t = await r.clone().text();
   learnLimits(model, t);
   const ms = retryDelay(t) ?? 10 * 60_000;       // ponytail: 대기 시간을 못 읽으면 10분 쉰다. 일일 한도라면 10분마다 한 번씩 헛요청이 생긴다
@@ -992,6 +1056,18 @@ async function limitHit(r, model, hold, tell) {
   tell({ stage: 'limit', model, sec: Math.ceil(ms / 1000) });
   await new Promise(ok => setTimeout(ok, ms + 400));
   return true;
+}
+// 하이브리드 무료 키가 429 또는 미지원 오류를 냈을 때: 기다리지 않고 무료 휴식표에만 적어 두고 다음 무료 모델 또는 유료 키로 바로 넘긴다
+async function freeLimitHit(r, model) {
+  const is429 = r.status === 429;
+  if (is429) recordUsage(model, 429, 'free');
+  const t = await r.clone().text().catch(() => '');
+  if (is429) learnLimits(model, t);
+  const isDay = is429 && DAY_GONE.test(t);
+  const ms = !is429 ? (r.status === 400 ? 10 * 60_000 : 60 * 60_000)
+    : isDay ? msUntilQuotaReset() : (retryDelay(t) ?? 65_000);
+  freeResting.set(model, Date.now() + ms);
+  console.log(`${model} 무료 키 ${is429 ? (isDay ? '일일 한도 도달' : '1분 한도 도달') : `응답 ${r.status}`} → 다음 모델/유료 키로 자동 전환`);
 }
 
 const VOICES = [
@@ -1132,13 +1208,13 @@ async function askClaude({ system, contents, thinking, signal }) {
 async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal, skip, tell }) {
   const order = autoBase(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
   const { all, locked } = modelOrder(order, modelPrefer, skip);
-  const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
+  const plans = geminiPlans(all, locked);
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
-  const send = async (model, hi = true) => {
+  const send = async (model, apiKey, hi = true) => {
     if (model === CLAUDE) return askClaude({ system, contents, thinking, signal });
     const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:${tell ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
       method: 'POST', signal,
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
         systemInstruction: systemFor(model, system),
         contents,
@@ -1149,19 +1225,28 @@ async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low',
         },
       }),
     });
-    if (hi && res.status === 400 && /media.?resolution/i.test(await res.clone().text())) return send(model, false);
+    if (hi && res.status === 400 && /media.?resolution/i.test(await res.clone().text())) return send(model, apiKey, false);
     return res;
   };
   let r;
-  for (const [idx, model] of (ready.length ? ready : all).entries()) {
-    for (const wait of idx === 0 ? [0, 800] : [0]) {
+  for (const [idx, plan] of plans.entries()) {
+    const { model, key: apiKey, tier, isHybridFree } = plan;
+    const waits = isHybridFree ? [0] : (idx === 0 ? [0, 800] : [0]);
+    for (const wait of waits) {
       if (wait) await new Promise(ok => setTimeout(ok, wait));
       signal?.throwIfAborted();
       tell?.({ stage: 'ask', model, next: nextModel(order, model, skip) });
-      r = await send(model);
+      r = await send(model, apiKey);
+      if (isHybridFree) {
+        if (r.status === 429 || [400, 401, 403, 404].includes(r.status)) { await freeLimitHit(r, model); break; }
+        if (BUSY.includes(r.status)) break;
+        if (r.ok) recordUsage(model, r.status, 'free');
+        r.model = model; r.keyTier = 'free';
+        return r;
+      }
       if (BUSY.includes(r.status)) tell?.({ stage: r.status === 429 ? 'limit' : 'busy', model });
       if (r.status === 429) { if (await limitHit(r, model, locked && !wait, tell)) continue; break; }
-      if (!BUSY.includes(r.status)) { if (r.ok) recordUsage(model, r.status); r.model = model; return r; }
+      if (!BUSY.includes(r.status)) { if (r.ok) recordUsage(model, r.status, tier); r.model = model; r.keyTier = tier; return r; }
     }
   }
   return r;
@@ -1597,26 +1682,36 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
 async function callGemini({ system, contents, thinking, signal, prefer, skip, tell }) {
   const base = autoBase();
   const { all, locked } = modelOrder(base, prefer, skip);
-  const ready = locked ? all : all.filter(m => !(resting.get(m) > Date.now()));
-  let r;
-  for (const [i, model] of (ready.length ? ready : all).entries()) {
-    for (const wait of i ? [0, 1000] : [0, 1000, 3000]) {   // 첫 모델은 세 번, 나머지는 두 번
+  const plans = geminiPlans(all, locked);
+  let r, paidTried = 0;
+  for (const [i, plan] of plans.entries()) {
+    const { model, key: apiKey, tier, isHybridFree } = plan;
+    const waits = isHybridFree ? [0] : ((hasHybrid() ? paidTried++ === 0 : i === 0) ? [0, 1000, 3000] : [0, 1000]);
+    for (const wait of waits) {   // 첫 본 호출은 세 번, 나머지는 두 번 (하이브리드 무료 시도는 지체 없이 한 번)
       if (wait) await new Promise(ok => setTimeout(ok, wait));
       signal?.throwIfAborted();
       await r?.body?.cancel();
       tell?.({ stage: 'ask', model, next: nextModel(base, model, skip) });
       r = model === CLAUDE ? await askClaude({ system, contents, thinking, signal }) : await fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
         method: 'POST', signal,
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
           systemInstruction: systemFor(model, system), contents,
           ...(LEVELS.has(model) && { generationConfig: { thinkingConfig: { thinkingLevel: thinking } } }),
         }),
       });
+      if (isHybridFree) {
+        if (r.status === 429 || [400, 401, 403, 404].includes(r.status)) { await freeLimitHit(r, model); break; }
+        if (BUSY.includes(r.status)) { console.log(`${model} 무료 키 붐빔 (${r.status}) → 다음 시도`); break; }
+        if (r.ok) recordUsage(model, r.status, 'free');
+        if (r.ok && model !== all[0]) console.log(`${all[0]} 대신 ${model}(무료 키)로 응답`);
+        r.model = model; r.keyTier = 'free';
+        return r;
+      }
       if (!BUSY.includes(r.status)) {
-        if (r.ok) recordUsage(model, r.status);
+        if (r.ok) recordUsage(model, r.status, tier);
         if (r.ok && model !== all[0]) console.log(`${all[0]} 대신 ${model}(으)로 응답`);
-        r.model = model;                                   // 실제로 답한 모델 (화면에 표시)
+        r.model = model; r.keyTier = tier;                 // 실제로 답한 모델과 요금층
         return r;
       }
       tell?.({ stage: r.status === 429 ? 'limit' : 'busy', model });
@@ -1800,6 +1895,10 @@ async function checkModels() {
   const missing = FALLBACKS.filter((_, i) => st[i + 1] === 404);
   FALLBACKS = FALLBACKS.filter((_, i) => st[i + 1] !== 404);
   console.log(`예비 모델: ${FALLBACKS.join(', ') || '없음'}${missing.length ? ` (없어서 뺌: ${missing.join(', ')})` : ''}`);
+  if (hasHybrid()) {
+    const fs = await fetch(`${GEMINI_BASE}/v1beta/models/${MODEL}`, { headers: { 'x-goog-api-key': FREE_KEY } }).then(r => r.status, () => 0);
+    console.log(fs === 200 ? '무료 키 연결됨 (무료 우선 → 한도 시 유료 자동 전환)' : `⚠️ 무료 키(GEMINI_FREE_API_KEY) 확인 필요 (${fs}) — 문제 시 유료 키로 자동 전환`);
+  }
   if (CLAUDE_KEY) {   // 모델 이름만 묻는 공짜 요청으로 키가 맞는지 본다
     const s = await fetch(`${CLAUDE_BASE}/v1/models/${CLAUDE}`, { headers: CLAUDE_HEADERS }).then(r => r.status, () => 0);
     console.log(s === 200 ? `${CLAUDE} 연결됨` : `⚠️ ${CLAUDE} 연결 안 됨 (${s}). ANTHROPIC_API_KEY를 확인하세요.`);
@@ -2221,8 +2320,49 @@ if (process.argv.includes('--selftest')) {
     && shCat.length === 1 && shCat[0].cardCount === 2 && shBook?.cards?.length === 2
     && shMid === '' && shNone === '' && shQ === '테일러 전개 설명해줘';
   if (!shelfOk) console.log('shelf fail', { shHi, shHiExp, shUni, shWide, shCombo, shMid, shNone, shQ });
-  const ok = calcOk && spotOk && spotOk2 && shelfOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
-  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
+  // 무료 키 우선 · 유료 키 자동 전환(하이브리드): 좋은 모델 무료 먼저 → 다 차면 Flash Lite 대신 유료 1순위 → 직접 고른 모델은 같은 모델 유료로 즉시 전환 → 무료 키 오류(403)도 유료로 안전 복구
+  const origKey = KEY, origFree = FREE_KEY, origFetchH = globalThis.fetch;
+  KEY = 'PAID-TEST-KEY'; FREE_KEY = 'FREE-TEST-KEY'; resting.clear(); freeResting.clear();
+  const hCalls = [];
+  globalThis.fetch = async (url, init) => {
+    const m = url.split('/models/')[1].split(':')[0], k = init?.headers?.['x-goog-api-key'];
+    hCalls.push(`${m}:${k === 'FREE-TEST-KEY' ? 'F' : 'P'}`);
+    if (k === 'FREE-TEST-KEY' && m === MODEL) return new Response('{"error":{"code":429,"details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","quotaValue":"20"}]}]}}', { status: 429 });
+    return new Response('{}');
+  };
+  const h1 = await callGemini({ system: SYSTEM, contents: [], thinking: 'low' });
+  const h1Ok = h1.ok && h1.model === FALLBACKS[0] && h1.keyTier === 'free' && hCalls.join() === `${MODEL}:F,${FALLBACKS[0]}:F` && (freeResting.get(MODEL) || 0) > Date.now() + 60_000;
+  // 모든 고품질 모델이 무료 한도에 걸리면 약한 Flash Lite 대신 유료 1순위 모델(MODEL)로 바로 전환
+  hCalls.length = 0;
+  globalThis.fetch = async (url, init) => {
+    const m = url.split('/models/')[1].split(':')[0], k = init?.headers?.['x-goog-api-key'];
+    hCalls.push(`${m}:${k === 'FREE-TEST-KEY' ? 'F' : 'P'}`);
+    if (k === 'FREE-TEST-KEY') return new Response('{"error":{"code":429,"details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","quotaValue":"20"}]}]}}', { status: 429 });
+    return new Response('{}');
+  };
+  const h2 = await callGemini({ system: SYSTEM, contents: [], thinking: 'low' });
+  const h2Ok = h2.ok && h2.model === MODEL && h2.keyTier === 'paid' && hCalls.at(-1) === `${MODEL}:P` && !hCalls.some(x => /flash-lite/.test(x));
+  // 직접 고른 모델: 무료 429 시 기다리지 않고 같은 모델 유료 키로 즉시 전환, 교재 JSON 호출도 동일
+  freeResting.clear(); hCalls.length = 0;
+  const h3 = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.8-flash' });
+  freeResting.clear();
+  const h4 = await callGeminiJson({ system: '', contents: [], modelPrefer: 'gemini-3.8-flash' });
+  const h34Ok = h3.ok && h3.keyTier === 'paid' && h4.ok && h4.keyTier === 'paid' && hCalls.join() === 'gemini-3.8-flash:F,gemini-3.8-flash:P,gemini-3.8-flash:F,gemini-3.8-flash:P';
+  // 무료 키가 403(잘못된 키/미지원)을 내도 유료 키로 안전하게 이어짐
+  freeResting.clear(); hCalls.length = 0;
+  globalThis.fetch = async (url, init) => {
+    const m = url.split('/models/')[1].split(':')[0], k = init?.headers?.['x-goog-api-key'];
+    hCalls.push(`${m}:${k === 'FREE-TEST-KEY' ? 'F' : 'P'}`);
+    if (k === 'FREE-TEST-KEY') return new Response('{"error":{"code":403}}', { status: 403 });
+    return new Response('{}');
+  };
+  const h5 = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-4-hydrogen' });
+  const hSnap = getUsageSnapshot();
+  const hybridOk = h1Ok && h2Ok && h34Ok && h5.ok && h5.keyTier === 'paid' && hCalls.join() === 'gemini-4-hydrogen:F,gemini-4-hydrogen:P' && hSnap.hybrid === true;
+  if (!hybridOk) console.log('hybrid fail', { h1Ok, h2Ok, h34Ok, h5ok: h5.ok, h5tier: h5.keyTier, hCalls, hyb: hSnap.hybrid });
+  KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
+  const ok = calcOk && spotOk && spotOk2 && shelfOk && hybridOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
 
@@ -2442,14 +2582,19 @@ http.createServer(async (req, res) => {
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
       let fixing = false;                                        // 지금 받는 것이 틀린 줄을 고쳐 받는 답인가
       let remembered = 0;
-      const turnTotals = { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0 };
-      const addTurnUsage = (u, usedModel) => {
+      const turnTotals = { calls: 0, freeCalls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, savedUsd: 0 };
+      const addTurnUsage = (u, usedModel, keyTier) => {
         if (!u) return;
         const inp = u.promptTokenCount || 0, cached = u.cachedContentTokenCount || 0, out = u.candidatesTokenCount || 0, th = u.thoughtsTokenCount || 0;
         if (!inp && !out && !th) return;
         turnTotals.calls++; turnTotals.input += inp; turnTotals.cached += cached; turnTotals.output += out; turnTotals.thoughts += th;
         const c = costUsd({ model: usedModel, input: inp, cached, output: out, thoughts: th });
-        if (c != null) turnTotals.usd += c;
+        if (keyTier === 'free' && BILLING === 'paid') {
+          turnTotals.freeCalls++;
+          if (c != null) turnTotals.savedUsd += c;
+        } else if (c != null) {
+          turnTotals.usd += c;
+        }
       };
       for (let attempt = 0; ; attempt++) {
         const tCall = Date.now();
@@ -2487,13 +2632,13 @@ http.createServer(async (req, res) => {
         } finally {
           // 학생이 중간에 끊어도(스트림 중단) 그때까지 받은 토큰 수로 기록한다
           console.log(`턴(${mode === 'lecture' ? '강의' : '과외'}${cStage ? `·개념${cStage}부` : ''}, ${STYLE_NAME[solveStyle(style)]}${scope === 'wide' ? ', 넓게' : ''}, 생각 ${level}${attempt ? ', 재시도' : ''}${resume ? ', 끊고 질문 뒤 이어서' : ''}${ac.signal.aborted ? ', 학생이 끊음' : ''}): 첫 명령 ${first}초, 전체 ${sec()}초, 명령 ${n}개${awaited || chapterNext ? '' : '(학생 차례 표시 없음)'}${plan ? ', 계획 사용' : ''}, 기록 ${contents?.length ?? 0}개${sent !== contents ? `→${sent.length}개(앞부분 줄임)` : ''}, 종료 ${info.finishReason ?? '-'}`);
-          logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage);
-          addTurnUsage(info.usage, info.modelVersion || r.model);
+          logUsage(mode === 'lecture' ? '강의' : '과외', r.model, info.usage, r.keyTier);
+          addTurnUsage(info.usage, info.modelVersion || r.model, r.keyTier);
           if (info.mended || info.lost) console.log(`부호가 틀린 줄: 고쳐 읽음 ${info.mended ?? 0}, 못 읽음 ${info.lost ?? 0}`);
           if (info.saved || info.odd?.length || info.left > 40) console.log(`형식 밖에 적은 것: 살린 그림 ${info.saved}, 이름 없는 줄 [${info.odd}], 버린 글 ${info.left}자`);   // 내용은 적지 않는다
           if (info.loose) console.log(`형식 밖에 적은 글을 말로 바꿈: ${info.loose}자`);
           raws += info.raw ?? '';
-          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · ${fixing ? '틀린 줄 다시 받기' : cuts ? '끊겨서 이어 받기' : '빈 답 재요청'}` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall });
+          recordCall({ kind: sit.kind, situation: attempt ? `${sit.situation} · ${fixing ? '틀린 줄 다시 받기' : cuts ? '끊겨서 이어 받기' : '빈 답 재요청'}` : sit.situation, model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tCall, keyTier: r.keyTier });
         }
         if (redo && !ac.signal.aborted) { r = redo; redo = null; info = {}; fixing = true; continue; }
         fixing = false;
@@ -2512,22 +2657,23 @@ http.createServer(async (req, res) => {
       }
       if (aimed || bones.made) console.log(`프로그램이 채움: 짚기 ${aimed}, 수업 틀 ${bones.made}`);
       // 끝난 이유와 이번 턴 토큰·예상 비용을 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
-      if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...turnTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), billing: BILLING } } : {}) }) + '\n');
+      if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...turnTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), savedKrw: +(turnTotals.savedUsd * KRW_PER_USD).toFixed(2), billing: BILLING, hybrid: hasHybrid() } } : {}) }) + '\n');
       // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
       if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode)) {
         const tLate = Date.now(), id = `late${contents.length}`, got = [], li = {};
-        let why = '';
+        let why = '', lateTier = '';
         try {
           const lr = await callGemini({ ...ask, prefer: r.model, skip: undefined, tell: undefined, thinking: 'low', signal: AbortSignal.any([ac.signal, AbortSignal.timeout(30_000)]),
             contents: [...ask.contents, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: latePictureNote(id, mode) + tongueNote(lang) }] }] });
+          lateTier = lr.keyTier || '';
           if (lr.ok) for await (const c of commands(lr.body.pipeThrough(new TextDecoderStream()), li)) { if (tidy(c) && !leaked(c, lang, asksKo)) got.push(c); }
           else { why = `응답 ${lr.status}`; await lr.body?.cancel(); }
         } catch (e) { why = e.name; }                         // 못 받아도 수업은 그대로 간다
         const list = latePart(got, id, T);
         if (list.length && !ac.signal.aborted) res.write(JSON.stringify({ cmd: 'late', list }) + '\n');
         console.log(`빠진 그림: ${list.length ? `${list.find(c => PICTURES.has(c.cmd)).cmd} 받음` : `못 받음(${why || got[0]?.cmd || '빈 답'})`}, ${((Date.now() - tLate) / 1000).toFixed(1)}초`);
-        logUsage('빠진 그림', r.model, li.usage);
-        if (li.usage) recordCall({ kind: sit.kind, situation: '빠진 그림 받기', model: li.modelVersion || r.model, usage: li.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tLate });
+        logUsage('빠진 그림', r.model, li.usage, lateTier);
+        if (li.usage) recordCall({ kind: sit.kind, situation: '빠진 그림 받기', model: li.modelVersion || r.model, usage: li.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tLate, keyTier: lateTier });
       }
       writeFile(new URL('./last-turn.txt', import.meta.url), raws).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) {
@@ -2549,10 +2695,10 @@ http.createServer(async (req, res) => {
       try {
         for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
       } finally {
-        recordCall({ kind: '풀이 계획', situation: '풀이 계획 (과외 시작)', model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
+        recordCall({ kind: '풀이 계획', situation: '풀이 계획 (과외 시작)', model: info.modelVersion || r.model, usage: info.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0, keyTier: r.keyTier });
       }
       console.log(`풀이 계획 완료: ${sec()}초, ${info.raw.length}자`);
-      logUsage('계획', r.model, info.usage);
+      logUsage('계획', r.model, info.usage, r.keyTier);
       writeFile(new URL('./last-plan.txt', import.meta.url), info.raw).catch(() => {});
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end(info.raw);
@@ -2677,9 +2823,9 @@ http.createServer(async (req, res) => {
       const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal, skip, tell });
       if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
       let jsonRes = tell || r.model === CLAUDE ? await readJsonStream(r.body, tell ?? (() => {})) : await r.json();
-      logUsage('교재', r.model, jsonRes.usageMetadata);
+      logUsage('교재', r.model, jsonRes.usageMetadata, r.keyTier);
       recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}${swapped ? ' · 모델 바꿔 받기' : ''}`,
-        model: jsonRes.modelVersion || r.model, usage: jsonRes.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0 });
+        model: jsonRes.modelVersion || r.model, usage: jsonRes.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0, keyTier: r.keyTier });
       const textOf = j => (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join(''), rawText = textOf(jsonRes);
       let parsed;
       try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {
@@ -2694,7 +2840,7 @@ http.createServer(async (req, res) => {
         const t1 = Date.now(), r2 = await callGeminiJson({ system, contents: [{ role: 'user', parts }, { role: 'model', parts: [{ text: rawText }] }, { role: 'user', parts: [{ text: wrong + tongueNote(lang) }] }], modelPrefer: r.model || model, thinking: level, signal: AbortSignal.any([ac.signal, AbortSignal.timeout(60_000)]) }).catch(() => null);
         try {
           if (r2?.ok) { const j2 = r2.model === CLAUDE ? await readJsonStream(r2.body, () => {}) : await r2.json(), p2 = JSON.parse(fixTexEscapes(/\{[\s\S]*\}/.exec(textOf(j2))[0]));
-            recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: '교재 필기 · 틀린 계산 다시 받기', model: j2.modelVersion || r2.model, usage: j2.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });
+            recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: '교재 필기 · 틀린 계산 다시 받기', model: j2.modelVersion || r2.model, usage: j2.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1, keyTier: r2.keyTier });
             if (p2.solution || p2.steps?.length) { parsed = p2; jsonRes = j2; fixed = true; } }
         } catch (e) { if (ac.signal.aborted) throw e; }
         console.log(`프로그램 검사(교재): 계산 틀림 → ${fixed ? '다시 받음' : '다시 못 받아 그대로 감'} ${((Date.now() - t1) / 1000).toFixed(1)}초`);
@@ -2715,7 +2861,7 @@ http.createServer(async (req, res) => {
     res.end(String(e.message));
   }
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
-  console.log(`http://localhost:${PORT}  (model: ${MODEL}, 요금제: ${BILLING === 'paid' ? '유료' : '무료'}, 생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
+  console.log(`http://localhost:${PORT}  (model: ${MODEL}, 요금제: ${hasHybrid() ? '무료 우선 · 유료 자동전환' : BILLING === 'paid' ? '유료' : '무료'}, 생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
   if (shelfInfo.books) console.log(`도서관: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원`);
   checkModels();

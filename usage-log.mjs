@@ -9,7 +9,7 @@
 import { readFile, appendFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { costUsd, BILLING, KRW_PER_USD } from './api-prices.mjs';
+import { costUsd, BILLING, HYBRID, KRW_PER_USD } from './api-prices.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FILE = join(__dirname, 'data', 'api-usage.jsonl');
@@ -37,11 +37,13 @@ export function tokensOf(u) {
   return t.input || t.output || t.thoughts ? t : null;
 }
 
-// 호출 하나 기록. situation: 화면에 보일 상황 이름, kind: 크게 묶는 이름, req: 로그인 표시(토큰)를 읽을 요청
-export function recordCall({ kind, situation, model, usage, lesson, ms, req }) {
+// 호출 하나 기록. situation: 화면에 보일 상황 이름, kind: 크게 묶는 이름, req: 로그인 표시(토큰)를 읽을 요청, keyTier: 'free' | 'paid'
+export function recordCall({ kind, situation, model, usage, lesson, ms, req, keyTier }) {
   const t = tokensOf(usage);
   if (!t) return;
-  const row = { at: new Date().toISOString(), site: SITE, kind: String(kind || '').slice(0, 40), situation: String(situation || kind || '').slice(0, 80),
+  let sit = String(situation || kind || '').trim();
+  if (keyTier === 'free' && BILLING === 'paid' && !/\[무료\]$/.test(sit)) sit = `${sit.slice(0, 74)} [무료]`;
+  const row = { at: new Date().toISOString(), site: SITE, kind: String(kind || '').slice(0, 40), situation: sit.slice(0, 80),
     model: String(model || '').replace(/^models\//, '').slice(0, 80), lesson: lessonId(lesson), ...t, ms: ms == null ? null : Math.min(int(ms), 3600000) };
   const token = CLOUD ? bearerOf(req) : '';
   recent.push(token ? { ...row, cloud: true } : row);
@@ -176,12 +178,14 @@ export async function usageReport(days = 30, req) {
       : '이 사이트는 계정 없이 접속 코드로만 쓰는 시험 사이트라, 서버가 켜져 있는 동안의 기록만 보여요 (서버가 다시 켜지면 지워져요).';
   }
   rows = rows.map(r => {
-    const usd = costUsd(r);
-    return { ...r, usd, priced: usd != null };
+    const estUsd = costUsd(r);
+    const free = BILLING === 'free' ? !/^claude/.test(r.model || '') : /\s*\[무료\]$/.test(r.situation || '');
+    const usd = free && BILLING === 'paid' ? 0 : estUsd;
+    return { ...r, free, estUsd, usd, priced: estUsd != null };
   });
   rows.sort((a, b) => (a.at < b.at ? 1 : -1));
   return {
-    site: SITE, source, warn, billing: BILLING, krwPerUsd: KRW_PER_USD, days, pendingCount: pending.length, lastError,
+    site: SITE, source, warn, billing: BILLING, hybrid: HYBRID, krwPerUsd: KRW_PER_USD, days, pendingCount: pending.length, lastError,
     unpricedModels: [...new Set(rows.filter(r => !r.priced).map(r => r.model))],
     rows,
   };
