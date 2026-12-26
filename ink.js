@@ -2,11 +2,13 @@
 (function () {
   const PEN_COLORS = [
     { id: "ink", hex: "#1e293b", label: "검정" },
+    { id: "white", hex: "#f8fafc", label: "분필 흰색" },
     { id: "red", hex: "#dc2626", label: "빨강" },
     { id: "blue", hex: "#2563eb", label: "파랑" },
     { id: "green", hex: "#16a34a", label: "초록" },
     { id: "purple", hex: "#7c3aed", label: "보라" },
     { id: "orange", hex: "#ea580c", label: "주황" },
+    { id: "yellow", hex: "#fde047", label: "노랑" },
   ];
 
   const HIGHLIGHTER_COLORS = [

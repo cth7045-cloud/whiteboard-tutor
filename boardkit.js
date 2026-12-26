@@ -193,7 +193,10 @@
 
   // ── 2. 그래프 ────────────────────────────────────────────────────────────────────────
   const PALETTE = { blue: '#1f4fd1', red: '#dc2626', green: '#15803d', orange: '#ea580c', purple: '#7c3aed', black: '#1f2937', gray: '#6b7280', pink: '#db2777' };
+  const DARK_HEX = { '#1f4fd1': '#7dd3fc', '#dc2626': '#fda4af', '#15803d': '#86efac', '#ea580c': '#fdba74', '#d9650b': '#fdba74', '#7c3aed': '#d8b4fe', '#1f2937': '#f8fafc', '#1f2a44': '#f8fafc', '#6b7280': '#cbd5e1', '#db2777': '#f9a8d4' };
   const color = (c, i = 0) => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : PALETTE[c] || ['#1f4fd1', '#dc2626', '#15803d', '#7c3aed'][i % 4]);
+  const isDarkBoard = () => typeof document !== 'undefined' && Boolean(document.getElementById('boardPane')?.classList.contains('board-dark'));
+  const color3D = (c, i = 0, dk = false) => { const b = color(c, i); return dk ? (DARK_HEX[b.toLowerCase()] || b) : b; };
   const W = 400, H = 300, PAD = { l: 26, r: 18, t: 16, b: 26 };
   const num = (v, d) => (Number.isFinite(+v) ? +v : d);
   const fmt = v => {
@@ -1198,6 +1201,7 @@
 
     function drawLabel(X, Y, text, col = '#1f2937', size = 15, hand = false, alpha = 1, reveal = 1) {
       if (!text || alpha <= 0.02 || reveal <= 0.001) return null;
+      const dk = isDarkBoard();
       ctx.save();
       ctx.globalAlpha = alpha;
       const face = globalThis.LangKit?.hand ?? '"Nanum Pen Script"';
@@ -1221,10 +1225,12 @@
         ctx.clip();
       }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = hand ? 5 : 4; ctx.strokeStyle = 'rgba(255,252,244,0.95)';
+      ctx.lineWidth = hand ? 5 : 4;
+      const paperCol = dk ? (getComputedStyle(document.getElementById('boardPane')).getPropertyValue('--paper').trim() || 'rgba(28,38,34,0.92)') : 'rgba(255,252,244,0.95)';
+      ctx.strokeStyle = paperCol;
       ctx.lineJoin = 'round';
       ctx.strokeText(text, cxL, cyL);
-      ctx.fillStyle = col;
+      ctx.fillStyle = dk ? (DARK_HEX[String(col).toLowerCase()] || col) : col;
       ctx.fillText(text, cxL, cyL);
       ctx.restore();
       return { x0: cxL - tw / 2, x1: cxL + tw / 2, y: cyL };
@@ -1328,12 +1334,13 @@
       });
 
       // 1. xy 바닥 격자 (z=0이 범위 안일 때: x·y축이 그어지면서 함께 드러난다)
+      const dk = isDarkBoard();
       const gridAlpha = baseAnim ? Math.min(1, ((baseAnim.axes[0] || 0) + (baseAnim.axes[1] || 0)) * 0.6) : 1;
       if (c.axes !== false && z0 <= 0 && z1 >= 0 && gridAlpha > 0.02) {
         const zf = 0;
         ctx.save();
         ctx.globalAlpha = gridAlpha;
-        ctx.strokeStyle = 'rgba(100,116,139,0.14)'; ctx.lineWidth = 1;
+        ctx.strokeStyle = dk ? 'rgba(255,255,255,0.16)' : 'rgba(100,116,139,0.14)'; ctx.lineWidth = 1;
         const steps = 4;
         for (let i = 0; i <= steps; i++) {
           const xi = x0 + (x1 - x0) * i / steps, yi = y0 + (y1 - y0) * i / steps;
@@ -1348,10 +1355,11 @@
       // 2. 좌표축 x, y, z + 끝값 눈금
       if (c.axes !== false) {
         const ox = Math.min(Math.max(0, x0), x1), oy = Math.min(Math.max(0, y0), y1), oz = Math.min(Math.max(0, z0), z1);
+        const axCol = dk ? '#e2e8f0' : '#475569';
         const axesSpec = [
-          { key: 'x', from: [x0, oy, oz], to: [x1, oy, oz], lbl: c.xlabel || 'x', endV: x1, col: '#475569' },
-          { key: 'y', from: [ox, y0, oz], to: [ox, y1, oz], lbl: c.ylabel || 'y', endV: y1, col: '#475569' },
-          { key: 'z', from: [ox, oy, z0], to: [ox, oy, z1], lbl: c.zlabel || 'z', endV: z1, col: '#475569' },
+          { key: 'x', from: [x0, oy, oz], to: [x1, oy, oz], lbl: c.xlabel || 'x', endV: x1, col: axCol },
+          { key: 'y', from: [ox, y0, oz], to: [ox, y1, oz], lbl: c.ylabel || 'y', endV: y1, col: axCol },
+          { key: 'z', from: [ox, oy, z0], to: [ox, oy, z1], lbl: c.zlabel || 'z', endV: z1, col: axCol },
         ];
         axesSpec.forEach((ax, ai) => {
           const a = P(ax.from), b = P(ax.to);
@@ -1378,8 +1386,8 @@
               ctx.restore();
               if (ap > 0.9) {
                 const ang = Math.atan2(b.Y - a.Y, b.X - a.X);
-                drawLabel(b.X + 15 * Math.cos(ang), b.Y + 15 * Math.sin(ang), ax.lbl, '#334155', 15);
-                if (Math.abs(ax.endV) > 1e-4) drawLabel(b.X - 11 * Math.cos(ang) - 10 * Math.sin(ang), b.Y - 11 * Math.sin(ang) + 10 * Math.cos(ang), fmt(ax.endV), '#64748b', 12);
+                drawLabel(b.X + 15 * Math.cos(ang), b.Y + 15 * Math.sin(ang), ax.lbl, dk ? '#f8fafc' : '#334155', 15);
+                if (Math.abs(ax.endV) > 1e-4) drawLabel(b.X - 11 * Math.cos(ang) - 10 * Math.sin(ang), b.Y - 11 * Math.sin(ang) + 10 * Math.cos(ang), fmt(ax.endV), dk ? '#cbd5e1' : '#64748b', 12);
               }
             },
           });
@@ -1412,7 +1420,7 @@
         const { sf, f } = entry;
         const sx0 = sf.domain?.[0]?.[0] ?? x0, sx1 = sf.domain?.[0]?.[1] ?? x1;
         const sy0 = sf.domain?.[1]?.[0] ?? y0, sy1 = sf.domain?.[1]?.[1] ?? y1;
-        const [cr, cg, cb] = hexRgb(color(sf.color, si)), baseA = num(sf.alpha, 0.52);
+        const [cr, cg, cb] = hexRgb(color3D(sf.color, si, dk)), baseA = num(sf.alpha, 0.52);
         const grid = Array.from({ length: N + 1 }, (_, i) => Array.from({ length: N + 1 }, (_, j) => {
           const x = sx0 + (sx1 - sx0) * i / N, y = sy0 + (sy1 - sy0) * j / N, z = f(x, { ...state.env, y });
           if (!Number.isFinite(z) || z < z0 - (z1 - z0) * 0.4 || z > z1 + (z1 - z0) * 0.4) return null;
@@ -1497,7 +1505,7 @@
         }
         if (sf.label && sp > 0.9) {
           const mid = grid[Math.floor(N * 0.72)]?.[Math.floor(N * 0.72)];
-          if (mid) prims.push({ d: mid.p.depth + 0.3, draw: () => drawLabel(mid.p.X, mid.p.Y - 14, prettyLabel(evalLabel(sf.label, state.env)), color(sf.color, si), 15) });
+          if (mid) prims.push({ d: mid.p.depth + 0.3, draw: () => drawLabel(mid.p.X, mid.p.Y - 14, prettyLabel(evalLabel(sf.label, state.env)), color3D(sf.color, si, dk), 15) });
         }
       });
 
@@ -1516,7 +1524,7 @@
           if (!Array.isArray(s?.from) || !Array.isArray(s?.to)) return;
           const a3 = s.from.map(v => evalVal(v, state.env)), b3 = s.to.map(v => evalVal(v, state.env));
           if (!a3.every(Number.isFinite) || !b3.every(Number.isFinite)) return;
-          const a = P(a3), b = P(b3), col = color(s.color || (isAnno ? 'red' : undefined), idx);
+          const a = P(a3), b = P(b3), col = color3D(s.color || (isAnno ? 'red' : undefined), idx, dk);
           const lblTxt = s.label ? prettyLabel(evalLabel(s.label, state.env)) : '';
           spots3d.push({ type: isVec ? 'arrow' : 'edge', label: lblTxt, kind: 'path', pts: [[a.X, a.Y], [b.X, b.Y]], anno: isAnno });
           const pr = progOf(kind, idx), prog = pr.p;
@@ -1551,7 +1559,7 @@
         [].concat(src.slices || []).slice(0, 6).forEach((sl, si) => {
           const ax = String(sl?.axis || 'x').toLowerCase(), atV = evalVal(sl?.at, state.env);
           if (!Number.isFinite(atV)) return;
-          const col = color(sl.color || 'red', si), [cr, cg, cb] = hexRgb(col), al = num(sl.alpha, 0.36) * op;
+          const col = color3D(sl.color || 'red', si, dk), [cr, cg, cb] = hexRgb(col), al = num(sl.alpha, 0.36) * op;
           const lblTxt = sl.label ? prettyLabel(evalLabel(sl.label, state.env)) : '';
           const pr = progOf('slice', si);
           if (ax === 'z') {
@@ -1629,7 +1637,7 @@
           if (pts.length < 3) return;
           const ps = pts.map(P), poly = ps.map(p => [p.X, p.Y]), closed = [...poly, poly[0]];
           const d = ps.reduce((a, b) => a + b.depth, 0) / ps.length + (isAnno ? 0.32 : 0);
-          const col = color(fc.color, fi), [cr, cg, cb] = hexRgb(col), al = num(fc.alpha, 0.24) * op;
+          const col = color3D(fc.color, fi, dk), [cr, cg, cb] = hexRgb(col), al = num(fc.alpha, 0.24) * op;
           const lblTxt = fc.label ? prettyLabel(evalLabel(fc.label, state.env)) : '';
           spots3d.push({ type: 'face', label: lblTxt, kind: 'area', pts: poly, anno: isAnno });
           const pr = progOf('face', fi);
@@ -1657,7 +1665,7 @@
           const ck = ['t', ...envKeys(state.env)];
           try { fx = parseExpr(cv.x ?? '0', ck); fy = parseExpr(cv.y ?? '0', ck); fz = parseExpr(cv.z ?? '0', ck); } catch { return; }
           const [t0, t1] = Array.isArray(cv.t) ? cv.t.map(v => evalVal(v, state.env)) : [0, 6.283];
-          const col = color(cv.color || 'red', ci), M = 72, allPts = [];
+          const col = color3D(cv.color || 'red', ci, dk), M = 72, allPts = [];
           for (let i = 0; i <= M; i++) {
             const t = t0 + (t1 - t0) * i / M, ev = { ...state.env, t };
             const p = [fx(0, ev), fy(0, ev), fz(0, ev)];
@@ -1684,7 +1692,7 @@
           if (!Array.isArray(raw) || raw.length < 3) return;
           const p3 = raw.map(v => evalVal(v, state.env));
           if (!p3.every(Number.isFinite)) return;
-          const p = P(p3), col = color(pt.color || 'red', pi);
+          const p = P(p3), col = color3D(pt.color || 'red', pi, dk);
           const lblTxt = pt.label ? prettyLabel(evalLabel(pt.label, state.env)) : '';
           spots3d.push({ type: 'point', label: lblTxt, kind: 'dot', pts: [[p.X, p.Y]], anno: isAnno });
           const pr = progOf('point', pi), prog = pr.p;
@@ -2057,6 +2065,9 @@
       labels() {
         return spots3d.filter(s => s.type !== 'axis' && s.label).map(s => s.label);
       },
+      redraw() {
+        draw(false);
+      },
     };
     draw(false); persist();
     if (state.spin) startSpin();
@@ -2098,5 +2109,9 @@
     }
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
+  function redrawAll3D(root = document) {
+    for (const w of root.querySelectorAll?.('.bk-3d-wrap') || []) w._ctrl3d?.redraw?.();
+  }
+
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();

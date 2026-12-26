@@ -2524,6 +2524,14 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': ct, 'cache-control': 'public, max-age=86400' });
       return res.end(await readFile(p));
     }
+    // 칠판·종이 배경 질감 그림: 로그인 전 화면에서도 바로 그려지도록 공개 정적 파일로 보낸다
+    if (req.method === 'GET' && /^\/boards\/[\w-]+\.(?:jpe?g|png|webp)$/i.test(pathname)) {
+      const p = join(__dirname, pathname.slice(1));
+      if (!existsSync(p)) return res.writeHead(404).end();
+      const ct = /\.png$/i.test(pathname) ? 'image/png' : /\.webp$/i.test(pathname) ? 'image/webp' : 'image/jpeg';
+      res.writeHead(200, { 'content-type': ct, 'cache-control': 'public, max-age=604800' });
+      return res.end(await readFile(p));
+    }
     // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터·접속 코드)
     if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });

@@ -342,14 +342,15 @@
   @media (max-height: 560px) { #inkBar { gap: 0; padding: 3px; } #inkBar .ib { width: 34px; height: 34px; } #inkBar .ib-sep { margin: 2px 0; } #wbPageCtrl { width: 34px; } }
 
   #paneGrip { display: none; }
-  #boardStage { position: relative; z-index: 0; flex: 1; min-height: 0; overflow: hidden; overflow: clip; }
+  #boardPane { --board-bg: url('/boards/ivory.jpg'); --paper: #f3efe3; --ink: #1f2a44; background-color: var(--paper); }
+  #boardStage { position: relative; z-index: 0; flex: 1; min-height: 0; overflow: hidden; overflow: clip;
+                background-color: var(--paper); background-image: var(--board-bg); background-size: cover; background-position: center; background-repeat: no-repeat; }
   #boardFit { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; container-type: inline-size; transform-origin: 0 0; }
   body.wb-on #boardStage { display: none; }
   /* .ps-sheet: 간직해 둔 앞 쪽을 펼치는 판 (boardpages.js). 지금 쪽(#board)과 똑같이 보이게 같은 규칙을 쓴다 */
   #board { flex: 1; overflow: auto; min-height: 0; z-index: 0; }
-  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 96px; color: var(--ink); background-color: var(--paper);
-           display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 32px; align-items: start; align-content: start;
-           background-image: radial-gradient(#e6dfcf 1px, transparent 1px); background-size: 24px 24px; }
+  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 96px; color: var(--ink); background: transparent;
+           display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 32px; align-items: start; align-content: start; }
   /* 옆판이 비어 있을 때는 본판이 칠판 전체 폭을 넓게 써서 메인 그림이 시원하게 크게 보이게 */
   :is(#board, .ps-sheet):has(> :is(#side, .ps-side):empty) { grid-template-columns: minmax(0, 1fr); }
   :is(#board, .ps-sheet) > :is(#side, .ps-side):empty { display: none; }
@@ -544,13 +545,16 @@
   @media (pointer: fine) { :is(#boardInk, .ps-ink).idle { pointer-events: none; } }   /* 마우스: 필기 도구를 고르기 전엔 칠판을 가리지 않게 */
 
   /* 앞 쪽 보기: 지금 쪽 위를 덮는다 (지금 쪽은 밑에서 계속 써진다) */
-  #pastBoard { position: absolute; inset: 0; z-index: 5; overflow: auto; overscroll-behavior: contain; background: var(--paper); }
+  #pastBoard { position: absolute; inset: 0; z-index: 5; overflow: auto; overscroll-behavior: contain;
+               background-color: var(--paper); background-image: var(--board-bg); background-size: cover; background-position: center; background-repeat: no-repeat; }
   #pastBoard.leaving { pointer-events: none; }
   body.wb-on #pastBoard { display: none; }
   .ps-fit { container-type: inline-size; transform-origin: 0 0; }
   .ps-box { position: relative; }
   .ps-box[data-k] { overflow: clip; }
-  .pg-ghost { position: absolute; inset: 0; z-index: 4; overflow: hidden; background: var(--paper); box-shadow: 14px 0 26px #1f2a4426; pointer-events: none; will-change: transform; }
+  .pg-ghost { position: absolute; inset: 0; z-index: 4; overflow: hidden;
+              background-color: var(--paper); background-image: var(--board-bg); background-size: cover; background-position: center; background-repeat: no-repeat;
+              box-shadow: 14px 0 26px #1f2a4426; pointer-events: none; will-change: transform; }
   /* 쪽 번호와 넘기기: 두 쪽부터, 칠판 왼쪽 아래 빈 자리에 */
   #pageBar { position: absolute; left: 10px; bottom: 10px; z-index: 7; display: flex; align-items: center; gap: 1px; padding: 3px; border-radius: 13px;
              background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); box-shadow: 0 6px 20px #1f2a4422; backdrop-filter: blur(6px); }
@@ -573,8 +577,67 @@
   body.bb-on #boardPane { z-index: 5; margin-left: calc(-1 * var(--bbX, 0px)); }
   body.bb-on:not(.bb-move) :is(#boardStage, #wbPane) { margin-bottom: calc(var(--capH, 56px) + var(--repH, 0px)); }
   body.replaying:not(.bb-on) :is(#boardStage, #wbPane) { margin-bottom: var(--repH, 48px); }
-  /* 확대된 칠판 양옆 빈 종이: 점무늬를 칠판과 같은 크기·자리로 이어 보이게 */
-  body.bb-on #boardStage { --d: calc(24px * var(--bbZ, 1)); background: radial-gradient(#e7e3d8 calc(1px * var(--bbZ, 1)), transparent calc(1px * var(--bbZ, 1))) var(--bbE, 0px) 0 / var(--d) var(--d); }
+  /* 확대된 칠판 양옆 빈 여백도 선택한 칠판·종이 질감으로 자연스럽게 이어 보인다 */
+  body.bb-on #boardStage { background-color: var(--paper); background-image: var(--board-bg); background-size: cover; background-position: center; }
+  /* 어두운 칠판 배경(초록·청록·네이비·차콜·버건디·빈티지)일 때 흰 분필·파스텔 분필 색으로 자동 전환 */
+  #boardPane.board-dark .item.tone-cond { color: #93c5fd; }
+  #boardPane.board-dark .item.tone-key { color: #fdba74; }
+  #boardPane.board-dark .item.tone-trap { color: #fca5a5; }
+  #boardPane.board-dark .item.tone-summary { color: #fef08a; }
+  #boardPane.board-dark .item.tone-summary.tone-plain { color: #fde047; }
+  #boardPane.board-dark .item .katex .fbox { border-color: #fbbf24; }
+  #boardPane.board-dark .cap { color: rgba(241, 245, 249, .82); }
+  #boardPane.board-dark .bk-tick { fill: #cbd5e1; }
+  #boardPane.board-dark .bk-readout, #boardPane.board-dark .bk-sl-val { color: #93c5fd; }
+  #boardPane.board-dark .bk-sl-rng { accent-color: #60a5fa; }
+  #boardPane.board-dark .bk-table .bk-max { color: #fda4af; }
+  #boardPane.board-dark .bk-table .bk-min { color: #93c5fd; }
+  #boardPane.board-dark .bk-table tr > :first-child { background: rgba(255, 255, 255, .08); }
+  #boardPane.board-dark :is(#roadmap, .ps-map) { background: rgba(15, 23, 42, .46); border-color: rgba(255, 255, 255, .16); }
+  #boardPane.board-dark .rm-step { color: rgba(241, 245, 249, .72); }
+  #boardPane.board-dark .rm-step.done { color: #f8fafc; opacity: .88; }
+  #boardPane.board-dark .rm-step.active { color: #dbeafe; background: rgba(59, 130, 246, .32); border-color: rgba(147, 197, 253, .55); }
+  #boardPane.board-dark .rm-arrow { color: rgba(241, 245, 249, .45); }
+  #boardPane.board-dark :is(#boardInk, .ps-ink) { mix-blend-mode: normal; }
+  #boardPane.board-dark .item.prob { box-shadow: 0 8px 24px rgba(0, 0, 0, .38); }
+  #boardPane.board-dark .item.prob .tm-note { text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
+  #boardPane.board-dark .item:not(.prob) .tm-note { text-shadow: 0 1px 3px rgba(0, 0, 0, .78); }
+  #boardPane.board-dark .item:not(.prob) .tm path.hl { mix-blend-mode: screen; opacity: .38; }
+  #boardPane.board-dark .item:not(.prob) .tm [stroke="#1f4fd1"] { stroke: #7dd3fc; }
+  #boardPane.board-dark .item:not(.prob) .tm [stroke="#dc2626"] { stroke: #fda4af; }
+  #boardPane.board-dark .item:not(.prob) .tm [stroke="#15803d"] { stroke: #86efac; }
+  #boardPane.board-dark .svg-stage { background: #fffcf4; border-radius: 10px; padding: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .30); }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#1f4fd1"] { stroke: #7dd3fc; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [fill="#1f4fd1"] { fill: #7dd3fc; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#dc2626"] { stroke: #fda4af; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [fill="#dc2626"] { fill: #fda4af; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#15803d"] { stroke: #86efac; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [fill="#15803d"] { fill: #86efac; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) :is([stroke="#ea580c"], [stroke="#d9650b"]) { stroke: #fdba74; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) :is([fill="#ea580c"], [fill="#d9650b"]) { fill: #fdba74; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#7c3aed"] { stroke: #d8b4fe; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [fill="#7c3aed"] { fill: #d8b4fe; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#db2777"] { stroke: #f9a8d4; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [fill="#db2777"] { fill: #f9a8d4; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#6b7280"] { stroke: #cbd5e1; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [fill="#6b7280"] { fill: #cbd5e1; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) :is([stroke="#1f2937"], [stroke="#1f2a44"]) { stroke: #f8fafc; }
+  #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) :is([fill="#1f2937"], [fill="#1f2a44"]) { fill: #f8fafc; }
+  #boardPane.board-dark .bk-graph path.bk-shade { opacity: .26; }
+  #boardPane.board-dark :is(#ann, .ps-ann) [stroke="#1f4fd1"] { stroke: #7dd3fc; }
+  #boardPane.board-dark :is(#ann, .ps-ann) [stroke="#dc2626"] { stroke: #fda4af; }
+  #boardPane.board-dark :is(#ann, .ps-ann) [stroke="#15803d"] { stroke: #86efac; }
+  #boardPane.board-dark :is(#ann, .ps-ann) [stroke="#ea580c"] { stroke: #fdba74; }
+  /* 설정: 칠판 배경 미리보기 격자 */
+  .bg-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 6px; }
+  @media (max-width: 560px) { .bg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bg-card { display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; text-align: center; transition: border-color .15s, transform .12s, box-shadow .15s; }
+  .bg-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); transform: translateY(-1px); }
+  .bg-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent); }
+  .bg-swatch { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 7px; background-size: cover; background-position: center; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(0, 0, 0, .08); }
+  .bg-swatch span { font-family: var(--hand, "Nanum Pen Script"), cursive; font-size: 16px; letter-spacing: .5px; text-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+  .bg-card.on .bg-swatch::after { content: "✓"; position: absolute; right: 4px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 10px/16px system-ui, sans-serif; text-align: center; }
+  .bg-name { font-size: 11.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px 1px; }
   @media (min-width: 901px) { body.bb-on :is(#board, .ps-sheet) { scrollbar-color: transparent transparent; } }   /* 종이 한가운데에 막대가 떠 보이지 않게 (자리는 그대로 둬 글이 안 밀린다) */
   body.bb-move #chat, body.bb-move #log, body.bb-move #f { position: relative; z-index: 6; }
   body.bb-move #chat, body.bb-move #log { background: var(--bg); }
@@ -1300,16 +1363,15 @@
   button.ghost, button.primary, button.danger { border-radius: 8px; font-weight: 550; }
   body.drop::after { background: #1f2b4d14; }
 
-  /* 칠판 둘레: 수업 지도·확인 문제는 차분한 남색 */
-  :is(#board, .ps-sheet) { background-image: radial-gradient(#e7e3d8 1px, transparent 1px); }
+  /* 칠판 둘레: 수업 지도·확인 문제는 차분한 남색 (어두운 칠판일 때는 어두운 칠판 규칙을 따른다) */
   :is(#roadmap, .ps-map) { border-radius: 10px; box-shadow: 0 1px 2px #0000000a; }
   .rm-step { border-radius: 7px; }
-  .rm-step.active { color: var(--accent); background: var(--accent-soft); border-color: #1f2b4d33; box-shadow: none; }
-  :root[data-theme=dark] .rm-step.active { color: #1f2b4d; background: #e9ecf4; border-color: #1f2b4d33; }
-  /* 어두운 모드에서도 칠판은 밝은 종이라서, 칠판 위 수업 지도는 종이 색에 맞춘다 */
-  :root[data-theme=dark] :is(#roadmap, .ps-map) { background: #ffffffb3; border-color: #e4dccb; }
-  :root[data-theme=dark] .rm-step { color: #8a8474; }
-  :root[data-theme=dark] .rm-step.done { color: #1f2a44; }
+  #boardPane:not(.board-dark) .rm-step.active { color: var(--accent); background: var(--accent-soft); border-color: #1f2b4d33; box-shadow: none; }
+  :root[data-theme=dark] #boardPane:not(.board-dark) .rm-step.active { color: #1f2b4d; background: #e9ecf4; border-color: #1f2b4d33; }
+  /* 어두운 모드에서도 밝은 종이를 쓸 때는 칠판 위 수업 지도를 종이 색에 맞춘다 */
+  :root[data-theme=dark] #boardPane:not(.board-dark) :is(#roadmap, .ps-map) { background: #ffffffb3; border-color: #e4dccb; }
+  :root[data-theme=dark] #boardPane:not(.board-dark) .rm-step { color: #8a8474; }
+  :root[data-theme=dark] #boardPane:not(.board-dark) .rm-step.done { color: #1f2a44; }
   .rm-step.done::before { color: var(--gold); }
   #practiceBtn { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; border-color: var(--line); color: var(--text); background: var(--surface); }
   #practiceBtn:hover { background: var(--hover); }
@@ -1731,6 +1793,8 @@
       <label class="set-row"><span>언어<small>화면과 수업이 고른 언어로 바뀌어요</small></span><select class="lang-pick"></select></label>
       <label class="set-row"><span>테마</span>
         <select id="theme"><option value="system">시스템 설정</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label>
+      <div class="set-row set-tall"><span>칠판 배경<small>기본은 눈이 편한 아이보리 종이예요. 칠판이나 종이를 골라 바로 바꿀 수 있어요</small></span>
+        <div id="boardBgGrid" class="bg-grid" role="radiogroup" aria-label="칠판 배경 선택"></div></div>
       <label class="set-row"><span>설명할 때 칠판 크게 보기<small>설명하는 동안 칠판을 키우고, 말은 자막으로 보여 줘요</small></span><input type="checkbox" role="switch" id="bigOn"></label>
       <div class="set-row" id="installRow" hidden><span>앱으로 설치<small>주소창 없이 전체 화면으로 써요</small></span><button type="button" class="ghost" id="installAppBtn">설치</button></div>
       <div class="set-row set-tall" id="lanSec" hidden><span>태블릿에서 쓰기<small>같은 와이파이의 태블릿에서 이 주소를 열고, 처음 한 번 접속 코드를 넣으세요</small></span>
@@ -1899,7 +1963,7 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite', 'claude-haiku-5-5': 'Haiku 5.5' };
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', rate: '1', speed: '', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', ...savedPrefs };
+const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', ...savedPrefs };
 if (!prefs.voice) prefs.voice = 'supertonic:F1';
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle = 'standard';
@@ -5591,9 +5655,8 @@ async function checkBoardOrWbInk() {
   const off = document.createElement('canvas');
   off.width = outW; off.height = outH;
   const ctx = off.getContext('2d');
-  ctx.fillStyle = '#fffcf4'; ctx.fillRect(0, 0, outW, outH);
-  ctx.fillStyle = '#e6dfcf';
-  for (let y = 12; y < outH; y += 24) for (let x = 12; x < outW; x += 24) ctx.fillRect(x, y, 2, 2);
+  const curBoardBg = BOARD_BGS.find(x => x.id === prefs.boardBg) || BOARD_BGS[0];
+  ctx.fillStyle = curBoardBg.paper; ctx.fillRect(0, 0, outW, outH);
   eng.renderOnto(ctx, outW, outH);
   const b64Img = off.toDataURL('image/jpeg', 0.78).split(',')[1];
   const boardSummary = [...b.querySelectorAll('.col .item')].slice(-4).map(el => el.innerText.trim()).filter(Boolean).join(' / ');
@@ -6112,6 +6175,59 @@ function applyTheme() {
 }
 darkQ.onchange = applyTheme;
 
+// ── 칠판 배경(종이 3종 + 칠판 7종): 기본은 눈이 가장 편한 아이보리 종이, 설정에서 즉시 교체
+const BOARD_BGS = [
+  { id: 'ivory',         name: '아이보리 종이', file: 'ivory.jpg',         paper: '#f3efe3', ink: '#1f2a44', dark: false },
+  { id: 'whiteboard',    name: '화이트보드',    file: 'whiteboard.jpg',    paper: '#cfd6cd', ink: '#1f2a44', dark: false },
+  { id: 'kraft',         name: '크라프트 종이', file: 'kraft.jpg',         paper: '#e1d6c4', ink: '#241e18', dark: false },
+  { id: 'green',         name: '초록 칠판',     file: 'green.jpg',         paper: '#284436', ink: '#f6f8f4', dark: true  },
+  { id: 'teal',          name: '청록 칠판',     file: 'teal.jpg',          paper: '#1d4c50', ink: '#f4f9f9', dark: true  },
+  { id: 'navy',          name: '네이비 칠판',   file: 'navy.jpg',          paper: '#212f3f', ink: '#f4f7fb', dark: true  },
+  { id: 'charcoal',      name: '차콜 칠판',     file: 'charcoal.jpg',      paper: '#43474b', ink: '#f8fafc', dark: true  },
+  { id: 'burgundy',      name: '버건디 칠판',   file: 'burgundy.jpg',      paper: '#3c2024', ink: '#faf5f6', dark: true  },
+  { id: 'vintage-green', name: '빈티지 초록',   file: 'vintage-green.jpg', paper: '#3c4834', ink: '#f5f8f2', dark: true  },
+  { id: 'vintage-black', name: '빈티지 블랙',   file: 'vintage-black.jpg', paper: '#37373a', ink: '#f8fafc', dark: true  },
+];
+function renderBoardBgPicker() {
+  const grid = $('#boardBgGrid');
+  if (!grid) return;
+  const cur = BOARD_BGS.some(b => b.id === prefs.boardBg) ? prefs.boardBg : 'ivory';
+  grid.replaceChildren(...BOARD_BGS.map(bg => {
+    const btn = h('button', 'bg-card' + (bg.id === cur ? ' on' : ''));
+    btn.type = 'button';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(bg.id === cur));
+    btn.title = bg.name;
+    const sw = h('span', 'bg-swatch');
+    sw.style.backgroundColor = bg.paper;
+    sw.style.backgroundImage = `url('/boards/${bg.file}')`;
+    const sample = h('span', '', 'f(x)');
+    sample.style.color = bg.ink;
+    sw.append(sample);
+    btn.append(sw, h('span', 'bg-name', bg.name));
+    btn.onclick = () => { setPref('boardBg', bg.id); applyBoardBg(true); };
+    return btn;
+  }));
+}
+function applyBoardBg(userPicked = false) {
+  const bg = BOARD_BGS.find(b => b.id === prefs.boardBg) || BOARD_BGS[0];
+  const pane = $('#boardPane');
+  if (pane) {
+    pane.style.setProperty('--board-bg', `url('/boards/${bg.file}')`);
+    pane.style.setProperty('--paper', bg.paper);
+    pane.style.setProperty('--ink', bg.ink);
+    pane.classList.toggle('board-dark', bg.dark);
+  }
+  // 어두운 칠판과 밝은 종이 사이를 오갈 때 기본 검정/흰색 펜을 자동으로 맞춰 바로 필기할 수 있게 한다
+  if (userPicked && boardInkEngine && activeTool !== 'highlighter') {
+    const cur = String(boardInkEngine.getActiveColor?.() || '').toLowerCase();
+    if (bg.dark && cur === '#1e293b') { boardInkEngine.setColor('#f8fafc'); renderPenColors(); }
+    else if (!bg.dark && cur === '#f8fafc') { boardInkEngine.setColor('#1e293b'); renderPenColors(); }
+  }
+  window.BoardKit?.redrawAll3D?.();
+  renderBoardBgPicker();
+}
+
 // ── 전체화면 앱 설치 (PWA)
 let installPrompt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -6439,7 +6555,8 @@ $('#memoryClearBtn').onclick = () => {
 };
 renderMemory();
 $('#theme').value = prefs.theme;
-$('#theme').onchange = e => { setPref('theme', e.target.value); applyTheme(); };
+$('#theme').onchange = e => { setPref('theme', e.target.value); applyTheme();
+applyBoardBg(false); };
 $('#voiceOn').onchange = e => setMute(!e.target.checked);
 $('#bigOn').checked = BigBoard.enabled();
 $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
@@ -7635,6 +7752,7 @@ async function initAuth() {
 $$('.tmode-btn[data-tmode]').forEach(b => { b.onclick = () => setTeachMode(b.dataset.tmode, false); });
 if ($('#headModeBtn')) $('#headModeBtn').onclick = () => setTeachMode(prefs.teachMode === 'tutor' ? 'lecture' : 'tutor', false);
 applyTheme();
+applyBoardBg(false);
 setTeachMode(prefs.teachMode, false);
 syncMute();
 loadApiVoices();
