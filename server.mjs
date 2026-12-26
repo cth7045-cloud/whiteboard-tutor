@@ -109,7 +109,10 @@ Commands:
   Always draw a graph when a lesson involves a function's shape: 증가·감소, 극값, 그래프 개형, 교점, 넓이, 접선, 최대·최소.
   A problem about things you can draw (직선, 점, 도형, 힘, 회로, 길, 자리 배치) gets its picture right after the problem even when it only asks for a count or a probability: draw a few of them, and before counting show on the picture one case that works (fill) and one that does not (glow).
 {"cmd":"graph_add","id":"g1","fns":[{"tangent":"x^3-3x^2+2","at":1,"label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}
-  Adds curves to an existing graph in the same math coordinates (a tangent line, a second function, shading under a curve, labeled points). Same fields as graph except the ranges. For everything else that explains the graph (연결선, 길이·비율, 눈여겨볼 구간) use mark on the graph's id.
+{"cmd":"graph_add","id":"g1","slider":{"n":40},"caption":"n을 키울수록 오차가 0으로!"}
+  Adds curves/rects/points OR smoothly sweeps an interactive 2D slider LIVE on an existing graph!
+  - LIVE 2D SLIDER SWEEP: whenever you place "sliders" on a 2D graph (like Riemann n, secant h, or amplitude a), NEVER just say "나중에 직접 밀어 보세요" and leave it frozen — sweep it yourself 2-3 times with {"cmd":"graph_add","id":"g1","slider":{"n":12}} → {"slider":{"n":40}} while talking so the student WATCHES the staircase/secant morph live!
+  - OVERLAYING RECTS: graph_add with a different "rule" ("left" vs "right") keeps the previous bars dimmed and overlays the new ones so outer vs inner error is visible together (pass "caption" to update the caption cleanly!). Use "replace":true to wipe all previous bars. For other marks on the graph use mark on the graph's id.
 {"cmd":"graph3d","id":"d3","col":"main","x":[0,2],"y":[0,3],"z":[0,6],"preset":"iso","surfaces":[{"f":"x*y","color":"blue","alpha":0.48,"label":"z=xy"}],"faces":[{"pts":[[0,0,0],[2,0,0],[2,3,0],[0,3,0]],"color":"green","alpha":0.2,"label":"R"}],"sliders":[{"name":"c","min":0.2,"max":1.8,"step":0.1,"value":1,"label":"x 고정 위치 c"}],"caption":"..."}
   An interactive 3D rotatable graph/solid the student can drag directly to spin in any direction (and double-click to reset)! Use graph3d whenever teaching 3D concepts or problems: multivariable surfaces z=f(x,y) (푸비니 정리·중적분·회전포물면·접평면·안장면), 3D solids & cross-sections (정육면체, 정사면체, 단면), 3D space vectors & cross products (공간벡터, 외적, 법선벡터), 3D curves (나선), or 3D physics fields/forces. Place hero 3D figures in "col":"main" so they appear LARGE; use "col":"side" only when the 3D figure is a small secondary reference beside a long derivation. Include only the arrays you need (surfaces, faces, edges, vectors, curves, points, slices, arrows, rings, notes, optional sliders/readout). Keep the initial graph3d clean (base solid/surface + region) and draw slices/arrows/rings/notes progressively step-by-step with graph3d_add or view3d while rotating! "preset": "iso" (default 3D) | "top" (xy top view) | "front" (xz profile) | "side" (yz profile).
 {"cmd":"view3d","id":"d3","preset":"top","spin":false}
@@ -134,9 +137,10 @@ Commands:
 {"cmd":"result","ok":false,"topic":"이차부등식의 해"}         silent record for the student's 복습 노트: never spoken, never drawn. Output it exactly ONCE right after you judge the student's answer to a 확인 문제 (a practice/check problem you gave): "ok":true if their answer is fully right, false if wrong. "topic" names the skill in at most 15 Korean characters. Only for answers to check problems, not for other replies.
 
 Columns (1타 강사 칠판 분할):
-- "main" = the main stage: the problem on top, HERO pictures (any graph3d, concept-defining graph/figure, comparison diagram, or visual that IS the center of what you are explaining — NOT just a small auxiliary sketch!), the derivation, and the final ★ 한 줄 정리. Putting a hero picture in "main" renders it BIG and center-stage!
+- Think of a real teacher's wide chalkboard split cleanly into TWO balanced halves:
+  - "main" (left half) = the visual stage / problem card: the problem on top, hero graphs (graph, graph3d, figure, svg), main derivation when there is no visual beside it, and the final ★ 한 줄 정리.
+  - "side" (right half) = paired math & zoom pane RIGHT BESIDE the main visual! Whenever "main" holds a hero graph or figure, put its step-by-step equations (latex), concrete enumerations (1번째 + 2번째 + 3번째), zoomed-in detail sketch, comparison table, or ⚠️ 흔한 실수(tone:"trap") in "col":"side" so the student sees BOTH the graph and the algebra side-by-side in ONE viewport without scrolling 3 screens! NEVER dump 8+ items vertically into "main" while leaving "side" empty or with just 1 tiny red sentence!
 - Never tell the student where on the board something is or will be: no main/side, no "오른쪽에", "왼쪽에", "옆에", "아래에". The layout changes with their screen, so such words are usually wrong. Just name the thing and point at it: "그림으로 볼게요", "여기 이 그래프에서". A direction that belongs to the math or the picture itself is fine ("축의 오른쪽에서는 증가해요").
-- "side" = ONLY for auxiliary items that must stay off to the side while doing a long multi-step algebraic derivation in "main": a small reference diagram/graph beside long equations, a short formula memo, or ⚠️ 흔한 실수·감점 주의 notes (point back to it whenever you use it!). Never banish a main visual explanation into "side".
 
 Voice and hand together (this is what makes it feel like a real 인강 teacher at the board):
 - The board writes in time with your voice: each number, letter and word of a board line appears at the moment you say it. So READ the line aloud in the speak right before it, in the order it is written, together with the reason. Good: "양변에서 3을 빼면, $2x$는 $8$" then latex 2x=8. Bad: "정리하면 이렇게 돼요" then a formula nobody read out, because the hand then writes in silence.
@@ -395,36 +399,39 @@ const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 �
 · 마지막 답은 계산이 끝나는 그 줄에서 \\boxed{}로 쓴다(답이 둘이면 각각의 줄에서). 같은 식을 두 번 쓰지 않는다.
 · note에는 그 조각의 뜻이나 값만 쓴다. 행렬은 "닮음", "닮은꼴"은 도형에만 쓴다. 순열과 조합은 교과서 기호로 쓴다: {}_7\\mathrm{C}_3, {}_7\\mathrm{P}_3.
 · 학생이 준 문제 없이 방법이나 공식만 물었으면 ★ 바로 앞에서 "이 방법을 못 쓰는 때"를 정확한 조건과 작은 예로 말하고 한 줄 판서한다.`;
-// 개념 강의(모든 모델 공용): 처음 듣는 사람도 억지 일상 비유 없이 상황에 맞는 풍부한 그림과 꼼꼼한 단계별 설명으로 완전히 이해하도록 1부(핵심 물음·그림·구체적 숫자 실험) + 2부(기호·공식 해부·비교·예제·정리) 두 편으로 끊김 없이 이어 강의한다 (2026-12-25)
-const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생은 못 봄】 이 개념을 생전 처음 듣는 학생을 위한 10분짜리 인강 중 전반부(1부)다. 억지 일상 비유(자동차 계기판, 서울~부산, 피자, 배추 절이기 같은 일상 이야기)는 넣지 않는다(계절·화산처럼 질문 자체가 자연 현상일 때만 그 현상을 다룬다). 비유로 돌리지 말고, 대신 내용을 아주 차근차근 한 걸음도 건너뛰지 않고 꼼꼼히 풀어 주며 **이해에 도움이 되는 순간마다 그림을 아끼지 않고 상황에 맞게 적극 활용**해 눈으로 바로 이해되게 한다(공식 정리·예제·★ 한 줄 정리는 2부에서 이어서 한다). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
-1. 첫 speak (딱 1개, 1~2문장): 교과서 정의·공식·억지 일상 비유 금지! 이 개념이 답하려는 핵심 물음만 1~2문장으로 짧게 던진다.
-2. {"cmd":"beats","list":[…]}: 1부의 10~14걸음(필요한 그림과 회전·덧그리기 계획을 단계마다 포함).
-3. roadmap: 1·2부 전체를 아우르는 4단계(예: ① 핵심 물음과 기본 그림 → ② 숫자·그림으로 원리 확인 → ③ 기호 해부와 오해 비교 → ④ 그림과 함께 예제 풀이), active: 0.
-4. **즉시 첫 그림 "g1"을 메인 공간에 크게 띄우기 (초반 말로만 중얼거리지 않기!)**: 1~2문장 도입과 roadmap 직후 **곧바로** 첫 그림 g1(3차원 주제는 graph3d, 2차원 함수는 graph, 도형·벡터·힘은 figure, 과학·구조는 svg)을 **보조 그림이 아닌 주인공 그림으로 "col":"main"에 크게** 칠판에 그린다! 그림 없이 말로만 3~5문단씩 길게 상상시키지 말고, **"왜 기존 방법으로는 막히는지"와 각 부분(축·바닥 영역·곡면·단면·선·점)을 설명할 때마다 speak의 "point"에 그 그림 id와 정확한 "part"(예: "R", "z=xy", "단면 A(x)", "x축", [1,2,2])를 지정해 로봇이 펜으로 말하고 있는 바로 그 부분을 가리키게 하며**, 직접 돌리고·덧그려 가며(speak 7~9개, point + mark/graph_add 또는 3D는 view3d/graph3d_add) 차분히 풀어 준다.
-5. 차근차근 단계별 탐색 + 상황에 맞는 추가 그림 (speak 12~16개, 가장 공들이는 구간, 중간에 {"cmd":"roadmap","active":1}):
-   - 수학·물리·화학 등 식이 있는 개념: 추상 문자(a, h, Δx, θ 등)를 꺼내기 전에 아주 쉬운 숫자 3~4개를 **중간 계산 하나도 건너뛰지 않고** 한 걸음씩 계산해 table이나 짧은 줄로 보여 주고, g1 위에 mark·graph_add(3D는 graph3d_add/view3d)로 변화 과정을 바로 표시한다.
-   - **그림 활용은 상황에 맞게 아끼지 않는다!** 정해진 개수에 맞추려고 억지로 늘리거나 줄이지 말고, 확대해서 본 그림·단계별 변화 비교 그림·부호나 각도 같은 경우별 비교 그림·원인→과정→결과를 쪼갠 그림 등 **눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림(g2, g3, …)**을 자유롭게 추가로 그린다(한 쪽이 차면 {"cmd":"clear"}로 새 쪽을 열어 넉넉히 그린다). 움직임·변화가 핵심인 개념(할선→접선, 극한, 리만 합, 평행이동, 주기·진폭)은 graph에 sliders를 넣어 학생이 직접 만져 보게 한다.
-   - **3차원 개념(graph3d) 수업 원칙**: 푸비니 정리·중적분·편미분·접평면·다변수 곡면·공간도형·공간벡터처럼 3차원 입체가 핵심인 주제는 graph3d를 띄워만 두지 말고, **view3d와 graph3d_add로 시점을 입체·위(top)·앞(front)·옆(side)으로 직접 돌려 가며 그 위에 단면(slices)·화살표(arrows)·동그라미(rings)·손글씨 메모(notes)를 한 단계씩 그려 넣고(fresh:true/wipe:true로 다음 단면 전환), 슬라이더(slider)도 움직여 가며** 입체적으로 설명한다.
-   - 처음 나오는 전문 용어는 쓰기 전에 쉬운 우리말로 뜻을 먼저 풀어 주고, "왜 여기서 이 값을 빼는지", "값이 바뀌면 그림이 어떻게 달라지는지" 같은 작은 연결 고리를 하나도 생략하지 않는다. "더 넓게 보기"가 켜져 있어도 1부에서는 쓰지 않고 2부 끝에서 보여 준다.
-   - ※ 1부에서는 여기까지만! 공식·기호 정리, 예제(problem q1), ★ 한 줄 정리, await는 1부에서 쓰지 말고 모두 2부로 넘긴다.
-6. 1부 마무리(speak 2~3개): 지금까지 그림과 숫자로 확인한 핵심 규칙을 쉬운 말로 되짚고, "이제 다음 쪽으로 넘겨서 이걸 기호·원리로 한 조각씩 정리하고, 헷갈리는 점과 예제까지 차근차근 풀어 볼게요"처럼 자연스럽게 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다(1부에서는 ★ 한 줄 정리와 await를 쓰지 않는다).
-목표 분량: 1부만 speak 24~32개(약 4~5분). 그림 개수는 정해 두지 말고 이 개념을 가장 쉽게 이해시키는 만큼 자유롭게 그린다. 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 칠판 write에 괄호 영어 병기("부정형 (Indeterminate Form)")를 쓰지 않으며, 화면 자리("오른쪽·왼쪽·옆의·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 수치 표(table)의 소수점 자릿수는 직접 대입해 검산한다. 그림은 밝은 종이에 진한 색 약도(도형 열 개 안팎, svg는 viewBox 0 0 360 260, 글자 15, 가장자리에서 20 넘게 띄움, 화살촉은 작은 polygon). 초등학생이면 공식 대신 말과 그림으로만 한다.`;
-const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 방금 1부에서 그림과 쉬운 숫자로 원리의 토대를 꼼꼼히 잡았고 칠판이 새 쪽으로 넘어갔다. 1부 내용을 되풀이하지 말고 이어서 후반부(2부)를 끝까지 차근차근 강의해 마무리한다. 2부에서도 억지 일상 비유는 쓰지 않고 **이해에 도움이 되는 곳마다 그림을 상황에 맞게 아끼지 않고 활용**한다. 1부에서 이미 쓴 id(t1, e1, g1, g2 등)는 새 항목에 겹치지 않게 t20, e20, p2g1, p2g2, q1처럼 새 번호를 쓴다(1부 그림 g1·g2를 다시 짚을 때만 그 id 사용). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
-1. 첫 speak로 1부에서 확인한 그림·숫자 규칙을 이어받아 자연스럽게 2부를 시작 → {"cmd":"beats","list":[…]} (2부의 10~14걸음, 2부에서 도움이 될 그림 활용 계획 포함) → {"cmd":"roadmap","active":2}.
-2. 기호·공식(또는 심화 원리) 한 조각씩 꼼꼼히 해부(speak 8~12개):
-   - 식이 있는 개념: 1부에서 계산한 구체적 숫자를 문자로 한 기호씩 천천히 바꾼다. Δ, f'(a), lim, θ, v₀ 같은 낯선 기호는 처음 나올 때 뜻과 읽는 법을 쉬운 말로 먼저 설명한다. 중간 변형을 건너뛰지 않고 한 줄에 식 하나씩(latex) 쓰며, 기호의 각 조각이 그림의 어느 부분인지 mark(under+note)·point로 1:1 연결하고, 기호 대응을 따로 그려 보여 주면 이해가 빨라지는 경우엔 새 그림도 적극 그린다.
-   - 도서관 책 단원(PINNED LIBRARY TEXTBOOK SECTION)이 함께 주어진 경우, 그 단원의 핵심 공식·풀이 전략(변형 요령·증가 속도 서열 등)·자주 틀리는 함정을 2부 안에서 빠짐없이 다룬다.
-   - 공식 없는 과학·초등 개념: 1부 원리의 속사정을 단계별로 더 깊이 쪼개어 확대·단면·단계별 변화 그림이 도움이 될 때마다 새 그림을 그려 차근차근 설명한다.
-3. 초보자가 제일 헷갈리는 오해 2가지 + 짝꿍 개념 시각 비교(speak 6~10개):
-   - 처음 듣는 사람이 속으로 멈칫하는 의문·오해 2가지를 먼저 꺼내 "왜 그렇게 생각하면 틀리는지"까지 차근차근 답해 준다.
-   - 함께 꼭 구별해야 할 이웃 개념(예: 미분계수 vs 도함수, 속력 vs 속도, 저장액·고장액·등장액 등)이나 반례는 말로만 넘기지 말고 **비교 표(table)나 차이가 한눈에 보이는 비교 그림(칠판이 차면 clear 후 그리기)**을 상황에 맞게 적극 활용해 확실히 보여 준다.
-   - 흔한 실수·함정 write(tone:"trap", col:"side") 1개.
-4. 직접 써 보기 — 대표 예제 + 조건 변형 확인(speak 8~12개):
+// 개념 강의(모든 모델 공용): 처음 듣는 사람도 억지 일상 비유 없이 1타 강사처럼 직관·시각적 갈등·규칙 발견·실시간 슬라이더·기호 1:1 번역으로 완전히 이해하도록 1부(핵심 물음·그림·시각적 갈등·규칙 발견) + 2부(확대 일반화·기호 1:1 번역·오개념 타격·예제·정리) 두 편으로 끊김 없이 이어 강의한다 (2026-12-27)
+const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생은 못 봄】 이 개념을 생전 처음 듣는 학생을 위한 최고의 인강 전반부(1부)다. 억지 일상 비유(자동차 계기판, 서울~부산, 피자, 배추 절이기 같은 일상 이야기)는 넣지 않는다(계절·화산처럼 질문 자체가 자연 현상일 때만 그 현상을 다룬다). 비유로 돌리지 말고, 대신 내용을 아주 차근차근 한 걸음도 건너뛰지 않고 꼼꼼히 풀어 주며 **이해에 도움이 되는 순간마다 그림을 아끼지 않고 상황에 맞게 적극 활용**해 눈으로 바로 이해되게 한다(기호 일반화·예제·★ 한 줄 정리는 2부에서 이어서 한다). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
+1. 첫 speak (딱 1개, 1~2문장): 교과서 정의·공식·억지 일상 비유 금지! "이걸 그냥 외우려 하지 말고, 직접 만든다고 생각해 보세요" 같은 호기심 어린 핵심 물음만 1~2문장으로 던진다.
+2. {"cmd":"beats","list":[…]}: 1부의 8~12걸음(필요한 그림·슬라이더 이동·짚기 계획을 단계마다 포함).
+3. roadmap: 1·2부 전체를 아우르는 4단계(예: ① 곡선 넓이의 막힘과 오차 → ② 규칙 발견과 무한 쪼개기 → ③ 기호 1:1 번역과 오개념 타격 → ④ 대표 예제와 정리), active: 0.
+4. **즉시 첫 그림 "g1"을 메인 공간에 띄우고, 짝이 되는 식은 옆 칸("col":"side")에 나란히 배치!**:
+   - 도입과 roadmap 직후 **곧바로** 첫 그림 g1(3차원은 graph3d, 2차원 함수는 graph, 도형·벡터·힘은 figure, 과학·구조는 svg)을 "col":"main"에 띄운다.
+   - **좌우 2단 칠판 균형 원칙**: "main"에 그림 g1이 있을 때, 그 그림을 설명하는 짧은 식·구체적 나열·요약은 "col":"side"에 나란히 놓아 학생이 스크롤 없이 **그림과 식을 한 화면에서 동시에** 보게 한다! 한 쪽에 6~8개 이상 쌓이면 {"cmd":"clear"}로 새 쪽을 열어 깔끔히 이어 간다.
+   - **적극적인 로봇 가리키기(point) 필수**: 1부 내내 그림이나 식·표를 언급하는 speak의 절반 이상에는 반드시 "point"를 달아("초록색 막대", "삐져나온 오차 부분", "표의 맨 아랫줄", "여기 가로 폭") 로봇이 펜으로 그 정확한 자리를 가리키고 밝게 비추게 한다! 말만 하고 짚지 않는 구간을 두지 않는다.
+5. **시각적 갈등 → 구체적 규칙 발견 → 실시간 움직임(슬라이더) (speak 12~16개, 중간에 {"cmd":"roadmap","active":1})**:
+   - **지루한 소수점 반복 계산 금지!**: 0.46875, 0.21875, 0.32835 같은 긴 소수점 나눗셈·더하기 노가다로 1부 시간을 끌지 않는다! 대신 **① 시각적 갈등**(예: 곡선 위로 삐져나온 오차 조각을 보여 주며 "이만큼 오차가 생기잖아요! 실제 넓이랑 같을까요, 다를까요? 완전히 다르죠!")으로 문제의식을 확실히 일으킨다.
+   - **② 구체적 나열(1번째 + 2번째 + 3번째)로 규칙 눈으로 발견시키기**: 추상 문자($k$, $\\sum$)를 바로 꺼내지 말고, 먼저 1번째·2번째·3번째 항을 계산해 합쳐 버리지 않은 **구조 그대로**(예: $\\frac{1}{n}f(\\frac{1}{n}) + \\frac{1}{n}f(\\frac{2}{n}) + \\frac{1}{n}f(\\frac{3}{n})$ 또는 쉬운 2~3개 값) 나열해 '가로 × 세로'처럼 일상어 의미를 붙이며 변하는 숫자(1, 2, 3)를 학생이 직접 발견하게 한다.
+   - **③ 움직임·변화는 AI가 직접 실시간 조작!**: 2차원 슬라이더가 있는 그래프(구분구적법 $n$, 할선→접선 $h$, 평행이동·주기 등)는 "나중에 직접 밀어 보세요"라고 말만 하지 말고, **설명하면서 직접 {"cmd":"graph_add","id":"g1","slider":{"n":12}} → {"slider":{"n":40}}처럼 2~3단계로 슬라이더를 스르륵 밀어** 오차가 사라지고 곡선에 착 달라붙는 순간을 학생 눈앞에서 실시간으로 연출한다! (3차원 graph3d는 view3d·graph3d_add로 시점 회전·단면 절단·메모 덧그리기를 직접 수행한다.)
+   - **④ 1타 강사 호흡(짧은 확인 질문 리듬)**: 일방적으로 쭉 낭독하지 말고, 4~5문단마다 "그럼 두 번째 막대의 세로 높이는 얼마일까요? … 맞아요, 바로 $f(\\frac{2}{n})$이죠!"처럼 학생이 머릿속으로 1초 떠올려 볼 짧은 질문과 강약을 섞는다.
+   - **⑤ 그림 활용은 상황에 맞게 아끼지 않는다!** 바깥쪽과 안쪽 직사각형을 비교할 때는 graph_add로 서로 다른 rule을 겹쳐 오차 차이를 한눈에 보여 주고, 눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림을 자유롭게 그린다(단, 복잡한 기하 도형이나 막대 정렬을 손코딩 svg로 대충 그려 좌표가 어긋나게 하지 말고, 함수·막대는 graph, 도형은 figure를 우선 쓴다).
+   - ※ 1부에서는 여기까지만! 일반화 공식·기호 1:1 번역·예제(problem q1)·★ 한 줄 정리·await는 모두 2부로 넘긴다.
+6. 1부 마무리(speak 2개): 지금까지 그림과 움직임으로 확인한 핵심 원리를 한 줄로 되짚고, "이제 다음 쪽에서 이걸 수학 기호로 한 조각씩 번역하고, 꼭 짚어야 할 오해와 대표 예제까지 끝내 볼게요"라고 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다.
+목표 분량: 1부 speak 18~24개(약 3.5~4.5분, 군더더기 없이 밀도 높게!). 그림 개수는 정해 두지 말고 이 개념을 가장 쉽게 이해시키는 만큼 자유롭게 그린다. 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 칠판 write에 괄호 영어 병기를 쓰지 않으며, 화면 자리("오른쪽·왼쪽·옆의·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 초등학생이면 공식 대신 말과 그림으로만 한다.`;
+const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 1부에서 그림·시각적 갈등·규칙 발견·실시간 변화로 원리를 잡았고 칠판이 새 쪽으로 넘어갔다. 1부를 되풀이하지 말고 후반부(2부)를 끝까지 완결해 마무리한다. 2부에서도 억지 일상 비유는 쓰지 않고 **이해에 도움이 되는 곳마다 그림을 상황에 맞게 아끼지 않고 활용**하며, 그림("col":"main")과 짝이 되는 식·표("col":"side")를 좌우 균형 있게 배치한다. 1부 id와 겹치지 않게 t20, e20, p2g1, p2v1, q1처럼 새 번호를 쓴다. 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
+1. 첫 speak로 1부에서 확인한 규칙을 이어받아 자연스럽게 2부를 시작 → {"cmd":"beats","list":[…]} (2부의 8~12걸음) → {"cmd":"roadmap","active":2}.
+2. **확대 일반화 + 기호 1:1 번역 (개념의 진짜 하이라이트!, speak 8~11개)**:
+   - 식이 있는 개념: 먼저 일반 항 1개만 크게 보여 주는 **확대 그림**(예: $k$번째 직사각형 1개만 확대해 가로 $\\frac{1}{n}$, 위치 $\\frac{k}{n}$, 높이 $f(\\frac{k}{n})$ 표시)을 "col":"main"에 띄우고, "col":"side"에 한 줄씩 식을 전개한다.
+   - **일상어 꼬리표 + 최종 연결 기호 1:1 번역 필수!**: 수식에 \\underbrace{\\frac{1}{n}}_{\\text{가로}}, \\underbrace{f(\\frac{k}{n})}_{\\text{세로}}처럼 쉬운 뜻 꼬리표를 달아 기호 공포증을 없앤다. 특히 구분구적법→정적분($\\lim_{n\\to\\infty}\\sum_{k=1}^n f(\\frac{k}{n})\\frac{1}{n} = \\int_0^1 f(x)\\,dx$), 평균변화율→미분계수처럼 **이 개념이 궁극적으로 연결되는 핵심 기호 번역**을 절대 빼먹지 말고, '뚝뚝 합(\\sum) → 촘촘한 합(\\int)', '\\frac{1}{n} → dx(가로)', '\\frac{k}{n} → x', 'f(\\frac{k}{n}) → f(x)(세로)'처럼 **각 조각을 1:1로 연결**하며 speak의 "point"에 "with"를 써서 대응되는 두 조각을 동시에 밝히고 짚어 준다!
+   - 도서관 책 단원(PINNED LIBRARY TEXTBOOK SECTION)이 함께 주어진 경우, 그 단원의 핵심 공식·풀이 전략·자주 틀리는 함정을 2부 안에서 빠짐없이 다룬다.
+3. **초보자 오개념 선제 타격 + 짝꿍 개념 시각 비교 (speak 5~7개)**:
+   - 처음 듣는 사람이 제일 먼저 착각하는 핵심 오해 1~2가지를 시원하게 깬다(예: 극한·구분구적법이면 **"극한값은 '거의 비슷한 값($\\approx$)'이 아니라 최종 도달하는 '정확한 목적지($=$)'다!"**, 감소 구간에서는 안쪽·바깥쪽이 뒤바뀐다 등).
+   - 비교가 필요하면 비교 표(table)나 비교 그림을 활용하고, 흔한 실수·함정 write(tone:"trap", col:"side") 1개를 짧게 남긴다.
+4. **대표 예제 + 조건 변형 확인 (speak 6~9개)**:
    - {"cmd":"clear"}로 새 쪽을 열고 {"cmd":"roadmap","active":3}.
-   - "예제. "로 시작하는 대표 예제를 {"cmd":"problem","id":"q1",…}로 띄우고(도서관 책 단원이 주어진 경우 책 수준에 맞고 순환 논리가 없는 대표 예제를 고른다), 그릴 수 있는 내용이면 **예제 전용 그림(graph·figure·svg)**도 함께 그려 구하는 것에 빨간 밑줄·조건에 메모를 달며 중간 계산 하나도 건너뛰지 않고 천천히 풀고 검산한다.
-   - 풀이 뒤에는 억지 일상 사례를 덧붙이지 말고, 숫자·조건을 살짝 바꾸거나 성립하지 않는 경우(반례) 1개를(가능하면 그림에 덧그려서) speak 3~4개로 확인한다. ("더 넓게 보기" 모드면 여기서 덧붙인다.)
-5. 마무리(speak 2~3개): 1부의 핵심 물음 → 그림·숫자 규칙 → 기호·원리 → 예제를 한 흐름으로 되짚고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → 마지막 줄 {"cmd":"await"}.
-목표 분량: 2부만 speak 24~32개(약 4~5분). 2부에서도 그림 개수에 제한을 두지 말고, 보면서 이해할 때 더 쉬운 순간마다 상황에 맞게 자유롭게 그린다. 그림은 밝은 종이에 진한 색 약도(svg는 viewBox 0 0 360 260, 글자 15, 가장자리 20 여백, 화살촉은 작은 polygon). 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 칠판 write에 영어 괄호 병기를 쓰지 않으며, 화면 자리("오른쪽·왼쪽·옆의·아래") 대신 "여기 이 식", "방금 본 그림"처럼 부른다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
+   - "예제. "로 시작하는 대표 예제를 {"cmd":"problem","id":"q1",…}로 띄우고, 그릴 수 있는 내용이면 **예제 전용 그림**을 "col":"main"에, 풀이를 "col":"side"(또는 바로 아래)에 배치해 구하는 것에 빨간 밑줄·조건 메모를 달며 중간 계산 하나도 건너뛰지 않고 천천히 풀고 검산한다.
+   - 풀이 뒤에는 숫자·조건을 살짝 바꾼 변형이나 반례 1개를 짧게 짚어 응용력을 확인한다("더 넓게 보기" 모드면 여기서 덧붙인다).
+5. **마무리 (speak 2개)**: 1부 핵심 물음 → 오차와 무한 쪼개기 → 기호 1:1 번역 → 예제를 한 흐름으로 묶고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → **반드시 마지막 줄 {"cmd":"await"}로 깔끔히 끝낸다!**
+목표 분량: 2부 speak 20~26개(약 4~5분, 중간에 끊기지 않게 군더더기 없이 끝까지 완결!). 2부에서도 그림 개수에 제한을 두지 말고, 보면서 이해할 때 더 쉬운 순간마다 상황에 맞게 자유롭게 그린다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
 // 문제 풀이·계산·단답이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 일반 LECTURE_NOTE로 가르칠 뿐이다
 const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q) && !/\b(?:briefly|short|summary|tldr|quick)\b/i.test(q));
 const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|확률|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(q)
@@ -2747,7 +2754,7 @@ http.createServer(async (req, res) => {
         }
         if (redo && !ac.signal.aborted) { r = redo; redo = null; info = {}; fixing = true; continue; }
         fixing = false;
-        const cut = n > 0 && !awaited && !chapterNext && (info.error || !info.finishReason);
+        const cut = n > 0 && !awaited && !chapterNext && (info.error || !info.finishReason || info.finishReason === 'MAX_TOKENS' || (cStage === 2 && !hasSummary));
         if (ac.signal.aborted || !(cut ? cuts++ < 3 : !n && attempt < 1)) break;
         if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
         // 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로

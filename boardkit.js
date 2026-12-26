@@ -311,10 +311,20 @@
     axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: ay + 8, y: 4 }, c.ylabel || 'y'));   // 화살표 끝 위쪽 여백
     const tickLbls = el('g', { class: 'bk-ticks-lbl bk-fade' });
     if (s.x0 <= 0 && s.x1 >= 0 && s.y0 <= 0 && s.y1 >= 0) tickLbls.append(el('text', { class: 'bk-tick', x: ay - 5, y: ax + 15, 'text-anchor': 'end' }, 'O'));
-    // 눈금: 너무 촘촘하지 않게, 정수 위주. 점 라벨과 같은 값 눈금은 굳이 쓰지 않아도 되지만 학생이 읽기 좋게 남긴다
+    // 눈금: 너무 촘촘하지 않게, 정수 위주. 분할 직사각형(rects)이 2~8등분이면 막대 경계에 x축 눈금을 맞춘다
     const usePi = c.ticks === 'pi' || (c.ticks !== 'num' && s.fns.some(g => /sin|cos|tan/.test(g.f)) && s.x1 - s.x0 >= 3);
+    const rectStep = (() => {
+      const rcs = [].concat(c.rects || []);
+      if (rcs.length !== 1) return 0;
+      const a = evalVal(rcs[0].from, env), b = evalVal(rcs[0].to, env), rn = evalVal(rcs[0].n, env);
+      if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(rn) || rn < 2 || rn > 8) return 0;
+      const d = (b - a) / Math.round(rn);
+      if (d <= 0 || (s.x1 - s.x0) / d > 9) return 0;
+      const m = Math.round(d * 1000) / 1000;
+      return Math.abs(d - m) < 1e-6 && [1, 2, 2.5, 4, 5].some(k => Math.abs((m * 1000) % k) < 1e-6) ? d : 0;
+    })();
     const xt = usePi ? piTicks(s.x0, s.x1) : (() => {
-      const st = niceStep(s.x1 - s.x0), out = [];
+      const st = rectStep || niceStep(s.x1 - s.x0), out = [];
       for (let v = Math.ceil(s.x0 / st) * st; v <= s.x1 + 1e-9; v += st) if (Math.abs(v) > st / 2) out.push({ v, lbl: fmt(v) });
       return out;
     })();
@@ -390,10 +400,21 @@
       } catch { /* 식이 틀리면 그 칠하기만 건너뛴다 */ }
     }
 
-    // 리만 합 직사각형: 선생님이 곡선 아래에 막대를 하나씩 그려 넣듯 (넓이·정적분 수업)
-    // 더 잘게 나눈 막대를 새로 그리면 예전 막대는 지운다 (선생님이 지우고 다시 그리듯, 겹쳐 쌓지 않게)
-    if ([].concat(c.rects || []).length) svg.querySelectorAll('.bk-rect').forEach(n => n.remove());
-    for (const rc of [].concat(c.rects || [])) {
+    // 리만 합 직사각형: 같은 방식(right/left/mid)의 막대를 더 잘게 새로 그리면 이전 막대만 교체하고,
+    // 다른 방식(예: 주황 바깥쪽 위에 초록 안쪽 덧그리기)은 기존 막대를 은은하게 남겨 오차 차이가 한눈에 보이게 겹친다
+    const rectList = [].concat(c.rects || []);
+    if (rectList.length) {
+      if (c.replace) svg.querySelectorAll('.bk-rect').forEach(n => n.remove());
+      else {
+        const newRules = new Set(rectList.map(rc => (rc.rule === 'left' || rc.rule === 'mid' ? rc.rule : 'right')));
+        svg.querySelectorAll('.bk-rect').forEach(n => {
+          const oldRule = n.dataset.rule || 'right';
+          if (newRules.has(oldRule)) n.remove();
+          else if (n.classList.contains('bk-shade')) n.style.opacity = '0.12';
+        });
+      }
+    }
+    for (const rc of rectList) {
       try {
         const f = parseExpr(rc.f || '0', keys);
         const fa = evalVal(rc.from, env), fb = evalVal(rc.to, env), fn = evalVal(rc.n, env);
@@ -404,10 +425,10 @@
           if (!Number.isFinite(hv)) continue;
           const xL = sx(xl), xR = sx(xr), y0 = sy(0), yH = sy(hv);
           const d = `M${xL.toFixed(1)} ${y0.toFixed(1)}V${yH.toFixed(1)}H${xR.toFixed(1)}V${y0.toFixed(1)}`;
-          const rp = el('path', { class: 'bk-shade bk-fade bk-rect', d: d + 'Z', fill: col, 'clip-path': `url(#${cid})` });
+          const rp = el('path', { class: 'bk-shade bk-fade bk-rect', 'data-rule': rule, d: d + 'Z', fill: col, 'clip-path': `url(#${cid})` });
           rp._poly = [[xL, y0], [xL, yH], [xR, yH], [xR, y0]];
           g.append(rp);
-          g.append(el('path', { class: 'bk-draw bk-guide bk-rect', d, stroke: col, pathLength: 1, 'clip-path': `url(#${cid})` }));
+          g.append(el('path', { class: 'bk-draw bk-guide bk-rect', 'data-rule': rule, d, stroke: col, pathLength: 1, 'clip-path': `url(#${cid})` }));
         }
         if (rc.label) {
           // 이름표 자리 후보: 막대마다 위쪽, 키 큰 막대는 속 아래쪽, 그리고 그래프 왼쪽 위 빈 곳. 곡선을 다 그린 뒤 안 겹치는 곳을 고른다
@@ -553,7 +574,7 @@
     const over = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const cost = (B, me) => {
       let c = 0;
-      c += 900 * (Math.max(0, 1 - B.x) + Math.max(0, B.x + B.w - W - 14)) / B.w + 900 * (Math.max(0, -10 - B.y) + Math.max(0, B.y + B.h - H + 1)) / B.h;
+      c += 900 * (Math.max(0, 1 - B.x) + Math.max(0, B.x + B.w - W - 14)) / B.w + 900 * (Math.max(0, 2 - B.y) + Math.max(0, B.y + B.h - H + 1)) / B.h;
       for (const q of texts) if (q.t !== me) { const o = over(B, q.b); if (o) c += 60 + 420 * o / Math.min(B.w * B.h, q.b.w * q.b.h); }
       for (const q of solid) { const o = over(B, q); if (o) c += q.wt * (.15 + o / Math.min(B.w * B.h, q.w * q.h)); }
       let k = 0; for (const p of ink) if (p[0] > B.x - 1 && p[0] < B.x + B.w + 1 && p[1] > B.y + 1 && p[1] < B.y + B.h - 1) k += p[2];
@@ -1080,6 +1101,67 @@
     if (cap) cap.before(panel); else itemEl.append(panel);
     itemEl.dataset.bkInter = JSON.stringify({ base: c, adds, env });
     if (savedState?.env) redraw();
+  }
+
+  // AI가 수업 중 2D 그래프 슬라이더를 말에 맞춰 직접 부드럽게 밀어 준다 (예: {"cmd":"graph_add","id":"g1","slider":{"n":40}})
+  async function slideGraph(itemEl, c, instant = false, { pace = 1, alive = () => true } = {}) {
+    const svg = itemEl?.querySelector('svg.bk-graph');
+    const inter = svg?._inter, sl = c?.slider;
+    if (!inter || !sl || typeof sl !== 'object') return;
+    const targets = {};
+    if (typeof sl.name === 'string' && Number.isFinite(+sl.to)) targets[sl.name] = +sl.to;
+    else for (const [k, v] of Object.entries(sl)) if (k !== 'ms' && k !== 'duration' && Number.isFinite(+v)) targets[k] = +v;
+    const moves = [];
+    for (const s of inter.sliders) {
+      if (!(s.name in targets)) continue;
+      const to = Math.max(s.min, Math.min(s.max, targets[s.name]));
+      const from = Number.isFinite(inter.env[s.name]) ? inter.env[s.name] : s.value;
+      moves.push({ s, from, to });
+    }
+    if (!moves.length) return;
+    const panel = itemEl.querySelector(':scope > .bk-ctrl');
+    const apply = () => {
+      if (panel?._sync) panel._sync();
+      else {
+        svg.querySelectorAll('.bk-layer').forEach(n => n.remove());
+        addLayer(svg, inter.base, true, inter.env);
+        for (const a of inter.adds) addLayer(svg, a, false, inter.env);
+        itemEl.dataset.bkInter = JSON.stringify({ base: inter.base, adds: inter.adds, env: inter.env });
+      }
+    };
+    const rawMs = Math.max(400, Math.min(3200, Number(c.ms ?? sl.ms ?? 1500)));
+    const pMult = typeof pace === 'function' ? pace(rawMs) : (Number(pace) || 1);
+    const dur = instant ? 0 : Math.round(rawMs * pMult);
+    if (dur <= 60) {
+      for (const m of moves) inter.env[m.s.name] = m.to;
+      apply();
+      return;
+    }
+    const snap = (v, s) => {
+      const k = Math.round((v - s.min) / s.step);
+      return Math.max(s.min, Math.min(s.max, +(s.min + k * s.step).toFixed(6)));
+    };
+    const t0 = performance.now();
+    await new Promise(resolve => {
+      const step = now => {
+        if (!alive() || !itemEl.isConnected) {
+          for (const m of moves) inter.env[m.s.name] = m.to;
+          apply();
+          return resolve();
+        }
+        const u = Math.min(1, (now - t0) / dur);
+        const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        let changed = false;
+        for (const m of moves) {
+          const val = u >= 1 ? m.to : snap(m.from + (m.to - m.from) * e, m.s);
+          if (val !== inter.env[m.s.name]) { inter.env[m.s.name] = val; changed = true; }
+        }
+        if (changed || u >= 1) apply();
+        if (u < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   // ── 3D 입체·곡면 그래프: 자동 프레이밍 + 마우스·손가락 자유 회전 + AI 실시간 회전·3D 필기(view3d · graph3d_add) ──
@@ -2115,5 +2197,5 @@
     for (const w of root.querySelectorAll?.('.bk-3d-wrap') || []) w._ctrl3d?.redraw?.();
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, slideGraph, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();

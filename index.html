@@ -350,20 +350,20 @@
   body.wb-on #boardStage { display: none; }
   /* .ps-sheet: 간직해 둔 앞 쪽을 펼치는 판 (boardpages.js). 지금 쪽(#board)과 똑같이 보이게 같은 규칙을 쓴다 */
   #board { flex: 1; overflow: auto; min-height: 0; z-index: 0; }
-  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 96px; color: var(--ink); background: transparent;
-           display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 32px; align-items: start; align-content: start; }
+  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 116px; color: var(--ink); background: transparent;
+           display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr); gap: 28px; align-items: start; align-content: start; }
   /* 옆판이 비어 있을 때는 본판이 칠판 전체 폭을 넓게 써서 메인 그림이 시원하게 크게 보이게 */
   :is(#board, .ps-sheet):has(> :is(#side, .ps-side):empty) { grid-template-columns: minmax(0, 1fr); }
   :is(#board, .ps-sheet) > :is(#side, .ps-side):empty { display: none; }
   #board[hidden] { display: none; }
-  @container (max-width: 640px) { :is(#board, .ps-sheet) { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 76px; } }
+  @container (max-width: 640px) { :is(#board, .ps-sheet) { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 96px; } }
   /* 좁은 화면(폰): 본판(main)과 옆판(side)을 쓴 순서대로 한 줄기로 섞는다. 옆판 카드가 맨 아래로 밀려 안 보이던 문제 */
   /* 칠판 칸이 780px보다 좁으면(노트북에서 채팅과 나란히 볼 때 포함) 두 줄 대신 한 줄기로: 본판이 350px까지 좁아져 식·표가 70%로 쪼그라들던 문제 */
   @container (max-width: 780px) { :is(#board, .ps-sheet) { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; } :is(#board, .ps-sheet) > .col { display: contents; } }
   :is(#board, .ps-sheet) { padding-right: 68px; } @container (max-width: 640px) { :is(#board, .ps-sheet) { padding-right: 58px; } }   /* 오른쪽 도구줄 밑으로 판서가 숨지 않게 */
   .col { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
   .item { font-family: var(--hand, "Nanum Pen Script"), "HandSym", cursive; font-weight: var(--hand-w, 400); font-size: clamp(19px, 6.2cqi, 30px); line-height: 1.25; padding: 2px 6px;
-          border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 40px; position: relative; z-index: 1;
+          border-radius: 6px; max-width: 100%; scroll-margin: 60px 0 92px; position: relative; z-index: 1;
           word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }   /* 한글이 단어 중간에서 끊기지 않게, 마지막 줄에 낱말 하나만 남지 않게 */
   .item h2, .item h3 { margin: 0; font-weight: 400; } .item h2 { font-size: 1.5em; } .item h3 { font-size: 1.2em; }
   .item :is(b, strong) { font-synthesis-weight: none; -webkit-text-stroke: .03em currentColor; } .item .katex { -webkit-text-stroke: 0; }   /* 손글씨 글꼴엔 굵은 글씨가 없어 브라우저가 억지로 부풀리는데, "중"의 ㅈ처럼 속이 비는 글자가 있었다 → 같은 색 테두리로 굵게 */
@@ -400,9 +400,9 @@
   .bk-3d-stage { position: relative; width: 100%; border-radius: 10px; background: transparent; overflow: hidden; }
   canvas.bk-3d { display: block; width: 100%; height: auto; aspect-ratio: 620 / 420; cursor: grab; touch-action: none; }
   canvas.bk-3d:active { cursor: grabbing; }
-  /* 메인 공간에 배치된 주인공 그림(3D 입체·개념 그래프·도형)은 보조 그림보다 훨씬 크고 시원하게 */
-  :is(#main, .ps-main) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: 680px; }
-  :is(#main, .ps-main) .item img { max-width: 640px; }
+  /* 메인 공간의 그림·그래프는 시원하게 키우되 한 화면에 x축·슬라이더·캡션까지 온전히 들어오게 높이를 맞춘다 */
+  :is(#main, .ps-main) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(560px, calc(46vh * 1.4)); }
+  :is(#main, .ps-main) .item img { max-width: min(560px, calc(46vh * 1.4)); }
   /* 설정: 학생별 학습 기억장 */
   #memoryBox { padding: 10px 0 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
   #memoryBox[hidden] { display: none; }
@@ -3981,12 +3981,17 @@ const repPreviewText = raw => {
 };
 function buildReplayTimeline(seq, pEls) {
   const segs = [], chapters = [];
-  let acc = 0, pIdx = 0, page = 0, rmSteps = [], lastActive = -1, pendingCh = '', sawBoard = false;
+  let acc = 0, pIdx = 0, page = 0, rmSteps = [], lastActive = -1, pendingCh = '', pendingHard = false, sawBoard = false;
+  const setCh = (label, hard = false) => {
+    const clean = repPreviewText(label).slice(0, 20);
+    if (!clean) return;
+    if (hard || !pendingCh) { pendingCh = clean; if (hard) pendingHard = true; }
+  };
   for (let i = 0; i < seq.length; i++) {
     const c = seq[i];
     if (c.cmd === 'chapter' || c.cmd === 'meta' || c.cmd === 'await') continue;
     if (c.cmd === 'clear') {
-      if (sawBoard) { page++; pendingCh ||= `${page + 1}쪽`; sawBoard = false; }
+      if (sawBoard) { page++; setCh(`${page + 1}쪽`, true); sawBoard = false; }
       continue;
     }
     if (c.cmd === 'roadmap') {
@@ -3994,20 +3999,34 @@ function buildReplayTimeline(seq, pEls) {
       const act = Math.max(0, Math.min(rmSteps.length, Number(c.active) || 0));
       if (act !== lastActive && act < rmSteps.length && rmSteps[act]) {
         lastActive = act;
-        pendingCh = repPreviewText(rmSteps[act]).slice(0, 22);
+        setCh(rmSteps[act], true);
       }
+      continue;
+    }
+    if (c.cmd === 'problem') { sawBoard = true; setCh('예제 풀이', true); continue; }
+    if (c.cmd === 'graph' || c.cmd === 'graph3d' || c.cmd === 'figure' || c.cmd === 'svg') {
+      sawBoard = true;
+      setCh(c.caption || (c.cmd === 'graph3d' ? '3D 입체 그림' : c.cmd === 'graph' ? '그래프' : '그림'), false);
+      continue;
+    }
+    if (c.cmd === 'graph_add' && c.slider) { setCh(c.caption || '슬라이더 변화', false); continue; }
+    if (c.cmd === 'table') { sawBoard = true; setCh(c.caption || '비교 표', false); continue; }
+    if (c.cmd === 'write' && (c.tone === 'key' || c.tone === 'summary')) {
+      sawBoard = true;
+      setCh(c.tone === 'summary' ? '★ 핵심 정리' : (c.html ?? c.text ?? ''), c.tone === 'summary');
       continue;
     }
     if (c.cmd === 'speak') {
       const text = String(c.text ?? '');
       const T = Rhythm.talkFor(text);
       const durMs = Math.max(900, T.ms1 + Rhythm.breathMs(text));
-      const ch = pendingCh; pendingCh = '';
+      const ch = pendingCh, hard = pendingHard; pendingCh = ''; pendingHard = false;
       const seg = { sIdx: segs.length, pIdx: Math.min(pIdx++, Math.max(0, pEls.length - 1)), cmdIdx: i, text, startMs: acc, durMs, endMs: acc + durMs, page, chapter: ch, preview: repPreviewText(text) };
-      if (ch && (!chapters.length || acc - chapters.at(-1).ms > 2000)) chapters.push({ ms: acc, label: ch, sIdx: seg.sIdx });
+      const minGap = hard ? 2000 : 18000;
+      if (ch && (!chapters.length || acc - chapters.at(-1).ms >= minGap)) chapters.push({ ms: acc, label: ch, sIdx: seg.sIdx });
       segs.push(seg);
       acc += durMs;
-    } else if (/^(write|latex|figure|svg|graph|graph3d|table|problem)$/.test(c.cmd)) {
+    } else if (/^(write|latex)$/.test(c.cmd)) {
       sawBoard = true;
     }
   }
@@ -4118,8 +4137,12 @@ async function drawInstant(c) {
   if (c.cmd === 'graph_add') {
     const on = BoardPages.item(c.id), svg = on && $('#board').contains(on) ? on.querySelector('svg.bk-graph') : null;
     if (!svg || !window.BoardKit) return;
-    const layer = BoardKit.addLayer(svg, c);
-    window.FigKit?.makeWay(svg, layer, 0);
+    if (c.caption) { on.querySelector(':scope > .cap')?.remove(); on.append(capOf(c)); }
+    if (c.slider) await BoardKit.slideGraph(on, c, true);
+    if (['fns', 'points', 'lines', 'shade', 'rects'].some(k => [].concat(c[k] || []).length)) {
+      const layer = BoardKit.addLayer(svg, c);
+      window.FigKit?.makeWay(svg, layer, 0);
+    }
     return;
   }
   if (c.cmd === 'mark') {
@@ -4939,14 +4962,20 @@ function makePen3D(el, my) {
   };
 }
 
-// 같은 그래프 위에 덧그리기 (접선·넓이·두 번째 함수 등)
+// 같은 그래프 위에 덧그리기 (접선·넓이·두 번째 함수·슬라이더 실시간 이동 등)
 async function drawGraphAdd(c) {
-  const svg = BoardPages.item(c.id)?.querySelector('svg.bk-graph');
+  const on = BoardPages.item(c.id), svg = on?.querySelector('svg.bk-graph');
   if (!svg || !window.BoardKit) return;
-  const layer = BoardKit.addLayer(svg, c), my = gen;
-  window.FigKit?.makeWay(svg, layer, 260);
-  svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
+  const my = gen;
+  on.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (c.caption) { on.querySelector(':scope > .cap')?.remove(); on.append(capOf(c)); }
+  if (c.slider) await BoardKit.slideGraph(on, c, false, { pace: Rhythm.paceFor, alive: () => my === gen });
+  if (my !== gen) return;
+  if (['fns', 'points', 'lines', 'shade', 'rects'].some(k => [].concat(c[k] || []).length)) {
+    const layer = BoardKit.addLayer(svg, c);
+    window.FigKit?.makeWay(svg, layer, 260);
+    await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
+  }
 }
 
 // 3D 그래프 시점을 부드럽게 회전하거나 3D 공간 위에 단면·화살표·동그라미·손글씨 메모를 로봇이 직접 그어 덧그린다
