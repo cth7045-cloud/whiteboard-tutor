@@ -351,7 +351,7 @@
   body.wb-on #boardStage { display: none; }
   /* .ps-sheet: 간직해 둔 앞 쪽을 펼치는 판 (boardpages.js). 지금 쪽(#board)과 똑같이 보이게 같은 규칙을 쓴다 */
   #board { flex: 1; overflow: auto; min-height: 0; z-index: 0; }
-  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 116px; color: var(--ink); background: transparent;
+  :is(#board, .ps-sheet) { position: relative; padding: 16px 40px 136px; color: var(--ink); background: transparent;
            display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr); gap: 28px; align-items: start; align-content: start; }
   /* 옆판이 비어 있을 때는 본판이 칠판 전체 폭을 넓게 써서 메인 그림이 시원하게 크게 보이게 */
   :is(#board, .ps-sheet):has(> :is(#side, .ps-side):empty) { grid-template-columns: minmax(0, 1fr); }
@@ -403,7 +403,9 @@
   canvas.bk-3d:active { cursor: grabbing; }
   /* 메인 공간의 그림·그래프는 시원하게 키우되 한 화면에 x축·슬라이더·캡션까지 온전히 들어오게 높이를 맞춘다 */
   :is(#main, .ps-main) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(560px, calc(46vh * 1.4)); }
+  :is(#main, .ps-main):has(.item.prob) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(440px, calc(35vh * 1.4)); }
   :is(#main, .ps-main) .item img { max-width: min(560px, calc(46vh * 1.4)); }
+  .item.tone-summary { margin-bottom: 64px; }
   /* 설정: 학생별 학습 기억장 */
   #memoryBox { padding: 10px 0 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
   #memoryBox[hidden] { display: none; }
@@ -511,19 +513,27 @@
     :is(#side, .ps-side):not(:empty) { padding-left: 20px; margin-left: -18px; }
     :is(#main, .ps-main):has(+ .col:not(:empty)) { align-self: stretch; position: relative; }
     :is(#main, .ps-main):has(+ .col:not(:empty))::after { content: ""; position: absolute; top: 0; bottom: 0; right: -16px; width: 2px; background: color-mix(in srgb, var(--ink) 13%, transparent); }
+    /* 왼쪽 본판에 주인공 그래프가 있을 때 오른쪽 수식이 길어져 스크롤되어도 그래프·슬라이더가 화면에 붙어 함께 보이게 */
+    :is(#main, .ps-main):has(+ .col:not(:empty)):not(:has(.item.prob)) > .bk-graph-item:last-child { position: sticky; top: 8px; }
   }
-  /* 짚는 자리: 형광펜으로 긋는 모션 없이 대상 영역 전체를 밝은 빛으로 환하게 비춘다 (고정 문제 6 · 3D 그림 5 위, 글씨 선명도 유지) */
+  /* 짚는 자리: 눈이 부시지 않은 은은한 빛으로 AI가 말하는 영역 전체를 부드럽게 비춘다 */
   .hand-wash { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 7; }
-  .hand-wash .spot-glow { filter: drop-shadow(0 0 9px rgba(250, 204, 21, .90)) drop-shadow(0 0 3px rgba(245, 158, 11, .62)); animation: spot-pulse 1.6s ease-in-out infinite; }
-  .hand-wash .spot-line { fill: rgba(255, 232, 84, .20); stroke: rgba(245, 158, 11, .92); stroke-width: 2.2px; }
-  .hand-wash .spot-area-halo { fill: rgba(254, 240, 138, .18); stroke: rgba(250, 204, 21, .58); stroke-width: 10px; stroke-linejoin: round; }
-  .hand-wash .spot-area { fill: rgba(254, 249, 195, .20); stroke: rgba(245, 158, 11, .96); stroke-width: 2.5px; stroke-linejoin: round; }
-  .hand-wash .spot-path-halo { fill: none; stroke: rgba(250, 204, 21, .42); stroke-width: 13px; stroke-linecap: round; stroke-linejoin: round; }
-  .hand-wash .spot-path { fill: none; stroke: rgba(254, 240, 138, .58); stroke-width: 4.5px; stroke-linecap: round; stroke-linejoin: round; }
-  .hand-wash .spot-dot-halo { fill: rgba(254, 240, 138, .32); }
-  .hand-wash .spot-dot-ring { fill: rgba(255, 251, 235, .14); stroke: rgba(245, 158, 11, .96); stroke-width: 2.5px; }
-  .hand-wash .spot-dot-core { fill: rgba(245, 158, 11, .88); }
-  @keyframes spot-pulse { 0%, 100% { opacity: .92; } 50% { opacity: 1; } }
+  .hand-wash .spot-glow { filter: drop-shadow(0 0 4px rgba(245, 158, 11, .34)); animation: spot-pulse 1.8s ease-in-out infinite; }
+  .hand-wash .spot-line { fill: rgba(250, 204, 21, .11); stroke: rgba(217, 119, 6, .62); stroke-width: 1.8px; }
+  .hand-wash .spot-area-halo { fill: rgba(250, 204, 21, .08); stroke: rgba(245, 158, 11, .22); stroke-width: 6px; stroke-linejoin: round; }
+  .hand-wash .spot-area { fill: rgba(254, 240, 138, .15); stroke: rgba(217, 119, 6, .68); stroke-width: 1.9px; stroke-linejoin: round; }
+  .hand-wash .spot-path-halo { fill: none; stroke: rgba(250, 204, 21, .20); stroke-width: 8px; stroke-linecap: round; stroke-linejoin: round; }
+  .hand-wash .spot-path { fill: none; stroke: rgba(245, 158, 11, .50); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; }
+  .hand-wash .spot-dot-halo { fill: rgba(250, 204, 21, .16); }
+  .hand-wash .spot-dot-ring { fill: rgba(254, 249, 195, .08); stroke: rgba(217, 119, 6, .66); stroke-width: 1.9px; }
+  .hand-wash .spot-dot-core { fill: rgba(217, 119, 6, .68); }
+  #boardPane.board-dark .hand-wash .spot-glow { filter: drop-shadow(0 0 5px rgba(253, 224, 71, .38)); }
+  #boardPane.board-dark .hand-wash .spot-line { fill: rgba(253, 224, 71, .12); stroke: rgba(253, 224, 71, .64); }
+  #boardPane.board-dark .hand-wash .spot-area-halo { fill: rgba(253, 224, 71, .07); stroke: rgba(253, 224, 71, .22); }
+  #boardPane.board-dark .hand-wash .spot-area { fill: rgba(253, 224, 71, .14); stroke: rgba(253, 224, 71, .68); }
+  #boardPane.board-dark .hand-wash .spot-path-halo { stroke: rgba(253, 224, 71, .20); }
+  #boardPane.board-dark .hand-wash .spot-path { stroke: rgba(253, 224, 71, .52); }
+  @keyframes spot-pulse { 0%, 100% { opacity: .86; } 50% { opacity: .96; } }
   #practiceBtn { padding: 4px 11px; border: 1px solid #93c5fd; border-radius: 999px; font-size: 12.5px; font-weight: 600;
                  color: #1d4ed8; background: #eff6ff; transition: background .15s, transform .12s; }
   #practiceBtn:hover { background: #dbeafe; }
@@ -4175,6 +4185,7 @@ async function drawInstant(c) {
     const on = BoardPages.item(c.id), svg = on && $('#board').contains(on) ? on.querySelector('svg.bk-graph') : null;
     if (!svg || !window.BoardKit) return;
     if (c.caption) { on.querySelector(':scope > .cap')?.remove(); on.append(capOf(c)); }
+    if (c.sliders?.length) BoardKit.attachSliders(on, c);
     if (c.slider) await BoardKit.slideGraph(on, c, true);
     if (['fns', 'points', 'lines', 'shade', 'rects'].some(k => [].concat(c[k] || []).length)) {
       const layer = BoardKit.addLayer(svg, c);
@@ -4999,13 +5010,14 @@ function makePen3D(el, my) {
   };
 }
 
-// 같은 그래프 위에 덧그리기 (접선·넓이·두 번째 함수·슬라이더 실시간 이동 등)
+// 같은 그래프 위에 덧그리기 (접선·넓이·막대·슬라이더 부착 및 실시간 이동 등)
 async function drawGraphAdd(c) {
   const on = BoardPages.item(c.id), svg = on?.querySelector('svg.bk-graph');
   if (!svg || !window.BoardKit) return;
   const my = gen;
   on.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   if (c.caption) { on.querySelector(':scope > .cap')?.remove(); on.append(capOf(c)); }
+  if (c.sliders?.length) BoardKit.attachSliders(on, c);
   if (c.slider) await BoardKit.slideGraph(on, c, false, { pace: Rhythm.paceFor, alive: () => my === gen });
   if (my !== gen) return;
   if (['fns', 'points', 'lines', 'shade', 'rects'].some(k => [].concat(c[k] || []).length)) {

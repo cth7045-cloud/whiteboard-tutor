@@ -534,6 +534,10 @@
       } else if (kind === 'area') {
         const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z';
         inner = `<path class="spot-area-halo" d="${D}"/><path class="spot-area" d="${D}"/>`;
+      } else if (kind === 'areas') {
+        const paths = (t.polys || []).filter(poly => poly.length >= 3).map(poly => 'M' + poly.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z');
+        inner = paths.map(D => `<path class="spot-area-halo" d="${D}"/>`).join('')
+          + paths.map(D => `<path class="spot-area" d="${D}"/>`).join('');
       } else {
         const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L');
         inner = `<path class="spot-path-halo" d="${D}"/><path class="spot-path" d="${D}"/>`;
@@ -566,13 +570,18 @@
     }
     const aim = () => svg?.classList.add('still', 'aim');
     async function reach(t, my) {
-      const { bd, pts, kind } = t, n = pts.length, s = clamp((t.h || 26) / 30, .75, 1.15), me = ++tick;
-      if (!n) return;
-      // 긋는 동작 없이 대상의 핵심 지점을 펜으로 딱 가리키고, 대상 전체를 밝게 비춘다
+      const { bd, pts, polys, kind } = t, n = pts?.length || 0, s = clamp((t.h || 26) / 30, .75, 1.15), me = ++tick;
+      if (!n && !(polys?.length)) return;
+      // 긋는 동작 없이 대상의 핵심 지점을 펜으로 딱 가리키고, 대상 전체를 은은하게 밝힌다
       let ax, ay;
       if (kind === 'dot') { ax = pts[0][0] + 1; ay = pts[0][1] + 2; }
       else if (kind === 'line') { ax = (pts[0][0] + pts[1][0]) / 2; ay = (pts[0][1] + pts[1][1]) / 2 + (t.h || 26) * .54 + 3; }
       else if (kind === 'area') { ax = pts.reduce((a, p) => a + p[0], 0) / n; ay = pts.reduce((a, p) => a + p[1], 0) / n + 4; }
+      else if (kind === 'areas') {
+        const flatPts = polys.flat();
+        ax = flatPts.reduce((a, p) => a + p[0], 0) / flatPts.length;
+        ay = flatPts.reduce((a, p) => a + p[1], 0) / flatPts.length + 4;
+      }
       else { [ax, ay] = midPoint(pts); }
       await hop(bd, ax, ay, s, my, true); if (!alive(my) || me !== tick) return;
       paintSpotlight(bd, t);
@@ -593,15 +602,16 @@
   // 어디인지 모르면 null: 엉뚱한 곳을 짚느니 짚지 않는다
   const toStage = ({ bd, k }) => { const b = bd.getBoundingClientRect(), z = k || 1; return (X, Y) => [(X - b.left) / z + (bd.scrollLeft || 0), (Y - b.top) / z + (bd.scrollTop || 0)]; };
   const under = (r, st) => { const f = toStage(st), k = st.k || 1, y = (r.top + r.bottom) / 2, a = f(r.left, y), b = f(r.right, y); return { ...st, kind: 'line', pts: [a, b], h: clamp((r.bottom - r.top) / k, 14, 90) }; };
-  function inFigure(svg, part, st) {
-    const g = root.FigKit?.locate?.(svg, part);
+  function inFigure(svg, part, st, say = '') {
+    const g = (svg.classList?.contains('bk-graph') ? root.BoardKit?.locateGraph?.(svg, part, say) : null) || root.FigKit?.locate?.(svg, part);
     if (!g) {     // 점 이름이 아니면 그림 위 글자(길이·각·곡선 이름)에서
       if (typeof part !== 'string') return null; const w = seen(part, !part.includes('$')) || part.replace(/\s/g, ''), all = [...svg.querySelectorAll('.fk-t, text')].map(n => [n, leaves(n).map(l => l.c).join('')]);
       const n = (all.find(([, t]) => t === w) ?? all.find(([, t]) => w.length > 1 && t.includes(w)))?.[0]; return n ? under(n.getBoundingClientRect(), st) : null;
     }
     const m = (g.host || svg).getScreenCTM?.(); if (!m) return null;
-    const f = toStage(st), pts = g.pts.map(p => f(m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f));
-    return { ...st, kind: g.kind, pts, h: 26 };
+    const f = toStage(st), xform = p => f(m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f);
+    if (g.kind === 'areas') return { ...st, kind: 'areas', polys: (g.polys || []).map(poly => poly.map(xform)), h: 26 };
+    return { ...st, kind: g.kind, pts: g.pts.map(xform), h: 26 };
   }
   // 직접 그린 그림(svg)은 사진처럼 들어 있어서, 그 속의 글자만 같은 자리에 안 보이게 얹어 자리를 잰다
   const sketchWords = stage => [...stage.querySelectorAll('img')].flatMap(im => { const d = new DOMParser().parseFromString(svgSource(im), 'image/svg+xml'); return [...d.querySelectorAll('text')].map(t => ({ t, im, w: flat(t.textContent) })).filter(o => o.w); });
@@ -634,15 +644,23 @@
     }
     for (const w of [part, say]) {
       if (w == null || w === '' || /^[\p{Extended_Pictographic}\uFE0F★\s]+$/u.test(w)) continue;
-      const t = svg ? inFigure(svg, w, st) : g3d ? inGraph3D(g3d, w, st) : sketch ? inSketch(sketch, w, st) : null; if (t) return t;
+      const t = svg ? inFigure(svg, w, st, say) : g3d ? inGraph3D(g3d, w, st) : sketch ? inSketch(sketch, w, st) : null; if (t) return t;
       const L = !svg && !g3d && !sketch && typeof w === 'string' ? findPart(el, w, +p.n || 0, w !== part) : null, b = L && lineBox(L); if (b) return under(b, st);
     }
-    // 카드 전체: 글이면 한 줄짜리만(여러 줄이면 "이 식"처럼 통째로 가리킬 때만), 그림이면 가운데
+    // 카드 전체: 가운데 작은 점 하나로 뭉개지 않고 대상 전체 영역을 깔끔하게 감싸 밝힌다
     const all = svg || g3d || sketch ? [] : leaves(el), pic = !all.length, whole = !say || THIS.test(say) || (NOW !== 'ko' && LK.THIS.test(say));
     if (!whole && (pic || rowsOf(all).length > 1)) return null;
-    const b = pic ? null : lineBox(all); if (b) return under(b, st);
+    if (!pic) {
+      const rows = rowsOf(all);
+      if (rows.length === 1) { const b = lineBox(all); if (b) return under(b, st); }
+      if (rows.length > 1) {
+        const f = toStage(st), L = Math.min(...rows.map(r => r.left)), R = Math.max(...rows.map(r => r.right)), T = Math.min(...rows.map(r => r.top)), B = Math.max(...rows.map(r => r.bottom));
+        return { ...st, kind: 'area', pts: [f(L - 6, T - 4), f(R + 6, T - 4), f(R + 6, B + 4), f(L - 6, B + 4)], h: 26 };
+      }
+    }
     const r = inkRect(svg) ?? (g3d?.querySelector('canvas') ?? sketch ?? el).getBoundingClientRect(); if (!r.width) return null;
-    return { ...st, kind: 'dot', pts: [toStage(st)(r.left + r.width / 2, r.top + r.height / 2)], r: 20 };
+    const f = toStage(st), pad = 6;
+    return { ...st, kind: 'area', pts: [f(r.left - pad, r.top - pad), f(r.right + pad, r.top - pad), f(r.right + pad, r.bottom + pad), f(r.left - pad, r.bottom + pad)], h: 26 };
   }
   // 그림이 카드 왼쪽에 작게 있어도 빈 곳이 아니라 그려진 부분의 가운데를 짚도록
   function inkRect(svg) {
@@ -768,7 +786,16 @@
         if (part3) { const o = { id: el.id.replace(/^b-/, ''), el, part: part3, f: T.tl.at(i3), auto: true }; o.job = this.go(o); this.pts.push(o); }
         return;
       }
-      const ax = el.querySelector('svg.bk-graph') && LK.axis(T.text), hits = ax ? [ax] : [];
+      const gSvg = el.querySelector('svg.bk-graph');
+      const ax = gSvg && LK.axis(T.text), hits = ax ? [ax] : [];
+      // 2D 그래프에 직사각형·색칠 영역이 있을 때 "삐져나온", "오차", "틈", "바깥 막대", "안쪽 막대", "색칠 영역"을 말하면 해당 영역 전체를 자동 지목
+      if (gSvg && gSvg._regions) {
+        const regWords = ['삐져나온', '튀어나온', '오차', '차이', '틈', '빈틈', '바깥 막대', '안쪽 막대', '직사각형', '막대', '색칠 영역', '색칠된', '곡선 아래'];
+        for (const rw of regWords) {
+          const idx = T.text.indexOf(rw);
+          if (idx >= 0 && root.BoardKit?.locateGraph?.(gSvg, rw, T.text)) { hits.push([idx, rw]); break; }
+        }
+      }
       const stage = el.querySelector('.svg-stage'); for (const t of stage ? sketchWords(stage).map(o => o.t) : el.querySelectorAll('.fk-t, text')) for (const w of LK.labels(t.textContent)) { const i = T.text.indexOf(w); if (i >= 0) hits.push([i, w]); }
       const [i, part] = hits.sort((a, b) => a[0] - b[0])[0] ?? []; if (!part) return;
       const o = { id: el.id.replace(/^b-/, ''), el, part, f: T.tl.at(i), auto: true }; o.job = this.go(o); this.pts.push(o);

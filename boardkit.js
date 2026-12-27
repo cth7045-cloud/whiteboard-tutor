@@ -345,6 +345,8 @@
     });
     svg.append(axes, ticks, tickLbls);
     svg._map = { sx, sy, s };
+    svg._baseSpec = c;
+    svg._adds = [];
     if (sliders.length) svg._inter = { base: c, sliders, env, adds: [] };
     addLayer(svg, c, true, env);
     return svg;
@@ -355,13 +357,19 @@
     const spec = svg._map?.s || JSON.parse(svg.dataset.spec || '{}');
     const env = envOverride ?? svg._inter?.env ?? {};
     const keys = envKeys(env);
-    if (!first && !envOverride && svg._inter) {
-      svg._inter.adds.push(c);
-      const wrap = svg.closest('.bk-graph-item');
-      if (wrap) wrap.dataset.bkInter = JSON.stringify({ base: svg._inter.base, adds: svg._inter.adds, env: svg._inter.env });
+    if (!first && !envOverride) {
+      (svg._adds ??= []).push(c);
+      if (svg._inter) {
+        svg._inter.adds.push(c);
+        const wrap = svg.closest('.bk-graph-item');
+        if (wrap) wrap.dataset.bkInter = JSON.stringify({ base: svg._inter.base, adds: svg._inter.adds, env: svg._inter.env });
+      }
     }
+    if (first) svg._regions = { shades: [], rects: [] };
+    else svg._regions ??= { shades: [], rects: [] };
     const sx = x => PAD.l + (x - spec.x0) / (spec.x1 - spec.x0) * (W - PAD.l - PAD.r);
     const sy = y => H - PAD.b - (y - spec.y0) / (spec.y1 - spec.y0) * (H - PAD.t - PAD.b);
+    const ayPos = sx(Math.min(Math.max(0, spec.x0), spec.x1));
     const cid = svg.dataset.clip;
     const g = el('g', { class: 'bk-layer' + (first ? '' : ' bk-added') });
     const yr = spec.y1 - spec.y0;
@@ -384,6 +392,7 @@
           const sp = el('path', { class: 'bk-shade bk-fade', d: `M${top.join('L')}L${bot.join('L')}Z`, fill: color(sh.color || 'blue'), 'clip-path': `url(#${cid})` });
           sp._poly = [...topPts, ...botPts];
           g.append(sp);
+          svg._regions.shades.push({ label: String(sh.label || ''), color: String(sh.color || 'blue'), poly: sp._poly });
         }
         if (sh.label) {
           // 이름표는 칠한 영역의 '넓은 속'에: 높이와 양끝까지 거리가 함께 큰 곳
@@ -404,14 +413,17 @@
     // 다른 방식(예: 주황 바깥쪽 위에 초록 안쪽 덧그리기)은 기존 막대를 은은하게 남겨 오차 차이가 한눈에 보이게 겹친다
     const rectList = [].concat(c.rects || []);
     if (rectList.length) {
-      if (c.replace) svg.querySelectorAll('.bk-rect').forEach(n => n.remove());
-      else {
+      if (c.replace) {
+        svg.querySelectorAll('.bk-rect').forEach(n => n.remove());
+        svg._regions.rects = [];
+      } else {
         const newRules = new Set(rectList.map(rc => (rc.rule === 'left' || rc.rule === 'mid' ? rc.rule : 'right')));
         svg.querySelectorAll('.bk-rect').forEach(n => {
           const oldRule = n.dataset.rule || 'right';
           if (newRules.has(oldRule)) n.remove();
           else if (n.classList.contains('bk-shade')) n.style.opacity = '0.12';
         });
+        svg._regions.rects = svg._regions.rects.filter(b => !newRules.has(b.rule));
       }
     }
     for (const rc of rectList) {
@@ -420,6 +432,7 @@
         const fa = evalVal(rc.from, env), fb = evalVal(rc.to, env), fn = evalVal(rc.n, env);
         const a = Number.isFinite(fa) ? fa : spec.x0, b = Number.isFinite(fb) ? fb : spec.x1, n = Math.max(1, Math.min(40, Math.round(Number.isFinite(fn) ? fn : 4)));
         const rule = rc.rule === 'left' || rc.rule === 'mid' ? rc.rule : 'right', dx = (b - a) / n, col = color(rc.color || 'orange');
+        const batch = { rule, color: String(rc.color || 'orange'), label: String(rc.label || ''), a, b, n, bars: [] };
         for (let i = 0; i < n; i++) {
           const xl = a + i * dx, xr = xl + dx, xs = rule === 'left' ? xl : rule === 'mid' ? xl + dx / 2 : xr, hv = f(xs, env);
           if (!Number.isFinite(hv)) continue;
@@ -429,9 +442,27 @@
           rp._poly = [[xL, y0], [xL, yH], [xR, yH], [xR, y0]];
           g.append(rp);
           g.append(el('path', { class: 'bk-draw bk-guide bk-rect', 'data-rule': rule, d, stroke: col, pathLength: 1, 'clip-path': `url(#${cid})` }));
+          // 곡선 위로 삐져나온 오차 영역(overhangPoly)과 곡선 아래 빈틈(undergapPoly)의 정확한 다각형을 저장해 전체 영역 밝히기에 쓴다
+          const samples = [];
+          for (let j = 0; j <= 8; j++) {
+            const xj = xl + (xr - xl) * j / 8, yj = f(xj, env);
+            if (Number.isFinite(yj)) samples.push([xj, yj]);
+          }
+          let overhangPoly = null, undergapPoly = null;
+          if (samples.length >= 2) {
+            const minY = Math.min(...samples.map(p => p[1])), maxY = Math.max(...samples.map(p => p[1]));
+            if (hv - minY > 1e-4) {
+              overhangPoly = [[xL, yH], [xR, yH], ...samples.slice().reverse().map(([xj, yj]) => [sx(xj), sy(Math.min(hv, yj))])];
+            }
+            if (maxY - hv > 1e-4) {
+              undergapPoly = [...samples.map(([xj, yj]) => [sx(xj), sy(Math.max(hv, yj))]), [xR, yH], [xL, yH]];
+            }
+          }
+          batch.bars.push({ i, xl, xr, h: hv, poly: rp._poly, overhangPoly, undergapPoly });
         }
+        if (batch.bars.length) svg._regions.rects.push(batch);
         if (rc.label) {
-          // 이름표 자리 후보: 막대마다 위쪽, 키 큰 막대는 속 아래쪽, 그리고 그래프 왼쪽 위 빈 곳. 곡선을 다 그린 뒤 안 겹치는 곳을 고른다
+          // 이름표 자리 후보: 막대마다 위쪽, 키 큰 막대는 속 아래쪽, y축 화살표와 겹치지 않는 오른쪽 위 여백
           const cands = [];
           for (let k = 0; k < n; k++) {
             const i = (Math.floor(n / 2) + (k % 2 ? -1 : 1) * Math.ceil(k / 2) + n) % n;
@@ -440,7 +471,8 @@
             cands.push([sx(xm), Math.max(PAD.t + 14, sy(Math.max(0, hv)) - 8), 'middle', k * 2]);
             if (sy(0) - sy(Math.max(0, hv)) > 34) cands.push([sx(xm), sy(0) - 8, 'middle', 8 + k * 2]);
           }
-          cands.push([PAD.l + 10, PAD.t + 16, 'start', 14], [PAD.l + 10, PAD.t + 38, 'start', 16]);
+          const safeX = Math.max(PAD.l + 18, ayPos + 20);
+          cands.push([safeX, PAD.t + 34, 'start', 14], [safeX, PAD.t + 58, 'start', 16]);
           want.push({ txt: prettyLabel(evalLabel(rc.label, env)).slice(0, 24), col, cls: 'bk-plabel bk-rect', cands, order: 4 });
         }
       } catch { /* 식이 틀리면 그 막대만 건너뛴다 */ }
@@ -568,6 +600,11 @@
     const ink = inkPoints(svg), R = v => Math.round(v * 10) / 10;
     const solid = [...svg.querySelectorAll('.bk-ax-lbl')].map(t => ({ ...boxOfText(t), wt: 160 }))
       .concat([...svg.querySelectorAll('.bk-tick')].map(t => ({ ...boxOfText(t), wt: 60 })), [...svg.querySelectorAll('circle.bk-pop')].map(c => ({ x: +c.getAttribute('cx') - 5, y: +c.getAttribute('cy') - 5, w: 10, h: 10, wt: 90 })));
+    // y축 화살촉·x축 화살촉 부근에 이름표가 덮이지 않도록 보호 영역 추가
+    if (svg._map?.s) {
+      const sp = svg._map.s, ayTip = svg._map.sx(Math.min(Math.max(0, sp.x0), sp.x1)), axTip = svg._map.sy(Math.min(Math.max(0, sp.y0), sp.y1));
+      solid.push({ x: ayTip - 14, y: 0, w: 34, h: 32, wt: 240 }, { x: W - 26, y: axTip - 14, w: 32, h: 28, wt: 200 });
+    }
     const texts = [...svg.querySelectorAll('.bk-layer text')].filter(t => !t.classList.contains('bk-tick') && !t.classList.contains('bk-ax-lbl')).map(t => ({ t, b: boxOfText(t) }));
     // figkit이 이 그래프 위에 따로 쓴 글자(길이·각·메모)도 피한다
     for (const b of svg._fig?.boxes || []) if (!texts.some(q => Math.abs(q.b.x - b[0]) < 6 && Math.abs(q.b.y - b[1]) < 6)) solid.push({ x: b[0], y: b[1], w: b[2], h: b[3], wt: 200 });
@@ -1101,6 +1138,83 @@
     if (cap) cap.before(panel); else itemEl.append(panel);
     itemEl.dataset.bkInter = JSON.stringify({ base: c, adds, env });
     if (savedState?.env) redraw();
+  }
+
+  // graph_add에서 나중에 슬라이더를 처음 붙일 때(예: 깨끗한 곡선 먼저 그린 뒤 막대 + 등분 슬라이더 도입)
+  function attachSliders(itemEl, c) {
+    const sliders = normSliders(c?.sliders);
+    if (!sliders.length) return;
+    const svg = itemEl?.querySelector('svg.bk-graph');
+    if (!svg) return;
+    const baseSpec = { ...(svg._baseSpec || {}), sliders: c.sliders, ...(c.readout ? { readout: c.readout } : {}) };
+    const existingAdds = [...(svg._adds || [])];
+    const savedEnv = svg._inter?.env ? { ...svg._inter.env } : null;
+    mountControls(itemEl, baseSpec, { adds: existingAdds, ...(savedEnv ? { env: savedEnv } : {}) });
+  }
+
+  // 2D 그래프에서 AI가 말하는 영역 전체(삐져나온 오차 전체, 바깥·안쪽 차이 틈 전체, 막대 전체/특정 막대, 색칠 영역 전체)를 정확한 다각형들로 찾아 준다
+  function locateGraph(svg, part, say = '') {
+    if (!svg?.classList?.contains('bk-graph') || !svg._map) return null;
+    const { sx, sy } = svg._map;
+    const regs = svg._regions || { shades: [], rects: [] };
+    if (part && typeof part === 'object' && !Array.isArray(part) && Array.isArray(part.rect) && part.rect.length >= 4) {
+      const [x0, y0, x1, y1] = part.rect.map(Number);
+      if ([x0, y0, x1, y1].every(Number.isFinite)) return { kind: 'area', pts: [[sx(x0), sy(y0)], [sx(x1), sy(y0)], [sx(x1), sy(y1)], [sx(x0), sy(y1)]] };
+    }
+    const pStr = typeof part === 'string' ? part.trim() : '';
+    const sStr = String(say || '').trim();
+    const hint = (pStr + ' ' + sStr).trim();
+    const allowSemantic = typeof part === 'string' || Array.isArray(part) || (part && typeof part === 'object' && !part.f);
+    if (!allowSemantic || !hint) return null;
+
+    const batches = regs.rects || [];
+    const pickOuter = () => batches.find(b => /바깥|주황|orange|큰|outer/i.test(b.label + ' ' + b.color)) || batches.find(b => b.rule === 'right') || batches[0];
+    const pickInner = () => batches.find(b => /안쪽|초록|green|작은|inner/i.test(b.label + ' ' + b.color)) || batches.find(b => b.rule === 'left') || batches.at(-1);
+    const gapPolys = () => {
+      if (batches.length < 2) return [];
+      const b1 = batches[0], b2 = batches.at(-1);
+      if (!b1 || !b2 || b1 === b2 || b1.bars.length !== b2.bars.length) return [];
+      const out = [];
+      for (let i = 0; i < b1.bars.length; i++) {
+        const a = b1.bars[i], c = b2.bars[i];
+        const hi = Math.max(a.h, c.h), lo = Math.min(a.h, c.h);
+        if (hi - lo > 1e-4) out.push([[sx(a.xl), sy(hi)], [sx(a.xr), sy(hi)], [sx(a.xr), sy(lo)], [sx(a.xl), sy(lo)]]);
+      }
+      return out;
+    };
+
+    // 1) 삐져나온 오차 부분 / 바깥·안쪽 차이 틈 전체
+    if (batches.length && /overhang|error|gap|삐져|튀어나|초과|오차|틈|차이|빈틈|넘치|모자라|계단\s*위/i.test(hint)) {
+      const gaps = gapPolys();
+      if (gaps.length && /틈|차이|사이|gap|빼면|비교/i.test(hint)) return { kind: 'areas', polys: gaps };
+      const over = batches.flatMap(b => b.bars.map(x => x.overhangPoly).filter(Boolean));
+      const under = batches.flatMap(b => b.bars.map(x => x.undergapPoly).filter(Boolean));
+      if (/안쪽|빈틈|모자라|아래/i.test(hint) && under.length) return { kind: 'areas', polys: under };
+      if (over.length) return { kind: 'areas', polys: over };
+      if (under.length) return { kind: 'areas', polys: under };
+      if (gaps.length) return { kind: 'areas', polys: gaps };
+    }
+    // 2) 직사각형 막대 전체 또는 특정 순번 막대
+    if (batches.length && /rects?|막대|직사각형|사각형|바깥|안쪽|오른쪽\s*끝|왼쪽\s*끝/i.test(hint)) {
+      const pickBatch = /안쪽|초록|작은|왼쪽\s*끝|left/i.test(hint) ? pickInner()
+        : /바깥|주황|큰|오른쪽\s*끝|right/i.test(hint) ? pickOuter() : null;
+      const ordMap = [[/첫\s*번|1\s*번|맨\s*앞/, 0], [/두\s*번|2\s*번/, 1], [/세\s*번|3\s*번/, 2], [/네\s*번|4\s*번/, 3], [/다섯\s*번|5\s*번/, 4]];
+      const targetBatch = pickBatch || batches.at(-1);
+      for (const [re, idx] of ordMap) {
+        if (re.test(hint) && targetBatch?.bars[idx]) return { kind: 'area', pts: targetBatch.bars[idx].poly };
+      }
+      if (/마지막|끝\s*막대/.test(hint) && targetBatch?.bars.length) return { kind: 'area', pts: targetBatch.bars.at(-1).poly };
+      if (/k\s*번/.test(hint) && targetBatch?.bars.length) return { kind: 'area', pts: targetBatch.bars[Math.floor(targetBatch.bars.length / 2)].poly };
+      const polys = (pickBatch ? pickBatch.bars : batches.flatMap(b => b.bars)).map(b => b.poly).filter(Boolean);
+      if (polys.length) return { kind: 'areas', polys };
+    }
+    // 3) 색칠된 넓이 영역 전체
+    if ((regs.shades || []).length && /shade|색칠|넓이|영역|면적|곡선\s*아래/i.test(hint)) {
+      const polys = regs.shades.map(s => s.poly).filter(p => p?.length >= 3);
+      if (polys.length === 1) return { kind: 'area', pts: polys[0] };
+      if (polys.length > 1) return { kind: 'areas', polys };
+    }
+    return null;
   }
 
   // AI가 수업 중 2D 그래프 슬라이더를 말에 맞춰 직접 부드럽게 밀어 준다 (예: {"cmd":"graph_add","id":"g1","slider":{"n":40}})
@@ -2197,5 +2311,5 @@
     for (const w of root.querySelectorAll?.('.bk-3d-wrap') || []) w._ctrl3d?.redraw?.();
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, slideGraph, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, attachSliders, slideGraph, locateGraph, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();
