@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
-import { recordCall, turnSituation, usageReport } from './usage-log.mjs';
+import { recordCall, turnSituation, usageReport, todayUsageCounts, canonicalUsageModel } from './usage-log.mjs';
 import { costUsd, BILLING, KRW_PER_USD } from './api-prices.mjs';
 import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } from './calc.mjs';
@@ -1000,11 +1000,12 @@ function ensureUsageDay() {
   if (d !== usageDay) { usageDay = d; usageStats.clear(); tokenStats.clear(); freeResting.clear(); }
 }
 function recordUsage(model, status, tier = 'primary') {
-  if (!model) return;
+  const id = canonicalUsageModel(model);
+  if (!id) return;
   ensureUsageDay();
   const now = Date.now();
-  let st = usageStats.get(model);
-  if (!st) { st = { today: 0, freeToday: 0, paidToday: 0, rpm: [], hits429: 0, lastAt: 0 }; usageStats.set(model, st); }
+  let st = usageStats.get(id);
+  if (!st) { st = { today: 0, freeToday: 0, paidToday: 0, rpm: [], hits429: 0, lastAt: 0 }; usageStats.set(id, st); }
   st.rpm = st.rpm.filter(t => now - t < 60_000);
   if (status >= 200 && status < 300) {
     st.today++;
@@ -1034,43 +1035,58 @@ function logUsage(tag, model, u, keyTier = '') {
   })();
   console.log(`토큰(${tag}, ${model || '-'}${keyTier === 'free' && hasHybrid() ? '·무료' : ''}): 입력 ${inp} (캐시 ${cached}, ${inp ? Math.round(cached / inp * 100) : 0}%), 출력 ${out}, 생각 ${th}${won}`);
 }
-function getUsageSnapshot() {
+function getUsageSnapshot(persisted = null) {
   ensureUsageDay();
   const now = Date.now(), hyb = hasHybrid();
+  const pMap = persisted?.byModel;
+  const defs = [
+    ...DEFAULT_USAGE_MODELS,
+    ...(CLAUDE_KEY ? [{ id: CLAUDE, label: 'Haiku 5.5', daily: 0, rpm: 0, paidOnlyModel: true }] : []),
+  ];
+  const models = defs.map(def => {
+    const st = usageStats.get(def.id) || { today: 0, freeToday: 0, paidToday: 0, rpm: [], hits429: 0, lastAt: 0 };
+    const p = pMap?.get?.(def.id);
+    const memRpm = st.rpm.filter(t => now - t < 60_000).length;
+    const freeToday = Math.max(st.freeToday || 0, p?.freeToday || 0);
+    const paidToday = Math.max(st.paidToday || 0, p?.paidToday || 0);
+    const totalToday = Math.max(st.today || 0, p?.totalToday || 0, freeToday + paidToday);
+    const rpmUsed = Math.max(memRpm, p?.rpmUsed || 0);
+    const until = (hyb ? freeResting.get(def.id) : resting.get(def.id)) || 0;
+    const remainingSec = until > now ? Math.ceil((until - now) / 1000) : 0;
+    const ov = { ...learnedLimits.get(def.id), ...customLimits[def.id] };
+    const dailyLimit = def.paidOnlyModel ? 0 : Math.max(1, Number(ov.daily) || def.daily);
+    const rpmLimit = def.paidOnlyModel ? 0 : Math.max(1, Number(ov.rpm) || def.rpm);
+    return {
+      id: def.id,
+      label: def.label,
+      paidOnlyModel: Boolean(def.paidOnlyModel),
+      today: def.paidOnlyModel ? paidToday : (hyb ? freeToday : totalToday),
+      freeToday,
+      paidToday,
+      totalToday,
+      dailyLimit,
+      rpmUsed,
+      rpmLimit,
+      restingUntil: remainingSec ? until : 0,
+      remainingSec,
+      hits429: st.hits429,
+      available: hyb ? !(resting.get(def.id) > now) : remainingSec === 0,
+      freeAvailable: remainingSec === 0,
+    };
+  });
   let freeTotalToday = 0, paidTotalToday = 0;
-  for (const st of usageStats.values()) { freeTotalToday += st.freeToday || 0; paidTotalToday += st.paidToday || 0; }
+  for (const m of models) { freeTotalToday += m.freeToday; paidTotalToday += m.paidToday; }
   return {
     day: usageDay,
     now,
     billing: BILLING,
     hybrid: hyb,
+    persisted: Boolean(persisted?.persisted),
     freeTotalToday,
     paidTotalToday,
-    models: DEFAULT_USAGE_MODELS.map(def => {
-      const st = usageStats.get(def.id) || { today: 0, freeToday: 0, paidToday: 0, rpm: [], hits429: 0, lastAt: 0 };
-      const rpmUsed = st.rpm.filter(t => now - t < 60_000).length;
-      const until = (hyb ? freeResting.get(def.id) : resting.get(def.id)) || 0;
-      const remainingSec = until > now ? Math.ceil((until - now) / 1000) : 0;
-      const ov = { ...learnedLimits.get(def.id), ...customLimits[def.id] };
-      const dailyLimit = Math.max(1, Number(ov.daily) || def.daily);
-      const rpmLimit = Math.max(1, Number(ov.rpm) || def.rpm);
-      return {
-        id: def.id,
-        label: def.label,
-        today: hyb ? (st.freeToday || 0) : st.today,
-        freeToday: st.freeToday || 0,
-        paidToday: st.paidToday || 0,
-        totalToday: st.today,
-        dailyLimit,
-        rpmUsed,
-        rpmLimit,
-        restingUntil: remainingSec ? until : 0,
-        remainingSec,
-        hits429: st.hits429,
-        available: hyb ? !(resting.get(def.id) > now) : remainingSec === 0,
-        freeAvailable: remainingSec === 0,
-      };
-    }),
+    todayPaidKrw: persisted?.paidKrw ?? 0,
+    todaySavedKrw: persisted?.savedKrw ?? 0,
+    models,
     tokens: Object.fromEntries(tokenStats),
   };
 }
@@ -2464,8 +2480,16 @@ if (process.argv.includes('--selftest')) {
   const hSnap = getUsageSnapshot();
   const hybridOk = h1Ok && h2Ok && h34Ok && h5.ok && h5.keyTier === 'paid' && h6Ok && h7Ok && hSnap.hybrid === true;
   if (!hybridOk) console.log('hybrid fail', { h1Ok, h2Ok, h34Ok, h5ok: h5.ok, h5tier: h5.keyTier, h6Ok, h7Ok, hCalls, hyb: hSnap.hybrid });
+  const snapTest = getUsageSnapshot({ persisted: true, byModel: new Map([['gemini-helium', { freeToday: 3, paidToday: 4, totalToday: 7, rpmUsed: 1 }]]), paidKrw: 195, savedKrw: 45 });
+  const snapHelium = snapTest.models.find(m => m.id === 'gemini-helium');
+  const usagePersistOk = canonicalUsageModel('gemini-3.8-flash-001') === 'gemini-3.8-flash'
+    && canonicalUsageModel('gemini-3.5-flash-lite') === 'gemini-flash-lite-latest'
+    && canonicalUsageModel('claude-haiku-5-5-20261001') === 'claude-haiku-5-5'
+    && snapTest.persisted === true && snapHelium?.freeToday >= 3 && snapHelium?.paidToday >= 4
+    && snapTest.freeTotalToday >= 3 && snapTest.paidTotalToday >= 4 && snapTest.todayPaidKrw === 195;
+  if (!usagePersistOk) console.log('usagePersist fail', snapTest);
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const ok = calcOk && spotOk && spotOk2 && shelfOk && hybridOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2697,11 +2721,17 @@ http.createServer(async (req, res) => {
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
       let fixing = false;                                        // 지금 받는 것이 틀린 줄을 고쳐 받는 답인가
       let remembered = 0;
-      const turnTotals = { calls: 0, freeCalls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, savedUsd: 0 };
+      const turnTotals = { calls: 0, freeCalls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, savedUsd: 0, byModel: {} };
       const addTurnUsage = (u, usedModel, keyTier) => {
         if (!u) return;
         const inp = u.promptTokenCount || 0, cached = u.cachedContentTokenCount || 0, out = u.candidatesTokenCount || 0, th = u.thoughtsTokenCount || 0;
         if (!inp && !out && !th) return;
+        const mid = canonicalUsageModel(usedModel);
+        const isFree = keyTier === 'free' || (BILLING === 'free' && !/^claude/.test(mid));
+        if (mid) {
+          const bm = turnTotals.byModel[mid] ??= { free: 0, paid: 0 };
+          if (isFree) bm.free++; else bm.paid++;
+        }
         turnTotals.calls++; turnTotals.input += inp; turnTotals.cached += cached; turnTotals.output += out; turnTotals.thoughts += th;
         const c = costUsd({ model: usedModel, input: inp, cached, output: out, thoughts: th });
         if (keyTier === 'free' && BILLING === 'paid') {
@@ -2862,9 +2892,10 @@ http.createServer(async (req, res) => {
       return res.end(JSON.stringify(await usageReport(days, req)));
     }
     if (req.method === 'GET' && pathname === '/api/usage') {
-      const paidOnly = await isPaidOnly(req);
+      const [paidOnly, admin] = await Promise.all([isPaidOnly(req), isAdmin(req)]);
+      const persisted = await todayUsageCounts(req, usageDay, admin);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      return res.end(JSON.stringify({ ...getUsageSnapshot(), paidOnly }));
+      return res.end(JSON.stringify({ ...getUsageSnapshot(persisted), paidOnly }));
     }
     if (req.method === 'GET' && req.url === '/api/voices') {
       // Supertonic(무료 목소리)이 없는 서버(렌더)에선 빼고, 기본 목소리는 기기 목소리로 (제미나이 사용량 아끼기)

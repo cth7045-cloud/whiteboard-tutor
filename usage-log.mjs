@@ -18,12 +18,41 @@ export const SITE = (process.env.TUTOR_SITE || process.env.RENDER_SERVICE_NAME |
 const ON_RENDER = Boolean(process.env.RENDER || process.env.RENDER_SERVICE_NAME);
 
 const pending = [];      // 아직 수파베이스에 못 보낸 기록 ({ row, token, tries })
+let inFlight = [];       // 지금 수파베이스로 보내는 중인 기록 (flush 도중 조회 시 누락 방지)
 const recent = [];       // 이 서버가 켜진 뒤의 기록 (파일·수파베이스를 못 읽을 때 대신 보여 줌)
-let lastError = '', flushing = null;
+let lastError = '', flushing = null, flushTimer = null;
+const todayCache = new Map();   // `${dayStr}|${scope}` → { at, data }
 
 const int = v => Math.max(0, Math.round(Number(v) || 0));
 const lessonId = v => (/^\d{6,20}$/.test(String(v ?? '')) ? String(v) : null);
 export const bearerOf = req => /^Bearer (.+)$/.exec(req?.headers?.authorization || '')?.[1] || '';
+export const laQuotaDay = (d = new Date()) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+
+// 구글이 응답에 돌려주는 실제 모델 버전(gemini-3.8-flash-001, gemini-3.5-flash-lite 등)을 사용량 카드의 기준 모델 ID로 정규화한다
+export function canonicalUsageModel(model) {
+  const m = String(model || '').replace(/^models\//, '').trim();
+  if (!m) return '';
+  if (/^gemini-3\.8-flash-tts\b/.test(m)) return 'gemini-3.8-flash-tts';
+  if (/^gemini-4-hydrogen\b/.test(m)) return 'gemini-4-hydrogen';
+  if (/^gemini-helium\b/.test(m)) return 'gemini-helium';
+  if (/^gemini-3\.8-flash\b/.test(m)) return 'gemini-3.8-flash';
+  if (/^gemini-3\.6-flash\b/.test(m)) return 'gemini-3.6-flash';
+  if (/flash-lite/.test(m)) return 'gemini-flash-lite-latest';
+  if (/^claude-haiku\b/.test(m)) return 'claude-haiku-5-5';
+  return m;
+}
+
+const rowSig = r => `${r.at}|${r.model}|${r.input}|${r.output}|${r.thoughts}|${r.situation}`;
+function dedupeRows(list) {
+  const seen = new Set(), out = [];
+  for (const r of list) {
+    const k = rowSig(r);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(r);
+  }
+  return out;
+}
 
 // Gemini 응답의 usageMetadata(또는 목소리 응답의 usage)를 숫자 네 개로
 export function tokensOf(u) {
@@ -48,10 +77,12 @@ export function recordCall({ kind, situation, model, usage, lesson, ms, req, key
   const token = CLOUD ? bearerOf(req) : '';
   recent.push(token ? { ...row, cloud: true } : row);
   if (recent.length > 5000) recent.splice(0, recent.length - 5000);
+  todayCache.clear();
   if (token) {
     pending.push({ row, token, tries: 0 });
     if (pending.length > 5000) pending.splice(0, pending.length - 5000);
-    if (pending.length >= 50) flush();
+    if (pending.length >= 20) flush();
+    else { clearTimeout(flushTimer); flushTimer = setTimeout(flush, 2000); flushTimer.unref?.(); }
   } else if (!ON_RENDER) {
     mkdir(dirname(FILE), { recursive: true }).then(() => appendFile(FILE, JSON.stringify(row) + '\n')).catch(() => {});
   }
@@ -64,29 +95,37 @@ const fromDb = x => ({ at: x.at, site: x.site, kind: x.kind, situation: x.situat
 
 // 모아 둔 기록을 계정별로 묶어 한 번에 보낸다. 실패하면 다음에 다시 (세 번까지: 로그인 표시는 한 시간쯤 지나면 만료된다)
 export async function flush() {
-  if (!CLOUD || !pending.length) return;
+  if (!CLOUD) return;
   if (flushing) return flushing;
+  if (!pending.length) return;
+  clearTimeout(flushTimer); flushTimer = null;
   const batch = pending.splice(0, pending.length);
+  inFlight = batch;
   flushing = (async () => {
-    const byToken = new Map();
-    for (const p of batch) (byToken.get(p.token) || byToken.set(p.token, []).get(p.token)).push(p);
-    for (const [token, items] of byToken) {
-      try {
-        const r = await fetch(`${CLOUD.url}/rest/v1/api_usage`, {
-          method: 'POST',
-          headers: { apikey: CLOUD.key, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=minimal' },
-          body: JSON.stringify(items.map(p => toDb(p.row))),
-          signal: AbortSignal.timeout(8000),
-        });
-        if (!r.ok) throw new Error(`수파베이스 ${r.status} ${(await r.text()).slice(0, 80)}`);
-        lastError = '';
-      } catch (e) {
-        lastError = String(e.message || e).slice(0, 140);
-        console.log('API 사용 기록 보내기 실패:', lastError);
-        for (const p of items) if (++p.tries < 3) pending.push(p);
+    try {
+      const byToken = new Map();
+      for (const p of batch) (byToken.get(p.token) || byToken.set(p.token, []).get(p.token)).push(p);
+      for (const [token, items] of byToken) {
+        try {
+          const r = await fetch(`${CLOUD.url}/rest/v1/api_usage`, {
+            method: 'POST',
+            headers: { apikey: CLOUD.key, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=minimal' },
+            body: JSON.stringify(items.map(p => toDb(p.row))),
+            signal: AbortSignal.timeout(8000),
+          });
+          if (!r.ok) throw new Error(`수파베이스 ${r.status} ${(await r.text()).slice(0, 80)}`);
+          lastError = '';
+        } catch (e) {
+          lastError = String(e.message || e).slice(0, 140);
+          console.log('API 사용 기록 보내기 실패:', lastError);
+          for (const p of items) if (++p.tries < 3) pending.push(p);
+        }
       }
+    } finally {
+      inFlight = [];
+      flushing = null;
+      todayCache.clear();
     }
-    flushing = null;
   })();
   return flushing;
 }
@@ -150,7 +189,75 @@ async function readFileRows(since) {
   return out;
 }
 
+const isFreeRow = r => (BILLING === 'free' ? !/^claude/.test(r.model || '') : /\s*\[무료\]$/.test(r.situation || ''));
+
+// 설정 → 사용량용: 구글 일일 한도 기준일(미국 서부 자정~현재)의 실제 호출 수를 수파베이스(또는 로컬 파일)에서 복원한다.
+// 렌더 재배포·절전 복귀 직후에도 0으로 초기화되지 않고 PC·태블릿 합산 실제 횟수가 그대로 반영된다.
+export async function todayUsageCounts(req, dayStr = laQuotaDay(), canReadCloud = false) {
+  if (CLOUD && (pending.length || flushing)) {
+    await Promise.race([flush(), new Promise(ok => setTimeout(ok, 2500))]).catch(() => {});
+  }
+  const token = CLOUD && canReadCloud ? bearerOf(req) : '';
+  const cacheKey = `${dayStr}|${token ? token.slice(-16) : ON_RENDER ? 'mem' : 'file'}`;
+  const hit = todayCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < 12_000) return hit.data;
+
+  // LA 자정은 UTC 기준 07:00(PDT) 또는 08:00(PST)이므로 06:00Z부터 넉넉히 읽어 LA 날짜로 정확히 거른다
+  const baseMs = Date.parse(`${dayStr}T00:00:00Z`);
+  const since = new Date((Number.isFinite(baseMs) ? baseMs : Date.now() - 86400_000) + 6 * 3600_000);
+  const strip = ({ cloud, ...r }) => r;
+  let rows = [], persisted = false;
+  if (token) {
+    try {
+      rows = await readRemote(since, token);
+      rows.push(...inFlight.map(p => p.row), ...pending.map(p => p.row), ...recent.filter(r => !r.cloud).map(strip));
+      persisted = true;
+    } catch {
+      rows = recent.map(strip);
+    }
+  } else if (!ON_RENDER) {
+    rows = [...await readFileRows(since), ...recent.filter(r => r.cloud).map(strip)];
+    persisted = true;
+  } else {
+    rows = recent.map(strip);
+  }
+  const dayRows = dedupeRows(rows).filter(r => r?.at && laQuotaDay(r.at) === dayStr);
+  const byModel = new Map();
+  const now = Date.now();
+  let paidUsd = 0, savedUsd = 0;
+  for (const r of dayRows) {
+    const free = isFreeRow(r);
+    const estUsd = costUsd(r);
+    if (estUsd != null) {
+      if (free && BILLING === 'paid') savedUsd += estUsd;
+      else if (BILLING === 'paid' || /^claude/.test(r.model || '')) paidUsd += estUsd;
+    }
+    const id = canonicalUsageModel(r.model);
+    if (!id || id === 'gemini-3.8-flash-tts') continue;   // 음성 호출은 채팅 모델 횟수 게이지와 섞지 않는다
+    let m = byModel.get(id);
+    if (!m) byModel.set(id, m = { freeToday: 0, paidToday: 0, totalToday: 0, rpmUsed: 0 });
+    m.totalToday++;
+    if (free) m.freeToday++; else m.paidToday++;
+    const ts = Date.parse(r.at);
+    if (Number.isFinite(ts) && now - ts < 60_000) m.rpmUsed++;
+  }
+  const data = {
+    persisted,
+    byModel,
+    paidUsd,
+    savedUsd,
+    paidKrw: +(paidUsd * KRW_PER_USD).toFixed(2),
+    savedKrw: +(savedUsd * KRW_PER_USD).toFixed(2),
+  };
+  if (todayCache.size > 32) todayCache.clear();
+  todayCache.set(cacheKey, { at: now, data });
+  return data;
+}
+
 export async function usageReport(days = 30, req) {
+  if (CLOUD && (pending.length || flushing)) {
+    await Promise.race([flush(), new Promise(ok => setTimeout(ok, 2500))]).catch(() => {});
+  }
   const since = new Date(Date.now() - Math.max(1, Math.min(365, days)) * 86400_000);
   const token = CLOUD ? bearerOf(req) : '';
   const strip = ({ cloud, ...r }) => r;
@@ -162,16 +269,17 @@ export async function usageReport(days = 30, req) {
   if (token) {
     try {
       rows = await readRemote(since, token);
-      // 아직 못 보낸 것, 로그인 없이 쓴(계정으로 안 보낸) 기록도 함께
-      rows.push(...pending.map(p => p.row).filter(inRange), ...unsent);
+      // 아직 못 보낸 것(보내는 중 포함), 로그인 없이 쓴(계정으로 안 보낸) 기록도 중복 없이 함께
+      rows.push(...inFlight.map(p => p.row).filter(inRange), ...pending.map(p => p.row).filter(inRange), ...unsent);
+      rows = dedupeRows(rows);
       source = 'cloud';
     } catch (e) {
-      rows = local;
+      rows = dedupeRows(local);
       source = 'memory';
       warn = `계정 저장소를 읽지 못해서 이 서버에 남은 기록만 보여요 (${String(e.message || e).slice(0, 80)})`;
     }
   } else {
-    rows = local;
+    rows = dedupeRows(local);
     source = ON_RENDER ? 'memory' : 'file';
     if (ON_RENDER) warn = CLOUD
       ? '로그인하지 않고 열어서 이 서버가 켜진 뒤의 기록만 보여요. 튜터 화면에서 주인 계정으로 로그인한 뒤 열면 저장된 기록 전체가 보여요.'
@@ -179,13 +287,13 @@ export async function usageReport(days = 30, req) {
   }
   rows = rows.map(r => {
     const estUsd = costUsd(r);
-    const free = BILLING === 'free' ? !/^claude/.test(r.model || '') : /\s*\[무료\]$/.test(r.situation || '');
+    const free = isFreeRow(r);
     const usd = free && BILLING === 'paid' ? 0 : estUsd;
     return { ...r, free, estUsd, usd, priced: estUsd != null };
   });
   rows.sort((a, b) => (a.at < b.at ? 1 : -1));
   return {
-    site: SITE, source, warn, billing: BILLING, hybrid: HYBRID, krwPerUsd: KRW_PER_USD, days, pendingCount: pending.length, lastError,
+    site: SITE, source, warn, billing: BILLING, hybrid: HYBRID, krwPerUsd: KRW_PER_USD, days, pendingCount: pending.length + inFlight.length, lastError,
     unpricedModels: [...new Set(rows.filter(r => !r.priced).map(r => r.model))],
     rows,
   };

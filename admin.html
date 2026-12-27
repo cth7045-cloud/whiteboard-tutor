@@ -142,11 +142,14 @@ function barCell(v, max) { return `<td class="barcell"><div class="bar" style="w
 
 function render() {
   const site = $('#site').value;
+  const isToday = $('#days').value === '1';
   const isMonth = $('#days').value === 'month';
   const thisMonth = kstDay(new Date().toISOString()).slice(0, 7);
   const todayKst = kstDay(new Date().toISOString());
   const siteRows = DATA.rows.filter(r => site === '*' || r.site === site);
-  const rows = isMonth ? siteRows.filter(r => kstDay(r.at).startsWith(thisMonth)) : siteRows;
+  const rows = isToday ? siteRows.filter(r => kstDay(r.at) === todayKst)
+    : isMonth ? siteRows.filter(r => kstDay(r.at).startsWith(thisMonth))
+    : siteRows;
   const free = DATA.billing === 'free';
   const hybrid = Boolean(DATA.hybrid) || (!free && rows.some(r => r.free));
   const total = group(rows, () => 'all')[0] || { calls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, unpriced: 0 };
@@ -214,9 +217,13 @@ function render() {
 
 function csv() {
   const site = $('#site').value;
+  const isToday = $('#days').value === '1';
   const isMonth = $('#days').value === 'month';
-  const thisMonth = kstDay(new Date().toISOString()).slice(0, 7);
-  const rows = DATA.rows.filter(r => (site === '*' || r.site === site) && (!isMonth || kstDay(r.at).startsWith(thisMonth)));
+  const todayKst = kstDay(new Date().toISOString());
+  const thisMonth = todayKst.slice(0, 7);
+  const rows = DATA.rows.filter(r => (site === '*' || r.site === site)
+    && (!isToday || kstDay(r.at) === todayKst)
+    && (!isMonth || kstDay(r.at).startsWith(thisMonth)));
   const head = ['시각(KST)', '사이트', '상황', '모델', '수업', '입력', '캐시', '출력', '생각', '시간(초)', '예상비용(KRW)', '예상비용(USD)'];
   const lines = [head, ...rows.map(r => [kstDay(r.at) + ' ' + kstTime(r.at).slice(6), r.site, r.situation, r.model, r.lesson ? lessonStart(r.lesson) : '', r.input, r.cached, r.output, r.thoughts, r.ms != null ? (r.ms / 1000).toFixed(1) : '', r.priced ? (r.usd * DATA.krwPerUsd).toFixed(2) : '', r.priced ? r.usd.toFixed(6) : ''])]
     .map(a => a.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(','));
@@ -231,7 +238,7 @@ function csv() {
 async function load() {
   $('#reload').disabled = true;
   try {
-    const reqDays = $('#days').value === 'month' ? 31 : $('#days').value;
+    const reqDays = $('#days').value === 'month' ? 31 : $('#days').value === '1' ? 2 : $('#days').value;
     const r = await api(`/api/admin/usage?days=${reqDays}`);
     if (r.status === 401 || r.status === 403) {
       $('#app').hidden = true;

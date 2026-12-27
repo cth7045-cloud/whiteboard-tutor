@@ -2071,19 +2071,49 @@ function add(role, parts) {
   if (lesson.history.length === 1) updateComposerHint();   // 첫 질문을 보내면 과외 안내문으로
 }
 const quotaDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });   // 구글 무료 횟수가 다시 차는 때(한국 오후 4~5시)에 맞춰 센다. server.mjs의 quotaDay와 같게
+const canonModel = m => {
+  const s = String(m || '').replace(/^models\//, '').trim();
+  if (/^gemini-4-hydrogen\b/.test(s)) return 'gemini-4-hydrogen';
+  if (/^gemini-helium\b/.test(s)) return 'gemini-helium';
+  if (/^gemini-3\.8-flash\b/.test(s) && !/-tts\b/.test(s)) return 'gemini-3.8-flash';
+  if (/^gemini-3\.6-flash\b/.test(s)) return 'gemini-3.6-flash';
+  if (/flash-lite/.test(s)) return 'gemini-flash-lite-latest';
+  if (/^claude-haiku\b/.test(s)) return 'claude-haiku-5-5';
+  return s;
+};
 function getLocalUsage() {
   const day = quotaDay();
   try {
     const d = JSON.parse(localStorage.modelUsage || '{}');
-    if (d.day === day && d.counts && typeof d.counts === 'object') return d;
+    if (d.day === day) {
+      const counts = d.counts && typeof d.counts === 'object' ? d.counts : {};
+      const free = d.free && typeof d.free === 'object' ? d.free : {};
+      const paid = d.paid && typeof d.paid === 'object' ? d.paid : {};
+      return { day, counts, free, paid };
+    }
   } catch {}
-  return { day, counts: {} };
+  return { day, counts: {}, free: {}, paid: {} };
 }
-function bumpLocalUsage(modelId) {
-  if (!modelId) return;
+function bumpLocalUsage(modelId, tier = '', n = 1) {
+  const id = canonModel(modelId);
+  if (!id || !(n > 0)) return;
   const d = getLocalUsage();
-  d.counts[modelId] = (Number(d.counts[modelId]) || 0) + 1;
+  d.counts[id] = (Number(d.counts[id]) || 0) + n;
+  if (tier === 'free') d.free[id] = (Number(d.free[id]) || 0) + n;
+  else if (tier === 'paid') d.paid[id] = (Number(d.paid[id]) || 0) + n;
   try { localStorage.modelUsage = JSON.stringify(d); } catch {}
+}
+let turnUsageBumped = false;
+function recordTurnLocalUsage(usage) {
+  const bm = usage?.byModel;
+  if (!bm || typeof bm !== 'object') return false;
+  let any = false;
+  for (const [id, c] of Object.entries(bm)) {
+    if (c?.free > 0) { bumpLocalUsage(id, 'free', c.free); any = true; }
+    if (c?.paid > 0) { bumpLocalUsage(id, 'paid', c.paid); any = true; }
+  }
+  if (any) turnUsageBumped = true;
+  return any;
 }
 function getUserLimits() {
   try { return JSON.parse(localStorage.modelLimits || '{}') || {}; } catch { return {}; }
@@ -2100,9 +2130,10 @@ function flush() {
     add('model', [{ text: cur.join('\n') }]);
     if (curModel) {
       (lesson.models ??= {})[lesson.history.length - 1] = curModel;
-      bumpLocalUsage(curModel);
+      if (!turnUsageBumped) bumpLocalUsage(curModel);
     }
   }
+  turnUsageBumped = false;
   cur = [];
   curModel = '';
 }
@@ -3263,7 +3294,11 @@ function request(contents, resume = false, skip = undefined, seam = false, title
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
   t.finished = Promise.race([new Promise(r => (t.ended = r)), askServer(t, '/api/turn', bodyOf, c => {
     if (c.cmd === 'meta') t.model = c.model;
-    else if (c.cmd === 'end') { t.finish = c.finish ?? ''; t.all = true; t.ended(); }      // 답은 여기까지. 뒤에 'late'가 더 올 수 있지만 그것 때문에 수업을 붙잡아 두지 않는다
+    else if (c.cmd === 'end') {
+      t.finish = c.finish ?? ''; t.all = true;
+      if (c.usage) { t.usageLogged = recordTurnLocalUsage(c.usage); if ($('#settings')?.open) loadModelUsage(); }
+      t.ended();
+    }      // 답은 여기까지. 뒤에 'late'가 더 올 수 있지만 그것 때문에 수업을 붙잡아 두지 않는다
     else if (c.cmd === 'await') t.awaited = true;
     else if (c.cmd === 'chapter') { t.chapter = c; t.cmds.push(c); }
     else if (c.cmd === 'late') {                 // 답에 빠졌던 그림이 뒤늦게 왔다: 아직 말하지 않은 첫 말 앞에 끼워 넣는다 (문제를 띄우기 전이면 그 뒤에)
@@ -6550,53 +6585,67 @@ function renderUsageCards(data) {
   if (!list) return;
   const paidOnly = Boolean(data?.paidOnly);
   const hyb = Boolean(data?.hybrid) && !paidOnly;
-  if (hybBanner) {
-    hybBanner.hidden = !hyb && !paidOnly;
-    if (paidOnly) {
-      const desc = window.TUTOR_CLAUDE
-        ? '제미나이 유료 모델과 Claude Haiku 5.5를 무료 횟수 제한 없이 빠르게 이용할 수 있어요'
-        : '제미나이 유료 모델을 무료 횟수 제한 없이 빠르게 이용할 수 있어요';
-      hybBanner.replaceChildren(h('strong', '', '유료 모델 전용 계정'), h('span', '', desc));
-    } else if (hyb) {
-      const fCnt = Number(data.freeTotalToday) || 0, pCnt = Number(data.paidTotalToday) || 0;
-      const detail = (fCnt || pCnt)
-        ? `오늘 무료 ${fCnt}회 · 유료 ${pCnt}회 사용했어요`
-        : '무료 횟수를 먼저 쓰고, 다 쓰면 자동으로 유료 키로 이어서 답해요';
-      hybBanner.replaceChildren(h('strong', '', '무료 키 우선 · 한도 시 유료 자동 전환'), h('span', '', detail));
-    }
-  }
+  const persisted = Boolean(data?.persisted);
+  const local = getLocalUsage();
+  const fmtWon = w => (w < 10 ? w.toFixed(1) : Math.round(w).toLocaleString('ko-KR')) + '원';
+  const baseModels = data?.models?.length ? data.models : [
+    { id: 'gemini-4-hydrogen', label: 'Hydrogen', today: 0, freeToday: 0, paidToday: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-helium', label: 'Helium', today: 0, freeToday: 0, paidToday: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-3.8-flash', label: '3.8 Flash', today: 0, freeToday: 0, paidToday: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-3.6-flash', label: '3.6 Flash', today: 0, freeToday: 0, paidToday: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+    { id: 'gemini-flash-lite-latest', label: 'Flash Lite', today: 0, freeToday: 0, paidToday: 0, dailyLimit: 1000, rpmUsed: 0, rpmLimit: 15, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
+  ];
+  const byId = new Map(baseModels.map(m => [m.id, m]));
   if (paidOnly) {
     clearInterval(usageTimer);
     const items = [
-      { label: '3.8 Flash', sub: '제미나이 유료 기본' },
-      { label: '3.6 Flash', sub: '제미나이 유료' },
-      { label: 'Hydrogen', sub: '제미나이 유료' },
-      { label: 'Helium', sub: '제미나이 유료' },
-      ...(window.TUTOR_CLAUDE ? [{ label: 'Haiku 5.5', sub: 'Claude 유료' }] : []),
+      { id: 'gemini-3.8-flash', label: '3.8 Flash', sub: '제미나이 유료 기본' },
+      { id: 'gemini-3.6-flash', label: '3.6 Flash', sub: '제미나이 유료' },
+      { id: 'gemini-4-hydrogen', label: 'Hydrogen', sub: '제미나이 유료' },
+      { id: 'gemini-helium', label: 'Helium', sub: '제미나이 유료' },
+      ...(window.TUTOR_CLAUDE ? [{ id: 'claude-haiku-5-5', label: 'Haiku 5.5', sub: 'Claude 유료' }] : []),
     ];
-    list.replaceChildren(...items.map(it => {
+    let totalPaid = 0;
+    const rows = items.map(it => {
+      const m = byId.get(it.id);
+      const cnt = persisted ? (Number(m?.paidToday) || 0) : Math.max(Number(m?.paidToday) || 0, Number(local.paid[it.id]) || 0, Number(local.counts[it.id]) || 0);
+      totalPaid += cnt;
       const card = h('div', 'use-row ok');
-      card.innerHTML = `<span><b>${it.label}</b>${it.sub}</span><span>바로 이용 가능</span><i style="--left:100%"></i>`;
+      card.innerHTML = `<span><b>${it.label}</b>${it.sub}${cnt ? ` · 오늘 ${cnt}회` : ''}</span><span>바로 이용 가능</span><i style="--left:100%"></i>`;
       return card;
-    }));
+    });
+    if (hybBanner) {
+      hybBanner.hidden = false;
+      const desc = totalPaid
+        ? `오늘 총 ${totalPaid}회 이용했어요 · 무료 한도 제한 없이 바로 이용할 수 있어요`
+        : (window.TUTOR_CLAUDE
+          ? '제미나이 유료 모델과 Claude Haiku 5.5를 무료 횟수 제한 없이 빠르게 이용할 수 있어요'
+          : '제미나이 유료 모델을 무료 횟수 제한 없이 빠르게 이용할 수 있어요');
+      hybBanner.replaceChildren(h('strong', '', '유료 모델 전용 계정'), h('span', '', desc));
+    }
+    list.replaceChildren(...rows);
     grid.replaceChildren();
     return;
   }
-  const local = getLocalUsage().counts;
   const userLim = getUserLimits();
-  const baseModels = data?.models?.length ? data.models : [
-    { id: 'gemini-4-hydrogen', label: 'Hydrogen', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
-    { id: 'gemini-helium', label: 'Helium', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
-    { id: 'gemini-3.8-flash', label: '3.8 Flash', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
-    { id: 'gemini-3.6-flash', label: '3.6 Flash', today: 0, dailyLimit: 20, rpmUsed: 0, rpmLimit: 5, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
-    { id: 'gemini-flash-lite-latest', label: 'Flash Lite', today: 0, dailyLimit: 1000, rpmUsed: 0, rpmLimit: 15, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
-  ];
   const now = Date.now();
-  let anyResting = false;
+  let anyResting = false, sumFree = 0, sumPaid = 0;
   list.replaceChildren();
   grid.replaceChildren();
   for (const m of baseModels) {
-    const used = hyb ? (Number(m.today) || 0) : Math.max(Number(m.today) || 0, Number(local[m.id]) || 0);
+    const freeCnt = persisted ? (Number(m.freeToday) || 0) : Math.max(Number(m.freeToday) || 0, Number(local.free[m.id]) || 0);
+    const paidCnt = persisted ? (Number(m.paidToday) || 0) : Math.max(Number(m.paidToday) || 0, Number(local.paid[m.id]) || 0);
+    if (m.paidOnlyModel) {
+      sumPaid += paidCnt;
+      if (!paidCnt) continue;
+      const card = h('div', 'use-row paid');
+      card.innerHTML = `<span><b>${m.label}</b>오늘 유료 ${paidCnt}회</span><span>유료 모델</span><i style="--left:100%"></i>`;
+      list.append(card);
+      continue;
+    }
+    const used = hyb ? freeCnt : (persisted ? (Number(m.totalToday) || freeCnt + paidCnt) : Math.max(Number(m.today) || 0, Number(local.counts[m.id]) || 0, freeCnt + paidCnt));
+    sumFree += freeCnt;
+    sumPaid += paidCnt;
     const limit = Math.max(1, Number(userLim[m.id]) || Number(m.dailyLimit) || 25);
     const remSec = m.restingUntil > now ? Math.ceil((m.restingUntil - now) / 1000) : 0;
     if (remSec > 0) anyResting = true;
@@ -6605,7 +6654,7 @@ function renderUsageCards(data) {
     const paidSwitch = hyb && (remSec > 0 || remainPct === 0);
     const state = paidSwitch ? 'paid' : (remSec > 0 || remainPct === 0 ? 'limit' : remainPct <= 25 ? 'warn' : 'ok');
     const say = paidSwitch ? '유료 자동 전환' : (remSec > 0 ? `${fmtRemain(remSec)} 다시` : remainCnt ? `${remainPct}% 남음` : '오늘은 다 썼어요');
-    const paidSub = hyb && m.paidToday ? ` · 유료 ${m.paidToday}회` : '';
+    const paidSub = hyb && paidCnt ? ` · 유료 ${paidCnt}회` : '';
     const card = h('div', 'use-row ' + state);
     card.innerHTML = `<span><b>${m.label}</b>${used} / ${limit}회${paidSub}${m.rpmUsed ? ` · 최근 1분 ${m.rpmUsed} / ${m.rpmLimit || 5}회` : ''}</span><span>${say}</span><i style="--left:${remainPct}%"></i>`;
     list.append(card);
@@ -6616,6 +6665,19 @@ function renderUsageCards(data) {
     inp.type = 'number'; inp.min = '1'; inp.max = '100000'; inp.value = String(limit);
     inp.onchange = () => { setUserLimit(m.id, inp.value); renderUsageCards(lastUsageData); };
     grid.append(lbl, inp);
+  }
+  if (hybBanner) {
+    hybBanner.hidden = !hyb;
+    if (hyb) {
+      const fCnt = Math.max(Number(data?.freeTotalToday) || 0, sumFree);
+      const pCnt = Math.max(Number(data?.paidTotalToday) || 0, sumPaid);
+      const paidKrw = Number(data?.todayPaidKrw) || 0;
+      const costPart = paidKrw > 0 ? ` · 유료 예상 약 ${fmtWon(paidKrw)}` : '';
+      const detail = (fCnt || pCnt)
+        ? `오늘 무료 ${fCnt}회 · 유료 ${pCnt}회 사용했어요${costPart}`
+        : '무료 횟수를 먼저 쓰고, 다 쓰면 자동으로 유료 키로 이어서 답해요';
+      hybBanner.replaceChildren(h('strong', '', '무료 키 우선 · 한도 시 유료 자동 전환'), h('span', '', detail));
+    }
   }
   clearInterval(usageTimer);
   if (anyResting && $('#settings').open) {
@@ -6649,6 +6711,7 @@ function setTab(id) {
     if (on) $('#setHead').textContent = b.textContent;
   }
   $('#setBody').scrollTop = 0;
+  if (id === 'usage') loadModelUsage();
 }
 $('#settings [role=tablist]').onclick = e => { const b = e.target.closest('[role=tab]'); if (b) setTab(b.dataset.tab); };
 $('#settings [role=tablist]').onkeydown = e => {   // 메뉴에서 화살표로 옮겨 다니기
