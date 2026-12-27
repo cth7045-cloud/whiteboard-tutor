@@ -603,7 +603,7 @@
     // y축 화살촉·x축 화살촉 부근에 이름표가 덮이지 않도록 보호 영역 추가
     if (svg._map?.s) {
       const sp = svg._map.s, ayTip = svg._map.sx(Math.min(Math.max(0, sp.x0), sp.x1)), axTip = svg._map.sy(Math.min(Math.max(0, sp.y0), sp.y1));
-      solid.push({ x: ayTip - 14, y: 0, w: 34, h: 32, wt: 240 }, { x: W - 26, y: axTip - 14, w: 32, h: 28, wt: 200 });
+      solid.push({ x: ayTip - 14, y: -12, w: 40, h: 44, wt: 260 }, { x: W - 26, y: axTip - 14, w: 32, h: 28, wt: 200 });
     }
     const texts = [...svg.querySelectorAll('.bk-layer text')].filter(t => !t.classList.contains('bk-tick') && !t.classList.contains('bk-ax-lbl')).map(t => ({ t, b: boxOfText(t) }));
     // figkit이 이 그래프 위에 따로 쓴 글자(길이·각·메모)도 피한다

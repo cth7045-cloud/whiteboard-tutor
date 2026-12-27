@@ -2803,7 +2803,7 @@ function renderChatMath(el, bare = true) {   // bare: $ 없이 쓴 LaTeX도 식�
   if (!el) return;
   const raw = (bare ? MendKit.text : MendKit.fixDollars)(el.dataset.raw ?? el.textContent ?? '');
   el.dataset.raw = raw;
-  if (!/[$\\]/.test(raw)) return;
+  if (!/[$\\]/.test(raw)) { if (el.textContent !== raw) el.textContent = raw; return; }
   if (window.renderMathInElement) {
     el.textContent = raw;
     try {
@@ -3577,6 +3577,7 @@ function mathToKoreanSpeech(text) {
   s = s.replace(ENDS_KO, say);
   s = s.replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/√/g, '루트 ')
        .replace(/≥/g, ' 이상 ').replace(/≤/g, ' 이하 ').replace(/≠/g, ' 같지 않다 ')
+       .replace(/</g, ' 작다 ').replace(/>/g, ' 크다 ')
        .replace(/±/g, ' 플러스 마이너스 ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
        .replace(/π/g, '파이').replace(/∴/g, '따라서 ').replace(/→/g, '에서 ');
   return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').replace(/(행렬식|행렬|벡터) (?=\1 )/g, '').replace(/ (?=[.,!?:](?:\s|$))/g, '').trim();

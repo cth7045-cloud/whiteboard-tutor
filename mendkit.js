@@ -360,11 +360,18 @@
     const W = [], s = t.replace(WORDRE, w => (isWord(w) ? String.fromCharCode(V0 + (W.push(w) - 1) % VN, V0 + Math.floor((W.length - 1) / VN)) + '쯯'.repeat(Math.max(0, Math.ceil(w.length / 2) - 2)) : w));
     return f(s).replace(/([\uc9dc-\ucc1f])([\uc9dc-\ucc1f])쯯*/g, (m, a, b) => W[a.charCodeAt(0) - V0 + (b.charCodeAt(0) - V0) * VN] ?? m);
   }
-  const text = t => veiled(String(t ?? '').replace(JUNK, ''), s => sealed(wrapBare(outJosa(fixDollars(s)))));
+  const ENT = { lt: '<', gt: '>', amp: '&', nbsp: ' ', quot: '"', apos: "'", '#39': "'", times: '×', middot: '·', deg: '°', le: '≤', ge: '≥', ne: '≠', minus: '−', plusmn: '±', divide: '÷', approx: '≈', infin: '∞', rarr: '→', larr: '←', harr: '↔', sup2: '²', sup3: '³' };
+  const unentOnce = s => String(s ?? '').replace(/&([a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);/g, (m, n) => {
+    const k = n.toLowerCase();
+    if (k in ENT) return ENT[k];
+    if (n[0] === '#') { const cp = k[1] === 'x' ? parseInt(n.slice(2), 16) : parseInt(n.slice(1), 10); return cp >= 32 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m; }
+    return m;
+  });
+  const unent = s => { const a = unentOnce(s); return /&[a-z#]/i.test(a) ? unentOnce(a) : a; };
+  const text = t => veiled(unent(String(t ?? '').replace(JUNK, '')), s => sealed(wrapBare(outJosa(fixDollars(s)))));
 
   // 칠판 글(HTML): 태그가 아닌 < 는 글자다. "$a<b$"의 "<b"가 태그로 읽혀 식 뒤쪽이 통째로 사라지던 것
   const TAG = /<\/?(?:b|i|u|em|strong|br|hr|ul|ol|li|h[1-6]|p|span|sub|sup|div|font|small|big|mark|code|pre|table|thead|tbody|tr|td|th|a|img|center|s|del|ins|blockquote|svg|script|style)(?:\s+[a-zA-Z-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>$]+))?)*\s*\/?>/gi;
-  const unent = s => s.replace(/&(lt|gt|amp|nbsp|quot|#39|times|middot|deg|le|ge|ne);/g, (m, n) => ({ lt: '<', gt: '>', amp: '&', nbsp: ' ', quot: '"', '#39': "'", times: '×', middot: '·', deg: '°', le: '≤', ge: '≥', ne: '≠' }[n]));
   function html(h) {
     h = clean2(String(h ?? '').replace(JUNK, ''));
     // 식 안에 태그를 섞어 쓴 것($x<sub>2</sub>$)은 식 문법으로

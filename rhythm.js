@@ -514,37 +514,82 @@
     // 수업 끝: 로봇이 한 번 웃고 물러난다
     function bye() { if (!svg || out) return; if (!bot || svg.classList.contains('alone')) return fade(); svg.classList.remove('aim'); svg.classList.add('smile'); rest(1600); }
     function fade() { if (!svg || out) return; out = true; const s = svg; const a = s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 }); s.classList.add('gone'); a.finished.then(() => { if (out && s === svg) s.remove(); }, () => {}); }
-    function drop() { idle?.abort(); idle = null; tick++; wash?.remove(); wash = null; svg?.remove(); svg = null; home = null; out = true; }
-    function unwash(fast = false) { const w = wash; wash = null; if (!w) return; const age = lessonNow() - w._t; const go = () => { const a = w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fast ? 160 : 280, fill: 'forwards' }); a.finished.then(() => w.remove(), () => w.remove()); }; !fast && age < 550 ? wait(550 - age).then(go) : go(); }
-    // 짚은 영역 전체를 형광펜 긋기 없이 밝은 빛으로 환하게 비춘다
-    function paintSpotlight(bd, t) {
-      unwash(true);
-      const { pts, kind } = t, f1 = v => v.toFixed(1), s = doc.createElementNS(NS, 'svg');
-      s.setAttribute('class', 'hand-wash'); s._t = lessonNow();
-      let inner = '';
+    function drop() { idle?.abort(); idle = null; tick++; home?.querySelectorAll?.('.hand-wash').forEach(w => { w._stop?.(); w.remove(); }); wash?._stop?.(); wash?.remove(); wash = null; svg?.remove(); svg = null; home = null; out = true; }
+    function unwash(fast = false) { const w = wash; wash = null; if (!w) return; const age = lessonNow() - w._t; const done = () => { w._stop?.(); w.remove(); }; const go = () => { const a = w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fast ? 160 : 280, fill: 'forwards' }); a.finished.then(done, done); }; !fast && age < 550 ? wait(550 - age).then(go) : go(); }
+    function spotlightMarkup(t) {
+      const { pts, kind } = t, f1 = v => v.toFixed(1);
       if (kind === 'dot') {
         const [X, Y] = pts[0], r = clamp(t.r ?? 16, 12, 26);
-        inner = `<circle class="spot-dot-halo" cx="${f1(X)}" cy="${f1(Y)}" r="${f1(r * 1.32)}"/>`
+        return `<circle class="spot-dot-halo" cx="${f1(X)}" cy="${f1(Y)}" r="${f1(r * 1.32)}"/>`
           + `<circle class="spot-dot-ring" cx="${f1(X)}" cy="${f1(Y)}" r="${f1(r)}"/>`
           + `<circle class="spot-dot-core" cx="${f1(X)}" cy="${f1(Y)}" r="3.4"/>`;
-      } else if (kind === 'line') {
+      }
+      if (kind === 'line') {
         const x0 = Math.min(pts[0][0], pts[1][0]), x1 = Math.max(pts[0][0], pts[1][0]), cy = (pts[0][1] + pts[1][1]) / 2, h = t.h || 26;
         const padX = 7, padY = Math.max(3, h * .14), w = Math.max(18, x1 - x0 + padX * 2), H = h + padY * 2, rx = Math.min(10, H * .34);
-        inner = `<rect class="spot-line" x="${f1(x0 - padX)}" y="${f1(cy - H / 2)}" width="${f1(w)}" height="${f1(H)}" rx="${f1(rx)}"/>`;
-      } else if (kind === 'area') {
-        const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z';
-        inner = `<path class="spot-area-halo" d="${D}"/><path class="spot-area" d="${D}"/>`;
-      } else if (kind === 'areas') {
-        const paths = (t.polys || []).filter(poly => poly.length >= 3).map(poly => 'M' + poly.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z');
-        inner = paths.map(D => `<path class="spot-area-halo" d="${D}"/>`).join('')
-          + paths.map(D => `<path class="spot-area" d="${D}"/>`).join('');
-      } else {
-        const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L');
-        inner = `<path class="spot-path-halo" d="${D}"/><path class="spot-path" d="${D}"/>`;
+        return `<rect class="spot-line" x="${f1(x0 - padX)}" y="${f1(cy - H / 2)}" width="${f1(w)}" height="${f1(H)}" rx="${f1(rx)}"/>`;
       }
-      s.innerHTML = `<g class="spot-glow">${inner}</g>`;
+      if (kind === 'area') {
+        const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z';
+        return `<path class="spot-area-halo" d="${D}"/><path class="spot-area" d="${D}"/>`;
+      }
+      if (kind === 'areas') {
+        const paths = (t.polys || []).filter(poly => poly.length >= 3).map(poly => 'M' + poly.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L') + 'Z');
+        return paths.map(D => `<path class="spot-area-halo" d="${D}"/>`).join('')
+          + paths.map(D => `<path class="spot-area" d="${D}"/>`).join('');
+      }
+      const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L');
+      return `<path class="spot-path-halo" d="${D}"/><path class="spot-path" d="${D}"/>`;
+    }
+    function aimOf(t) {
+      const { pts, polys, kind } = t, n = pts?.length || 0;
+      if (kind === 'dot' && n) return [pts[0][0] + 1, pts[0][1] + 2];
+      if (kind === 'line' && n >= 2) return [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2 + (t.h || 26) * .54 + 3];
+      if (kind === 'area' && n) return [pts.reduce((a, p) => a + p[0], 0) / n, pts.reduce((a, p) => a + p[1], 0) / n + 4];
+      if (kind === 'areas' && polys?.length) {
+        const flatPts = polys.flat();
+        if (flatPts.length) return [flatPts.reduce((a, p) => a + p[0], 0) / flatPts.length, flatPts.reduce((a, p) => a + p[1], 0) / flatPts.length + 4];
+      }
+      return n ? midPoint(pts) : null;
+    }
+    // 짚은 영역 전체를 형광펜 긋기 없이 밝은 빛으로 환하게 비춘다. 칠판이 움직이거나(1→2단 전환·스크롤·고정 그래프·확대·슬라이더) 사라지기 직전까지 매 프레임 정확히 따라간다
+    function paintSpotlight(bd, t) {
+      unwash(true);
+      const s = doc.createElementNS(NS, 'svg'), g = doc.createElementNS(NS, 'g');
+      s.setAttribute('class', 'hand-wash'); s._t = lessonNow();
+      g.setAttribute('class', 'spot-glow'); g.innerHTML = spotlightMarkup(t);
+      s.append(g);
       bd.append(s); wash = s;
       s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 / spd, easing: 'ease-out' });
+      const host = t.el, re = t.retarget;
+      if (host && re && root.requestAnimationFrame) {
+        let raf = 0;
+        const snap = () => {
+          const er = host.getBoundingClientRect(), br = bd.getBoundingClientRect();
+          const sl = host.querySelector?.('.bk-sl-rng')?.value ?? '';
+          return `${Math.round(er.left * 2)},${Math.round(er.top * 2)},${Math.round(er.width * 2)},${Math.round(er.height * 2)}|${Math.round(br.left * 2)},${Math.round(br.top * 2)},${Math.round(br.width * 2)}|${Math.round((bd.scrollLeft || 0) * 2)},${Math.round((bd.scrollTop || 0) * 2)}|${sl}`;
+        };
+        let last = snap();
+        const sync = () => {
+          raf = 0;
+          if (!s.isConnected) return;
+          if (!host.isConnected || !bd.contains(host)) { s.remove(); if (wash === s) wash = null; return; }
+          const cur = snap();
+          if (cur !== last) {
+            last = cur;
+            const nt = re();
+            if (!nt) { s.remove(); if (wash === s) wash = null; return; }
+            g.innerHTML = spotlightMarkup(nt);
+            if (wash === s && svg?.classList.contains('aim')) {
+              const pt = aimOf(nt);
+              if (pt) { x = pt[0]; y = pt[1]; }
+            }
+          }
+          raf = root.requestAnimationFrame(sync);
+        };
+        s._stop = () => { if (raf) { root.cancelAnimationFrame?.(raf); raf = 0; } };
+        raf = root.requestAnimationFrame(sync);
+      }
       return s;
     }
     function midPoint(pts) {
@@ -559,7 +604,7 @@
       }
       return pts[pts.length >> 1];
     }
-    // t: { bd, k, kind: 'line'|'dot'|'area'|'path', pts: [[x, y]…](칠판 좌표), h: 글자 높이 }
+    // t: { bd, k, kind: 'line'|'dot'|'area'|'areas'|'path', pts: [[x, y]…](칠판 좌표), h: 글자 높이 }
     async function touch(t, my) { held++; try { await reach(t, my); } finally { held--; } }
     // 교재: 써지는 글씨 끝을 매 순간 따라간다 (짚는 중이면 놔둔다)
     function trace(bd, X, Y, s = .9) {
@@ -570,21 +615,13 @@
     }
     const aim = () => svg?.classList.add('still', 'aim');
     async function reach(t, my) {
-      const { bd, pts, polys, kind } = t, n = pts?.length || 0, s = clamp((t.h || 26) / 30, .75, 1.15), me = ++tick;
-      if (!n && !(polys?.length)) return;
+      const t0 = t.retarget?.() ?? t, bd = t0.bd || t.bd, s = clamp((t0.h || t.h || 26) / 30, .75, 1.15), me = ++tick;
+      const p0 = aimOf(t0); if (!p0) return;
       // 긋는 동작 없이 대상의 핵심 지점을 펜으로 딱 가리키고, 대상 전체를 은은하게 밝힌다
-      let ax, ay;
-      if (kind === 'dot') { ax = pts[0][0] + 1; ay = pts[0][1] + 2; }
-      else if (kind === 'line') { ax = (pts[0][0] + pts[1][0]) / 2; ay = (pts[0][1] + pts[1][1]) / 2 + (t.h || 26) * .54 + 3; }
-      else if (kind === 'area') { ax = pts.reduce((a, p) => a + p[0], 0) / n; ay = pts.reduce((a, p) => a + p[1], 0) / n + 4; }
-      else if (kind === 'areas') {
-        const flatPts = polys.flat();
-        ax = flatPts.reduce((a, p) => a + p[0], 0) / flatPts.length;
-        ay = flatPts.reduce((a, p) => a + p[1], 0) / flatPts.length + 4;
-      }
-      else { [ax, ay] = midPoint(pts); }
-      await hop(bd, ax, ay, s, my, true); if (!alive(my) || me !== tick) return;
-      paintSpotlight(bd, t);
+      await hop(bd, p0[0], p0[1], s, my, true); if (!alive(my) || me !== tick) return;
+      const t1 = t.retarget?.() ?? t0, p1 = aimOf(t1);
+      if (p1 && svg?.classList.contains('aim')) { x = p1[0]; y = p1[1]; }
+      paintSpotlight(t1.bd || bd, { ...t, ...t1 });
       if (t.room == null || t.room >= 900) await tap(1);
     }
     async function tap(n) {
@@ -631,7 +668,19 @@
     return { ...st, kind: g.kind, pts: g.pts.map(p => f(p[0], p[1])), h: 26 };
   }
   const THIS = /^(?:여기|이|저|그|위|앞|아까|방금)|그림|그래프|도형|모양|식|표|문제|입체|곡면/;      // 카드를 통째로 가리키는 말
-  function target(el, p, st) {
+  function liveStage(el, fallback) {
+    let st = fallback;
+    if (fallback?.bd?.matches?.('#board, .ps-sheet')) {
+      const cur = root.BoardPages?.stage?.(el);
+      if (cur && cur.bd?.contains?.(el)) st = cur;
+    }
+    const bd = st?.bd;
+    if (!bd) return st;
+    const w = bd.offsetWidth, rw = w ? bd.getBoundingClientRect().width : 0;
+    const k = w && rw > 0 ? rw / w : (st.k || 1);
+    return { ...st, bd, k };
+  }
+  function resolveTarget(el, p, st) {
     const say = typeof p.say === 'string' ? p.say.trim() : '', angle = /(?:^|[\s직인$])각(?![가-힣]*형)|∠|\\angle/.test(say) && /^[A-Z]{3}$/.test(p.part);
     // "각 B"라며 ABC를 적어 오면 삼각형 전체가 아니라 그 꼭짓점
     const part = angle ? p.part[1] : p.part ?? p.match, svg = el.matches?.('svg') ? el : el.querySelector('svg.fk-fig, svg.bk-graph'), g3d = el.querySelector?.('.bk-3d-wrap'), sketch = el.querySelector?.('.svg-stage');
@@ -661,6 +710,13 @@
     const r = inkRect(svg) ?? (g3d?.querySelector('canvas') ?? sketch ?? el).getBoundingClientRect(); if (!r.width) return null;
     const f = toStage(st), pad = 6;
     return { ...st, kind: 'area', pts: [f(r.left - pad, r.top - pad), f(r.right + pad, r.top - pad), f(r.right + pad, r.bottom + pad), f(r.left - pad, r.bottom + pad)], h: 26 };
+  }
+  function target(el, p, st) {
+    const res = resolveTarget(el, p, liveStage(el, st));
+    if (!res) return null;
+    res.el = el;
+    res.retarget = () => (el?.isConnected ? resolveTarget(el, p, liveStage(el, st)) : null);
+    return res;
   }
   // 그림이 카드 왼쪽에 작게 있어도 빈 곳이 아니라 그려진 부분의 가운데를 짚도록
   function inkRect(svg) {
@@ -879,8 +935,9 @@
   // 짚는 곳이 화면 밖이면 보이게 굴린다
   function lookAt(t, el, dry = false) {      // dry: 굴리지 않고, 굴려야 보이는지만
     if (el?.classList.contains('stick')) return;       // 위에 붙어 있는 문제는 늘 보인다
+    const p0 = t.pts?.[0] ?? t.polys?.[0]?.[0]; if (!p0) return;
     const sc = t.bd.id === 'board' ? t.bd : t.bd.closest?.('#pastBoard, .wb-viewport'); if (!sc) return;
-    const k = t.k || 1, b = t.bd.getBoundingClientRect(), v = sc.getBoundingClientRect(), y = b.top + (t.pts[0][1] - (t.bd.scrollTop || 0)) * k, pad = (parseFloat(getComputedStyle(sc).scrollPaddingTop) || 0) * k;
+    const k = t.k || 1, b = t.bd.getBoundingClientRect(), v = sc.getBoundingClientRect(), y = b.top + (p0[1] - (t.bd.scrollTop || 0)) * k, pad = (parseFloat(getComputedStyle(sc).scrollPaddingTop) || 0) * k;
     const z = sc.closest('#boardFit') ? root.BigBoard?.scale() ?? 1 : 1;      // 확대된 칠판은 굴리는 거리도 칠판 좌표로
     if (dry) return y < v.top + pad || y > v.bottom - 20;
     if (y < v.top + pad + 50) sc.scrollBy?.({ top: (y - v.top - pad - 120) / z, behavior: 'smooth' }); else if (y > v.bottom - 70) sc.scrollBy?.({ top: (y - v.bottom + 140) / z, behavior: 'smooth' });

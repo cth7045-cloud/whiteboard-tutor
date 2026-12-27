@@ -53,7 +53,7 @@ OUTPUT FORMAT (strict): NDJSON only. One complete JSON object per line. No markd
 
 Commands:
 {"cmd":"speak","text":"...","point":[{"say":"이 두 항","id":"e1","part":"2x+6"},{"say":"아래 이 조건","id":"t1","part":"x>0"}]}
-  1-3 spoken sentences, one breath of a teacher talking. Warm, natural spoken Korean; wrap any math expression in $...$ so it looks crisp in chat (the client automatically reads $...$ aloud in natural Korean words). No markdown. Never mix English color or operator words into Korean speech (say "주황색", "빼기" or "$x-2$", never "orange색" or "x minus 2").
+  1-3 spoken sentences, one breath of a teacher talking. Warm, natural spoken Korean; wrap any math expression in $...$ so it looks crisp in chat (the client automatically reads $...$ aloud in natural Korean words). No markdown and never use HTML entities like &lt;, &gt;, &amp; in speak text (write plain Korean words or $...$). Never mix English color or operator words into Korean speech (say "주황색", "빼기" or "$x-2$", never "orange색" or "x minus 2").
   The board finds by itself whatever you name in the very letters that stand on it (a formula in $...$, a side AB, a label of a picture, "35가지") and touches it when you say it, so name things exactly as they are written.
   "point" (optional) = the spots your words alone do not show ("여기", "이 둘", "끝점", one stretch of a curve, one cell of a table, one piece of a formula), in the order you say them (1-3). The chalk arrives exactly when "say" is spoken, tints that spot, and moves on to the next one.
   - "say": the words of this "text" that name the spot, copied letter for letter ("여기", "이 항", "위에 쓴 이 식", "35가지"); the chalk waits for exactly these words. "id": an item already on the board, also one from an earlier page.
@@ -2247,6 +2247,7 @@ if (process.argv.includes('--selftest')) {
     [M.text('높이: f(x) = \\frac{1}{2}x'), '높이: $f(x) = \\frac{1}{2}x$'],
     [M.text('$\\frac{1}{2$ 이고 $x$'), '$\\frac{1}{2}$ 이고 $x$'],
     [M.html('<b>$0<x<3$</b> 에서 $f(x)<g(x)$'), '<b>$0&lt;x&lt;3$</b> 에서 $f(x)&lt;g(x)$'],
+    [M.text('안쪽 막대 합 &lt; 실제 넓이 $S$ &lt; 바깥 막대 합. &amp;lt; &gt; &#60;'), '안쪽 막대 합 < 실제 넓이 $S$ < 바깥 막대 합. < > <'],
     [M.text('정지마찰력 f_s를, (x-1)^2 앞의 a_n>0'), '정지마찰력 $f_s$를, $(x-1)^2$ 앞의 $a_n>0$'], [M.text('my_file.js, user_id, https://a.com/x_1'), 'my_file.js, user_id, https://a.com/x_1'], [M.pre('f_max=3'), 'f_{\\mathrm{max}}=3'],
     [M.text('넓이는 $S = 84 \\text{ (단, $a>0$)}$ 입니다.'), '넓이는 $S = 84 \\text{ (단, }a>0 \\text{)}$ 입니다.'], [M.text('$\\text{축 $x=2$}$'), '$\\text{축 }x=2$'], [M.text('$x가 5$로, $속도 v$'), '$x$가 $5$로, $속도 v$'],
     [M.balance('\\{3,3(x)}'), '\\{3,3(x)\\}'], [M.balance('\\left( x+1'), '\\left( x+1\\right.'], [M.pre('농도 10%'), '농도 10\\%'],
