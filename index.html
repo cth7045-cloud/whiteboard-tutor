@@ -103,7 +103,8 @@
   .msg.user { align-self: flex-end; max-width: 85%; display: flex; flex-direction: column; align-items: flex-end; }
   .msg.user .body { padding: 9px 14px; border-radius: 18px; background: var(--bubble); }
   .msg.user .body p { margin: 0; white-space: pre-wrap; }
-  .msg.user img { display: block; max-width: 220px; max-height: 220px; margin: 2px 0 6px; border-radius: 10px; }
+  .msg.user img { display: block; max-width: 220px; max-height: 220px; margin: 2px 0 6px; border-radius: 10px; cursor: zoom-in; transition: transform .15s ease, box-shadow .15s ease; }
+  .msg.user img:hover { transform: scale(1.015); box-shadow: 0 4px 14px #00000026; }
   .msg.tutor { position: relative; display: flex; flex-direction: column; gap: 6px; padding-left: 48px; min-height: 52px; flex-shrink: 0; }   /* 왼쪽은 로봇 튜터 자리 (botkit.js .bot) */
   .msg.tutor:not(:has(p, .status)) { display: none; }
   .msg.tutor > p { position: relative; margin: 0; border-radius: 6px; transition: background .3s, box-shadow .3s; line-height: 1.72; word-break: keep-all; }
@@ -176,7 +177,7 @@
   #att:empty { display: none; }
   #att { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 220px; padding: 3px 4px 3px 10px; border-radius: 8px; background: var(--bubble); font-size: 13px; }
-  .chip img { width: 44px; height: 44px; flex: none; margin-left: -6px; border-radius: 6px; object-fit: cover; background: #fff; }
+  .chip img { width: 44px; height: 44px; flex: none; margin-left: -6px; border-radius: 6px; object-fit: cover; background: #fff; cursor: zoom-in; }
   .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip button { width: 22px; height: 22px; flex: none; border-radius: 6px; color: var(--muted); }
   .tools { display: flex; align-items: center; gap: 2px; margin-top: 6px; }
@@ -1457,7 +1458,27 @@
   :root[data-theme=dark] .msg.user .q-sel { background: #aab8e012; }
   .msg.user .q-sel .q-lbl { display: block; font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 1px; }
   .msg.user .q-sel p { margin: 0; color: var(--text); opacity: .82; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; white-space: pre-line; }
-  .msg.user .q-sel img { max-width: 160px; max-height: 110px; border-radius: 6px; margin-top: 4px; display: block; background: #fff; }
+  .msg.user .q-sel img { max-width: 160px; max-height: 110px; border-radius: 6px; margin-top: 4px; display: block; background: #fff; cursor: zoom-in; }
+  /* 채팅·첨부 이미지 크게 보기 (라이트박스) */
+  #imgViewerDlg { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+  #imgViewerDlg::backdrop { background: rgba(12, 13, 16, .86); backdrop-filter: blur(6px); }
+  .iv-wrap { position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; user-select: none; touch-action: none; }
+  .iv-img { max-width: 92vw; max-height: 84dvh; object-fit: contain; border-radius: 10px; background: #fff; box-shadow: 0 18px 50px rgba(0,0,0,.48);
+            transform-origin: center center; transition: transform .12s ease-out; cursor: zoom-in; will-change: transform; }
+  .iv-img.zoomed { cursor: grab; }
+  .iv-img.dragging { cursor: grabbing; transition: none; }
+  .iv-bar { position: fixed; top: 14px; right: 16px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+            border-radius: 12px; background: rgba(24, 25, 29, .82); color: #f5f5f4; border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(8px); }
+  .iv-btn { min-width: 34px; height: 34px; padding: 0 8px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #f5f5f4; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .iv-btn:hover { background: rgba(255,255,255,.14); }
+  .iv-btn[hidden] { display: none; }
+  .iv-cnt { padding: 0 8px; font-size: 13px; color: #d6d3d1; font-variant-numeric: tabular-nums; }
+  .iv-cnt[hidden] { display: none; }
+  .iv-nav { position: fixed; top: 50%; transform: translateY(-50%); z-index: 3; width: 44px; height: 44px; border-radius: 50%;
+            background: rgba(24, 25, 29, .78); color: #fff; border: 1px solid rgba(255,255,255,.16); font-size: 24px; display: grid; place-items: center; }
+  .iv-nav:hover { background: rgba(255,255,255,.22); }
+  .iv-nav[hidden] { display: none; }
+  #ivPrev { left: 16px; } #ivNext { right: 16px; }
 </style>
 
 <!-- 도구 아이콘 (선 아이콘 한 벌, 글자색을 따라감) -->
@@ -1955,6 +1976,22 @@
       </div>
     </section>
   </form>
+</dialog>
+
+<dialog id="imgViewerDlg" aria-label="이미지 크게 보기">
+  <div class="iv-wrap" id="ivWrap">
+    <div class="iv-bar">
+      <span class="iv-cnt" id="ivCnt" hidden></span>
+      <button type="button" class="iv-btn" id="ivOut" title="축소" aria-label="축소">−</button>
+      <button type="button" class="iv-btn" id="ivReset" title="원래 크기 (클릭)" aria-label="원래 크기">100%</button>
+      <button type="button" class="iv-btn" id="ivIn" title="확대" aria-label="확대">+</button>
+      <a class="iv-btn" id="ivDown" download="image.png" title="이미지 저장" aria-label="이미지 저장">저장</a>
+      <button type="button" class="iv-btn" id="ivClose" title="닫기 (Esc)" aria-label="닫기">×</button>
+    </div>
+    <button type="button" class="iv-nav" id="ivPrev" aria-label="이전 이미지" hidden>‹</button>
+    <img class="iv-img" id="ivImg" alt="확대 이미지" draggable="false">
+    <button type="button" class="iv-nav" id="ivNext" aria-label="다음 이미지" hidden>›</button>
+  </div>
 </dialog>
 
 <script src="/config.js"></script>
@@ -5206,12 +5243,121 @@ function drawFiles() {
     x.type = 'button'; x.title = '첨부 빼기';
     x.onclick = () => { files.splice(i, 1); drawFiles(); };
     const pic = f.type.startsWith('image/') && new Image();      // 어느 사진을 붙였는지 이름 대신 눈으로 알아보게
-    if (pic) { pic.alt = ''; pic.onload = pic.onerror = () => URL.revokeObjectURL(pic.src); pic.src = URL.createObjectURL(f); }
+    if (pic) {
+      pic.alt = f.name || '';
+      pic.title = '클릭해서 크게 보기';
+      pic.onload = pic.onerror = () => URL.revokeObjectURL(pic.src);
+      pic.src = URL.createObjectURL(f);
+      pic.onclick = () => {
+        const imgs = files.filter(x => x.type.startsWith('image/'));
+        const idx = imgs.indexOf(f);
+        const urls = imgs.map(x => ({ src: URL.createObjectURL(x), name: x.name || 'image.png', temp: true }));
+        openImgViewer(urls, Math.max(0, idx));
+      };
+    }
     chip.append(pic || '📄', h('span', '', f.name), x);
     return chip;
   }));
   sync();
 }
+// ── 이미지 크게 보기 (채팅에 올린 문제 사진·첨부 썸네일 클릭 시 확대/이동/넘기기)
+const ivState = { list: [], idx: 0, scale: 1, tx: 0, ty: 0, drag: null, moved: false };
+function ivApply() {
+  const img = $('#ivImg');
+  img.style.transform = `translate(${ivState.tx}px, ${ivState.ty}px) scale(${ivState.scale})`;
+  img.classList.toggle('zoomed', ivState.scale > 1.01);
+  $('#ivReset').textContent = `${Math.round(ivState.scale * 100)}%`;
+}
+function ivZoom(next) {
+  ivState.scale = Math.max(0.5, Math.min(4, Math.round(next * 100) / 100));
+  if (ivState.scale <= 1) { ivState.tx = 0; ivState.ty = 0; }
+  ivApply();
+}
+function ivShow(idx) {
+  const n = ivState.list.length;
+  if (!n) return;
+  ivState.idx = (idx + n) % n;
+  const cur = ivState.list[ivState.idx];
+  $('#ivImg').src = cur.src;
+  $('#ivDown').href = cur.src;
+  $('#ivDown').download = cur.name || 'image.png';
+  $('#ivCnt').hidden = n <= 1;
+  $('#ivCnt').textContent = `${ivState.idx + 1} / ${n}`;
+  $('#ivPrev').hidden = $('#ivNext').hidden = n <= 1;
+  ivState.scale = 1; ivState.tx = 0; ivState.ty = 0;
+  ivApply();
+}
+function openImgViewer(list, idx = 0) {
+  ivCleanup();
+  ivState.list = list;
+  ivShow(idx);
+  const dlg = $('#imgViewerDlg');
+  if (!dlg.open) dlg.showModal();
+  backRoom();
+}
+function ivCleanup() {
+  for (const it of ivState.list) if (it.temp && it.src) URL.revokeObjectURL(it.src);
+  ivState.list = [];
+}
+$('#imgViewerDlg').addEventListener('close', ivCleanup);
+$('#ivClose').onclick = () => $('#imgViewerDlg').close();
+$('#ivIn').onclick = () => ivZoom(ivState.scale * 1.25);
+$('#ivOut').onclick = () => ivZoom(ivState.scale / 1.25);
+$('#ivReset').onclick = () => ivZoom(1);
+$('#ivPrev').onclick = () => ivShow(ivState.idx - 1);
+$('#ivNext').onclick = () => ivShow(ivState.idx + 1);
+$('#ivWrap').addEventListener('click', e => {
+  if (e.target === $('#ivWrap')) $('#imgViewerDlg').close();
+});
+$('#ivWrap').addEventListener('wheel', e => {
+  e.preventDefault();
+  ivZoom(ivState.scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15));
+}, { passive: false });
+$('#ivImg').addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  ivState.moved = false;
+  if (ivState.scale > 1.01) {
+    ivState.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, tx0: ivState.tx, ty0: ivState.ty };
+    $('#ivImg').setPointerCapture(e.pointerId);
+    $('#ivImg').classList.add('dragging');
+  }
+});
+$('#ivImg').addEventListener('pointermove', e => {
+  if (!ivState.drag || e.pointerId !== ivState.drag.id) return;
+  const dx = e.clientX - ivState.drag.x0, dy = e.clientY - ivState.drag.y0;
+  if (Math.hypot(dx, dy) > 4) ivState.moved = true;
+  ivState.tx = ivState.drag.tx0 + dx;
+  ivState.ty = ivState.drag.ty0 + dy;
+  ivApply();
+});
+const ivEndDrag = e => {
+  if (!ivState.drag || e.pointerId !== ivState.drag.id) return;
+  ivState.drag = null;
+  $('#ivImg').classList.remove('dragging');
+};
+$('#ivImg').addEventListener('pointerup', ivEndDrag);
+$('#ivImg').addEventListener('pointercancel', ivEndDrag);
+$('#ivImg').addEventListener('click', e => {
+  e.stopPropagation();
+  if (ivState.moved) { ivState.moved = false; return; }
+  ivZoom(ivState.scale > 1.05 ? 1 : 2);
+});
+$('#imgViewerDlg').addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' && ivState.list.length > 1) { e.preventDefault(); ivShow(ivState.idx - 1); }
+  else if (e.key === 'ArrowRight' && ivState.list.length > 1) { e.preventDefault(); ivShow(ivState.idx + 1); }
+  else if (e.key === '+' || e.key === '=') { e.preventDefault(); ivZoom(ivState.scale * 1.25); }
+  else if (e.key === '-') { e.preventDefault(); ivZoom(ivState.scale / 1.25); }
+  else if (e.key === '0') { e.preventDefault(); ivZoom(1); }
+});
+$('#log').addEventListener('click', e => {
+  const img = e.target.closest('.msg img');
+  if (!img || !img.src) return;
+  const msg = img.closest('.msg');
+  const imgs = [...(msg ? msg.querySelectorAll('img') : [img])].filter(el => el.src);
+  const idx = Math.max(0, imgs.indexOf(img));
+  openImgViewer(imgs.map((el, k) => ({ src: el.currentSrc || el.src, name: `problem-${k + 1}.png` })), idx);
+});
 $('#file').onchange = () => { addFiles($('#file').files); $('#file').value = ''; };
 $('#msg').onpaste = e => { if (e.clipboardData.files.length) { e.preventDefault(); addFiles(e.clipboardData.files); } };
 document.ondragover = e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); document.body.classList.add('drop'); } };
