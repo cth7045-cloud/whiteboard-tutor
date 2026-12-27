@@ -272,6 +272,7 @@
   .pseg:hover, .tseg:hover, .wmode-btn:hover, .wb-mode-seg .tmode-btn:hover { color: var(--text); }
   .pseg.on, .tseg.on, .wmode-btn.active, .wb-mode-seg .tmode-btn.active { background: var(--thumb); color: var(--text); box-shadow: 0 1px 3px #00000024; }
   .wmode-btn.active, .wb-mode-seg .tmode-btn.active { color: var(--accent); }
+  body.wb-on.wb-review .tmode-btn.active { background: none; color: var(--muted); box-shadow: none; }   /* 첨삭을 고른 동안 */
 
   /* 필기 도구 */
   .pen-grp { display: inline-flex; align-items: center; gap: 2px; flex: none; }
@@ -563,6 +564,26 @@
   body.wb-on #pastBoard { display: none; }
   .ps-fit { container-type: inline-size; transform-origin: 0 0; }
   .ps-box { position: relative; }
+  /* 교재 위 수업 (bookboard.js): 칠판 한 장을 교재 쪽 위에 투명하게 얹는다. 폭은 늘 1100칸이고 배율은 transform이 맡는다 */
+  :is(#boardFit, .ps-fit).on-book { position: absolute; inset: 0 auto auto 0; display: block; width: 1100px; height: auto; z-index: 3; pointer-events: none; transform-origin: 0 0; --paper: #fff; --ink: #1f2a44; color: var(--ink); }
+  :is(#boardFit, .ps-fit).on-book > :is(#board, .ps-sheet) { position: absolute; inset: 0; display: block; padding: 0; overflow: visible; background: none; }
+  :is(#boardFit, .ps-fit).on-book > * > .col { position: absolute; inset: 0; display: block; margin: 0; padding: 0; }
+  :is(#boardFit, .ps-fit).on-book > * > .col::after { display: none !important; }      /* 칠판 가운데 분필 선 */
+  /* 자리가 모자라면 쪽 아래에 이어 붙이는 종이 */
+  :is(#boardFit, .ps-fit).on-book::before { content: ""; position: absolute; left: 0; top: var(--page, 0); width: 100%; height: var(--ext, 0); border-radius: 0 0 8px 8px; background: repeating-linear-gradient(90deg, #cbd5e1 0 10px, transparent 10px 18px) 0 0 / 100% 2px no-repeat, #fff; }
+  :is(#boardFit, .ps-fit).on-book .item { position: absolute !important; margin: 0; max-width: none; font-size: 31px; scroll-margin: 90px 0 110px; }
+  :is(#boardFit, .ps-fit).on-book .item :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage, img) { max-width: 100%; }
+  :is(#boardFit, .ps-fit).on-book .item.slim { font-size: 26px; }
+  :is(#boardFit, .ps-fit).on-book .item.prob:not(.on-print) { font-size: 19px; }
+  /* 인쇄된 문제·그림은 새로 놓지 않고 그 자리에 투명하게 겹친다: 밑줄·동그라미만 인쇄 위에 보인다 */
+  :is(#boardFit, .ps-fit).on-book .item.on-print { padding: 0; background: none; box-shadow: none; border-radius: 0; font-size: 19px; }
+  .item.on-print > svg:is(.pb-photo, .fk-photo) { position: absolute; margin: 0; }
+  .item.on-print :is(image[data-photo], .cap), #board .item.on-print .pb-fold { display: none; }
+  .item.on-print .tm-note { text-shadow: 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff; }
+  .on-book #boardInk { display: none; }
+  body:not(.pen-bar) .on-book:not(.bk-still) .item :is(.bk-ctrl, canvas.bk-3d) { pointer-events: auto; }   /* 펜 도구를 안 골랐을 때만 슬라이더·3D를 만진다 */
+  .wb-page-slot.has-sheet { overflow: visible; }
+  #wbPane > #roadmap { flex: none; margin: 8px 64px 0 12px; position: relative; z-index: 2; }
   .ps-box[data-k] { overflow: clip; }
   .pg-ghost { position: absolute; inset: 0; z-index: 4; overflow: hidden;
               background-color: var(--paper); background-image: var(--board-bg); background-size: cover; background-position: center; background-repeat: no-repeat;
@@ -1284,7 +1305,7 @@
     #app { display: block; height: auto; }
     #boardPane { display: block !important; height: auto !important; margin: 0 !important; overflow: visible; }
     #capBar, #bigBtn, #repBar { display: none !important; }
-    #boardStage, #boardFit { position: static; width: auto !important; height: auto !important; overflow: visible; transform: none !important; }
+    #boardStage, #boardFit:not(.on-book) { position: static; width: auto !important; height: auto !important; overflow: visible; transform: none !important; }
     #board { background: none; min-height: 0; }
     /* 칠판 인쇄: 모든 쪽을 따로 그려 둔 것(#printSheets)만 */
     body.pr-on > :not(#printSheets) { display: none !important; }
@@ -1608,14 +1629,10 @@
               <button type="button" class="pseg on" data-pane="board" title="칠판" aria-label="칠판"><svg class="ic"><use href="#i-board"/></svg><span class="lbl">칠판</span></button>
               <button type="button" class="pseg" data-pane="wb" title="교재" aria-label="교재"><svg class="ic"><use href="#i-book"/></svg><span class="lbl">교재</span></button>
             </div>
-            <div class="wb-mode-seg board-only" role="group" aria-label="칠판 수업 방식">
+            <div class="wb-mode-seg" role="group" aria-label="수업 방식">
               <button type="button" class="tmode-btn" data-tmode="lecture" title="인강처럼 중간에 멈추지 않고 처음부터 끝까지 쭉 설명해 줘요"><svg class="ic"><use href="#i-cap"/></svg>강의형</button>
               <button type="button" class="tmode-btn" data-tmode="tutor" title="1:1 과외처럼 한 단계씩 질문하며 티키타카해요"><svg class="ic"><use href="#i-chat"/></svg>1:1 과외</button>
-            </div>
-            <div class="wb-mode-seg wb-only" role="group" aria-label="교재 과외 방식">
-              <button type="button" class="wmode-btn active" data-wmode="explain" title="강의형: 튜터가 여백에 풀이를 처음부터 끝까지 쭉 적어 줘요"><svg class="ic"><use href="#i-bulb"/></svg>풀이</button>
-              <button type="button" class="wmode-btn" data-wmode="review" title="내가 펜으로 푼 풀이를 빨간펜으로 봐 줘요"><svg class="ic"><use href="#i-check"/></svg>첨삭</button>
-              <button type="button" class="wmode-btn" data-wmode="tiki" title="1:1 과외형: 한 단계씩 주고받으며 같이 풀어요"><svg class="ic"><use href="#i-chat"/></svg>티키타카</button>
+              <button type="button" class="wmode-btn wb-only" data-wmode="review" title="내가 펜으로 푼 풀이를 빨간펜으로 봐 줘요"><svg class="ic"><use href="#i-check"/></svg>첨삭</button>
             </div>
           </div>
           <div class="pm-sec">
@@ -1865,7 +1882,7 @@
     <section role="tabpanel" id="set-voice" aria-labelledby="setT-voice" hidden>
       <label class="set-row"><span>소리 내어 읽기</span><input type="checkbox" role="switch" id="voiceOn"></label>
       <div class="set-row"><label for="voice">목소리</label>
-        <span class="set-ctl"><select id="voice"><option value="supertonic:F1">F1 밝은 여성 · 수빈풍 (무료 기본)</option></select><button type="button" class="ghost" id="previewVoice" title="선택한 목소리 미리 듣기">미리듣기</button></span></div>
+        <span class="set-ctl"><select id="voice"></select><button type="button" class="ghost" id="previewVoice" title="선택한 목소리 미리 듣기">미리듣기</button></span></div>
       <p class="hint" id="voiceState" role="status" hidden></p>
       <label class="set-row"><span>배속</span><select id="speed"></select></label>
       <p class="hint">F1·M1은 AI가 만든 목소리예요. Supertonic 3 · <a href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE" target="_blank" rel="noopener">사용 조건</a></p>
@@ -2019,6 +2036,7 @@
 <script src="/bigboard.js"></script>
 <script src="/probkit.js"></script>
 <script src="/strokekit.js"></script>
+<script src="/bookboard.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2029,8 +2047,8 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite', 'claude-haiku-5-5': 'Haiku 5.5' };
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'supertonic:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', ...savedPrefs };
-if (!prefs.voice) prefs.voice = 'supertonic:F1';
+const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'device:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', ...savedPrefs };
+if (!/^device:[FM]1$/.test(prefs.voice)) prefs.voice = /:M\d/.test(prefs.voice) ? 'device:M1' : 'device:F1';   // 예전에 고른 다른 목소리는 F1·M1로
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle = 'standard';
 if (prefs.scope !== 'wide') prefs.scope = 'course';
@@ -2050,14 +2068,16 @@ const blank = () => ({ id: String(Date.now()), title: '새 수업', history: [],
 // 덧그리는 중이던 획의 '아직 안 보임' 표시와, 이 창에서만 통하는 문제 그림 주소(blob:)는 빼고 저장한다 (다시 열 때 fillPhotos가 채운다)
 const boardHtml = id => $(id).innerHTML.replace(/ fk-wait\b/g, '').replace(/ href="blob:[^"]*"/g, '');
 const snapshot = () => ({ main: boardHtml('#main'), side: boardHtml('#side'), ann: $('#ann').innerHTML, roadmap: $('#roadmap').innerHTML, roadmapHidden: $('#roadmap').hidden,
-  pid: lesson?.pid ?? 1, ...(BoardPages.pinned() != null ? { sideTop: BoardPages.pinned() } : {}) });   // pid: 몇째 쪽인지 (되돌릴 때 그 쪽으로)
+  pid: lesson?.pid ?? 1, ...(BoardPages.pinned() != null ? { sideTop: BoardPages.pinned() } : {}), ...BookBoard.tag() });   // pid: 몇째 쪽인지 (되돌릴 때 그 쪽으로)
 function setBoard(s) {
   $('#main').innerHTML = s?.main ?? ''; $('#side').innerHTML = s?.side ?? ''; $('#ann').innerHTML = s?.ann ?? '';
+  BoardPages.unpack($('#board'));      // 접어 둔 식을 편다 (교재 쪽마다 간직한 판서)
   window.FigKit?.heal($('#board'));
   applyRoadmapSnap(s);
   BoardPages.setPin(s?.sideTop ?? null); BoardPages.showSide(null);
   fillPhotos();
   window.ProbKit?.repaint();
+  BookBoard.after(s);
 }
 function applyRoadmapSnap(s) {
   const rm = $('#roadmap');
@@ -2207,7 +2227,7 @@ function clearReplayUi(restore = true) {
   replayState = null;
   st.cleanup?.();
   hideRepBar();
-  BoardPages.replayEnd();
+  BoardPages.replayEnd(); BookBoard.replay(null);
   $$('#board .item.fk-wait, #ann .fk-wait').forEach(n => n.classList.remove('fk-wait'));   // 다시 쓰려고 감춰 둔 것은 모두 되돌린다
   if (restore && st.restoreBoard) {
     setBoard(st.restoreBoard);
@@ -2728,6 +2748,7 @@ function show(l, forceWb = false) {
   const switching = lesson !== l;   // 다른 수업으로 바뀔 때만 교재를 갈아 끼운다 (수정·다시 설명은 같은 수업)
   if (switching) navPush();         // 뒤로가기로 돌아올 수 있게 지금 화면을 기억
   if (switching) BigBoard.reset();
+  BookBoard.leave(l);               // 교재 쪽에 얹혀 있던 칠판을 제자리로 (교재 판서는 아래에서 쪽마다 다시 붙인다)
   lesson = l;
   l.marks ??= {};
   l.models ??= {};
@@ -2774,6 +2795,7 @@ function show(l, forceWb = false) {
     requestAnimationFrame(() => resizeBoardInk());
   }
   refitBoard(0);   // 저장된 칠판을 지금 화면 폭에 맞춰 다시 맞춘다
+  if (!switching) BookBoard.paint();
   closeNav();
   list();
   if (switching) navSettle();
@@ -2782,7 +2804,7 @@ function show(l, forceWb = false) {
 // ── 채팅 말풍선
 const shown = parts => parts.some(p => p.inlineData || (p.text && p.text !== CONTINUE));
 // 문제 사진 속 그림의 점마다 번호를 붙인 도움 그림(글 + 그림 한 쌍)은 AI만 본다. 학생이 실제로 보낸 것만 남긴다
-const DOT_TAG = '【그림 점 번호 ', LINE_TAG = '【문제 줄 번호 ', isTag = t => t?.startsWith(DOT_TAG) || t?.startsWith(LINE_TAG);   // 화면이 덧붙여 AI에게만 보내는 도움 그림
+const DOT_TAG = '【그림 점 번호 ', LINE_TAG = '【문제 줄 번호 ', PAGE_TAG = '【교재 쪽 ', PEN_TAG = '【학생 필기 ', isTag = t => [DOT_TAG, LINE_TAG, PAGE_TAG, PEN_TAG].some(g => t?.startsWith(g));   // 화면이 덧붙여 AI에게만 보내는 도움 그림
 const realParts = parts => (parts || []).filter((p, i, a) => !(isTag(p.text) || (p.inlineData && isTag(a[i - 1]?.text))));
 // 골라서 한 질문의 글 모양: 【고른 부분 · 칠판】 고른 것 【질문】 질문
 const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
@@ -2981,12 +3003,14 @@ function sync() {
 // ── 수정·다시 생성: 그 학생 말 직전으로 기록과 칠판을 되돌리고 다시 보낸다
 // 교재에서 한 질문(wbAt)이면 교재 쪽으로 다시 묻고, 그 뒤에 AI가 교재에 쓴 필기도 지운다.
 // ponytail: Claude처럼 갈래(1/2)를 남기지 않고 이후 대화를 덮어쓴다. 갈래가 필요하면 marks처럼 history를 갈래별로 보관
-function rewind(i, parts) {
-  const wb = lesson.wbAt?.[i], sa = lesson.askAt?.[i];
-  stop();
-  const l = lesson;
-  BoardPages.rewind(l, i);                     // 그 질문을 하던 쪽으로
-  l.board = l.marks[i] ?? { main: '', side: '', ann: '' };
+async function rewind(i, parts) {
+  const l = lesson, wb = l.wbAt?.[i], sa = l.askAt?.[i], bk = l.marks?.[i]?.book;      // bk: 교재 쪽 위에서 한 수업이면 그 쪽
+  if (bk && !(await bookReady())) return showToast('교재를 먼저 펼친 뒤에 다시 눌러 주세요.');
+  if (lesson !== l) return;
+  stop(); BookBoard.close();
+  const p = BookBoard.rewind(l, i);
+  if (p != null) BoardPages.rewind(l, p);      // 그 질문을 하던 쪽으로
+  l.board = p == null ? snapshot() : l.marks[p] ?? { main: '', side: '', ann: '' };
   const waiting = l.pend?.i === i && l.pend.resume && unanswered(l) === i;
   l.history.length = i;
   l.cut = waiting;                             // 고친 질문부터 새로 시작하니, 끊긴 강의를 이어 갈 일이 없다 (답을 못 받은 '끊고 질문'만 빼고)
@@ -2998,9 +3022,10 @@ function rewind(i, parts) {
   if (!i) { abortPlan(l); l.plan = ''; l.planAsked = false; }
   if (wb) wbCtrl?.dropTurnsFrom(i);
   show(l);
-  const pa = wb && sa && parseAsk(textParts(parts));
-  if (pa) askWorkbook(pa.q, { label: pa.label, snippet: pa.snippet, saved: sa });   // 교재에서 골라서 한 질문은 같은 쪽·같은 상자를 다시 잘라 묻는다
-  else wb ? askWorkbook(textParts(parts)) : run(parts);
+  const pa = sa && parseAsk(textParts(parts)), q = pa ? pa.q : textParts(parts), sel = sa && { ...(pa && { label: pa.label, snippet: pa.snippet }), saved: sa };
+  if (wb === 'review') return reviewInk(q, pa ? sel : null);
+  if (wb || (bk && sa)) return askWorkbook(q, sel);   // 교재에서 한 질문은 같은 쪽·같은 상자를 다시 잘라 묻는다
+  if (!bk || (await BookBoard.show(bk) && lesson === l)) run(parts);
 }
 function edit(d) {
   if (d.querySelector('.editor')) return;
@@ -3104,6 +3129,7 @@ function waitKind(parts, { lecture, hadModel, resume }) {
   const text = textParts(parts ?? []);
   if (!parts || !shown(parts)) return 'next';
   if (parseAsk(text)) return 'pick';
+  if (parts.some(p => p.text?.startsWith(PAGE_TAG))) return 'wb';
   if (text.startsWith('내가 칠판에 펜으로')) return 'check';
   if (text.startsWith('방금 배운 내용으로')) return 'quiz';
   if (parts.some(p => p.inlineData)) return 'photo';
@@ -3288,7 +3314,7 @@ function request(contents, resume = false, skip = undefined, seam = false, title
   const t = { cmds: [], at: 0, awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
   contents = [...contents];
-  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, ...(lesson.shelfPin && { shelfPin: lesson.shelfPin }), ...(seam && { seam }), ...(title && { title }) };
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, ...(BookBoard.on && { book: true }), ...(lesson.shelfPin && { shelfPin: lesson.shelfPin }), ...(seam && { seam }), ...(title && { title }) };
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
@@ -3341,7 +3367,7 @@ function nameByProblem(l, c) {
 async function run(parts) {
   interrupt(); flush();
   BoardPages.begin();
-  if (paneMode === 'wb') setPaneMode('board');   // 칠판 수업은 칠판에 그려지니, 교재를 보고 있었으면 칠판으로 넘긴다
+  if (paneMode === 'wb' && !BookBoard.on) setPaneMode('board');   // 칠판 수업은 칠판에 그려지니 칠판으로 넘긴다 (교재에서 물었으면 칠판이 그 쪽 위에 얹혀 있다)
   const l = lesson;
   const hasNewMedia = Array.isArray(parts) && parts.some(p => p.inlineData);
   const hadModel = l.history.some(m => m.role === 'model');
@@ -3455,7 +3481,7 @@ async function run(parts) {
         if (done.cmds.length) noteRecentTopic(showTitle(l));
         // 확인 문제 버튼은 수업 지도가 끝까지 체크됐을 때(문제·개념을 다 마쳤을 때)만 보인다. 지도가 없으면 강의형 끝에서만
         const rmDone = $('#roadmap').hidden ? prefs.teachMode === 'lecture' : !$('#roadmap .rm-step.active');
-        if (paneMode === 'board' && done.cmds.length && rmDone) $('#practiceBtn').hidden = false;
+        if ((paneMode === 'board' || BookBoard.on) && done.cmds.length && rmDone) $('#practiceBtn').hidden = false;
         return;                                // 학생 차례(await)이거나 자동 진행 상한
       }
       add('user', [{ text: CONTINUE }]);       // 미리 보낸 요청과 같은 기록이 되도록
@@ -3473,7 +3499,7 @@ const upToSpeak = (cmds, i) => { const n = cmds.slice(i).findIndex(c => c.cmd ==
 function prefetchSpeaks(cmds, i) {
   if (prefs.mute) return;
   let n = 0;
-  for (const c of cmds.slice(i + 1)) if (c.cmd === 'speak' && String(c.text ?? '').trim()) { prefetchTts(c.text, prefs.voice); if (++n >= 2) break; }
+  for (const c of cmds.slice(i + 1)) if (c.cmd === 'speak' && String(c.text ?? '').trim()) { prefetchTts(c.text); if (++n >= 2) break; }
 }
 
 async function* ndjson(body) {
@@ -3702,18 +3728,18 @@ const VoiceKit = (() => {
   }
   const bump = id => { if (id != null && w) w.postMessage({ bump: id }); };
   const cancelPrefetch = () => { if (w) w.postMessage({ cancelLow: true }); };
-  const isUnusable = () => state === 'get' || state === 'no';
+  // 지금 실제로 읽는 목소리. 'browser:'는 F1·M1을 못 쓸 때(받기 전, 그래픽 칩 없음, 못 읽는 언어) 대신 읽는 기기 목소리
+  const now = () => !LangKit.lang.vk || state === 'get' || state === 'no' ? 'browser:' : prefs.voice;
   // 오래 쉬면 첫 문장이 6초 넘게 걸릴 때가 있다 → 질문을 보낼 때 짧은 말로 미리 깨워 둔다 (AI가 생각하는 동안이라 기다림이 늘지 않는다)
-  const wake = () => { if (state === 'on' && !prefs.mute && prefs.voice?.startsWith('device:')) make('네.', prefs.voice.slice(7), { priority: 0 }).catch(() => {}); };
-  return { start, make, bump, cancelPrefetch, isUnusable, wake };
+  const wake = () => { if (state === 'on' && !prefs.mute) make('네.', prefs.voice.slice(7), { priority: 0 }).catch(() => {}); };
+  return { start, make, bump, cancelPrefetch, now, wake };
 })();
 
-// ── AI 목소리 (Supertonic 무료 로컬 + 기기 F1·M1 + Gemini AI + 브라우저 예비)
-let devicePrefetchInflight = 0;
-async function fetchTtsBlobUrl(text, voice = prefs.voice, { priority = 1 } = {}) {
-  const clean = mathToKoreanSpeech(text);
-  const v = voice || 'supertonic:F1';
-  if (!clean || v.startsWith('browser:')) return '';
+// ── 만든 소리를 간직해 두고 쓴다
+let prefetching = 0;
+async function fetchTtsBlobUrl(text, { priority = 1 } = {}) {
+  const clean = mathToKoreanSpeech(text), v = VoiceKit.now();
+  if (!clean || v === 'browser:') return '';
   const key = `${v}::${clean}`;
   if (ttsBlobCache.has(key)) {
     const hit = ttsBlobCache.get(key);
@@ -3725,24 +3751,13 @@ async function fetchTtsBlobUrl(text, voice = prefs.voice, { priority = 1 } = {})
     if (priority > 0 && inf.vkId != null) VoiceKit.bump(inf.vkId);
     return inf.p;
   }
-  const isDevice = v.startsWith('device:');
-  if (isDevice && priority === 0 && devicePrefetchInflight >= 1) return '';   // 기기 AI 목소리는 미리 받기를 한 번에 1개만 (WebGPU 줄 밀림 방지)
-  if (isDevice && priority === 0) devicePrefetchInflight++;
+  if (priority === 0 && prefetching >= 1) return '';   // 미리 만들기는 한 번에 1개만 (WebGPU 줄 밀림 방지)
+  if (priority === 0) prefetching++;
   const entry = { vkId: null, p: null };
   const p = (async () => {
-    let own = null;
-    if (isDevice) {
-      const mp = VoiceKit.make(clean, v.slice(7), { priority });
-      entry.vkId = mp._vkId;
-      own = await mp;
-    }
-    const r = own || await fetch('/api/tts', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text: clean, voice: v }),
-    });
-    if (!own && !r.ok) throw new Error(await r.text());
-    const blob = own || await r.blob(), url = URL.createObjectURL(blob);
+    const mp = VoiceKit.make(clean, v.slice(7), { priority });
+    entry.vkId = mp._vkId;
+    const blob = await mp, url = URL.createObjectURL(blob);
     soundRests.set(url, await Promise.race([restsIn(blob).catch(() => null), sleep(800)]));
     if (ttsBlobCache.size >= 150) {
       for (const [kOld, uOld] of ttsBlobCache) {
@@ -3755,7 +3770,7 @@ async function fetchTtsBlobUrl(text, voice = prefs.voice, { priority = 1 } = {})
     return url;
   })().finally(() => {
     if (ttsInflight.get(key) === entry) ttsInflight.delete(key);
-    if (isDevice && priority === 0) devicePrefetchInflight = Math.max(0, devicePrefetchInflight - 1);
+    if (priority === 0) prefetching--;
   });
   entry.p = p;
   ttsInflight.set(key, entry);
@@ -3767,9 +3782,9 @@ async function restsIn(blob) {
   for (let i = 0; i + 160 <= d.length; i += 160) { let s = 0; for (let k = i; k < i + 160; k++) s += d[k] * d[k]; E.push(Math.sqrt(s / 160)); }
   return Rhythm.rests(E);
 }
-function prefetchTts(text, voice = prefs.voice) {
-  if (!text || prefs.mute || (voice || '').startsWith('browser:')) return;
-  fetchTtsBlobUrl(text, voice, { priority: 0 }).catch(() => {});
+function prefetchTts(text) {
+  if (!text || prefs.mute) return;
+  fetchTtsBlobUrl(text, { priority: 0 }).catch(() => {});
 }
 
 function splitSpeechChunks(text, maxLen = 130) {
@@ -3819,7 +3834,6 @@ async function speakBrowser(text, mySeq = speechSeq, onStart = null, T = null) {
     if (sinceCancel < 80) await sleep(80 - sinceCancel);
     if (mySeq !== speechSeq || prefs.mute) return;
     const vs = speechSynthesis.getVoices();
-    const rawName = (prefs.voice || '').replace(/^browser:/, '');
     let from = 0;
     for (let ci = 0; ci < chunks.length; ci++) {
       const start = Math.max(0, cleanSpeak.indexOf(chunks[ci], from)), end = start + chunks[ci].length;
@@ -3831,7 +3845,7 @@ async function speakBrowser(text, mySeq = speechSeq, onStart = null, T = null) {
         const u = new SpeechSynthesisUtterance(chunk);
         u.lang = LangKit.now !== 'ko' ? LangKit.lang.tag : /[가-힣]/.test(chunk) ? 'ko-KR' : 'en-US';
         const fits = v => v.lang.replace('_', '-').startsWith(u.lang.slice(0, 2));
-        u.voice = ((u.lang === 'ko-KR' || LangKit.now !== 'ko') && vs.find(v => v.name === rawName && fits(v))) || vs.find(v => v.lang.replace('_', '-') === u.lang && LangKit.now !== 'ko') || vs.find(fits) || null;
+        u.voice = vs.find(v => v.lang.replace('_', '-') === u.lang && LangKit.now !== 'ko') || vs.find(fits) || null;
         u.rate = rate;
         u.volume = 1;
         curUtterance = u;
@@ -3858,7 +3872,7 @@ async function speakBrowser(text, mySeq = speechSeq, onStart = null, T = null) {
         clearTimeout(startFallback); voiceAgain = null;
         if (curUtterance === u) curUtterance = null;
         if (redo >= 0) { at = redo; T?.mark(redo, true); await sleep(90); continue; }
-        if (mySeq === speechSeq) Rhythm.learn(prefs.voice, { ...w, stops: w.stops + 1 }, performance.now() - t0, rate);
+        if (mySeq === speechSeq) Rhythm.learn('browser:', { ...w, stops: w.stops + 1 }, performance.now() - t0, rate);
         break;
       }
     }
@@ -3901,13 +3915,13 @@ function speechOf(text, my) {
   const started = new Promise(r => (tell = r));
   const finished = (async () => {
     try {
-      if (!(prefs.voice || 'supertonic:F1').startsWith('browser:')) {
+      if (VoiceKit.now() !== 'browser:') {
         const permErr = e => /^(nogpu|missing|get|no|lang)$/.test(String(e?.message || ''));
         try {
           let url = '';
           for (let tries = 0; tries < 2; tries++) {
             try {
-              url = await fetchTtsBlobUrl(clean, prefs.voice, { priority: 1 });
+              url = await fetchTtsBlobUrl(clean);
               break;
             } catch (e) {
               if (my !== gen || prefs.mute) return;
@@ -3915,7 +3929,8 @@ function speechOf(text, my) {
               throw e;
             }
           }
-          if (my !== gen || prefs.mute || !url) return;
+          if (my !== gen || prefs.mute) return;
+          if (!url) throw new Error('no');
           stopAudioOnly();
           const audio = sharedAudio;
           audio.volume = 1;
@@ -4035,7 +4050,7 @@ function rewinder(seq, cmd0) {
       const g = el.querySelector('svg.bk-graph'), t = el.querySelector('table.bk-table'), o = { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen };
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       try {
-        if (BoardPages.stage(el).k !== 1 || !(g || t)) return await handwrite(el);
+        if (BoardPages.stage(el).kept || !(g || t)) return await handwrite(el);
         el.classList.remove('fk-wait');
         await (g ? BoardKit.animateGraph(g, o) : BoardKit.animateTable(t, o));
       } finally { el.classList.remove('fk-wait'); }
@@ -4152,6 +4167,7 @@ function openRepBar(st) {
 
 // 빠른 탐색용: 판서 명령을 모션 없이 즉시 칠판에 놓는다 (0.03초 안에 어느 시점이든 복원)
 function placeItemInstant(el, c) {
+  if (BookBoard.on) return BookBoard.place(el, c, true);
   el.style.order = document.querySelectorAll('#main > .item, #side > .item').length + 1;
   let col = c.col === 'side' ? 'side' : 'main';
   if (col === 'side' && (c.cmd === 'svg' || el.classList.contains('bk-graph-item') || el.classList.contains('bk-table-item'))) {
@@ -4163,7 +4179,7 @@ function placeItemInstant(el, c) {
 }
 async function drawInstant(c) {
   if (!c || c.cmd === 'speak' || c.cmd === 'point' || c.cmd === 'result' || c.cmd === 'remember' || c.cmd === 'await' || c.cmd === 'chapter' || c.cmd === 'meta') return;
-  if (c.cmd === 'clear') { BoardPages.turnInstant(); lastTex = []; return; }
+  if (c.cmd === 'clear') { BookBoard.on ? BookBoard.newPart() : BoardPages.turnInstant(); lastTex = []; return; }
   if (c.cmd === 'roadmap') { drawRoadmap(c); return; }
   if (c.cmd === 'view3d' || c.cmd === 'graph3d_add') {
     const on = BoardPages.item(c.id);
@@ -4258,7 +4274,7 @@ async function drawInstant(c) {
     const sheets = (await Promise.all(ProbKit.sheetKeys(c, lesson.figs).map(k => photoFor(k)))).filter(Boolean);
     ProbKit.render(el, c, sheets);
     if (ProbKit.replace(el)) return;
-    placeItemInstant(el, { col: 'main' });
+    BookBoard.pin(el, sheets); placeItemInstant(el, { col: 'main' });
     return;
   }
   if (c.cmd === 'write') {
@@ -4288,7 +4304,7 @@ async function drawInstant(c) {
   } else if (c.cmd === 'figure' && window.FigKit) {
     const photo = c.photo ? await photoFor(c.photo) : null;
     const r = FigKit.render(c, { photo }); if (!r) return;
-    el.classList.add('bk-graph-item'); el.append(r.svg);
+    el.classList.add('bk-graph-item'); el.append(r.svg); BookBoard.pin(el, [photo]);
     if (c.caption) el.append(capOf(c));
   } else if (c.cmd === 'table' && window.BoardKit) {
     el.classList.add('bk-table-item'); el.append(BoardKit.renderTable(c, n => window.renderMathInElement?.(n, { delimiters: MATH, throwOnError: false })));
@@ -4307,7 +4323,7 @@ async function replayTutor(box, btn, startPIdx = -1) {
   if (!pEls.length) return;
   const { userIdx, cmds } = cmdsForTutorBox(box);
   const isLastTutor = !box.nextElementSibling?.matches('.msg');
-  const isWb = userIdx >= 0 && !!lesson?.wbAt?.[userIdx];
+  const isWb = userIdx >= 0 && !!lesson?.wbAt?.[userIdx], bk = lesson?.marks?.[userIdx]?.book;      // bk: 교재 쪽 위에서 한 수업
 
   btn.textContent = '■';
   btn.title = '재생 멈추기 (Esc)';
@@ -4372,6 +4388,12 @@ async function replayTutor(box, btn, startPIdx = -1) {
     if (handled) return;
   }
 
+  if (bk) {
+    const my0 = gen, ok = await BookBoard.show(bk); if (my0 !== gen) return;
+    if (!ok) { btn.textContent = '▶'; btn.classList.remove('playing'); setBusy(false); return showToast('교재를 먼저 펼친 뒤에 다시 눌러 주세요.'); }
+    BookBoard.replay(lesson.marks[userIdx].n);
+  }
+
   // 2) 칠판 답변(또는 교재 오버레이가 없는 경우) 다시 재생
   const hasBoardCmds = cmds.some(c => c.cmd !== 'speak' && c.cmd !== 'meta' && c.cmd !== 'await' && c.cmd !== 'chapter');
   const canFullRedraw = !isWb && isLastTutor && hasBoardCmds && userIdx >= 0 && !!lesson?.marks?.[userIdx];
@@ -4381,7 +4403,7 @@ async function replayTutor(box, btn, startPIdx = -1) {
   const tl = buildReplayTimeline(seq, pEls);
 
   if (!isWb && hasBoardCmds) {
-    if (paneMode === 'wb') setPaneMode('board');
+    if (paneMode === 'wb' && !bk) setPaneMode('board');
     document.body.classList.remove('board-off');
   }
   BoardPages.begin();
@@ -4425,8 +4447,8 @@ async function replayTutor(box, btn, startPIdx = -1) {
     try {
       if (canFullRedraw) {
         const m = lesson.marks[userIdx];
-        BoardPages.replayFrom(m);
-        setBoard(m);
+        if (!bk) BoardPages.replayFrom(m);
+        BookBoard.replay(null); setBoard(m);
         lastTex = [];
         for (let k = 0; k < startCmdIdx; k++) {
           if (my !== gen || replayState !== st) return;
@@ -4661,19 +4683,16 @@ async function replayTutor(box, btn, startPIdx = -1) {
 
 // 교재: 말 토막(beat)을 차례로 말하면서, 그 토막의 필기·그림 표시·짚기가 그 말과 같이 나오게 진행 정도(0~1)를 알려 준다.
 // parts: [{ text, ms: 말 길이, tail: 말이 끝난 뒤 마저 쓰는 시간 }] (workbook.js _beatTimeline). 배속은 말의 시계(startSpeech의 talk)가 알아서 따른다.
-// 기기 목소리는 토막마다 끊어 말하고(끝나는 때를 정확히 안다), AI 목소리는 호출을 아끼려고 150자쯤씩 묶어서 받는다
+// 토막마다 끊어 말한다 (끝나는 때를 정확히 안다)
 function playBeatsForWorkbook(parts, onProgress, onDone, opts = {}) {
   stopAudioOnly();
-  const my = gen, device = prefs.mute || /^(browser|device):/.test(prefs.voice || ''), sum = parts.reduce((a, q) => a + q.ms + q.tail, 0) || 1, groups = [];
+  const my = gen, sum = parts.reduce((a, q) => a + q.ms + q.tail, 0) || 1, groups = [];
   const startP = Math.max(0, Math.min(1, Number(opts.startProgress) || 0));
   let acc = 0, off = false;
   for (const q of parts) {
     const text = String(q.text || '').trim(), a = acc / sum, b = (acc += q.ms) / sum, c = (acc += q.tail) / sum;
     if (startP > 0 && c <= startP + 1e-4) continue;
-    let g = groups.at(-1);
-    if (!(g && !device && startP === 0 && text && g.text && g.text.length < 150 && g.tail < 500)) groups.push(g = { text: '', spans: [] });
-    if (g.text) g.text += ' ';
-    g.spans.push({ T: q.T ?? Rhythm.talkFor(text), i: g.text.length, a, b }); g.text += text; g.b = b; g.c = c; g.tail = q.tail; g.ms = q.ms;
+    groups.push({ text, spans: [{ T: q.T ?? Rhythm.talkFor(text), i: 0, a, b }], b, c, tail: q.tail, ms: q.ms });
   }
   const ok = () => !off && my === gen, heard = BigBoard.reading();
   const frame = () => new Promise(r => { const t = setTimeout(r, 200); requestAnimationFrame(() => { clearTimeout(t); r(); }); });   // 화면이 가려져 있어도 멈추지 않게
@@ -4702,7 +4721,7 @@ function playBeatsForWorkbook(parts, onProgress, onDone, opts = {}) {
       if (g.text) {
         const sayText = mid ? sliceMid(g.text, (startP - gA) / Math.max(1e-4, g.b - gA)) : g.text;
         const sp = startSpeech(sayText, my), T = sp.talk;
-        for (const n of groups.slice(i + 1, i + 3)) if (n.text) prefetchTts(n.text, prefs.voice);
+        for (const n of groups.slice(i + 1, i + 3)) if (n.text) prefetchTts(n.text);
         await sp.started;
         const map = mid ? [[startP, 0], [g.b, 1]] : match(g, T); let p = mid ? startP : gA;
         while (ok() && !T.done) { onProgress(p = Rhythm.warp(map, T.pos())); await frame(); }
@@ -4895,7 +4914,7 @@ async function boxLast(el, tex, id) {
   const box = el.querySelector('.fbox'); if (box) await handwrite(box);
 }
 async function draw(c) {
-  if (c.cmd === 'clear') return BoardPages.turn();   // 지우지 않고 새 쪽으로 넘긴다 (boardpages.js)
+  if (c.cmd === 'clear') return BookBoard.on ? BookBoard.newPart() : BoardPages.turn();   // 지우지 않고 새 쪽으로 넘긴다 (boardpages.js). 교재 위에서는 새 자리로 옮겨 쓴다
   const myGen = gen;
   if (!(await BoardPages.ready(c)) || myGen !== gen) return;   // 앞 쪽을 가리키면 그 쪽을 펼치고, 새로 쓸 때는 지금 쪽으로 돌아온다
   if (c.cmd === 'roadmap') { drawRoadmap(c); return; }
@@ -4922,7 +4941,7 @@ async function draw(c) {
     if (my !== gen) return;
     ProbKit.render(el, c, sheets);
     if (ProbKit.replace(el)) return;        // 이미 붙어 있는 문제를 또 띄우려 했다
-    placeItem(el, { col: 'main' }); ProbKit.sync();
+    BookBoard.pin(el, sheets); placeItem(el, { col: 'main' }); ProbKit.sync();
     await el.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 420 * pace(), easing: 'ease-out' }).finished.catch(() => {});
     return;
   }
@@ -4981,7 +5000,7 @@ async function draw(c) {
     if (!r) return;
     if (r.bad.length) console.warn('그리지 못한 표시', r.bad);
     el.classList.add('bk-graph-item');
-    el.append(r.svg);
+    el.append(r.svg); BookBoard.pin(el, [photo]);
     if (c.caption) el.append(capOf(c));
     placeItem(el, c);
     if (photo) r.svg.querySelector('image').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 * pace(), easing: 'ease-out' });
@@ -5004,6 +5023,7 @@ async function draw(c) {
 
 // 칠판에 붙이기: 쓴 순서를 기억해 두면(order) 폰처럼 좁은 화면에서 본판·옆판이 쓴 순서대로 한 줄기로 보인다
 function placeItem(el, c) {
+  if (BookBoard.on) return BookBoard.place(el, c);      // 교재 쪽 위에서는 인쇄가 없는 빈 곳을 찾아 놓는다 (bookboard.js)
   el.style.order = document.querySelectorAll('#main > .item, #side > .item').length + 1;
   let col = c.col === 'side' ? 'side' : 'main';
   // 문제 풀이 옆 보조 그림이 아니라 개념 설명의 주인공 3D 그림이면 본판(main)에 크게 배치한다
@@ -5116,28 +5136,28 @@ function cropFig(src, g, k = 1, q = 1) {   // k: src가 축소되기 전 원본�
 async function prepPhotos(l, i) {
   const m = l.history[i];
   if (!window.FigScan || !window.FigKit || m?.role !== 'user') return;
-  const said = textParts(m.parts.filter(p => !isTag(p.text)));
-  if (parseAsk(said) || said.startsWith('내가 칠판에 펜으로')) return;   // 골라 묻기·내 풀이 봐 주기는 문제 그림이 아니다
+  const said = textParts(m.parts), pg = m.parts.findIndex(p => p.text?.startsWith(PAGE_TAG)), book = pg < 0 ? '' : m.parts[pg].text.slice(PAGE_TAG.length).split('】')[0];   // book: 교재 쪽 그림이 같이 왔으면 그 쪽만 본다
+  if (!book && (parseAsk(said) || said.startsWith('내가 칠판에 펜으로'))) return;   // 골라 묻기·내 풀이 봐 주기는 문제 그림이 아니다
   l.figs ??= {};
   if (Object.values(l.figs).some(f => f.i === i)) return;
-  const pics = m.parts.map((p, j) => [p, j]).filter(([p]) => p.inlineData?.mimeType?.startsWith('image/')).slice(0, 3), add = [];
+  const pics = m.parts.map((p, j) => [p, j]).filter(([p, j]) => p.inlineData?.mimeType?.startsWith('image/') && (!book || j === pg + 1)).slice(0, 3), add = [];
   for (const [p, j] of pics) {
     const cv = await photoCanvas(p);
     await sleep(0);   // 화면이 멈춘 듯 보이지 않게 한 번 쉰다
-    const img = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), figs = FigScan.scan(img, { max: 3 }).filter(g => g.dots.length >= 3);
+    const img = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), figs = FigScan.scan(img, { max: book ? 5 : 3 }).filter(g => g.dots.length >= 3), at = book ? { book, s: [cv.width, cv.height] } : {};   // at: 그 자리가 쪽의 어디인지 (인쇄된 곳에 겹치려고)
     await sleep(0);
     // 인쇄된 글줄마다 번호를 붙여 보내면, AI가 줄 번호와 낱말로 말한 자리를 화면이 정확히 찾는다 (probkit.js)
     const lines = window.ProbKit ? FigScan.textLines(img, { skip: figs }) : [];
     if (lines.length) {
       const key = 't' + (Object.keys(l.figs).length + 1), pad = 36, big = document.createElement('canvas'); big.width = cv.width + pad; big.height = cv.height;
-      l.figs[key] = { i, j, lines: lines.map(o => [o.n, o.x0, o.y0, o.x1, o.y1, o.col]) };
+      l.figs[key] = { i, j, ...at, lines: lines.map(o => [o.n, o.x0, o.y0, o.x1, o.y1, o.col]) };
       const ctx = big.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, big.width, big.height); ctx.drawImage(cv, pad, 0); FigScan.tagLines(ctx, lines, pad);
       add.push({ text: `${LINE_TAG}${key}】 바로 다음 그림은 학생이 올린 사진의 글줄마다 왼쪽에 분홍 번호를 붙인 것 (학생에게는 안 보인다). 줄 1~${lines.length}` },
         { inlineData: { mimeType: 'image/jpeg', data: big.toDataURL('image/jpeg', .85).split(',')[1] } });
     }
     for (const g of figs) {
       const key = 'p' + (Object.keys(l.figs).length + 1), off = cropFig(cv, g), k = Math.max(1, Math.min(2.2, 860 / Math.max(g.w, g.h)));
-      l.figs[key] = { i, j, x: g.x, y: g.y, w: g.w, h: g.h, dots: g.dots.map(d => [d.n, +(d.x - g.x).toFixed(1), +(d.y - g.y).toFixed(1)]) };
+      l.figs[key] = { i, j, ...at, x: g.x, y: g.y, w: g.w, h: g.h, dots: g.dots.map(d => [d.n, +(d.x - g.x).toFixed(1), +(d.y - g.y).toFixed(1)]) };
       const big = document.createElement('canvas'); big.width = Math.round(g.w * k); big.height = Math.round(g.h * k);
       const ctx = big.getContext('2d', { willReadFrequently: true }); ctx.drawImage(off, 0, 0, big.width, big.height);
       FigScan.tag(ctx, g.dots.map(d => ({ n: d.n, x: (d.x - g.x) * k, y: (d.y - g.y) * k })), Math.max(1, big.width / 640));
@@ -5149,7 +5169,7 @@ async function prepPhotos(l, i) {
 }
 async function photoFor(key, l = lesson) {
   const [name, span] = String(key).split(':'), f = l.figs?.[name]; if (!f || (f.lines && !span)) return null;
-  const id = `${l.id}:${key}:${f.i}`;
+  const id = `${l.id}:${key}:${f.i}`, on = g => (f.s ? { book: f.book, at: [g.x / f.s[0], g.y / f.s[1], g.w / f.s[0], g.h / f.s[1]] } : {});      // 교재 쪽에서 온 것이면 인쇄된 자리 (0~1)
   if (photoCache.has(id)) return photoCache.get(id);
   const p = (async () => {
     const part = l.history[f.i]?.parts?.[f.j]; if (!part?.inlineData) return null;
@@ -5161,7 +5181,7 @@ async function photoFor(key, l = lesson) {
       const { m } = FigScan.inkMask(off.getContext('2d').getImageData(0, 0, off.width, off.height));
       const lines = L.map(([n, x0, y0, x1, y1]) => { const o = { n, x0: (x0 - X) * q, y0: (y0 - Y) * q, x1: (x1 - X) * q, y1: (y1 - Y) * q }; return { ...o, gaps: FigScan.gapsOf(m, off.width, o) }; });
       FigScan.clear(off); const blob = await new Promise(r => off.toBlob(r, 'image/png'));
-      return { key, url: URL.createObjectURL(blob), w: off.width, h: off.height, lines };
+      return { key, url: URL.createObjectURL(blob), w: off.width, h: off.height, lines, ...on(g) };
     }
     const { bmp, k } = await photoBitmap(part), off = cropFig(bmp, f, k, Math.max(1, Math.min(1 / k, 1100 / Math.max(f.w, f.h)))), s = FigKit.W / off.width; bmp.close?.();   // 원본 사진에서 잘라 또렷하게
     // 이미 인쇄된 선·글자 자리 (손글씨 이름표가 그 위에 안 앉게)
@@ -5169,7 +5189,7 @@ async function photoFor(key, l = lesson) {
     for (let y = 0; y < off.height; y++) for (let x = 0; x < off.width; x++) if (m[y * off.width + x]) ink.add(FigKit.cellKey(x * s, y * s));
     FigScan.clear(off);   // 흰 종이는 비쳐 보이게: 문제 그림이 칠판에 그대로 그려진 것처럼
     const blob = await new Promise(r => off.toBlob(r, 'image/png'));
-    return { key, url: URL.createObjectURL(blob), w: f.w, h: f.h, dots: f.dots.map(([n, x, y]) => ({ n, x, y })), ink };
+    return { key, url: URL.createObjectURL(blob), w: f.w, h: f.h, dots: f.dots.map(([n, x, y]) => ({ n, x, y })), ink, ...on(f) };
   })().catch(e => (console.warn('문제 그림을 못 꺼냈어요', e), null));
   photoCache.set(id, p);
   const r = await p; if (!r) photoCache.delete(id);
@@ -5430,6 +5450,7 @@ $('#f').onsubmit = async e => {
     await askWorkbook(t);
     return;
   }
+  if (paneMode === 'wb') setPaneMode('board');      // 사진을 새로 붙였으면 교재가 아니라 칠판에서
   const parts = [{ text: t || '이 문제를 가르쳐 줘.' }];
   for (const f of files) parts.push({ inlineData: { mimeType: f.type, data: await b64(f) } });
   $('#msg').value = '';
@@ -5558,7 +5579,7 @@ $('#down').onclick = () => $('#log').scrollTo({ top: $('#log').scrollHeight, beh
 // 크기가 바뀌면 글씨 좌표를 다시 계산해 화면에서 제자리에 남긴다.
 function resizeBoardInk() {
   const b = $('#board'), c = $('#boardInk');
-  if (!b || !c || b.hidden) return;
+  if (!b || !c || b.hidden || BookBoard.key) return;      // 교재 위에서는 교재의 펜 판에 쓴다
   const ow = c.style.width, oh = c.style.height;
   c.style.width = c.style.height = '0px';
   const top = b.scrollTop, w = Math.max(320, b.scrollWidth || b.clientWidth || 640);
@@ -5686,6 +5707,7 @@ function syncInkUi() {
   if ($('#penUndo')) $('#penUndo').disabled = !eng?.canUndo();
   if ($('#penRedo')) $('#penRedo').disabled = !eng?.canRedo();
   document.body.classList.toggle('wb-ready', !!wbCtrl?.hasSource());
+  document.body.classList.toggle('pen-bar', penBarOpen);
   $$('#boardInk, .ps-ink').forEach(c => c.classList.toggle('idle', paneMode !== 'board' || !penBarOpen));
   if ($('#inkUndo')) $('#inkUndo').disabled = !eng?.canUndo();
   if ($('#inkRedo')) $('#inkRedo').disabled = !eng?.canRedo();
@@ -5705,12 +5727,14 @@ function applyPenTool(tool) {
   syncInkUi();
 }
 function setPaneMode(mode) {
-  if (mode === 'wb') $('#practiceBtn').hidden = true;
+  if (mode === 'wb' && !BookBoard.on) $('#practiceBtn').hidden = true;
   paneMode = mode === 'wb' ? 'wb' : 'board';
+  if (paneMode === 'board' && BookBoard.key) { if (busy || replayState) stop(); BookBoard.close(); }      // 교재 위 수업을 그 쪽에 두고 칠판으로
   document.body.classList.toggle('wb-on', paneMode === 'wb');
   $$('.pseg').forEach(b => b.classList.toggle('on', b.dataset.pane === paneMode));
-  $('#board').hidden = paneMode !== 'board';
+  $('#board').hidden = paneMode !== 'board' && !BookBoard.on;
   $('#wbPane').hidden = paneMode !== 'wb';
+  applyBoardBg();
   if (paneMode === 'board') {
     requestAnimationFrame(() => resizeBoardInk());
   } else {
@@ -5782,24 +5806,20 @@ async function restoreWb() {
   updateComposerHint(); syncInkUi();
   restoreWb();
 }
-function setTeachMode(mode, syncWb = false) {
+function setTeachMode(mode) {
   const next = mode === 'tutor' ? 'tutor' : 'lecture';
   setPref('teachMode', next);
   $$('.tmode-btn[data-tmode]').forEach(b => b.classList.toggle('active', b.dataset.tmode === next));
   if ($('#headModeBtn')) $('#headModeBtn').innerHTML = next === 'tutor' ? '<svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>1:1 과외' : '<svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>강의형';
-  if (syncWb && wbCtrl && wbCtrl.studyMode !== 'review') {
-    wbCtrl.setStudyMode(next === 'tutor' ? 'tiki' : 'explain');
-  }
   updateComposerHint();
 }
 function updateComposerHint() {
-  if (paneMode === 'wb' && wbCtrl?.hasSource()) {
-    const m = wbCtrl.studyMode;
-    $('#msg').placeholder = m === 'review'
-      ? '내 풀이에서 궁금한 점을 물어보세요'
-      : m === 'tiki'
-        ? '선생님 질문에 답해 보세요 · 막히면 "힌트"'
-        : '교재에서 모르는 부분을 물어보세요';
+  const book = paneMode === 'wb' && wbCtrl?.hasSource(), review = book && wbCtrl.studyMode === 'review';
+  document.body.classList.toggle('wb-review', review);
+  if (review) {
+    $('#msg').placeholder = '내 풀이에서 궁금한 점을 물어보세요';
+  } else if (book && !(prefs.teachMode === 'tutor' && BookBoard.on)) {
+    $('#msg').placeholder = '교재에서 모르는 부분을 물어보세요';
   } else if (prefs.teachMode === 'tutor' && lesson?.history?.length) {
     $('#msg').placeholder = '답하거나 질문해 보세요 · 막히면 "힌트"';
   } else {
@@ -5809,19 +5829,19 @@ function updateComposerHint() {
 function openWorkbook() {
   if (innerWidth < 1400) document.body.classList.add('nav-off');
   document.body.classList.remove('fresh', 'board-off');
-  if (wbCtrl && !wbCtrl.hasSource()) {
-    wbCtrl.setStudyMode(prefs.teachMode === 'tutor' ? 'tiki' : 'explain');
-  }
+  if (wbCtrl && !wbCtrl.hasSource()) wbCtrl.setStudyMode('explain');
   setPaneMode('wb');
   closeNav();
 }
 // sel: 골라서 한 질문 { label, snippet, focus(고른 부분 정보) | saved(다시 묻기: 저장해 둔 쪽·상자·인용) }
 async function askWorkbook(q, sel = null) {
   if (!wbCtrl?.hasSource()) return openWorkbook();
+  if (wbCtrl.studyMode !== 'review') return BookBoard.ask(q, sel);      // 강의·과외는 칠판 수업 그대로 교재 쪽 위에서 (bookboard.js). 아래는 빨간펜 첨삭
   interrupt(); flush();
   if (paneMode !== 'wb') setPaneMode('wb');
+  BookBoard.close();
   const l = lesson;
-  const userText = (q || '').trim() || (sel ? '이 부분 설명해 줘' : wbCtrl.studyMode === 'review' ? '내가 펜으로 푼 풀이를 첨삭해 주세요.' : wbCtrl.studyMode === 'tiki' ? '첫 단계부터 같이 풀어보자!' : '이 문제 풀이 과정을 여백에 설명해 주세요.');
+  const userText = (q || '').trim() || (sel ? '이 부분 설명해 줘' : '내가 펜으로 푼 풀이를 첨삭해 주세요.');
   let focus = sel?.focus || null;
   if (sel && !focus && sel.saved) {
     focus = sel.saved.box ? await wbCtrl.focusContextFromBox(sel.saved).catch(() => null) : null;
@@ -5835,7 +5855,7 @@ async function askWorkbook(q, sel = null) {
     add('model', [{ text: JSON.stringify({ cmd: 'speak', text: '(응답 실패)' }) }]);
   }
   const i = l.history.length;
-  (l.wbAt ??= {})[i] = true;                     // 이 질문은 교재에서 했다 (다시 설명·수정 때 교재로 다시 묻는다)
+  (l.wbAt ??= {})[i] = 'review';                 // 이 질문은 교재에서 했다 (다시 설명·수정 때 교재로 다시 묻는다)
   if (sel) (l.askAt ??= {})[i] = { page: focus?.page || 0, box: focus?.box || null, quote: focus?.quote || '' };
   l.marks[i] ??= snapshot();                     // 되돌릴 때 칠판은 그대로 두려고
   add('user', [{ text: shownText }]);
@@ -5845,7 +5865,7 @@ async function askWorkbook(q, sel = null) {
   const my = gen;
   setBusy(true);
   const t = { done: false, dry: true, error: null, wake: () => {} };
-  const endWait = watchWait({ t, kind: sel ? 'pick' : wbCtrl.studyMode === 'review' ? 'check' : 'wb', hold: '', talking: 0 }, my);
+  const endWait = watchWait({ t, kind: sel ? 'pick' : 'check', hold: '', talking: 0 }, my);
   // 교재 질문도 기다림 안내·'다른 모델로 받기'를 같이 쓴다. ■·Esc로 멈추면 이 요청도 끊긴다(askServer가 live에 넣는다)
   const send = async (url, { body }) => {
     const gone = () => { if (my !== gen) throw new DOMException('멈춤', 'AbortError'); };
@@ -5882,12 +5902,15 @@ async function askWorkbook(q, sel = null) {
     if (my === gen) { setBusy(false); $('#log .now')?.classList.remove('now'); }
   }
 }
+// 이번 한 번만 빨간펜 첨삭으로 (끝나면 강의·과외로 돌아온다)
+async function reviewInk(q, sel) {
+  const was = wbCtrl?.studyMode;
+  wbCtrl?.setStudyMode('review');
+  await askWorkbook(q, sel);
+  if (was !== 'review') wbCtrl?.setStudyMode('explain');
+}
 async function checkBoardOrWbInk() {
-  if (paneMode === 'wb') {
-    wbCtrl?.setStudyMode('review');
-    await askWorkbook('내가 펜으로 푼 풀이를 보고 잘한 점과 고쳐야 할 부분을 짚어주세요.');
-    return;
-  }
+  if (paneMode === 'wb') return reviewInk('내가 펜으로 푼 풀이를 보고 잘한 점과 고쳐야 할 부분을 짚어주세요.');
   const eng = getActiveInkEngine(), b = BoardPages.root();   // 앞 쪽을 보고 있으면 그 쪽에 쓴 풀이를 보낸다
   if (!eng?.hasInk()) return;
   const [cw0, ch0] = BoardPages.inkSize(), where = BoardPages.open() ? BoardPages.label() : '칠판';
@@ -6035,6 +6058,7 @@ $('#wbOpenInput').onchange = e => {
   const pdf = fs.find(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
   if (pdf) wbCtrl?.loadPdfFile(pdf); else if (fs.length) wbCtrl?.loadImageFiles(fs);
 };
+$('#wbClearAi')?.addEventListener('click', () => BookBoard.wipe());
 $$('.pseg').forEach(b => { b.onclick = () => { navPush(); setPaneMode(b.dataset.pane); navSettle(); }; });
 $('#checkInkBtn').onclick = checkBoardOrWbInk;
 $$('.ptool').forEach(b => { b.onclick = () => applyPenTool(b.dataset.ptool); });
@@ -6183,11 +6207,13 @@ function boardInkCrop(rect) {
 }
 async function regionContext(rect) {
   if (paneMode === 'wb' && wbCtrl?.hasSource()) {
-    const focus = wbCtrl.focusFromClientRect(rect);
-    if (!focus) return null;
+    // 선생님이 그 자리에 쓴 것도 같이 (이어 붙인 종이만 골랐으면 그것만)
+    const cards = $$('#wbPane .on-book .item:not(.on-print)').filter(el => rectsHit(el.getBoundingClientRect(), rect, 0.08) || rectsHit(rect, el.getBoundingClientRect(), 0.5)), map = cards.length ? BoardPages.cmdMap() : null, wrote = cards.map(el => boardItemText(el, map, rect)).join('\n');
+    const focus = wbCtrl.focusFromClientRect(rect), at = +cards[0]?.closest('.wb-page-slot')?.dataset.page;
+    if (!focus) return wrote ? { src: 'wb', label: `교재 ${at}쪽`, text: wrote, crop: '', focus: { page: at } } : null;
     const fc = await wbCtrl.focusContext(focus, rect);
-    const text = (fc.pdf_text || fc.ai_text || '').trim();
-    return { src: 'wb', label: `교재 ${fc.page}쪽`, text: text.slice(0, 600) || '(그림으로 고른 부분)', crop: fc.crop, focus: fc };
+    const text = [(fc.pdf_text || fc.ai_text || '').trim(), wrote].filter(Boolean).join('\n');
+    return { src: 'wb', label: `교재 ${fc.page}쪽`, text: text.slice(0, wrote ? 1200 : 600) || '(그림으로 고른 부분)', crop: fc.crop, focus: fc };
   }
   const map = BoardPages.cmdMap();
   const items = [...BoardPages.root().querySelectorAll('.item')].filter(el => rectsHit(el.getBoundingClientRect(), rect, 0.08) || rectsHit(rect, el.getBoundingClientRect(), 0.5));
@@ -6367,7 +6393,8 @@ function startAskRegion() {
       layer.style.pointerEvents = 'none';
       const hit = document.elementFromPoint(xs[0], ys[0]);
       layer.style.pointerEvents = '';
-      const it = hit?.closest('#board .item, #pastBoard .item, .wb-step, .wb-block, .wb-final-ans, .wb-inline-note, .wb-graph-label');
+      const it = hit?.closest('#board .item, #pastBoard .item, .wb-step, .wb-block, .wb-final-ans, .wb-inline-note, .wb-graph-label')
+        ?? $$('#wbPane .on-book .item:not(.on-print)').find(n => { const r = n.getBoundingClientRect(); return xs[0] >= r.left && xs[0] <= r.right && ys[0] >= r.top && ys[0] <= r.bottom; });
       if (!it) { lasso.removeAttribute('d'); box.removeAttribute('width'); return; }
       const b = it.getBoundingClientRect();
       rect = { left: b.left - 2, top: b.top - 2, right: b.right + 2, bottom: b.bottom + 2 };
@@ -6458,7 +6485,7 @@ function applyBoardBg(userPicked = false) {
     pane.style.setProperty('--board-bg', `url('/boards/${bg.file}')`);
     pane.style.setProperty('--paper', bg.paper);
     pane.style.setProperty('--ink', bg.ink);
-    pane.classList.toggle('board-dark', bg.dark);
+    pane.classList.toggle('board-dark', bg.dark && paneMode === 'board');      // 교재는 늘 흰 종이
   }
   // 어두운 칠판과 밝은 종이 사이를 오갈 때 기본 검정/흰색 펜을 자동으로 맞춰 바로 필기할 수 있게 한다
   if (userPicked && boardInkEngine && activeTool !== 'highlighter') {
@@ -6498,69 +6525,20 @@ if ('serviceWorker' in navigator) {
 }
 function syncMute() { for (const u of $$('#muteBtn use, #capMute use')) u.setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
 function setMute(on) { setPref('mute', on); if (on) stopAudioOnly(); syncMute(); }   // 소리만 끈다: 하던 판서·필기는 읽을 만한 빠르기로 이어진다
-let apiVoices = [], apiVoicesLoaded = false, apiDefaultVoice = 'supertonic:F1';
-async function loadApiVoices() {
-  try {
-    const r = await fetch('/api/voices');
-    if (r.ok) {
-      const d = await r.json();
-      apiVoices = d.voices || [];
-      apiDefaultVoice = d.default_voice || apiDefaultVoice;
-      apiVoicesLoaded = true;
-    }
-  } catch {}
-  fillVoices();
-}
+// 목소리는 이 기기에서 만드는 F1·M1 둘뿐이다 (voicekit.js, 2026-12-28 사용자 결정). 못 쓰는 기기에서만 기기 목소리가 대신 읽는다
 function fillVoices() {
-  const sel = $('#voice');
-  const frags = [];
-  const groups = new Map();
-  for (const v of apiVoices) {
-    if (!groups.has(v.group)) groups.set(v.group, []);
-    groups.get(v.group).push(v);
-  }
-  for (const [g, items] of groups) {
-    const og = document.createElement('optgroup');
-    og.label = g;
-    for (const it of items) og.append(new Option(it.label, it.id));
-    frags.push(og);
-  }
-  {   // 이 기기에서 만드는 목소리 (voicekit.js). 그래픽 칩을 쓸 수 있는 브라우저에서만
-    const og = document.createElement('optgroup'), can = !!navigator.gpu && !!LangKit.lang.vk;
-    og.label = 'AI 목소리 (이 기기에서 만들어요 · 무료, 횟수 제한 없음)';
-    for (const [v, t] of [['F1', 'F1 밝은 여성'], ['M1', 'M1 친근한 남성']]) { const o = new Option(t + (!can ? ' · 이 기기에서는 못 써요' : localStorage.voiceKit ? '' : ' · 처음 한 번 200~400MB 받기'), 'device:' + v); o.disabled = !can; og.append(o); }
-    frags.unshift(og);
-  }
-  const ko = speechSynthesis.getVoices().filter(v => v.lang.startsWith(LangKit.lang.tag.slice(0, 2)));
-  {   // 기기 목소리는 늘 고를 수 있게 (렌더처럼 Supertonic이 없는 곳에선 이게 기본)
-    const og = document.createElement('optgroup');
-    og.label = '브라우저 기본 음성 (예비)';
-    og.append(new Option('브라우저 기본 한국어', 'browser:'));
-    for (const v of ko) og.append(new Option(v.name, 'browser:' + v.name));
-    frags.push(og);
-  }
-  sel.replaceChildren(...frags);
-  const allVals = [...sel.options].map(o => o.value);
-  if (allVals.includes(prefs.voice)) {
-    sel.value = prefs.voice;
-  } else if (apiVoicesLoaded) {
-    sel.value = allVals.includes(apiDefaultVoice) ? apiDefaultVoice : allVals[0] || 'browser:';
-    if (sel.value !== prefs.voice) setPref('voice', sel.value);
-  }
+  const can = !!navigator.gpu && !!LangKit.lang.vk;
+  $('#voice').replaceChildren(...[['F1', 'F1 밝은 여성'], ['M1', 'M1 친근한 남성']].map(([v, t]) => new Option(t + (!can ? ' · 이 기기에서는 못 써요' : localStorage.voiceKit ? '' : ' · 처음 한 번 200~400MB 받기'), 'device:' + v)));
+  $('#voice').value = prefs.voice; $('#previewVoice').disabled = !can;
 }
-speechSynthesis.onvoiceschanged = fillVoices;
 $('#previewVoice').onclick = async () => {
   unlockAudio();
-  const v = $('#voice').value || 'supertonic:F1';
   stopAudioOnly();
-  if (v.startsWith('browser:')) { await speakBrowser('안녕하세요! 수학 화이트보드 튜터입니다.', speechSeq); return; }
   const btn = $('#previewVoice');
   btn.disabled = true; const was = btn.textContent; btn.textContent = '불러오는 중…';
   try {
-    const own = v.startsWith('device:') && (await VoiceKit.start(true), await VoiceKit.make('안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?', v.slice(7)));
-    const r = own || await fetch(`/api/tts/sample?voice=${encodeURIComponent(v)}`);
-    if (!own && !r.ok) throw new Error(await r.text());
-    const url = URL.createObjectURL(own || await r.blob());
+    await VoiceKit.start(true);
+    const url = URL.createObjectURL(await VoiceKit.make('안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?', prefs.voice.slice(7)));
     const a = sharedAudio;
     a.volume = 1;
     a.src = url;
@@ -6569,7 +6547,7 @@ $('#previewVoice').onclick = async () => {
     a.onended = () => { URL.revokeObjectURL(url); if (curAudio === a) curAudio = null; };
     await a.play();
   } catch (err) {
-    alert('샘플 음성 재생 실패: ' + (err.message || err));
+    if (VoiceKit.now() !== 'browser:') alert('샘플 음성 재생 실패: ' + (err.message || err));     // 못 쓰는 까닭은 VoiceKit이 바로 밑에 적어 둔다
   } finally {
     btn.disabled = false; btn.textContent = was;
   }
@@ -6857,8 +6835,8 @@ $('#voiceOn').onchange = e => setMute(!e.target.checked);
 $('#bigOn').checked = BigBoard.enabled();
 $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
-$('#voice').onchange = e => { setPref('voice', e.target.value); if (e.target.value.startsWith('device:')) VoiceKit.start(true); };
-if ((prefs.voice || '').startsWith('device:') && LangKit.lang.vk && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 받아 둔 목소리를 미리 준비해 둔다
+$('#voice').onchange = e => { setPref('voice', e.target.value); VoiceKit.start(true).catch(() => {}); };
+if (LangKit.lang.vk && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 받아 둔 목소리를 미리 준비해 둔다
 // 풀이 스타일과 배우는 범위: 고르면 아래 설명이 바뀐다. 범위의 학년별 순서표와 규칙은 서버의 course.mjs
 for (const el of document.querySelectorAll('.lang-pick')) {   // 언어는 쿠키에 둔다: 서버가 화면을 내보낼 때부터 알아야 한다 (lang.mjs)
   el.append(...Object.entries(LangKit.LANGS).map(([k, l]) => new Option(l.name, k))); el.value = LangKit.now;
@@ -7153,7 +7131,7 @@ function startLibLesson(book, card, kind) {
   stop();
   setPaneMode('board');
   const mode = kind === 'tutor' ? 'tutor' : 'lecture';
-  setTeachMode(mode, false);
+  setTeachMode(mode);
   const l = blank();
   l.title = `${card.id} ${card.title}`;
   l.named = true;
@@ -8009,7 +7987,6 @@ async function onAccount(user) {
   if (me) mergeMemoryFromAccount(me);
   show(blank());
   navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
-  if (me || window.TUTOR_OPEN) loadApiVoices();
   fillAdmin();
   if (!me) return window.TUTOR_OPEN || openAuth('로그아웃했어요.');
   await moveLocalLessons();
@@ -8052,18 +8029,18 @@ async function initAuth() {
     try { history.replaceState(history.state, '', location.pathname); } catch {}
   }
   sb.auth.onAuthStateChange((_, s) => setTimeout(() => onAccount(s?.user ?? null)));   // 바로 부르면 수파베이스 안에서 멈출 수 있어 한 박자 뒤에
-  if (me) { list(); loadApiVoices(); fillAdmin(); moveLocalLessons(); }
+  if (me) { list(); fillAdmin(); moveLocalLessons(); }
   else if (oauthErr) { openAuth('구글 로그인이 완료되지 않았어요. 다시 시도해 주세요.'); $('#authMsg').classList.add('err'); }
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
 }
 
-$$('.tmode-btn[data-tmode]').forEach(b => { b.onclick = () => setTeachMode(b.dataset.tmode, false); });
-if ($('#headModeBtn')) $('#headModeBtn').onclick = () => setTeachMode(prefs.teachMode === 'tutor' ? 'lecture' : 'tutor', false);
+$$('.tmode-btn[data-tmode]').forEach(b => { b.onclick = () => { if (wbCtrl?.studyMode === 'review') wbCtrl.setStudyMode('explain'); setTeachMode(b.dataset.tmode); }; });
+if ($('#headModeBtn')) $('#headModeBtn').onclick = () => setTeachMode(prefs.teachMode === 'tutor' ? 'lecture' : 'tutor');
 applyTheme();
 applyBoardBg(false);
-setTeachMode(prefs.teachMode, false);
+setTeachMode(prefs.teachMode);
 syncMute();
-if (!sb || window.TUTOR_OPEN) { loadApiVoices(); fillAdmin(); }
+if (!sb || window.TUTOR_OPEN) fillAdmin();
 if (prefs.penWidths) {
   boardInkEngine?.setAllWidths?.(prefs.penWidths);
   wbCtrl?.inkEngine?.setAllWidths?.(prefs.penWidths);

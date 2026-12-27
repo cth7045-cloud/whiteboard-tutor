@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import { DICT, SKIP, langOf, swap } from '../lang.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), read = f => readFileSync(join(ROOT, f), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-export const FILES = ['index.html', 'workbook.js', 'ink.js', 'boardkit.js', 'figscan.js', 'figkit.js', 'mendkit.js', 'boardpages.js', 'rhythm.js', 'bigboard.js', 'probkit.js', 'strokekit.js', 'voicekit.js', 'botkit.js', 'sw.js'];
+export const FILES = ['index.html', 'workbook.js', 'ink.js', 'boardkit.js', 'figscan.js', 'figkit.js', 'mendkit.js', 'boardpages.js', 'rhythm.js', 'bigboard.js', 'bookboard.js', 'probkit.js', 'strokekit.js', 'voicekit.js', 'botkit.js', 'sw.js'];
 const holes = s => (s.match(/\{\d\}/g) ?? []).sort().join();
 
 // 화면과 서버에 있는 한국어 글 모두

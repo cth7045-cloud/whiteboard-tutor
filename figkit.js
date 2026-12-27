@@ -653,7 +653,7 @@
     if (c.fresh && !list.some(m => m.arrow != null && m.label != null && m.label !== '')) svg.querySelectorAll('.fk-mark').forEach(g => { if (g.getAttribute('opacity') !== '0.25') old.push([g, .25]); });
     const out = Object.values(F.pts).map(p => px(F, p));
     for (const m of list) if (m.circle != null) { const o = point(F, m.circle), r = radius(F, o, m.r ?? m.through); if (o && r > 0) out.push(px(F, [o[0] - r, o[1] - r]), px(F, [o[0] + r, o[1] + r])); }
-    const wide = widen(F, out); if (wide) svg.setAttribute('viewBox', vbox(wide[1]));
+    const wide = svg.hasAttribute('data-at') ? null : widen(F, out); if (wide) svg.setAttribute('viewBox', vbox(wide[1]));
     // 이번 단계에 그을 선·직각 자리를 미리 찜해 두어 이름표가 그 위에 앉지 않게 한다
     for (const m of list) { const q = line(F, m.line ?? m.right ?? m.poly ?? m.arrow)?.map(p => px(F, p)); if (!q || q.length < 2) continue; if (m.right != null && q.length === 3) { const o = q[1], u = i => { const D = hyp(q[i], o) || 1; return [(q[i][0] - o[0]) / D * 12 * F.k, (q[i][1] - o[1]) / D * 12 * F.k]; }, a = u(0), b = u(2); for (const f of [.4, 1]) stain(F, [[o[0] + a[0] * f, o[1] + a[1] * f], [o[0] + (a[0] + b[0]) * f, o[1] + (a[1] + b[1]) * f], [o[0] + b[0] * f, o[1] + b[1] * f]]); } else stain(F, q); }
     for (const m of list) {

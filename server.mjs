@@ -21,8 +21,8 @@ import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
 import LangKit from './langkit.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-// 목소리 프로그램(tts_worker.py)을 돌릴 파이썬. 앞에서부터 있는 걸 쓴다:
-// TUTOR_PYTHON 환경 변수 → 이 폴더의 .venv → suchinam-math-tutor 프로젝트의 .venv (supertonic 등이 설치돼 있음) → 시스템 python
+// 그래프 계산 일꾼(graph_worker.py)을 돌릴 파이썬. 앞에서부터 있는 걸 쓴다:
+// TUTOR_PYTHON 환경 변수 → 이 폴더의 .venv → suchinam-math-tutor 프로젝트의 .venv (sympy가 설치돼 있음) → 시스템 python
 const PY_EXE = [process.env.TUTOR_PYTHON, join(__dirname, '.venv', 'Scripts', 'python.exe'),
   'C:\\Users\\cth70\\.gemini\\antigravity\\scratch\\suchinam-math-tutor\\.venv\\Scripts\\python.exe'].find(p => p && existsSync(p)) || 'python';
 const IS_SELFTEST = process.argv.includes('--selftest');
@@ -208,6 +208,17 @@ const CORE_RULES = `
 - 문제와 상관없는 용어나 개념을 덧붙이지 않는다.`;
 
 // 학생이 칠판·채팅에서 일부분을 골라 물을 때 (화면이 학생 말 앞에 【고른 부분 · …】 블록을 붙인다)
+// 칠판이 학생의 교재 쪽 위에 얹혀 있을 때만 (bookboard.js)
+const BOOK_RULE = `
+
+THE BOARD IS THE STUDENT'S TEXTBOOK PAGE (교재 쪽 위에서 수업):
+- The student opened a textbook, and this whole lesson is written on that page itself. The picture after "【교재 쪽 …】" is the page both of you are looking at. The board puts your lines, figures, graphs and 3D pictures into the blank space near the problem by itself, and extends the paper when the page is full: teach with everything you use on the whiteboard, as richly as on the whiteboard.
+- Which part: the number or part the student names or selected. If they name none: the first problem on the page (or the one already being taught); on a page without problems, the page's concept in the order the page explains it. Teach one problem at a time.
+- {"cmd":"problem","photo":"t1","lines":{…}} copies nothing here: it tells the board WHERE the text is printed, so every mark and point lands on the print itself. Send it before the first mark, always with the page's line numbers, never as html, and say nothing about putting the problem up: it is already in front of the student. For a concept page do the same with the printed lines you are explaining (definition, formula, example box), then underline and circle on them. For the next problem on the page send a new problem command with a new id.
+- A printed figure ("figure" with "photo":"p1") is not drawn again either: your mark goes straight onto the printed figure. When a fresh, bigger or different picture explains it better, also draw your own.
+- The student can read the print. Do not write out again what is printed; mark it, talk about it, and write only what is new.
+- Follow the book: its terms, notation, formula names and the order in which it teaches. When the page itself holds the formula or example that is needed, point there ("위에 있는 이 공식을 쓰면 돼요") instead of writing it a second time.
+- "【학생 필기 …】" is followed by the same page with the student's own pen marks. Use it when they ask about their work, or to carry on from where they stopped; otherwise do not mention it.`;
 const SELECTION_RULE = `
 
 SELECTED-PART QUESTIONS:
@@ -434,6 +445,9 @@ const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · �
    - 풀이 뒤에는 숫자·조건을 살짝 바꾼 변형이나 반례 1개를 짧게 짚어 응용력을 확인한다("더 넓게 보기" 모드면 여기서 덧붙인다).
 5. **마무리 (speak 2개)**: 1부 핵심 물음 → 오차와 무한 쪼개기 → 기호 1:1 번역 → 예제를 한 흐름으로 묶고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → **반드시 마지막 줄 {"cmd":"await"}로 깔끔히 끝낸다!**
 목표 분량: 2부 speak 20~26개(약 4~5분, 중간에 끊기지 않게 군더더기 없이 끝까지 완결!). 2부에서도 그림 개수에 제한을 두지 말고, 보면서 이해할 때 더 쉬운 순간마다 상황에 맞게 자유롭게 그린다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
+// 화면이 붙여 보낸 그림(교재 쪽, 번호 붙인 도움 그림)을 빼고, 학생이 직접 올린 사진이 있는가
+const AUTO_TAG = /^【(?:교재 쪽|학생 필기|그림 점 번호|문제 줄 번호) /, ownPic = parts => parts.some((p, i) => p.inlineData && !AUTO_TAG.test(parts[i - 1]?.text ?? ''));
+const pageConcept = (parts, q) => isConcept(q) && !(parts.some(p => AUTO_TAG.test(p.text ?? '')) && /문제|\d\s*번/.test(q));      // 교재를 펴 놓고 "이 문제 설명해 줘"는 개념 강의가 아니다
 // 문제 풀이·계산·단답이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 일반 LECTURE_NOTE로 가르칠 뿐이다
 const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q) && !/\b(?:briefly|short|summary|tldr|quick)\b/i.test(q));
 const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|확률|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(q)
@@ -443,12 +457,12 @@ const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼�
 function conceptStage(contents, mode, resume = false) {
   if (mode !== 'lecture' || resume || !Array.isArray(contents) || !contents.length) return 0;
   const last = contents.at(-1), parts = last?.parts ?? [];
-  if (last?.role !== 'user' || parts.some(p => p.inlineData)) return 0;
-  const text = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !/^【(?:배우는 범위|LEVEL|수업 진행|LANGUAGE)/.test(p.text)).map(p => p.text).join(' ').trim();
+  if (last?.role !== 'user' || ownPic(parts)) return 0;
+  const text = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !/^【(?:배우는 범위|LEVEL|수업 진행|LANGUAGE)/.test(p.text) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ').trim();
   const hasModel = contents.some(m => m?.role === 'model');
   if (!hasModel) {
     if (!text || /^【고른 부분/.test(text) || text.startsWith('방금 배운 내용으로') || text.startsWith('내가 칠판에 펜으로')) return 0;
-    return isConcept(text) ? 1 : 0;
+    return pageConcept(parts, text) ? 1 : 0;
   }
   if (text === CONTINUE_TEXT) {
     const prev = contents.slice(0, -1).findLast(m => m?.role === 'model');
@@ -457,7 +471,7 @@ function conceptStage(contents, mode, resume = false) {
   }
   return 0;
 }
-const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG)).map(p => p.text).join(' '); return !parts.some(p => p.inlineData) && isConcept(q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
+const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' '); return !ownPic(parts) && pageConcept(parts, q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
 // 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
 const RESUME_NOTE = '【수업 진행 메모 · 학생은 못 봄】 강의 도중에 학생이 끼어든 말이다. 먼저 짧게 답하고, 이어서 멈춘 데서부터 강의를 계속해 ★ 한 줄 정리까지 이번 답에서 끝낸 뒤 await 한다. 칠판에 이미 있는 것은 다시 쓰지 않는다. 학생이 그만하자고 하거나 전혀 다른 것을 물으면 그 말을 따른다.';
 const noteAtEnd = (contents, text) => contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text }] } : m));
@@ -507,10 +521,10 @@ function latePart(cmds, id, T = teller('ko')) {
 }
 const hasTag = (contents, tag) => Array.isArray(contents) && contents.some(m => m?.role === 'user' && m.parts?.some(p => p.text?.includes(tag)));
 const hasPhotoDots = contents => hasTag(contents, '【그림 점 번호 '), hasPhotoLines = contents => hasTag(contents, '【문제 줄 번호 ');
-function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard', photo = false, lines = false, range = '', memory = null) {
+function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false, style = 'standard', photo = false, lines = false, range = '', memory = null, book = false) {
   const m = mode === 'lecture' ? 'lecture' : 'tutor';
   if (m === 'lecture') noPlanYet = false;          // 강의형은 계획 없이 한 번에 끝까지 강의한다 (첫 턴만 하고 멈추는 규칙을 주지 않는다)
-  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + (photo ? PHOTO_RULE : '') + (lines ? LINE_RULE : '') + SELECTION_RULE + ON_PROBLEM[m]) + stylePrompt(style, m) + range + about(profile, memory)
+  return withoutReview(SYSTEM + CORE_RULES + MODE_PROMPTS[m] + (m === 'lecture' && resume ? MODE_PROMPTS.lectureResume : '') + (photo ? PHOTO_RULE : '') + (lines ? LINE_RULE : '') + (book ? BOOK_RULE : '') + SELECTION_RULE + ON_PROBLEM[m]) + stylePrompt(style, m) + range + about(profile, memory)
     + (plan ? `\n\nPRIVATE TEACHER'S NOTES:\n${plan}` : noPlanYet ? NO_PLAN_YET : '');
 }
 
@@ -836,7 +850,7 @@ export function compactHistory(contents) {
     const m = contents[i];
     if (!m?.parts) continue;
     if (m.role === 'model') { lines.push(...summarizeModel(m.parts.map(p => p.text ?? '').join('\n'))); continue; }
-    const said = m.parts.map(p => p.text ?? '').join(' ').trim();
+    const said = m.parts.map(p => (AUTO_TAG.test(p.text ?? '') ? p.text.slice(0, 60) : p.text ?? '')).join(' ').trim();      // 쪽에 인쇄된 글 전체는 옮기지 않는다
     const media = m.parts.filter(p => p.inlineData);
     if (said && said !== CONTINUE_TEXT) lines.push(`학생: ${said}`);
     if (media.length) {
@@ -1120,39 +1134,6 @@ async function freeLimitHit(r, model) {
   console.log(`${model} 무료 키 ${is429 ? (isDay ? '일일 한도 도달' : '1분 한도 도달') : `응답 ${r.status}`} → 다음 모델/유료 키로 자동 전환`);
 }
 
-const VOICES = [
-  { id: 'supertonic:F1', label: 'F1 밝은 여성 · 수빈풍 (무료 기본)', group: '무료 AI · 여성 (Supertonic 무제한)' },
-  { id: 'supertonic:F2', label: 'F2 부드러운 여성 · 차분한 설명', group: '무료 AI · 여성 (Supertonic 무제한)' },
-  { id: 'supertonic:F3', label: 'F3 또렷한 여성 · 인강 강사 톤', group: '무료 AI · 여성 (Supertonic 무제한)' },
-  { id: 'supertonic:F4', label: 'F4 차분한 여성 · 안정적 중저음', group: '무료 AI · 여성 (Supertonic 무제한)' },
-  { id: 'supertonic:F5', label: 'F5 경쾌한 여성 · 활기찬 톤', group: '무료 AI · 여성 (Supertonic 무제한)' },
-  { id: 'supertonic:M1', label: 'M1 친근한 남성 · 명쾌한 설명', group: '무료 AI · 남성 (Supertonic 무제한)' },
-  { id: 'supertonic:M2', label: 'M2 차분한 남성 · 저음 안정형', group: '무료 AI · 남성 (Supertonic 무제한)' },
-  { id: 'supertonic:M3', label: 'M3 젊은 남성 · 에너지 있는 톤', group: '무료 AI · 남성 (Supertonic 무제한)' },
-  { id: 'supertonic:M4', label: 'M4 중후한 남성 · 다큐/논술 톤', group: '무료 AI · 남성 (Supertonic 무제한)' },
-  { id: 'supertonic:M5', label: 'M5 산뜻한 남성 · 또박또박 발음', group: '무료 AI · 남성 (Supertonic 무제한)' },
-  { id: 'Leda', label: 'Leda · 젊고 밝은 여성 톤', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Zephyr', label: 'Zephyr · 맑고 경쾌한 하이톤', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Kore', label: 'Kore · 또렷하고 단정한 여성', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Aoede', label: 'Aoede · 부드럽고 편한 중음', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Sulafat', label: 'Sulafat · 따뜻한 감성 여성', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Callirrhoe', label: 'Callirrhoe · 친근·여유로운 여성', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Vindemiatrix', label: 'Vindemiatrix · 온화한 선배/튜터 톤', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Despina', label: 'Despina · 매끄럽고 세련된 톤', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Laomedeia', label: 'Laomedeia · 생기 있고 리듬감 있는 톤', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Achernar', label: 'Achernar · 차분하고 부드러운 저음', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Autonoe', label: 'Autonoe · 밝고 긍정적인 해설', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Erinome', label: 'Erinome · 맑고 정갈한 낭독', group: 'Gemini AI · 여성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Puck', label: 'Puck · 경쾌·재치 있는 남성 톤', group: 'Gemini AI · 남성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Charon', label: 'Charon · 차분·신뢰감 있는 남성', group: 'Gemini AI · 남성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Fenrir', label: 'Fenrir · 힘 있고 열정적인 강의', group: 'Gemini AI · 남성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Orus', label: 'Orus · 진중하고 단단한 중저음', group: 'Gemini AI · 남성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Achird', label: 'Achird · 다정하고 친근한 형/오빠 톤', group: 'Gemini AI · 남성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Enceladus', label: 'Enceladus · 숨결 섞인 부드러운 톤', group: 'Gemini AI · 남성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Algenib', label: 'Algenib · 개성 있고 묵직한 보이스', group: 'Gemini AI · 남성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-  { id: 'Sadaltager', label: 'Sadaltager · 지적인 다큐 해설 톤', group: 'Gemini AI · 남성 (자연스러운 억양 · 제미나이 사용량을 같이 씀)' },
-];
-
 let pyWorker = null, pySeq = 1;
 const pyPending = new Map();
 
@@ -1161,9 +1142,9 @@ function ensurePyWorker() {
   if (pyWorker && pyWorker.ready && !pyWorker.proc.killed) return pyWorker.ready;
   let resolveReady, rejectReady;
   const ready = new Promise((ok, no) => { resolveReady = ok; rejectReady = no; });
-  const proc = spawn(PY_EXE, [join(__dirname, 'tts_worker.py')], {
+  const proc = spawn(PY_EXE, [join(__dirname, 'graph_worker.py')], {
     cwd: __dirname,
-    env: { ...process.env, GEMINI_API_KEY: KEY || process.env.GEMINI_API_KEY || '', PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
+    env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   const state = { proc, ready };
@@ -1178,10 +1159,10 @@ function ensurePyWorker() {
     const p = pyPending.get(msg.id);
     if (p) { pyPending.delete(msg.id); clearTimeout(p.t); msg.ok ? p.ok(msg) : p.no(new Error(msg.error || 'worker error')); }
   });
-  proc.stderr.on('data', d => { const s = String(d).trim(); if (s) console.error('[tts_worker]', s.slice(0, 300)); });
+  proc.stderr.on('data', d => { const s = String(d).trim(); if (s) console.error('[graph_worker]', s.slice(0, 300)); });
   proc.on('exit', code => {
-    rejectReady?.(new Error(`tts_worker exited (${code})`));
-    for (const [id, p] of pyPending) { clearTimeout(p.t); p.no(new Error('tts_worker stopped')); pyPending.delete(id); }
+    rejectReady?.(new Error(`graph_worker exited (${code})`));
+    for (const [id, p] of pyPending) { clearTimeout(p.t); p.no(new Error('graph_worker stopped')); pyPending.delete(id); }
     if (pyWorker === state) pyWorker = null;
   });
   return ready;
@@ -1191,7 +1172,7 @@ async function pyCall(payload, timeoutMs = 25000) {
   const st = await ensurePyWorker();
   const id = pySeq++;
   return new Promise((ok, no) => {
-    const t = setTimeout(() => { pyPending.delete(id); no(new Error('tts_worker timeout')); }, timeoutMs);
+    const t = setTimeout(() => { pyPending.delete(id); no(new Error('graph_worker timeout')); }, timeoutMs);
     pyPending.set(id, { ok, no, t });
     st.proc.stdin.write(JSON.stringify({ ...payload, id }) + '\n');
   });
@@ -1874,7 +1855,7 @@ const CLOUD = process.env.TUTOR_NO_CLOUD ? null : JSON.parse(await readFile(join
 const tokens = new Map();   // 확인된 로그인 토큰 → { until, createdAt } (질문마다 수파베이스에 묻지 않게)
 // 이 시각(2026-12-27 01:30 KST) 이후 새로 가입한 계정은 무료 제미나이 키를 거치지 않고 유료 모델(유료 제미나이 키 + Claude Haiku 5.5)만 사용한다
 const PAID_ONLY_AFTER = Date.parse(process.env.TUTOR_PAID_ONLY_AFTER || '2026-12-26T16:30:00Z');
-let lastPoke = 0, superOk;  // 수파베이스를 마지막으로 깨운 시각 · 이 서버에 Supertonic이 있는지
+let lastPoke = 0;  // 수파베이스를 마지막으로 깨운 시각
 async function signedIn(req) {
   const t = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
   if (!CLOUD || !t) return false;
@@ -2319,7 +2300,7 @@ if (process.argv.includes('--selftest')) {
   // AI 시험 입구: 열쇠가 틀리거나 지문을 비우면 안 되고, 열쇠가 맞아도 수업·교재 질문만, 이 컴퓨터에서 와도 똑같이
   const ai = (url, method = 'POST', len = '10', k = '시험 열쇠') => ({ url, method, headers: { 'x-tutor-ai': k, 'content-length': len }, socket: { remoteAddress: '127.0.0.1' } }), no = { writeHead() { return this; }, end() {} };
   const realPrint = aiDoor.print, shut = await gate(ai('/api/turn'), no); aiDoor.print = createHash('sha256').update('시험 열쇠').digest('hex');
-  const doorIn = [await gate(ai('/api/turn'), no), await gate(ai('/api/tts'), no), await gate(ai('/api/turn', 'POST', '10', '1'), no), await gate(ai('/api/lan', 'GET'), no), await gate(ai('/api/admin/usage', 'GET'), no), await gate(ai('/api/turn', 'POST', '99000000'), no), await gate(ai('/api/turn', 'POST', '크기 모름'), no)];
+  const doorIn = [await gate(ai('/api/turn'), no), await gate(ai('/api/usage'), no), await gate(ai('/api/turn', 'POST', '10', '1'), no), await gate(ai('/api/lan', 'GET'), no), await gate(ai('/api/admin/usage', 'GET'), no), await gate(ai('/api/turn', 'POST', '99000000'), no), await gate(ai('/api/turn', 'POST', '크기 모름'), no)];
   aiDoor.print = ''; const closed = await gate(ai('/api/turn'), no); aiDoor.print = realPrint;
   const doorOk = !shut && doorIn.join() === 'true,false,false,false,false,false,false' && !closed;
   if (!doorOk) console.log('ai door fail', { shut, doorIn, closed });
@@ -2329,6 +2310,14 @@ if (process.argv.includes('--selftest')) {
   const { default: Bb } = await import('./bigboard.js'), bT = '먼저 $x^2 + 1 = 0$을 볼게요. 여기서 $x$는 실수니까, 답이 없어요. 그래서 다음 줄로 넘어갈게요.', bB = Bb.bits(bT), bW = bB.map(b => b.t.length), bL = Bb.lines(bB, bW, 1, 26), bS = bL.map(([i, j]) => bT.slice(bB[i].a, bB[j].b));
   const capOk = bB[1].t === '$x^2 + 1 = 0$을' && bS.join(' ') === bT && bS.every(t => t.length <= 26) && bS[0].endsWith('볼게요.') && Bb.lines([], [], 1, 10).length === 0 && Bb.lines([{ t: 'a' }], [99], 1, 10).length === 1
     && Bb.zoomFor(1280, 900, 744) === 1.35 && Bb.zoomFor(900, 900, 744) === 1 && Bb.zoomFor(1280, 900, 400) === 1.12;
+  // 교재 위 수업(bookboard.js): 문제 바로 아래 빈 곳 → 없으면 옆 여백 → 꽉 찼으면 null. 인쇄 위에는 놓지 않는다. 교재 쪽 그림은 학생이 올린 사진으로 치지 않는다
+  const { default: Bk } = await import('./bookboard.js'), bkC = 110, bkR = 150, bkInk = (...boxes) => { const a = new Uint8Array(bkC * bkR); for (const [x, y, w, h] of boxes) for (let r = y; r < y + h; r++) a.fill(1, r * bkC + x, r * bkC + x + w); return a; };
+  const bkT = { x: 50, y: 100, w: 450, h: 100 }, bkMin = { w: 260, h: 150 }, bkBelow = Bk.findSpot(bkInk([5, 10, 45, 10], [55, 0, 55, 150], [5, 70, 45, 80]), bkC, bkR, bkT, bkMin), bkBeside = Bk.findSpot(bkInk([5, 10, 45, 10], [5, 22, 45, 128]), bkC, bkR, bkT, bkMin);
+  const bkPage = [{ text: '이 쪽 개념 설명해 줘' }, { text: '【교재 쪽 pdf:3】 …' }, { inlineData: { mimeType: 'image/jpeg', data: 'x' } }], bkAsk = t => conceptStage([{ role: 'user', parts: [{ text: t }, ...bkPage.slice(1)] }], 'lecture');
+  const bookOk = bkBelow?.[1] >= 200 && bkBelow[1] < 240 && bkBelow[1] + bkBelow[3] <= 700 && bkBelow[0] + bkBelow[2] <= 550 && bkBeside?.[0] >= 500 && bkBeside[1] >= 90 && Bk.findSpot(bkInk([0, 0, 110, 150]), bkC, bkR, bkT, bkMin) === null
+    && Bk.lane([0, 0, 1000, 500], true)[0] > Bk.lane([0, 0, 1000, 500], false)[1] && !ownPic(bkPage) && ownPic([{ text: '문제' }, bkPage[2]]) && bkAsk('이 쪽 개념 설명해 줘') === 1 && bkAsk('3번 문제 설명해 줘') === 0
+    && buildTurnSystem('lecture', '', '', false, false, 'standard', false, true, '', null, true).includes('TEXTBOOK PAGE') && !buildTurnSystem('lecture', '', '').includes('TEXTBOOK PAGE');
+  if (!bookOk) console.log('book board fail', JSON.stringify({ bkBelow, bkBeside }));
   // 획 따라 쓰기(strokekit.js): 두 가로줄은 위부터, ㄱ은 한 획, 십자는 세로 먼저. 한글은 초성·중성·종성 자리를 가린다. 강의 진행 메모는 강의형 첫 질문에만
   const { default: Sk } = await import('./strokekit.js'), ink = (...bars) => { const on = new Uint8Array(3600); for (const [a, b, c, d] of bars) for (let y = b; y <= d; y++) on.fill(1, y * 60 + a, y * 60 + c + 1); return JSON.stringify(Sk.trace(Sk.thin(on, 60, 60).a, 60, 60).map(p => [p[0], p.at(-1)].map(q => q.map(v => Math.round(v / 10))))); };
   const say1 = [{ role: 'user', parts: [{ text: '질문' }] }], noted = (c, m) => lectureNote(c, m).at(-1).parts.length;
@@ -2489,7 +2478,7 @@ if (process.argv.includes('--selftest')) {
     && snapTest.freeTotalToday >= 3 && snapTest.paidTotalToday >= 4 && snapTest.todayPaidKrw === 195;
   if (!usagePersistOk) console.log('usagePersist fail', snapTest);
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const ok = calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = bookOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2662,12 +2651,12 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin } = await readJson(req);
+      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin, book } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
       const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
-      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory) + shelfRef, lang);
+      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + shelfRef, lang);
       const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -2704,7 +2693,7 @@ http.createServer(async (req, res) => {
           }
         }
       };
-      const inspect = checker(lastAsk.some(p => p.inlineData) ? '' : lastAsk.map(p => p.text ?? '').filter(t => !t.startsWith('【') && t !== CONTINUE_TEXT).join(' '), commaLang(lang)); let redo = null, redone = 0, aimed = 0;
+      const inspect = checker(ownPic(lastAsk) ? '' : lastAsk.map(p => p.text ?? '').filter(t => !t.startsWith('【') && t !== CONTINUE_TEXT).join(' '), commaLang(lang)); let redo = null, redone = 0, aimed = 0;
       const give = (c, next = null) => { for (const x of bones.push(c)) { if (x.cmd === 'speak') { const had = !!x.point; aim(x, wall, next); if (!had && x.point) aimed++; } else wall.add(x); send(x); } };
       const feed = batch => batch.forEach((x, i) => give(x, x.cmd === 'speak' ? batch.slice(i + 1).find(y => y.cmd === 'latex' || y.cmd === 'write' || PICTURES.has(y.cmd)) ?? null : null));
       const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); sentCmds.push(c); if (c.cmd === 'await') awaited = true; if (c.cmd === 'chapter') chapterNext = true; if (c.cmd === 'write' && (c.tone === 'summary' || /^\s*★/.test(c.html ?? c.text ?? ''))) hasSummary = true; if (!n++) first = sec(); };
@@ -2868,7 +2857,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|probkit|strokekit|voicekit|botkit|langkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|voicekit|botkit|langkit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(localize(pathname.slice(1), await readFile(new URL('.' + pathname, import.meta.url), 'utf8'), pathname === '/langkit.js' ? 'ko' : lang));
     }
@@ -2896,41 +2885,6 @@ http.createServer(async (req, res) => {
       const persisted = await todayUsageCounts(req, usageDay, admin);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(JSON.stringify({ ...getUsageSnapshot(persisted), paidOnly }));
-    }
-    if (req.method === 'GET' && req.url === '/api/voices') {
-      // Supertonic(무료 목소리)이 없는 서버(렌더)에선 빼고, 기본 목소리는 기기 목소리로 (제미나이 사용량 아끼기)
-      superOk ??= await pyCall({ op: 'voices' }, 20000).then(r => !!r.supertonic, () => undefined);
-      let voices = superOk === false ? VOICES.filter(v => !v.id.startsWith('supertonic:')) : VOICES;
-      if (lang !== 'ko') voices = voices.filter(v => !v.id.startsWith('supertonic:')).map(v => ({ id: v.id, label: v.id, group: `Gemini AI ${/여성/.test(v.group) ? '♀' : '♂'}` }));     // 서버의 Supertonic은 한국어만 읽는다
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(JSON.stringify({ default_voice: superOk === false || lang !== 'ko' ? 'browser:' : 'supertonic:F1', voices }));
-    }
-    if (req.method === 'POST' && req.url === '/api/tts') {
-      const { text, voice } = await readJson(req);
-      try {
-        const t1 = Date.now();
-        const r = await pyCall({ op: 'tts', text: String(text || ''), voice: voice || 'supertonic:F1', ...(lang !== 'ko' && { lang: LANGS[lang].en }) }, 40000);
-        if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · Gemini로 읽기', model: r.model, usage: r.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1 });
-        const buf = Buffer.from(r.b64, 'base64');
-        res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });
-        return res.end(buf);
-      } catch (err) {
-        res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
-        return res.end(String(err.message || err));
-      }
-    }
-    if (req.method === 'GET' && req.url.startsWith('/api/tts/sample')) {
-      const voice = new URL(req.url, 'http://localhost').searchParams.get('voice') || 'supertonic:F1';
-      try {
-        const r = await pyCall(lang === 'ko' ? { op: 'sample', voice } : { op: 'tts', voice, lang: LANGS[lang].en, text: T`안녕하세요. 오늘은 이 그래프를 같이 볼게요.` }, 25000);
-        if (r.usage) recordCall({ kind: '목소리', situation: '목소리 · 미리듣기', model: r.model, usage: r.usage, req });
-        const buf = Buffer.from(r.b64, 'base64');
-        res.writeHead(200, { 'content-type': r.mime || 'audio/mpeg', 'cache-control': 'public, max-age=86400' });
-        return res.end(buf);
-      } catch (err) {
-        res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
-        return res.end(String(err.message || err));
-      }
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
       const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
@@ -3018,7 +2972,7 @@ http.createServer(async (req, res) => {
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
   if (shelfInfo.books) console.log(`도서관: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원`);
   checkModels();
-  if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('tts_worker 예열 참고:', e.message));
+  if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('graph_worker 예열 참고:', e.message));
   // 브라우저 자동으로 열기 (로그인 때 자동 실행하는 경우엔 --no-open으로 끈다)
   if (process.platform === 'win32' && !process.env.TUTOR_DEV && !process.argv.includes('--no-open'))   // 시험용으로 켤 때는 창을 띄우지 않는다
     exec(`start "" http://localhost:${PORT}`);

@@ -90,7 +90,7 @@
   // ── 2. 칠판 한 장의 자리와 크기
   // 지금 화면에 보이는 배율. 커지는 도중에 재도 맞게 실제 크기로 잰다
   function scale() {
-    const f = el('#boardFit'), w = f?.offsetWidth; if (!w || (!on && !settle)) return 1;
+    const f = el('#boardFit'), w = f?.offsetWidth; if (!w || (!on && !settle && !root.BookBoard?.on)) return 1;      // 교재 쪽 위에 얹힌 칠판은 늘 배율이 있다
     const r = f.getBoundingClientRect().width / w; return !(r > 0) || Math.abs(r - 1) < .004 ? 1 : r;
   }
   const rect = n => n?.getBoundingClientRect() ?? null;
@@ -123,7 +123,7 @@
   function put(g) {               // g가 없으면 채팅이 나와 있는 보통 모습
     const f = el('#boardFit').style;
     if (g) paper(g);
-    f.width = g ? `${g.L}px` : ''; f.height = g ? `${g.H}px` : ''; f.transform = g && (g.z !== 1 || g.e) ? `translate(${g.e}px,0) scale(${g.z})` : '';
+    if (!root.BookBoard?.on) { f.width = g ? `${g.L}px` : ''; f.height = g ? `${g.H}px` : ''; f.transform = g && (g.z !== 1 || g.e) ? `translate(${g.e}px,0) scale(${g.z})` : ''; }
     el('#wbPane').style.paddingInline = g?.pad ? `${g.pad}px` : '';
   }
   function after() {              // 크기가 정해진 뒤에 맞출 것들

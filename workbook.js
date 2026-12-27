@@ -405,6 +405,7 @@
     }
 
     _buildPageSlots(count) {
+      if (!this.restoring) window.BookBoard?.forget();      // 다른 교재를 새로 폈다: 앞 교재 위에 쓴 판서는 치운다
       this._detachActiveLayer();
       if (!this.pagesListEl) return;
       this.pagesListEl.replaceChildren();
@@ -425,6 +426,7 @@
       }
       this.pagesListEl.appendChild(frag);
       this._pageSlots = Array.from(this.pagesListEl.children);
+      window.BookBoard?.paint();
       this._fitW = this.viewportEl?.clientWidth || 0;
     }
 
@@ -3425,7 +3427,7 @@
       const group = document.createElementNS(SVG_NS, "g");
       const allDomNodes = [];
       const segments = [];
-      const claimedBoxes = [];
+      const claimedBoxes = window.BookBoard?.boxes(this._activePageNum) ?? [];      // 이 쪽에 칠판 수업으로 쓴 것 위에는 겹쳐 쓰지 않는다
 
       // Pre-snap callout source boxes so problem_marks never create duplicate tangled circles over the exact same formula
       const rawCallouts = Array.isArray(res.callouts) ? res.callouts : [];
@@ -3751,7 +3753,7 @@
       else if (type === "image") this.loadImageFiles(files, true);
       else if (type === "sample") this.loadSampleWorkbook(true);
       if (!this.hasSource()) return;
-      this.setStudyMode(st.mode);
+      this.setStudyMode(st.mode === "review" ? "review" : "explain");
       for (const [k, strokes] of Object.entries(st.ink || {})) this.inkEngine._ensurePage(k).strokes = strokes;
       this.pageOverlaysMap = new Map(Object.entries(st.notes || {}));
       if (type === "image" && st.page > 0) {
@@ -3978,7 +3980,8 @@
     }
 
     // 고른 부분을 크게 잘라 낸 그림: 원본(PDF는 pdf.js로 다시 그려 선명하게) + 내 필기 + AI 밑줄·화살표
-    async _cropPng(page, box) {
+    // long: 긴 변 몇 칸, clean: 인쇄된 것만 (학생 펜·AI 필기 빼고)
+    async _cropPng(page, box, { long = 1200, clean = false } = {}) {
       const slot = this._pageSlots[page - 1];
       if (!slot) return "";
       const sw = slot.offsetWidth || 1, sh = slot.offsetHeight || 1;
@@ -3987,7 +3990,7 @@
       const cx = Math.max(0, bx0 - padX), cy = Math.max(0, by0 - padY);
       const cw = Math.min(sw, bx1 + padX) - cx, ch = Math.min(sh, by1 + padY) - cy;
       if (cw < 4 || ch < 4) return "";
-      const sc = Math.max(1, Math.min(4, 1200 / Math.max(cw, ch)));      // 긴 변 약 1200칸
+      const sc = Math.max(1, Math.min(4, long / Math.max(cw, ch)));
       const W = Math.round(cw * sc), H = Math.round(ch * sc);
       const off = document.createElement("canvas");
       off.width = W; off.height = H;
@@ -4006,13 +4009,13 @@
           if (src && nw && nh) ctx.drawImage(src, (cx / sw) * nw, (cy / sh) * nh, (cw / sw) * nw, (ch / sh) * nh, 0, 0, W, H);
         }
       } catch (_) {}
-      if (this.inkEngine) {
+      if (this.inkEngine && !clean) {
         ctx.save();
         ctx.translate(-cx * sc, -cy * sc);
         try { this.inkEngine.renderPageOnto(this._pageKeyFor(page), ctx, sw * sc, sh * sc); } catch (_) {}
         ctx.restore();
       }
-      if (this.aiSvg && page === this._activePageNum && this.aiSvg.childElementCount) {
+      if (!clean && this.aiSvg && page === this._activePageNum && this.aiSvg.childElementCount) {
         try {
           const clone = this.aiSvg.cloneNode(true);
           clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");

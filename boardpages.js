@@ -101,7 +101,8 @@
   }
 
   // ── 옆판(그림·공식)을 본판 식 옆에 붙여 두기. 옆판이 화면보다 길면 지금 쓰거나 짚는 카드가 보이는 자리에 붙는다
-  const twoCols = side => !!side.firstElementChild && getComputedStyle(side).display !== 'contents';
+  const onBook = () => !!window.BookBoard?.on;      // 칠판이 교재 쪽 위에 얹혀 있다: 쪽 넘기기·옆판은 bookboard.js가 맡는다
+  const twoCols = side => !onBook() && !!side.firstElementChild && getComputedStyle(side).display !== 'contents';
   function setPin(side, v) {      // 붙박기: 옆판에 펜 글씨나 동그라미가 생기면 글씨와 그림이 떨어지지 않게 그 자리에 세운다
     side.classList.toggle('pinned', v != null);
     if (v != null) { side.dataset.pin = v; side.style.setProperty('--pin', `${v}px`); }
@@ -141,12 +142,12 @@
     return n;
   }
   const countCmds = msgs => eachCmd(() => {}, msgs);
-  const pageAtCmd = n => { const k = pagesOf(lesson).findIndex(p => p.upto != null && n < p.upto); return k < 0 ? NOW : k; };
+  const pageAtCmd = n => { if (onBook()) return NOW; const k = pagesOf(lesson).findIndex(p => p.upto != null && n < p.upto); return k < 0 ? NOW : k; };
   const DEFINES = new Set(['problem', 'write', 'latex', 'figure', 'svg', 'graph', 'graph3d', 'table']);
   // 그 쪽의 카드 id → 처음 그릴 때 받은 명령 + adds: 나중에(다른 쪽에 가서도) 덧그린 명령
   function cmdMap(k = at) {
     const ps = pagesOf(lesson), m = new Map(), p = k === NOW ? null : ps[k], again = new Set();
-    const before = (k === NOW ? ps : ps.slice(0, k)).map(q => q.upto).filter(v => v != null).at(-1) ?? 0;
+    const before = onBook() ? 0 : (k === NOW ? ps : ps.slice(0, k)).map(q => q.upto).filter(v => v != null).at(-1) ?? 0;
     const lo = p && p.upto == null ? Infinity : before, hi = p?.upto ?? Infinity;
     eachCmd((ln, n) => {
       if (n < lo) return;
@@ -388,6 +389,7 @@
   }
   const find = (root, id) => root?.querySelector(['id', 'data-id'].map(k => `[${k}=${JSON.stringify('b-' + id)}]`)) ?? null;   // data-id: 같은 답을 또 쓰려다 상자만 두른 줄의 둘째 이름
   function item(id) {             // 이번 명령이 가리키는 카드
+    if (onBook()) return BookBoard.find(id);
     const past = at !== NOW && view ? find(view.sheet, id) : null;
     return target !== NOW ? past ?? find($('#board'), id) : find($('#board'), id) ?? past;
   }
@@ -398,6 +400,7 @@
   }
   // 그리기 직전에 부른다. false면 이번 명령은 그리지 않는다
   async function ready(c) {
+    if (onBook()) { target = NOW; return true; }
     if (REF.has(c.cmd)) {
       const k = locate(c.id);
       if (k == null || k === NOW) {
@@ -420,13 +423,14 @@
   }
   // 예전 답을 다시 재생할 때: 기록의 n번째 명령이 쓰인 쪽을 펼치고 그 카드를 준다
   async function revisit(id, n) {
+    if (onBook()) return BookBoard.find(id);
     const k = pageAtCmd(n);
     await go(k);
     target = k;
     return item(id);
   }
   // 기록의 n번째 명령이 쓴 카드가 지금 쪽에 있으면 준다 (쪽을 넘기지는 않는다)
-  const mine = (id, n) => (id && at === NOW && pageAtCmd(n) === NOW ? find($('#board'), id) : null);
+  const mine = (id, n) => (id && onBook() ? BookBoard.find(id) : id && at === NOW && pageAtCmd(n) === NOW ? find($('#board'), id) : null);
   // 카드가 놓인 판: 연필·레이저·동그라미 자리를 잴 때 쓴다. k: 화면에 보이는 비율(앞 쪽을 줄여 보여 주는 비율 × 말하는 동안 칠판을 키운 배율), kept: 줄여 보여 주는 앞 쪽
   function stage(el) {
     const z = window.BigBoard?.scale() ?? 1;
@@ -616,7 +620,7 @@
   }
 
   window.BoardPages = {
-    NOW, bind, turn, turnInstant, ready, item, stage, go, step, reset, flush, sync, rewind, revisit, mine, countCmds, pageAtCmd, cmdMap, pack, unpack, livePage, print, buildPrint, clearPrint,
+    NOW, bind, newSheet, fill, turn, turnInstant, ready, item, stage, go, step, reset, flush, sync, rewind, revisit, mine, countCmds, pageAtCmd, cmdMap, pack, unpack, livePage, print, buildPrint, clearPrint,
     replayFrom, replayEnd, replayDone: () => !rp || rp.k === NOW,
     pinSide, showSide, inkMoved, setPin: v => setPin($('#side'), v), pinned: () => pinOf($('#side')),
     begin() { byHand = false; askPid = askNext; askNext = null; },          // 새 질문: 다시 선생님을 따라간다

@@ -13,8 +13,8 @@
   const wide = s => [...s].reduce((a, c) => a + (/[가-힣ㄱ-ㅎ①-⑳\u3040-\u30ff\u3400-\u9fff]/.test(c) ? 1 : /[=+−\-<>≤≥×]/.test(c) ? .9 : /[.,()'′|:;]/.test(c) ? .35 : .55), 0);
   // 띄어쓰기로 나누되 $…$ 안은 나누지 않는다
   const splitWords = t => (String(t ?? '').match(/(?:\$[^$]*\$|[^\s$])+/g) ?? []);
-  // 인쇄된 식은 = + − 둘레가 떨어져 있고 글자 폭도 한글과 다르니 거기서 한 번 더 나눈다: g(x)=x2+3에 → g(x) = x2 + 3 에
-  const splitMath = w => w.match(/[=+−\-<>≤≥×]|[가-힣]+[.,?!]*|[^=+−\-<>≤≥×가-힣]+/g) ?? [];
+  // 인쇄된 식은 = + − 둘레가 떨어져 있고 글자 폭도 한글과 다르니 거기서 한 번 더 나눈다: g(x)=x2+3에 → g(x) = x2 + 3 에. (가)는 괄호째 한 덩어리
+  const splitMath = w => w.match(/[=+−\-<>≤≥×]|[(\[]?[가-힣]+[)\]]?[.,?!]*|[^=+−\-<>≤≥×가-힣]+/g) ?? [];
   // words: 그 줄의 낱말(화면에 보이는 글자), x0~x1: 줄의 자리, gaps: 잉크가 없는 틈 [[시작, 끝]…], h: 줄 높이 → 낱말마다 [왼쪽, 오른쪽]
   // 낱말 사이 틈을 n-1개 고른다: 넓은 틈일수록, 글자 폭으로 어림한 자리에 가까울수록 좋다
   function placeWords(words, x0, x1, gaps, h) {
@@ -109,13 +109,13 @@
   }
   const hit = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   // 메모 자리: 낱말 바로 위·아래 줄 사이, 옆, 그 줄 끝 가운데 글씨를 안 가리는 가장 가까운 곳
-  function spot(a, w, h, busy, X1, Y1) {
+  function spot(a, w, h, busy, X1, Y1, side) {      // side: 옆자리 먼저 (인쇄된 문제는 줄 사이가 좁고 상자 선이 있다)
     let best = null;
     const xs = [a.x + a.w / 2 - w / 2, a.x, a.x + a.w - w, a.x + a.w + 6], ys = [a.y - h + a.h * .1, a.y + a.h * .92, a.y + a.h / 2 - h / 2];
     const tail = Math.max(...busy.filter(b => b.y < a.y + a.h && b.y + b.h > a.y).map(b => b.x + b.w), a.x + a.w) + 10; xs.push(tail);
     for (const y of ys) for (const x0 of xs) {
       const x = clamp(x0, 0, Math.max(0, X1 - w)), q = { x, y, w, h }; if (y < -h * .7 || y > Y1) continue;
-      const over = busy.reduce((s, b) => s + hit({ x, y: y + h * .12, w, h: h * .76 }, b), 0) / (w * h), far = Math.hypot(x + w / 2 - a.x - a.w / 2, (y + h / 2 - a.y - a.h / 2) * 1.6), v = over * 2400 + far + Math.max(0, -y) * 8;      // 카드 위로 넘치는 자리는 되도록 피한다
+      const over = busy.reduce((s, b) => s + hit({ x, y: y + h * .12, w, h: h * .76 }, b), 0) / (w * h), far = Math.hypot(x + w / 2 - a.x - a.w / 2, (y + h / 2 - a.y - a.h / 2) * 1.6), v = over * 2400 + far + Math.max(0, -y) * 8 + (side && y !== ys[2] ? 90 : 0);      // 카드 위로 넘치는 자리는 되도록 피한다
       if (!best || v < best.v) best = { ...q, v, over };
     }
     return best;
@@ -126,15 +126,15 @@
     let list = []; try { list = JSON.parse(el.dataset.mk || '[]'); } catch {}
     if (!list.length || !el.offsetWidth) return [];
     const at = frame(el), host = el.parentElement, room = Math.max(el.offsetWidth, (host && getComputedStyle(host).display !== 'contents' ? host.clientWidth : el.offsetWidth) - el.offsetLeft + (host?.offsetLeft ?? 0));
-    const text = root.Rhythm.rowsOf(root.Rhythm.leaves(el)).map(at).map(r => ({ ...r, y: r.y + r.h * .14, h: r.h * .72 })), fold = el.querySelector(':scope > .pb-fold'), busy = [...text, ...(fold?.offsetWidth ? [at(fold.getBoundingClientRect())] : [])], deep = el.scrollHeight, out = [], t = layer(el), svg = t.firstChild;
+    const text = root.Rhythm.rowsOf(root.Rhythm.leaves(el)).map(at).map(r => ({ ...r, y: r.y + r.h * .14, h: r.h * .72 })), fold = el.querySelector(':scope > .pb-fold'), busy = [...text, ...(fold?.offsetWidth ? [at(fold.getBoundingClientRect())] : []), ...(el.matches('.on-print') ? root.BookBoard.prints().map(([a, b, c, d]) => ({ x: a - el.offsetLeft, y: b - el.offsetTop, w: c - a, h: d - b })) : [])], deep = el.scrollHeight, out = [], t = layer(el), svg = t.firstChild;
     // 글씨 위에 메모가 앉지 않게 낱말이 아니라 줄 조각으로 본다. 긴 줄의 빈칸도 막지만 자리는 줄 사이에서 찾으니 괜찮다
     for (const m of list) {
       const L = m.p ? root.Rhythm.findPart(el, m.p, m.n || 1) : root.Rhythm.leaves(el), rows = L ? root.Rhythm.rowsOf(L).map(at).filter(r => r.w > 0) : []; if (!rows.length) { out.push(null); continue; }
       const col = ink(m.c) || ink('red');
       if (m.k === 'note') {
         const n = doc.createElement('span'); n.className = 'tm-note'; n.style.color = col; writeHtml(n, m.t); t.append(n);
-        const a = rows.at(-1); let q = spot(a, n.offsetWidth, n.offsetHeight, busy, room, deep);
-        if (q?.over > .22) { n.classList.add('small'); q = spot(a, n.offsetWidth, n.offsetHeight, busy, room, deep) ?? q; }
+        const a = rows.at(-1), find = () => spot(a, n.offsetWidth, n.offsetHeight, busy, room, deep, el.matches('.on-print')); let q = find();
+        if (q?.over > .22) { n.classList.add('small'); q = find() ?? q; }
         n.style.left = `${f1(q.x)}px`; n.style.top = `${f1(q.y)}px`; busy.push({ x: q.x, y: q.y + q.h * .1, w: q.w, h: q.h * .8 }); out.push({ m, note: n }); continue;
       }
       out.push({ m, strokes: shape(m, rows).map(s => { const p = sv('path', { d: s.d, pathLength: 1, class: s.hl ? 'hl' : null }); p.style.stroke = s.hl ? ink(m.c) || ink('yellow') : col; p.style.strokeWidth = `${f1(s.w)}px`; svg.append(p); return p; }) });
@@ -186,6 +186,7 @@
   const board = () => doc.getElementById('board'), inked = () => !!boardInkEngine?.hasInk(String(lesson.id));
   function sync() {
     if (boardInkEngine?.drawing) return;
+    if (root.BookBoard?.on) { board().style.scrollPaddingTop = ''; return; }      // 교재에서는 문제가 인쇄된 자리에 있다
     const b = board(), q = [...b.querySelectorAll('.item.prob')].at(-1); let pad = 0;
     for (const n of b.querySelectorAll('.item.prob')) {
       // 펜으로 덧쓴 쪽에서는 붙여 두지 않는다: 펜 글씨는 칠판에 있어서 문제만 따라 움직이면 어긋난다

@@ -448,13 +448,13 @@
       if (!svg) { svg = doc.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pencil'); svg.innerHTML = `<g>${PENCIL}</g>`; out = true; }      // 첫 아이는 늘 연필. 로봇(botkit.js)은 그 뒤에 붙는다
       if (home !== bd || !svg.isConnected) { bd.append(svg); if (home !== bd) out = true; home = bd; }
       svg.classList.remove('gone', 'aim', 'smile', 'think'); const g = svg.firstChild; for (const n of [svg, g]) n.getAnimations().forEach(a => a.cancel());
-      svg.classList.toggle('alone', !bd.matches('#board, .ps-sheet')); bot?.join();      // 교재에서는 인쇄된 글을 가리지 않게 연필만
+      svg.classList.toggle('alone', !bd.matches('#board, .ps-sheet')); bot?.join();      // 교재의 빨간펜 첨삭에서는 인쇄된 글을 가리지 않게 연필만
       return g;
     }
     // 연필을 든 로봇에게 알려 주는 것: 보이는 칠판(오른쪽 도구줄 빼고)과 이미 쓴 글줄·그림의 자리. pen: 지금 쓰는 카드에서는 연필보다 윗줄만 (띄운 문제 위에 덧쓸 때는 다 넣고)
     const zoom = () => home.getBoundingClientRect().width / (home.offsetWidth || 1) || 1;
     const bot = root.BotKit?.helper?.({ svg: () => svg, pen: () => [x, y, size], out: () => out,
-      view() { const v = (home.id === 'board' ? home : home.closest('#pastBoard') ?? home).getBoundingClientRect(), f = toStage({ bd: home, k: zoom() }), [a, b] = f(v.left, v.top), [c, d] = f(v.right, v.bottom); return [a + 6, b + 4, c - 56, d - 6]; },
+      view() { const v = home.id === 'board' && root.BookBoard?.on ? root.BookBoard.view() : (home.id === 'board' ? home : home.closest('#pastBoard') ?? home).getBoundingClientRect(), f = toStage({ bd: home, k: zoom() }), [a, b] = f(v.left, v.top), [c, d] = f(v.right, v.bottom); return [a + 6, b + 4, c - 56, d - 6]; },
       boxes(pen) {
         const f = toStage({ bd: home, k: zoom() }), out = [], add = (r, w) => { if (r?.width) out.push([...f(r.left, r.top), ...f(r.right ?? r.left + r.width, r.bottom ?? r.top + r.height), w]); };
         for (const el of home.querySelectorAll('.item:not(.fk-wait)')) {
@@ -462,6 +462,7 @@
           const g = el.querySelector('svg.fk-fig, svg.bk-graph, .bk-3d-stage, img, .svg-stage'); if (g && !mine) add(g.matches('svg') ? inkRect(g) : g.getBoundingClientRect(), .4);
           for (const o of rowsOf(leaves(el).filter(l => !l.n.parentElement.closest('svg')))) if (!mine || f(o.left, o.top + (o.bottom - o.top) * 1.2)[1] < pen[1]) add({ ...o, width: 1 }, 1);
         }
+        if (home.id === 'board' && root.BookBoard?.on) for (const b of root.BookBoard.prints()) out.push([...b, .7]);      // 교재에 인쇄된 글
         const map = home.querySelector('#roadmap:not([hidden])'); if (map) add(map.getBoundingClientRect(), 1);      // 수업 순서 막대도 가리지 않는다
         return out;
       } });
@@ -492,7 +493,7 @@
     function enter(think = false) {
       svg?.classList.toggle('think', think); const bd = doc.getElementById('board'); if (!bot || !busy || (svg && !out) || !bd?.offsetWidth || BoardPages.open()) return;
       hold(bd); out = false;
-      const v = bd.getBoundingClientRect(), k = zoom(), f = toStage({ bd, k });
+      const v = root.BookBoard?.on ? root.BookBoard.view() : bd.getBoundingClientRect(), k = zoom(), f = toStage({ bd, k });
       const itemsBottom = [...bd.querySelectorAll('.item')].reduce((m, el) => Math.max(m, el.getBoundingClientRect().bottom), v.top);
       const [X, Y] = f(v.left + v.width * .62, clamp(itemsBottom + 105 * k, v.top + 115 * k, v.bottom - 90 * k));
       set(X, Y, 1); bot.easy(); svg.classList.add('still'); svg.classList.toggle('think', think); svg.classList.remove('draw'); svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); rest(700);
@@ -759,7 +760,7 @@
       await wait(Math.max(this.saidAt + breathMs(this.text, this.wrote), this.penning ? 0 : this.penAt + 280) - lessonNow(), this.my);
     }
     async nearly({ text, point }, later = []) {
-      const T = makeTalk(text, { speech, beat: beatOf(prefs.voice) }), P = [].concat(point ?? []).filter(p => p?.id), pen = later.find(c => /^(latex|write)$/.test(c.cmd)), at = pen && this.cue(pen, T);
+      const T = makeTalk(text, { speech, beat: beatOf(VoiceKit.now()) }), P = [].concat(point ?? []).filter(p => p?.id), pen = later.find(c => /^(latex|write)$/.test(c.cmd)), at = pen && this.cue(pen, T);
       // 앞의 것을 쓰면서 딴 이야기를 하지 않게, 글씨는 0.9초(그림은 이름표를 쓰는 3초)쯤 남았을 때 말을 잇는다. 다음 말이 첫머리부터 짚거나 쓰면 손이 빌 때까지 (2026-12-25)
       // 손만 움직이는 조용한 시간은 3.5초(그림은 5초)까지만: 그 뒤에는 다음 말의 앞쪽 절반 안에 다 쓸 수 있으면 잇는다
       const first = Math.min(...P.map(p => spoken(T.text, p)).map(a => (a ? T.tl.at(a.i) * T.ms1 : 0)), at != null && pen ? at * T.ms1 : 1e9), room = Math.min(T.ms1 * .5, this.drawing ? 3000 : 900, first + 500), long = this.drawing ? 5000 : 3500;
@@ -814,7 +815,7 @@
     lock(fn) { const p = (this.busy ?? Promise.resolve()).then(fn).catch(e => console.warn('손동작 실패', e)); this.busy = p; return p; }
     // AI가 짚을 곳을 안 적은 말에서만: 말에 나온 식이 칠판에 그대로 있으면 그걸 짚는다 (화면을 움직이지는 않는다). -1 같은 숫자 하나는 다른 뜻으로 쓰인 것이 많아 짚지 않는다
     glance() {
-      const T = this.talk, view = BoardPages.root()?.getBoundingClientRect(); if (!view || BoardPages.open()) return;
+      const T = this.talk, view = root.BookBoard?.on ? root.BookBoard.view() : BoardPages.root()?.getBoundingClientRect(); if (!view || BoardPages.open()) return;
       const items = boardItems().slice(0, 7); let n = 0, lastF = -1;
       for (const m of T.text.matchAll(MATH)) {
         if (n >= 2) break; const tex = m[0].replace(/^\$+|\$+$/g, ''), f = T.tl.at(m.index); if (toks(tex).length < 2 || /^[-+\d.\s]+$/.test(tex) || /^[a-zA-Z](?:'|\\prime|\^\{?\\prime\}?)*\([a-z]\)$/.test(tex.replace(/\s/g, '')) || (f - lastF) * T.ms1 < 1300) continue;
@@ -936,10 +937,11 @@
   function lookAt(t, el, dry = false) {      // dry: 굴리지 않고, 굴려야 보이는지만
     if (el?.classList.contains('stick')) return;       // 위에 붙어 있는 문제는 늘 보인다
     const p0 = t.pts?.[0] ?? t.polys?.[0]?.[0]; if (!p0) return;
-    const sc = t.bd.id === 'board' ? t.bd : t.bd.closest?.('#pastBoard, .wb-viewport'); if (!sc) return;
+    const book = t.bd.id === 'board' && root.BookBoard?.on, sc = t.bd.id === 'board' && !book ? t.bd : t.bd.closest?.('#pastBoard, .wb-viewport'); if (!sc) return;
     const k = t.k || 1, b = t.bd.getBoundingClientRect(), v = sc.getBoundingClientRect(), y = b.top + (p0[1] - (t.bd.scrollTop || 0)) * k, pad = (parseFloat(getComputedStyle(sc).scrollPaddingTop) || 0) * k;
     const z = sc.closest('#boardFit') ? root.BigBoard?.scale() ?? 1 : 1;      // 확대된 칠판은 굴리는 거리도 칠판 좌표로
     if (dry) return y < v.top + pad || y > v.bottom - 20;
+    if (book) { const x = b.left + p0[0] * k, dx = x < v.left + 30 ? x - v.left - 90 : x > v.right - 70 ? x - v.right + 170 : 0; if (dx) sc.scrollBy?.({ left: dx, behavior: 'smooth' }); }      // 폰에서 키워 본 쪽은 옆으로도
     if (y < v.top + pad + 50) sc.scrollBy?.({ top: (y - v.top - pad - 120) / z, behavior: 'smooth' }); else if (y > v.bottom - 70) sc.scrollBy?.({ top: (y - v.bottom + 140) / z, behavior: 'smooth' });
   }
 
@@ -954,7 +956,7 @@
     try { root.localStorage.voiceBeat = JSON.stringify(beats); } catch {}
   }
 
-  return { ...pure, speed: () => spd, setSpeed, onSpeed: f => subs.add(f), wait, until, lessonNow, makeTalk, strokeMs, split, talkFor: t => makeTalk(t, { speech, beat: beatOf(prefs.voice) }), beatOf, learn, leaves, byRow, findPart, rowsOf, seen, cueMarks, target, lookAt, penPlan, fit, paceFor, sweep, Hand, Band, inFigure, under, toStage, get now() { return now; }, 
+  return { ...pure, speed: () => spd, setSpeed, onSpeed: f => subs.add(f), wait, until, lessonNow, makeTalk, strokeMs, split, talkFor: t => makeTalk(t, { speech, beat: beatOf(VoiceKit.now()) }), beatOf, learn, leaves, byRow, findPart, rowsOf, seen, cueMarks, target, lookAt, penPlan, fit, paceFor, sweep, Hand, Band, inFigure, under, toStage, get now() { return now; }, 
     // 멈춤: 기다리던 것을 모두 깨우고 분필을 치운다
     idle() { now = null; for (const w of [...waits]) if (w.my !== undefined && w.my !== gen) w.done(); Hand.drop(); }  };
 });
