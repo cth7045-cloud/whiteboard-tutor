@@ -686,6 +686,7 @@ function scanner() {
     try { c = JSON.parse(t); } catch { c = mendJson(t); if (typeof c?.cmd === 'string' && (c.cmd !== 'speak' || String(c.text ?? '').trim())) scan.mended++; else { scan.lost++; return; } }
     if (typeof c?.cmd !== 'string' && /<svg/.test(c?.svg)) { c.cmd = 'svg'; c.id ??= `g${pics + 1}`; scan.saved++; }   // 명령 이름을 빼먹은 그림
     if (c?.cmd === 'svg') pics++;
+    if (c?.cmd === 'problem') c.id ??= 'q1';   // 이름을 빼먹은 문제: 뒤의 밑줄·짚기는 q1을 부른다
     if (typeof c?.cmd !== 'string') { scan.odd.push(Object.keys(c ?? {}).slice(0, 5).join('·')); loose += ` ${c?.speak ?? c?.text ?? ''}`; return; }
     if (/^(?:cond|key|trap|summary)$/.test(c.cmd)) { c.tone ??= c.cmd; c.cmd = 'write'; }   // {"cmd":"trap",…}처럼 색 이름을 명령 이름으로 적은 것
     // 말 한마디 없이 학생에게 차례를 넘기는데 형식 밖에 적은 글이 있으면, 그 글이 할 말이다 (Haiku 과외에서 틀린 답에 선생님이 조용하던 것).
@@ -2317,6 +2318,8 @@ if (process.argv.includes('--selftest')) {
   const bookOk = bkBelow?.[1] >= 200 && bkBelow[1] < 240 && bkBelow[1] + bkBelow[3] <= 700 && bkBelow[0] + bkBelow[2] <= 550 && bkBeside?.[0] >= 500 && bkBeside[1] >= 90 && Bk.findSpot(bkInk([0, 0, 110, 150]), bkC, bkR, bkT, bkMin) === null
     && Bk.lane([0, 0, 1000, 500], true)[0] > Bk.lane([0, 0, 1000, 500], false)[1] && !ownPic(bkPage) && ownPic([{ text: '문제' }, bkPage[2]]) && bkAsk('이 쪽 개념 설명해 줘') === 1 && bkAsk('3번 문제 설명해 줘') === 0
     && buildTurnSystem('lecture', '', '', false, false, 'standard', false, true, '', null, true).includes('TEXTBOOK PAGE') && !buildTurnSystem('lecture', '', '').includes('TEXTBOOK PAGE');
+  const nameOk = [...scanner()('{"cmd":"problem","lines":{"1":"x"}}')][0]?.id === 'q1';
+  if (!nameOk) console.log('problem name fail');
   if (!bookOk) console.log('book board fail', JSON.stringify({ bkBelow, bkBeside }));
   // 획 따라 쓰기(strokekit.js): 두 가로줄은 위부터, ㄱ은 한 획, 십자는 세로 먼저. 한글은 초성·중성·종성 자리를 가린다. 강의 진행 메모는 강의형 첫 질문에만
   const { default: Sk } = await import('./strokekit.js'), ink = (...bars) => { const on = new Uint8Array(3600); for (const [a, b, c, d] of bars) for (let y = b; y <= d; y++) on.fill(1, y * 60 + a, y * 60 + c + 1); return JSON.stringify(Sk.trace(Sk.thin(on, 60, 60).a, 60, 60).map(p => [p[0], p.at(-1)].map(q => q.map(v => Math.round(v / 10))))); };
@@ -2478,7 +2481,7 @@ if (process.argv.includes('--selftest')) {
     && snapTest.freeTotalToday >= 3 && snapTest.paidTotalToday >= 4 && snapTest.todayPaidKrw === 195;
   if (!usagePersistOk) console.log('usagePersist fail', snapTest);
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const ok = bookOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
