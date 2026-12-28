@@ -181,6 +181,10 @@ export function createShelf(initialBooks = []) {
       const explicitUniv = EXPLICIT_UNIV.test(qNorm);
       const isOtherCalc = OTHER_CALC.test(qNorm) && !explicitUniv;
       const isPrefix21 = PREFIX_BLOCK_21.test(qNorm);
+      const queryLevel = /초등|초\s*[1-6]/.test(qNorm) ? 'elem'
+        : /중학|중\s*[1-3]/.test(qNorm) ? 'mid'
+        : /고등|고\s*[1-3]|수능|모의고사/.test(qNorm) ? 'high'
+        : '';
 
       for (const book of byId.values()) {
         if (book.catalogOnly) continue;   // 목차·열람 전용 책은 도서관에서 직접 골랐을 때(pin)만 수업에 연결해 오매칭을 막는다
@@ -238,13 +242,17 @@ export function createShelf(initialBooks = []) {
             else if (titleHits === 1 && parts.length <= 3) score += 4;
           }
 
-          // 학년과 책 수준이 일치하면 우선순위 가산점(고등학생은 고등수학, 대학생은 대학·편입 교재 우선)
+          // 학년과 책 수준이 일치하면 우선순위 가산점(초등→elem, 중등→mid, 고등→high, 대학→univ)
           if (score >= 4) {
-            if (gRank >= 9 && gRank < 12 && book.level === 'high' && !explicitUniv) score += 3;
+            if (gRank >= 0 && gRank < 6 && book.level === 'elem') score += 4;
+            else if (gRank >= 6 && gRank < 9 && book.level === 'mid') score += 4;
+            else if (gRank >= 9 && gRank < 12 && book.level === 'high' && !explicitUniv) score += 3;
             else if (gRank >= 12 && book.level === 'univ') score += 3;
+            else if (gRank < 0 && queryLevel && book.level === queryLevel) score += 3;
           }
 
-          if (gRank >= 0 && gRank < 9 && !wide && !strongHits) continue;
+          const ownLevelBook = (gRank >= 0 && gRank < 6 && book.level === 'elem') || (gRank >= 6 && gRank < 9 && book.level === 'mid');
+          if (gRank >= 0 && gRank < 9 && !wide && !strongHits && !ownLevelBook) continue;
           if (score < 4) continue;
 
           const useHigh = !isUnivCard && !explicitUniv && (gRank < 12) && !wide;
@@ -271,7 +279,7 @@ export function createShelf(initialBooks = []) {
     const traps = (useHigh && card.highTraps) || card.traps || [];
     const formulas = (useHigh && card.highFormulas) || card.formulas || '';
     const ch = (book?.chapters || []).find(x => x.id === card.chapter)?.title || '';
-    const lines = [score >= 999 && book ? `[${book.title}${book.subtitle ? ` (${book.subtitle})` : ''} · ${ch ? `${ch} · ` : ''}${card.id} ${title}]` : `[${title}]`];
+    const lines = [score >= 999 && book ? `[${book.title}${book.subtitle ? ` (${book.subtitle})` : ''} · ${ch ? `${ch} · ` : ''}${card.id} ${title}]` : `[${ch ? `${ch} · ` : ''}${title}]`];
     if (core) lines.push(`- 핵심: ${core}`);
     if (flow) lines.push(`- 풀이·사고 흐름: ${flow}`);
     if (formulas) lines.push(`- 핵심 식: ${formulas}`);
@@ -291,7 +299,7 @@ export function createShelf(initialBooks = []) {
     const hits = find(query, opts);
     if (!hits.length) return '';
     const pinned = Boolean(opts.pin && opts.pin.bookId && opts.pin.cardId && hits[0]?.score >= 999);
-    const body = hits.map(formatCard).join('\n\n').slice(0, 2400);
+    const body = hits.map(formatCard).join('\n\n').slice(0, 4000);
     if (pinned) {
       return `\n\nPINNED LIBRARY TEXTBOOK SECTION (the student opened this exact textbook chapter from the Site Library — treat this section as the PRIMARY SYLLABUS of this lesson, NOT optional background!
 - Cover EVERY key concept, formula, decision/transformation strategy, growth/comparison rule, and major pitfall listed below across the lesson (in a 2-part concept lecture: Part 1 builds intuition & visuals; Part 2 MUST explicitly teach this section's core formulas, strategic methods like which factor to move to the denominator or growth hierarchy, and all listed traps — do NOT stop at a surface high-school-only intro).
