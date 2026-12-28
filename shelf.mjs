@@ -10,6 +10,8 @@ import { gcsConfigured, localObjectFile } from './gcs.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, 'library');
+const NOTES_DIR = join(__dirname, 'library', 'notes');
+const SKILLS_DIR = join(__dirname, 'library', 'skills');
 const PRIVATE_DIR = join(__dirname, 'data', 'shelf');
 
 // 학생이 대학 미분학 용어·기법을 콕 집어 물었는지 판별 (고등 교육과정에서도 '로피탈로 풀어 줘'처럼 직접 물으면 course.mjs 규칙대로 답한다)
@@ -184,7 +186,8 @@ export function createShelf(initialBooks = []) {
         if (book.catalogOnly) continue;   // 목차·열람 전용 책은 도서관에서 직접 골랐을 때(pin)만 수업에 연결해 오매칭을 막는다
         for (const card of book.cards) {
           if (`${book.id}:${card.id}` === pinnedKey) continue;
-          const cRank = Math.max(0, rankOf(card.minGrade || '대1'));
+          const defGrade = book.level === 'univ' ? '대1' : '초1';
+          const cRank = Math.max(0, rankOf(card.minGrade || defGrade));
           const isUnivCard = cRank >= 12;
 
           // 학년 · 교육과정 범위 안전 가드 (course.mjs 규칙을 절대 깨지 않음)
@@ -273,6 +276,14 @@ export function createShelf(initialBooks = []) {
     if (flow) lines.push(`- 풀이·사고 흐름: ${flow}`);
     if (formulas) lines.push(`- 핵심 식: ${formulas}`);
     if (traps.length) lines.push(`- 자주 틀리는 함정: ${traps.join(' / ')}`);
+    const exs = Array.isArray(card.examples) ? card.examples : [];
+    if (exs.length) {
+      lines.push(`- 대표 예제: ${exs.slice(0, 2).map(e => typeof e === 'string' ? e : `${e.q || ''}${e.a ? ` → 답: ${e.a}` : ''}${e.point ? ` (${e.point})` : ''}`).join(' // ')}`);
+    }
+    const probs = Array.isArray(card.problems) ? card.problems : [];
+    if (probs.length) {
+      lines.push(`- 확인·기출 문제(학생이 확인 문제를 요청하면 여기서 출제): ${probs.slice(0, 3).map((p, i) => typeof p === 'string' ? `${i + 1}) ${p}` : `${i + 1}) ${p.q || ''}${p.a ? ` [정답: ${p.a}]` : ''}${p.trap ? ` (함정: ${p.trap})` : ''}`).join(' // ')}`);
+    }
     return lines.join('\n');
   }
 
@@ -310,7 +321,123 @@ export function createShelf(initialBooks = []) {
   return { addBooks, stats, catalog, bookOf, pdfSource, find, prompt };
 }
 
+// ── 시험 성격(목표 시험) 자동 감지 + 시험별 실전개념 스킬북(library/skills/*.json) ──
+const EXAM_META = {
+  school: {
+    label: '학교 내신 · 서술형',
+    guide: 'TARGET EXAM: 학교 내신·서술형 대비. 감점 방지(정의역·진수/밑 조건·판별식 등호·단위·예외 조건)와 단계별 논리 서술을 빠짐없이 챙기고, 서술형 감점 포인트를 빨간 경고(tone:"trap")로 짚어라.',
+  },
+  csat: {
+    label: '수능 · 모의고사',
+    guide: 'TARGET EXAM: 수능·모의고사 실전 대비. 교과서 원리를 이해시키되, 문제 속 조건 신호(비율관계·대칭성·차함수·넓이공식·선지 1:1 소거·도표 분수 틀 등)를 보자마자 실전 도구로 시간을 줄이는 사고 흐름을 반드시 연결하라.',
+  },
+  transfer: {
+    label: '편입 · 대학 전공',
+    guide: 'TARGET EXAM: 편입·대학 전공 시험 대비. 고속 계산 기법(로피탈·테일러·왈리스·야코비안·대칭/치환 단축 등)과 전공 핵심 정리의 적용 조건을 명확히 짚어 빠르고 정확하게 풀어라.',
+  },
+  toeic: {
+    label: '토익 · 어학시험',
+    guide: 'TARGET EXAM: 토익·어학시험 실전 대비. 불필요한 전체 해석을 과감히 끊고, 빈칸 앞뒤 품사 슬롯·접미사·고정 짝표현·오답 소거로 3초 안에 판별하는 시험장 루틴을 먼저 보여 주어라.',
+  },
+  cert: {
+    label: '자격증 · 공무원',
+    guide: 'TARGET EXAM: 국가자격증·공무원 객관식 대비. 방대한 조문 통암기 대신 출제 신호어·원칙 vs 예외 분기·오답 함정어 1글자 교정·두문자 암기 코드로 5초 판별 루틴을 훈련시켜라.',
+  },
+};
+
+export function detectExam(query = '', explicit = '') {
+  const ex = String(explicit || '').trim().toLowerCase();
+  if (EXAM_META[ex]) return ex;
+  const s = String(query || '');
+  if (!s) return '';
+  if (/편입|대학\s*수학|공학\s*수학|선형대수|미적분학|해석학|다변수|푸비니|라그랑주/i.test(s)) return 'transfer';
+  if (/토익|TOEIC|파트\s*[1-7]|part\s*[1-7]|텝스|TEPS/i.test(s)) return 'toeic';
+  if (/한능검|한국사능력검정|전산회계|전산세무|공인중개사|공무원|운전면허|산업안전|정보처리기사|컴활|자격증|행정법|민법\s*제/i.test(s)) return 'cert';
+  if (/내신|서술형|중간고사|기말고사|수행평가|학교\s*시험/i.test(s)) return 'school';
+  if (/수능|평가원|모의고사|모평|학평|킬러|준킬러|실전\s*개념|비율\s*관계|차함수/i.test(s)) return 'csat';
+  return '';
+}
+
+export function createSkillBook(initialPacks = []) {
+  const skills = [];
+  const addPack = raw => {
+    if (!raw || typeof raw !== 'object' || raw.hidden) return;
+    const packs = Array.isArray(raw) ? raw : Array.isArray(raw.packs) ? raw.packs : [raw];
+    for (const p of packs) {
+      if (!p || typeof p !== 'object' || p.hidden) continue;
+      const list = Array.isArray(p.skills) ? p.skills : Array.isArray(p.cards) ? p.cards : [];
+      for (const sk of list) {
+        if (!sk || typeof sk !== 'object' || !sk.title) continue;
+        skills.push({
+          id: String(sk.id || `sk-${skills.length + 1}`),
+          exam: String(sk.exam || p.exam || 'all').toLowerCase(),
+          subject: String(sk.subject || p.subject || 'all').toLowerCase(),
+          title: String(sk.title),
+          triggers: [...(sk.triggers || []), ...(sk.strong || [])],
+          keys: [...(sk.keys || [])],
+          cue: String(sk.cue || ''),
+          tool: String(sk.tool || sk.formula || ''),
+          steps: String(sk.steps || sk.flow || ''),
+          avoid: String(sk.avoid || (Array.isArray(sk.traps) ? sk.traps.join(' / ') : sk.traps || '')),
+        });
+      }
+    }
+  };
+  for (const p of initialPacks) addPack(p);
+
+  function find(query, { exam = '', subject = '', max = 2 } = {}) {
+    if (!skills.length) return [];
+    const qNorm = norm(query);
+    if (qNorm.length < 2) return [];
+    const qCompact = compact(qNorm);
+    const hits = [];
+    for (const sk of skills) {
+      if (exam && sk.exam !== 'all' && sk.exam !== exam) continue;
+      if (subject && sk.subject !== 'all' && sk.subject !== subject) continue;
+      let score = 0, trigHits = 0;
+      for (const t of sk.triggers) {
+        if (hasTerm(qNorm, qCompact, t)) { score += 6; trigHits++; }
+      }
+      for (const k of sk.keys) {
+        if (hasTerm(qNorm, qCompact, k)) score += 2;
+      }
+      if (hasTerm(qNorm, qCompact, sk.title)) score += 6;
+      if (score < 4) continue;
+      if (exam && sk.exam === exam) score += 3;
+      hits.push({ sk, score, trigHits });
+    }
+    hits.sort((a, b) => b.score - a.score || b.trigHits - a.trigHits);
+    return hits.slice(0, max).map(h => h.sk);
+  }
+
+  function prompt(query, { exam = '', subject = '', style = 'standard' } = {}) {
+    const resolvedExam = detectExam(query, exam);
+    const parts = [];
+    if (resolvedExam && EXAM_META[resolvedExam]) {
+      parts.push(EXAM_META[resolvedExam].guide);
+    }
+    // 정석 위주 + 내신 서술형이면 실전 단축 스킬을 강제로 꽂지 않는다
+    const allowSkills = style !== 'standard' || (resolvedExam && resolvedExam !== 'school');
+    const matched = allowSkills ? find(query, { exam: resolvedExam, subject, max: 2 }) : [];
+    if (matched.length) {
+      const body = matched.map(sk => {
+        const ls = [`[실전 스킬: ${sk.title}]`];
+        if (sk.cue) ls.push(`- 발동 신호: ${sk.cue}`);
+        if (sk.tool) ls.push(`- 핵심 도구: ${sk.tool}`);
+        if (sk.steps) ls.push(`- 시험장 적용: ${sk.steps}`);
+        if (sk.avoid) ls.push(`- 쓰면 안 되는 예외: ${sk.avoid}`);
+        return ls.join('\n');
+      }).join('\n\n').slice(0, 1600);
+      parts.push(`EXAM PRACTICAL SKILLBOOK (match these verified exam-room shortcuts whenever the problem's conditions satisfy the trigger cue; respect the student's 정석/실전 style setting and never skip checking the exception):\n${body}`);
+    }
+    return parts.length ? `\n\n${parts.join('\n\n')}` : '';
+  }
+
+  return { addPack, find, prompt, count: () => skills.length };
+}
+
 const activeShelf = createShelf();
+const activeSkills = createSkillBook();
 
 function loadDir(dir) {
   if (!dir || !existsSync(dir)) return;
@@ -323,8 +450,20 @@ function loadDir(dir) {
   }
 }
 
-export function initShelf({ dirs = [PUBLIC_DIR, PRIVATE_DIR], env = process.env, skipUrl = false } = {}) {
+function loadSkillsDir(dir) {
+  if (!dir || !existsSync(dir)) return;
+  for (const f of readdirSync(dir).filter(n => n.endsWith('.json')).sort()) {
+    try {
+      activeSkills.addPack(JSON.parse(readFileSync(join(dir, f), 'utf8')));
+    } catch (e) {
+      console.warn(`실전개념 스킬북 읽기 실패(${f}):`, e.message);
+    }
+  }
+}
+
+export function initShelf({ dirs = [PUBLIC_DIR, NOTES_DIR, PRIVATE_DIR], skillDirs = [SKILLS_DIR], env = process.env, skipUrl = false } = {}) {
   for (const d of dirs) loadDir(d);
+  for (const d of skillDirs) loadSkillsDir(d);
   const keys = ['TUTOR_SHELF_B64', ...Array.from({ length: 20 }, (_, i) => `TUTOR_SHELF_B64_${i + 1}`)];
   for (const k of keys) {
     if (!env[k]) continue;
@@ -349,11 +488,12 @@ export function initShelf({ dirs = [PUBLIC_DIR, PRIVATE_DIR], env = process.env,
       })
       .catch(e => console.warn('도서관 원격 불러오기 실패:', e.message));
   }
-  return activeShelf.stats();
+  return { ...activeShelf.stats(), skills: activeSkills.count() };
 }
 
 export const shelfPrompt = (query, opts) => activeShelf.prompt(query, opts);
-export const shelfStats = () => activeShelf.stats();
+export const skillPrompt = (query, opts) => activeSkills.prompt(query, opts);
+export const shelfStats = () => ({ ...activeShelf.stats(), skills: activeSkills.count() });
 export const findShelfCards = (query, opts) => activeShelf.find(query, opts);
 export const libraryCatalog = () => activeShelf.catalog();
 export const libraryBook = id => activeShelf.bookOf(id);

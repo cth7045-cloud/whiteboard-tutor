@@ -4426,7 +4426,7 @@
         focus_crop_b64: focus?.crop || autoCrop || "",
         fig_b64: fig?.image || "", fig_desc: fig?.desc || "",   // 인쇄된 그림의 점 번호표 (그림이 있는 쪽만)
         style: extra.style || "",                   // 풀이 스타일 (정석 / 정석+실전 / 실전)
-        scope: extra.scope || "", grade: extra.grade || "",   // 배우는 범위와 학년 (course.mjs)
+        scope: extra.scope || "", grade: extra.grade || "", exam: extra.exam || "",   // 배우는 범위·학년·목표 시험
       };
       const res = await (extra.fetch || fetch)("/api/workbook/ask", {   // extra.fetch: 기다림 안내가 달린 요청 (index.html askWorkbook)
         method: "POST",

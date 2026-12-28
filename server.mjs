@@ -16,7 +16,7 @@ import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.m
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } from './calc.mjs';
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
-import { initShelf, shelfPrompt, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
+import { initShelf, shelfPrompt, skillPrompt, detectExam, createSkillBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
 import { SUBJECTS, detectSubject, detectSubjectFromContents, subjectPrompt, subjectWorkbookPrompt, isQuantitativeSubject } from './subjects.mjs';
 import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
 import LangKit from './langkit.js';
@@ -2647,8 +2647,16 @@ if (process.argv.includes('--selftest')) {
     && boardLine({ cmd: 'piano', id: 'pn1', chordName: 'C Major' }).includes('C Major')
     && !pictureMissing(askd('경제 수요 곡선 이동 설명해줘'), [{ cmd: 'econ', id: 'ec1' }, { cmd: 'speak', text: '그래프를 보면 수요곡선이 이동해요' }], [], 'lecture', 'social');
   if (!stage2Ok) console.log('stage2 fail');
+  const skillBookOk = detectExam('수능 22번 삼차함수 비율관계') === 'csat'
+    && detectExam('토익 파트5 빈칸') === 'toeic'
+    && detectExam('전산회계 1급 분개') === 'cert'
+    && detectExam('학교 중간고사 서술형') === 'school'
+    && detectExam('일반 질문', 'csat') === 'csat'
+    && createShelf([{ id: 'm1', title: '테스트', cards: [{ id: '1', title: '근의 공식', strong: ['근의 공식'], core: '핵심', examples: [{ q: 'x^2-3x+2=0', a: '1, 2' }], problems: [{ q: 'x^2-5x+6=0', a: '2, 3' }] }] }]).prompt('근의 공식 알려줘').includes('확인·기출 문제')
+    && createSkillBook([{ exam: 'csat', subject: 'math', skills: [{ title: '삼차함수 1:2 비율관계', triggers: ['삼차함수', '접선'], cue: '극점·접선 교점', tool: '1:2 비율', steps: '변곡점 기준 비율 적용', avoid: '변곡점 비대칭 착각 금지' }] }]).prompt('삼차함수 접선 교점 구하기', { exam: 'csat', subject: 'math', style: 'both' }).includes('삼차함수 1:2 비율관계');
+  if (!skillBookOk) console.log('skillBook fail');
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const ok = stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2821,14 +2829,16 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin, book, subject } = await readJson(req);
+      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, exam, shelfPin, book, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
       const subj = detectSubjectFromContents(contents, { subject });
       const subjGuide = subjectPrompt(subj.id);
-      const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
-      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + shelfRef, lang);
+      const shelfQ = shelfQueryOf(contents);
+      const shelfRef = shelfPrompt(shelfQ, { grade, scope, pin: shelfPin });
+      const skillRef = skillPrompt(shelfQ, { exam, subject: subj.id, style });
+      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + shelfRef + skillRef, lang);
       const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -2995,17 +3005,19 @@ http.createServer(async (req, res) => {
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
     if (req.method === 'POST' && req.url === '/api/plan') {
-      const { contents, profile, memory, model, mode, style, scope, grade, shelfPin, subject } = await readJson(req);
+      const { contents, profile, memory, model, mode, style, scope, grade, exam, shelfPin, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
       const subj = detectSubjectFromContents(contents, { subject });
       const subjGuide = subjectPrompt(subj.id);
-      const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
+      const planQ = shelfQueryOf(contents);
+      const shelfRef = shelfPrompt(planQ, { grade, scope, pin: shelfPin });
+      const skillRef = skillPrompt(planQ, { exam, subject: subj.id, style });
       const planIntent = bookIntentNote(contents, false);
       const planContents = planIntent ? noteAtEnd(contents, planIntent) : contents;
-      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + subjGuide + shelfRef, lang), contents: planContents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
+      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + subjGuide + shelfRef + skillRef, lang), contents: planContents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       const info = {};
       try {
@@ -3073,14 +3085,15 @@ http.createServer(async (req, res) => {
       }));
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, auto_focus, page_pdf_map, focus_crop_b64, style, scope, grade, fig_b64, fig_desc, subject } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, auto_focus, page_pdf_map, focus_crop_b64, style, scope, grade, exam, fig_b64, fig_desc, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
       const wbQuery = [question, focus?.pdf_text, auto_focus?.allText, focus?.quote, page_label].filter(Boolean).join(' ');
       const wbSubj = detectSubject(wbQuery, { subject });
       const wbSubjGuide = subjectWorkbookPrompt(wbSubj.id);
       const wbShelfRef = shelfPrompt(wbQuery, { grade, scope });
-      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbSubjGuide + wbShelfRef, lang);
+      const wbSkillRef = skillPrompt(wbQuery, { exam, subject: wbSubj.id, style });
+      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbSubjGuide + wbShelfRef + wbSkillRef, lang);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];
@@ -3160,7 +3173,7 @@ http.createServer(async (req, res) => {
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
   console.log(`http://localhost:${PORT}  (생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
-  if (shelfInfo.books) console.log(`도서관: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원`);
+  if (shelfInfo.books || shelfInfo.skills) console.log(`참고 지식: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원 · 실전 스킬 ${shelfInfo.skills || 0}개`);
   checkModels();
   if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('graph_worker 예열 참고:', e.message));
   // 브라우저 자동으로 열기 (로그인 때 자동 실행하는 경우엔 --no-open으로 끈다)
