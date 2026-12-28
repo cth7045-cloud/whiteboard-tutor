@@ -1930,10 +1930,10 @@ const fails = new Map();   // 기기(IP)별 틀린 횟수: 5번 틀리면 15분 
 const lanUrls = () => Object.values(networkInterfaces()).flat()
   .filter(n => n?.family === 'IPv4' && !n.internal).map(n => `http://${n.address}:${PORT}`);
 const LOGIN = (msg, lang = 'ko', T = teller(lang)) => `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${T`화이트보드 튜터`}</title><style>body{font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#fffcf4;color:#1e293b}
+<title>${lang === 'ko' ? '드로터' : 'Drawtor'}</title><style>body{font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#fffcf4;color:#1e293b}
 form{display:grid;gap:12px;padding:28px;border:1px solid #e6dfcf;border-radius:14px;background:#fff;max-width:320px}input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1}
 input{letter-spacing:.3em;text-align:center}button{background:#1e293b;color:#fff;border:0}p{margin:0;font-size:15px;color:#64748b}.err{color:#dc2626}</style></head>
-<body><form method="post" action="/login"><strong>${T`화이트보드 튜터`}</strong><p>${T`컴퓨터의 튜터 화면 ⚙️ 설정에 있는 접속 코드 6자리를 넣어 주세요.`}</p>
+<body><form method="post" action="/login"><strong>${lang === 'ko' ? '드로터' : 'Drawtor'}</strong><p>${T`컴퓨터의 튜터 화면 ⚙️ 설정에 있는 접속 코드 6자리를 넣어 주세요.`}</p>
 ${msg ? `<p class="err">${msg}</p>` : ''}<input name="code" ${/^\d+$/.test(ACCESS_CODE) ? 'inputmode="numeric" ' : ''}autocomplete="off" maxlength="${Math.max(6, ACCESS_CODE.length)}" autofocus required><button>${T`들어가기`}</button></form></body></html>`;
 // ── 계정(아이디): cloud-config.json(수파베이스 주소·공개 키)이 있으면 어디서든 로그인해서 쓴다 (렌더·터널·태블릿).
 // 수업 기록은 화면이 수파베이스에 직접 저장하고, 서버는 "초대받아 로그인한 사람인지"만 확인한다.
@@ -2664,7 +2664,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/manifest.webmanifest') {
       res.writeHead(200, { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' });
       const m = JSON.parse(await readFile(new URL('./manifest.webmanifest', import.meta.url), 'utf8'));
-      return res.end(JSON.stringify(lang === 'ko' ? m : { ...m, lang, name: T`화이트보드 튜터`, short_name: T`화이트보드 튜터`, description: T`칠판 판서와 문제집 여백 필기로 배우는 나만의 AI 과외 선생님` }));
+      return res.end(JSON.stringify(lang === 'ko' ? m : { ...m, lang, name: 'Drawtor', short_name: 'Drawtor', description: T`칠판 판서와 문제집 여백 필기로 배우는 나만의 AI 과외 선생님` }));
     }
     if (req.method === 'GET' && pathname === '/sw.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache', 'service-worker-allowed': '/' });

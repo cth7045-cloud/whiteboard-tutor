@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "화이트보드 튜터",
-  "short_name": "화이트보드 튜터",
+  "name": "드로터",
+  "short_name": "드로터",
   "description": "칠판 판서와 문제집 여백 필기로 배우는 나만의 AI 과외 선생님",
   "start_url": "/",
   "scope": "/",

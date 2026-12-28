@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>API 사용 기록 · 화이트보드 튜터 관리자</title>
+<title>API 사용 기록 · 드로터 관리자</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root { --text: #2b2a27; --muted: #7a776f; --line: #e6e2d9; --bg: #fbfaf7; --surface: #fff; --soft: #f3f1ea; --accent: #c96442; --bar: #e8b8a5; --good: #2f7d4f; --warn: #a15c07; color-scheme: light; }
@@ -50,7 +50,7 @@
 <div id="gate" hidden></div>
 <main id="app" hidden>
   <header>
-    <h1>상황별 API 사용 기록<small id="sub">화이트보드 튜터 관리자</small></h1>
+    <h1>상황별 API 사용 기록<small id="sub">드로터 관리자</small></h1>
     <div class="controls">
       <select id="days" aria-label="기간">
         <option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="month">이번 달</option><option value="30">최근 30일</option><option value="90">최근 90일</option>
@@ -252,7 +252,7 @@ async function load() {
     const sites = [...new Set([DATA.site, ...DATA.rows.map(x => x.site)])];
     $('#site').innerHTML = sites.map(s => `<option value="${esc(s)}">${esc(s)}${s === DATA.site ? ' (이 사이트)' : ''}</option>`).join('') + (sites.length > 1 ? '<option value="*">모든 사이트</option>' : '');
     $('#site').value = keep && [...$('#site').options].some(o => o.value === keep) ? keep : DATA.site;
-    $('#sub').textContent = `화이트보드 튜터 관리자 · 지금 사이트: ${DATA.site}`;
+    $('#sub').textContent = `드로터 관리자 · 지금 사이트: ${DATA.site}`;
     $('#gate').hidden = true;
     $('#app').hidden = false;
     render();
