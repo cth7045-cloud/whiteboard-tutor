@@ -47,6 +47,10 @@ function norm(text) {
     .replace(/[−–—]/g, '-')
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
+    .replace(/고윳값/g, '고유값')
+    .replace(/특잇값/g, '특이값')
+    .replace(/최댓값/g, '최대값')
+    .replace(/최솟값/g, '최소값')
     .replace(/[·⋅×]/g, '*')
     .replace(/[$`{}]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -215,7 +219,27 @@ export function createShelf(initialBooks = []) {
           for (const k of card.keys || []) {
             if (hasTerm(qNorm, qCompact, k)) score += 2;
           }
-          if (card.title && hasTerm(qNorm, qCompact, card.title)) score += 4;
+          if (card.title && hasTerm(qNorm, qCompact, card.title)) score += 6;
+          else if (card.title) {
+            // 제목의 핵심 키워드 조각(2글자 이상)이 질문에 들어 있으면 가산점 부여 (46권 확장 도서관 매칭 정확도 향상)
+            const STOP_W = new Set(['함수', '대한', '성질', '계산', '정리', '개념', '기초', '응용', '활용', '방법', '여러', '가지', '그리고', '의미', '종합', '문제', '유형']);
+            const parts = norm(card.title)
+              .split(/[\s,*·/(),]+/)
+              .map(w => w.replace(/(에서|으로|대한|와|과|의|에|을|를|은|는|로|및)$/, ''))
+              .filter(w => w.length >= 2 && !STOP_W.has(w));
+            let titleHits = 0;
+            for (const w of parts) {
+              if (hasTerm(qNorm, qCompact, w)) titleHits++;
+            }
+            if (titleHits >= 2) score += 5;
+            else if (titleHits === 1 && parts.length <= 3) score += 4;
+          }
+
+          // 학년과 책 수준이 일치하면 우선순위 가산점(고등학생은 고등수학, 대학생은 대학·편입 교재 우선)
+          if (score >= 4) {
+            if (gRank >= 9 && gRank < 12 && book.level === 'high' && !explicitUniv) score += 3;
+            else if (gRank >= 12 && book.level === 'univ') score += 3;
+          }
 
           if (gRank >= 0 && gRank < 9 && !wide && !strongHits) continue;
           if (score < 4) continue;

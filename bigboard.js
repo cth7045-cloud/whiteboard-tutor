@@ -123,7 +123,7 @@
   function put(g) {               // g가 없으면 채팅이 나와 있는 보통 모습
     const f = el('#boardFit').style;
     if (g) paper(g);
-    if (!root.BookBoard?.on) { f.width = g ? `${g.L}px` : ''; f.height = g ? `${g.H}px` : ''; f.transform = g && (g.z !== 1 || g.e) ? `translate(${g.e}px,0) scale(${g.z})` : ''; }
+    if (paneMode === 'board' && !root.BookBoard?.on) { f.width = g ? `${g.L}px` : ''; f.height = g ? `${g.H}px` : ''; f.transform = g && (g.z !== 1 || g.e) ? `translate(${g.e}px,0) scale(${g.z})` : ''; }
     el('#wbPane').style.paddingInline = g?.pad ? `${g.pad}px` : '';
   }
   function after() {              // 크기가 정해진 뒤에 맞출 것들

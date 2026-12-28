@@ -131,11 +131,16 @@
       if (want !== b.pose && t - b.posed > 600) { b.pose = want; b.posed = t; }
 
       if (aim) {
-        // 짚을 때(aim): 몸은 제자리에 가만히 선 채, 손을 뻗어 연필을 들고 짚을 방향을 향해 가리킨다
-        if (first) {
+        // 짚을 때(aim): 보이는 화면 안에서 대상을 향해 가리킨다. 화면이 굴러가거나 대상이 멀어지면 가까이 따라 내려온다
+        const farAim = !first && (outside(b.x, b.y, b.bScale, v) > .22 || Math.hypot(x - b.x, y - b.y) > 420 * b.bScale);
+        if (first || (farAim && t - (b.reAimed || 0) > 320)) {
+          b.reAimed = t;
           const B = H.boxes(null), bx0 = clamp(v[2] - 68 * s, v[0] + 40 * s, Math.max(v[0] + 40 * s, v[2] - 46 * s)), by0 = clamp(Y + 46 * s, v[1] + 70 * s, Math.max(v[1] + 70 * s, v[3] - 52 * s));
-          const pk = park(bx0, by0, s, B, v) ?? [bx0, by0]; b.x = pk[0]; b.y = pk[1]; b.bScale = s; b.thin0 = hides(b.x, b.y, s, B) > .16;
+          const pk = park(bx0, by0, s, B, v) ?? [bx0, by0];
+          b.aimX = pk[0]; b.aimY = pk[1]; b.bScale = s; b.thin0 = hides(pk[0], pk[1], s, B) > .16;
+          if (first) { b.x = pk[0]; b.y = pk[1]; }
         }
+        if (b.aimX != null) { const ak = lp(180); b.x += (b.aimX - b.x) * ak; b.y += (b.aimY - b.y) * ak; }
         const bs = b.bScale;
         b.lean *= .85;
         g.classList.toggle('thin', b.thin0 || Math.hypot(x - b.x, y - b.y) < 38 * bs);
@@ -181,7 +186,7 @@
       }
 
       // 쓸 때·쉴 때(!aim): 연필을 들고 따라가며 쓴다
-      b.aimDeg = null; b.hx = null; b.hy = null; b.rightArm = false; b.nudged = 0;
+      b.aimDeg = null; b.aimX = null; b.aimY = null; b.hx = null; b.hy = null; b.rightArm = false; b.nudged = 0;
       if (bob?.style.rotate) bob.style.removeProperty('rotate');
       b.bScale += (s - b.bScale) * lp(150);
       const bs = b.bScale;

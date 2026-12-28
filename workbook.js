@@ -686,6 +686,7 @@
         const ctx = canvas.getContext("2d");
         ctx.clearRect(0, 0, rendered.hiW, rendered.hiH);
         ctx.drawImage(rendered.canvas, 0, 0);
+        window.BookBoard?.invalidate?.(p);
 
         if (p === 1 && !this.coverThumb) this._captureCoverFromSource(canvas);
 

@@ -215,7 +215,7 @@ THE BOARD IS THE STUDENT'S TEXTBOOK PAGE (교재 쪽 위에서 수업):
 - The student opened a textbook, and this whole lesson is written on that page itself. The picture after "【교재 쪽 …】" is the page both of you are looking at. The board puts your lines, figures, graphs and 3D pictures into the blank space near the problem by itself, and extends the paper when the page is full: teach with everything you use on the whiteboard, as richly as on the whiteboard.
 - Which part: the number or part the student names or selected. If they name none: the first problem on the page (or the one already being taught); on a page without problems, the page's concept in the order the page explains it. Teach one problem at a time.
 - {"cmd":"problem","photo":"t1","lines":{…}} copies nothing here: it tells the board WHERE the text is printed, so every mark and point lands on the print itself. Send it before the first mark, always with the page's line numbers, never as html, and say nothing about putting the problem up: it is already in front of the student. For a concept page do the same with the printed lines you are explaining (definition, formula, example box), then underline and circle on them. For the next problem on the page send a new problem command with a new id.
-- A printed figure ("figure" with "photo":"p1") is not drawn again either: your mark goes straight onto the printed figure. When a fresh, bigger or different picture explains it better, also draw your own.
+- A printed figure ("figure" with "photo":"p1") is not drawn again either: your mark goes straight onto the printed figure. When a fresh, bigger or different picture explains it better (such as a domain region D, coordinate plane, triangle, or boundary candidates), draw your own cleanly with figure/graph/svg: label key vertex coordinates and boundary equations directly on the drawing, mark candidate values onto the figure as you find them, and write natural, complete Korean captions (with proper particles, e.g. "영역 D: 한 변의 길이가 2인 정사각형").
 - The student can read the print. Do not write out again what is printed; mark it, talk about it, and write only what is new.
 - Follow the book: its terms, notation, formula names and the order in which it teaches. When the page itself holds the formula or example that is needed, point there ("위에 있는 이 공식을 쓰면 돼요") instead of writing it a second time.
 - "【학생 필기 …】" is followed by the same page with the student's own pen marks. Use it when they ask about their work, or to carry on from where they stopped; otherwise do not mention it.`;
@@ -973,7 +973,7 @@ function waitLines(res, on) {
   if (!on) return undefined;
   res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
   res.lines = true;                                                                   // 이제부터 오류도 줄로 보낸다 (failFrom, 맨 아래 catch)
-  const tell = o => { if (!res.writableEnded && !res.destroyed) res.write(JSON.stringify({ cmd: 'wait', ...o }) + '\n'); };
+  const tell = o => { if (!res.writableEnded && !res.destroyed) { const { model: _m, next: _n, whose: _w, ...safe } = o || {}; res.write(JSON.stringify({ cmd: 'wait', ...safe }) + '\n'); } };
   const beat = setInterval(() => tell({ stage: 'beat' }), 5000);
   res.on('close', () => clearInterval(beat));
   tell({ stage: 'beat' });
@@ -1948,21 +1948,19 @@ async function failFrom(res, r, lockedModel = '', lang = 'ko') {
   const end = text => res.lines ? failLine(res, text) : res.end(text);                 // 이미 줄로 보내기 시작했으면 오류도 한 줄로
   if (!res.lines) res.writeHead(r.status, { 'content-type': 'text/plain; charset=utf-8' });
   if (lockedModel && (r.status === 429 || BUSY.includes(r.status))) {
-    const name = DEFAULT_USAGE_MODELS.find(m => m.id === lockedModel)?.label ?? (lockedModel === CLAUDE ? 'Claude' : lockedModel), day = r.status === 429 && DAY_GONE.test(t);
-    const at = new Date(Date.now() + (retryDelay(t) ?? 0) + 60_000).toLocaleTimeString(LANGS[lang].tag, { timeZone: ko ? 'Asia/Seoul' : 'UTC', hour: 'numeric' }) + (ko ? '' : ' (UTC)');     // 16:59:59도 "오후 5시"로
-    return end(day ? T.err`고르신 모델(${name})은 오늘 무료 횟수를 다 썼어요. ${at}쯤 다시 채워져요. 그 전에는 다른 모델을 고르거나 '자동'으로 바꿔 보세요.`
-      : r.status === 429 ? T.err`고르신 모델(${name})에 잠깐 사이 너무 많이 물었어요. 1분쯤 뒤에 다시 시도하거나 다른 모델을 골라 보세요.`
-        : T.err`고르신 모델(${name})이 지금 붐벼요. 잠시 뒤 다시 시도하거나 다른 모델을 골라 보세요.`);
+    return end(r.status === 429
+      ? T.err`잠깐 사이 요청이 많았어요. 1분쯤 뒤에 다시 시도해 주세요.`
+      : T.err`지금 선생님 서버가 잠시 붐벼요. 잠시 후 다시 시도해 주세요.`);
   }
-  // 충전 금액이 떨어지거나 정해 둔 한도를 넘어도 400으로 온다. 자세한 까닭은 서버 기록에 남는다
-  if (lockedModel === CLAUDE) return end(T.err`Claude가 답을 거절했어요 (오류 ${r.status}). 충전 금액과 키를 확인하거나, 다른 모델을 골라 주세요.`);
+  if (lockedModel === CLAUDE) return end(T.err`지금 답을 만들지 못했어요 (오류 ${r.status}). 잠시 후 다시 시도해 주세요.`);
   end(BUSY.includes(r.status)
-    ? T.err`지금 Gemini 서버가 붐벼요. 예비 모델까지 시도했지만 답을 못 받았어요. 잠시 후 다시 시도해 주세요.`
-    : `Gemini 오류 ${r.status}: ${msg}`);
+    ? T.err`지금 선생님 서버가 잠시 붐벼요. 잠시 후 다시 시도해 주세요.`
+    : T.err`답을 만드는 중 문제가 생겼어요 (오류 ${r.status}). 잠시 후 다시 시도해 주세요.`);
 }
 
 // 모델 이름이 실제로 있는지 시작할 때 확인한다. 없는 예비 모델로 넘어가면 404만 나기 때문.
 async function checkModels() {
+  if (!KEY) return;
   const st = await Promise.all([MODEL, ...FALLBACKS].map(m =>
     fetch(`${GEMINI_BASE}/v1beta/models/${m}`, { headers: { 'x-goog-api-key': KEY } }).then(r => r.status, () => 0)));
   if (st[0] === 404) console.log(`⚠️ 주 모델 ${MODEL}을(를) 찾을 수 없어요. GEMINI_MODEL을 확인하세요.`);
@@ -2131,7 +2129,7 @@ if (process.argv.includes('--selftest')) {
   used.length = 0; globalThis.fetch = async () => (used.push(1), over('GenerateRequestsPerDayPerProjectPerModel-FreeTier', 0.05));
   const spent = await callGemini({ system: SYSTEM, contents: [], thinking: 'low', prefer: 'gemini-3.8-flash', tell: () => {} }); let line = '';
   await failFrom({ lines: true, end: s => { line = s; } }, spent, 'gemini-3.8-flash');
-  const limitOk = minuteOk && used.length === 1 && /\(3\.8 Flash\)은 오늘 무료 횟수를 다 썼어요\. (오전|오후) \d+시쯤/.test(line);
+  const limitOk = minuteOk && used.length === 1 && /잠깐 사이 요청이 많았어요/.test(line) && !/3\.8 Flash|Claude|Haiku/i.test(line);
   resting.clear(); if (prev38Lim) learnedLimits.set('gemini-3.8-flash', prev38Lim); else learnedLimits.delete('gemini-3.8-flash'); globalThis.fetch = mock;
   // 메뉴에서 고른 Helium·3.6 Flash는 그 모델만 쓴다
   used.length = 0;
@@ -2486,8 +2484,8 @@ if (process.argv.includes('--selftest')) {
   process.exit(ok ? 0 : 1);
 }
 
-if (!KEY && !process.env.TUTOR_DEV) { console.error('GEMINI_API_KEY 환경변수를 먼저 설정하세요.'); process.exit(1); }
-if (!KEY) console.warn('GEMINI_API_KEY가 없어요: 시험용(TUTOR_DEV)이라 판서 재생만 됩니다.');
+if (!CLAUDE_KEY && !process.env.TUTOR_DEV) { console.error('ANTHROPIC_API_KEY 환경변수를 먼저 설정하세요.'); process.exit(1); }
+if (!CLAUDE_KEY) console.warn('ANTHROPIC_API_KEY가 없어요: 시험용(TUTOR_DEV)이라 판서 재생만 됩니다.');
 const shelfInfo = initShelf();
 let toeicAudioCache = null;
 async function getToeicAudioIndex() {
@@ -2590,8 +2588,8 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       const activeModel = autoBase()[0] || MODEL;
-      if (req.url.endsWith('?ai')) return res.end(`window.TUTOR_CLOUD = null; window.TUTOR_OPEN = true; window.TUTOR_AI = true; window.TUTOR_CLAUDE = ${Boolean(CLAUDE_KEY)}; window.TUTOR_MODEL = ${JSON.stringify(activeModel)};`);   // 계정에 안 이어진 화면
-      return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\nwindow.TUTOR_DEV = ${Boolean(process.env.TUTOR_DEV)};\nwindow.TUTOR_CLAUDE = ${Boolean(CLAUDE_KEY)};\nwindow.TUTOR_MODEL = ${JSON.stringify(activeModel)};\n`);
+      if (req.url.endsWith('?ai')) return res.end(`window.TUTOR_CLOUD = null; window.TUTOR_OPEN = true; window.TUTOR_AI = true;`);   // 계정에 안 이어진 화면
+      return res.end(`window.TUTOR_CLOUD = ${JSON.stringify(CLOUD)};\nwindow.TUTOR_OPEN = ${isLocal(req) || hasCode(req)};\nwindow.TUTOR_DEV = ${Boolean(process.env.TUTOR_DEV)};\n`);
     }
     if (req.method === 'GET' && pathname === '/ai') {
       // 화면만 준다. 열쇠는 주소의 # 뒤에 적어 오고(서버로 안 보내지는 자리), 질문을 보낼 때 화면이 머리말에 넣는다
@@ -2670,10 +2668,10 @@ http.createServer(async (req, res) => {
       const baseContents = seam ? noteAtEnd(sent, SEAM_NOTE.trim()) : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume);
       const withTitle = title ? noteAtEnd(baseContents, titleNote(title).trim()) : baseContents;
       const ask = { system, contents: tail(withTitle), thinking: level, signal: ac.signal, tell, paidOnly };
-      let r = await callGemini({ ...ask, prefer: model, skip });
-      if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
+      let r = await callGemini({ ...ask, prefer: CLAUDE, skip: undefined });
+      if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
-      res.write(JSON.stringify({ cmd: 'meta', model: r.model || model || MODEL }) + '\n');
+      res.write(JSON.stringify({ cmd: 'meta', model: '' }) + '\n');
       let info = {}, n = 0, first = '-', awaited = false, raws = '', cuts = 0, hasSummary = false, chapterNext = false;
       const done = [], rd = reader(lang);                           // done: 화면에 보낸 명령들
       // 프로그램이 맡는 것 (calc.mjs · spotkit.mjs): 계산과 옮겨 적기 검사, 짚을 곳 찾기, 수업의 틀. 지난 대화에서 칠판에 쓴 것부터 이어받는다
@@ -2756,7 +2754,7 @@ http.createServer(async (req, res) => {
             if (bad) {
               // 새 답이 오기 시작한 뒤에야 지금 답을 끊는다: 못 받으면(횟수를 다 썼거나 붐빔) 이 줄 그대로 이어 간다
               const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 40_000), held = rd.held(), kept = [...done, ...held.map(x => JSON.stringify(x))].join('\n'), plan = beats.length ? `${JSON.stringify({ cmd: 'beats', list: beats })}\n` : '';
-              redo = await callGemini({ ...ask, ...(kept && { system: system + SEAM_NOTE }), prefer: r.model || model, tell: undefined, signal: AbortSignal.any([ac.signal, stop.signal]),
+              redo = await callGemini({ ...ask, ...(kept && { system: system + SEAM_NOTE }), prefer: CLAUDE, tell: undefined, signal: AbortSignal.any([ac.signal, stop.signal]),
                 contents: kept ? [...sent, { role: 'model', parts: [{ text: plan + kept }] }, { role: 'user', parts: [{ text: bad.note + tongueNote(lang) }] }] : noteAtEnd(ask.contents, bad.note + tongueNote(lang)) }).catch(() => null);
               clearTimeout(timer); redone++;
               console.log(`프로그램 검사: ${bad.kind} 틀림 → ${redo?.ok ? '그 줄부터 다시 받음' : '다시 못 받아 그대로 감'}`);   // 내용은 적지 않는다
@@ -2783,7 +2781,7 @@ http.createServer(async (req, res) => {
         if (ac.signal.aborted || !(cut ? cuts++ < 3 : !n && attempt < 1)) break;
         if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
         // 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
-        const again = await callGemini(!cut ? { ...ask, prefer: r.model || model } : { ...ask, system: system + SEAM_NOTE, prefer: model, skip: !model && cuts > 1 ? [r.model] : skip,
+        const again = await callGemini(!cut ? { ...ask, prefer: CLAUDE } : { ...ask, system: system + SEAM_NOTE, prefer: CLAUDE, skip: undefined,
           contents: [...sent, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT + tongueNote(lang) }] }] }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
@@ -2794,13 +2792,16 @@ http.createServer(async (req, res) => {
       }
       if (aimed || bones.made) console.log(`프로그램이 채움: 짚기 ${aimed}, 수업 틀 ${bones.made}`);
       // 끝난 이유와 이번 턴 토큰·예상 비용을 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
-      if (n) res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...turnTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), savedKrw: +(turnTotals.savedUsd * KRW_PER_USD).toFixed(2), billing: BILLING, hybrid: hasHybrid() } } : {}) }) + '\n');
+      if (n) {
+        const { byModel: _omitByModel, ...publicTotals } = turnTotals;
+        res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...publicTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), savedKrw: +(turnTotals.savedUsd * KRW_PER_USD).toFixed(2), billing: BILLING, hybrid: hasHybrid() } } : {}) }) + '\n');
+      }
       // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
       if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode)) {
         const tLate = Date.now(), id = `late${contents.length}`, got = [], li = {};
         let why = '', lateTier = '';
         try {
-          const lr = await callGemini({ ...ask, prefer: r.model, skip: undefined, tell: undefined, thinking: 'low', signal: AbortSignal.any([ac.signal, AbortSignal.timeout(30_000)]),
+          const lr = await callGemini({ ...ask, prefer: CLAUDE, skip: undefined, tell: undefined, thinking: 'low', signal: AbortSignal.any([ac.signal, AbortSignal.timeout(30_000)]),
             contents: [...ask.contents, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: latePictureNote(id, mode) + tongueNote(lang) }] }] });
           lateTier = lr.keyTier || '';
           if (lr.ok) for await (const c of commands(lr.body.pipeThrough(new TextDecoderStream()), li)) { if (tidy(c) && !leaked(c, lang, asksKo)) got.push(c); }
@@ -2827,8 +2828,8 @@ http.createServer(async (req, res) => {
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
       const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
-      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + shelfRef, lang), contents, thinking: PLAN_THINKING, prefer: model, skip: req.json.skip, signal: ac.signal, paidOnly });
-      if (!r.ok) return failFrom(res, r, req.json.skip?.length ? '' : model || '', lang);
+      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + shelfRef, lang), contents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
+      if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       const info = {};
       try {
         for await (const _ of commands(r.body.pipeThrough(new TextDecoderStream()), info));
@@ -2884,10 +2885,15 @@ http.createServer(async (req, res) => {
       return res.end(JSON.stringify(await usageReport(days, req)));
     }
     if (req.method === 'GET' && pathname === '/api/usage') {
-      const [paidOnly, admin] = await Promise.all([isPaidOnly(req), isAdmin(req)]);
+      const admin = await isAdmin(req);
       const persisted = await todayUsageCounts(req, usageDay, admin);
+      const snap = getUsageSnapshot(persisted);
+      const totalToday = snap.models.reduce((s, m) => s + (m.totalToday || 0), 0);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      return res.end(JSON.stringify({ ...getUsageSnapshot(persisted), paidOnly }));
+      return res.end(JSON.stringify({
+        day: snap.day, singleModel: true, paidOnly: true, totalToday, persisted: Boolean(persisted),
+        models: [{ id: 'ai-tutor', label: 'AI 선생님', paidOnlyModel: true, today: totalToday, freeToday: 0, paidToday: totalToday, totalToday, dailyLimit: 0, rpmUsed: 0, rpmLimit: 0, restingUntil: 0, remainingSec: 0 }],
+      }));
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
       const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
@@ -2930,8 +2936,8 @@ http.createServer(async (req, res) => {
       const level = ['low', 'medium', 'high'].includes(thinking) ? thinking : 'low';
       const { wait, skip, swapped } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈(교재): ${[].concat(skip ?? []).at(-1)} 다음 모델로`);
-      const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: model, thinking: level, signal: ac.signal, skip, tell, paidOnly });
-      if (!r.ok) return failFrom(res, r, skip?.length ? '' : model || '', lang);
+      const r = await callGeminiJson({ system, contents: [{ role: 'user', parts }], modelPrefer: CLAUDE, thinking: level, signal: ac.signal, skip: undefined, tell, paidOnly });
+      if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       let jsonRes = tell || r.model === CLAUDE ? await readJsonStream(r.body, tell ?? (() => {})) : await r.json();
       logUsage('교재', r.model, jsonRes.usageMetadata, r.keyTier);
       recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: focus ? '드래그 질문 · 교재' : `교재 필기 · ${{ explain: '풀이', review: '첨삭', tiki: '티키타카' }[mode]}${swapped ? ' · 모델 바꿔 받기' : ''}`,
@@ -2947,7 +2953,7 @@ http.createServer(async (req, res) => {
       const wrong = wrongInBook(parsed, mode);
       if (wrong) {                                              // 틀린 계산이 있으면 한 번만 다시 받는다. 못 받으면 처음 답 그대로
         let fixed = false;
-        const t1 = Date.now(), r2 = await callGeminiJson({ system, contents: [{ role: 'user', parts }, { role: 'model', parts: [{ text: rawText }] }, { role: 'user', parts: [{ text: wrong + tongueNote(lang) }] }], modelPrefer: r.model || model, thinking: level, signal: AbortSignal.any([ac.signal, AbortSignal.timeout(60_000)]), paidOnly }).catch(() => null);
+        const t1 = Date.now(), r2 = await callGeminiJson({ system, contents: [{ role: 'user', parts }, { role: 'model', parts: [{ text: rawText }] }, { role: 'user', parts: [{ text: wrong + tongueNote(lang) }] }], modelPrefer: CLAUDE, thinking: level, signal: AbortSignal.any([ac.signal, AbortSignal.timeout(60_000)]), paidOnly }).catch(() => null);
         try {
           if (r2?.ok) { const j2 = r2.model === CLAUDE ? await readJsonStream(r2.body, () => {}) : await r2.json(), p2 = JSON.parse(fixTexEscapes(/\{[\s\S]*\}/.exec(textOf(j2))[0]));
             recordCall({ kind: focus ? '드래그 질문' : '교재 필기', situation: '교재 필기 · 틀린 계산 다시 받기', model: j2.modelVersion || r2.model, usage: j2.usageMetadata, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t1, keyTier: r2.keyTier });
@@ -2956,9 +2962,7 @@ http.createServer(async (req, res) => {
         console.log(`프로그램 검사(교재): 계산 틀림 → ${fixed ? '다시 받음' : '다시 못 받아 그대로 감'} ${((Date.now() - t1) / 1000).toFixed(1)}초`);
       }
       const out = await sanitizeWorkbookResult(parsed, mode, fig_b64 ? { desc: fig_desc, ask: question } : null);
-      out.meta = { model: r.model || jsonRes.modelVersion || model || MODEL };
-      // Flash Lite는 자리를 한 줄쯤 틀리게 짚는다: 맞다·틀리다·정답 표시가 다른 보기에 붙으면 거짓말이 되니 뺀다
-      if (/flash-lite/.test(out.meta.model)) out.problem_marks = out.problem_marks.filter(m => !['check', 'cross', 'pick'].includes(m.kind));
+      out.meta = {};
       if (tell) return res.end(JSON.stringify({ cmd: 'answer', data: out }) + '\n');
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify(out));
@@ -2971,7 +2975,7 @@ http.createServer(async (req, res) => {
     res.end(String(e.message));
   }
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
-  console.log(`http://localhost:${PORT}  (model: ${MODEL}, 요금제: ${hasHybrid() ? '무료 우선 · 유료 자동전환' : BILLING === 'paid' ? '유료' : '무료'}, 생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
+  console.log(`http://localhost:${PORT}  (생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
   if (shelfInfo.books) console.log(`도서관: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원`);
   checkModels();

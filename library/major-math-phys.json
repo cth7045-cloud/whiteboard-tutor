@@ -3,7 +3,7 @@
     {
       "id": "major-01-calculus",
       "order": 301,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 미적분학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -1921,7 +1921,7 @@
     {
       "id": "major-02-linear-algebra",
       "order": 302,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 선형대수학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -3128,7 +3128,7 @@
     {
       "id": "major-03-eng-math",
       "order": 303,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 공학수학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -4767,7 +4767,7 @@
     {
       "id": "major-04-physics",
       "order": 304,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 일반물리학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -6453,7 +6453,7 @@
     {
       "id": "major-05-set-theory",
       "order": 305,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 집합론",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -7675,7 +7675,7 @@
     {
       "id": "major-06-analysis",
       "order": 306,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 해석학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -8842,7 +8842,7 @@
           "pages": "657–672",
           "title": "푸리에 급수의 디리클레 커널과 페예르 커널",
           "minGrade": "대3",
-          "core": "푸리에 급수는 “주파수 성분으로 쪼갠 뒤 다시 더하면 원래 함수로 돌아온다”는 가장 자연스러운 아이디어에서 출발한다. 그러나 그 “다시 더하기”를 공간 영역에서 보면 디리클레 커널 DN과의 합성곱이며, DN의 음수 로브와 로그 발산하는 L1 노름이 모든 수렴 실패(점별 발산, 기브스 오버슈트)의 진범이다. 체사로 평균과 이동 평균 부분합 S_k의 산술평균σ_N = ¹ ∑^(N-1) S_k는 진동하는 고주파 오차를 서로 상쇄시키는 저역통과(low-pass) 이동 평균 필터다.",
+          "core": "푸리에 급수는 “주파수 성분으로 쪼갠 뒤 다시 더하면 원래 함수로 돌아온다”는 가장 자연스러운 아이디어에서 출발한다. 그러나 그 “다시 더하기”를 공간 영역에서 보면 디리클레 커널 D_N과의 합성곱이며, D_N의 음수 로브와 로그 발산하는 L¹ 노름이 모든 수렴 실패(점별 발산, 기브스 오버슈트)의 진범이다. 체사로 평균과 이동 평균: 부분합 S_k의 산술평균 σ_N = (1/N) ∑_{k=0}^{N-1} S_k는 진동하는 고주파 오차를 서로 상쇄시키는 저역통과(low-pass) 이동 평균 필터다.",
           "keys": [
             "푸리에 급수의 디리클레 커널과 페예르 커널",
             "제8장 다변수 리만 적분과 푸리에 해석의 엄밀한 기초",
@@ -8859,8 +8859,8 @@
           ],
           "formulas": "핵심 축 왜 합성곱으로 바꾸는가 → 등비수열 합과 D_N → 산술평균과 F_N → 창 함수직관 · 정의 8.3: 복소 푸리에 계수, 부분합, 그리고 디리클레 커널 · 정의 8.4: 체사로 평균과 페예르 커널 · 정의: 8.3·8.4의 계산 포인트: 왜 D_N(0) = 2N + 1이고 F_N(0) = N인가? · 핵심 축 좋은 커널 3대 공리 → 중심부·꼬리부 이분할 → 균등연속으로 x-독립성 확보 →삼각다항식 조밀성 · 정리 8.3: 페예르 커널의 좋은 커널 성질과 균등 근사 정리",
           "traps": [
-            "직사각형 창 vs 삼각형 창디리클레 커널 D_N은 계수|n| ≤ N에 동일한 가중치 1을 주는 직사각형창이고, 페예르 커널 F_N은가중치 1 -^(|n|) 을 주는 삼각형(바틀렛) 창이다. 주파수 영역에서의 급격한 절단이 공간 영역의 음수 로브와 링잉(기브스 현상)을 낳는다.",
-            "점별 발산하는 연속함수디리클레 커널의 L_N → ∞ 발산은 단순한 기브스 현상을 넘어, 제1부에서 다룬 균등유계성원리(Uniform Boundedness Principle)와 결합하면 S_N(f; 0)이 발산하는 연속함수 f ∈ C(T)가 반드시 존재한다는 결정적 증명 재료가 된다."
+            "직사각형 창 vs 삼각형 창: 디리클레 커널 D_N은 계수 |n| ≤ N에 동일한 가중치 1을 주는 직사각형 창이고, 페예르 커널 F_N은 가중치 1 - |n|/N을 주는 삼각형(바틀렛) 창이다. 주파수 영역에서의 급격한 절단이 공간 영역의 음수 로브와 링잉(기브스 현상)을 낳는다.",
+            "점별 발산하는 연속함수: 디리클레 커널의 L_N → ∞ 발산은 단순한 기브스 현상을 넘어, 제1부에서 다룬 균등유계성원리(Uniform Boundedness Principle)와 결합하면 S_N(f; 0)이 발산하는 연속함수 f ∈ C(T)가 반드시 존재한다는 결정적 증명 재료가 된다."
           ]
         },
         {
@@ -9190,7 +9190,7 @@
     {
       "id": "major-07-abstract-algebra",
       "order": 307,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 현대대수학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -10755,7 +10755,7 @@
     {
       "id": "major-08-topology",
       "order": 308,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 위상수학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -12187,7 +12187,7 @@
     {
       "id": "major-09-complex-analysis",
       "order": 309,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 복소해석학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -13387,7 +13387,7 @@
     {
       "id": "major-10-diff-geometry",
       "order": 310,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 미분기하학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",
@@ -14462,7 +14462,7 @@
     {
       "id": "major-11-prob-stat",
       "order": 311,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "그림과 증명으로 완성하는 확률론 및 수리통계학",
       "subtitle": "대학 전공 개념서",
       "category": "전공수학·물리학",

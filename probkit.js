@@ -19,7 +19,19 @@
   // 낱말 사이 틈을 n-1개 고른다: 넓은 틈일수록, 글자 폭으로 어림한 자리에 가까울수록 좋다
   function placeWords(words, x0, x1, gaps, h) {
     const n = words.length; if (!n) return [];
-    const W = words.map(wide), sp = .38, all = W.reduce((a, b) => a + b, 0) + sp * (n - 1) || 1, u = (x1 - x0) / all, want = [];
+    const W = words.map(wide), sp = .38, all = W.reduce((a, b) => a + b, 0) + sp * (n - 1) || 1;
+    // 2단 편집 교재에서 같은 줄의 왼쪽·오른쪽 문제가 한 줄로 묶였는데 한쪽 글만 준 경우: 큰 단 틈으로 나눈 구간 중 글자 폭이 자연스러운 칸에 맞춘다
+    if (h > 0 && (x1 - x0) / all > h * 1.18) {
+      const big = gaps.filter(g => g[0] > x0 && g[1] < x1 && (g[1] - g[0]) >= Math.max(h * 2.8, (x1 - x0) * .12));
+      if (big.length) {
+        const segs = []; let p = x0;
+        for (const g of big) { if (g[0] > p + h) segs.push([p, g[0]]); p = g[1]; }
+        if (x1 > p + h) segs.push([p, x1]);
+        const fit = segs.map(s => ({ s, r: (s[1] - s[0]) / (all * h) })).filter(q => q.r >= .42 && q.r <= 1.38);
+        if (fit.length) { fit.sort((a, b) => Math.abs(a.r - .84) - Math.abs(b.r - .84)); [x0, x1] = fit[0].s; }
+      }
+    }
+    const u = (x1 - x0) / all, want = [];
     for (let i = 0, a = 0; i < n - 1; i++) { a += W[i]; want.push(x0 + (a + sp / 2) * u); a += sp; }
     const G = gaps.filter(g => g[0] > x0 && g[1] < x1), m = G.length, INF = 1e9;
     // D[i][j]: 앞의 i개 경계를 앞의 j개 틈 안에서 고른 가장 작은 값. 틈이 모자라면 어림한 자리를 그대로 쓴다(값 3)
@@ -115,7 +127,7 @@
     const tail = Math.max(...busy.filter(b => b.y < a.y + a.h && b.y + b.h > a.y).map(b => b.x + b.w), a.x + a.w) + 10; xs.push(tail);
     for (const y of ys) for (const x0 of xs) {
       const x = clamp(x0, 0, Math.max(0, X1 - w)), q = { x, y, w, h }; if (y < -h * .7 || y > Y1) continue;
-      const over = busy.reduce((s, b) => s + hit({ x, y: y + h * .12, w, h: h * .76 }, b), 0) / (w * h), far = Math.hypot(x + w / 2 - a.x - a.w / 2, (y + h / 2 - a.y - a.h / 2) * 1.6), v = over * 2400 + far + Math.max(0, -y) * 8 + (side && y !== ys[2] ? 90 : 0);      // 카드 위로 넘치는 자리는 되도록 피한다
+      const over = busy.reduce((s, b) => s + hit({ x, y: y + h * .12, w, h: h * .76 }, b), 0) / (w * h), far = Math.hypot(x + w / 2 - a.x - a.w / 2, (y + h / 2 - a.y - a.h / 2) * 1.6), v = over * (side ? 3400 : 2400) + far + Math.max(0, -y) * 8 + (side && y !== ys[2] ? 90 : 0);      // 카드 위로 넘치는 자리는 되도록 피한다
       if (!best || v < best.v) best = { ...q, v, over };
     }
     return best;

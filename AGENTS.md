@@ -98,10 +98,9 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 - **언어 8개** (12-25): 한·영·일·중(대만)·베트남·인도네시아·스페인·포르투갈(브라질). 설정 → 일반과 로그인 창에서 선택, 기본은 브라우저 언어. **코드는 한국어로 작성**: 서버가 `lang/<언어>.json`으로 치환(`lang.mjs`, 규칙 `langkit.js`). 화면 글 추가·수정 시 `node dev/lang.mjs`로 확인 후 `node dev/lang.mjs 새글.json`으로 7개 언어 반영. 한국어 화면 글자를 코드로 비교하지 않음. 헤드리스 크롬 시험은 `?lang=ko`.
 - **말할 때 칠판 크게 + 자막** (모두 켜짐): 설정 → 일반에서 끌 수 있음
 - **답이 늦을 때**: 진행 안내, '다른 모델로 받기', '다시 받기'
-- **교재** (12-28, `bookboard.js`): 강의형·1:1 과외는 칠판(`#boardFit`)을 통째로 교재 쪽 위에 얹어 칠판과 같은 코드로 돈다. 종이 폭 = 늘 1100칸(좌표는 `BigBoard.scale()`로 나눔). 문제·인쇄 그림은 인쇄된 자리에 투명하게 겹치고(`on-print`), 풀이는 빈 곳(`findSpot`)에, 자리가 없으면 쪽 아래 이어 붙인 종이에. 판서는 쪽마다 `lesson.sheets['pdf:3']`(`''`은 비켜 둔 칠판), 되돌리기는 `marks[i].book`. AI 안내는 `BOOK_RULE`. **첨삭**만 예전 빨간펜(`workbook.js`, `wbAt[i]='review'`)이고 예전 수업의 필기도 그걸로 다시 들림
-- **모델 자동 순서**: 2026-12-31까지(반값) `3.8 Flash → 3.6 Flash → Hydrogen → Helium → Flash Lite`, 2027-01-01부터 `Hydrogen` 우선 자동 복귀(`isPromo38`).
-- **유료 요금 기록** (12-26): 렌더 `GEMINI_BILLING=paid`, 환율 `1,344원`(`/admin` 원화·달러·CSV, `end.usage` 예상 요금).
-- **Claude Haiku 5.5** (유료): `ANTHROPIC_API_KEY` 있을 때 메뉴 노출(`askClaude()`). 생각 깊이 한 단계 낮춤(기본→low, 깊게→medium), **생각 끄기 금지**. 첫 질문 `CLAUDE_NOTE`("꼭"·"빼지 않는다" 남발 금지).
+- **교재** (12-28, `bookboard.js`): 강의형·1:1 과외는 `#boardFit`을 교재 위에 얹어 칠판과 같은 코드로 돔(폭 늘 1100칸, 폰 1단, `#inkBar` 회피, `scrollToEl` 자동스크롤, `renderKey` 대기). 문제·그림은 `on-print`, 풀이는 빈 곳(`findSpot`)·이어 붙인 종이에. 판서는 `lesson.sheets['pdf:3']`, 되돌리기 `marks[i].book`, AI 안내 `BOOK_RULE`(좌표·후보값 그림판서). **첨삭**만 빨간펜(`workbook.js`).
+- **단일 모델 고정 (12-28, 사용자 결정)**: 모든 AI 호출(`/api/turn`·`/api/plan`·`/api/workbook/ask`)은 `claude-haiku-5-5`(`askClaude()`) 단일 모델만 사용. 모델 선택 UI·'다른 모델로 받기' 제거(생각 깊이 `기본`→low/`깊게`→medium만 유지, **생각 끄기 금지**), 학생 화면·오류·`/api/usage`·응답 `meta`에서 모델명(Haiku/Claude) 완전 비노출(`/admin` 비용 추적만 유지).
+- **유료 요금 기록** (12-26): 렌더 `GEMINI_BILLING=paid`, 환율 `1,344원`(`/admin` 원화·달러·CSV).
 - **가입·Google 로그인·유료 분리 (12-27)**: 이메일·Google OAuth 가입 개방(`/privacy`·`/terms`, `check_invite` 해제). `PAID_ONLY_AFTER`(12-27 01:30 KST) 이후 신규 가입자는 유료 Gemini + Haiku 5.5 전용(`isPaidOnly`), 기존 주인 계정은 무료 우선 유지.
 - **칠판·강의·도서관 (12-27)**: 10종 배경, 2단(`1.15fr:1fr` + 왼쪽 그래프 sticky), AI 슬라이더(`slideGraph`)·단계 막대(`attachSliders`), 다중 영역 밝히기(`areas`) + 이동/스크롤/확대/슬라이더 실시간 추적(`rAF` `retarget`), 자막·채팅·TTS HTML 엔티티 복원(`MendKit.text`), 이미지 확대 뷰어(`#imgViewerDlg`), 시리즈 가로 책장(고등 v2 21권, 토익 숨김).
 - **개념 강의 2부 구성 (12-25~27)**: `isConcept` 새 개념 질문은 1부(시각적 갈등→구체 나열→AI 슬라이더→`clear`→`chapter`) + 2부(기호 번역·오개념·예제 `q1`·★→`await`) 이어 강의(잘림 자동 이어받기, 6번째 말 뒤 2부 미리 받기).

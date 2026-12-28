@@ -26,8 +26,8 @@
         const gy = Math.max(0, y - T.y - T.h, T.y - y - h), gx = Math.max(0, x - T.x - T.w, T.x - x - w);
         pen = gy * .9 + gx * .65;
         if (y + h <= T.y + 10) pen += 500;                                                      // 문제 위
-        if (beside && y > T.y + 80) pen += 300;                                                 // 옆 단에서 한참 내려간 곳: 다른 문제 밑
-        if (!beside && y > T.y + T.h) { let n = 0; const a = Math.max(0, Math.floor(T.x / CELL)), b = Math.min(C, Math.ceil((T.x + T.w) / CELL)); for (let r = Math.ceil((T.y + T.h) / CELL) + 2; r < cy - 1; r++) if (rowInk(r, a, b)) n++; if (n > 2) pen += 300; }      // 사이에 다른 글이 있다
+        if (beside && y > T.y + 80) pen += 320;                                                 // 옆 단에서 한참 내려간 곳: 다른 문제 밑
+        if (y > T.y + T.h + 24) { let n = 0; const a = Math.max(0, Math.floor(T.x / CELL)), b = Math.min(C, Math.ceil((T.x + T.w) / CELL)); for (let r = Math.ceil((T.y + T.h) / CELL) + 2; r < cy - 1; r++) if (rowInk(r, a, b)) n++; if (n > 2) pen += beside ? 380 : 300; }      // 사이에 다른 글·구분선이 있다 (다른 단원 옆 여백도 피한다)
       } else { if (w < min.w || h < min.h) return; pen = x * .3 + y * .05; }                          // 어느 문제인지 모르면 왼쪽 위부터
       const s = Math.sqrt(Math.min(w, 560) * Math.min(h, 640)) + h * .001 - pen;
       if (pen < (min.far ?? 1e9) && s > 40 && (!best || s > best.s)) best = { s, x, y, w, h };
@@ -75,8 +75,8 @@
   const bare = s => { if (s) { s.style.marginBottom = ''; s.classList.remove('has-sheet'); } };
   // 판서가 쪽 아래로 넘어간 만큼 종이를 이어 붙인다
   function lay(f, s) {
-    const h = L * s.clientHeight / (s.clientWidth || 1), k = s.clientWidth / L, low = items(f).reduce((m, e) => Math.max(m, px(e.style.top) + e.offsetHeight), 0), ext = low > h - 6 ? Math.round(low - h + 70) : 0;
-    f.style.transform = `scale(${k.toFixed(5)})`; f.style.height = `${h + ext}px`; f.style.setProperty('--page', `${h}px`); f.style.setProperty('--ext', `${ext}px`);
+    const h = L * s.clientHeight / (s.clientWidth || 1), k = s.clientWidth / L, low = items(f).reduce((m, e) => Math.max(m, px(e.style.top) + e.offsetHeight), 0), ext = low > h - 6 ? Math.round(low - h + 140) : 0;
+    f.style.width = `${L}px`; f.style.transform = `scale(${k.toFixed(5)})`; f.style.height = `${h + ext}px`; f.style.setProperty('--page', `${h}px`); f.style.setProperty('--ext', `${ext}px`);
     s.classList.add('has-sheet'); s.style.marginBottom = ext ? `${Math.ceil(ext * k)}px` : ''; return h;
   }
   function grow() { if (key && slot) H = lay(fit(), slot); }
@@ -140,6 +140,8 @@
     for (const e of items()) { if (e === me || !e.offsetWidth) continue; const b = boxOf(e), r = spotOf(e); hide(b.x - 8, b.y - 8, b.w + 16, b.h + 16); if (r && r[3] < EXT && ord(e) > cut) hide(...r); }      // 쓰고 있는 자리의 남은 칸도 비워 둔다
     const f = toLogical();                                                                                                                  // 예전 방식으로 여백에 쓴 것
     for (const n of slot.querySelectorAll('#wbMarginLayer > *')) { const q = n.getBoundingClientRect(); if (q.width && q.width < slot.clientWidth * .9) { const [x, y] = f(q.left, q.top), [x1, y1] = f(q.right, q.bottom); hide(x - 6, y - 6, x1 - x + 12, y1 - y + 12); } }
+    const bar = el1('#inkBar');                                                                                                             // 오른쪽 위 쪽 번호·펜 도구줄 밑에는 놓지 않는다
+    if (bar && !bar.hidden) { const q = bar.getBoundingClientRect(); if (q.width && q.height) { const [x, y] = f(q.left - 8, q.top - 8), [x1, y1] = f(q.right + 8, q.bottom + 8); if (x1 > 0 && x < L && y1 > 0 && y < H) hide(x, y, x1 - x, y1 - y); } }
     return findSpot(ink, C, R, target(), min);
   }
   // 지금 푸는 문제가 인쇄된 자리: 띄운 문제 → 학생이 감싼 곳
@@ -158,8 +160,8 @@
   }
   const isPic = e => !!e.querySelector('.bk-graph, .fk-fig, .bk-3d-wrap, .svg-stage, img');
   // 자리 R의 맨 아래에 이어 놓는다. 다 들어가면 true
-  // 폰처럼 쪽을 키워 보는 화면에서는 옆판을 쓰지 않는다 (옆으로 밀어야 보인다)
-  const wide = () => vpRect().width * L / (slot.clientWidth || 1) > 800;
+  // 폰처럼 좁거나 쪽을 키워 보는 화면에서는 옆판을 쓰지 않는다 (한 줄로 차분히)
+  const wide = () => vpRect().width > 640 && vpRect().width * L / (slot.clientWidth || 1) > 800;
   function put(e, R, side, c) {
     side &&= wide(); c ??= side && R[2] >= TWO ? 's' : 'm';
     const [x, w] = lane(R, side), y = items().filter(n => n !== e && n.dataset.r === R.join() && n.dataset.c === c).reduce((m, n) => Math.max(m, px(n.style.top) + n.offsetHeight + GAP), R[1]);
@@ -172,17 +174,29 @@
     const now = () => { const n = mine.findLast(q => q.dataset.c !== 'p'); return !!n && put(e, spotOf(n), side); };
     const fresh = far => {
       delete e.dataset.r;
-      for (const w of [420, 340, 260]) { e.style.width = e.style.maxWidth = `${w}px`; e.classList.toggle('slim', w < 380); root.BoardKit?.fitBoard(e); const r = spot({ w, h: Math.max(pic ? 0 : 150, e.offsetHeight + 8), far }, e); if (r) return pic ? put(e, [r[0], r[1], Math.min(r[2], w + 40), r[3]], false, 'p') : put(e, r, side); }
+      const widths = pic ? [480, 380] : [420, 340, 260];
+      for (const w of widths) { e.style.width = e.style.maxWidth = `${w}px`; e.classList.toggle('slim', w < 380); root.BoardKit?.fitBoard(e); const r = spot({ w, h: Math.max(pic ? 0 : 150, e.offsetHeight + 8), far }, e); if (r) return pic ? put(e, [r[0], r[1], Math.min(r[2], w + 40), r[3]], false, 'p') : put(e, r, side); }
       return false;
     };
-    if (side && pic ? fresh(250) || now() || fresh() : now() || fresh()) return;      // 그림은 문제 가까운 빈 곳에 따로, 없으면 쓰던 자리에 이어서 (옆 문제의 풀이 칸은 마지막에)
+    if (pic ? fresh(260) || now() : now() || fresh()) return;      // 그림은 문제 가까운 넉넉한 여백에 놓고, 없으면 쓰던 자리나 이어 붙인 종이에 크게
     put(e, [30, Math.round(Math.max(H, ...all.map(n => px(n.style.top) + n.offsetHeight)) + 26), L - 60, EXT], side);
+  }
+  function scrollToEl(e) {
+    const vp = el1('#wbViewport'); if (!vp || !e?.isConnected) return;
+    const v = vp.getBoundingClientRect(), r = e.getBoundingClientRect(); if (!r.height && !r.width) return;
+    const topPad = 56, botPad = 104;
+    let dy = 0, dx = 0;
+    if (r.bottom > v.bottom - botPad) dy = r.bottom - (v.bottom - botPad);
+    else if (r.top < v.top + topPad) dy = r.top - (v.top + topPad);
+    if (r.left < v.left + 20) dx = r.left - (v.left + 24);
+    else if (r.right > v.right - 20 && r.width < v.width - 40) dx = r.right - (v.right - 24);
+    if (Math.abs(dy) > 4 || Math.abs(dx) > 4) vp.scrollBy({ top: dy, left: dx, behavior: 'smooth' });
   }
   function place(e, c, still = false) {
     const same = e.id && items().find(n => n.id === e.id); if (same) same.id = `${e.id}~${ord(same)}`;          // 같은 이름을 또 쓰면 새 것이 이긴다
     const side = c.col === 'side'; e.style.order = last() + 1; el1(side ? '#side' : '#main').append(e);
     const svgs = [...e.querySelectorAll('svg[data-at]')]; svgs.length ? onPrint(e, svgs) : flow(e, side);
-    io.observe(e); grow(); if (!still) e.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    io.observe(e); grow(); if (!still) scrollToEl(e);
   }
   // 슬라이더·설명이 붙어 카드가 길어지면 아래 것들을 그만큼 내린다
   function settle() {
@@ -218,11 +232,13 @@
     for (const j of js) if (m[j].book) { if (filled(m[j])) l.sheets[m[j].book] = m[j]; else delete l.sheets[m[j].book]; }
     return m[i]?.book ? js.filter(j => !m[j].book).at(-1) ?? null : i;
   }
-  async function ready(page) {      // 그 쪽이 화면에 그려질 때까지
+  function invalidate(p) { if (key && (!p || p === pageOf(key))) map = null; }
+  async function ready(page) {      // 그 쪽이 화면에 실제로 그려질 때까지
     if (!el1('#wbViewport').offsetWidth) { doc.body.classList.remove('fresh', 'board-off'); await sleep(120); }      // 칸을 닫아 두고 물었다
-    const s = () => wbCtrl._pageSlots[page - 1], drawn = () => { const n = s()?.querySelector('img.wb-media-node, .wb-slot-canvas'); return !!(n?.naturalWidth || n?.width); }; if (!s()) return false;
+    const s = () => wbCtrl._pageSlots[page - 1], drawn = () => { const n = s()?.querySelector('img.wb-media-node, .wb-slot-canvas'); if (!n) return false; return n.tagName === 'IMG' ? !!(n.complete && n.naturalWidth) : !!(n.width > 0 && n.dataset.renderKey); }; if (!s()) return false;
     const v = vpRect(), r = s().getBoundingClientRect(); if (r.bottom + px(s().style.marginBottom) < v.top + 40 || r.top > v.bottom - 40) await wbCtrl.goToPage(page);
-    for (let i = 0; i < 50 && !drawn(); i++) await sleep(100);
+    if (!drawn()) wbCtrl._syncVisiblePages?.();
+    for (let i = 0; i < 50 && !drawn(); i++) { if (i === 6 || i === 18) wbCtrl._syncVisiblePages?.(); await sleep(100); }
     return !!s();
   }
   // 다시 듣기: 그 쪽을 펼치고 얹는다
@@ -269,6 +285,6 @@
     await wbCtrl._zoomAround(wbCtrl.zoom * .66 / z, slot, x / r.width, y / r.height, v.left + 12, box ? v.top + v.height * .2 : Math.max(r.top, v.top));
   }
 
-  return { ...pure, open, show, leave, lift, close, forget, wipe, paint, after, tag, pin, place, view, prints, boxes, rewind, ask, find,
+  return { ...pure, open, show, leave, lift, close, forget, wipe, paint, after, tag, pin, place, view, prints, boxes, rewind, ask, find, invalidate, scrollToEl,
     replay(n) { since = n ?? null; }, newPart() { cut = last(); }, get on() { return !!key && !!slot; }, get key() { return key; } };
 });

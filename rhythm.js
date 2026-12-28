@@ -460,6 +460,7 @@
         for (const el of home.querySelectorAll('.item:not(.fk-wait)')) {
           const r = el.getBoundingClientRect(), [l, t] = f(r.left, r.top), [m, b] = f(r.right, r.bottom); if (!r.width) continue; const mine = pen && !el.matches('.prob') && pen[0] > l - 8 && pen[0] < m + 8 && pen[1] > t - 8 && pen[1] < b + 8;
           const g = el.querySelector('svg.fk-fig, svg.bk-graph, .bk-3d-stage, img, .svg-stage'); if (g && !mine) add(g.matches('svg') ? inkRect(g) : g.getBoundingClientRect(), .4);
+          const cap = el.querySelector('.cap'); if (cap) add(cap.getBoundingClientRect(), 1);      // 그림 아래 설명 글씨는 그리는 중에도 가리지 않는다
           for (const o of rowsOf(leaves(el).filter(l => !l.n.parentElement.closest('svg')))) if (!mine || f(o.left, o.top + (o.bottom - o.top) * 1.2)[1] < pen[1]) add({ ...o, width: 1 }, 1);
         }
         if (home.id === 'board' && root.BookBoard?.on) for (const b of root.BookBoard.prints()) out.push([...b, .7]);      // 교재에 인쇄된 글
@@ -942,7 +943,8 @@
     const z = sc.closest('#boardFit') ? root.BigBoard?.scale() ?? 1 : 1;      // 확대된 칠판은 굴리는 거리도 칠판 좌표로
     if (dry) return y < v.top + pad || y > v.bottom - 20;
     if (book) { const x = b.left + p0[0] * k, dx = x < v.left + 30 ? x - v.left - 90 : x > v.right - 70 ? x - v.right + 170 : 0; if (dx) sc.scrollBy?.({ left: dx, behavior: 'smooth' }); }      // 폰에서 키워 본 쪽은 옆으로도
-    if (y < v.top + pad + 50) sc.scrollBy?.({ top: (y - v.top - pad - 120) / z, behavior: 'smooth' }); else if (y > v.bottom - 70) sc.scrollBy?.({ top: (y - v.bottom + 140) / z, behavior: 'smooth' });
+    const botGuard = book ? 104 : 70, botPush = book ? 168 : 140;
+    if (y < v.top + pad + 50) sc.scrollBy?.({ top: (y - v.top - pad - 120) / z, behavior: 'smooth' }); else if (y > v.bottom - botGuard) sc.scrollBy?.({ top: (y - v.bottom + botPush) / z, behavior: 'smooth' });
   }
 
   // ── 11. 기기 목소리의 평소 빠르기: 문장을 끝까지 읽을 때마다 재서 기억한다 (목소리마다 다르다)

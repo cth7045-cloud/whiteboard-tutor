@@ -3,7 +3,7 @@
     {
       "id": "transfer-calc-1-2",
       "order": 102,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 1-2: 미분학",
       "subtitle": "기출 분석",
       "category": "편입수학",
@@ -535,7 +535,7 @@
     {
       "id": "transfer-calc-1-3",
       "order": 103,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 1-3: 미분학",
       "subtitle": "실전 N제",
       "category": "편입수학",
@@ -902,7 +902,7 @@
     {
       "id": "transfer-int-2-1",
       "order": 104,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 2-1: 적분학 및 급수",
       "subtitle": "개념 · 기본문제",
       "category": "편입수학",
@@ -1267,13 +1267,13 @@
             "b cos t",
             "b sin t"
           ],
-          "flow": "2영역 적분학 및 급수는 인서울 주요 대학 편입수학 전체의 약 18–19%를 차지하며, 전 조사 대학 (19/19개교)에서 빠짐없이 출제된다. 그중 제3장의 극곡선 넓이·회전체 부피·호의 길이는 도형 시각화 여부가 풀이 시간을 절반 이하로 갈라놓는 핵심 득점원이다. 정리 3.1.3 (2)의 ₂¹ ∮_C(x dy - y dx)는 4-1권 제5장그린 정리(Green’s Theorem)에서 P = -₂¹ y, Q = ¹₂ x를 대입한 결과 ( ^(∂Q) -^(∂P) = 1)와 정확히 같다. 편입다변수 미적분학에서도 닫힌 매개곡선의 넓이 문제로 단골 연계된다.",
+          "flow": "2영역 적분학 및 급수는 인서울 주요 대학 편입수학 전체의 약 18–19%를 차지하며, 전 조사 대학(19/19개교)에서 빠짐없이 출제된다. 그중 제3장의 극곡선 넓이·회전체 부피·호의 길이는 도형 시각화 여부가 풀이 시간을 절반 이하로 갈라놓는 핵심 득점원이다. 정리 3.1.3 (2)의 (1/2) ∮_C (x dy - y dx)는 4-1권 제5장 그린 정리(Green’s Theorem)에서 P = -½y, Q = ½x를 대입한 결과(∂Q/∂x - ∂P/∂y = 1)와 정확히 같다. 편입 다변수 미적분학에서도 닫힌 매개곡선의 넓이 문제로 단골 연계된다.",
           "formulas": "두 곡선 사이의 넓이와 dx/dy 적분 변수 선택 · 정의 3.1.1: 직교좌표에서 두 곡선 사이의 넓이 (dx 적분 vs dy 적분) · 교차점과 구간 분할 함정 · 다항곡선 고속 공식 · 정리 3.1.1: 교차 구간에서의 절대 넓이 · 정리 3.1.2: 이차·삼차 다항곡선 고속 넓이 공식 · 매개곡선으로 둘러싸인 평면 넓이",
           "traps": [
-            "[채점] 편입 시험에서 다항곡선 넓이 공식 3종(이차^|₆^(a|) (β - α)³, 삼차접선^(|a|) (β - α)⁴, 두 포물선 (β - α)³)은 30초 단축의 핵심무기다. 단, 피적분식의 두 근이 적분끝점과 정확히 일치할 때만 쓸 수 있다.",
-            "매개곡선 적분에서 가장 치명적인 실수는 매개변수 t의 증가 방향과 x의 증가 방향이 반대인 경우를 놓치는 것이다. 예컨대 타원 x = a cos t, y = b sin t의 상반부는 t가 0 → π로 증가할 때 x가 +a → -a로 감소하므로 ∫₀ y(t)x (t) dt = - πab가 음수 2 로 나온다.",
-            "극곡선 넓이 공식 1 ∫_α^β r2 dθ에서 수험생들이 가장 자 2 주 저지르는 실수 2가지는 ➀ 맨 앞의 1 계수 누락, ➁ 곡선이 한 바퀴를 도 2 는 기본 주기를 착각해 중복 적분하는 것이다.",
-            "렘니스케이트 r2 = a2 cos 2θ에서 무심코¹₂ ∫₀^(2π) a² cos 2θ dθ = 0이라고 적분하면 cos 2θ < 0인 허수 영역까지 음의 넓이로 더해져 0이 되어 버린다. 반드시 r2 ≥ 0인 실수 정의 구간 [0, π/4]의 4배로 계산하라!"
+            "[채점] 편입 시험에서 다항곡선 넓이 공식 3종(이차 |a|/6·(β - α)³, 삼차접선 |a|/12·(β - α)⁴, 두 포물선 |a - a'|/6·(β - α)³)은 30초 단축의 핵심 무기다. 단, 피적분식의 두 근이 적분 끝점과 정확히 일치할 때만 쓸 수 있다.",
+            "매개곡선 적분에서 가장 치명적인 실수는 매개변수 t의 증가 방향과 x의 증가 방향이 반대인 경우를 놓치는 것이다. 예컨대 타원 x = a cos t, y = b sin t의 상반부는 t가 0 → π로 증가할 때 x가 +a → -a로 감소하므로 ∫₀^π y(t)x'(t) dt = -(1/2)πab가 음수로 나온다.",
+            "극곡선 넓이 공식 (1/2) ∫_α^β r² dθ에서 수험생들이 가장 자주 저지르는 실수 2가지는 ① 맨 앞의 1/2 계수 누락, ② 곡선이 한 바퀴를 도는 기본 주기를 착각해 중복 적분하는 것이다.",
+            "렘니스케이트 r² = a² cos 2θ에서 무심코 (1/2) ∫₀^(2π) a² cos 2θ dθ = 0이라고 적분하면 cos 2θ < 0인 허수 영역까지 음의 넓이로 더해져 0이 되어 버린다. 반드시 r² ≥ 0인 실수 정의 구간 [0, π/4]의 4배로 계산하라!"
           ]
         },
         {
@@ -1651,7 +1651,7 @@
     {
       "id": "transfer-int-2-2",
       "order": 105,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 2-2: 적분학 및 급수",
       "subtitle": "기출 분석",
       "category": "편입수학",
@@ -2129,7 +2129,7 @@
     {
       "id": "transfer-int-2-3",
       "order": 106,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 2-3: 적분학 및 급수",
       "subtitle": "실전 N제",
       "category": "편입수학",
@@ -2488,7 +2488,7 @@
     {
       "id": "transfer-la-3-1",
       "order": 107,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 3-1: 선형대수학",
       "subtitle": "개념 · 기본문제",
       "category": "편입수학",
@@ -3226,7 +3226,7 @@
     {
       "id": "transfer-la-3-2",
       "order": 108,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 3-2: 선형대수학",
       "subtitle": "기출 분석",
       "category": "편입수학",
@@ -3760,7 +3760,7 @@
     {
       "id": "transfer-la-3-3",
       "order": 109,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 3-3: 선형대수학",
       "subtitle": "실전 N제",
       "category": "편입수학",
@@ -4114,7 +4114,7 @@
     {
       "id": "transfer-mv-4-1",
       "order": 110,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 4-1: 다변수 미적분학",
       "subtitle": "개념 · 기본문제",
       "category": "편입수학",
@@ -4861,7 +4861,7 @@
     {
       "id": "transfer-mv-4-2",
       "order": 111,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 4-2: 다변수 미적분학",
       "subtitle": "기출 분석",
       "category": "편입수학",
@@ -5413,7 +5413,7 @@
     {
       "id": "transfer-mv-4-3",
       "order": 112,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 4-3: 다변수 미적분학",
       "subtitle": "실전 N제",
       "category": "편입수학",
@@ -5769,7 +5769,7 @@
     {
       "id": "transfer-eng-5-1",
       "order": 113,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 5-1: 공학수학",
       "subtitle": "개념 · 기본문제",
       "category": "편입수학",
@@ -6508,7 +6508,7 @@
     {
       "id": "transfer-eng-5-2",
       "order": 114,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 5-2: 공학수학",
       "subtitle": "기출 분석",
       "category": "편입수학",
@@ -6998,7 +6998,7 @@
     {
       "id": "transfer-eng-5-3",
       "order": 115,
-      "catalogOnly": true,
+      "catalogOnly": false,
       "title": "이공계 편입수학 5-3: 공학수학",
       "subtitle": "실전 N제",
       "category": "편입수학",

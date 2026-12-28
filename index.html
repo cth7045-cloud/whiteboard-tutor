@@ -444,8 +444,8 @@
   .item.bk-table-item { overflow-x: auto; scrollbar-width: thin; }
   :is(#board, .ps-sheet) .item { flex-shrink: 0; }   /* 폰(한 줄기 칠판)에서 옆으로 밀리는 표 카드가 높이 0으로 찌그러져 안 보이던 문제 */
   .bk-table { border-collapse: collapse; font-size: .92em; margin: 4px 0; }
-  .bk-table th, .bk-table td { border: 1.6px solid currentColor; padding: .12em .6em; text-align: center; vertical-align: middle; white-space: nowrap; min-width: 1.6em; font-weight: 400; }
-  .bk-table.bk-tight th, .bk-table.bk-tight td { padding: .1em .22em; min-width: 1.1em; }
+  .bk-table th, .bk-table td { border: 1.6px solid currentColor; padding: .24em .65em; line-height: 1.45; text-align: center; vertical-align: middle; white-space: nowrap; min-width: 1.6em; font-weight: 400; }
+  .bk-table.bk-tight th, .bk-table.bk-tight td { padding: .2em .38em; line-height: 1.4; min-width: 1.35em; }
   .bk-table tr > :first-child { background: color-mix(in srgb, var(--ink) 6%, transparent); }
   .bk-table tr:first-child > * { border-bottom-width: 2.4px; }
   .bk-table tr > :first-child { border-right-width: 2.4px; }
@@ -565,7 +565,7 @@
   .ps-fit { container-type: inline-size; transform-origin: 0 0; }
   .ps-box { position: relative; }
   /* 교재 위 수업 (bookboard.js): 칠판 한 장을 교재 쪽 위에 투명하게 얹는다. 폭은 늘 1100칸이고 배율은 transform이 맡는다 */
-  :is(#boardFit, .ps-fit).on-book { position: absolute; inset: 0 auto auto 0; display: block; width: 1100px; height: auto; z-index: 3; pointer-events: none; transform-origin: 0 0; --paper: #fff; --ink: #1f2a44; color: var(--ink); }
+  :is(#boardFit, .ps-fit).on-book { position: absolute; inset: 0 auto auto 0; display: block; width: 1100px !important; height: auto; z-index: 3; pointer-events: none; transform-origin: 0 0; --paper: #fff; --ink: #1f2a44; color: var(--ink); }
   :is(#boardFit, .ps-fit).on-book > :is(#board, .ps-sheet) { position: absolute; inset: 0; display: block; padding: 0; overflow: visible; background: none; }
   :is(#boardFit, .ps-fit).on-book > * > .col { position: absolute; inset: 0; display: block; margin: 0; padding: 0; }
   :is(#boardFit, .ps-fit).on-book > * > .col::after { display: none !important; }      /* 칠판 가운데 분필 선 */
@@ -715,7 +715,7 @@
   #capBar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; display: grid; grid-template-columns: 1fr minmax(0, 32em) 1fr; align-items: center; gap: 4px 14px;
             min-height: 56px; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 17px; }
   #capLine { position: relative; grid-column: 2; min-width: 0; height: 44px; display: grid; place-items: center; overflow: hidden; white-space: nowrap; font-weight: 550; line-height: 1.3; letter-spacing: -0.015em; }
-  #capTxt { display: inline-block; }
+  #capTxt { display: inline-block; color: var(--text); }
   #capTxt.wait { color: var(--muted); font-weight: 450; }
   #capProbe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
   #capLine .katex { font-size: 1.04em; line-height: 1.2; }
@@ -976,12 +976,13 @@
   /* 도서관: 정면 전시 책장 + 책 본문 직접 보기 */
   #libDlg { width: min(1220px, 96vw); max-width: none; height: min(860px, 92dvh); max-height: none; overflow: hidden; word-break: keep-all; }
   #libDlg[open] { display: flex; flex-direction: column; }
-  .lib-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); background: var(--bg); }
-  .lib-head h2 { margin: 0; font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lib-back { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .lib-head { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .lib-head h2 { margin: 0; min-width: 0; font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lib-back { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; font-weight: 600; white-space: nowrap; }
   .lib-back:hover { background: var(--hover); }
   .lib-back .ic { width: 15px; height: 15px; }
-  .lib-search { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 300px; margin-left: auto; padding: 6px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); }
+  .lib-search { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; max-width: 300px; margin-left: auto; padding: 6px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); }
+  #libClose { flex: none; }
   .lib-search .ic { width: 15px; height: 15px; flex: none; }
   .lib-search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13.5px; }
   .lib-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -1195,10 +1196,14 @@
     .lib-mob-toc { display: inline-flex; }
   }
   @media (max-width: 640px) {
-    #libDlg { width: 100vw; height: 100dvh; border: 0; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-    .lib-head { padding: 10px 12px; gap: 7px; }
-    .lib-search { max-width: none; }
-    .lib-search input { font-size: 16px; }
+    #libDlg { width: 100vw; max-width: 100vw; height: 100dvh; margin: 0; border: 0; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+    .lib-head { padding: 10px 10px 10px 12px; gap: 8px; }
+    .lib-head h2 { flex: none; font-size: 15.5px; }
+    .lib-search { flex: 1 1 0; min-width: 0; max-width: none; margin-left: 0; padding: 6px 9px; }
+    .lib-search input { width: 100%; min-width: 0; font-size: 16px; }
+    .lib-head:has(#libBack:not([hidden])) { flex-wrap: wrap; row-gap: 8px; }
+    .lib-head:has(#libBack:not([hidden])) h2 { flex: 1 1 0; min-width: 0; }
+    .lib-head:has(#libBack:not([hidden])) .lib-search { order: 4; flex: 1 0 100%; }
     #libShelfView { padding: 14px 12px 24px; }
     .lib-shelf-row { padding: 18px 14px 0; }
     .lib-plank { margin: 0 -14px; }
@@ -1608,7 +1613,7 @@
       <div class="tools">
         <button type="button" class="icon pm-btn" id="plusBtn" title="메뉴 · 첨부 · 칠판/교재 · 필기 도구" aria-label="메뉴" aria-haspopup="menu"><svg class="ic"><use href="#i-plus"/></svg></button>
         <button type="button" class="icon" id="mic" title="말로 묻기" aria-label="말로 묻기"><svg class="ic"><use href="#i-mic"/></svg></button>
-        <button type="button" class="pm-btn model-btn" id="modelBtn" title="모델 · 생각 깊이" aria-haspopup="menu"><span id="modelLbl">자동</span><svg class="ic"><use href="#i-down"/></svg></button>
+        <button type="button" class="pm-btn model-btn" id="modelBtn" title="생각 깊이" aria-haspopup="menu"><span id="modelLbl">기본</span><svg class="ic"><use href="#i-down"/></svg></button>
         <span class="grow"></span>
         <button type="button" class="pm-btn speed-btn" id="speedBtn" title="배속 (느리게 X · 빠르게 C · 1배속 Z)" aria-haspopup="menu"><span id="speedLbl">1.0</span>배<i style="font-style:normal">속</i></button>
         <button type="button" id="practiceBtn" hidden title="방금 배운 개념으로 숫자만 살짝 바꾼 확인 문제 1개 바로 풀기"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>확인 문제</button>
@@ -1682,18 +1687,8 @@
           </div>
         </div>
       </div>
-      <!-- 모델 메뉴: 모델 + 생각 깊이 -->
-      <div id="modelMenu" class="pmenu" hidden aria-label="모델 · 생각 깊이">
-        <div class="pm-label">모델</div>
-        <div class="pm-list">
-          <button type="button" class="pm-item pm-opt" data-model=""><span>자동<small>Hydrogen → 한도 차면 Helium → 3.8 Flash → 3.6 Flash → Flash Lite</small></span></button>
-          <button type="button" class="pm-item pm-opt" data-model="gemini-4-hydrogen">Hydrogen</button>
-          <button type="button" class="pm-item pm-opt" data-model="gemini-helium">Helium</button>
-          <button type="button" class="pm-item pm-opt" data-model="gemini-3.8-flash">3.8 Flash</button>
-          <button type="button" class="pm-item pm-opt" data-model="gemini-3.6-flash">3.6 Flash</button>
-          <button type="button" class="pm-item pm-opt" data-model="gemini-flash-lite-latest">Flash Lite</button>
-          <button type="button" class="pm-item pm-opt" data-model="claude-haiku-5-5" hidden><span>Haiku 5.5<small>Claude · 빠르고 꼼꼼한 설명</small></span></button>
-        </div>
+      <!-- 생각 깊이 메뉴 -->
+      <div id="modelMenu" class="pmenu" hidden aria-label="생각 깊이">
         <div class="pm-label">생각 깊이 <span>· 깊게는 더 오래 생각해서 첫 말이 늦어요</span></div>
         <div class="pane-seg">
           <button type="button" class="tseg" data-think="medium">기본</button>
@@ -1837,7 +1832,6 @@
       <button type="button" role="tab" id="setT-general" aria-controls="set-general" data-tab="general"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>일반</button>
       <button type="button" role="tab" id="setT-lesson" aria-controls="set-lesson" data-tab="lesson"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>수업</button>
       <button type="button" role="tab" id="setT-voice" aria-controls="set-voice" data-tab="voice"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg>음성</button>
-      <button type="button" role="tab" id="setT-usage" aria-controls="set-usage" data-tab="usage"><svg class="ic" aria-hidden="true"><use href="#i-usage"/></svg>사용량</button>
       <button type="button" role="tab" id="setT-account" aria-controls="set-account" data-tab="account"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>계정·데이터</button>
       <button type="button" role="tab" id="setT-keys" aria-controls="set-keys" data-tab="keys"><svg class="ic" aria-hidden="true"><use href="#i-keys"/></svg>단축키</button>
     </div>
@@ -1886,18 +1880,6 @@
       <p class="hint" id="voiceState" role="status" hidden></p>
       <label class="set-row"><span>배속</span><select id="speed"></select></label>
       <p class="hint">F1·M1은 AI가 만든 목소리예요. Supertonic 3 · <a href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE" target="_blank" rel="noopener">사용 조건</a></p>
-    </section>
-    <section role="tabpanel" id="set-usage" aria-labelledby="setT-usage" hidden>
-      <div class="set-row" id="adminUsageSec" hidden><span>API 사용량과 비용<small>관리자에게만 보여요</small></span><a class="btn-link" id="adminUsageLink" href="/admin" target="_blank" rel="noopener">기록 보기</a></div>
-      <div class="set-row"><span>오늘 남은 횟수<small>오후 5시쯤(여름에는 4시쯤) 다시 채워져요</small></span><button type="button" class="ghost" id="usageRefreshBtn">새로고침</button></div>
-      <div id="usageHybridBanner" class="use-banner" hidden></div>
-      <div id="usageList"></div>
-      <p class="hint">이 사이트에서 보낸 횟수만 세요.</p>
-      <details id="usageLimitsDetails" hidden>
-        <summary>하루 한도 직접 고치기</summary>
-        <div id="usageLimitsGrid"></div>
-        <div class="set-row"><span>오늘 횟수 초기화<small>이 기기에 적어 둔 횟수만 0으로 되돌려요</small></span><button type="button" class="ghost" id="usageResetBtn">초기화</button></div>
-      </details>
     </section>
     <section role="tabpanel" id="set-account" aria-labelledby="setT-account" hidden>
       <div class="set-row"><span><span id="acctWho"></span><small id="dataHint"></small></span><button type="button" class="ghost" id="acctLogin">로그인</button><button type="button" class="ghost" id="acctLogout">로그아웃</button></div>
@@ -2045,7 +2027,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CONTINUE = '(계속 설명해 주세요)';
 const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자 요청으로 꺼 둠). 다시 켜려면 true로, server.mjs의 REVIEW_NOTES도 같이
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
-const MODELS = { 'gemini-4-hydrogen': 'Hydrogen', 'gemini-helium': 'Helium', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash', 'gemini-flash-lite-latest': 'Flash Lite', 'claude-haiku-5-5': 'Haiku 5.5' };
+const MODELS = {};
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
 const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'device:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', ...savedPrefs };
 if (!/^device:[FM]1$/.test(prefs.voice)) prefs.voice = /:M\d/.test(prefs.voice) ? 'device:M1' : 'device:F1';   // 예전에 고른 다른 목소리는 F1·M1로
@@ -2957,7 +2939,7 @@ function status(text, err = false) {
   s.className = 'status' + (err ? ' err' : '');   // 기다림 안내 카드였으면 보통 한 줄로 되돌린다
   s.scrollIntoView({ block: 'nearest' });
 }
-const setModel = m => { if (m) tutorBox().querySelector('.model').textContent = MODELS[m] ?? m; };
+const setModel = () => {};
 // 오류 안내 + 다시 시도. 학생 말이 이미 기록에 있으면 그대로 다시 보내고(중복 없이), 아니면 이어서 설명을 청한다.
 // 브라우저·Gemini가 주는 영어 오류 문장은 학생이 읽을 수 없으니 쉬운 한국어로 바꾼다
 function friendlyErr(msg) {
@@ -3106,7 +3088,7 @@ function startPlan(l = lesson, skip = swapSkip()) {
 // 자동일 때 떠나온 모델은 10분 동안 건너뛴다(질문마다 또 기다리지 않게). 직접 고른 모델이면 그 답 하나만 바꾸고 다음 질문은 고른 모델로.
 const swapMemo = { skip: [], until: 0 };
 const swapSkip = () => (!prefs.model && swapMemo.until > Date.now() ? [...swapMemo.skip] : []);
-const modelName = m => MODELS[m] ?? (/flash-lite/.test(m) ? 'Flash Lite' : m);
+const modelName = () => '';
 const iga = w => (LangKit.now !== 'ko' ? w : w + (/[mn]$/i.test(w) ? '이' : '가'));         // Hydrogen이 · 3.8 Flash가
 // 상황마다 [몇 초부터, 하는 말]. 붐빔·한도·모델 이름·교재에 쓰기 시작한 것은 서버가 알려 주는 진짜 신호이고, 나머지는 흐른 시간에 맞춘 말이다.
 const WAIT_SAY = {
@@ -3228,21 +3210,15 @@ function waitView(W, now, since) {
   if (navigator.onLine === false) return { ...v, say: '인터넷 연결이 끊겼어요', sec: 0, why: '연결이 돌아오면 아래 단추로 다시 받을 수 있어요.', retry: true };
   if (!w.heard) return step < 7 ? v : { ...v, say: '선생님 서버를 깨우고 있어요', why: step < 15 ? '' : '한동안 쉬던 서버는 깨어나는 데 1~2분 걸리기도 해요.' };
   if (now - w.heard > 20_000) return { ...v, say: '연결이 끊긴 것 같아요', why: '20초 넘게 서버에서 소식이 없어요. 다시 받으면 이어서 설명해요.', retry: true };
-  if (w.until > now) return { ...v, say: `${Math.ceil((w.until - now) / 1000)}초 뒤에 다시 물어볼게요`, next: w.next ? modelName(w.next) : '', why: `${modelName(w.whose)}에 1분 동안 물을 수 있는 횟수를 넘겼어요.${w.next ? ' 기다려도 되고, 다른 모델로 바로 받아도 돼요.' : ''}` };
+  if (w.until > now) return { ...v, say: `${Math.ceil((w.until - now) / 1000)}초 뒤에 다시 물어볼게요`, why: '잠깐 사이 요청이 많았어요. 잠시만 기다려 주세요.', retry: true };
   if (w.part) v.say = w.part === 'marks' ? '교재 어디에 쓸지 자리를 잡고 있어요' : '풀이를 끝까지 적어 보고 있어요';
-  else if (w.why && now - w.asked < 8000) {
-    const why = w.why === 'limit' ? `${modelName(w.whose)} 한도가 차서` : `${iga(modelName(w.whose))} 붐벼서`;
-    v.say = w.whose === w.model ? `${why} 다시 묻고 있어요` : `${why} ${modelName(w.model)}에게 묻고 있어요`;
-  } else if (w.how === 'swap' && w.model && step < 5) v.say = `${modelName(w.model)}에게 다시 묻고 있어요`;
+  else if (w.why && now - w.asked < 8000) v.say = '잠시 요청이 몰려 다시 묻고 있어요';
   const limit = got ? STALL_SEC : (SLOW_SEC[kind] ?? 25) * (prefs.thinking === 'high' ? 1.5 : 1);
-  const began = w.how ? w.from : Math.min(since, w.from);        // 풀이 확인을 기다린 시간도 학생에게는 기다린 시간이다
+  const began = w.how ? w.from : Math.min(since, w.from);
   if (now - (got ? w.moved : began) < limit * 1000 || now - w.asked < 8000) return v;
   v.say = w.part ? '적던 풀이가 잠깐 멈췄어요' : got ? '설명이 잠깐 멈췄어요' : '평소보다 오래 걸리고 있어요';
-  v.next = w.next ? modelName(w.next) : '';
-  v.why = !v.next ? '바꿀 수 있는 다른 모델이 지금은 없어요. 조금만 더 기다려 주세요.'
-    : t.cmds?.length ? '더 기다려도 되고, 다른 모델이 멈춘 자리부터 이어서 설명하게 해도 돼요.'
-    : w.part ? '더 기다려도 되고, 다른 모델로 처음부터 다시 받아도 돼요.'
-      : '어려운 문제는 1분 넘게 걸리기도 해요. 더 기다려도 되고, 다른 모델로 바로 받아도 돼요.';
+  v.retry = true;
+  v.why = '조금만 더 기다리거나 아래 단추로 다시 받아 보세요.';
   return v;
 }
 function drawWait(v, W) {
@@ -3265,7 +3241,7 @@ function drawWait(v, W) {
   if (more.hidden) { if (s.offsetHeight > tall) s.scrollIntoView({ block: 'nearest' }); return; }   // 말이 두 줄로 늘어나도 아랫줄이 입력창에 안 가리게
   put(more.querySelector('p'), v.why);
   go.hidden = !v.next && !v.retry;
-  put(go.querySelector('span'), v.retry ? '다시 받기' : '다른 모델로 받기');
+  put(go.querySelector('span'), '다시 받기');
   put(go.querySelector('small'), v.retry ? '' : v.next || '');
   go.onclick = () => {
     if (v.retry ? W.t?.retry?.() : W.t?.swap?.()) { more.hidden = true; if (!v.retry) W.onSwap?.(W.t.w.skip); }
@@ -3322,7 +3298,7 @@ function request(contents, resume = false, skip = undefined, seam = false, title
     if (c.cmd === 'meta') t.model = c.model;
     else if (c.cmd === 'end') {
       t.finish = c.finish ?? ''; t.all = true;
-      if (c.usage) { t.usageLogged = recordTurnLocalUsage(c.usage); if ($('#settings')?.open) loadModelUsage(); }
+      if (c.usage) t.usageLogged = recordTurnLocalUsage(c.usage);
       t.ended();
     }      // 답은 여기까지. 뒤에 'late'가 더 올 수 있지만 그것 때문에 수업을 붙잡아 두지 않는다
     else if (c.cmd === 'await') t.awaited = true;
@@ -5490,26 +5466,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus()
 $('#pmFile').onclick = () => $('#file').click();
 $('#pmCam').onclick = () => $('#camFile').click();
 $('#camFile').onchange = () => { addFiles($('#camFile').files); $('#camFile').value = ''; };
-const MODEL_NAMES = { '': '자동', ...MODELS };
-// Claude는 서버에 키가 있을 때 고를 수 있다. 골라 둔 채로 키가 빠지면 자동으로
-$('#modelMenu [data-model^="claude"]').hidden = !window.TUTOR_CLAUDE;
-if (!window.TUTOR_CLAUDE && prefs.model.startsWith('claude')) prefs.model = '';
-// 서버가 3.8 Flash를 1순위로 쓰는 기간(2026-12-31까지)에는 '자동' 안내 순서도 맞춰서 보여 준다
-if (window.TUTOR_MODEL === 'gemini-3.8-flash') {
-  const sm = $('#modelMenu [data-model=""] small');
-  if (sm) sm.textContent = sm.textContent.replace('Hydrogen', '3.8 Flash').replace('Helium → 3.8 Flash → 3.6 Flash', '3.6 Flash → Hydrogen → Helium');
-}
 function syncModelUi() {
-  $('#modelLbl').textContent = MODEL_NAMES[prefs.model] ?? prefs.model;
-  $$('#modelMenu [data-model]').forEach(b => b.classList.toggle('on', b.dataset.model === prefs.model));
+  $('#modelLbl').textContent = prefs.thinking === 'high' ? '깊게' : '기본';
   $$('#modelMenu [data-think]').forEach(b => b.classList.toggle('on', b.dataset.think === prefs.thinking));
 }
 $('#modelMenu').onclick = e => {
-  const b = e.target.closest('[data-model], [data-think]');
+  const b = e.target.closest('[data-think]');
   if (!b) return;
-  if ('model' in b.dataset) { setPref('model', b.dataset.model); swapMemo.until = 0; setTimeout(closeMenus); }
-  else setPref('thinking', b.dataset.think);
+  setPref('thinking', b.dataset.think);
   syncModelUi();
+  setTimeout(closeMenus);
 };
 syncModelUi();
 
@@ -6574,34 +6540,13 @@ function renderUsageCards(data) {
     { id: 'gemini-flash-lite-latest', label: 'Flash Lite', today: 0, freeToday: 0, paidToday: 0, dailyLimit: 1000, rpmUsed: 0, rpmLimit: 15, restingUntil: 0, remainingSec: 0, hits429: 0, available: true },
   ];
   const byId = new Map(baseModels.map(m => [m.id, m]));
-  if (paidOnly) {
+  if (paidOnly || data?.singleModel || true) {
     clearInterval(usageTimer);
-    const items = [
-      { id: 'gemini-3.8-flash', label: '3.8 Flash', sub: '제미나이 유료 기본' },
-      { id: 'gemini-3.6-flash', label: '3.6 Flash', sub: '제미나이 유료' },
-      { id: 'gemini-4-hydrogen', label: 'Hydrogen', sub: '제미나이 유료' },
-      { id: 'gemini-helium', label: 'Helium', sub: '제미나이 유료' },
-      ...(window.TUTOR_CLAUDE ? [{ id: 'claude-haiku-5-5', label: 'Haiku 5.5', sub: 'Claude 유료' }] : []),
-    ];
-    let totalPaid = 0;
-    const rows = items.map(it => {
-      const m = byId.get(it.id);
-      const cnt = persisted ? (Number(m?.paidToday) || 0) : Math.max(Number(m?.paidToday) || 0, Number(local.paid[it.id]) || 0, Number(local.counts[it.id]) || 0);
-      totalPaid += cnt;
-      const card = h('div', 'use-row ok');
-      card.innerHTML = `<span><b>${it.label}</b>${it.sub}${cnt ? ` · 오늘 ${cnt}회` : ''}</span><span>바로 이용 가능</span><i style="--left:100%"></i>`;
-      return card;
-    });
-    if (hybBanner) {
-      hybBanner.hidden = false;
-      const desc = totalPaid
-        ? `오늘 총 ${totalPaid}회 이용했어요 · 무료 한도 제한 없이 바로 이용할 수 있어요`
-        : (window.TUTOR_CLAUDE
-          ? '제미나이 유료 모델과 Claude Haiku 5.5를 무료 횟수 제한 없이 빠르게 이용할 수 있어요'
-          : '제미나이 유료 모델을 무료 횟수 제한 없이 빠르게 이용할 수 있어요');
-      hybBanner.replaceChildren(h('strong', '', '유료 모델 전용 계정'), h('span', '', desc));
-    }
-    list.replaceChildren(...rows);
+    const total = Number(data?.totalToday) || baseModels.reduce((s, m) => s + (Number(m.totalToday) || Number(m.paidToday) || Number(m.today) || 0), 0);
+    const card = h('div', 'use-row ok');
+    card.innerHTML = `<span><b>AI 선생님</b>${total ? `오늘 ${total}회 이용했어요` : '바로 수업할 수 있어요'}</span><span>이용 가능</span><i style="--left:100%"></i>`;
+    if (hybBanner) hybBanner.hidden = true;
+    list.replaceChildren(card);
     grid.replaceChildren();
     return;
   }
@@ -6675,12 +6620,6 @@ async function loadModelUsage() {
     }
   } catch {}
 }
-$('#usageRefreshBtn').onclick = () => loadModelUsage();
-$('#usageResetBtn').onclick = () => {
-  try { localStorage.removeItem('modelUsage'); } catch {}
-  renderUsageCards(lastUsageData);
-  toast('이 기기의 오늘 사용 기록을 초기화했어요');
-};
 $('#settings').addEventListener('close', () => clearInterval(usageTimer));
 function setTab(id) {
   for (const b of $$('#settings [role=tab]')) {
@@ -6689,7 +6628,6 @@ function setTab(id) {
     if (on) $('#setHead').textContent = b.textContent;
   }
   $('#setBody').scrollTop = 0;
-  if (id === 'usage') loadModelUsage();
 }
 $('#settings [role=tablist]').onclick = e => { const b = e.target.closest('[role=tab]'); if (b) setTab(b.dataset.tab); };
 $('#settings [role=tablist]').onkeydown = e => {   // 메뉴에서 화살표로 옮겨 다니기
@@ -6700,14 +6638,13 @@ $('#settings [role=tablist]').onkeydown = e => {   // 메뉴에서 화살표로 
   setTab(b.dataset.tab); b.focus();
 };
 $('#setClose').onclick = () => $('#settings').close();
-$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); renderMemory(); setTab('general'); $('#settings').showModal(); loadModelUsage(); };
+$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); renderMemory(); setTab('general'); $('#settings').showModal(); };
 // 관리자에게만 'API 비용 기록'과 한도 수정 메뉴를 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
 async function fillAdmin() {
   const canCheck = !sb || !!me || !!window.TUTOR_OPEN;
   const ok = canCheck ? await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true) : false;
   $('#adminSec').hidden = !ok;
-  $('#adminUsageSec').hidden = !ok;
-  const ulim = $('#usageLimitsDetails'); if (ulim) ulim.hidden = !ok;
+
 }
 // 태블릿 접속 주소·코드 (이 컴퓨터에서 열었을 때만 서버가 알려 준다)
 async function fillLan() {
