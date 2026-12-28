@@ -3,7 +3,7 @@
 // 식·점 이름은 어느 나라 말에서나 같고, 낱말로 찾는 것만 언어(lang)마다 다르다 (langkit.js)
 import LK from './langkit.js';
 const { default: Rh } = await import('./rhythm.js');
-const PIC = /^(?:figure|graph|graph3d|svg)$/, MATH = /\$\$?([^$]+)\$\$?/g, BIN = /^[+\-=<>≤≥*/]$/;
+const PIC = /^(?:figure|graph|graph3d|svg|diagram|econ|piano)$/, STAGE = /^(?:passage|diagram|cloze|codeboard|ledger|langboard|econ|piano)$/, MATH = /\$\$?([^$]+)\$\$?/g, BIN = /^[+\-=<>≤≥*/]$/;
 const plain = h => String(h ?? '').replace(/<br\s*\/?>|<\/(?:p|li|div|h\d)>/gi, ' \n ').replace(/<\/?[a-z][^<>]*>/gi, '').replace(/&nbsp;/g, ' ');
 const boxless = t => String(t ?? '').replace(/\\boxed\s*\{([\s\S]*)\}/, '$1');
 // 식 조각 A가 식 src 안에 하나의 덩어리로 있는가 (35 속의 5, 2x² 속의 2x, 2x+1 속의 x+1은 아니다)
@@ -38,11 +38,17 @@ export function board(lang = 'ko') {
     add(c) {
       if (c.cmd === 'clear') { page++; return; }
       const old = items.get(c.id);
-      if (/^(?:mark|graph_add|graph3d_add|view3d)$/.test(c.cmd)) {
+      if (/^(?:mark|graph_add|graph3d_add|view3d|passage_mark|diagram_step|cloze_reveal|code_step|ledger_add|econ_shift)$/.test(c.cmd)) {
         if (!old) return;
         for (const k of Object.keys(c.points ?? {})) if (/^[A-Z]'?$/.test(k)) old.names.add(k);
         for (const p of [c.points ?? []].flat()) if (p?.label) old.labels.push(p);
         for (const d of [c.do ?? []].flat()) if (d?.label) old.labels.push({ label: d.label });
+        if (c.cmd === 'ledger_add') {
+          for (const e of [...[c.debit ?? []].flat(), ...[c.credit ?? []].flat(), ...[c.entries ?? []].flat()]) if (e?.acct) old.labels.push({ label: e.acct });
+        }
+        if (c.cmd === 'passage_mark') {
+          for (const m of [c.do ?? []].flat()) if (m?.text) old.labels.push({ label: m.text });
+        }
         if (c.cmd === 'graph_add') {
           for (const f of [c.fns ?? []].flat()) if (f?.label || f?.f) old.labels.push({ ...f, label: f.label ?? `y=${f.f}` });
           for (const x of [...[c.lines ?? []].flat(), ...[c.shade ?? []].flat(), ...[c.rects ?? []].flat()]) if (x?.label) old.labels.push(x);
@@ -58,10 +64,24 @@ export function board(lang = 'ko') {
         }
         return;
       }
-      if (!c.id || !(c.cmd === 'latex' || c.cmd === 'write' || c.cmd === 'problem' || PIC.test(c.cmd))) return;
+      if (!c.id || !(c.cmd === 'latex' || c.cmd === 'write' || c.cmd === 'problem' || PIC.test(c.cmd) || STAGE.test(c.cmd))) return;
       const it = { id: c.id, cmd: c.cmd, page, n: items.size, tex: [], text: '', names: new Set(), labels: [] };
       if (c.cmd === 'latex') it.tex = [boxless(c.tex ?? c.latex)];
       else if (c.cmd === 'write' || c.cmd === 'problem') { it.text = plain(c.html ?? c.text ?? Object.values(c.lines ?? {}).join(' \n ')); it.tex = [...it.text.matchAll(MATH)].map(m => m[1]); }
+      else if (STAGE.test(c.cmd)) {
+        const lbls = [];
+        if (c.title) lbls.push(c.title);
+        for (const x of [...[c.axis ?? []].flat(), ...[c.tiers ?? []].flat(), ...[c.blocks ?? []].flat(), ...[c.steps ?? []].flat()]) if (x?.label) lbls.push(x.label);
+        for (const x of [...[c.debit ?? []].flat(), ...[c.credit ?? []].flat(), ...[c.entries ?? []].flat()]) if (x?.acct) lbls.push(x.acct);
+        for (const x of [...[c.choices ?? []].flat()]) if (x?.no) lbls.push(x.no);
+        for (const x of [...[c.pairs ?? []].flat(), ...[c.items ?? []].flat()]) if (typeof x === 'object' && (x?.focus || x?.tag)) lbls.push(x.focus || x.tag);
+        if (c.gate?.label) lbls.push(c.gate.label);
+        if (c.pass?.label) lbls.push(c.pass.label);
+        if (c.reject?.label) lbls.push(c.reject.label);
+        if (c.cmd === 'econ') lbls.push('수요곡선', '공급곡선', '균형점', '초과수요', '초과공급');
+        if (c.cmd === 'piano') lbls.push('미-파', '시-도');
+        it.labels = lbls.filter(Boolean).map(label => ({ label: String(label) }));
+      }
       else if (c.cmd === 'figure') { for (const k of Object.keys(c.points ?? {})) if (/^[A-Z]'?$/.test(k)) it.names.add(k); it.labels = [c.draw ?? []].flat().filter(d => d?.label); }
       else if (c.cmd === 'graph') it.labels = [...[c.points ?? []].flat(), ...[c.fns ?? []].flat().map(f => ({ ...f, label: f.label ?? (f.f ? `y=${f.f}` : '') })), ...[c.lines ?? []].flat(), ...[c.shade ?? []].flat(), ...[c.rects ?? []].flat()].filter(p => p?.label);
       else if (c.cmd === 'graph3d') {

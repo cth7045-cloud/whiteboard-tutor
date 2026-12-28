@@ -321,6 +321,8 @@
       case 'table': return 300 + (c.rows ?? []).flat().length * 500; case 'graph': return 1500 + (c.fns ?? []).length * 1100 + (c.points ?? []).length * 400; case 'graph_add': return 500 + (c.fns ?? []).length * 1100 + (c.points ?? []).length * 400;
       case 'graph3d': return 3400; case 'view3d': case 'graph3d_add': return 1800;
       case 'figure': return 1200 + (c.draw ?? []).length * 500; case 'mark': return [].concat(c.do ?? []).length * 600; case 'svg': case 'svg_add': return 1800;
+      case 'passage': case 'diagram': case 'cloze': case 'codeboard': case 'ledger': case 'langboard': case 'econ': case 'piano': return 900;
+      case 'passage_mark': case 'diagram_step': case 'cloze_reveal': case 'code_step': case 'ledger_add': case 'econ_shift': return 450;
       case 'highlight': case 'circle': case 'strike': return 800; default: return 0;
     }
   }
@@ -695,6 +697,10 @@
     }
     for (const w of [part, say]) {
       if (w == null || w === '' || /^[\p{Extended_Pictographic}\uFE0F★\s]+$/u.test(w)) continue;
+      if (el.classList?.contains('sk-item') && root.StageKit?.findSpot) {
+        const sr = root.StageKit.findSpot(el, w);
+        if (sr) return under(sr, st);
+      }
       const t = svg ? inFigure(svg, w, st, say) : g3d ? inGraph3D(g3d, w, st) : sketch ? inSketch(sketch, w, st) : null; if (t) return t;
       const L = !svg && !g3d && !sketch && typeof w === 'string' ? findPart(el, w, +p.n || 0, w !== part) : null, b = L && lineBox(L); if (b) return under(b, st);
     }
@@ -772,7 +778,7 @@
       now = this; talk = this.talk = sp.talk; this.text = String(text).trim(); this.pts = []; this.wrote = []; this.rest = 0; this.fit = 1; this.free = this.drawing = false; this.due = null;
       this.started = sp.started; this.done = sp.finished.then(() => { this.saidAt = lessonNow(); });
       const list = this.list = [].concat(c.point ?? []).filter(p => p && typeof p === 'object').slice(0, 6);
-      sp.started.then(() => { if (!isMine(this.my) || !this.talk) return; Hand.enter(); let from = 0; const said = list.filter(p => spoken(this.talk.text, p)); for (const p of said.length ? said : list.slice(0, 1)) from = this.aim(p, from); if (!list.length && !this.soon.some(c => /^(graph|graph_add|graph3d|graph3d_add|view3d|figure|table|mark)$/.test(c.cmd))) this.glance(); const pen = this.soon.find(c => /^(latex|write)$/.test(c.cmd)); if (pen) this.give(pen); });      // 말에 없는 어구는 언제 짚을지 알 수 없다: 그런 것만 있으면 하나를 첫머리에
+      sp.started.then(() => { if (!isMine(this.my) || !this.talk) return; Hand.enter(); let from = 0; const said = list.filter(p => spoken(this.talk.text, p)); for (const p of said.length ? said : list.slice(0, 1)) from = this.aim(p, from); if (!list.length && !this.soon.some(c => /^(graph|graph_add|graph3d|graph3d_add|view3d|figure|table|mark|passage|diagram|cloze|codeboard|ledger|langboard|econ|piano)$/.test(c.cmd))) this.glance(); const pen = this.soon.find(c => /^(latex|write)$/.test(c.cmd)); if (pen) this.give(pen); });      // 말에 없는 어구는 언제 짚을지 알 수 없다: 그런 것만 있으면 하나를 첫머리에
     }
     // 짚기 하나를 그 말이 나올 때로 잡아 둔다. 돌려주는 값: 다음 어구를 찾기 시작할 자리
     aim(p, from = 0, auto = false) {
@@ -868,7 +874,7 @@
       const T = this.talk;
       if (c.cmd === 'point') { if (T && !T.done) this.aim(c, 0); else await this.lock(async () => { if (!(await BoardPages.ready(c))) return; const el = BoardPages.item(c.id), st = el && BoardPages.stage(el), t = el && target(el, c, st); if (t) { lookAt(t, el); await Hand.touch(t, this.my); await wait(500, this.my); Hand.rest(); } }); return; }
       if (c.cmd === 'clear') { Hand.drop(); return draw(c); }
-      if (/^(graph|graph_add|graph3d|graph3d_add|view3d|figure|table)$/.test(c.cmd)) this.drawing = true;       // 표·그림을 새로 그리는 동안에는 손이 딴 데로 가지 않는다
+      if (/^(graph|graph_add|graph3d|graph3d_add|view3d|figure|table|passage|diagram|cloze|codeboard|ledger|langboard|econ|piano)$/.test(c.cmd)) this.drawing = true;       // 표·그림·전용판을 새로 그리는 동안에는 손이 딴 데로 가지 않는다
       if (c.cmd === 'mark') {                                        // 그림에 직접 긋는 문장이면 저절로 짚기는 하지 않고, 곧 그을 곳은 따로 짚지 않는다
         const on = new Set([].concat(c.do ?? []).flatMap(m => Object.values(m ?? {})).filter(v => typeof v === 'string').map(flat));
         this.free = true; for (const p of this.pts) if (p.id === c.id && p.part != null && on.has(flat(p.part))) p.off = true;

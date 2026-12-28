@@ -131,6 +131,29 @@ Commands:
 {"cmd":"table","id":"tb1","col":"main","rows":[["$x$","$\\\\cdots$","$0$","$\\\\cdots$","$2$","$\\\\cdots$"],["$f'(x)$","$+$","$0$","$-$","$0$","$+$"],["$f(x)$","↗","$2$<br>극대","↘","$-2$<br>극소","↗"]]}
   A ruled table the board fills in cell by cell, like a teacher drawing it: 증감표, 부호표 (sign chart), 값 표. First row and first column are headers. Cells hold $math$, short words, or <br>. Use exactly ↗ or ↘ alone in a cell for increase/decrease arrows. Up to 12 columns and 8 rows. Optional "kind":"plain" for a value table without shaded header column.
   ALWAYS use table (never write/latex text) for 증감표 and sign charts, then usually follow it with a graph of the same function.
+Specialized Interactive Subject Boards (use whenever teaching non-math subjects where they make the concept far clearer than plain text/svg):
+{"cmd":"passage","id":"p1","col":"main","mode":"korean|english|law","title":"...","paragraphs":[{"num":1,"text":"...","tag":"정의"}],"tokens":[{"w":"The policy","top":"S","bot":"그 정책은","role":"s"},{"w":"which was passed","mod":true,"slash":true},{"w":"failed","top":"V","bot":"실패했다","role":"v"}],"choices":[{"no":"①","text":"..."}]}
+{"cmd":"passage_mark","id":"p1","do":[{"type":"box|under|circle|hl|warn|strike","text":"다만","note":"예외","color":"red","ref":"27-5"},{"type":"ox","no":"①","ox":"X","trap":"판례","fix":"조리","ref":"①"}]}
+  Unified reading/syntax/MC analysis card! Use "paragraphs" for Korean reading (auto ①②③ numbers), "tokens"/"lines"/"chunks" for English syntax (2-tier ruby S/V/O above + Korean particles below, slash, mod brackets, strike adverb, colored cohesion chunks), and "choices" for MC O/X stamps + single-word trap strikethrough with red fix overwrite. Add marks live while speaking with passage_mark!
+{"cmd":"diagram","id":"dg1","col":"main","kind":"curve|pyramid|gate|domino|flow","title":"...","axis":[{"c":"4c","cap":"한성","y":82,"label":"근초고왕"}],"tiers":[{"label":"헌법","right":"국민투표","color":"red"}],"before":["처분","행정심판(임의)"],"gate":{"label":"소송요건","sub":"문지방"},"pass":{"label":"본안심리","outcomes":["기각","인용"]},"reject":{"label":"각하","sub":"문지방 탈락"},"blocks":[{"n":1,"label":"유전·환경"},{"n":3,"label":"불안전 행동·상태"}],"pop":3,"steps":[{"label":"농부","value":"300원","badge":"세액 30원"}]}
+{"cmd":"diagram_step","id":"dg1","active":"소송요건","pop":3}
+  Zero-overlap auto-layout SVG templates! Include only the fields for your chosen "kind": "curve" (history power wave + century/capital axis + red "crisis"), "pyramid" (legal hierarchy / Heinrich 1:29:300 + "right" owner mapping), "gate" (threshold/filter flowchart), "domino" (5-step chain with "pop" lifted out live via diagram_step), or "flow" (step chain / VAT supply chain with "summary").
+{"cmd":"cloze","id":"cz1","col":"main","title":"핵심 암기 점검","items":["1. 행정심판 원칙: {{임의전치|필수 X}}","2. 민법 제1조 법원: 법률 → 관습법 → {{조리|판례 X}}"]}
+{"cmd":"cloze_reveal","id":"cz1","index":0}
+  Interactive self-quiz blank card! Wrap hidden answers in {{answer}} or {{answer|hint}}. Reveal blanks smoothly while lecturing via cloze_reveal ("index":0, "indices":[0,1], "answer":"조리", or "all":true); after the lecture the student can hide all and click blanks to quiz themselves!
+{"cmd":"codeboard","id":"cb1","col":"main","lang":"python|c|sql|excel|js","title":"...","code":["int a[3] = {10, 20, 30};","int *p = a;","p++;"],"line":2,"vars":{"i":0,"sum":10},"memory":[{"addr":100,"label":"a[0]","val":"10","bytes":4,"ptr":"p","active":true},{"addr":104,"label":"a[1]","val":"20","bytes":4}],"index":{"label":"s","values":["P","y","t","h","o","n"],"active":[0,-1]},"excel":{"cols":["사번","이름","급여"],"rows":[["A01","김철수","420"]],"keyCol":1,"retCol":3,"matchRow":1,"formula":"=VLOOKUP(F2,$A$2:$C$5,3,0)"},"output":["20"]}
+{"cmd":"code_step","id":"cb1","line":3,"note":"p++는 4바이트 이동 (100→104)","memory":[{"addr":100,"label":"a[0]","val":"10","bytes":4},{"addr":104,"label":"a[1]","val":"20","bytes":4,"ptr":"p","active":true}]}
+  Split code/state tracing board! Include only the right-side panels needed (vars, memory byte grid with "garbage":true warning, 3-row bidirectional index, 1-indexed Excel table, output). Advance live with code_step so the student can also scrub steps with ◀/▶!
+{"cmd":"ledger","id":"lg1","col":"main","kind":"journal|taccount","title":"...","tx":"교환거래","account":"현금","home":"left","debit":[{"acct":"비품","amt":500000,"tag":"자산↑"}],"credit":[{"acct":"미지급금","amt":500000,"tag":"부채↑"}]}
+{"cmd":"ledger_add","id":"lg1","debit":[{"acct":"부가세대급금","amt":50000,"tag":"자산↑"}],"tx":"혼합거래"}
+  Crisp accounting journal (auto Debit=Credit sum check ✓) or T-account ("home":"left" for 자산·비용, "right" for 부채·자본·수익). Append lines step-by-step via ledger_add!
+{"cmd":"langboard","id":"lb1","col":"main","lang":"ja|zh|en","title":"...","tones":[1,2,3,4],"corrections":[{"wrong":"e → '에'","right":"'으어'","example":"hěn (헌)"}],"pairs":[{"ruby":"学校(がっこう)にいます","focus":"に","ko":"학교에 있어요","tag":"존재"},{"ruby":"学校(がっこう)でサッカーをします","focus":"で","ko":"학교에서 축구를 해요","tag":"동작"}]}
+  Foreign-language contrast & pronunciation card with automatic kanji furigana <ruby>, crimson single-char "focus" highlight, Chinese 5-level tone pitch SVG ("tones"), English-misreading "corrections", and built-in 1.0x / 0.7x native speech buttons!
+{"cmd":"econ","id":"ec1","col":"main","title":"시장 균형과 수요 이동","demand":{"a":10,"b":1,"label":"D"},"supply":{"c":1,"d":1,"label":"S"},"dd":0,"ds":0,"price":4,"tr":false}
+{"cmd":"econ_shift","id":"ec1","dd":2,"ds":0}
+  Interactive economics P-Q graph with vertical-P→horizontal-Q dashed traces, live ΔD/ΔS shift sliders, excess-demand/supply callouts (when "price" is set), and Total Revenue (TR) gain/loss area mode ("tr":true). Shift live while teaching with econ_shift!
+{"cmd":"piano","id":"pn1","col":"main","title":"C Major 코드 (1·3·5)","startOctave":4,"highlight":["C4","E4","G4"],"fingers":{"C4":"1","E4":"3","G4":"5"},"halfSteps":true,"chordName":"C Major (장3화음)","intervals":["장3도 (반음 4칸)","완전5도 (반음 7칸)"]}
+  Playable 2-octave keyboard with real sound (click any key + Chord/Arpeggio buttons!), natural half-step markers (미-파, 시-도), and 5-finger badges!
 {"cmd":"point","id":"t1","part":"..."}                   the same chalk pointing as its own line (fields as in speak's "point"). Prefer "point" inside the speak, because there it follows your words.
 {"cmd":"highlight","id":"t1","color":"yellow"}            colors: yellow | green | pink | blue
 {"cmd":"strike","id":"t1"}                                draws a red line through board item t1 and fades it. Use ONLY to cross out something you wrote earlier that turned out wrong, then write the corrected line right after.
@@ -489,7 +512,7 @@ function lectureNote(contents, mode, resume = false) {
 
 // ── 빠진 그림 뒤에서 다시 받기 (2026-12-25): 그림으로 가르쳐야 할 답에 그림이 하나도 없으면, 앞부분이 재생되는 동안 그림 한 토막만 한 번 더 받아 보낸다.
 // 답은 20초 안팎이면 다 오는데 재생은 몇 분이라, 학생이 더 기다리지 않는다. 화면은 받은 토막을 다음 말 앞에 끼워 넣는다 (index.html의 'late')
-const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg']);
+const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg', 'diagram', 'econ', 'piano', 'codeboard']);
 // 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
 const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
   || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
@@ -497,7 +520,7 @@ const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각�
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
 function pictureMissing(contents, cmds, beats, mode, subjectId = 'math') {
-  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg)"/.test(p.text ?? '')))) return false;
+  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg|diagram|econ|piano|codeboard)"/.test(p.text ?? '')))) return false;
   const speaks = cmds.filter(c => c.cmd === 'speak').map(c => String(c.text ?? ''));
   if (SHOWN.test(speaks.join(' ')) || beats.some(b => /그림\s*[:：](?!\s*없)/.test(JSON.stringify(b)))) return true;   // 있지도 않은 그림을 말했거나, 그리겠다고 적어 놓고 안 그렸다
   if (mode !== 'lecture' || contents.some(m => m?.role === 'model')) return false;
@@ -826,6 +849,16 @@ function boardLine(c) {
       return `칠판${id} 3D 입체${c.cmd === 'graph3d_add' ? ' 필기' : ' 그림'}${sfs ? `: ${sfs}` : ''}${sls ? ` (단면: ${cut1(sls, 80)})` : ''}${nts ? ` (메모: ${cut1(nts, 80)})` : ''}${c.caption ? ` · ${cut1(c.caption, 80)}` : ''}`;
     }
     case 'table': return `칠판${id} 표: ${cut1((c.rows ?? []).map(r => (r ?? []).join(' | ')).join(' // '), 300)}`;
+    case 'passage': return `칠판${id} 지문·구문판(${c.mode ?? 'korean'}): ${cut1(c.title || (c.paragraphs ?? []).map(p => p?.text ?? p).join(' ') || (c.tokens ?? []).map(t => t?.w ?? t).join(' '), 280)}`;
+    case 'passage_mark': return `칠판${id} 지문표시: ${cut1(JSON.stringify(c.do ?? []), 180)}`;
+    case 'diagram': return `칠판${id} 도식(${c.kind ?? 'flow'}): ${cut1(c.title || c.caption || '', 160)}`;
+    case 'cloze': return `칠판${id} 빈칸퀴즈: ${cut1(c.title || [].concat(c.items ?? []).join(' / '), 240)}`;
+    case 'codeboard': return `칠판${id} 코드판(${c.lang ?? 'code'}): ${cut1(c.title || [].concat(c.code ?? []).join(' ; '), 240)}`;
+    case 'code_step': return `칠판${id} 코드추적(줄 ${c.line ?? ''}): ${cut1(c.note || JSON.stringify(c.vars ?? ''), 160)}`;
+    case 'ledger': case 'ledger_add': return `칠판${id} 회계장부(${c.kind ?? 'journal'}): ${cut1(c.title || JSON.stringify({ d: c.debit, c: c.credit }), 220)}`;
+    case 'langboard': return `칠판${id} 외국어카드(${c.lang ?? ''}): ${cut1(c.title || [].concat(c.pairs ?? c.items ?? []).map(x => x?.text || x?.ruby).join(' / '), 220)}`;
+    case 'econ': case 'econ_shift': return `칠판${id} 경제그래프: ${cut1(c.title || `ΔD=${c.dd ?? 0}, ΔS=${c.ds ?? 0}`, 140)}`;
+    case 'piano': return `칠판${id} 화성학건반: ${cut1(c.chordName || c.title || [].concat(c.highlight ?? []).join(','), 140)}`;
     case 'roadmap': return c.steps ? `수업 지도: ${(c.steps ?? []).join(' → ')}` : '';
     case 'clear': return '(여기서 새 쪽으로 넘김. 앞 쪽은 그대로 남아 있음)';
     default: return '';   // point·highlight·circle·result·await 같은 연출 명령은 뺀다
@@ -2606,8 +2639,16 @@ if (process.argv.includes('--selftest')) {
     && !pictureMissing(askd('윤동주 서시 설명해줘'), Array.from({ length: 12 }, () => ({ cmd: 'speak', text: '설명' })), [], 'lecture', 'korean')
     && isQuantitativeSubject('math') && !isQuantitativeSubject('history');
   if (!subjectOk) console.log('subject fail');
+  const stage2Ok = PICTURES.has('diagram') && PICTURES.has('econ') && PICTURES.has('piano') && PICTURES.has('codeboard')
+    && SYSTEM.includes('"cmd":"passage"') && SYSTEM.includes('"cmd":"diagram"') && SYSTEM.includes('"cmd":"cloze"')
+    && SYSTEM.includes('"cmd":"codeboard"') && SYSTEM.includes('"cmd":"ledger"') && SYSTEM.includes('"cmd":"langboard"')
+    && SYSTEM.includes('"cmd":"econ"') && SYSTEM.includes('"cmd":"piano"')
+    && boardLine({ cmd: 'ledger', id: 'lg1', title: '상품 매입', debit: [{ acct: '상품', amt: 1000 }] }).includes('회계장부')
+    && boardLine({ cmd: 'piano', id: 'pn1', chordName: 'C Major' }).includes('C Major')
+    && !pictureMissing(askd('경제 수요 곡선 이동 설명해줘'), [{ cmd: 'econ', id: 'ec1' }, { cmd: 'speak', text: '그래프를 보면 수요곡선이 이동해요' }], [], 'lecture', 'social');
+  if (!stage2Ok) console.log('stage2 fail');
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const ok = subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2810,7 +2851,7 @@ http.createServer(async (req, res) => {
       const wall = board(lang), bones = frame(mode === 'lecture' ? 'lecture' : 'tutor', lang), lastAsk = Array.isArray(contents) ? contents.at(-1)?.parts ?? [] : [], asksKo = lastAsk.some(p => p.inlineData || (p.text !== CONTINUE_TEXT && /[가-힣]/.test(p.text ?? '')));
       for (const m of Array.isArray(contents) ? contents : []) if (m?.role === 'model') for (const l of (m.parts ?? []).flatMap(p => String(p.text ?? '').split('\n'))) { try { const c = JSON.parse(l); wall.add(c); bones.seed(c); } catch { } }
       // 개념 2부에서 AI가 1부 id(t1, e1 등)를 실수로 다시 쓰면 겹치지 않게 새 id로 옮기고, 뒤의 참조도 같이 옮긴다
-      const prevIds = new Set(wall.items.keys()), idMap = new Map(), CREATE = /^(?:write|latex|figure|graph|graph3d|svg|table|problem)$/;
+      const prevIds = new Set(wall.items.keys()), idMap = new Map(), CREATE = /^(?:write|latex|figure|graph|graph3d|svg|table|problem|passage|diagram|cloze|codeboard|ledger|langboard|econ|piano)$/;
       const dedupeId = c => {
         if (cStage !== 2) return;
         if (CREATE.test(c.cmd) && c.id && prevIds.has(c.id)) {
@@ -2997,7 +3038,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|voicekit|botkit|langkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|stagekit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|voicekit|botkit|langkit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(localize(pathname.slice(1), await readFile(new URL('.' + pathname, import.meta.url), 'utf8'), pathname === '/langkit.js' ? 'ko' : lang));
     }
