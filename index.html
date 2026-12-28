@@ -2786,7 +2786,7 @@ function show(l, forceWb = false) {
 // ── 채팅 말풍선
 const shown = parts => parts.some(p => p.inlineData || (p.text && p.text !== CONTINUE));
 // 문제 사진 속 그림의 점마다 번호를 붙인 도움 그림(글 + 그림 한 쌍)은 AI만 본다. 학생이 실제로 보낸 것만 남긴다
-const DOT_TAG = '【그림 점 번호 ', LINE_TAG = '【문제 줄 번호 ', PAGE_TAG = '【교재 쪽 ', PEN_TAG = '【학생 필기 ', isTag = t => [DOT_TAG, LINE_TAG, PAGE_TAG, PEN_TAG].some(g => t?.startsWith(g));   // 화면이 덧붙여 AI에게만 보내는 도움 그림
+const DOT_TAG = '【그림 점 번호 ', LINE_TAG = '【문제 줄 번호 ', PAGE_TAG = '【교재 쪽 ', PEN_TAG = '【학생 필기 ', FOCUS_TAG = '【지목한 문제 ', isTag = t => [DOT_TAG, LINE_TAG, PAGE_TAG, PEN_TAG, FOCUS_TAG].some(g => t?.startsWith(g));   // 화면이 덧붙여 AI에게만 보내는 도움 그림
 const realParts = parts => (parts || []).filter((p, i, a) => !(isTag(p.text) || (p.inlineData && isTag(a[i - 1]?.text))));
 // 골라서 한 질문의 글 모양: 【고른 부분 · 칠판】 고른 것 【질문】 질문
 const ASK_RE = /^【고른 부분 · ([^】]+)】\n([\s\S]*?)\n【질문】\n([\s\S]*)$/;
@@ -5128,7 +5128,26 @@ async function prepPhotos(l, i) {
       const key = 't' + (Object.keys(l.figs).length + 1), pad = 36, big = document.createElement('canvas'); big.width = cv.width + pad; big.height = cv.height;
       l.figs[key] = { i, j, ...at, lines: lines.map(o => [o.n, o.x0, o.y0, o.x1, o.y1, o.col]) };
       const ctx = big.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, big.width, big.height); ctx.drawImage(cv, pad, 0); FigScan.tagLines(ctx, lines, pad);
-      add.push({ text: `${LINE_TAG}${key}】 바로 다음 그림은 학생이 올린 사진의 글줄마다 왼쪽에 분홍 번호를 붙인 것 (학생에게는 안 보인다). 줄 1~${lines.length}` },
+      // PDF 교재는 분홍 줄 번호 1..N마다 실제 인쇄 글을 1:1로 알려 주어 2단 편집에서도 줄 번호 오독·엉뚱한 줄 밑줄을 원천 차단한다
+      let lineGuide = '';
+      if (/^pdf:(\d+)$/.test(book) && wbCtrl?.sourceType === 'pdf' && wbCtrl?.pdfDoc && wbCtrl._pdfLines) {
+        const pdfSegs = await wbCtrl._pdfLines(+book.slice(4)).catch(() => []);
+        if (pdfSegs.length) {
+          const mapped = [];
+          for (const o of lines) {
+            const lx0 = o.x0 / cv.width, ly0 = o.y0 / cv.height, lx1 = o.x1 / cv.width, ly1 = o.y1 / cv.height;
+            const padY = Math.max(0.002, Math.min(0.005, (ly1 - ly0) * 0.3));
+            const hits = pdfSegs.filter(s => {
+              if (s.y < ly0 - padY || s.y > ly1 + padY) return false;
+              const ov = Math.min(s.r, lx1 + 0.015) - Math.max(s.x, lx0 - 0.015);
+              return ov > Math.min(s.r - s.x, lx1 - lx0) * 0.3;
+            }).sort((a, b) => a.x - b.x);
+            if (hits.length) mapped.push(`${o.n}: ${hits.map(s => s.text).join('   ')}`);
+          }
+          if (mapped.length) lineGuide = `\n각 분홍 줄 번호의 실제 인쇄 글 (problem.lines에 반드시 이 정확한 번호와 그 줄의 전체 글을 쓰세요):\n${mapped.join('\n').slice(0, 3200)}`;
+        }
+      }
+      add.push({ text: `${LINE_TAG}${key}】 바로 다음 그림은 학생이 올린 사진의 글줄마다 왼쪽에 분홍 번호를 붙인 것 (학생에게는 안 보인다). 줄 1~${lines.length}${lineGuide}` },
         { inlineData: { mimeType: 'image/jpeg', data: big.toDataURL('image/jpeg', .85).split(',')[1] } });
     }
     for (const g of figs) {

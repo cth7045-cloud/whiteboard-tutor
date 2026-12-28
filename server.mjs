@@ -214,7 +214,8 @@ const BOOK_RULE = `
 THE BOARD IS THE STUDENT'S TEXTBOOK PAGE (교재 쪽 위에서 수업):
 - The student opened a textbook, and this whole lesson is written on that page itself. The picture after "【교재 쪽 …】" is the page both of you are looking at. The board puts your lines, figures, graphs and 3D pictures into the blank space near the problem by itself, and extends the paper when the page is full: teach with everything you use on the whiteboard, as richly as on the whiteboard.
 - Which part: the number or part the student names or selected. If they name none: the first problem on the page (or the one already being taught); on a page without problems, the page's concept in the order the page explains it. Teach one problem at a time.
-- {"cmd":"problem","photo":"t1","lines":{…}} copies nothing here: it tells the board WHERE the text is printed, so every mark and point lands on the print itself. Send it before the first mark, always with the page's line numbers, never as html, and say nothing about putting the problem up: it is already in front of the student. For a concept page do the same with the printed lines you are explaining (definition, formula, example box), then underline and circle on them. For the next problem on the page send a new problem command with a new id.
+- KOREAN NUMBERING & 2-COLUMN ACCURACY (CRITICAL): "A번의 B번", "A-B", "A번 (B)", "문제 A의 B", "A.(B)" ALWAYS means major problem **A.** → sub-problem **(B)** (e.g. "2번의 2번" = major problem 2.'s sub-problem (2), NEVER 1.'s (2) or (8)!). On 2-column pages, inspect BOTH the left column and right column completely before picking the problem. If "【지목한 문제 …】" is provided, solve strictly that exact problem (and read exponents/fractions against the zoomed crop image); never mix two different problems or sub-problems across your speech, equations, and marks. If the requested number genuinely does not exist on the page or is ambiguous, ask briefly instead of solving a different problem.
+- {"cmd":"problem","photo":"t1","lines":{…}} copies nothing here: it tells the board WHERE the text is printed, so every mark and point lands on the print itself. Send it before the first mark, always with the page's line numbers, never as html, and say nothing about putting the problem up: it is already in front of the student. When "【문제 줄 번호 t1】" lists each pink line number's printed text, pick ONLY the exact line numbers for the problem you are solving and copy the line's printed text faithfully (including both sub-items if two sit on the same numbered line) so every mark lands on the exact target words — NEVER attach a wrong line number! For a concept page do the same with the printed lines you are explaining (definition, formula, example box), then underline and circle on them. For the next problem on the page send a new problem command with a new id.
 - A printed figure ("figure" with "photo":"p1") is not drawn again either: your mark goes straight onto the printed figure. When a fresh, bigger or different picture explains it better (such as a domain region D, coordinate plane, triangle, or boundary candidates), draw your own cleanly with figure/graph/svg: label key vertex coordinates and boundary equations directly on the drawing, mark candidate values onto the figure as you find them, and write natural, complete Korean captions (with proper particles, e.g. "영역 D: 한 변의 길이가 2인 정사각형").
 - The student can read the print. Do not write out again what is printed; mark it, talk about it, and write only what is new.
 - Follow the book: its terms, notation, formula names and the order in which it teaches. When the page itself holds the formula or example that is needed, point there ("위에 있는 이 공식을 쓰면 돼요") instead of writing it a second time.
@@ -446,8 +447,8 @@ const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · �
 5. **마무리 (speak 2개)**: 1부 핵심 물음 → 오차와 무한 쪼개기 → 기호 1:1 번역 → 예제를 한 흐름으로 묶고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → **반드시 마지막 줄 {"cmd":"await"}로 깔끔히 끝낸다!**
 목표 분량: 2부 speak 20~26개(약 4~5분, 중간에 끊기지 않게 군더더기 없이 끝까지 완결!). 2부에서도 그림 개수에 제한을 두지 말고, 보면서 이해할 때 더 쉬운 순간마다 상황에 맞게 자유롭게 그린다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
 // 화면이 붙여 보낸 그림(교재 쪽, 번호 붙인 도움 그림)을 빼고, 학생이 직접 올린 사진이 있는가
-const AUTO_TAG = /^【(?:교재 쪽|학생 필기|그림 점 번호|문제 줄 번호) /, ownPic = parts => parts.some((p, i) => p.inlineData && !AUTO_TAG.test(parts[i - 1]?.text ?? ''));
-const pageConcept = (parts, q) => isConcept(q) && !(parts.some(p => AUTO_TAG.test(p.text ?? '')) && /문제|\d\s*번/.test(q));      // 교재를 펴 놓고 "이 문제 설명해 줘"는 개념 강의가 아니다
+const AUTO_TAG = /^【(?:교재 쪽|학생 필기|그림 점 번호|문제 줄 번호|지목한 문제|질문 의도) /, ownPic = parts => parts.some((p, i) => p.inlineData && !AUTO_TAG.test(parts[i - 1]?.text ?? ''));
+const pageConcept = (parts, q) => isConcept(q) && !(parts.some(p => AUTO_TAG.test(p.text ?? '')) && /문제|\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(q));      // 교재를 펴 놓고 "이 문제 설명해 줘"는 개념 강의가 아니다
 // 문제 풀이·계산·단답이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 일반 LECTURE_NOTE로 가르칠 뿐이다
 const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q) && !/\b(?:briefly|short|summary|tldr|quick)\b/i.test(q));
 const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|확률|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(q)
@@ -531,7 +532,7 @@ function buildTurnSystem(mode, profile, plan, noPlanYet = false, resume = false,
 // 병렬로 한 번 도는 "교사용 노트". 튜터가 말하기 시작한 뒤에 도착해도 다음 턴부터 쓰인다.
 const PLANNER = `You prepare PRIVATE TEACHER'S NOTES for a whiteboard tutor who is about to teach the student's request below (including any attached image or PDF).
 Do not teach the student. Write concise plain-text notes for the tutor only, in the student's language, with these sections:
-PROBLEM: the problem exactly as given: every condition, number and sub-question (transcribe it from the image or PDF). If any part is unreadable, write UNCLEAR: which part.
+PROBLEM: the problem exactly as given: every condition, number and sub-question (transcribe it from the image or PDF). If the student specifies "A번의 B번", "A-B", "A번 (B)", or "문제 A의 B" (e.g. "2번의 2번"), that ALWAYS means major problem A. → sub-problem (B) (check BOTH left and right columns on 2-column pages; NEVER confuse it with problem 1.'s (B)). If "【지목한 문제 …】" is given, transcribe and solve strictly that exact problem. If any part is unreadable, write UNCLEAR: which part.
 STUDENT: what exactly they asked, and a guess at their level.
 OPENING: for a concept, the core mathematical/scientific question it answers and the simplest concrete starting point (NO forced everyday-life analogies); for a problem, the 승부처 instead (the condition or step that decides it, with its exact words in the problem).
 CONDITIONS: each condition's exact words → what it really means in plain Korean → at which step it is used (omit if pure concept).
@@ -1322,7 +1323,86 @@ async function readJsonStream(body, tell) {
   return out;
 }
 
+// 학생 질문에서 "2번의 2번", "2-2번", "2번 (2)", "문제 2의 2" 같은 문제 번호 의도를 서버에서도 해석(스캔본·사진 교재에서도 오독 방지)
+function parseProblemRefKo(q) {
+  const s = String(q || '').trim();
+  if (!s) return null;
+  const circled = c => { const i = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'.indexOf(c); return i >= 0 ? String(i + 1) : c; };
+  const norm = v => (/^\d+$/.test(v) ? String(Number(v)) : String(v || '').toLowerCase());
+  const kind = (/(예제|유제|연습문제|기본문제|확인문제|필수예제)/.exec(s) || [])[1] || '';
+  let m;
+  if ((m = /(?:(?:문제|예제|유제|기본문제|필수예제|확인문제)\s*(\d{1,3}(?:\.\d+)?)\s*번?\s*(?:의|에|중|에서)?|(?<![\d.])(\d{1,3})\s*(?:번\s*(?:의|에|중|에서)?|(?:의|에|중|에서|\.|-\s*)))\s*(?:소문제\s*)?\(\s*(\d{1,2}|[a-zA-Z가-하])\s*\)\s*번?/.exec(s))) {
+    return { kind, main: norm(m[1] || m[2]), sub: norm(circled(m[3])) };
+  }
+  if ((m = /(?:(?:문제|예제|유제|기본문제|필수예제|확인문제)\s*(\d{1,3}(?:\.\d+)?)\s*번?|(?<![\d.])(\d{1,3})\s*번)\s*(?:의|에|중|에서)\s*(?:소문제\s*)?(\d{1,2}|[①-⑳]|[a-zA-Z](?=\s*[)번]))\s*번?(?!\s*(?:승|제곱|째|단계|배|개|차|쪽|페이지|줄|분|초|시|원|점|가지|이상|이하|미만|초과|번\s*(?:더|다시)))/.exec(s))) {
+    return { kind, main: norm(m[1] || m[2]), sub: norm(circled(m[3])) };
+  }
+  if ((m = /(?<![\d.])(\d{1,3})\s*(?:의|에)\s*(?:소문제\s*)?(\d{1,2}|[①-⑳])\s*번(?!\s*(?:째|더|다시))/.exec(s))) {
+    return { kind, main: norm(m[1]), sub: norm(circled(m[2])) };
+  }
+  if ((m = /(?:문제\s*|예제\s*|유제\s*)?(\d{1,3})\s*번\s+(?:소문제\s*(\d{1,2}|[a-zA-Z])|(\d{1,2})\s*번(?!\s*(?:째|더|다시))|([①-⑳])|([a-zA-Z])\s*[)번])/.exec(s))) {
+    return { kind, main: norm(m[1]), sub: norm(circled(m[2] || m[3] || m[4] || m[5])) };
+  }
+  if ((m = /(?<![A-Za-z0-9=+\-*/.])(?:문제\s*|예제\s*|유제\s*)?(\d{1,3})\s*-\s*\(?(\d{1,2}|[a-zA-Z])\)?\s*번?(?=\s|$|[.,?!~풀설알해봐줘을를은는이가의])(?!\s*(?:[=+\-*/\d]|단원|장|절|학기|학년|차|개|원|cm|m|kg|분|초|배))/.exec(s))) {
+    return { kind, main: norm(m[1]), sub: norm(circled(m[2])) };
+  }
+  const subOnly = /(?:소문제\s*\(?(\d{1,2}|[a-zA-Z])\)?\s*번?|\(\s*(\d{1,2})\s*\)\s*번?(?=\s|$|[.,?!~풀설알해봐줘을를은는이가]))/.exec(s);
+  if (subOnly) return { kind, main: null, sub: norm(subOnly[1] || subOnly[2]) };
+  const kindNum = /(예제|유제|연습문제|기본문제|확인문제|필수예제)\s*(\d{1,3}(?:\.\d+)?)\s*번?/.exec(s);
+  if (kindNum) return { kind: kindNum[1], main: kindNum[2], sub: null };
+  const mainOnly = /(?:문제\s*(\d{1,3})\s*번?|(?<![\d.])(\d{1,3})\s*번(?!\s*(?:째|더|다시|정도|씩|만|이나|이상|이하)))/.exec(s);
+  if (mainOnly) return { kind, main: norm(mainOnly[1] || mainOnly[2]), sub: null };
+  return null;
+}
+
+function questionIntentPrompt(q, focus, autoFocus) {
+  if (focus || autoFocus) return '';
+  const ref = parseProblemRefKo(q);
+  if (!ref || ref.main == null) return '';
+  const head = `${ref.kind ? ref.kind + ' ' : ''}${ref.main}번`;
+  if (ref.sub != null) {
+    return `=== 질문 의도 확인 (자동 해석) ===\n학생은 **큰 문제 ${head}** 아래의 **소문제 (${ref.sub})** 를 지목했습니다. 2단 편집 교재라면 왼쪽 단 끝까지 + 오른쪽 단 전체를 모두 확인해 큰 문제 ${ref.main}. 아래의 (${ref.sub}) 딱 한 문제만 정확히 찾아 푸세요 (다른 큰 문제 예: 1.의 (${ref.sub})나 다른 소문제를 절대 섞지 마세요).\n\n`;
+  }
+  return `=== 질문 의도 확인 (자동 해석) ===\n학생은 **큰 문제 ${head}** 를 지목했습니다. 2단 편집이면 오른쪽 단까지 모두 확인해 ${head} 전체를 정확히 찾아 푸세요.\n\n`;
+}
+
+function bookIntentNote(contents, isBook = false) {
+  if (!Array.isArray(contents) || !contents.length) return '';
+  const last = contents.at(-1), parts = last?.parts ?? [];
+  if (last?.role !== 'user') return '';
+  if (parts.some(p => String(p?.text ?? '').startsWith('【지목한 문제 '))) return '';
+  const hasBookOrPic = isBook || parts.some(p => p?.inlineData || /^【(?:교재 쪽|문제 줄 번호) /.test(String(p?.text ?? '')));
+  if (!hasBookOrPic) return '';
+  const q = parts.map(p => String(p?.text ?? '')).filter(t => t && t !== CONTINUE_TEXT && !t.startsWith('【')).join(' ').trim();
+  const ref = parseProblemRefKo(q);
+  if (!ref || ref.main == null) return '';
+  const head = `${ref.kind ? ref.kind + ' ' : ''}${ref.main}번`;
+  if (ref.sub != null) {
+    return `【질문 의도 확인 · 학생은 못 봄】 학생은 큰 문제 "${head}" 아래의 소문제 "(${ref.sub})"를 지목했다. 2단 편집 교재·시험지라면 왼쪽 단 끝까지 + 오른쪽 단 전체를 모두 확인해 큰 문제 ${ref.main}. 아래의 (${ref.sub}) 딱 한 문제만 정확히 찾아 풀어라 (큰 문제 1.의 (${ref.sub})나 다른 소문제를 절대 섞지 말 것).`;
+  }
+  return `【질문 의도 확인 · 학생은 못 봄】 학생은 큰 문제 "${head}"를 지목했다. 2단 편집이면 오른쪽 단까지 모두 확인해 ${head} 전체를 정확히 찾아 풀어라.`;
+}
+
 // 교재에서 학생이 일부분을 골라 물었을 때 덧붙이는 안내 (상자는 페이지 0~1000, [위, 왼쪽, 아래, 오른쪽])
+function autoFocusPrompt(af, hasCrop) {
+  if (!af || typeof af !== 'object') return '';
+  const clip = (v, n) => String(v ?? '').replace(/\u0000/g, '').slice(0, n).trim();
+  const fmtBox = b => (Array.isArray(b) && b.length === 4 && b.every(v => Number.isFinite(+v)) ? `[${b.map(v => Math.max(0, Math.min(1000, Math.round(+v)))).join(', ')}]` : '');
+  const lines = ['=== 학생이 질문에서 지목한 문제 (PDF 글자층에서 자동 확인됨) ==='];
+  if (af.refLabel) lines.push(`지목한 문제 번호: ${clip(af.refLabel, 60)}`);
+  if (af.stemText) lines.push(`큰 문제 본문 ${fmtBox(af.stemBox)}: ${clip(af.stemText, 800)}`);
+  if (af.subText) lines.push(`해당 소문제 ${fmtBox(af.subBox)}: ${clip(af.subText, 500)}`);
+  if (af.box) lines.push(`문제 전체 위치: ${fmtBox(af.box)} (0~1000, [위, 왼쪽, 아래, 오른쪽]).${hasCrop ? ' 두 번째 그림이 바로 이 문제만 크게 확대해 잘라 낸 것입니다.' : ''}`);
+  lines.push('필수 지침: 반드시 위 문제(큰 문제 본문 + 해당 소문제) 딱 하나만 풀고, 다른 큰 문제나 다른 소문제를 절대 섞지 마세요. PDF 글자층은 지수·분수 모양이 평면으로 보일 수 있으니 두 번째 확대 그림과 대조해 수식을 정확히 읽고, target_box와 모든 marks[].box도 위 위치 안의 정확한 좌표로 적으세요.');
+  return lines.join('\n') + '\n\n';
+}
+
+function pagePdfMapPrompt(mapText) {
+  const s = String(mapText ?? '').replace(/\u0000/g, '').slice(0, 3800).trim();
+  if (!s) return '';
+  return `=== 현재 쪽 PDF 원문과 정확한 좌표 [위, 왼쪽, 아래, 오른쪽] (0~1000, 2단 편집은 왼쪽 단→오른쪽 단 순서) ===\n(수식 위첨자·분수는 이미지와 대조해 읽고, 문제 번호 찾기와 target_box·marks[].box 좌표 잡기에 그대로 활용하세요)\n${s}\n\n`;
+}
+
 function focusPrompt(focus, hasCrop) {
   if (!focus || typeof focus !== 'object') return '';
   const clip = (v, n) => String(v ?? '').replace(/\u0000/g, '').slice(0, n).trim();
@@ -1441,8 +1521,14 @@ ${hasFig ? WB_FIG_RULES : `graph_overlays 종류("beat"에는 그것을 말하�
   · circle(원 작도): "at": [y, x] (중심), "to": [y, x] (원 위의 점)
   · polyline·polygon: "points": [[y, x], ...] (polygon은 "fill_tint": true 가능)`}
 
+0. [최우선 — 학생이 지목한 문제 번호·질문 정확히 알아듣기]:
+   - "A번의 B번", "A-B", "A번 (B)", "문제 A의 B", "A.(B)"는 반드시 **큰 문제 번호 A.(또는 A))** 아래의 **소문제 (B)** 를 뜻합니다. 절대 1번 아래의 (B)를 풀거나, 앞 문장과 뒷 문장에서 다른 소문제를 섞어 쓰지 마세요! (예: "2번의 2번" = 큰 문제 2.의 소문제 (2), 절대 1.의 (2)나 (8)이 아님)
+   - 2단(좌·우) 편집 교재에서는 큰 문제 2.가 오른쪽 단이나 아래쪽에 있을 수 있으니, 왼쪽 단 끝까지 + 오른쪽 단 전체를 모두 확인해 학생이 말한 번호를 정확히 찾으세요.
+   - "현재 쪽 PDF 원문과 정확한 좌표" 또는 "학생이 질문에서 지목한 문제"가 함께 주어지면, 문제 번호·본문·소문제·target_box·marks[].box를 반드시 그 좌표 기준으로 맞추고, 수식 위첨자·분수는 이미지(및 확대 그림)와 대조해 정확히 읽으세요.
+   - 만약 요청한 번호가 이 쪽에 보이지 않거나 여러 뜻으로 애매하면, 엉뚱한 다른 번호를 임의로 풀지 말고 어느 문제인지 정중히 되물으세요.
 1. 가장 먼저 solution을 채우세요. 필기 위치보다 바른 풀이가 먼저입니다.
-   - 문제를 교재 사진에서 읽은 그대로 옮기고 → 처음부터 끝까지 단계별로 풀고 → 검산합니다.
+   - 문제를 교재 사진(및 제공된 PDF 원문)에서 읽은 그대로 옮기고 → 처음부터 끝까지 단계별로 풀고 → 검산합니다.
+   - solution 첫 줄 "문제:"에 적은 바로 그 한 문제만 풀고, beats·marks·steps·final_answer 모두 처음부터 끝까지 단 하나의 같은 문제·같은 식만 일관되게 다룹니다(다른 소문제 줄에 밑줄·메모 긋기 절대 금지).
    - 한 줄에 한 단계, 수식은 $...$로 감싸고, 마크다운 기호(**, #)는 쓰지 않습니다. 학생이 채팅에서 읽는 자세한 풀이입니다.
    - steps·final_answer·callouts·그림에 덧그리기 등 나머지 필기는 모두 solution에서 뽑아 쓰고, solution과 다른 말을 하지 않습니다.
    - "이 쪽에서 앞서 나눈 질문과 풀이"가 있으면, 학생이 그중 어느 부분을 이어서 묻는지 보고 거기에 맞춰 답합니다.
@@ -2478,8 +2564,28 @@ if (process.argv.includes('--selftest')) {
     && snapTest.persisted === true && snapHelium?.freeToday >= 3 && snapHelium?.paidToday >= 4
     && snapTest.freeTotalToday >= 3 && snapTest.paidTotalToday >= 4 && snapTest.todayPaidKrw === 195;
   if (!usagePersistOk) console.log('usagePersist fail', snapTest);
+  const wbRefOk = JSON.stringify(parseProblemRefKo('2번의 2번 풀어줘')) === '{"kind":"","main":"2","sub":"2"}'
+    && JSON.stringify(parseProblemRefKo('2-2번 설명해줘')) === '{"kind":"","main":"2","sub":"2"}'
+    && JSON.stringify(parseProblemRefKo('2번 (2) 풀어줘')) === '{"kind":"","main":"2","sub":"2"}'
+    && JSON.stringify(parseProblemRefKo('문제 2의 2 풀어줘')) === '{"kind":"","main":"2","sub":"2"}'
+    && JSON.stringify(parseProblemRefKo('예제 12.4의 (2)')) === '{"kind":"예제","main":"12.4","sub":"2"}'
+    && JSON.stringify(parseProblemRefKo('2번 f(x) 풀어줘')) === '{"kind":"","main":"2","sub":null}'
+    && parseProblemRefKo('2번째 줄이 왜요?') === null && parseProblemRefKo('2번 더 설명해줘') === null
+    && parseProblemRefKo('x-2=0 풀어줘') === null && parseProblemRefKo('2-3=-1 왜 그래?') === null
+    && parseProblemRefKo('2(3)+1 계산해줘') === null && parseProblemRefKo('2의 2제곱이 뭐야?') === null
+    && questionIntentPrompt('2번의 2번 풀어줘', null, null).includes('큰 문제 2번')
+    && questionIntentPrompt('2번의 2번 풀어줘', null, null).includes('소문제 (2)')
+    && questionIntentPrompt('2번의 2번 풀어줘', null, { box: [0, 0, 100, 100] }) === ''
+    && autoFocusPrompt({ refLabel: '2번의 (2)', stemText: '2. 다음 도형', subText: '(2) 직선 3x+4y=100', box: [240, 520, 320, 920] }, true).includes('2번의 (2)')
+    && pagePdfMapPrompt('[240,520,260,920] 2. 다음 도형').includes('왼쪽 단→오른쪽 단')
+    && buildWorkbookSystem('explain', '', 'standard').includes('"2번의 2번"')
+    && buildTurnSystem('lecture', '', '', false, false, 'standard', false, true, '', null, true).includes('KOREAN NUMBERING')
+    && bookIntentNote([{ role: 'user', parts: [{ text: '2번의 2번 풀어줘' }] }], true).includes('큰 문제 "2번" 아래의 소문제 "(2)"')
+    && bookIntentNote([{ role: 'user', parts: [{ text: '2번의 2번 풀어줘' }, { text: '【지목한 문제 pdf:300】 ...' }] }], true) === ''
+    && !ownPic([{ text: '2번의 2번 풀어줘' }, { text: '【지목한 문제 pdf:300】 ...' }, { inlineData: { mimeType: 'image/jpeg', data: 'x' } }]);
+  if (!wbRefOk) console.log('wbRef fail');
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const ok = bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2665,8 +2771,10 @@ http.createServer(async (req, res) => {
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
       const cStage = seam ? 0 : conceptStage(sent, mode, !!resume);
       // titleNote와 SEAM_NOTE를 systemInstruction이 아닌 contents 끝에 붙여, 1부→2부·후속 턴에서 앞부분 캐시 할인이 깨지지 않게 유지한다
+      const intentNote = bookIntentNote(sent, !!book);
       const baseContents = seam ? noteAtEnd(sent, SEAM_NOTE.trim()) : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume);
-      const withTitle = title ? noteAtEnd(baseContents, titleNote(title).trim()) : baseContents;
+      const withIntent = intentNote ? noteAtEnd(baseContents, intentNote) : baseContents;
+      const withTitle = title ? noteAtEnd(withIntent, titleNote(title).trim()) : withIntent;
       const ask = { system, contents: tail(withTitle), thinking: level, signal: ac.signal, tell, paidOnly };
       let r = await callGemini({ ...ask, prefer: CLAUDE, skip: undefined });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
@@ -2828,7 +2936,9 @@ http.createServer(async (req, res) => {
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
       const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
-      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + shelfRef, lang), contents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
+      const planIntent = bookIntentNote(contents, false);
+      const planContents = planIntent ? noteAtEnd(contents, planIntent) : contents;
+      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + shelfRef, lang), contents: planContents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       const info = {};
       try {
@@ -2896,10 +3006,10 @@ http.createServer(async (req, res) => {
       }));
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, auto_focus, page_pdf_map, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
-      const wbShelfRef = shelfPrompt([question, focus?.pdf_text, focus?.quote, page_label].filter(Boolean).join(' '), { grade, scope });
+      const wbShelfRef = shelfPrompt([question, focus?.pdf_text, auto_focus?.allText, focus?.quote, page_label].filter(Boolean).join(' '), { grade, scope });
       const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbShelfRef, lang);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
@@ -2911,7 +3021,10 @@ http.createServer(async (req, res) => {
       const prevBlock = prev.length ? `=== 이 쪽에서 앞서 나눈 질문과 풀이 (학생이 이어서 묻는 것일 수 있음) ===\n${prev.join('\n\n')}\n\n` : '';
       const inkNote = has_student_ink ? '학생이 현재 화면 위에 펜으로 필기/풀이를 남겼습니다. 학생 손글씨 내용을 함께 읽어 해석하세요.' : '학생 별도 펜 필기 없음.';
       const focusBlock = focusPrompt(focus, Boolean(focus_crop_b64));
-      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${focusBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${ko ? scopeNote(scope, style, grade) : ''}`;
+      const autoBlock = !focus ? autoFocusPrompt(auto_focus, Boolean(focus_crop_b64)) : '';
+      const intentBlock = questionIntentPrompt(question, focus, auto_focus);
+      const mapBlock = pagePdfMapPrompt(page_pdf_map);
+      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${mapBlock}${focusBlock}${autoBlock}${intentBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${ko ? scopeNote(scope, style, grade) : ''}`;
       // 시험용 사이트(TUTOR_DEV)에서 키가 없을 때: 미리 써 둔 답(dev/replays/wb-이름.json)으로 교재 필기 화면만 시험
       if (!KEY && process.env.TUTOR_DEV) {
         const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';
@@ -2924,9 +3037,9 @@ http.createServer(async (req, res) => {
       const b64Clean = String(image_b64 || '').replace(/^data:[^;]+;base64,/, '');
       const parts = [{ text: promptText }];
       if (b64Clean) parts.push({ inlineData: { mimeType: image_mime || 'image/jpeg', data: b64Clean } });
-      // 고른 부분 확대 그림 (같은 호출에 두 번째 그림으로: 질문 하나에 호출 한 번)
+      // 고른 부분(또는 질문 번호로 자동 찾은 문제) 확대 그림 (같은 호출에 두 번째 그림으로: 질문 하나에 호출 한 번)
       const cropClean = String(focus_crop_b64 || '').replace(/^data:[^;]+;base64,/, '');
-      if (cropClean) parts.push({ text: '[두 번째 그림: 학생이 고른 부분을 크게 잘라 낸 것]' }, { inlineData: { mimeType: 'image/jpeg', data: cropClean } });
+      if (cropClean) parts.push({ text: focus ? '[두 번째 그림: 학생이 고른 부분을 크게 잘라 낸 것]' : `[두 번째 그림: 학생이 지목한 ${auto_focus?.refLabel || '문제'}만 크게 확대해 잘라 낸 것 — 반드시 이 문제만 정확히 푸세요]` }, { inlineData: { mimeType: 'image/jpeg', data: cropClean } });
       // 인쇄된 그림의 점마다 번호를 붙인 도움 그림 (같은 호출에 함께)
       const figClean = String(fig_b64 || '').replace(/^data:[^;]+;base64,/, '');
       if (figClean) parts.push({ text: `[그림 점 번호] 이 쪽에 인쇄된 그림마다 화면이 찾은 점에 분홍 번호를 붙인 것. ${String(fig_desc || '').slice(0, 900)}` }, { inlineData: { mimeType: 'image/jpeg', data: figClean } },

@@ -253,25 +253,42 @@
   async function ask(q, sel = null) {
     interrupt(); flush(); if (paneMode !== 'wb') setPaneMode('wb');
     const l = lesson, my = gen, saved = sel?.saved, text = (q || '').trim() || (sel?.label ? '이 부분 설명해 줘' : '이 문제를 가르쳐 줘.');
-    const reply = !sel && key && l.history.length && text.length <= 14 && !/\d\s*번|문제|이거|이것|여기|쪽|풀어|설명|알려/.test(text);      // "3이요" 같은 짧은 대답은 하던 쪽에서 이어 간다
+    const reply = !sel && key && l.history.length && text.length <= 14 && !/\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)|문제|이거|이것|여기|쪽|풀어|설명|알려/.test(text);      // "3이요" 같은 짧은 대답은 하던 쪽에서 이어 간다
     const page = sel?.focus?.page || saved?.page || (reply ? pageOf(key) : here()), k = wbCtrl._pageKeyFor(page), gone = () => my !== gen || lesson !== l;
     setBusy(true);
     try {
       if (!(await ready(page)) || gone()) return;
       const got = sel?.focus ?? (saved?.box ? await wbCtrl.focusContextFromBox(saved).catch(() => null) : null); if (gone()) return;
+      const autoLoc = !got && wbCtrl.sourceType === 'pdf' && wbCtrl.pdfDoc && wbCtrl._locateProblemInPdf
+        ? await wbCtrl._locateProblemInPdf(page, text).catch(() => null) : null;
+      if (gone()) return;
+      const box = got?.box || autoLoc?.box || null;
       if (page !== wbCtrl._activePageNum) wbCtrl._dockActiveLayer(page);
       open(k); if (key !== k) return showToast('이 쪽을 펼치지 못했어요. 다시 눌러 주세요.');
-      map = null; inkMap(); if (got?.box) { focus = got.box; cut = last(); }
-      await near(got?.box); if (gone()) return;
+      map = null; inkMap(); if (box) { focus = box; cut = last(); }
+      await near(box); if (gone()) return;
       if (l.history.at(-1)?.role === 'user') add('model', [{ text: JSON.stringify({ cmd: 'speak', text: '(응답 실패)' }) }]);      // 답 없이 끝난 앞 질문과 합쳐지지 않게
       const i = l.history.length, parts = [{ text: sel?.label ? askText(sel.label, sel.snippet, text) : text }], jpg = d => ({ inlineData: { mimeType: 'image/jpeg', data: d.split(',')[1] } });
       const pen = wbCtrl.inkEngine?.pages.get(k)?.strokes.length ?? 0, shot = l.shot?.i < i ? l.shot : null;
       if (got?.crop && sel?.label) parts.push(jpg(got.crop));
       // 쪽 그림은 처음, 쪽이 바뀌었을 때, 새로 필기했을 때, 다른 문제를 짚어 물을 때만 다시 보낸다
-      if (shot?.key !== k || shot.pen !== pen || got?.box || /\d\s*번.*(?:풀|설명|알려|가르|모르|해\s?줘|어떻게)/.test(text)) {
+      if (shot?.key !== k || shot.pen !== pen || got?.box || autoLoc?.box || /\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(text)) {
         const whole = [0, 0, 1000, 1000], words = await wbCtrl._pdfTextIn(page, whole), pic = await wbCtrl._cropPng(page, whole, { long: 1754, clean: true }), mine = pen && !gone() ? await wbCtrl._cropPng(page, whole, { long: 1400 }) : ''; if (gone()) return;
-        if (pic) { parts.push({ text: `${PAGE_TAG}${k}】 학생이 펴 놓은 교재 ${page}쪽. 바로 다음 그림이 그 쪽이다.${words ? ` 이 쪽에 인쇄된 글: ${words}` : ''}` }, jpg(pic)); l.shot = { i, key: k, pen }; }
+        if (pic) { parts.push({ text: `${PAGE_TAG}${k}】 학생이 펴 놓은 교재 ${page}쪽. 바로 다음 그림이 그 쪽이다.${words ? ` 이 쪽에 인쇄된 글(2단이면 왼쪽 단→오른쪽 단 순서):\n${words}` : ''}` }, jpg(pic)); l.shot = { i, key: k, pen }; }
         if (mine) parts.push({ text: `${PEN_TAG}${k}】 바로 다음 그림은 같은 쪽에 학생이 펜으로 쓴 것까지 보이는 모습` }, jpg(mine));
+      }
+      if (autoLoc) {
+        const autoCrop = autoLoc.box && !gone() ? await wbCtrl._cropPng(page, autoLoc.box, { long: 1200, clean: true }).catch(() => '') : '';
+        if (gone()) return;
+        const fTag = typeof FOCUS_TAG === 'string' ? FOCUS_TAG : '【지목한 문제 ';
+        const info = [`${fTag}${k}】 학생이 질문에서 지목한 문제는 "${autoLoc.refLabel}"이다.`];
+        if (autoLoc.stemText) info.push(`큰 문제 본문: ${autoLoc.stemText}`);
+        if (autoLoc.subText) info.push(`해당 소문제: ${autoLoc.subText}`);
+        info.push(autoCrop
+          ? `바로 다음 그림은 이 문제(${autoLoc.refLabel})만 크게 확대해 잘라 낸 것이다. 반드시 이 한 문제만 풀고, 다른 큰 문제나 다른 소문제(예: 1번 아래 소문제)를 절대 섞지 마라. problem.lines와 mark도 반드시 이 문제의 정확한 줄 번호에만 맞춰라.`
+          : `반드시 이 한 문제(${autoLoc.refLabel})만 풀고, 다른 큰 문제나 다른 소문제를 절대 섞지 마라.`);
+        parts.push({ text: info.join('\n') });
+        if (autoCrop) parts.push(jpg(autoCrop));
       }
       (l.askAt ??= {})[i] = { page, box: got?.box || null, quote: got?.quote || saved?.quote || '' };
       run(parts); return;

@@ -1615,6 +1615,30 @@
       return off.toDataURL("image/jpeg", 0.86);
     }
 
+    // PDF 교재는 저해상도 화면 캔버스를 억지로 늘리지 않고 pdf.js 원본 벡터에서 가로 1600px 선명하게 직접 렌더링한다
+    async _captureHighResDataUrl(pageNum = this._activePageNum) {
+      if (this.sourceType === "pdf" && this.pdfDoc && ((this.pdfCanvas?.width || 0) < 1500 || pageNum !== this._activePageNum)) {
+        try {
+          const pg = await this.pdfDoc.getPage(pageNum);
+          const vp1 = pg.getViewport({ scale: 1 });
+          const sc = 1600 / Math.max(1, vp1.width);
+          const vp = pg.getViewport({ scale: sc });
+          const outW = Math.round(vp.width), outH = Math.round(vp.height);
+          const off = document.createElement("canvas");
+          off.width = outW; off.height = outH;
+          const octx = off.getContext("2d");
+          octx.fillStyle = "#ffffff";
+          octx.fillRect(0, 0, outW, outH);
+          await pg.render({ canvasContext: octx, viewport: vp, intent: "display" }).promise;
+          if (this.inkEngine && this.inkEngine.hasInk(this._pageKeyFor(pageNum))) {
+            this.inkEngine.renderPageOnto(this._pageKeyFor(pageNum), octx, outW, outH);
+          }
+          return off.toDataURL("image/jpeg", 0.90);
+        } catch (_) {}
+      }
+      return this.captureCompositeDataUrl();
+    }
+
     // ── 인쇄된 그림(도형·그래프)의 점 찾기: 점마다 번호를 붙인 도움 그림을 AI에게 함께 보낸다.
     // AI는 "A는 3번"처럼 번호만 고르고, 긋는 자리는 화면이 찾은 점 그대로라 인쇄된 꼭짓점에 정확히 맞는다
     _scanFigures(focus = null) {
@@ -3852,11 +3876,12 @@
       return "none";
     }
 
-    // PDF 글자층의 줄들: [{ y, h, items: [{ s, x, r, y, h }] }] (쪽 전체를 0~1로 본 값. 스캔본이면 빈 목록)
+    // PDF 글자층의 줄들 (2단 편집·나란히 놓인 소문제까지 가로 간격으로 분리하고, 2단 구역은 왼쪽 단 → 오른쪽 단 읽기 순서로 정렬)
+    // 반환: [{ y, h, x, r, text, items: [{ s, x, r, y, h }] }] (쪽 전체를 0~1로 본 값. 스캔본이면 빈 목록)
     async _pdfLines(page, [y0, x0, y1, x1] = [0, 0, 1000, 1000]) {
       if (this.sourceType !== "pdf" || !this.pdfDoc) return [];
       const pg = await this.pdfDoc.getPage(page), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
-      const its = [], lines = [];
+      const its = [], rawRows = [];
       for (const it of tc.items || []) {
         if (!it.str || !it.str.trim()) continue;
         const t = it.transform || [1, 0, 0, 1, 0, 0];
@@ -3869,12 +3894,278 @@
       }
       its.sort((a, b) => a.y - b.y || a.x - b.x);
       for (const it of its) {
-        const ln = lines.at(-1);
-        if (ln && Math.abs(it.y - ln.y) < Math.max(it.h, ln.h) * 0.55) ln.items.push(it);
-        else lines.push({ y: it.y, h: it.h, items: [it] });
+        const ln = rawRows.at(-1);
+        if (ln && Math.abs(it.y - ln.y) < Math.max(it.h, ln.h) * 0.58) {
+          ln.items.push(it);
+          ln.h = Math.max(ln.h, it.h);
+        } else {
+          rawRows.push({ y: it.y, h: it.h, items: [it] });
+        }
       }
-      for (const ln of lines) ln.items.sort((a, b) => a.x - b.x);
-      return lines;
+      const mkSeg = (y, h, segItems) => {
+        let out = "", prev = null;
+        for (const it of segItems) {
+          if (prev && it.x - prev.r > h * 0.22 && !/\s$/.test(out) && !/^\s/.test(it.s)) out += " ";
+          out += it.s; prev = it;
+        }
+        return {
+          y, h,
+          x: segItems[0].x,
+          r: Math.max(...segItems.map((it) => it.r)),
+          text: out.replace(/\s+/g, " ").trim(),
+          items: segItems,
+        };
+      };
+      // 같은 가로줄 안에서 단(column) 사이나 나란한 소문제("(1) ...   (2) ...") 사이의 넓은 빈칸을 분리한다
+      const segRows = [];
+      for (const ln of rawRows) {
+        ln.items.sort((a, b) => a.x - b.x);
+        const segs = [];
+        let cur = [ln.items[0]];
+        for (let i = 1; i < ln.items.length; i++) {
+          const prev = ln.items[i - 1], it = ln.items[i];
+          const gap = it.x - prev.r;
+          const isNewSub = /^\s*(?:\(\d{1,2}\)|[①-⑳]|\d{1,2}[.)](?:\s|$))/.test(it.s);
+          const prevIsBareNum = cur.length === 1 && /^\s*(?:\d{1,3}[.)]|\(\d{1,2}\)|[①-⑳]|[a-zA-Z가-하]\))\s*$/.test(cur[0].s);
+          const splitThr = (prevIsBareNum && !isNewSub) ? 0.09 : (isNewSub ? Math.max(0.020, ln.h * 1.5) : Math.max(0.048, ln.h * 3.0));
+          if (gap > splitThr) {
+            segs.push(mkSeg(ln.y, ln.h, cur));
+            cur = [it];
+          } else {
+            cur.push(it);
+          }
+        }
+        if (cur.length) segs.push(mkSeg(ln.y, ln.h, cur));
+        segRows.push({ y: ln.y, segs });
+      }
+      // 2단 편집 구역은 왼쪽 단을 위→아래로 먼저 읽고, 이어서 오른쪽 단을 위→아래로 읽도록 정렬한다
+      const ordered = [];
+      let band = [], prevBandY = -1;
+      const flushBand = () => {
+        if (!band.length) return;
+        const gutters = [];
+        let twoColRows = 0;
+        for (const row of band) {
+          const hasL = row.segs.some((s) => s.r < 0.54);
+          const hasR = row.segs.some((s) => s.x > 0.45);
+          if (hasL && hasR) {
+            twoColRows++;
+            for (let i = 0; i < row.segs.length - 1; i++) {
+              const mid = (row.segs[i].r + row.segs[i + 1].x) / 2;
+              if (mid >= 0.38 && mid <= 0.62) gutters.push(mid);
+            }
+          }
+        }
+        if (twoColRows >= 2) {
+          gutters.sort((a, b) => a - b);
+          const splitX = gutters.length ? gutters[gutters.length >> 1] : 0.50;
+          const left = [], right = [];
+          for (const row of band) {
+            for (const s of row.segs) {
+              if ((s.x + s.r) / 2 < splitX) left.push(s);
+              else right.push(s);
+            }
+          }
+          left.sort((a, b) => a.y - b.y || a.x - b.x);
+          right.sort((a, b) => a.y - b.y || a.x - b.x);
+          ordered.push(...left, ...right);
+        } else {
+          for (const row of band) ordered.push(...row.segs);
+        }
+        band = [];
+        prevBandY = -1;
+      };
+      for (const row of segRows) {
+        const spansMid = row.segs.some((s) => s.x < 0.42 && s.r > 0.58);
+        const isSectionHead = row.segs.length === 1 && /^(?:연습문제|종합문제|단원\s*마무리|확인\s*문제)\b/.test(row.segs[0].text);
+        if (spansMid || isSectionHead || (prevBandY >= 0 && row.y - prevBandY > 0.06)) {
+          flushBand();
+        }
+        if (spansMid || isSectionHead) {
+          ordered.push(...row.segs);
+        } else {
+          band.push(row);
+          prevBandY = row.y;
+        }
+      }
+      flushBand();
+      return ordered;
+    }
+
+    // 학생 질문에서 "2번의 2번", "2-2번", "2번 (2)", "문제 2의 2", "예제 12.4", "(2)번" 같은 문제 번호 지목을 정확히 추출한다
+    _parseProblemRef(q) {
+      const s = String(q || "").trim();
+      if (!s) return null;
+      const circled = (c) => {
+        const idx = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳".indexOf(c);
+        return idx >= 0 ? String(idx + 1) : c;
+      };
+      const normNum = (v) => (/^\d+$/.test(v) ? String(Number(v)) : String(v || "").toLowerCase());
+      const kindM = /(예제|유제|연습문제|기본문제|확인문제|필수예제)/.exec(s);
+      const kind = kindM ? kindM[1] : "";
+      // 1) 큰 문제 + 소문제: "2번의 2번", "2번의 (2)", "2번 (2)", "2-2번", "2-(2)", "문제 2의 2", "2.(2)", "예제 12.4의 (2)", "2번 소문제 2", "2번 2번", "2번에 ②"
+      let m;
+      if ((m = /(?:(?:문제|예제|유제|기본문제|필수예제|확인문제)\s*(\d{1,3}(?:\.\d+)?)\s*번?\s*(?:의|에|중|에서)?|(?<![\d.])(\d{1,3})\s*(?:번\s*(?:의|에|중|에서)?|(?:의|에|중|에서|\.|-\s*)))\s*(?:소문제\s*)?\(\s*(\d{1,2}|[a-zA-Z가-하])\s*\)\s*번?/.exec(s))) {
+        return { kind, main: normNum(m[1] || m[2]), sub: normNum(circled(m[3])) };
+      }
+      if ((m = /(?:(?:문제|예제|유제|기본문제|필수예제|확인문제)\s*(\d{1,3}(?:\.\d+)?)\s*번?|(?<![\d.])(\d{1,3})\s*번)\s*(?:의|에|중|에서)\s*(?:소문제\s*)?(\d{1,2}|[①-⑳]|[a-zA-Z](?=\s*[)번]))\s*번?(?!\s*(?:승|제곱|째|단계|배|개|차|쪽|페이지|줄|분|초|시|원|점|가지|이상|이하|미만|초과|번\s*(?:더|다시)))/.exec(s))) {
+        return { kind, main: normNum(m[1] || m[2]), sub: normNum(circled(m[3])) };
+      }
+      if ((m = /(?<![\d.])(\d{1,3})\s*(?:의|에)\s*(?:소문제\s*)?(\d{1,2}|[①-⑳])\s*번(?!\s*(?:째|더|다시))/.exec(s))) {
+        return { kind, main: normNum(m[1]), sub: normNum(circled(m[2])) };
+      }
+      if ((m = /(?:문제\s*|예제\s*|유제\s*)?(\d{1,3})\s*번\s+(?:소문제\s*(\d{1,2}|[a-zA-Z])|(\d{1,2})\s*번(?!\s*(?:째|더|다시))|([①-⑳])|([a-zA-Z])\s*[)번])/.exec(s))) {
+        return { kind, main: normNum(m[1]), sub: normNum(circled(m[2] || m[3] || m[4] || m[5])) };
+      }
+      if ((m = /(?<![A-Za-z0-9=+\-*/.])(?:문제\s*|예제\s*|유제\s*)?(\d{1,3})\s*-\s*\(?(\d{1,2}|[a-zA-Z])\)?\s*번?(?=\s|$|[.,?!~풀설알해봐줘을를은는이가의])(?!\s*(?:[=+\-*/\d]|단원|장|절|학기|학년|차|개|원|cm|m|kg|분|초|배))/.exec(s))) {
+        return { kind, main: normNum(m[1]), sub: normNum(circled(m[2])) };
+      }
+      // 2) 소문제만 지목: "(2)번 풀어줘", "소문제 2번"
+      const subOnly = /(?:소문제\s*\(?(\d{1,2}|[a-zA-Z])\)?\s*번?|\(\s*(\d{1,2})\s*\)\s*번?(?=\s|$|[.,?!~풀설알해봐줘을를은는이가]))/.exec(s);
+      if (subOnly) return { kind, main: null, sub: normNum(subOnly[1] || subOnly[2]) };
+      // 3) 큰 문제만 지목: "예제 12.4", "2번 풀어줘", "문제 2" (반복 횟수 "2번 더" · "2번째 줄" 제외)
+      const kindNum = /(예제|유제|연습문제|기본문제|확인문제|필수예제)\s*(\d{1,3}(?:\.\d+)?)\s*번?/.exec(s);
+      if (kindNum) return { kind: kindNum[1], main: kindNum[2], sub: null };
+      const mainOnly = /(?:문제\s*(\d{1,3})\s*번?|(?<![\d.])(\d{1,3})\s*번(?!\s*(?:째|더|다시|정도|씩|만|이나|이상|이하)))/.exec(s);
+      if (mainOnly) return { kind, main: normNum(mainOnly[1] || mainOnly[2]), sub: null };
+      return null;
+    }
+
+    // 현재 PDF 쪽의 전체 원문과 정확한 좌표 [위, 왼쪽, 아래, 오른쪽] (0~1000) 지도 생성
+    async _pdfPageMap(page) {
+      const segs = await this._pdfLines(page).catch(() => []);
+      if (!segs.length) return "";
+      const out = [];
+      let chars = 0;
+      for (const s of segs) {
+        if (!s.text) continue;
+        const b = [
+          Math.max(0, Math.round((s.y - s.h * 0.6) * 1000)),
+          Math.max(0, Math.round(s.x * 1000)),
+          Math.min(1000, Math.round((s.y + s.h * 0.6) * 1000)),
+          Math.min(1000, Math.round(s.r * 1000)),
+        ];
+        const line = `[${b.join(",")}] ${s.text}`;
+        if (chars + line.length > 3600 || out.length >= 85) break;
+        out.push(line);
+        chars += line.length + 1;
+      }
+      return out.join("\n");
+    }
+
+    // 질문에서 지목한 문제(예: "2번의 2번")를 PDF 글자층에서 자동으로 찾아 본문·소문제·정확한 좌표 상자를 돌려준다
+    async _locateProblemInPdf(page, q) {
+      const ref = this._parseProblemRef(q);
+      if (!ref) return null;
+      const segs = await this._pdfLines(page).catch(() => []);
+      if (!segs.length) return null;
+      const boxOf = (list) => {
+        const y0 = Math.max(0, Math.round(Math.min(...list.map((s) => s.y - s.h * 0.65)) * 1000));
+        const x0 = Math.max(0, Math.round(Math.min(...list.map((s) => s.x)) * 1000));
+        const y1 = Math.min(1000, Math.round(Math.max(...list.map((s) => s.y + s.h * 0.65)) * 1000));
+        const x1 = Math.min(1000, Math.round(Math.max(...list.map((s) => s.r)) * 1000));
+        return [y0, x0, y1, x1];
+      };
+      const unionBox = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+      const padBox = (b) => [Math.max(0, b[0] - 10), Math.max(0, b[1] - 12), Math.min(1000, b[2] + 12), Math.min(1000, b[3] + 12)];
+      const circled = (c) => {
+        const idx = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳".indexOf(c);
+        return idx >= 0 ? String(idx + 1) : c;
+      };
+      const normNum = (v) => (/^\d+$/.test(v) ? String(Number(v)) : String(v || "").toLowerCase());
+
+      // 읽기 순서의 줄들을 큰 문제(1., 2., 예제 12.4 등) → 소문제((1), (2), ① 등) 계층으로 묶는다
+      const majors = [];
+      let curMajor = null, curSub = null;
+      for (const s of segs) {
+        const t = s.text;
+        if (!t) continue;
+        // 머리말·꼬리말(쪽 번호 "300 | 12장 ...", 그림 캡션 등)은 문제 경계로 치지 않는다
+        if (s.y > 0.93 || s.y < 0.04 || /^\d{1,4}\s*[|｜]/.test(t) || /^그림\s*\d/.test(t)) continue;
+        if (/^(?:연습문제|종합문제|단원\s*마무리|확인\s*문제)\s*\d/.test(t)) { curMajor = null; curSub = null; continue; }
+        const km = /^(예제|유제|기본문제|필수예제|확인문제|문제)\s*(\d{1,3}(?:\.\d+)?)\b/.exec(t);
+        const mm = !km && /^(\d{1,3})\s*[.)](?!\d)(?:\s*(?![=+\-*×÷,;])\S|\s*$)/.exec(t);
+        if (km || mm) {
+          curMajor = {
+            kind: km ? km[1] : "",
+            num: km ? (km[2].includes(".") ? km[2] : normNum(km[2])) : normNum(mm[1]),
+            stem: [s],
+            subs: [],
+            all: [s],
+          };
+          majors.push(curMajor);
+          curSub = null;
+          continue;
+        }
+        const sm = /^(?:\(\s*(\d{1,2}|[a-zA-Z가-하])\s*\)|([①-⑳])|([a-zA-Z가-하])\s*\))\s*\S/.exec(t);
+        if (sm && curMajor) {
+          curSub = { num: normNum(circled(sm[1] || sm[2] || sm[3])), segs: [s] };
+          curMajor.subs.push(curSub);
+          curMajor.all.push(s);
+          continue;
+        }
+        if (curSub) {
+          // 다음 큰 문제가 아닌 이어지는 줄
+          curSub.segs.push(s);
+          curMajor.all.push(s);
+        } else if (curMajor) {
+          curMajor.stem.push(s);
+          curMajor.all.push(s);
+        }
+      }
+      if (!majors.length) return null;
+
+      if (ref.main != null) {
+        const cands = majors.filter((m) => m.num === ref.main && (!ref.kind || !m.kind || m.kind === ref.kind));
+        const major = cands.at(-1);   // 같은 번호가 위쪽 본문과 아래쪽 연습문제에 둘 다 있으면 보통 화면 아래쪽(연습문제)
+        if (!major) return null;
+        const stemBox = boxOf(major.stem);
+        const stemText = major.stem.map((s) => s.text).join(" ");
+        if (ref.sub != null) {
+          const sub = major.subs.find((sb) => sb.num === ref.sub);
+          if (!sub) {
+            if (major.subs.length === 0) {
+              return {
+                refLabel: `${major.kind ? major.kind + " " : ""}${major.num}번의 (${ref.sub})`,
+                stemText, stemBox, subText: "", subBox: null,
+                box: padBox(boxOf(major.all)),
+                allText: major.all.map((s) => s.text).join("\n"),
+              };
+            }
+            return null;
+          }
+          const subBox = boxOf(sub.segs);
+          const subText = sub.segs.map((s) => s.text).join(" ");
+          return {
+            refLabel: `${major.kind ? major.kind + " " : ""}${major.num}번의 (${sub.num})`,
+            stemText, stemBox, subText, subBox,
+            box: padBox(unionBox(stemBox, subBox)),
+            allText: `${stemText}\n${subText}`,
+          };
+        }
+        return {
+          refLabel: `${major.kind ? major.kind + " " : ""}${major.num}번`,
+          stemText, stemBox, subText: "", subBox: null,
+          box: padBox(boxOf(major.all)),
+          allText: major.all.map((s) => s.text).join("\n"),
+        };
+      }
+      if (ref.sub != null) {
+        const hits = [];
+        for (const m of majors) for (const sb of m.subs) if (sb.num === ref.sub) hits.push({ m, sb });
+        if (hits.length === 1) {
+          const { m, sb } = hits[0];
+          const stemBox = boxOf(m.stem), subBox = boxOf(sb.segs);
+          const stemText = m.stem.map((s) => s.text).join(" "), subText = sb.segs.map((s) => s.text).join(" ");
+          return {
+            refLabel: `${m.num}번의 (${sb.num})`,
+            stemText, stemBox, subText, subBox,
+            box: padBox(unionBox(stemBox, subBox)),
+            allText: `${stemText}\n${subText}`,
+          };
+        }
+      }
+      return null;
     }
 
     // 글자층이 없는 사진·스캔본: 표시할 글자를 비슷한 글꼴로 그려 보고, 그 줄에서 먹이 놓인 모양(세로줄마다의 진하기)이 가장 닮은 자리를 찾는다
@@ -3910,7 +4201,7 @@
     }
 
     // AI가 준 상자는 한두 글자씩 빗나간다. 표시할 글자(text)를 같이 받아, PDF 글자층에서 그 글자가 인쇄된 자리를 찾아 상자를 옮긴다
-    async _aimMarks(marks, page) {
+    async _aimMarks(marks, page, anchorBox = null, strictAnchor = false) {
       const want = (marks || []).filter((m) => m?.box && m.text);
       if (!want.length) return;
       const lines = await this._pdfLines(page).catch(() => []), pen = document.createElement("canvas").getContext("2d");
@@ -3924,18 +4215,27 @@
         }
         return { ...ln, str, at };
       });
+      const outOfAnchor = (cx, cy) => {
+        if (!anchorBox) return false;
+        const pad = strictAnchor ? 6 : 24;
+        return cx < anchorBox.x - pad || cx > anchorBox.x + anchorBox.w + pad || cy < anchorBox.y - pad || cy > anchorBox.y + anchorBox.h + pad;
+      };
       const find = (key, b) => {
-        let best = null, cost = 90;   // 이보다 멀면 다른 자리의 같은 글자다
+        let best = null, cost = anchorBox ? 160 : 95;   // 질문한 문제 블록 안에서는 살짝 빗나간 AI 상자도 정확히 끌어당긴다
         for (const ln of rows) for (let i = ln.str.indexOf(key); i >= 0; i = ln.str.indexOf(key, i + 1)) {
-          const x = ln.at[i][0] * 1000, r = ln.at[i + key.length - 1][1] * 1000;
-          const c = Math.abs((x + r) / 2 - b.x - b.w / 2) + 2 * Math.abs(ln.y * 1000 - b.y - b.h / 2);
+          const x = ln.at[i][0] * 1000, r = ln.at[i + key.length - 1][1] * 1000, cx = (x + r) / 2, cy = ln.y * 1000;
+          const out = outOfAnchor(cx, cy);
+          const dist = Math.abs(cx - b.x - b.w / 2) + 2 * Math.abs(cy - b.y - b.h / 2);
+          if (out && (strictAnchor || dist >= 45)) continue;   // 다른 문제 줄(예: 바로 위 (8)번)로 표시가 튀는 현상 차단
+          const c = dist + (out ? 85 : 0);
           if (c < cost) { cost = c; best = { x, y: (ln.y - ln.h / 2) * 1000, w: r - x, h: ln.h * 1000 }; }
         }
         return best;
       };
       for (const m of want) {
         const key = plain(m.text), n = key.length; let hit = null;
-        for (let len = n; !hit && len && len >= n * 0.6; len--) for (let i = 0; !hit && i + len <= n; i++) hit = find(key.slice(i, i + len), m.box);   // 두 줄에 걸쳤거나 몇 글자 다르게 옮겼으면 가장 긴 토막으로
+        const minLen = n >= 4 ? Math.max(3, Math.ceil(n * 0.65)) : n;
+        for (let len = n; !hit && len && len >= minLen; len--) for (let i = 0; !hit && i + len <= n; i++) hit = find(key.slice(i, i + len), m.box);   // 두 줄에 걸쳤거나 몇 글자 다르게 옮겼으면 가장 긴 토막으로
         hit ??= page === this._activePageNum ? this._aimByShape(m) : null;
         if (hit) m.box = { ...hit, aimed: true };
       }
@@ -3952,7 +4252,7 @@
           }
           return out.replace(/\s+/g, " ").trim();
         }).filter(Boolean).join("\n");
-        return text.slice(0, 1800);
+        return text.slice(0, 3000);
       } catch (_) {
         return "";
       }
@@ -4078,10 +4378,20 @@
           : mode === "tiki"
             ? "이 문제 어떻게 시작하면 좋을지 첫 단계부터 같이 풀어보자!"
             : "이 부분 풀이 과정을 알기 쉽게 설명해 주세요.");
-      const imgData = this.captureCompositeDataUrl();
+      const activePage = focus?.page || this._activePageNum;
+      const imgData = await this._captureHighResDataUrl(activePage);
       if (!imgData) throw new Error("현재 화면 캡처에 실패했습니다.");
+      // PDF 교재는 2단 분리·읽기 순서로 정리한 전체 글자+좌표 지도를 함께 보내고, 질문에 문제 번호("2번의 2번" 등)가 있으면 그 문제만 확대 잘라 보내 오독을 막는다
+      let pagePdfMap = "", autoFocus = null, autoCrop = "";
+      if (this.sourceType === "pdf" && this.pdfDoc) {
+        pagePdfMap = await this._pdfPageMap(activePage).catch(() => "");
+        if (!focus) {
+          autoFocus = await this._locateProblemInPdf(activePage, q).catch(() => null);
+          if (autoFocus?.box) autoCrop = await this._cropPng(activePage, autoFocus.box, { long: 1200 }).catch(() => "");
+        }
+      }
       let fig = null;
-      try { fig = this._scanFigures(focus); } catch (e) { console.warn("교재 그림의 점 찾기 실패", e); }
+      try { fig = this._scanFigures(focus || autoFocus); } catch (e) { console.warn("교재 그림의 점 찾기 실패", e); }
 
       const payload = {
         question: q,
@@ -4111,7 +4421,9 @@
           quote: focus.quote || "",
           scanned: !!focus.scanned,
         } : null,
-        focus_crop_b64: focus?.crop || "",
+        page_pdf_map: pagePdfMap,
+        auto_focus: autoFocus,
+        focus_crop_b64: focus?.crop || autoCrop || "",
         fig_b64: fig?.image || "", fig_desc: fig?.desc || "",   // 인쇄된 그림의 점 번호표 (그림이 있는 쪽만)
         style: extra.style || "",                   // 풀이 스타일 (정석 / 정석+실전 / 실전)
         scope: extra.scope || "", grade: extra.grade || "",   // 배우는 범위와 학년 (course.mjs)
@@ -4130,7 +4442,10 @@
       }
       const data = await res.json();
       const from = (data.callouts || []).map((co) => ({ co, box: co.from_box, text: co.from_text }));
-      await this._aimMarks([...(data.problem_marks || []), ...from], focus?.page || this._activePageNum);
+      const anchor = autoFocus?.box
+        ? { x: autoFocus.box[1], y: autoFocus.box[0], w: autoFocus.box[3] - autoFocus.box[1], h: autoFocus.box[2] - autoFocus.box[0] }
+        : (data.target_box && typeof data.target_box.x === "number" ? data.target_box : null);
+      await this._aimMarks([...(data.problem_marks || []), ...from], activePage, anchor, Boolean(autoFocus?.box));
       for (const f of from) f.co.from_box = f.box;
       if (extra.turn != null) data.turn = extra.turn; // 몇 번째 질문의 필기인지 (다시 설명·수정 때 이 뒤 필기를 지운다)
       if (fig) data.fig = { dots: fig.dots, boxes: fig.boxes };   // 점 이름(fig_points)을 비운 답도 번호로 그을 수 있고, 풀이가 인쇄된 그림 안에 끼지 않는다
