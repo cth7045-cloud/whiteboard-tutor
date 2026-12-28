@@ -49,6 +49,11 @@ function norm(text) {
     .replace(/[−–—]/g, '-')
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
+    .replace(/㎠/g, 'cm^2')
+    .replace(/㎡/g, 'm^2')
+    .replace(/㎢/g, 'km^2')
+    .replace(/㎤/g, 'cm^3')
+    .replace(/㎥/g, 'm^3')
     .replace(/고윳값/g, '고유값')
     .replace(/특잇값/g, '특이값')
     .replace(/최댓값/g, '최대값')
@@ -61,6 +66,7 @@ function norm(text) {
 
 const compact = s => s.replace(/\s+/g, '');
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const textOf = (v, sep = ' | ') => (Array.isArray(v) ? v.map(x => String(x || '').trim()).filter(Boolean).join(sep) : String(v || '').trim());
 
 function hasTerm(qNorm, qCompact, term) {
   const t = norm(term);
@@ -149,9 +155,9 @@ export function createShelf(initialBooks = []) {
         pages: c.pages || '',
         title: c.title,
         minGrade: c.minGrade || '',
-        core: c.core || '',
-        flow: c.flow || '',
-        formulas: c.formulas || '',
+        core: textOf(c.core, ' '),
+        flow: textOf(c.flow, ' → '),
+        formulas: textOf(c.formulas, ' | '),
         traps: Array.isArray(c.traps) ? c.traps : [],
         keys: [...(c.strong || []), ...(c.keys || [])].slice(0, 16),
       })),
@@ -242,13 +248,14 @@ export function createShelf(initialBooks = []) {
             else if (titleHits === 1 && parts.length <= 3) score += 4;
           }
 
-          // 학년과 책 수준이 일치하면 우선순위 가산점(초등→elem, 중등→mid, 고등→high, 대학→univ)
+          // 학년과 책 수준이 일치하면 우선순위 가산점(초등→elem, 중등→mid, 고등→high, 대학→univ, 동학년 정확 일치 +2)
           if (score >= 4) {
             if (gRank >= 0 && gRank < 6 && book.level === 'elem') score += 4;
             else if (gRank >= 6 && gRank < 9 && book.level === 'mid') score += 4;
             else if (gRank >= 9 && gRank < 12 && book.level === 'high' && !explicitUniv) score += 3;
             else if (gRank >= 12 && book.level === 'univ') score += 3;
             else if (gRank < 0 && queryLevel && book.level === queryLevel) score += 3;
+            if (gRank >= 0 && cRank === gRank) score += 2;
           }
 
           const ownLevelBook = (gRank >= 0 && gRank < 6 && book.level === 'elem') || (gRank >= 6 && gRank < 9 && book.level === 'mid');
@@ -274,10 +281,10 @@ export function createShelf(initialBooks = []) {
   function formatCard(hit) {
     const { book, card, useHigh, score } = hit;
     const title = (useHigh && card.highTitle) || card.title || '';
-    const core = (useHigh && card.highCore) || card.core || '';
-    const flow = (useHigh && card.highFlow) || card.flow || '';
+    const core = textOf((useHigh && card.highCore) || card.core, ' ');
+    const flow = textOf((useHigh && card.highFlow) || card.flow, ' → ');
     const traps = (useHigh && card.highTraps) || card.traps || [];
-    const formulas = (useHigh && card.highFormulas) || card.formulas || '';
+    const formulas = textOf((useHigh && card.highFormulas) || card.formulas, ' | ');
     const ch = (book?.chapters || []).find(x => x.id === card.chapter)?.title || '';
     const lines = [score >= 999 && book ? `[${book.title}${book.subtitle ? ` (${book.subtitle})` : ''} · ${ch ? `${ch} · ` : ''}${card.id} ${title}]` : `[${ch ? `${ch} · ` : ''}${title}]`];
     if (core) lines.push(`- 핵심: ${core}`);
