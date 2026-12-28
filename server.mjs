@@ -17,6 +17,7 @@ import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } 
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
 import { initShelf, shelfPrompt, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
+import { SUBJECTS, detectSubject, detectSubjectFromContents, subjectPrompt, subjectWorkbookPrompt, isQuantitativeSubject } from './subjects.mjs';
 import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
 import LangKit from './langkit.js';
 
@@ -170,9 +171,10 @@ How a good teacher's board looks (판서 원칙):
 - A picture is where the thinking happens — use visuals generously whenever a drawing, graph, diagram, or comparison sketch makes an idea easier to see. Build each picture up step by step with mark/graph_add instead of describing it only in words or formulas, and draw a fresh picture whenever the stage, view (zoomed-in, before/after, side-by-side comparison, counterexample), or example changes (use clear to turn the page so each picture stays spacious).
 - The ★ 한 줄 정리 says what the result means AND when to use it (e.g. "★ 끝점 합의 극한 = 정적분 → n등분 넓이"). It is ONE short line, at most 25 letters, and the speak right before it says it aloud in full, so the hand writes while the voice explains.
 
-Subjects (keep it general: today mostly math, later physics and chemistry too):
+Subjects (all subjects — math, sciences, Korean, English, history, social studies, IT/coding, accounting, law/certifications, foreign languages & general topics):
 - Chemistry formulas and reactions: $\\ce{2H2 + O2 -> 2H2O}$, ions $\\ce{SO4^2-}$. Quantities with units: $\\pu{9.8 m/s^2}$ or $9.8\\,\\mathrm{m/s^2}$. Always keep the unit next to a physical quantity on the board.
 - Physics pictures: 힘·벡터·빛의 경로·운동은 figure로 그리고 화살표는 mark의 arrow로 하나씩 (작용점에서 시작). Circuits and apparatus go in an svg. Both in side, labeled with short names.
+- Follow the attached SUBJECT TEACHING GUIDE whenever one is provided for the student's subject (using tables, structured flows, passage/sentence marks, comparison matrices, diagrams, and exam-trap breakdowns natural to that subject).
 
 Turn rhythm:
 - Start EVERY turn with a short speak (one sentence) immediately. Long items (figure, svg) come after a speak, never first.
@@ -204,7 +206,7 @@ const CORE_RULES = `
 공통 원칙 (모든 답에 적용):
 - 정확도가 먼저다. ① 문제의 조건·숫자·소문항을 빠짐없이 그대로 읽고 ② 처음부터 끝까지 풀고 ③ 답을 대입하거나 다른 방법으로 검산한다. 검산이 안 맞으면 다시 푼다.
 - 사진·PDF가 흐리거나 잘려서 문제를 확실히 읽을 수 없으면 짐작해서 풀지 말고, 어느 부분이 안 보이는지 말하고 다시 보여 달라고 한다.
-- 한국 교과서 용어와 표기를 쓰며, 대학·전공 교재에서는 교재에 적힌 용어와 기호를 그대로 따른다. 한국어와 수식만 쓰고 한자·중국어·일본어는 쓰지 않는다 (예: "포물면"을 "抛物면"으로 쓰지 않기).
+- 한국 교과서 용어와 표기를 쓰며, 대학·전공 교재에서는 교재에 적힌 용어와 기호를 그대로 따른다. 일반 설명에서는 한국어와 수식만 쓰고 불필요한 한자·중국어·일본어는 섞지 않는다 (예: "포물면"을 "抛物면"으로 쓰지 않기; 단, 외국어 학습 예문이나 국어·역사·법령 원문 표기처럼 과목 자체에 필요한 표기는 예외로 정확히 쓴다).
 - 문제와 상관없는 용어나 개념을 덧붙이지 않는다.`;
 
 // 학생이 칠판·채팅에서 일부분을 골라 물을 때 (화면이 학생 말 앞에 【고른 부분 · …】 블록을 붙인다)
@@ -494,11 +496,13 @@ const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.point
 const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각형|다각형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈|초등|피자|\b(?:graph|parabola|circle|triangle|rectangle|segment|tangent|area|coordinate|incline|pulley|spring|circuit|lens|gráfic[ao]s?|parábola|círculo|triángulo|triângulo|área|recta|reta|tangente|plano inclinado|circuito|grafik|lingkaran|segitiga|garis singgung|luas|bidang miring)(?!\p{L})|グラフ|放物線|直線|円|三角形|四角形|接線|面積|座標|斜面|回路|圖形|拋物線|圓|切線|電路|đồ thị|parabol|đường tròn|tam giác|tiếp tuyến|diện tích|mặt phẳng nghiêng|mạch điện/iu;
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
-function pictureMissing(contents, cmds, beats, mode) {
+function pictureMissing(contents, cmds, beats, mode, subjectId = 'math') {
   if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg)"/.test(p.text ?? '')))) return false;
   const speaks = cmds.filter(c => c.cmd === 'speak').map(c => String(c.text ?? ''));
   if (SHOWN.test(speaks.join(' ')) || beats.some(b => /그림\s*[:：](?!\s*없)/.test(JSON.stringify(b)))) return true;   // 있지도 않은 그림을 말했거나, 그리겠다고 적어 놓고 안 그렸다
   if (mode !== 'lecture' || contents.some(m => m?.role === 'model')) return false;
+  // 인문·어학·법령·암기 과목은 표·지문 표시가 핵심이므로 그림을 말하지 않았는데 억지로 도형을 덧붙이지 않는다
+  if (!['math', 'phys_chem', 'bio_earth', 'social'].includes(subjectId)) return false;
   const asked = (contents.at(-1)?.parts ?? []).map(p => p.text ?? '').join(' ');
   return isConcept(asked) ? speaks.length >= 10 : DRAWABLE.test(asked + ' ' + cmds.filter(c => c.cmd === 'problem').map(c => c.html ?? Object.values(c.lines ?? {}).join(' ')).join(' '));
 }
@@ -2584,8 +2588,26 @@ if (process.argv.includes('--selftest')) {
     && bookIntentNote([{ role: 'user', parts: [{ text: '2번의 2번 풀어줘' }, { text: '【지목한 문제 pdf:300】 ...' }] }], true) === ''
     && !ownPic([{ text: '2번의 2번 풀어줘' }, { text: '【지목한 문제 pdf:300】 ...' }, { inlineData: { mimeType: 'image/jpeg', data: 'x' } }]);
   if (!wbRefOk) console.log('wbRef fail');
+  const subjectOk = Object.keys(SUBJECTS).length === 11
+    && detectSubject('구분구적법 넓이').id === 'math'
+    && detectSubject('산화 환원 반응 산화수').id === 'phys_chem'
+    && detectSubject('생명과학 감수분열 DNA 상대량').id === 'bio_earth'
+    && detectSubject('수능 국어 비문학 경제 지문 구조').id === 'korean'
+    && detectSubject('관계대명사 what과 that 차이').id === 'english'
+    && detectSubject('최태성 한능검 갑오개혁').id === 'history'
+    && detectSubject('경제학 수요 탄력성 미분').id === 'social'
+    && detectSubject('컴활 1급 엑셀 VLOOKUP 함수').id === 'it_coding'
+    && detectSubject('전산회계 차변 대변 분개').id === 'accounting'
+    && detectSubject('공인중개사 민법 통정허위표시').id === 'law_cert'
+    && detectSubject('일본어 조사 は와 が 차이').id === 'lang_general'
+    && detectSubjectFromContents([{ role: 'user', parts: [{ text: '임진왜란 전개' }] }, { role: 'model', parts: [{ text: '...' }] }, { role: 'user', parts: [{ text: '계속' }] }]).id === 'history'
+    && subjectPrompt('math') === '' && subjectPrompt('korean').includes('SUBJECT TEACHING GUIDE')
+    && subjectWorkbookPrompt('english').includes('과목별 교재 필기 지침')
+    && !pictureMissing(askd('윤동주 서시 설명해줘'), Array.from({ length: 12 }, () => ({ cmd: 'speak', text: '설명' })), [], 'lecture', 'korean')
+    && isQuantitativeSubject('math') && !isQuantitativeSubject('history');
+  if (!subjectOk) console.log('subject fail');
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const ok = wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2758,12 +2780,14 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin, book } = await readJson(req);
+      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, shelfPin, book, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
+      const subj = detectSubjectFromContents(contents, { subject });
+      const subjGuide = subjectPrompt(subj.id);
       const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
-      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + shelfRef, lang);
+      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + shelfRef, lang);
       const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -2905,7 +2929,7 @@ http.createServer(async (req, res) => {
         res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...publicTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), savedKrw: +(turnTotals.savedUsd * KRW_PER_USD).toFixed(2), billing: BILLING, hybrid: hasHybrid() } } : {}) }) + '\n');
       }
       // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
-      if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode)) {
+      if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode, subj.id)) {
         const tLate = Date.now(), id = `late${contents.length}`, got = [], li = {};
         let why = '', lateTier = '';
         try {
@@ -2930,15 +2954,17 @@ http.createServer(async (req, res) => {
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
     if (req.method === 'POST' && req.url === '/api/plan') {
-      const { contents, profile, memory, model, mode, style, scope, grade, shelfPin } = await readJson(req);
+      const { contents, profile, memory, model, mode, style, scope, grade, shelfPin, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
+      const subj = detectSubjectFromContents(contents, { subject });
+      const subjGuide = subjectPrompt(subj.id);
       const shelfRef = shelfPrompt(shelfQueryOf(contents), { grade, scope, pin: shelfPin });
       const planIntent = bookIntentNote(contents, false);
       const planContents = planIntent ? noteAtEnd(contents, planIntent) : contents;
-      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + shelfRef, lang), contents: planContents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
+      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + subjGuide + shelfRef, lang), contents: planContents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       const info = {};
       try {
@@ -3006,11 +3032,14 @@ http.createServer(async (req, res) => {
       }));
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, auto_focus, page_pdf_map, focus_crop_b64, style, scope, grade, fig_b64, fig_desc } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, auto_focus, page_pdf_map, focus_crop_b64, style, scope, grade, fig_b64, fig_desc, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
-      const wbShelfRef = shelfPrompt([question, focus?.pdf_text, auto_focus?.allText, focus?.quote, page_label].filter(Boolean).join(' '), { grade, scope });
-      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbShelfRef, lang);
+      const wbQuery = [question, focus?.pdf_text, auto_focus?.allText, focus?.quote, page_label].filter(Boolean).join(' ');
+      const wbSubj = detectSubject(wbQuery, { subject });
+      const wbSubjGuide = subjectWorkbookPrompt(wbSubj.id);
+      const wbShelfRef = shelfPrompt(wbQuery, { grade, scope });
+      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbSubjGuide + wbShelfRef, lang);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];
