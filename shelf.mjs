@@ -486,6 +486,7 @@ export function createRoadmapBook(initialPacks = []) {
           overview: textOf(rm.overview, ' '),
           tracks: Array.isArray(rm.tracks) ? rm.tracks : (rm.tracks ? [rm.tracks] : []),
           sequence: Array.isArray(rm.sequence) ? rm.sequence : (rm.sequence ? [rm.sequence] : []),
+          connections: Array.isArray(rm.connections) ? rm.connections : (rm.connections ? [rm.connections] : []),
           strategy: textOf(rm.strategy, ' / '),
           pitfalls: Array.isArray(rm.pitfalls) ? rm.pitfalls : (rm.pitfalls ? [rm.pitfalls] : []),
           startWith: Array.isArray(rm.startWith) ? rm.startWith : (rm.startWith ? [rm.startWith] : []),
@@ -554,6 +555,10 @@ export function createRoadmapBook(initialPacks = []) {
       ls.push(`- 수준·기간별 트랙: ${tStr}`);
     }
     if (rm.sequence.length) ls.push(`- 추천 공부 순서: ${rm.sequence.map((s, i) => `${i + 1}) ${typeof s === 'string' ? s : JSON.stringify(s)}`).join(' → ')}`);
+    if (rm.connections.length) {
+      const cStr = rm.connections.map(c => typeof c === 'string' ? c : `${c.type ? `[${c.type}] ` : ''}${c.target || ''}${c.detail ? `: ${c.detail}` : ''}`).join(' // ');
+      ls.push(`- 과목 간 유기적 연계(선수·병행·후속·복구): ${cStr}`);
+    }
     if (rm.strategy) ls.push(`- 핵심 전략·시간 배분: ${rm.strategy}`);
     if (rm.pitfalls.length) ls.push(`- 자주 실패하는 공부법 함정: ${rm.pitfalls.join(' / ')}`);
     if (rm.startWith.length) ls.push(`- 드로터 바로 시작 추천 단원: ${rm.startWith.join(', ')}`);
