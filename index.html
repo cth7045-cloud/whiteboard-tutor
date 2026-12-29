@@ -2912,6 +2912,8 @@ function clearReplayUi(restore = true) {
   if (restore && st.restoreBoard) {
     setBoard(st.restoreBoard);
     healBoardTex();
+    window.BoardKit?.heal?.($('#board'));
+    window.StageKit?.hydrate?.($('#board'));
     requestAnimationFrame(() => resizeBoardInk());
     refitBoard(0);
   }
@@ -3098,7 +3100,8 @@ const cloud = {
   },
 };
 const store = () => (me ? cloud : local);
-async function save(l = lesson) {
+let hydratingBoard = false;
+async function save(l = lesson, { touch = false } = {}) {
   const isCur = l === lesson, st = store();   // 저장소는 지금 것으로 고정 (저장 도중 로그인·로그아웃해도 섞이지 않게)
   if (!l.history.length && !(isCur && wbCtrl?.hasSource())) return;   // 빈 수업은 저장 안 함 (교재만 펼쳐 필기한 수업은 저장)
   // ponytail: 칠판은 HTML 그대로 저장. 창 크기가 바뀌면 동그라미 위치가 조금 어긋날 수 있다
@@ -3119,7 +3122,7 @@ async function save(l = lesson) {
       }
     }
   }
-  l.updated = Date.now();
+  if (touch || !l.updated) l.updated = Date.now();
   await st.put(l).catch(e => warnSave('저장 실패', e));
   list();
   if (needBook) {
@@ -3471,7 +3474,8 @@ function show(l, forceWb = false) {
     boardInkEngine.pages.set(String(l.id), { strokes, undoStack: [], redoStack: [] });
     // 저장할 때의 캔버스 크기로 되돌려 둔다 → 아래 resizeBoardInk가 지금 크기에 맞춰 제자리로 옮긴다
     if (strokes.length && l.inkSize) { const c = $('#boardInk'); [c.width, c.height] = l.inkSize; [c.dataset.cw, c.dataset.ch] = l.inkSize; }
-    boardInkEngine.setPage(String(l.id));
+    hydratingBoard = true;
+    try { boardInkEngine.setPage(String(l.id)); } finally { hydratingBoard = false; }
     requestAnimationFrame(() => resizeBoardInk());
   }
   refitBoard(0);   // 저장된 칠판을 지금 화면 폭에 맞춰 다시 맞춘다
@@ -4074,7 +4078,7 @@ async function run(parts) {
   try {
     if (hasNewMedia) { await prepPhotos(l, l.history.length - 1).catch(e => console.warn('사진 속 그림 찾기 실패', e)); if (my !== gen) return; }
     if (!lecture) startPlan(l);
-    save();
+    save(l, { touch: true });
     // 첫 문제의 둘째 턴부터는 검산된 풀이 노트가 올 때까지 잠깐 기다린다 (새 문제 첫 턴이면 바로 시작)
     if (hadModel && !hasNewMedia && planDue(l)) {
       W.hold = 'plan';
@@ -4148,10 +4152,10 @@ async function run(parts) {
       W.hold = '';
       if (my !== gen) return;
       if (done.model) { curModel = done.model; setModel(done.model); }
-      flush(); save();
+      flush(); save(l, { touch: true });
       if (done.error) return fail(done.error.message);
       if (!next) {
-        l.cut = false; save();
+        l.cut = false; save(l, { touch: true });
         if (done.cmds.length) noteRecentTopic(showTitle(l));
         // 확인 문제 버튼은 수업 지도가 끝까지 체크됐을 때(문제·개념을 다 마쳤을 때)만 보인다. 지도가 없으면 강의형 끝에서만
         const rmDone = $('#roadmap').hidden ? prefs.teachMode === 'lecture' : !$('#roadmap .rm-step.active');
@@ -5084,7 +5088,8 @@ async function replayTutor(box, btn, startPIdx = -1) {
 
   // 2) 칠판 답변(또는 교재 오버레이가 없는 경우) 다시 재생
   const hasBoardCmds = cmds.some(c => c.cmd !== 'speak' && c.cmd !== 'meta' && c.cmd !== 'await' && c.cmd !== 'chapter');
-  const canFullRedraw = !isWb && isLastTutor && hasBoardCmds && userIdx >= 0 && !!lesson?.marks?.[userIdx];
+  const startSnap = lesson?.marks?.[userIdx] || (userIdx === 0 ? { main: '', side: '', ann: '', roadmap: '', roadmapHidden: true, pid: lesson?.pages?.[0]?.pid ?? lesson?.pid ?? 1 } : null);
+  const canFullRedraw = !isWb && hasBoardCmds && userIdx >= 0 && !!startSnap && (!bk || isLastTutor);
   const finalSnap = canFullRedraw ? snapshot() : null;
   const seq = cmds.length ? cmds : pEls.map(p => ({ cmd: 'speak', text: p.dataset.raw ?? p.textContent }));
   const cmd0 = BoardPages.countCmds(userIdx + 1);   // 이 답의 명령이 기록에서 몇 번째부터인지 (어느 쪽에 쓴 것인지 찾으려고)
@@ -5134,7 +5139,7 @@ async function replayTutor(box, btn, startPIdx = -1) {
 
     try {
       if (canFullRedraw) {
-        const m = lesson.marks[userIdx];
+        const m = startSnap;
         if (!bk) BoardPages.replayFrom(m);
         BookBoard.replay(null); setBoard(m);
         lastTex = [];
@@ -5200,7 +5205,7 @@ async function replayTutor(box, btn, startPIdx = -1) {
       }
       await band.end();
       if (my !== gen || replayState !== st) return;
-      if (BoardPages.replayDone()) st.restoreBoard = null;   // 끝까지 정상 재생됐으면 다시 그린 칠판 유지
+      if (isLastTutor && BoardPages.replayDone()) st.restoreBoard = null;   // 마지막 답이 끝까지 정상 재생됐으면 다시 그린 칠판 유지 (앞 답 재생 후에는 최종 칠판 복원)
       clearReplayUi(true);
       $('#log .now')?.classList.remove('now');
       setBusy(false);
@@ -6575,7 +6580,7 @@ async function askWorkbook(q, sel = null) {
   add('user', [{ text: shownText }]);
   userMsg([{ text: shownText }], i);
   document.body.classList.remove('fresh');
-  save();
+  save(l, { touch: true });
   const my = gen;
   setBusy(true);
   const t = { done: false, dry: true, error: null, wake: () => {} };
@@ -6602,7 +6607,7 @@ async function askWorkbook(q, sel = null) {
     setModel(usedModel);
     cur.push(JSON.stringify({ cmd: 'speak', text: spoken }));
     if (data.solution) { tutorNote(data.solution); cur.push(JSON.stringify({ cmd: 'note', text: data.solution })); }
-    flush(); save();
+    flush(); save(l, { touch: true });
   } catch (err) {
     if (err.name !== 'AbortError' && my === gen) {
       status(friendlyErr(err.message || err).slice(0, 260), true);
@@ -8541,7 +8546,7 @@ document.addEventListener('keydown', e => {
 
 if (window.StudyInk && $('#boardInk')) {
   boardInkEngine = new window.StudyInk.StudyInkEngine($('#boardInk'), {
-    onInkChange: () => { window.ProbKit?.inkMoved(); BoardPages.inkMoved(); syncInkUi(); save(); },
+    onInkChange: () => { if (hydratingBoard) { syncInkUi(); return; } window.ProbKit?.inkMoved(); BoardPages.inkMoved(); syncInkUi(); save(); },
     onAutoToolChange: (t) => applyPenTool(t),
     onSwipe: BoardPages.step,
   });
@@ -8576,7 +8581,7 @@ if (window.TutorWorkbook) {
   wbCtrl = new window.TutorWorkbook.WorkbookController({
     isVisible: () => paneMode === 'wb' && !document.body.classList.contains('board-off') && !document.body.classList.contains('fresh'),
     getAuthHeaders: authHeaders,
-    onInkChange: () => { syncInkUi(); clearTimeout(wbSaveT); wbSaveT = setTimeout(save, 800); },
+    onInkChange: () => { syncInkUi(); clearTimeout(wbSaveT); wbSaveT = setTimeout(() => save(), 800); },
     onAutoToolChange: (t) => applyPenTool(t),
     onContextChange: () => { updateComposerHint(); syncInkUi(); },
     onSourceChange: (name) => {           // 새 교재를 열었다: 이름 없는 수업이면 파일 이름을 제목으로
@@ -8585,7 +8590,7 @@ if (window.TutorWorkbook) {
       // 교재함 카드에 첫 질문 대신 교재 이름이 보이게, 파일 이름을 수업 제목으로 고정한다(나중에 첫 질문이 덮어쓰지 않게)
       const bookName = String(name || '').replace(/\.pdf$/i, '').trim();
       if (bookName && !lesson.history.length && !lesson.named) { lesson.title = bookName; lesson.named = true; $('#title').textContent = bookName; }
-      save();
+      save(lesson, { touch: true });
     },
     onError: (m) => alert(m),
     onTikiChips: (chips) => renderTikiChips(chips),
