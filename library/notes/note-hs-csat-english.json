@@ -1,0 +1,2712 @@
+{
+  "id": "note-hs-csat-english",
+  "order": 3013,
+  "title": "수능 영어 어법·구문·독해 (2022 개정 교육과정)",
+  "subtitle": "수능 빈출 어법 · 고난도 구문 독해 · 대의 파악 · 어휘/빈칸 추론 · 간접 쓰기·장문 독해 전 영역",
+  "category": "고등 영어",
+  "levelLabel": "고등 · 수능",
+  "level": "high",
+  "subject": "english",
+  "description": "5개 장 · 24개 절. 2022 개정 고등학교 영어 교육과정 및 한국교육과정평가원(KICE) 수능 영어 공식 평가 영역 전 범위.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 수능 빈출 어법"
+    },
+    {
+      "id": "2",
+      "title": "제2장 고난도 구문 독해"
+    },
+    {
+      "id": "3",
+      "title": "제3장 대의 파악과 정보 확인"
+    },
+    {
+      "id": "4",
+      "title": "제4장 어휘와 빈칸 추론"
+    },
+    {
+      "id": "5",
+      "title": "제5장 간접 쓰기와 장문 독해"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "주어-동사 수 일치와 도치 구문",
+      "minGrade": "고3",
+      "strong": [
+        "수일치",
+        "도치구문",
+        "도치수일치",
+        "장소부사구",
+        "부분표현",
+        "전치사구",
+        "핵명사",
+        "복수취급",
+        "단수취급"
+      ],
+      "combos": [
+        [
+          "주어",
+          "동사"
+        ],
+        [
+          "the number",
+          "a number"
+        ],
+        [
+          "most",
+          "of"
+        ],
+        [
+          "부정어",
+          "도치"
+        ],
+        [
+          "장소",
+          "부사구"
+        ],
+        [
+          "관계절",
+          "수일치"
+        ],
+        [
+          "동명사",
+          "단수"
+        ],
+        [
+          "each",
+          "every"
+        ]
+      ],
+      "keys": [
+        "수능 영어",
+        "고3 영어",
+        "the number of",
+        "a number of",
+        "either A or B",
+        "neither A nor B",
+        "not only but also",
+        "수식어구 제거",
+        "어법 문제",
+        "부정어도치"
+      ],
+      "core": "수능 어법에서 주어-동사 수 일치의 핵심은 주어와 동사 사이에 끼어든 전치사구·분사구·관계사절을 모두 괄호로 묶어 덜어 내고 문장의 진짜 핵명사를 찾는 것이다. 동명사구·to부정사구·명사절(that/what/whether절)이 주어일 때는 원칙적으로 단수취급하며, each/every가 수식하는 주어와 'the number of + 복수명사(~의 수)' 역시 단수동사로 받는다. 반면 'a number of + 복수명사(많은 ~)'는 복수취급하고, most/some/all/percent/분수 등의 부분표현이 'of + 명사'와 결합할 때는 of 뒤의 명사 수에 동사를 맞춘다. 상관접속사 구문(either A or B, neither A nor B, not only A but also B)은 동사와 가까운 B의 수에 맞추며, 부정어(never, rarely, hardly, little, only+부사구 등)가 문두에 오면 의문문 어순(조동사/be동사 + 주어 + 동사원형)으로 부정어도치가 일어난다. 또한 장소·방향 부사구나 보어가 문두로 이동하면 주어가 명사일 때 '장소부사구 + 본동사 + 주어' 어순으로 도치구문이 형성되므로, 동사 앞의 장소 명사가 아니라 동사 뒤에 놓인 진짜 주어에 수를 일치시켜야 한다.",
+      "flow": "1단계(수식어구 괄호 처리): 문장 맨 앞 명사 뒤의 전치사구(in/of/with~), 분사구(V-ing/p.p.~), 관계사절(who/which/that~)을 괄호로 묶어 제거한다. → 2단계(핵명사·특수 주어 확정): 괄호 밖 핵심 주어를 찾고, 부분표현(of 뒤 명사 기준)·the number of(단수)/a number of(복수)·명사구/명사절 주어(단수)·상관접속사(B 기준) 규칙을 적용한다. → 3단계(도치 여부 점검): 문두가 부정어·only 부사구(조동사/be+S+V) 또는 장소·방향 부사구(V+S)인지 확인하고, 도치라면 동사 뒤에 숨어 있는 진짜 주어를 찾는다. → 4단계(최종 수 일치 검산): 확정한 진짜 주어의 단·복수에 밑줄 친 동사 형태(is/are, was/were, has/have, V-s/V)가 일치하는지 대조한다.",
+      "formulas": "[기본 원칙] S (전치사구 / 분사구 / 관계사절 제거) + V(S에 수 일치) | [핵심 대조] the number of + 복수명사 + 단수V (~의 수) vs a number of + 복수명사 + 복수V (많은 ~) | [부분표현] most / some / all / half / percent / 분수 + of + N → N의 수에 일치 | [상관접속사] either A or B / neither A nor B / not only A but also B → B에 일치 | [도치 공식] 부정어/Only 부사구 + 조동사(do/does/did/have/be) + S + V / 장소·방향 부사구 + V(1형식) + S(명사) → V는 뒤의 S에 일치",
+      "traps": [
+        "전치사구(of/in/with) 끝 명사나 관계사절 내부의 마지막 명사를 동사 바로 앞에 있다는 이유만으로 주어로 착각하는 함정.",
+        "'the number of + 복수명사'를 복수명사 때문에 복수동사로 받거나, 'a number of + 복수명사'를 관사 a 때문에 단수동사로 착각하는 함정.",
+        "장소부사구 도치 문장(예: Behind the tall trees stand two old cabins.)에서 앞의 명사(the tall trees)가 아니라 동사 뒤의 명사(two old cabins)가 주어임을 놓치는 함정.",
+        "most of, some of, 30% of 등 부분표현 주어를 무조건 복수 또는 단수로 고정해 외우는 함정(반드시 of 뒤 명사의 가산·불가산 및 단·복수를 확인해야 함).",
+        "부정어 도치에서 조동사 do/does/did를 꺼낸 뒤 본동사에도 시제나 -s를 중복 표시하는 함정."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 동사를 고르고 근거를 쓰시오.\nThe rapid growth of digital platforms that connect small local producers with global buyers (has / have) reshaped traditional marketing strategies.",
+          "a": "has (근거: of digital platforms와 that 이하 관계사절을 모두 괄호 처리하면 진짜 주어는 단수 핵명사 growth이므로 단수동사 has가 알맞다.)",
+          "point": "동사 바로 앞의 buyers(복수)가 아니라 문장 맨 앞 핵명사 growth(단수)에 수일치시킨다."
+        },
+        {
+          "q": "다음 두 문장의 빈칸에 각각 is/are 중 알맞은 동사를 쓰시오.\n(A) The number of students participating in the exchange program (   ) increasing steadily.\n(B) A number of students who applied for the program (   ) waiting outside the hall.",
+          "a": "(A) is / (B) are",
+          "point": "the number of(~의 수)는 number가 핵명사라 단수, a number of(많은)는 students가 핵명사라 복수다."
+        },
+        {
+          "q": "다음 도치 문장에서 괄호 안의 알맞은 동사를 고르고 진짜 주어를 찾으시오.\nAt the center of the ancient courtyard (stands / stand) two marble statues surrounded by olive trees.",
+          "a": "stand (진짜 주어: two marble statues)",
+          "point": "문두에 장소부사구(At the center of~)가 오면 동사 뒤에 놓인 명사구 two marble statues(복수)에 수일치한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 밑줄 친 부분 중 어법상 틀린 것은?\n① Most of the information contained in these reports is reliable.\n② Not only the manager but also the employees were surprised by the announcement.\n③ Understanding how cultural norms influence daily communication require careful observation.\n④ A large number of volunteers have signed up for the weekend cleanup event.",
+          "a": "③ (require → requires)",
+          "trap": "동명사구 주어 Understanding 이하가 길어지고 끝에 복수명사 norms가 있어도, 핵심 주어는 동명사구(단수)이므로 requires로 써야 한다."
+        },
+        {
+          "q": "다음 문장의 빈칸에 들어갈 말로 가장 적절한 것은?\nRarely (   ) such a complex problem solved without close cooperation across multiple fields.\n① is  ② are  ③ does  ④ were",
+          "a": "① is",
+          "trap": "부정어 Rarely가 문두에 와 도치가 일어났고, 주어 such a complex problem(단수)과 수동 표현(solved)에 어울리는 단수 be동사 is가 필요하다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 차례대로 고르시오.\n(A) Two-thirds of the budget (was / were) allocated to renewable energy research.\n(B) Two-thirds of the participants (was / were) satisfied with the workshop schedule.\n① was — was  ② was — were  ③ were — was  ④ were — were",
+          "a": "② was — were",
+          "trap": "분수 표현(two-thirds of)은 뒤의 명사(the budget=단수, the participants=복수)에 동사 수를 맞춘다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 곳을 찾아 바르게 고치시오.\nInside the sealed laboratory box remain a delicate sensor designed to detect minor temperature shifts.",
+          "a": "remain → remains",
+          "trap": "장소부사구 Inside the sealed laboratory box가 문두에 온 도치 문장이다. 동사 뒤 진짜 주어 a delicate sensor가 단수이므로 remains로 고친다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "동사의 시제·태와 대동사",
+      "minGrade": "고3",
+      "strong": [
+        "능동태",
+        "수동태",
+        "대동사",
+        "자동사",
+        "완료시제",
+        "현재완료",
+        "과거완료",
+        "목적어유무",
+        "비교절대동사"
+      ],
+      "combos": [
+        [
+          "능동",
+          "수동"
+        ],
+        [
+          "be",
+          "p.p."
+        ],
+        [
+          "do",
+          "be"
+        ],
+        [
+          "does",
+          "did"
+        ],
+        [
+          "have",
+          "p.p."
+        ],
+        [
+          "had",
+          "p.p."
+        ],
+        [
+          "자동사",
+          "수동태"
+        ],
+        [
+          "비교절",
+          "대동사"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 어법",
+        "실전스킬",
+        "능동 vs 수동",
+        "occur consist appear remain",
+        "do does did vs be",
+        "시제 일치",
+        "완료형 판별",
+        "타동사 목적어"
+      ],
+      "core": "수능 어법에서 동사의 태(능동·수동) 문제는 타동사의 목적어 유무와 주어와의 의미 관계를 함께 확인해야 한다. 목적어가 없는 자동사(occur, consist of, appear, remain, happen, rise 등)는 어떤 문맥에서도 수동태(be+p.p.)로 쓸 수 없으며, 4형식 수여동사나 5형식 동사는 수동태가 되어도 뒤에 직접목적어나 목적격 보어가 남아 있을 수 있으므로 단순 목적어 유무만으로 단정하지 말고 주어의 행위 주체/대상 관계를 검산한다. 시제는 문맥 속 기준 시점 단서(과거 부사구, since/for, 전후 절의 동사 시제)를 기준으로 단순 과거, 현재완료(have/has+p.p.), 과거완료(had+p.p.)를 구분하며, 특히 시간·조건의 부사절에서는 미래의 일이라도 현재 시제를 쓴다. 대동사는 앞 절의 동사를 반복하지 않기 위해 대신 받는 장치로, 앞 동사가 일반동사이면 do/does/did를 쓰고, be동사나 조동사이면 해당 be동사·조동사(is/are/was/were, can/will 등)를 그대로 받아 시제와 수를 맞춘다.",
+      "flow": "1단계(자동사 여부 확인): 밑줄 친 동사가 목적어를 취하지 않는 대표 자동사(occur, happen, appear, remain, consist of, belong to, rise)인지 먼저 점검한다. 자동사라면 수동태(be+p.p.)는 즉시 오답이다. 2단계(목적어 유무 및 4·5형식 검산): 타동사라면 바로 뒤에 명사(구)·명사절 목적어가 있는지 확인하고, 뒤 명사가 간접/직접목적어 또는 목적격 보어인지 주어와의 능동·수동 의미 관계로 확정한다. 3단계(시제 기준점 탐색): 명백한 과거 시점(ago, yesterday, in 1995 등)이 있으면 단순 과거를 쓰고, 과거부터 현재까지의 연결(since+과거시점, for+기간)이면 현재완료, 과거 기준 시점보다 앞선 사건이면 과거완료를 적용한다. 4단계(대동사 원동사 매칭): 비교절(than/as ~), 양보·부연절(so do I, neither does she) 등에서 대동사가 보이면 앞 절의 '원래 동사'를 찾아 일반동사→do/does/did, be동사→be, 조동사→해당 조동사로 짝짓고 주어 수·시제까지 일치시킨다.",
+      "formulas": "[능동 vs 수동 핵심 판별] 타동사 + 목적어(명사/대명사/명사절) → 능동태 | be + p.p. + (전치사구/부사/문장 끝) → 수동태 | 단, 4형식 수동(be given + O), 5형식 수동(be considered + C) 예외 확인 | 수동태 절대 불가 자동사: occur, happen, take place, appear, disappear, remain, consist of, exist, rise, lie\n[시제 결정 공식] 명백한 과거 부사구(in+연도, ago, last ~) → 과거(V-ed) | since + 과거시점 / for + 기간 / so far → 현재완료(have/has + p.p.) | 과거 기준 시점(by the time + S + 과거동사) 이전 동작 → 과거완료(had + p.p.) | 시간·조건 부사절(when, if, unless, as soon as): will V 불가 → 현재시제 V\n[대동사 치환 공식] 앞 절 일반동사(현재 단수/복수, 과거) → does / do / did | 앞 절 be동사(am/is/are/was/were) → be동사(주어 수·시제 일치) | 앞 절 조동사(can/will/should 등) → 동일 조동사",
+      "traps": [
+        "자동사 수동태 함정: occur, consist of, appear, remain, happen을 해석상 '~되어지다'로 오해해 be occurred, is consisted of, was remained처럼 수동태로 고르는 실수.",
+        "4·5형식 수동태 오판: 동사 바로 뒤에 명사가 보인다는 이유만으로 능동태로 단정해, be given a chance(직접목적어 잔존)나 was elected president(목적격 보어 잔존)를 틀린 것으로 착각.",
+        "과거 부사구와 현재완료 혼동: yesterday, three years ago, in 2010처럼 현재와 단절된 과거 시점이 명시되어 있는데도 have+p.p.를 정답으로 허용.",
+        "비교절 대동사 불일치: 앞 절에 일반동사(worked, increased 등)가 나왔는데 뒤 비교절에서 is/are/was를 쓰거나, 반대로 앞 절이 be동사인데 do/does/did를 쓰는 함정.",
+        "전치사구/부사구 끼어듦: 타동사와 목적어 사이에 전치사구나 부사가 길게 끼어들어 목적어가 없는 것처럼 착각하고 수동태를 고르는 실수."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오: The unexpected error (occurred / was occurred) right after the system updated.",
+          "a": "occurred",
+          "point": "occur는 목적어를 갖지 않는 완전자동사이므로 어떤 문맥에서도 수동태(was occurred)로 쓸 수 없다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오: Modern smartphones process data much faster than earlier models (were / did).",
+          "a": "did",
+          "point": "비교절에서 대신 받는 앞 절의 동사가 일반동사 process(과거 시제 문맥상 earlier models processed)이므로 be동사(were)가 아니라 일반동사의 대동사 did를 써야 한다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오: Each participant (gave / was given) a detailed manual before the workshop began.",
+          "a": "was given",
+          "point": "뒤에 명사구(a detailed manual)가 남아 있지만, give는 4형식 수여동사로 각 참가자가 매뉴얼을 '받는' 대상이므로 수동태 was given이 맞다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 (A), (B)에서 어법상 알맞은 표현끼리 짝지어진 것은? 'The committee consists of five experts, and the final report (A) [submitted / was submitted] by the chair before the deadline (B) [arrived / had arrived].'\n① submitted - arrived  ② was submitted - arrived  ③ was submitted - had arrived  ④ submitted - had arrived  ⑤ was submitted - is arrived",
+          "a": "② was submitted - arrived",
+          "trap": "보고서가 제출되는 대상이므로 (A)는 수동태 was submitted, before절의 기준 시점 '마감일이 도착했다'는 단순 과거 arrived가 자연스럽다(주절보다 나중 사건이므로 had arrived 불가, arrive는 자동사라 is arrived 불가)."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오: 'She speaks French far more fluently than her brother is.'",
+          "a": "is → does",
+          "trap": "앞 절의 본동사가 일반동사 speaks(3인칭 단수 현재)이므로 비교절의 대동사는 be동사 is가 아니라 does로 받아야 한다."
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은?\n① The museum has opened in 1998 and attracts many visitors.  ② This theory is consisted of three core principles.  ③ By the time we reached the station, the train had already left.  ④ Unless it will rain tomorrow, the match will proceed.  ⑤ No serious problems were happened during the trial.",
+          "a": "③ By the time we reached the station, the train had already left.",
+          "trap": "① in 1998(명백한 과거)과 현재완료 불가, ② consist of 자동사 수동태 불가, ④ 조건 부사절 unless 내 will 불가, ⑤ happen 자동사 수동태 불가."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오: 'In this study, participants (remained / were remained) focused longer when they (worked / were worked) in quiet rooms than when they (did / were) in noisy ones.'",
+          "a": "remained, worked, did",
+          "trap": "remain과 work(일하다/작업하다)는 자동사 용법으로 수동태가 불가능하며, 비교절에서 일반동사 worked를 대신 받는 대동사는 did를 써야 한다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "준동사 판별 (정동사 vs 준동사)",
+      "minGrade": "고3",
+      "strong": [
+        "준동사",
+        "정동사",
+        "부정사",
+        "동명사",
+        "현재분사",
+        "과거분사",
+        "감정분사",
+        "분사수식",
+        "능동수동"
+      ],
+      "combos": [
+        [
+          "정동사",
+          "준동사"
+        ],
+        [
+          "접속사",
+          "개수"
+        ],
+        [
+          "능동",
+          "수동"
+        ],
+        [
+          "to",
+          "ing"
+        ],
+        [
+          "ing",
+          "pp"
+        ],
+        [
+          "사역동사",
+          "동사원형"
+        ],
+        [
+          "지각동사",
+          "분사"
+        ],
+        [
+          "감정",
+          "분사"
+        ],
+        [
+          "1절",
+          "1동사"
+        ],
+        [
+          "명사",
+          "수식"
+        ]
+      ],
+      "keys": [
+        "수능 영어",
+        "정동사 준동사",
+        "준동사 판별",
+        "to부정사 동명사",
+        "현재분사 과거분사",
+        "감정분사",
+        "목적격보어",
+        "접속사 개수"
+      ],
+      "core": "수능 어법에서 준동사 문항을 풀 때 가장 먼저 확인해야 할 기준은 '한 절에 정동사는 반드시 1개만 들어간다'는 원칙이다. 문장 전체에서 접속사·관계사·의문사처럼 절을 연결하는 말의 개수를 세면 필요한 정동사 개수는 항상 '연결어 개수 + 1'이 된다. 따라서 이미 정동사가 있는 절에 연결어 없이 동사가 또 필요하다면 정동사가 아니라 to부정사(to V), 동명사(V-ing), 분사(V-ing/p.p.) 같은 준동사 자리를 골라야 한다. 반대로 주어에 짝이 되는 정동사가 아직 없다면 V-ing나 to V 같은 준동사를 두고 정동사를 선택해야 한다. 준동사 자리로 확정되면 문장 안에서의 역할(명사·형용사·부사)과 의미상 주어와의 능동·수동 관계(타동사 뒤 목적어 유무 포함), 그리고 감정분사(유발 -ing / 경험 p.p.)나 특정 동사 뒤 목적격 보어 형태(to V, 원형, p.p.)를 차례대로 점검한다.",
+      "flow": "1단계(연결어·정동사 개수 세기): 문장 전체의 접속사·관계사 개수(n)와 이미 확정된 정동사 개수를 세어, 밑줄 자리가 '정동사 자리(n+1 미달)'인지 '준동사 자리(이미 충족)'인지 결정한다. -> 2단계(문장 성분·역할 확인): 준동사 자리라면 주어·목적어·보어(명사적)인지, 명사 수식·분사(형용사적)인지, 부사적 수식인지 가려낸다. -> 3단계(능동·수동·목적어 검증): 수식 받는 명사나 의미상 주어를 기준으로 동작을 하면 -ing(능동), 당하면 p.p.(수동)를 고르며, 타동사 분사는 뒤의 목적어 유무를 보조 단서로 대조한다. -> 4단계(특수 동사·감정분사 점검): 5형식 사역·지각·일반 동사의 목적격 보어 형태(to V / 원형 / -ing / p.p.)와 감정 동사의 분사 방향(감정을 일으키면 -ing, 느끼면 p.p.)을 최종 확인한다.",
+      "formulas": "필요한 정동사 개수 = 접속사·관계사 개수 + 1 | 정동사 자리 = 주어와 수·시제·태 일치 / 준동사 자리 = to V · V-ing · p.p. | 분사 능동·수동 = 능동·진행(-ing, 타동사 시 대체로 목적어 O) vs 수동·완료(p.p., 타동사 시 대체로 목적어 X) | 감정분사 = 감정을 유발(-ing) vs 감정을 경험(p.p.) | 5형식 보어 = 사역(make/have/let)+O+원형(수동 p.p.) / want·allow·enable+O+to V / keep·find·leave+O+(-ing/p.p.)",
+      "traps": [
+        "수식어 속 동사 오인: 관계절이나 분사구 안에 있는 동사를 주절의 정동사로 잘못 세어, 정작 정동사가 필요한 주절 자리에 V-ing나 to V를 고르는 함정",
+        "접속사 없는 정동사 중복: 문장에 접속사·관계사가 없는데도 두 번째 동사원형이나 과거형 정동사를 그대로 두어 한 절에 정동사가 2개가 되는 함정",
+        "목적격 보어 동사원형 남용: 사역동사(make/have/let)가 아닌 일반 5형식 동사(allow, encourage, cause, enable) 뒤 목적격 보어에 to V 대신 동사원형을 쓰는 함정",
+        "과거분사 vs 과거형 정동사 혼동: 규칙 동사(designed, published, broken 등)는 과거형 정동사와 과거분사(p.p.)의 형태가 같거나 유사하므로, 접속사 개수와 목적어 유무로 반드시 구분해야 함",
+        "감정분사 주어 기계적 판별: '사람이면 무조건 p.p., 사물이면 무조건 -ing'라고 암기해 'He is boring(그가 남을 지루하게 만든다)'처럼 감정을 유발하는 사람 주어를 틀리는 함정"
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 밑줄 친 자리에서 알맞은 형태를 고르고 근거를 설명하시오.\n'The new bridge (connecting / connects) the two islands was completed last year.'",
+          "a": "정답은 connecting이다. 문장에 접속사나 관계사가 없고(n=0) 뒤쪽에 주절의 정동사 'was completed'가 이미 존재한다. 따라서 앞의 빈칸은 정동사가 아니라 명사 'The new bridge'를 수식하는 준동사(분사) 자리이며, 다리가 두 섬을 '연결하는' 능동 관계이자 뒤에 목적어 'the two islands'가 있으므로 현재분사 connecting이 맞다.",
+          "point": "접속사 0개 + 이미 있는 정동사(was completed) 확인 -> 준동사 확정 -> 목적어 유무로 능동(-ing) 판별."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 고치고 이유를 설명하시오.\n'Many students felt discouraging when they saw the unexpectedly difficult math problem.'",
+          "a": "'discouraging'을 'discouraged'로 고쳐야 한다. 'discourage'는 '낙담시키다'라는 감정 동사이며, 여기서 주어 'Many students'는 다른 사람을 낙담시키는 것이 아니라 어려운 문제를 보고 낙담이라는 감정을 '경험하는' 대상이므로 과거분사(p.p.)가 와야 한다.",
+          "point": "감정분사는 주어의 종류(사람/사물)가 아니라 감정을 '유발(-ing)'하는지 '경험(p.p.)'하는지로 판별한다."
+        },
+        {
+          "q": "다음 문장의 빈칸에 들어갈 알맞은 형태를 고르시오.\n'The strict safety policy does not allow workers (enter / to enter) the laboratory without protective gear.'",
+          "a": "정답은 to enter이다. 'allow + 목적어 + 목적격 보어' 구조에서 allow는 사역동사가 아니라 목적격 보어로 to부정사를 취하는 일반 5형식 동사이다.",
+          "point": "allow, enable, cause, encourage, force, expect 등은 목적격 보어 자리에 동사원형이 아니라 to부정사를 취한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 밑줄 친 자리에서 알맞은 것은?\n'A brief survey (conducting / conducted) among high school seniors showed that sleep deprivation lowers concentration.'",
+          "a": "conducted이다. 접속사 없이 정동사 'showed'가 있으므로 준동사(분사) 자리이며, 설문(survey)은 '시행되는' 수동 관계이고 뒤에 목적어도 없으므로 과거분사 conducted가 맞다.",
+          "trap": "문장 앞쪽 동사 자리로 착각해 능동형 정동사로 읽거나, 진행 의미를 임의로 넣어 conducting을 고르는 함정"
+        },
+        {
+          "q": "접속사·관계사가 2개 있는 복문에서 문장이 성립하기 위해 필요한 정동사 개수는 몇 개인가?",
+          "a": "3개이다. '정동사 개수 = 연결어(접속사·관계사·의문사) 개수 + 1' 원칙을 적용한다.",
+          "trap": "분사나 to부정사 같은 준동사까지 정동사 개수에 함께 합산해 오판하는 함정"
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장을 고르시오.\n① The manager had the document deliver before noon.\n② The teacher encouraged her students to ask more questions.\n③ The speaker gave an interested lecture on renewable energy.\n④ Knowing the answer, she raises her hand immediately in the past test.",
+          "a": "②번이다. 'encourage + O + to V' 구조가 정확하다. ①은 서류가 '배달되도록' 수동 관계이므로 delivered, ③은 강연이 흥미를 '유발하는' 것이므로 interesting, ④는 시제 단서(in the past test)와 어긋나므로 raised가 적절하다.",
+          "trap": "사역동사 have 뒤 목적어와 보어의 수동 관계를 놓쳐 동사원형을 쓰거나, 사물이 감정을 유발하는데 p.p.를 쓰는 함정"
+        },
+        {
+          "q": "다음 문장에서 괄호 안의 알맞은 형태를 고르고 이유를 한 문장으로 쓰시오.\n'The researchers analyzing the long-term climate data (found / finding) a clear upward trend in average temperatures.'",
+          "a": "found이다. 앞의 'analyzing'은 주어를 꾸미는 분사이고 접속사가 없으므로, 주어 'The researchers'와 짝을 이루는 주절의 정동사가 필요하다.",
+          "trap": "주어와 동사 사이에 끼어든 현재분사구(analyzing ...)에 이끌려 본동사 자리에도 준동사(finding)를 고르는 함정"
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "분사구문과 의미상 주어",
+      "minGrade": "고3",
+      "strong": [
+        "분사구문",
+        "의미상주어",
+        "독립분사구문",
+        "완료분사구문",
+        "접속사생략",
+        "능동분사",
+        "수동분사",
+        "현수분사",
+        "부정분사"
+      ],
+      "combos": [
+        [
+          "분사구문",
+          "능동"
+        ],
+        [
+          "분사구문",
+          "수동"
+        ],
+        [
+          "with",
+          "분사"
+        ],
+        [
+          "being",
+          "생략"
+        ],
+        [
+          "not",
+          "V-ing"
+        ],
+        [
+          "having",
+          "p.p."
+        ],
+        [
+          "주절",
+          "주어"
+        ],
+        [
+          "동시동작",
+          "결과"
+        ]
+      ],
+      "keys": [
+        "수능 영어",
+        "고3 영어",
+        "어법 문제",
+        "with 부대상황",
+        "being 생략",
+        "having p.p.",
+        "접속사 분사구문",
+        "분사구문 부정",
+        "현재분사 과거분사",
+        "부대상황"
+      ],
+      "core": "분사구문은 부사절(접속사 + S + V)을 분사 형태로 간결하게 줄여 시간·이유·조건·양보·동시동작·연속(결과)의 의미를 압축해 나타내는 구문이다. 부사절의 주어가 주절의 주어와 같을 때는 생략하고 동사를 능동·진행이면 V-ing, 수동이면 being p.p.로 바꾸되, 문두의 being과 having been은 보통 생략되어 p.p.로 시작하는 수동분사구문이 만들어진다. 분사구문의 부정은 반드시 분사 바로 앞에 not이나 never를 두며(Not knowing~), 부사절의 시제가 주절보다 앞설 때는 완료분사구문(Having p.p. / Having been p.p.)을 써서 시간 선후를 분명히 한다. 반면 부사절과 주절의 주어가 서로 다를 때는 부사절의 주어를 생략하지 않고 분사 앞에 그대로 남기는 독립분사구문을 써야 하며, 이를 어기면 주체가 엉뚱하게 연결되는 현수분사 오류가 발생한다. 수능에서는 동시·연속 상황을 나타내는 'with + 목적어(의미상주어) + 목적격보어(V-ing/p.p./형용사/부사구)' 부대상황 구문에서 목적어와 보어 사이의 능동·수동 관계를 판별하는 유형이 매우 자주 출제된다.",
+      "flow": "1단계(의미상 주어 확정): 분사구문 앞에 별도의 명사가 남아 있으면 그 명사가 의미상주어이고, 없으면 주절의 주어를 분사구문의 의미상주어로 가져온다. → 2단계(능동·수동 관계 판별): 확정한 의미상주어가 분사의 동작을 직접 하면 V-ing(능동), 당하면 p.p.(수동)를 선택하고 타동사의 목적어 유무를 함께 검산한다. → 3단계(시제·부정·접속사 점검): 주절보다 앞선 사건이면 Having p.p., 부정이면 Not V-ing/Not p.p., 의미 명확화를 위한 접속사(when/while/though/once) 잔류 여부를 확인한다. → 4단계(with 부대상황 검산): 'with + 목적어 + 분사'에서는 주절 주어가 아닌 바로 앞 목적어와의 능동(V-ing)·수동(p.p.) 관계를 대조해 최종 판정한다.",
+      "formulas": "[기본 전환] 접속사 + S1 + V1, S2 + V2 → (S1=S2) V-ing(능동) / (Being) p.p.(수동), S2 + V2 | [독립분사구문] (S1≠S2) S1 + V-ing / p.p., S2 + V2 | [시제·부정] 주절보다 이전 시제 = Having (been) p.p. / 부정 = Not(Never) + 분사 | [with 부대상황] with + O(의미상주어) + {V-ing(능동) | p.p.(수동) | 형용사·전치사구}",
+      "traps": [
+        "문장 맨 앞이 p.p.로 시작하면 주어가 없거나 무조건 틀렸다고 착각하는 함정(being/having been이 생략된 수동분사구문으로, 주절 주어가 동작을 받는 관계면 정답이다).",
+        "부사절의 주어와 주절의 주어가 다른데도 부사절의 주어를 지워 버린 현수분사 오류를 그냥 넘기는 함정.",
+        "with + 목적어 + 분사 구문에서 분사의 능동·수동을 주절 주어 기준으로 잘못 판별하는 함정(반드시 바로 앞 목적어가 의미상주어다).",
+        "분사구문의 부정을 'V-ing not'이나 'do not V-ing'로 잘못 배열하는 함정(항상 Not/Never + V-ing/p.p. 어순).",
+        "타동사 뒤에 목적어가 있는 능동분사구문 자리에 p.p.를 고르거나, 목적어가 없는 수동 관계에 V-ing를 고르는 함정."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 분사를 고르고 근거를 쓰시오.\n(Writing / Written) in plain language, the safety manual is easy for new workers to understand.",
+          "a": "Written (근거: 의미상주어인 주절 주어 the safety manual은 쓰여지는 대상이므로 수동분사 Written이 알맞다. Being이 생략된 수동분사구문이다.)",
+          "point": "주절 주어(the safety manual)가 동작의 대상(수동)인지 직접 수행자(능동)인지 먼저 확인한다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 형태를 고르시오.\nThe professor kept lecturing with the audience (listening / listened) attentively to every detail.",
+          "a": "listening",
+          "point": "with 부대상황에서 의미상주어는 주절 주어(The professor)가 아니라 목적어(the audience)이며, 청중이 직접 듣는 능동 관계이므로 listening이다."
+        },
+        {
+          "q": "다음 두 문장을 하나의 완료분사구문으로 바르게 전환하시오.\nBecause she had not checked the forecast, she left without an umbrella.",
+          "a": "Not having checked the forecast, she left without an umbrella.",
+          "point": "부정어 Not을 맨 앞에 두고, 주절(과거)보다 앞선 사건(과거완료)이므로 완료분사구문 having checked를 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 밑줄 친 부분 중 어법상 틀린 것은?\n① Seen from the hilltop, the entire village looks like a miniature painting.\n② Not knowing what to say, he remained silent for a moment.\n③ Weather permitting, the outdoor concert will begin at seven.\n④ She sat on the sofa with her arms folding tightly across her chest.",
+          "a": "④ (folding → folded)",
+          "trap": "with 부대상황에서 목적어 her arms는 접히는 대상(수동)이므로 과거분사 folded를 써야 한다."
+        },
+        {
+          "q": "다음 중 어법상 가장 적절한 문장은?\n① Being exhausted from the hike, my legs could barely move.\n② Having finished the assignment early, Mina went out for a walk.\n③ Looked at the statistics, the trend becomes immediately clear.\n④ He entered the room with a dog followed him closely.",
+          "a": "②",
+          "trap": "①은 현수분사 오류(지친 주체는 사람이지 다리가 아님), ③은 능동 목적어가 있어 Looking이 맞음, ④는 개가 뒤따르는 능동이므로 following이 맞다."
+        },
+        {
+          "q": "다음 문장의 빈칸에 들어갈 말로 가장 적절한 것은?\n(   ) several times before, the historic bridge still requires careful reinforcement.\n① Having repaired  ② Repairing  ③ Having been repaired  ④ To repair",
+          "a": "③ Having been repaired",
+          "trap": "주절 주어 the historic bridge가 주절 시점보다 앞서 여러 번 수리된(완료+수동) 관계이므로 Having been repaired가 알맞다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오.\nThe lights turning off automatically, the theater became completely dark and quiet.",
+          "a": "turning → turned",
+          "trap": "독립분사구문으로 의미상주어 The lights는 '꺼지는' 수동 대상이므로 turned가 되어야 한다(또는 automatically turned off)."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "관계사·접속사 판별",
+      "minGrade": "고3",
+      "strong": [
+        "관계대명사",
+        "관계부사",
+        "명사절접속사",
+        "동격접속사",
+        "복합관계사",
+        "선행사유무",
+        "완전절",
+        "불완전절",
+        "전치사관계사"
+      ],
+      "combos": [
+        [
+          "that",
+          "what"
+        ],
+        [
+          "which",
+          "where"
+        ],
+        [
+          "in",
+          "which"
+        ],
+        [
+          "선행사",
+          "유무"
+        ],
+        [
+          "뒷절",
+          "완전"
+        ],
+        [
+          "뒷절",
+          "불완전"
+        ],
+        [
+          "whatever",
+          "however"
+        ],
+        [
+          "계속적",
+          "용법"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 어법",
+        "실전스킬",
+        "that vs what",
+        "전치사+which",
+        "관계부사 where when why how",
+        "선행사 포함 what",
+        "동격의 that",
+        "복합관계대명사"
+      ],
+      "core": "수능 어법의 관계사·접속사 문항은 해석에만 의존하지 말고 '선행사 유무 × 뒷절의 완전·불완전 여부' 2단계 판별 구조로 정확히 풀어내야 한다. 명사절 접속사 that과 동격의 that 뒤에는 주어·목적어·보어가 모두 갖춰진 완전절이 오지만, 관계대명사 that·which·who·whom 뒤에는 주어나 목적어 등 필수 성분이 빠진 불완전절이 온다. what은 자체적으로 선행사를 포함하는 관계대명사이므로 앞에 수식받을 명사(선행사)가 없고 뒤에는 불완전절이 이어진다. 관계부사(where, when, why, how)와 '전치사+관계대명사(in which, on which, by which 등)' 뒤에는 완전절이 오며, 계속적 용법의 콤마(, ) 뒤에는 관계대명사 that과 what을 쓸 수 없고 which·who 등만 사용한다. 복합관계사 역시 격·품사 원칙을 따라 복합관계대명사(whoever, whatever, whichever)는 불완전절을, 복합관계부사(whenever, wherever, however)는 완전절을 이끈다.",
+      "flow": "1단계(앞 명사·선행사 유무 확인): 밑줄 바로 앞에 수식받을 명사(선행사)가 있는지 본다. 콤마나 삽입구가 끼어 있어도 수식 대상 명사를 찾되, 동사·전치사 뒤 자리라면 명사절(that vs what)인지 먼저 구분한다. 2단계(뒷절 완전/불완전 검산): 뒷절의 주어, 타동사의 목적어, 전치사의 목적어, 보어가 빠짐없이 있는지 하나씩 확인한다. 수동태 절(S + be + p.p.)이나 1형식 자동사 절은 목적어가 없어도 완전절이다. 3단계(조합 매칭): [선행사 없음 + 완전]→접속사 that / [선행사 없음 + 불완전]→what / [선행사 있음 + 완전]→동격 that(추상명사 뒤)·관계부사·전치사+which / [선행사 있음 + 불완전]→관계대명사(that, which, who). 4단계(예외 규칙 최종 점검): 콤마 뒤 계속적 용법이면 that 불가(which 사용), 전치사 바로 뒤이면 that·who 불가(which·whom 사용), 복합관계사라면 뒷절 완전성으로 대명사형(-ever) vs 부사형(however 등)을 확정한다.",
+      "formulas": "[2단계 판별 매트릭스] 선행사 O + 뒷절 불완전 → 관계대명사(who / which / that) | 선행사 O + 뒷절 완전 → 관계부사(where / when / why) 또는 전치사+which 또는 동격 접속사 that(fact/idea/belief/news 등) | 선행사 X + 뒷절 불완전 → what (the thing that) | 선행사 X + 뒷절 완전 → 명사절 접속사 that\n[제약 규칙] 콤마(, ) + that / what → 불가 (, which / , who 가능) | 전치사 + that / who → 불가 (전치사 + which / whom 가능) | the way + how → 나란히 쓰기 불가 (the way 또는 how 단독, 또는 the way in which)\n[복합관계사 판별] 복합관계대명사(whatever / whoever / whichever) + 불완전절 | 복합관계부사(whenever / wherever) + 완전절 | however + 형용사/부사 + 주어 + 동사 (어순 주의)",
+      "traps": [
+        "앞 명사만 보고 관계사 선택: 추상명사(fact, idea, possibility) 뒤에 완전절이 왔는데도 선행사만 보고 which를 고르는 동격 접속사(that) 함정.",
+        "수동태·자동사를 불완전절로 오판: 뒷절에 목적어가 없다는 이유만으로 'The plan was approved' 같은 수동태 절이나 자동사 절을 불완전절로 잘못 판단해 which를 선택.",
+        "간접목적어/부사구 혼동: 'remember'나 'give' 등 4형식·타동사의 목적어가 빠졌는지, 혹은 삽입절(I think, experts say)이 끼어든 것인지 구분하지 못해 완전성 판정을 틀림.",
+        "콤마·전치사 뒤 that 허용: 계속적 용법(', that')이나 전치사 뒤('in that' 예외적 접속사 제외, 관계사 자리 'at that', 'for that')에 관계대명사 that을 허용하는 실수.",
+        "복합관계사 whatever vs however 혼동: 뒤에 형용사·부사가 바로 이어지고 완전절이 오는 자리(no matter how)에 whatever를 고르는 어순 착오."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오: The belief (that / which) hard work always guarantees success can sometimes discourage flexible thinking.",
+          "a": "that",
+          "point": "앞의 추상명사 The belief와 뒤에 이어지는 완전절(hard work always guarantees success: S+V+O 모두 충족)을 연결하는 동격 접속사 that이 와야 한다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오: This is the exact laboratory (which / where) the vaccine was first tested.",
+          "a": "where",
+          "point": "뒷절 'the vaccine was first tested'는 수동태 문장으로 필수 성분이 빠지지 않은 완전절이므로 관계대명사 which가 아니라 관계부사 where(또는 in which)가 맞다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오: Consumers often judge a product by (that / what) they hear from people around them.",
+          "a": "what",
+          "point": "전치사 by 뒤이므로 선행사가 없고, 뒷절 'they hear ~'에서 타동사 hear의 목적어가 빠져 있는 불완전절이므로 선행사를 포함한 관계대명사 what이 와야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 (A), (B)에서 어법상 알맞은 표현끼리 짝지어진 것은? 'She handed me a list of books (A) [that / what] she recommended, all of (B) [them / which] were out of print.'\n① that - them  ② that - which  ③ what - which  ④ what - them  ⑤ that - what",
+          "a": "② that - which",
+          "trap": "(A)는 선행사 a list of books가 있고 뒷절 recommended의 목적어가 빠진 불완전절이므로 that, (B)는 접속사 없이 두 절을 잇는 계속적 용법 자리이므로 대명사 them이 아니라 관계대명사 which가 와야 한다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오: 'The researchers studied the process in that the cells adapted to extreme temperatures.'",
+          "a": "in that → in which",
+          "trap": "관계대명사 that은 전치사 바로 뒤에 올 수 없으므로 전치사+관계대명사 형태인 in which로 고쳐야 한다."
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은?\n① What she needs most are a quiet place to rest.  ② He explained the way how he solved the puzzle.  ③ The city, that sits beside the river, attracts many artists.  ④ No one knows the reason which the flight was delayed.  ⑤ However difficult the task may seem, we must complete it.",
+          "a": "⑤ However difficult the task may seem, we must complete it.",
+          "trap": "① what절 주어는 단수 취급하므로 is가 맞고, ② the way how 중복 불가, ③ 계속적 용법 콤마 뒤 that 불가(, which), ④ reason 뒤 완전절이므로 why 또는 for which가 맞다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오: 'The report highlighted the fact (which / that) many young workers prioritize (what / that) gives them room to grow.'",
+          "a": "that, what",
+          "trap": "첫 번째는 앞 명사 the fact와 뒤 완전절(S+V+O)을 잇는 동격 접속사 that이며, 두 번째는 동사 prioritize의 목적어 역할을 하면서 뒷절 주어가 빠진 불완전절을 이끄는 what이다."
+        }
+      ]
+    },
+    {
+      "id": "1.6",
+      "chapter": "1",
+      "title": "병렬 구조, 대명사, 형용사·부사",
+      "minGrade": "고3",
+      "strong": [
+        "병렬구조",
+        "등위접속사",
+        "상관접속사",
+        "대명사",
+        "재귀대명사",
+        "지시대명사",
+        "형용사",
+        "부사",
+        "주격보어",
+        "목적격보어"
+      ],
+      "combos": [
+        [
+          "it",
+          "them"
+        ],
+        [
+          "that",
+          "those"
+        ],
+        [
+          "so",
+          "that"
+        ],
+        [
+          "형용사",
+          "부사"
+        ],
+        [
+          "병렬",
+          "구조"
+        ],
+        [
+          "재귀",
+          "대명사"
+        ],
+        [
+          "2형식",
+          "보어"
+        ],
+        [
+          "make",
+          "형용사"
+        ],
+        [
+          "remain",
+          "형용사"
+        ],
+        [
+          "and",
+          "or"
+        ]
+      ],
+      "keys": [
+        "수능 영어",
+        "병렬 구조",
+        "대명사 수 일치",
+        "재귀대명사",
+        "that those",
+        "형용사 부사",
+        "so that 구문",
+        "2형식 보어"
+      ],
+      "core": "등위접속사(and, but, or)나 상관접속사(not only A but also B, both A and B, either A or B)가 나오면 의미상 나란히 연결되는 병렬 대상의 문법적 형태를 반드시 일치시켜야 한다. 대명사 문항에서는 가리키는 선행 명사의 단·복수를 먼저 확인해 it/them, its/their를 구별하고, 비교 구문에서 앞 명사를 중복 대신 받을 때는 단수 that·복수 those를 선택한다. 같은 절 안에서 주어와 목적어가 가리키는 대상이 일치하면 반드시 -self/-selves 형태의 재귀대명사를 써야 한다. 형용사와 부사를 고르는 문제는 해석이 아니라 문장 성분(보어 여부)으로 판별하며, be·become·remain·seem·feel 같은 2형식 동사 뒤 주격 보어 자리와 make·keep·find·consider 뒤 목적격 보어 자리에는 부사가 아닌 형용사가 와야 한다. 특히 so ~ that 구문에서는 앞의 동사를 먼저 찾아 보어 자리(형용사)인지 일반동사 수식 자리(부사)인지 가려내는 것이 핵심이다.",
+      "flow": "1단계(병렬 대상 짝짓기): and/but/or나 상관접속사가 보이면 밑줄 친 요소와 의미상 대등하게 묶이는 앞쪽 대상(A)을 찾아 동사 시제·준동사 형태·품사를 맞춘다. -> 2단계(대명사 지칭·동일성 점검): 대명사 자리는 가리키는 명사를 직접 대입해 단/복수(it/them, that/those)를 확인하고, 주어와 목적어가 같은 대상인지 따져 재귀대명사 여부를 판별한다. -> 3단계(형용사·부사 자리 확인): 밑줄 친 형용사·부사가 2형식 동사 뒤 주격 보어인지, 5형식 동사 뒤 목적격 보어인지, 명사 수식인지(형용사) 아니면 동사·형용사·부사·문장 전체 수식인지(부사) 구분한다. -> 4단계(so ~ that 구조 검산): 'so + 형/부 + that'이 나오면 'so'를 가리고 앞쪽 동사가 be/become/remain 등인지 일반동사인지 확인해 최종 결정한다.",
+      "formulas": "병렬 구조 = A, B, and C (동일 문법 형태·시제·준동사 일치) | 대명사 수 일치 = 단수 it/its · 비교 대명사 that / 복수 them/their · 비교 대명사 those | 재귀대명사 = 같은 절 내 주어 = 목적어일 때 myself/himself/themselves | 형용사 = 명사 수식 · 주격 보어(be/become/remain/seem) · 목적격 보어(make/keep/find/consider) | 부사 = 동사 · 형용사 · 다른 부사 · 문장 전체 수식",
+      "traps": [
+        "병렬 대상 가까운 단어 오인: 'A, B, and C'나 'to V and V'에서 바로 앞의 명사·분사에만 형태를 맞추고, 실제 의미상 짝이 되는 앞쪽 본동사·부정사를 놓치는 함정",
+        "비교 구문 that/those 누락: 'The population of City A is larger than City B'나 'it/them'으로 잘못 받아 앞의 특정 수식 받는 명사(the population → that)를 정확히 지칭하지 못하는 함정",
+        "재귀대명사 절 경계 무시: 주절 주어와 종속절 목적어가 같은 사람이라고 해서 무조건 -self를 쓰거나(같은 절 내부 조건 위반), 반대로 같은 절에서 주어=목적어인데 목적격 대명사를 쓰는 함정",
+        "부사 해석 의존 오류: 'remain silently', 'feel happily', 'make it easily'처럼 우리말 번역상 '~게'로 자연스럽다는 이유로 보어 자리에 부사를 고르는 함정",
+        "so ~ that 앞 동사 미확인: so와 that 사이의 형용사·부사 판별 시 앞 동사가 2형식(be, become, seem)인지 일반동사(run, speak)인지 확인하지 않고 감으로 선택하는 함정"
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 형태를 고르고 근거를 설명하시오.\n'The program helps students manage their time, set realistic goals, and (improve / improving) their study habits.'",
+          "a": "정답은 improve이다. 등위접속사 and가 연결하는 병렬 대상은 'helps students'에 이어지는 목적격 보어들인 'manage ~', 'set ~', 'improve ~'이다. 앞의 두 요소가 모두 동사원형이므로 세 번째도 동사원형 improve로 맞추어야 한다.",
+          "point": "병렬 구조는 접속사 바로 앞 단어만 보지 말고, 의미상 나란히 이어지는 A·B·C 묶음 전체를 확인한다."
+        },
+        {
+          "q": "다음 문장의 빈칸에 알맞은 대명사를 고르시오.\n'The average temperature of this region is much higher than (that / those) of the northern coast.'",
+          "a": "정답은 that이다. 비교 대상은 'this region의 평균 기온'과 'northern coast의 평균 기온'이며, 뒤의 'of ~' 수식을 받는 단수 명사 'The average temperature'를 대신하므로 that을 써야 한다.",
+          "point": "전치사구(of ~)의 수식을 받으며 앞 명사를 반복 대신할 때는 단수 that, 복수 those를 사용한다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 것을 고르시오.\n'The explanation was so (clear / clearly) that every student understood it immediately.'",
+          "a": "정답은 clear이다. 'so ~ that'에서 'so'를 빼고 보면 'The explanation was (clear/clearly)'라는 2형식 문장이다. be동사 뒤 주격 보어 자리이므로 부사가 아닌 형용사 clear가 와야 한다.",
+          "point": "so ~ that 사이는 앞쪽의 so를 가리고 본래 문장의 동사(2형식 vs 일반동사)를 확인하면 1초 만에 판별된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것은?\n'Online reviews are useful because they allow shoppers to compare prices and (checking / check) product quality.'",
+          "a": "check이다. 'allow shoppers to compare ~ and (to) check ~'의 병렬 구조이므로 동사원형 check가 맞다.",
+          "trap": "and 앞의 명사 prices나 다른 구절에 이끌려 무의식적으로 -ing형 checking을 선택하는 함정"
+        },
+        {
+          "q": "다음 중 대명사의 쓰임이 어법상 틀린 문장은?\n① The company improved its customer service dramatically.\n② Because the rules are complex, many beginners misunderstand them.\n③ When a person faces a setback, he should encourage himself.\n④ The design of the new phone resembles those of the earlier model.",
+          "a": "④번이다. ④에서 비교 대상은 단수 명사 'The design'이므로 복수형 those가 아니라 단수형 that을 써야 한다.",
+          "trap": "문장 앞의 명사 수를 확인하지 않고 뒤쪽의 'the earlier model'만 대충 보고 those를 통과시키는 함정"
+        },
+        {
+          "q": "다음 문장의 밑줄 친 자리에서 알맞은 형태를 고르시오.\n'Good habits make difficult tasks seem much (easier / more easily) over time.'",
+          "a": "easier이다. 동사 seem은 2형식 동사이므로 뒤에 주격 보어로 형용사(비교급 easier)가 와야 한다.",
+          "trap": "'훨씬 더 쉽게'라는 우리말 해석에 끌려 부사 비교급 more easily를 고르는 함정"
+        },
+        {
+          "q": "같은 절 안에서 주어와 목적어가 서로 같은 대상을 가리킬 때 써야 하는 대명사의 종류와 예시 형태 1가지를 쓰시오.",
+          "a": "재귀대명사를 써야 하며, 주어의 인칭·수에 따라 myself, yourself, himself, herself, itself, ourselves, themselves 등의 형태로 쓴다.",
+          "trap": "주절 주어와 종속절 목적어가 같은 대상인 경우까지 무조건 재귀대명사를 써야 한다고 확대 적용하는 함정"
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "긴 주어·삽입절·동격절 처리",
+      "minGrade": "고3",
+      "strong": [
+        "동격절",
+        "삽입절",
+        "삽입구",
+        "명사절주어",
+        "명사구주어",
+        "문장뼈대",
+        "본동사",
+        "대시삽입",
+        "추상명사"
+      ],
+      "combos": [
+        [
+          "긴",
+          "주어"
+        ],
+        [
+          "콤마",
+          "삽입"
+        ],
+        [
+          "대시",
+          "삽입"
+        ],
+        [
+          "동격",
+          "that"
+        ],
+        [
+          "동격",
+          "of"
+        ],
+        [
+          "관계절",
+          "동격절"
+        ],
+        [
+          "주절",
+          "본동사"
+        ],
+        [
+          "S",
+          "V"
+        ]
+      ],
+      "keys": [
+        "수능 영어",
+        "고3 영어",
+        "고난도 구문",
+        "직독직해",
+        "동격 that",
+        "fact idea belief",
+        "명사절 주어",
+        "what절 주어",
+        "구문 독해",
+        "동격접속사"
+      ],
+      "core": "수능 영어의 고난도 긴 문장은 주어와 본동사 사이에 명사구·명사절·삽입구·동격절이 겹쳐 들어가 문장뼈대(S-V-O/C)가 멀리 떨어져 있는 구조가 많다. to부정사구·동명사구 같은 명사구주어나 that/what/whether/의문사절 같은 명사절주어가 문두에 오면 절 내부 동사를 본동사로 착각하지 말고 절이 끝나는 지점 뒤의 진짜 본동사를 찾아 단수 취급해야 한다. 양쪽 콤마(, ~ ,)나 대시(— ~ —), 괄호 안에 들어간 삽입구와 삽입절은 부가 설명이므로 1차 독해에서 과감히 건너뛰어 주절의 주어와 본동사를 먼저 연결한 뒤 필요할 때만 다시 읽는다. 특히 fact, idea, belief, evidence, assumption, notion 같은 추상명사 뒤에 오는 동격접속사 that절(동격절)은 뒷절이 완전한 문장 구조를 이루며 앞 명사의 내용을 풀어 주며, 관계대명사 that절(뒷절 불완전)과 구분해야 한다. 또한 '명사 + of + 명사/동명사(동격 of)'는 '~라는(인)'으로 해석해 두 대상을 동일시하며, 주어부 전체를 한 덩어리로 묶어 뼈대를 복원하면 복문과 중문도 빠르게 직독직해할 수 있다.",
+      "flow": "1단계(삽입 부호 걷어 내기): 쌍콤마(, ~ ,), 쌍대시(— ~ —), 괄호 안 삽입구·삽입절을 가볍게 묶어 건너뛰기 표시를 한다. → 2단계(주어 덩어리 경계 잡기): 명사구(to V/V-ing)·명사절(that/what/whether) 주어나 동격절(추상명사+that+완전절)이 어디서 끝나는지 절 경계를 긋는다. → 3단계(본동사 확정): 접속사·관계사가 관할하는 내부 동사가 아닌, 문장 전체를 지배하는 첫 번째 독립 본동사를 찾아 S—V 뼈대를 복원한다. → 4단계(직독직해 결합): '핵심 뼈대(S-V-O/C)'를 먼저 이해한 뒤 건너뛴 삽입절·동격절의 구체적 부연 내용을 다시 붙여 의미를 완성한다.",
+      "formulas": "[뼈대 복원 공식] S [ , 삽입구/삽입절 , ] ( — 부연 설명 — ) + 본동사 V + O/C | [동격절 vs 관계절] 추상명사(fact/idea/belief/evidence/claim) + that + 완전절(동격접속사, '~라는') vs 선행사 + that + 불완전절(관계대명사, which 교체 가능) | [동격 of] 추상명사 + of + V-ing/명사 ('~라는') | [명사절 주어] {That / What / Whether / 의문사 + 절} + 단수 본동사 V",
+      "traps": [
+        "쌍콤마(, ~ ,)나 쌍대시(— ~ —) 삽입절 내부의 동사를 문장 전체의 본동사로 착각해 주어와 동사 연결을 놓치는 함정.",
+        "추상명사 뒤의 동격절(뒷절 완전, '~라는')을 관계대명사절로 착각해 which로 바꾸어도 된다고 오해하는 함정.",
+        "What/That 명사절 주어가 길어질 때 절 안의 마지막 동사나 복수명사를 본동사의 기준으로 삼아 수 일치를 틀리는 함정.",
+        "동격의 of(예: the risk of losing)를 단순 소유·부분(~의)으로만 번역해 문맥상 핵심 개념 대응을 놓치는 함정.",
+        "주어 뒤의 삽입구를 무조건 끝까지 정밀 해석하다가 본동사가 나올 때 앞선 주어의 핵심 의미를 잊어버리는 함정."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장에서 삽입절을 괄호로 묶고, 문장 전체의 진짜 주어와 본동사를 찾아 직독직해하시오.\nThe assumption, which many early economists accepted without question, that consumers always act rationally turns out to be overly simplistic.",
+          "a": "삽입절: (which many early economists accepted without question) / 진짜 주어: The assumption (동격절: that consumers always act rationally) / 본동사: turns out / 해석: 많은 초기 경제학자들이 의심 없이 받아들였던, 소비자가 항상 합리적으로 행동한다는 가정은 지나치게 단순한 것으로 드러난다.",
+          "point": "삽입절과 동격절을 묶어 덜어 내면 'The assumption turns out to be overly simplistic'라는 뼈대가 즉시 보인다."
+        },
+        {
+          "q": "다음 두 문장의 밑줄 친 that이 동격접속사인지 관계대명사인지 구별하고 이유를 쓰시오.\n(A) The evidence that the study presented changed our policy.\n(B) The evidence that sleep improves memory is widely accepted.",
+          "a": "(A) 관계대명사 (presented의 목적어가 빠진 불완전절) / (B) 동격접속사 (sleep improves memory가 주어·동사·목적어를 모두 갖춘 완전절)",
+          "point": "앞 명사가 같아도(The evidence) 반드시 뒷절의 완전·불완전 여부로 동격절과 관계절을 구별한다."
+        },
+        {
+          "q": "다음 문장의 명사절 주어와 본동사를 찾고, 괄호 안에서 알맞은 동사를 고르시오.\nWhat determines whether a small startup survives its first five years (is / are) not just its product quality but its adaptability.",
+          "a": "주어: What determines whether a small startup survives its first five years / 본동사: is",
+          "point": "What절 전체가 하나의 단수 주어 덩어리이므로 years(복수)가 아니라 단수 본동사 is를 선택한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 밑줄 친 동사 중 문장 전체의 본동사는?\nThe belief — shared by scholars across several generations — that strict rules prevent creative thinking often leads teams to abandon useful structures.\n① shared  ② prevent  ③ leads  ④ abandon",
+          "a": "③ leads",
+          "trap": "대시(— ~ —) 안의 shared는 과거분사, prevent는 동격절 안 동사, abandon은 to부정사다. 주어 The belief의 본동사는 leads다."
+        },
+        {
+          "q": "다음 중 밑줄 친 that이 앞 추상명사와 동격을 이루는 동격접속사인 것은?\n① The theory that he proposed last year sparked intense debate.\n② We questioned the idea that higher speed always guarantees better results.\n③ The book that rests on the desk belongs to the curator.\n④ She followed the advice that her mentor had written down.",
+          "a": "②",
+          "trap": "②만 뒷절(higher speed always guarantees better results)이 완전한 문장이다. ①·③·④는 목적어나 주어가 빠진 관계대명사절이다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오.\nThat modern cities face unprecedented heat waves caused by climate change (remind / reminds) planners of the need for green spaces.\n① remind  ② reminds",
+          "a": "② reminds",
+          "trap": "문두 That절 전체가 단수 주어다. 절 안의 복수명사 cities나 waves에 낚이지 않고 본동사 reminds를 고른다."
+        },
+        {
+          "q": "다음 문장의 삽입구를 제거했을 때 남는 핵심 뼈대(S + V + C)를 영어로 쓰시오.\nA clear sense of purpose, as numerous longitudinal studies conducted over the past decade have repeatedly suggested, remains crucial for long-term resilience.",
+          "a": "A clear sense of purpose remains crucial.",
+          "trap": "as ~ suggested 삽입절 안의 동사(have suggested)가 아닌 remains가 진짜 본동사이며, 뒤의 형용사 crucial이 주격보어다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "강조·도치·생략·부정 구문",
+      "minGrade": "고3",
+      "strong": [
+        "강조구문",
+        "부정어도치",
+        "부분부정",
+        "이중부정",
+        "생략구문",
+        "전체부정",
+        "동사강조",
+        "준부정어",
+        "참거짓판별"
+      ],
+      "combos": [
+        [
+          "It is",
+          "that"
+        ],
+        [
+          "Not only",
+          "but also"
+        ],
+        [
+          "not",
+          "all"
+        ],
+        [
+          "not",
+          "always"
+        ],
+        [
+          "do",
+          "강조"
+        ],
+        [
+          "never",
+          "without"
+        ],
+        [
+          "hardly",
+          "rarely"
+        ],
+        [
+          "가주어",
+          "강조"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "2022 개정",
+        "cleft sentence",
+        "negative inversion",
+        "partial negation",
+        "double negation",
+        "never/seldom/scarcely",
+        "실전스킬"
+      ],
+      "core": "수능 고난도 구문에서 강조·도치·생략·부정 구문은 필자의 핵심 강조점과 문장의 참/거짓 방향을 결정한다. 'It is ~ that' 강조 구문은 'It is'와 'that'을 지웠을 때 나머지 어구가 완전한 문장이 되면 강조 구문이고, 그렇지 않으면 가주어-진주어 구문으로 구별하며, 동사를 강조할 때는 조동사 do/does/did + 동사원형을 쓴다. 문장 맨 앞에 부정어구(never, hardly, seldom, little, only+부사구, Not only)가 놓이면 뒤의 주절은 '조동사/be동사 + 주어 + 본동사'의 의문문 어순으로 도치된다(예: Not only did he win, but he also broke the record). 생략 구문은 접속사절 속 '주어 + be동사' 생략(While walking)이나 대부정사·대동사(did, to)를 앞 문맥에서 복원해 해석해야 한다. 특히 'not + all/every/both/always/necessarily' 같은 부분 부정은 '모두/항상 ~한 것은 아니다(일부는 그렇고 일부는 아니다)'라는 뜻이므로 전체 부정(none, neither, never)으로 번역하면 요지가 정반대로 뒤집히며, 이중 부정(never ~ without, cannot ~ too)은 오히려 강한 긍정·당위를 나타낸다.",
+      "flow": "It is~that 구별(It is·that 제거 → 문장 성립=강조) → 문두 부정어·only 부사구 확인(의문문 어순 도치 복원) → 생략 요소 복원(S+be, 대동사, 대부정사) → 부정어 강도 검산(부분 부정[일부] vs 전체 부정[0%] vs 이중 부정[강한 긍정])",
+      "formulas": "It is~that 판별: [It is A that B]에서 'It is, that' 삭제 → [A+B]가 완전 문장 = 강조 구문 | 부정어 도치: [Not only / Never / Hardly / Only+부사구] + [조동사/be/do] + S + V | 부분 부정: not + {all, every, both, always, necessarily} = 일부만 부정 | 전체 부정: none, neither, no, never, nothing | 이중 부정: cannot V too(아무리 ~해도 지나치지 않다), never A without B(A하면 반드시 B한다)",
+      "traps": [
+        "부분 부정('Not all students passed the test.')을 전체 부정('모든 학생이 떨어졌다')으로 오역해 내용 일치나 요지의 참/거짓을 정반대로 판별한다.",
+        "'It is ~ that' 구문을 무조건 가주어-진주어 구문으로 단정해 강조되는 핵심 대상(부사구·목적어·주어)을 놓친다.",
+        "부정어 도치('Little did we expect ~', 'Not until yesterday did she know ~')를 의문문으로 착각해 끝까지 질문으로 잘못 해석한다.",
+        "준부정어(hardly, rarely, seldom, scarcely, little, few)가 들어간 문장을 긍정문으로 읽어 글의 논지 방향(+/-)을 반대로 잡는다."
+      ],
+      "examples": [
+        {
+          "q": "다음 두 문장에서 강조 구문과 가주어-진주어 구문을 구별하고, 판별 근거를 한 문장으로 쓰시오. (가) It was yesterday that I met him. (나) It is clear that he lied.",
+          "a": "(가)는 강조 구문, (나)는 가주어-진주어 구문이다. 'It is/was'와 'that'을 지웠을 때 (가)는 'I met him yesterday.'로 완전한 문장이 되지만, (나)는 'clear he lied'로 문장이 성립하지 않기 때문이다.",
+          "point": "It is/was와 that을 지워 보는 1초 소거법으로 즉시 구별한다."
+        },
+        {
+          "q": "다음 도치 문장을 정상 어순으로 복원하고 해석하시오: 'Little did she know that her small act would inspire thousands.'",
+          "a": "정상 어순: 'She knew little that her small act would inspire thousands.' 해석: '그녀는 자신의 작은 행동이 수천 명에게 영감을 주리라고는 거의 알지 못했다.'",
+          "point": "문두 준부정어 'Little'이 이끄는 조동사 도치(did + S + V)를 의문문이 아닌 강조 평서문으로 읽는다."
+        },
+        {
+          "q": "다음 문장이 참(T)이 되는 상황을 설명하시오: 'Not every rich person is happy.'",
+          "a": "부유한 사람 중 행복한 사람도 있고 행복하지 않은 사람도 있는 상황이다(부분 부정: 모든 부자가 행복한 것은 아니다).",
+          "point": "'not every/all/always' = 일부는 X (전체 부정 'No rich person is happy'와 구분)."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 올바른 부정어 도치 문장은? ① Not only he finished the report, but he also presented it. ② Not only did he finish the report, but he also presented it. ③ Not only finished he the report, but he also presented it. ④ Not only does he finished the report, but he also presented it.",
+          "a": "②",
+          "trap": "문두 부정어 'Not only' 뒤에는 일반동사일 때 조동사(did) + 주어(he) + 동사원형(finish) 어순으로 도치된다."
+        },
+        {
+          "q": "다음 문장의 의미와 가장 가까운 것은? 'Both solutions are not always effective.' ① Neither solution is ever effective. ② No solution works under any condition. ③ It is not true that both solutions work in every case. ④ Both solutions guarantee success every time.",
+          "a": "③",
+          "trap": "both/always + not은 부분 부정이므로 '항상 둘 다 효과적인 것은 아니다'를 뜻한다."
+        },
+        {
+          "q": "다음 이중 부정 구문 'You cannot be too careful when driving on icy roads.'의 올바른 해석은? ① 빙판길에서는 조심하지 않아도 된다. ② 빙판길에서는 아무리 조심해도 지나치지 않다. ③ 빙판길에서는 운전하는 것 자체가 불가능하다. ④ 빙판길에서는 너무 조심하면 위험하다.",
+          "a": "②",
+          "trap": "'cannot ~ too'는 강한 강조·당위 표현이다."
+        },
+        {
+          "q": "'Only by practicing every day can you master this skill.'에서 도치가 일어난 이유를 문두 어구의 성격과 관련해 한 문장으로 서술하시오.",
+          "a": "'Only + 부사구(by practicing every day)'가 문장 맨 앞으로 강조 이동하면서, 뒤따르는 주절이 조동사(can) + 주어(you) + 동사원형(master)의 어순으로 도치되었기 때문이다.",
+          "trap": "'only + 부사구/부사절'이 문두에 오면 반드시 주절의 주어와 조동사/동사가 도치된다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "가정법·조동사 완료·부대상황",
+      "minGrade": "고3",
+      "strong": [
+        "가정법과거",
+        "가정법과거완료",
+        "혼합가정법",
+        "도치가정법",
+        "조동사완료",
+        "부대상황",
+        "후회표현",
+        "추측표현"
+      ],
+      "combos": [
+        [
+          "were",
+          "had"
+        ],
+        [
+          "should",
+          "have"
+        ],
+        [
+          "must",
+          "cannot"
+        ],
+        [
+          "without",
+          "but for"
+        ],
+        [
+          "with",
+          "부대상황"
+        ],
+        [
+          "가정법",
+          "도치"
+        ],
+        [
+          "과거",
+          "반대"
+        ],
+        [
+          "현재",
+          "반대"
+        ]
+      ],
+      "keys": [
+        "고3 수능 영어",
+        "수능 영어 구문",
+        "가정법 과거·과거완료",
+        "혼합 가정법 시제",
+        "If 생략 도치 Were/Had",
+        "should/must/cannot have p.p.",
+        "without·but for 가정법",
+        "with + O + 분사 부대상황",
+        "조동사 완료형 뉘앙스"
+      ],
+      "core": "가정법은 사실과 반대되거나 실현 가능성이 낮은 상황을 가정하는 구문으로, 형태상 시제와 실제 해석 시점이 한 단계씩 어긋난다는 점을 정확히 잡아야 한다. 가정법 과거(If + S + 과거동사/were, S + would/could/might + V)는 ‘현재 사실 반대’, 가정법 과거완료(If + S + had p.p., S + would/could/might + have p.p.)는 ‘과거 사실 반대’, 혼합가정법(If + S + had p.p., S + would + V + now)은 ‘과거 원인이 현재 결과에 영향’을 뜻한다. 특히 If가 생략되면 ‘Were I ~’, ‘Had he known ~’, ‘Had it not been for ~’처럼 주어와 동사가 도치되는데, 이를 일반 의문문으로 오해하지 말고 평서문 가정으로 복원해 해석해야 한다. ‘조동사 + have p.p.’는 모두 과거의 사건에 대한 화자의 태도·추측을 나타내며, must have p.p.(~했음에 틀림없다), cannot have p.p.(~했을 리 없다), should have p.p.(~했어야 했는데 하지 않았다: 후회·유감), may/might have p.p.(~했을지도 모른다)의 뉘앙스 차이를 정확히 구분해야 한다. 아울러 ‘with + 목적어 + 분사(-ing/p.p.)/형용사/전치사구’ 부대상황 구문은 ‘~한 채로/~하면서’로 직독직해하고 목적어와 분사의 능동·수동 관계를 즉시 확인한다.",
+      "flow": "구문 신호 포착(If 생략 Were/Had, without/but for, 조동사+have p.p., with+O+분사) → 도치 가정법은 'If + S + V' 어순으로 복원 → 실제 시점 판별(가정법 과거=현재 / 과거완료=과거) → 조동사 완료형 화자 태도(강한 확신/부정/후회/약한 추측) 확정 → with 부대상황 능동·수동 해석",
+      "formulas": "가정법 과거(현재 반대): If + S + were/과거동사, S + would/could/might + V | 가정법 과거완료(과거 반대): If + S + had p.p., S + would/could/might + have p.p. | If 생략 도치: Were + S ~ / Had + S + p.p. ~ / Had it not been for (= But for / Without) | 조동사 완료: must have p.p.(강한 긍정 추측) · cannot have p.p.(강한 부정 추측) · should have p.p.(후회·아쉬움) · need not have p.p.(할 필요 없었는데 했다)",
+      "traps": [
+        "‘Were I in your shoes, ~’나 ‘Had it not been for your help, ~’ 같은 If 생략 도치 가정법을 의문문으로 잘못 해석한다.",
+        "가정법 과거의 과거동사(were, had, knew)를 실제 과거 시점으로 번역해 현재 사실 반대라는 핵심 의미를 놓친다.",
+        "should have p.p.(~했어야 했는데 하지 않음: 후회)와 must have p.p.(~했음에 틀림없다: 과거 추측)의 뜻을 서로 혼동한다.",
+        "‘without / but for + 명사’ 구문의 시제를 뒤 주절의 조동사(would V vs would have p.p.)와 맞추지 않고 해석한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 도치 가정법을 If가 포함된 원래 문장으로 복원하고 의미를 쓰시오: 'Had he checked the schedule earlier, he would not have missed the train.'",
+          "a": "If he had checked the schedule earlier, he would not have missed the train. (그가 일정을 더 일찍 확인했더라면 기차를 놓치지 않았을 텐데.)",
+          "point": "'Had + S + p.p.'는 의문문이 아니라 If가 생략된 가정법 과거완료(과거 사실 반대) 도치다."
+        },
+        {
+          "q": "다음 두 문장에서 조동사 완료형의 뉘앙스 차이를 비교하시오. (A) 'She must have forgotten the meeting.' (B) 'She should have attended the meeting.'",
+          "a": "(A)는 '그녀가 회의를 잊었음에 틀림없다'는 과거 사실에 대한 강한 긍정 추측이고, (B)는 '그녀가 회의에 참석했어야 했는데 하지 않았다'는 후회·유감의 표현이다.",
+          "point": "must have p.p. = 과거 강한 추측 / should have p.p. = 과거의 후회·비판!"
+        },
+        {
+          "q": "'With the rain falling heavily, they waited inside the station.'을 자연스럽게 해석하고 falling의 형태가 적절한 이유를 쓰시오.",
+          "a": "'비가 세차게 내리는 가운데(내리면서), 그들은 역 안에서 기다렸다.' 목적어 the rain이 스스로 내리는 능동 관계이므로 현재분사 falling이 적절하다.",
+          "point": "with + O + 분사: O가 동작을 직접 수행하면 -ing, 당하면 p.p.다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 해석으로 가장 적절한 것은? 'Had it not been for the team's quick action, the problem would have spread rapidly.' ① 팀의 빠른 조치가 없었더라면 문제는 빠르게 퍼졌을 것이다. ② 팀의 빠른 조치가 없었나요? ③ 팀의 빠른 조치가 없더라도 문제는 퍼지지 않는다. ④ 팀의 빠른 조치 때문에 문제가 빠르게 퍼졌다.",
+          "a": "①",
+          "trap": "Had it not been for ~ = Without ~ = But for ~ (가정법 과거완료 도치, ~이 없었더라면)다."
+        },
+        {
+          "q": "문맥상 빈칸에 들어갈 가장 적절한 표현은? 'The door is locked from the inside and all lights are off. He __________ home already.' ① should have gone ② cannot have gone ③ must have gone ④ need not have gone",
+          "a": "③",
+          "trap": "안에서 잠겨 있고 불이 다 꺼져 있다는 확실한 근거가 있으므로 강한 긍정 추측 must have gone이 맞다."
+        },
+        {
+          "q": "혼합 가정법 문장 'If I had taken your advice yesterday, I __________ so stressed now.'의 빈칸에 알맞은 것은? ① would not be ② would not have been ③ will not be ④ am not",
+          "a": "①",
+          "trap": "조건절은 과거(yesterday, had p.p.)이고 주절은 현재(now)이므로 would not + 동사원형(be)이 정답이다."
+        },
+        {
+          "q": "'Were I ~'와 'Had he known ~'처럼 문장 맨 앞에 Were나 Had가 놓였을 때 이것이 의문문이 아니라 도치 가정법인지 빠르게 구별하는 기준을 한 문장으로 서술하시오.",
+          "a": "문장 끝에 물음표(?)가 없고 뒤따르는 주절에 would, could, might 같은 가정법 조동사가 이어지면 If가 생략된 도치 가정법으로 판별한다.",
+          "trap": "물음표 유무와 주절의 조동사(would/could/might) 결합 단서를 모두 포함한다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "비교·배수사·상관구문 해석",
+      "minGrade": "고3",
+      "strong": [
+        "비교 구문",
+        "배수사",
+        "상관 구문",
+        "비례 구문",
+        "비유 구문",
+        "비교 대상 병렬",
+        "강조점 판별",
+        "양쪽 부정"
+      ],
+      "combos": [
+        [
+          "the",
+          "비교급"
+        ],
+        [
+          "no more",
+          "than"
+        ],
+        [
+          "not more",
+          "than"
+        ],
+        [
+          "no less",
+          "than"
+        ],
+        [
+          "not A",
+          "but B"
+        ],
+        [
+          "so much",
+          "as"
+        ],
+        [
+          "less",
+          "than"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "수능 구문",
+        "A is to B what C is to D",
+        "not A so much as B",
+        "배수 표현",
+        "비교 강조",
+        "고난도 독해"
+      ],
+      "core": "수능 고난도 지문에서 비교·배수사·상관구문은 단순한 크기 비교가 아니라 필자가 강조하려는 핵심 개념(A vs B)의 방향과 비율을 압축해 제시한다. 'no more than(겨우 ~뿐인)'·'no less than(~만큼이나 많은)'은 화자의 주관적 평가(적다/많다)를, 'not more than(많아야 ~ 이하)'·'not less than(적어도 ~ 이상)'은 객관적 상한·하한을 나타낸다. 'the + 비교급 ..., the + 비교급 ...'은 두 변수의 비례·상관관계를 드러내며, 'A is to B what C is to D'는 A와 B의 관계를 익숙한 C와 D의 관계에 빗대어 설명하는 핵심 유추 구문이다. 또한 'not A but B', 'not A so much as B(not so much A as B)', 'less A than B'는 모두 A가 아니라 **B**를 필자의 실제 주장·강조점으로 세우는 대조 구문이다. 배수사('twice/three times as ~ as')와 비교 구문에서 비교 대상 A와 B의 문법 형태가 대등해야 하며, 긴 지문에서는 수식어를 덜어 내고 핵심 부호(+, −)만 남겨 방향을 판별해야 한다.",
+      "flow": "1단계: 비교·상관 표지 동그라미(no/not more than, the 비교급, what 유추, not A so much as B, less A than B) → 2단계: A vs B 뼈대 추출(수식어구 괄호 처리 후 두 비교 축을 좌우로 나란히 쓰기) → 3단계: 필자의 강조점 부호(+/−) 마킹(not A but B / less A than B / not A so much as B → A[−], B[+]) → 4단계: 직독직해 후 글의 요지 방향과 일치하는지 검증",
+      "formulas": "no more than=only(겨우) / not more than=at most(많아야) | no less than=as much as(~만큼이나) / not less than=at least(적어도) | not A but B = not A so much as B = less A than B (강조점 = B) | A is to B what C is to D (A:B = C:D) | the 비교급 S+V, the 비교급 S+V (~할수록 더 ~하다)",
+      "traps": [
+        "'not A so much as B'와 'less A than B'에서 먼저 등장하는 A를 필자의 핵심 강조점으로 거꾸로 읽음(두 구문 모두 'A라기보다는 오히려 B'이므로 필자의 중심 생각은 B에 있다).",
+        "'no more than'과 'not more than'을 똑같이 '많아야'로 해석하거나 'no less than'의 긍정적 놀람 어조를 놓침(no는 감정·평가 강조[겨우/~만큼이나], not은 객관적 수치 경계[이하/이상]다).",
+        "'A is to B what C is to D'의 'what'을 의문사 '무엇'으로 직역해 문맥을 깨뜨림(두 쌍의 관계가 같다는 비유 구문이므로 'A:B = C:D' 비율식으로 바꿔 읽는다).",
+        "'no more A than B' 구문에서 두 절을 긍정으로 해석함('A가 B가 아닌 것은 C가 D가 아닌 것과 같다'는 양쪽 모두 부정하는 강한 부정 표현이다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장에서 필자가 실제로 강조하는 대상(A 또는 B)과 전체 의미를 쓰시오.\n\"True leadership is not so much giving orders [A] as empowering others to solve problems [B].\"",
+          "a": "강조점: B (empowering others to solve problems). 해석: 진정한 리더십은 명령을 내리는 것[A]이라기보다는, 다른 사람들이 스스로 문제를 해결하도록 힘을 실어 주는 것[B]이다.",
+          "point": "'not so much A as B'와 'not A so much as B'는 모두 B가 정답 방향(+)이다."
+        },
+        {
+          "q": "다음 유추 구문의 비례 관계(A:B = C:D)를 해석하시오.\n\"Reading is to the mind what exercise is to the body.\"",
+          "a": "독서(A):마음(B) = 운동(C):몸(D). 독서가 마음에 미치는 역할은 운동이 몸에 미치는 역할과 같다(독서는 마음의 운동이다).",
+          "point": "what 앞의 두 명사(A, B)와 뒤의 두 명사(C, D)에 동그라미를 쳐 짝지어 읽는다."
+        },
+        {
+          "q": "다음 두 문장의 수치 뉘앙스 차이를 설명하시오.\n(가) The project took no more than three days.\n(나) The project took not more than three days.",
+          "a": "(가) 겨우 3일밖에 걸리지 않았다(생각보다 짧았다는 화자의 평가, only). / (나) 많아야 3일 걸렸다(최대 상한이 3일이라는 객관적 사실, at most).",
+          "point": "no more than=only(적음 강조), not more than=at most(상한), no less than=as much as(많음 강조), not less than=at least(하한)."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장이 전달하는 필자의 요지로 가장 적절한 것은?\n\"Success depends less on raw talent than on steady daily habits.\"\n① Raw talent guarantees success regardless of habits.\n② Steady daily habits matter more for success than raw talent.\n③ Daily habits cannot overcome a lack of raw talent.",
+          "a": "② ('less A than B'는 'A라기보다는 B에 더 달려 있다'이므로, 꾸준한 일일 습관[B]이 타고난 재능[A]보다 더 중요하다는 ②가 정답이다.)",
+          "trap": "less 뒤에 먼저 나온 'raw talent'를 핵심 원인으로 잘못 읽는 실수"
+        },
+        {
+          "q": "다음 문장과 의미가 가장 가까운 것은?\n\"A fish can no more live on land than a human can breathe underwater without gear.\"\n① Both fish and humans can adapt equally well to land and water.\n② Just as a human cannot breathe underwater without gear, a fish cannot live on land.\n③ A fish survives better on land than a human does underwater.",
+          "a": "② ('no more A than B'는 양쪽 절을 모두 부정하는 비유이므로 물고기가 육지에서 살 수 없는 것은 인간이 장비 없이 물속에서 숨 쉴 수 없는 것과 같다는 ②가 정확하다.)",
+          "trap": "no more ~ than을 단순 우열 비교('더 잘 살다')로 오역해 ③을 고르는 실수"
+        },
+        {
+          "q": "다음 중 '적어도(최소한) 500명의 학생'이라는 객관적 하한을 나타내는 표현으로 가장 적절한 것은? ① no more than 500 students ② not more than 500 students ③ not less than 500 students ④ more than 500 students",
+          "a": "③ ('not less than'은 'at least[적어도 ~ 이상]'의 뜻이다. ①은 겨우, ②는 많아야, ④는 500명 초과를 뜻한다.)",
+          "trap": "not less than과 no more than의 방향·어감을 혼동하는 실수"
+        },
+        {
+          "q": "다음 문장의 밑줄 친 표현이 나타내는 논리 관계로 옳은 것은?\n\"The more complex a city becomes, the greater its need for reliable public transit.\"\n① 반비례(복잡할수록 대중교통 필요 감소)\n② 비례(복잡해질수록 대중교통 필요 증가)\n③ 무관(도시 복잡도와 대중교통은 별개)\n④ 대조(단순한 도시가 더 많은 대중교통 필요)",
+          "a": "② ('the + 비교급 ..., the + 비교급 ...' 구문으로 두 요소가 같은 방향[증가→증가]으로 비례함을 나타낸다.)",
+          "trap": "비교급 구문의 수식어 순서를 놓쳐 주절의 방향을 반대로 읽는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "글의 목적·심경·분위기 파악",
+      "minGrade": "고3",
+      "strong": [
+        "목적 표지",
+        "심경 변화",
+        "분위기 파악",
+        "감정 형용사",
+        "전환어",
+        "안내문 목적",
+        "편지글 목적",
+        "정서 전환",
+        "후반부 심경"
+      ],
+      "combos": [
+        [
+          "목적",
+          "표지"
+        ],
+        [
+          "심경",
+          "변화"
+        ],
+        [
+          "전반부",
+          "후반부"
+        ],
+        [
+          "감정",
+          "형용사"
+        ],
+        [
+          "요청",
+          "항의"
+        ],
+        [
+          "감사",
+          "안내"
+        ],
+        [
+          "기대",
+          "실망"
+        ],
+        [
+          "긴장",
+          "안도"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "수능 18번",
+        "수능 19번",
+        "I am writing to",
+        "mood and tone",
+        "글의 목적",
+        "심경 추론",
+        "분위기 형용사"
+      ],
+      "core": "수능 영어의 글의 목적(18번)과 심경·분위기(19번) 문항은 지문 전체를 꼼꼼히 해석하는 것보다 핵심 표지(목적 신호어, 감정 형용사, 상황 전환어)를 정확히 짚어 빠르게 근거를 확정하는 유형이다. 글의 목적은 주로 편지·이메일·공지문에서 출제되며, 도입부의 의례적 인사나 칭찬 뒤에 나오는 'I am writing to~', 'Please note that~', 'Would it be possible to~', 'We regret to inform you~' 같은 목적 표지와 요청·안내·항의·사과·추천 동사에서 핵심 의도가 결정된다. 심경 변화 문항은 시간의 흐름이나 사건 전환을 알리는 전환어(suddenly, however, at that moment, finally)를 기준으로 전반부와 후반부를 둘로 나누어, 각 구간의 인물 반응·행동·묘사에서 감정 방향(+/−)과 강도를 읽어 내야 한다. 분위기 문항은 인물의 직접적 감정보다 배경·날씨·소리·빛 같은 묘사 어휘(gloomy, peaceful, tense, lively, eerie)가 만드는 전체 정서를 묶어 판단한다. 따라서 초반 한두 문장의 인상이나 친절한 인사말에 성급히 답을 확정하지 말고, 전환어 이후 후반부 핵심 동사와 감정 형용사 쌍을 마지막 문장까지 대조해야 오답을 피할 수 있다.",
+      "flow": "문항 유형 판별(목적[편지·공지] vs 심경 변화[사건 전환] vs 분위기[배경 묘사]) → 목적: 도입 인사 통과 → 목적 표지(I am writing to / Unfortunately / ask·inform·apologize) → 선지 핵심 동사 대조 · 심경·분위기: 전환어(suddenly / however / finally)로 전·후반 분할 → 각 구간 감정 형용사(+/−) 및 묘사 어휘 추출 → 선지 감정 쌍 매칭.",
+      "formulas": "목적 추론 공식: [도입 인사·칭찬] + [전환어/목적 표지: I am writing to, please, would you] + [핵심 행위 동사] → 정답(요청·안내·항의·사과·추천·거절). 심경 변화 공식: [전반부 단서(±)] → [전환어(suddenly, but, then, to my surprise)] → [후반부 단서(∓)] → (전반부 형용사 → 후반부 형용사) 1:1 매칭. 주요 감정 대비 쌍: anxious/nervous(불안) ↔ relieved(안도), disappointed/frustrated(실망) ↔ delighted/thrilled(기쁨), bored/indifferent(지루) ↔ excited/fascinated(흥분).",
+      "traps": [
+        "편지글 초반부의 감사 인사·칭찬·배경 설명만 읽고 글의 목적을 '감사·칭찬'으로 잘못 고르는 함정(실제 목적은 전환어 'However / Unfortunately' 뒤의 요청·항의·변경 안내·거절에 있음)",
+        "심경 변화 문항에서 전반부 분위기만 보고 초반과 비슷한 감정으로 끝나는 선지를 고르거나, 전·후반부 형용사 쌍의 순서를 뒤집힌 채로 고르는 함정(반드시 전환어 뒤 후반부 핵심 감정을 끝 문장까지 확인)",
+        "선지에 등장하는 혼동하기 쉬운 감정 형용사(indifferent[무관심한] vs empathetic[공감하는], relieved[안도한] vs regretful[후회하는], embarrassed[당황한] vs envious[부러워하는])의 뜻을 헷갈려 오답을 고르는 함정",
+        "배경 묘사(분위기)에서 '어둡다·조용하다'를 무조건 '무섭다(scary)'로만 단정하는 함정(문맥에 따라 '평화로운(peaceful/calm)'이나 '엄숙한(solemn)'이 될 수 있으므로 함께 쓰인 동사·형용사의 방향을 함께 봄)"
+      ],
+      "examples": [
+        {
+          "q": "다음 글의 전반부와 후반부의 심경 변화를 구분하는 전환어와 감정 단서를 찾아, 알맞은 심경 변화 쌍을 고르시오.\n\"Waiting backstage before the audition, Mina felt her hands trembling and her heart pounding rapidly. However, once she started playing the first melody, the audience smiled warmly, and she began to enjoy every single note with confidence.\"",
+          "a": "전환어: 'However'.\n전반부 단서: 'hands trembling', 'heart pounding rapidly' → nervous / anxious (긴장·불안).\n후반부 단서: 'audience smiled warmly', 'enjoy every single note with confidence' → confident / delighted (자신감·기쁨).",
+          "point": "직접적 감정 단어(nervous, happy)가 없어도 신체 반응(trembling, pounding)과 행동(enjoy)으로 심경을 추론한다."
+        },
+        {
+          "q": "다음 안내문/편지글의 실제 목적을 나타내는 목적 표지와 핵심 동사를 찾고, 목적을 한 줄로 정리하시오.\n\"Thank you for subscribing to our monthly science magazine. I am writing to let you know that the digital archive service will be temporarily unavailable this Sunday for maintenance.\"",
+          "a": "목적 표지: 'I am writing to let you know that~'.\n핵심 내용: 'digital archive service will be temporarily unavailable this Sunday for maintenance'.\n목적: 시스템 점검으로 인한 디지털 자료실 서비스 일시 중단 일정을 안내(inform/notify)하기 위해서다.",
+          "point": "도입부 'Thank you for subscribing'은 배경 인사이고, 'I am writing to let you know' 이하가 실제 목적이다."
+        },
+        {
+          "q": "심경·분위기 선지에서 자주 혼동되는 영어 형용사 4쌍의 정확한 뜻을 구별하시오.\n(1) sympathetic / indifferent  (2) frustrated / relieved  (3) jealous / ashamed  (4) gloomy / festive",
+          "a": "(1) sympathetic(동정·공감하는) / indifferent(무관심한)\n(2) frustrated(좌절한) / relieved(안도한)\n(3) jealous(질투하는) / ashamed(부끄러운)\n(4) gloomy(음울한) / festive(축제의·흥겨운)",
+          "point": "심경·분위기 문항은 해석력보다 선지 감정 형용사의 정확한 어휘력이 직결된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 글의 목적으로 가장 적절한 것은?\n\"We truly value your active participation in our neighborhood book club. Due to the library's heating repair next week, our Thursday meeting will be moved to the community center on the second floor. Please check the updated address before you visit.\"\n① to recruit new members for the book club\n② to inform members of a change in the meeting location\n③ to complain about the library's noisy atmosphere\n④ to recommend a book for next week's discussion",
+          "a": "② ('will be moved to the community center'와 'check the updated address'가 모임 장소 변경 안내[inform]를 명확히 보여 준다.)",
+          "trap": "첫 문장의 'value your active participation'만 보고 감사·모집으로 오해하는 함정"
+        },
+        {
+          "q": "다음 글에 드러난 'I'의 심경 변화로 가장 적절한 것은?\n\"I realized I had left my wallet on the bus just as it pulled away. My mind went blank and panic rushed in. Minutes later, a kind stranger waved from the bus stop, holding my wallet safely in his hand. I let out a deep sigh and thanked him repeatedly.\"\n① bored → excited\n② calm → furious\n③ panicked → relieved\n④ proud → embarrassed",
+          "a": "③ (전반부 'My mind went blank and panic rushed in'[당황·공황]에서, 후반부 'holding my wallet safely / let out a deep sigh'[안도]로 전환되었다.)",
+          "trap": "부정→긍정 방향이 같더라도 'bored → excited'처럼 구체적 원인과 맞지 않는 감정 쌍을 고르는 함정"
+        },
+        {
+          "q": "다음 묘사가 만들어 내는 글의 분위기로 가장 적절한 것은?\n\"Heavy gray clouds covered the sky, and an icy wind rattled the broken windowpanes. No footsteps could be heard down the empty hallway except for the slow ticking of an old clock.\"\n① lively and cheerful\n② tense and eerie\n③ peaceful and cozy\n④ romantic and hopeful",
+          "a": "② ('Heavy gray clouds', 'icy wind', 'broken windowpanes', 'empty hallway' 같은 어휘가 긴장되고 으스스한[tense and eerie] 분위기를 형성한다.)",
+          "trap": "'조용하다(no footsteps)'는 단서만 보고 'peaceful and cozy'로 잘못 고르는 함정"
+        },
+        {
+          "q": "편지글 목적 문항에서 'I appreciate your help, however I must decline your offer.'라는 문장이 있을 때, 앞부분('appreciate')과 뒷부분('decline') 중 글의 핵심 목적에 해당하는 부분과 그 이유를 한 문장으로 쓰시오.",
+          "a": "뒷부분('decline your offer' — 제안 거절)이 핵심 목적이다. 'appreciate'는 예의를 갖추기 위한 의례적 감사이고, 전환어 'however' 뒤에 글쓴이가 실제로 전달하려는 의사 결정이 제시되기 때문이다.",
+          "trap": "역접어 앞의 감사 표현에 시선이 묶여 글의 최종 행위(거절)를 놓치는 함정"
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "요지·주장·주제·제목 추론",
+      "minGrade": "고3",
+      "strong": [
+        "두괄식",
+        "미괄식",
+        "양괄식",
+        "주제문",
+        "당위 조동사",
+        "반복 핵심어",
+        "역접 강조",
+        "제목 추론"
+      ],
+      "combos": [
+        [
+          "요지",
+          "주장"
+        ],
+        [
+          "주제",
+          "제목"
+        ],
+        [
+          "should",
+          "must"
+        ],
+        [
+          "핵심어",
+          "태도"
+        ],
+        [
+          "예시",
+          "주제"
+        ],
+        [
+          "역접",
+          "핵심"
+        ],
+        [
+          "소재",
+          "방향"
+        ],
+        [
+          "재진술",
+          "선지"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "대의 파악",
+        "요지 추론",
+        "주장 파악",
+        "주제문",
+        "제목 추론",
+        "Topic Sentence",
+        "키워드 추출"
+      ],
+      "core": "요지·주장·주제·제목 추론은 글 전체를 관통하는 필자의 핵심 메시지 하나를 찾는 대의 파악 유형으로, 모든 정보는 결국 '중심 소재(핵심어) + 필자의 태도(긍정/부정/당위)'로 압축된다. 주제문은 글의 구조에 따라 도입부(두괄식), 결론부(미괄식), 또는 도입과 결론 양쪽(양괄식)에 주로 놓이며, 여러 문장에서 다른 표현으로 반복·재진술되는 핵심어가 곧 글의 중심 소재다. 특히 필자의 주장과 요지는 명령문, 당위 조동사(should, must, need to, have to), 중요·필수 표현(it is essential/crucial/vital that ~), 그리고 'However, But, Yet, In fact' 같은 역접·강조 연결사 바로 뒤에 집중적으로 드러난다. 반면 'For example, For instance' 뒤의 일화나 실험 세부 수치, 특정 인물의 사례는 주제문을 뒷받침하는 하위 근거일 뿐이므로 글 전체의 주제로 일반화해서는 안 된다. 정답 선지는 반드시 핵심어 2개와 논지 방향을 모두 포괄하면서도 지나치게 넓거나 좁지 않은 적정 일반화 수준을 갖추어야 한다.",
+      "flow": "1단계: 도입 1~2문장에서 반복되는 핵심어(중심 소재)에 밑줄을 그어 화제를 고정한다. → 2단계: 역접(However/But/Yet) 뒤 문장, 명령문, 당위 조동사(should/must/need), 결론 표지(Therefore/Thus)를 찾아 주제문(두괄/미괄/양괄)을 확정한다. → 3단계: 예시·일화·수치 구간(For example 등)은 괄호로 묶어 주제와 분리한다. → 4단계: '핵심어 1 + 핵심어 2 + 필자 태도(+/−/해야 한다)' 한 줄 요약을 먼저 만든 뒤 선지와 1:1 대조한다. → 5단계: 범위가 너무 좁은 예시 선지, 너무 넓은 포괄 선지, 필자 태도와 반대 방향인 선지를 소거한다.",
+      "formulas": "[대의 파악 핵심 공식] 주제/요지 = 중심 소재(반복·재진술 핵심어) + 필자의 태도(긍정/부정/당위) / [주장·요지 신호어] 명령문(V~), should/must/need to/ought to, it is vital/crucial/essential that, 역접 뒤(However/But/Yet), 결론(Therefore/Thus/In short) / [선지 범위 검증] 하위 예시(Too Narrow, ×) vs 지나친 일반화(Too Broad, ×) vs 핵심어+방향 일치(Just Right, ○) / [제목 압축] 핵심어 2개 + 함축·질문형/구문형 재진술",
+      "traps": [
+        "지문 중반에 길게 등장한 구체적 예시·일화·연구 대상 하나만 보고 그것을 글 전체의 주제나 제목으로 착각하는 '지엽적(Too Narrow) 오답' 함정이 가장 잦다.",
+        "역접 연결사('However, But, In fact') 앞부분의 통념이나 기존 관점을 필자의 실제 주장으로 오독해 논지 방향을 정반대로 고르기 쉽다.",
+        "핵심어 하나는 맞지만 '반드시 없애야 한다' 대 '유연하게 활용해야 한다'처럼 필자의 태도(긍정/부정/조건)가 어긋난 선지를 놓치기 쉽다.",
+        "제목 추론에서 지문 단어가 그대로 많이 들어간 문장보다 핵심 개념을 상위 추상어나 비유로 패러프레이징한 선지가 정답인 경우가 많다.",
+        "소재는 포함하지만 글에서 다루지 않은 영역까지 확장한 '과도한 일반화(Too Broad)' 선지에 속지 않도록 본문 범위를 대조해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "[자작 지문] Many people believe that multitasking boosts daily productivity. However, research shows that switching rapidly between tasks reduces focus and increases errors. To work more effectively, we need to concentrate on one priority at a time rather than juggling several jobs. 이 글의 주제문 표지와 한 줄 요지를 쓰시오.",
+          "a": "신호어: 'However'(통념 반박), 'we need to'(당위 표현). 한 줄 요지: 멀티태스킹은 집중력을 떨어뜨리므로, 한 번에 하나의 우선 과제에 집중해야 한다.",
+          "point": "역접('However') 앞의 통념을 버리고, 당위 표현('need to')이 담긴 문장으로 요지를 확정한다."
+        },
+        {
+          "q": "[자작 지문] City parks offer shade during hot summers. For instance, one neighborhood added 200 oak trees along Main Street and saw local afternoon temperatures drop by two degrees. Overall, expanding urban green spaces is essential for cooling cities and improving public health. 다음 중 제목으로 가장 적절한 것은? ① How to Plant 200 Oak Trees ② Urban Green Spaces: A Key to Cooler, Healthier Cities",
+          "a": "② Urban Green Spaces: A Key to Cooler, Healthier Cities",
+          "point": "①은 'For instance' 뒤의 하위 예시(참나무 200그루)만 잡은 지나치게 좁은 오답이고, ②는 전체 결론(도시 녹지 + 냉각/건강)을 포괄한다."
+        },
+        {
+          "q": "[자작 지문] Students often memorize isolated vocabulary lists before tests. Yet words learned inside real reading contexts stay in long-term memory much longer. 이 글에서 반복 핵심어 2개와 필자의 태도를 정리하시오.",
+          "a": "핵심어: 어휘 학습(words/vocabulary), 맥락(real reading contexts). 태도: 고립된 암기(−)보다 맥락 속 학습(+)을 권장한다.",
+          "point": "핵심어 2개와 부호(+, −)를 결합하면 패러프레이징된 정답 선지를 즉시 식별할 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[자작 문항] 다음 글의 주장으로 가장 적절한 것은? 'Online reviews help shoppers compare products quickly. Still, readers should not rely on a single dramatic comment; instead, they must check multiple balanced reviews before buying.'",
+          "a": "온라인 구매 전 한 개의 극단적 후기에 의존하지 말고 여러 균형 잡힌 후기를 확인해야 한다.",
+          "trap": "'Still' 뒤의 'should not'과 'must'가 가리키는 핵심 당위를 놓치고 첫 문장(후기의 편리함)만 고르면 오답이다."
+        },
+        {
+          "q": "[자작 문항] 다음 중 요지·주제 추론에서 '지나치게 좁은 오답(Too Narrow)'에 해당하는 선지 유형은? (1) 글 전체의 결론을 상위어로 압축한 선지 (2) 'For example' 뒤의 특정 사례나 인물 일화만 요약한 선지 (3) 역접 뒤 당위 문장을 재진술한 선지 (4) 반복 핵심어 2개와 필자 태도를 모두 담은 선지",
+          "a": "(2) 'For example' 뒤의 특정 사례나 인물 일화만 요약한 선지",
+          "trap": "예시는 주제를 입증하기 위한 수단이지 글 전체의 주제가 아니다."
+        },
+        {
+          "q": "[자작 문항] 양괄식(도입+결론) 구조의 지문을 빠르게 대의 파악할 때 가장 먼저 확인해야 할 3가지 신호를 쓰시오.",
+          "a": "반복·재진술되는 핵심어, 역접 연결사(However/But/Yet) 뒤 문장, 당위 조동사(should/must/need) 및 명령문이다.",
+          "trap": "모든 문장을 같은 비중으로 읽지 말고 핵심 신호가 실린 문장에 우선순위를 두어야 한다."
+        },
+        {
+          "q": "[자작 문항] 다음 글의 제목으로 알맞은 것은? 'While technology lets remote teams connect across borders, face-to-face meetings still build deeper trust and faster creative problem-solving. Therefore, hybrid collaboration remains the most practical model for modern workplaces.'",
+          "a": "Why Hybrid Collaboration Combines the Best of Both Worlds (또는 원격·대면 결합의 장점 압축 제목)",
+          "trap": "원격 근무만 일방적으로 찬양하거나 대면 근무만 무조건 옹호하는 극단 선지는 'hybrid collaboration' 핵심어와 어긋난다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "함축 의미 추론",
+      "minGrade": "고3",
+      "strong": [
+        "함축의미",
+        "비유표현",
+        "관용표현",
+        "비유재진술",
+        "치환추론",
+        "주제정합성",
+        "문자적의미",
+        "문맥재해석",
+        "은유표현",
+        "방향성검증"
+      ],
+      "combos": [
+        [
+          "함축",
+          "의미"
+        ],
+        [
+          "비유",
+          "주제"
+        ],
+        [
+          "문자적",
+          "문맥적"
+        ],
+        [
+          "은유",
+          "재진술"
+        ],
+        [
+          "밑줄",
+          "추론"
+        ],
+        [
+          "대의",
+          "치환"
+        ],
+        [
+          "관용",
+          "표현"
+        ],
+        [
+          "오답",
+          "소거"
+        ],
+        [
+          "21번",
+          "함축"
+        ],
+        [
+          "부호",
+          "일치"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "실전스킬",
+        "수능 21번",
+        "밑줄 친 의미",
+        "implied meaning",
+        "paraphrasing",
+        "비유적 표현 추론",
+        "재진술"
+      ],
+      "core": "수능 21번 유형인 함축 의미 추론은 밑줄 친 비유·은유·관용 표현의 사전적·문자적 뜻을 묻는 문제가 아니라, 글 전체의 주제(대의)와 문맥 속에서 그 표현이 실제로 가리키는 의미를 재진술로 찾아내는 문항이다. 먼저 밑줄 문장을 해석해 주체와 방향(+/-)을 파악한 뒤, 앞뒤 문장과 주제문에서 동일한 논리 구조(A=B 대응)를 이루는 직접적 표현을 찾는다. 비유 표현은 대개 앞 문장의 추상 개념을 구체적 이미지로 압축해 놓은 것이므로, '밑줄 자리에 선지를 그대로 넣어 읽었을 때 글 전체의 대의와 충돌 없이 자연스럽게 이어지는지(주제 정합성)'를 검산해야 한다. 반대로 밑줄에 등장한 단어를 사전적·문자적 의미 그대로 풀어 쓴 선지나, 글의 핵심 방향(긍정/부정)과 반대되는 선지는 대표적인 함정 오답이다.",
+      "flow": "1단계(밑줄 해석·부호 마킹): 밑줄 문장의 주어·동사·부정어 유무를 확인해 밑줄 부분이 긍정(+)인지 부정(-)인지 방향을 표시한다.\n2단계(글의 대의·주제 확정): 첫·끝 문장과 역접(however, yet, but) 뒤 문장을 읽어 글이 말하려는 핵심 주장(A)을 한 줄로 정리한다.\n3단계(A=B 대응·재진술 찾기): 밑줄 친 비유 표현(B)과 같은 뜻으로 앞뒤 문장에 이미 직접 쓰인 표현(재진술)을 연결한다.\n4단계(치환 검증·오답 소거): 문자적 의미 선지와 방향이 반대인 선지를 먼저 지운 뒤, 남은 선지를 밑줄 자리에 대입해 주제 정합성을 최종 확인한다.",
+      "formulas": "함축 의미 핵심 공식 = 밑줄 비유(B) ↔ 지문 내 직접 재진술(A) (결국 글의 주제와 같은 방향!)\n치환 검증 테스트 = [밑줄 부분을 선지 내용으로 교체] → 앞뒤 문장 인과·대조 및 전체 주제와 자연스럽게 연결되면 정답\n오답 1순위 소거 = 밑줄 속 핵심 단어의 사전적·문자적 의미를 그대로 해석한 선지 + 글의 대의와 정반대(+/- 불일치) 선지",
+      "traps": [
+        "밑줄 친 비유 표현에 들어 있는 단어를 사전적·문자적 의미 그대로 옮긴 선지를 정답으로 고르는 함정(수능 21번에서 가장 먼저 소거해야 할 1순위 오답이다).",
+        "글 전체의 주제와 방향(+/-)을 확정하지 않고 밑줄 바로 앞 단어 몇 개만 보고 성급히 추측하는 함정.",
+        "밑줄 문장 앞뒤에 숨어 있는 부정어(not, never, hardly, without, avoid)를 놓쳐 함축 의미의 극성(긍정/부정)을 정반대로 고르는 함정.",
+        "지문에 실제로 언급된 사실이지만 밑줄 문장의 맥락·주체와 다른 문장의 소재를 끌어온 선지를 고르는 함정."
+      ],
+      "examples": [
+        {
+          "q": "다음 글에서 밑줄 친 부분이 의미하는 바로 가장 적절한 것을 고르시오.\n\"When we cling only to past formulas in a rapidly changing market, we end up **polishing the brass on a sinking ship**.\" \n① repairing an actual ship to prevent it from sinking\n② wasting effort on minor details instead of fixing a fundamental crisis",
+          "a": "② wasting effort on minor details instead of fixing a fundamental crisis.\n해설: '가라앉는 배의 놋쇠를 닦다'는 비유를 문자 그대로(① 실제 배 수리) 읽으면 오답이다. 급변하는 시장에서 과거 공식만 고집하는 상황과 연결하면 근본 위기를 외면한 채 사소한 일에 힘을 쏟는다는 ②가 주제 정합성과 일치한다.",
+          "point": "비유 표현의 문자적 번역(①)을 즉시 소거하고, 앞 조건절(cling only to past formulas)과 A=B로 대응시킨다."
+        },
+        {
+          "q": "다음 글의 밑줄 친 표현이 뜻하는 바를 한 문장으로 추론하시오.\n\"Great leaders do not simply hand out answers; they **hand their teams a compass instead of a map**.\"",
+          "a": "팀원들에게 정해진 정답을 그대로 주기보다, 스스로 방향을 찾고 문제를 해결할 수 있는 원리나 자율적 판단 기준을 제공한다는 뜻이다.",
+          "point": "'not simply hand out answers'가 지도(map: 고정된 답)에 대응하고, 나침반(compass: 스스로 찾는 방향)과 대조 구조를 이룬다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 글에서 밑줄 친 \"reading only the highlights\"가 의미하는 바로 가장 적절한 것은?\n\"Many learners try to save time by **reading only the highlights** of complex theories. Yet without working through the underlying arguments, they fail to understand why a theory succeeds or fails.\"\n① marking important sentences with a bright pen\n② absorbing only final conclusions without examining the reasoning behind them\n③ reading longer books during weekend vacations",
+          "a": "②",
+          "trap": "①은 highlights의 문자적·표면적 해석에 갇힌 오답이고, 뒤 문장의 'without working through the underlying arguments'가 ②와 정확히 재진술된다."
+        },
+        {
+          "q": "함축 의미 추론 문항을 풀 때 가장 먼저 소거해야 할 오답 유형으로 적절한 것은?\n① 글의 주제와 같은 방향의 추상적 재진술\n② 밑줄 속 표현의 문자적·사전적 뜻을 그대로 옮긴 선지\n③ 앞뒤 문장의 핵심 개념을 동의어로 바꾼 선지",
+          "a": "②",
+          "trap": "비유·관용 표현의 함축 의미는 사전적 직역이 아니라 문맥상 재해석된 추상적 의미를 묻는다."
+        },
+        {
+          "q": "다음 글의 밑줄 친 \"building walls instead of bridges\"가 뜻하는 바로 가장 적절한 것은?\n\"When departments stop sharing data and compete for credit, they end up **building walls instead of bridges**, which slows down the entire organization.\"\n① constructing safer office rooms for data storage\n② blocking cooperation and communication rather than fostering connection\n③ hiring more architects to redesign the company building",
+          "a": "②",
+          "trap": "①·③은 walls/bridges의 문자적 의미 함정이다. 앞절의 'stop sharing data'가 단절(walls), 협력(bridges)과 대비된다."
+        },
+        {
+          "q": "다음 글의 흐름상 밑줄 친 \"a double-edged sword\"의 문맥적 방향을 판별하시오.\n\"Instant access to global information is **a double-edged sword**: it accelerates learning, yet it also spreads unverified rumors at the same speed.\"",
+          "a": "긍정적 효과(학습 가속)와 부정적 부작용(검증되지 않은 소문 확산)을 동시에 지닌 양면적 도구라는 의미다.",
+          "trap": "단순히 긍정(+)이나 부정(-) 한쪽 방향으로만 치우친 선지를 고르지 않도록 콜론(:) 뒤 병렬 대조를 끝까지 읽는다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "도표·안내문·내용 일치",
+      "minGrade": "고3",
+      "strong": [
+        "도표해석",
+        "안내문",
+        "내용일치",
+        "배수표현",
+        "증감률",
+        "예외조건",
+        "선지역순",
+        "수치검증",
+        "할인조건"
+      ],
+      "combos": [
+        [
+          "more",
+          "than"
+        ],
+        [
+          "at",
+          "least"
+        ],
+        [
+          "less",
+          "than"
+        ],
+        [
+          "3",
+          "5"
+        ],
+        [
+          "증가",
+          "감소"
+        ],
+        [
+          "퍼센트",
+          "포인트"
+        ],
+        [
+          "포함",
+          "제외"
+        ],
+        [
+          "날짜",
+          "시간"
+        ],
+        [
+          "대상",
+          "조건"
+        ],
+        [
+          "최대",
+          "최소"
+        ]
+      ],
+      "keys": [
+        "수능 영어",
+        "도표 추론",
+        "안내문 일치",
+        "내용 불일치",
+        "배수 표현",
+        "percentage point",
+        "more than less than",
+        "역순 확인"
+      ],
+      "core": "도표·안내문·내용 일치 문항은 글 전체를 정독하기보다 선지와 본문(표)의 핵심 정보를 1:1로 정확히 대조해 풀이 시간과 실수를 동시에 줄여야 한다. 도표 문항에서는 제목·단위(%,명,달러 등)·범례를 먼저 확인하고, 선지의 비교 표현(more than/less than, twice as much as, highest/lowest, gap, remain stable)과 수치·순위를 직접 계산해 검증한다. 특히 비율(%)과 퍼센트포인트(%p) 차이, '두 배 이상(more than twice)'과 '두 배 이하(less than twice)', 항목 간 격차(gap)의 증감 방향은 자주 출제되는 핵심 판별 요소다. 안내문과 인물·사실 내용 일치 문항은 글의 정보 순서가 선지 1번부터 5번 순서와 대체로 일치하므로, 정답이 후반부에 몰리는 경향을 활용해 5번→4번→3번 역순으로 대조하면 효율적이다. 또한 including/excluding, up to/at least, required/optional, free/charged, refundable/non-refundable 같은 조건·부정 표현을 반드시 밑줄 쳐 오답 함정을 차단해야 한다.",
+      "flow": "1단계(도표 제목·단위·범례 스캔): 도표는 축의 단위와 연도·범주를 확인하고, 안내문은 행사명·대상·일시·장소·비용·예외 항목의 큰 틀만 훑는다. -> 2단계(선지 역순 1:1 대조): 선지 5번->4번->3번 순서로 핵심 명사·수치·날짜·조건어를 동그라미 친 뒤 본문과 표에서 해당 위치만 찾아 대조한다. -> 3단계(수치·배수·방향 계산): more than(초과), at least(이상), no more than(이하), twice as ~ as(2배), gap(차이)을 실제 숫자로 직접 빼거나 곱해 확인한다. -> 4단계(예외·부정어 최종 검산): excluding(제외), except(예외), non-refundable(환불 불가), only(한정), prior registration(사전 등록) 같은 제한 조건이 선지에서 뒤집히지 않았는지 점검한다.",
+      "formulas": "more than X = X 초과(>) | at least X = X 이상(>=) | less than X = X 미만(<) | no more than X / at most X = X 이하(<=) | twice as much as X = 2 × X | 퍼센트 vs 퍼센트포인트 = 비율 변화(상대%) vs 두 % 수치의 단순 차(뺄셈, %p)",
+      "traps": [
+        "조건·수량 단어 대충 읽기: more than(초과), less than(미만), at least(이상), at most/up to(최대 ~까지)의 경계 포함 여부를 확인하지 않고 숫자가 비슷하면 통과시키는 함정",
+        "포함·제외 및 부정 표현 역전: 본문의 excluding(제외하고), free of charge(무료), non-refundable(환불 불가)을 선지에서 including(포함), fee required(유료), refundable(환불 가능)로 바꿔 출제하는 함정",
+        "퍼센트(%)와 퍼센트포인트(%p) 혼동: 20%에서 30%로 오른 경우 '10%p 상승' 또는 '50% 증가'인데 이를 '10% 증가'로 오해하거나 단순 뺄셈을 잘못 적용하는 함정",
+        "주체·시점·순위 교체: 도표에서 연도별 1·2위 항목이나 비교 대상(A vs B)의 순서를 슬쩍 뒤바꾸어 'A가 B보다 높다'고 거짓 서술하는 함정",
+        "시간 낭비 정독: 안내문과 도표를 처음부터 끝까지 정독한 뒤 선지를 읽어 정작 앞뒤 조건을 헷갈리고 후반 문항 풀이 시간을 잃는 함정"
+      ],
+      "examples": [
+        {
+          "q": "[자작 도표 사례] 어느 학교 동아리 응답에서 2024년 독서 선호 비율은 20%, 스포츠 선호 비율은 40%, 음악 선호 비율은 25%였다. 다음 선지 중 옳지 않은 것을 고르고 근거를 쓰시오.\n(a) The share of sports was twice that of reading.\n(b) The gap between sports and music was 15 percentage points.\n(c) More than half of the students preferred reading or music.",
+          "a": "옳지 않은 선지는 (c)이다. (a) 스포츠 40%는 독서 20%의 정확히 2배이므로 참이다. (b) 스포츠 40% - 음악 25% = 15%p이므로 참이다. (c) 독서(20%) + 음악(25%) = 45%로 절반(50%)에 미치지 못하므로 'More than half(절반 초과)'는 거짓이다.",
+          "point": "배수(twice), 격차(percentage points), 합계 비교(more than half)는 머릿속 추정 대신 직접 덧셈·뺄셈·곱셈으로 검산한다."
+        },
+        {
+          "q": "[자작 안내문 사례] 'Registration Fee: $15 (including lunch, excluding parking). Cancellations made at least 3 days before the event are fully refundable.'\n질문: 다음 선지 중 본문과 일치하지 않는 것을 찾으시오.\n'Parking is included in the registration fee, and cancellations made two days before the event are not eligible for a full refund.'",
+          "a": "앞부분 'Parking is included in the registration fee'가 불일치한다. 원문은 'excluding parking(주차비 제외)'이므로 주차비는 포함되지 않는다. 뒷부분은 '최소 3일 전(at least 3 days)' 취소 시 전액 환불이므로 2일 전 취소는 전액 환불 대상이 아니라는 설명이 맞다.",
+          "point": "한 문장 안에 두 개의 조건이 결합된 선지는 반드시 앞절과 뒷절을 끊어 각각 대조해야 한다."
+        },
+        {
+          "q": "수능 영어 안내문·내용 일치 문항에서 선지 5번→4번→3번 역순으로 먼저 확인하는 전략이 효과적인 이유는 무엇인가?",
+          "a": "지문의 정보 제시 순서와 선지 ①~⑤의 순서가 대체로 일치하며, 실제 시험에서는 후반부(③~⑤번)에 정답이 배치되는 경우가 많아 앞부분을 먼저 다 읽는 것보다 탐색 시간을 줄일 수 있기 때문이다.",
+          "point": "도표·안내문·일치 문항은 역순 스캐닝으로 풀이 시간을 아끼고 고난도 추론 문항에 시간을 확보한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[자작 수치] 항목 A가 60이고 항목 B가 25일 때, 'A is more than twice as large as B'는 참인가 거짓인가? 이유를 쓰시오.",
+          "a": "참이다. B의 2배는 25 × 2 = 50이며, A(60)는 50보다 크므로 'more than twice(2배 초과)'가 성립한다.",
+          "trap": "twice를 3배와 혼동하거나, 단순 뺄셈(60 - 25 = 35)만 하고 배수 곱셈을 하지 않는 함정"
+        },
+        {
+          "q": "안내문에 'Bring at least two printed copies'라고 적혀 있을 때, 1장을 가져간 참가자는 조건을 충족하는가?",
+          "a": "충족하지 못한다. 'at least two'는 '최소 2장(2장 이상)'을 뜻하므로 2장 이상 가져가야 한다.",
+          "trap": "'at least'를 '최대(at most)'나 '미만(less than)'으로 잘못 해석하는 함정"
+        },
+        {
+          "q": "다음 영문 조건어 중 의미 짝이 잘못 연결된 하나는?\n① excluding: ~을 제외하고\n② up to $50: 최대 50달러까지\n③ non-refundable: 전액 환불 가능한\n④ prior to arrival: 도착 이전에",
+          "a": "③번이다. 'non-refundable'은 부정 접두사 non-이 붙어 '환불 불가능한'이라는 뜻이다.",
+          "trap": "familiar 어근 'refundable'만 보고 앞의 부정 접두사 non-을 놓치는 함정"
+        },
+        {
+          "q": "도표 문항에서 'A increased from 20% to 35%'라는 사실이 주어졌을 때, 다음 중 정확한 표현은?\n① A increased by 15%.\n② A increased by 15 percentage points.\n③ A decreased by 15 percentage points.\n④ A remained stable between 20% and 35%.",
+          "a": "②번이다. 퍼센트 수치끼리 단순 뺄셈(35% - 20% = 15)한 값은 'percentage points(%p)'로 표현해야 정확하다.",
+          "trap": "퍼센트(% 비율)와 퍼센트포인트(%p 수치 차)의 차이를 구분하지 않고 ①을 고르는 함정"
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "문맥상 낱말의 쓰임 (어휘 추론)",
+      "minGrade": "고3",
+      "strong": [
+        "문맥어휘",
+        "반의어대입",
+        "부호추적",
+        "어휘추론",
+        "부정어확인",
+        "주체전환",
+        "연결어단서",
+        "부정어부호",
+        "어휘정합성"
+      ],
+      "combos": [
+        [
+          "반의어",
+          "대입"
+        ],
+        [
+          "인과",
+          "대조"
+        ],
+        [
+          "긍정",
+          "부정"
+        ],
+        [
+          "hardly",
+          "rarely"
+        ],
+        [
+          "without",
+          "fail"
+        ],
+        [
+          "increase",
+          "decrease"
+        ],
+        [
+          "주체",
+          "전환"
+        ],
+        [
+          "문맥",
+          "충돌"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 어휘",
+        "실전스킬",
+        "문맥상 낱말",
+        "± 부호 추적",
+        "반의어 검증",
+        "hardly rarely seldom",
+        "주체 전환 함정",
+        "어휘 추론",
+        "준부정어"
+      ],
+      "core": "수능 어휘 추론(문맥상 낱말의 쓰임)은 단어의 사전적 뜻만 확인해서는 절대 풀 수 없으며, 글 전체의 논지 방향과 앞뒤 문장의 논리 부호(+/−)를 따라가며 검증해야 한다. 가장 확실한 실전 기법은 '반의어 대입 검증법'으로, 각 표시 어휘(①~⑤) 자리에 정확한 반의어를 넣어 읽었을 때 문맥이 더 자연스러워지면 그 어휘가 오답(정답 후보)이다. 특히 문장 앞뒤의 인과 연결어(therefore, thus, lead to)는 부호 유지, 역접·대조 연결어(however, instead, whereas, rather)는 부호 반전을 요구한다. 또한 준부정어(hardly, rarely, seldom, barely, little, few), 부정 전치사(without, beyond), 부정 동사(fail to, prevent A from -ing)가 문장 부호를 뒤집는지 반드시 체크하고, 중간에 주어·기준 주체가 바뀔 때는 부호 적용 대상을 새로 설정해야 한다.",
+      "flow": "1단계(초반부 기준 축 설정): 첫 2문장에서 글이 다루는 핵심 대상과 중심 태도(장점/단점, 증가/감소, 촉진/억제)를 +/− 기호로 먼저 확정한다. 2단계(연결어·부정어 표시): 각 선택지 어휘(①~⑤)가 포함된 문장 안에서 역접/인과 연결어, 준부정어(hardly, rarely 등), 부정 접두사(un-, in-, dis-), 비교 표현(less/more)을 먼저 찾아 부호를 계산한다. 3단계(주체 전환 점검): 선택지 문장의 주어와 행위 대상이 앞 문장과 동일한지, 아니면 '소비자→생산자'나 '단기→장기'처럼 기준 주체가 전환되었는지 확인한다. 4단계(반의어 대입 검산): 각 어휘 자리에 반의어를 직접 대입해 앞뒤 문장과 논리적으로 충돌하는지 확인한다. 반의어를 넣었을 때 인과·대조 흐름이 매끄럽게 맞아떨어지는 단어가 최종 정답이다.",
+      "formulas": "[부호 추적 공식] 인과(therefore / thus / consequently / result in): 앞 부호(+) → 뒤 부호(+) | 역접·대조(however / instead / whereas / rather / on the contrary): 앞 부호(+) → 뒤 부호(−) | 병렬·추가(and / moreover / similarly): 같은 부호 유지\n[부호 반전 주의어] 준부정어: hardly / rarely / seldom / barely / scarcely / little / few (→ 전체 문장 − 반전) | 부정 전치사·접속사: without / unlike / unless / beyond | 부정 함의 동사: fail to / avoid / prevent / hinder / ignore / deny / lack\n[반의어 대입 판별] 원래 어휘 → 문맥 자연스러움(유지) | 반의어 대입 → 문맥이 훨씬 자연스러움(정답!)",
+      "traps": [
+        "준부정어 누락 함정: 문장 속 hardly, rarely, little, few, without을 놓쳐 문장 전체의 긍정/부정 부호를 거꾸로 계산하는 실수.",
+        "기준 주체 전환 간과: 앞 문장은 '이익을 얻는 집단' 이야기인데 뒷 문장에서 '피해를 보는 집단'으로 주어가 바뀌었음에도 같은 부호(+/−)를 기계적으로 유지.",
+        "동일 계열 단어 착각: 반의어가 아니라 전혀 무관한 단어로 해석하거나, 문장 하나만 떼어 읽고 '이 단어도 말이 되는 것 같다'고 통과시키는 국소 독해 오류.",
+        "형태 유사어 혼동: adapt(적응하다)/adopt(채택하다), affect(영향 미치다)/effect(초래하다), expand(확장하다)/expend(소비하다)처럼 철자가 비슷한 어휘를 잘못 해석.",
+        "부정어 이중 반전 실패: 'not uncommon', 'never fails to', 'far from simple' 같은 이중 부정 표현에서 부호 계산을 한 번만 수행해 반대로 읽는 실수."
+      ],
+      "examples": [
+        {
+          "q": "다음 문맥에서 괄호 안의 알맞은 어휘를 고르시오: 'Because the new battery requires far fewer rare metals, production costs are expected to (increase / decrease) sharply.'",
+          "a": "decrease",
+          "point": "인과 연결어 Because 뒤에서 희귀 금속이 훨씬 적게 필요하다(fewer rare metals: −)고 했으므로 생산 비용도 급격히 줄어든다(decrease: −)가 맞다. increase를 대입하면 인과가 충돌한다."
+        },
+        {
+          "q": "다음 문맥에서 괄호 안의 알맞은 어휘를 고르시오: 'Without clear feedback from peers, beginners can (easily / hardly) recognize subtle errors in their own drafts.'",
+          "a": "hardly",
+          "point": "부정 전치사 Without(피드백 없음: −)이 조건으로 걸렸으므로 초보자가 미세한 오류를 인식하기 어렵다(hardly: −)가 자연스럽다."
+        },
+        {
+          "q": "다음 문맥에서 괄호 안의 알맞은 어휘를 고르시오: 'Rather than discouraging curiosity, open-ended questions tend to (promote / suppress) deeper exploration.'",
+          "a": "promote",
+          "point": "대조 표지 Rather than(호기심을 꺾기보다는: −) 뒤이므로 반대 부호인 촉진하다(promote: +)가 와야 문맥이 성립한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 글의 ①~⑤ 중 문맥상 낱말의 쓰임이 적절하지 않은 것은? 'When workers feel trusted, they are more ① willing to share new ideas. In contrast, strict surveillance often ② damages creativity because employees fear making mistakes. As a result, organizations that rely on constant control rarely ③ encourage genuine innovation. Instead, they end up ④ weakening long-term adaptability. Therefore, managers who seek lasting growth should ⑤ increase unnecessary restrictions.'",
+          "a": "⑤ increase (→ reduce / remove / ease)",
+          "trap": "지속적 통제가 창의성과 혁신을 해친다(−)는 결론 뒤이므로(Therefore), 장기적 성장을 원하는 관리자는 불필요한 규제를 '줄여야(reduce)' 한다. increase 자리에 반의어 reduce를 대입하면 인과가 완성된다."
+        },
+        {
+          "q": "다음 문장에서 어휘의 쓰임이 어색한 부분을 찾고, 반의어로 고치시오. 'Unlike earlier devices that consumed large amounts of power, the updated model is far more inefficient.'",
+          "a": "inefficient → efficient",
+          "trap": "대조 표지 Unlike(전력을 많이 소비하던 구형 기기와 달리)가 있으므로 신형 모델은 훨씬 더 효율적(efficient)이어야 문맥 부호가 일치한다."
+        },
+        {
+          "q": "다음 글의 빈칸 (A), (B)에 들어갈 알맞은 어휘를 순서대로 고른 것은? 'At first, the team expected the change to delay delivery. However, automated sorting actually (A) [accelerated / slowed] processing speed, leaving (B) [abundant / little] room for human error.'\n① accelerated - abundant  ② accelerated - little  ③ slowed - abundant  ④ slowed - little  ⑤ accelerated - extra",
+          "a": "② accelerated - little",
+          "trap": "역접 연결어 However로 '지연될 것이라는 예상'을 뒤집었으므로 처리 속도는 빨라졌고(accelerated), 인적 오류의 여지는 거의 남지 않았다(little)가 문맥상 정확하다."
+        },
+        {
+          "q": "다음 글에서 주체 전환을 고려할 때 괄호 안의 어휘로 알맞은 것은? 'A sudden drop in grain prices brings relief to urban consumers who spend less on food. For rural farmers, however, the very same trend can severely (boost / threaten) their annual income.'",
+          "a": "threaten",
+          "trap": "앞 문장의 주체는 도시 소비자(이익: +)이지만, 'For rural farmers, however'에서 주체가 농부로 전환되고 역접이 걸렸으므로 연간 소득을 위협한다(threaten: −)가 맞다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "빈칸 추론 — 핵심 개념·재진술",
+      "minGrade": "고3",
+      "strong": [
+        "빈칸추론",
+        "타깃설정",
+        "재진술",
+        "동의표현",
+        "추상화",
+        "단어복사함정",
+        "지엽적오답",
+        "패러프레이징",
+        "핵심개념"
+      ],
+      "combos": [
+        [
+          "빈칸",
+          "추론"
+        ],
+        [
+          "빈칸",
+          "타깃"
+        ],
+        [
+          "재진술",
+          "매칭"
+        ],
+        [
+          "주어",
+          "동사"
+        ],
+        [
+          "부정어",
+          "방향"
+        ],
+        [
+          "구체",
+          "추상"
+        ],
+        [
+          "단어",
+          "짜깁기"
+        ],
+        [
+          "주제문",
+          "일치"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "2022 개정",
+        "Paraphrasing",
+        "blank target",
+        "synonym substitution",
+        "restatement",
+        "KICE 빈칸",
+        "실전스킬"
+      ],
+      "core": "수능 빈칸 추론은 지문의 핵심 주제와 동일한 개념을 다른 말로 바꾼 재진술(paraphrasing)을 찾는 문항이다. 먼저 빈칸이 포함된 문장을 정밀하게 읽어 '무엇을(A) 어떻게(B) 하는지' 타깃을 한 줄로 설정하고, 빈칸 앞뒤의 부정어·준부정어(never, fail to, without, little)로 요구되는 방향(+/-)을 확정해야 한다. 수능의 고난도 빈칸 지문은 대부분 하나의 핵심 논지를 문장마다 표현만 달리해 반복하므로, 지문에서 빈칸 타깃과 동일한 구조(주어-동사-목적어 관계)를 지닌 재진술 문장을 찾아 연결하면 정답의 핵심 개념이 도출된다. 이때 정답 선지는 지문의 구체적 단어를 그대로 쓰지 않고 상위 추상 개념어나 동의어로 재진술되는 반면, 지엽적 오답은 빈칸 주변의 똑같은 단어를 일부러 끌어와 매력적으로 보이게 만든다.",
+      "flow": "빈칸 문장 정밀 독해(타깃 한 줄 설정 + 부정어 방향 +/- 마킹) → 지문 내 핵심 논지 반복 구간 탐색 → 빈칸과 동일 관계의 재진술 문장 매칭 → 추상적 동의 표현으로 치환 → 단어 복사·지엽적 함정 선지 소거 후 정답 확정",
+      "formulas": "빈칸 타깃 공식: [빈칸이 들어간 문장] = 주어(S) + 부정어/동사(V) + [타깃] → 한 줄 질문으로 변환('결국 무엇이 필요한가?') | 재진술 등식: [지문 핵심문 A] ≈ [지문 반복문 A'] ≈ [정답 선지 A''] (표면 어휘는 다르나 논리·방향 동일) | 오답 주의: 빈칸 옆 단어와 철자가 똑같은 지엽 선지 = 우선 의심·검증",
+      "traps": [
+        "빈칸 주변에 있던 단어가 선지에 똑같이 들어가 있다는 이유만으로 지문 논지와 맞지 않는 지엽적·단어 복사 함정을 고른다.",
+        "빈칸 문장 안에 숨어 있는 부정어(hardly, rarely, avoid, prevent, fail to, without)를 놓쳐 정답과 정반대 방향의 선지를 선택한다.",
+        "타깃 설정 없이 지문을 처음부터 끝까지 막연히 번역하다가 중심 주제와 무관한 한 문장의 세부 내용에 꽂혀 오답을 고른다.",
+        "구체적 실험·예시 문장의 소재 단어를 그대로 정답이라고 착각하고, 추상적으로 일반화된 재진술 선지를 지나친다."
+      ],
+      "examples": [
+        {
+          "q": "다음 짧은 지문에서 빈칸의 타깃을 한 줄로 설정하고, 지문 속 재진술 단서를 찾아 빈칸에 알맞은 핵심 개념을 쓰시오. 'Memory is not a fixed video recording. Each time we recall an event, we alter tiny details, showing that remembering is essentially a process of (          ).'",
+          "a": "타깃: '기억하는 행위의 본질적 성격'. 재진술 단서: 'not a fixed recording', 'alter tiny details(세부 내용을 바꾼다)' → 정답 개념: '재구성(reconstruction / active reshaping)'.",
+          "point": "부정문(not fixed)과 구체 동사(alter)를 합쳐 상위 개념(reconstruction)으로 압축한다."
+        },
+        {
+          "q": "다음 빈칸 추론에서 '단어 복사 함정'에 빠지지 않기 위한 검증 기준을 한 문장으로 쓰시오.",
+          "a": "지문과 동일한 단어가 선지에 보여도 그 단어가 빈칸 타깃의 인과·방향(+/-)과 정확히 일치하는지 재진술 관계를 따져 보고, 추상화된 동의어 선지와 비교해야 한다.",
+          "point": "동일 어휘 중복 ≠ 정답 보증."
+        },
+        {
+          "q": "빈칸 문장에 'never', 'fail to', 'without'이 있을 때 먼저 해야 할 작업을 쓰시오.",
+          "a": "빈칸 자체의 의미 방향이 원문 주제와 같아야 하는지 반대가 되어야 하는지(+/- 부호)를 먼저 표시하고, 반대 방향 선지를 소거한다.",
+          "point": "부정어가 있는 빈칸은 '타깃 + 부호 반전' 검산이 필수다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 빈칸에 들어갈 말로 가장 적절한 것은? 'Experts agree that true innovation rarely emerges in complete isolation. Instead, breakthrough ideas usually grow out of (          ).' ① strict individual secrecy ② collaborative exchange across diverse fields ③ total avoidance of outside feedback ④ repeating traditional methods unchanged",
+          "a": "②",
+          "trap": "'rarely in complete isolation(완전한 고립 속에서는 거의 없다)' + 'Instead(대신에)'이므로 고립의 반대인 '협력적 교류'의 재진술이 와야 한다."
+        },
+        {
+          "q": "수능 빈칸 추론에서 '매력적인 오답'으로 가장 자주 설계되는 유형은? ① 지문의 핵심 주제를 동의어로 바꾼 선지 ② 빈칸 주변 단어를 그대로 복사해 방향이나 범위를 살짝 비튼 선지 ③ 빈칸의 주어·동사 관계와 정확히 호응하는 추상화 선지 ④ 앞 문장의 대조 관계를 반영한 선지",
+          "a": "②",
+          "trap": "평가원 오답 선지는 지문 단어 재활용(짜깁기)으로 시각적 익숙함을 유도하는 경우가 많다."
+        },
+        {
+          "q": "다음 문장에서 빈칸을 채울 때 주의해야 할 부호(방향)로 옳은 것은? 'Without (          ), even the most advanced technology fails to solve human problems.' (지문 요지: 기술이 인간 문제를 해결하려면 공감과 윤리적 판단이 반드시 필요하다.) ① ethical judgment and empathy ② complete disregard for human needs ③ abandoning all moral standards ④ ignoring social responsibility",
+          "a": "①",
+          "trap": "'Without'과 'fails to'의 이중 부정 구조를 고려하면, 긍정적 필수 조건인 ①이 들어가야 요지와 일치한다."
+        },
+        {
+          "q": "빈칸 추론 문제를 풀 때 지문을 읽기 전에 '빈칸이 포함된 문장'부터 정밀 독해해 타깃을 설정해야 하는 이유를 한 문장으로 서술하시오.",
+          "a": "지문 전체에서 어떤 정보와 재진술 관계에 집중해야 하는지 목표(타깃)가 명확해져 불필요한 세부 내용에 낚이지 않고 핵심 근거를 빠르게 찾을 수 있기 때문이다.",
+          "trap": "타깃 없는 독해는 지엽적 오답의 유혹에 가장 취약하다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "빈칸 추론 — 논리 구조 활용",
+      "minGrade": "고3",
+      "strong": [
+        "논리구조빈칸",
+        "인과연결어",
+        "대조연결어",
+        "예시대칭",
+        "논리대칭",
+        "양보대조",
+        "역접표지",
+        "빈칸방향성"
+      ],
+      "combos": [
+        [
+          "therefore",
+          "인과"
+        ],
+        [
+          "instead",
+          "대조"
+        ],
+        [
+          "whereas",
+          "rather"
+        ],
+        [
+          "for instance",
+          "예시"
+        ],
+        [
+          "result in",
+          "result from"
+        ],
+        [
+          "긍정",
+          "부정"
+        ],
+        [
+          "빈칸",
+          "연결어"
+        ],
+        [
+          "대립",
+          "대칭"
+        ]
+      ],
+      "keys": [
+        "고3 수능 영어",
+        "수능 빈칸 추론",
+        "인과·대조·예시 논리",
+        "therefore·result in 인과",
+        "instead·whereas·rather 대조",
+        "예시 대칭 구조",
+        "빈칸 방향(+/-) 확정",
+        "대립쌍 매칭",
+        "result in vs result from",
+        "부호추적",
+        "대립쌍매칭"
+      ],
+      "core": "고난도 빈칸 추론에서는 문장 안의 어휘 난이도가 높더라도 인과·대조·예시의 논리 구조와 연결어를 추적하면 빈칸의 방향성(+/-)과 핵심 개념을 빠르고 정확하게 좁힐 수 있다. 인과 구조(therefore, thus, consequently, lead to, result in)에서는 원인과 결과의 방향이 논리적으로 일관되게 이어져야 하며, 특히 ‘result in + 결과’와 ‘result from + 원인’의 전치사 방향을 혼동하지 않아야 한다. 대조·역접 구조(however, instead, whereas, while, rather than, in contrast)는 앞뒤 두 대상을 정반대 축(+ ↔ -)으로 배치하므로, 한쪽의 속성만 정확히 읽으면 빈칸에 들어갈 반대 속성을 대립쌍으로 즉시 확정할 수 있다. 예시 구조(for example, for instance, specifically)는 앞의 추상적 일반 진술을 구체적 사례로 그대로 반복하는 대칭 구조이므로, 예시 속 반복 행동을 추상어로 압축하면 일반 진술의 빈칸이 곧바로 채워진다. 실전에서는 연결어에 동그라미를 치고 앞뒤 문장에 ‘+ / -’ 부호를 표기해 방향을 먼저 고정한 뒤, 부호가 어긋나는 오답 선지부터 소거해야 시간과 오답률을 함께 줄일 수 있다.",
+      "flow": "연결어·논리 신호 마킹(인과 / 대조 / 예시) → 문장별 긍정(+)·부정(-) 부호 추적 → 빈칸 자리의 논리 관계 확정(같은 방향=인과·예시 / 반대 방향=대조) → 대립쌍 매칭 또는 예시→일반화 압축 → 부호 불일치 선지 1차 소거 후 정답 확정",
+      "formulas": "인과 = 원인 → therefore / thus / lead to / result in → 결과 (반대: 결과 → result from → 원인) | 대조 = A(+) ↔ however / whereas / instead / rather than ↔ B(-) | 예시 = 일반 진술(추상어) = for instance / for example = 구체 사례(행동) → 빈칸이 일반 진술이면 예시를 추상화, 예시이면 일반 진술을 구체화",
+      "traps": [
+        "대조 연결어(instead, whereas, rather than)가 놓인 문맥에서 앞 문장의 속성을 그대로 반복한 같은 방향의 선지를 정답으로 고른다.",
+        "result in(뒤에 결과)과 result from(뒤에 원인)을 같은 뜻으로 취급해 인과 방향을 거꾸로 추론한다.",
+        "예시(for instance)가 앞 문장의 일반론을 정반대로 반박하는 내용이라고 오해한다(예시는 원칙적으로 앞 일반 진술과 같은 방향의 대칭 구조다).",
+        "문맥 전체의 긍정/부정 부호(+/-)를 따지지 않고, 친숙한 어휘가 들어간 반대 부호 선지를 고른다."
+      ],
+      "examples": [
+        {
+          "q": "[자작 미니 지문] Modern cities often try to solve congestion solely by building wider roads. Yet wider lanes frequently encourage more driving; __________, traffic tends to return to its previous level. (① therefore / ② instead / ③ however)",
+          "a": "① therefore",
+          "point": "도로 확장이 운전을 더 유발함(원인) → 교통량이 원상 복구됨(결과)의 인과 관계이므로 therefore가 맞다."
+        },
+        {
+          "q": "[자작 미니 지문] Fixed routines can save mental energy, whereas __________ forces the brain to evaluate new options at every step. (① constant novelty / ② automatic repetition / ③ familiar habits)",
+          "a": "① constant novelty",
+          "point": "whereas(대조) 앞이 'Fixed routines(고정된 루틴)'이므로 뒤에는 정반대 대립쌍 'constant novelty(끊임없는 새로움)'가 와야 한다."
+        },
+        {
+          "q": "[자작 미니 지문] Small acts of trust build strong communities. For instance, when neighbors __________, everyone feels safer walking home at night. (① ignore each other / ② look out for one another / ③ lock all community spaces)",
+          "a": "② look out for one another",
+          "point": "For instance(예시)는 앞의 'Small acts of trust(+)'와 같은 방향이어야 하므로 '서로를 돌보는 것(+)'이 정확하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빈칸 추론에서 'result in'과 'result from'의 논리적 방향 차이로 옳은 것은? ① 둘 다 뒤에 원인이 온다. ② result in 뒤에는 결과, result from 뒤에는 원인이 온다. ③ result in 뒤에는 원인, result from 뒤에는 결과가 온다. ④ 둘 다 대조 연결어이므로 앞뒤가 반대 방향이다.",
+          "a": "②",
+          "trap": "A results in B = A가 원인, B가 결과 / A results from B = A가 결과, B가 원인이다."
+        },
+        {
+          "q": "[자작 미니 지문] Strong leaders do not hide behind rigid rules during a crisis; instead, they __________. ① avoid every hard choice ② adapt quickly to changing needs ③ silence honest team feedback ④ repeat outdated procedures",
+          "a": "②",
+          "trap": "'not hide behind rigid rules(경직된 규칙 뒤에 숨지 않음)' + 'instead(대조)' → 정반대인 '변화하는 필요에 빠르게 적응함(②)'이 대립쌍이다."
+        },
+        {
+          "q": "다음 중 빈칸 앞뒤의 논리 방향이 '반대(+ ↔ -)'로 전환될 가능성이 가장 높은 연결어 묶음은? ① therefore, thus, consequently ② for example, for instance, specifically ③ whereas, instead, rather than ④ moreover, furthermore, in addition",
+          "a": "③",
+          "trap": "①은 인과, ②는 예시, ④는 첨가(모두 같은 방향 유지)이며 ③만 대조·역접 방향 전환 신호다."
+        },
+        {
+          "q": "빈칸 문항에서 'for instance'가 이끄는 예시 문장이 나올 때 일반 진술의 빈칸을 채우는 핵심 전략을 한 문장으로 서술하시오.",
+          "a": "예시 문장은 앞의 일반 진술을 같은 논리 방향으로 구체화한 대칭 구조이므로, 예시에서 반복되는 핵심 행동을 추상적인 개념어로 압축해 빈칸에 대응시킨다.",
+          "trap": "'같은 방향의 대칭 구조'와 '구체 사례 → 추상 개념 압축'을 모두 포함한다."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "오답 소거법",
+      "minGrade": "고3",
+      "strong": [
+        "오답 소거",
+        "과도한 일반화",
+        "범위 왜곡",
+        "인과 전도",
+        "상식 유입",
+        "지문 미언급",
+        "극단어 판별",
+        "선지 감별"
+      ],
+      "combos": [
+        [
+          "all",
+          "only"
+        ],
+        [
+          "never",
+          "always"
+        ],
+        [
+          "원인",
+          "결과"
+        ],
+        [
+          "좁음",
+          "넓음"
+        ],
+        [
+          "본문",
+          "근거"
+        ],
+        [
+          "정답",
+          "소거"
+        ],
+        [
+          "강도",
+          "왜곡"
+        ],
+        [
+          "상식",
+          "오답"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "오답 소거법",
+        "과도한 일반화",
+        "범위 왜곡",
+        "인과 전도",
+        "지문 미언급",
+        "극단적 표현",
+        "선지 분석"
+      ],
+      "core": "오답 소거법은 정답 하나를 직감으로 고르는 대신, 5개의 선지에서 본문 근거와 어긋나는 오답 4개를 객관적 기준으로 지워 내어 정답률을 극대화하는 실전 전략이다. 수능 영어의 대표적인 오답 패턴은 네 가지로 압축되는데, 첫째는 'all, only, never, always, completely' 같은 극단어를 붙여 본문의 완곡한 주장을 부풀리는 과도한 일반화이다. 둘째는 예시 하나에 매몰되거나 글에 없는 영역까지 넓혀 버리는 범위 왜곡(너무 좁음/너무 넓음)이다. 셋째는 원인(A)과 결과(B)의 화살표 방향을 뒤집거나 단순 상관관계를 인과관계로 바꾼 인과 전도이다. 넷째는 평소 상식이나 도덕적으로 그럴듯하지만 지문 안에는 근거가 전혀 없는 지문 미언급(상식 유입) 선지이다. 헷갈리는 두 선지가 남았을 때는 느낌으로 찍지 말고 본문 근거의 유무, 서술 강도, 주체와 인과 방향의 일치 여부를 1:1로 대조해 결함이 없는 쪽을 선택해야 한다.",
+      "flow": "1단계: 지문을 읽고 핵심어 2개와 필자의 논지 방향(+/−/조건)을 한 줄로 정리한다. → 2단계: 선지 5개에서 극단어(all, only, never, always, solely)를 표시해 본문 표현의 강도와 일치하는지 먼저 거른다(과도한 일반화 소거). → 3단계: 글의 일부 예시만 담은 선지(Too Narrow)와 본문을 벗어난 선지(Too Broad)를 제외한다(범위 왜곡 소거). → 4단계: 'A causes B'와 'B causes A', 또는 주체 교체가 일어났는지 확인한다(인과 전도 소거). → 5단계: 마지막 두 후보에서 본문에 명시적 근거가 없는 상식 문장(지문 미언급)을 지워 최종 정답을 확정한다.",
+      "formulas": "[4대 오답 소거 공식] ① 과도한 일반화: 본문(some/may/often) vs 선지(all/always/only/never/must) → 강도 불일치 소거 / ② 범위 왜곡: 하위 예시 1개(Too Narrow) · 과잉 확장(Too Broad) → 범위 불일치 소거 / ③ 인과 전도: 본문(A → B) vs 선지(B → A) 또는 주체 교체 → 방향 불일치 소거 / ④ 지문 미언급(상식 유입): 상식상 맞음 + 본문 근거 없음 → 즉시 소거 / [최종 2택 검산] 근거 유무 > 강도 일치 > 인과 방향",
+      "traps": [
+        "현실 상식이나 보편적 교훈으로 볼 때 맞는 말('건강 관리가 중요하다' 등)이라도 지문에 근거가 없으면 지문 미언급 오답으로 즉시 소거해야 한다.",
+        "'always, never, only'가 들어간 선지를 무조건 100% 오답이라고 찍으면 안 된다(본문에 실제로 유일성·필연성을 단정한 근거가 있으면 예외적으로 정답이 될 수 있다).",
+        "지문에서 'A와 B가 함께 증가했다'고만 했는데 선지에서 'A가 B를 유발한다'고 인과관계로 바꾼 미묘한 인과 전도를 놓치기 쉽다.",
+        "지문 속 핵심 어휘 2~3개가 그대로 들어간 선지일수록 수식어 하나만 바꾸거나 주어·목적어를 뒤바꾼 매력적 오답인 경우가 많다.",
+        "두 선지가 모두 애매할 때 더 길고 유창하게 쓰인 선지를 고르기보다, 본문 핵심어와 인과 방향에 더 정확히 대응하는 간결한 선지를 골라야 한다."
+      ],
+      "examples": [
+        {
+          "q": "[자작 지문] Regular walking can help reduce mild stress for many office workers. 선지 4개를 4대 오답 유형으로 분류하시오: ① Walking completely eliminates all mental illnesses. ② Walking is the only exercise recommended by doctors. ③ Reduced stress automatically causes people to walk more. ④ Office workers should save more money for retirement.",
+          "a": "① 과도한 일반화('can help reduce mild stress' → 'completely eliminates all'), ② 과도한 일반화('only'), ③ 인과 전도(걷기→스트레스 감소가 반대 방향으로 뒤집힘), ④ 지문 미언급(상식 유입).",
+          "point": "4개 선지가 각각 강도, 유일성, 인과 방향, 근거 유무에서 지문과 충돌한다."
+        },
+        {
+          "q": "[자작 지문] Solar panels lowered energy bills in three test towns last year. 다음 선지가 정답이 될 수 없는 이유를 쓰시오: 'How to Build a Solar Panel at Home'",
+          "a": "'범위 왜곡(지문 미언급 주제 이탈)'이다. 지문은 태양광 패널의 전기 요금 절감 효과만 언급했지, 가정에서 패널을 직접 만드는 방법은 전혀 다루지 않았다.",
+          "point": "같은 소재('solar panel')가 있어도 초점과 범위가 어긋나면 즉시 소거한다."
+        },
+        {
+          "q": "[자작 지문] While some students prefer digital textbooks, others still learn better from printed pages. 다음 선지 중 근거가 일치하는 것과 과도한 일반화 오답을 구분하시오: (A) All students learn better from digital textbooks. (B) Students differ in their preferred reading medium.",
+          "a": "일치: (B) — 'some ~ others ~'의 차이를 정확히 재진술했다. 과도한 일반화: (A) — 'some'을 'All'로 부풀리고 반대 집단을 지웠다.",
+          "point": "양쪽 집단을 모두 언급한 지문에서는 'All' 같은 극단적 단일화 선지를 바로 소거한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[자작 문항] 지문: 'Sleep deprivation often weakens short-term memory.' 다음 선지 중 '인과 전도'에 해당하는 오답은? (1) Weak short-term memory always causes sleep deprivation. (2) Lack of sleep may affect memory. (3) Proper rest is important for memory retention. (4) Everyone needs ten hours of sleep.",
+          "a": "(1) Weak short-term memory always causes sleep deprivation.",
+          "trap": "원인(수면 부족)과 결과(기억력 약화)가 반대로 뒤집힌 선지를 정확히 찾아낸다."
+        },
+        {
+          "q": "[자작 문항] 지문: 'Team projects can encourage creative ideas when members respect diverse views.' 다음 선지 'Team projects always guarantee instant success in business.'가 오답인 이유 두 가지를 쓰시오.",
+          "a": "① 과도한 일반화('can encourage' → 'always guarantee instant success'), ② 범위 왜곡(팀 프로젝트 일반의 조건부 효과를 비즈니스 성공으로 확장).",
+          "trap": "극단어('always', 'guarantee')와 본문에 없는 범위 확장('in business')을 함께 잡아낸다."
+        },
+        {
+          "q": "[자작 문항] 현실 상식으로는 완전히 옳은 문장임에도 수능 영어 오답 소거법에서 소거 대상이 되는 경우를 무엇이라 하며, 판별 기준은 무엇인가?",
+          "a": "지문 미언급(상식 유입) 선지. 판별 기준은 '현실에서 참인가?'가 아니라 '본문에 이를 뒷받침하는 명시적·논리적 근거가 있는가?'이다.",
+          "trap": "배경지식이나 상식이 풍부할수록 이 함정에 가장 쉽게 빠지므로 반드시 본문 근거로만 판단한다."
+        },
+        {
+          "q": "[자작 문항] 최종 선지 2개가 남았을 때 오답을 확실히 지우는 3단계 검산 순서를 쓰시오.",
+          "a": "1) 본문 근거 유무 확인(미언급 소거) → 2) 표현 강도·극단어 대조(과도한 일반화 소거) → 3) 주체와 인과·대조 방향 일치 확인(인과 전도·범위 왜곡 소거).",
+          "trap": "지문 단어의 단순 겹침 개수로 고르면 매력적 오답에 걸리기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "흐름과 관계없는 문장 찾기",
+      "minGrade": "고3",
+      "strong": [
+        "무관한 문장",
+        "중심 소재",
+        "논지 방향",
+        "연결 고리",
+        "도입부 주제",
+        "소재 일치 함정",
+        "초점 이탈",
+        "통일성",
+        "응집성"
+      ],
+      "combos": [
+        [
+          "흐름",
+          "무관"
+        ],
+        [
+          "중심",
+          "소재"
+        ],
+        [
+          "논지",
+          "방향"
+        ],
+        [
+          "연결",
+          "고리"
+        ],
+        [
+          "긍정",
+          "부정"
+        ],
+        [
+          "도입부",
+          "확정"
+        ],
+        [
+          "소재",
+          "이탈"
+        ],
+        [
+          "35",
+          "무관"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "수능 35번",
+        "irrelevant sentence",
+        "흐름 무관 문장",
+        "통일성 점검",
+        "주제 이탈",
+        "논지 일관성",
+        "지시어 연결"
+      ],
+      "core": "흐름과 관계없는 문장 찾기(수능 35번)는 글의 통일성과 논리적 일관성을 검증하는 유형으로, 반드시 ①번 문장 앞의 도입부에서 글의 '중심 소재'와 '논지 방향(긍정/부정·원인/결과)'을 먼저 확정해야 한다. 도입부 문장은 절대 정답(삭제 대상)이 될 수 없으므로, 그 문장에서 핵심 명사(소재) 2개와 필자의 관점을 뽑아 기준점으로 삼는다. 그다음 ①번부터 ⑤번까지 각 문장이 도입부의 중심 소재와 방향을 유지하는지, 그리고 앞 문장의 명사·지시어·연결어와 매끄러운 연결 고리를 이루는지 차례로 확인한다. 수능 오답(정답인 무관한 문장)은 대부분 도입부의 핵심 소재 단어는 그대로 반복해 관련 있어 보이게 만든 뒤, 필자가 말하려는 '초점(예: 장점에서 단점으로, 원리에서 역사적 기원으로)'이나 '부호(+/−)'를 슬쩍 틀어 놓는다. 또한 무관한 문장을 지워 보았을 때 바로 앞 문장과 바로 뒤 문장이 지시어(this, they, such)나 내용상으로 자연스럽게 이어지는지 재검산하면 정답을 확실히 확정할 수 있다.",
+      "flow": "1단계: ①번 앞 도입부 정밀 독해(중심 소재 2개 + 논지 방향[+/−] 확정, 도입부는 항상 기준점) → 2단계: ①~⑤번 순차 점검(소재 일치 + 방향 일치 + 앞 문장 연결 고리 확인) → 3단계: 의심 문장 삭제 검산(앞 문장 → 다음 문장이 지시어·논리상 자연스럽게 직결되는지 확인).",
+      "formulas": "무관 문장 판별 공식: [도입부 = 기준(소재 A·B + 방향 ±)] → 문장 X가 '소재 A 포함 + 초점/방향 이탈'이면 무관 문장 후보 1순위! 삭제 검산 공식: [X 삭제] 후 [X-1 문장 ↔ X+1 문장]이 지시어(this, they, therefore)와 의미 흐름으로 매끄럽게 이어지면 X가 100% 정답!",
+      "traps": [
+        "도입부에 등장한 핵심 단어(소재 A)가 그대로 들어 있다는 이유만으로 방향이나 초점이 다른 문장을 정상 흐름으로 통과시키는 함정(무관 문장은 거의 항상 '동일 소재 + 다른 초점/반대 방향'으로 위장함)",
+        "①번 문장 바로 뒤에서 주제의 '예시'나 '부연'으로 구체화되는 문장을 갑자기 다른 얘기로 넘어갔다며 무관 문장으로 오판하는 함정(구체적 사례가 도입부 논지를 뒷받침하면 정상 흐름임)",
+        "의심되는 문장을 실제로 빼 본 뒤 앞·뒤 문장을 붙여 읽어 보는 삭제 검산을 생략해, 연결사가 깨지는 엉뚱한 번호를 고르는 함정",
+        "도입부의 논지 방향(예: '수면 부족의 위험성')이 아니라 글에 등장하는 배경 명사('수면') 하나만 잡고 기준을 지나치게 넓게 세우는 함정"
+      ],
+      "examples": [
+        {
+          "q": "다음 짧은 글에서 도입부의 중심 소재·논지 방향을 먼저 정리하고, 흐름과 관계없는 문장 번호와 근거를 쓰시오.\n\"Regular walking boosts both physical health and creative thinking. ① When people walk outdoors, blood flow to the brain increases significantly. ② This improved circulation helps generate fresh ideas more easily. ③ Buying expensive running shoes can motivate beginners to visit shopping malls more often. ④ For this reason, many innovators hold walking meetings instead of sitting in conference rooms.\"",
+          "a": "도입부 기준: 중심 소재(규칙적 걷기, 건강·창의적 사고) + 논지 방향(걷기의 긍정적 효과·창의성 증진).\n무관한 문장: ③ (소재와 비슷한 '신발/걷기'가 연상되지만, '비싼 운동화 구매 → 쇼핑몰 방문 증가'로 초점이 완전히 이탈함). 또한 ③을 삭제하면 ②의 'improved circulation → fresh ideas'가 ④의 'For this reason → walking meetings'로 완벽히 연결된다.",
+          "point": "③ 삭제 후 ②→④ 직결 여부('improved circulation' → 'For this reason, walking meetings')가 결정적 검산 근거다."
+        },
+        {
+          "q": "무관한 문장을 고르는 문제에서 '②번이 정답'인지 검증할 때 반드시 확인해야 할 앞뒤 연결 요소 두 가지를 쓰시오.",
+          "a": "첫째, ②번이 없어도 ①번과 ③번이 의미 흐름과 지시어(this, they, such)로 자연스럽게 연결되는지 확인한다. 둘째, ②번이 도입부의 중심 소재·논지 방향에서 벗어나는 '초점 이탈' 또는 '방향 반전'을 일으키는지 확인한다.",
+          "point": "단순히 '②번이 어색함'이 아니라 '①→③ 연결 성립'으로 이중 검증해야 실수가 없다."
+        },
+        {
+          "q": "다음 두 문장 중 도입부 'Urban trees reduce city heat effectively during summer.'에 이어지는 무관한 문장을 고르고 이유를 쓰시오.\n(A) Their shade lowers pavement temperatures by several degrees.\n(B) Some artists prefer painting autumn trees because of their bright colors.",
+          "a": "무관한 문장: (B). 두 문장 모두 'trees'를 포함하지만, (A)는 도입부의 논지 방향인 '여름철 도시 열기 감소 효과'를 뒷받침하고, (B)는 '예술가의 가을 단풍 색채 선호'로 초점이 이탈했다.",
+          "point": "'trees'라는 소재 일치에 속지 말고 '도시 열기 감소(효과)'라는 초점 일치를 본다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 글에서 전체 흐름과 관계 없는 문장은?\n\"Digital note-taking apps allow students to organize large amounts of information efficiently. ① Users can quickly search keywords across hundreds of pages within seconds. ② Furthermore, cloud storage lets them access the same notes on multiple devices. ③ However, paper factories face strict regulations regarding water usage during production. ④ These features save valuable study time and make exam review much easier.\"\n① ② ③ ④",
+          "a": "③ (도입부~④는 디지털 필기 앱의 효율성·장점을 설명한다. ③은 종이 공장의 수질 규제로 초점이 완전히 이탈했고, ③을 빼면 ②의 'access on multiple devices'가 ④의 'These features'로 바로 연결된다.)",
+          "trap": "필기→종이 연상에 이끌려 ③의 초점 이탈을 놓치는 함정"
+        },
+        {
+          "q": "다음 글에서 전체 흐름과 관계 없는 문장은?\n\"Acoustic design plays a crucial role in making concert halls sound rich and balanced. ① Curved wooden walls help distribute sound waves evenly to every seat. ② Soft ceiling panels also prevent unwanted echoes from distorting the melody. ③ Ticket prices for classical concerts vary widely depending on the performer's fame. ④ As a result, audiences in the back row can enjoy clear music just like those in the front.\"\n① ② ③ ④",
+          "a": "③ (도입부와 ①·②·④는 모두 콘서트홀의 '음향 설계와 음질 균형'이 중심 논지다. ③은 '티켓 가격'으로 이탈했으며 삭제 시 ②→④가 자연스럽게 이어진다.)",
+          "trap": "'concert'라는 공통 단어만 보고 ③을 관련 문장으로 통과시키는 함정"
+        },
+        {
+          "q": "흐름과 관계없는 문장을 찾을 때 '①번 문장 앞 도입부'가 절대 정답이 될 수 없는 이유를 한 문장으로 쓰시오.",
+          "a": "도입부는 글 전체의 중심 소재와 논지 방향을 설정해 ①~⑤번 문장의 관련성을 판별하는 기준점 역할을 하기 때문이다.",
+          "trap": "도입부 내용까지 의심하며 기준을 흔드는 비효율적 풀이 습관"
+        },
+        {
+          "q": "무관한 문장 유형에서 가장 자주 출제되는 오답 위장 방식('소재 일치 함정')의 정의와, 이를 피하는 2단계 점검법을 쓰시오.",
+          "a": "정의: 도입부의 핵심 소재 단어는 그대로 쓰면서 필자의 초점이나 긍정/부정 논지 방향을 슬쩍 바꾸는 방식이다. 2단계 점검법: ① 도입부의 '소재+방향'과 일치하는지 확인하고, ② 의심 문장을 삭제한 뒤 앞·뒤 문장이 지시어와 논리상 바로 이어지는지 검증한다.",
+          "trap": "단어 중복 여부만으로 문장의 흐름 일치 여부를 판단하는 함정"
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "글의 순서 배열",
+      "minGrade": "고3",
+      "strong": [
+        "순서배열",
+        "지시어",
+        "대명사수령",
+        "정관사",
+        "연결사",
+        "꼬리물기",
+        "선행명사",
+        "역접전환",
+        "첨가연결"
+      ],
+      "combos": [
+        [
+          "순서",
+          "배열"
+        ],
+        [
+          "this",
+          "these"
+        ],
+        [
+          "a",
+          "the"
+        ],
+        [
+          "명사",
+          "대명사"
+        ],
+        [
+          "앞문장",
+          "뒷문장"
+        ],
+        [
+          "역접",
+          "첨가"
+        ],
+        [
+          "such",
+          "명사"
+        ],
+        [
+          "단락",
+          "꼬리"
+        ],
+        [
+          "소재",
+          "연결"
+        ],
+        [
+          "지시",
+          "대상"
+        ]
+      ],
+      "keys": [
+        "수능 영어",
+        "글의 순서 배열",
+        "지시어 단서",
+        "대명사 추적",
+        "정관사 the",
+        "꼬리물기",
+        "연결사",
+        "간접 쓰기",
+        "대명사"
+      ],
+      "core": "글의 순서 배열 문항은 (A), (B), (C)를 내용 해석만으로 막연히 이어 붙이지 말고, 각 단락의 첫 문장에 놓인 문법적·논리적 연결 단서를 먼저 표시하는 것이 핵심이다. 가장 강력한 선행 단서는 지시어(this/that/these/those/such + 명사), 인칭·지시 대명사(he/she/it/they), 그리고 앞에서 처음 도입된 명사를 다시 받을 때 쓰이는 정관사(a/an + 명사 → the + 명사)이다. 역접(however, instead, yet), 인과(therefore, thus, as a result), 첨가(also, moreover, in addition), 예시(for example, for instance) 연결사 역시 앞 단락의 내용과 방향을 직접 규정하므로 반드시 확인해야 한다. 우선 주어진 글의 마지막 문장과 (A)·(B)·(C)의 첫 문장을 비교해 절대 먼저 올 수 없는 단락을 소거한 뒤, 단락 끝부분의 새 소재(꼬리)가 다음 단락 첫 문장의 지시어·대명사로 이어지는 꼬리물기 쌍을 확정한다. 마지막으로 결정한 순서(예: B-A-C)의 두 경계(B 끝→A 시작, A 끝→C 시작)가 내용 흐름과 지시 대상 모두에서 매끄럽게 맞는지 검산해야 한다.",
+      "flow": "1단계(주어진 글 끝·소재 고정): 주어진 글의 마지막 문장에 등장하는 핵심 명사(단/복수), 주체, 글의 방향(+/−)을 밑줄 친다. -> 2단계((A)(B)(C) 첫 문장 단서 마킹): 세 단락 첫 문장의 지시어(this/these/such), 대명사(it/they/he/she), 정관사(the + 명사), 연결사(however/therefore/also/for example)에 동그라미를 친다. -> 3단계(첫 단락 소거·꼬리물기 결합): 주어진 글 바로 뒤에 지시 대상이 없어 절대 올 수 없는 단락을 제외하고, 한 단락의 끝 내용(꼬리)을 다른 단락 첫 문장(머리)이 그대로 받는 확정 2단락 쌍을 먼저 만든다. -> 4단계(전체 경계 재검산): 완성된 순서의 두 연결 경계에서 대명사 수 일치, 관사(a→the), 논리 방향(순접/역접), 시간·인과 순서가 모두 충족되는지 최종 확인한다.",
+      "formulas": "순서 연결 공식 = [도입: a/an + 명사 · 일반 개념] -> [수령: the + 명사 · this/these/such + 명사 · it/they] | 역접 연결사(however/instead) = 앞 단락과 +/- 방향 반전 | 예시 연결사(for example) = 앞 단락 일반 진술 -> 뒤 단락 구체 사례 | 확정 쌍 전략 = (A)(B)(C) 중 가장 확실한 2개 연결 쌍 먼저 고정 후 나머지 1개 배치",
+      "traps": [
+        "해석 의존 끼워 맞추기: 지시어(this, these, such)와 대명사(it, they)의 선행 조건을 확인하지 않고 막연한 내용 흐름만으로 순서를 정하다 오답을 고르는 함정",
+        "단·복수 지시 대상 불일치: 앞 문장에는 단수 명사만 나왔는데 these/they로 시작하는 단락을 바로 뒤에 붙이는 수 일치 오류 함정",
+        "예시·구체화 순서 역전: 구체적 사례(for example)나 세부 설명이 담긴 단락을 일반적 주장·원리가 담긴 단락보다 앞에 배치하는 함정",
+        "단락 끝-시작 미확인: (A)(B)(C)의 첫 문장만 보고 순서를 정하다가, 정작 중간 단락의 마지막 문장(꼬리)이 다음 단락의 첫 문장으로 이어지지 않는 함정",
+        "연결사 방향 착각: 첨가(also, moreover)는 같은 방향(+)을 이어 주고 역접(however, instead)은 반대 방향(-)으로 꺾어야 하는데, 방향 부호를 확인하지 않고 연결하는 함정"
+      ],
+      "examples": [
+        {
+          "q": "[자작 순서 단서] 주어진 글 끝에 'a new recycling method'가 처음 등장했다. (A) 'However, these methods fail in cold weather.', (B) 'This method reduces plastic waste by half.', (C) 'In addition, other cities are testing similar methods.' 중 주어진 글 바로 뒤에 올 가능성이 가장 높은 단락과 이유를 쓰시오.",
+          "a": "(B)이다. 주어진 글에 단수 명사 'a new recycling method'가 처음 소개되었으므로, 이를 단수 지시어 'This method'로 직접 받는 (B)가 가장 자연스럽게 이어진다. (A)는 복수형 'these methods'여서 선행 명사(단수)와 수가 맞지 않고, (C)는 'In addition(추가로)'과 'other cities(다른 도시들)'가 앞선 설명이나 사례를 요구한다.",
+          "point": "관사(a→the)와 지시어(this/these)의 단·복수 일치는 순서 배열에서 가장 확실한 1차 판별 단서다."
+        },
+        {
+          "q": "[자작 논리 단서] (A) 'For example, wearing earplugs can help light sleepers stay asleep.', (B) 'Small environmental adjustments can greatly improve sleep quality.'의 자연스러운 배열 순서와 근거를 설명하시오.",
+          "a": "(B) -> (A) 순서이다. (B)가 '작은 환경 조정이 수면의 질을 크게 높인다'는 일반적 주장을 제시하고, (A)가 'For example'을 통해 귀마개 착용이라는 구체적 예시로 뒷받침하기 때문이다.",
+          "point": "For example / For instance가 있는 단락은 반드시 앞 단락의 일반 진술 뒤에 온다."
+        },
+        {
+          "q": "순서 배열에서 (A)-(B)-(C) 6가지 경우의 수를 다 대입하지 않고 풀이 속도를 높이는 '확정 쌍 전략'은 무엇인가?",
+          "a": "주어진 글 바로 뒤에 올 첫 단락을 먼저 고르기 어렵다면, 지시어·연결사 단서가 가장 뚜렷한 두 단락의 확정 연결 쌍(예: C→A)을 먼저 묶어 두고, 그 쌍이 유지되는 선지 2~3개만 남겨 주어진 글과의 연결을 확인하는 방법이다.",
+          "point": "첫 단락이 애매할 때는 지시어·꼬리물기가 가장 선명한 2단락 쌍을 먼저 고정하면 선지가 절반 이하로 줄어든다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 순서 배열 문항에서 '앞 문장에 복수 명사가 이미 언급되어야 한다'는 조건을 요구하는 단서로 가장 적절한 것은?\n① For instance, a student can make a checklist.\n② These strategies proved effective in both trials.\n③ In contrast, the first experiment ended early.\n④ To begin with, sleep helps consolidate memory.",
+          "a": "②번이다. 'These strategies'의 복수 지시형용사 these는 앞 문장에 복수 형태의 전략들이나 여러 방법이 먼저 언급되었음을 전제로 한다.",
+          "trap": "문맥상 의미만 보고 복수 지시어(these/those/they)의 선행 복수 명사 존재 조건을 무시하는 함정"
+        },
+        {
+          "q": "주어진 글의 끝 문장이 'Students often struggle to stay focused during long lectures.'일 때, 다음 중 바로 이어질 단락의 첫 문장으로 가장 자연스러운 것은?\n① As a result, they miss key explanations and lose confidence.\n② These rewards motivated the athletes to train harder.\n③ On the other hand, the new building won an architecture prize.",
+          "a": "①번이다. 주어진 글의 복수 주어 'Students'를 'they'로 정확히 받고, 집중하기 어렵다는 원인에 이어 핵심 설명을 놓친다는 결과(As a result)로 논리가 연결된다.",
+          "trap": "주어진 글의 중심 소재(학생·수업 집중)와 무관한 'These rewards', 'the new building'을 연결사만 보고 고르는 함정"
+        },
+        {
+          "q": "글의 순서 배열에서 부정관사 'a/an + 명사'와 정관사 'the + 명사'의 일반적 선후 순서를 쓰시오.",
+          "a": "보통 처음 소개되는 'a/an + 명사'가 먼저 나오고, 앞에서 언급된 대상을 다시 가리키는 'the + 명사'가 뒤이어 나온다.",
+          "trap": "유일물(the sun, the earth)이 아닌 일반 가산명사인데도 'the + 명사'를 도입부보다 먼저 배치하는 함정"
+        },
+        {
+          "q": "다음 중 역접 연결사로 앞 단락과 방향(+/−)이 반대로 전환됨을 예고하는 표현이 아닌 것은?\n① However\n② Moreover\n③ Instead\n④ Nevertheless",
+          "a": "②번이다. Moreover는 앞 단락의 내용을 같은 방향으로 보충·확장하는 첨가 연결사이다. ①(그러나), ③(그 대신에), ④(그럼에도 불구하고)는 모두 전환·대조를 이끈다.",
+          "trap": "Moreover·Furthermore를 역접 연결사와 혼동해 반대 내용 단락 앞에 붙이는 함정"
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "문장 삽입",
+      "minGrade": "고3",
+      "strong": [
+        "문장 삽입",
+        "논리적 단절",
+        "지시어 단서",
+        "연결어 기능",
+        "대명사 수일치",
+        "관사 전환",
+        "역접 삽입",
+        "삼단 연결"
+      ],
+      "combos": [
+        [
+          "문장",
+          "삽입"
+        ],
+        [
+          "지시어",
+          "단절"
+        ],
+        [
+          "however",
+          "삽입"
+        ],
+        [
+          "instead",
+          "부정"
+        ],
+        [
+          "대명사",
+          "선행사"
+        ],
+        [
+          "앞 문장",
+          "뒷 문장"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "수능 간접쓰기",
+        "38번 39번",
+        "logical gap",
+        "this such",
+        "therefore",
+        "for example"
+      ],
+      "core": "수능 문장 삽입 문항은 주어진 문장이 들어갈 정확한 위치를 막연한 해석이 아니라 객관적 응집성 표지와 논리적 단절(gap)로 판별하는 유형이다. 풀이의 첫 단계는 주어진 문장에서 기능어(역접·대조·결과·예시·첨가 연결사)와 지시어(this, that, these, those, such+명사), 대명사(he, she, they, it), 정관사(the+명사)를 찾아 앞뒤에 올 내용을 미리 예측하는 것이다. 그다음 본문을 읽어 내려가며 ① 앞뒤 문장의 태도·방향(+/−)이 설명 없이 갑자기 뒤집히는 지점, ② 지시어·대명사가 가리킬 대상이 갑자기 사라지거나 수(단/복수)가 맞지 않는 지점을 논리적 단절 후보로 잡는다. 특히 역접(however, yet, instead)이 든 주어진 문장은 앞 문장과 반대 방향을 만들면서 동시에 **뒷문장의 주어·개념을 이어 주는 다리** 역할을 해야 한다. 따라서 최종 정답은 반드시 [앞 문장 ↔ 주어진 문장 ↔ 뒷 문장] 3단 연결이 양쪽 모두 매끄럽게 맞물리는지 검산해 확정한다.",
+      "flow": "1단계: 주어진 문장 해부(연결사 기능[역접·대조·결과·예시] + 지시어·대명사·정관사 단서로 앞/뒤 내용 예측) → 2단계: 본문 정독하며 단절(Gap) 스캔(화제 급변, ± 방향 반전, 선행사 누락·수 불일치 지점에 표시) → 3단계: 3단 연결 검산(앞 문장 끝 ↔ 주어진 문장 시작, 주어진 문장 끝 ↔ 뒷 문장 시작 양방향 호응 확인) → 4단계: 남은 선지 제거(앞만 맞고 뒤가 끊기는 함정 배제)",
+      "formulas": "문장 삽입 공식 = 주어진 문장 기능 예측 + 본문 논리적 단절(Gap) 탐색 + 3단 연결 검산(앞→주어진→뒤) | 주요 신호: however/but(± 반전) · instead(앞 부정 + 대안) · therefore/thus(원인→결과) · for example(추상→구체)",
+      "traps": [
+        "주어진 문장이 들어갈 '앞 문장'과의 연결만 그럴듯하다고 고르고, 삽입 후 '뒷 문장'과의 연결 검산을 생략함(수능 오답 함정은 대개 앞만 맞고 뒷 문장 지시어나 논지가 어긋나게 설계된다).",
+        "연결어 없이 지시어·정관사만 있는 고난도 문항에서 단어 반복만 보고 위치를 찍음('this trend', 'the researchers', 'such a shift'가 가리키는 정확한 선행 개념이 바로 직전 문장에 있는지 확인해야 한다).",
+        "'instead'가 포함된 문장을 단순한 추가(moreover)로 해석해 긍정 문장 뒤에 삽입함('instead' 앞에는 거의 항상 부정 표현[not, rarely, fail to, rather than]이나 불가능·거부 문맥이 와야 한다).",
+        "본문 속 대명사(they, these)의 선행사가 주어진 문장에만 들어 있는데도 본문 자체 해석이 자연스럽다는 착각으로 지나침(주어진 문장을 빼면 본문의 대명사가 공중에 뜨는지 반드시 확인한다)."
+      ],
+      "examples": [
+        {
+          "q": "글의 흐름으로 보아 주어진 문장이 들어가기에 가장 적절한 곳을 3단 연결로 찾으시오.\n[주어진 문장] However, when people believe their effort will fail, they stop trying altogether.\n\"Small challenges often motivate students to work harder. ( ① ) Over time, overcoming those challenges builds lasting confidence. ( ② ) In that state of helplessness, even easy tasks feel impossible to start. ( ③ ) Therefore, teachers should match task difficulty to students' current level.\"",
+          "a": "②. ①~②는 '작은 도전→동기 부여→자신감'의 긍정 흐름(+)이지만, ② 바로 뒤 'In that state of helplessness(그 무기력한 상태에서)'가 가리킬 부정 상태가 본문에 없다. 주어진 문장('노력이 실패할 거라 믿으면 시도를 멈춘다')이 ②에 들어가야 앞(성공·자신감)과 뒤('that state of helplessness')가 완벽히 연결된다.",
+          "point": "역접(however) 단서뿐 아니라 뒷문장의 'In that state of helplessness'라는 지시 단서가 ②를 이중으로 확정해 준다."
+        },
+        {
+          "q": "다음 주어진 문장 앞에 반드시 와야 할 내용의 성격을 예측하시오.\n[주어진 문장] \"Rather, such policies often discourage small businesses from hiring new staff.\"",
+          "a": "'Rather(오히려)'와 부정적 결과('discourage ... from hiring')가 쓰였으므로, 앞에는 해당 정책이 고용을 촉진하지 못한다거나 기대와 다르다는 부정/통념 문장이 반드시 와야 한다.",
+          "point": "'Instead / Rather'는 앞의 부정/오해를 뒤집어 대안을 제시하는 신호다."
+        },
+        {
+          "q": "다음 주어진 문장을 넣을 위치 판단 시 가장 먼저 확인해야 할 2가지 단서를 고르시오.\n[주어진 문장] \"The researchers then compared these two groups over a six-month period.\"",
+          "a": "① 'The researchers'(앞서 연구자들이 먼저 등장해야 함) ② 'these two groups'(직전 문장에 두 집단이 구체적으로 소개되어 있어야 함).",
+          "point": "정관사(the)와 지시형용사(these + 복수명사)는 삽입 위치의 강력한 선행 조건이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "글의 흐름으로 보아 주어진 문장이 들어가기에 가장 적절한 곳은?\n[주어진 문장] For example, a single typo in a drug label can cause serious harm to patients.\n\"Attention to tiny details is essential in high-risk industries. ( ① ) A minor oversight that seems harmless in daily life can lead to severe consequences there. ( ② ) Similarly, pilots run strict checklists before every single flight. ( ③ ) Careful routines are therefore the foundation of public safety.\"",
+          "a": "② (①과 ② 사이에는 추상적 원리가 이어지고, ② 뒤에 'Similarly, pilots ~'가 병렬 예시로 이어진다. 주어진 문장의 약품 라벨 오타 예시가 ②에 들어가야 'Similarly(마찬가지로)'와 대칭을 이룬다.)",
+          "trap": "'For example'이 추상적 문장 바로 뒤라면 어디든 된다고 생각해 ①에 넣는 실수(② 뒤 'Similarly'와의 대칭을 놓침)"
+        },
+        {
+          "q": "글의 흐름으로 보아 주어진 문장이 들어가기에 가장 적절한 곳은?\n[주어진 문장] Instead, they adjust the timing of their flights to avoid extreme heat.\n\"Desert birds cannot afford to waste precious body water during midday. ( ① ) Flying under the blazing sun rapidly causes dangerous dehydration. ( ② ) Rather than searching for food at noon, they stay quietly in deep shade. ( ③ ) Early morning and late dusk thus become their busiest hours for survival.\"",
+          "a": "② (앞 문장은 한낮 비행의 위험성[탈수]을 제시하고, 주어진 문장의 'Instead'는 이를 피해 비행 시간을 조절한다는 대안이다. ②에 들어가야 '정오에 그늘 휴식(stay quietly in deep shade)'과 '새벽·해질녘 활동(Early morning and late dusk)'이 매끄럽게 이어진다.)",
+          "trap": "뒷문장 'Early morning and late dusk'의 연결을 보지 못하고 ①이나 ③에 끼워 넣는 실수"
+        },
+        {
+          "q": "다음 중 문장 삽입 문제에서 '논리적 단절(gap)'로 보기 어려운 것은? ① 본문에서 한 번도 언급되지 않은 명사를 갑자기 'that phenomenon'으로 받을 때 ② 앞 문장은 장점인데 연결사 없이 바로 뒷문장이 치명적 단점을 서술할 때 ③ 첫 문장에서 제시한 주제를 바로 다음 문장이 'For instance'로 구체화할 때 ④ 단수 인물만 나왔는데 뒷문장이 갑자기 'the two teams'를 가리킬 때",
+          "a": "③ (주제 → 'For instance' 구체화는 자연스러운 연결이지 단절이 아니다. ①·②·④는 모두 지시 불일치·방향 급변·선행사 누락이라는 전형적 논리적 단절이다.)",
+          "trap": "예시 연결사 앞을 단절 지점으로 오해하는 실수"
+        },
+        {
+          "q": "문장 삽입 풀이의 마지막 단계인 '3단 연결 검산'으로 가장 옳은 것은? ① 주어진 문장을 빼고 본문이 매끄러운지만 확인한다. ② 앞 문장과 주어진 문장의 단어 중복 여부만 확인한다. ③ [앞 문장 → 주어진 문장]과 [주어진 문장 → 뒷 문장] 양쪽의 의미·지시어 연결을 모두 확인한다. ④ 선지 번호 ①~⑤의 분포를 보고 가장 적은 번호를 고른다.",
+          "a": "③ (문장 삽입은 양방향 결속이 필수이므로, 반드시 앞-중간-뒤 3단 연결을 모두 검증해야 한다.)",
+          "trap": "앞 문장 연결만 확인하고 뒷 문장 연결 검산을 생략하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "문단 요약",
+      "minGrade": "고3",
+      "strong": [
+        "문단요약",
+        "요약문뼈대",
+        "대립쌍매칭",
+        "구체추상",
+        "빈칸대응",
+        "극성판별",
+        "선지소거",
+        "동의어치환",
+        "인과대조",
+        "실험요약"
+      ],
+      "combos": [
+        [
+          "문단",
+          "요약"
+        ],
+        [
+          "40번",
+          "요약"
+        ],
+        [
+          "구체",
+          "추상"
+        ],
+        [
+          "인과",
+          "대조"
+        ],
+        [
+          "긍정",
+          "부정"
+        ],
+        [
+          "요약문",
+          "먼저"
+        ],
+        [
+          "실험",
+          "결론"
+        ],
+        [
+          "원문",
+          "동의어"
+        ],
+        [
+          "극성",
+          "검증"
+        ],
+        [
+          "대립쌍",
+          "추출"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "실전스킬",
+        "수능 40번",
+        "한 문장 요약",
+        "summary completion",
+        "paraphrasing",
+        "이항 대립 축"
+      ],
+      "core": "수능 40번 문단 요약 문항의 핵심은 본문보다 '요약문 한 문장'을 먼저 읽는 것이다. 요약문을 먼저 읽으면 (A)와 (B)가 어떤 관계(대조·양보·인과·조건)로 묶이는지, 그리고 각각에 긍정(+)·부정(-) 중 어떤 방향의 어휘가 들어가야 하는지 뼈대가 즉시 잡힌다. 이후 본문에서 요약문의 (A), (B)에 대응하는 구체적 사례나 실험 결과를 찾아 추상화된 핵심어(동의어·상위어)로 치환해 매칭한다. 특히 실험·연구 지문은 도입부의 가설이나 배경 설명보다 후반부의 결론(findings, suggest, conclude, reveal)이 곧 요약문과 1대1로 연결된다. 또한 출제자는 본문에 등장한 단어를 그대로 쓰면서도 요약문 앞뒤의 부정어(not, rarely, less, reduce)와 충돌하도록 극성(긍정/부정)을 뒤집는 함정을 자주 배치하므로, 선지 단어 쌍을 요약문 자리에 직접 대입해 문맥 정합성과 방향(+/-)을 반드시 검산해야 한다.",
+      "flow": "1단계(요약문 먼저 독해): 화살표(→) 아래 요약문에서 (A), (B) 주변 연결사(while, although, because, thus)와 부정어를 표시해 뼈대를 잡는다.\n2단계(타깃·부호 설정): 본문을 읽기 전에 (A)와 (B)가 가리킬 개념 범위와 긍정(+)/부정(-) 방향을 예상한다.\n3단계(본문 대립쌍·결론 스캔): 본문 후반부 결론 문장과 실험 결과에서 구체적 표현을 찾아 요약문의 추상 개념과 1대1 매칭한다.\n4단계(선지 소거·대입 검산): (A) 하나만으로 부호·의미가 어긋나는 선지를 먼저 지운 뒤, 남은 선지의 (B)를 대입해 전체 문장 의미를 최종 확정한다.",
+      "formulas": "수능 40번 풀이 순서 = 요약문 뼈대 먼저 → (A)·(B) 논리 관계(대조/인과/양보) 및 +/- 방향 마킹 → 본문 결론(suggest/find/show) 대응 → 구체→추상 동의어 치환\n대표 요약문 구조 = While [A: 조건/대조], [B: 결과/핵심] / Because of [A: 원인], [B: 결과]\n소거 원칙 = (A)와 (B)를 따로 보지 말고, 먼저 (A)가 확실한 선지만 남긴 뒤 (B)로 최종 확정 (극성 반대·본문 미언급 즉시 탈락)",
+      "traps": [
+        "본문에 쓰인 단어와 똑같은 단어가 들어간 선지를 고르지만, 요약문 안의 부정어(less, prevent, without) 때문에 의미 방향이 정반대로 뒤집힌 함정.",
+        "요약문을 먼저 읽지 않고 본문 처음부터 끝까지 정독하다가, 후반부 핵심 결론이 아니라 도입부의 배경·통념을 (A)에 잘못 매칭하는 함정.",
+        "선지의 (A)는 문맥상 매우 그럴듯하지만 (B)가 미묘하게 범위 왜곡(과도한 일반화)되거나 방향이 반대인 부분 오답 함정.",
+        "실험 지문에서 통제 집단(A)과 실험 집단(B)의 결과를 서로 뒤바꾸어 (A)-(B) 자리에 반대로 대입하는 함정."
+      ],
+      "examples": [
+        {
+          "q": "다음 글의 내용을 한 문장으로 요약하고자 한다. 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?\n\"In a study, students who handwrote notes remembered concepts better than those who typed verbatim on laptops. Writing by hand forced learners to summarize ideas in their own words, whereas typing often led to mindless copying.\"\n→ Unlike typing verbatim, handwriting promotes ( A ) processing, which helps students ( B ) concepts more effectively.\n① passive — forget   ② active — retain",
+          "a": "② active — retain.\n해설: 요약문을 먼저 읽으면 Unlike typing verbatim(기계적 베껴 쓰기와 달리)와 대조되는 긍정적(+) 학습 처리 방식이 (A)에, remembered concepts better의 동의어가 (B)에 와야 한다. 'summarize in their own words' → active(능동적), 'remembered' → retain(기억·유지하다)이다.",
+          "point": "구체 표현('summarize in their own words')을 추상어('active')로, 'remembered'를 동의어('retain')로 치환한다."
+        },
+        {
+          "q": "요약문 빈칸을 풀 때 본문보다 요약문을 먼저 읽어야 하는 이유 두 가지를 쓰시오.",
+          "a": "① 요약문의 연결사·부정어를 통해 (A), (B) 사이의 논리 관계(인과/대조/양보)와 방향(+/-)을 미리 파악할 수 있고, ② 본문 전체에서 어떤 핵심 정보(결론·대립쌍)를 집중해 찾아야 할지 타깃이 분명해져 시간과 실수를 줄일 수 있다.",
+          "point": "타깃 없이 본문을 읽는 것보다 요약문 뼈대를 먼저 잡으면 오답 소거 속도가 2배 이상 빨라진다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 글의 요약문 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?\n\"Although people assume having more choices always increases satisfaction, participants given 24 jam options were less likely to buy than those given only 6 options. Excessive options can overwhelm decision-makers and reduce confidence.\"\n→ While abundant choices seem appealing, they can actually ( A ) shoppers and ( B ) their likelihood of purchasing.\n① confuse — raise\n② overwhelm — lower\n③ comfort — increase\n④ distract — guarantee",
+          "a": "② overwhelm — lower",
+          "trap": "While(양보·대조) 뒤에는 부정적 결과(-)가 와야 하므로 (A) overwhelm, (B) lower(less likely to buy의 재진술)만 정답이다."
+        },
+        {
+          "q": "문단 요약 문항에서 가장 자주 나타나는 오답 함정은?\n① 본문 결론의 추상적 동의어를 사용한 선지\n② 요약문의 (A), (B) 논리 방향과 본문 실험 결과가 일치하는 선지\n③ 본문 단어와 겉모습은 비슷하지만 요약문의 긍정·부정 극성이 반대로 뒤집힌 선지",
+          "a": "③",
+          "trap": "원문 단어를 그대로 끌어와 극성(+/-)만 뒤집는 선지는 40번 단골 함정이다."
+        },
+        {
+          "q": "다음 글의 요약문 빈칸 (A), (B)에 알맞은 말로 짝지어진 것은?\n\"Urban trees lower summer air temperatures by providing shade and releasing water vapor. As a result, neighborhoods with dense tree cover use significantly less energy for air conditioning.\"\n→ Expanding urban tree cover helps ( A ) city heat, thereby ( B ) cooling energy demand.\n① trap — raising\n② reduce — cutting\n③ ignore — doubling\n④ spread — lowering",
+          "a": "② reduce — cutting",
+          "trap": "'lower temperatures' → reduce, 'use less energy' → cutting(thereby: 인과 결과 연결)으로 정확히 대응한다."
+        },
+        {
+          "q": "다음 요약문에서 (A), (B)에 들어갈 말의 관계로 올바른 것을 고르시오.\n\"Because early feedback prevents minor errors from growing, it ( A ) project delays rather than ( B ) them.\"\n① (A)와 (B)는 같은 방향(+)의 유의어 관계다.\n② (A)와 (B)는 'rather than'으로 연결된 정반대 방향의 대조 관계다.\n③ (A)와 (B)는 시간 순서를 나타내는 접속사로 이어져 있다.",
+          "a": "②",
+          "trap": "'rather than'은 앞(A: reduces/prevents)과 뒤(B: causes/increases)의 방향이 정반대임을 알리는 핵심 표지다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "일반 장문 독해 (41~42번)",
+      "minGrade": "고3",
+      "strong": [
+        "일반장문",
+        "장문독해",
+        "이분법대조",
+        "통념반박",
+        "단락전환",
+        "제목추론",
+        "두단락구조",
+        "장문어휘",
+        "논지흐름"
+      ],
+      "combos": [
+        [
+          "41",
+          "42"
+        ],
+        [
+          "제목",
+          "어휘"
+        ],
+        [
+          "통념",
+          "반박"
+        ],
+        [
+          "이분법",
+          "대조"
+        ],
+        [
+          "앞단락",
+          "뒷단락"
+        ],
+        [
+          "a",
+          "e"
+        ],
+        [
+          "장문",
+          "주제"
+        ],
+        [
+          "반의어",
+          "검증"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 장문",
+        "실전스킬",
+        "41~42번 장문",
+        "제목 추론",
+        "(a)~(e) 어휘",
+        "단락별 흐름",
+        "이분법 대조",
+        "통념 반박 구조"
+      ],
+      "core": "수능 영어 일반 장문(41~42번)은 두 개 안팎의 긴 단락으로 구성되며, 제목 추론(41번)과 문맥상 어휘 추론(42번)을 한 번의 독해로 동시에 해결해야 시간을 아낄 수 있다. 일반 장문은 대부분 '이분법 대조(A vs B)' 또는 '통념 반박(기존 관점 → 문제점·반례 → 필자의 새 주장)'이라는 명확한 논리 뼈대를 따르므로, 1단락에서 화제와 대비 축을 먼저 잡고 2단락에서 논지가 유지되는지 전환되는지 구분해야 한다. 특히 42번 어휘 문항은 글 전체의 주제를 먼저 확정한 뒤 (a)~(e)가 속한 '해당 단락의 국소 부호'를 검증해야 정확하며, 앞 단락의 결론이나 태도를 뒤 단락의 전환된 맥락에 그대로 끌어다 쓰는 실수를 피해야 한다. 41번 제목 선지는 단락 한쪽에만 치우친 지엽적 표현을 소거하고, 글 전체의 핵심어 2개와 필자의 최종 태도를 모두 포괄하는 선지를 고른다.",
+      "flow": "1단계(1단락 핵심 축·유형 파악): 첫 단락을 읽으며 글의 중심 소재와 구조가 '이분법 대조(A vs B)'인지 '통념 반박(Many believe ~ → However ~)'인지 먼저 판별하고 각 개념에 +/− 기호를 표시한다. 2단계(단락 전환 표지 탐색): 2단락 첫 문장의 역접·심화 연결어(However, Yet, Furthermore, As a result)와 주어 변화를 확인해 1단락의 논지가 이어지는지, 조건이나 관점이 전환되는지 체크한다. 3단계(41번 제목 확정): 두 단락을 관통하는 핵심어 2개와 필자의 결론(긍정/부정·권고 방향)을 한 줄로 압축하고, 1단락 예시만 담은 선지나 과장된 선지를 소거해 제목을 고른다. 4단계(42번 (a)~(e) 어휘 정밀 검증): 글 전체 주제를 기준선으로 두고 각 어휘 (a)~(e)가 속한 문장 바로 앞뒤의 인과·대조 연결어와 부정어를 확인한다. 반의어를 넣었을 때 단락 내 논리와 글 전체 주제가 동시에 자연스러워지는 어휘가 정답이다.",
+      "formulas": "[41~42번 대표 2대 구조] 구조 ① 통념 반박형: 1단락(일반적 믿음·기존 방식) → 역접(However / Yet) → 2단락(한계 지적·새로운 원리 제시) | 구조 ② 이분법 대조형: 1단락(대상 A의 특징) ↔ 2단락(대상 B의 특징 및 비교 결론)\n[동시 해결 전략] 41번 제목 = [전체 핵심 소재] + [두 단락을 관통하는 관계/결론] | 42번 어휘 = [글 전체 주제] × [해당 단락 국소 부호(+/−)] → 반의어 대입 충돌 검증\n[시간 단축 팁] 42번 어휘 (a)~(e)가 앞뒤 문장에서 분명히 충돌하면 즉시 표시하되, 최종 확정은 2단락 끝까지 읽어 단락 전환 여부를 확인한 뒤 내린다.",
+      "traps": [
+        "앞 단락 결론의 관성 적용: 42번 어휘를 풀 때 2단락에서 조건·시점·관점이 전환(However, In contrast)되었음에도 1단락의 결론 부호를 그대로 적용하는 실수.",
+        "1단락 편중 제목 선택: 41번에서 두 단락 전체를 포괄하지 못하고 도입부 사례나 한쪽 단락(A만 언급)에만 치우친 매력적 오답을 고름.",
+        "통념을 필자의 주장으로 오해: 'Many people assume that ~'처럼 도입부에 나온 반박 대상(통념)을 글 전체의 주제로 착각해 제목과 어휘 부호를 모두 거꾸로 판정.",
+        "장문 후반부 집중력 저하: 마지막 문장(결론·제언)의 부정어나 역접 연결어(not, rather than, instead)를 대충 넘겨 (d)·(e) 어휘를 놓치는 실수.",
+        "재진술 어휘 과신: 본문 단어가 그대로 들어간 제목 선지라도 필자의 태도(비판 vs 옹호)가 반대로 뒤집혀 있는 선지에 속음."
+      ],
+      "examples": [
+        {
+          "q": "다음 두 단락 요약에 가장 알맞은 41번 유형의 제목 방향은? '1단락: 많은 기업이 직원의 작업 속도를 높이기 위해 멀티태스킹을 장려한다. 2단락: 그러나 연구 결과 잦은 작업 전환은 오류를 늘리고 총 완료 시간을 지연시킨다.'",
+          "a": "멀티태스킹의 역설: 속도 향상이 아니라 오류와 지연의 원인 (The Hidden Cost of Multitasking: Errors and Delays)",
+          "point": "통념(멀티태스킹=효율)을 2단락에서 반박(오류 증가·지연)하는 구조이므로, 통념과 반박 결과를 함께 담은 제목이 적절하다."
+        },
+        {
+          "q": "위 요약의 2단락에서 다음 어휘의 적절성을 판별하시오: 'However, research shows that frequent task switching (a) reduces concentration and actually (b) accelerates overall completion time.'",
+          "a": "(a) reduces 적절, (b) accelerates 부적절 (→ delays / slows)",
+          "point": "역접 연결어 However 뒤에서 멀티태스킹의 부정적 결과를 말해야 하므로 집중력을 줄인다(reduces)는 맞지만, 완료 시간을 앞당긴다(accelerates)는 글 전체 주제와 충돌한다."
+        },
+        {
+          "q": "이분법 대조 장문에서 1단락은 '단기 기억은 용량이 작고 빠르게 사라진다'를, 2단락은 '장기 기억은 반복과 의미 연결을 통해 오래 보존된다'를 다룰 때, 41번 제목으로 피해야 할 오답 유형은?",
+          "a": "'단기 기억의 용량 한계'처럼 한쪽 단락만 다룬 지엽적 제목",
+          "point": "이분법 대조 구조에서는 A(단기 기억)와 B(장기 기억) 두 축과 그 차이를 모두 포괄하는 제목을 골라야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 일반 장문의 흐름을 읽고 41번(제목)과 42번(어휘)에 답하시오. 'For decades, city planners widened roads to ease traffic jams, assuming more lanes would (a) relieve congestion. However, recent urban studies reveal a surprising pattern called induced demand. When new lanes open, driving becomes temporarily easier, which (b) discourages more commuters from leaving their cars at home. As a result, more vehicles enter the road and congestion quickly returns. Therefore, solving urban traffic requires (c) expanding public transit and walkable routes rather than endlessly adding asphalt.'\n41. 윗글의 제목으로 가장 적절한 것은?\n① How to Build Wider Highways Safely  ② Why Adding More Lanes Fails to Fix Traffic  ③ The History of Public Transit Fares  ④ Reducing Road Maintenance Budgets  ⑤ Driving Habits in Rural Towns",
+          "a": "② Why Adding More Lanes Fails to Fix Traffic",
+          "trap": "통념(도로 확장=정체 해소)을 유발 수요(induced demand)로 반박하는 구조다. ①은 통념을 그대로 수용한 오답, ③·④·⑤는 중심 소재에서 벗어난 지엽적·무관 선지다."
+        },
+        {
+          "q": "위 문제 지문의 (a)~(c) 중 문맥상 낱말의 쓰임이 적절하지 않은 것은?\n① (a) relieve  ② (b) discourages  ③ (c) expanding  ④ (a), (b) 모두 부적절  ⑤ 모두 적절",
+          "a": "② (b) discourages (→ encourages)",
+          "trap": "새 차선이 열려 운전이 일시적으로 쉬워지면 더 많은 통근자가 차를 몰고 나오도록 '부추기는(encourages)' 것이므로, '막는다(discourages)'는 바로 뒤 문장(더 많은 차량 유입→정체 재발)과 논리적으로 충돌한다."
+        },
+        {
+          "q": "다음 중 일반 장문(41~42번) 풀이 전략으로 가장 부적절한 것은?\n① 1단락에서 글의 구조가 통념 반박형인지 이분법 대조형인지 먼저 파악한다.  ② 2단락 첫 문장의 연결어를 통해 단락 간 논지 유지·전환 여부를 확인한다.  ③ 42번 어휘는 앞 단락의 결론을 뒤 단락의 반전 문장에도 동일하게 적용한다.  ④ 41번 제목은 두 단락 전체를 아우르는 핵심어와 필자의 태도를 결합한다.  ⑤ 42번 어휘의 정오가 헷갈릴 때는 반의어를 대입해 논리 충돌을 검증한다.",
+          "a": "③ 42번 어휘는 앞 단락의 결론을 뒤 단락의 반전 문장에도 동일하게 적용한다.",
+          "trap": "2단락에서 역접·관점 전환이 일어날 때 앞 단락 결론을 그대로 적용하는 것은 일반 장문 42번에서 가장 흔한 오답 함정이다."
+        },
+        {
+          "q": "다음 글의 두 단락 관계로 알맞은 것을 고르시오. '1단락: Early theories claimed that talent is fixed at birth, so practice makes only a minor difference. 2단락: Yet modern neuroscience demonstrates that deliberate training physically reshapes neural pathways and significantly raises performance.'\n① 단순 예시 나열  ② 통념 제시 후 반박  ③ 원인 제시 후 결과 반복  ④ 시간순 일화 서술  ⑤ 통계 자료의 동일 재진술",
+          "a": "② 통념 제시 후 반박",
+          "trap": "Early theories claimed(초기 통념) 뒤 Yet(역접)을 통해 현대 신경과학의 반대 결론을 제시하는 전형적인 통념 반박형 장문 구조다."
+        }
+      ]
+    },
+    {
+      "id": "5.6",
+      "chapter": "5",
+      "title": "복합 장문 독해 (43~45번)",
+      "minGrade": "고3",
+      "strong": [
+        "복합장문",
+        "지칭대명사",
+        "지칭추론",
+        "이니셜메모",
+        "인물추적",
+        "시간순서",
+        "단락연결",
+        "서사흐름",
+        "내용일치소거"
+      ],
+      "combos": [
+        [
+          "43",
+          "45"
+        ],
+        [
+          "B",
+          "C"
+        ],
+        [
+          "C",
+          "D"
+        ],
+        [
+          "he",
+          "she"
+        ],
+        [
+          "동일",
+          "성별"
+        ],
+        [
+          "대명사",
+          "지칭"
+        ],
+        [
+          "순서",
+          "지칭"
+        ],
+        [
+          "시간",
+          "추적"
+        ]
+      ],
+      "keys": [
+        "고3 영어",
+        "수능 영어",
+        "2022 개정",
+        "43~45번 세트",
+        "reference tracking",
+        "narrative sequence",
+        "character mapping",
+        "three-question combo",
+        "실전스킬",
+        "장문독해"
+      ],
+      "core": "수능 43~45번 복합 장문 독해는 일화·서사 글을 바탕으로 (A) 뒤 (B)-(C)-(D) 순서 배열(43번), 밑줄 친 대명사 지칭 추론(44번), 인물·사건 내용 일치/불일치(45번)를 한 번에 해결하는 3문항 세트다. 효율적 풀이를 위해서는 먼저 (A)를 읽으며 주요 인물의 이름 이니셜(예: M, J)과 역할·관계·상황을 여백에 표시하고, (B)(C)(D) 각 단락의 첫 문장 단서(시간 표현, 지시어, 사건 전환)로 시간 순서를 연결해 43번을 확정해야 한다. 같은 성별의 두 인물이 번갈아 등장할 때가 가장 위험하므로, 44번 대명사(he/his/him, she/her)를 만날 때마다 바로 옆에 해당 인물의 이니셜을 적어 두고, 지칭 대상이 바뀌는 단절 지점을 정밀하게 추적한다. 동시에 45번 내용 일치 선지는 순서대로 읽으며 인물별 행동 주체와 시점이 바뀌지 않았는지 단락별로 즉시 소거하면 3문항을 빠르고 정확하게 풀 수 있다.",
+      "flow": "(A) 인물 이니셜·역할·배경 메모 → (B)(C)(D) 첫 문장 사건/시간/지시어 단서로 순서 연결(43번) → 밑줄 대명사마다 인물 이니셜 표시해 지칭 전환점 포착(44번) → 단락 읽으며 45번 선지 주체·시점 1:1 소거 검산",
+      "formulas": "복합 장문 3중 동시 처리 공식: [인물 A, B 이니셜 기록] + [(B)-(C)-(D) 시간·사건 인과 연결] + [대명사 (a)~(e) 옆 이니셜 직접 표기] | 44번 핵심 검산: '행동의 주체'와 '동작을 받는 대상'의 관계를 앞 문장 동사와 직결 확인 | 45번 오답 패턴: A의 행동을 B의 행동으로 바꾸거나(주체 교체), 사건 전후 순서 왜곡",
+      "traps": [
+        "같은 성별 인물 두 명이 연속으로 나올 때 대명사(he/him/she/her)가 항상 직전 문장의 주어를 가리킨다고 기계적으로 넘겨 오답을 고른다.",
+        "43번 (B)-(C)-(D) 순서를 확정하기 전에 44번 대명사를 먼저 찍다가 앞뒤 사건 맥락이 어긋난 채 지칭 대상을 거꾸로 판별한다.",
+        "45번 내용 불일치 선지에서 동사나 명사 하나는 맞지만 '행동 주체(누가 했는가)' 또는 '시점(전/후)'이 바뀐 부분을 놓친다.",
+        "시간이 촉박하다는 이유로 (A)~(D)를 끝까지 읽지 않고 45번 선지를 추측하다가 반전 결말을 놓친다."
+      ],
+      "examples": [
+        {
+          "q": "다음 짧은 서사에서 두 'he'가 각각 가리키는 인물을 이니셜(M, J)로 표기하시오. 'Mark noticed that Jack had dropped his wallet. He quickly ran after him, and when he turned around, Mark handed it back.'",
+          "a": "첫 번째 'He' = M(Mark), 'him' = J(Jack), 두 번째 'he' = J(Jack).",
+          "point": "지갑을 주운 주체(Mark)와 뒤돌아본 주체(Jack)의 행동 논리를 동사별로 이니셜 표기해 검산한다."
+        },
+        {
+          "q": "복합 장문에서 (B)-(C)-(D) 순서 배열의 가장 확실한 첫 단서 두 가지를 쓰시오.",
+          "a": "(A)의 마지막 사건에 바로 이어지는 시간·결과 표현 및 (B)(C)(D) 첫 문장에 나오는 지시어·정관사(the+명사)와 대명사의 선행 조건이다.",
+          "point": "43번 순서가 확정되어야 44번 지칭과 45번 시간 순서가 흔들리지 않는다."
+        },
+        {
+          "q": "45번 내용 불일치 문제에서 가장 흔한 오답 변형 유형 두 가지를 쓰시오.",
+          "a": "인물 A의 행동·대사를 인물 B의 것으로 뒤바꾸는 '주체 교체'와, 사건의 선후 관계를 거꾸로 서술하는 '시간 순서 왜곡'이다.",
+          "point": "각 선지를 확인할 때마다 [주체 + 동사 + 시점] 3요소를 본문과 1:1 대조한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "복합 장문(43~45번)에서 같은 성별의 두 인물이 등장할 때 44번 지칭 추론의 정답률을 가장 높이는 전략은? ① 대명사가 나올 때마다 무조건 글의 주인공 이름으로 통일한다. ② 각 대명사 옆에 해당 행동의 주체·대상 인물 이니셜을 직접 표기하며 읽는다. ③ 43번 순서를 무시한 채 (a)~(e) 문장만 따로 떼어 해석한다. ④ 단락의 첫 문장만 읽고 대명사를 추측한다.",
+          "a": "②",
+          "trap": "동일 성별 인물이 교차할 때는 머릿속 기억에 의존하지 말고 반드시 이니셜을 표기해 지칭 전환점을 눈으로 확인해야 한다."
+        },
+        {
+          "q": "다음 문장에서 지칭 대상이 바뀌는 지점을 고르시오. 'When Sarah saw Mia crying, (a)she walked over. (b)She handed Mia a tissue, and (c)she wiped away her tears with a grateful smile.' ① (a) ② (b) ③ (c) ④ 바뀌는 지점 없음",
+          "a": "③",
+          "trap": "(a)·(b)는 위로하는 Sarah, (c)는 고마운 미소로 눈물을 닦는 Mia를 가리킨다."
+        },
+        {
+          "q": "다음 중 43~45번 복합 장문의 풀이 순서와 전략으로 가장 적절한 것은? ① 45번 선지부터 모두 암기한 뒤 (D)-(C)-(B) 역순으로 읽는다. ② (A)에서 인물과 배경을 정리한 뒤 (B)(C)(D) 단락을 순서대로 연결하며 지칭과 일치 선지를 함께 점검한다. ③ 인물 이름은 중요하지 않으므로 대명사만 표시하고 고유명사는 건너뛴다. ④ 내용 불일치 문제는 시간이 없으므로 1번 선지만 확인하고 확정한다.",
+          "a": "②",
+          "trap": "(A) 파악 → 순서 확정(43) → 지칭 표기(44) → 일치 소거(45)가 가장 안전하고 빠른 실전 루틴이다."
+        },
+        {
+          "q": "43번 글의 순서 배열을 먼저 확정해야 44번 지칭 추론과 45번 내용 일치 풀이가 정확해지는 이유를 한 문장으로 서술하시오.",
+          "a": "사건의 실제 시간 순서와 인물 간 행동 흐름이 확정되어야 각 단락의 대명사가 가리키는 대상과 선지 속 사건 선후의 참/거짓을 정확하게 대조할 수 있기 때문이다.",
+          "trap": "43·44·45번은 하나의 서사 축을 공유하는 연동 세트 문항이다."
+        }
+      ]
+    }
+  ]
+}

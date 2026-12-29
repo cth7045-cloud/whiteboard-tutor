@@ -1,13 +1,12 @@
 {
   "id": "note-elem-korean-1-2",
-  "order": 1102,
+  "order": 1008,
   "title": "초등학교 1학년 2학기 국어 (2022 개정)",
   "subtitle": "기분을 말해요 · 낱말을 정확하게 읽어요 · 그림일기 · 감동 나누기 · 띄어쓰기와 띄어 읽기 · 독서 · 중요한 내용 · 시와 인물 상상",
   "category": "초등 국어",
   "levelLabel": "초등 · 2022 개정",
   "level": "elem",
   "subject": "korean",
-  "minGrade": "초1",
   "description": "8개 장 · 28개 절. 2022 개정 교육과정 초1-2 국어 전 범위.",
   "chapters": [
     {

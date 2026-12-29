@@ -1,0 +1,2403 @@
+{
+  "id": "note-cert-toeic",
+  "order": 4015,
+  "title": "토익(TOEIC) 문법·어휘·독해 (RC: Part 5·6·7)",
+  "subtitle": "품사와 문장 구조 · 동사/준동사/절/특수구문 · 비즈니스 어휘/연어 · Part 6 장문 빈칸 · Part 7 독해",
+  "category": "자격증 · 어학 (토익 RC)",
+  "levelLabel": "대학·자격증 · RC",
+  "level": "high",
+  "subject": "english",
+  "description": "5개 장 · 24개 절. 토익(TOEIC) RC Part 5·6·7 전 범위 핵심 문법·어휘·독해 개념카드.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "1장. Part 5 문법: 품사와 문장 구조"
+    },
+    {
+      "id": "2",
+      "title": "2장. Part 5 문법: 동사·준동사·절·특수구문"
+    },
+    {
+      "id": "3",
+      "title": "3장. Part 5·6 핵심 비즈니스 어휘·연어"
+    },
+    {
+      "id": "4",
+      "title": "4장. Part 6 장문 빈칸 완성"
+    },
+    {
+      "id": "5",
+      "title": "5장. Part 7 독해 유형 및 지문 전략"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "문장 성분과 1~5형식 동사 구조",
+      "minGrade": "고1",
+      "strong": [
+        "문장 성분",
+        "자동사",
+        "타동사",
+        "주격보어",
+        "목적격보어",
+        "간접목적어",
+        "직접목적어",
+        "수여동사",
+        "완전자동사",
+        "완전타동사"
+      ],
+      "combos": [
+        [
+          "1",
+          "형식"
+        ],
+        [
+          "2",
+          "형식"
+        ],
+        [
+          "3",
+          "형식"
+        ],
+        [
+          "4",
+          "형식"
+        ],
+        [
+          "5",
+          "형식"
+        ],
+        [
+          "자동사",
+          "타동사"
+        ],
+        [
+          "주어",
+          "동사"
+        ],
+        [
+          "목적어",
+          "보어"
+        ],
+        [
+          "Part 5",
+          "동사"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "문장 형식",
+        "1~5형식",
+        "자동사와 타동사",
+        "수식어 제거",
+        "S+V+O",
+        "S+V+C",
+        "S+V+O+OC"
+      ],
+      "core": "토익 RC Part 5에서 문장 구조를 빠르고 정확하게 파악하려면 문장을 이루는 필수 성분(주어 S, 동사 V, 목적어 O, 보어 C)과 없어도 문장 성립에 영향을 주지 않는 수식어(전치사구, 부사, 부사절 등)를 먼저 분리해야 한다. 수식어를 괄호로 묶어 지우면 남는 뼈대가 1형식(S+V)부터 5형식(S+V+O+OC) 중 어디에 해당하는지 한눈에 보이며, 빈칸에 들어갈 품사와 동사의 형태를 즉시 결정할 수 있다. 특히 동사는 뒤에 목적어 없이 쓰이는 자동사(1·2형식)와 목적어가 반드시 필요한 타동사(3·4·5형식)로 나뉘는데, 우리말 해석상 을/를이 자연스러워 보여도 영어에서는 전치사가 필수인 자동사(arrive at, respond to, apologize for)와 전치사 없이 바로 목적어를 취하는 타동사(discuss, mention, enter, reach, attend)를 구분하는 것이 핵심이다. 2형식 불완전자동사(be, become, remain, seem, appear, stay) 뒤에는 주어를 설명하는 주격보어(명사 또는 형용사)가 오고, 4형식 수여동사(give, send, offer, provide, inform 등은 구조 주의)는 간접목적어(~에게)와 직접목적어(~을/를)를 연속으로 취한다. 5형식 동사(make, keep, consider, find, allow, ask, require 등)는 목적어 뒤에 목적어의 상태나 동작을 보충하는 목적격보어(형용사, 명사, to부정사 등)를 요구하므로, 빈칸 앞뒤의 명사 개수와 전치사 유무를 먼저 점검하는 습관이 필수적이다.",
+      "flow": "1단계(수식어 제거): 전치사구(전치사+명사), 부사, 쉼표로 분리된 삽입구를 괄호로 묶어 문장 뼈대만 남긴다 → 2단계(동사 확인): 문장의 본동사를 찾아 시제·수 일치뿐 아니라 자동사인지 타동사인지 판별한다 → 3단계(뒤 성분 개수 점검): 동사 뒤에 명사 성분이 0개면 1형식(부사 수식 가능), 1개면서 주어를 설명하면 2형식(주격보어: 형용사/명사), 주어와 다른 대상이면 3형식(목적어: 명사), 2개가 나란히 오면 4형식(IO+DO) 또는 5형식(O+OC)으로 분류한다 → 4단계(전치사·보어 형태 검증): 3형식 타동사 뒤에 불필요한 전치사가 붙지 않았는지, 1형식 자동사 뒤에 전치사 없이 명사가 오지 않았는지 확인하고 2·5형식 보어 자리에는 부사가 아닌 형용사/명사가 왔는지 확정한다.",
+      "formulas": "1형식(완전자동사): S + V (+ M: 부사/전치사구) | 2형식(불완전자동사): S + V + SC(명사/형용사) | 3형식(완전타동사): S + V + O(명사/대명사) | 4형식(수여동사): S + V + IO(사람/기관) + DO(사물/내용) | 5형식(불완전타동사): S + V + O + OC(명사/형용사/to부정사 등) | 빈출 혼동 구분: 타동사(전치사 X) = discuss, mention, enter, reach, attend, approach, marry / 자동사(전치사 O) = arrive at/in, respond to, apologize for, comply with, participate in",
+      "traps": [
+        "한국어 해석에만 의존해 타동사 discuss, mention, reach, attend, enter 뒤에 about, to, at, into 같은 전치사를 붙이는 함정: 이들은 전치사 없이 곧바로 목적어를 취하는 3형식 완전타동사이다.",
+        "자동사(occur, happen, arrive, remain, exist)를 수동태(be+p.p.)로 쓰거나 전치사 없이 바로 명사 목적어를 붙이는 함정: 자동사는 목적어가 없으므로 수동태가 불가능하며 명사 앞에는 전치사가 필요하다.",
+        "2형식 동사(remain, stay, become, seem) 및 5형식 동사(make, keep, consider, find)의 보어 자리에 -ly가 붙은 부사를 고르는 함정: 해석이 '~하게'처럼 들려도 주어·목적어의 상태를 설명하는 보어 자리에는 형용사가 와야 한다.",
+        "inform, notify, remind, provide, assure처럼 4형식처럼 보이지만 전치사(of, with, about) 또는 that절을 요구하는 동사를 'S+V+IO+DO(명사 2개)' 구조로 오인하는 함정: inform A of B, provide A with B 형태를 정확히 구분해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The regional managers will ______ the revised budget proposal during tomorrow's meeting. (A) discuss (B) discuss about (C) discussion (D) discussing",
+          "a": "(A) discuss",
+          "point": "조동사 will 뒤 본동사 자리이며, 목적어(the revised budget proposal)가 전치사 없이 바로 이어지므로 3형식 완전타동사 discuss가 정답이다. about이 붙은 (B)는 중복 전치사 오답이다."
+        },
+        {
+          "q": "Recent customer feedback has kept the development team ______ on mobile stability improvements. (A) focus (B) focused (C) focusingly (D) focuses",
+          "a": "(B) focused",
+          "point": "5형식 구조(keep + O + OC)에서 목적어 the development team의 상태를 설명하는 목적격보어 자리이다. 부사나 동사 원형·단수형 대신 형용사 역할을 하는 과거분사 focused가 알맞다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Ms. Park arrived ______ the Seoul conference center thirty minutes before the keynote session began.\n① at\n② into\n③ to\n④ (전치사 불필요)",
+          "a": "① at",
+          "trap": "arrive를 reach와 같은 3형식 타동사로 착각해 ④를 고르기 쉽다. arrive는 1형식 완전자동사이므로 좁은 장소(the Seoul conference center) 앞에 전치사 at이 반드시 필요하다."
+        },
+        {
+          "q": "Despite the unexpected shipping delay, our supply chain operations remained ______ throughout the fourth quarter.\n① efficiency\n② efficiently\n③ efficient\n④ efficiencies",
+          "a": "③ efficient",
+          "trap": "동사 뒤에 위치해 '효율적으로 유지되었다'는 해석에 이끌려 부사 ② efficiently를 고르는 함정이다. remain은 2형식 불완전자동사이므로 주어의 상태를 설명하는 형용사 주격보어 ③ efficient가 정답이다."
+        },
+        {
+          "q": "The human resources department will ______ all newly hired employees of the updated travel reimbursement policy.\n① explain\n② inform\n③ announce\n④ describe",
+          "a": "② inform",
+          "trap": "해석상 '설명하다·공지하다'가 비슷해 ① explain이나 ③ announce를 고르기 쉽지만, 뒤에 '사람(all newly hired employees) + of + 내용' 구조를 취할 수 있는 동사는 ② inform뿐이다."
+        },
+        {
+          "q": "By simplifying the online checkout steps, the retail platform made the payment process ______ for first-time buyers.\n① easily\n② ease\n③ easy\n④ easing",
+          "a": "③ easy",
+          "trap": "make + O + OC 5형식 문장에서 '쉽게 만들었다'는 우리말 해석 때문에 부사 ① easily를 고르는 실수가 잦다. 목적어 the payment process의 성질을 보충하는 목적격보어 자리에는 형용사 ③ easy가 와야 한다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "명사 자리와 가산·불가산·복합명사",
+      "minGrade": "고1",
+      "strong": [
+        "가산명사",
+        "불가산명사",
+        "복합명사",
+        "명사 접미사",
+        "한정사",
+        "부정관사",
+        "정관사",
+        "소유격",
+        "가산 복수형",
+        "명사 자리"
+      ],
+      "combos": [
+        [
+          "가산",
+          "불가산"
+        ],
+        [
+          "단수",
+          "복수"
+        ],
+        [
+          "관사",
+          "명사"
+        ],
+        [
+          "소유격",
+          "명사"
+        ],
+        [
+          "전치사",
+          "명사"
+        ],
+        [
+          "복합명사",
+          "형용사"
+        ],
+        [
+          "명사",
+          "동명사"
+        ],
+        [
+          "Part 5",
+          "명사"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "명사 자리",
+        "가산명사",
+        "불가산명사",
+        "복합명사",
+        "명사 접미사",
+        "한정사",
+        "관사"
+      ],
+      "core": "토익 RC Part 5에서 명사는 문장의 주어(S), 타동사·전치사의 목적어(O), 주격·목적격 보어(C) 자리에 들어가며, 앞자리에 관사(a, an, the), 소유격(my, our, their, Ms. Kim's), 지시형용사(this, that, these, those), 수량형용사가 오고 뒤에 동사나 전치사가 이어지면 빈칸은 명사 자리다. 명사 자리임을 확정한 뒤에는 반드시 가산명사인지 불가산명사인지 판별해야 하며, 단수 가산명사는 문장 안에서 관사나 소유격 같은 한정사 없이 단독으로 쓰일 수 없고 복수 가산명사는 -s/-es 형태를 취한다. 반면 information, equipment, advice, furniture, luggage, merchandise, access, feedback 같은 핵심 불가산명사는 앞에 부정관사(a, an)를 붙이거나 복수형(-s)으로 만들 수 없으며, 단수 동사와 호응하고 much, little, a large amount of 같은 수량 표현과 결합한다. 또한 명사 두 개가 하나의 고유한 개념으로 묶인 복합명사(customer satisfaction, safety regulations, sales performance, travel reimbursement 등)는 일반 형용사보다 관용적 결합을 우선하므로 명사 앞 빈칸이라고 무조건 형용사를 고르지 않도록 주의해야 한다. 마지막으로 명사 자리 후보가 두 개 이상이면 사람 명사(-er, -or, -ant, -ee)와 추상·사물 명사(-tion, -ment, -ness, -ity, -al, -ance)의 의미 및 동사·형용사 호응, 그리고 일반 명사가 동명사(-ing)보다 우선한다는 원칙으로 정답을 좁힌다.",
+      "flow": "1단계(빈칸 앞뒤 확인): 빈칸 앞에 관사·소유격·전치사·타동사·형용사가 있고 뒤에 동사·전치사·쉼표가 오면 명사 자리로 확정한다 → 2단계(일반 명사 vs 동명사): 빈칸 뒤에 별도 목적어가 없다면 동명사(-ing)보다 일반 명사를 우선 선택하고, -al/-tive처럼 형용사로 착각하기 쉬운 명사 접미사(approval, proposal, renewal, representative)를 확인한다 → 3단계(가산 vs 불가산 판별): 앞 한정사(a/an, several, many, much)와 뒤 동사 수 일치(is/are)를 확인하여 단수 가산명사의 무관사 단독 사용이나 불가산명사의 복수형 오답을 소거한다 → 4단계(사람 vs 사물·복합명사 점검): 사람/사물 명사가 함께 보이면 앞 형용사·동사 수 일치·해석으로 구분하고, 명사 바로 앞 빈칸일 경우 토익 빈출 복합명사 결합 여부를 최종 점검한다.",
+      "formulas": "명사 자리 신호: [관사 / 소유격 / 지시형용사 / 형용사] + ______ + [동사 / 전치사 / 쉼표] | 단수 가산명사 필수 규칙: 한정사(a/an/the/소유격/this) + 단수 가산명사 (단독 불가) | 불가산명사 규칙: a/an 불가, -s 복수형 불가, 단수 동사 취급 (information, equipment, advice, furniture, access, feedback, merchandise, luggage) | 복합명사 패턴: 명사(단수형 기본) + 명사 (예: safety regulations, performance review, budget approval, account balance) | 주의 접미사: 명사형 -al (approval, proposal, arrival, renewal), -ive (representative, executive, objective)",
+      "traps": [
+        "information, equipment, advice, feedback, merchandise, luggage 같은 핵심 불가산명사에 부정관사(a/an)를 붙이거나 복수형(-s)으로 만든 보기를 정답으로 고르는 함정: 불가산명사는 셀 수 없으므로 항상 단수 형태로 쓰며 many 대신 much, a few 대신 a little과 결합한다.",
+        "단수 가산명사(policy, report, invoice, request, refund)를 관사나 소유격 없이 단독으로 쓰거나 many/several 뒤에 단수형으로 배치하는 함정: 가산명사는 단수면 한정사가 필수이고, 복수 수량 표현 뒤에는 반드시 복수형(-s/-es)이 와야 한다.",
+        "명사 앞 빈칸을 무조건 형용사 자리로 단정해 복합명사(customer service, safety inspection, quality control)를 구성하는 명사 보기를 탈락시키는 함정: 의미상 하나의 전문 용어나 부서·제도 개념을 이루면 명사+명사 복합명사가 정답이다.",
+        "approval, proposal, renewal, representative처럼 -al/-ive로 끝나 형용사처럼 보이지만 실제로는 명사인 단어를 놓치거나, 일반 명사가 있는데도 동명사(-ing)를 고르는 함정: 목적어가 없는 순수 명사 자리에서는 일반 명사가 동명사보다 우선한다."
+      ],
+      "examples": [
+        {
+          "q": "The logistics team requested additional ______ regarding the shipment schedule before Friday. (A) inform (B) informative (C) information (D) informations",
+          "a": "(C) information",
+          "point": "타동사 requested와 형용사 additional 뒤의 목적어 자리이므로 명사가 필요하다. information은 대표적인 불가산명사이므로 복수형 -s가 붙은 (D) informations는 오답이다."
+        },
+        {
+          "q": "All factory workers must follow the updated ______ guidelines posted in the main corridor. (A) safe (B) safety (C) safely (D) safeness",
+          "a": "(B) safety",
+          "point": "형용사 safe를 넣으면 의미가 비슷해 보이지만, 토익에서는 '안전 지침'을 뜻하는 관용 복합명사 safety guidelines를 정답으로 채택한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Please review the attached ______ carefully and return the signed copy to the legal department by noon.\n① propose\n② proposal\n③ proposing\n④ proposed",
+          "a": "② proposal",
+          "trap": "-al로 끝나 형용사처럼 보이는 ② proposal을 탈락시키고 동명사 ③ proposing을 고르는 함정이다. 정관사 the와 형용사 attached 뒤, 목적어가 없는 순수 명사 자리이므로 일반 명사 proposal이 정답이다."
+        },
+        {
+          "q": "Our newly renovated laboratory was fitted with modern ______ imported from Europe.\n① equipment\n② equipments\n③ an equipment\n④ many equipment",
+          "a": "① equipment",
+          "trap": "장비들이 여러 대라는 의미에 이끌려 복수형 ② equipments를 고르기 쉽지만, equipment는 불가산명사이므로 복수형 -s나 부정관사 an, 가산 수량어 many를 붙일 수 없다."
+        },
+        {
+          "q": "Several ______ from the Tokyo branch will attend the annual marketing summit next month.\n① represent\n② representative\n③ representatives\n④ representation",
+          "a": "③ representatives",
+          "trap": "사람 명사 vs 추상 명사(④ representation) 및 수 일치 함정이다. 복수 수량 표현 Several 뒤이며 동사 attend의 행위 주체가 사람이므로 복수 사람 명사 ③ representatives가 정답이다."
+        },
+        {
+          "q": "Before submitting your ______ form, make sure every itemized receipt is attached.\n① reimburse\n② reimbursement\n③ reimbursable\n④ reimbursed",
+          "a": "② reimbursement",
+          "trap": "명사 form 앞이라 형용사 ③ reimbursable을 고르기 쉽지만, '비용 환급 신청서'를 뜻하는 표준 복합명사는 reimbursement form이다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "대명사 격과 부정대명사",
+      "minGrade": "고1",
+      "strong": [
+        "인칭대명사",
+        "소유대명사",
+        "재귀대명사",
+        "부정대명사",
+        "지시대명사",
+        "주격 대명사",
+        "목적격 대명사",
+        "선행사 일치",
+        "재귀 용법",
+        "강조 용법"
+      ],
+      "combos": [
+        [
+          "주격",
+          "목적격"
+        ],
+        [
+          "소유격",
+          "소유대명사"
+        ],
+        [
+          "재귀",
+          "강조"
+        ],
+        [
+          "one",
+          "another"
+        ],
+        [
+          "some",
+          "others"
+        ],
+        [
+          "each",
+          "every"
+        ],
+        [
+          "that",
+          "those"
+        ],
+        [
+          "Part 5",
+          "대명사"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "대명사 격",
+        "재귀대명사",
+        "부정대명사",
+        "지시대명사",
+        "소유대명사",
+        "another vs other",
+        "by oneself"
+      ],
+      "core": "토익 RC Part 5에서 인칭대명사 격 문제는 빈칸이 문장에서 맡는 역할(주어, 목적어, 명사 수식, 독립 소유 표현, 재귀·강조)만 정확히 짚어내면 몇 초 안에 풀린다. 동사 앞 주어 자리는 주격(I, he, she, we, they), 타동사·전치사 뒤 목적어 자리는 목적격(me, him, her, us, them), 명사 앞 수식 자리는 소유격(my, his, her, our, their), 뒤에 명사 없이 단독으로 쓰여 '~의 것'을 뜻하는 자리는 소유대명사(mine, his, hers, ours, theirs)를 넣는다. 재귀대명사(-self/-selves)는 주어와 목적어가 같은 대상일 때 쓰는 재귀 용법과 문장이 이미 완전한 상태에서 명사나 주어를 강조하는 강조 용법(생략 가능)으로 나뉘며, by oneself(혼자서), for oneself(스스로) 같은 관용 표현으로도 자주 출제된다. 지시대명사는 앞에서 언급한 명사의 반복을 피할 때 단수면 that, 복수면 those를 쓰며 특히 비교 구문(the price of A vs that of B)과 수식어구(those who ~: ~하는 사람들) 결합이 핵심이다. 부정대명사는 수와 범위를 따져 정해진 둘 중 하나와 나머지(one / the other), 불특정한 또 다른 하나(another + 단수), 불특정 다수 중 일부와 나머지 불특정 다수(some / others), 특정 범위의 나머지 전부(the others), 그리고 항상 단수 취급하는 each, every, either, neither의 결합 규칙을 구분해야 한다.",
+      "flow": "1단계(격 자리 판별): 빈칸 뒤에 명사가 있으면 소유격, 동사가 오면 주격, 타동사·전치사 뒤라면 목적격을 우선 검토한다 → 2단계(재귀대명사 확인): 목적어 자리라도 동작 주체(주어)와 대상이 같거나 문장이 완전해 생략 가능하면 재귀대명사(-self/-selves)를 선택하고, 수와 성별(단수/복수, 남성/여성/사물)을 맞춘다 → 3단계(소유대명사·지시대명사 검증): 뒤에 명사가 없고 앞의 '소유격+명사'를 받아야 하면 소유대명사를, of 전치사구나 who/분사 수식어를 받으면 단수 that / 복수 those를 선택한다 → 4단계(부정대명사 수·범위 체크): 전체 개수가 둘인지 셋 이상인지, 나머지 전체(the 포함)인지 불특정 일부(the 없음)인지 확인하고 뒤에 오는 명사의 단·복수 및 동사 수 일치로 정답을 확정한다.",
+      "formulas": "인칭대명사 격 공식: 주격 + V / V·전치사 + 목적격 / 소유격 + N / 소유대명사(= 소유격 + N, 단독) | 재귀대명사 관용구: by oneself(혼자서) / for oneself(스스로, 자신을 위해) / in itself(그 자체로) / enjoy oneself(즐거운 시간을 보내다) | 지시대명사 비교: 단수 명사 반복 = that (of ~) / 복수 명사 반복 = those (of ~, who ~) | 부정대명사 짝: 2개(one ~ the other) / 3개 이상 불특정(one ~ another ~ the other) / 일부 vs 불특정 다른 것들(some ~ others) / 일부 vs 나머지 전부(some ~ the others) | 단수 취급 부정대명사: each, every(+형용사적), either, neither, another(+단수 명사)",
+      "traps": [
+        "타동사·전치사 뒤 목적어 자리에서 주어와 목적어가 동일한 대상인데도 목적격(him, them)을 고르는 함정: 동작의 주체와 대상이 같으면 반드시 재귀대명사(himself, themselves)를 써야 하며, 주어와 다르면 일반 목적격을 쓴다.",
+        "명사 수식이 없는 단독 자리에 소유격(our, their, her)을 넣거나, 이미 명사가 뒤에 있는 자리에 소유대명사(ours, theirs, hers)를 고르는 함정: 명사 유무를 먼저 확인하고 소유격 뒤의 생략 여부를 점검한다.",
+        "another와 other/others의 수·범위 구분 실수: another 뒤에는 반드시 단수 가산명사가 오고(복수 명사 앞 불가), other 뒤에는 복수 명사나 불가산명사가 오며, others는 'other+복수명사'가 합쳐진 단독 대명사이므로 뒤에 명사를 붙일 수 없다.",
+        "every를 단독 대명사(every of ~)로 쓰거나 those who 구문에 단수형 that who를 고르는 함정: every는 명사를 꾸미는 형용사로만 쓰이므로 '각자/모든 것'을 of와 함께 쓸 때는 each of 또는 every one of를 사용하며, '~하는 사람들'은 항상 복수 those who이다."
+      ],
+      "examples": [
+        {
+          "q": "The new regional director asked the analysts to send the quarterly forecast directly to ______ before Thursday. (A) she (B) her (C) herself (D) hers",
+          "a": "(B) her",
+          "point": "전치사 to 뒤의 목적어 자리이므로 주격 (A)는 제외된다. to send의 의미상 주어는 the analysts이고 전치사의 대상은 director로 서로 다른 대상이므로 재귀대명사 (C)가 아닌 목적격 (B) her가 정답이다."
+        },
+        {
+          "q": "The warranty coverage on our industrial printers is significantly longer than ______ offered by competing brands. (A) this (B) that (C) those (D) them",
+          "a": "(B) that",
+          "point": "비교 구문에서 단수 불가산명사 the warranty coverage의 반복을 피하는 지시대명사 자리이며, 뒤에서 과거분사구(offered by ~)의 수식을 받으므로 단수 지시대명사 (B) that이 알맞다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Because the technician was out of the office, Mr. Choi had to replace the damaged cable by ______.\n① he\n② him\n③ his\n④ himself",
+          "a": "④ himself",
+          "trap": "전치사 by 뒤라 목적격 ② him을 고르기 쉽지만, '혼자서, 독자적으로'를 뜻하는 관용 표현은 by oneself이므로 주어 Mr. Choi에 일치하는 재귀대명사 ④ himself가 정답이다."
+        },
+        {
+          "q": "After the initial shipment arrived damaged, the vendor promptly sent ______ box at no additional charge.\n① another\n② other\n③ others\n④ the others",
+          "a": "① another",
+          "trap": "단수 가산명사 box가 바로 뒤에 이어지므로 복수형이나 단독 대명사인 ② other, ③ others, ④ the others는 올 수 없다. '불특정한 또 다른 하나의'를 뜻하는 ① another가 정답이다."
+        },
+        {
+          "q": "All employees wishing to register for the wellness seminar should submit ______ applications to HR by Friday.\n① they\n② them\n③ their\n④ theirs",
+          "a": "③ their",
+          "trap": "빈칸 뒤에 복수 명사 applications가 있으므로 단독 대명사 ④ theirs나 주격 ①, 목적격 ②는 불가하다. 명사를 수식하는 소유격 ③ their가 정답이다."
+        },
+        {
+          "q": "______ wishing to request a seat upgrade must notify the travel desk at least 48 hours prior to departure.\n① That\n② Them\n③ Those\n④ Theirs",
+          "a": "③ Those",
+          "trap": "분사구 wishing to ~의 수식을 받아 '~하기를 원하는 사람들'이라는 복수 의미를 나타낼 때는 ② Them이 아닌 지시대명사 ③ Those를 사용한다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "형용사와 부사의 자리 및 역할",
+      "minGrade": "고1",
+      "strong": [
+        "형용사 자리",
+        "부사 자리",
+        "형용사 접미사",
+        "부사 접미사",
+        "한정적 용법",
+        "서술적 용법",
+        "수량 형용사",
+        "빈도부사",
+        "정도부사",
+        "혼동 부사"
+      ],
+      "combos": [
+        [
+          "형용사",
+          "부사"
+        ],
+        [
+          "명사",
+          "형용사"
+        ],
+        [
+          "동사",
+          "부사"
+        ],
+        [
+          "보어",
+          "형용사"
+        ],
+        [
+          "hard",
+          "hardly"
+        ],
+        [
+          "late",
+          "lately"
+        ],
+        [
+          "high",
+          "highly"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "형용사 자리",
+        "부사 자리",
+        "형용사 접미사",
+        "명사+ly 형용사",
+        "주의 부사",
+        "수식 관계",
+        "형태 혼동 부사"
+      ],
+      "core": "토익 RC Part 5에서 형용사는 명사·대명사를 수식하거나(한정적 용법) 주어·목적어의 상태를 설명하는 보어 역할(서술적 용법)을 맡으며, 부사는 명사를 제외한 동사, 형용사, 다른 부사, 문장 전체를 수식하는 수식어 성분이다. 따라서 빈칸을 손으로 가렸을 때 문장의 필수 성분이 사라져 비문이 되면 형용사(보어) 자리이고, 문장 뼈대가 이미 완전하면 부사 자리로 판별할 수 있다. 대표적인 부사 자리는 문두(콤마 앞), 주어와 본동사 사이, 조동사·have·be동사와 본동사/분사/형용사 사이, 완전한 절의 맨 뒤(자동사 뒤 또는 타동사+목적어 뒤)이다. 접미사로 품사를 구별할 때 -ly는 대체로 부사지만 timely, costly, friendly, likely, monthly, quarterly처럼 명사 뒤에 -ly가 붙은 단어는 형용사이므로 뜻과 형태를 함께 암기해야 한다. 또한 hard(열심히)/hardly(거의 ~않다), late(늦게)/lately(최근에), high(높이)/highly(매우), near(가까이)/nearly(거의), close(가까이)/closely(면밀히)처럼 -ly가 붙으면 의미가 완전히 달라지는 혼동 부사는 문맥 해석으로 구분해야 한다.",
+      "flow": "1단계(문장 완전성 검사): 빈칸을 제외해도 S+V(+O/C) 뼈대가 성립하는지 확인한다(완전하면 부사 우선, 보어 결손이면 형용사 확정) → 2단계(앞뒤 인접 품사 확인): 관사·소유격+___+명사 구조면 형용사, be/become/remain/seem+___ 또는 make/keep/find+O+___면 형용사 보어, 조동사/have/be+___+동사·p.p.·형용사면 부사로 좁힌다 → 3단계(예외 접미사 점검): -ly로 끝나도 명사+-ly(timely, costly, friendly, likely)는 형용사임을 확인하고, 숫자/전치사/접속사 바로 앞의 강조 부사(approximately, nearly, directly, immediately)를 체크한다 → 4단계(혼동 부사 의미 대조): hard/hardly, late/lately, high/highly 등 쌍이 보이면 문장 시제·부정 뉘앙스·콜로케이션으로 최종 선택한다.",
+      "formulas": "형용사 자리: [한정사 + ___ + 명사] / [2형식 동사 + ___] / [5형식 동사 + O + ___] | 부사 자리: [___, S + V] / [조동사·be·have + ___ + V/p.p./형용사] / [S + V + O + ___] / [___ + 숫자·전치사·접속사] | 명사+ly=형용사: timely, costly, friendly, likely, yearly, monthly, weekly, daily, orderly | 의미 변화 혼동 부사: hard(열심히) vs hardly(거의 ~않다) / late(늦게) vs lately(최근에) / high(높게) vs highly(매우) / close(가까이) vs closely(면밀히) / near(가까이) vs nearly(거의) / short(짧게) vs shortly(곧)",
+      "traps": [
+        "명사 뒤에 -ly가 붙은 형용사(timely, costly, friendly, likely, quarterly)를 부사로 착각해 소거하거나 부사 자리에 넣는 함정: noun+-ly 형태는 형용사이므로 명사 수식이나 보어 자리에 들어간다.",
+        "complete(be+___+to)나 be+___+p.p. 구조에서 빈칸 앞이 be동사라는 이유만으로 형용사를 고르는 함정: 뒤에 이미 형용사·과거분사(p.p.)·현재분사(-ing)가 있으면 빈칸은 이를 수식하는 부사 자리다.",
+        "hard/hardly, late/lately, high/highly, near/nearly, close/closely를 단순 형용사-부사 쌍으로 오인하는 함정: -ly가 붙지 않은 원형도 부사로 쓰이며, -ly형은 전혀 다른 뜻(거의 ~않다, 최근에, 매우 등)을 가진다.",
+        "숫자·비율·전치사구·부사절 접속사 앞의 빈칸을 형용사 자리로 혼동하는 함정: 약(approximately, roughly, nearly), 바로/직접(directly, immediately, shortly)처럼 수량·전치사구·절을 수식하는 자리는 부사 자리다."
+      ],
+      "examples": [
+        {
+          "q": "The maintenance crew inspected the assembly line ______ before restarting afternoon production. (A) close (B) closely (C) closeness (D) closer",
+          "a": "(B) closely",
+          "point": "타동사 inspected와 목적어 the assembly line으로 문장이 완전하므로 동사를 수식하는 부사가 필요하다. '가까이'가 아니라 '면밀히, 꼼꼼히' 점검했다는 문맥이므로 (B) closely가 정답이다."
+        },
+        {
+          "q": "Thanks to a ______ response from customer support, the billing error was corrected within an hour. (A) time (B) timely (C) timing (D) timed",
+          "a": "(B) timely",
+          "point": "부정관사 a와 명사 response 사이의 형용사 자리이다. -ly로 끝나 부사처럼 보이지만 timely는 '시기적절한'이라는 뜻의 형용사이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Our updated software interface is ______ compatible with all major mobile operating systems.\n① full\n② fully\n③ fullness\n④ fuller",
+          "a": "② fully",
+          "trap": "be동사 is 바로 뒤라는 점만 보고 형용사 ① full을 고르기 쉽지만, 뒤에 형용사 compatible이 이미 보어로 자리 잡고 있으므로 이를 수식하는 부사 ② fully가 정답이다."
+        },
+        {
+          "q": "Because of severe winter storms across the region, train departures have been ______ delayed.\n① frequent\n② frequently\n③ frequency\n④ frequented",
+          "a": "② frequently",
+          "trap": "have been과 과거분사 delayed 사이는 수동태 완료형을 수식하는 부사 자리다. 형용사 ① frequent가 아닌 빈도부사 ② frequently가 들어가야 한다."
+        },
+        {
+          "q": "The accounting team worked ______ over the weekend to finalize the annual audit report.\n① hard\n② hardly\n③ hardness\n④ harderly",
+          "a": "① hard",
+          "trap": "동사 worked를 꾸미는 부사라고 -ly가 붙은 ② hardly를 고르는 함정이다. hardly는 '거의 ~않다'라는 부정 부사이므로 '열심히'를 뜻하는 부사 ① hard가 정답이다."
+        },
+        {
+          "q": "Replacing the outdated ventilation system will be a ______ investment, but it will reduce energy expenses.\n① cost\n② costly\n③ costing\n④ costliness",
+          "a": "② costly",
+          "trap": "명사 investment를 꾸미는 형용사 자리에서 -ly 형태를 배제하는 실수가 잦다. costly는 '비용이 많이 드는'이라는 형용사이므로 ② costly가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "전치사와 부사절 접속사 구분",
+      "minGrade": "고1",
+      "strong": [
+        "전치사구",
+        "부사절 접속사",
+        "접속부사",
+        "양보 전치사",
+        "양보 접속사",
+        "이유 전치사",
+        "시간 접속사",
+        "조건 접속사",
+        "분사 축약",
+        "전치사 목적어"
+      ],
+      "combos": [
+        [
+          "전치사",
+          "접속사"
+        ],
+        [
+          "despite",
+          "although"
+        ],
+        [
+          "during",
+          "while"
+        ],
+        [
+          "because",
+          "because of"
+        ],
+        [
+          "접속사",
+          "접속부사"
+        ],
+        [
+          "in case",
+          "unless"
+        ],
+        [
+          "until",
+          "by"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "전치사 vs 접속사",
+        "부사절 접속사",
+        "접속부사",
+        "despite vs although",
+        "during vs while",
+        "because of vs because",
+        "부사절 축약"
+      ],
+      "core": "토익 RC Part 5에서 전치사·부사절 접속사·접속부사 구분은 빈칸 뒤 구조의 동사 유무와 문장 연결 기능으로 결정한다. 전치사(despite, in spite of, during, because of, due to, owing to, despite) 뒤에는 반드시 명사, 명사구, 동명사(-ing)만 오며 주어와 동사를 갖춘 절은 올 수 없다. 반면 부사절 접속사(although, even though, though, while, because, since, as, unless, once, as soon as, in case) 뒤에는 주어와 정동사가 있는 완전한 절이 와야 한다. 다만 시간·양보·조건의 부사절 접속사(while, when, once, if, although, unless)는 주절의 주어와 같을 때 '주어+be동사'를 생략한 분사 축약 형태(접속사 + -ing/p.p./형용사)로 자주 출제되므로, 빈칸 뒤에 -ing나 p.p.만 있다고 무조건 전치사를 고르면 함정에 빠진다. 또한 접속부사(however, therefore, moreover, nevertheless, otherwise, consequently)는 두 문장을 문법적으로 연결하는 기능이 없는 부사이므로, 마침표(.)나 세미콜론(;) 없이 두 개의 절을 콤마(,)로만 잇는 자리에 쓸 수 없다. 품사 범주를 좁힌 뒤에는 시간(by vs until), 양보(despite vs although), 이유(due to vs because), 조건(unless vs in case) 등 논리적 의미 관계를 확인해 최종 정답을 선택한다.",
+      "flow": "1단계(빈칸 뒤 동사 유무 확인): 빈칸 뒤부터 쉼표/마침표까지 정동사가 포함된 주어+동사 절이 있으면 부사절 접속사, 명사·명사구만 있으면 전치사를 우선 선택한다 → 2단계(분사·형용사 축약 점검): 빈칸 뒤에 분사(-ing/p.p.)나 형용사·전치사구만 있더라도 의미상 부사절 축약(while visiting, once approved, if necessary)이 가능한지 확인한다 → 3단계(접속부사 소거): 앞 문장이 마침표나 세미콜론으로 끊기지 않고 콤마로만 연결된다면 however, therefore, moreover 같은 접속부사는 오답으로 제외한다 → 4단계(의미 관계 검증): 같은 품사 후보가 둘 이상 남으면 앞뒤 절의 논리 관계(이유, 양보, 시간, 조건, 대조)와 시제 단서(by 완료 vs until 지속)로 확정한다.",
+      "formulas": "구조 공식: [전치사 + 명사/동명사] / [부사절 접속사 + S + V] / [문장. 접속부사, S + V] | 대표 대응 쌍: 이유(because of, due to, owing to ↔ because, since, now that) / 양보(despite, in spite of, notwithstanding ↔ although, even though, though) / 시간·기간(during, for ↔ while, as) / 마감·지속(by=완료 시점, until=상태 지속) / 조건(without, in case of ↔ unless, if, provided that, in case) | 분사 축약: 접속사(while/when/once/if/although) + -ing / p.p. / 형용사",
+      "traps": [
+        "despite 뒤에 of를 붙인 비문(despite of)을 정답으로 고르거나, 양보 의미가 맞다는 이유만으로 절 앞에 despite를 넣는 함정: in spite of는 of가 필수지만 despite는 단독 전치사이며 절 앞에는 although/even though가 온다.",
+        "콤마로만 이어진 두 절 사이에 however, therefore, nevertheless, otherwise 같은 접속부사를 넣는 함정: 접속부사는 절을 연결할 수 없으므로 반드시 마침표(.)나 세미콜론(;) 뒤, 또는 등위접속사(and/but)와 함께 써야 한다.",
+        "부사절 축약(while traveling, once signed, if requested)에서 뒤에 정동사가 없다는 이유만으로 접속사를 탈락시키고 전치사(during 등)를 고르는 함정: during 뒤에는 '행위·기간을 나타내는 명사'가 오지 분사(p.p.)나 형용사는 올 수 없다.",
+        "기한 전치사 by(~까지 완료)와 until(~까지 계속)을 혼동하거나, 특정 사건 명사(the meeting, the winter) 앞에 while을 쓰는 함정: submit/complete처럼 한 번에 끝나는 동작은 by, remain/wait/stay처럼 지속되는 동작은 until과 결합한다."
+      ],
+      "examples": [
+        {
+          "q": "______ the sudden increase in raw material prices, the manufacturer kept its retail prices unchanged. (A) Although (B) Despite (C) Because (D) While",
+          "a": "(B) Despite",
+          "point": "빈칸 뒤가 동사가 없는 명사구(the sudden increase in raw material prices)이므로 부사절 접속사 (A), (C), (D)는 올 수 없다. 양보의 전치사 (B) Despite가 정답이다."
+        },
+        {
+          "q": "Once ______ by the compliance officer, the revised safety manual will be distributed to all regional plants. (A) approving (B) approved (C) during (D) approval",
+          "a": "(B) approved",
+          "point": "부사절 접속사 Once 뒤에 주절 주어(the revised safety manual)와 be동사(is)가 생략된 분사 축약 구문이다. 매뉴얼은 '승인되는' 수동 대상이므로 과거분사 (B) approved가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "______ Ms. Seo had extensive experience in retail banking, she was quickly promoted to branch director.\n① Because\n② Because of\n③ Due to\n④ In spite of",
+          "a": "① Because",
+          "trap": "빈칸 뒤에 주어(Ms. Seo)와 동사(had)를 갖춘 완전한 절이 이어지므로 전치사 ②, ③, ④는 모두 불가하다. 이유의 부사절 접속사 ① Because가 정답이다."
+        },
+        {
+          "q": "All technical support inquiries will be answered within 24 hours; ______, urgent outages are handled immediately.\n① although\n② however\n③ despite\n④ while",
+          "a": "② however",
+          "trap": "앞 절이 세미콜론(;)으로 끝났고 빈칸 뒤에 콤마(,)가 이어지므로 두 절을 문법적으로 잇는 접속사 ①, ④나 전치사 ③이 아닌 접속부사 ② however가 정답이다."
+        },
+        {
+          "q": "Please refrain from using the main elevator ______ routine maintenance is being conducted.\n① during\n② because of\n③ while\n④ despite",
+          "a": "③ while",
+          "trap": "'점검 동안'이라는 우리말 해석 때문에 ① during을 고르기 쉽지만, 뒤에 주어(routine maintenance)와 동사(is being conducted)가 있는 절이 오므로 시간 접속사 ③ while이 정답이다."
+        },
+        {
+          "q": "The conference room will remain closed ______ the audio-visual installation is completed next Friday.\n① by\n② until\n③ during\n④ unless",
+          "a": "② until",
+          "trap": "'다음 주 금요일까지'라는 뜻에 이끌려 ① by를 고를 수 있지만, 빈칸 뒤에 완전한 절이 오며 동사 remain closed가 상태의 지속을 나타내므로 접속사 ② until이 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "1.6",
+      "chapter": "1",
+      "title": "등위접속사·상관접속사와 병렬 구조",
+      "minGrade": "고1",
+      "strong": [
+        "등위접속사",
+        "상관접속사",
+        "병렬 구조",
+        "근접 일치",
+        "대등 연결",
+        "either-or 구문",
+        "neither-nor 구문",
+        "both-and 구문",
+        "not only 구문",
+        "상관 짝"
+      ],
+      "combos": [
+        [
+          "and",
+          "but"
+        ],
+        [
+          "both",
+          "and"
+        ],
+        [
+          "either",
+          "or"
+        ],
+        [
+          "neither",
+          "nor"
+        ],
+        [
+          "not only",
+          "but also"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "등위접속사",
+        "상관접속사",
+        "병렬 구조",
+        "both A and B",
+        "either A or B",
+        "neither A nor B",
+        "not only A but also B"
+      ],
+      "core": "토익 RC Part 5에서 등위접속사(and, but, or, nor, yet, so, for)와 상관접속사(both A and B, either A or B, neither A nor B, not only A but also B, not A but B)는 문법적 위상이 같은 두 요소(명사-명사, 동사-동사, 형용사-형용사, to부정사-to부정사, 절-절)를 대등하게 묶는 병렬 구조를 요구한다. 병렬 문제의 핵심은 접속사 뒤(B)의 품사·시제·태·형태를 앞의 대응 요소(A)와 정확히 일치시키는 것이며, 특히 3개 이상이 나열될 때(A, B, and C) 앞선 항목들의 형태와 짝이 맞는지 빠르게 대조해야 한다. 상관접속사 문제는 항상 고정된 짝을 묻는데, both는 and, either는 or, neither는 nor, not only는 but (also)와 결합하며 whether는 or와 함께 선택을 나타낸다. 주어로 상관접속사가 쓰일 때 수 일치 규칙도 매우 자주 출제되며, both A and B는 항상 복수 동사를 취하는 반면 either A or B, neither A nor B, not only A but also B, not A but B는 동사에 더 가까운 B에 수를 일치시키는 근접 일치 원칙을 따른다. 또한 상관접속사 구문에서는 A와 B 자리에 문법적 역할이 동일한 성분이 와야 하므로, 상관접속사 바로 앞의 공통 어구(전치사, 조동사, to 등)가 어디까지 걸치는지 경계를 정확히 파악해야 한다.",
+      "flow": "1단계(상관 짝 확인): 빈칸 앞이나 뒤에 both, either, neither, not only, not, whether가 보이면 고정 짝(and, or, nor, but also, but, or)을 즉시 연결하고 틀린 짝을 소거한다 → 2단계(병렬 대상 A 찾기): 접속사 뒤에 이어진 B와 문법적으로 대등한 A가 문장 어디서 시작하는지 찾는다(전치사·조동사·to가 A와 B에 공통 적용되는지 확인) → 3단계(형태 일치 점검): 명사구면 명사구, 동사 원형이면 동사 원형, 동명사면 동명사, 과거분사면 과거분사, 부사면 부사처럼 A와 B의 품사 및 형태를 맞춘다 → 4단계(동사 수 일치 확정): 상관접속사가 주어 자리에 있으면 both A and B는 복수 동사, 나머지(either/neither/not only/not A but B)는 동사 바로 앞 B에 맞춰 단·복수를 결정한다.",
+      "formulas": "고정 상관 짝: both A and B(A와 B 둘 다) / either A or B(A 또는 B) / neither A nor B(A도 B도 아닌) / not only A but (also) B(A뿐만 아니라 B도) / not A but B(A가 아니라 B) / whether A or B(A이든 B이든) | 주어 수 일치: both A and B + 복수 V / either A or B, neither A nor B, not only A but also B, not A but B + B에 일치하는 V | 병렬 공식: 명사 and 명사 / 형용사 or 형용사 / V1, V2, and V3 / to V and (to) V",
+      "traps": [
+        "both A or B, either A and B, neither A or B처럼 상관접속사의 짝을 교차해 오답으로 제시하는 함정: 의미가 비슷해 보여도 both-and, either-or, neither-nor 짝은 절대 바꿀 수 없다.",
+        "either A or B나 neither A nor B가 주어일 때 A와 B를 합쳐 복수로 착각하고 무조건 복수 동사를 고르는 함정: both A and B만 항상 복수이며, 나머지는 동사에 가까운 B에 맞추는 근접 일치 원칙을 적용한다.",
+        "나열 구문(A, B, and C)에서 접속사 바로 앞 단어만 보고 품사를 맞추려다 전체 병렬 대상(A, B)을 놓치는 함정: 예를 들어 to review, approve, and submit에서 공통 to 뒤에는 동사 원형이 나란히 와야 한다.",
+        "not only A but also B에서 also가 생략되거나 but만 남은 형태를 오답으로 오인하는 함정: also는 생략 가능하며, B 자리에는 A와 동일한 품사·형태가 와야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The new software update improves processing speed, enhances data security, and ______ battery usage. (A) reducing (B) reduces (C) reduction (D) reduced",
+          "a": "(B) reduces",
+          "point": "주어 The new software update에 연결된 3개의 단수 현재형 동사(improves, enhances, and ______)가 병렬을 이루고 있으므로 동사 단수형 (B) reduces가 정답이다."
+        },
+        {
+          "q": "Neither the marketing manager nor the regional sales representatives ______ notified about the schedule change yesterday. (A) was (B) were (C) is (D) has been",
+          "a": "(B) were",
+          "point": "neither A nor B가 주어일 때 동사는 더 가까운 B(the regional sales representatives, 복수)에 일치시키고, 시제 부사 yesterday가 있으므로 과거 복수 수동태 (B) were가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Candidates must be willing to travel internationally ______ work flexible hours during peak seasons.\n① and\n② both\n③ either\n④ neither",
+          "a": "① and",
+          "trap": "앞쪽에 both, either, neither가 없는데도 상관접속사를 고르는 함정이다. 공통 표현 be willing to 뒤에서 두 동사 원형(travel, work)을 대등하게 잇는 등위접속사 ① and가 정답이다."
+        },
+        {
+          "q": "The revised safety brochure is both informative ______ easy for new hires to understand.\n① or\n② nor\n③ and\n④ but",
+          "a": "③ and",
+          "trap": "both A and B 고정 상관 짝을 묻는 문제이다. 형용사 informative와 easy가 병렬을 이루며 both와 짝을 이루는 접속사는 ③ and뿐이다."
+        },
+        {
+          "q": "Either the warehouse supervisors or the plant director ______ required to sign off on all emergency shipments.\n① is\n② are\n③ were\n④ have been",
+          "a": "① is",
+          "trap": "앞에 복수 명사 supervisors가 있다고 ② are를 고르는 함정이다. either A or B 주어의 수 일치는 동사에 더 가까운 B(the plant director, 단수)를 따르므로 ① is가 정답이다."
+        },
+        {
+          "q": "During the annual audit, our consultants examined the financial statements carefully and ______ several minor discrepancies.\n① identifying\n② identification\n③ identified\n④ identifies",
+          "a": "③ identified",
+          "trap": "주어 our consultants의 두 동사 행위가 and로 연결된 병렬 구조다. 앞 동사가 과거형 examined이므로 뒤에도 과거형 ③ identified가 와야 한다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "주어-동사 수 일치",
+      "minGrade": "고1",
+      "strong": [
+        "수 일치",
+        "핵심 주어",
+        "단수 동사",
+        "복수 동사",
+        "부분 표현",
+        "동명사 주어",
+        "to부정사 주어",
+        "명사절 주어",
+        "수량 표현",
+        "도치 수 일치"
+      ],
+      "combos": [
+        [
+          "단수",
+          "복수"
+        ],
+        [
+          "주어",
+          "동사"
+        ],
+        [
+          "each",
+          "every"
+        ],
+        [
+          "the number of",
+          "a number of"
+        ],
+        [
+          "most",
+          "some"
+        ],
+        [
+          "there",
+          "be"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "주어-동사 수 일치",
+        "핵심 주어",
+        "a number of",
+        "the number of",
+        "부분 표현",
+        "동명사 주어",
+        "명사절 주어"
+      ],
+      "core": "토익 RC Part 5에서 주어-동사 수 일치 문제는 주어와 동사 사이에 끼어든 전치사구, 분사구, 관계사절, 동격어구 같은 수식어를 모두 괄호로 묶어 지우고 진짜 핵심 주어(head noun) 하나를 찾아내는 데서 출발한다. 동사는 바로 앞의 명사가 아니라 핵심 주어의 단·복수에 맞춰야 하므로, 복수 명사가 수식어 끝에 있어도 핵심 주어가 단수면 단수 동사(is, was, has, -s/-es)를 선택한다. 동명사구(V-ing), to부정사구(to V), 명사절(that/what/whether절)이 주어 자리에 오면 하나의 동작·사실로 간주해 원칙적으로 단수 취급하며, each, every, one of the + 복수명사, every one of ~, the number of + 복수명사도 반드시 단수 동사를 받는다. 반면 a number of + 복수명사('많은 ~'), both/several/many/few + 복수명사는 복수 동사를 취하며, most/some/all/half/percent/fraction of + 명사처럼 전체 중 일부를 나타내는 부분 표현은 of 뒤 명사의 수에 동사를 일치시킨다. 또한 유도부사 there/here나 장소 부사구·부정어가 문두로 나와 주어와 동사가 뒤바뀐 도치 구문에서는 동사 뒤에 나오는 명사가 진짜 주어이므로 뒤쪽을 보고 단·복수를 결정한다.",
+      "flow": "1단계(수식어 제거): 문두부터 빈칸 동사 전까지 전치사구(in, of, for, with + N), 분사구(-ing/p.p.), 관계절(who/which/that ~)을 괄호로 묶어 삭제한다 → 2단계(핵심 주어 판별): 맨 앞에 남은 진짜 주어(핵심 명사, 동명사구, to부정사구, 명사절)를 확인한다 → 3단계(특수 주어 규칙 적용): each/every/one of/the number of는 단수, a number of/many/several은 복수, 부분 표현(most/some/all/% of N)은 of 뒤 명사 기준으로 단·복수를 판정한다 → 4단계(도치 및 보어 점검): 문두가 There/Here나 장소 전치사구로 시작하면 동사 뒤 진짜 주어를 찾아 수를 맞추고, 시제(현재/과거)와 태(능동/수동)를 함께 검증한다.",
+      "formulas": "수 일치 기본: [핵심 주어(수식어 제외)] ↔ 동사(단수: is/was/has/V-s / 복수: are/were/have/V원형) | 항상 단수: 동명사구 / to부정사구 / 명사절 / each·every(+단수N) / one of the 복수N / the number of 복수N | 항상 복수: a number of 복수N / both·several·many·few 복수N | of 뒤 명사에 일치(부분 표현): all, most, some, half, part, the rest, 분수, % + of + 명사 | 도치 수 일치: There/Here/장소부사구 + V + [진짜 주어]",
+      "traps": [
+        "동사 바로 앞에 놓인 수식어(전치사구·관계절) 속 복수 명사에 속아 복수 동사를 고르는 함정: 동사의 주인은 가장 가까운 명사가 아니라 수식어를 제거했을 때 남는 핵심 주어다.",
+        "the number of + 복수명사('~의 수', 단수)와 a number of + 복수명사('많은 ~', 복수)를 뒤바꿔 푸는 함정: 핵심 명사가 number(단수)인지 뒤에 오는 복수명사인지를 관사 the/a로 정확히 구분한다.",
+        "one of the + 복수명사 또는 동명사 주어 안에 복수 목적어(managing multiple accounts is ~)가 있을 때 복수 동사를 고르는 함정: 핵심 주어는 단수 one 또는 동작(managing)이므로 단수 동사가 와야 한다.",
+        "There is/are ~ 구문에서 빈칸 앞이 There라는 이유만으로 무조건 단수 is를 고르는 함정: 유도부사 there는 주어가 아니며, 진짜 주어는 동사 뒤에 위치한다."
+      ],
+      "examples": [
+        {
+          "q": "The list of recommended safety upgrades for the assembly plants ______ posted on the internal portal. (A) have been (B) has been (C) are (D) were",
+          "a": "(B) has been",
+          "point": "수식어 전치사구(of recommended safety upgrades for the assembly plants)를 묶어 지우면 핵심 주어는 단수 명사 The list이므로 단수 동사 (B) has been이 정답이다."
+        },
+        {
+          "q": "Updating all client contact records across our regional databases ______ approximately two hours each week. (A) take (B) takes (C) are taking (D) were taken",
+          "a": "(B) takes",
+          "point": "주어가 복수 명사 records가 아니라 동명사구(Updating all client contact records ~)이므로 단수 취급하여 (B) takes가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "A number of senior engineers ______ scheduled to attend the robotics symposium in Osaka next week.\n① is\n② are\n③ was\n④ has been",
+          "a": "② are",
+          "trap": "the number of(~의 수, 단수)와 혼동해 ① is를 고르기 쉽지만, A number of + 복수명사는 '많은 ~'을 뜻해 복수 취급하며 next week가 있으므로 ② are가 정답이다."
+        },
+        {
+          "q": "One of the main reasons for the shipment delays ______ a temporary shortage of packaging materials.\n① is\n② are\n③ were\n④ have been",
+          "a": "① is",
+          "trap": "바로 앞 명사 delays가 복수라 ② are를 고르는 함정이다. 핵심 주어는 One(단수)이므로 ① is가 정답이다."
+        },
+        {
+          "q": "More than 60 percent of the total project budget ______ already been allocated to research and testing.\n① have\n② has\n③ are\n④ were",
+          "a": "② has",
+          "trap": "숫자 60 percent만 보고 복수 ① have를 고르는 함정이다. percent of ~ 같은 부분 표현은 of 뒤 명사(the total project budget, 단수 불가산)에 수를 맞추므로 ② has가 정답이다."
+        },
+        {
+          "q": "There ______ several unanswered inquiries waiting in the customer service queue this morning.\n① is\n② was\n③ are\n④ has",
+          "a": "③ are",
+          "trap": "문두의 There를 단수 주어로 착각해 ① is를 고르는 실수가 잦다. 진짜 주어는 동사 뒤 복수 명사구 several unanswered inquiries이므로 ③ are가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "동사의 시제",
+      "minGrade": "고1",
+      "strong": [
+        "단순 현재",
+        "단순 과거",
+        "단순 미래",
+        "현재완료",
+        "과거완료",
+        "미래완료",
+        "현재진행",
+        "시제 부사",
+        "시간 부사절",
+        "조건 부사절"
+      ],
+      "combos": [
+        [
+          "과거",
+          "현재완료"
+        ],
+        [
+          "since",
+          "for"
+        ],
+        [
+          "by",
+          "미래완료"
+        ],
+        [
+          "by the time",
+          "과거완료"
+        ],
+        [
+          "현재",
+          "미래"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "동사의 시제",
+        "현재완료",
+        "과거완료",
+        "미래완료",
+        "since vs for",
+        "시간·조건 부사절",
+        "단순 과거"
+      ],
+      "core": "토익 RC Part 5에서 동사의 시제 문제는 해석보다 문장 안의 시제 부사구·접속사 단서와 주절 동사와의 기준 시점 대조로 푸는 것이 가장 빠르고 정확하다. 단순 현재는 반복적인 습관·규정·일반적 사실 및 확정된 일정에 쓰며, 단순 과거는 yesterday, last week, ago, in 2023 같은 명확한 과거 시점이 있을 때만 사용한다. 현재완료(have/has + p.p.)는 과거에서 현재까지 이어지는 상태·경험·결과를 나타내며 since(+과거 시점), for(+기간), over the past few years, recently, already, yet과 결합하지만 명확한 과거 부사구(yesterday, last year, ago)와는 함께 쓸 수 없다. 과거완료(had + p.p.)는 기준이 되는 과거 시점보다 더 먼저 일어난 일을 표현할 때 쓰이고, 미래완료(will have + p.p.)는 by next Friday, by the end of this year처럼 특정 미래 시점까지 완료될 동작에 쓰인다. 또한 시간·조건 부사절(when, before, after, until, as soon as, once, if, unless) 안에서는 미래의 일이라도 will을 쓰지 않고 현재 시제가 미래 시제를 대신한다는 원칙이 매우 자주 출제된다.",
+      "flow": "1단계(시간 단서 찾기): 문장에서 yesterday, ago, next month, since, for, by next week, before, when 같은 시제 부사·접속사 표현에 먼저 밑줄을 긋는다 → 2단계(명확한 과거 vs 현재완료 구분): 특정 과거 시점이 명시되어 있으면 단순 과거, 과거~현재 기간(since/for/over the last ~)이면 현재완료를 선택한다 → 3단계(완료 기준 시점 확인): 'by + 미래 시점'이면 미래완료(will have p.p.), '과거 동사 + before/by the time'으로 두 과거 사건의 선후가 나뉘면 앞선 사건에 과거완료(had p.p.)를 넣는다 → 4단계(시간·조건 부사절 점검): 빈칸이 시간·조건 부사절 내부에 있다면 will/미래 시제 보기를 소거하고 단순 현재(수 일치 포함)를 확정한다.",
+      "formulas": "단순 현재 단서: every day, usually, regularly, always, 규정·일정 | 단순 과거 단서: yesterday, last ~, ~ ago, in + 과거 연도, previously | 현재완료(have/has p.p.) 단서: since + 과거시점, for + 기간, over the past/last ~, recently, lately, so far, already, yet | 과거완료(had p.p.): [기준 과거 시점 이전] (by the time + S + 과거V, S + had p.p.) | 미래완료(will have p.p.): by + 미래 시점, by the time + S + 현재V | 시간·조건 부사절: [when/before/after/once/as soon as/if/unless + S + 현재V], [S + will V]",
+      "traps": [
+        "yesterday, last month, two weeks ago, in 2022 같은 명확한 과거 시점이 있는데도 현재완료(have/has + p.p.)를 고르는 함정: 현재완료는 특정 과거 시점 부사구와 절대 함께 쓰일 수 없다.",
+        "since(+시점)와 for(+기간)를 혼동하거나, 시간·조건 부사절(when, if, once, until, as soon as) 안에 미래 시제(will + V)를 넣는 함정: 부사절에서는 현재 시제가 미래를 대신한다.",
+        "미래 시점 앞의 by next Friday / by the end of the quarter를 보고 단순 미래만 고르거나 현재완료를 고르는 함정: '~할 때쯤이면 이미 완료되어 있을 것'이라는 문맥은 미래완료(will have + p.p.)가 정답이다.",
+        "have/has been + p.p.처럼 수동태가 필요한 완료 시제에서 능동형(have/has + p.p.)을 고르는 함정: 시제를 고른 뒤 반드시 주어와의 관계(능동/수동)와 수 일치를 함께 확인해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "Since the branch opened three years ago, online sales ______ steadily each quarter. (A) grow (B) grew (C) have grown (D) will grow",
+          "a": "(C) have grown",
+          "point": "'Since + 과거 시점(the branch opened three years ago)'이 문두에 있으므로 과거부터 현재까지 이어지는 상태를 나타내는 현재완료 (C) have grown이 정답이다."
+        },
+        {
+          "q": "Once the contract ______ reviewed by the legal counsel, our director will sign it immediately. (A) is (B) will be (C) was (D) had been",
+          "a": "(A) is",
+          "point": "주절이 will sign(미래)이지만 빈칸은 시간 부사절(Once ~) 내부이므로 미래 시제 (B) will be 대신 현재 시제 (A) is를 사용해야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "By the time the audit team finishes its review next month, the accounting office ______ all quarterly ledgers.\n① submits\n② submitted\n③ will have submitted\n④ has submitted",
+          "a": "③ will have submitted",
+          "trap": "next month라는 미래 시점을 보고 단순 현재나 현재완료(④)를 고르기 쉽지만, 'By the time + 현재 시제(미래 대용)'와 호응해 특정 미래 시점까지 완료될 일을 나타내는 ③ will have submitted가 정답이다."
+        },
+        {
+          "q": "The logistics provider ______ the updated delivery route schedule at yesterday's briefing.\n① announces\n② announced\n③ has announced\n④ will announce",
+          "a": "② announced",
+          "trap": "현재까지 영향을 준다고 착각해 현재완료 ③ has announced를 고르는 함정이다. 명확한 과거 시점 yesterday's briefing이 있으므로 단순 과거 ② announced가 정답이다."
+        },
+        {
+          "q": "Over the past five years, our research division ______ more than thirty patents in renewable energy.\n① files\n② filed\n③ has filed\n④ will file",
+          "a": "③ has filed",
+          "trap": "five years만 보고 과거 ② filed를 고르기 쉽지만, Over the past five years는 과거에서 현재까지 이어진 기간 표현이므로 현재완료 ③ has filed가 정답이다."
+        },
+        {
+          "q": "Before the technician arrived at the plant, the backup generator ______ automatically.\n① activates\n② had activated\n③ has activated\n④ will activate",
+          "a": "② had activated",
+          "trap": "기술자가 도착한 과거 시점(arrived)보다 발전기가 먼저 작동한 더 앞선 과거 사건을 표현해야 하므로 과거완료 ② had activated가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "능동태와 수동태",
+      "minGrade": "고1",
+      "strong": [
+        "능동태",
+        "수동태",
+        "수동태 불가",
+        "행위자 by",
+        "상태 수동태",
+        "진행 수동태",
+        "완료 수동태",
+        "조동사 수동태",
+        "수여동사 수동태",
+        "관용 수동태"
+      ],
+      "combos": [
+        [
+          "능동",
+          "수동"
+        ],
+        [
+          "자동사",
+          "수동태"
+        ],
+        [
+          "be",
+          "p.p."
+        ],
+        [
+          "4형식",
+          "수동태"
+        ],
+        [
+          "5형식",
+          "수동태"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "능동태와 수동태",
+        "수동태 불가 자동사",
+        "목적어 유무",
+        "be+p.p.",
+        "4형식 수동태",
+        "5형식 수동태",
+        "관용 수동태"
+      ],
+      "core": "토익 RC Part 5에서 능동태와 수동태는 동사 뒤 목적어(명사/명사절)의 유무를 확인하는 것이 가장 빠른 1차 판별법이다. 3형식 타동사의 경우 뒤에 목적어가 있으면 주어가 직접 동작을 수행하는 능동태, 목적어 없이 전치사구·부사·마침표가 오면 주어가 동작을 받는 수동태(be + p.p.)가 원칙이다. 단, 목적어가 없더라도 happen, occur, arrive, remain, exist, disappear, fall, rise, consist of, belong to 같은 1·2형식 자동사는 목적어 자체가 존재하지 않으므로 수동태가 절대 불가능하며 항상 능동태로 써야 한다. 반대로 4형식 수여동사(give, offer, send, award, grant)와 5형식 동사(consider, name, elect, ask, require, advise)는 수동태로 바뀌어도 직접목적어(DO)나 목적격보어(OC: 명사, 형용사, to부정사)가 동사 뒤에 남아 있을 수 있으므로 '명사가 보이면 무조건 능동'이라고 속단하면 안 된다. 또한 be satisfied with, be interested in, be involved in, be committed to, be equipped with처럼 by 이외의 전치사와 고정 결합하는 관용 수동태 표현과 진행 수동태(be being p.p.)·완료 수동태(have been p.p.) 형태도 빈출 포인트다.",
+      "flow": "1단계(자동사 여부 확인): 빈칸 동사가 수동태 불가 자동사(occur, happen, arrive, remain, exist, appear, belong to, consist of)인지 먼저 확인하고, 자동사면 수동태 보기를 즉시 소거한다 → 2단계(뒤 성분 확인): 타동사 뒤가 전치사구·부사·문장 끝으로 목적어가 없으면 수동태(be+p.p.)를, 명사·명사절이 있으면 능동태를 우선 검토한다 → 3단계(4·5형식 예외 검증): 뒤에 명사나 to부정사가 남아 있더라도 '주어가 그 동작을 받는 대상'인 4형식(be offered a position)이나 5형식(be asked to submit, be named director) 수동태인지 해석으로 검증한다 → 4단계(관용 전치사·수/시제 마감): be equipped with, be located in, be responsible for(형용사) 등 관용 짝을 확인하고 최종적으로 주어와의 수 일치와 시제 단서를 맞춘다.",
+      "formulas": "3형식 판별: 타동사 + 목적어(O) → 능동 / be + p.p. + (전치사구·부사·끝) → 수동 | 수동태 불가 자동사: happen, occur, take place, arrive, remain, stay, exist, disappear, rise, fall, emerge, consist of, belong to | 4형식 수동태: IO + be + p.p. + DO (예: be awarded a bonus, be sent a receipt) | 5형식 수동태: O + be + p.p. + OC(형용사/명사/to V) (예: be required to V, be appointed manager) | 시제 결합: 진행 수동(is/was being p.p.) / 완료 수동(has/have/had been p.p.) / 조동사 수동(will/must/can be p.p.) | 관용 수동: be satisfied with / be involved in / be committed to(+N/V-ing) / be equipped with / be pleased with",
+      "traps": [
+        "occur, happen, remain, arrive, exist 같은 자동사를 목적어가 없다는 이유만으로 수동태(was occurred, is remained)로 고르는 함정: 자동사는 목적어가 없어 수동태 자체가 성립하지 않는다.",
+        "be offered a job, be asked to attend, be appointed director처럼 4·5형식 수동태 뒤에 직접목적어(a job)나 목적격보어(to attend, director)가 남아 있는 문장을 능동태로 착각하는 함정: 주어가 '제안받다·요청받다·임명되다'인지 확인해야 한다.",
+        "수동태가 필요하다는 점만 보고 have been p.p.에서 been을 빠뜨린 have p.p. 또는 be+ing 형태를 고르는 함정: 완료·진행 수동태는 반드시 be동사(been/being)와 과거분사(p.p.)가 함께 있어야 한다.",
+        "관용 수동태 뒤 전치사(by 대신 with, in, to, of, at)를 혼동하거나, 주어가 사물인데 능동태(-ing)를 고르는 함정: be equipped with, be located in, be known for, be based on 등 고정 전치사를 함께 외워야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The new regional distribution hub ______ in Busan next autumn to shorten shipping times. (A) opens (B) is opening (C) will be opened (D) will have opened",
+          "a": "(C) will be opened",
+          "point": "빈칸 뒤에 목적어 없이 장소 전치사구(in Busan)와 미래 시제 부사구(next autumn)가 이어지며, 주어인 물류 센터는 '개장되는' 대상이므로 미래 수동태 (C) will be opened가 정답이다."
+        },
+        {
+          "q": "All sales interns ______ to complete the compliance orientation before accessing client files. (A) require (B) are required (C) requiring (D) have required",
+          "a": "(B) are required",
+          "point": "5형식 동사 require(require A to V)의 수동태 구문으로, 뒤에 to부정사(to complete)가 남아 있어도 주어(All sales interns)가 '요구받는' 대상이므로 수동태 (B) are required가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "A minor software glitch ______ during the overnight server migration, delaying morning reports.\n① occurred\n② was occurred\n③ had been occurred\n④ is occurring to",
+          "a": "① occurred",
+          "trap": "목적어 없이 전치사구(during ~)만 온다고 수동태 ② was occurred를 고르기 쉽지만, occur는 대표적인 자동사로 수동태가 절대 불가능하므로 능동 과거형 ① occurred가 정답이다."
+        },
+        {
+          "q": "Ms. Lim ______ the position of senior operations analyst after her impressive presentation.\n① offered\n② was offered\n③ offering\n④ has offered",
+          "a": "② was offered",
+          "trap": "뒤에 명사구(the position ~)가 있다고 능동태 ① offered를 고르는 함정이다. 4형식 수여동사 offer의 수동태로 '직책을 제안받았다'는 의미이므로 ② was offered가 정답이다."
+        },
+        {
+          "q": "The revised safety guidelines ______ to all branch offices before the end of last week.\n① distributed\n② have distributed\n③ were distributed\n④ will distribute",
+          "a": "③ were distributed",
+          "trap": "주어가 사물(guidelines)이고 뒤에 목적어가 없으며 명확한 과거 시점(last week)이 있으므로 단순 과거 수동태 ③ were distributed가 정답이다."
+        },
+        {
+          "q": "Each conference room in the headquarters building is fully equipped ______ high-speed wireless internet.\n① by\n② with\n③ of\n④ at",
+          "a": "② with",
+          "trap": "수동태 뒤 전치사라고 ① by를 고르기 쉽지만, '~을 갖추고 있다'는 관용 수동 표현은 be equipped with이므로 ② with가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "to부정사와 동명사",
+      "minGrade": "고1",
+      "strong": [
+        "to부정사",
+        "동명사",
+        "준동사",
+        "가주어 구문",
+        "의미상 주어",
+        "동명사 목적어",
+        "부정사 목적어",
+        "동명사 관용표현",
+        "부정사 부사용법",
+        "전치사 to"
+      ],
+      "combos": [
+        [
+          "to부정사",
+          "동명사"
+        ],
+        [
+          "명사",
+          "동명사"
+        ],
+        [
+          "to",
+          "동명사"
+        ],
+        [
+          "remember",
+          "forget"
+        ],
+        [
+          "stop",
+          "try"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "to부정사",
+        "동명사",
+        "전치사 to",
+        "동명사 관용구",
+        "의미상 주어",
+        "목적격보어 to부정사",
+        "명사 vs 동명사"
+      ],
+      "core": "토익 RC Part 5에서 to부정사(to+V)와 동명사(V-ing)는 동사의 성질을 유지하면서 명사·형용사·부사 역할을 수행하는 준동사로, 문장에 이미 본동사가 있는 자리에서 출제된다. 두 형태를 가르는 가장 확실한 기준은 앞 동사·전치사의 결합 패턴이며, want, plan, decide, agree, promise, refuse, manage, expect, fail, wish는 to부정사만을 목적어로 취하고, enjoy, finish, avoid, consider, suggest, recommend, postpone, discontinue, mind는 동명사만을 목적어로 취한다. 특히 전치사 to가 포함된 빈출 관용 표현(look forward to, be dedicated/committed/devoted to, object to, contribute to, in addition to, be used to, prior to) 뒤에는 동사 원형이 아니라 반드시 동명사(-ing)나 일반 명사가 와야 한다. 또한 목적어 없이 단순 명사 자리가 비었을 때는 동명사보다 일반 명사를 우선 선택하되, 빈칸 뒤에 명사 목적어가 이어지면 목적어를 취할 수 있는 동명사(-ing)가 정답이 된다. 문장 맨 앞이나 완전한 절 뒤에서 '~하기 위하여'라는 목적 의미를 나타낼 때는 to부정사의 부사적 용법(in order to / so as to V)을 쓰며, 가주어 it 구문(It is important for A to V)에서는 의미상 주어를 for + 목적격으로 표시한다.",
+      "flow": "1단계(본동사 유무 확인): 문장에 정동사가 이미 있는지 먼저 파악해, 동사 보기가 아니라 준동사(to V / V-ing / p.p.) 자리임을 확정한다 → 2단계(앞 동사·관용구 확인): 빈칸 앞이 to부정사 전용 동사(decide, expect, agree, allow O), 동명사 전용 동사(consider, avoid, suggest, postpone), 혹은 전치사 to 관용 표현(look forward to, be committed to)인지 대조한다 → 3단계(일반 명사 vs 동명사): 전치사·관사·소유격 뒤에서 일반 명사와 동명사가 함께 보이면 빈칸 뒤 목적어(명사) 유무를 확인한다(목적어 있음 → 동명사 / 목적어 없음 → 일반 명사 우선) → 4단계(목적 의미·능수동 점검): 완전한 절 앞뒤의 '~하기 위해' 자리는 to부정사를 넣고, 의미상 주어가 동작을 받는 수동 관계면 to be p.p. 또는 being p.p.를 선택한다.",
+      "formulas": "to부정사 전용 목적어: decide, plan, expect, agree, refuse, promise, offer, manage, fail, afford, aim, strive + to V | 5형식 목적격보어 to V: ask, allow, advise, encourage, enable, require, remind, urge + O + to V | 동명사 전용 목적어: enjoy, finish, avoid, consider, suggest, recommend, postpone, delay, discontinue, mind, appreciate + V-ing | 전치사 to + 명사/V-ing: look forward to, be committed/dedicated/devoted to, contribute to, object to, in addition to, prior to, be accustomed/used to | 일반 명사 vs 동명사: [전치사/관사] + 동명사 + 목적어(O) / [전치사/관사] + 일반 명사 + (전치사구·끝) | 의미 구분: remember/forget + to V(미래 할 일) vs V-ing(과거 한 일) / stop + to V(~하기 위해 멈추다) vs V-ing(~하는 것을 멈추다)",
+      "traps": [
+        "look forward to, be committed to, contribute to, object to, in addition to의 to를 to부정사 기호로 착각해 동사 원형을 고르는 함정: 여기서 to는 전치사이므로 반드시 동명사(-ing)나 명사가 와야 한다.",
+        "전치사 뒤 명사 자리에서 뒤에 목적어(명사)가 이어지는데도 일반 명사를 고르는 함정: 일반 명사는 전치사(of) 없이 바로 목적어를 취할 수 없으므로, 뒤에 목적어가 있으면 동명사(-ing)가 정답이다.",
+        "suggest, recommend, consider, avoid 뒤에 습관적으로 to부정사를 붙이는 함정: 이들 동사는 목적어로 동명사(-ing)만 취하며, suggest/recommend는 'suggest someone to V' 5형식 구조도 불가하다.",
+        "문장 앞의 'To improve efficiency,'처럼 '~하기 위해' 목적 자리에 동명사(Improving)를 넣거나, 5형식 수동태(be encouraged to V) 뒤에 동명사를 고르는 함정: 목적의 부사적 용법과 5형식 보어는 to부정사가 원칙이다."
+      ],
+      "examples": [
+        {
+          "q": "Our engineering team is looking forward to ______ the updated prototype at next month's trade show. (A) demonstrate (B) demonstrating (C) demonstration (D) demonstrated",
+          "a": "(B) demonstrating",
+          "point": "look forward to의 to는 전치사이므로 동사 원형 (A)는 불가하다. 빈칸 뒤에 목적어(the updated prototype)가 전치사 없이 이어지므로 일반 명사 (C)가 아니라 동명사 (B) demonstrating이 정답이다."
+        },
+        {
+          "q": "The board decided ______ the expansion project until local market conditions stabilize. (A) postpone (B) postponing (C) to postpone (D) postponement",
+          "a": "(C) to postpone",
+          "point": "동사 decide는 목적어로 to부정사만을 취하는 대표 동사이므로 (C) to postpone이 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Management is considering ______ an additional customer support center in Daegu next year.\n① open\n② opening\n③ to open\n④ opened",
+          "a": "② opening",
+          "trap": "동사 consider는 목적어로 to부정사 ③ to open을 취하지 않고 동명사 ② opening만 취한다. '~할 것을 고려하다'라는 빈출 패턴을 암기해야 한다."
+        },
+        {
+          "q": "______ unnecessary delays during customs clearance, please verify that every invoice includes the correct tariff code.\n① Avoid\n② Avoiding\n③ To avoid\n④ Avoided",
+          "a": "③ To avoid",
+          "trap": "콤마 뒤가 명령문(please verify ~)으로 완전한 절이므로 문두는 '~하기 위해서'라는 목적을 나타내는 부사적 용법 ③ To avoid가 정답이다. ② Avoiding은 뒤에 본동사가 없어 주어가 될 수 없다."
+        },
+        {
+          "q": "The safety officer is committed to ______ workplace hazards across all manufacturing sites.\n① eliminate\n② eliminating\n③ elimination\n④ eliminated",
+          "a": "② eliminating",
+          "trap": "be committed to에서 to를 부정사로 착각해 ① eliminate를 고르거나, 목적어 workplace hazards가 있음에도 명사 ③ elimination을 고르는 함정이다. 전치사 to 뒤 목적어를 취하는 동명사 ② eliminating이 정답이다."
+        },
+        {
+          "q": "It is essential for all applicants ______ their official transcripts prior to the interview deadline.\n① submit\n② submitting\n③ to submit\n④ submission",
+          "a": "③ to submit",
+          "trap": "가주어 It is essential ~ 구문에서 의미상 주어 for all applicants 뒤에 오는 진주어 자리이므로 ③ to submit이 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "분사와 분사구문",
+      "minGrade": "고1",
+      "strong": [
+        "현재분사",
+        "과거분사",
+        "분사구문",
+        "감정분사",
+        "명사 수식",
+        "후치 수식",
+        "전치 수식",
+        "부대상황",
+        "수동 분사구문",
+        "완료 분사구문"
+      ],
+      "combos": [
+        [
+          "현재분사",
+          "과거분사"
+        ],
+        [
+          "능동",
+          "수동"
+        ],
+        [
+          "-ing",
+          "p.p."
+        ],
+        [
+          "감정",
+          "분사"
+        ],
+        [
+          "with",
+          "분사"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "현재분사",
+        "과거분사",
+        "분사구문",
+        "감정분사",
+        "후치 수식",
+        "능동 vs 수동 분사",
+        "with 부대상황"
+      ],
+      "core": "토익 RC Part 5에서 분사는 동사에서 파생되어 형용사처럼 명사를 꾸미거나(전치 수식·후치 수식) 주격·목적격 보어 역할을 수행하며, 부사절을 간결하게 줄인 분사구문으로 문장 앞뒤에 배치된다. 현재분사(-ing)는 능동·진행(~하는, ~하게 만드는), 과거분사(p.p.)는 수동·완료(~되는, ~된, 감정을 느끼는) 의미를 나타내므로, 수식받는 명사나 주절의 주어와 맺는 의미 관계가 가장 핵심적인 판별 기준이다. 특히 명사 뒤에서 후치 수식하는 경우, 빈칸 뒤에 타동사의 목적어(명사)가 있으면 현재분사(-ing), 전치사구·부사·동사 등 목적어가 없으면 과거분사(p.p.)를 선택하는 공식이 높은 정확도로 적용된다(단, 자동사 분사는 항상 현재분사 -ing). 감정 동사(interest, satisfy, confuse, disappoint, encourage, overwhelm)에서 파생된 감정분사는 감정을 유발하는 대상(주로 사물·상황)이면 -ing, 그 감정을 직접 느끼는 주체(주로 사람)이면 p.p.를 쓴다. 또한 문두나 문미의 콤마와 함께 쓰이는 분사구문은 주절 주어가 행위 주체면 -ing, 동작을 받는 대상이면 (Being 생략) p.p.로 시작하며, considering, regarding, concerning, given처럼 접속사·전치사처럼 굳어진 분사 표현과 with + 명사 + 분사(부대상황) 구문도 자주 출제된다.",
+      "flow": "1단계(역할 파악): 빈칸이 명사 앞/뒤 수식 자리인지, 보어 자리인지, 콤마로 분리된 분사구문 자리인지 먼저 확인한다 → 2단계(자동사·고정 형용사 점검): 수식받는 명사와의 관계가 자동사(existing, remaining, leading, lasting, rising)인지, 고정 감정분사·관용 표현(satisfied, attached, enclosed, updated, detailed)인지 먼저 체크한다 → 3단계(타동사 목적어 유무 대조): 후치 수식이나 분사구문 뒤에 목적어(명사/명사절)가 있으면 현재분사(-ing), 전치사구·부사·동사만 있으면 과거분사(p.p.)를 우선 선택한다 → 4단계(주절 주어 대입 검증): 분사구문은 생략된 주어가 주절 주어와 같으므로, 주절 주어를 분사 앞에 넣어 능동/수동 해석이 자연스러운지 최종 확인한다.",
+      "formulas": "전치 수식: [관사 + -ing/p.p. + 명사] | 후치 수식: [명사 + -ing + 목적어(O)] / [명사 + p.p. + (전치사구·부사·동사)] | 자동사 현재분사: existing, remaining, leading, lasting, emerging, missing (p.p. 오답 주의) | 감정분사: 유발(사물·사건) = -ing (interesting, confusing, satisfying) / 느낌(사람) = p.p. (interested, confused, satisfied) | 분사구문: [V-ing + O, S + V] (능동) / [p.p. + 전치사구, S + V] (수동, Being 생략) | 부대상황: with + 명사 + (-ing / p.p.)",
+      "traps": [
+        "후치 수식 자리에 명사와 동사가 모두 보일 때, 뒤에 목적어가 있는데도 과거분사(p.p.)를 고르거나 목적어가 없는데 현재분사(-ing)를 고르는 함정: 타동사 분사는 목적어 유무가 1차 결정 기준이다.",
+        "leading, remaining, existing, lasting처럼 자동사에서 온 분사나, updated, attached, enclosed, required, detailed처럼 p.p.형으로 굳은 비즈니스 형용사의 태를 거꾸로 고르는 함정: 자동사는 수동이 없으므로 항상 -ing를 쓴다.",
+        "감정분사에서 주어나 수식 명사가 사람이 아니라 사물인데도 -ed(p.p.)를 쓰거나, 반대로 사람이 감정을 느끼는 문맥에 -ing를 고르는 함정: '감정을 주는가(-ing) / 느끼는가(p.p.)'로 판단해야 한다.",
+        "문두의 콤마 앞 분사구문 자리에서 일반 동사 원형이나 과거 시제 동사를 그대로 고르는 함정: 접속사 없이 절 두 개를 이을 수 없으므로 반드시 분사(-ing/p.p.)가 와야 한다."
+      ],
+      "examples": [
+        {
+          "q": "Any documents ______ personal financial information must be stored inside the locked cabinet. (A) contain (B) containing (C) contained (D) container",
+          "a": "(B) containing",
+          "point": "문장의 본동사 must be stored가 이미 있으므로 빈칸은 documents를 후치 수식하는 분사 자리다. 뒤에 목적어(personal financial information)가 이어지므로 능동 현재분사 (B) containing이 정답이다."
+        },
+        {
+          "q": "______ with the new client onboarding process, the regional managers requested a shorter checklist. (A) Frustrate (B) Frustrating (C) Frustrated (D) Frustration",
+          "a": "(C) Frustrated",
+          "point": "주절 주어인 the regional managers(사람)가 새로운 절차에 대해 좌절감을 느끼는 수동·감정 상태이므로 과거분사 (C) Frustrated가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Please review the ______ invoice carefully and notify accounting of any billing errors.\n① attach\n② attaching\n③ attached\n④ attachment",
+          "a": "③ attached",
+          "trap": "명사 invoice를 앞에서 수식하는 자리다. 송장은 '첨부하는' 것이 아니라 '첨부된' 수동 대상이므로 과거분사 ③ attached가 정답이다."
+        },
+        {
+          "q": "______ in the downtown financial district, our new headquarters offers convenient access to three subway lines.\n① Locate\n② Locating\n③ Located\n④ Location",
+          "a": "③ Located",
+          "trap": "문두 분사구문으로 주절 주어 our new headquarters가 도심에 '위치해 있는' 수동 상태이며 목적어가 없이 전치사구 in ~이 이어지므로 ③ Located가 정답이다."
+        },
+        {
+          "q": "The conference attracted a large audience eager to hear the ______ expert discuss battery recycling.\n① lead\n② leading\n③ led\n④ leader",
+          "a": "② leading",
+          "trap": "사람 명사 expert 앞이라고 수동 p.p. ③ led를 고르기 쉽지만, '업계를 선도하는, 일류의'를 뜻하는 자동사적 현재분사 관용 표현은 ② leading이다."
+        },
+        {
+          "q": "Many attendees found the afternoon workshop on data privacy both practical and ______.\n① inform\n② informed\n③ informative\n④ information",
+          "a": "③ informative",
+          "trap": "사람(attendees)만 보고 p.p. ② informed를 고르는 함정이다. 목적격보어 자리에서 꾸미는 대상은 사물 workshop('유익한 정보를 주는')이므로 ③ informative가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.6",
+      "chapter": "2",
+      "title": "관계절·명사절·가정법·비교 구문",
+      "minGrade": "고1",
+      "strong": [
+        "관계대명사",
+        "관계부사",
+        "선행사",
+        "명사절 접속사",
+        "가정법 과거",
+        "가정법 과거완료",
+        "가정법 도치",
+        "원급 비교",
+        "비교급 강조",
+        "최상급"
+      ],
+      "combos": [
+        [
+          "that",
+          "what"
+        ],
+        [
+          "who",
+          "whose"
+        ],
+        [
+          "which",
+          "where"
+        ],
+        [
+          "should",
+          "도치"
+        ],
+        [
+          "as",
+          "as"
+        ],
+        [
+          "much",
+          "비교급"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "관계대명사",
+        "관계부사",
+        "명사절 접속사",
+        "가정법 도치",
+        "비교급 강조",
+        "원급 비교",
+        "what vs that"
+      ],
+      "core": "토익 RC Part 5에서 관계절·명사절은 빈칸 앞의 선행사 유무와 빈칸 뒤 절의 완전성 여부를 확인하면 즉시 구조가 잡힌다. 관계절은 앞의 명사(선행사)를 수식하며 뒤 절에 주어·목적어가 빠진 불완전한 구조면 관계대명사(사람 who/whom, 사물 which, 공통 that, 소유격 whose+명사), 뒤 절이 완전하면 관계부사(where, when, why)나 전치사+which를 쓴다. 계속적 용법(콤마 뒤)에서는 관계대명사 that을 절대 쓸 수 없으며, 명사절 자리는 앞에 선행사가 없고 뒤 절이 완전하면 that 또는 whether/if('~인지 아닌지'), 뒤 절이 불완전하면 what('~하는 것')을 선택한다. 가정법은 현재 사실 반대를 나타내는 가정법 과거(If S + 과거동사/were, S + would/could/might + V), 과거 사실 반대를 나타내는 가정법 과거완료(If S + had p.p., S + would/could/might + have p.p.), 그리고 미래의 희박한 가능성을 표현하는 Should 가정법(Should S + V, 명령문/will)이 자주 출제되며, 특히 if를 생략해 동사가 문두로 나오는 가정법 도치(Should S V / Were S ~ / Had S p.p.)는 매우 중요한 빈출 포인트다. 비교 구문에서는 원급 비교(as + 형용사/부사 원급 + as)의 품사 판별, 비교급 강조 부사(much, even, still, far, a lot / very 절대 불가), 그리고 최상급 앞의 정관사 the 및 범위 전치사(in+단수장소, of+복수/기간) 결합을 정확히 기억해야 한다.",
+      "flow": "1단계(선행사·완전성 대조): 절 연결 빈칸이면 앞에 꾸밈을 받는 명사(선행사)가 있는지와 뒤에 빠진 필수 성분(주어·목적어)이 있는지 확인한다(선행사 O+불완전=관계대명사 / 선행사 O+완전=관계부사·전치사+which / 선행사 X+완전=that·whether / 선행사 X+불완전=what) → 2단계(소유격 whose 점검): 명사 뒤 빈칸 바로 다음에 무관사 명사가 이어져 '앞 명사의 ~' 의미면 whose를 선택한다 → 3단계(가정법·도치 확인): 문두가 Should/Were/Had + 주어로 시작하거나 주절에 would/could have p.p.가 보이면 if 생략 도치 및 시제 짝(과거↔would V, had p.p.↔would have p.p.)을 맞춘다 → 4단계(비교 구문 검증): as___as 사이는 as를 가렸을 때 보어면 형용사, 수식어면 부사의 원급을 넣고, 비교급 앞 강조 자리에서는 very를 소거한 뒤 much/even/still/far/a lot 중 하나를 확정한다.",
+      "formulas": "관계사 공식: [사람선행사 + who/whom] / [사물선행사 + which] / [선행사 + whose + 무관사 명사] / [선행사 + 관계부사(where/when) + 완전한 절] / [, + which/who (콤마 뒤 that 불가)] | 명사절 공식: [타동사/보어 + that/whether + 완전한 절] / [주어·목적어 + what + 불완전한 절] | 가정법 공식: 가정법 과거(If S were/과거V, S would/could V) / 과거완료(If S had p.p., S would/could have p.p.) / 도치(Should S + V원형 / Were S ~ / Had S p.p.) | 비교 구문: as + 원급(형/부) + as / 비교급 강조(much, even, still, far, a lot + 비교급; very 불가) / 최상급(the + 최상급 + in/of ~)",
+      "traps": [
+        "명사절 목적어 자리에서 뒤에 주어·목적어가 모두 갖춰진 완전한 절인데 what을 고르거나, 선행사가 있는 관계절 자리에 what을 쓰는 함정: what은 선행사를 포함한 관계대명사이므로 앞에 선행사가 없어야 하고 뒤 절은 불완전해야 한다.",
+        "콤마(,) 뒤 계속적 용법에서 관계대명사 that을 고르거나, 장소 선행사 뒤에 완전한 절이 오는데 전치사 없이 which만 고르는 함정: 콤마 뒤에는 which/who만 쓰며, 완전한 절 앞에는 where 또는 in/at which가 필요하다.",
+        "가정법 도치 문두(______ you have any questions, please contact us)에 if 대신 조동사 Should가 오는 것을 보고 오답으로 탈락시키는 함정: 미래 가능성을 나타내는 If you should ~에서 if가 생략되면 Should you + 동사원형이 된다.",
+        "비교급 강조 자리(______ faster, ______ more efficient)에 습관적으로 very를 고르거나, as + 원급 + as 사이에 비교급(-er/more)을 넣는 함정: very는 원급만 꾸미고 비교급 앞에는 much/even/still/far/a lot만 온다."
+      ],
+      "examples": [
+        {
+          "q": "______ you need assistance with the online registration form, please call our help desk at extension 204. (A) If (B) Should (C) Unless (D) Despite",
+          "a": "(B) Should",
+          "point": "빈칸 뒤에 주어(you)와 동사원형(need)이 도치된 형태가 왔고 주절이 명령문(please call ~)이므로, if가 생략된 미래 가정법 도치 (B) Should가 정답이다."
+        },
+        {
+          "q": "The updated mobile scanner processes inventory barcodes ______ faster than the previous model. (A) very (B) much (C) so (D) too",
+          "a": "(B) much",
+          "point": "비교급 faster를 앞에서 강조할 수 있는 부사는 much, even, still, far, a lot뿐이므로 (B) much가 정답이다. very, so, too는 비교급을 강조할 수 없다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Applicants ______ portfolios demonstrate strong experience in graphic design will be invited for a second interview.\n① who\n② whom\n③ whose\n④ which",
+          "a": "③ whose",
+          "trap": "사람 선행사 Applicants만 보고 주격 ① who를 고르기 쉽지만, 뒤에 무관사 명사 portfolios('지원자들의 포트폴리오')가 이어져 소유 관계를 이루므로 소유격 관계대명사 ③ whose가 정답이다."
+        },
+        {
+          "q": "The committee will announce next Monday ______ the downtown renovation project will proceed as originally scheduled.\n① what\n② whether\n③ which\n④ whose",
+          "a": "② whether",
+          "trap": "타동사 announce의 명사절 목적어 자리이며 뒤 절(the downtown renovation project will proceed ~)이 빠진 성분 없이 완전하다. 불완전한 절을 받는 ① what이나 선행사를 요구하는 ③, ④ 대신 '~인지 아닌지'를 뜻하는 ② whether가 정답이다."
+        },
+        {
+          "q": "______ the vendor notified us earlier about the supply shortage, we could have secured an alternative supplier.\n① If\n② Had\n③ Should\n④ Were",
+          "a": "② Had",
+          "trap": "주절에 could have secured(가정법 과거완료)가 있으며, if절이 '주어 + p.p.' 구조로 도치되었으므로 if가 생략된 ② Had가 정답이다."
+        },
+        {
+          "q": "Please make sure all invoices are submitted as ______ as possible before the monthly closing date.\n① prompt\n② promptly\n③ prompter\n④ promptness",
+          "a": "② promptly",
+          "trap": "as ______ as 구문에서 앞뒤 as를 지우면 동사 are submitted(수동태 완료)를 꾸미는 부사 자리이므로 형용사 ① prompt가 아닌 부사 원급 ② promptly가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "명사·동사 빈출 비즈니스 어휘",
+      "minGrade": "고1",
+      "strong": [
+        "인사 어휘",
+        "계약 어휘",
+        "마케팅 어휘",
+        "재무 어휘",
+        "물류 어휘",
+        "시설 어휘",
+        "동사 호응",
+        "다의어 동사",
+        "비즈니스 명사",
+        "문맥 단서"
+      ],
+      "combos": [
+        [
+          "Part 5",
+          "Part 6"
+        ],
+        [
+          "명사",
+          "동사"
+        ],
+        [
+          "reimburse",
+          "expense"
+        ],
+        [
+          "postpone",
+          "delay"
+        ],
+        [
+          "implement",
+          "policy"
+        ],
+        [
+          "address",
+          "issue"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 6",
+        "비즈니스 어휘",
+        "인사·채용",
+        "계약·법무",
+        "물류·배송",
+        "재무·회계",
+        "다의어 동사"
+      ],
+      "core": "토익 RC Part 5·6의 명사·동사 어휘 문제는 네 개의 보기가 모두 같은 품사이므로 문장 구조가 아니라 주어·목적어·전치사와의 논리적 호응 및 비즈니스 상황 맥락으로 정답을 찾아야 한다. 인사·채용 분야에서는 vacancy(공석), applicant(지원자), credential(자격), promotion(승진), orientation(신입 교육), resign(사임하다), recruit(채용하다), delegate(위임하다)가 핵심이며, 계약·규정 분야에서는 compliance(준수), renewal(갱신), deadline(마감일), regulation(규정), implement(시행하다), negotiate(협상하다), expire(만료되다), adhere(지키다)가 빈출된다. 재무·회계 및 마케팅 분야에서는 invoice(청구서), reimbursement(비용 환급), revenue(매출), budget(예산), incentive(장려금), launch(출시하다), boost(높이다), allocate(배정하다)가 자주 출제되고, 물류·시설 분야에서는 shipment(배송품), inventory(재고), malfunction(오작동), renovation(개보수), dispatch(발송하다), expedite(신속 처리하다), refurbish(보수하다)가 핵심이다. 특히 일상 뜻과 다르게 비즈니스에서 출제되는 다의어 동사(address=문제를 다루다/해결하다, accommodate=수용하다/요청을 들어주다, assume=맡다/추정하다, cover=포함하다/보도하다, feature=특징으로 삼다)와 유사 의미 동사의 목적어 결합(postpone a meeting vs delay a shipment, waive a fee vs refund a payment)을 구분하는 것이 고득점의 관건이다.",
+      "flow": "1단계(주제 분야 파악): 문장 속 단서 단어(resume, contract, invoice, shipment, warehouse, billboard)로 인사·계약·재무·마케팅·물류·시설 중 어떤 비즈니스 상황인지 2초 안에 잡는다 → 2단계(주어·목적어 호응 점검): 동사 빈칸이면 주어가 사람인지 회사·제도인지, 목적어가 비용·일정·규정·문제 중 무엇인지 연결해 의미상 자연스러운 짝을 찾는다 → 3단계(전치사·자동사/타동사 대조): 의미가 비슷한 보기 두 개가 남으면 뒤 전치사(comply with, adhere to, refrain from, reimburse A for B)나 목적어 성격으로 최종 소거한다 → 4단계(다의어 함정 확인): address, cover, assume, accommodate, meet 같은 다의어는 일상 뜻이 아니라 비즈니스 뜻으로 문장 전체를 다시 읽어 자연스러움을 검증한다.",
+      "formulas": "인사·채용 짝: fill a vacancy / submit credentials / recruit applicants / grant a promotion | 계약·규정 짝: implement a policy / renew a contract / comply with regulations / waive a fee / extend a deadline | 재무·마케팅 짝: issue an invoice / reimburse expenses / allocate funds / boost revenue / launch a campaign | 물류·시설 짝: expedite delivery / replenish inventory / inspect equipment / resolve a malfunction / undergo renovation | 다의어 동사: address(문제를 해결하다) / accommodate(수용하다, 편의를 제공하다) / assume(책임을 맡다) / meet(기준·기한을 충족하다) / feature(포함하다, 특징으로 하다)",
+      "traps": [
+        "address(주소/연설하다), assume(추정하다), cover(덮다), meet(만나다)를 일상 의미로만 해석해 비즈니스 문맥(address a concern, assume responsibility, cover travel expenses, meet the deadline)에서 정답을 놓치는 함정.",
+        "refund(환불하다)와 reimburse(지출 비용을 실비 보전·환급하다), waive(수수료·요건을 면제하다)와 cancel(취소하다)처럼 비슷한 한글 뜻의 동사를 목적어 구별 없이 고르는 함정.",
+        "postpone/put off(일정·행사를 공식적으로 연기하다)과 suspend/terminate(일시 중단·종료하다), prolong(불필요하게 길게 끌다)과 extend(기한·계약을 연장하다)를 혼동하는 함정.",
+        "Part 6에서 문장 한 개만 읽고 어휘를 골라 앞뒤 문장의 긍정·부정 흐름이나 사건 시점(예: 수리 완료 후 정상 운영 vs 고장 발생 후 지연)과 어긋나는 보기를 고르는 함정."
+      ],
+      "examples": [
+        {
+          "q": "The customer relations team held an emergency meeting to ______ recent complaints about delayed refunds. (A) address (B) nominate (C) expire (D) reside",
+          "a": "(A) address",
+          "point": "목적어가 recent complaints(불만 사항)이므로 '문제를 다루다, 해결하다'라는 뜻의 다의어 타동사 (A) address가 정답이다."
+        },
+        {
+          "q": "Because Ms. Hwang met the sales target early, the firm agreed to ______ her travel expenses for the regional conference. (A) refund (B) reimburse (C) expire (D) resign",
+          "a": "(B) reimburse",
+          "point": "직원이 업무상 먼저 지출한 경비(travel expenses)를 회사가 실비로 돌려준다는 문맥이므로 (B) reimburse가 알맞다. refund는 고객에게 결제 금액을 환불할 때 주로 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "To reduce bottlenecks before the holiday rush, the warehouse manager plans to ______ all express shipments.\n① expedite\n② resign\n③ prolong\n④ comply",
+          "a": "① expedite",
+          "trap": "물류 문맥에서 병목 현상을 줄이기 위해 긴급 배송을 '신속히 처리하다, 앞당기다'라는 뜻이 필요하므로 ① expedite가 정답이다. ③ prolong(끌다)은 반대 의미다."
+        },
+        {
+          "q": "The municipal office will ______ the parking fee for visitors attending the community sustainability forum.\n① waive\n② nominate\n③ inherit\n④ malfunction",
+          "a": "① waive",
+          "trap": "수수료나 요금(the parking fee)을 특정 대상에게 '면제해 주다'라는 뜻의 비즈니스 핵심 동사는 ① waive이다."
+        },
+        {
+          "q": "After the current building lease expires in June, the company must decide whether to relocate or seek a ______.\n① vacancy\n② renewal\n③ malfunction\n④ consensus",
+          "a": "② renewal",
+          "trap": "임대 계약(lease)이 만료(expires)된 뒤 이전(relocate)할지 아니면 '갱신'을 추진할지 대조되는 문맥이므로 계약 핵심 명사 ② renewal이 정답이다."
+        },
+        {
+          "q": "The newly appointed director will ______ full responsibility for overseeing our Southeast Asian sales operations.\n① assume\n② expire\n③ refund\n④ depart",
+          "a": "① assume",
+          "trap": "assume을 '추정하다'로만 알고 있으면 소거하기 쉽지만, 'assume responsibility(책임을 맡다/떠맡다)'는 토익 빈출 다의어 연어이므로 ① assume이 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "형용사·부사 빈출 어휘와 혼동어",
+      "minGrade": "고1",
+      "strong": [
+        "혼동 형용사",
+        "혼동 어근",
+        "빈출 형용사",
+        "빈출 부사",
+        "의무 형용사",
+        "유효 형용사",
+        "강조 부사",
+        "부사 연어",
+        "수식 호응",
+        "유사 파생어"
+      ],
+      "combos": [
+        [
+          "considerable",
+          "considerate"
+        ],
+        [
+          "economic",
+          "economical"
+        ],
+        [
+          "reliable",
+          "reliant"
+        ],
+        [
+          "successful",
+          "successive"
+        ],
+        [
+          "promptly",
+          "shortly"
+        ],
+        [
+          "hardly",
+          "barely"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 6",
+        "형용사 혼동어",
+        "부사 연어",
+        "considerable vs considerate",
+        "economic vs economical",
+        "빈출 형용사",
+        "빈출 부사"
+      ],
+      "core": "토익 RC Part 5·6에서 형용사·부사 어휘 문제는 같은 어근에서 갈라진 혼동 파생어 쌍과 관용적 수식 호응(부사+동사/형용사 연어)을 얼마나 정확히 구분하느냐가 핵심이다. 같은 어근 혼동어로는 considerable(상당한) vs considerate(사려 깊은), economic(경제의) vs economical(경제적인, 알뜰한), successful(성공적인) vs successive(연속적인), reliable(신뢰할 수 있는) vs reliant(의존적인), confidential(기밀의) vs confident(자신감 있는), comprehensive(포괄적인) vs comprehensible(이해할 수 있는)가 최빈출이다. 비즈니스 빈출 형용사는 mandatory/compulsory(의무적인), eligible(자격이 있는), valid(유효한), tentative(잠정적인), complimentary(무료의), consecutive(연속적인)처럼 특정 명사·전치사와 단골 짝을 이룬다(be eligible for, valid until, complimentary breakfast). 부사 어휘는 숫자·비율 앞의 approximately/roughly/nearly(약, 거의), 동사와 결합하는 promptly(즉시), thoroughly(철저히), temporarily(일시적으로), significantly(상당히), strictly(엄격히), 형용사·과거분사와 결합하는 highly(매우), deeply(깊이), conveniently(편리하게)처럼 짝을 이뤄 출제된다. 따라서 문장 전체를 길게 해석하기 전에 수식받는 대상이 사물·수치인지 사람·태도인지, 그리고 전치사·동사와 어울리는 뉘앙스가 무엇인지 확인해야 오답을 빠르게 걸러낼 수 있다.",
+      "flow": "1단계(수식 대상 확인): 형용사면 꾸미는 명사(예: discount, amount, policy, growth)를, 부사면 꾸미는 동사·형용사·수치(예: inspect, located, prohibited, 20 percent)를 찾는다 → 2단계(같은 어근 혼동어 대조): 상당한/사려 깊은, 경제의/알뜰한, 성공적/연속적, 기밀의/자신감 있는처럼 쌍으로 묶어 뜻을 짝짓고 명사의 성격(사람 성품 vs 수치/사물)과 대조한다 → 3단계(전치사·시제 뉘앙스 점검): eligible for, valid until, subject to, strictly prohibited, tentatively scheduled 같은 토익 고정 짝이 있는지 즉시 확인한다 → 4단계(극성·강도 확인): 긍정·부정 맥락(hardly/barely vs widely/steadily)과 변화 폭(significantly/dramatically vs slightly)이 앞뒤 문장 논리와 일치하는지 검증한다.",
+      "formulas": "핵심 혼동 형용사 쌍: considerable(상당한) ↔ considerate(사려 깊은) / economic(경제의) ↔ economical(절약되는) / successful(성공적인) ↔ successive(연속적인) / reliable(신뢰할 만한) ↔ reliant(의존하는) / confidential(기밀의) ↔ confident(확신하는) / favorable(호의적인) ↔ favorite(가장 좋아하는) / comparable(비슷한) ↔ comparative(비교의) | 단골 부사 연어: strictly prohibited / highly recommended / conveniently located / tentatively scheduled / thoroughly inspected / promptly responded / temporarily closed / approximately + 숫자",
+      "traps": [
+        "considerable(상당한, 양·수치)을 considerate(사려 깊은, 사람)와, economic(경제의)을 economical(경제적인, 비용 절감)과 반대로 해석해 수식 대상이 어긋나는 보기를 고르는 함정.",
+        "confidential(기밀의, 문서·정보)을 confident(자신 있는, 사람)로, consecutive/successive(연속적인)를 successful(성공적인)로 착각하는 함정: 수식 명사가 문서·날짜·실적 중 무엇인지 반드시 대조해야 한다.",
+        "complimentary(무료의, 칭찬하는)를 complementary(상호 보완적인)와 혼동하거나, tentatively(잠정적으로)를 permanently(영구적으로)와 반대로 읽는 함정.",
+        "부사 자리에서 '매우'라는 뜻으로 highly 대신 high를, '면밀히' 대신 close를, '엄격히'에 roughly/widely를 넣는 어휘 연어 불일치 함정."
+      ],
+      "examples": [
+        {
+          "q": "Switching to LED lighting throughout the factory will be a more ______ choice over the long term. (A) economy (B) economic (C) economical (D) economics",
+          "a": "(C) economical",
+          "point": "장기적으로 비용을 절감하는 '경제적인, 알뜰한' 선택이라는 문맥이므로 (C) economical이 정답이다. (B) economic은 국가·지역 '경제의'라는 뜻이다."
+        },
+        {
+          "q": "The annual product launch has been ______ scheduled for October 15, pending final regulatory approval. (A) strictly (B) tentatively (C) approximately (D) fluently",
+          "a": "(B) tentatively",
+          "point": "뒤에 최종 규제 승인을 기다리고 있다는(pending final regulatory approval) 단서가 있으므로 일정이 '잠정적으로' 잡혔다는 (B) tentatively가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "The new automated packaging system led to a ______ reduction in shipping errors last quarter.\n① considerate\n② considerable\n③ considering\n④ consideration",
+          "a": "② considerable",
+          "trap": "사람의 성품 '사려 깊은'을 뜻하는 ① considerate와 혼동하기 쉽지만, 오류 감소 폭(reduction)이 '상당하다'는 양적 수식이므로 ② considerable이 정답이다."
+        },
+        {
+          "q": "All visitors entering the research wing must sign a ______ agreement before viewing any prototypes.\n① confident\n② confidential\n③ confidence\n④ confidently",
+          "a": "② confidential",
+          "trap": "비슷한 어근의 ① confident(자신 있는)를 고르는 함정이다. 시제품 열람 전 서명하는 '기밀 유지 계약서'는 ② confidential agreement가 정답이다."
+        },
+        {
+          "q": "Food and beverages are ______ prohibited inside the archival reading room at all times.\n① slightly\n② strictly\n③ smoothly\n④ scarcely",
+          "a": "② strictly",
+          "trap": "과거분사 prohibited(금지된)와 가장 자주 결합하는 토익 대표 부사 연어는 '엄격히 금지된(strictly prohibited)'이므로 ② strictly가 정답이다."
+        },
+        {
+          "q": "Full-time employees who have completed one year of service are ______ for tuition reimbursement.\n① eligible\n② complimentary\n③ consecutive\n④ tentative",
+          "a": "① eligible",
+          "trap": "뒤 전치사 for와 결합해 '~을 받을 자격이 있는'을 뜻하는 빈출 형용사는 ① eligible(be eligible for)이다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "핵심 전치사·접속부사 어휘",
+      "minGrade": "고1",
+      "strong": [
+        "시간 전치사",
+        "장소 전치사",
+        "방향 전치사",
+        "관용 전치사",
+        "인과 접속부사",
+        "역접 접속부사",
+        "첨가 접속부사",
+        "예시 접속부사",
+        "대체 접속부사",
+        "분사형 전치사"
+      ],
+      "combos": [
+        [
+          "at",
+          "on"
+        ],
+        [
+          "in",
+          "on"
+        ],
+        [
+          "throughout",
+          "during"
+        ],
+        [
+          "regarding",
+          "concerning"
+        ],
+        [
+          "therefore",
+          "nevertheless"
+        ],
+        [
+          "otherwise",
+          "instead"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 6",
+        "시간 전치사",
+        "장소 전치사",
+        "분사형 전치사",
+        "역접 접속부사",
+        "인과 접속부사",
+        "throughout vs during"
+      ],
+      "core": "토익 RC Part 5·6에서 전치사 어휘 문제는 뒤에 오는 명사의 성격(시각·날짜·기간, 좁은 장소·넓은 지역, 주제·제외·대체)에 맞춰 정확한 전치사를 짝짓는 것이 핵심이다. 시간 전치사는 정확한 시각에 at, 날짜·요일·특정 날에 on, 월·연도·계절·장기 기간에 in, 기간 전체에 걸친 내내를 뜻할 때 throughout, 완료 시점 이후의 '~안에'는 within, 과거 시점부터 지금까지는 since를 사용한다. 장소·범위 전치사는 좁은 지점(건물·입구·주소)에 at, 접촉면·도로·층·노선에 on, 도시·국가·건물 내부에 in, 여러 지점에 걸친 전반은 across, 두 대상 사이는 between, 셋 이상 사이는 among을 쓴다. 또한 토익에서는 -ing/-ed 형태지만 전치사처럼 쓰이는 분사형 전치사(regarding, concerning, including, excluding, following, pending, given)와 관용 복합 전치사(in accordance with, prior to, instead of, regardless of, aside from, on behalf of, in light of)가 매우 자주 출제된다. 접속부사는 앞 문장과 뒤 문장의 논리 흐름에 따라 역접·양보(however, nevertheless, nonetheless), 인과·결과(therefore, consequently, thus, accordingly), 첨가(moreover, furthermore, in addition), 대체·반대 조건(otherwise, instead, alternatively), 예시(for example, for instance)를 정확히 구분해 골라야 한다.",
+      "flow": "1단계(뒤 명사 성격 파악): 전치사 빈칸 바로 뒤 명사가 시각/요일/월인지, 지점/층/도시인지, 문서/규정/사건인지 분류한다 → 2단계(범위·경계 의미 대조): during(특정 기간 중) vs throughout(기간 내내), within(기한 내 완료) vs over(기간에 걸쳐), following(~이후) vs prior to(~이전), pending(~을 기다리는 중) vs regarding(~에 관하여)을 대조한다 → 3단계(접속부사 문장 간 논리 판별): 앞 문장(A)과 뒤 문장(B)을 원인→결과(therefore/consequently), 기대→반전(however/nevertheless), 사실→추가(moreover/furthermore), 조건→미이행 결과(otherwise) 중 어디에 해당하는지 연결한다 → 4단계(instead vs instead of 점검): 뒤에 명사구가 오면 전치사구 instead of, 콤마 뒤 완전한 절이 오면 접속부사 instead를 선택한다.",
+      "formulas": "시간 전치사: at(시각) / on(요일·날짜) / in(월·연도·계절) / throughout(기간 내내) / within(기간 이내) / prior to(~이전) / following(~이후) | 장소·관계: at(지점) / on(표면·층·도로) / in(내부·도시·국가) / between(둘) / among(셋 이상) / across(전역에) | 분사형 전치사: regarding·concerning(~에 관해) / including(포함) / excluding(제외) / pending(~을 기다리며) / given(~을 고려하면) | 접속부사 논리: 인과(therefore, consequently, thus, hence) / 역접(however, nevertheless, nonetheless, still) / 첨가(moreover, furthermore, besides, in addition) / 미이행 조건(otherwise=그렇지 않으면) / 대체(instead, alternatively)",
+      "traps": [
+        "pending(~을 기다리며, 미결 상태인), following(~후에), regarding(~에 관하여) 같은 분사형 전치사를 동사의 분사나 일반 형용사로 착각해 소거하는 함정.",
+        "in 대신 within을 써야 하는 '기한 내 완료' 문맥(within 5 business days)이나, between(둘)과 among(셋 이상)의 수 범위를 혼동하는 함정.",
+        "Part 6 접속부사 문제에서 instead(접속부사, 절 앞 단독)와 instead of(전치사구, 뒤 명사 필수)를 바꾸어 고르는 함정.",
+        "otherwise('그렇지 않으면', 앞 지시·조건 미이행 시 부정적 결과)를 however/therefore와 혼동하거나, 첨가(moreover)와 역접(nevertheless)의 논리 방향을 반대로 읽는 함정."
+      ],
+      "examples": [
+        {
+          "q": "Please submit your travel reimbursement request ______ ten business days of returning from the conference. (A) within (B) among (C) pending (D) toward",
+          "a": "(A) within",
+          "point": "돌아온 시점으로부터 '영업일 10일 이내에'라는 기한 범위 표현이므로 기간 전치사 (A) within이 정답이다."
+        },
+        {
+          "q": "The software upgrade was scheduled for Friday evening; ______, a critical security patch forced us to install it early. (A) therefore (B) moreover (C) nevertheless (D) otherwise",
+          "a": "(C) nevertheless",
+          "point": "금요일 저녁으로 예정되어 있었다는 사실과 보안 패치 때문에 앞당겨 설치해야 했다는 반대 흐름이 이어지므로 역접 접속부사 (C) nevertheless가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "The final construction schedule remains tentative, ______ approval from the city planning committee.\n① pending\n② among\n③ across\n④ beyond",
+          "a": "① pending",
+          "trap": "승인(approval)을 '기다리며, 승인 전까지'라는 뜻을 나타내는 분사형 전치사는 ① pending이다. 동명사나 분사구문으로 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "Customer satisfaction scores improved steadily ______ the entire year following the launch of live chat support.\n① between\n② throughout\n③ within\n④ toward",
+          "a": "② throughout",
+          "trap": "'한 해 내내, 전체 기간에 걸쳐'를 강조하는 시간 전치사는 ② throughout이다."
+        },
+        {
+          "q": "Please confirm your attendance by Wednesday; ______, your reserved seat will be released to the waitlist.\n① moreover\n② otherwise\n③ therefore\n④ instead",
+          "a": "② otherwise",
+          "trap": "앞의 요청(수요일까지 참석 확정)을 이행하지 않을 경우의 결과(좌석 취소)를 연결하는 접속부사는 '그렇지 않으면'을 뜻하는 ② otherwise다."
+        },
+        {
+          "q": "The new security protocol was implemented ______ industry standards established by the national regulatory agency.\n① in accordance with\n② in spite of\n③ instead of\n④ aside from",
+          "a": "① in accordance with",
+          "trap": "규제 기관이 정한 업계 표준에 '따라, 준수하여' 새 보안 규약을 시행했다는 문맥이므로 ① in accordance with가 유일한 정답이다. ② in spite of(~에도 불구하고)는 반대 의미다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "빈출 콜로케이션 및 구동사",
+      "minGrade": "고1",
+      "strong": [
+        "콜로케이션",
+        "구동사",
+        "연어 결합",
+        "동사+전치사",
+        "형용사+전치사",
+        "명사+전치사",
+        "분리형 구동사",
+        "관용 표현",
+        "전치사 짝",
+        "고정 구문"
+      ],
+      "combos": [
+        [
+          "comply",
+          "with"
+        ],
+        [
+          "adhere",
+          "to"
+        ],
+        [
+          "refrain",
+          "from"
+        ],
+        [
+          "carry",
+          "out"
+        ],
+        [
+          "put",
+          "off"
+        ],
+        [
+          "look",
+          "into"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 6",
+        "콜로케이션",
+        "구동사",
+        "동사+전치사",
+        "형용사+전치사",
+        "comply with",
+        "carry out"
+      ],
+      "core": "토익 RC Part 5·6에서 콜로케이션(연어)과 구동사 문제는 개별 단어의 사전적 뜻보다 원어민 비즈니스 문서에서 굳어진 단어 짝을 정확히 알고 있는지를 평가한다. 대표적인 동사+전치사 결합은 comply with(~을 준수하다), adhere to(~을 고수하다), refrain from(~을 삼가다), specialize in(~을 전문으로 하다), contribute to(~에 기여하다), participate in(~에 참여하다), rely on(~에 의존하다), result in/from(~을 초래하다/~에서 비롯되다)이다. 형용사+전치사 및 명사+전치사 결합으로는 be subject to(~의 대상이다), be capable of(~할 수 있다), be exempt from(~이 면제되다), be responsible for(~에 책임이 있다), demand for(~에 대한 수요), solution to(~에 대한 해결책), access to(~에 대한 접근권), compliance with(~의 준수)가 최빈출이다. 구동사는 동사와 부사/전치사가 합쳐져 새로운 뜻을 만드는 표현으로, carry out(수행하다), put off(연기하다), turn down(거절하다), look into(조사하다), fill out(작성하다), call off(취소하다), come up with(고안하다), take over(인수하다)를 반드시 세트 의미로 익혀야 한다. 또한 분리형 구동사(fill out the form = fill the form out)에서는 목적어가 대명사(it, them)일 경우 반드시 동사와 부사 사이(fill it out)에만 위치할 수 있다는 어순 규칙도 함께 출제된다.",
+      "flow": "1단계(고정 짝 신호 확인): 빈칸 앞이나 뒤에 특정 전치사(with, to, from, of, in, for, into, out)가 보이면 먼저 알고 있는 콜로케이션·구동사 짝을 떠올린다 → 2단계(유사 뜻 전치사 구분): 의미가 같더라도 짝 전치사가 다른 동사(comply with vs adhere to vs abide by, result in=원인→결과 vs result from=결과→원인)를 엄격히 대조한다 → 3단계(구동사 단일 의미 치환): put off=postpone, call off=cancel, carry out=conduct, look into=investigate, turn down=reject처럼 단일 동의어 동사로 바꿔 해석해 문맥 적합성을 확인한다 → 4단계(대명사 목적어 어순 점검): 분리형 구동사의 목적어가 it/them 같은 대명사면 동사와 부사 사이에 놓인 어순(pick it up, turn it down)인지 검증한다.",
+      "formulas": "준수 짝: comply with / abide by / adhere to / conform to | 제외·금지 짝: refrain from(~삼가다) / be exempt from(~면제) / prohibit A from V-ing | 인과 전치사: result in(결과) ↔ result from(원인) | 명사+전치사: access to / solution to / approach to / demand for / compliance with / objection to | 핵심 구동사: carry out(수행) / put off(연기) / call off(취소) / look into(조사) / turn down(거절) / fill out(작성) / take over(인수) / come up with(고안) | 분리형 어순: fill out the form = fill the form out = fill it out (fill out it 불가)",
+      "traps": [
+        "comply with, adhere to, abide by가 모두 '준수하다'라는 뜻이라는 점 때문에 뒤에 오는 전치사(with, to, by)를 무시하고 교차 선택하는 함정.",
+        "result in(앞=원인, 뒤=결과: '~을 초래하다')과 result from(앞=결과, 뒤=원인: '~에서 비롯되다')의 인과 방향을 반대로 읽는 함정.",
+        "구동사 fill out, carry out, turn down, put off의 부사·전치사를 직역해 문맥과 어긋나는 단어(look at vs look into, turn up vs turn down)를 고르는 함정.",
+        "분리형 구동사에 대명사 목적어(it, them)가 올 때 동사+부사 뒤에 배치한 비문(turn down it, fill out them)을 정답으로 착각하는 함정: 대명사는 항상 가운데에 와야 한다."
+      ],
+      "examples": [
+        {
+          "q": "All licensed contractors must strictly adhere ______ local environmental regulations during demolition work. (A) with (B) to (C) by (D) from",
+          "a": "(B) to",
+          "point": "'~을 준수하다'라는 뜻에서 adhere는 전치사 to와 고정 결합(adhere to)하므로 (B) to가 정답이다. comply는 with, abide는 by와 쓰인다."
+        },
+        {
+          "q": "Our operations manager agreed to ______ the sudden spike in customer returns immediately. (A) look into (B) turn down (C) put off (D) fill out",
+          "a": "(A) look into",
+          "point": "반품이 갑자기 급증한 원인을 즉시 '조사하다(investigate)'라는 문맥이므로 구동사 (A) look into가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Because the keynote speaker fell ill unexpectedly, the organizers decided to ______ the seminar until next month.\n① carry out\n② put off\n③ look into\n④ take over",
+          "a": "② put off",
+          "trap": "기조 연설자의 발병으로 세미나를 다음 달까지 '연기하다(postpone)'는 의미가 필요하므로 ② put off가 정답이다."
+        },
+        {
+          "q": "Non-profit educational organizations are generally exempt ______ the standard municipal registration fee.\n① to\n② with\n③ from\n④ at",
+          "a": "③ from",
+          "trap": "'~이 면제되다'를 뜻하는 형용사+전치사 콜로케이션은 be exempt from이므로 ③ from이 정답이다."
+        },
+        {
+          "q": "Poor communication between the regional offices resulted ______ duplicate orders being sent to the warehouse.\n① from\n② in\n③ on\n④ with",
+          "a": "② in",
+          "trap": "앞(부족한 소통)이 원인이고 뒤(중복 주문)가 결과이므로 '~을 초래하다'를 뜻하는 ② resulted in이 정답이다. ① from은 뒤에 원인이 올 때 쓴다."
+        },
+        {
+          "q": "Please remember to review the warranty card carefully and ______ before submitting your claim.\n① fill out it\n② fill it out\n③ fill out them\n④ filled out it",
+          "a": "② fill it out",
+          "trap": "단수 명사 the warranty card를 받는 대명사 it을 분리형 구동사 fill out과 함께 쓸 때는 반드시 가운데 위치인 ② fill it out만 문법적으로 옳다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "문맥상 시제·대명사·연결어 추론",
+      "minGrade": "고1",
+      "strong": [
+        "문맥 시제",
+        "지시어 추론",
+        "연결어 추론",
+        "장문 빈칸",
+        "지칭 대상",
+        "사건 선후",
+        "문장 연결성",
+        "담화 흐름",
+        "수·시점 일치",
+        "앞뒤 문장"
+      ],
+      "combos": [
+        [
+          "Part 6",
+          "시제"
+        ],
+        [
+          "Part 6",
+          "연결어"
+        ],
+        [
+          "this",
+          "these"
+        ],
+        [
+          "that",
+          "those"
+        ],
+        [
+          "앞 문장",
+          "뒤 문장"
+        ],
+        [
+          "시제",
+          "추론"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 6",
+        "장문 빈칸",
+        "문맥상 시제",
+        "지시어 추론",
+        "연결어 추론",
+        "지칭 대상",
+        "사건 선후"
+      ],
+      "core": "토익 RC Part 6는 한 문장만 보고 푸는 Part 5와 달리 지문 전체의 시간 흐름, 앞 문장 지칭 대상, 문장 간 논리 관계를 읽어야 풀리는 문맥형 문제가 핵심이다. 문맥상 시제 추론에서는 빈칸이 속한 문장에 yesterday나 next week 같은 시간 부사가 없어도, 문서 상단의 작성 날짜(Date), 앞 문장의 과거 사건, 뒤 문장의 후속 계획(will, soon, upcoming)을 단서로 과거·현재·미래·현재완료·과거완료를 결정한다. 대명사·지시어 추론에서는 직전 문장에서 언급한 명사의 단·복수와 사람·사물·기관 여부를 정확히 연결해야 하며, 특히 발신자(I/we)와 수신자(you)가 바뀌는 이메일·공지문에서 소유격·목적격 대상을 혼동하지 않도록 주의한다. 또한 This/These/Such + 명사(요약 지시어)는 앞 문장의 전체 내용이나 특정 복수·단수 명사를 압축해 받으므로 지칭 대상과의 수 일치 확인이 필수적이다. 연결어 추론에서는 빈칸 앞 문장(A)과 빈칸 뒤 문장(B)을 나란히 놓고 역접(however, nevertheless), 인과(therefore, as a result), 첨가(in addition, furthermore), 예시(for instance), 대안·조건(otherwise, alternatively) 중 정확한 논리 방향을 선택해야 한다.",
+      "flow": "1단계(문장 밖 단서 확장): Part 6 빈칸이 시제·대명사·연결어면 빈칸 문장만 읽지 말고 최소 앞 1문장~뒤 1문장과 문서 상단 날짜·제목을 함께 확인한다 → 2단계(시제 축 그리기): 사건이 발생한 시점(문서 작성 전=과거/현재완료, 현재 공지=현재, 작성 후=미래)을 시간 축에 배치해 빈칸 동사의 시제와 태를 맞춘다 → 3단계(지칭 대상 역추적): 대명사·지시어(it/they, this/these, such)는 직전 문장에서 수와 의미가 맞는 명사를 선으로 이어 확인하고 발신자·수신자 시점을 점검한다 → 4단계(논리 관계 검증): 연결어 빈칸은 앞 문장의 결론과 뒤 문장의 방향이 같은지(인과/첨가/예시) 반대인지(역접/대조/미이행 결과) 판별해 정답을 확정한다.",
+      "formulas": "Part 6 시제 단서: [문서 날짜/제목] + [앞 문장 동사 시제] + [뒤 문장 후속 조치(will/soon)] | 지칭 대응: 단수 명사·앞 문장 전체 → it/this/that | 복수 명사 → they/these/those | 인칭 시점: 공지/발신 기업(we, our) ↔ 고객/직원 수신자(you, your) | 연결어 판별: 순접·첨가(moreover, in addition, also) / 인과·결과(therefore, consequently, thus, as a result) / 역접·대조(however, nevertheless, on the other hand) / 예시(for example, for instance) / 미이행 조건(otherwise)",
+      "traps": [
+        "Part 6를 Part 5처럼 해당 문장 하나만 읽고 풀어 앞 문장의 과거 시제 단서나 뒤 문장의 미래 계획(will/next week)과 어긋나는 시제를 고르는 함정.",
+        "this/these/it/they가 가리키는 진짜 대상이 직전 문장의 단수 명사인지 복수 명사인지 확인하지 않고 가까이 있는 명사에 잘못 맞추는 함정.",
+        "비즈니스 이메일에서 발신자(we)와 수신자(you)의 시점을 뒤바꾸거나, 문두 접속부사 빈칸에서 긍정→부정 전환인데 순접(moreover/therefore)을 고르는 함정.",
+        "otherwise('그렇지 않으면')를 '다른 방식으로'로만 오역하거나, on the other hand(대조)와 for example(예시)의 문장 간 논리 구조를 혼동하는 함정."
+      ],
+      "examples": [
+        {
+          "q": "[Email excerpt] We completed the renovation of the main lobby last Friday. ______ visitors will once again be able to use the front entrance starting Monday. (A) However, (B) As a result, (C) Otherwise, (D) In contrast,",
+          "a": "(B) As a result,",
+          "point": "앞 문장(지난 금요일 로비 개보수 완료)이 원인이고 뒤 문장(월요일부터 정문 이용 재개)이 결과이므로 인과 연결어 (B) As a result,가 정답이다."
+        },
+        {
+          "q": "[Notice excerpt] The payroll system will undergo scheduled maintenance this Saturday from 1:00 A.M. to 5:00 A.M. During ______ period, direct deposit updates will be temporarily unavailable. (A) this (B) these (C) those (D) their",
+          "a": "(A) this",
+          "point": "직전 문장에서 언급된 단일 점검 시간대(1:00 A.M. to 5:00 A.M.)를 받는 단수 명사 period 앞이므로 단수 지시형용사 (A) this가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Memo excerpt] Last month, our customer service center introduced an automated ticketing tool. Since then, average response times ______ by nearly 30 percent.\n① drop\n② dropped\n③ have dropped\n④ will drop",
+          "a": "③ have dropped",
+          "trap": "앞 문장의 Last month만 보고 과거 ② dropped를 고르기 쉽지만, 빈칸 문장의 'Since then(그때 이후로 지금까지)'이 현재까지 이어진 변화를 나타내므로 현재완료 ③ have dropped가 정답이다."
+        },
+        {
+          "q": "[Letter excerpt] We originally promised to deliver the custom desks by June 10. ______, an unexpected shortage of oak lumber has forced us to push the delivery date back one week.\n① Therefore\n② Furthermore\n③ However\n④ For instance",
+          "a": "③ However",
+          "trap": "원래 약속한 일정(6월 10일 배송)과 목재 부족으로 인한 1주일 지연이라는 상반된 흐름이 이어지므로 역접 연결어 ③ However가 정답이다."
+        },
+        {
+          "q": "[Email excerpt] Please inspect all three replacement monitors upon arrival. If any of ______ appear damaged during transit, contact our support desk immediately.\n① it\n② this\n③ them\n④ hers",
+          "a": "③ them",
+          "trap": "지칭 대상은 직전 문장의 복수 명사 all three replacement monitors이므로 단수 ① it이나 ② this가 아닌 복수 목적격 ③ them이 정답이다."
+        },
+        {
+          "q": "[Notice excerpt] All returning interns must submit their updated badge photos by May 20. ______, access to the parking garage will be deactivated automatically.\n① Moreover\n② Otherwise\n③ Similarly\n④ In addition",
+          "a": "② Otherwise",
+          "trap": "5월 20일까지 사진을 제출하지 않을 경우 주차장 출입 권한이 비활성화된다는 조건 미이행 결과이므로 ② Otherwise가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "알맞은 문장 삽입 전략",
+      "minGrade": "고1",
+      "strong": [
+        "문장 삽입",
+        "문맥 연결",
+        "키워드 반복",
+        "어조 일치",
+        "인칭 전환",
+        "과잉 정보",
+        "주제 이탈",
+        "이메일 맺음말",
+        "해결책 제시",
+        "세부 보충"
+      ],
+      "combos": [
+        [
+          "Part 6",
+          "문장 삽입"
+        ],
+        [
+          "앞",
+          "뒤"
+        ],
+        [
+          "시제",
+          "어조"
+        ],
+        [
+          "원인",
+          "결과"
+        ],
+        [
+          "문제",
+          "해결"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 6",
+        "알맞은 문장 삽입",
+        "문장 고르기",
+        "지시어 연결",
+        "키워드 반복",
+        "어조 일치",
+        "오답 소거"
+      ],
+      "core": "토익 RC Part 6의 알맞은 문장 삽입 문제는 빈칸 하나가 지문 흐름 전체를 결정하므로, 4개 문장을 무조건 대입해 보기 전에 빈칸 앞 문장(A)과 빈칸 뒤 문장(B)을 먼저 정확히 파악해야 한다. 핵심 연결 단서는 ① 대명사·지시어(it, they, this, these, such + 명사)가 앞 문장의 명사를 받아오는가, ② 뒤 문장의 접속부사·지시어(This policy, As a result, However)가 빈칸 문장의 내용을 가리키는가, ③ 핵심 키워드나 동의어·패러프레이징 표현이 자연스럽게 이어지는가, ④ 동사의 시제와 발신자/수신자 어조가 일관되는가의 4가지다. 빈칸이 글의 맨 앞(도입)에 있으면 문서 목적이나 앞선 맥락 요약, 중간에 있으면 앞뒤 두 문장의 다리 역할(원인-결과, 문제-해결, 일반 진술-세부 보충), 맨 끝(결론)에 있으면 다음 조치 안내나 감사·사과·문의 유도 맺음말이 정답이 되는 경우가 많다. 반대로 오답 문장에는 지문 주제에서 벗어난 주제 이탈 문장, 앞뒤에 근거가 없는 지시어(예: 앞 문장에 복수 명사가 없는데 These items 사용), 이미 앞에서 설명한 내용의 모순, 또는 시제가 충돌하는 과잉 정보가 자주 섞여 나온다. 따라서 네 문장을 전부 꼼꼼히 해석하려 들기보다 앞뒤 연결 고리와 지시어·시제·주제 이탈 여부로 오답 2~3개를 먼저 소거하는 것이 시간을 절약하는 가장 확실한 방법이다.",
+      "flow": "1단계(빈칸 위치 확인): 빈칸이 문단 도입·중간·맺음말 중 어디에 있는지 보고 예상 기능(목적 제시 / 다리 연결 / 행동 유도·인사)을 떠올린다 → 2단계(앞뒤 단서 체크): 빈칸 직전 문장 끝의 핵심 명사·사건과 직후 문장 첫머리의 지시어(This/These/Such)·연결어(However/Therefore)에 밑줄을 긋는다 → 3단계(오답 우선 소거): 지문 주제에서 벗어난 문장, 지시어가 가리킬 선행 명사가 없는 문장, 시제·인칭(we/you)·문서 성격(공지 vs 광고)이 충돌하는 문장을 제거한다 → 4단계(앞→빈칸→뒤 연속 검증): 남은 후보를 넣어 앞 문장과 뒤 문장 양쪽 모두 논리적 단절 없이 부드럽게 이어지는지 한 번에 읽어 최종 확정한다.",
+      "formulas": "위치별 기능: [도입 빈칸 = 배경·목적 제시] / [중간 빈칸 = 앞(A)과 뒤(B)의 다리(인과·대조·구체화)] / [맺음 빈칸 = 후속 조치·감사·사과·문의 안내] | 연결 고리 4대 체크: ① 지시어(this/these/it/they) 선행사 일치 ② 시제 흐름(과거 사건 → 현재 상태 → 미래 계획) ③ 키워드·동의어 반복(예: delay → reschedule) ④ 어조·대상 일치(공식 안내 vs 사과 vs 홍보) | 오답 3유형: 주제 이탈 / 지시어 단절 / 시제·사실 모순",
+      "traps": [
+        "빈칸 앞 문장만 보고 그럴듯한 문장을 골라, 빈칸 직후 문장의 지시어(This fee, Those updates)나 역접 연결어(However)와 논리적으로 충돌하는 함정.",
+        "지문의 키워드(예: parking, refund, seminar)가 들어 있다는 이유만으로 전체 흐름과 무관한 주제 이탈 문장을 정답으로 고르는 함정.",
+        "앞 문장에 전혀 등장하지 않은 인물·사건·복수 명사를 This/These/Such로 가리키는 보기를 무비판적으로 선택하는 함정.",
+        "불만·지연 사과 편지나 공식 규정 공지문에 광고성 문구 또는 과도하게 사적인 인사말이 섞인 어조 불일치 보기를 놓치는 함정."
+      ],
+      "examples": [
+        {
+          "q": "[Email excerpt] We regret to inform you that Friday's software training workshop has been postponed due to a scheduling conflict. ______. Please let us know if the new date works for your team. (A) It has been rescheduled for next Wednesday at 2:00 P.M. (B) The software manual is available in the lobby. (C) Thank you for submitting your travel receipt. (D) Our cafeteria will close early this Friday.",
+          "a": "(A) It has been rescheduled for next Wednesday at 2:00 P.M.",
+          "point": "뒤 문장의 'the new date(새 날짜)'를 받으려면 빈칸 문장에 변경된 새 일정(next Wednesday at 2:00 P.M.)이 반드시 등장해야 하며, 앞 문장의 workshop을 It으로 정확히 연결하는 (A)가 정답이다."
+        },
+        {
+          "q": "[Notice excerpt] Starting June 1, all visitors must check in at the west lobby security desk and wear a temporary badge while inside the building. ______. Thank you for your cooperation in keeping our workplace safe. (A) Badges must be returned to the desk before leaving. (B) The west lobby cafe now sells iced coffee. (C) Visitor parking will be free next winter. (D) We are hiring two additional graphic designers.",
+          "a": "(A) Badges must be returned to the desk before leaving.",
+          "point": "앞 문장의 키워드(temporary badge, security desk)와 뒤 문장의 감사 맺음말(keeping our workplace safe)을 자연스럽게 잇는 보안 절차 보충 문장 (A)가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Memo excerpt] To cut down on paper waste, the finance division will transition to digital pay stubs next month. ______. Employees who still prefer printed copies may submit a written request to HR.\n① The office printer was purchased five years ago.\n② This change will affect all full-time and part-time staff.\n③ Next year's budget meeting will take place in Busan.\n④ Many customers enjoyed our summer promotion.",
+          "a": "② This change will affect all full-time and part-time staff.",
+          "trap": "앞 문장의 정책 변화(transition to digital pay stubs)를 'This change'로 정확히 받고, 뒤 문장의 직원(Employees) 대상 예외 안내로 매끄럽게 연결하는 ②가 정답이다."
+        },
+        {
+          "q": "[Letter excerpt] Thank you for your recent order of twelve ergonomic office chairs. ______. Unfortunately, our delivery truck experienced a mechanical breakdown, so your shipment will arrive two days later than expected.\n① We apologize for any inconvenience this delay may cause.\n② We appreciate your interest in joining our marketing team.\n③ Your chairs are now scheduled to leave our warehouse tomorrow.\n④ Please feel free to cancel your magazine subscription anytime.",
+          "a": "③ Your chairs are now scheduled to leave our warehouse tomorrow.",
+          "trap": "뒤 문장의 역접 연결(Unfortunately, ~)으로 배송 지연 사정이 이어지므로 빈칸에는 정상 출고 예정이 먼저 와야 자연스럽다. ①은 지연 사실이 나오기 전에 사과부터 해 순서가 어색하다."
+        },
+        {
+          "q": "[Email excerpt] I am writing to follow up on the catering quote you sent for our annual awards banquet. ______. Could you please send an updated invoice reflecting the vegetarian menu options?\n① The banquet hall is located near City Hall station.\n② We would like to increase the guest count from 80 to 100.\n③ Thank you for attending last year's holiday concert.\n④ The catering company opened a branch in Daegu.",
+          "a": "② We would like to increase the guest count from 80 to 100.",
+          "trap": "뒤 문장에서 '수정된 청구서(updated invoice) 재발송'을 요청하고 있으므로, 견적 금액을 바꾸는 구체적 변경 요청(인원 증가)인 ②가 유일한 원인 문장이다."
+        },
+        {
+          "q": "[Article excerpt] Local startup GreenPack announced plans to expand its biodegradable packaging factory this autumn. ______. City officials expect the project to generate roughly 150 new full-time positions.\n① The company will also install solar panels on the roof.\n② However, several unrelated restaurants closed downtown.\n③ The expansion includes a second assembly line and a testing lab.\n④ Visitors must register at the front gate during weekends.",
+          "a": "③ The expansion includes a second assembly line and a testing lab.",
+          "trap": "앞 문장의 공장 확장 발표(expand its ~ factory)를 'The expansion'으로 받아 구체화하고, 뒤 문장의 대규모 신규 채용(the project to generate ~ 150 new positions)에 타당성을 부여하는 ③이 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "지문 유형별 풀이 전략",
+      "minGrade": "고1",
+      "strong": [
+        "이메일 지문",
+        "편지 지문",
+        "회람 메모",
+        "공지문",
+        "광고문",
+        "기사 지문",
+        "머리글 단서",
+        "발신자 수신자",
+        "시간 배분",
+        "문서 목적"
+      ],
+      "combos": [
+        [
+          "Part 6",
+          "시간 배분"
+        ],
+        [
+          "이메일",
+          "메모"
+        ],
+        [
+          "공지문",
+          "광고문"
+        ],
+        [
+          "문서",
+          "목적"
+        ],
+        [
+          "어조",
+          "유형"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 6",
+        "이메일 지문",
+        "회람 메모",
+        "공지문",
+        "광고문",
+        "머리글 단서",
+        "시간 배분"
+      ],
+      "core": "토익 RC Part 6의 4개 지문(16문항)은 약 7~8분 안에 정확히 풀어야 Part 7 시간을 확보할 수 있으므로, 지문 유형별 전형적인 구조와 단서 위치를 미리 알고 읽는 것이 유리하다. 이메일·편지·회람 메모는 To/From/Date/Subject 머리글에서 발신자·수신자 관계, 작성 시점, 핵심 주제를 먼저 잡고 '목적(I am writing to ~) → 세부 사정/요청 → 후속 조치/맺음말' 흐름을 따라가며 빈칸을 푼다. 공지문(Notice/Announcement)은 주로 사내 규정 변경·시설 점검·행사 일정 안내를 다루므로 시제(예정/시행 중), 의무 표현(must, be required to), 문의처 안내 패턴에 집중한다. 광고문(Advertisement)은 제품·서비스의 장점을 강조하고 할인·무료 체험·등록 유도(call today, visit our site)로 마무리되는 설득형 어조가 특징이어서 긍정적 수식어와 행동 촉구 표현이 정답 후보가 된다. 기사문(Article)은 보도·소식 전달이 목적이므로 3인칭 객관적 시점, 과거/현재완료 사건 보도, 인용구와 향후 계획 전망의 시제 전환을 정확히 짚어야 한다.",
+      "flow": "1단계(머리글 스캔, 3초): 제목(Subject/Headline), 날짜(Date), 발신·수신(From/To)을 먼저 읽어 지문 유형(이메일/메모/공지/광고/기사)과 기준 시점을 확정한다 → 2단계(문단 처음부터 순차 독해): Part 6는 문장 건너뛰기 없이 첫 문장부터 흐름을 타며 읽되, 순수 품사·형태 빈칸은 5초 내에 즉결하고 문맥·시제·삽입 빈칸은 앞뒤 1문장 단서와 연결한다 → 3단계(유형별 어조 대조): 광고면 긍정 홍보·혜택 유도, 공지면 공식 규정·일정, 이메일/사과문이면 요청·조치·감사 어조에 맞지 않는 오답을 소거한다 → 4단계(시간 제한 점검): 지문 1개당 1분 45초~2분(전체 8분 이내)을 넘기지 않도록 관리하며, 헷갈리는 문장 삽입 문제는 표시 후 빠르게 넘어간다.",
+      "formulas": "유형별 구조: [이메일/메모/편지: 머리글(Date/Subject) → 목적 → 요청·사정 → 맺음 인사] / [공지문: 대상·시행일 → 변경 규정·주의 사항 → 문의처] / [광고문: 헤드라인·혜택 → 상품 특징·할인 조건 → 행동 촉구(CTA)] / [기사문: 사건 요약(과거/현재완료) → 배경·인용 → 향후 전망(미래)] | 권장 시간 배분: Part 6 전체 16문항 = 7~8분 (지문 1개당 약 1분 45초~2분)",
+      "traps": [
+        "머리글(Date, Subject, From, To)을 건너뛰고 본문만 읽어 작성 시점이나 발신자·수신자 관계(고객 vs 사내 직원)를 놓쳐 시제·대명사를 틀리는 함정.",
+        "광고문에서 객관적·부정적·사과성 문장을 삽입문으로 고르거나, 공식 공지문에 과장된 홍보성 표현이나 사적인 어조의 문장을 선택하는 함정.",
+        "Part 6를 Part 5처럼 빈칸 주변 3~4단어만 보고 성급히 풀어 지문 전체의 목적·흐름과 어긋나는 어휘·연결어를 고르는 함정.",
+        "지문 1개나 문장 삽입 1문항에 3~4분 이상 지체해 뒤이어 나오는 Part 7 이중·삼중 지문 풀이 시간을 잃어버리는 시간 관리 실패 함정."
+      ],
+      "examples": [
+        {
+          "q": "[Advertisement excerpt] Looking for a faster way to manage team projects? CloudDesk helps small businesses organize tasks in one place. ______. Sign up before June 30 to enjoy a full month of premium features at no cost. (A) We apologize for the login outage. (B) Try our free 30-day plan today. (C) Please submit your expense report. (D) The warehouse will close on Sunday.",
+          "a": "(B) Try our free 30-day plan today.",
+          "point": "광고문 특유의 행동 촉구(CTA)와 뒤 문장의 '6월 30일 전 가입 시 한 달 무료(full month ~ at no cost)' 혜택을 자연스럽게 연결하는 (B)가 정답이다."
+        },
+        {
+          "q": "[Notice excerpt] To: All Staff / Subject: Elevator Inspection (June 12). Technicians will inspect the main passenger elevators next Tuesday morning. ______ employees are encouraged to use the east stairwell during that time. (A) Consequently, (B) However, (C) Otherwise, (D) For instance,",
+          "a": "(A) Consequently,",
+          "point": "공지문에서 점검 일정(원인)에 따른 사내 직원 이동 안내(결과)를 연결하는 순접·인과 표현 (A) Consequently,가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Memo excerpt] From: Facilities / To: All Tenants / Subject: Weekend Power Outage. Electrical upgrades will require a brief power shutdown this Saturday from 6:00 A.M. to 9:00 A.M. ______.\n① We hope you enjoy our summer sale event.\n② Please save all computer files and power down devices on Friday evening.\n③ Our accounting team hired two new interns last week.\n④ The café on the first floor now accepts mobile coupons.",
+          "a": "② Please save all computer files and power down devices on Friday evening.",
+          "trap": "시설팀의 정전 공지 메모(주제: Weekend Power Outage)이므로 입주사·직원이 취해야 할 사전 조치 안내인 ②가 정답이다."
+        },
+        {
+          "q": "[Email excerpt] Subject: Order #4421 Status. Dear Ms. Kang, We are pleased to let you know that your customized brochures ______ this morning and are now on their way to your office.\n① ship\n② shipped\n③ will ship\n④ shipping",
+          "a": "② shipped",
+          "trap": "이메일 본문의 'this morning'과 뒤의 현재 진행 상태 'are now on their way(현재 배송 중)'를 연결하면 발송이 이미 끝난 과거 시제 ② shipped가 정답이다."
+        },
+        {
+          "q": "[Article excerpt] City Transit Authority announced yesterday that two new electric bus routes will begin service in October. According to spokesperson Daniel Cho, ______.\n① the routes are expected to shorten daily commutes by 15 minutes.\n② please return your damaged ticket to the counter.\n③ you can save 20 percent on our annual gym membership.\n④ thank you for attending our charity dinner.",
+          "a": "① the routes are expected to shorten daily commutes by 15 minutes.",
+          "trap": "기사문(Article)의 3인칭 객관적 보도 및 대변인 인용구 자리이므로, 2인칭 안내·광고·감사 문구(②, ③, ④)를 소거하면 ①이 유일한 정답이다."
+        },
+        {
+          "q": "[Advertisement excerpt] Need reliable translation services for your international contracts? HarborLingual offers certified specialists in over 20 languages. Call us today for a ______ quote!\n① complimentary\n② hesitant\n③ expired\n④ vacant",
+          "a": "① complimentary",
+          "trap": "광고문 특유의 긍정적·혜택 강조 문맥으로 '무료 견적(complimentary quote)'을 제시하는 ①이 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "주제·목적·세부 사실 및 패러프레이징",
+      "minGrade": "고1",
+      "strong": [
+        "패러프레이징",
+        "세부 사실",
+        "주제 파악",
+        "목적 문항",
+        "부정 사실",
+        "키워드 스캐닝",
+        "동일 표현",
+        "동의어 치환",
+        "지문 근거",
+        "NOT 문항"
+      ],
+      "combos": [
+        [
+          "Part 7",
+          "주제"
+        ],
+        [
+          "Part 7",
+          "패러프레이징"
+        ],
+        [
+          "NOT",
+          "TRUE"
+        ],
+        [
+          "스캐닝",
+          "근거"
+        ],
+        [
+          "지문",
+          "선지"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 7",
+        "패러프레이징",
+        "주제·목적",
+        "세부 사실",
+        "NOT 문항",
+        "키워드 스캐닝",
+        "근거 문장"
+      ],
+      "core": "토익 RC Part 7에서 가장 비중이 큰 문항군은 글의 주제·목적(Why was the e-mail written? / What is the article mainly about?)과 세부 사실·부정 사실(According to ~ / What is NOT mentioned ~?)이다. 주제·목적 문항의 근거는 대부분 지문 머리글(Subject, Title, Heading)과 첫 문단 1~2문장(I am writing to ~, Please be advised that ~)에 집중되어 있으며, 본문 전체를 훑기 전에 먼저 문항을 읽고 핵심 타깃을 정해 두면 풀이 속도가 크게 오른다. 세부 사실 문항은 질문 속 고유명사, 날짜, 금액, 조건 키워드를 지문에서 빠르게 찾아(키워드 스캐닝) 앞뒤 1~2문장을 정독한 뒤, 선지에서 지문의 단어를 그대로 복사하지 않고 다른 말로 바꿔 쓴 패러프레이징(동의어 치환, 능동↔수동 전환, 상위·하위 개념 요약)을 골라내는 것이 핵심이다. 예를 들어 지문의 20 percent off는 a discount로, postponed until Friday는 rescheduled, free of charge는 complimentary나 at no cost로, must bring ID는 identification is required로 치환되어 선지에 등장한다. 반면 NOT/TRUE 문항은 4개 선지의 키워드를 하나씩 지문과 1:1로 대조·소거해야 하며, 지문에 적혀 있지 않은 사실을 그럴듯하게 추측하지 않고 문자 그대로 언급 여부만 엄격히 확인해야 한다.",
+      "flow": "1단계(질문 선독·유형 분류): 지문을 읽기 전 질문을 먼저 훑어 주제·목적 문항인지, 특정 단어를 찾는 세부 사실 문항인지, NOT/EXCEPT 부정 사실 문항인지 구분하고 고유명사·숫자 키워드에 표시한다 → 2단계(근거 위치 스캐닝): 주제·목적은 제목·첫 2문장을, 세부 사실은 표시한 키워드가 등장하는 지문 위치를 눈으로 빠르게 찾아낸다 → 3단계(근거 문장 정독·패러프레이징 대조): 찾은 문장과 앞뒤 1문장을 정확히 해석한 뒤, 지문 표현이 동의어나 요약 표현으로 바뀐 선지를 찾는다 → 4단계(오답·NOT 소거 검증): 날짜·금액·주체(발신자 vs 수신자)·조건(필수 vs 선택)이 살짝 바뀐 부분 일치 함정을 걸러내고, NOT 문항은 지문에 존재하는 3개를 지워 남은 1개를 확정한다.",
+      "formulas": "목적 문항 신호: 머리글(Subject) + 첫 문단(I am writing to / We are pleased to / This notice is to) | 빈출 패러프레이징: free of charge = complimentary / at no cost | postpone = reschedule / put off | mandatory = required / must | fix = repair / resolve | notify = inform / let ~ know | cancel = call off | annual = yearly / every year | NOT 문항: 지문 근거 3개 O 표시 소거 → 미언급·불일치 1개 선택",
+      "traps": [
+        "지문에 나온 단어를 글자 그대로 복사해 넣은 선지를 정답으로 착각하는 함정: Part 7 정답은 주로 동의어·요약 표현(패러프레이징)으로 바뀌며, 원문 단어를 그대로 쓴 선지는 주어·목적어·시점을 비튼 오답인 경우가 많다.",
+        "주제·목적 문항에서 지문 마지막 문단에만 살짝 언급된 지엽적 세부 사항(예: 주차 위치, 문의 전화번호)을 전체 목적으로 고르는 함정.",
+        "세부 사실 문항에서 숫자·기간·주체(예: 할인 시작일 vs 종료일, 5일 이내 vs 7일 이내, 고객 부담 vs 회사 부담)를 한 끗 차이로 바꿔 놓은 선지에 속는 함정.",
+        "NOT 문항을 풀다가 'NOT'을 놓치고 지문과 일치하는 선지(첫 번째 보이는 사실)를 바로 체크하거나, 상식상 그럴듯한 내용을 지문에 있는 것으로 착각하는 함정."
+      ],
+      "examples": [
+        {
+          "q": "[Notice excerpt] Beginning July 1, all laboratory staff must wear safety goggles when entering Room 204. Complimentary goggles may be picked up at the supply desk. / Q. What is indicated about the safety goggles? (A) They must be purchased online. (B) They are available at no charge. (C) They are optional for senior staff. (D) They are stored in Room 204.",
+          "a": "(B) They are available at no charge.",
+          "point": "지문의 'Complimentary goggles(무료 보안경)'가 선지에서 'at no charge(무료로)'로 패러프레이징된 (B)가 정답이다. 온라인 구매·선택 사항·보관 장소는 지문과 반대이거나 미언급 오답이다."
+        },
+        {
+          "q": "[Email excerpt] Subject: Rescheduling of Budget Review. I am writing to inform you that tomorrow's budget review has been moved to Friday at 3:00 P.M. because our finance director is attending a conference in Daejeon. / Q. Why was the email written? (A) To cancel the budget review permanently (B) To announce a change in meeting time (C) To invite staff to a conference in Daejeon (D) To request a revised travel budget",
+          "a": "(B) To announce a change in meeting time",
+          "point": "제목(Rescheduling)과 첫 문장(moved to Friday at 3:00 P.M.)이 '회의 시간 변경(a change in meeting time)'을 패러프레이징한 (B)를 직접 뒷받침한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Announcement excerpt] Customers who purchase at least $100 worth of office furniture before August 31 will receive free standard shipping. Express delivery is available for an additional $15 fee. / Q. What is stated about the promotion?\n① It applies to all online orders regardless of price.\n② Standard shipping is free for qualifying orders.\n③ Express delivery is free throughout August.\n④ It ends on August 15.",
+          "a": "② Standard shipping is free for qualifying orders.",
+          "trap": "지문의 조건($100 이상 구매)을 'qualifying orders(조건을 충족하는 주문)'로 패러프레이징한 ②가 정답이다. ①은 가격 조건 무시, ③은 $15 추가 요금 모순, ④는 날짜 오답이다."
+        },
+        {
+          "q": "[Memo excerpt] To prepare for the annual fire drill on October 10, department heads should review evacuation maps with their teams, verify emergency contact lists, and appoint two floor monitors. / Q. What is NOT listed as a task for department heads?\n① Reviewing evacuation routes with staff\n② Checking emergency contact information\n③ Submitting a drill budget to headquarters\n④ Selecting two floor monitors",
+          "a": "③ Submitting a drill budget to headquarters",
+          "trap": "지문의 3가지 임무가 ①, ②, ④에 패러프레이징되어 모두 언급되므로 지문에 없는 ③이 정답이다."
+        },
+        {
+          "q": "[Article excerpt] Local bakery Harbor Bread plans to open a second branch near Gangnam Station next month. The expansion comes after the shop doubled its weekday sales over the past year. / Q. What is the main topic of the excerpt?\n① A recipe contest for local bakers\n② The closing of a downtown bakery\n③ A business expansion following strong sales\n④ A new discount program for commuters",
+          "a": "③ A business expansion following strong sales",
+          "trap": "두 번째 지점 개점(open a second branch)과 매출 두 배 증가(doubled its weekday sales)를 요약한 ③이 정확한 주제다."
+        },
+        {
+          "q": "[Email excerpt] Please be reminded that all expense receipts must be uploaded to the accounting portal no later than five business days after your trip ends. Late submissions may delay reimbursement. / Q. What are employees instructed to do?\n① Mail paper receipts to accounting\n② Submit receipts within a set deadline after travel\n③ Request approval before every meal\n④ Contact headquarters immediately upon arrival",
+          "a": "② Submit receipts within a set deadline after travel",
+          "trap": "'no later than five business days after your trip ends'가 'within a set deadline after travel'로 패러프레이징된 ②가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "추론·의도 파악 및 어휘 동의어",
+      "minGrade": "고1",
+      "strong": [
+        "추론 문항",
+        "의도 파악",
+        "화자 의도",
+        "어휘 동의어",
+        "인용 문장",
+        "과잉 추론",
+        "직접 근거",
+        "암시 정보",
+        "채팅 문맥",
+        "사전적 의미"
+      ],
+      "combos": [
+        [
+          "Part 7",
+          "추론"
+        ],
+        [
+          "Part 7",
+          "의도"
+        ],
+        [
+          "imply",
+          "suggest"
+        ],
+        [
+          "동의어",
+          "문맥"
+        ],
+        [
+          "인용",
+          "앞뒤"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 7",
+        "추론 문항",
+        "화자 의도 파악",
+        "어휘 동의어",
+        "채팅 지문",
+        "과잉 추론 주의",
+        "in paragraph"
+      ],
+      "core": "토익 RC Part 7의 추론 문항(What is implied/suggested/likely true ~?)은 상식이나 개인의 상상을 보태는 문제가 아니라, 지문 속 근거 문장에서 논리적으로 한 걸음만 나아가도 반드시 참이 되는 암시 정보를 고르는 유형이다. 따라서 근거가 없는 극단적 표현(always, never, only, all)이나 한 단계 이상 비약한 과잉 추론 선지는 오답으로 소거하고, 지문의 직설적 사실(예: 10년간 일했다 → 경력이 풍부하다, 내일 문을 닫는다 → 영업을 쉬는 날이다)을 조심스럽게 일반화한 표현을 정답으로 선택한다. 화자 의도 파악 문항(At 10:15 A.M., what does Mr. X most likely mean when he writes, \"...\"?)은 주로 문자메시지나 온라인 채팅 지문에서 출제되며, 인용된 문장을 사전적·표면적 뜻으로만 읽으면 반드시 함정에 빠진다. 인용 문장 앞 2~3줄(질문·상황)과 뒤 1~2줄(상대방의 반응·후속 조치)을 함께 읽어 거절, 수락, 확인, 연기, 사과, 우려 해소 중 진짜 화자의 의도를 판별해야 한다. 어휘 동의어 문항(The word \"X\" in paragraph 2, line 3, is closest in meaning to)은 단어의 1번 사전적 의미가 아니라 해당 문맥에 선지를 그대로 대입(치환)했을 때 뜻과 품사·뉘앙스가 가장 자연스럽게 통하는 보기를 골라야 한다.",
+      "flow": "1단계(문항 유형 신호 확인): imply/suggested/likely면 추론 문항, 시각+따옴표(\"...\")면 화자 의도 문항, closest in meaning to면 어휘 동의어 문항으로 분류한다 → 2단계(근거 범위 확대): 추론은 관련 키워드 주변 2~3문장을, 화자 의도는 인용 문장 직전 질문·상황과 직후 반응을, 어휘 동의어는 해당 단어가 들어간 문장 전체를 읽는다 → 3단계(치환·극단어 소거): 어휘 문제는 4개 선지를 원문 자리에 직접 넣어 읽어 보고 1번 뜻 오답을 거르며, 추론 문제는 지문에 없는 과잉 추론·극단적 수식어(only, always, never) 선지를 소거한다 → 4단계(최소 추론 확정): 인용문은 '표면적 말 → 실제 의도(요청/수락/거절/연기)'로 전환해 상대방의 다음 대사와 가장 매끄럽게 맞물리는 선지를 선택한다.",
+      "formulas": "추론 원칙: [지문 직접 근거 100% + 최소 논리 도약 1단계] (상식·비약·only/never/always 오답) | 의도 파악 공식: [앞 발화(질문/요청/문제)] + [인용 문장(시각 표시)] + [뒤 발화(수락/거절/대안/확인)] → 실제 기능(동의·거절·안심·재촉·정정) | 어휘 동의어 검증: 원문 문장에 선지 대입 → 의미 + 뉘앙스 + 콜로케이션 자연스러움 확인 (예: address=solve/handle, hold=keep/reserve/host, run=operate/manage, cover=include/pay for)",
+      "traps": [
+        "추론 문항에서 지문 내용으로 알 수 없는 과잉 추론(예: '다음 달에 승진할 것이다', '회사가 파산 위기다')이나 극단어(only, all, never)가 들어간 선지를 고르는 함정.",
+        "채팅 의도 파악 문항에서 따옴표 안 문장의 문자 그대로의 표면 뜻만 번역한 오답(예: 'That works for me' → 작동 중인 기기를 설명한다)을 선택하는 함정.",
+        "어휘 동의어 문항에서 가장 익숙한 1번 사전적 뜻(예: hold=붙잡다, cover=덮다, meet=만나다, run=달리다)을 문맥에 대입하지 않고 바로 고르는 함정.",
+        "인용 문장 하나만 읽고 직전 질문이나 직후 상대방의 반응(예: 'Thanks, I'll update the file right away')을 확인하지 않아 긍정/부정 의도를 거꾸로 판단하는 함정."
+      ],
+      "examples": [
+        {
+          "q": "[Chat excerpt] 2:10 P.M. Minji: Can we move the client call from 3:00 to 4:00? / 2:11 P.M. Kevin: \"I have another briefing at 4:00.\" / 2:12 P.M. Minji: Okay, let's keep it at 3:00 then. / Q. At 2:11 P.M., what does Kevin most likely mean? (A) He wants to cancel the client call permanently. (B) He cannot reschedule the call to 4:00. (C) He needs Minji to attend his 4:00 briefing. (D) He forgot the original time of the call.",
+          "a": "(B) He cannot reschedule the call to 4:00.",
+          "point": "4시로 옮기자는 민지의 요청에 케빈이 다른 브리핑이 있다고 답했고 민지가 3시로 유지하자고 반응했으므로, 케빈의 실제 의도는 4시 변경 거절(B)이다."
+        },
+        {
+          "q": "[Notice excerpt] The workshop fee covers all training materials, lunch, and afternoon refreshments. / Q. The word \"covers\" is closest in meaning to (A) hides (B) includes (C) protects (D) replaces",
+          "a": "(B) includes",
+          "point": "참가비(fee)가 교재와 식사·다과를 '포함한다(includes)'는 비즈니스 문맥이므로 1번 뜻(덮다·숨기다)이 아닌 (B) includes가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Email excerpt] I have worked with Greenline Logistics for twelve years and have overseen every warehouse expansion since 2016. / Q. What is suggested about the writer?\n① He plans to retire next year.\n② He has extensive experience at the company.\n③ He is applying for a job in another industry.\n④ He manages only online marketing campaigns.",
+          "a": "② He has extensive experience at the company.",
+          "trap": "12년 근속 및 2016년 이후 모든 창고 확장 감독이라는 직접 근거에서 도출 가능한 최소 추론은 '풍부한 경력이 있다'는 ②뿐이다. ①, ③, ④는 근거 없는 과잉 추론이다."
+        },
+        {
+          "q": "[Text chat] 9:02 A.M. Sara: Did the ink cartridges arrive yet? / 9:03 A.M. Tom: \"I just saw the courier pull up to the loading dock.\" / 9:04 A.M. Sara: Great, I will head downstairs now. / Q. At 9:03 A.M., what does Tom most likely mean?\n① The delivery is arriving right now.\n② The ink order was canceled yesterday.\n③ The loading dock is closed for repairs.\n④ He needs Sara to drive the delivery truck.",
+          "a": "① The delivery is arriving right now.",
+          "trap": "택배 기사가 하역장에 방금 도착했다는 말과 사라가 바로 아래층으로 내려가겠다는 반응이 맞물리므로 배송품이 막 도착 중이라는 ①이 정답이다."
+        },
+        {
+          "q": "[Memo excerpt] Because the main auditorium is being repainted, the annual shareholders' meeting will be held in Conference Room B on the fourth floor. / Q. The word \"held\" is closest in meaning to\n① gripped\n② waited\n③ conducted\n④ paused",
+          "a": "③ conducted",
+          "trap": "주어가 회의(the annual shareholders' meeting)일 때 be held는 '개최되다, 열리다(conducted)'라는 뜻이므로 1번 뜻 ① gripped(붙잡다)를 고르면 함정에 빠진다."
+        },
+        {
+          "q": "[Article excerpt] Since switching to solar panels last summer, Park Manufacturing has lowered its monthly electricity bills by nearly 40 percent. / Q. What is implied about Park Manufacturing?\n① It sells solar panels directly to consumers.\n② It reduced its operating costs through renewable energy.\n③ It moved its factory to a warmer country.\n④ It stopped using electricity during the winter.",
+          "a": "② It reduced its operating costs through renewable energy.",
+          "trap": "태양광 패널 전환 후 전기 요금이 약 40% 줄었다는 근거에서 '재생 에너지를 통해 운영비를 절감했다'는 ②가 정확한 최소 추론이다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "문장 삽입 위치 찾기",
+      "minGrade": "고1",
+      "strong": [
+        "삽입 위치",
+        "위치 표시",
+        "연결 단서",
+        "관사 단서",
+        "부정관사 전환",
+        "문장 순서",
+        "논리 단절",
+        "접속 단서",
+        "주어 전환",
+        "정보 배열"
+      ],
+      "combos": [
+        [
+          "Part 7",
+          "삽입"
+        ],
+        [
+          "a",
+          "the"
+        ],
+        [
+          "1",
+          "2"
+        ],
+        [
+          "3",
+          "4"
+        ],
+        [
+          "앞문장",
+          "뒷문장"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 7",
+        "문장 삽입 위치",
+        "지시어 단서",
+        "관사 단서",
+        "논리 단절",
+        "연결어 단서",
+        "정보 흐름"
+      ],
+      "core": "토익 RC Part 7의 문장 삽입 위치 찾기 문항(In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong?)은 주어진 문장을 4곳에 일일이 넣어 보며 감으로 고르는 것이 아니라, 주어진 문장 내부의 연결 단서를 먼저 해부해야 정확하고 빠르게 풀린다. 가장 강력한 3대 단서는 ① 대명사·지시형용사(this, these, that, those, such, it, they, he, she)와 정관사(the + 명사) — 앞에 반드시 그 선행 명사가 먼저 등장해 있어야 한다, ② 연결어·접속부사(However, Therefore, In addition, Otherwise, Instead, Also) — 앞 문장과의 역접·인과·첨가·대체 방향을 미리 고정한다, ③ 시간·절차 표현(Then, After that, Finally, First, Before doing so) — 사건의 시간 순서를 결정한다. 또한 지문 속 [1]~[4] 사이에서 주어·화제가 갑자기 바뀌거나 설명이 툭 끊기는 논리 단절 지점을 찾으면 정답 위치가 선명하게 드러난다. 마지막으로 Part 6 문장 삽입과 달리 Part 7은 [1]~[4] 중 하나를 고른 뒤, '앞 문장 → 삽입 문장 → 뒤 문장'의 3문장을 연속으로 읽어 관사(a → the) 전환, 대명사 일치, 시제 흐름이 모두 맞물리는지 확인해야 실수를 막을 수 있다.",
+      "flow": "1단계(삽입 문장 단서 표시): 지문보다 먼저 주어진 문장을 정독해 지시어(this/these/such/it/they), 정관사(the + 명사), 연결어(However/Also/Therefore), 핵심 명사에 모두 밑줄을 긋는다 → 2단계(선행 조건 탐색): 표시한 단서가 가리킬 수 있는 명사(예: a new policy → this policy)가 처음 나오는 지문 위치를 찾아 그 이전 번호를 즉시 소거한다 → 3단계(논리 단절 지점 비교): 남은 후보 번호의 앞 문장과 뒤 문장을 바로 이어 읽어 의미상 빈틈이 생기거나 지시어가 꼬이는 곳을 골라낸다 → 4단계(3문장 연속 검증): 선택한 위치에 삽입 문장을 넣어 '앞→삽입→뒤'를 한 번에 읽고, 뒤 문장의 지시어·시제까지 자연스럽게 이어지는지 확정한다.",
+      "formulas": "3대 단서: ① 지시어·관사(a + N → the / this / such + N; 복수N → they / these) ② 연결어(However=역접 / Therefore=결과 / Also·In addition=추가 / Instead=대체) ③ 시간·순서(Initially → Then → After that → Finally) | 소거 공식: 선행 명사가 아직 안 나온 위치 = 오답 확정 | 최종 검증: [앞 문장] + [삽입 문장] + [뒤 문장] 논리 단절 0개",
+      "traps": [
+        "주어진 문장의 키워드와 비슷한 단어가 처음 나온 문장 바로 앞(선행 명사 이전)에 넣어 this/the/it이 가리킬 대상이 없는 함정에 빠지는 실수.",
+        "주어진 문장과 앞 문장의 연결만 확인하고, 바로 뒤 문장과의 접속부사·지시어 호응을 확인하지 않아 뒷문장 흐름이 깨지는 함정.",
+        "also, in addition, moreover가 붙은 추가 문장을 화제가 전혀 다른 문단이나 첫 문장([1])에 배치하는 함정.",
+        "시간 순서 표현(Then, After receiving the reply, Later that afternoon)을 무시하고 사건의 원인·결과를 뒤바꿔 배치하는 함정."
+      ],
+      "examples": [
+        {
+          "q": "Insert sentence: \"However, it will reopen for regular business hours on Monday morning.\" / Passage: [1] The downtown branch will close this Friday for electrical upgrades. [2] All in-person banking services will be temporarily paused during the work. [3] Customers may still use the mobile app for transfers and bill payments. [4] We apologize for any inconvenience. / Where does the sentence best belong?",
+          "a": "[4]",
+          "point": "역접 However와 대명사 it(the downtown branch)이 휴업 안내([1]~[3])가 모두 끝난 뒤 '월요일 정상 재개장'으로 전환하고 마지막 사과 문장([4]) 앞에 들어가는 [4]가 정답이다."
+        },
+        {
+          "q": "Insert sentence: \"This fee will be waived for orders exceeding $75.\" / Passage: [1] Our online bookstore now offers next-day courier delivery. [2] A flat shipping charge of $8 applies to standard purchases. [3] Delivery times may vary slightly during peak holiday weeks. [4] Thank you for shopping with us.",
+          "a": "[3]",
+          "point": "'This fee'가 받아줄 선행 명사 'A flat shipping charge of $8'이 [2] 뒤 문장에 처음 등장하므로, 바로 뒤인 [3]이 유일한 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Insert sentence: \"These sessions will be recorded and posted on the intranet for anyone unable to attend.\" / Passage: [1] The HR team is organizing a series of wellness workshops next month. [2] Each workshop lasts about forty minutes during lunch hours. [3] Registration closes this Friday at 5:00 P.M. [4] Please contact Ms. Seo with any questions.\n① [1]\n② [2]\n③ [3]\n④ [4]",
+          "a": "② [2]",
+          "trap": "'These sessions'가 가리키는 복수 명사 'a series of wellness workshops'가 [1] 뒤 문장에 등장하며, 워크숍 시간 설명(Each workshop lasts ~)과 등록 마감 안내 사이에 녹화·공유 안내가 들어가는 ② [2]가 가장 자연스럽다."
+        },
+        {
+          "q": "Insert sentence: \"Instead, please upload your signed contract directly through the client portal.\" / Passage: [1] We are updating our vendor onboarding process starting May 1. [2] Do not send physical copies of agreements by postal mail. [3] Once uploaded, your file will be reviewed within two business days. [4] You will receive a confirmation e-mail after approval.\n① [1]\n② [2]\n③ [3]\n④ [4]",
+          "a": "③ [3]",
+          "trap": "앞의 부정 지시(Do not send physical copies ~)에 대한 대체 행동(Instead, please upload ~)이 오고, 바로 뒤 문장 'Once uploaded(업로드되면)'와 완벽히 연결되므로 ③ [3]이 정답이다."
+        },
+        {
+          "q": "Insert sentence: \"After reviewing the bids, the committee selected Harbor Builders for the project.\" / Passage: [1] Last month, the city council invited proposals to renovate the central library. [2] Five local construction firms submitted detailed plans and cost estimates. [3] Work on the roof and reading rooms will begin in August. [4] The library is expected to reopen next spring.\n① [1]\n② [2]\n③ [3]\n④ [4]",
+          "a": "③ [3]",
+          "trap": "'the bids(입찰안)'가 앞서 언급된 'detailed plans and cost estimates'([2] 뒤)를 받고, 뒤에 공사 착수(Work ~ will begin)로 이어지므로 ③ [3]이 정답이다."
+        },
+        {
+          "q": "Insert sentence: \"In addition, the new lounge offers quiet booths for private phone calls.\" / Passage: [1] Our renovated second-floor lounge is now open to all employees. [2] It features comfortable seating and high-speed charging stations. [3] Please keep the area tidy after using it. [4] Cleaning staff will service the lounge each evening.\n① [1]\n② [2]\n③ [3]\n④ [4]",
+          "a": "③ [3]",
+          "trap": "'In addition(게다가)'으로 편의 시설을 추가 설명해야 하므로 [2] 뒤의 좌석·충전 시설 소개 바로 다음이자 정리 요청 전인 ③ [3]이 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "단일 지문 유형별 전략",
+      "minGrade": "고1",
+      "strong": [
+        "단일 지문",
+        "채팅 지문",
+        "문자 메시지",
+        "웹페이지",
+        "온라인 양식",
+        "일정표",
+        "보도 기사",
+        "구인 공고",
+        "각주 정보",
+        "도표 판독"
+      ],
+      "combos": [
+        [
+          "Part 7",
+          "단일"
+        ],
+        [
+          "채팅",
+          "화자"
+        ],
+        [
+          "양식",
+          "항목"
+        ],
+        [
+          "광고",
+          "조건"
+        ],
+        [
+          "각주",
+          "예외"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 7",
+        "단일 지문",
+        "채팅 지문",
+        "웹페이지",
+        "구인 공고",
+        "온라인 양식",
+        "각주 정보"
+      ],
+      "core": "토익 RC Part 7의 단일 지문(10개 세트, 29문항)은 문서 유형마다 정답 근거가 놓이는 고정 구역이 뚜렷하므로, 유형별 읽기 순서를 몸에 익히면 풀이 시간을 크게 단축할 수 있다. 이메일·편지·회람 메모는 상단 머리글(From/To/Date/Subject)로 발신자·수신자·날짜·주제를 잡은 뒤 본문 첫 문장(목적)과 마지막 문단(요청·후속 조치·문의처)을 우선 확인한다. 광고문·구인 공고·웹페이지는 굵은 소제목(Requirements, Benefits, How to Apply)과 목록(bullet points), 그리고 하단의 별표(*) 각주 정보에 할인 제외 조건·필수 자격·마감일 함정이 자주 숨어 있다. 온라인 양식·영수증·일정표 같은 도표형 지문은 문장을 처음부터 끝까지 읽기보다 질문의 항목명(주문 번호, 담당자, 시간대, 결제 금액)을 표에서 좌표 찾듯 대조하는 도표 판독 전략이 가장 효율적이다. 문자 메시지·온라인 채팅 지문은 참여자 이름과 시각을 먼저 정리해 화자별 역할(매니저 vs 직원, 배송기사 vs 접수자)을 구분하고, 보도 기사(Article)는 첫 문단의 핵심 사건 요약, 중간 인용구(관계자 발언), 마지막 문단의 향후 일정·전망 순으로 정보 위치를 짚는다.",
+      "flow": "1단계(지문 유형·레이아웃 확인): 질문 위 지시문(e-mail, article, text message chain, online form, advertisement, job posting)과 시각적 구조(표, 소제목, 목록, 각주)를 2초 만에 파악한다 → 2단계(유형별 핵심 구역 스캔): 이메일은 머리글+첫·끝 문단, 광고·구인공고는 소제목+하단 각주, 채팅은 참여자 수+직업 단서, 양식·일정표는 열/행 항목명을 먼저 훑는다 → 3단계(질문 순서 매칭): 단일 지문 문항은 대체로 지문 위에서 아래 순서로 출제되므로 1번 질문 근거 이후를 중심으로 다음 문항 근거를 좁혀 찾는다 → 4단계(예외·조건 재검증): 하단 작은 글씨(예외 사항, 별도 요금, 마감 시각)와 발신자/수신자 혼동 여부를 확인한 뒤 정답을 확정한다.",
+      "formulas": "유형별 근거 지도: [이메일/메모: 머리글 + 첫 문단(목적) + 끝 문단(요청·기한)] / [광고/구인 공고: 혜택·자격 목록 + 하단 각주(*예외·조건)] / [온라인 양식/일정표: 열/행 머리글 → 교차 칸 스캐닝] / [채팅/문자: 시각 + 화자별 역할 + 앞뒤 대화 연결] / [보도 기사: 1문단(사건 요약) → 인용구(의견) → 말미(향후 계획)]",
+      "traps": [
+        "광고문·웹페이지·구인 공고 맨 아래의 작은 글씨(각주, *표시 예외 조항, 'Offer excludes ~')를 읽지 않아 조건을 충족하지 못하는 선지를 고르는 함정.",
+        "채팅 지문에 3~4명이 참여할 때 화자 이름과 발언을 섞어 읽어 '누가 요청했고 누가 수락했는지'를 거꾸로 판단하는 함정.",
+        "온라인 양식·일정표에서 질문 키워드 옆 칸의 날짜나 담당자가 아니라 바로 위/아래 행의 다른 항목 값을 잘못 읽는 도표 판독 실수.",
+        "이메일에서 CC(참조) 인물과 TO(수신) 인물, 혹은 발신자 회사와 수신자 회사의 입장을 혼동해 'What is suggested about ~?' 문항을 틀리는 함정."
+      ],
+      "examples": [
+        {
+          "q": "[Job Posting excerpt] Job Title: Inventory Coordinator / Requirements: Two years of warehouse experience; proficiency in spreadsheet software. / Preferred: Forklift license. / *Applications must be submitted online by June 15. / Q. What is required for applicants? (A) A forklift license (B) Experience in warehouse operations (C) Calling the HR office to apply (D) Five years of management experience",
+          "a": "(B) Experience in warehouse operations",
+          "point": "구인 공고에서 필수(Requirements)와 우대(Preferred)를 구분해야 한다. 지게차 면허는 우대 사항이고, 창고 경력(Two years of warehouse experience)이 필수 요건이므로 (B)가 정답이다."
+        },
+        {
+          "q": "[Advertisement excerpt] Enjoy 25% off all summer jackets this weekend! *Discount applies to in-store purchases only and excludes clearance items. / Q. What is indicated about the sale? (A) It is available exclusively on the Web site. (B) Clearance items qualify for the discount. (C) Online orders are not eligible for the 25% discount. (D) Customers must show a printed coupon.",
+          "a": "(C) Online orders are not eligible for the 25% discount.",
+          "point": "하단 각주(*in-store purchases only)를 패러프레이징하면 온라인 주문은 할인 대상이 아니라는 (C)가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Schedule excerpt] 9:00 A.M. Registration (Main Lobby) / 10:00 A.M. Opening Remarks — Dr. Hannah Lee (Hall A) / 11:00 A.M. Data Security Workshop — Mr. Eric Park (Room 202) / Q. Where should attendees go to hear Mr. Eric Park?\n① Main Lobby\n② Hall A\n③ Room 202\n④ Conference Room B",
+          "a": "③ Room 202",
+          "trap": "일정표에서 바로 위 행의 Hall A(Dr. Hannah Lee)를 잘못 읽지 않고 Mr. Eric Park 행을 끝까지 대조하면 ③ Room 202가 정답이다."
+        },
+        {
+          "q": "[Text message chain] 11:10 A.M. Dan: Is the print shop delivering the brochures today? / 11:12 A.M. Maya: They just called—their van has a flat tire, so they will drop them off tomorrow morning instead. / 11:13 A.M. Leo: Good thing the trade show doesn't start until Thursday! / Q. What problem is mentioned in the messages?\n① The brochures contain spelling errors.\n② A delivery vehicle experienced a mechanical issue.\n③ The trade show was canceled unexpectedly.\n④ Dan forgot to place the print order.",
+          "a": "② A delivery vehicle experienced a mechanical issue.",
+          "trap": "Maya의 메시지 'their van has a flat tire'가 배송 차량의 문제(a mechanical issue)로 패러프레이징된 ②가 정답이다."
+        },
+        {
+          "q": "[Web page excerpt] Customer Support Form — Issue Type: [x] Billing Inquiry / Order #: 88421 / Preferred Contact: E-mail (afternoon) / Note: I was charged twice for my May subscription. / Q. How does the customer wish to be contacted?\n① By phone in the morning\n② By e-mail in the afternoon\n③ By postal mail\n④ In person at the store",
+          "a": "② By e-mail in the afternoon",
+          "trap": "온라인 양식의 항목명 'Preferred Contact' 옆 값을 그대로 확인하면 ②가 정답이다."
+        },
+        {
+          "q": "[Press release excerpt] BrightPath Energy announced today that it will build a regional battery testing facility in Gwangju next year. According to CEO David Nam, the plant will create 80 engineering positions over two years. / Q. What is planned for next year?\n① Launching a new electric car model\n② Closing an existing factory\n③ Constructing a battery testing facility\n④ Relocating headquarters to Seoul",
+          "a": "③ Constructing a battery testing facility",
+          "trap": "보도 기사 첫 문장의 'build a regional battery testing facility ~ next year'가 ③으로 패러프레이징되어 있다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "이중·삼중 연계 지문과 시간 관리",
+      "minGrade": "고1",
+      "strong": [
+        "이중 지문",
+        "삼중 지문",
+        "연계 문항",
+        "교차 단서",
+        "시간 관리",
+        "OMR 마킹",
+        "지문 연결",
+        "주문 번호",
+        "변경 내역",
+        "75분 전략"
+      ],
+      "combos": [
+        [
+          "이중",
+          "삼중"
+        ],
+        [
+          "Part 7",
+          "연계"
+        ],
+        [
+          "지문",
+          "교차"
+        ],
+        [
+          "5",
+          "6"
+        ],
+        [
+          "75분",
+          "시간 관리"
+        ]
+      ],
+      "keys": [
+        "TOEIC",
+        "토익 RC",
+        "Part 5",
+        "Part 7",
+        "이중 지문",
+        "삼중 지문",
+        "연계 문항",
+        "교차 단서",
+        "시간 관리",
+        "OMR 마킹"
+      ],
+      "core": "토익 RC Part 7의 후반부인 이중 지문(2세트, 10문항)과 삼중 지문(3세트, 15문항)은 서로 다른 2~3개의 문서를 교차해 풀어야 하는 연계 문항이 고득점의 분수령이다. 연계 문항은 한 지문에 나온 정보(예: 주문 번호, 모델명, 예약 날짜, 직책, 할인 코드, 인물 이름)를 다른 지문의 표·안내문·이메일과 짝지어 최종 결론을 도출하도록 설계되므로, 두 지문 사이의 공통 연결 고리(교차 단서)를 동그라미로 묶어 두는 습관이 필수적이다. 예를 들어 지문 1(광고·웹페이지)에서 상품 가격과 할인 조건을 확인하고 지문 2(이메일)에서 구매자가 실제로 주문한 수량·날짜·멤버십 등급을 찾아 지문 3(영수증·리뷰)에서 오류나 누락 금액을 잡아내는 식의 다단계 계산·변경 내역 대조가 자주 출제된다. RC 전체 100문항은 총 75분 안에 마킹까지 끝내야 하므로, Part 5는 10~11분(문항당 약 20초), Part 6는 7~8분(지문당 약 2분), Part 7 단일 지문은 28~30분, 이중·삼중 연계 지문은 24~26분(세트당 약 5분)으로 목표 시간을 쪼개어 시계를 점검해야 한다. 또한 헷갈리는 1문항을 붙잡고 2분 이상 지체하기보다 과감히 표시 후 다음 세트로 넘어가고, 마킹은 파트별 혹은 세트별로 즉시 옮겨 적어야 종료 직전 OMR 마킹 누락이나 밀려 쓰기를 예방할 수 있다.",
+      "flow": "1단계(세트 구성·질문 선독): 2~3개 지문의 제목·문서 유형(예: E-mail + Invoice + Form)만 먼저 훑어 관계를 파악하고, 5개 질문을 읽어 단일 지문 문항과 교차 연계 문항을 표시한다 → 2단계(지문 간 교차 단서 연결): 날짜, 주문 번호, 이름, 금액, 장소, 코드가 다른 지문에 재등장하는 지점을 연결해 변경 내역(취소·추가·연기·오류)을 체크한다 → 3단계(순차 + 교차 풀이): 첫 지문만 읽어도 풀리는 1~2번 문항을 먼저 해결하고, 지문 2·3을 읽으면서 연결되는 3~5번 연계 문항을 결합해 정답을 확정한다 → 4단계(75분 페이스 점검): Part 5(10~11분) → Part 6(7~8분) → Part 7 단일(28~30분) → 이중·삼중(24~26분) 기준선을 지키며, 세트 끝마다 OMR 마킹을 완료한다.",
+      "formulas": "RC 75분 표준 배분: [Part 5 (30문항): 10~11분] + [Part 6 (16문항): 7~8분] + [Part 7 단일 (29문항): 28~30분] + [Part 7 이중·삼중 (25문항): 24~26분] + [점검·예비: 0~3분] = 총 75분 | 대표 교차 단서: [날짜/요일 변경] / [주문·송장 번호 오류] / [금액·할인 조건 적용] / [인물 이름 ↔ 직책·부서] / [규정 ↔ 실제 요청 충돌]",
+      "traps": [
+        "연계 문항에서 한 지문의 정보만 보고 성급히 답을 골라, 두 번째·세 번째 지문에 나온 변경 내역(일정 연기, 추가 할인, 주소 정정, 수수료 면제)을 반영하지 못하는 함정.",
+        "이중·삼중 지문은 반드시 어렵다고 생각해 Part 5·6나 단일 지문에 과도한 시간을 쓰다가, 정작 쉬운 정보가 많은 마지막 삼중 지문 1~2세트를 아예 못 읽고 찍는 함정.",
+        "영수증·송장 금액과 웹페이지 가격표를 대조할 때 배송비·세금·수량 곱셈이나 무료 기준 금액($100 이상 무료 등)을 놓치는 계산 실수 함정.",
+        "문항 100개를 모두 푼 뒤 한꺼번에 OMR 마킹을 하려다 종료 종과 함께 10~20문항을 빈칸으로 남기거나 번호를 밀려 적는 함정."
+      ],
+      "examples": [
+        {
+          "q": "[Doc 1: Web page] Standard membership: $15/month (free shipping on orders over $50). Premium membership: $25/month (free shipping on all orders + 10% off). / [Doc 2: E-mail] Dear Ms. Jin, Thank you for renewing your Premium membership. Here is your receipt for Model K-20 ($100). / Q. How much did Ms. Jin likely pay for Model K-20 before tax? (A) $100 (B) $90 (C) $85 (D) $75",
+          "a": "(B) $90",
+          "point": "Doc 2에서 Ms. Jin이 Premium 회원임을 확인하고, Doc 1의 Premium 혜택(10% 할인)을 $100에 교차 적용하면 $90인 (B)가 정답이다."
+        },
+        {
+          "q": "[Doc 1: Schedule] Room 101: Keynote (9:00 A.M.) / Room 204: AI Policy Panel (10:30 A.M.) / [Doc 2: Notice] Because of high demand, the AI Policy Panel has been moved to Auditorium B. / Q. Where should attendees go for the AI Policy Panel? (A) Room 101 (B) Room 204 (C) Auditorium B (D) Main Lobby",
+          "a": "(C) Auditorium B",
+          "point": "Doc 1만 보면 Room 204로 착각하지만, Doc 2의 변경 내역(moved to Auditorium B)을 교차 확인해야 (C)가 정답임을 알 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Doc 1: Order Form] Order #5502 — 2 Desk Lamps ($40 each) / Shipping: $10 / Total: $90 / [Doc 2: Promo Flyer] Free shipping on orders of $75 or more! Enter code FREESHIP. / [Doc 3: E-mail] I forgot to enter code FREESHIP on Order #5502. Could you refund the shipping fee? / Q. What does the customer request?\n① A refund of $90\n② A refund of $40\n③ A refund of $10\n④ A replacement lamp",
+          "a": "③ A refund of $10",
+          "trap": "Doc 1(총 $80 상품액, 배송비 $10) + Doc 2($75 이상 무료 배송 코드) + Doc 3(코드 입력 누락으로 배송비 환불 요청)을 모두 교차하면 환불 요청 금액은 ③ $10이다."
+        },
+        {
+          "q": "[Doc 1: Job Ad] Apply by sending your résumé to Ms. Park (Hiring Lead). / [Doc 2: E-mail] Please note that Ms. Park is on leave this week; Mr. Choi will serve as acting Hiring Lead. / Q. To whom should an applicant send a résumé this week?\n① Ms. Park\n② Mr. Choi\n③ The CEO\n④ Technical Support",
+          "a": "② Mr. Choi",
+          "trap": "Doc 1의 원래 담당자(Ms. Park)만 보고 ①을 고르지 않도록, Doc 2의 부재·대행 정보(Mr. Choi)를 반영해야 한다."
+        },
+        {
+          "q": "[Doc 1: Invoice] Customer: Harbor Design / Item: Office Chairs (Qty: 5) / [Doc 2: E-mail] Hello, our invoice lists 5 chairs, but we actually ordered 8 chairs. Please ship the remaining chairs immediately. / Q. How many additional chairs does Harbor Design need?\n① 3\n② 5\n③ 8\n④ 13",
+          "a": "① 3",
+          "trap": "Doc 2의 실제 주문 수량(8)에서 Doc 1의 송장 수량(5)을 빼면 추가 발송해야 할 수량은 ① 3이다."
+        },
+        {
+          "q": "다음 중 토익 RC 75분 시간 관리 원칙으로 가장 적절한 것은?\n① Part 5에 25분을 투자해 문법을 완벽히 검토한 뒤 Part 7을 푼다.\n② 100문항을 모두 푼 다음 종료 1분 전에 한꺼번에 OMR에 마킹한다.\n③ Part 5(10~11분)와 Part 6(7~8분)를 빠르게 끝내고 Part 7에 52~56분을 확보하며 세트별로 마킹한다.\n④ 어려운 연계 문항 1개를 풀 때까지 최소 5분 이상 집중한다.",
+          "a": "③ Part 5(10~11분)와 Part 6(7~8분)를 빠르게 끝내고 Part 7에 52~56분을 확보하며 세트별로 마킹한다.",
+          "trap": "Part 5·6에서 시간을 아껴 Part 7 단일·연계 지문에 충분한 시간을 확보하고 세트별 즉시 마킹으로 종료 직전 실수를 막는 것이 ③번 표준 전략이다."
+        }
+      ]
+    }
+  ]
+}

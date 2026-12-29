@@ -1,0 +1,2950 @@
+{
+  "id": "note-mid-english-1",
+  "order": 2001,
+  "title": "중학교 1학년 영어 (2022 개정)",
+  "subtitle": "문장의 기초 · 동사·시제 · 명사·대명사 · 문장의 종류 · 형용사·부사·비교 · 전치사·접속사 · 준동사·의사소통 전 단원",
+  "category": "중등 영어",
+  "levelLabel": "중등 · 2022 개정",
+  "level": "mid",
+  "subject": "english",
+  "description": "8개 장 · 28개 절.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 문장의 기초와 품사"
+    },
+    {
+      "id": "2",
+      "title": "제2장 be동사와 일반동사"
+    },
+    {
+      "id": "3",
+      "title": "제3장 명사·관사와 대명사"
+    },
+    {
+      "id": "4",
+      "title": "제4장 시제와 조동사"
+    },
+    {
+      "id": "5",
+      "title": "제5장 문장의 종류와 의문사"
+    },
+    {
+      "id": "6",
+      "title": "제6장 형용사·부사와 비교 표현"
+    },
+    {
+      "id": "7",
+      "title": "제7장 전치사와 접속사"
+    },
+    {
+      "id": "8",
+      "title": "제8장 준동사 기초와 의사소통·독해"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "영어의 8품사와 문장 성분",
+      "minGrade": "중1",
+      "strong": [
+        "8품사",
+        "문장 성분",
+        "주어와 목적어",
+        "보어 역할",
+        "명사와 대명사",
+        "형용사와 부사",
+        "전치사",
+        "접속사"
+      ],
+      "combos": [
+        [
+          "품사",
+          "성분"
+        ],
+        [
+          "형용사",
+          "부사"
+        ],
+        [
+          "명사",
+          "대명사"
+        ],
+        [
+          "전치사",
+          "명사"
+        ],
+        [
+          "주어",
+          "목적어"
+        ],
+        [
+          "8품사",
+          "분류"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "문장의 기초와 품사",
+        "주어 동사 목적어 보어",
+        "수식어",
+        "감탄사",
+        "parts of speech",
+        "내신검산"
+      ],
+      "core": "영어의 모든 단어는 공통된 성질과 쓰임에 따라 명사, 대명사, 동사, 형용사, 부사, 전치사, 접속사, 감탄사의 8품사(~사)로 나뉜다. 명사와 대명사는 사람·사물·장소를 가리키고, 동사는 동작이나 상태를 나타내며, 형용사는 명사를 꾸미거나 상태를 설명하고, 부사는 동사·형용사·다른 부사·문장 전체를 꾸민다. 전치사는 명사 앞에서 시간·장소·방향을 나타내고, 접속사는 단어·구·절을 이어 주며, 감탄사는 놀람·기쁨 같은 감정을 표현한다. 반면 문장 성분(~어)은 단어가 실제 문장 안에서 맡는 자리로, 주어(S: 은/는/이/가), 동사(V: ~다), 목적어(O: 을/를), 보어(C: 주어를 보충 설명), 수식어(M: 문장을 꾸미는 말)가 있다. 같은 명사라도 문장 위치에 따라 주어·목적어·보어가 될 수 있으므로, 단어 자체의 고유 이름인 품사(~사)와 문장 안의 역할인 성분(~어)을 반드시 구별해야 한다.",
+      "flow": "1단계: 8품사를 뜻·역할에 따라 4짝(이름: 명사·대명사 / 움직임·상태: 동사 / 꾸밈: 형용사·부사 / 연결·감정: 전치사·접속사·감탄사)으로 정리 → 2단계: 짧은 예문 'She reads a good book every day.'에서 단어마다 품사(~사)를 적고, 바로 아래 줄에 문장 성분(S·V·O·M)을 이중으로 표시 → 3단계: '전치사+명사'는 문장의 주성분(S·O·C)이 아니라 수식어(M) 덩어리임을 묶어 확인하며 품사와 성분이 1:1로 같지 않음을 검산",
+      "formulas": "8품사(~사): 명사 · 대명사 · 동사 · 형용사 · 부사 · 전치사 · 접속사 · 감탄사 | 문장 성분(~어): 주어(S) · 동사(V) · 목적어(O) · 보어(C) · 수식어(M) | 핵심: '전치사 + 명사' = 수식어(주어·목적어 불가)",
+      "traps": [
+        "품사('~사': 단어 자체의 갈래)와 문장 성분('~어': 문장 속 역할)을 같은 것으로 섞어 쓰는 오류('명사'가 문장 속에서 주어 자리에도, 목적어 자리에도 올 수 있다).",
+        "전치사 뒤의 명사를 문장의 주어나 목적어로 착각하는 실수('in the park', 'at home'처럼 전치사와 결합한 명사는 문장을 꾸미는 수식어(M) 역할을 한다).",
+        "보어 자리에서 명사를 설명하는 형용사 대신 부사를 고르는 오류('He is kind.'에서 'kind'는 주어를 보충하는 형용사 보어이며, 부사 'kindly'는 쓸 수 없다).",
+        "부사도 명사를 꾸밀 수 있다고 착각하는 실수(명사를 꾸미는 것은 형용사이고, 부사는 동사·형용사·다른 부사·문장 전체를 꾸민다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 각 단어에 해당하는 품사(8품사 중 하나)를 쓰시오.\n\"Tom plays soccer well in the park.\"",
+          "a": "Tom(명사) / plays(동사) / soccer(명사) / well(부사) / in(전치사) / the(관사 — 형용사적 수식) / park(명사).",
+          "point": "'well'은 동사 'plays'를 꾸미는 부사이고, 'in'은 장소 명사 앞의 전치사다."
+        },
+        {
+          "q": "다음 두 문장에서 밑줄 친 단어 'book'의 품사와 문장 성분을 각각 구별하시오.\n(가) **Books** are good friends.\n(나) I like this **book**.",
+          "a": "(가) 품사: 명사 / 문장 성분: 주어(S). (나) 품사: 명사 / 문장 성분: 목적어(O).",
+          "point": "단어의 품사는 '명사'로 같지만, 놓인 자리에 따라 문장 성분(주어 vs 목적어)이 달라진다."
+        },
+        {
+          "q": "다음 문장의 문장 성분(S, V, O, C, M)을 모두 구분하시오.\n\"She is very happy today.\"",
+          "a": "She(주어 S) / is(동사 V) / happy(보어 C) / very(수식어 M — 형용사 happy 수식) / today(수식어 M — 시간 표현).",
+          "point": "부사 'very'는 빼도 문장이 성립하는 수식어이고, 형용사 'happy'는 주어의 상태를 보충하는 보어(C)다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 단어의 **품사**와 **문장 성분**에 대한 설명으로 가장 알맞지 않은 것은? ① 영어 단어는 성격에 따라 8품사로 분류된다. ② 문장 성분은 단어가 문장 안에서 맡는 역할을 말한다. ③ 명사는 문장 안에서 항상 주어 역할만 한다. ④ 'She sings loudly.'에서 'loudly'는 부사이며 수식어 역할을 한다.",
+          "a": "③ (명사는 문장 속 위치에 따라 주어뿐만 아니라 목적어, 보어 역할도 할 수 있다.)",
+          "trap": "'명사 = 주어'처럼 품사와 문장 성분을 1:1로 외워 버리는 기본 함정"
+        },
+        {
+          "q": "다음 문장에서 밑줄 친 단어의 품사가 **다른 하나**는? ① She runs **fast**. ② He speaks English **well**. ③ This is a **kind** teacher. ④ We walked **slowly**.",
+          "a": "③ ('kind'는 명사 'teacher'를 꾸미는 형용사다. ① 'fast', ② 'well', ④ 'slowly'는 모두 동사를 꾸미는 부사다.)",
+          "trap": "'-ly'가 붙지 않은 부사 'fast'와 'well'을 형용사로 오해해 ③을 놓치는 함정"
+        },
+        {
+          "q": "다음 문장에서 밑줄 친 부분의 문장 성분은?\n\"My brother studies math **at school**.\"\n① 주어(S) ② 동사(V) ③ 목적어(O) ④ 수식어(M)",
+          "a": "④ ('at school'은 '전치사+명사'로 장소를 나타내는 수식어(M)다. 이 문장의 목적어는 'math'이다.)",
+          "trap": "문장 뒤에 오는 명사 'school'만 보고 목적어(③)로 착각하는 실수"
+        },
+        {
+          "q": "다음 중 문장의 빈칸에 들어갈 알맞은 단어와 그 품사가 바르게 짝지어진 것은?\n\"The soup smells (          ).\"\n① delicious — 형용사 ② deliciously — 부사 ③ delicious — 부사 ④ deliciously — 명사",
+          "a": "① ('smells' 뒤에 주어 'The soup'의 상태를 보충 설명하는 보어(C) 자리이므로 형용사 'delicious'가 와야 한다.)",
+          "trap": "우리말 해석('맛있게')에 이끌려 부사 'deliciously'(②)를 고르는 최빈출 내신 함정"
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "문장의 기본 구조 (1·2·3형식 기초)",
+      "minGrade": "중1",
+      "strong": [
+        "문장의 기본 구조",
+        "문장 형식",
+        "1형식 2형식 3형식",
+        "주격보어",
+        "목적어",
+        "완전자동사",
+        "불완전자동사",
+        "타동사"
+      ],
+      "combos": [
+        [
+          "1",
+          "형식"
+        ],
+        [
+          "2",
+          "형식"
+        ],
+        [
+          "3",
+          "형식"
+        ],
+        [
+          "주격",
+          "보어"
+        ],
+        [
+          "보어",
+          "형용사"
+        ],
+        [
+          "보어",
+          "부사"
+        ],
+        [
+          "동사",
+          "어순"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "S+V",
+        "S+V+C",
+        "S+V+O",
+        "주어 동사 목적어",
+        "감각동사 보어",
+        "sentence structure"
+      ],
+      "core": "영어 문장은 우리말과 달리 '주어(S) + 동사(V)'를 맨 앞에 두고, 동사의 성격에 따라 뒤에 오는 성분이 결정되는 어순 중심 언어다. 1형식(S+V)은 주어와 동사만으로 뜻이 완성되며, 뒤에 붙는 장소·시간 표현은 문장 필수 성분이 아닌 수식어(M)다. 2형식(S+V+C)은 주어의 상태나 성질을 설명해 주는 주격보어(C)가 필요하며, 보어 자리에는 명사나 형용사가 오고 부사는 절대 올 수 없다. 3형식(S+V+O)은 동작의 대상이 되는 목적어(O)를 필요로 하며, 목적어 자리에는 명사나 대명사만 온다. 2형식 보어는 '주어 = 보어' 관계가 성립하지만, 3형식 목적어는 '주어 ≠ 목적어'로 구별할 수 있다.",
+      "flow": "1단계: 우리말 어순(나는 사과를 먹는다)과 영어 어순(I eat an apple)을 표로 나란히 비교해 동사 위치를 먼저 고정 → 2단계: 1형식(S+V+(M)), 2형식(S+V+C), 3형식(S+V+O)을 도식으로 정리하고 '주어 = 보어' vs '주어 ≠ 목적어' 판별법 적용 → 3단계: look/feel/sound/smell/taste 뒤 보어 자리에 형용사만 오는 규칙과 수식어(M) 괄호 치기 연습",
+      "formulas": "1형식: S + V (+ M) | 2형식: S + V + C (주어 = 보어, C = 명사/형용사, 부사 불가) | 3형식: S + V + O (주어 ≠ 목적어, O = 명사/대명사)",
+      "traps": [
+        "2형식 보어 자리에 우리말 해석('~하게')에 끌려 부사를 씀(She looks happily X → She looks happy O; 감각동사·be동사 뒤 보어는 반드시 형용사를 써야 한다).",
+        "1형식 문장 뒤의 전치사구(in the park, at school)를 목적어나 보어로 착각함(전치사+명사는 문장 성분에 들어가지 않는 수식어 M이므로 'She runs in the park.'는 1형식이다).",
+        "2형식 주격보어와 3형식 목적어를 혼동함('He is a student.'는 He = a student이므로 2형식 보어, 'He met a student.'는 He ≠ a student이므로 3형식 목적어다).",
+        "목적어가 필요한 3형식 동사(like, want, enjoy 등) 뒤에 전치사를 불필요하게 넣거나 우리말 어순대로 'I an apple eat.'처럼 배열함(영어는 반드시 S + V + O 순서를 지켜야 한다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 문장 성분(S, V, C, O, M)을 표시하고 몇 형식인지 구별하시오. (1) Birds fly in the sky. (2) The soup tastes delicious. (3) Minho plays soccer.",
+          "a": "(1) Birds(S) + fly(V) + [in the sky](M) → 1형식 / (2) The soup(S) + tastes(V) + delicious(C) → 2형식 / (3) Minho(S) + plays(V) + soccer(O) → 3형식",
+          "point": "전치사구(in the sky)는 수식어(M)로 빼고 보고, '주어 = 보어'(delicious)와 '주어 ≠ 목적어'(soccer)로 2·3형식을 구별한다!"
+        },
+        {
+          "q": "괄호 안에서 어법상 알맞은 말을 고르시오: You look (happy / happily) today.",
+          "a": "happy (주어 You의 상태를 설명하는 2형식 주격보어 자리이므로 형용사 happy가 맞다.)",
+          "point": "우리말로 '행복하게 보인다'라고 해석되더라도 감각동사 look 뒤 보어 자리에는 부사가 아닌 형용사를 쓴다!"
+        },
+        {
+          "q": "우리말과 같도록 단어를 올바른 어순으로 배열하시오: '나의 남동생은 매일 아침 우유를 마신다.' (milk / drinks / every morning / my brother)",
+          "a": "My brother drinks milk every morning. (S: My brother + V: drinks + O: milk + M: every morning)",
+          "point": "주어(S)와 동사(V)를 먼저 세우고, 동작의 대상인 목적어(O)를 바로 뒤에 둔 뒤 시간 수식어(M)를 맨 끝에 배치한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장 중 문장 형식이 나머지 셋과 다른 하나는? ① She became a doctor. ② The room is quiet. ③ Tom reads a book. ④ The music sounds great.",
+          "a": "③ (①·②·④는 모두 S+V+C 2형식이며, ③ Tom reads a book.만 S+V+O 3형식이다.)",
+          "trap": "③의 'a book'이 ①의 'a doctor'와 같은 명사라고 해서 보어로 착각하는 실수(Tom ≠ a book이므로 목적어)"
+        },
+        {
+          "q": "다음 밑줄 친 부분을 어법상 바르게 고치시오: This flower smells sweetly.",
+          "a": "sweet (감각동사 smell 뒤의 주격보어 자리이므로 부사 sweetly가 아닌 형용사 sweet를 써야 한다.)",
+          "trap": "'달콤하게 냄새가 난다'라는 우리말 부사 해석에 속아 sweetly를 그대로 맞는 것으로 고르는 실수"
+        },
+        {
+          "q": "다음 문장은 몇 형식인지 쓰고, 그 이유를 간단히 설명하시오: My friend lives in Seoul.",
+          "a": "1형식 (My friend가 주어(S), lives가 동사(V)이며, in Seoul은 장소를 나타내는 전치사구 수식어(M)이기 때문이다.)",
+          "trap": "동사 뒤의 'in Seoul'을 목적어(3형식)나 보어(2형식)로 잘못 분류하는 실수"
+        },
+        {
+          "q": "주어진 단어를 모두 사용하여 3형식 문장을 완성하시오: '나는 영어를 매일 공부한다.' (English / every day / I / study)",
+          "a": "I study English every day. (S: I + V: study + O: English + M: every day)",
+          "trap": "우리말 어순에 끌려 'I English study every day.'라고 쓰거나 문장 첫 글자·마침표를 누락하는 서술형 감점 실수"
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "There is / There are 구문과 비인칭 주어 it",
+      "minGrade": "중1",
+      "strong": [
+        "유도부사",
+        "비인칭주어",
+        "There 수일치",
+        "단수명사",
+        "복수명사",
+        "There 구문",
+        "날씨 시간 it"
+      ],
+      "combos": [
+        [
+          "there",
+          "is"
+        ],
+        [
+          "there",
+          "are"
+        ],
+        [
+          "비인칭",
+          "it"
+        ],
+        [
+          "인칭",
+          "it"
+        ],
+        [
+          "날씨",
+          "시간"
+        ],
+        [
+          "거리",
+          "요일"
+        ],
+        [
+          "뒤",
+          "명사"
+        ],
+        [
+          "수",
+          "일치"
+        ],
+        [
+          "있",
+          "다"
+        ],
+        [
+          "is",
+          "are"
+        ]
+      ],
+      "keys": [
+        "중1 영어 There is There are",
+        "중학 영문법 비인칭 주어 it",
+        "~이 있다 유도부사 구문 수일치",
+        "There is + 단수명사 / 셀 수 없는 명사",
+        "There are + 복수명사",
+        "날씨 시간 요일 날짜 계절 거리 명암 it",
+        "인칭대명사 it(그것) vs 비인칭 주어 it(해석 안 함)"
+      ],
+      "core": "'There is / There are + 명사'는 '~이 있다'라는 뜻으로 어떤 사람이나 사물의 존재를 알릴 때 쓰는 표현이며, 이때 There는 '거기에'라는 뜻이 없는 유도부사입니다. 이 구문에서 진짜 주어는 be동사 뒤에 오는 명사이므로, 뒤의 명사가 단수이거나 셀 수 없는 명사이면 'There is', 복수 명사이면 'There are'를 써야 합니다. 부정문은 be동사 뒤에 not을 붙여 'There isn't / There aren't'로 만들고, 의문문은 'Is there ~? / Are there ~?'로 물어보며 대답도 'Yes, there is(are). / No, there isn't(aren't).'로 맞춥니다. 비인칭 주어 it은 날씨, 시간, 요일, 날짜, 계절, 거리, 명암을 나타낼 때 문장 맨 앞 주어 자리에 쓰며, 우리말로 '그것'이라고 해석하지 않습니다. 따라서 문장 속 it이 앞에서 언급한 단수 명사를 대신하는 인칭대명사('그것')인지, 날씨·시간 등을 나타내는 비인칭 주어(해석 없음)인지 문맥으로 구별해야 합니다. 영작할 때는 There와 it을 서로 혼동하지 말고, 'There + be동사' 뒤 명사의 수와 '비인칭 주어 it'의 단수 동사(is) 수일치를 반드시 검산하세요.",
+      "flow": "1단계: 문장의 뜻 확인하기('~이 있다'=There is/are 구문 / 날씨·시간·요일·날짜·계절·거리·명암=비인칭 주어 it) → 2단계: There 구문은 be동사 뒤 명사 확인(단수·셀 수 없음=is / 복수=are) → 3단계: 부정문·의문문 전환 검산(is/are + not, Is/Are there ~?) → 4단계: it 용법 판별('그것'으로 해석됨=인칭대명사 / 해석 안 되고 시간·날씨·요일 등=비인칭 주어)",
+      "formulas": "There is + 단수 명사 / 셀 수 없는 명사 + 장소 (~이 있다) · There are + 복수 명사 + 장소 (~들이 있다) · 의문문 = Is/Are there ~? → Yes, there is/are. / No, there isn't/aren't. · 비인칭 주어 It = It + is + [날씨·시간·요일·날짜·계절·거리·명암] ('그것' 해석 금지)",
+      "traps": [
+        "There를 주어로 착각해 뒤 명사와 상관없이 항상 'There is'만 쓴다. → 진짜 주어는 be동사 뒤의 명사이므로 복수 명사 앞에는 반드시 'There are'를 써야 한다.",
+        "셀 수 없는 명사(water, milk, money, news 등)에 'There are'를 쓰거나 명사 뒤에 -s를 붙인다. → 셀 수 없는 명사는 단수 취급하므로 'There is some water.'처럼 쓴다.",
+        "날씨·시간을 말할 때 비인칭 주어 it을 '그것'으로 해석하거나 아예 빼 버린다. → 영어 문장에는 주어가 필요하므로 'It is rainy today.'처럼 쓰고, '그것'이라고 해석하지 않는다.",
+        "의문문 'Is there a cat?'에 'Yes, it is.'로 잘못 대답한다. → 'there'로 물었으므로 'Yes, there is. / No, there isn't.'로 대답해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 알맞은 be동사(is / are)를 쓰고, 수일치 이유를 설명하시오.\n(1) There ____ a big park near my house.\n(2) There ____ three books on the desk.\n(3) There ____ some water in the bottle.",
+          "a": "(1) is — 뒤의 진짜 주어 'a big park'가 단수 명사입니다.\n(2) are — 뒤의 진짜 주어 'three books'가 복수 명사입니다.\n(3) is — 뒤의 진짜 주어 'some water'가 셀 수 없는 명사이므로 단수 취급합니다.",
+          "point": "There만 보지 말고 반드시 be동사 바로 뒤의 명사가 단수·불가산인지 복수인지 확인합니다."
+        },
+        {
+          "q": "다음 밑줄 친 it의 쓰임이 다른 하나를 고르고 이유를 쓰시오.\n(1) It is very cold today.\n(2) It is Monday tomorrow.\n(3) Look at my bag. It is new.\n(4) It is 3 kilometers from here to the station.",
+          "a": "정답: (3). (1) 날씨, (2) 요일, (4) 거리를 나타내는 비인칭 주어 it으로 '그것'이라고 해석하지 않습니다. (3)은 앞의 'my bag'을 가리키는 인칭대명사 it('그것')입니다.",
+          "point": "우리말로 자연스럽게 '그것'이라고 넣어 해석해 보면 바로 구별됩니다."
+        },
+        {
+          "q": "다음 문장을 부정문과 의문문으로 바꾸고, 긍정의 짧은 대답을 쓰시오.\n\"There are many students in the library.\"",
+          "a": "부정문: There are not(aren't) many students in the library.\n의문문: Are there many students in the library?\n대답: Yes, there are.",
+          "point": "be동사가 있는 문장이므로 do/does를 쓰지 않고 be동사를 직접 활용하며, 대답도 there로 맞춥니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 올바른 문장은? ① There is two apples in the basket. ② There are some milk in the cup. ③ Is there a bank near here? - Yes, it is. ④ There are many trees in the park.",
+          "a": "정답: ④. 'many trees'가 복수 명사이므로 'There are'가 정확합니다. ①은 are, ②는 is(milk는 셀 수 없는 명사), ③의 대답은 'Yes, there is.'로 고쳐야 합니다.",
+          "trap": "복수 명사 앞 is, 셀 수 없는 명사 앞 are, There 의문문에 it으로 답하는 3대 함정을 모두 점검하세요."
+        },
+        {
+          "q": "다음 우리말을 영어로 바르게 옮긴 것은? \"지금은 오전 8시 30분이다.\"\n① Is 8:30 a.m. now. ② It is 8:30 a.m. now. ③ There is 8:30 a.m. now. ④ That is 8:30 a.m. now.",
+          "a": "정답: ②. 시간을 나타낼 때는 비인칭 주어 It을 써서 'It is 8:30 a.m. now.'라고 표현합니다.",
+          "trap": "주어를 생략하거나(①) There·That을 대신 쓰지(③, ④) 않도록 주의합니다."
+        },
+        {
+          "q": "다음 중 밑줄 친 it의 쓰임이 \"It is sunny outside.\"와 같은 것은? ① This is my cat. It is cute. ② I like this song. It is great. ③ It is October 10 today. ④ Where is my phone? It is on the sofa.",
+          "a": "정답: ③. 보기와 ③은 각각 날씨와 날짜를 나타내는 비인칭 주어 it입니다. ①, ②, ④는 각각 cat, song, phone을 가리키는 인칭대명사입니다.",
+          "trap": "문장 앞 자리에 it이 왔다는 사실만 보지 말고, 앞 문장의 특정 명사를 받아 '그것'으로 해석되는지 확인합니다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고쳐 쓰시오.\n\"There aren't any money in my wallet.\"",
+          "a": "틀린 부분: aren't → 고친 문장: \"There isn't any money in my wallet.\"",
+          "trap": "'any'가 붙었다고 복수로 착각하지 마세요. 'money'는 셀 수 없는 명사이므로 단수 동사 'isn't'를 써야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "be동사의 현재형과 부정문·의문문",
+      "minGrade": "중1",
+      "strong": [
+        "be동사 현재형",
+        "be동사 부정문",
+        "be동사 의문문",
+        "be동사 축약형",
+        "주어 동사 도치",
+        "am are is",
+        "be동사 수일치",
+        "be동사 대답"
+      ],
+      "combos": [
+        [
+          "be",
+          "동사"
+        ],
+        [
+          "am",
+          "are"
+        ],
+        [
+          "are",
+          "is"
+        ],
+        [
+          "be",
+          "not"
+        ],
+        [
+          "I",
+          "am not"
+        ],
+        [
+          "is",
+          "not"
+        ],
+        [
+          "are",
+          "not"
+        ],
+        [
+          "Yes",
+          "No"
+        ],
+        [
+          "be동사",
+          "의문문"
+        ],
+        [
+          "be동사",
+          "축약형"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학교 1학년 영어",
+        "중학 영문법",
+        "2022 개정",
+        "isn't",
+        "aren't",
+        "I'm not",
+        "내신검산",
+        "1인칭 2인칭 3인칭",
+        "단수 복수 주어"
+      ],
+      "core": "be동사는 '~이다', '~있다', '~하다(상태)'를 뜻하며 주어의 인칭과 수에 따라 현재형이 am, are, is로 바뀐다. 주어가 I이면 am, you와 모든 복수 주어(we, they, Tom and Amy 등)이면 are, 3인칭 단수 주어(he, she, it, My brother 등)이면 is를 쓴다. 부정문은 be동사 바로 뒤에 not을 붙여 '주어 + be동사 + not'으로 만들고, 축약형은 I'm not, isn't, aren't를 쓴다. 의문문은 주어와 be동사의 자리를 바꾸어 'Be동사 + 주어 ~?'로 만들며 대문자와 물음표를 반드시 챙긴다. 대답할 때는 'Yes, 대명사 + be동사.' 또는 'No, 대명사 + be동사 + not.' 형태로 답하고, Yes 뒤의 긍정 대답은 'Yes, I'm.'처럼 줄여 쓰지 않는다.",
+      "flow": "주어 인칭·수 확인(I→am / you·복수→are / 3인칭 단수→is) → 평서문 완성(축약형 확인) → 부정문 전환(be동사 뒤 not) → 의문문 전환(Be + 주어 ~?) → Yes/No 대답(주어를 대명사로 변환, 긍정 축약 금지)",
+      "formulas": "긍정문: I am / You·We·They are / He·She·It is | 부정문: I'm not / isn't / aren't (주의: amn't 사용 불가) | 의문문: Am/Are/Is + S ~? | 대답: Yes, S(대명사) + am/are/is. (긍정 축약 금지) / No, S(대명사) + am not/aren't/isn't.",
+      "traps": [
+        "'I am not'을 'I amn't'처럼 잘못 줄여 쓴다(반드시 'I'm not'으로 써야 함).",
+        "명사 주어를 의문문 대답에 그대로 쓰거나('Yes, Tom is.'), 'Yes, I'm.'처럼 긍정 대답을 축약한다.",
+        "두 명 이상이 연결된 주어('Tom and Amy')를 뒤에 있는 이름만 보고 'is'로 잘못 맞춘다(복수이므로 'are').",
+        "일반적인 의문문과 섞어 'Are you happy?'에 'Yes, I do.'로 잘못 대답하거나, 'Do you are ~?'처럼 do를 붙인다."
+      ],
+      "examples": [
+        {
+          "q": "주어에 알맞은 be동사의 현재형을 쓰시오: (1) My sister and I (   ) students. / (2) The dog (   ) very cute.",
+          "a": "(1) are / (2) is. 'My sister and I'는 두 사람이므로 복수 주어(we)로 보아 are를 쓰고, 'The dog'는 3인칭 단수(it)이므로 is를 쓴다.",
+          "point": "주어를 인칭대명사(I, you, he, she, it, we, they)로 바꾸어 생각해 보면 수일치가 쉽다."
+        },
+        {
+          "q": "'She is my English teacher.'를 부정문과 의문문으로 각각 바꾸고, 부정 대답을 쓰시오.",
+          "a": "부정문: She is not my English teacher. (또는 She isn't my English teacher.) / 의문문: Is she your English teacher? / 부정 대답: No, she isn't. (또는 No, she is not.)",
+          "point": "의문문으로 바꿀 때 1인칭 'my'는 대화 맥락상 보통 2인칭 'your'로 바꾸고, 대답은 'No, she isn't.'처럼 대명사로 쓴다."
+        },
+        {
+          "q": "다음 대화의 빈칸에 알맞은 말을 쓰시오: A: Are you ready for the test? / B: Yes, (   ) (   ).",
+          "a": "Yes, I am. (주의: 'Yes, I'm.'으로 줄여 쓰지 않는다.)",
+          "point": "질문 속 'you'는 대답에서 'I'로 바뀌며, 긍정 짧은 대답에서는 주어와 be동사를 축약하지 않는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 올바른 문장은? ① I amn't tired today. ② Tom and Jane is good friends. ③ Are the apples fresh? ④ Yes, he's.",
+          "a": "③번이 올바르다. 'the apples'가 복수 주어이므로 Are가 알맞다. ①은 I'm not, ②는 are, ④는 Yes, he is.로 고쳐야 한다.",
+          "trap": "I amn't 금지, 복수 주어(A and B) + are, 짧은 긍정 대답 축약 금지를 한꺼번에 검산한다."
+        },
+        {
+          "q": "다음 문장을 괄호 안의 지시대로 바꾸시오: You are in the library. (의문문으로)",
+          "a": "Are you in the library?",
+          "trap": "주어와 be동사의 자리를 바꾸고, 문장 첫 글자를 대문자로, 끝을 물음표(?)로 바꾸었는지 확인한다."
+        },
+        {
+          "q": "다음 질문에 알맞은 짧은 대답을 쓰시오: Is Mr. Kim from Busan? (긍정) / Are these your pens? (부정)",
+          "a": "긍정: Yes, he is. / 부정: No, they aren't. (또는 No, they are not.)",
+          "trap": "사람 이름('Mr. Kim')은 'he'로, 복수 지시어('these')는 'they'로 대명사 변환하는지 꼭 확인한다."
+        },
+        {
+          "q": "다음 문장의 틀린 부분을 찾아 바르게 고치시오: My parents isn't at home now.",
+          "a": "isn't → aren't. 주어 'My parents'는 부모님 두 분을 뜻하는 복수 명사이므로 are의 부정형 aren't를 써야 한다.",
+          "trap": "'My'만 보거나 뜻으로 헷갈리지 않고 명사 끝의 복수형 '-s'를 확인해 수일치한다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "일반동사의 현재형과 3인칭 단수 변화",
+      "minGrade": "중1",
+      "strong": [
+        "일반동사",
+        "현재형",
+        "3인칭 단수",
+        "수일치",
+        "철자 규칙",
+        "불규칙 has",
+        "현재 습관",
+        "단수 동사"
+      ],
+      "combos": [
+        [
+          "3인칭",
+          "단수"
+        ],
+        [
+          "일반동사",
+          "-s"
+        ],
+        [
+          "동사",
+          "-es"
+        ],
+        [
+          "자음+y",
+          "-ies"
+        ],
+        [
+          "have",
+          "has"
+        ],
+        [
+          "모음+y",
+          "-s"
+        ],
+        [
+          "단수",
+          "복수"
+        ],
+        [
+          "주어",
+          "수일치"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "일반동사 현재형",
+        "3인칭 단수 현재",
+        "동사 s es ies 규칙",
+        "plays studies goes",
+        "have has 변화",
+        "주어 동사 수일치",
+        "반복 습관 현재시제"
+      ],
+      "core": "일반동사는 주어의 동작이나 상태를 나타내는 동사로, 현재형은 평소 습관, 반복되는 일, 변하지 않는 사실이나 진리를 말할 때 쓴다. 주어가 I, You 또는 We, They 같은 복수 명사일 때는 일반동사 원형을 그대로 쓴다. 반면 주어가 he, she, it이나 Mina, my dog, the book처럼 1인칭(I)과 2인칭(you)이 아닌 단수 하나(3인칭 단수)일 때는 동사 끝에 -(e)s를 붙여야 한다. 철자는 대부분의 동사에 -s를 붙이지만, -o, -s, -x, -sh, -ch로 끝나면 -es를 붙이고, '자음+y'로 끝나면 y를 i로 바꾼 뒤 -es를 붙인다. '모음+y'로 끝나는 동사는 y를 바꾸지 않고 -s만 붙이며(play → plays), have는 불규칙하게 has로 바뀐다.",
+      "flow": "1) 주어 인칭·수 확인: 주어가 3인칭 단수(he/she/it/단수 명사 1개)인가? → [아니오(I, you, we, they, 복수 명사)] 동사원형 그대로 / [예] 2단계 → 2) 불규칙 확인: 동사가 have인가? → [예] has → 3) 끝 철자 확인: -o, -s, -x, -sh, -ch인가? → [예] +es (goes, passes, fixes, washes, watches) → 4) y 끝 철자 확인: '자음+y' → y를 i로 바꾸고 +es (studies, cries) / '모음+y' → 그대로 +s (plays, enjoys) → 5) 그 외 일반 동사: +s (likes, reads, runs) → 최종 수일치 검산",
+      "formulas": "• 일반동사 현재형 기본 규칙:\n  - I / You / We / They / 복수 주어 + 동사원형 (like, study, go, have)\n  - He / She / It / 3인칭 단수 주어 + 동사-(e)s (likes, studies, goes, has)\n• 3인칭 단수 철자 변화표:\n  - 대부분 동사: +s  →  like→likes, read→reads, drink→drinks\n  - -o, -s, -x, -sh, -ch: +es  →  go→goes, do→does, fix→fixes, wash→washes, watch→watches\n  - 자음 + y: y→i + es  →  study→studies, try→tries, cry→cries, fly→flies\n  - 모음(a, e, i, o, u) + y: +s  →  play→plays, enjoy→enjoys, buy→buys\n  - 불규칙: have → has",
+      "traps": [
+        "복수 주어(we, they, my friends)나 1·2인칭 주어(I, you) 뒤에도 습관적으로 동사에 -s를 붙인다.",
+        "play처럼 '모음+y'로 끝나는 동사를 plaies로 잘못 바꾸거나, study를 studys로 잘못 쓴다.",
+        "have의 3인칭 단수형을 haves로 쓰거나, go와 do에 -s만 붙여 gos, dos로 쓴다.",
+        "주어가 'Tom and Mina'처럼 두 명(복수)인데 앞의 이름만 보고 단수로 착각해 동사에 -s를 붙인다."
+      ],
+      "examples": [
+        {
+          "q": "다음 괄호 안의 동사를 주어에 맞게 알맞은 현재형으로 바꾸시오.\n(1) She (study) English every morning.\n(2) My brother (play) soccer after school.\n(3) Tom and Mina (have) two cute dogs.",
+          "a": "(1) studies  (2) plays  (3) have",
+          "point": "study는 자음(d)+y→studies, play는 모음(a)+y→plays, 'Tom and Mina'는 두 명이므로 복수 주어 취급해 원형 have를 쓴다."
+        },
+        {
+          "q": "다음 동사들의 3인칭 단수 현재형을 바르게 쓰시오.\n(1) wash  (2) watch  (3) go  (4) fix  (5) have",
+          "a": "(1) washes  (2) watches  (3) goes  (4) fixes  (5) has",
+          "point": "-sh, -ch, -o, -x로 끝나는 동사는 -es를 붙이고, have는 불규칙하게 has로 변한다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오.\n\"The sun rise in the east, and my parents drinks coffee every day.\"",
+          "a": "rise → rises, drinks → drink",
+          "point": "The sun은 3인칭 단수 주어이므로 rises, my parents는 부모님 두 분(복수)이므로 원형 drink를 써야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 동사의 3인칭 단수 현재형이 잘못 짝지어진 것은?\n① read – reads\n② watch – watches\n③ study – studys\n④ have – has",
+          "a": "③",
+          "trap": "study는 '자음(d)+y'로 끝나므로 y를 i로 바꾸고 -es를 붙여 studies로 써야 한다."
+        },
+        {
+          "q": "다음 빈칸에 들어갈 말이 순서대로 바르게 짝지어진 것은?\n• He _____ to school by bus every morning.\n• They _____ basketball on Saturdays.\n① go – play\n② goes – play\n③ goes – plays\n④ gos – plays",
+          "a": "②",
+          "trap": "He는 3인칭 단수이고 go는 -o로 끝나므로 goes, They는 복수 주어이므로 원형 play를 쓴다."
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은?\n① My sister like sweet ice cream.\n② Jiho and I walks to the park together.\n③ The baby cries loudly every night.\n④ He haves a blue bicycle.",
+          "a": "③",
+          "trap": "① likes, ② walk(복수 주어), ④ has(불규칙 변화)가 바른 표현이다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 동사 형태는?\n\"Mr. Kim _____ his car every Sunday.\"\n① wash\n② washs\n③ washes\n④ wasies",
+          "a": "③",
+          "trap": "Mr. Kim은 3인칭 단수이고 wash는 -sh로 끝나므로 -es를 붙여 washes가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "일반동사의 부정문과 의문문",
+      "minGrade": "중1",
+      "strong": [
+        "일반동사 부정문",
+        "일반동사 의문문",
+        "동사원형",
+        "조동사 do",
+        "조동사 does",
+        "don't",
+        "doesn't",
+        "Yes·No 대답"
+      ],
+      "combos": [
+        [
+          "do",
+          "does"
+        ],
+        [
+          "don't",
+          "doesn't"
+        ],
+        [
+          "일반동사",
+          "부정문"
+        ],
+        [
+          "일반동사",
+          "의문문"
+        ],
+        [
+          "does",
+          "동사원형"
+        ],
+        [
+          "3인칭 단수",
+          "does"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "2022 개정",
+        "do not",
+        "does not",
+        "3인칭 단수",
+        "축약형",
+        "Yes 대답",
+        "No 대답"
+      ],
+      "core": "일반동사는 be동사와 달리 혼자서 not을 붙이거나 주어 앞으로 이동할 수 없어 도와주는 말인 do나 does를 빌려 쓴다. 현재시제 부정문은 주어가 I·you·복수일 때 'don't(do not) + 동사원형', 주어가 he·she·it 같은 3인칭 단수일 때 'doesn't(does not) + 동사원형' 형태로 만든다. 현재시제 의문문은 문장 맨 앞에 Do나 Does를 쓰고 'Do/Does + 주어 + 동사원형?' 어순으로 배열한다. 이때 does나 doesn't가 이미 3인칭 단수 표시를 가져갔으므로 뒤에 오는 일반동사는 -s/-es를 뗀 반드시 동사원형(has는 have)으로 되돌려야 한다. 의문문에 답할 때는 물어본 조동사에 맞추어 'Yes, 주어 + do/does.' 또는 'No, 주어 + don't/doesn't.'로 짧게 대답한다.",
+      "flow": "1단계(동사 확인): 문장의 동사가 be동사가 아닌 일반동사인지 확인한다 → 2단계(주어 수 판별): 주어가 3인칭 단수(he, she, it, 단수 명사)이면 does, 그 외(I, you, we, they, 복수 명사)이면 do를 고른다 → 3단계(문장 형태 전환): 부정문은 주어 뒤에 don't/doesn't를 넣고, 의문문은 문장 맨 앞에 Do/Does를 놓은 뒤 일반동사를 동사원형으로 바꾼다 → 4단계(최종 검산): doesn't나 Does 뒤에 -s/-es나 has가 남아 있지 않은지, 마침표/물음표와 대소문자가 맞는지 점검한다.",
+      "formulas": "부정문: I/you/복수 + don't(do not) + 동사원형 / 3인칭 단수 + doesn't(does not) + 동사원형 | 의문문: Do + I/you/복수 + 동사원형? / Does + 3인칭 단수 + 동사원형? | 대답: Yes, 주어 + do/does. / No, 주어 + don't/doesn't. | 핵심 변환: does/doesn't + likes(X) → like(O), has(X) → have(O), studies(X) → study(O)",
+      "traps": [
+        "does나 doesn't를 쓴 뒤에도 원래 평서문의 -s/-es를 지우지 않고 'Does she likes~?'나 'He doesn't studies.'처럼 중복 표시한다.",
+        "일반동사에 be동사처럼 not만 바로 붙이거나('I like not apples.') 동사를 문장 앞으로 빼는('Like you apples?') 오류를 범한다.",
+        "has의 3인칭 단수 표시를 되돌릴 때 'doesn't has'로 써서 동사원형 have를 놓친다.",
+        "Do/Does로 시작하는 의문문에 'Yes, she is.'처럼 be동사로 잘못 대답하거나 주어 대명사(Do you~? → Yes, I do.)를 헷갈린다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장을 부정문과 의문문으로 각각 바꾸시오: She plays soccer after school.",
+          "a": "부정문: She doesn't play soccer after school. / 의문문: Does she play soccer after school?",
+          "point": "주어 She가 3인칭 단수이므로 doesn't/Does를 쓰고, plays에서 -s를 뺀 동사원형 play를 쓴다."
+        },
+        {
+          "q": "다음 문장을 부정문으로 바꾸고, 질문에 대한 알맞은 대답을 쓰시오: They live in Busan. / Do they live in Busan? (긍정)",
+          "a": "부정문: They don't live in Busan. / 대답: Yes, they do.",
+          "point": "주어 They는 복수이므로 don't와 Do를 사용하며, 긍정 대답도 같은 조동사 do로 맞춘다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오: Does Minho has a brother?",
+          "a": "has → have (바른 문장: Does Minho have a brother?)",
+          "trap": "Does가 3인칭 단수를 대신 표시하므로 동사는 반드시 원형 have로 써야 한다."
+        },
+        {
+          "q": "빈칸에 알맞은 말로 짝지어진 것은? (  ) your sister (  ) pizza? — No, she (  ).",
+          "a": "Does — like — doesn't",
+          "trap": "your sister를 복수로 착각해 Do를 고르거나, 두 번째 빈칸에 likes를 넣는 함정을 피한다."
+        },
+        {
+          "q": "다음 평서문을 부정문으로 바르게 바꾼 문장은? We walk to school every morning.",
+          "a": "We don't walk to school every morning.",
+          "trap": "주어 We는 복수이므로 doesn't가 아닌 don't를 쓰고, 'We are not walk'처럼 be동사를 섞지 않는다."
+        },
+        {
+          "q": "다음 질문에 대한 부정 대답을 완전한 짧은 문장으로 쓰시오: Do you know his phone number?",
+          "a": "No, I don't.",
+          "trap": "질문의 주어 you는 대답할 때 I로 바뀌며, Do로 물었으므로 am not이 아닌 don't로 답한다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "be동사와 일반동사의 구별 및 쓰임",
+      "minGrade": "중1",
+      "strong": [
+        "be동사 일반동사",
+        "동사 구별",
+        "동사 중복 금지",
+        "상태 동사",
+        "동작 동사",
+        "한 문장 동사",
+        "동사 선택",
+        "부정문 의문문 구별"
+      ],
+      "combos": [
+        [
+          "be동사",
+          "일반동사"
+        ],
+        [
+          "be",
+          "동사"
+        ],
+        [
+          "do",
+          "does"
+        ],
+        [
+          "am",
+          "go"
+        ],
+        [
+          "상태",
+          "동작"
+        ],
+        [
+          "부정문",
+          "의문문"
+        ],
+        [
+          "동사",
+          "1개"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "1학년 영어",
+        "am are is",
+        "do not",
+        "does not",
+        "I am go 오류",
+        "서술형 검산",
+        "내신검산"
+      ],
+      "core": "영어 문장의 기본 규칙은 한 문장(절)에 본동사가 반드시 하나만 와야 한다는 것이므로, be동사와 일반동사를 한꺼번에 나란히 쓰지 못한다. be동사(am, are, is)는 주어의 상태, 신분, 성격, 위치('~이다', '~하다/어떠하다', '~에 있다')를 나타내며 뒤에 주로 명사·형용사·장소 표현이 온다. 일반동사(go, like, eat, play, study 등)는 주어의 구체적인 동작이나 작용을 나타내며, 동작이 없을 때는 be동사가, 동작이 있을 때는 일반동사가 필요하다. 두 동사는 부정문과 의문문을 만드는 방식도 완전히 다르므로(be동사는 직접 not 붙이기·도치, 일반동사는 do/does 빌려오기), 먼저 문장의 동사가 무엇인지 판별해야 한다. 따라서 영작할 때는 우리말 '~다'에 이끌려 무조건 be동사를 넣지 말고, 동작의 뜻이 있는지부터 확인해 동사 하나만 정확히 골라 써야 한다.",
+      "flow": "1단계: 우리말 문장의 서술어에서 '상태·신분·위치(be동사)'인지 '동작·작용(일반동사)'인지 판별 → 2단계: '한 문장 동사 1개 원칙'으로 be동사와 일반동사 중복(예: I am go, She is like) 제거 → 3단계: 판별한 동사 종류에 맞춰 부정문(be+not vs do/does+not+원형)과 의문문(Be+S vs Do/Does+S+원형) 공식 적용하기",
+      "formulas": "한 문장 = 동사 1개 (be동사 + 일반동사 동시 사용 금지) | be동사(상태·신분·위치): 부정 = be + not / 의문 = Be + S ~? | 일반동사(동작): 부정 = do/does + not + 동사원형 / 의문 = Do/Does + S + 동사원형 ~?",
+      "traps": [
+        "be동사와 일반동사를 한 문장에 중복해 쓴다(예: 'I am go to school.', 'She is likes apples.'). 일반동사가 이미 동작을 표현하고 있으므로 am/is를 반드시 빼야 한다.",
+        "형용사만으로는 동사가 될 수 없는데 be동사를 빠뜨린다(예: 'He happy.', 'I hungry.'). 한국어 '행복하다', '배고프다'를 동사처럼 생각해 be동사를 누락하는 실수이므로 'He is happy.', 'I am hungry.'로 고쳐야 한다.",
+        "be동사 문장의 부정문·의문문에 do/does를 잘못 붙이거나, 반대로 일반동사 문장에서 주어와 동사를 직접 도치한다(예: 'Do you be a student?', 'Like you pizza?').",
+        "의문문에 답할 때 질문한 동사 종류와 다른 동사로 대답한다(예: 'Are you tired?'에 'Yes, I do.' X → 'Yes, I am.' O / 'Do you play soccer?'에 'Yes, I am.' X → 'Yes, I do.' O)."
+      ],
+      "examples": [
+        {
+          "q": "다음 어법상 틀린 문장을 찾아 바르게 고치고, 그 이유를 쓰시오.\n(1) Minho is play basketball after school.\n(2) They very kind to me.\n(3) Do you ready for the test?",
+          "a": "(1) Minho plays basketball after school. (일반동사 play와 be동사 is 중복 사용 금지 + 3인칭 단수 -s)\n(2) They are very kind to me. (형용사 kind 앞에 be동사 are 필요)\n(3) Are you ready for the test? (ready는 형용사이므로 be동사 의문문 사용)",
+          "point": "먼저 '동작이 있는가(일반동사)? 상태/형용사인가(be동사)?'를 확인하고 동사 1개만 남긴다!"
+        },
+        {
+          "q": "다음 질문에 알맞은 대답을 쓰시오.\n(1) Are they students? → Yes, (        ).\n(2) Does she like music? → No, (        ).",
+          "a": "(1) Yes, they are. (be동사로 물었으므로 be동사로 대답)\n(2) No, she doesn't. (Does로 물었으므로 doesn't로 대답)",
+          "point": "대답 동사 = 질문할 때 맨 앞에 나온 동사 종류와 반드시 일치!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은?\n① I am like dogs.\n② She doesn't is happy.\n③ Do they live in Seoul?\n④ He not plays tennis.",
+          "a": "③ (일반동사 live의 의문문으로 Do + 주어 + 동사원형을 바르게 썼다. ① am/like 중복, ② doesn't/is 혼용 → She isn't happy., ④ 일반동사 부정문 → He doesn't play tennis.)",
+          "trap": "be동사와 일반동사의 부정문·의문문 규칙을 섞어 쓰는 실수"
+        },
+        {
+          "q": "다음 빈칸 (A), (B)에 들어갈 말이 바르게 짝지어진 것은?\n- (A) you a middle school student?\n- (B) your brother walk to school?",
+          "a": "(A) Are, (B) Does — (A)에는 동작 동사가 없고 명사(a middle school student)로 신분을 묻므로 주어 you에 맞는 be동사 Are가, (B)에는 일반동사 walk(동작)가 있고 주어가 3인칭 단수(your brother)이므로 Does가 들어간다.",
+          "trap": "주어가 모두 '너/네 형'이라고 생각해 둘 다 Do를 쓰거나, (B)에 Is를 넣는 실수"
+        },
+        {
+          "q": "다음 우리말을 영어로 옮길 때, 가장 올바른 문장을 고르고 틀린 선지의 오류를 설명하시오.\n\"나는 아침에 피곤하다.\"\n① I tire in the morning.\n② I am tired in the morning.\n③ I do tired in the morning.\n④ I am tire in the morning.",
+          "a": "② ('피곤한'은 상태를 나타내는 형용사 tired이므로 be동사 am과 함께 써야 한다. ①·③·④는 형용사·동사 자리와 be동사 쓰임이 어색하다.)",
+          "trap": "우리말 '피곤하다'를 일반동사로 착각해 be동사를 빼거나 do를 붙이는 실수"
+        },
+        {
+          "q": "다음 대화의 빈칸에 알맞은 말을 쓰시오.\nA: \"(        ) Minji at home now?\"\nB: \"No, she (        ). She (        ) to the library every day.\"",
+          "a": "Is / isn't / goes — 첫 문장은 위치(at home)를 묻는 be동사 의문문(Is Minji ~? → No, she isn't.), 마지막 문장은 습관 동작(every day)을 나타내는 일반동사(goes, 3인칭 단수 -es)가 필요하다.",
+          "trap": "마지막 빈칸에 be동사 is를 쓰거나 'is go'처럼 중복하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "셀 수 있는 명사와 셀 수 없는 명사",
+      "minGrade": "중1",
+      "strong": [
+        "셀 수 있는 명사",
+        "셀 수 없는 명사",
+        "가산명사",
+        "불가산명사",
+        "복수형 규칙",
+        "불규칙 복수형",
+        "단위 표현"
+      ],
+      "combos": [
+        [
+          "명사",
+          "복수형"
+        ],
+        [
+          "셀 수",
+          "명사"
+        ],
+        [
+          "water",
+          "money"
+        ],
+        [
+          "a cup of",
+          "단위"
+        ],
+        [
+          "news",
+          "단수"
+        ],
+        [
+          "불규칙",
+          "복수"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "countable",
+        "uncountable",
+        "a piece of",
+        "a glass of",
+        "물질명사",
+        "추상명사"
+      ],
+      "core": "영어의 명사는 개수를 셀 수 있는 가산명사(셀 수 있는 명사)와 개수를 셀 수 없는 불가산명사(셀 수 없는 명사)로 나뉜다. 가산명사는 하나일 때 앞에 a/an을 붙이고 둘 이상일 때 명사 뒤에 -s/-es/-ies/-ves를 붙이거나 불규칙 복수형(child→children, man→men, foot→feet, tooth→teeth, mouse→mice)으로 바꾼다. 특히 '모음+y'(boy→boys)는 -s만 붙이고 '자음+y'(city→cities)만 -ies로 바뀌며, sheep·fish처럼 단수와 복수 모양이 같은 명사도 있다. 반면 water·milk·bread·rice·money·homework·advice·information·love·news 같은 불가산명사는 앞에 a/an을 붙이거나 뒤에 -s를 붙일 수 없고 항상 단수 취급(동사 is 등)한다. 불가산명사의 양을 셀 때는 'a glass of water', 'two cups of coffee', 'two pieces of bread'처럼 단위 명사를 앞에 두고 단위 명사에만 복수형(-s/-es)을 붙인다.",
+      "flow": "1단계: 가산명사(개별 형태 있음: book, apple) vs 불가산명사(액체·가루·덩어리·추상 개념: water, money, homework, love) 2열 분류표 정리 → 2단계: 가산명사 복수형 철자 규칙(-s / -es / -ies / -ves / 불규칙)과 예외(boys, pianos) 점검 → 3단계: 불가산명사의 단위 표현 구조([수사 + 단위명사(복수형) + of + 불가산명사])로 수량 영작 연습",
+      "formulas": "가산명사: a/an + 단수명사 / 복수명사(-s, -es, -ies, -ves, 불규칙) | 불가산명사: a/an(X), -s(X), 단수동사(is) | 단위 표현: 수사 + 단위명사(s/es) + of + 불가산명사",
+      "traps": [
+        "money, water, bread, homework, advice, information 앞에 a를 붙이거나 뒤에 -s를 붙임(모두 불가산명사이므로 a money, moneys, homeworks는 틀린 표현이다).",
+        "news 끝에 -s가 붙어 있다고 복수 취급함(news는 셀 수 없는 명사이며 항상 단수 동사를 쓴다: The news is good).",
+        "단위 표현에서 불가산명사 뒤에까지 -s를 붙임('two cups of coffees'가 아니라 단위 명사 cup에만 -s를 붙여 'two cups of coffee'로 쓴다).",
+        "모음+y 명사의 복수형을 -ies로 잘못 바꿈(city→cities는 자음+y이지만, boy→boys, toy→toys는 모음+y이므로 -s만 붙인다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 명사들의 복수형을 바르게 쓰시오.\n(1) box   (2) baby   (3) boy   (4) leaf   (5) child",
+          "a": "(1) boxes (-x로 끝나 -es) / (2) babies (자음+y → -ies) / (3) boys (모음+y → -s) / (4) leaves (-f → -ves) / (5) children (불규칙 변화)",
+          "point": "어미 철자뿐 아니라 y 앞 글자가 모음인지 자음인지, 불규칙 명사인지 반드시 확인한다."
+        },
+        {
+          "q": "우리말에 맞게 괄호 안의 말을 배열해 빈칸을 채우시오.\n\"탁자 위에 주스 두 잔과 빵 세 조각이 있다.\"\nThere are ________________ and ________________ on the table. (juice, glasses, of, two / bread, of, pieces, three)",
+          "a": "two glasses of juice / three pieces of bread",
+          "point": "복수형 -es/-s는 불가산명사(juice, bread)가 아니라 단위 명사(glasses, pieces)에만 붙인다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 셀 수 없는 명사(불가산명사)끼리만 짝지어진 것은? ① apple, money ② water, homework ③ chair, news ④ student, milk",
+          "a": "② (water와 homework는 모두 셀 수 없는 명사다. apple, chair, student는 셀 수 있는 명사다.)",
+          "trap": "우리말 감각으로 '숙제 2개', '돈 1000원'처럼 셀 수 있다고 생각해 불가산명사를 가산명사로 오해하는 실수"
+        },
+        {
+          "q": "다음 중 복수형 표기가 잘못된 것은? ① watch → watches ② story → stories ③ knife → knives ④ foot → foots",
+          "a": "④ (foot의 복수형은 불규칙 변화인 feet다.)",
+          "trap": "필수 불규칙 복수형(foot→feet, tooth→teeth, mouse→mice, child→children)에 -s를 붙이는 실수"
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① I drank two glasses of milks. ② The news are very surprising. ③ She has many moneys in her bag. ④ I need a piece of paper.",
+          "a": "④ (paper는 불가산명사이므로 단위 표현 a piece of paper가 올바르다. ① milk에 -s 불가, ② news는 단수 취급(is), ③ money는 불가산명사이므로 much money 사용.)",
+          "trap": "news의 -s를 복수로 보거나(②), 단위 표현 뒤 명사에 -s를 중복 표기(①)하는 실수"
+        },
+        {
+          "q": "다음 문장의 어법 오류를 모두 찾아 바르게 고쳐 쓰시오.\n\"We have three sheeps and two boxs of cookie.\"",
+          "a": "\"We have three sheep and two boxes of cookies.\" (sheep은 단·복수 동형이라 -s를 붙이지 않고, box는 -x로 끝나므로 boxes, cookie는 가산명사이므로 복수형 cookies로 쓴다.)",
+          "trap": "sheep에 -s를 붙이거나 box의 복수형에 -es 대신 -s만 쓰는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "부정관사 a / an과 정관사 the의 쓰임",
+      "minGrade": "중1",
+      "strong": [
+        "부정관사",
+        "정관사",
+        "무관사",
+        "관사 쓰임",
+        "모음 발음",
+        "자음 발음",
+        "악기 앞 the",
+        "운동 무관사"
+      ],
+      "combos": [
+        [
+          "a",
+          "an"
+        ],
+        [
+          "an",
+          "hour"
+        ],
+        [
+          "a",
+          "university"
+        ],
+        [
+          "the",
+          "piano"
+        ],
+        [
+          "play",
+          "soccer"
+        ],
+        [
+          "정관사",
+          "the"
+        ],
+        [
+          "처음",
+          "언급"
+        ],
+        [
+          "유일한",
+          "the"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "article",
+        "a an the",
+        "관사 구별",
+        "내신검산",
+        "묵음 h"
+      ],
+      "core": "관사는 명사 앞에서 그 명사가 막연한 하나인지, 서로 아는 특정한 것인지를 알려 주는 말로 부정관사(a, an)와 정관사(the)가 있다. 부정관사 a와 an은 셀 수 있는 단수 명사 앞에서 '하나의' 또는 처음 언급하는 막연한 대상을 나타낸다. 이때 a와 an을 고르는 기준은 알파벳 철자가 아니라 단어의 '첫 발음'이므로, 모음 발음으로 시작하면 an(an apple, an hour), 자음 발음으로 시작하면 a(a book, a university)를 쓴다. 정관사 the는 앞에서 이미 언급한 명사를 다시 말할 때, 세상에서 하나뿐인 것(the sun, the moon), 말하는 이와 듣는 이가 서로 알고 있는 특정 대상, 악기 이름(play the piano), 서수·최상급 앞에서 쓴다. 반면 운동 경기(play soccer), 식사(have breakfast), 과목(study English), 교통수단(by bus) 앞에서는 보통 관사를 쓰지 않는다(무관사).",
+      "flow": "1단계: a/an 선택 기준이 '철자'가 아닌 '첫 발음'임을 an hour(묵음 h)와 a university(/j/ 자음 소리)로 대조해 확인 → 2단계: 'I have a dog. The dog is cute.'로 처음 언급(a)과 재언급(the)을 나란히 연결하고 유일한 것·악기·특정 대상 앞 the를 정리 → 3단계: play the piano(악기) vs play soccer(운동)·have breakfast(식사)·by bus(교통)의 무관사 규칙을 표로 묶어 서술형 관사 검산",
+      "formulas": "a + 자음 발음 단수명사(a book, a university) | an + 모음 발음 단수명사(an apple, an hour) | the + 재언급/유일/특정/악기/최상급·서수 | 무관사: play + 운동 · have + 식사 · by + 교통수단 · 과목명",
+      "traps": [
+        "단어의 첫 알파벳 철자만 보고 an university, a hour처럼 잘못 씀(university는 자음 소리 /j/로 시작하므로 a university, hour는 h가 묵음이고 모음 소리로 시작하므로 an hour가 맞다).",
+        "셀 수 없는 명사나 복수 명사 앞에 a/an을 붙임(a water, a books처럼 쓰지 않는다. a/an은 오직 셀 수 있는 단수 명사 앞에만 쓴다).",
+        "운동 경기와 악기 이름 앞의 the를 거꾸로 씀(악기 연주는 play the piano처럼 the를 쓰고, 운동 경기는 play soccer처럼 관사를 쓰지 않는다).",
+        "앞에서 이미 한 번 언급한 명사인데도 두 번째 문장에서 또 a/an을 씀(처음은 a dog, 다시 가리킬 때는 The dog처럼 정관사 the를 써야 한다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 a 또는 an 중 알맞은 것을 쓰시오. (1) ___ apple (2) ___ hour (3) ___ university (4) ___ umbrella",
+          "a": "(1) an / (2) an / (3) a / (4) an",
+          "point": "철자가 아니라 첫 발음이 기준! hour(묵음 h → 모음 소리)는 an, university(/j/ 소리 → 자음 소리)는 a!"
+        },
+        {
+          "q": "다음 빈칸에 a, an, the 또는 ×(관사 없음)를 쓰시오. (1) I bought ___ hat yesterday. ___ hat is blue. (2) She can play ___ violin. (3) We play ___ baseball after school.",
+          "a": "(1) a, The / (2) the / (3) × (무관사)",
+          "point": "처음 언급은 a/an, 재언급은 the, 악기 연주는 play the + 악기, 운동 경기는 play + 운동(무관사)!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 부정관사 a / an의 쓰임이 옳지 않은 것은? ① an orange ② an hour ③ an university ④ a uniform",
+          "a": "③ ('university'는 철자는 u이지만 첫 발음이 자음 /j/이므로 'a university'가 맞다.)",
+          "trap": "첫 글자 모음(u)만 보고 'an university'를 맞다고 고르는 최빈출 실수"
+        },
+        {
+          "q": "다음 대화의 빈칸 (A), (B)에 들어갈 말이 바르게 짝지어진 것은? 'Look at (A) ___ moon! It is bright tonight.' 'Yes. And I have (B) ___ idea. Let's take a picture.' ① a - a ② the - a ③ the - an ④ a - an",
+          "a": "③ (달(moon)은 세상에 하나뿐인 유일한 대상이므로 the, idea는 모음 발음으로 시작하는 처음 언급 단수 명사이므로 an을 쓴다.)",
+          "trap": "유일한 대상인 moon 앞에 a를 쓰거나 idea의 첫 발음(모음)을 놓치는 실수"
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① He plays the basketball every Sunday. ② I go to school by the bus. ③ My sister plays the guitar very well. ④ We usually have a breakfast at seven.",
+          "a": "③ (악기 이름 앞에는 정관사 the를 쓴다. ① play basketball, ② by bus, ④ have breakfast는 모두 무관사 표현이다.)",
+          "trap": "운동(①), 교통수단(②), 식사(④) 앞에 습관적으로 관사 the나 a를 넣는 실수"
+        },
+        {
+          "q": "다음 문장의 밑줄 친 부분 중 어법상 틀린 곳을 찾아 바르게 고치시오. 'Tom is a honest boy. He has an yellow bag and likes playing the soccer.'",
+          "a": "① a honest → an honest (h가 묵음, 모음 발음) / ② an yellow → a yellow (자음 발음) / ③ playing the soccer → playing soccer (운동 경기 무관사)",
+          "trap": "honest(묵음 h)와 yellow(자음 소리)의 발음 규칙을 놓치거나 운동 경기 앞 the를 그대로 두는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "인칭대명사 (주격·소유격·목적격·소유대명사)",
+      "minGrade": "중1",
+      "strong": [
+        "인칭대명사",
+        "주격",
+        "소유격",
+        "목적격",
+        "소유대명사",
+        "인칭대명사 격변화",
+        "대명사 격 선택",
+        "전치사 목적격"
+      ],
+      "combos": [
+        [
+          "주격",
+          "목적격"
+        ],
+        [
+          "소유격",
+          "소유대명사"
+        ],
+        [
+          "전치사",
+          "목적격"
+        ],
+        [
+          "its",
+          "it's"
+        ],
+        [
+          "your",
+          "yours"
+        ],
+        [
+          "his",
+          "her"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "명사 관사와 대명사",
+        "I my me mine",
+        "they their them theirs",
+        "it's와 its 차이",
+        "소유대명사 쓰임",
+        "내신검산"
+      ],
+      "core": "인칭대명사는 앞에 나온 사람이나 사물의 이름을 대신하는 말로, 문장 안에서 맡는 자리에 따라 주격, 소유격, 목적격, 소유대명사로 모양이 바뀐다. 주격(I, you, he, she, it, we, they)은 '은/는/이/가' 자리인 주어에, 소유격(my, your, his, her, its, our, their)은 명사 앞에서 '~의' 뜻을 나타낼 때, 목적격(me, you, him, her, it, us, them)은 동사나 전치사 뒤에서 '~을/를, ~에게' 자리에 쓴다. 소유대명사(mine, yours, his, hers, ours, theirs)는 '소유격+명사'를 한 단어로 합쳐 '~의 것'을 뜻하며, it에는 소유대명사 형태가 없다. 특히 'between you and me'처럼 전치사 뒤나 동사 뒤 목적어 자리에 주격(I, he, she, they)을 쓰지 않고 반드시 목적격으로 고쳐 쓰는 것이 핵심이다. 또한 소유격 'its(~의)'와 축약형 'it's(it is)'를 철자로 구분하고, 소유대명사 뒤에는 명사를 다시 쓰지 않도록 점검해야 한다.",
+      "flow": "1단계: 인칭별(1인칭·2인칭·3인칭 단수/복수) 4격 변화표를 소리 내어 읽으며 'I-my-me-mine'부터 'they-their-them-theirs'까지 기본 짝 완성(it은 소유대명사 없음 표시) → 2단계: 빈칸 앞뒤 단어를 보고 '동사 앞=주격 / 명사 앞=소유격 / 동사·전치사 뒤=목적격 / 단독 '~의 것'=소유대명사' 4단계 자리 판별 훈련 → 3단계: 내신 빈출 오답인 'its vs it's', 'me vs I(전치사 뒤)', 'my book vs mine book'을 직접 교정하며 검산",
+      "formulas": "I-my-me-mine | you-your-you-yours | he-his-him-his | she-her-her-hers | it-its-it-(없음) | we-our-us-ours | they-their-them-theirs | 자리: V 앞=주격 / N 앞=소유격 / V·전치사 뒤=목적격 / 단독=소유대명사",
+      "traps": [
+        "전치사 뒤나 'and'로 연결된 목적어 자리에 목적격 대신 주격을 쓰는 실수('between you and I' ❌ → 'between you and me' ⭕, 'She helped Tom and I' ❌ → 'me' ⭕).",
+        "소유격 'its(그것의)'와 'it is'의 축약형 'it's(그것은 ~이다)'를 혼동해 아포스트로피(')를 잘못 붙이는 오류(소유격과 소유대명사에는 아포스트로피를 절대 쓰지 않는다: 'yours', 'hers', 'theirs').",
+        "소유대명사 뒤에 명사를 한 번 더 써서 중복시키는 실수('This is mine bag.' ❌ → 'This is my bag.' 또는 'This bag is mine.' ⭕).",
+        "명사 'her'의 소유격과 목적격 모양이 같고, 'his'의 소유격과 소유대명사 모양이 같다는 점을 놓쳐 문장 자리를 확인하지 않고 오판하는 오류."
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 알맞은 인칭대명사의 격을 쓰시오.\n(가) (   ) [she] is my best friend.\n(나) I met (   ) [they] at the library yesterday.",
+          "a": "(가) She (문장 주어 자리 → 주격) / (나) them (동사 met의 목적어 자리 → 목적격).",
+          "point": "빈칸이 동사 앞이면 주격, 동사나 전치사 뒤이면 목적격을 고른다."
+        },
+        {
+          "q": "다음 밑줄 친 '소유격+명사'를 한 단어의 소유대명사로 바꾸시오.\n\"Your umbrella is blue, and **my umbrella** is red.\"",
+          "a": "mine ('my umbrella' = '나의 것'이므로 소유대명사 'mine'으로 바꾼다).",
+          "point": "소유대명사 안에는 이미 명사가 들어 있으므로 뒤에 'umbrella'를 다시 쓰지 않는다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오.\n\"Look at that cat! It's tail is very long, and it sits next to I.\"",
+          "a": "① 'It's' → 'its'(명사 tail 앞의 소유격이므로 아포스트로피 없이 'its'). ② 'I' → 'me'(전치사 'to' 뒤이므로 목적격 'me').",
+          "point": "'its vs it's'와 '전치사+목적격'은 중1 내신에서 가장 자주 출제되는 쌍이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 인칭대명사의 격 변화(주격 - 소유격 - 목적격 - 소유대명사)가 바르게 짝지어지지 않은 것은? ① he - his - him - his ② she - her - her - hers ③ we - our - us - ours ④ they - their - them - their's",
+          "a": "④ ('they'의 소유대명사는 아포스트로피가 없는 'theirs'다. 인칭대명사의 소유대명사에는 절대 ' 를 쓰지 않는다.)",
+          "trap": "명사의 소유격('s)과 혼동해 'their's', 'your's', 'her's'로 적는 최빈출 철자 함정"
+        },
+        {
+          "q": "다음 빈칸에 들어갈 말로 가장 적절한 것은?\n\"My sister loves music. I often listen to (          ) favorite songs with (          ).\"\n① her — she ② hers — her ③ her — her ④ she — hers",
+          "a": "③ (첫 번째 빈칸은 명사 'favorite songs' 앞이므로 소유격 'her', 두 번째 빈칸은 전치사 'with' 뒤이므로 목적격 'her'다.)",
+          "trap": "첫 번째 'her'(소유격)와 두 번째 'her'(목적격)가 둘 다 'her'임을 몰라 ①·②를 고르는 실수"
+        },
+        {
+          "q": "다음 중 어법상 **옳은** 문장은? ① This bike is not your; it is mine. ② That dog is cute, and it's ears are big. ③ Please give this letter to he and she. ④ Are these pencils yours or theirs?",
+          "a": "④ (① 'your'→'yours', ② 'it's'→'its', ③ 'he and she'→'him and her'로 고쳐야 한다.)",
+          "trap": "전치사 'to' 뒤의 'he and she'(③)가 자연스럽게 들려 그냥 지나치는 함정"
+        },
+        {
+          "q": "다음 두 문장의 뜻이 같도록 빈칸에 알맞은 말을 쓰시오.\n\"This is not Tom's cap. This is (          ) cap.\" = \"This cap is not his. This cap is (          ).\"\n① mine — my ② my — mine ③ my — my ④ me — mine",
+          "a": "② (첫 번째 빈칸은 명사 'cap' 앞이므로 소유격 'my', 두 번째 빈칸은 'my cap'을 한 단어로 대신하므로 소유대명사 'mine'이다.)",
+          "trap": "소유격과 소유대명사의 자리를 거꾸로 넣는 ①번 함정"
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "지시대명사와 재귀대명사 기초",
+      "minGrade": "중1",
+      "strong": [
+        "지시대명사",
+        "재귀대명사",
+        "this that",
+        "these those",
+        "재귀용법",
+        "강조용법",
+        "단수 복수 수일치"
+      ],
+      "combos": [
+        [
+          "this",
+          "these"
+        ],
+        [
+          "that",
+          "those"
+        ],
+        [
+          "myself",
+          "yourself"
+        ],
+        [
+          "self",
+          "selves"
+        ],
+        [
+          "재귀",
+          "대명사"
+        ],
+        [
+          "지시",
+          "대명사"
+        ],
+        [
+          "by",
+          "oneself"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "demonstrative pronoun",
+        "reflexive pronoun",
+        "myself",
+        "ourselves",
+        "yourselves",
+        "themselves"
+      ],
+      "core": "지시대명사는 가까이 있거나 멀리 있는 사람·사물을 가리키는 말로, 단수는 this(이것·이 사람)와 that(저것·저 사람), 복수는 these(이것들·이 사람들)와 those(저것들·저 사람들)를 쓴다. 지시대명사가 주어 자리에 오면 수에 맞춰 this/that 뒤에는 단수동사(is), these/those 뒤에는 복수동사(are)를 써야 하며, 명사 앞에서 명사를 꾸미면 지시형용사가 된다. 재귀대명사는 '주어 자기 자신'을 가리키는 말로 단수에는 -self(myself, yourself, himself, herself, itself), 복수에는 -selves(ourselves, yourselves, themselves)를 붙인다. 재귀대명사는 주어와 목적어가 같을 때 쓰는 재귀용법(생략 불가)과 주어나 목적어를 강조하는 강조용법(생략 가능)으로 나뉜다.",
+      "flow": "1단계: 거리(가까움/멂) × 수(단수/복수) 2×2 표에 this·that·these·those와 동사(is/are)를 짝지어 정리 → 2단계: 인칭별 재귀대명사 변화표(-self/-selves)에서 2인칭 단수(yourself)·복수(yourselves)와 3인칭(himself/themselves) 철자 주의점 표시 → 3단계: 문장에서 재귀대명사를 손으로 가려 보고 뜻이 깨지면 재귀용법(목적어), 뜻이 그대로면 강조용법으로 판별",
+      "formulas": "가까움: this(단수+is) / these(복수+are) | 멂: that(단수+is) / those(복수+are) | 재귀대명사: 단수 -self / 복수 -selves (생략 불가=재귀용법, 생략 가능=강조용법) | by oneself = 혼자서",
+      "traps": [
+        "복수 지시대명사 these/those 뒤에 단수 동사 is를 씀(These is my books X → These are my books O; these·those는 항상 복수동사와 짝지어야 한다).",
+        "재귀대명사의 3인칭 형태를 소유격이 아닌 목적격으로 잘못 기억해 hisself, theirselves라고 씀(정확한 형태는 himself, themselves다).",
+        "2인칭 복수 '너희들 자신'을 yourself로 씀(단수는 yourself, 복수는 반드시 yourselves로 -selves를 붙여야 한다).",
+        "재귀용법과 강조용법을 혼동함('I cut myself.'는 목적어 자리라 생략할 수 없는 재귀용법, 'I made it myself.'는 생략해도 문장이 성립하는 강조용법이다)."
+      ],
+      "examples": [
+        {
+          "q": "괄호 안에서 알맞은 말을 고르시오. (1) (This / These) are my new shoes. (2) Is (that / those) your brother?",
+          "a": "(1) These (복수 동사 are와 복수 명사 shoes에 맞춰 These) / (2) that (단수 동사 Is와 단수 명사 your brother에 맞춰 that)",
+          "point": "지시대명사 뒤의 be동사(is/are)와 명사의 단·복수를 먼저 확인해 1:1 수일치한다!"
+        },
+        {
+          "q": "밑줄 친 재귀대명사가 재귀용법인지 강조용법인지 구별하시오. (1) She loves herself. (2) He himself cooked dinner.",
+          "a": "(1) 재귀용법 (동사 loves의 목적어 자리이므로 생략 불가) / (2) 강조용법 (주어 He를 강조하며 생략해도 문장이 성립)",
+          "point": "재귀대명사를 가렸을 때 문장이 완전하면 강조용법, 목적어가 비어 어색하면 재귀용법이다!"
+        },
+        {
+          "q": "빈칸에 알맞은 재귀대명사를 쓰시오. (1) We enjoyed _______ at the party. (2) Did you clean the room by _______, kids?",
+          "a": "(1) ourselves (주어 We의 재귀대명사, 복수 -selves) / (2) yourselves (호칭 kids가 복수이므로 2인칭 복수 yourselves)",
+          "point": "주어 인칭과 단·복수 단서(kids 등)를 끝까지 확인해 -self와 -selves를 정확히 고른다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① Those is my friend's bags. ② That are a big tree. ③ These are delicious apples. ④ This are my pencil.",
+          "a": "③ (These는 복수 지시대명사이므로 복수 동사 are, 복수 명사 apples와 수일치가 정확하다.)",
+          "trap": "these/those와 단수 동사 is, 또는 this/that과 복수 동사 are를 짝지은 수일치 함정"
+        },
+        {
+          "q": "다음 빈칸에 들어갈 재귀대명사로 알맞은 것은? 'Tom and Jane built the tent by _______.' ① himself ② herself ③ theirselves ④ themselves",
+          "a": "④ (Tom and Jane은 3인칭 복수(they)이므로 재귀대명사는 themselves다.)",
+          "trap": "3인칭 복수 재귀대명사를 theirselves(비문)로 착각해 ③을 고르는 최빈출 철자 실수"
+        },
+        {
+          "q": "다음 밑줄 친 부분의 쓰임이 나머지 셋과 다른 하나는? ① I made this cake myself. ② She wrote the letter herself. ③ He looked at himself in the mirror. ④ They cleaned the classroom themselves.",
+          "a": "③ (③은 전치사 at의 목적어로 쓰여 생략할 수 없는 재귀용법이고, ①·②·④는 모두 주어를 강조해 생략할 수 있는 강조용법이다.)",
+          "trap": "문장 맨 끝에 있으면 무조건 강조용법이라고 단정하고 전치사 뒤 목적어 자리(③)를 놓치는 실수"
+        },
+        {
+          "q": "우리말과 같도록 알맞은 지시대명사를 넣어 문장을 완성하시오: '저것들은 너의 책들이니?' → Are _______ your books?",
+          "a": "those (멀리 있는 복수 '저것들'을 가리키며 동사가 Are, 명사가 books이므로 those가 맞다.)",
+          "trap": "가까운 복수 '이것들(these)'과 먼 복수 '저것들(those)'을 반대로 쓰거나 단수 that을 쓰는 실수"
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "과거시제 (규칙·불규칙, 부정문·의문문)",
+      "minGrade": "중1",
+      "strong": [
+        "과거시제",
+        "규칙변화",
+        "불규칙동사",
+        "did 동사원형",
+        "과거부정문",
+        "과거의문문",
+        "시간부사"
+      ],
+      "combos": [
+        [
+          "did",
+          "동사원형"
+        ],
+        [
+          "didn't",
+          "동사원형"
+        ],
+        [
+          "was",
+          "were"
+        ],
+        [
+          "규칙",
+          "불규칙"
+        ],
+        [
+          "과거",
+          "부정문"
+        ],
+        [
+          "과거",
+          "의문문"
+        ],
+        [
+          "자음",
+          "ied"
+        ],
+        [
+          "ed",
+          "규칙"
+        ],
+        [
+          "yesterday",
+          "last"
+        ],
+        [
+          "ago",
+          "과거"
+        ]
+      ],
+      "keys": [
+        "중1 영어 과거시제",
+        "중학 영문법 일반동사 과거형",
+        "be동사 과거형 was were",
+        "규칙 변화(-ed, -d, 자음+y→-ied, 단모음+단자음+자음-ed)",
+        "불규칙 동사(went, ate, saw, bought, made, took, had)",
+        "부정문 didn't + 동사원형, 의문문 Did + 주어 + 동사원형",
+        "과거 단서(yesterday, last week, ~ ago, in 과거연도)"
+      ],
+      "core": "과거시제는 이미 지나간 일이나 과거의 상태·동작을 표현할 때 쓰며, 'yesterday', 'last week', 'two days ago', 'in 2020' 같은 과거 시간 표현과 자주 함께 쓰입니다. be동사의 과거형은 주어에 따라 am·is는 was, are는 were로 바뀌며, 부정문은 'wasn't / weren't', 의문문은 'Was / Were + 주어 ~?'로 만듭니다. 일반동사의 규칙 과거형은 보통 '-ed'를 붙이지만, '-e'로 끝나면 '-d'만 붙이고, '자음 + y'는 'y'를 'i'로 고쳐 '-ed'를 붙이며, '단모음 + 단자음'으로 끝나는 짧은 동사는 끝 자음을 한 번 더 쓰고 '-ed'를 붙입니다. 불규칙 동사는 일정한 규칙 없이 형태가 변하므로(go→went, eat→ate, see→saw, buy→bought, take→took, read→read 등) 필수 목록을 정확히 익혀 두어야 합니다. 일반동사 과거형의 부정문은 '주어 + did not(didn't) + 동사원형', 의문문은 'Did + 주어 + 동사원형 ~?'으로 쓰며, 대답은 'Yes, 주어 did. / No, 주어 didn't.'로 맞춥니다. 특히 'did'나 'didn't' 뒤에 과거형 동사를 또 쓰지 않고 반드시 동사원형으로 되돌려야 한다는 점이 서술형 영작의 핵심 검산 포인트입니다.",
+      "flow": "1단계: 과거 시간 단서 확인하기(yesterday, last, ago, in 과거 연도) → 2단계: 동사 종류 판별하기(be동사=was/were vs 일반동사) → 3단계: 일반동사 평서문은 규칙(-ed/-d/-ied/자음+-ed)·불규칙 형태 적용 → 4단계: 부정문·의문문 전환 검산(be동사 직접 활용 / 일반동사는 did·didn't + 동사원형)",
+      "formulas": "be동사 과거 = am·is → was, are → were (부정: wasn't/weren't, 의문: Was/Were + S ~?) · 일반동사 규칙 = 동사원형 + -ed / -e + -d / 자음+y → -ied / 단모음+단자음 → 끝자음 2번 + -ed · 일반동사 과거 부정·의문 = S + didn't + 동사원형 / Did + S + 동사원형 ~? (Yes, S did. / No, S didn't.)",
+      "traps": [
+        "'didn't'나 'Did' 뒤에 과거형 동사를 중복으로 쓴다(예: didn't went, Did she studied). → did가 이미 과거 시제를 표시하므로 뒤에는 무조건 동사원형을 써야 한다.",
+        "'study'나 'try'처럼 '자음 + y'로 끝나는 동사에 그냥 '-ed'를 붙여 'studyed'로 오기한다. → 'y'를 'i'로 바꾼 뒤 '-ed'를 붙여 'studied', 'tried'로 쓴다. (단, 'play → played'는 '모음 + y'이므로 그대로 '-ed')",
+        "be동사가 있는 과거 문장의 부정문·의문문에 'didn't'나 'Did'를 잘못 끼워 넣는다(예: I didn't was happy). → be동사는 직접 'wasn't / Was ~?'로 만든다.",
+        "불규칙 동사에 '-ed'를 붙여 'goed', 'eated', 'buyed'처럼 틀리게 쓴다. → 필수 불규칙 동사(went, ate, bought 등)는 따로 외우고 검산한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 동사의 과거형을 쓰시오.\n(1) play  (2) study  (3) stop  (4) buy  (5) see",
+          "a": "(1) played  (2) studied  (3) stopped  (4) bought  (5) saw",
+          "point": "play는 모음+y라 그대로 -ed, study는 자음+y라 -ied, stop은 단모음+단자음이라 p를 한 번 더 쓰고 -ed, buy와 see는 불규칙 동사입니다."
+        },
+        {
+          "q": "다음 문장을 괄호 안의 지시대로 바꾸시오.\n(1) She cleans her room every Sunday. (yesterday를 넣어 과거형으로)\n(2) He went to Busan last weekend. (부정문으로)\n(3) They watched a movie last night. (의문문과 부정의 짧은 대답으로)",
+          "a": "(1) She cleaned her room yesterday.\n(2) He did not(didn't) go to Busan last weekend.\n(3) Did they watch a movie last night? — No, they didn't.",
+          "point": "부정문과 의문문으로 바꿀 때 went → go, watched → watch처럼 반드시 동사원형으로 되돌립니다."
+        },
+        {
+          "q": "다음 두 문장에서 틀린 부분을 찾아 바르게 고치시오.\n(1) Were you at home yesterday? — Yes, I did.\n(2) Tom didn't liked the soup.",
+          "a": "(1) Yes, I did. → Yes, I was. (Were로 물은 be동사 의문문이므로 be동사 was로 답함)\n(2) didn't liked → didn't like (didn't 뒤에는 동사원형 사용)",
+          "point": "의문문의 동사 종류(be동사 vs 일반동사)와 대답의 동사를 반드시 일치시킵니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 동사의 현재형-과거형 연결이 잘못된 것은? ① stop — stopped ② try — tryed ③ take — took ④ make — made",
+          "a": "정답: ②. 'try'는 '자음 + y'로 끝나므로 과거형은 'tried'입니다.",
+          "trap": "play→played(모음+y)와 try→tried(자음+y)의 규칙 차이를 헷갈리지 않도록 주의합니다."
+        },
+        {
+          "q": "다음 중 어법상 올바른 문장은? ① Did you met Mina yesterday? ② I didn't ate breakfast this morning. ③ He wasn't busy last night. ④ She goed to the library two days ago.",
+          "a": "정답: ③. be동사 과거 부정문 'wasn't'가 올바르게 쓰였습니다. ① met → meet, ② ate → eat, ④ goed → went로 고쳐야 합니다.",
+          "trap": "Did/didn't 뒤 과거형 중복 사용(①, ②)과 불규칙 동사 규칙화 오류(④)를 모두 검산해야 합니다."
+        },
+        {
+          "q": "다음 우리말을 영어로 바르게 옮긴 것은? \"너는 어제 축구 경기를 보았니?\"\n① Do you watch the soccer game yesterday? ② Did you watched the soccer game yesterday? ③ Were you watch the soccer game yesterday? ④ Did you watch the soccer game yesterday?",
+          "a": "정답: ④. 과거 시간 단서 'yesterday'가 있고 일반동사 'watch'의 의문문이므로 'Did + 주어 + 동사원형' 어순인 ④가 정답입니다.",
+          "trap": "과거 시제 단서를 놓쳐 Do를 쓰거나(①), Did 뒤 -ed를 남기거나(②), be동사를 중복 쓰지(③) 않아야 합니다."
+        },
+        {
+          "q": "다음 문장의 시제를 과거로 바꾸어 긍정문, 부정문, 의문문을 각각 한 문장씩 쓰시오.\n\"Mina has lunch at 12.\"",
+          "a": "긍정문: Mina had lunch at 12.\n부정문: Mina didn't have lunch at 12.\n의문문: Did Mina have lunch at 12?",
+          "trap": "'has'의 동사원형은 'has'가 아니라 'have'이므로 부정문과 의문문에서는 반드시 'have'를 써야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "현재진행형과 과거진행형",
+      "minGrade": "중1",
+      "strong": [
+        "현재진행형",
+        "과거진행형",
+        "be동사 V-ing",
+        "ing 철자 규칙",
+        "상태동사 예외",
+        "진행형 부정문",
+        "진행형 의문문",
+        "시제 단서"
+      ],
+      "combos": [
+        [
+          "be",
+          "ing"
+        ],
+        [
+          "am",
+          "ing"
+        ],
+        [
+          "was",
+          "were"
+        ],
+        [
+          "now",
+          "진행형"
+        ],
+        [
+          "at that time",
+          "과거진행형"
+        ],
+        [
+          "상태동사",
+          "진행형"
+        ],
+        [
+          "have",
+          "소유"
+        ],
+        [
+          "lie",
+          "lying"
+        ],
+        [
+          "run",
+          "running"
+        ],
+        [
+          "진행형",
+          "부정문"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학교 1학년 영어",
+        "중학 영문법",
+        "2022 개정",
+        "right now",
+        "at the moment",
+        "then",
+        "like know want",
+        "동사 ing",
+        "내신검산"
+      ],
+      "core": "진행형은 어떤 시점에 동작이 한창 진행 중임을 나타내는 시제로 'be동사 + 동사원형-ing' 형태를 쓴다. 현재진행형은 'am/are/is + V-ing'로 '~하고 있는 중이다'를 뜻하며 now, right now, Look! 같은 현재 시제 단서와 잘 어울린다. 과거진행형은 'was/were + V-ing'로 '~하고 있는 중이었다'를 뜻하며 then, at that time, at 7 p.m. yesterday 같은 과거 특정 시점 단서와 함께 쓴다. V-ing를 만들 때는 대부분 -ing를 붙이지만, e로 끝나면 e를 빼고 -ing(make→making), 단모음+단자음은 마지막 자음을 한 번 더 쓰고 -ing(run→running), ie로 끝나면 ie를 y로 바꾸고 -ing(lie→lying)로 쓴다. 감정·인지·소유를 나타내는 상태동사(like, love, know, want, 소유 뜻의 have 등)는 보통 진행형으로 쓰지 않고 단순 시제로 쓴다.",
+      "flow": "시제 단서 확인(now→현재 / at that time→과거) → 주어 수일치 be동사 선택(am·are·is / was·were) → V-ing 철자 규칙 적용(e 탈락·자음 중복·ie→y) → 상태동사 예외 점검 → 부정문(be+not+V-ing)·의문문(Be+S+V-ing?) 확인",
+      "formulas": "현재진행형: am/are/is + V-ing | 과거진행형: was/were + V-ing | 부정문: be + not + V-ing | 의문문: Be + S + V-ing? | 철자 규칙: make→making, swim→swimming, run→running, die→dying, lie→lying | 예외(상태동사): like, love, know, want, believe, have(소유) → 진행형 X",
+      "traps": [
+        "be동사를 빼먹고 'She reading a book.'처럼 V-ing만 쓰거나, 반대로 'She is read.'처럼 -ing를 누락한다.",
+        "like, know, want, 소유 의미의 have 같은 상태동사를 'I am knowing him.'이나 'He is having a bike.'처럼 진행형으로 쓴다.",
+        "단모음+단자음 끝말(run, swim, sit, stop)의 자음을 중복하지 않고 'runing', 'swiming'으로 잘못 쓴다.",
+        "'at that time'이나 'at 8 yesterday' 같은 과거 시점 단서가 있는데 현재진행형(is/are + V-ing)을 그대로 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "괄호 안의 동사를 시제 단서에 맞게 알맞은 진행형으로 바꾸시오: (1) Look! The boys (swim) in the pool now. / (2) At that time, Jenny (make) a cake.",
+          "a": "(1) are swimming / (2) was making. (1)은 'now'와 복수 주어 'The boys'이므로 are + swimming(m 중복), (2)는 'At that time'과 단수 주어 'Jenny'이므로 was + making(e 탈락)이다.",
+          "point": "시제 단서(현재/과거)와 주어 수일치를 먼저 고른 뒤 -ing 철자 규칙을 마지막에 검산한다."
+        },
+        {
+          "q": "다음 중 어법상 어색한 문장을 찾아 바르게 고치시오: (1) Tom is having a new computer. / (2) Tom is having lunch now.",
+          "a": "(1)이 어색하므로 'Tom has a new computer.'로 고쳐야 한다. (1)의 have는 '소유하다'라는 상태 뜻이라 진행형으로 쓰지 않지만, (2)의 have는 '먹다'라는 동작 뜻이므로 진행형('is having')이 가능하다.",
+          "point": "have는 '가지다(소유)=진행형 X', '먹다/시간을 보내다(동작)=진행형 O'로 구별한다."
+        },
+        {
+          "q": "'He was studying English then.'을 부정문과 의문문으로 각각 바꾸시오.",
+          "a": "부정문: He was not studying English then. (또는 He wasn't studying English then.) / 의문문: Was he studying English then?",
+          "point": "진행형의 부정문·의문문은 be동사 규칙을 그대로 따르며, V-ing 형태는 바뀌지 않는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 V-ing 철자 변화가 잘못 연결된 것은? ① make - making ② sit - sitting ③ lie - lying ④ swim - swiming",
+          "a": "④번이 잘못되었다. 'swim'은 단모음(i)+단자음(m)으로 끝나므로 마지막 자음 m을 한 번 더 써서 'swimming'으로 써야 한다.",
+          "trap": "run→running, swim→swimming, sit→sitting, stop→stopping, lie→lying, die→dying은 시험 단골 철자다."
+        },
+        {
+          "q": "다음 중 어법상 올바른 문장은? ① I am liking pizza very much. ② She is knowing the answer. ③ They were playing soccer at 5 p.m. yesterday. ④ We was watching TV then.",
+          "a": "③번이 올바르다. 과거 특정 시점('at 5 p.m. yesterday')과 복수 주어 'They'에 맞춰 'were playing'을 썼다. ①은 I like, ②는 She knows, ④는 We were watching으로 고쳐야 한다.",
+          "trap": "상태동사(like/know) 진행형 금지와 'We/You/They + were' 수일치를 동시에 점검한다."
+        },
+        {
+          "q": "다음 질문에 괄호 안의 지시대로 알맞은 짧은 대답을 쓰시오: Were you sleeping at 10 last night? (부정)",
+          "a": "No, I wasn't. (또는 No, I was not. / 여러 명에게 물은 경우 No, we weren't.)",
+          "trap": "질문이 과거진행형('Were you ~?')이면 대답도 과거 be동사('wasn't/weren't')로 맞추고, 'did'를 쓰지 않는다."
+        },
+        {
+          "q": "우리말 '그녀는 지금 거실에 누워 있는 중이다.'를 영작하시오. (lie 사용)",
+          "a": "She is lying in the living room now.",
+          "trap": "'ie'로 끝나는 동사 'lie'는 'ie'를 'y'로 바꾸고 '-ing'를 붙여 'lying'으로 쓴다('lieing' 오답)."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "미래 표현 (will과 be going to)",
+      "minGrade": "중1",
+      "strong": [
+        "미래 표현",
+        "미래 시제",
+        "will",
+        "be going to",
+        "will not",
+        "won't",
+        "will 동사원형"
+      ],
+      "combos": [
+        [
+          "will",
+          "be going to"
+        ],
+        [
+          "will",
+          "동사원형"
+        ],
+        [
+          "be going to",
+          "동사원형"
+        ],
+        [
+          "will",
+          "not"
+        ],
+        [
+          "미래",
+          "계획"
+        ],
+        [
+          "미래",
+          "부정문"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "tomorrow",
+        "next week",
+        "미래 의문문",
+        "미래 부정문",
+        "계획 표현",
+        "내신검산"
+      ],
+      "core": "영어에서 미래의 일이나 계획을 말할 때는 주로 'will + 동사원형'과 'be going to + 동사원형' 두 가지 표현을 쓴다. 'will'은 말하는 순간의 즉석 의지나 막연한 예측을 나타낼 때 자주 쓰고, 'be going to'는 이미 정해 둔 계획·예정이나 눈앞의 근거가 있는 예측을 나타낼 때 쓰며, 이때 be동사는 주어에 맞춰 am/are/is로 바꾼다. 두 표현 모두 뒤에는 반드시 동사원형이 와야 하며, 주어에 따른 -s나 과거형 -ed를 붙이지 않는다. 부정문은 'will not(won't) + 동사원형'과 'be not going to + 동사원형'으로 만들고, 의문문은 'Will + 주어 + 동사원형?'과 'Be동사 + 주어 + going to + 동사원형?' 어순으로 바꾼다. tomorrow, next week, tonight, soon 같은 미래 시간 부사(구)가 보이면 현재형이나 과거형이 아닌 미래 표현으로 시제를 일치시켜야 한다.",
+      "flow": "1단계: will(즉석 의지·예측) vs be going to(미리 정한 계획·근거 있는 예측) 의미 비교표 정리 → 2단계: 긍정문·부정문(won't, be not going to)·의문문(주어-동사 자리 바꿈) 전환 공식 비교 → 3단계: 3인칭 단수 주어 함정(He will goes X, She is going to studies X)과 축약형 철자(won't) 집중 검산",
+      "formulas": "긍정: S + will + V / S + am·are·is going to + V | 부정: S + will not(won't) + V / S + be not going to + V | 의문: Will + S + V? / Be + S + going to + V?",
+      "traps": [
+        "will not의 축약형을 willn't나 want로 잘못 씀(올바른 축약형은 won't이며, want는 '원하다'라는 다른 단어다).",
+        "will이나 be going to 뒤에 -s 또는 -ing, 과거형을 씀(She will goes, He is going to studying, They will went는 모두 틀리며 반드시 동사원형을 써야 한다).",
+        "will과 be going to를 한 문장에 겹쳐 씀('I will be going to'처럼 중복하지 않고 둘 중 하나만 선택해 쓴다).",
+        "be going to를 '어디로 가고 있다(진행형)'와 혼동함(be going to 뒤에 동사원형이 오면 미래 표현이고, 장소 명사가 오면 진행형 '가다'다: I am going to school)."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장을 괄호 안의 지시대로 바꾸어 쓰시오.\n\"Minho will visit his uncle tomorrow.\"\n(1) 부정문   (2) 의문문",
+          "a": "(1) Minho will not(won't) visit his uncle tomorrow. / (2) Will Minho visit his uncle tomorrow?",
+          "point": "조동사 will은 부정문에서 will not(won't)을 쓰고, 의문문에서는 주어 앞으로 이동하며 본동사 visit은 원형을 유지한다."
+        },
+        {
+          "q": "우리말에 맞게 빈칸을 채우시오. (be going to 사용)\n\"그녀는 내일 피아노를 연습할 예정이다.\"\nShe _______ _______ _______ _______ the piano tomorrow. (practice)",
+          "a": "is going to practice",
+          "point": "주어가 3인칭 단수(She)이므로 be동사는 is를 쓰고, to 뒤의 동사는 -s를 붙이지 않은 동사원형 practice를 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① She will studies English tonight. ② They won't go to the park tomorrow. ③ He is going to plays soccer. ④ I willn't eat fast food.",
+          "a": "② (won't 뒤에 동사원형 go가 바르게 왔다. ① will 뒤 동사원형 study, ③ to 뒤 동사원형 play, ④ willn't는 won't로 고쳐야 한다.)",
+          "trap": "will not 축약형 오기(④) 및 3인칭 단수 -s를 동사원형 대신 붙이는 실수(①·③)"
+        },
+        {
+          "q": "다음 대화의 빈칸에 알맞은 대답은?\nA: Are you going to watch the movie tonight?\nB: No, ______________.",
+          "a": "I'm not (또는 I am not)",
+          "trap": "be going to 의문문에 'No, I don't.' 또는 'No, I won't.'로 동사를 바꿔 답하는 실수"
+        },
+        {
+          "q": "다음 중 'be going to'의 쓰임이 나머지와 다른 하나는? ① I am going to bake cookies. ② She is going to buy a new bag. ③ They are going to school now. ④ We are going to clean our room.",
+          "a": "③ (③은 to 뒤에 장소 명사 school이 온 현재진행형 '~로 가고 있다'이고, ①·②·④는 to 뒤에 동사원형이 온 미래 표현 '~할 예정이다'다.)",
+          "trap": "겉모양 'be going to'만 보고 진행형과 미래 표현을 구분하지 못하는 실수"
+        },
+        {
+          "q": "다음 문장에서 틀린 부분을 찾아 바르게 고쳐 쓰시오.\n\"Tom will going to meet his friends next Sunday.\"",
+          "a": "\"Tom is going to meet his friends next Sunday.\" (또는 \"Tom will meet his friends next Sunday.\") — will과 be going to는 중복해 쓰지 않는다.",
+          "trap": "두 미래 표현을 한 문장에 동시에 넣어 어순과 동사 형태가 무너지는 실수"
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "기본 조동사 (can, may, must, have to, should)",
+      "minGrade": "중1",
+      "strong": [
+        "조동사",
+        "can may",
+        "must have to",
+        "don't have to",
+        "must not",
+        "should 충고",
+        "조동사 동사원형",
+        "의무와 금지"
+      ],
+      "combos": [
+        [
+          "must",
+          "not"
+        ],
+        [
+          "have",
+          "to"
+        ],
+        [
+          "don't",
+          "have to"
+        ],
+        [
+          "조동사",
+          "원형"
+        ],
+        [
+          "can",
+          "may"
+        ],
+        [
+          "should",
+          "충고"
+        ],
+        [
+          "be able",
+          "to"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "1학년 영어",
+        "능력과 허락",
+        "불필요 표현",
+        "조동사 부정문",
+        "조동사 의문문",
+        "has to",
+        "내신검산"
+      ],
+      "core": "조동사는 본동사 앞에 놓여 능력·허락·추측·의무·충고 같은 뜻을 더해 주며, 주어의 인칭이나 수에 관계없이 형태가 변하지 않고 뒤에는 반드시 동사원형이 온다. can은 능력('~할 수 있다', = be able to)과 허락('~해도 된다'), may는 허락과 약한 추측('~일지도 모른다'), should는 충고·권유('~해야 한다')를 나타낸다. must와 have to는 긍정문에서 모두 의무('~해야 한다')를 뜻하지만, 부정문에서는 뜻이 완전히 갈라지므로 반드시 구분해야 한다. must not은 강한 금지('~해서는 안 된다')를 뜻하지만, don't/doesn't have to는 불필요('~할 필요가 없다')를 뜻한다. 또한 조동사는 두 개를 나란히 쓸 수 없으므로, 능력이나 의무를 미래·조동사와 함께 쓸 때는 be able to나 have to로 바꾸어 써야 한다.",
+      "flow": "1단계: 조동사 2대 절대 규칙(조동사 + 동사원형, 3인칭 단수 -s 없음, 조동사 중복 금지) 확인 → 2단계: 의미별 분류표(can: 능력·허락 / may: 허락·추측 / must·have to: 의무 / should: 충고) 정리 → 3단계: 최빈출 함정인 must not(금지) vs don't have to(불필요) 문맥 구별 및 부정·의문문 전환 실습",
+      "formulas": "조동사 + 동사원형 (인칭·수 변화 없음, 조동사 2개 연속 금지) | 부정 = 조동사 + not + 동사원형 / 의문 = 조동사 + S + 동사원형? | must not = 금지(~하면 안 된다) ≠ don't/doesn't have to = 불필요(~할 필요 없다) | will can (X) → will be able to (O) / will must (X) → will have to (O)",
+      "traps": [
+        "must not(~해서는 안 된다: 금지)과 don't have to(~할 필요가 없다: 불필요)를 같은 뜻으로 혼동한다. 예를 들어 'You don't have to run.'은 '뛸 필요 없다'이지 '뛰면 안 된다'가 아니다.",
+        "주어가 3인칭 단수일 때 조동사에 -s를 붙이거나 조동사 뒤에 동사원형 대신 -s·과거형을 쓴다(예: 'She cans swim.', 'He must goes.'). 단, have to는 일반동사처럼 주어에 따라 has to, 부정문은 doesn't have to로 바뀐다.",
+        "조동사를 두 개 나란히 쓴다(예: 'You will can do it.', 'He will must go.'). 반드시 'will be able to', 'will have to'로 고쳐 써야 한다.",
+        "have to의 부정문을 'haven't to'로 잘못 만든다. 일반동사처럼 'don't have to' 또는 'doesn't have to'(과거는 didn't have to)를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 must not과 don't have to 중 문맥에 알맞은 것을 쓰시오.\n(1) It's a holiday tomorrow. You (            ) go to school.\n(2) This is a library. You (            ) talk loudly here.",
+          "a": "(1) don't have to (내일은 공휴일이므로 학교에 갈 필요가 없다 — 불필요)\n(2) must not (도서관이므로 크게 말해서는 안 된다 — 금지)",
+          "point": "규칙·금지 상황이면 must not, 안 해도 괜찮은 불필요 상황이면 don't have to!"
+        },
+        {
+          "q": "다음 어법상 틀린 문장을 찾아 바르게 고치시오.\n(1) She musts finish her homework today.\n(2) He will can speak English well.\n(3) Does Mina has to clean her room?",
+          "a": "(1) She must finish her homework today. (조동사 뒤에 -s 금지)\n(2) He will be able to speak English well. (조동사 중복 금지: can → be able to)\n(3) Does Mina have to clean her room? (Does 뒤에는 동사원형 have)",
+          "point": "조동사 규칙 3종 세트: -s 금지, 원형 필수, 조동사 중복 금지!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은?\n① He can plays the piano very well.\n② May I borrowing your pen?\n③ You should wear a warm coat today.\n④ She must to go home now.",
+          "a": "③ (should + 동사원형 wear가 바르게 쓰였다. ① plays → play, ② borrowing → borrow, ④ must to go → must go)",
+          "trap": "조동사 뒤에 to를 붙이거나 -s, -ing를 붙이는 실수"
+        },
+        {
+          "q": "다음 문장과 뜻이 가장 가까운 것은?\n\"You don't have to wake up early on Sunday.\"\n① You must not wake up early on Sunday.\n② You don't need to wake up early on Sunday.\n③ You can't wake up early on Sunday.\n④ You shouldn't wake up early on Sunday.",
+          "a": "② (don't have to = don't need to: ~할 필요가 없다, 불필요)",
+          "trap": "must와 have to가 긍정문에서 같은 뜻이라는 점 때문에 부정문도 같다고 생각해 ①을 고르는 최빈출 함정"
+        },
+        {
+          "q": "다음 우리말에 맞게 괄호 안의 말을 이용해 영작하시오.\n\"너는 내일 그 책을 반납해야 할 것이다.\" (will, return, the book, have to)",
+          "a": "You will have to return the book tomorrow.",
+          "trap": "'will must return'처럼 조동사 두 개를 나란히 쓰거나 'has to'로 잘못 바꾸는 실수"
+        },
+        {
+          "q": "다음 대화의 빈칸에 들어갈 말로 가장 알맞은 것은?\nA: \"It's very dark in here. (        ) I turn on the light?\"\nB: \"Sure, go ahead.\"\n① Must  ② Should  ③ May  ④ Does",
+          "a": "③ (상대방에게 정중하게 허락을 구하는 표현이므로 May I ~?가 가장 알맞다. Can I ~?도 허락을 구할 때 쓸 수 있다.)",
+          "trap": "허락·요청 상황에서 의무의 Must나 일반동사 조동사 Does를 고르는 실수"
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "명령문·청유문·감탄문 기초",
+      "minGrade": "중1",
+      "strong": [
+        "명령문",
+        "부정 명령문",
+        "청유문",
+        "감탄문",
+        "Don't 명령문",
+        "Let's",
+        "What 감탄문",
+        "How 감탄문"
+      ],
+      "combos": [
+        [
+          "Don't",
+          "동사원형"
+        ],
+        [
+          "Let's",
+          "동사원형"
+        ],
+        [
+          "Let's",
+          "not"
+        ],
+        [
+          "What",
+          "명사"
+        ],
+        [
+          "How",
+          "형용사"
+        ],
+        [
+          "명령문",
+          "부정"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "2022 개정",
+        "Be quiet",
+        "Don't be",
+        "Let us",
+        "감탄문 어순",
+        "명사 수 일치",
+        "부사"
+      ],
+      "core": "명령문은 상대방에게 행동이나 지시를 요청하는 문장으로, 주어 You를 생략하고 항상 동사원형으로 시작하며 형용사가 올 때는 Be동사 원형 Be를 쓴다. 부정 명령문은 동사원형 앞에 Don't(Do not)를 붙여 '~하지 마라'라는 뜻을 나타내며, be동사 문장도 'Don't be + 형용사' 형태를 지킨다. 청유문은 '함께 ~하자'라고 제안할 때 쓰며 'Let's(Let us) + 동사원형', 부정 청유문은 'Let's not + 동사원형'으로 만든다. 감탄문은 놀라움이나 감동을 표현하는 문장으로, 명사가 핵심이면 'What (a/an) + 형용사 + 명사 + (주어 + 동사)!', 형용사나 부사가 핵심이면 'How + 형용사/부사 + (주어 + 동사)!' 어순을 쓴다. 특히 What 감탄문에서는 뒤에 오는 명사가 단수이면 a/an을 붙이고, 복수나 셀 수 없는 명사이면 관사 a/an을 생략해야 한다.",
+      "flow": "1단계(문장 목적 구별): 지시·요청이면 명령문, 함께하자고 제안하면 청유문, 놀라움·감탄이면 감탄문을 고른다 → 2단계(명령문·청유문 작성): 주어 You를 빼고 동사원형(또는 Don't/Let's/Let's not + 동사원형)으로 시작한다 → 3단계(감탄문 What/How 판별): 강조할 부분에 명사가 포함되면 What, 형용사나 부사만 남으면 How를 문장 맨 앞에 둔다 → 4단계(관사·끝맺음 검산): What 뒤 명사의 단·복수와 a/an 여부, Let's 뒤 to 누락 여부, 감탄문 끝의 느낌표(!)를 최종 점검한다.",
+      "formulas": "명령문: 동사원형 ~. / 부정 명령문: Don't + 동사원형 ~. (be동사: Be/Don't be + 형용사) | 청유문: Let's + 동사원형 ~. / 부정 청유문: Let's not + 동사원형 ~. | What 감탄문: What (a/an) + 형용사 + 명사 + (주어 + 동사)! | How 감탄문: How + 형용사/부사 + (주어 + 동사)!",
+      "traps": [
+        "명령문 앞에 주어 You를 그대로 남기거나, be동사가 필요한 형용사 앞에 Be를 빼고 'Quiet!'나 'Not be late.'처럼 잘못 쓴다.",
+        "청유문 Let's 뒤에 to를 넣어 'Let's to go.'라고 하거나, 부정을 만들 때 'Don't let's go.'로 어순을 틀린다.",
+        "What 감탄문에서 복수 명사나 셀 수 없는 명사 앞에 a/an을 붙이거나('What a nice shoes!'), 반대로 단수 명사 앞의 a/an을 빼먹는다.",
+        "How 감탄문 뒤에 명사까지 붙여서 'How a tall boy he is!'처럼 What과 How의 어순을 섞어 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장을 명령문과 부정 명령문으로 각각 바꾸시오: You are late for class.",
+          "a": "긍정 명령문: Be late for class. / 부정 명령문: Don't be late for class.",
+          "point": "are의 동사원형인 Be로 시작하고, 부정 명령문은 Be 앞에 Don't를 붙여 만든다."
+        },
+        {
+          "q": "다음 두 문장을 감탄문으로 바꾸시오: (1) It is a very cute cat. (2) The music is very loud.",
+          "a": "(1) What a cute cat (it is)! / (2) How loud the music is!",
+          "point": "(1)은 단수 명사 cat이 포함되어 What a를 쓰고, (2)는 형용사 loud를 강조하므로 How를 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 올바른 문장은? ① Let's to play basketball. ② You open the window. ③ Don't be afraid of mistakes. ④ Let's don't go there.",
+          "a": "③",
+          "trap": "Let's 뒤는 동사원형, 부정 청유문은 Let's not, 명령문은 주어 You 생략 규칙을 확인한다."
+        },
+        {
+          "q": "빈칸에 What 또는 How를 알맞게 쓰시오: (  ) fast the runner is! / (  ) kind students they are!",
+          "a": "How / What",
+          "trap": "fast(부사/형용사)만 남으면 How, 명사 students가 있으면 a/an 없이 What을 쓴다."
+        },
+        {
+          "q": "다음 우리말을 영어로 바르게 옮긴 것은? '오늘 저녁에 라면을 먹지 말자.'",
+          "a": "Let's not eat ramen tonight.",
+          "trap": "부정 청유문은 not을 Let's 바로 뒤에 두며, 동사원형 eat를 그대로 유지한다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오: What an interesting books these are!",
+          "a": "an → 삭제 (바른 문장: What interesting books these are!)",
+          "trap": "복수 명사 books 앞에는 부정관사 a/an을 쓰지 않는다는 점을 놓치지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "의문사 의문문 (who, what, which, where, when, why)",
+      "minGrade": "중1",
+      "strong": [
+        "의문사 의문문",
+        "who 의문문",
+        "what 의문문",
+        "which 선택",
+        "where 장소",
+        "when 시간",
+        "why 이유",
+        "의문사 어순"
+      ],
+      "combos": [
+        [
+          "who",
+          "what"
+        ],
+        [
+          "what",
+          "which"
+        ],
+        [
+          "where",
+          "when"
+        ],
+        [
+          "why",
+          "because"
+        ],
+        [
+          "의문사",
+          "어순"
+        ],
+        [
+          "Yes",
+          "No"
+        ],
+        [
+          "do",
+          "does"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "Wh-question",
+        "의문사 뜻",
+        "의문사 대답",
+        "내신검산",
+        "주어 의문사"
+      ],
+      "core": "의문사 의문문은 who(누구), what(무엇), which(어느 것), where(어디), when(언제), why(왜)를 문장 맨 앞에 써서 구체적인 정보를 묻는 의문문이다. 기본 어순은 be동사·조동사 문장에서 '의문사 + be동사/조동사 + 주어 ~?', 일반동사 문장에서 '의문사 + do/does/did + 주어 + 동사원형 ~?'이다. 단, who·what·which가 문장의 '주어' 역할을 할 때는 별도의 do/does/did 없이 '의문사 + 동사 ~?'의 평서문 어순으로 쓴다(예: Who broke the window?). 특히 의문사 의문문은 '네/아니요'를 묻는 질문이 아니므로 Yes나 No로 대답하지 않고 질문에 맞는 구체적인 정보(장소, 시간, 사람, Because ~ 등)로 답해야 한다. what은 범위가 정해지지 않은 넓은 대상에서, which는 둘 이상 정해진 선택지 중에서 고를 때 쓴다는 점도 구별해야 한다.",
+      "flow": "1단계: 6대 의문사(who·what·which·where·when·why)의 뜻과 짝꿍 대답(사람·사물·선택·장소·시간·Because)을 표로 정리 → 2단계: be동사/일반동사 어순 공식('의문사 + 동사/do·does·did + 주어')과 예외(주어 역할 의문사)를 예문으로 대조 → 3단계: 'Yes/No 불가' 규칙을 확인하며 밑줄 친 정보가 답이 되는 의문문을 직접 만들어 검산",
+      "formulas": "be/조동사: 의문사 + be/조동사 + S ~? | 일반동사: 의문사 + do/does/did + S + 동사원형 ~? | 주어 역할 의문사: Who/What/Which + V ~? | 대답: Yes/No 불가(구체적 정보로 답변, Why → Because ~)",
+      "traps": [
+        "의문사 의문문에 Yes나 No로 대답함('Where do you live?'에 'Yes, I live in Seoul.'이라고 하면 오답이며 'I live in Seoul.'로 답해야 한다).",
+        "일반동사 의문사 의문문에서 do/does/did를 빼먹거나 주어와 동사를 바꾸지 않음('What you like?' X → 'What do you like?' O, 'Where she goes?' X → 'Where does she go?' O).",
+        "does/did 뒤에 동사원형을 쓰지 않고 -s나 과거형을 또 붙임('When did he arrived?' X → 'When did he arrive?' O).",
+        "정해진 선택지(예: tea or coffee)가 있는데 what을 쓰거나, 반대로 주어 역할의 who 뒤에 do/does를 잘못 끼워 넣음('Who does like pizza?' X → 'Who likes pizza?' O)."
+      ],
+      "examples": [
+        {
+          "q": "다음 밑줄 친 부분이 답이 되도록 의문문을 만드시오. (1) She studies English **in the library**. (2) They met **yesterday**.",
+          "a": "(1) Where does she study English? (2) When did they meet?",
+          "point": "장소→where + 3인칭 단수 현재→does + 동사원형(study)! 시간→when + 과거→did + 동사원형(meet)!"
+        },
+        {
+          "q": "다음 질문에 알맞은 대답을 고르시오. Q: Which do you prefer, milk or juice? (A) Yes, I do. (B) I prefer juice. (C) Because it is sweet.",
+          "a": "(B) I prefer juice.",
+          "point": "정해진 둘 중 하나를 묻는 which 의문문에는 Yes/No가 아니라 선택한 대상을 바로 답한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 빈칸에 알맞은 의문사는? '___ is your favorite subject, science or math?' ① Who ② What ③ Which ④ Where",
+          "a": "③ (science or math처럼 정해진 선택지 중에서 고를 때는 Which를 쓴다.)",
+          "trap": "선택 범위가 정해져 있는데 습관적으로 ② What을 고르는 실수"
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① Where you live now? ② When does he starts school? ③ Why did she cry yesterday? ④ What she is eating?",
+          "a": "③ (① Where do you live now?, ② When does he start school?, ④ What is she eating?으로 고쳐야 한다.)",
+          "trap": "do 누락(①), does 뒤 -s 중복(②), be동사 미도치(④)를 지나치는 실수"
+        },
+        {
+          "q": "다음 질문과 대답의 연결이 가장 어색한 것은? ① Who is that boy? - He is my brother. ② Why are you late? - Yes, I am late. ③ When is your birthday? - It is on May 5th. ④ Where are my keys? - They are on the desk.",
+          "a": "② ('Why'로 이유를 묻는 의문사 의문문에는 Yes/No로 답하지 않고 'Because I missed the bus.'처럼 이유를 답해야 한다.)",
+          "trap": "'are you ~?' 부분만 보고 ② 'Yes, I am.'을 자연스럽다고 착각하는 실수"
+        },
+        {
+          "q": "밑줄 친 부분이 답이 되도록 의문문을 완성하시오. '**Minho** cleaned the classroom.' → '___ ___ the classroom?'",
+          "a": "Who cleaned (Who가 문장의 주어 역할을 하므로 do/did 없이 과거형 동사 cleaned를 바로 쓴다.)",
+          "trap": "'Who did clean the classroom?'처럼 주어 역할 의문사 뒤에 did를 불필요하게 넣는 실수"
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "How 의문문과 부가의문문·선택의문문 기초",
+      "minGrade": "중1",
+      "strong": [
+        "How 의문문",
+        "부가의문문",
+        "선택의문문",
+        "How many",
+        "How much",
+        "How often",
+        "How old"
+      ],
+      "combos": [
+        [
+          "how",
+          "many"
+        ],
+        [
+          "how",
+          "much"
+        ],
+        [
+          "how",
+          "often"
+        ],
+        [
+          "how",
+          "long"
+        ],
+        [
+          "부가",
+          "의문문"
+        ],
+        [
+          "선택",
+          "의문문"
+        ],
+        [
+          "긍정",
+          "부정"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "tag question",
+        "alternative question",
+        "How tall",
+        "How far",
+        "대명사 주어",
+        "Yes No 불가"
+      ],
+      "core": "How 뒤에 형용사나 부사를 붙이면 나이(How old), 키(How tall), 수량(How many/much), 빈도(How often), 길이·시간(How long), 거리(How far)처럼 구체적인 정도를 물을 수 있다. How many 뒤에는 셀 수 있는 명사의 복수형, How much 뒤에는 셀 수 없는 명사 단수형이나 가격을 묻는 be동사 구문이 온다. 부가의문문은 평서문 끝에 상대방의 동의나 확인을 구하는 짧은 의문문을 붙인 것으로, 앞 문장이 긍정이면 뒤는 부정 축약형, 앞이 부정이면 뒤는 긍정으로 쓰며 주어는 반드시 인칭대명사로 바꾼다. 선택의문문은 or로 연결된 둘 이상의 선택지 중 하나를 고르게 하는 질문이므로 Yes/No로 답하지 않고 선택지 중 하나를 직접 말한다.",
+      "flow": "1단계: How + 형용사/부사 6종(old, tall, many, much, often, long)의 뜻과 대답 짝을 표로 정리 → 2단계: 부가의문문 3단계 변환(① 동사 종류 확인: be/조동사/do·does·did ② 긍정↔부정 반전 축약 ③ 주어 명사를 인칭대명사로 전환) → 3단계: 선택의문문(A or B?)에 Yes/No가 아닌 구체적 선택지로 답하는 대화 연습",
+      "formulas": "How many + 복수명사 / How much + 불가산명사(또는 가격) | 부가의문문: 긍정문, 부정(축약)+대명사? / 부정문, 긍정+대명사? | 선택의문문: A or B? → Yes/No 불가, A 또는 B로 대답",
+      "traps": [
+        "How many와 How much를 혼동함(How many water X → How much water O, How much books X → How many books O; 셀 수 있는 명사 복수형에는 many, 셀 수 없는 명사에는 much를 써야 한다).",
+        "부가의문문 주어 자리에 고유명사나 일반 명사를 그대로 씀(Tom is kind, isn't Tom? X → isn't he? O; 반드시 인칭대명사로 바꿔야 한다).",
+        "부가의문문에서 동사 종류나 시제를 놓쳐 무조건 isn't로 씀(You like soccer, isn't you? X → don't you? O; 일반동사 현재·과거는 do/does/did를 사용한다).",
+        "선택의문문에 Yes나 No로 대답함('Do you want tea or coffee?' → 'Yes, I do.' X → 'Coffee, please.' O; or로 선택지를 주면 반드시 하나를 골라 답한다)."
+      ],
+      "examples": [
+        {
+          "q": "질문과 알맞은 대답을 짝지으시오. (1) How often do you exercise? (2) How much is this bag? / (a) It is 30 dollars. (b) Twice a week.",
+          "a": "(1) - (b) Twice a week. (빈도 질문) / (2) - (a) It is 30 dollars. (가격 질문)",
+          "point": "How often은 빈도(once/twice a week), How much is ~?는 가격을 묻는 표현으로 즉시 짝짓는다!"
+        },
+        {
+          "q": "빈칸에 알맞은 부가의문문을 쓰시오. (1) Mina plays the piano, _______? (2) You aren't tired, _______?",
+          "a": "(1) doesn't she (일반동사 현재·3인칭 단수 긍정 → 부정 축약 doesn't + 대명사 she) / (2) are you (be동사 부정 → 긍정 are + 대명사 you)",
+          "point": "동사 종류·시제 맞추기 → 긍정/부정 반전 → 명사를 대명사로 바꾸기 3단계를 순서대로 적용한다!"
+        },
+        {
+          "q": "다음 질문에 대한 알맞은 대답을 고르시오: 'Is your dog big or small?' (① Yes, it is. ② It's small.)",
+          "a": "② It's small. (or로 두 선택지 중 하나를 고르게 하는 선택의문문이므로 Yes/No로 답하지 않는다.)",
+          "point": "or가 들어간 선택의문문에서는 Yes/No 선지를 먼저 지우고 구체적 선택지 답을 고른다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 빈칸에 들어갈 말로 알맞은 것은? '_______ pencils do you have?' ① How much ② How many ③ How often ④ How long",
+          "a": "② (뒤에 셀 수 있는 명사의 복수형 pencils가 왔으므로 수량을 묻는 How many가 맞다.)",
+          "trap": "명사의 가산·불가산 여부를 보지 않고 무조건 How much를 고르는 실수"
+        },
+        {
+          "q": "다음 부가의문문 중 어법상 옳은 것은? ① He is a student, is he? ② Your sister likes apples, doesn't your sister? ③ They went to the park, didn't they? ④ She can't swim, can't she?",
+          "a": "③ (일반동사 과거형 긍정문이므로 부정 축약 didn't와 대명사 they를 쓴 ③이 정확하다.)",
+          "trap": "①·④는 긍정/부정 반전 누락, ②는 주어 명사를 대명사 she로 바꾸지 않은 함정"
+        },
+        {
+          "q": "다음 질문과 대답의 연결이 어색한 것은? ① How old is he? - He is fourteen. ② How tall are you? - I am 165 cm tall. ③ Do you like cats or dogs? - Yes, I like dogs. ④ How often does she read? - Every day.",
+          "a": "③ (선택의문문이므로 Yes를 붙이지 않고 'I like dogs.'라고 바로 답해야 한다.)",
+          "trap": "선택의문문 대답에 Yes를 붙여도 자연스럽다고 착각하는 실수"
+        },
+        {
+          "q": "우리말과 같도록 부가의문문을 완성하시오: '오늘은 날씨가 매우 춥다, 그렇지 않니?' → It is very cold today, _______?",
+          "a": "isn't it (be동사 is의 긍정문이므로 부정 축약 isn't와 비인칭 주어 it을 그대로 사용한다.)",
+          "trap": "부정 축약형 isn't 대신 'is not it'처럼 풀어 쓰거나 대명사 it을 빠뜨리는 실수"
+        }
+      ]
+    },
+    {
+      "id": "6.1",
+      "chapter": "6",
+      "title": "형용사의 역할과 수량 형용사",
+      "minGrade": "중1",
+      "strong": [
+        "형용사",
+        "수량 형용사",
+        "명사 수식",
+        "보어 자리",
+        "many much",
+        "a few a little",
+        "some any",
+        "가산 불가산"
+      ],
+      "combos": [
+        [
+          "many",
+          "much"
+        ],
+        [
+          "few",
+          "little"
+        ],
+        [
+          "some",
+          "any"
+        ],
+        [
+          "a few",
+          "a little"
+        ],
+        [
+          "가산",
+          "복수"
+        ],
+        [
+          "불가산",
+          "단수"
+        ],
+        [
+          "명사",
+          "수식"
+        ],
+        [
+          "형용사",
+          "보어"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "형용사 역할",
+        "수량 형용사 구분",
+        "many much 차이",
+        "a few와 a little",
+        "some과 any 쓰임",
+        "권유 의문문 some",
+        "thing 뒤 형용사"
+      ],
+      "core": "형용사는 명사의 성질·모양·상태·수량을 설명하는 품사로, 문장에서 명사를 직접 꾸미는 역할(a tall boy)과 주어의 상태를 보충하는 보어 역할(She is happy.)을 한다. 특히 something, anything, nothing처럼 -thing으로 끝나는 대명사는 형용사가 뒤에서 꾸며 주어야 한다(something cold). 수량 형용사는 뒤에 오는 명사가 셀 수 있는 복수명사(가산)인지, 셀 수 없는 명사(불가산)인지에 따라 다르게 고른다. 많은 양·수는 가산 복수명사 앞에 many, 불가산명사 앞에 much를 쓰고, 적은 양·수는 가산 복수명사 앞에 (a) few, 불가산명사 앞에 (a) little을 쓴다. some과 any는 둘 다 '약간의, 몇몇의'라는 뜻으로 가산 복수명사와 불가산명사 모두에 쓰이지만, some은 주로 긍정문(및 권유·요청 의문문)에, any는 주로 부정문과 일반 의문문에 사용한다.",
+      "flow": "1) 명사 종류 확인: 뒤 명사가 셀 수 있는 복수명사인가(books, apples), 셀 수 없는 명사인가(water, money, time)? → 2) 수량 의미 확인: '많음'이면 many/much, '조금 있음(긍정)'이면 a few/a little, '거의 없음(부정)'이면 few/little 선택 → 3) some/any 문장 유형 점검: 긍정문·권유/요청(Would you like some~?) → some / 부정문·일반 의문문 → any → 4) 형용사 위치 검산: 일반 명사는 [형용사+명사], -thing 대명사는 [-thing+형용사], be동사 뒤 보어는 부사(-ly) 대신 형용사!",
+      "formulas": "• 형용사 위치:\n  - 일반 명사 수식: a nice day (형용사 + 명사)\n  - -thing 대명사 수식: something sweet, anything new (-thing + 형용사)\n  - 보어 자리: be / look / feel + 형용사 (O)  /  부사 (X)\n• 수량 형용사 분류표:\n  - 셀 수 있는 복수명사: many(많은), a few(약간 있는), few(거의 없는)\n  - 셀 수 없는 명사: much(많은), a little(약간 있는), little(거의 없는)\n  - 둘 다 가능: a lot of / lots of(많은), some(긍정·권유), any(부정·의문)",
+      "traps": [
+        "money, time, water, homework 같은 불가산명사 앞에 many나 a few를 잘못 쓴다.",
+        "일반 의문문이나 부정문에서 some을 쓰거나, 평서 긍정문에서 any를 '약간의' 뜻으로 잘못 쓴다.",
+        "권유·요청 의문문(\"Would you like some water?\")인데 의문문이라는 이유만으로 any로 고친다.",
+        "something, anything 앞에 형용사를 써서 'cold something'처럼 어순을 틀린다."
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 many와 much 중 알맞은 말을 고르시오.\n(1) There are (many / much) books on the desk.\n(2) I don't have (many / much) money today.",
+          "a": "(1) many  (2) much",
+          "point": "books는 셀 수 있는 복수명사이므로 many, money는 셀 수 없는 명사이므로 much를 쓴다."
+        },
+        {
+          "q": "다음 빈칸에 some과 any 중 알맞은 말을 쓰시오.\n(1) We bought _____ fresh apples.\n(2) Do you have _____ questions?\n(3) Would you like _____ juice?",
+          "a": "(1) some  (2) any  (3) some",
+          "point": "(1)은 긍정문, (2)는 일반 의문문, (3)은 상대에게 권유하는 의문문(예상 답: Yes)이므로 some이 자연스럽다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오.\n\"I want to drink hot something, and I have a few time left.\"",
+          "a": "hot something → something hot, a few time → a little time",
+          "point": "-thing으로 끝나는 대명사는 형용사가 뒤에서 수식하며, time(시간)은 셀 수 없는 명사이므로 a little을 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\n\"There is _____ milk in the fridge. We can make one glass of latte.\"\n① a few\n② few\n③ a little\n④ many",
+          "a": "③",
+          "trap": "milk는 셀 수 없는 명사이고 문맥상 한 잔 만들 만큼 '조금 있다'는 뜻이므로 a little이 정답이다."
+        },
+        {
+          "q": "다음 중 빈칸에 'any'가 들어가기에 가장 자연스러운 문장은?\n① She has _____ close friends in Seoul.\n② Would you like _____ hot tea?\n③ He doesn't have _____ homework tonight.\n④ There are _____ birds on the roof.",
+          "a": "③",
+          "trap": "①, ④는 긍정문이고 ②는 권유 의문문이므로 모두 some을 쓴다. 부정문인 ③에 any가 알맞다."
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은?\n① Do you have new anything to tell me?\n② She has much friends at school.\n③ I bought a few oranges at the market.\n④ The soup tastes deliciously.",
+          "a": "③",
+          "trap": "① anything new, ② many friends, ④ tastes delicious(감각동사 뒤 보어는 형용사)가 올바른 형태이다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 말이 순서대로 짝지어진 것은?\n• How _____ students are in your class?\n• How _____ water do you drink a day?\n① many – many\n② many – much\n③ much – many\n④ much – much",
+          "a": "②",
+          "trap": "students는 셀 수 있는 복수명사(many), water는 셀 수 없는 명사(much)이다."
+        }
+      ]
+    },
+    {
+      "id": "6.2",
+      "chapter": "6",
+      "title": "부사의 역할과 빈도부사의 위치",
+      "minGrade": "중1",
+      "strong": [
+        "부사 역할",
+        "빈도부사",
+        "빈도부사 위치",
+        "조비뒤 일앞",
+        "부사 형태",
+        "always usually",
+        "hard hardly",
+        "never 위치"
+      ],
+      "combos": [
+        [
+          "빈도부사",
+          "위치"
+        ],
+        [
+          "조동사",
+          "be동사"
+        ],
+        [
+          "일반동사",
+          "앞"
+        ],
+        [
+          "hard",
+          "hardly"
+        ],
+        [
+          "late",
+          "lately"
+        ],
+        [
+          "부사",
+          "ly"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "형용사 부사와 비교 표현",
+        "always usually often sometimes never",
+        "조동사 be동사 뒤 일반동사 앞",
+        "형용사와 부사 형태",
+        "hard와 hardly 차이",
+        "내신검산"
+      ],
+      "core": "부사는 동사, 형용사, 다른 부사, 그리고 문장 전체를 꾸며 시간·장소·방법·정도 등을 자세하게 알려 주는 말이다. 많은 부사는 형용사 뒤에 '-ly'를 붙여 만들지만(slow→slowly, happy→happily), fast·early·late·hard처럼 형용사와 부사의 모양이 같은 단어도 있으며, 'good'의 부사형은 'well'이다. 특히 'hard(열심히)'와 'hardly(거의 ~않다)', 'late(늦게)'와 'lately(최근에)', 'high(높게)'와 'highly(매우)'처럼 '-ly'가 붙으면 뜻이 완전히 달라지는 부사는 내신 최빈출 포인트다. 어떤 일이 얼마나 자주 일어나는지 나타내는 빈도부사(always 100% · usually · often · sometimes · never 0%)는 문장 속 위치 규칙인 '조동사·be동사 뒤, 일반동사 앞(조비뒤 일앞)'을 반드시 지켜야 한다. 또한 'never' 자체가 부정 의미를 담고 있으므로 'don't never'처럼 not과 함께 중복해 쓰지 않도록 검산해야 한다.",
+      "flow": "1단계: 부사의 수식 대상 4가지(동사·형용사·다른 부사·문장 전체)를 화살표로 확인하고, 명사만 꾸미는 형용사와 구별 → 2단계: '-ly' 규칙 변화표와 형태 동일/의미 변화 주의 쌍(fast, early, hard/hardly, late/lately, good/well)을 대조 정리 → 3단계: 빈도부사 5단계 막대(100% always ~ 0% never)를 그린 뒤 '조비뒤 일앞' 위치 공식으로 어순 배열과 이중 부정 검산 연습",
+      "formulas": "부사 수식 대상 = 동사 · 형용사 · 부사 · 문장 전체 (명사 수식 불가) | 빈도부사: always > usually > often > sometimes > never | 위치 공식: 조동사·be동사 뒤 / 일반동사 앞 ('조비뒤 일앞') | hard(열심히) ≠ hardly(거의 ~않다)",
+      "traps": [
+        "'hardly'를 'hard(열심히)'의 부사형으로 착각하는 실수(hard는 그 자체가 '열심히'라는 부사이며, hardly는 '거의 ~않다'라는 뜻의 부정 부사다).",
+        "일반동사 뒤에 빈도부사를 놓거나 be동사·조동사 앞에 빈도부사를 놓는 어순 오류('She goes always to school' ❌ → 'She always goes to school' ⭕ / 'He always is late' ❌ → 'He is always late' ⭕).",
+        "명사 뒤에 '-ly'가 붙은 형용사(friendly 친근한, lovely 사랑스러운)를 부사로 오해하는 실수('명사+ly'는 형용사이고, '형용사+ly'가 부사다).",
+        "'He doesn't never eat fast food.'처럼 'never'와 'not'을 한 문장에 겹쳐 쓰는 이중 부정 오류('He never eats fast food.' 또는 'He doesn't eat fast food.'로 고쳐야 한다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 괄호 안에서 알맞은 단어를 고르고 이유를 쓰시오.\n(가) He studied (hard / hardly) for the test and got 100.\n(나) Tom speaks English very (good / well).",
+          "a": "(가) hard (100점을 받았으므로 '열심히'라는 뜻의 부사 'hard'가 적절하다). / (나) well (동사 'speaks'를 꾸미는 부사 자리이므로 'good'의 부사형 'well'이 적절하다).",
+          "point": "문맥상 '열심히'는 'hard', '거의 ~않다'는 'hardly'이며, 동사를 꾸밀 때는 형용사 'good'이 아니라 부사 'well'을 쓴다."
+        },
+        {
+          "q": "다음 괄호 안의 빈도부사를 문장 안의 알맞은 자리에 넣어 다시 쓰시오.\n(가) She is late for school. (never)\n(나) I walk to school. (usually)\n(다) He can swim fast. (always)",
+          "a": "(가) She is never late for school. (be동사 'is' 뒤) / (나) I usually walk to school. (일반동사 'walk' 앞) / (다) He can always swim fast. (조동사 'can' 뒤)",
+          "point": "동사의 종류(be동사·조동사 vs 일반동사)를 먼저 확인한 뒤 '조비뒤 일앞'을 적용한다."
+        },
+        {
+          "q": "다음 문장에서 밑줄 친 부사가 꾸미는 말과 그 품사를 쓰시오.\n\"She sings **very** beautifully.\"",
+          "a": "'beautifully'(부사)를 꾸민다. ('very'는 다른 부사를 강조하는 정도 부사다.)",
+          "point": "부사는 동사뿐 아니라 형용사나 다른 부사 앞에서도 정도를 꾸밀 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 빈도부사의 위치가 어법상 **옳은** 문장은? ① My brother always is kind to me. ② We go often to the library after school. ③ She can usually wake up at 7 a.m. ④ They don't never play games at night.",
+          "a": "③ (조동사 'can' 뒤에 'usually'가 위치해 올바르다. ① 'is always', ② 'often go', ④ 'never play'로 고쳐야 한다.)",
+          "trap": "④의 이중 부정('don't never')이나 ①·②의 어순 오류를 자연스럽게 읽어 넘기는 최빈출 함정"
+        },
+        {
+          "q": "다음 중 밑줄 친 단어의 쓰임이 **어색한** 것은? ① He runs **fast**. ② She arrived **early**. ③ I could **hardly** hear his voice because of the noise. ④ He worked **hardly** and finished the job on time.",
+          "a": "④ (일을 제때 끝냈으므로 '열심히' 일했다는 뜻이 되어야 한다. 'hardly'는 '거의 ~않다'이므로 'hard'로 고쳐야 한다.)",
+          "trap": "'hardly'가 '열심히'라는 부사인 줄 알고 ④를 맞는 문장으로 고르는 함정"
+        },
+        {
+          "q": "다음 중 밑줄 친 '-ly' 단어의 품사가 **다른 하나**는? ① She smiled **happily**. ② He answered **quickly**. ③ Our teacher is very **friendly**. ④ The train stopped **suddenly**.",
+          "a": "③ ('friendly'는 명사 'friend' + '-ly'로 이루어진 **형용사**다. ①·②·④는 모두 '형용사+-ly'인 부사다.)",
+          "trap": "'-ly'로 끝나는 모든 단어를 무조건 부사로 단정하는 함정"
+        },
+        {
+          "q": "다음 우리말을 영작한 문장으로 가장 적절한 것은?\n\"나는 보통 아침에 우유를 마신다.\"\n① I drink usually milk in the morning. ② I usually drink milk in the morning. ③ Usually drink I milk in the morning. ④ I am usually drink milk in the morning.",
+          "a": "② (일반동사 'drink' 앞에 빈도부사 'usually'가 와야 하므로 ②가 정확하다. ④는 be동사와 일반동사의 중복 오류다.)",
+          "trap": "일반동사 뒤에 빈도부사를 놓는 ①이나 be동사를 중복하는 ④를 고르는 서술형 감점 함정"
+        }
+      ]
+    },
+    {
+      "id": "6.3",
+      "chapter": "6",
+      "title": "원급·비교급·최상급 기초",
+      "minGrade": "중1",
+      "strong": [
+        "원급",
+        "비교급",
+        "최상급",
+        "이중비교",
+        "형용사비교",
+        "부사비교",
+        "불규칙비교"
+      ],
+      "combos": [
+        [
+          "as",
+          "as"
+        ],
+        [
+          "more",
+          "than"
+        ],
+        [
+          "the",
+          "est"
+        ],
+        [
+          "the",
+          "most"
+        ],
+        [
+          "good",
+          "better"
+        ],
+        [
+          "bad",
+          "worse"
+        ],
+        [
+          "원급",
+          "비교급"
+        ],
+        [
+          "비교급",
+          "최상급"
+        ],
+        [
+          "in",
+          "of"
+        ],
+        [
+          "er",
+          "est"
+        ]
+      ],
+      "keys": [
+        "중1 영어 원급 비교급 최상급",
+        "중학 영문법 비교 표현",
+        "원급 비교 as + 형용사/부사 원급 + as (~만큼 …한/하게)",
+        "비교급 + than (-er/more + than, 둘 비교)",
+        "the + 최상급 + in(장소·단수)/of(복수) (셋 이상 비교)",
+        "불규칙 변화(good/well-better-best, bad-worse-worst, many/much-more-most)"
+      ],
+      "core": "비교 표현은 형용사나 부사의 형태를 바꾸어 두 개 이상의 대상을 견줄 때 쓰며, 원급·비교급·최상급의 세 가지가 있습니다. 원급 비교는 'as + 형용사/부사 원급 + as' 형태로 '~만큼 …한(하게)'이라는 뜻을 나타내며, 부정문은 'not as ~ as'(~만큼 …하지 않은)로 씁니다. 비교급은 두 대상을 비교할 때 '비교급 + than'(~보다 더 …한/하게) 형태로 쓰고, 최상급은 셋 이상의 대상 가운데 가장 뛰어난 정도를 나타낼 때 'the + 최상급 + in(단수·장소)/of(복수)' 형태로 씁니다. 대부분의 짧은 단어는 '-er/-est'를 붙이고, '-e'로 끝나면 '-r/-st', '자음 + y'는 '-ier/-iest', '단모음 + 단자음'은 끝 자음을 한 번 더 쓰고 '-er/-est'를 붙이며, 3음절 이상이거나 '-ful/-ous/-ing/-ed'로 끝나는 긴 형용사는 앞에 'more/most'를 붙입니다. good/well → better → best, bad/badly → worse → worst, many/much → more → most, little → less → least 같은 불규칙 변화는 반드시 따로 외워 두어야 합니다. 서술형 영작에서는 'more taller' 같은 이중 비교와 형용사 최상급 앞의 'the' 누락을 가장 먼저 점검해야 합니다.",
+      "flow": "1단계: 비교 대상의 수 확인하기(동등 정도=원급 / 둘 비교=비교급 / 셋 이상=최상급) → 2단계: 단어 길이와 불규칙 여부 판별(짧은 단어=-er/-est, 긴 단어=more/most, 불규칙=better/worse/more 등) → 3단계: 짝 표현 채우기(as ~ as / 비교급 + than / the + 최상급 + in·of) → 4단계: 감점 검산(more taller 같은 이중 비교 제거, 형용사 최상급 앞 the 확인)",
+      "formulas": "원급 = as + 형용사/부사 원급 + as (~만큼 …한/하게) · 비교급 = [형용사/부사-er 또는 more + 원급] + than (둘 비교) · 최상급 = the + [형용사-est 또는 most + 원급] + in(단수/장소) · of(복수) (셋 이상 비교) · 불규칙 = good/well-better-best · bad/badly-worse-worst · many/much-more-most · little-less-least",
+      "traps": [
+        "'more'와 '-er' 또는 'most'와 '-est'를 함께 쓰는 이중 비교 오류를 범한다(예: more taller, the most biggest). → 둘 중 하나만 써야 한다.",
+        "형용사 최상급 앞의 'the'를 빼먹는다(예: She is tallest in her class). → 형용사 최상급 앞에는 원칙적으로 'the'를 꼭 붙인다.",
+        "'as ~ as' 사이에 비교급이나 최상급을 잘못 넣는다(예: as taller as). → 'as'와 'as' 사이에는 반드시 원래 모양인 원급만 써야 한다.",
+        "최상급 뒤의 전치사 'in'과 'of'를 혼동한다. → 장소나 범위의 단수 명사 앞에는 'in'(in my class, in Korea), 복수 명사나 'all' 앞에는 'of'(of the three, of all)를 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "다음 형용사의 비교급과 최상급을 각각 쓰시오.\n(1) tall  (2) happy  (3) big  (4) famous  (5) good",
+          "a": "(1) taller — tallest\n(2) happier — happiest\n(3) bigger — biggest\n(4) more famous — most famous\n(5) better — best",
+          "point": "happy(자음+y→-ier/-iest), big(단모음+단자음→끝자음 2번), famous(-ous→more/most), good(불규칙) 규칙을 각각 적용합니다."
+        },
+        {
+          "q": "다음 세 사람의 키 정보를 보고 빈칸을 완성하시오.\n[Mina: 155 cm / Jinho: 168 cm / Sujin: 168 cm]\n(1) Sujin is ____ tall ____ Jinho.\n(2) Jinho is ____ than Mina.\n(3) Mina is ____ ____ of the three.",
+          "a": "(1) as, as  (2) taller  (3) the shortest",
+          "point": "키가 같은 두 사람은 원급(as tall as), 둘의 차이는 비교급(taller than), 셋 중 가장 작은 사람은 최상급(the shortest of the three)입니다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오.\n(1) This book is more easier than that one.\n(2) Mount Hallasan is highest mountain in Korea.",
+          "a": "(1) more easier → easier (이중 비교 금지)\n(2) highest → the highest (형용사 최상급 앞 the 필수)",
+          "point": "비교 표현 서술형에서 가장 감점이 많이 나오는 두 가지 체크 항목(이중 비교·the 누락)입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 올바른 문장은? ① This bag is as heavier as that one. ② Tom is the most fastest runner in our school. ③ English is more interesting than history. ④ He is the smartest of my class.",
+          "a": "정답: ③. 'interesting'은 긴 형용사이므로 'more interesting than'이 올바릅니다. ① heavier → heavy(원급), ② most fastest → fastest(이중 비교 제거), ④ of my class → in my class(단수 범위).",
+          "trap": "as~as 원급, 이중 비교, in/of 구분을 차례대로 검산해야 합니다."
+        },
+        {
+          "q": "다음 단어의 원급-비교급-최상급 연결이 바르지 않은 것은? ① bad — worse — worst ② pretty — prettier — prettiest ③ hot — hoter — hottest ④ many — more — most",
+          "a": "정답: ③. 'hot'은 단모음+단자음으로 끝나므로 끝 자음 t를 한 번 더 써서 'hotter — hottest'가 되어야 합니다.",
+          "trap": "big, hot, thin처럼 짧은 단모음+단자음 단어는 반드시 자음을 한 번 더 씁니다."
+        },
+        {
+          "q": "다음 우리말을 영어로 바르게 옮긴 것은? \"나의 방은 너의 방보다 더 넓다(크다).\"\n① My room is more bigger than yours. ② My room is bigger than yours. ③ My room is as big than yours. ④ My room is the biggest than yours.",
+          "a": "정답: ②. 두 대상을 비교할 때는 '비교급 + than'을 쓰며, 'big'의 비교급은 'bigger'입니다.",
+          "trap": "이중 비교(①), as와 than 혼용(③), 최상급과 than 혼용(④)을 모두 걸러 내야 합니다."
+        },
+        {
+          "q": "다음 두 문장을 뜻이 같도록 'the + 최상급'을 써서 한 문장으로 바꿔 쓰시오.\n\"No other subject is easier than math in my school.\"\n(정답 형식: Math is ____ ____ ____ in my school.)",
+          "a": "Math is the easiest subject in my school.",
+          "trap": "easy의 최상급은 'y'를 'i'로 바꾼 'easiest'이고, 앞에 반드시 'the'를 붙여야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "7.1",
+      "chapter": "7",
+      "title": "시간의 전치사 (at, on, in, before, after)",
+      "minGrade": "중1",
+      "strong": [
+        "시간의 전치사",
+        "전치사 at",
+        "전치사 on",
+        "전치사 in",
+        "before",
+        "after",
+        "for",
+        "during"
+      ],
+      "combos": [
+        [
+          "at",
+          "시각"
+        ],
+        [
+          "on",
+          "요일"
+        ],
+        [
+          "in",
+          "계절"
+        ],
+        [
+          "for",
+          "기간"
+        ],
+        [
+          "during",
+          "명사"
+        ],
+        [
+          "before",
+          "after"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "2022 개정",
+        "날짜 전치사",
+        "연도 전치사",
+        "무전치사",
+        "next",
+        "last",
+        "every"
+      ],
+      "core": "시간의 전치사는 명사 앞에서 구체적인 시점이나 기간의 크기를 알려 주며, at·on·in은 좁은 시간에서 넓은 시간 순으로 쓰임이 달라진다. at은 시각(at 7 o'clock)·정오(at noon)·밤(at night)처럼 좁고 정확한 시점에 쓰고, on은 요일(on Monday)·날짜(on May 5)·특정 날의 아침이나 저녁(on Sunday morning)에 쓴다. in은 월(in March)·계절(in winter)·연도(in 2027)나 하루 중 일반적인 때(in the morning/afternoon/evening)처럼 비교적 넓은 시간에 쓴다. before는 '~ 전에', after는 '~ 후에'라는 시간의 선후를 나타내며, '~ 동안'을 뜻할 때는 숫자 기간 앞에 for(for three days), 특정 사건이나 기간 명사 앞에 during(during the vacation)을 쓴다. 다만 this·that·next·last·every가 붙은 시간 표현(next week, last night, every day) 앞에는 전치사를 쓰지 않는다.",
+      "flow": "1단계(전치사 생략 확인): 시간 표현 앞에 this, that, next, last, every가 있으면 전치사를 쓰지 않는다 → 2단계(시점의 크기 판별): 시각·정확한 시점은 at, 요일·날짜·특정 날의 아침/저녁은 on, 월·계절·연도·일반적인 하루의 때는 in을 고른다 → 3단계(선후·기간 확인): '~ 전/후'이면 before/after를, '~ 동안'이면 숫자 기간에는 for, 특정 기간 명사에는 during을 고른다 → 4단계(최종 검산): on Monday morning처럼 특정 날이 붙었는지와 전치사 뒤 명사 형태가 맞는지 다시 확인한다.",
+      "formulas": "시점 크기: at(시각·noon·night) < on(요일·날짜·특정 날+아침/오후/저녁) < in(월·계절·연도·the morning/afternoon/evening) | 선후: before(~ 전에) / after(~ 후에) | 기간(~ 동안): for + 숫자 기간(for two hours) / during + 특정 기간 명사(during summer vacation) | 전치사 X: this/that/next/last/every + 시간",
+      "traps": [
+        "아침·오후·저녁에 무조건 in만 쓰다가 'in Monday morning'으로 틀린다(특정 요일·날짜가 붙으면 'on Monday morning'이 맞다).",
+        "숫자 기간 앞에 during을 쓰거나 특정 기간 명사 앞에 for를 써서 'during two weeks', 'for the vacation'으로 오답을 고른다.",
+        "next, last, every, this가 붙은 시간 표현 앞에 불필요한 전치사(in next week, on every Sunday)를 덧붙인다.",
+        "요일·날짜에 in을 쓰거나 월·계절에 on을 써서 at/on/in의 시간 크기 기준을 뒤섞는다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 at, on, in 중 알맞은 전치사를 각각 쓰시오: (1) My class starts (  ) 9:00. (2) We play tennis (  ) Saturday afternoon. (3) It snows a lot (  ) January.",
+          "a": "(1) at / (2) on / (3) in",
+          "point": "시각(9:00)은 at, 특정 요일의 오후(Saturday afternoon)는 on, 월(January)은 in을 쓴다."
+        },
+        {
+          "q": "빈칸에 for 또는 during을 알맞게 쓰시오: (1) She stayed in Jeju (  ) five days. (2) I read many books (  ) the winter vacation.",
+          "a": "(1) for / (2) during",
+          "point": "구체적인 숫자 기간(five days) 앞에는 for, 특정 기간 명사(the winter vacation) 앞에는 during을 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 틀린 문장은? ① The party is on Friday evening. ② I wake up at 7 o'clock. ③ We will visit London in next summer. ④ Wash your hands before dinner.",
+          "a": "③",
+          "trap": "next summer 앞에는 전치사 in을 쓰지 않고 'next summer'만 써야 한다."
+        },
+        {
+          "q": "빈칸에 알맞은 전치사로 짝지어진 것은? The school festival is (  ) October 15, and it starts (  ) noon.",
+          "a": "on — at",
+          "trap": "날짜(October 15)는 on, 정오(noon)는 at을 쓴다는 기준을 정확히 구별한다."
+        },
+        {
+          "q": "다음 문장의 밑줄 친 부분을 바르게 고치시오: He slept (during three hours) in the library.",
+          "a": "for three hours",
+          "trap": "three hours는 구체적인 숫자가 포함된 기간이므로 during이 아니라 for를 써야 한다."
+        },
+        {
+          "q": "우리말 뜻에 맞게 빈칸을 알맞은 전치사로 채우시오: '방과 후에 도서관에서 만나자.' → Let's meet at the library (  ) school.",
+          "a": "after",
+          "trap": "'~ 후에'는 after이고 '~ 전에'는 before이므로 문맥의 시간 순서를 확인한다."
+        }
+      ]
+    },
+    {
+      "id": "7.2",
+      "chapter": "7",
+      "title": "장소·방향의 전치사",
+      "minGrade": "중1",
+      "strong": [
+        "장소 전치사",
+        "방향 전치사",
+        "between among",
+        "in front of",
+        "next to",
+        "over under",
+        "in on at 장소",
+        "위치 표현"
+      ],
+      "combos": [
+        [
+          "between",
+          "among"
+        ],
+        [
+          "in",
+          "on"
+        ],
+        [
+          "on",
+          "at"
+        ],
+        [
+          "next",
+          "to"
+        ],
+        [
+          "in front",
+          "of"
+        ],
+        [
+          "across",
+          "through"
+        ],
+        [
+          "장소",
+          "전치사"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "1학년 영어",
+        "위치 전치사",
+        "behind",
+        "from to",
+        "into out of",
+        "전치사 뒤 명사",
+        "내신검산"
+      ],
+      "core": "장소의 전치사는 명사(대명사) 앞에 놓여 사람이나 사물이 어디에 있는지 공간의 위치와 범위를 정확히 나타낸다. 기본 3종인 at(지점·비교적 좁은 장소), on(표면 위·접촉), in(공간 내부·도시/나라 등 넓은 장소)은 크고 작은 공간 개념에 따라 구분해 쓴다. 상대적 위치를 나타낼 때는 under(~아래에), over(~바로 위쪽에), behind(~뒤에), in front of(~앞에), next to(~옆에)를 쓰며, 대상의 수에 따라 between(둘 사이에: between A and B)과 among(셋 이상 사이에)을 구별한다. 방향·이동을 나타내는 전치사에는 to(~쪽으로/까지), from(~로부터), into(~안으로), out of(~밖으로), across(~을 가로질러), through(~을 통과해)가 있다. 모든 전치사 뒤에는 반드시 명사나 목적격 대명사가 와야 하며, 전치사가 2~3단어로 이루어진 구 전치사(in front of, next to)는 한 덩어리로 외워야 한다.",
+      "flow": "1단계: 점(at) → 면/접촉(on) → 공간/넓은 지역(in)을 크기·접촉 도식으로 대비 → 2단계: 기준 사물을 두고 위/아래(over·under), 앞/뒤(in front of·behind), 옆(next to), 사이(between 둘 vs among 셋 이상) 배치 정리 → 3단계: 이동 방향 전치사(to·from·into·across·through)를 화살표 개념으로 구분하고 빈칸 문항 적용",
+      "formulas": "at(지점·좁은 장소) / on(표면 접촉·층·거리) / in(내부·도시·나라) | between A and B(둘 사이) ≠ among(셋 이상 사이) | 방향: to(도착 방향), from(출발), into(안으로), out of(밖으로), across(표면 가로지름), through(내부 통과)",
+      "traps": [
+        "between(둘 사이)과 among(셋 이상 사이)을 혼동한다. 뒤에 'A and B'처럼 두 대상이 나오면 반드시 between을, 'the students'·'the trees'처럼 셋 이상의 무리가 나오면 among을 써야 한다.",
+        "표면 위 접촉을 뜻하는 on과 떨어져 위쪽 공간을 뜻하는 over를 헷갈리거나, 좁은 지점의 at과 도시·나라 앞의 in을 바꾸어 쓴다(예: 'at Seoul' X → 'in Seoul' O, 'on the bus stop' X → 'at the bus stop' O).",
+        "in front of(~앞에)에서 전치사 of를 빼먹거나 next to(~옆에)에서 to를 빠뜨리고 쓴다. 구 전치사는 빠진 단어 없이 통째로 써야 한다.",
+        "home, here, there 같은 장소 부사 앞에 습관적으로 방향 전치사 to를 붙인다(예: 'go to home' X → 'go home' O)."
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 in, on, at 중 알맞은 전치사를 쓰시오.\n(1) There is a cup (        ) the table.\n(2) My uncle lives (        ) Busan.\n(3) Let's meet (        ) the gate at 4 o'clock.",
+          "a": "(1) on (책상 표면 위에 접촉) / (2) in (도시·나라 등 비교적 넓은 지역) / (3) at (문·정류장 같은 구체적 지점)",
+          "point": "표면 접촉은 on, 넓은 공간·도시는 in, 좁은 지점은 at!"
+        },
+        {
+          "q": "다음 빈칸에 between과 among 중 알맞은 말을 고르시오.\n(1) The bakery is (        ) the bank and the post office.\n(2) She was standing (        ) many friends.",
+          "a": "(1) between (the bank and the post office: 둘 사이)\n(2) among (many friends: 셋 이상 사이)",
+          "point": "둘(A and B)이면 between, 셋 이상이면 among!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 빈칸에 들어갈 전치사가 나머지 셋과 다른 것은?\n① My parents live (        ) Seoul.\n② The milk is (        ) the refrigerator.\n③ There is a picture (        ) the wall.\n④ The cat is sleeping (        ) the box.",
+          "a": "③ (벽면과 맞닿아 있으므로 on이 들어간다. ① 도시, ②·④ 공간 내부이므로 모두 in이다.)",
+          "trap": "우리말로 모두 '~에'라고 해석되기 때문에 벽(wall)을 공간 내부(in)로 착각하는 실수"
+        },
+        {
+          "q": "다음 어법상 틀린 문장을 고르고 바르게 고치시오.\n① The cat is under the chair.\n② He sits between Tom and Mia.\n③ The dog ran in front the house.\n④ Walk across the bridge carefully.",
+          "a": "③ → The dog ran in front of the house. ('~앞에'를 뜻하는 구 전치사는 in front of 세 단어를 모두 써야 한다.)",
+          "trap": "구 전치사(in front of, next to)에서 끝 전치사 of/to를 빠뜨리는 실수"
+        },
+        {
+          "q": "다음 빈칸에 알맞은 전치사를 보기에서 골라 쓰시오.\n[보기: from, to, into, through]\n- The train goes (  A  ) Seoul (  B  ) Busan.\n- The birds flew (  C  ) the open window.",
+          "a": "(A) from / (B) to / (C) through — 서울에서 부산으로(출발 from ~ 도착 to), 열린 창문을 통과해(내부 통과 through)가 가장 알맞다.",
+          "trap": "출발(from)과 도착(to)을 반대로 쓰거나, 창문 통과에 on/across를 쓰는 실수"
+        },
+        {
+          "q": "다음 우리말에 맞게 괄호 안의 말을 배열하여 문장을 완성하시오.\n\"나는 수업 후에 집에 갔다.\" (home, after, went, I, class) ※ 필요 없는 단어 없음",
+          "a": "I went home after class.",
+          "trap": "집으로 간다고 생각해 'went to home'처럼 부사 home 앞에 전치사 to를 억지로 끼워 넣는 실수"
+        }
+      ]
+    },
+    {
+      "id": "7.3",
+      "chapter": "7",
+      "title": "등위접속사와 종속접속사 기초",
+      "minGrade": "중1",
+      "strong": [
+        "등위접속사",
+        "종속접속사",
+        "and but or so",
+        "when because if",
+        "because of 구별",
+        "명령문 and or",
+        "시간 조건 부사절",
+        "접속사 that"
+      ],
+      "combos": [
+        [
+          "because",
+          "because of"
+        ],
+        [
+          "and",
+          "but"
+        ],
+        [
+          "or",
+          "so"
+        ],
+        [
+          "when",
+          "if"
+        ],
+        [
+          "접속사",
+          "전치사"
+        ],
+        [
+          "명령문",
+          "and"
+        ],
+        [
+          "명령문",
+          "or"
+        ],
+        [
+          "if",
+          "현재시제"
+        ],
+        [
+          "when",
+          "현재시제"
+        ],
+        [
+          "that",
+          "생략"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학교 1학년 영어",
+        "중학 영문법",
+        "2022 개정",
+        "접속사 연결",
+        "문장 연결",
+        "주어 동사 절",
+        "이유 조건 시간",
+        "대등한 연결",
+        "내신검산"
+      ],
+      "core": "접속사는 단어, 구, 절(주어+동사)을 이어 주는 말로, 쓰임에 따라 등위접속사와 종속접속사로 나뉜다. 등위접속사(and, but, or, so)는 문법적으로 대등한 요소를 연결하며, 각각 '그리고(추가)', '그러나(대조)', '또는(선택)', '그래서(결과)'의 뜻을 가진다. 명령문 뒤에 쓰이면 '명령문, and ~(~해라, 그러면 ~할 것이다)'와 '명령문, or ~(~해라, 그렇지 않으면 ~할 것이다)'처럼 뜻이 달라진다. 종속접속사(when, because, if, that 등)는 반드시 뒤에 '주어+동사'가 있는 절을 이끌며, 특히 시간(when)·조건(if)을 나타내는 부사절에서는 미래의 일이라도 will 대신 현재시제를 쓴다. 시험에서는 'because + 주어 + 동사(접속사)'와 'because of + 명사(구)(전치사구)'의 구별, 그리고 목적어절을 이끄는 접속사 that의 생략 가능 여부를 꼭 점검해야 한다.",
+      "flow": "연결되는 대상 확인(단어·구 vs 주어+동사 절) → 문맥 의미 파악(추가/대조/선택/결과/시간/이유/조건) → 알맞은 접속사 선택 → 시제·형식 검산(because vs because of, when·if 절 현재시제) → 쉼표·대문자·마침표 점검",
+      "formulas": "등위: A and B / A but B / A or B / A so B | 명령문, and (~그러면) / 명령문, or (~그렇지 않으면) | 종속: 접속사 + S + V (because + S + V vs because of + 명사) | 시제 주의: when/if + S + 현재시제, S + will + V원형",
+      "traps": [
+        "'because' 뒤에 명사만 쓰거나('because the rain'), 반대로 'because of' 뒤에 주어+동사 절을 쓴다('because of it rained').",
+        "시간·조건의 부사절(when, if)에서 미래 뜻이라고 'If it will rain tomorrow'처럼 will을 쓴다.",
+        "원인(because)과 결과(so)의 순서를 헷갈리거나 한 문장에 'Because ~, so ~'처럼 두 접속사를 중복해 쓴다.",
+        "명령문 뒤의 'and(그러면)'와 'or(그렇지 않으면)'의 의미를 서로 바꾸어 해석하거나 고른다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 because와 because of 중 알맞은 말을 쓰시오: (1) We stayed home (   ) the heavy snow. / (2) We stayed home (   ) it snowed heavily.",
+          "a": "(1) because of / (2) because. (1)은 뒤에 명사구('the heavy snow')만 왔으므로 전치사구 because of를, (2)는 주어+동사('it snowed')가 왔으므로 접속사 because를 쓴다.",
+          "point": "빈칸 뒤에 주어와 동사가 있는지 없는지만 먼저 확인하면 because와 because of를 바로 구별할 수 있다."
+        },
+        {
+          "q": "괄호 안의 동사를 어법에 맞게 고치시오: If it (rain) tomorrow, I will stay at home.",
+          "a": "rains. 조건을 나타내는 부사절(If ~)에서는 미래의 일이라도 will을 쓰지 않고 현재시제를 쓰며, 주어 it이 3인칭 단수이므로 rains가 알맞다.",
+          "point": "조건(if)·시간(when) 절에서는 'will 금지 + 3인칭 단수 -s 수일치'를 한 번에 검산한다."
+        },
+        {
+          "q": "다음 문장과 같은 뜻이 되도록 접속사 'and'를 이용해 고쳐 쓰시오: Study hard, or you will fail the test.",
+          "a": "Study hard, and you will pass the test. ('공부해라, 그렇지 않으면 떨어질 것이다'와 같은 뜻으로 '공부해라, 그러면 합격할 것이다'로 바꿀 수 있다.)",
+          "point": "명령문 + and(그러면 긍정·자연스러운 결과) / 명령문 + or(그렇지 않으면 반대·부정적 결과)."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 빈칸에 알맞은 접속사를 고르시오: Hurry up, (   ) you will be late for school. ① and ② but ③ or ④ because",
+          "a": "③번(or)이다. '서둘러라, 그렇지 않으면 학교에 늦을 것이다'라는 의미이므로 '명령문, or ~' 구문이 알맞다.",
+          "trap": "뒷부분이 '늦는다(부정적 결과)'이므로 'and(그러면)'를 고르면 뜻이 어색해진다."
+        },
+        {
+          "q": "다음 중 어법상 어색한 문장은? ① I think that she is very kind. ② He was absent because he was sick. ③ Because I was tired, so I went to bed early. ④ When you finish your homework, call me.",
+          "a": "③번이 어색하다. 영어에서는 한 문장에 'Because'와 'so'를 함께 쓰지 않으므로 둘 중 하나만 남겨 'Because I was tired, I went to bed early.' 또는 'I was tired, so I went to bed early.'로 고쳐야 한다.",
+          "trap": "우리말 '피곤했기 때문에, 그래서 ~했다'의 말버릇 때문에 영어에서 Because와 so를 중복 쓰지 않도록 주의한다."
+        },
+        {
+          "q": "다음 중 밑줄 친 부분의 쓰임이 올바른 것은? ① She canceled the trip because of the typhoon. ② I couldn't sleep because of it was too hot. ③ Because heavy traffic, we arrived late. ④ If he will come tomorrow, I'll be happy.",
+          "a": "①번이 올바르다. 'the typhoon'이 명사구이므로 because of가 알맞다. ②는 because, ③은 because of, ④는 If he comes로 고쳐야 한다.",
+          "trap": "because+절, because of+명사구, if절+현재시제(3인칭 단수 -s) 세 가지를 모두 검산한다."
+        },
+        {
+          "q": "다음 두 문장을 접속사 'and' 또는 'but'으로 자연스럽게 연결하시오: He is very young. He is very smart.",
+          "a": "He is very young, but he is very smart. (또는 He is very young but smart.)",
+          "trap": "'어리다'와 '똑똑하다'는 대조되는 내용이므로 추가의 'and'보다 대조의 'but'이 문맥에 알맞다."
+        }
+      ]
+    },
+    {
+      "id": "8.1",
+      "chapter": "8",
+      "title": "to부정사의 명사적 용법",
+      "minGrade": "중1",
+      "strong": [
+        "to부정사",
+        "명사적 용법",
+        "to 동사원형",
+        "가주어",
+        "진주어",
+        "주어 역할",
+        "목적어 역할",
+        "명사적 보어"
+      ],
+      "combos": [
+        [
+          "to",
+          "부정사"
+        ],
+        [
+          "want",
+          "to"
+        ],
+        [
+          "plan",
+          "to"
+        ],
+        [
+          "decide",
+          "to"
+        ],
+        [
+          "it",
+          "가주어"
+        ],
+        [
+          "명사적",
+          "용법"
+        ],
+        [
+          "주어",
+          "단수"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "to-infinitive",
+        "want hope plan decide",
+        "It is to",
+        "하는 것",
+        "내신검산"
+      ],
+      "core": "to부정사는 'to + 동사원형' 형태로 동사의 성질을 유지하면서 명사·형용사·부사처럼 쓰이는 표현이다. 그중 명사적 용법은 문장 안에서 명사처럼 주어, 목적어, 보어 역할을 하며 '~하는 것, ~하기'라고 해석한다. 주어로 쓰일 때는 단수 취급하므로 단수 동사(is, was 등)를 쓰며, 주어가 길면 가주어 it을 문장 맨 앞에 두고 진짜 주어(to부정사구)를 뒤로 보낸다(예: It is fun to swim.). 목적어로 쓰일 때는 주로 want, hope, plan, decide, need, wish 같은 동사 뒤에 놓인다. 보어로 쓰일 때는 be동사 뒤에서 주어의 내용이나 목표를 보충 설명한다(예: My dream is to be a doctor.).",
+      "flow": "1단계: 'to + 동사원형'의 기본 형태를 확인하고 전치사 to(+명사)와 구별 → 2단계: 주어('~하는 것은'), 목적어('~하는 것을'), 보어('~하는 것이다') 세 자리를 예문과 밑줄로 분류 → 3단계: 긴 주어의 가주어 It 전환('It is + 형용사 + to V')과 want/plan/decide 뒤 to부정사 전용 패턴을 검산",
+      "formulas": "형태 = to + 동사원형 | 주어: To V ~ + 단수동사(is) = It is ~ + to V | 목적어: want/hope/plan/decide/need + to V | 보어: S + be + to V",
+      "traps": [
+        "to부정사 뒤에 동사원형 대신 -s, -ed, -ing 형태를 씀('I want to goes' X → 'I want to go' O).",
+        "want, plan, decide, hope, need 뒤에 동명사(V-ing)를 씀('I decided going' X → 'I decided to go' O).",
+        "to부정사구가 주어일 때 뒤에 붙은 복수 명사만 보고 복수 동사를 씀('To read books are fun.' X → 'To read books is fun.' O).",
+        "전치사 to(예: go to school)를 to부정사로 착각함(전치사 to 뒤에는 명사가 오고, to부정사 to 뒤에는 동사원형이 온다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 밑줄 친 to부정사의 역할(주어·목적어·보어)을 각각 쓰시오. (1) **To learn English** is interesting. (2) I want **to visit** Jeju Island. (3) My hobby is **to collect** stamps.",
+          "a": "(1) 주어 ('영어를 배우는 것은') / (2) 목적어 ('방문하는 것을') / (3) 보어 ('모으는 것이다')",
+          "point": "동사 앞이면 주어, 타동사 뒤면 목적어, be동사 뒤면 보어! 해석이 '~하는 것'이면 모두 명사적 용법이다."
+        },
+        {
+          "q": "다음 문장을 가주어 It을 이용해 같은 뜻의 문장으로 바꾸시오. 'To wake up early is hard.'",
+          "a": "It is hard to wake up early.",
+          "point": "긴 주어(To wake up early)를 뒤로 보내고, 그 빈자리에 가주어 It을 채워 균형을 맞춘다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 빈칸에 들어갈 말로 알맞은 것은? 'She decided ___ to the library.' ① go ② goes ③ going ④ to go",
+          "a": "④ (decide는 목적어로 to부정사를 취하는 동사이므로 to go가 맞다.)",
+          "trap": "동명사(③ going)나 동사원형(① go)을 목적어로 잘못 고르는 실수"
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① To play games are fun. ② It is important to exercise every day. ③ He hopes passing the test. ④ I want to eats pizza.",
+          "a": "② (① are → is(주어 단수 취급), ③ passing → to pass(hope + to부정사), ④ eats → eat(to + 동사원형)로 고쳐야 한다.)",
+          "trap": "앞의 복수 명사(games)만 보고 ①을 옳다고 고르거나 ④의 -s를 놓치는 실수"
+        },
+        {
+          "q": "다음 중 밑줄 친 to의 쓰임이 나머지 셋과 다른 것은? ① I like **to swim** in the pool. ② **To study** math is not easy. ③ We walk **to school** every morning. ④ My plan is **to buy** a new bike.",
+          "a": "③ (③의 to는 장소 명사 school 앞의 전치사이고, ①·②·④는 모두 동사원형과 결합한 to부정사의 명사적 용법이다.)",
+          "trap": "모양이 똑같은 'to + 단어'를 모두 to부정사로 착각하는 실수"
+        },
+        {
+          "q": "다음 우리말에 맞게 괄호 안의 말을 바르게 배열하시오. '그의 목표는 세계를 여행하는 것이다.' (is / to / his goal / travel / the world)",
+          "a": "His goal is to travel the world.",
+          "trap": "to부정사구를 be동사 앞이나 문장 맨 끝에 잘못 배치하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "8.2",
+      "chapter": "8",
+      "title": "동명사 (V-ing)의 쓰임과 to부정사와의 비교",
+      "minGrade": "중1",
+      "strong": [
+        "동명사",
+        "V-ing",
+        "동명사 목적어",
+        "동명사 주어",
+        "전치사 뒤 동명사",
+        "enjoy finish mind",
+        "진행형 구분"
+      ],
+      "combos": [
+        [
+          "to",
+          "부정사"
+        ],
+        [
+          "enjoy",
+          "ing"
+        ],
+        [
+          "finish",
+          "ing"
+        ],
+        [
+          "mind",
+          "ing"
+        ],
+        [
+          "good at",
+          "ing"
+        ],
+        [
+          "동명사",
+          "진행형"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "gerund",
+        "want to",
+        "plan to",
+        "decide to",
+        "단수 취급",
+        "내신검산"
+      ],
+      "core": "동명사는 동사원형에 -ing를 붙여 명사처럼 쓰며 '~하는 것(하기)'으로 해석한다. 문장 안에서 주어(항상 단수 취급: Swimming is fun), 보어(My hobby is baking), 동사의 목적어, 전치사의 목적어 자리에 올 수 있다. 특히 enjoy, finish, mind, keep, practice 뒤에는 목적어로 동명사(V-ing)만 올 수 있고, want, hope, plan, decide, promise 뒤에는 to부정사(to+동사원형)만 오며, like, love, start, begin 뒤에는 둘 다 쓸 수 있다. 또한 at, in, on, for, about 같은 전치사 뒤에는 반드시 동명사만 오고 to부정사는 올 수 없다. 겉모양이 같은 'be + V-ing'는 해석으로 구분하는데, '주어 = ~하는 것'이면 동명사 보어(My dream is traveling the world)이고, '주어가 ~하는 중이다'이면 현재진행형(He is traveling now)이다.",
+      "flow": "1단계: 동명사의 4자리(주어·보어·동사 목적어·전치사 목적어) 대표 예문과 단수 취급 규칙 정리 → 2단계: 목적어 3그룹 표(동명사 전용 enjoy/finish/mind vs to부정사 전용 want/plan/decide vs 둘 다 가능 like/love/start) 비교 → 3단계: 'be + V-ing' 동명사 보어 vs 현재진행형 해석 구별 테스트",
+      "formulas": "동명사(V-ing) = ~하는 것(주어 단수 취급) | 전치사 + V-ing (to-V 불가) | 동명사 전용: enjoy/finish/mind + V-ing | to부정사 전용: want/hope/plan/decide + to-V",
+      "traps": [
+        "전치사 뒤에 to부정사를 씀('She is good at to swim.'은 틀리며 전치사 at 뒤에는 반드시 동명사 swimming을 써야 한다).",
+        "동명사 전용 동사 뒤에 to부정사를 쓰거나 그 반대로 씀('I enjoy to read.' X → 'I enjoy reading.' O / 'I want going.' X → 'I want to go.' O).",
+        "동명사 주어 안에 복수 명사가 있으면 동사를 복수로 맞춤('Reading comic books are fun.'이 아니라 주어 핵심이 동명사 Reading이므로 단수 동사 is를 써야 한다).",
+        "'My hobby is drawing.' 같은 동명사 보어를 현재진행형('~하는 중이다')으로 잘못 해석함(취미가 '그리는 중'이 아니라 '그리는 것'이므로 동명사다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 괄호 안의 동사를 알맞은 형태(V-ing 또는 to+V)로 쓰시오.\n(1) She finished __________ her room. (clean)\n(2) They decided __________ soccer after school. (play)\n(3) Thank you for __________ me. (help)",
+          "a": "(1) cleaning (finish 뒤 동명사 전용) / (2) to play (decide 뒤 to부정사 전용) / (3) helping (전치사 for 뒤 동명사 필수)",
+          "point": "빈칸 바로 앞 단어가 동명사 전용 동사인지, to부정사 전용 동사인지, 전치사인지 먼저 확인한다."
+        },
+        {
+          "q": "다음 두 문장에서 밑줄 친 'V-ing'가 동명사인지 현재진행형인지 구별하시오.\n(가) His job is [cooking] Italian food.\n(나) He is [cooking] Italian food in the kitchen now.",
+          "a": "(가) 동명사 보어('그의 직업 = 이탈리안 음식을 요리하는 것'으로 해석됨) / (나) 현재진행형('그는 지금 주방에서 요리하는 중이다'로 해석됨).",
+          "point": "주어와 '=~하는 것' 관계가 성립하면 동명사, 지금 동작을 하는 중이면 현재진행형이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① I enjoy to listen to music. ② Are you interested in to draw? ③ Do you mind opening the window? ④ She plans visiting her grandparents.",
+          "a": "③ (mind는 동명사만 목적어로 취한다. ① enjoy listening, ② in drawing, ④ plans to visit으로 고쳐야 한다.)",
+          "trap": "동명사 전용 동사(enjoy, mind)·전치사(in)와 to부정사 전용 동사(plan)의 짝을 뒤바꾸는 실수"
+        },
+        {
+          "q": "다음 중 밑줄 친 부분이 동명사인 것은? ① She is [playing] the violin now. ② My brother is [sleeping] on the sofa. ③ My favorite activity is [swimming]. ④ They are [waiting] for the bus.",
+          "a": "③ ('내가 가장 좋아하는 활동은 수영하는 것이다'라는 보어 역할의 동명사다. ①·②·④는 현재진행형이다.)",
+          "trap": "be동사 뒤의 -ing를 해석해 보지 않고 무조건 현재진행형으로 고르는 실수"
+        },
+        {
+          "q": "다음 문장의 틀린 부분을 찾아 바르게 고쳐 쓰시오.\n\"Collecting stamps are my uncle's hobby.\"",
+          "a": "\"Collecting stamps is my uncle's hobby.\" (동명사구 주어는 단수 취급하므로 are를 is로 고쳐야 한다.)",
+          "trap": "동명사 바로 뒤 복수 명사 stamps에 끌려 동사를 복수형 are로 맞추는 실수"
+        },
+        {
+          "q": "우리말에 맞게 빈칸을 채우시오.\n\"민지는 영어를 말하는 것을 잘한다.\"\nMinji is good _______ _______ English. (at, in, speak)",
+          "a": "at / speaking (be good at ~ing: ~을 잘하다. 전치사 at 뒤에 동명사 speaking이 온다.)",
+          "trap": "전치사 at 대신 in을 고르거나 전치사 뒤에 speak/to speak를 쓰는 실수"
+        }
+      ]
+    },
+    {
+      "id": "8.3",
+      "chapter": "8",
+      "title": "주요 의사소통 기능 표현",
+      "minGrade": "중1",
+      "strong": [
+        "의사소통 표현",
+        "제안 표현",
+        "요청과 허락",
+        "길 안내 표현",
+        "가격 묻기",
+        "How about",
+        "Why don't you"
+      ],
+      "combos": [
+        [
+          "how",
+          "about"
+        ],
+        [
+          "why",
+          "don't"
+        ],
+        [
+          "can",
+          "I"
+        ],
+        [
+          "may",
+          "I"
+        ],
+        [
+          "could",
+          "you"
+        ],
+        [
+          "길",
+          "안내"
+        ],
+        [
+          "가격",
+          "묻"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "생활 영어",
+        "대화 표현",
+        "자기소개",
+        "감정 표현",
+        "What about",
+        "Let's"
+      ],
+      "core": "일상 대화의 주요 의사소통 표현은 목적에 맞는 고정 패턴과 뒤따르는 동사 형태를 세트로 익혀야 정확하게 쓸 수 있다. 제안할 때는 'Let's + 동사원형'이나 'Why don't you/we + 동사원형'을 쓰며, 전치사 about이 있는 'How/What about' 뒤에는 반드시 명사나 동명사(V-ing)가 와야 한다. 요청(Can/Could you + 동사원형?)과 허락(Can/May I + 동사원형?)은 주어(you vs I)에 따라 역할이 달라지며, 허락에 대한 수락은 'Sure, go ahead.' 등으로, 정중한 거절은 'I'm sorry, but ~.'로 답한다. 길 안내(Go straight / Turn left / It's next to ~), 가격 묻기(How much is it?), 감정 묻기(How are you? / What's wrong?)도 상황에 맞는 질문-응답 짝으로 연결한다.",
+      "flow": "1단계: 기능별 5대 표현(인사·자기소개 / 제안 / 요청·허락 / 길 안내 / 가격·감정)을 2열 표(질문·제안 → 알맞은 응답)로 정리 → 2단계: 제안 패턴의 형태 차이(How about + V-ing vs Why don't you/Let's + 동사원형)를 밑줄로 대조 → 3단계: 실제 대화문 빈칸에서 앞뒤 문맥과 주어(I/you)를 확인해 적절한 표현 고르기",
+      "formulas": "제안: Let's / Why don't you(we) + 동사원형 | How(What) about + 명사 / V-ing | 요청: Can(Could) you + 동사원형? | 허락: Can(May) I + 동사원형? | 가격: How much is it? / How much are they?",
+      "traps": [
+        "How about 뒤에 동사원형을 쓰거나 Why don't you 뒤에 V-ing를 씀(How about go X → How about going O, Why don't you going X → Why don't you go O; about은 전치사이므로 반드시 명사/동명사가 온다).",
+        "요청(Can you ~?)과 허락(Can I ~?)의 응답을 혼동함('May I open the window?'에 'Yes, please.'보다 'Sure, go ahead.'나 'Of course.'가 자연스럽다).",
+        "가격을 물을 때 명사의 단·복수를 놓침(신발·양말처럼 짝을 이루는 복수 명사는 'How much is these shoes?'가 아니라 'How much are these shoes?'로 묻는다).",
+        "길 안내 표현에서 방향 전치사·명령문 형태를 틀림(Go straightly X → Go straight O; Turn to left X → Turn left O)."
+      ],
+      "examples": [
+        {
+          "q": "괄호 안에서 어법상 알맞은 말을 고르시오. (1) How about (play / playing) badminton after school? (2) Why don't we (take / taking) a break?",
+          "a": "(1) playing (전치사 about 뒤에는 동명사 V-ing) / (2) take (Why don't we 뒤에는 동사원형)",
+          "point": "How about → V-ing(명사), Why don't you/we → 동사원형 짝을 즉시 구별한다!"
+        },
+        {
+          "q": "다음 대화의 빈칸에 알맞은 말을 고르시오. A: Excuse me, _______ is the library? B: Go straight two blocks and turn right.",
+          "a": "where (뒤에 '두 블록 직진 후 오른쪽으로 도세요'라는 길 안내 응답이 왔으므로 위치를 묻는 where가 알맞다.)",
+          "point": "대화 빈칸 문제는 반드시 바로 다음 문장(응답)의 단서를 먼저 읽고 기능을 파악한다!"
+        },
+        {
+          "q": "다음 질문에 대한 자연스러운 응답을 연결하시오. (1) May I use your pen? (2) How much are these socks? / (a) They are five dollars. (b) Sure, here you are.",
+          "a": "(1) - (b) Sure, here you are. (허락·건네주기) / (2) - (a) They are five dollars. (복수 명사 가격 응답)",
+          "point": "주어(I/you)와 수(it/they)를 응답 문장의 대명사·be동사와 1:1로 맞춘다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳지 않은 문장은? ① Let's watch a movie tonight. ② How about going to the zoo? ③ Why don't you join our club? ④ What about play soccer together?",
+          "a": "④ (What about 뒤에는 전치사 목적어 자리이므로 동사원형 play가 아닌 동명사 playing을 써야 한다.)",
+          "trap": "Let's, Why don't you와 똑같이 What about 뒤에도 동사원형이 온다고 착각하는 실수"
+        },
+        {
+          "q": "다음 대화의 빈칸에 들어갈 말로 가장 적절한 것은? A: _______ B: Sure, go ahead. It's hot in here. ① Can you close the door? ② May I open the window? ③ How much is the window? ④ Where is the door?",
+          "a": "② (상대가 'Sure, go ahead.(물론, 그렇게 하세요.)'라고 허락하고 더워서 창문을 열겠다고 했으므로 허락을 구하는 ②가 알맞다.)",
+          "trap": "허락을 구하는 'May I ~?'와 상대에게 요청하는 'Can you ~?'를 혼동해 ①을 고르는 실수"
+        },
+        {
+          "q": "가게에서 운동화 한 켤레(these sneakers)의 가격을 물을 때 알맞은 표현은? ① How much is these sneakers? ② How many are these sneakers? ③ How much are these sneakers? ④ How old are these sneakers?",
+          "a": "③ (these sneakers는 복수 명사이고 가격을 묻는 상황이므로 How much are these sneakers?가 정확하다.)",
+          "trap": "가격 묻기를 습관적으로 'How much is'로만 외워 복수 명사에도 단수 is를 쓰는 실수"
+        },
+        {
+          "q": "다음 대화의 흐름상 어색한 응답은? ① A: How are you doing? - B: Pretty good, thanks. ② A: You look upset. What's wrong? - B: I lost my wallet. ③ A: Nice to meet you. - B: Nice to meet you, too. ④ A: How about pizza for lunch? - B: Go straight one block.",
+          "a": "④ (점심으로 피자를 제안했는데 길 안내 표현으로 답했으므로 대화 기능이 맞지 않는다.)",
+          "trap": "각 문장 자체가 문법적으로 맞다고 해서 앞뒤 대화 기능 연결을 확인하지 않는 실수"
+        }
+      ]
+    },
+    {
+      "id": "8.4",
+      "chapter": "8",
+      "title": "기본 독해 전략과 짧은 글 쓰기",
+      "minGrade": "중1",
+      "strong": [
+        "독해 전략",
+        "중심 내용",
+        "세부 정보",
+        "영어 일기",
+        "이메일 형식",
+        "연음 축약",
+        "시제 일관성",
+        "영작 검산"
+      ],
+      "combos": [
+        [
+          "중심",
+          "세부"
+        ],
+        [
+          "일기",
+          "과거시제"
+        ],
+        [
+          "이메일",
+          "인사"
+        ],
+        [
+          "연음",
+          "축약"
+        ],
+        [
+          "지문",
+          "단서"
+        ],
+        [
+          "대문자",
+          "마침표"
+        ],
+        [
+          "수일치",
+          "시제"
+        ],
+        [
+          "독해",
+          "요약"
+        ]
+      ],
+      "keys": [
+        "중1 영어",
+        "중학 영문법",
+        "영어 독해 전략",
+        "주제와 세부 정보",
+        "영어 일기 쓰기",
+        "영어 이메일 쓰기",
+        "듣기 연음 축약",
+        "서술형 영작 체크",
+        "시제 일관성 유지"
+      ],
+      "core": "영어 독해는 모르는 단어를 하나하나 다 해석하려 하기보다, 글의 첫 문장과 끝 문장 및 반복되는 핵심어를 중심으로 전체 주제(중심 내용)를 먼저 잡고 세부 정보를 찾아 확인하는 전략이 효과적이다. 세부 정보 문제(누가·언제·어디서·무엇을·왜)는 머릿속 추측이 아니라 반드시 지문 속 단서 문장에 밑줄을 그어 일치 여부를 확인해야 한다. 영어 듣기에서는 자음으로 끝나는 단어와 모음으로 시작하는 단어가 이어 발음되는 연음(read it → [riːdɪt])과 I'm, don't, gonna 같은 축약형을 소리 덩어리로 익혀 두면 내용을 놓치지 않는다. 일기나 이메일 같은 짧은 글을 쓸 때는 목적에 맞는 형식을 지키고, 일기처럼 지난 일을 적을 때는 시제(과거시제)를 일관되게 유지해야 한다. 글을 마친 뒤에는 수일치, 시제, 관사(a/an/the), 문장 첫 글자 대문자, 마침표·물음표를 차례대로 검산해 감점을 막는다.",
+      "flow": "1) 독해 흐름: 질문·선택지 먼저 확인 → 첫·끝 문장과 반복 핵심어로 주제 파악 → Who/When/Where/What/Why 단서에 밑줄 긋고 일치 점검 → 2) 듣기 흐름: 핵심어(시간·장소·숫자·할 일) 집중 → 연음·축약 소리 덩어리 파악 → 3) 쓰기 흐름: 목적·형식 결정(일기: 날짜·날씨·과거시제 / 이메일: 인사·본론·맺음말·이름) → 4) 영작 검산: 주어-동사 수일치 · 시제 일관성 · 관사 · 대문자/마침표 확인",
+      "formulas": "• 독해 핵심 2단 전략:\n  - 중심 내용(주제): 첫 문장 + 끝 문장 + 반복되는 핵심어 (지나치게 좁은 예시 제외)\n  - 세부 정보(일치): 지문 단서 1:1 대조 (not/never/only/숫자/요일 주의)\n• 짧은 글 형식:\n  - 영어 일기: Date / Weather + 지난 일(과거시제 중심) + 느낌(It was fun.)\n  - 영어 이메일: Hi/Dear + 이름, → 본론(용건) → See you soon. / Best, + 보낸 사람 이름\n• 서술형 영작 4대 체크: ① 수일치(-s) ② 시제(현재/과거/미래) ③ 관사(a/an/the) ④ 대문자·마침표",
+      "traps": [
+        "지문에 직접 나오지 않은 내용을 상식이나 추측으로 끼워 맞춰 세부 정보 정답을 고른다.",
+        "본문에 딱 한 번 나온 작은 예시를 글 전체의 주제(중심 내용)로 착각한다.",
+        "영어 일기에서 지난 일을 쓰다가 문장 중간에 현재형 동사를 섞어 시제 일관성이 무너진다.",
+        "서술형 답안 작성 후 문장 첫 글자 대문자, 고유명사 대문자, 마침표(.), 관사를 빠뜨려 감점당한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 짧은 글의 중심 내용(주제)으로 가장 알맞은 것을 쓰시오.\n\"I like to ride my bike after school. It is good exercise. It also makes me happy. Riding a bike is my favorite hobby.\"",
+          "a": "내가 가장 좋아하는 취미인 자전거 타기와 그 장점",
+          "point": "첫 문장과 마지막 문장, 그리고 반복되는 핵심어(bike, hobby)를 묶으면 글 전체의 주제가 선명하게 드러난다."
+        },
+        {
+          "q": "다음 영어 일기에서 시제 일관성이 깨진 부분을 찾아 바르게 고치시오.\n\"Sunday, May 10. Sunny. Yesterday I went to the park with Mina. We play badminton and ate sandwiches. It was a great day.\"",
+          "a": "play → played",
+          "point": "went, ate, was로 이어지는 과거 일기이므로 play도 과거형 played로 통일해야 한다."
+        },
+        {
+          "q": "친구에게 생일 파티 초대 이메일을 쓸 때 들어가야 할 기본 구성 3단계를 순서대로 쓰시오.",
+          "a": "인사(Hi Mina,) → 본론(초대 이유·날짜·시간·장소) → 맺음말과 이름(See you soon, Jiho)",
+          "point": "이메일은 받는 사람 인사, 핵심 정보, 맺음말의 기본 틀을 갖추어야 자연스럽다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 글을 읽고 지문의 내용과 일치하지 않는 것을 고르시오.\n\"My family visited Jeju Island last Friday. We stayed there for three days. On Saturday, we walked along the beach. We did not climb Hallasan because it rained.\"\n① 가족은 지난 금요일에 제주도를 방문했다.\n② 제주도에 3일 동안 머물렀다.\n③ 토요일에 해변을 따라 걸었다.\n④ 비가 오지 않아 한라산에 올라갔다.",
+          "a": "④",
+          "trap": "본문에 'did not climb Hallasan because it rained'라고 명시되어 있으므로 ④는 사실과 반대이다."
+        },
+        {
+          "q": "다음 중 영어 일기의 문장으로 시제와 문법이 가장 자연스러운 것은?\n① Today I go to the zoo yesterday and saw a lion.\n② Last Sunday, I visited my grandmother and helped her in the garden.\n③ Tomorrow I ate pizza with my friends at school.\n④ Yesterday we are very happy at the picnic.",
+          "a": "②",
+          "trap": "①은 Today와 yesterday 충돌, ③은 Tomorrow와 과거동사 ate 충돌, ④는 Yesterday와 are 충돌로 시제가 맞지 않는다."
+        },
+        {
+          "q": "영어 독해에서 모르는 단어가 하나 나왔을 때 가장 효과적인 해결 방법은?\n① 그 단어에서 멈추어 포기하고 다음 문제로 넘어간다.\n② 앞뒤 문맥과 아는 단어를 단서로 뜻을 짐작하며 끝까지 읽는다.\n③ 글의 주제는 버리고 그 단어 하나만 해석하려고 계속 시간을 쓴다.\n④ 지문과 상관없이 보기 중 가장 긴 문장을 정답으로 고른다.",
+          "a": "②",
+          "trap": "독해는 문맥 속에서 전체 흐름을 파악하는 활동이므로 낯선 단어 하나에 얽매이지 말고 단서로 의미를 유추해야 한다."
+        },
+        {
+          "q": "서술형 영작을 마친 뒤 제출하기 전에 확인하는 '4대 검산 체크'로 가장 알맞은 것은?\n① 글자 수 – 종이 색깔 – 필기 속도 – 단어 길이\n② 수일치 – 시제 – 관사(a/an/the) – 대문자·마침표\n③ 한글 번역 길이 – 느낌표 개수 – 제목 크기 – 줄 간격\n④ 어려운 단어 수 – 문장 길이 – 괄호 개수 – 밑줄 수",
+          "a": "②",
+          "trap": "중1 서술형 감점의 대부분은 -s 수일치, 시제, 관사, 대문자·마침표 누락에서 발생한다."
+        }
+      ]
+    }
+  ]
+}

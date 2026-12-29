@@ -1,13 +1,12 @@
 {
   "id": "note-elem-math-2-1",
-  "order": 1003,
+  "order": 1021,
   "title": "초등학교 2학년 1학기 수학 (2022 개정)",
   "subtitle": "세 자리 수 · 여러 가지 도형 · 덧셈과 뺄셈 · 길이 재기 · 분류하기 · 곱셈",
   "category": "초등 수학",
   "levelLabel": "초등 · 2022 개정",
   "level": "elem",
   "subject": "math",
-  "minGrade": "초2",
   "description": "6개 장 · 29개 절. 2022 개정 교육과정 초2-1 수학 전 범위.",
   "chapters": [
     {

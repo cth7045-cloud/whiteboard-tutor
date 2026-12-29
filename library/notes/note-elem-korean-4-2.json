@@ -1,13 +1,12 @@
 {
   "id": "note-elem-korean-4-2",
+  "order": 1014,
   "title": "초등학교 4학년 2학기 국어 (2022 개정)",
   "subtitle": "비교하며 읽어요 · 우리말 우리글 · 의견을 모아서 · 책 속의 길을 따라 · 오가는 마음 · 상상의 날개 (독서·매체 단원 포함)",
-  "order": 1402,
   "category": "초등 국어",
   "levelLabel": "초등 · 2022 개정",
   "level": "elem",
   "subject": "korean",
-  "minGrade": "초4",
   "description": "8개 장 · 26개 절. 2022 개정 교육과정 초4-2 국어 전 범위(독서·매체 단원 포함).",
   "chapters": [
     {

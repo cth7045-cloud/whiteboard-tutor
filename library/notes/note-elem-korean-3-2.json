@@ -1,13 +1,12 @@
 {
   "id": "note-elem-korean-3-2",
+  "order": 1012,
   "title": "초등학교 3학년 2학기 국어 (2022 개정)",
   "subtitle": "독서 계획 · 경험과 감상 · 유창한 읽기와 발표 · 정확한 글쓰기 · 온라인 글쓰기 · 존중하는 대화 · 국어사전 · 의견 쓰기",
-  "order": 1302,
   "category": "초등 국어",
   "levelLabel": "초등 · 2022 개정",
   "level": "elem",
   "subject": "korean",
-  "minGrade": "초3",
   "description": "8개 장 · 28개 절. 2022 개정 교육과정 초3-2 국어(가·나, 독서·매체 단원 포함) 전 범위.",
   "chapters": [
     {

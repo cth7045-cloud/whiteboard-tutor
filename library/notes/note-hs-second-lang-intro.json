@@ -1,0 +1,2619 @@
+{
+  "id": "note-hs-second-lang-intro",
+  "order": 3044,
+  "title": "제2외국어 입문(스페인어·프랑스어·독일어) (2022 개정)",
+  "subtitle": "스페인어 입문(Español) · 프랑스어 입문(Français) · 독일어 입문(Deutsch)",
+  "category": "고등 제2외국어",
+  "levelLabel": "고등 · 2022 개정",
+  "level": "high",
+  "subject": "lang_general",
+  "description": "3개 장 · 24개 절. 스페인어·프랑스어·독일어 각 8절 대칭 구성의 입문 통합 개념카드.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 스페인어 입문 (Español)"
+    },
+    {
+      "id": "2",
+      "title": "제2장 프랑스어 입문 (Français)"
+    },
+    {
+      "id": "3",
+      "title": "제3장 독일어 입문 (Deutsch)"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "알파벳과 발음·강세 규칙",
+      "minGrade": "고2",
+      "strong": [
+        "스페인어 알파벳",
+        "스페인어 발음",
+        "강세 규칙",
+        "강세 부호",
+        "에녜",
+        "묵음",
+        "모음 끝 강세",
+        "자음 끝 강세",
+        "이중 자음"
+      ],
+      "combos": [
+        [
+          "ñ",
+          "에녜"
+        ],
+        [
+          "h",
+          "묵음"
+        ],
+        [
+          "ll",
+          "rr"
+        ],
+        [
+          "g",
+          "j"
+        ],
+        [
+          "c",
+          "z"
+        ],
+        [
+          "강세",
+          "tilde"
+        ],
+        [
+          "모음",
+          "n s"
+        ],
+        [
+          "스페인어",
+          "발음"
+        ],
+        [
+          "스페인어",
+          "강세"
+        ]
+      ],
+      "keys": [
+        "스페인어 입문",
+        "Español",
+        "제2외국어",
+        "ñ(에녜) 발음 [냐·녜·니·뇨·뉴]",
+        "h 묵음 규칙(hola → 올라)",
+        "ll·rr 이중 자음 발음",
+        "c/z·g/j의 모음별 발음 분화",
+        "모음·n·s 끝 강세와 강세 부호(tilde)"
+      ],
+      "core": "스페인어 알파벳은 영어 26자에 고유 문자 ñ(에녜)를 더한 27자로 이루어지며, 대체로 철자와 발음이 일대일로 대응해 읽기 규칙이 매우 규칙적이다. 자음 가운데 h는 언제나 소리 나지 않는 묵음이고(예: hola [올라]), j와 e·i 앞의 g는 목구멍에서 거세게 내는 [ㅎ] 소리(예: José [호세], gente [헨떼])로 발음한다. c는 e·i 앞에서, z는 모든 모음 앞에서 [ㅅ/번데기 ㅅ] 소리를 내고, ll은 [이/야] 계열로, rr은 혀끝을 강하게 떨며 읽는다. 강세 규칙에서는 강세 부호(tilde: á, é, í, ó, ú)가 있으면 무조건 그 음절에 강세를 두고, 강세 부호가 없을 때는 모음(a, e, i, o, u)이나 n·s로 끝나면 뒤에서 둘째 음절에 강세를 준다. 반대로 n·s를 제외한 나머지 자음으로 끝나는 단어는 마지막 음절에 강세를 두어 읽는다.",
+      "flow": "단어에 강세 부호(tilde)가 있는지 먼저 확인 → 있으면 표시된 음절에 강세 부여 → 없으면 마지막 글자가 모음·n·s인지 판별(모음·n·s=뒤에서 둘째 음절, 그 외 자음=마지막 음절) → 특수 자음(h 묵음, ñ, ll, rr, j/g, c/z) 발음 적용 → 전체 음절 자연스럽게 연결해 발음",
+      "formulas": "h → 묵음(hola=[올라], hotel=[오뗄]) | ñ → [니+모음](España=[에스빠냐], niño=[니뇨]) | j 및 g(+e,i) → [ㅎ](jamón=[하몬], gente=[헨떼]) | c(+e,i) 및 z → [ㅅ/θ](cinco=[씽꼬], zapato=[사빠또]) | ll → [이/야](calle=[까예], pollo=[뽀요]) | rr → 강하게 떨리는 [ㄹ](perro=[뻬로]) | 강세: ① tilde(´) 우선 ② 모음·n·s 끝 → 뒤에서 둘째 음절 ③ 그 외 자음 끝 → 마지막 음절",
+      "traps": [
+        "영어식 습관으로 스페인어의 h를 [ㅎ]으로 소리 내어 'hola'를 [홀라]로 잘못 읽음",
+        "모음이나 n·s로 끝나는 단어의 강세를 마지막 음절에 두어 'casa'를 [까사]가 아닌 [까싸(끝 강조)]로 읽음",
+        "강세 부호(tilde)가 붙은 단어(예: café, fácil)에서도 기본 모음·자음 끝 강세 규칙을 우선 적용해 강세 위치를 틀림",
+        "c와 g가 e·i 앞에 올 때의 [ㅅ/θ]·[ㅎ] 발음을 a·o·u 앞의 [ㄲ]·[ㄱ] 발음과 혼동함"
+      ],
+      "examples": [
+        {
+          "q": "다음 스페인어 단어의 강세 음절을 찾고 그 까닭을 쓰세요: ① casa ② profesor ③ café ④ joven",
+          "a": "① CA-sa(모음 -a로 끝나므로 뒤에서 둘째 음절) ② pro-fe-SOR(n·s 외 자음 -r로 끝나므로 마지막 음절) ③ ca-FÉ(강세 부호 tilde 우선) ④ JO-ven(자음 -n으로 끝나므로 뒤에서 둘째 음절)",
+          "point": "강세 부호 → 모음·n·s 끝 → 그 외 자음 끝 순서의 3단계 규칙을 그대로 적용한다."
+        },
+        {
+          "q": "다음 단어에서 특수 자음 발음에 주의하여 한글 근사 발음을 쓰세요: ① hola ② España ③ gente ④ calle",
+          "a": "① 올라(h 묵음) ② 에스빠냐(ñ=[냐]) ③ 헨떼(e 앞의 g=[ㅎ]) ④ 까예(a 앞의 c=[ㄲ], ll=[예])",
+          "point": "철자만 보고 영어식으로 읽지 말고 h 묵음·ñ·e/i 앞 g·c·ll 규칙을 각각 확인한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 단어 중 마지막 음절에 강세가 놓이는 단어를 모두 고르세요: ① libro ② papel ③ ciudad ④ lunes",
+          "a": "② papel과 ③ ciudad이다. n·s를 제외한 자음(-l, -d)으로 끝나기 때문이다. ① libro(모음 -o)와 ④ lunes(자음 -s)는 뒤에서 둘째 음절에 강세가 온다.",
+          "trap": "④ lunes가 자음으로 끝난다는 이유만으로 마지막 음절에 강세를 둔다(-n, -s는 모음과 같은 그룹이다)."
+        },
+        {
+          "q": "'hijo(아들)'와 'joven(젊은)'의 정확한 첫 자음 소리를 쓰고 h와 j의 발음 차이를 설명하세요.",
+          "a": "'hijo'는 [이호]로 h가 묵음이고 j가 [ㅎ] 소리를 낸다. 'joven'은 [호벤]으로 j가 거센 [ㅎ] 소리를 낸다.",
+          "trap": "h를 [ㅎ]으로, j를 영어식 [ㅈ]으로 읽어 '히조', '조벤'으로 잘못 발음한다."
+        },
+        {
+          "q": "스페인어 단어 'fácil(쉬운)'과 'árbol(나무)'은 모두 자음 -l로 끝나지만 마지막 음절에 강세가 오지 않는다. 그 까닭을 쓰세요.",
+          "a": "두 단어 모두 강세 부호(tilde)가 표시되어 있으며, 강세 부호는 모음·자음 끝 기본 규칙보다 항상 우선하므로 á 위치(첫 음절)에 강세가 놓인다.",
+          "trap": "끝 글자 -l만 보고 fa-CIL, ar-BOL로 강세를 잘못 잡는다."
+        },
+        {
+          "q": "다음 중 e·i 앞에서 발음이 달라지는 자음 짝으로 알맞은 것을 고르세요: ① m, n ② c, g ③ b, p ④ l, r",
+          "a": "② c, g이다. c는 e·i 앞에서 [ㅅ/θ](a·o·u 앞에서는 [ㄲ]), g는 e·i 앞에서 [ㅎ](a·o·u 앞에서는 [ㄱ])로 발음한다.",
+          "trap": "모든 모음 앞에서 같은 소리가 난다고 생각해 'gente'를 [겐떼], 'cinco'를 [낀꼬]로 오독한다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "인사와 자기소개 표현",
+      "minGrade": "고2",
+      "strong": [
+        "스페인어 인사",
+        "스페인어 자기소개",
+        "스페인어 친칭",
+        "스페인어 존칭",
+        "시간대 인사",
+        "이름 표현",
+        "국적 소개",
+        "직업 소개",
+        "역부호"
+      ],
+      "combos": [
+        [
+          "tú",
+          "usted"
+        ],
+        [
+          "스페인어",
+          "인사"
+        ],
+        [
+          "Hola",
+          "Buenos días"
+        ],
+        [
+          "Me llamo",
+          "이름"
+        ],
+        [
+          "Soy",
+          "국적"
+        ],
+        [
+          "Gracias",
+          "De nada"
+        ],
+        [
+          "¿",
+          "?"
+        ],
+        [
+          "¡",
+          "!"
+        ],
+        [
+          "친칭",
+          "존칭"
+        ]
+      ],
+      "keys": [
+        "스페인어 입문",
+        "Español",
+        "제2외국어",
+        "시간대별 인사(Buenos días/tardes/noches)",
+        "¡Hola!·Gracias·De nada·Adiós",
+        "tú(친칭) vs usted(존칭) 구별",
+        "이름·국적·직업 자기소개 문형",
+        "스페인어 감탄·의문 역부호(¡ !, ¿ ?)"
+      ],
+      "core": "스페인어의 기본 인사는 때와 관계없이 쓰는 ¡Hola!(안녕)와 시간대에 따라 나뉘는 Buenos días(아침), Buenas tardes(오후), Buenas noches(밤·작별)로 구분된다. 상대방에 따라 또래나 가까운 사이에는 친칭 tú를, 처음 만난 어른이나 공적인 자리에서는 존칭 usted을 써야 하며 이에 맞춰 질문의 동사 형태도 달라진다. 예를 들어 이름을 물을 때 친칭은 ¿Cómo te llamas?이지만, 존칭은 ¿Cómo se llama usted?를 쓰며 대답은 공통으로 Me llamo …(내 이름은 …입니다) 또는 Soy …(나는 …입니다)로 한다. 국적과 직업을 소개할 때는 Soy coreano/coreana(한국인입니다), Soy estudiante(학생입니다)처럼 Soy 뒤에 형용사·명사를 연결하며, 감사를 전할 때는 Gracias, 답례는 De nada라고 한다. 스페인어 문장에서는 의문문과 감탄문의 앞뒤에 거꾸로 된 부호(¿ ?와 ¡ !)를 반드시 한 쌍으로 표기해야 한다.",
+      "flow": "상대방 관계 파악(또래·가족=tú / 어른·초면=usted) → 시간대 인사 선택(아침·오후·밤) → 안부·이름 질문(친칭/존칭 동사 형태 일치) → 자기소개(Me llamo / Soy + 국적·직업) → 감사·작별 인사와 앞뒤 부호(¿ ?, ¡ !) 확인",
+      "formulas": "인사: ¡Hola!(안녕), Buenos días(아침), Buenas tardes(오후), Buenas noches(밤), Adiós(안녕히), Hasta luego(나중에 봐) | 안부·이름(tú): ¿Cómo estás? / ¿Cómo te llamas? | 안부·이름(usted): ¿Cómo está usted? / ¿Cómo se llama usted? | 소개: Me llamo + 이름 / Soy + 이름·국적·직업(남성 coreano, 여성 coreana) | 감사: Gracias → De nada | 첫만남: Mucho gusto(반갑습니다)",
+      "traps": [
+        "처음 만난 어른이나 선생님에게 친칭 표현인 ¿Cómo te llamas?나 ¿Cómo estás?를 그대로 사용함",
+        "Buenas를 남녀 일치 규칙과 달리 Buenos tardes, Buenos noches로 잘못 씀(tardes·noches는 여성 복수이므로 Buenas)",
+        "의문문·감탄문 끝에 ? 또는 ! 하나만 찍고 문장 앞의 역부호(¿, ¡)를 빠뜨림",
+        "여성 화자가 국적을 말할 때 남성형 Soy coreano를 그대로 써서 성 일치를 놓침(여성은 Soy coreana)"
+      ],
+      "examples": [
+        {
+          "q": "오후에 처음 만난 선생님께 인사와 이름을 정중히 묻는 대화문을 완성하세요: A: (      )! ¿Cómo (      ) usted? B: Me llamo Carlos. Mucho gusto.",
+          "a": "Buenas tardes / se llama이다. 오후 인사는 여성 복수형 Buenas tardes이고, 존칭 usted에 맞추어 se llama를 쓴다.",
+          "point": "시간대(오후=Buenas tardes)와 존칭 일치(usted → se llama)를 동시에 확인한다."
+        },
+        {
+          "q": "다음 친구 사이(tú) 대화의 빈칸을 알맞게 채우세요: A: ¡Hola! ¿Cómo (      )? B: Muy bien, (      ). ¿Y tú?",
+          "a": "estás / gracias이다. 친칭 tú에는 estás로 묻고, 안부에 대한 감사는 gracias로 답한다.",
+          "point": "또래끼리는 친칭 동사 형태(estás)를 쓰고 앞뒤 부호(¡ !, ¿ ?)를 빠뜨리지 않는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 처음 만난 어른에게 쓰기에 가장 적절한 인사·질문 표현을 고르세요: ① ¡Hola! ¿Qué tal? ② ¿Cómo te llamas? ③ Buenos días. ¿Cómo está usted? ④ ¿Cómo estás?",
+          "a": "③이다. Buenos días와 존칭 동사 está + usted를 함께 사용해 공손함을 갖추었다.",
+          "trap": "①·②·④는 친한 사이나 또래에게 쓰는 비격식·친칭(tú) 표현이다."
+        },
+        {
+          "q": "다음 시간대별 인사 중 철자와 성 일치가 틀린 것을 찾아 바르게 고치세요: ① Buenos días ② Buenos tardes ③ Buenas noches",
+          "a": "② Buenos tardes가 틀렸다. tarde(오후)는 여성 명사이므로 Buenas tardes로 고쳐야 한다.",
+          "trap": "días(남성 복수)만 보고 tardes와 noches에도 모두 Buenos를 붙인다."
+        },
+        {
+          "q": "한국인 여고생 지수가 자신의 이름·국적·직업을 스페인어로 소개하는 문장을 완성하세요: Me (      ) Jisu. Soy (      ). Soy estudiante.",
+          "a": "llamo / coreana이다. '내 이름은 …이다'는 Me llamo, 여성 한국인은 Soy coreana이다.",
+          "trap": "화자의 성별을 놓치고 남성형 coreano를 쓰거나 llamo 대신 영어식 am을 쓴다."
+        },
+        {
+          "q": "스페인어에서 누군가 'Gracias'라고 했을 때 '천만에요'라는 뜻으로 답하는 가장 기본 표현을 쓰세요.",
+          "a": "De nada이다.",
+          "trap": "반갑다는 표현인 'Mucho gusto'나 작별 인사 'Adiós'와 혼동한다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "숫자·날짜·요일·시간 표현",
+      "minGrade": "고2",
+      "strong": [
+        "스페인어 숫자",
+        "스페인어 요일",
+        "스페인어 날짜",
+        "스페인어 시간",
+        "스페인어 기수",
+        "스페인어 나이",
+        "소문자 표기",
+        "단복수 일치",
+        "시각 표현"
+      ],
+      "combos": [
+        [
+          "Es la una",
+          "Son las"
+        ],
+        [
+          "tener",
+          "años"
+        ],
+        [
+          "스페인어",
+          "요일"
+        ],
+        [
+          "스페인어",
+          "시간"
+        ],
+        [
+          "y",
+          "menos"
+        ],
+        [
+          "el",
+          "날짜"
+        ],
+        [
+          "1",
+          "100"
+        ],
+        [
+          "cuarto",
+          "media"
+        ],
+        [
+          "¿Qué hora es?",
+          "시각"
+        ]
+      ],
+      "keys": [
+        "스페인어 입문",
+        "Español",
+        "제2외국어",
+        "기수(0~100): cero~cien",
+        "요일·월 소문자 표기(lunes, enero)",
+        "날짜 표현(el + 숫자 + de + 월)",
+        "나이 표현(tener + 숫자 + años)",
+        "시간 표현(Es la una / Son las + 숫자)"
+      ],
+      "core": "스페인어 기수(0~100)는 0~15까지 고유어를 익힌 뒤 16~29는 한 단어로 붙이고(예: dieciséis, veintidós), 30~99는 십의 자리와 일의 자리를 y로 연결한다(예: treinta y cinco = 35). 영어와 달리 스페인어의 요일(lunes~domingo)과 월(enero~diciembre)은 문장 첫머리가 아니면 반드시 소문자로 표기한다. 날짜는 'el + 숫자 + de + 월' 어순으로 말하며(매월 1일은 el primero도 가능), 나이는 영어식 ser(be)가 아니라 소유 동사 tener를 써서 Tengo diecisiete años(나는 17살이다)처럼 표현한다. 시각을 물을 때는 ¿Qué hora es?라고 하고, 1시만 단수인 Es la una를 쓰며 2시부터 12시까지는 복수인 Son las dos/tres…로 단복수를 맞춘다. 분을 더할 때는 y(예: y cuarto=15분, y media=30분), 다음 정각에서 뺄 때는 menos를 사용해 간결하게 나타낸다.",
+      "flow": "표현 대상 판별(숫자·요일·날짜·나이·시간) → 요일·월이면 첫 글자 소문자 확인 → 나이면 ser 대신 tener 활용 → 시각이면 1시(Es la una)와 2~12시(Son las…) 단복수 결정 → 분 단위(y/menos, cuarto/media) 연결해 완성",
+      "formulas": "기수 핵심: 10 diez, 20 veinte, 30 treinta, 40 cuarenta, 50 cincuenta, 60 sesenta, 70 setenta, 80 ochenta, 90 noventa, 100 cien | 날짜: Hoy es el 5 de mayo(5월 5일) | 요일: el lunes(월요일에) | 나이: Tengo 18 años(나는 18살이다) | 시간: 1시 Es la una / 2~12시 Son las + 숫자 | 분: +15분 y cuarto, +30분 y media, -15분 menos cuarto",
+      "traps": [
+        "1시에도 복수형 Son las una를 쓰거나 2시 이상에 단수형 Es la dos를 써서 동사와 관사의 단복수 일치를 틀림",
+        "영어 습관대로 요일과 월의 첫 글자를 대문자(Lunes, Mayo)로 표기함",
+        "나이를 말할 때 tener 대신 ser를 사용해 Soy 17 años처럼 잘못 표현함",
+        "31 이상의 숫자에서 y를 빼고 쓰거나, 16~29 사이 숫자를 띄어 써서 철자를 틀림"
+      ],
+      "examples": [
+        {
+          "q": "다음 시각을 스페인어 문장으로 바르게 쓰세요: ① 1시 ② 3시 30분 ③ 7시 45분(8시 15분 전)",
+          "a": "① Es la una. ② Son las tres y media. ③ Son las ocho menos cuarto. (또는 Son las siete y cuarenta y cinco.)",
+          "point": "1시는 단수(Es la una), 2시 이상은 복수(Son las …)이며 30분은 y media, 다음 시 15분 전은 menos cuarto이다."
+        },
+        {
+          "q": "다음 우리말을 스페인어로 옮기세요: ① 오늘은 10월 9일이다. ② 나는 열일곱 살이다.",
+          "a": "① Hoy es el nueve de octubre.(요일·월 소문자!) ② Tengo diecisiete años.(ser 대신 tener!)",
+          "point": "날짜는 'el + 일 + de + 월(소문자)', 나이는 'tener + 숫자 + años' 공식을 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 시각 표현의 단복수 일치가 올바른 문장을 고르세요: ① Son las una. ② Es la dos y media. ③ Es la una y cuarto. ④ Es las cuatro.",
+          "a": "③ Es la una y cuarto.(1시 15분)이다. ①·②·④는 단복수가 어긋났다.",
+          "trap": "모든 시각에 무조건 Son las 또는 Es la 중 하나만 통일해 쓴다."
+        },
+        {
+          "q": "스페인어 숫자 '42'와 '75'를 철자로 바르게 쓴 것을 고르세요: ① cuarenta y dos / setenta y cinco ② cuarenta dos / sesenta y cinco ③ cuatro y dos / setenta y cinco ④ cuarenta y dos / sesenta y cinco",
+          "a": "① cuarenta y dos / setenta y cinco이다. (60=sesenta, 70=setenta 구별!)",
+          "trap": "60(sesenta)과 70(setenta)의 철자를 혼동하거나 중간의 y를 누락한다."
+        },
+        {
+          "q": "다음 문장의 틀린 곳을 찾아 바르게 고치세요: Hoy es el 3 de Marzo y soy 17 años.",
+          "a": "Hoy es el 3 de marzo y tengo 17 años. (월 이름 'Marzo' → 소문자 'marzo', 나이 동사 'soy' → 'tengo')",
+          "trap": "월을 대문자로 두거나 나이에 영어 be 동사처럼 ser(soy)를 그대로 둔다."
+        },
+        {
+          "q": "스페인어에서 '월요일에(매주 월요일)'를 뜻할 때 올바른 표기와 관사 결합을 쓰세요.",
+          "a": "el lunes (또는 매주 반복은 los lunes)이며, lunes는 소문자로 표기한다.",
+          "trap": "영어의 'on Monday'처럼 전치사 en을 쓰거나 첫 글자를 대문자 L로 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "명사의 성·수와 관사",
+      "minGrade": "고2",
+      "strong": [
+        "스페인어 명사",
+        "스페인어 관사",
+        "스페인어 정관사",
+        "스페인어 부정관사",
+        "남성 명사",
+        "여성 명사",
+        "복수형",
+        "성수 일치",
+        "예외 명사"
+      ],
+      "combos": [
+        [
+          "el",
+          "la"
+        ],
+        [
+          "los",
+          "las"
+        ],
+        [
+          "un",
+          "una"
+        ],
+        [
+          "스페인어",
+          "관사"
+        ],
+        [
+          "el día",
+          "la mano"
+        ],
+        [
+          "-o",
+          "-a"
+        ],
+        [
+          "-s",
+          "-es"
+        ],
+        [
+          "unos",
+          "unas"
+        ],
+        [
+          "남성",
+          "여성"
+        ]
+      ],
+      "keys": [
+        "스페인어 입문",
+        "Español",
+        "제2외국어",
+        "남성 명사(-o)와 여성 명사(-a) 기본 구분",
+        "대표 예외 명사(el día, la mano, el mapa, la foto)",
+        "복수형 만들기(모음 끝 -s, 자음 끝 -es)",
+        "정관사 4형(el, la, los, las)",
+        "부정관사 4형(un, una, unos, unas)"
+      ],
+      "core": "스페인어의 모든 명사는 문법적으로 남성 명사 또는 여성 명사로 나뉘며, 기본적으로 -o로 끝나면 남성, -a로 끝나면 여성인 경우가 많다. 하지만 모든 명사가 어미 규칙을 따르지는 않으므로 el día(낮·날), el mapa(지도), el problema(문제) 같은 -a 끝 남성 명사와 la mano(손), la foto(사진), la radio(라디오) 같은 -o 끝 여성 명사는 반드시 정관사와 함께 통째로 암기해야 한다. 복수형은 모음으로 끝나면 -s를 붙이고(예: libro → libros), 자음으로 끝나면 -es를 붙이며(예: papel → papeles), -z로 끝나면 -z를 -c로 바꾼 뒤 -es를 붙인다(예: lápiz → lápices). 관사는 명사의 성·수에 정확히 맞춰야 하며, 정관사는 el(남단)·la(여단)·los(남복)·las(여복), 부정관사는 un(남단)·una(여단)·unos(남복)·unas(여복)를 쓴다. 따라서 새 명사를 외울 때는 뜻만 기억하지 말고 관사와 함께 한 덩어리로 익히는 습관이 중요하다.",
+      "flow": "명사 어미(-o/-a) 확인 → 대표 예외 명사 여부 점검(el día, el mapa, la mano, la foto 등) → 단수/복수 판별(모음+s, 자음+es, z→ces) → 특정 여부 확인(정관사 vs 부정관사) → 성·수 일치 관사 결합",
+      "formulas": "정관사: el(남단), la(여단), los(남복), las(여복) | 부정관사: un(남단), una(여단), unos(남복), unas(여복) | 복수형: 모음 끝 + s(casa→casas), 자음 끝 + es(ciudad→ciudades), -z 끝 → -ces(lápiz→lápices) | 예외 암기: el día, el mapa, el problema, el tema / la mano, la foto, la radio",
+      "traps": [
+        "-a로 끝나는 모든 명사를 여성으로 단정해 'el día'나 'el mapa'를 'la día', 'la mapa'로 잘못 씀",
+        "-o로 끝나는 'la mano(손)'나 'la foto(사진)'를 남성 명사로 착각해 'el mano', 'el foto'로 짝지음",
+        "자음으로 끝나는 명사 복수형에 -es 대신 -s만 붙여 'profesor → profesors'로 틀림(정답: profesores)",
+        "복수형 명사 앞에 단수 관사 el/la를 그대로 두거나, 남성 복수형에 las를 붙여 성수 일치를 놓침"
+      ],
+      "examples": [
+        {
+          "q": "다음 명사 앞에 알맞은 스페인어 정관사(el/la/los/las)를 넣으세요: ① (   ) día ② (   ) mano ③ (   ) libros ④ (   ) ciudades",
+          "a": "① el(예외 남성 단수) ② la(예외 여성 단수) ③ los(남성 복수) ④ las(-dad 끝 여성 복수)",
+          "point": "어미만 기계적으로 보지 말고 대표 예외 명사(día, mano)와 복수 여부를 먼저 확인한다."
+        },
+        {
+          "q": "다음 단수 명사와 부정관사 짝을 복수형으로 바꾸세요: ① un lápiz ② una mesa ③ un profesor",
+          "a": "① unos lápices(-z→-ces) ② unas mesas(모음 끝+s) ③ unos profesores(자음 끝+es)",
+          "point": "명사 복수형 규칙과 함께 부정관사 un→unos, una→unas도 같이 바꾼다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 정관사와 명사의 성·수 일치가 올바르게 짝지어진 것을 모두 고르세요: ① la día ② el mapa ③ el mano ④ las fotos",
+          "a": "② el mapa와 ④ las fotos이다. ①은 el día, ③은 la mano가 올바르다.",
+          "trap": "지도(mapa)와 날(día)의 끝 -a, 손(mano)과 사진(foto)의 끝 -o만 보고 성을 판단한다."
+        },
+        {
+          "q": "스페인어 명사 'el problema(문제)'의 복수형을 정관사와 함께 쓰세요.",
+          "a": "los problemas이다. -a로 끝나지만 남성 명사이므로 복수 정관사도 남성 복수 los를 쓴다.",
+          "trap": "복수형에서 여성으로 착각해 las problemas로 잘못 쓴다."
+        },
+        {
+          "q": "다음 중 복수형 만들기가 틀린 것을 찾아 바르게 고치세요: ① casa → casas ② papel → papels ③ luz → luces ④ libro → libros",
+          "a": "② papel → papels가 틀렸다. 자음 -l로 끝나므로 -es를 붙여 papeles가 된다.",
+          "trap": "영어식 복수 규칙처럼 자음 뒤에도 무조건 -s만 붙인다."
+        },
+        {
+          "q": "다음 우리말을 스페인어 부정관사와 명사로 옮기세요: ① 한 권의 책(남성, libro) ② 몇 개의 집들(여성, casa)",
+          "a": "① un libro ② unas casas이다.",
+          "trap": "부정관사 남성 단수형을 uno libro로 쓰거나(명사 앞에서는 un), 여성 복수형에 unos를 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "주격 인칭대명사와 ser·estar·tener",
+      "minGrade": "고2",
+      "strong": [
+        "스페인어 대명사",
+        "주격 인칭대명사",
+        "ser 동사",
+        "estar 동사",
+        "tener 동사",
+        "신분 본질",
+        "위치 상태",
+        "소유 표현",
+        "주어 생략"
+      ],
+      "combos": [
+        [
+          "ser",
+          "estar"
+        ],
+        [
+          "tener",
+          "소유"
+        ],
+        [
+          "yo",
+          "tú"
+        ],
+        [
+          "él",
+          "ella"
+        ],
+        [
+          "nosotros",
+          "ellos"
+        ],
+        [
+          "estar",
+          "위치"
+        ],
+        [
+          "ser",
+          "신분"
+        ],
+        [
+          "tener",
+          "감각"
+        ],
+        [
+          "주어",
+          "생략"
+        ]
+      ],
+      "keys": [
+        "스페인어 입문",
+        "Español",
+        "제2외국어",
+        "주격 인칭대명사(yo, tú, él/ella/usted, nosotros, vosotros, ellos/ellas/ustedes)",
+        "ser 현재 변화(soy, eres, es, somos, sois, son)",
+        "estar 현재 변화(estoy, estás, está, estamos, estáis, están)",
+        "tener 현재 변화(tengo, tienes, tiene, tenemos, tenéis, tienen)",
+        "주어 생략 가능 특징(동사 어미로 주어 식별)"
+      ],
+      "core": "스페인어 주격 인칭대명사는 단수 1·2·3인칭(yo, tú, él/ella/usted)과 복수 1·2·3인칭(nosotros/nosotras, vosotros/vosotras, ellos/ellas/ustedes)으로 나뉘며, 동사 어미만으로 주어를 알 수 있어 평소에는 주어를 자주 생략한다. 모두 '~이다'로 옮겨지지만 ser 동사는 이름·국적·직업·성격 같은 변하지 않는 본질과 신분을 나타내고, estar 동사는 사람·사물의 위치나 감정·건강·날씨 같은 일시적 상태를 나타낸다. 예를 들어 Soy estudiante(나는 학생이다)에는 ser를, Estoy en la escuela(나는 학교에 있다)나 Estoy cansado(나는 피곤하다)에는 estar를 써야 한다. tener 동사는 '~을 가지고 있다'는 소유뿐 아니라 나이(tener años), 배고픔·목마름·추위 같은 신체 감각 관용 표현에도 널리 쓰인다. 따라서 문장을 완성할 때는 주어가 어느 인칭인지 먼저 확인한 뒤, 본질(ser)·위치와 상태(estar)·소유와 감각(tener) 가운데 알맞은 동사의 현재 변화형을 고르면 된다.",
+      "flow": "문장의 의미 파악(본질·신분=ser / 위치·일시적 상태=estar / 소유·감각·나이=tener) → 주어의 인칭·수·존칭 확인(usted·ustedes는 3인칭 취급!) → 해당 동사의 현재 인칭 변화형 선택 → 필요 시 주어 생략 여부와 형용사 성·수 일치 점검",
+      "formulas": "ser: soy, eres, es, somos, sois, son (이름·국적·직업·성격·시각·날짜) | estar: estoy, estás, está, estamos, estáis, están (위치·장소·감정·일시적 상태) | tener: tengo, tienes, tiene, tenemos, tenéis, tienen (소유·나이·tener hambre/sed/frío/calor) | 존칭 취급: usted = 3인칭 단수, ustedes = 3인칭 복수",
+      "traps": [
+        "장소·위치(en Madrid, en casa)나 일시적 상태(cansado, bien)를 말할 때 estar 대신 ser를 잘못 사용함",
+        "존칭 usted(당신)을 2인칭 단수(tú)로 착각해 eres, estás, tienes를 씀(usted은 항상 3인칭 단수 es, está, tiene!)",
+        "배고프다·목마르다·춥다를 영어식 be 동사처럼 ser/estar + 형용사로 직역함(정답: tener hambre/sed/frío)",
+        "동사 변화형에 따른 강세 부호(estás, está, estáis, están)를 빠뜨려 철자 규칙을 어김"
+      ],
+      "examples": [
+        {
+          "q": "다음 문맥에 알맞은 동사 변화형(ser/estar/tener)을 빈칸에 넣으세요: ① Yo (   ) en Seúl. ② Tú (   ) coreano. ③ Ella (   ) un libro.",
+          "a": "① estoy(위치이므로 estar) ② eres(국적이므로 ser) ③ tiene(소유이므로 tener)",
+          "point": "위치(en Seúl)=estar, 국적(coreano)=ser, 소유(un libro)=tener로 의미 기준을 먼저 세운다."
+        },
+        {
+          "q": "존칭 usted과 ustedes에 맞는 ser·estar·tener 현재 변화형을 각각 쓰세요.",
+          "a": "usted(3인칭 단수): es, está, tiene / ustedes(3인칭 복수): son, están, tienen",
+          "point": "의미는 '당신(들)'이지만 문법적 인칭은 3인칭으로 처리한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 ser와 estar의 쓰임이 올바른 문장을 모두 고르세요: ① Soy en la biblioteca. ② Estoy feliz hoy. ③ María es profesora. ④ Nosotros somos cansados.",
+          "a": "②와 ③이다. ①은 위치이므로 Estoy, ④는 일시적 상태이므로 estamos가 올바르다.",
+          "trap": "우리말로 모두 '~이다/~하다'로 옮겨진다고 해서 ser와 estar를 바꿔 쓴다."
+        },
+        {
+          "q": "'나는 배가 고프다'와 '그는 집에 있다'를 스페인어 동사 tener와 estar를 이용해 각각 완성하세요: ① Yo (   ) hambre. ② Él (   ) en casa.",
+          "a": "① tengo ② está이다.",
+          "trap": "①에서 estoy hambre로 쓰거나, ②에서 위치에 es en casa로 잘못 쓴다."
+        },
+        {
+          "q": "주격 인칭대명사 'vosotros(너희들)'에 알맞은 ser, estar, tener의 현재 변화형을 고르세요: ① somos, estamos, tenemos ② sois, estáis, tenéis ③ son, están, tienen ④ eres, estás, tienes",
+          "a": "② sois, estáis, tenéis이다. (①은 nosotros, ③은 ellos/ustedes, ④는 tú)",
+          "trap": "2인칭 복수(vosotros)를 1인칭 복수(nosotros)나 3인칭 복수(ellos)와 혼동한다."
+        },
+        {
+          "q": "스페인어 문장에서 주어 'yo'를 생략해도 뜻이 분명히 통하는 '나는 서울 출신이다' 문장을 쓰세요.",
+          "a": "Soy de Seúl.이다. (동사 형태 'soy' 자체가 1인칭 단수 주어를 알려 준다.)",
+          "trap": "주어가 없으면 비문이라고 생각하거나 'es de Seúl'처럼 다른 인칭 동사를 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "1.6",
+      "chapter": "1",
+      "title": "규칙 동사(-ar/-er/-ir) 현재형과 부정문·의문문",
+      "minGrade": "고2",
+      "strong": [
+        "규칙 동사",
+        "스페인어 현재형",
+        "동사 변화",
+        "ar 동사",
+        "er 동사",
+        "ir 동사",
+        "스페인어 부정문",
+        "스페인어 의문문",
+        "기초 의문사"
+      ],
+      "combos": [
+        [
+          "-ar",
+          "-er"
+        ],
+        [
+          "-er",
+          "-ir"
+        ],
+        [
+          "no",
+          "부정문"
+        ],
+        [
+          "¿",
+          "?"
+        ],
+        [
+          "hablar",
+          "comer"
+        ],
+        [
+          "vivir",
+          "현재형"
+        ],
+        [
+          "qué",
+          "quién"
+        ],
+        [
+          "dónde",
+          "cuándo"
+        ],
+        [
+          "스페인어",
+          "동사"
+        ]
+      ],
+      "keys": [
+        "스페인어 입문",
+        "Español",
+        "제2외국어",
+        "-ar 동사 현재 어미(-o/-as/-a/-amos/-áis/-an)",
+        "-er 동사 현재 어미(-o/-es/-e/-emos/-éis/-en)",
+        "-ir 동사 현재 어미(-o/-es/-e/-imos/-ís/-en)",
+        "동사 앞 no 배치 부정문",
+        "¿...? 의문문과 기초 의문사(qué, quién, dónde, cuándo, cómo)"
+      ],
+      "core": "스페인어 동사 원형은 끝 글자에 따라 -ar(예: hablar 말하다), -er(예: comer 먹다), -ir(예: vivir 살다) 세 그룹으로 나뉜다. 규칙 동사 현재형을 만들 때는 원형 어미(-ar/-er/-ir)를 떼어 내고 주어 인칭에 맞는 현재 어미를 붙인다. 세 그룹 모두 1인칭 단수(yo)는 -o로 끝나며, -er과 -ir 동사는 1·2인칭 복수(nosotros/vosotros)에서만 -emos/-éis 대 -imos/-ís로 달라지고 나머지 인칭 어미는 같다. 부정문을 만들 때는 변형된 동사 바로 앞에 no만 놓으면 되며(예: No hablo español), 영어식 조동사(do/does)는 전혀 쓰지 않는다. 의문문은 평서문 어순 그대로 앞뒤에 ¿ ? 부호를 붙이고 끝을 올려 읽거나, qué(무엇)·quién(누구)·dónde(어디)·cuándo(언제) 같은 의문사를 문장 맨 앞에 두어 묻는다.",
+      "flow": "동사 원형에서 어미(-ar/-er/-ir) 분리 → 주어 인칭·수·존칭(usted=3단, ustedes=3복) 확인 → 해당 그룹 현재 인칭 어미 결합 → 부정문이면 동사 바로 앞에 no 배치 → 의문문이면 ¿ ? 추가(의문사 있으면 문두 이동)",
+      "formulas": "-ar(hablar): -o, -as, -a, -amos, -áis, -an | -er(comer): -o, -es, -e, -emos, -éis, -en | -ir(vivir): -o, -es, -e, -imos, -ís, -en | 부정문: (주어) + no + 동사 변화형 | 일반 의문문: ¿(주어) + 동사 변화형…? | 의문사 의문문: ¿의문사 + 동사 변화형 + (주어)…? (qué 무엇, quién 누구, dónde 어디, cuándo 언제, cómo 어떻게)",
+      "traps": [
+        "주어 인칭에 따라 동사 어미를 바꾸지 않고 원형(hablar, comer, vivir)을 그대로 문장에 씀",
+        "부정문을 만들 때 영어처럼 do/does에 해당하는 별도 동사를 찾거나 no를 동사 뒤에 둠",
+        "1인칭 복수 -er(-emos)과 -ir(-imos) 어미를 혼동해 'vivemos', 'comimos(현재형 의도)'처럼 잘못 씀",
+        "의문사(qué, dónde, quién 등)에 붙는 필수 강세 부호(tilde)를 빠뜨리고 표기함"
+      ],
+      "examples": [
+        {
+          "q": "다음 주어와 동사 원형을 알맞은 현재형으로 바꾸어 쓰세요: ① tú + hablar ② nosotros + vivir ③ ellos + comer",
+          "a": "① hablas(-ar 2단) ② vivimos(-ir 1복) ③ comen(-er 3복)",
+          "point": "원형 어미를 떼고 그룹별(-ar/-er/-ir) 인칭 어미를 정확히 붙인다."
+        },
+        {
+          "q": "'Tú estudias español.(너는 스페인어를 공부한다.)'를 부정문과 일반 의문문으로 각각 바꾸세요.",
+          "a": "부정문: Tú no estudias español. (또는 No estudias español.) / 의문문: ¿Estudias español? (또는 ¿Tú estudias español?)",
+          "point": "부정문은 동사 바로 앞에 no, 의문문은 ¿ ? 부호를 앞뒤에 붙인다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 주어와 규칙 동사 현재형 변화가 바르게 짝지어진 것을 모두 고르세요: ① yo hablo ② ella comes ③ nosotros vivimos ④ ustedes trabajan",
+          "a": "① yo hablo, ③ nosotros vivimos, ④ ustedes trabajan이다. ②는 3인칭 단수이므로 ella come가 올바르다.",
+          "trap": "3인칭 단수(ella)에 2인칭 단수 어미(-es)를 붙인다."
+        },
+        {
+          "q": "'나는 고기를 먹지 않는다'를 동사 comer와 carne(고기)를 사용해 스페인어 부정문으로 쓰세요.",
+          "a": "No como carne. (또는 Yo no como carne.)이다.",
+          "trap": "no를 동사 뒤에 두어 'Como no carne'처럼 영어 어순으로 잘못 배열한다."
+        },
+        {
+          "q": "-er 동사와 -ir 동사의 현재 인칭 변화가 서로 다른 두 주어를 고르세요: ① yo, tú ② nosotros, vosotros ③ él, ellos ④ ella, ustedes",
+          "a": "② nosotros, vosotros이다. (-er: -emos/-éis vs -ir: -imos/-ís)",
+          "trap": "3인칭 단수나 복수에서도 어미가 다르다고 착각한다."
+        },
+        {
+          "q": "'너는 어디에 사니?'를 동사 vivir(살다)와 의문사 dónde(어디)를 이용해 스페인어 문장으로 쓰세요.",
+          "a": "¿Dónde vives? (또는 ¿Dónde vives tú?)이다.",
+          "trap": "dónde의 강세 부호나 문장 앞 ¿를 빠뜨리고 동사를 원형 그대로 둔다."
+        }
+      ]
+    },
+    {
+      "id": "1.7",
+      "chapter": "1",
+      "title": "일상생활 표현(길 찾기·주문·쇼핑·날씨)",
+      "minGrade": "고2",
+      "strong": [
+        "스페인어 길 안내",
+        "스페인어 주문",
+        "스페인어 쇼핑",
+        "스페인어 날씨",
+        "가격 질문",
+        "정중 요청",
+        "위치 질문",
+        "방향 어휘",
+        "날씨 관용구"
+      ],
+      "combos": [
+        [
+          "¿Dónde está?",
+          "길찾기"
+        ],
+        [
+          "Quisiera",
+          "주문"
+        ],
+        [
+          "¿Cuánto cuesta?",
+          "가격"
+        ],
+        [
+          "Hace frío",
+          "날씨"
+        ],
+        [
+          "Hace calor",
+          "날씨"
+        ],
+        [
+          "derecha",
+          "izquierda"
+        ],
+        [
+          "Llueve",
+          "비"
+        ],
+        [
+          "por favor",
+          "주문"
+        ],
+        [
+          "스페인어",
+          "쇼핑"
+        ]
+      ],
+      "keys": [
+        "스페인어 입문",
+        "Español",
+        "제2외국어",
+        "길 찾기(¿Dónde está…?, a la derecha/izquierda, todo recto)",
+        "정중 주문(Quisiera…, por favor / La cuenta, por favor)",
+        "쇼핑·가격 질문(¿Cuánto cuesta? / ¿Cuánto cuestan?)",
+        "날씨 표현(Hace frío/calor/sol/viento, Llueve)",
+        "tener·hacer 관용 표현 주의"
+      ],
+      "core": "스페인어 일상 회화에서는 상황에 맞는 핵심 정형 표현을 익혀 바로 활용하는 것이 중요하다. 길을 찾을 때는 위치 동사 estar를 써서 ¿Dónde está la estación?(역이 어디에 있나요?)라고 묻고, todo recto(똑바로), a la derecha(오른쪽으로), a la izquierda(왼쪽으로)로 방향을 안내한다. 카페나 식당에서 정중하게 주문할 때는 Quisiera un café, por favor(커피 한 잔 주세요)를 쓰며 계산서를 요청할 때는 La cuenta, por favor라고 말한다. 상점에서 가격을 물을 때는 단수 물건이면 ¿Cuánto cuesta?, 복수 물건이면 ¿Cuánto cuestan?으로 동사 수를 맞춘다. 날씨를 말할 때는 영어식 be 동사(ser/estar)가 아니라 hacer 동사를 써서 Hace frío(춥다), Hace calor(덥다), Hace sol(맑다)처럼 표현한다.",
+      "flow": "대화 상황 파악(길 찾기·주문·쇼핑·날씨) → 정중 표현(por favor, Quisiera, Perdone) 확인 → 핵심 동사 선택(위치=estar, 가격=costar 단복수, 날씨=hacer) → 방향·수량·날씨 어휘 연결 → 의문문 앞뒤 부호(¿ ?) 점검",
+      "formulas": "길 찾기: ¿Dónde está + 장소? | 방향: todo recto(직진), a la derecha(오른쪽), a la izquierda(왼쪽), cerca de(가까운) | 주문: Quisiera + 음식, por favor / La cuenta, por favor(계산서) | 쇼핑: 단수 ¿Cuánto cuesta? / 복수 ¿Cuánto cuestan? | 날씨: Hace frío(춥다), Hace calor(덥다), Hace sol(맑다), Hace viento(바람 분다), Llueve(비가 온다)",
+      "traps": [
+        "날씨 표현에서 hacer 대신 영어식 be 동사처럼 Es frío나 Está calor로 잘못 직역함(정답: Hace frío/calor)",
+        "길 찾기 질문에서 위치 동사 estar 대신 ser를 써서 ¿Dónde es el baño?처럼 틀림",
+        "복수 물건 가격을 물을 때 단수 동사 ¿Cuánto cuesta estos zapatos?를 그대로 써서 수 일치를 놓침",
+        "주문할 때 정중 표현 Quisiera와 por favor 없이 명사만 툭 던지거나 명령형만 씀"
+      ],
+      "examples": [
+        {
+          "q": "카페에서 커피 한 잔을 정중하게 주문하고 계산서를 요청하는 스페인어 대화를 완성하세요: A: (      ) un café, (      ). B: Aquí tiene. A: (      ), por favor.",
+          "a": "Quisiera / por favor / La cuenta이다.",
+          "point": "주문은 Quisiera … por favor, 계산서 요청은 La cuenta, por favor가 기본 정중 표현이다."
+        },
+        {
+          "q": "다음 우리말을 스페인어로 옮기세요: ① 오늘 매우 덥다. ② 이 신발들(los zapatos)은 얼마인가요?",
+          "a": "① Hoy hace mucho calor. ② ¿Cuánto cuestan los zapatos?",
+          "point": "날씨는 hacer, 복수 물건 가격은 cuestan을 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 스페인어 날씨 표현으로 가장 알맞은 문장을 고르세요: ① Es mucho frío hoy. ② Está sol hoy. ③ Hace calor hoy. ④ Tiene lluvia hoy.",
+          "a": "③ Hace calor hoy.(오늘 덥다.)이다. 날씨는 hacer + 명사(frío, calor, sol) 또는 Llueve(비가 온다)로 말한다.",
+          "trap": "영어 'It is cold/sunny'에 끌려 Es나 Está를 날씨에 그대로 대입한다."
+        },
+        {
+          "q": "'실례합니다, 지하철역(la estación de metro)이 어디에 있나요?'를 스페인어로 쓰세요.",
+          "a": "Perdone(또는 Disculpe), ¿dónde está la estación de metro?이다.",
+          "trap": "위치 질문에 estar 대신 ser를 쓰거나 의문사 dónde의 강세 부호를 빠뜨린다."
+        },
+        {
+          "q": "상점에서 복수 물건 '이 사과들(estas manzanas)'의 가격을 물을 때 올바른 표현을 고르세요: ① ¿Cuánto cuesta estas manzanas? ② ¿Cuánto cuestan estas manzanas? ③ ¿Cuántos es estas manzanas? ④ ¿Qué hora son estas manzanas?",
+          "a": "② ¿Cuánto cuestan estas manzanas?이다. 주어가 복수이므로 동사 costar도 3인칭 복수 cuestan을 쓴다.",
+          "trap": "가격 묻는 표현을 단수형 ¿Cuánto cuesta? 하나로만 고정해 외운다."
+        },
+        {
+          "q": "길 안내 표현 'todo recto'와 'a la izquierda'의 우리말 뜻을 각각 쓰세요.",
+          "a": "todo recto는 '똑바로(직진으로)', a la izquierda는 '왼쪽으로'이다. (오른쪽으로는 a la derecha)",
+          "trap": "a la izquierda(왼쪽)와 a la derecha(오른쪽)의 방향을 서로 바꿔 해석한다."
+        }
+      ]
+    },
+    {
+      "id": "1.8",
+      "chapter": "1",
+      "title": "스페인어권 문화와 예절",
+      "minGrade": "고2",
+      "strong": [
+        "스페인어권 문화",
+        "중남미",
+        "이중 성씨",
+        "시에스타",
+        "베소 인사",
+        "스페인어권 식사",
+        "타파스",
+        "부계 모계",
+        "히스패닉"
+      ],
+      "combos": [
+        [
+          "스페인",
+          "중남미"
+        ],
+        [
+          "시에스타",
+          "휴식"
+        ],
+        [
+          "부계",
+          "모계"
+        ],
+        [
+          "베소",
+          "인사"
+        ],
+        [
+          "타파스",
+          "식사"
+        ],
+        [
+          "스페인어권",
+          "예절"
+        ],
+        [
+          "라틴아메리카",
+          "스페인어"
+        ],
+        [
+          "오후",
+          "점심"
+        ],
+        [
+          "아르헨티나",
+          "멕시코"
+        ]
+      ],
+      "keys": [
+        "스페인어 입문",
+        "Español",
+        "제2외국어",
+        "스페인어권 분포(스페인·멕시코·아르헨티나·콜롬비아·페루·칠레 등)",
+        "두 개의 성(부계 성 + 모계 성) 작명 문화",
+        "시에스타(siesta) 낮 휴식 전통과 현대적 변화",
+        "늦은 점심(14시)·저녁(21시 이후)과 타파스(tapas) 문화",
+        "양 볼 인사(beso)와 상대에 따른 예절"
+      ],
+      "core": "스페인어권은 유럽의 스페인뿐만 아니라 멕시코, 콜롬비아, 아르헨티나, 페루, 칠레 등 중남미 약 20개국과 미국 내 히스패닉 공동체까지 넓게 분포한다. 이름 문화에서는 보통 이름 뒤에 아버지의 첫 번째 성(부계 성)과 어머니의 첫 번째 성(모계 성)을 나란히 붙여 두 개의 성을 쓰는 것이 특징이며, 결혼해도 여성이 자신의 성을 바꾸지 않는 경우가 많다. 생활 문화에서는 한낮의 더위를 피해 쉬는 전통인 시에스타(siesta)의 영향으로 점심은 오후 2시 무렵, 저녁은 밤 9시 이후에 비교적 늦게 먹는 관습이 자리 잡았고, 식사 전후에 가볍게 곁들이는 소접시 요리 타파스(tapas) 문화도 발달했다. 인사 예절로는 가까운 사이나 여성 간, 남녀 간에 양쪽 볼을 가볍게 맞대는 베소(beso) 인사가 흔하지만, 공식 자리나 처음 만난 어른에게는 악수와 usted 표현으로 정중함을 지킨다. 이처럼 스페인어권 문화는 지역과 세대에 따라 다양하므로 단일 국가의 이미지로 일반화하지 말고 존중하는 태도가 필요하다.",
+      "flow": "스페인어권 지리 분포 확인(스페인 + 중남미 약 20개국) → 이름 구조 파악(이름 + 부계 성 + 모계 성) → 생활 리듬·식사 문화 이해(시에스타·늦은 식사·타파스) → 상황에 맞는 인사 예절 구분(친근한 베소 vs 공식 악수·usted)",
+      "formulas": "이름 구조: [이름] + [부계 첫 성] + [모계 첫 성] (예: Gabriel García Márquez) | 대표 스페인어권: 유럽(스페인) + 중남미(멕시코, 아르헨티나, 콜롬비아, 페루, 칠레, 쿠바 등) ※ 브라질은 포르투갈어! | 식사 시간: 점심 약 14시, 저녁 약 21~22시 | 인사 예절: 친근함=beso(보통 양 볼), 공식 자리=악수 + usted",
+      "traps": [
+        "스페인어권이 유럽의 스페인 한 나라에만 있다고 좁게 이해해 중남미 약 20개국을 놓침",
+        "중남미 최대 국가인 브라질의 공용어도 스페인어라고 착각함(브라질은 포르투갈어 사용)",
+        "스페인어권의 두 번째 성(모계 성)을 이름의 중간 이름(middle name)이나 남편 성으로 오해함",
+        "처음 만난 공식 자리의 상대에게도 무조건 양 볼을 맞대는 베소(beso) 인사를 한다고 단정함"
+      ],
+      "examples": [
+        {
+          "q": "스페인어권 이름 'Sofía López Martínez'에서 'López'와 'Martínez'는 각각 누구에게서 물려받은 성인지 쓰세요.",
+          "a": "앞의 López는 아버지의 성(부계 성), 뒤의 Martínez는 어머니의 성(모계 성)이다.",
+          "point": "스페인어권 공식 성명은 '이름 + 부계 성 + 모계 성' 순서를 따른다."
+        },
+        {
+          "q": "스페인어권에서 점심·저녁 식사 시간이 한국보다 늦은 까닭을 전통 생활 문화와 연결해 설명하세요.",
+          "a": "한낮의 더위를 피해 낮에 쉬거나 점심을 길게 갖는 시에스타(siesta) 전통과 늦은 일몰 시간 등의 영향으로 점심은 오후 2시 전후, 저녁은 밤 9시 이후에 먹는 관습이 자리 잡았다.",
+          "point": "시에스타와 늦은 저녁 식사·타파스 문화를 하나의 생활 리듬으로 연결한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 스페인어가 공용어가 아닌 나라를 고르세요: ① 멕시코 ② 아르헨티나 ③ 브라질 ④ 페루",
+          "a": "③ 브라질이다. 브라질은 포르투갈어를 공용어로 사용한다.",
+          "trap": "남아메리카에 있는 나라는 모두 스페인어를 쓴다고 뭉뚱그려 오해한다."
+        },
+        {
+          "q": "다음 중 스페인어권 문화에 대한 설명으로 옳지 않은 것을 고르세요: ① 스페인 외에 중남미 여러 나라에서 스페인어를 사용한다 ② 결혼해도 여성의 성이 그대로 유지되는 경우가 많다 ③ 모든 공식 비즈니스 미팅에서 처음 만난 상대와 볼 키스(beso)로 인사한다 ④ 식사 전 가볍게 먹는 소접시 음식 타파스 문화가 있다",
+          "a": "③이다. 공식적인 첫 만남이나 비즈니스 자리에서는 악수를 나누고 존칭(usted)을 쓰는 것이 예의이다.",
+          "trap": "일상에서 흔한 베소(beso) 인사가 모든 격식 상황에 적용된다고 일반화한다."
+        },
+        {
+          "q": "스페인어권에서 한낮에 더위를 피해 휴식을 취하는 전통 생활 문화를 무엇이라 하는지 쓰세요.",
+          "a": "시에스타(siesta)이다.",
+          "trap": "음식 문화인 타파스(tapas)나 인사 문화인 베소(beso)와 혼동한다."
+        },
+        {
+          "q": "두 개의 성(부계·모계)을 가진 스페인어권 문화에서 일반적으로 먼저 표기하는 성은 아버지 성인지 어머니 성인지 쓰세요.",
+          "a": "일반적으로 아버지의 첫 번째 성(부계 성)을 먼저 쓰고, 뒤에 어머니의 첫 번째 성(모계 성)을 쓴다.",
+          "trap": "어머니 성이 앞, 아버지 성이 뒤라고 순서를 바꿔 기억한다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "알파벳·철자 부호와 발음·연음 규칙",
+      "minGrade": "고2",
+      "strong": [
+        "프랑스어 발음",
+        "철자 부호",
+        "악상 부호",
+        "비모음",
+        "어말 묵음",
+        "리에종",
+        "연음 규칙",
+        "엘리지옹",
+        "세디유"
+      ],
+      "combos": [
+        [
+          "é",
+          "è"
+        ],
+        [
+          "ç",
+          "세디유"
+        ],
+        [
+          "an",
+          "en"
+        ],
+        [
+          "on",
+          "in"
+        ],
+        [
+          "리에종",
+          "연음"
+        ],
+        [
+          "엘리지옹",
+          "탈락"
+        ],
+        [
+          "프랑스어",
+          "발음"
+        ],
+        [
+          "어말",
+          "자음"
+        ],
+        [
+          "h",
+          "묵음"
+        ]
+      ],
+      "keys": [
+        "프랑스어 입문",
+        "Français",
+        "제2외국어",
+        "악상 부호(é 악상 테귀, è 악상 그라브, ê 시르콩플렉스)",
+        "ç(세디유)와 œ 합자 발음",
+        "비모음 4계열(an/en, in/ain, on, un)",
+        "어말 자음 묵음(s, t, d, p, x, z, e 등)",
+        "리에종(연음)과 엘리지옹(모음 탈락, l', j')"
+      ],
+      "core": "프랑스어는 기본 알파벳 26자에 악상 부호(é, è, ê, ë), 세디유(ç), 합자(œ)를 더해 모음과 자음의 소리를 정확히 구별한다. é는 입을 좁혀 [에], è·ê는 입을 벌려 [애]에 가깝게 발음하며, ç는 a·o·u 앞에서도 [ㅅ] 소리를 내고(예: français [프랑세]), 프랑스어의 h는 소리 나지 않는 묵음이다. 모음 뒤에 n·m이 올 때(음절 끝) 코로 울리는 비모음(an/en [앙], on [옹], in/ein [앵])이 만들어지며, 단어 끝의 자음(s, t, d, p, x, z)과 악상 없는 -e는 보통 발음하지 않는다(예: Paris [빠리], salut [쌀뤼]). 반대로 앞 단어의 묵음 자음 뒤에 모음이나 무음 h로 시작하는 단어가 이어지면 두 단어를 이어 읽는 리에종(연음)이 일어난다(예: les amis [레자미]). 또한 le/la/je/ne/de 같은 짧은 단어 뒤의 모음이 다음 단어의 모음이나 무음 h와 만나면 앞 모음이 탈락하고 아포스트로피(')를 쓰는 엘리지옹이 발생한다(예: l'ami, j'aime).",
+      "flow": "철자 부호(é/è/ê/ç/œ) 확인 → 비모음(an/en/in/on + 자음·어말) 여부 판별 → 어말 묵음(s, t, d, p, x, z, -e) 제거 → 다음 단어가 모음·무음 h로 시작하면 리에종(연음) 또는 엘리지옹(') 적용 → 최종 발음 완성",
+      "formulas": "é=[에](café), è/ê=[애](père, fête) | ç(+a,o,u)=[ㅅ](garçon, français) | 비모음: an/en=[앙](France), on=[옹](bon), in/ain=[앵](pain) | 어말 묵음: c, r, f, l 외 대부분 자음 묵음(CaReFuL 팁) | 리에종: les amis=[레자미], vous êtes=[부제뜨], c'est un=[쎄땅] | 엘리지옹: le + ami → l'ami, je + aime → j'aime",
+      "traps": [
+        "단어 끝의 자음(s, t, d, p 등)을 영어식으로 모두 소리 내어 'Paris'를 [파리스], 'salut'를 [살뤼트]로 잘못 읽음",
+        "비모음 뒤의 n·m을 별도의 자음 [ㄴ/ㅁ] 받침으로 또박또박 발음해 비모음 규칙을 어김",
+        "모음·무음 h 앞에서 반드시 일어나야 하는 엘리지옹(l', j', d')을 생략해 'le ami', 'je aime'처럼 표기함",
+        "세디유(ç)가 붙은 'garçon'이나 'français'를 일반 c처럼 [ㄲ] 소리([가르꽁])로 잘못 발음함"
+      ],
+      "examples": [
+        {
+          "q": "다음 프랑스어 단어와 어구에서 묵음과 연음(리에종)을 표시하여 근사 발음을 쓰세요: ① Paris ② salut ③ les amis ④ bonjour",
+          "a": "① 빠리(끝 s 묵음) ② 쌀뤼(끝 t 묵음) ③ 레자미(les의 s가 amis의 a와 리에종되어 [z]로 연음, 끝 s 묵음) ④ 봉주르(on 비모음 [옹], 끝 r 발음)",
+          "point": "단독일 때는 어말 s/t가 묵음이지만, 뒤에 모음이 이어지면 리에종으로 [z]/[t] 소리가 살아난다."
+        },
+        {
+          "q": "다음 단어 조합에 엘리지옹(모음 탈락)을 적용해 바르게 합쳐 쓰세요: ① le + ami ② je + aime ③ la + école",
+          "a": "① l'ami ② j'aime ③ l'école이다.",
+          "point": "le, la, je가 모음으로 시작하는 단어와 만나면 -e/-a가 탈락하고 아포스트로피(')가 들어간다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 프랑스어 단어 중 끝 글자 자음이 원칙적으로 발음되지 않는(어말 묵음) 단어를 모두 고르세요: ① salut ② hôtel ③ grand ④ petit",
+          "a": "① salut(t 묵음), ③ grand(d 묵음), ④ petit(t 묵음)이다. ② hôtel은 r·f·l·c 계열인 -l로 끝나므로 [오뗄]처럼 끝 자음이 발음된다.",
+          "trap": "CaReFuL(c, r, f, l) 규칙을 놓치고 모든 단어의 끝 자음을 묵음 처리한다."
+        },
+        {
+          "q": "철자 부호 'ç(세디유)'가 붙은 단어 'français'와 'garçon'에서 ç는 어떤 소리로 발음되는지 쓰세요.",
+          "a": "[ㅅ] 소리이다. (français [프랑세], garçon [가르송])",
+          "trap": "a나 o 앞이라는 이유만으로 [ㄲ] 소리로 읽는다."
+        },
+        {
+          "q": "다음 중 프랑스어 리에종(연음) 현상이 바르게 적용된 예를 고르세요: ① un ami → [앵 아미] ② les amis → [레 아미] ③ vous êtes → [부제뜨] ④ c'est bon → [쎄뜨 봉]",
+          "a": "③ vous êtes → [부제뜨]이다. 앞 단어 끝의 s가 뒤 모음 ê와 이어져 [z]로 연음된다.",
+          "trap": "④처럼 뒤에 자음(bon)이 오는데도 앞의 t를 억지로 발음한다."
+        },
+        {
+          "q": "프랑스어 'je(나)' 뒤에 모음으로 시작하는 동사 'habite(살다, h 묵음)'가 올 때 올바른 표기를 쓰세요.",
+          "a": "j'habite이다. 무음 h는 모음과 똑같이 취급하므로 엘리지옹이 일어난다.",
+          "trap": "h가 자음 철자라는 이유로 'je habite'라고 그대로 띄어 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "인사와 자기소개 표현",
+      "minGrade": "고2",
+      "strong": [
+        "프랑스어 인사",
+        "프랑스어 자기소개",
+        "프랑스어 친칭",
+        "프랑스어 존칭",
+        "봉주르",
+        "봉수아",
+        "살뤼",
+        "프랑스어 국적",
+        "프랑스어 호칭"
+      ],
+      "combos": [
+        [
+          "tu",
+          "vous"
+        ],
+        [
+          "Bonjour",
+          "Bonsoir"
+        ],
+        [
+          "Salut",
+          "Merci"
+        ],
+        [
+          "Je m'appelle",
+          "이름"
+        ],
+        [
+          "프랑스어",
+          "인사"
+        ],
+        [
+          "Comment allez-vous",
+          "존칭"
+        ],
+        [
+          "coréen",
+          "coréenne"
+        ],
+        [
+          "Enchanté",
+          "반가움"
+        ],
+        [
+          "Au revoir",
+          "작별"
+        ]
+      ],
+      "keys": [
+        "프랑스어 입문",
+        "Français",
+        "제2외국어",
+        "시간대별 인사(Bonjour 낮, Bonsoir 저녁, Bonne nuit 밤)",
+        "비격식 인사 Salut(안녕/잘 가)와 감사 Merci",
+        "tu(친칭 단수) vs vous(존칭 단수·복수) 구별",
+        "이름 소개(Je m'appelle…)와 국적 소개(Je suis coréen/coréenne)",
+        "정중 호칭(Monsieur, Madame)"
+      ],
+      "core": "프랑스어에서는 상대방과의 관계와 시간대에 따라 인사말과 호칭을 엄격히 구별한다. 낮 동안 공식·일상 인사로는 봉주르(Bonjour)를, 해가 진 저녁에는 봉수아(Bonsoir)를 쓰고, 잠들기 전에는 Bonne nuit, 작별할 때는 Au revoir를 사용한다. 반면 살뤼(Salut)는 또래 친구나 가까운 가족 사이에서만 쓰는 비격식 인사로 만나고 헤어질 때 모두 쓸 수 있다. 인칭대명사 tu는 가까운 한 사람에게만 쓰는 친칭이고, vous는 처음 만난 어른·윗사람에게 쓰는 존칭이자 두 명 이상을 가리키는 복수형이다. 자기소개를 할 때는 Je m'appelle …(내 이름은 …입니다)와 Je suis coréen/coréenne(한국인입니다)을 사용하며, 감사는 Merci, 답례는 De rien 또는 Je vous en prie로 표현한다.",
+      "flow": "상대 관계와 인원수 파악(친구 1명=tu / 어른·초면·2명 이상=vous) → 시간대 확인(낮=Bonjour / 저녁=Bonsoir / 취침=Bonne nuit) → 안부 질문 일치(tu=Comment vas-tu? / vous=Comment allez-vous?) → 자기소개(Je m'appelle / Je suis + 국적 성 일치) → 감사·작별 인사 마무리",
+      "formulas": "인사: Bonjour(낮), Bonsoir(저녁), Salut(친구 간), Au revoir(작별), Merci(감사) → De rien(천만에요) | 안부(tu): Ça va ? / Comment vas-tu ? | 안부(vous): Comment allez-vous ? | 이름: Je m'appelle + 이름 / Comment vous appelez-vous ?(존칭) | 국적: Je suis coréen(남) / coréenne(여) | 호칭: Monsieur(남성), Madame(여성)",
+      "traps": [
+        "공식적인 자리나 처음 만난 어른에게 친구용 인사 Salut와 친칭 tu를 그대로 사용함",
+        "복수형 상대(친구 여러 명 포함)에게도 친칭 tu를 쓰려 함(2명 이상이면 언제나 vous!)",
+        "여성 화자가 국적을 소개할 때 남성형 coréen을 그대로 씀(여성은 -e를 덧붙여 coréenne)",
+        "저녁 인사 Bonsoir와 잠들기 전 인사 Bonne nuit를 같은 때에 무분별하게 바꿔 씀"
+      ],
+      "examples": [
+        {
+          "q": "저녁에 처음 만난 교수님께 정중히 인사와 안부를 묻는 프랑스어 문장을 완성하세요: (      ), monsieur. Comment (      ) ?",
+          "a": "Bonsoir / allez-vous이다.",
+          "point": "저녁 시간대에는 Bonsoir, 어른·초면에는 존칭 vous(allez-vous)를 사용한다."
+        },
+        {
+          "q": "한국인 여고생 수빈이가 프랑스어로 이름과 국적을 소개하는 문장을 완성하세요: Je (      ) Subin. Je suis (      ).",
+          "a": "m'appelle / coréenne이다.",
+          "point": "이름은 m'appelle(엘리지옹 주의), 여성 국적 형용사는 coréenne이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 프랑스어의 공식적인 첫 만남에서 어른께 건네기 가장 적절한 표현을 고르세요: ① Salut ! Tu vas bien ? ② Bonjour, madame. Comment allez-vous ? ③ Salut, tu t'appelles comment ? ④ Bonne nuit, tu vas bien ?",
+          "a": "② Bonjour, madame. Comment allez-vous ?이다.",
+          "trap": "①·③은 친구용 Salut와 친칭 tu를 사용했고, ④는 취침 인사이다."
+        },
+        {
+          "q": "프랑스어에서 가까운 친구 2명 이상에게 동시에 말을 걸 때 'tu'와 'vous' 중 무엇을 써야 하는지 이유와 함께 쓰세요.",
+          "a": "vous를 써야 한다. vous는 존칭 단수뿐 아니라 친소 관계와 상관없이 '너희들(2인칭 복수)'을 가리키기 때문이다.",
+          "trap": "친한 사이라는 이유만으로 여러 명에게도 tu를 쓴다고 오해한다."
+        },
+        {
+          "q": "누군가 'Merci beaucoup !(정말 감사합니다!)'라고 했을 때 '천만에요'라는 뜻의 가장 기본 답례를 쓰세요.",
+          "a": "De rien. (또는 더 정중한 Je vous en prie.)",
+          "trap": "반갑다는 뜻인 'Enchanté'나 작별 인사 'Au revoir'와 혼동한다."
+        },
+        {
+          "q": "다음 중 남성·여성 국적 표기가 바르게 짝지어진 것을 고르세요: ① coréen(남) / coréenne(여) ② coréenne(남) / coréen(여) ③ coréen(남) / coréena(여) ④ coréan(남) / coréane(여)",
+          "a": "① coréen(남) / coréenne(여)이다.",
+          "trap": "스페인어(-o/-a) 방식처럼 끝에 -a를 붙여 coréena로 잘못 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "숫자·날짜·요일·시간 표현",
+      "minGrade": "고2",
+      "strong": [
+        "프랑스어 숫자",
+        "프랑스어 요일",
+        "프랑스어 날짜",
+        "프랑스어 시간",
+        "이십진법 셈법",
+        "수아상트 디스",
+        "카트르 뱅",
+        "프랑스어 월",
+        "시간 단복수"
+      ],
+      "combos": [
+        [
+          "70",
+          "soixante-dix"
+        ],
+        [
+          "80",
+          "quatre-vingts"
+        ],
+        [
+          "90",
+          "quatre-vingt-dix"
+        ],
+        [
+          "Il est",
+          "heure"
+        ],
+        [
+          "et quart",
+          "et demie"
+        ],
+        [
+          "프랑스어",
+          "숫자"
+        ],
+        [
+          "프랑스어",
+          "시간"
+        ],
+        [
+          "le",
+          "날짜"
+        ],
+        [
+          "요일",
+          "소문자"
+        ]
+      ],
+      "keys": [
+        "프랑스어 입문",
+        "Français",
+        "제2외국어",
+        "기수(0~69: vingt, trente, quarante, cinquante, soixante)",
+        "70(60+10)·80(4×20)·90(4×20+10) 특이 셈법",
+        "요일·월 소문자 표기(lundi, janvier)",
+        "날짜 표현(le + 숫자 + 월, 1일은 le premier)",
+        "시간 표현(Il est une heure / deux heures, midi, minuit)"
+      ],
+      "core": "프랑스어 기수는 0~69까지 십진 규칙(20 vingt, 30 trente, 40 quarante, 50 cinquante, 60 soixante)으로 읽지만, 70·80·90에서는 이십진법의 흔적이 남은 특이 셈법을 쓴다. 70은 '60+10'인 soixante-dix, 80은 '4×20'인 quatre-vingts, 90은 '4×20+10'인 quatre-vingt-dix로 표현하며, 71~79는 soixante et onze처럼 60에 11~19를 더하고 91~99는 quatre-vingt-onze처럼 80에 11~19를 더한다. 요일(lundi~dimanche)과 월(janvier~décembre)은 모두 소문자로 표기하고, 날짜는 'le + 숫자 + 월'로 쓰되 매월 1일은 서수인 le premier를 사용한다. 시각을 물을 때는 Quelle heure est-il ?라고 하며, 대답은 Il est … heure(s)로 하는데 1시만 단수 une heure, 2시 이상은 복수 heures를 쓰고 정오는 midi, 자정은 minuit로 표현한다. 분을 더할 때는 et quart(15분), et demie(30분), 뺄 때는 moins le quart(15분 전)를 뒤에 붙인다.",
+      "flow": "숫자 범위 확인(0~69 vs 70~99) → 70(60+10~19)·80(4×20)·90(4×20+10~19) 덧셈·곱셈 계산 → 요일·월 소문자 및 1일(premier) 확인 → 시각 표현 시 1시(une heure)와 2시 이상(heures) 단복수 판별 → et quart/et demie/moins le quart 결합",
+      "formulas": "70 = 60+10(soixante-dix) | 75 = 60+15(soixante-quinze) | 80 = 4×20(quatre-vingts) | 81 = quatre-vingt-un(s 탈락!) | 90 = 4×20+10(quatre-vingt-dix) | 99 = 4×20+19(quatre-vingt-dix-neuf) | 100 = cent | 날짜: Nous sommes le 14 juillet(7월 14일), le 1er mai(5월 1일) | 시간: 1시 Il est une heure / 3시 Il est trois heures / 12시 Il est midi / 24시 Il est minuit",
+      "traps": [
+        "70·80·90을 십진 단순 조합어로 착각해 70을 'septante' 식으로 잘못 만들거나 60+10 구조를 놓침",
+        "quatre-vingt-dix-sept(97)처럼 긴 숫자에서 4×20+17 계산을 틀려 87이나 77로 오독함",
+        "1시(Il est une heure)에 -s를 붙이거나 2시 이상(trois heures)에서 복수 -s를 빼먹음",
+        "영어 습관대로 요일과 월의 첫 글자를 대문자(Lundi, Mai)로 표기함"
+      ],
+      "examples": [
+        {
+          "q": "다음 프랑스어 숫자를 아라비아 숫자로 바꾸고 계산 과정을 쓰세요: ① soixante-douze ② quatre-vingt-trois ③ quatre-vingt-quinze",
+          "a": "① 72 (60 + 12) ② 83 (4 × 20 + 3) ③ 95 (4 × 20 + 15)",
+          "point": "soixante는 60, quatre-vingt는 80으로 치환한 뒤 뒤의 숫자를 더한다."
+        },
+        {
+          "q": "다음 시각을 프랑스어로 바르게 쓰세요: ① 1시 15분 ② 4시 30분 ③ 6시 45분(7시 15분 전)",
+          "a": "① Il est une heure et quart. ② Il est quatre heures et demie. ③ Il est sept heures moins le quart.",
+          "point": "1시는 단수 heure, 2시 이상은 복수 heures이며 moins le quart는 다음 정각 기준이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "프랑스어 숫자 'quatre-vingt-dix-neuf'가 나타내는 아라비아 숫자를 쓰세요.",
+          "a": "99이다. (4 × 20 + 10 + 9 = 99)",
+          "trap": "quatre-vingt를 40이나 80이 아닌 다른 수로 계산해 89나 79로 오답을 쓴다."
+        },
+        {
+          "q": "다음 중 숫자 '76'의 프랑스어 표기로 알맞은 것을 고르세요: ① soixante-six ② soixante-seize ③ quatre-vingt-six ④ soixante-dix-six",
+          "a": "② soixante-seize이다. (60 + 16 = 76)",
+          "trap": "①(66)과 혼동하거나 ④처럼 16(seize) 대신 'dix-six'를 만든다."
+        },
+        {
+          "q": "다음 프랑스어 시각 표현 중 문법과 철자가 올바른 것을 고르세요: ① Il est une heures. ② Il est deux heure. ③ Il est trois heures et demie. ④ Il est midi heures.",
+          "a": "③ Il est trois heures et demie.(3시 30분)이다.",
+          "trap": "1시와 2시 이상의 heure/heures 단복수를 바꾸거나 midi 뒤에 heures를 덧붙인다."
+        },
+        {
+          "q": "'오늘은 5월 1일이다'를 프랑스어로 쓸 때 '1일' 자리에 들어가는 알맞은 표현을 쓰세요.",
+          "a": "le premier이다. (전체 문장: Nous sommes le premier mai.)",
+          "trap": "기수 'le un'을 그대로 쓰고 1일만 서수(premier)로 쓴다는 규칙을 놓친다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "명사의 성·수와 관사",
+      "minGrade": "고2",
+      "strong": [
+        "프랑스어 명사",
+        "프랑스어 관사",
+        "프랑스어 정관사",
+        "프랑스어 부정관사",
+        "부분관사",
+        "관사 축약",
+        "부정문 de",
+        "불가산 명사",
+        "명사 성수"
+      ],
+      "combos": [
+        [
+          "le",
+          "la"
+        ],
+        [
+          "un",
+          "une"
+        ],
+        [
+          "du",
+          "de la"
+        ],
+        [
+          "프랑스어",
+          "관사"
+        ],
+        [
+          "ne pas",
+          "de"
+        ],
+        [
+          "l'",
+          "축약"
+        ],
+        [
+          "des",
+          "les"
+        ],
+        [
+          "모음",
+          "무음 h"
+        ],
+        [
+          "남성",
+          "여성"
+        ]
+      ],
+      "keys": [
+        "프랑스어 입문",
+        "Français",
+        "제2외국어",
+        "정관사(le, la, l', les)",
+        "부정관사(un, une, des)",
+        "부분관사(du, de la, de l') — 물·빵·커피 등 불가산 명사",
+        "모음·무음 h 앞 관사 축약(l', de l')",
+        "부정문에서 부정관사·부분관사 → de(d') 전환"
+      ],
+      "core": "프랑스어의 모든 명사는 남성 명사 또는 여성 명사로 나뉘며, 명사 앞에는 반드시 성·수에 맞는 관사가 놓인다. 정관사는 이미 정해진 대상이나 일반 총칭에 쓰며 le(남단), la(여단), l'(모음·무음 h 앞 단수), les(복수)의 네 형태가 있고, 부정관사는 불특정한 대상에 un(남단), une(여단), des(복수)를 쓴다. 물(eau)·빵(pain)·우유(lait)처럼 셀 수 없는 명사의 일부 양을 가리킬 때는 부분관사 du(남단), de la(여단), de l'(모음·무음 h 앞 단수)를 사용한다. 모음이나 무음 h로 시작하는 단수 명사 앞에서는 정관사와 부분관사가 반드시 l', de l'로 축약된다(예: l'école, de l'eau). 특히 부정문(ne … pas) 안에서는 직접목적어 자리의 부정관사(un/une/des)와 부분관사(du/de la/de l')가 모두 전치사 de(모음 앞 d')로 바뀐다는 규칙을 꼭 기억해야 한다.",
+      "flow": "명사의 성(남성/여성)·수(단수/복수) 및 첫소리(자음 vs 모음·무음 h) 확인 → 관사 종류 선택(특정=정관사 / 불특정=부정관사 / 불가산 일부=부분관사) → 모음·무음 h 앞 단수면 l'/de l' 축약 적용 → 부정문이면 부정·부분관사를 de(d')로 전환(단, être 동사 뒤 예외)",
+      "formulas": "정관사: le(남단), la(여단), l'(모음·무음 h), les(복수) | 부정관사: un(남단), une(여단), des(복수) | 부분관사: du(남단), de la(여단), de l'(모음·무음 h) | 부정문 전환: un/une/des/du/de la/de l' → de (모음 앞 d') | 예: J'ai un livre → Je n'ai pas de livre / Je bois du café → Je ne bois pas de café",
+      "traps": [
+        "모음·무음 h로 시작하는 단수 명사 앞에 축약형 l'을 쓰지 않고 'le ami', 'la école'처럼 그대로 둠",
+        "부정문(ne … pas)에서 부정관사·부분관사를 de로 바꾸지 않고 'Je n'ai pas un stylo', 'Je ne bois pas du lait'처럼 틀림",
+        "정관사(le/la/les)도 부정문에서 de로 바꾼다고 착각함(정관사는 부정문에서도 그대로 유지!)",
+        "셀 수 없는 음식·음료(pain, eau, café) 앞에 영어처럼 무관사로 쓰거나 부분관사 du/de la/de l'를 빠뜨림"
+      ],
+      "examples": [
+        {
+          "q": "다음 명사 앞에 알맞은 정관사(le/la/l'/les)를 넣으세요: ① (   ) livre(남단) ② (   ) école(여단) ③ (   ) amis(복수) ④ (   ) hôtel(남단, h 묵음)",
+          "a": "① le ② l'(모음 앞 축약) ③ les(복수) ④ l'(무음 h 앞 축약)",
+          "point": "단수 명사가 모음이나 무음 h로 시작하면 성별과 상관없이 l'로 축약한다."
+        },
+        {
+          "q": "다음 긍정문을 부정문(ne … pas)으로 바꿀 때 관사를 어떻게 고쳐야 하는지 쓰세요: ① J'ai une voiture. ② Je bois de l'eau.",
+          "a": "① Je n'ai pas de voiture.(une → de) ② Je ne bois pas d'eau.(de l' → 모음 앞 d')",
+          "point": "부정문에서 부정관사와 부분관사는 de(모음 앞 d')로 전환된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 부분관사의 쓰임이 올바른 표현을 모두 고르세요: ① du pain(빵) ② de la eau(물) ③ de l'eau(물) ④ du lait(우유)",
+          "a": "① du pain, ③ de l'eau, ④ du lait이다. ②는 모음 앞이므로 축약형 de l'eau가 올바르다.",
+          "trap": "eau(물)가 여성 명사라는 이유만으로 축약을 생략하고 de la eau를 고른다."
+        },
+        {
+          "q": "다음 문장의 빈칸에 들어갈 알맞은 관사(또는 de)를 고르세요: 'Je ne mange pas (      ) pain.' ① du ② de la ③ de ④ le",
+          "a": "③ de이다. 부정문에서 직접목적어 자리의 부분관사 du가 de로 전환되기 때문이다.",
+          "trap": "긍정문 습관대로 pain 앞의 부분관사 du를 그대로 남긴다."
+        },
+        {
+          "q": "다음 중 부정문에서도 관사가 'de'로 바뀌지 않는 문장을 고르세요: ① Je n'ai pas de stylo. ② Je n'aime pas le café. ③ Il ne boit pas de lait. ④ Elle n'achète pas de pommes.",
+          "a": "② Je n'aime pas le café.이다. 'le'는 정관사이므로 부정문에서도 바뀌지 않고 그대로 남는다.",
+          "trap": "모든 관사가 부정문에서 예외 없이 de로 바뀐다고 오해한다."
+        },
+        {
+          "q": "프랑스어 'un ami(남성 친구 한 명)'와 'des livres(책들)'에서 정관사형으로 바꾼 짝을 쓰세요.",
+          "a": "l'ami / les livres이다.",
+          "trap": "ami가 남성 단수라고 해서 축약을 잊고 le ami로 적는다."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "주격 인칭대명사와 être·avoir·aller",
+      "minGrade": "고2",
+      "strong": [
+        "프랑스어 대명사",
+        "être 동사",
+        "avoir 동사",
+        "aller 동사",
+        "근접 미래",
+        "대명사 on",
+        "프랑스어 나이",
+        "동사 현재 변화",
+        "주어 생략 금지"
+      ],
+      "combos": [
+        [
+          "être",
+          "avoir"
+        ],
+        [
+          "aller",
+          "원형"
+        ],
+        [
+          "avoir",
+          "ans"
+        ],
+        [
+          "je",
+          "tu"
+        ],
+        [
+          "il",
+          "elle"
+        ],
+        [
+          "nous",
+          "vous"
+        ],
+        [
+          "ils",
+          "elles"
+        ],
+        [
+          "on",
+          "3인칭"
+        ],
+        [
+          "프랑스어",
+          "동사"
+        ]
+      ],
+      "keys": [
+        "프랑스어 입문",
+        "Français",
+        "제2외국어",
+        "주격 인칭대명사(je, tu, il/elle/on, nous, vous, ils/elles)",
+        "être 현재 변화(suis, es, est, sommes, êtes, sont)",
+        "avoir 현재 변화(ai, as, a, avons, avez, ont)",
+        "aller 현재 변화(vais, vas, va, allons, allez, vont)",
+        "aller + 동사 원형 = 근접 미래(~할 것이다)"
+      ],
+      "core": "프랑스어의 주격 인칭대명사는 스페인어와 달리 평서문에서 생략할 수 없으며, je, tu, il/elle/on, nous, vous, ils/elles로 나뉘는데 특히 구어에서 '우리·사람들'을 뜻하는 on은 항상 3인칭 단수 동사를 취한다. 가장 핵심인 세 불규칙 동사 중 être는 신분·국적·성격·상태를, avoir는 소유뿐 아니라 나이와 배고픔·추위 같은 감각(avoir faim, avoir froid)을 나타낸다. aller는 '~에 가다'라는 이동 동사이며, 뒤에 동사 원형을 바로 붙이면 '곧 ~할 것이다'를 뜻하는 근접 미래 표현이 된다(예: Je vais étudier = 나는 공부할 것이다). 따라서 나이를 말할 때는 être가 아니라 avoir를 써서 J'ai dix-sept ans(나는 17살이다)라고 표현해야 하며, je 뒤에 ai(모음 시작)가 올 때는 j'ai로 엘리지옹을 적용한다. 문장을 만들 때는 먼저 주어가 3인칭 단수(il/elle/on)인지 복수(ils/elles)인지 살피고 의미에 맞는 동사 변화형을 짝지어야 한다.",
+      "flow": "주어 인칭·수 확인(on=3인칭 단수, 모음 앞 je→j') → 의미 판별(신분·상태=être / 소유·나이·감각=avoir / 이동·근접 미래=aller) → 현재 변화형 선택 → 근접 미래이면 aller 뒤에 동사 원형 그대로 연결",
+      "formulas": "être(~이다/있다): suis, es, est, sommes, êtes, sont | avoir(가지다/나이): ai(j'ai), as, a, avons, avez, ont | aller(가다): vais, vas, va, allons, allez, vont | 나이: avoir + 숫자 + ans(J'ai 17 ans) | 근접 미래: aller 현재형 + 동사 원형(Nous allons manger = 우리는 먹을 것이다) | 안부: Comment vas-tu ? / Comment allez-vous ?",
+      "traps": [
+        "나이를 말할 때 avoir 대신 être를 사용해 'Je suis 17 ans'처럼 영어식으로 잘못 씀(정답: J'ai 17 ans)",
+        "구어에서 '우리'를 뜻하는 대명사 on 뒤에 1인칭 복수 동사(sommes, avons, allons)를 씀(항상 3인칭 단수 est, a, va!)",
+        "je + ai에서 엘리지옹을 빠뜨려 'je ai'라고 띄어 씀(정답: j'ai)",
+        "근접 미래(aller + 동사 원형)에서 뒤의 본동사까지 주어 인칭에 맞춰 또 변화시킴(뒤 동사는 반드시 원형!)"
+      ],
+      "examples": [
+        {
+          "q": "다음 문맥에 알맞은 동사 변화형(être/avoir/aller)을 빈칸에 넣으세요: ① J'(   ) 18 ans. ② Nous (   ) coréens. ③ Ils (   ) à l'école.",
+          "a": "① ai(나이 → avoir, 엘리지옹 j'ai) ② sommes(국적 → être) ③ vont(이동 → aller)",
+          "point": "나이=avoir, 국적·신분=être, 이동·장소=aller 기준으로 동사를 고른다."
+        },
+        {
+          "q": "대명사 'on'에 알맞은 être·avoir·aller 현재 변화형을 쓰고, '우리는 곧 떠날 것이다(partir)'를 근접 미래로 쓰세요.",
+          "a": "on → est, a, va이다. 근접 미래 문장은 On va partir.이다.",
+          "point": "on은 뜻이 '우리'여도 문법상 3인칭 단수 취급하며, aller 뒤에 동사 원형 partir를 그대로 둔다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 프랑스어 나이 표현으로 올바른 문장을 고르세요: ① Je suis dix-sept ans. ② J'ai dix-sept ans. ③ Je vais dix-sept ans. ④ Je ai dix-sept ans.",
+          "a": "② J'ai dix-sept ans.이다. (나이는 avoir, 모음 앞 je → j' 엘리지옹 적용)",
+          "trap": "①처럼 영어식 be 동사(être)를 쓰거나 ④처럼 엘리지옹을 빠뜨린다."
+        },
+        {
+          "q": "다음 근접 미래 문장 중 문법적으로 올바른 것을 고르세요: ① Je vais étudie le français. ② Tu vas manger une pomme. ③ On allons au cinéma. ④ Ils vont sont heureux.",
+          "a": "② Tu vas manger une pomme.(너는 사과를 먹을 것이다.)이다.",
+          "trap": "①·④처럼 뒤 동사 원형을 또 변화시키거나, ③처럼 on에 allons를 짝짓는다."
+        },
+        {
+          "q": "주어 'vous'에 알맞은 être, avoir, aller의 현재 변화형 짝을 쓰세요.",
+          "a": "êtes / avez / allez이다.",
+          "trap": "être에서 2인칭 복수형 êtes의 시르콩플렉스(ê)를 빠뜨리거나 nous 변화형(sommes, avons, allons)과 섞는다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 être 또는 avoir 변화형을 넣으세요: 'Il (   ) professeur et il (   ) un chat.'",
+          "a": "est / a이다. (직업·신분=être, 소유=avoir)",
+          "trap": "a와 est를 서로 바꿔 쓰거나 3인칭 단수에 sont/ont(복수형)를 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "2.6",
+      "chapter": "2",
+      "title": "제1군(-er) 규칙 동사 현재형과 부정문·의문문",
+      "minGrade": "고2",
+      "strong": [
+        "제1군 동사",
+        "프랑스어 현재형",
+        "ne pas 부정문",
+        "Est-ce que",
+        "프랑스어 의문문",
+        "도치 의문문",
+        "어미 묵음",
+        "parler 변화",
+        "모음 앞 n'"
+      ],
+      "combos": [
+        [
+          "ne",
+          "pas"
+        ],
+        [
+          "-er",
+          "현재형"
+        ],
+        [
+          "Est-ce que",
+          "의문문"
+        ],
+        [
+          "ils",
+          "-ent"
+        ],
+        [
+          "프랑스어",
+          "부정문"
+        ],
+        [
+          "parler",
+          "aimer"
+        ],
+        [
+          "je",
+          "tu"
+        ],
+        [
+          "nous",
+          "vous"
+        ],
+        [
+          "n'",
+          "엘리지옹"
+        ]
+      ],
+      "keys": [
+        "프랑스어 입문",
+        "Français",
+        "제2외국어",
+        "제1군(-er) 동사 현재 어미(-e, -es, -e, -ons, -ez, -ent)",
+        "발음 주의(-e, -es, -ent는 모두 묵음!)",
+        "ne … pas 부정문(모음 앞 n' … pas)",
+        "의문문 3방식(억양 / Est-ce que / 주어-동사 도치)",
+        "대표 제1군 동사(parler, aimer, habiter, écouter)"
+      ],
+      "core": "프랑스어에서 원형이 -er로 끝나는 대부분의 동사(예: parler 말하다, aimer 좋아하다, habiter 살다)는 제1군 규칙 동사로 분류된다. 현재형을 만들 때는 원형에서 -er을 떼어 내고 주어에 따라 -e(je), -es(tu), -e(il/elle/on), -ons(nous), -ez(vous), -ent(ils/elles)를 붙이는데, 이때 어미 -e, -es, -ent는 모두 발음하지 않는 묵음이므로 je parle, tu parles, il parle, ils parlent는 소리가 똑같다. 부정문을 만들 때는 변형된 동사의 앞뒤를 ne와 pas로 감싸며(예: Je ne parle pas), 동사가 모음이나 무음 h로 시작하면 ne가 n'으로 엘리지옹된다(예: Je n'aime pas). 의문문은 평서문 끝을 올려 말하는 억양 의문문, 문장 앞에 Est-ce que(모음 앞 Est-ce qu')를 붙이는 의문문, 그리고 주어와 동사 자리를 바꾸는 도치 의문문(예: Parlez-vous français ?)의 세 가지 방식으로 만들 수 있다. 이 세 가지 기본 틀을 익히면 일상적인 긍정·부정·질문 문장을 자유롭게 구성할 수 있다.",
+      "flow": "동사 원형에서 -er 제거 → 주어 인칭별 현재 어미(-e/-es/-e/-ons/-ez/-ent) 결합 → 어미 묵음 여부(-e/-es/-ent) 확인 → 부정문이면 동사 앞뒤에 ne … pas(모음 앞 n' … pas) 배치 → 의문문이면 억양·Est-ce que·도치 중 알맞은 형식 적용",
+      "formulas": "parler(말하다): je parle, tu parles, il/elle/on parle, nous parlons, vous parlez, ils/elles parlent | 발음 포인트: parle = parles = parlent [빠를] (어미 묵음!) | 부정문: 주어 + ne(n') + 동사 + pas | 의문문: ① Tu parles français ? ② Est-ce que tu parles français ? ③ Parles-tu français ?",
+      "traps": [
+        "3인칭 복수(ils/elles) 어미 -ent를 소리 내어 'ils parlent'을 [일 빠를랑]이나 [빠를랑뜨]로 잘못 발음함",
+        "모음·무음 h로 시작하는 동사 앞에서 ne를 n'으로 줄이지 않고 'Je ne aime pas'처럼 씀(정답: Je n'aime pas)",
+        "부정문에서 pas만 쓰거나 ne와 pas를 모두 동사 앞에 붙여 'Je ne pas parle'로 어순을 틀림",
+        "Est-ce que 뒤에 모음 시작 주어(il, elle, on)가 올 때 축약 Est-ce qu'를 빠뜨려 'Est-ce que il'로 표기함"
+      ],
+      "examples": [
+        {
+          "q": "동사 'aimer(좋아하다)'를 주어 je, nous, elles에 맞게 현재형으로 바꾸고, je 문장을 부정문으로 만드세요.",
+          "a": "j'aime(모음 앞 엘리지옹), nous aimons, elles aiment이다. je의 부정문은 Je n'aime pas.(동사 모음 앞 n'!)이다.",
+          "point": "모음으로 시작하는 -er 동사는 je→j'와 ne→n' 엘리지옹이 함께 적용된다."
+        },
+        {
+          "q": "'Vous habitez à Paris.'(당신은 파리에 삽니다.)를 Est-ce que 의문문과 도치 의문문으로 각각 바꾸세요.",
+          "a": "Est-ce que 의문문: Est-ce que vous habitez à Paris ? / 도치 의문문: Habitez-vous à Paris ?",
+          "point": "도치 의문문에서는 동사와 주어 대명사 사이에 하이픈(-)을 반드시 넣는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 제1군(-er) 동사 현재형 중 발음이 다른 하나를 고르세요: ① je parle ② tu parles ③ nous parlons ④ ils parlent",
+          "a": "③ nous parlons[누 빠를롱]이다. ①·②·④의 어미 -e, -es, -ent는 모두 묵음이라 동일하게 [빠를]로 발음한다.",
+          "trap": "3인칭 복수 -ent 어미를 발음된다고 생각해 ④를 다른 발음으로 고른다."
+        },
+        {
+          "q": "'나는 영어를 좋아하지 않는다'를 aimer와 l'anglais를 이용해 프랑스어 부정문으로 쓰세요.",
+          "a": "Je n'aime pas l'anglais.이다.",
+          "trap": "ne aime처럼 엘리지옹을 빠뜨리거나, 정관사 l'를 de로 잘못 바꾼다(정관사는 부정문에서도 유지!)."
+        },
+        {
+          "q": "다음 중 'Est-ce que'를 사용한 의문문으로 철자가 올바른 것을 고르세요: ① Est-ce que il parle français ? ② Est-ce qu'il parle français ? ③ Est-ce que parle-t-il français ? ④ Est-ce qu'tu parles français ?",
+          "a": "② Est-ce qu'il parle français ?이다.",
+          "trap": "모음 앞(il)에서 Est-ce qu' 축약을 잊거나, 자음 앞(tu)에 불필요하게 축약을 쓴다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 -er 동사 현재형 어미를 넣으세요: 'Elles écout(   ) la musique.'(그녀들은 음악을 듣는다.)",
+          "a": "-ent이다. (전체 문장: Elles écoutent la musique.)",
+          "trap": "3인칭 복수 주어인데 단수 어미 -e를 붙이거나 -ons/-ez와 혼동한다."
+        }
+      ]
+    },
+    {
+      "id": "2.7",
+      "chapter": "2",
+      "title": "일상생활 표현(길 찾기·주문·쇼핑·날씨)",
+      "minGrade": "고2",
+      "strong": [
+        "프랑스어 길 안내",
+        "프랑스어 주문",
+        "프랑스어 쇼핑",
+        "프랑스어 날씨",
+        "Je voudrais",
+        "Où est",
+        "C'est combien",
+        "Il fait beau",
+        "Il pleut"
+      ],
+      "combos": [
+        [
+          "Où est",
+          "길 안내"
+        ],
+        [
+          "Je voudrais",
+          "주문"
+        ],
+        [
+          "C'est combien",
+          "가격"
+        ],
+        [
+          "Il fait",
+          "날씨"
+        ],
+        [
+          "s'il vous plaît",
+          "정중"
+        ],
+        [
+          "à droite",
+          "à gauche"
+        ],
+        [
+          "tout droit",
+          "직진"
+        ],
+        [
+          "L'addition",
+          "계산서"
+        ],
+        [
+          "프랑스어",
+          "쇼핑"
+        ]
+      ],
+      "keys": [
+        "프랑스어 입문",
+        "Français",
+        "제2외국어",
+        "길 찾기(Où est…?, tout droit, à droite/à gauche)",
+        "정중 주문(Je voudrais…, s'il vous plaît / L'addition, s'il vous plaît)",
+        "쇼핑·가격 질문(C'est combien ? / Combien coûte…?)",
+        "날씨 표현(Il fait beau/chaud/froid, Il pleut, Il neige)",
+        "실생활 대화에서의 정중 표현 필수 사용"
+      ],
+      "core": "프랑스어 일상 대화에서는 정중 표현인 s'il vous plaît(부탁합니다)과 함께 상황에 맞는 관용 구문을 쓰는 것이 매우 중요하다. 길을 물을 때는 Où est … ?(…이 어디에 있나요?)라고 묻고, tout droit(직진), à droite(오른쪽), à gauche(왼쪽)로 방향을 설명한다. 식당이나 카페에서 주문할 때는 명령형이나 직접적인 Je veux 대신 공손한 Je voudrais …(…을 원합니다/주세요)를 쓰고, 계산서는 L'addition, s'il vous plaît로 요청한다. 상점에서 가격을 물을 때는 간단하고 자주 쓰이는 C'est combien ?(얼마인가요?)을 활용한다. 날씨를 말할 때는 비인칭 주어 il과 faire 동사를 써서 Il fait beau(날씨가 좋다), Il fait froid(춥다), Il fait chaud(덥다)라고 하며, 비나 눈이 올 때는 Il pleut(비가 온다), Il neige(눈이 온다)를 사용한다.",
+      "flow": "상황 파악(길 안내·주문·쇼핑·날씨) → 첫인사(Bonjour/Excusez-moi)와 정중 어구(s'il vous plaît) 추가 → 핵심 구문 선택(Où est / Je voudrais / C'est combien / Il fait) → 방향·음식·날씨 어휘 결합 → 문장 끝 억양·물음표 앞 띄어쓰기 확인",
+      "formulas": "길 찾기: Excusez-moi, où est la gare ? | 방향: tout droit(똑바로), à droite(오른쪽으로), à gauche(왼쪽으로) | 주문: Je voudrais un croissant, s'il vous plaît / L'addition, s'il vous plaît(계산서) | 쇼핑: C'est combien ?(얼마인가요?) | 날씨: Il fait beau(맑다/좋다), Il fait chaud(덥다), Il fait froid(춥다), Il pleut(비 온다), Il neige(눈 온다)",
+      "traps": [
+        "식당·카페에서 공손한 Je voudrais 대신 직설적인 명령형이나 Je veux만 써서 무례하게 들리게 함",
+        "날씨 표현에 faire 대신 être를 써서 'Il est froid'나 'Il est beau'처럼 영어식으로 직역함",
+        "à droite(오른쪽)와 à gauche(왼쪽) 방향을 서로 혼동해 길을 반대로 안내함",
+        "s'il vous plaît(정중)과 s'il te plaît(친구용)을 구별하지 않고 낯선 점원에게 s'il te plaît을 씀"
+      ],
+      "examples": [
+        {
+          "q": "파리의 빵집에서 크루아상 하나를 정중하게 주문하고 가격을 묻는 대화를 완성하세요: A: Bonjour, (      ) un croissant, (      ). B: Voilà ! A: (      ) ?",
+          "a": "Je voudrais / s'il vous plaît / C'est combien이다.",
+          "point": "주문에는 Je voudrais + s'il vous plaît, 가격 질문에는 C'est combien ?이 가장 자연스럽다."
+        },
+        {
+          "q": "다음 날씨 문장을 프랑스어로 바르게 옮기세요: ① 오늘 날씨가 좋다. ② 비가 온다.",
+          "a": "① Aujourd'hui, il fait beau. ② Il pleut.",
+          "point": "일반 날씨는 il fait + 형용사, 강수 현상은 동사 Il pleut/Il neige를 그대로 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 프랑스 카페에서 점원에게 주문할 때 가장 예의 바른 표현을 고르세요: ① Donne-moi un café. ② Je veux un café. ③ Je voudrais un café, s'il vous plaît. ④ Un café, s'il te plaît.",
+          "a": "③ Je voudrais un café, s'il vous plaît.이다.",
+          "trap": "①(명령형)·②(직설적 요구)·④(친구용 s'il te plaît)는 낯선 점원에게 부적절하다."
+        },
+        {
+          "q": "'실례합니다, 박물관(le musée)이 어디에 있나요?'를 프랑스어로 쓰세요.",
+          "a": "Excusez-moi, où est le musée ?이다.",
+          "trap": "où의 악상 그라브(`)를 빠뜨리거나 Excuse-moi(친칭)를 낯선 사람에게 쓴다."
+        },
+        {
+          "q": "다음 중 프랑스어 날씨 표현으로 올바른 것을 모두 고르세요: ① Il fait froid. ② Il est chaud. ③ Il pleut. ④ Il fait neige.",
+          "a": "① Il fait froid.(춥다)와 ③ Il pleut.(비가 온다)이다.",
+          "trap": "②처럼 être를 쓰거나 ④처럼 Il neige 앞에 Il fait를 중복해 붙인다."
+        },
+        {
+          "q": "길 안내 표현 'tout droit', 'à droite', 'à gauche'의 우리말 뜻을 순서대로 쓰세요.",
+          "a": "똑바로(직진) / 오른쪽으로 / 왼쪽으로이다.",
+          "trap": "tout droit(직진)와 à droite(오른쪽)의 철자가 비슷해 뜻을 뒤바꾼다."
+        }
+      ]
+    },
+    {
+      "id": "2.8",
+      "chapter": "2",
+      "title": "프랑스어권(프랑코포니) 문화와 예절",
+      "minGrade": "고2",
+      "strong": [
+        "프랑스어권 문화",
+        "프랑코포니",
+        "퀘벡",
+        "비즈 인사",
+        "프랑스어 예절",
+        "Pardon",
+        "식사 예절",
+        "코스 요리",
+        "바게트 문화"
+      ],
+      "combos": [
+        [
+          "프랑코포니",
+          "프랑스어권"
+        ],
+        [
+          "캐나다",
+          "퀘벡"
+        ],
+        [
+          "벨기에",
+          "스위스"
+        ],
+        [
+          "비즈",
+          "인사"
+        ],
+        [
+          "Bonjour",
+          "예절"
+        ],
+        [
+          "Pardon",
+          "Excusez-moi"
+        ],
+        [
+          "전식",
+          "후식"
+        ],
+        [
+          "S'il vous plaît",
+          "Merci"
+        ],
+        [
+          "프랑스",
+          "아프리카"
+        ]
+      ],
+      "keys": [
+        "프랑스어 입문",
+        "Français",
+        "제2외국어",
+        "프랑코포니(프랑스·캐나다 퀘벡·벨기에·스위스·세네갈·모로코 등)",
+        "상점·버스에서의 첫마디 인사(Bonjour)와 예절",
+        "S'il vous plaît / Merci / Pardon / Excusez-moi",
+        "비즈(la bise) 양 볼 인사의 지역별 차이",
+        "프랑스 식사 문화(바게트·코스 요리·느긋한 대화)"
+      ],
+      "core": "프랑스어는 프랑스 한 나라의 언어가 아니라 캐나다 퀘벡 주, 벨기에, 스위스, 그리고 세네갈·코트디부아르 등 아프리카 여러 나라를 아우르는 프랑코포니(Francophonie) 공통 언어이다. 프랑스어권의 일상 예절에서 가장 중요한 습관은 가게에 들어가거나 질문할 때 반드시 Bonjour를 먼저 건네는 것이며, 부탁할 때는 S'il vous plaît, 가볍게 스쳤을 때는 Pardon, 정중히 말을 걸 때는 Excusez-moi를 사용한다. 친한 사이에서는 양 볼을 가볍게 맞대는 비즈(la bise) 인사를 나누는데 횟수는 지역마다 보통 2~4번으로 다르며, 처음 만난 공식 자리에서는 악수가 기본이다. 식사 문화에서는 겉이 바삭한 바게트를 빵 접시 대신 식탁에 놓거나 손으로 뜯어 먹고, 전식(entrée)·본식(plat)·디저트(dessert) 순서의 코스로 천천히 대화를 나누며 식사를 즐긴다. 이처럼 프랑스어권 문화의 다양성과 상대방을 존중하는 언어 예절을 이해하면 더욱 원활하게 소통할 수 있다.",
+      "flow": "프랑코포니 지리 분포 확인(유럽·북미·아프리카) → 일상 4대 예절 표현 구분(Bonjour·S'il vous plaît·Pardon·Excusez-moi) → 친분과 상황에 따른 인사 선택(비즈 vs 악수) → 식사 문화 특징 이해(코스·바게트·대화) → 단일 국가 고정관념 피하기",
+      "formulas": "프랑코포니 대표 지역: 유럽(프랑스, 벨기에, 스위스, 룩셈부르크, 모나코) + 북미(캐나다 퀘벡) + 아프리카(세네갈, 코트디부아르, 카메룬 등) | 4대 예절 표현: Bonjour(먼저 인사), S'il vous plaît(부탁), Merci(감사), Pardon / Excusez-moi(사과·양해) | 식사 순서: entrée(전식) → plat(본식) → fromage(치즈) / dessert(디저트) → café(커피)",
+      "traps": [
+        "프랑스어를 프랑스에서만 쓰는 언어로 오해해 캐나다 퀘벡·벨기에·스위스·아프리카를 놓침",
+        "비즈(la bise) 횟수가 모든 지역에서 무조건 2번뿐이거나 공식 비즈니스 첫 만남에서도 한다고 착각함",
+        "프랑스 상점이나 공공장소에 들어가 인사(Bonjour) 없이 바로 용건이나 가격부터 물음",
+        "프랑스 코스 요리 용어 'entrée'를 영어식으로 '본식(메인)'으로 오해함(프랑스어 entrée는 전식!)"
+      ],
+      "examples": [
+        {
+          "q": "프랑스에서 길을 가다 실수로 다른 사람의 발을 살짝 밟았을 때와, 낯선 사람에게 길을 물어보기 전 말을 걸 때 알맞은 표현을 각각 쓰세요.",
+          "a": "발을 살짝 밟았을 때는 Pardon !, 낯선 사람에게 말을 걸 때는 Excusez-moi, …이다.",
+          "point": "가벼운 신체 접촉·실수에는 Pardon, 양해를 구하며 대화를 시작할 때는 Excusez-moi를 쓴다."
+        },
+        {
+          "q": "유럽과 북미에서 프랑스어를 공용어로 사용하는 대표적인 지역·국가를 3곳 이상 쓰세요.",
+          "a": "프랑스, 벨기에, 스위스(유럽), 캐나다 퀘벡 주(북미)이다.",
+          "point": "프랑스어를 쓰는 세계 공동체를 프랑코포니(Francophonie)라 부른다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 프랑스어를 공용어(또는 주요 공용어)로 사용하는 나라·지역이 아닌 곳을 고르세요: ① 캐나다 퀘벡 ② 벨기에 ③ 스위스 ④ 브라질",
+          "a": "④ 브라질이다. 브라질은 포르투갈어를 사용한다.",
+          "trap": "프랑스어권이 유럽에만 있다고 생각하거나 중남미 국가를 잘못 묶는다."
+        },
+        {
+          "q": "프랑스 코스 요리에서 'entrée'가 가리키는 순서를 고르세요: ① 식전 음료 ② 전식(애피타이저) ③ 본식(메인) ④ 후식(디저트)",
+          "a": "② 전식이다. 본식은 plat(plat principal)이다.",
+          "trap": "북미 영어에서 entrée가 메인 요리를 뜻하는 것과 혼동한다."
+        },
+        {
+          "q": "다음 중 프랑스어권의 인사 및 예절 문화에 대한 설명으로 옳지 않은 것을 고르세요: ① 상점에 들어갈 때 Bonjour라고 먼저 인사한다 ② 친한 사이에서는 볼을 맞대는 비즈(la bise) 인사를 나눈다 ③ 비즈 인사는 프랑스 전역에서 예외 없이 4번씩 한다 ④ 처음 만난 공식 자리에서는 악수가 일반적이다",
+          "a": "③이다. 비즈 횟수는 지역마다 보통 2~4번으로 다르다.",
+          "trap": "특정 지역의 비즈 횟수를 전국 공통 규칙으로 단정한다."
+        },
+        {
+          "q": "전 세계 프랑스어권 국가와 지역의 문화·언어 공동체를 가리키는 용어를 쓰세요.",
+          "a": "프랑코포니(Francophonie)이다.",
+          "trap": "스페인어권 용어인 히스패닉(Hispanic)과 혼동한다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "알파벳·움라우트·에스체트와 발음 규칙",
+      "minGrade": "고2",
+      "strong": [
+        "독일어 알파벳",
+        "독일어 발음",
+        "움라우트",
+        "에스체트",
+        "이중 모음",
+        "어말 무성화",
+        "sch 발음",
+        "ch 발음",
+        "sp st 발음"
+      ],
+      "combos": [
+        [
+          "ei",
+          "ie"
+        ],
+        [
+          "eu",
+          "äu"
+        ],
+        [
+          "w",
+          "v"
+        ],
+        [
+          "ä",
+          "ö"
+        ],
+        [
+          "ü",
+          "ß"
+        ],
+        [
+          "z",
+          "츠"
+        ],
+        [
+          "독일어",
+          "발음"
+        ],
+        [
+          "sp",
+          "st"
+        ],
+        [
+          "ch",
+          "sch"
+        ]
+      ],
+      "keys": [
+        "독일어 입문",
+        "Deutsch",
+        "제2외국어",
+        "움라우트(ä [에/애], ö [외], ü [위])",
+        "에스체트(ß = 무성 [s], 예: Straße)",
+        "이중 모음(ei [아이], ie [이:], eu/äu [오이])",
+        "자음 발음(w [v], v [f], z [츠], sch [쉬], sp-/st- [슈프/슈트])",
+        "어말 무성화(b→p, d→t, g→k)"
+      ],
+      "core": "독일어 알파벳은 기본 26자에 모음 위 두 점의 움라우트(ä, ö, ü)와 에스체트(ß)를 더해 총 30자로 이루어지며, 철자 규칙만 익히면 처음 보는 단어도 비교적 정확하게 읽을 수 있다. 움라우트 ä는 [에/애], ö는 입술을 둥글게 모아 [외], ü는 입술을 내밀어 [위]로 발음하고, ß는 장모음이나 이중모음 뒤에서 날카로운 무성 [s](ss) 소리를 낸다. 이중 모음에서는 ei가 [아이], ie가 긴 [이:], eu와 äu가 모두 [오이]로 발음되며, 자음에서는 w가 [v], v가 [f], z가 [츠], sch가 [쉬] 소리를 낸다. 음절이나 단어 첫머리의 sp와 st는 각각 [슈프], [슈트]로 읽고(예: Sport [슈포르트], Stadt [슈타트]), 단어 끝의 유성 자음 b·d·g는 무성 자음 [p]·[t]·[k]로 바뀌는 어말 무성화가 일어난다(예: Tag [타크], Hund [훈트]). ch는 a·o·u·au 뒤에서는 목구멍 깊은 [ㅎ] 소리(예: Bach), 그 밖의 모음·자음 뒤에서는 가벼운 [히] 소리(예: ich)로 나뉘어 발음된다.",
+      "flow": "움라우트(ä/ö/ü)·에스체트(ß) 확인 → 이중 모음(ei/ie/eu/äu) 발음 결정 → 특수 자음 규칙(w=[v], v=[f], z=[츠], sch=[쉬], 첫머리 sp/st, ch 전후 모음) 적용 → 어말 무성화(b→p, d→t, g→k) 반영 → 최종 발음 완성",
+      "formulas": "움라우트: ä=[에/애], ö=[외], ü=[위] | ß=[s](heißen [하이센], Straße [슈트라세]) | 이중 모음: ei=[아이](mein [마인]), ie=[이:](wie [비:]), eu/äu=[오이](Deutsch [도이치], Häuser [호이저]) | 자음: w=[v](Wasser), v=[f](Vater), z=[츠](Zug), sch=[쉬](Schule), 첫머리 sp/st=[슈프/슈트](spielen, stehen) | 어말 무성화: b→[p], d→[t], g→[k](Tag [타크], Abend [아벤트])",
+      "traps": [
+        "ei([아이])와 ie([이:])의 발음을 거꾸로 읽어 'wie'를 [바이], 'mein'을 [미:ㄴ]으로 잘못 발음함",
+        "영어식 습관으로 독일어 w를 [우어]로, v를 [ㅂ]으로 읽어 'Wasser'와 'Vater'를 혼동함",
+        "단어 첫머리의 sp/st를 [스ㅍ]/[스ㅌ]로 읽고 [슈프]/[슈트] 규칙을 빠뜨림",
+        "어말 무성화를 놓쳐 'Tag(낮/날)'를 [타그], 'Hund(개)'를 [훈드]로 유성음 그대로 읽음"
+      ],
+      "examples": [
+        {
+          "q": "다음 독일어 단어에서 ei/ie/eu/äu와 w/v 발음에 주의해 근사 발음을 쓰세요: ① mein ② wie ③ Deutsch ④ Vater",
+          "a": "① 마인(ei=[아이]) ② 비:(w=[v], ie=[이:]) ③ 도이치(eu=[오이], tsch=[치]) ④ 파터(v=[f])",
+          "point": "ei는 [아이], ie는 [이:], w는 [v], v는 [f]로 영어와 다른 독일어 고유 규칙을 적용한다."
+        },
+        {
+          "q": "다음 단어에서 첫머리 sp/st, ch, 어말 무성화 규칙을 적용해 근사 발음을 쓰세요: ① Sport ② ich ③ Bach ④ Tag",
+          "a": "① 슈포르트(첫머리 sp=[슈프]) ② 이히(i 뒤의 ch=[히]) ③ 바흐(a 뒤의 ch=[ㅎ]) ④ 타크(어말 g→[k])",
+          "point": "ch는 앞 모음이 a/o/u/au인지 여부를 확인하고, 단어 끝 b/d/g는 무성음으로 닫는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 독일어 이중 모음과 근사 발음이 바르게 짝지어진 것을 모두 고르세요: ① ei → [이:] ② ie → [이:] ③ eu → [오이] ④ äu → [오이]",
+          "a": "② ie → [이:], ③ eu → [오이], ④ äu → [오이]이다. ① ei는 [아이]이다.",
+          "trap": "ei와 ie의 발음 규칙을 뒤바꿔 ①을 정답으로 고른다."
+        },
+        {
+          "q": "다음 독일어 단어의 첫 자음 발음이 [f] 소리인 것을 고르세요: ① Wasser ② vier ③ wir ④ Zeit",
+          "a": "② vier[피어]이다. (①·③의 w는 [v], ④의 z는 [츠] 소리)",
+          "trap": "v를 영어처럼 [v] 소리로 생각해 w와 반대로 고른다."
+        },
+        {
+          "q": "단어 'Tag(날)'와 'Abend(저녁)'의 끝 자음 g와 d가 각각 어떤 무성음으로 발음되는지 쓰세요.",
+          "a": "g는 [k](Tag → [타크]), d는 [t](Abend → [아벤트])로 발음된다. (어말 무성화)",
+          "trap": "철자 그대로 유성음 [g], [d]로 읽어 규칙을 놓친다."
+        },
+        {
+          "q": "독일어 'Straße(거리)'와 'heißen(이름이 ~이다)'에 공통으로 쓰인 고유 문자의 이름과 음가를 쓰세요.",
+          "a": "에스체트(ß)이며, 무성 [s](ss) 소리로 발음한다.",
+          "trap": "모양이 비슷한 알파벳 B(베)로 오인해 [ㅂ] 소리로 읽는다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "인사와 자기소개 표현",
+      "minGrade": "고2",
+      "strong": [
+        "독일어 인사",
+        "독일어 자기소개",
+        "독일어 친칭",
+        "독일어 존칭",
+        "Guten Tag",
+        "Ich heiße",
+        "대문자 Sie",
+        "출신 소개",
+        "독일어 감사"
+      ],
+      "combos": [
+        [
+          "du",
+          "Sie"
+        ],
+        [
+          "Sie",
+          "sie"
+        ],
+        [
+          "Guten Morgen",
+          "Guten Tag"
+        ],
+        [
+          "Hallo",
+          "Tschüss"
+        ],
+        [
+          "Danke",
+          "Bitte"
+        ],
+        [
+          "Ich heiße",
+          "이름"
+        ],
+        [
+          "Ich komme aus",
+          "출신"
+        ],
+        [
+          "Auf Wiedersehen",
+          "작별"
+        ],
+        [
+          "독일어",
+          "인사"
+        ]
+      ],
+      "keys": [
+        "독일어 입문",
+        "Deutsch",
+        "제2외국어",
+        "시간대별 인사(Guten Morgen, Guten Tag, Guten Abend, Gute Nacht)",
+        "비격식 인사(Hallo, Tschüss)와 공식 작별(Auf Wiedersehen)",
+        "du(친칭) vs Sie(존칭·항상 대문자 표기!)",
+        "이름(Ich heiße…)·출신(Ich komme aus Korea) 소개",
+        "감사·답례(Danke / Bitte)와 호칭(Herr, Frau)"
+      ],
+      "core": "독일어 인사는 친한 사이에서 쓰는 비격식 표현과 시간대별 공식 인사로 나뉜다. 친구나 가족에게는 만날 때 Hallo(안녕), 헤어질 때 Tschüss(잘 가)를 쓰며, 공식 자리나 어른에게는 아침에 Guten Morgen, 낮에 Guten Tag, 저녁에 Guten Abend, 잠들기 전에 Gute Nacht, 헤어질 때 Auf Wiedersehen을 사용한다. 상대방을 부를 때는 가까운 한 사람에게 친칭 du를 쓰고, 처음 만난 어른이나 공적인 상대에게는 존칭 Sie를 쓰는데, 존칭 Sie는 문장 중간에서도 반드시 첫 글자를 대문자로 표기해 소문자 sie(그녀/그들)와 구별해야 한다. 자기소개를 할 때는 Ich heiße …(내 이름은 …입니다)와 Ich komme aus Korea(나는 한국 출신입니다)를 쓰며, 이름을 물을 때는 친칭이 Wie heißt du ?, 존칭이 Wie heißen Sie ?이다. 감사는 Danke(또는 Vielen Dank), 답례는 Bitte(또는 Bitte schön)라고 표현하고, 남성은 Herr, 여성은 Frau로 정중히 호칭한다.",
+      "flow": "상대 관계와 격식 여부 판별(또래·가족=du, Hallo, Tschüss / 어른·공식=Sie, Guten Tag, Auf Wiedersehen) → 시간대 확인(아침·낮·저녁·취침) → 존칭 Sie의 대문자 표기 및 동사 변화 확인 → 이름·출신 소개(Ich heiße / Ich komme aus) → 감사·답례 마무리",
+      "formulas": "인사: Guten Morgen(아침), Guten Tag(낮), Guten Abend(저녁), Gute Nacht(밤·취침), Hallo(안녕), Tschüss(잘 가), Auf Wiedersehen(안녕히) | 안부(du): Wie geht es dir ? | 안부(Sie): Wie geht es Ihnen ? | 이름(du): Wie heißt du ? | 이름(Sie): Wie heißen Sie ? | 소개: Ich heiße + 이름 / Ich komme aus + 나라 | 감사: Danke → Bitte",
+      "traps": [
+        "존칭 Sie를 문장 중간에서 소문자 sie로 써서 '그녀' 또는 '그들'과 구분하지 못함",
+        "처음 만난 어른이나 회사 면접에서 비격식 인사 Hallo/Tschüss와 친칭 du를 그대로 사용함",
+        "취침 인사 'Gute Nacht'에 Guten을 붙여 'Guten Nacht'로 성 일치를 틀림(Nacht는 여성 명사!)",
+        "출신 국가를 말할 때 전치사 aus 대신 영어식 from을 쓰거나 heiße의 에스체트(ß)를 빼먹음"
+      ],
+      "examples": [
+        {
+          "q": "처음 만난 선생님께 낮에 인사와 이름을 정중히 묻는 독일어 대화를 완성하세요: A: (      ). Wie (      ) (      )? B: Ich heiße Müller. Freut mich.",
+          "a": "Guten Tag / heißen / Sie이다.",
+          "point": "낮 공식 인사는 Guten Tag이고, 존칭 Sie는 반드시 대문자로 쓰며 동사는 heißen을 짝짓는다."
+        },
+        {
+          "q": "다음 친구 사이(du) 질문에 '나는 민수이고 한국 출신이다'로 답하는 문장을 쓰세요: Wie heißt du ? Woher kommst du ?",
+          "a": "Ich heiße Minsu. Ich komme aus Korea.",
+          "point": "이름은 Ich heiße …, 출신 국가는 Ich komme aus … 패턴을 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 독일어의 공식적인 첫 만남에서 어른께 건네기 가장 적절한 표현을 고르세요: ① Hallo! Wie heißt du? ② Tschüss! Wie geht es dir? ③ Guten Tag! Wie heißen Sie? ④ Gute Nacht! Woher kommst du?",
+          "a": "③ Guten Tag! Wie heißen Sie?이다.",
+          "trap": "①·②·④는 비격식·친칭 표현이거나 취침 인사이다."
+        },
+        {
+          "q": "다음 문장에서 'sie'와 'Sie'의 뜻 차이를 쓰세요: ① Woher kommt sie ? ② Woher kommen Sie ?",
+          "a": "① 소문자 sie(단수 동사 kommt)는 '그녀'를 뜻한다. ② 대문자 Sie(동사 kommen)는 존칭 '당신'을 뜻한다.",
+          "trap": "철자가 같다고 둘 다 '그녀' 또는 둘 다 '당신'으로 오독한다."
+        },
+        {
+          "q": "다음 시간대별 인사 중 관사·형용사 어미 표기가 틀린 것을 찾아 바르게 고치세요: ① Guten Morgen ② Guten Tag ③ Guten Abend ④ Guten Nacht",
+          "a": "④ Guten Nacht가 틀렸다. Nacht(밤)는 여성 명사이므로 Gute Nacht로 고쳐야 한다.",
+          "trap": "Morgen·Tag·Abend(남성 명사)처럼 밤(Nacht)에도 무조건 Guten을 붙인다."
+        },
+        {
+          "q": "독일어로 '감사합니다'라고 할 때 'Danke'를 들으면 '천만에요'라는 뜻으로 답하는 기본 단어를 쓰세요.",
+          "a": "Bitte. (또는 Bitte schön.)",
+          "trap": "작별 인사 Tschüss나 긍정 대답 Ja와 혼동한다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "숫자·날짜·요일·시간 표현",
+      "minGrade": "고2",
+      "strong": [
+        "독일어 숫자",
+        "독일어 요일",
+        "독일어 날짜",
+        "독일어 시간",
+        "einundzwanzig",
+        "halb 시간",
+        "독일어 기수",
+        "독일어 월",
+        "숫자 어순"
+      ],
+      "combos": [
+        [
+          "21",
+          "einundzwanzig"
+        ],
+        [
+          "halb",
+          "zwei"
+        ],
+        [
+          "Es ist",
+          "Uhr"
+        ],
+        [
+          "Viertel nach",
+          "Viertel vor"
+        ],
+        [
+          "독일어",
+          "숫자"
+        ],
+        [
+          "독일어",
+          "시간"
+        ],
+        [
+          "und",
+          "어순"
+        ],
+        [
+          "요일",
+          "대문자"
+        ],
+        [
+          "am",
+          "날짜"
+        ]
+      ],
+      "keys": [
+        "독일어 입문",
+        "Deutsch",
+        "제2외국어",
+        "기수(0~100)와 21~99 역순 읽기(일의 자리 + und + 십의 자리)",
+        "eins → ein (복합수 결합 시 -s 탈락, 예: einundzwanzig)",
+        "요일·월 명사 첫 글자 대문자 표기(Montag, Mai)",
+        "시간 표현(Es ist … Uhr, Viertel nach/vor)",
+        "halb + 다음 시각 = (다음 시각 - 30분), 예: halb zwei = 1시 30분"
+      ],
+      "core": "독일어 기수에서 21~99의 숫자는 영어·우리말과 반대로 일의 자리를 먼저 읽고 und(그리고)로 연결한 뒤 십의 자리를 뒤에 붙인다(예: 21 = einundzwanzig, 35 = fünfunddreißig). 이때 숫자 1(eins)은 뒤에 und가 이어지면 끝의 -s가 떨어져 ein이 되며, 21~99는 모두 띄어 쓰지 않고 한 단어로 붙여 쓴다. 독일어는 모든 명사를 대문자로 쓰므로 요일(Montag~Sonntag)과 월(Januar~Dezember) 역시 항상 첫 글자를 대문자로 표기한다. 시각을 물을 때는 Wie spät ist es ?라고 하고, 공식 시각은 Es ist … Uhr(예: Es ist drei Uhr = 3시)로 말한다. 일상 회화에서 '반(30분)'을 나타내는 halb 뒤에는 반드시 다음 정각 숫자를 쓰므로 halb zwei는 2시 반이 아니라 1시 30분을 뜻한다.",
+      "flow": "21~99 숫자면 일의 자리 먼저 분리 → und로 연결해 십의 자리와 한 단어로 결합(eins→ein) → 요일·월이면 첫 글자 대문자 확인 → 시각 표현에서 halb가 있으면 (뒤 숫자 - 1)시 30분으로 계산 → Viertel nach(+15분) / Viertel vor(-15분) 확인",
+      "formulas": "십의 자리: 20 zwanzig, 30 dreißig, 40 vierzig, 50 fünfzig, 60 sechzig, 70 siebzig, 80 achtzig, 90 neunzig, 100 hundert | 21~99 공식: [일의 자리] + und + [십의 자리](21 einundzwanzig, 42 zweiundvierzig) | 시각: Es ist drei Uhr(3시) | halb + n = (n-1)시 30분(halb zwei = 1:30, halb acht = 7:30) | 15분: Viertel nach + n(n시 15분), Viertel vor + n(n시 15분 전)",
+      "traps": [
+        "21을 영어식 순서대로 'zwanzigundein'으로 잘못 배열함(정답: einundzwanzig)",
+        "'halb zwei'를 2시 30분으로 직역해 틀림(halb는 다음 정각 기준이므로 1시 30분!)",
+        "요일과 월을 스페인어·프랑스어처럼 소문자로 표기함(독일어 명사는 모두 첫 글자 대문자!)",
+        "30(dreißig)에 다른 십의 자리처럼 -zig를 붙이거나 60(sechzig)·70(siebzig)의 s/en 탈락을 놓침"
+      ],
+      "examples": [
+        {
+          "q": "다음 숫자를 독일어 철자로 한 단어로 붙여 쓰세요: ① 21 ② 34 ③ 67",
+          "a": "① einundzwanzig ② vierunddreißig ③ siebenundsechzig",
+          "point": "일의 자리 + und + 십의 자리 어순으로 쓰고, 30은 dreißig, 60은 sechzig이다."
+        },
+        {
+          "q": "다음 독일어 시각 표현을 우리말 시각(시:분)으로 정확히 바꾸세요: ① halb vier ② Viertel nach sechs ③ Viertel vor acht",
+          "a": "① 3시 30분 ② 6시 15분 ③ 7시 45분(8시 15분 전)",
+          "point": "halb와 Viertel vor는 뒤 숫자가 다음 정각 기준이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "독일어 숫자 'fünfundsiebzig'가 나타내는 아라비아 숫자를 쓰세요.",
+          "a": "75이다. (fünf=5 + und + siebzig=70 → 75)",
+          "trap": "앞의 fünf만 보고 57로 거꾸로 읽는다."
+        },
+        {
+          "q": "독일어 시각 표현 'Es ist halb zehn.'은 몇 시 몇 분을 뜻하는지 고르세요: ① 10시 30분 ② 9시 30분 ③ 10시 15분 ④ 9시 45분",
+          "a": "② 9시 30분이다. (halb zehn = 10시 되기 반 시간 전 = 9:30)",
+          "trap": "zehn(10)만 보고 10시 30분(①)으로 오독한다."
+        },
+        {
+          "q": "다음 중 숫자 '41'의 독일어 표기로 알맞은 것을 고르세요: ① vierzigundeins ② einsundvierzig ③ einundvierzig ④ vierundzehn",
+          "a": "③ einundvierzig이다. (eins → ein으로 -s 탈락, 일의 자리 먼저!)",
+          "trap": "①처럼 십의 자리를 먼저 쓰거나 ②처럼 eins의 -s를 남긴다."
+        },
+        {
+          "q": "독일어에서 '월요일'과 '5월'의 올바른 대소문자 표기를 쓰세요: (montag / mai)",
+          "a": "Montag / Mai이다. 독일어의 모든 명사는 문장 중간에서도 첫 글자를 대문자로 표기한다.",
+          "trap": "프랑스어·스페인어 규칙과 섞어 소문자로 표기한다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "명사의 성·대문자 표기와 관사",
+      "minGrade": "고2",
+      "strong": [
+        "독일어 명사",
+        "독일어 관사",
+        "독일어 정관사",
+        "독일어 부정관사",
+        "명사 대문자",
+        "독일어 3성",
+        "중성 명사",
+        "der die das",
+        "ein eine ein"
+      ],
+      "combos": [
+        [
+          "der",
+          "die"
+        ],
+        [
+          "die",
+          "das"
+        ],
+        [
+          "ein",
+          "eine"
+        ],
+        [
+          "독일어",
+          "관사"
+        ],
+        [
+          "명사",
+          "대문자"
+        ],
+        [
+          "남성",
+          "중성"
+        ],
+        [
+          "복수",
+          "die"
+        ],
+        [
+          "das Buch",
+          "der Tisch"
+        ],
+        [
+          "die Lampe",
+          "관사"
+        ]
+      ],
+      "keys": [
+        "독일어 입문",
+        "Deutsch",
+        "제2외국어",
+        "모든 명사 첫 글자 대문자 표기 규칙",
+        "독일어 3성(남성 der, 여성 die, 중성 das)",
+        "복수형 정관사 die (성 구분 없음)",
+        "1격 부정관사(남성 ein, 여성 eine, 중성 ein)",
+        "명사와 정관사를 한 덩어리로 암기"
+      ],
+      "core": "독일어의 가장 두드러진 철자 특징은 문장 첫머리뿐만 아니라 문장 중간에 나오는 모든 명사의 첫 글자를 항상 대문자로 표기한다는 점이다(예: Das ist ein Buch.). 또한 스페인어·프랑스어의 2성(남성·여성)과 달리 독일어 명사는 남성·여성·중성의 3성으로 나뉘므로, 새 명사를 외울 때 반드시 1격 정관사(남성 der, 여성 die, 중성 das)와 함께 묶어 기억해야 한다. 복수형에서는 세 성이 구별되지 않고 정관사가 모두 die로 통일된다. 1격 부정관사는 남성 ein, 여성 eine, 중성 ein으로 쓰여 남성과 중성의 형태가 같고, 복수 부정관사는 따로 존재하지 않는다. 따라서 독일어 명사 문장을 쓸 때는 ① 명사 첫 글자 대문자 표기, ② 3성(der/die/das) 및 복수(die) 확인, ③ 특정/불특정에 따른 정관사·부정관사 선택의 세 가지를 차례로 점검해야 한다.",
+      "flow": "문장 안의 명사 찾기 → 모든 명사의 첫 글자 대문자 표기 확인 → 명사의 성(남성·여성·중성) 및 단수/복수 판별 → 특정 대상(정관사: der/die/das/복수 die) vs 불특정 대상(부정관사: ein/eine/ein) 선택 → 결합 완성",
+      "formulas": "1격 정관사: der(남성), die(여성), das(중성), die(복수) | 1격 부정관사: ein(남성), eine(여성), ein(중성), -(복수 없음) | 대표 암기 예: der Mann(남성), der Tisch(책상), die Frau(여성), die Lampe(스탠드), das Kind(아이), das Buch(책) | 대문자 규칙: 고유명사뿐 아니라 모든 보통명사도 첫 글자 대문자(ein Apfel, das Haus)",
+      "traps": [
+        "영어·프랑스어 습관대로 문장 중간의 보통명사를 소문자(das buch, der tisch)로 표기함",
+        "스페인어·프랑스어처럼 명사 성을 남성·여성 2성으로만 생각하고 중성 명사(das)를 놓침",
+        "복수형 정관사 'die'와 여성 단수 정관사 'die'를 같은 뜻으로만 여겨 복수 여부를 확인하지 않음",
+        "부정관사 여성 단수(eine) 대신 ein을 쓰거나, 중성 단수(ein)에 'eins'를 잘못 붙임"
+      ],
+      "examples": [
+        {
+          "q": "다음 명사 앞에 알맞은 1격 정관사(der/die/das)와 부정관사(ein/eine/ein)를 각각 짝지으세요: ① Tisch(남성, 탁자) ② Lampe(여성, 등) ③ Buch(중성, 책)",
+          "a": "① der Tisch / ein Tisch ② die Lampe / eine Lampe ③ das Buch / ein Buch",
+          "point": "정관사는 der/die/das로 3성이 모두 다르지만, 1격 부정관사는 남성·중성이 ein으로 같다."
+        },
+        {
+          "q": "다음 문장에서 독일어 대문자 규칙과 관사 쓰임이 틀린 곳을 모두 찾아 고치세요: 'Das ist eine buch und ein apfel.'",
+          "a": "'Das ist ein Buch und ein Apfel.'이다. (Buch 중성 → ein, 모든 명사 Buch·Apfel 첫 글자 대문자!)",
+          "point": "문장 중간이라도 명사(Buch, Apfel)는 반드시 대문자로 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 독일어 명사 대문자 규칙과 1격 관사가 모두 올바른 문장을 고르세요: ① Das ist ein buch. ② Das ist der Tisch. ③ Das ist das frau. ④ Das ist eine Mann.",
+          "a": "② Das ist der Tisch.이다.",
+          "trap": "①은 명사 소문자, ③·④는 명사 성(die Frau, ein Mann)이 틀렸다."
+        },
+        {
+          "q": "독일어 1격 정관사 중 복수 명사(성별 무관) 앞에 공통으로 쓰는 정관사를 쓰세요.",
+          "a": "die이다.",
+          "trap": "복수에도 남성·중성 구분에 따라 der나 das를 쓴다고 착각한다."
+        },
+        {
+          "q": "다음 명사의 뜻과 성(남/여/중)을 보고 알맞은 1격 부정관사를 넣으세요: ① (   ) Kind(중성, 아이) ② (   ) Frau(여성, 여자) ③ (   ) Mann(남성, 남자)",
+          "a": "① ein ② eine ③ ein이다.",
+          "trap": "중성 명사 앞에 eine를 쓰거나 숫자 eins를 부정관사로 쓴다."
+        },
+        {
+          "q": "독일어에서 문장 중간에 오는 보통명사 'Haus(집)'와 'Schule(학교)'의 올바른 첫 글자 표기 규칙을 한 문장으로 설명하세요.",
+          "a": "독일어는 고유명사뿐 아니라 모든 명사의 첫 글자를 문장 위치와 관계없이 항상 대문자로 표기한다.",
+          "trap": "사람 이름이나 나라 이름 같은 고유명사만 대문자로 쓴다고 오해한다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "주격 인칭대명사와 sein·haben·werden",
+      "minGrade": "고2",
+      "strong": [
+        "독일어 대명사",
+        "sein 동사",
+        "haben 동사",
+        "werden 동사",
+        "sie 구분",
+        "독일어 상태 동사",
+        "독일어 소유 동사",
+        "변화 동사",
+        "인칭 변화표"
+      ],
+      "combos": [
+        [
+          "sein",
+          "haben"
+        ],
+        [
+          "haben",
+          "werden"
+        ],
+        [
+          "sie",
+          "Sie"
+        ],
+        [
+          "ich",
+          "du"
+        ],
+        [
+          "er",
+          "es"
+        ],
+        [
+          "wir",
+          "ihr"
+        ],
+        [
+          "독일어",
+          "동사"
+        ],
+        [
+          "bin",
+          "bist"
+        ],
+        [
+          "ist",
+          "sind"
+        ]
+      ],
+      "keys": [
+        "독일어 입문",
+        "Deutsch",
+        "제2외국어",
+        "주격 인칭대명사(ich, du, er/sie/es, wir, ihr, sie/Sie)",
+        "sein 현재 변화(bin, bist, ist, sind, seid, sind)",
+        "haben 현재 변화(habe, hast, hat, haben, habt, haben)",
+        "werden 현재 변화(werde, wirst, wird, werden, werdet, werden)",
+        "세 가지 sie(그녀 3단 / 그들 3복 / 존칭 Sie 3복 동사)"
+      ],
+      "core": "독일어 주격 인칭대명사는 ich(나), du(너), er(그)·sie(그녀)·es(그것), wir(우리), ihr(너희), sie(그들), Sie(당신)로 구성된다. 가장 자주 쓰이는 세 불규칙 동사 중 sein은 신분·상태·위치(~이다/있다)를, haben은 소유(~을 가지고 있다)를, werden은 상태 변화(~이 되다)를 나타낸다. 특히 철자가 같은 세 가지 'sie'는 반드시 대소문자와 동사 변화로 구별해야 하는데, 소문자 sie(그녀)는 3인칭 단수(ist, hat, wird)를 쓰고, 소문자 sie(그들)와 대문자 Sie(당신)는 모두 복수 동사(sind, haben, werden)를 쓴다. 또한 wir(우리)·sie(그들)·Sie(당신)는 세 동사 모두에서 복수형이 서로 같아(sind, haben, werden), 문맥과 대소문자를 함께 보아야 정확한 뜻을 알 수 있다. 문장을 완성할 때는 주어가 어느 인칭·수인지 먼저 확인한 뒤, 의미에 맞는 sein·haben·werden 현재 변화형을 정확히 짝지어 주어야 한다.",
+      "flow": "주어 확인(특히 sie/Sie 대소문자 및 단복수 구별) → 동사 의미 판별(신분·상태=sein / 소유=haben / 변화=werden) → 인칭별 불규칙 변화형 적용(2·3단 du/er·sie·es 주의!) → 문장 의미 및 대소문자 최종 점검",
+      "formulas": "sein(~이다/있다): ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind | haben(가지다): ich habe, du hast, er/sie/es hat, wir haben, ihr habt, sie/Sie haben | werden(~이 되다): ich werde, du wirst, er/sie/es wird, wir werden, ihr werdet, sie/Sie werden | sie 3종: sie(그녀)=ist/hat/wird, sie(그들)=sind/haben/werden, Sie(당신)=sind/haben/werden",
+      "traps": [
+        "sie(그녀), sie(그들), Sie(당신)의 동사 변화 차이를 혼동해 'Sie ist'처럼 존칭에 단수 동사를 쓰거나 'sie(그녀) sind'로 씀",
+        "haben의 2·3인칭 단수에서 b를 그대로 남겨 'habst', 'habt(3단)'으로 잘못 씀(정답: hast, hat)",
+        "werden의 2·3인칭 단수 모음 변화(e→i)를 놓쳐 'werdest', 'werdet(3단)'으로 틀림(정답: wirst, wird)",
+        "sein의 2인칭 복수(ihr seid)와 1·3인칭 복수(wir/sie sind)를 서로 바꿔 쓰거나 seid를 seit로 오타 냄"
+      ],
+      "examples": [
+        {
+          "q": "다음 세 문장에서 'sie/Sie'의 뜻을 구별하고 알맞은 sein 동사 변화형을 넣으세요: ① (그녀) sie (   ) nett. ② (그들) sie (   ) Schüler. ③ (당신) Sie (   ) aus Korea.",
+          "a": "① ist(3인칭 단수) ② sind(3인칭 복수) ③ sind(존칭 Sie는 복수형 동사)",
+          "point": "같은 철자라도 단수(그녀)는 ist, 복수(그들)와 존칭(당신)은 sind를 쓴다."
+        },
+        {
+          "q": "주어 'du'와 'er'에 알맞은 haben과 werden의 현재 변화형을 각각 쓰세요.",
+          "a": "du: hast, wirst / er: hat, wird",
+          "point": "du·er·sie·es에서 haben은 b가 탈락하고(hast, hat), werden은 모음이 e→i로 바뀐다(wirst, wird)."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 주어와 sein·haben·werden 동사 변화가 모두 올바른 문장을 고르세요: ① Sie ist Lehrerin. (당신) ② Wir seid müde. ③ Er hat Zeit. ④ Du werdest Arzt.",
+          "a": "③ Er hat Zeit.(그는 시간이 있다.)이다. ①은 Sie sind, ②는 Wir sind, ④는 Du wirst가 올바르다.",
+          "trap": "존칭 Sie에 단수 동사 ist를 쓰거나 werden의 2단 변화(wirst)를 놓친다."
+        },
+        {
+          "q": "다음 문장의 빈칸에 알맞은 werden 현재 변화형을 넣으세요: 'Es (   ) kalt.'(추워진다.)",
+          "a": "wird이다. (3인칭 단수 es → wird)",
+          "trap": "es가 3인칭 단수인데 'werdet'이나 'werde'를 잘못 넣는다."
+        },
+        {
+          "q": "주어 'ihr(너희들)'에 알맞은 sein, haben, werden의 현재 변화형 짝을 쓰세요.",
+          "a": "seid / habt / werdet이다.",
+          "trap": "seid를 전치사/접속사 seit로 쓰거나 복수 wir 형태(sind, haben, werden)와 혼동한다."
+        },
+        {
+          "q": "다음 두 문장을 우리말로 바르게 옮겨 'sie'의 차이를 설명하세요: ① Sie haben ein Auto. ② sie hat ein Auto.",
+          "a": "① '당신(들)은 자동차를 가지고 있다'(대문자 Sie + 복수 동사 haben) ② '그녀는 자동차를 가지고 있다'(문장 첫머리라도 단수 동사 hat → 그녀)",
+          "trap": "문장 첫 글자라서 대문자로 적힌 ①·②를 구분하지 않고 둘 다 '당신'이나 '그녀'로 해석한다."
+        }
+      ]
+    },
+    {
+      "id": "3.6",
+      "chapter": "3",
+      "title": "규칙 동사 현재 인칭 변화와 어순·부정문",
+      "minGrade": "고2",
+      "strong": [
+        "독일어 규칙 동사",
+        "독일어 현재형",
+        "V2 어순",
+        "동사 두 번째",
+        "nicht 부정",
+        "kein 부정",
+        "독일어 부정문",
+        "도치 어순",
+        "어간 어미"
+      ],
+      "combos": [
+        [
+          "V2",
+          "어순"
+        ],
+        [
+          "nicht",
+          "kein"
+        ],
+        [
+          "-e",
+          "-st"
+        ],
+        [
+          "-en",
+          "-t"
+        ],
+        [
+          "heute",
+          "V2"
+        ],
+        [
+          "lernen",
+          "현재형"
+        ],
+        [
+          "독일어",
+          "부정문"
+        ],
+        [
+          "동사",
+          "도치"
+        ],
+        [
+          "주어",
+          "동사"
+        ]
+      ],
+      "keys": [
+        "독일어 입문",
+        "Deutsch",
+        "제2외국어",
+        "규칙 동사 현재 어미(-e, -st, -t, -en, -t, -en)",
+        "평서문 V2 규칙(정동사 항상 두 번째 자리)",
+        "시간·장소 부사구가 문두에 올 때 주어-동사 도치",
+        "nicht 부정(동사·형용사·부사·정관사 명사 부정)",
+        "kein 부정(부정관사·무관사 명사 부정, 성수 일치)"
+      ],
+      "core": "독일어 규칙 동사(예: lernen 배우다, wohnen 살다, kommen 오다)의 현재형을 만들 때는 원형 어미 -en을 떼어 낸 어간에 주어별 어미 -e(ich), -st(du), -t(er/sie/es), -en(wir), -t(ihr), -en(sie/Sie)을 붙인다. 독일어 평서문에서는 주어 위치보다 정동사의 자리가 절대적인데, 시간이나 장소 부사구가 문장 맨 앞에 오더라도 정동사는 반드시 두 번째 자리에 놓여야 하며 이를 V2 어순이라고 한다(예: Heute lerne ich Deutsch.). 따라서 부사구가 앞으로 나오면 주어와 동사의 순서가 바뀌는 도치가 일어나지만, 영어처럼 주어를 두 번째에 두면 비문이 된다. 부정문을 만들 때는 동사·형용사·부사·고유명사·정관사 명사를 부정할 때 nicht를 쓰고, 부정관사(ein/eine)가 붙거나 관사가 없는 명사를 부정할 때는 kein(여성·복수 keine)을 사용한다. 이처럼 V2 어순과 nicht/kein 구별만 익혀도 기본 독일어 평서문과 부정문을 정확히 구성할 수 있다.",
+      "flow": "동사 원형에서 -en 분리 → 주어 인칭 어미(-e/-st/-t/-en/-t/-en) 결합 → 문장 첫 성분 확인(주어 vs 시간·장소 부사구) → V2 규칙으로 정동사를 두 번째 자리에 배치(부사구 문두 시 도치) → 부정 대상에 따라 nicht vs kein/keine 선택",
+      "formulas": "lernen(배우다): ich lerne, du lernst, er/sie/es lernt, wir lernen, ihr lernt, sie/Sie lernen | V2 어순: [1번째: 주어 또는 부사구] + [2번째: 정동사] + [나머지] | 예: Ich lerne heute Deutsch. = Heute lerne ich Deutsch. | 부정: 동사/형용사/부사 → nicht (Ich lerne nicht.) / 부정관사·무관사 명사 → kein/keine (Das ist kein Buch. / Das ist keine Lampe.)",
+      "traps": [
+        "시간·장소 부사구(Heute, In Seoul)가 문장 맨 앞에 왔는데도 영어식으로 'Heute ich lerne Deutsch'처럼 써서 V2 어순을 어김",
+        "부정관사 ein/eine가 붙은 명사 앞에 kein 대신 'nicht ein'을 그대로 씀(정답: kein / keine)",
+        "3인칭 단수(er/sie/es)와 2인칭 복수(ihr)가 같은 -t 어미를 쓴다는 점을 놓치거나 1·3인칭 복수를 -t로 씀",
+        "어간 끝이 -t나 -d인 동사(예: arbeiten)에서 발음 편의를 위한 연결 모음 -e-(du arbeitest, er arbeitet)를 빠뜨림"
+      ],
+      "examples": [
+        {
+          "q": "다음 문장을 'Heute(오늘)'로 시작하도록 V2 어순에 맞게 재배열하세요: Ich gehe heute ins Kino.",
+          "a": "Heute gehe ich ins Kino.이다.",
+          "point": "부사구 Heute가 1번째 자리에 오면 동사 gehe가 반드시 2번째 자리를 지키고 주어 ich는 그 뒤로 간다."
+        },
+        {
+          "q": "다음 빈칸에 nicht와 kein(또는 keine) 중 알맞은 부정어를 넣으세요: ① Das ist (   ) Buch.(중성, ein Buch) ② Ich wohne (   ) in Berlin.",
+          "a": "① kein(부정관사 명사 부정) ② nicht(전치사구/동사 부정)",
+          "point": "ein/eine나 무관사 명사는 kein/keine, 동사·형용사·전치사구는 nicht로 부정한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 독일어 평서문의 V2 어순 규칙을 올바르게 지킨 문장을 고르세요: ① Morgen ich fahre nach Berlin. ② Morgen fahre ich nach Berlin. ③ Ich morgen fahre nach Berlin. ④ Nach Berlin ich fahre morgen.",
+          "a": "② Morgen fahre ich nach Berlin.(내일 나는 베를린으로 간다.)이다.",
+          "trap": "①·④처럼 부사구 뒤에 바로 주어를 두어 동사를 세 번째 자리로 밀어낸다."
+        },
+        {
+          "q": "동사 'wohnen(살다)'을 주어 du, ihr, Sie에 맞게 현재형으로 바꾸어 쓰세요.",
+          "a": "du wohnst, ihr wohnt, Sie wohnen이다.",
+          "trap": "du와 ihr 어미를 바꾸거나 존칭 Sie에 단수 어미 -t를 붙인다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 부정어(nicht / kein / keine)를 고르세요: 'Das ist (   ) Lampe.' (Lampe=여성 명사)",
+          "a": "keine이다.",
+          "trap": "여성 명사 부정에서 어미 -e를 빠뜨려 kein을 쓰거나 nicht eine로 쓴다."
+        },
+        {
+          "q": "다음 문장을 'nicht'를 이용해 '그는 독일어를 배우지 않는다'라는 부정문으로 쓰세요: Er lernt Deutsch.",
+          "a": "Er lernt nicht Deutsch. (또는 문맥 강조에 따라 Er lernt Deutsch nicht.)",
+          "trap": "Deutsch(무관사 언어명)나 동사를 부정하는 상황에서 kein을 쓰거나 동사 앞에 nicht를 둔다."
+        }
+      ]
+    },
+    {
+      "id": "3.7",
+      "chapter": "3",
+      "title": "일상생활 표현(길 찾기·주문·쇼핑·날씨)",
+      "minGrade": "고2",
+      "strong": [
+        "독일어 길 안내",
+        "독일어 주문",
+        "독일어 쇼핑",
+        "독일어 날씨",
+        "Ich möchte",
+        "Wo ist",
+        "Was kostet das",
+        "Es regnet",
+        "Entschuldigung"
+      ],
+      "combos": [
+        [
+          "Wo ist",
+          "길 안내"
+        ],
+        [
+          "Ich möchte",
+          "주문"
+        ],
+        [
+          "Was kostet das",
+          "가격"
+        ],
+        [
+          "Es ist",
+          "날씨"
+        ],
+        [
+          "links",
+          "rechts"
+        ],
+        [
+          "geradeaus",
+          "직진"
+        ],
+        [
+          "Die Rechnung",
+          "계산서"
+        ],
+        [
+          "bitte",
+          "정중"
+        ],
+        [
+          "독일어",
+          "쇼핑"
+        ]
+      ],
+      "keys": [
+        "독일어 입문",
+        "Deutsch",
+        "제2외국어",
+        "길 찾기(Entschuldigung, wo ist…?, geradeaus, links, rechts)",
+        "정중 주문(Ich möchte…, bitte / Die Rechnung, bitte)",
+        "쇼핑·가격 질문(Was kostet das? / Was kosten die…?)",
+        "날씨 표현(Es ist kalt/warm/sonnig, Es regnet, Es schneit)",
+        "실생활 대화에서의 명사 대문자·V2 어순 유지"
+      ],
+      "core": "독일어 일상 회화에서는 Entschuldigung(실례합니다)과 bitte(부탁합니다)를 기본 예절어로 곁들이며 상황에 맞는 구문을 쓴다. 길을 물을 때는 Wo ist … ?(…이 어디에 있나요?)라고 묻고, geradeaus(직진), links(왼쪽으로), rechts(오른쪽으로)로 방향을 알려 준다. 식당이나 카페에서 주문할 때는 정중한 Ich möchte …(…을 원합니다/주세요)를 쓰고(예: Ich möchte einen Kaffee, bitte), 계산서는 Die Rechnung, bitte라고 요청한다. 상점에서 가격을 물을 때는 단수 물건이면 Was kostet das?, 복수 물건이면 Was kosten …?로 동사 단복수를 맞춘다. 날씨를 말할 때는 비인칭 주어 es를 써서 Es ist kalt(춥다), Es ist warm(따뜻하다), Es ist sonnig(맑다), Es regnet(비가 온다), Es schneit(눈이 온다)라고 표현한다.",
+      "flow": "상황 파악(길 안내·주문·쇼핑·날씨) → 양해·정중 어구(Entschuldigung, bitte) 확인 → 핵심 구문 선택(Wo ist / Ich möchte / Was kostet das / Es ist) → 명사 대문자·단복수·V2 어순 점검 → 자연스러운 대화 완성",
+      "formulas": "길 찾기: Entschuldigung, wo ist der Bahnhof ? | 방향: geradeaus(직진), links(왼쪽), rechts(오른쪽) | 주문: Ich möchte + 음식/음료, bitte / Die Rechnung, bitte(계산서) | 쇼핑: 단수 Was kostet das ? / 복수 Was kosten sie ? | 날씨: Es ist kalt(춥다), Es ist warm(따뜻하다), Es ist schön(좋다), Es regnet(비 온다), Es schneit(눈 온다)",
+      "traps": [
+        "주문할 때 정중한 Ich möchte와 bitte 없이 직설적인 Ich will만 쓰거나 동사를 생략함",
+        "문장 중간의 음식·장소 명사(Kaffee, Bahnhof, Rechnung)를 소문자로 써서 대문자 규칙을 어김",
+        "복수 물건 가격을 물을 때 단수 동사 kostet을 그대로 써서 'Was kostet diese Bücher?'로 틀림",
+        "links(왼쪽)와 rechts(오른쪽) 방향을 서로 혼동해 길을 반대로 안내함"
+      ],
+      "examples": [
+        {
+          "q": "카페에서 물 한 병(Wasser)을 정중하게 주문하고 계산서를 요청하는 독일어 대화를 완성하세요: A: (      ) ein Wasser, (      ). B: Gerne! A: (      ), bitte.",
+          "a": "Ich möchte / bitte / Die Rechnung이다.",
+          "point": "정중 주문은 Ich möchte … bitte, 계산서 요청은 Die Rechnung, bitte가 기본 구문이다."
+        },
+        {
+          "q": "다음 날씨 문장을 독일어로 바르게 옮기세요: ① 오늘 춥다. ② 비가 온다.",
+          "a": "① Heute ist es kalt. (또는 Es ist heute kalt.) ② Es regnet.",
+          "point": "Heute가 문장 맨 앞에 오면 V2 어순으로 동사 ist가 두 번째 자리에 온다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 독일 카페에서 주문할 때 가장 정중하고 자연스러운 표현을 고르세요: ① Gib mir Kaffee. ② Ich möchte einen Kaffee, bitte. ③ Kaffee ich möchte. ④ Was kostet du?",
+          "a": "② Ich möchte einen Kaffee, bitte.이다.",
+          "trap": "①(명령형)·③(V2 어순 위반)은 어색하거나 무례한 표현이다."
+        },
+        {
+          "q": "'실례합니다, 기차역(der Bahnhof)이 어디에 있나요?'를 독일어로 쓰세요.",
+          "a": "Entschuldigung, wo ist der Bahnhof ?이다.",
+          "trap": "명사 Bahnhof를 소문자로 쓰거나 동사 ist와 주어 자리를 바꾼다."
+        },
+        {
+          "q": "상점에서 복수 물건 '이 책들(diese Bücher)'의 가격을 물을 때 빈칸에 알맞은 동사형을 고르세요: 'Was (   ) diese Bücher?' ① kostet ② kosten ③ ist ④ sind",
+          "a": "② kosten이다. 주어가 복수(diese Bücher)이므로 동사도 복수형 kosten을 쓴다.",
+          "trap": "가격 질문은 항상 단수 'Was kostet'으로만 고정해 외운다."
+        },
+        {
+          "q": "길 안내 표현 'geradeaus', 'links', 'rechts'의 우리말 뜻을 순서대로 쓰세요.",
+          "a": "직진(똑바로) / 왼쪽으로 / 오른쪽으로이다.",
+          "trap": "links와 rechts의 방향을 서로 바꿔 해석한다."
+        }
+      ]
+    },
+    {
+      "id": "3.8",
+      "chapter": "3",
+      "title": "독일어권 문화와 예절",
+      "minGrade": "고2",
+      "strong": [
+        "독일어권 문화",
+        "DACH",
+        "Pfand",
+        "시간 엄수",
+        "분리수거",
+        "Prost",
+        "눈 맞춤",
+        "독일어 예절",
+        "오스트리아 스위스"
+      ],
+      "combos": [
+        [
+          "독일",
+          "오스트리아"
+        ],
+        [
+          "DACH",
+          "스위스"
+        ],
+        [
+          "Pfand",
+          "보증금"
+        ],
+        [
+          "Prost",
+          "눈 맞춤"
+        ],
+        [
+          "시간",
+          "엄수"
+        ],
+        [
+          "분리수거",
+          "환경"
+        ],
+        [
+          "독일어권",
+          "예절"
+        ],
+        [
+          "악수",
+          "인사"
+        ],
+        [
+          "Grüß Gott",
+          "지역"
+        ]
+      ],
+      "keys": [
+        "독일어 입문",
+        "Deutsch",
+        "제2외국어",
+        "DACH 국가(독일 D·오스트리아 A·스위스 CH)",
+        "시간 엄수와 솔직·간결한 의사소통",
+        "철저한 분리수거와 공병 보증금 제도(Pfand)",
+        "건배 예절(Prost + 눈 맞춤)과 악수 인사",
+        "지역별 인사 다양성(남부 독일·오스트리아 Grüß Gott)"
+      ],
+      "core": "독일어권은 독일 한 나라만이 아니라 독일(D)·오스트리아(A)·스위스(CH)를 묶어 부르는 DACH 지역과 리히텐슈타인, 룩셈부르크 등을 포괄한다. 생활 문화에서는 약속 시간을 철저히 지키는 시간 엄수가 매우 중시되며, 늦을 때는 미리 연락하는 것이 기본 예절이다. 환경 의식이 높아 종이·유리·플라스틱 등을 세밀하게 분리수거하고, 페트병이나 유리병을 구매할 때 보증금을 냈다가 반납 시 돌려받는 판트(Pfand) 제도가 널리 정착해 있다. 인사 예절로는 악수하거나 잔을 부딪치며 Prost(건배)라고 외칠 때 반드시 상대방의 눈을 맞추는 눈 맞춤이 중요하며, 남부 독일과 오스트리아에서는 Guten Tag 대신 Grüß Gott를 자주 사용한다. 이처럼 독일어권 역시 국가와 지역에 따라 언어와 관습이 다양하므로 독일 한 곳의 특징만으로 일반화하지 않는 태도가 필요하다.",
+      "flow": "독일어권 범위 확인(DACH = 독일·오스트리아·스위스) → 생활·환경 문화 이해(시간 엄수·분리수거·Pfand 보증금) → 인사·건배 예절 파악(악수·Prost·눈 맞춤) → 지역별 인사말 차이 확인(Grüß Gott 등)",
+      "formulas": "DACH = D(Deutschland 독일) + A(Austria 오스트리아) + CH(Confoederatio Helvetica 스위스) | Pfand(판트) = 음료 병·캔 보증금 환급 제도 | 건배 예절: 잔 부딪치기 + Prost! + 눈 맞춤 | 지역 인사: 독일 표준 Guten Tag / 남부 독일·오스트리아 Grüß Gott / 스위스 Grüezi",
+      "traps": [
+        "독일어권이 독일 한 국가뿐이라고 오해해 오스트리아와 스위스(DACH)를 빠뜨림",
+        "DACH의 CH를 중국(China)으로 착각함(CH는 스위스의 라틴어 공식 명칭 Confoederatio Helvetica 약자!)",
+        "건배(Prost)나 악수할 때 눈을 피하지 않고 맞춘다는 핵심 예절을 놓침",
+        "판트(Pfand)를 일회용 쓰레기 벌금으로 오해함(용기 반납 시 보증금을 돌려받는 제도)"
+      ],
+      "examples": [
+        {
+          "q": "독일어권 핵심 3국을 뜻하는 약어 'DACH'가 가리키는 세 나라를 각각 쓰세요.",
+          "a": "D는 독일(Deutschland), A는 오스트리아(Austria), CH는 스위스(Confoederatio Helvetica)이다.",
+          "point": "CH는 스위스 국가 코드이며, DACH 3국은 독일어를 공유하지만 지역별 표현 차이를 지닌다."
+        },
+        {
+          "q": "독일 마트에서 음료수 가격 외에 일정 금액을 더 냈다가 빈 병을 기계에 넣으면 영수증이나 현금으로 돌려받는 제도의 이름과 취지를 쓰세요.",
+          "a": "판트(Pfand, 공병 보증금) 제도이다. 재활용과 분리수거를 높여 환경을 보호하려는 취지이다.",
+          "point": "일상 환경 문화의 핵심 키워드인 Pfand와 분리수거를 함께 기억한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 독일어권 국가 모임인 'DACH'에 속하지 않는 나라를 고르세요: ① 독일 ② 오스트리아 ③ 스위스 ④ 네덜란드",
+          "a": "④ 네덜란드이다. (네덜란드는 네덜란드어를 공용어로 사용)",
+          "trap": "독일과 국경을 접한 서유럽 국가라는 이유로 네덜란드를 독일어권으로 착각한다."
+        },
+        {
+          "q": "독일어권에서 악수하거나 'Prost!(건배)'라고 잔을 부딪칠 때 특히 중요하게 여기는 비언어 예절을 쓰세요.",
+          "a": "상대방의 눈을 똑바로 맞추는 것(눈 맞춤)이다.",
+          "trap": "고개를 깊이 숙이거나 시선을 아래로 두는 것을 더 예의 바르다고 오해한다."
+        },
+        {
+          "q": "다음 중 독일의 'Pfand(판트)' 제도에 대한 설명으로 가장 알맞은 것을 고르세요: ① 음료 병을 사면 추가 세금을 영구 부과한다 ② 빈 병·캔을 반납하면 미리 낸 보증금을 돌려받는다 ③ 슈퍼마켓에서 현금 결제를 금지한다 ④ 일요일에만 재활용품을 버릴 수 있다",
+          "a": "②이다.",
+          "trap": "보증금 환급 제도를 돌려받지 못하는 환경 세금이나 벌금으로 오해한다."
+        },
+        {
+          "q": "오스트리아와 남부 독일에서 낮 인사 'Guten Tag' 대신 자주 쓰이는 전통 인사말을 쓰세요.",
+          "a": "Grüß Gott이다. (스위스에서는 Grüezi 등을 많이 쓴다.)",
+          "trap": "독일어권 어디에서나 예외 없이 Guten Tag 하나만 쓴다고 단정한다."
+        }
+      ]
+    }
+  ]
+}

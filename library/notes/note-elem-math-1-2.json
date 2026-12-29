@@ -1,13 +1,12 @@
 {
   "id": "note-elem-math-1-2",
-  "order": 1002,
+  "order": 1020,
   "title": "초등학교 1학년 2학기 수학 (2022 개정)",
   "subtitle": "100까지의 수 · 덧셈과 뺄셈(1) · 모양과 시각 · 덧셈과 뺄셈(2) · 규칙 찾기 · 덧셈과 뺄셈(3)",
   "category": "초등 수학",
   "levelLabel": "초등 · 2022 개정",
   "level": "elem",
   "subject": "math",
-  "minGrade": "초1",
   "description": "6개 장 · 30개 절. 2022 개정 교육과정 초1-2 수학 전 범위.",
   "chapters": [
     {

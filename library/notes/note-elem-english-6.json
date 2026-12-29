@@ -1,0 +1,3162 @@
+{
+  "id": "note-elem-english-6",
+  "order": 1004,
+  "title": "초등학교 6학년 영어 (2022 개정)",
+  "subtitle": "학년·서수·날짜 · 위치·길 안내 · 건강·조언 · 계절·날씨 · 미래 계획 · 비교·최상급 · 과거 경험 · 제안·초대 · 강세·철자 · 다문화 소통",
+  "category": "초등 영어",
+  "levelLabel": "초등 · 2022 개정",
+  "level": "elem",
+  "subject": "english",
+  "description": "10개 장 · 30개 절. 2022 개정 교육과정 초6 영어 전 범위.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 학년·서수·날짜와 일정 표현"
+    },
+    {
+      "id": "2",
+      "title": "제2장 위치·장소 설명과 길 안내하기"
+    },
+    {
+      "id": "3",
+      "title": "제3장 건강 상태·감정 표현과 조언하기"
+    },
+    {
+      "id": "4",
+      "title": "제4장 계절·날씨와 좋아하는 이유 말하기"
+    },
+    {
+      "id": "5",
+      "title": "제5장 미래 계획과 희망·장래 희망"
+    },
+    {
+      "id": "6",
+      "title": "제6장 비교 표현과 대상 묘사하기"
+    },
+    {
+      "id": "7",
+      "title": "제7장 과거 경험과 일의 순서 말하기"
+    },
+    {
+      "id": "8",
+      "title": "제8장 제안·초대·수락·거절과 예의 표현"
+    },
+    {
+      "id": "9",
+      "title": "제9장 발음·강세·철자와 문장부호 기초"
+    },
+    {
+      "id": "10",
+      "title": "제10장 이해·표현 통합 전략과 다문화 소통"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "학년과 층수 묻고 답하기 (서수 표현)",
+      "minGrade": "초6",
+      "strong": [
+        "서수 표현",
+        "학년 질문",
+        "층수 표현",
+        "sixth grade",
+        "What grade",
+        "on the floor",
+        "기수와 서수"
+      ],
+      "combos": [
+        [
+          "학년",
+          "서수"
+        ],
+        [
+          "층수",
+          "floor"
+        ],
+        [
+          "in",
+          "grade"
+        ],
+        [
+          "on",
+          "floor"
+        ],
+        [
+          "six",
+          "sixth"
+        ],
+        [
+          "first",
+          "second"
+        ],
+        [
+          "third",
+          "fifth"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "first",
+        "second",
+        "third",
+        "fifth",
+        "eighth"
+      ],
+      "core": "영어로 학년이나 건물의 층수처럼 순서를 말할 때는 개수 숫자(기수: one, two, three)가 아니라 순서 숫자(서수: first, second, third)를 씁니다. 상대방의 학년을 물을 때는 'What grade are you in?'이라고 묻고, 답할 때는 'I'm in the sixth grade.'처럼 'the + 서수 + grade' 모양으로 말합니다. 교실이나 시설의 층수를 말할 때는 전치사 'on'을 써서 'It's on the first floor.' 또는 'It's on the third floor.'라고 표현합니다. 서수는 대부분 기수 끝에 -th를 붙이지만 first(1st), second(2nd), third(3rd), fifth(5th), eighth(8th), ninth(9th)처럼 모양이 달라지는 낱말을 주의해야 합니다. 학년 앞에는 'in the', 층수 앞에는 'on the'가 온다는 짝을 함께 익히면 헷갈리지 않습니다.",
+      "flow": "1단계(종류 확인): 말하려는 대상이 개수를 세는지(기수), 학년·층수 같은 순서인지(서수) 구분합니다.\n2단계(서수 철자 선택): 1~3은 first/second/third, 4~10은 fourth/fifth/sixth/seventh/eighth/ninth/tenth를 정확히 고릅니다.\n3단계(전치사 짝짓기): 학년 앞에는 'in the', 층수 앞에는 'on the'를 씁니다.\n4단계(빠진 말 점검): 서수 앞의 'the'를 빼먹지 않았는지, 기수(six)를 서수(sixth) 대신 쓰지 않았는지 확인합니다.",
+      "formulas": "학년 질문 ↔ 대답 = What grade are you in? ↔ I'm in the [서수] grade.\n층수 표현 = It's on the [서수] floor. (학년: in the / 층수: on the)\n1~10 서수 = 1st first, 2nd second, 3rd third, 4th fourth, 5th fifth, 6th sixth, 7th seventh, 8th eighth, 9th ninth, 10th tenth",
+      "traps": [
+        "'I'm in six grade.'처럼 서수(sixth) 대신 기수(six)를 쓰거나 'the'를 빼먹는 실수",
+        "'It's in the second floor.'처럼 층수 앞에 'on' 대신 'in'을 잘못 쓰는 실수",
+        "five를 'fiveth', eight를 'eightth', nine를 'nineth'처럼 불규칙 서수 철자로 틀리게 쓰는 실수",
+        "What grade 질문 끝에 'in'을 빼먹고 'What grade are you?'로 묻는 실수"
+      ],
+      "examples": [
+        {
+          "q": "친구에게 \"너는 몇 학년이니?\"라고 묻고 \"나는 6학년이야.\"라고 답하는 대화를 영어로 써 보세요.",
+          "a": "A: What grade are you in? / B: I'm in the sixth grade.",
+          "point": "학년 앞에는 'in the'와 서수(sixth)를 씁니다."
+        },
+        {
+          "q": "\"도서관은 3층에 있어요.\"를 영어로 바르게 옮기세요.",
+          "a": "The library is on the third floor. (또는 It's on the third floor.)",
+          "point": "층수 앞에는 전치사 'on the'와 서수(third)를 씁니다."
+        },
+        {
+          "q": "다음 괄호 안에서 알맞은 서수 철자를 고르세요.\n\"My classroom is on the (fiveth / fifth) floor.\"",
+          "a": "fifth",
+          "point": "5의 서수는 'fiveth'가 아니라 'fifth'입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 대화의 빈칸에 들어갈 말이 순서대로 바르게 짝지어진 것은?\nA: What grade are you (        )?\nB: I'm in the (        ) grade.\n① on — six\n② in — sixth\n③ at — six\n④ in — six",
+          "a": "②",
+          "trap": "학년 질문과 대답에는 전치사 'in'과 서수 'sixth'를 써야 합니다."
+        },
+        {
+          "q": "다음 중 서수의 철자가 바르게 쓰인 것은 어느 것인가요?\n① fiveth (5th)\n② nineth (9th)\n③ third (3rd)\n④ eightth (8th)",
+          "a": "③",
+          "trap": "바른 철자는 fifth, ninth, eighth입니다."
+        },
+        {
+          "q": "\"미술실은 2층에 있습니다.\"를 영어로 가장 바르게 표현한 것은?\n① The art room is in the two floor.\n② The art room is on the second floor.\n③ The art room is on second floor.\n④ The art room is in the second floor.",
+          "a": "②",
+          "trap": "층수 앞에는 반드시 'on the + 서수 + floor'를 써야 합니다."
+        },
+        {
+          "q": "다음 중 '학년 — 층수' 전치사 짝이 바르게 쓰인 대화는?\n① I'm on the fourth grade. / It's in the first floor.\n② I'm in the fourth grade. / It's on the first floor.\n③ I'm in fourth grade. / It's on first floor.\n④ I'm at the four grade. / It's on the one floor.",
+          "a": "②",
+          "trap": "학년은 'in the + 서수 + grade', 층수는 'on the + 서수 + floor'입니다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "날짜와 기념일 말하고 쓰기 (월·서수)",
+      "minGrade": "초6",
+      "strong": [
+        "날짜 표현",
+        "기념일 날짜",
+        "월 이름 대문자",
+        "서수 날짜",
+        "When is your birthday",
+        "전치사 on",
+        "It's on May 5th",
+        "12개월 영어"
+      ],
+      "combos": [
+        [
+          "날짜",
+          "서수"
+        ],
+        [
+          "월",
+          "대문자"
+        ],
+        [
+          "on",
+          "in"
+        ],
+        [
+          "When",
+          "birthday"
+        ],
+        [
+          "1st",
+          "2nd"
+        ],
+        [
+          "3rd",
+          "5th"
+        ],
+        [
+          "달력",
+          "날짜"
+        ],
+        [
+          "기념일",
+          "묻"
+        ],
+        [
+          "생일",
+          "날짜"
+        ],
+        [
+          "on",
+          "May"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "학년·서수·날짜와 일정 표현",
+        "January February March",
+        "May 5th Children's Day",
+        "on May fifth",
+        "생일 날짜"
+      ],
+      "core": "생일이나 기념일의 날짜를 물을 때는 'When is your birthday?'(네 생일이 언제니?) 또는 'When is Children's Day?'(어린이날이 언제니?)처럼 'When is ~?'를 쓴다. 날짜를 답할 때는 'It's on + 월 + 일(서수).' 모양을 사용하며, 월 이름(January~December)의 첫 글자는 문장 중간에 와도 반드시 대문자로 쓴다. 날짜의 '일'은 일반 숫자(기수)가 아니라 순서를 나타내는 서수로 읽고 쓰며, 숫자 뒤에 1st(first), 2nd(second), 3rd(third), 4th(fourth)처럼 끝 모양을 붙여 표기한다. 특정 날짜 앞에는 반드시 전치사 on을 쓰고(on May 5th), 날짜 없이 월만 단독으로 말할 때는 in을 쓴다(in May). 또한 'What's the date today?'(오늘 며칠이니?) 질문에도 'It's + 월 + 일(서수).'로 똑같이 답할 수 있다.",
+      "flow": "1단계: 달력에서 월(January~December)과 일(숫자)을 확인하기 → 2단계: 월 이름은 첫 글자를 대문자로 쓰고, 일은 서수(1st, 2nd, 3rd, 4th, 5th...)로 바꾸기 → 3단계: 특정 날짜 앞에는 전치사 on, 월만 말할 때는 전치사 in 고르기 → 4단계: 'It's on + [월] + [서수 날짜].'로 문장을 완성하고 마침표 확인하기",
+      "formulas": "날짜 질문 = When is [생일/기념일]? / What's the date today? | 날짜 대답 = It's on + [월(대문자)] + [서수]. | 전치사 구별 = [월 + 일] → on (on May 5th) / [월만 단독] → in (in May) | 서수 끝 표기 = 1st, 2nd, 3rd, 4th~20th, 21st, 22nd, 23rd, 30th, 31st",
+      "traps": [
+        "특정 날짜(월+일) 앞에 전치사 on 대신 in을 잘못 쓴다(예: 'It's in May 5th.' ❌ → 'It's on May 5th.' ⭕).",
+        "월 이름(may, july, october 등)의 첫 글자를 문장 중간이라는 이유로 소문자로 적는다.",
+        "날짜의 일을 서수(fifth / 5th) 대신 일반 숫자(five)로 읽거나, 21st·22nd·23rd를 21th·22th·23th처럼 잘못 쓴다.",
+        "기념일 날짜를 물을 때 'When is ~?' 대신 시각 질문인 'What time is ~?'으로 혼동한다."
+      ],
+      "examples": [
+        {
+          "q": "어린이날(5월 5일)이 언제인지 묻고 답하는 대화를 완성하시오.\nA: (          ) is Children's Day?\nB: It's (          ) May 5th.",
+          "a": "When, on",
+          "point": "날짜·기념일을 물을 때는 When을 쓰고, 특정 날짜(월+일) 앞에는 전치사 on을 쓴다."
+        },
+        {
+          "q": "다음 날짜를 영어로 바르게 쓰시오.\n(1) 3월 1일  (2) 10월 3일  (3) 12월 25일",
+          "a": "(1) March 1st, (2) October 3rd, (3) December 25th",
+          "point": "월 이름은 항상 첫 글자 대문자로 쓰고, 1·2·3·21·22·23·31은 각각 st, nd, rd를 붙인다."
+        },
+        {
+          "q": "빈칸에 on과 in 중 알맞은 전치사를 넣으시오.\n(1) My birthday is (    ) July.\n(2) My birthday is (    ) July 12th.",
+          "a": "(1) in, (2) on",
+          "point": "월만 단독으로 올 때는 in, 월과 일이 함께 오는 특정 날짜 앞에는 on을 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 날짜 표현과 전치사·대소문자가 모두 바르게 쓰인 문장은?\n① My birthday is in June 3rd.\n② It's on august 15th.\n③ It's on October 3rd.\n④ My birthday is on october.",
+          "a": "③ It's on October 3rd.",
+          "trap": "① 월+일 앞은 on, ② august→August(대문자), ④ 월만 단독이면 in과 대문자 October를 써야 한다."
+        },
+        {
+          "q": "서수 표기가 바르게 짝지어진 것은?\n① 1st — 2th — 3rd\n② 21st — 22nd — 23rd\n③ 11st — 12nd — 13rd\n④ 5rd — 15th — 25st",
+          "a": "② 21st — 22nd — 23rd",
+          "trap": "11th, 12th, 13th는 모두 -th가 붙으며, 21st·22nd·23rd는 각각 -st, -nd, -rd를 붙인다."
+        },
+        {
+          "q": "친구에게 'When is your birthday?'라고 물었을 때 알맞은 대답은?\n① It's nine o'clock.\n② It's on April 2nd.\n③ I'm in the sixth grade.\n④ It's Monday.",
+          "a": "② It's on April 2nd.",
+          "trap": "생일 날짜(When is ~?)에는 시각(o'clock), 학년(grade), 요일 단독 응답이 아닌 월+서수 날짜로 답해야 한다."
+        },
+        {
+          "q": "달력에 '5월 8일 어버이날(Parents' Day)'이 표시되어 있다. 알맞은 영어 문장은?\n① Parents' Day is in May 8.\n② Parents' Day is on may 8th.\n③ Parents' Day is on May 8th.\n④ Parents' Day is at May 8th.",
+          "a": "③ Parents' Day is on May 8th.",
+          "trap": "날짜 앞 전치사 on, 월 대문자 May, 서수 표기 8th 세 가지를 모두 확인한다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "주간 일정과 빈도 묻고 답하기",
+      "minGrade": "초6",
+      "strong": [
+        "주간 일정",
+        "빈도 표현",
+        "요일 복수형",
+        "on Mondays",
+        "always usually sometimes",
+        "반복 일정",
+        "요일 전치사",
+        "What do you do on"
+      ],
+      "combos": [
+        [
+          "on",
+          "Mondays"
+        ],
+        [
+          "always",
+          "usually"
+        ],
+        [
+          "usually",
+          "sometimes"
+        ],
+        [
+          "주간",
+          "일정"
+        ],
+        [
+          "빈도",
+          "묻"
+        ],
+        [
+          "매주",
+          "요일"
+        ],
+        [
+          "요일",
+          "복수"
+        ],
+        [
+          "일정",
+          "시간표"
+        ],
+        [
+          "sometimes",
+          "never"
+        ],
+        [
+          "on Monday",
+          "on Mondays"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "always",
+        "usually",
+        "sometimes",
+        "요일 영어",
+        "주간 시간표",
+        "매주 하는 일"
+      ],
+      "core": "매주 반복되는 주간 일정을 물을 때는 'What do you do on Mondays?'처럼 요일 앞에 'on'을 쓰고 요일 끝에 's'를 붙여 묻습니다. 'on Monday'는 이번 월요일 하루(특정 요일)를 뜻하지만, 'on Mondays'처럼 s를 붙이면 '매주 월요일마다'라는 뜻이 됩니다. 요일 이름은 문장 안 어디에 쓰든 반드시 첫 글자를 대문자(Monday, Tuesday, Wednesday 등)로 씁니다. 어떤 일을 얼마나 자주 하는지(빈도)를 나타낼 때는 always(항상), usually(보통), sometimes(가끔), never(전혀 ~ 않다) 같은 낱말을 씁니다. 이 빈도 낱말은 보통 동작을 나타내는 낱말 앞(I always play soccer.)에 놓아 문장을 자연스럽게 만듭니다. 주간 시간표를 보고 요일 복수형과 빈도 낱말을 함께 사용하면 나의 생활 습관을 또렷하게 말할 수 있습니다.",
+      "flow": "1단계(요일 표기 확인): 요일 첫 글자를 대문자로 쓰고 앞에는 전치사 'on'을 붙여요. → 2단계(하루 vs 매주 구별): 특정 하루는 'on Friday', 매주 반복은 'on Fridays'로 구분해요. → 3단계(빈도 낱말 고르기): 항상(always), 보통(usually), 가끔(sometimes), 전혀(never) 중 횟수에 맞게 골라요. → 4단계(어순 맞추기): 'I + 빈도 낱말 + 활동 + on + 요일s.' 순서로 문장을 완성해요.",
+      "formulas": "반복 일정 질문: What do you do on + 요일s? | 대답 틀: I + (always / usually / sometimes) + 활동 + on + 요일s. | 구분: on Monday(그날 하루) vs on Mondays(매주 월요일마다)",
+      "traps": [
+        "매주 반복되는 일정인데 s를 빼먹어 'on Monday'라고 쓰고 '매주 월요일'로 착각하는 실수",
+        "요일 이름 앞 전치사로 'on' 대신 'in'이나 'at'을 쓰는 실수",
+        "문장 중간에 있는 요일 이름 첫 글자를 소문자(mondays)로 쓰는 실수",
+        "빈도 낱말의 위치나 뜻(always ↔ sometimes)을 뒤바꾸어 문장을 만드는 실수"
+      ],
+      "examples": [
+        {
+          "q": "'나는 매주 수요일마다 피아노를 쳐.'를 영어로 바르게 쓰면? (I play the piano on Wednesday. / I play the piano on Wednesdays.)",
+          "a": "'I play the piano on Wednesdays.'입니다.",
+          "point": "'매주 ~요일마다'는 요일 끝에 s를 붙인 복수형(on Wednesdays)으로 씁니다."
+        },
+        {
+          "q": "주간 시간표에서 지훈이가 일주일 중 5번 모두 도서관에 간다면 다음 중 알맞은 빈도 낱말은? (always / sometimes)",
+          "a": "'always(항상)'입니다.",
+          "point": "거의 매번 빠지지 않고 할 때는 always, 보통은 usually, 가끔은 sometimes를 씁니다."
+        },
+        {
+          "q": "질문 'What do you do on Saturdays?'의 뜻과 알맞은 대답 예시는?",
+          "a": "뜻: '너는 매주 토요일마다 무엇을 하니?' / 대답 예: 'I usually visit my grandma on Saturdays.'",
+          "point": "빈도 낱말 usually를 활동(visit) 앞에 놓고 요일은 대문자 복수형으로 답합니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빈칸에 알맞은 전치사와 요일 형태는? 'I go swimming ( ).' [매주 화요일마다] (in tuesdays / on Tuesdays)",
+          "a": "'on Tuesdays'입니다.",
+          "trap": "요일 앞에는 on을 쓰고, 요일 첫 글자는 대문자, 매주 반복이므로 끝에 s를 붙입니다."
+        },
+        {
+          "q": "다음 두 문장의 뜻 차이를 바르게 설명한 것은? (가: I read books on Sunday. / 나: I read books on Sundays.)",
+          "a": "(가)는 특정 일요일 하루에 책을 읽는다는 뜻이고, (나)는 매주 일요일마다 반복해서 책을 읽는다는 뜻입니다.",
+          "trap": "요일 끝의 s 유무에 따라 '하루'와 '매주 반복'으로 뜻이 달라집니다."
+        },
+        {
+          "q": "낱말을 바르게 배열해 '나는 보통 매주 금요일마다 축구를 해.'라는 문장을 만드세요. (play soccer / I / on Fridays / usually)",
+          "a": "I usually play soccer on Fridays.",
+          "trap": "usually는 활동(play soccer) 앞에 놓아야 자연스러운 영어 문장이 됩니다."
+        },
+        {
+          "q": "빈도 낱말을 자주 하는 순서대로(100% → 0%) 나열한 것은? (always → usually → sometimes → never / sometimes → always → usually → never)",
+          "a": "'always → usually → sometimes → never'입니다.",
+          "trap": "always(항상), usually(보통), sometimes(가끔), never(전혀 ~ 않다)의 빈도 크기를 정확히 기억하세요."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "주변 위치와 장소 설명하기 (전치사)",
+      "minGrade": "초6",
+      "strong": [
+        "위치전치사",
+        "between A and B",
+        "across from",
+        "next to",
+        "behind",
+        "건물 위치",
+        "장소 설명"
+      ],
+      "combos": [
+        [
+          "between",
+          "and"
+        ],
+        [
+          "across",
+          "from"
+        ],
+        [
+          "next",
+          "to"
+        ],
+        [
+          "위치",
+          "설명"
+        ],
+        [
+          "건물",
+          "사이"
+        ],
+        [
+          "맞은편",
+          "across"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "Where is the",
+        "in front of",
+        "near",
+        "길 안내",
+        "It's behind",
+        "위치 표현"
+      ],
+      "core": "동네의 건물이나 장소가 어디에 있는지 물을 때는 \"Where is the [장소]?\"라고 묻고, 답할 때는 \"It's [위치 전치사] the [기준 장소].\"로 설명한다. next to는 다른 건물 '바로 옆에', behind는 '~뒤에', in front of는 '~앞에', across from은 도로 등을 사이에 두고 '맞은편에'라는 뜻이다. between A and B는 두 장소(A와 B) '사이에' 있다는 뜻으로, 반드시 두 대상 사이에 \"and\"를 넣어 써야 한다. near는 '가까이에'라는 뜻이라 바로 붙어 있는 next to와 조금 다르다는 점도 함께 구별한다. 영어에서는 'between the bank and the park'처럼 전치사 표현이 기준 장소 앞에 먼저 오며, 여러 단어가 짝을 이루는 전치사(next to, across from, in front of)는 통째로 익혀야 한다.",
+      "flow": "1단계: 기본 장소 낱말(bank, library, park, hospital, school, museum) 복습하기 → 2단계: 위치 전치사 카드(next to / near / behind / in front of / across from / between A and B)의 뜻과 짝 단어 확인하기 → 3단계: 간단한 동네 지도 글 설명을 읽으며 '도로 건너편=across from', '두 건물 사이=between A and B' 구분하기 → 4단계: and 누락, to/from 누락 같은 짝 단어 오류 찾아 바로잡기",
+      "formulas": "질문: Where is the [장소]? | 답변: It's [전치사] the [기준 장소]. | next to(바로 옆) · near(가까이) · behind(뒤) · in front of(앞) · across from(맞은편) · between A and B(A와 B 사이)",
+      "traps": [
+        "\"between A and B\"에서 \"and\"를 빠뜨리거나(\"between the bank the park\" X), 세 곳 이상을 between으로 묶음(between은 반드시 두 대상 사이에서 \"and\"와 함께 쓴다).",
+        "짝을 이루는 전치사에서 뒷말을 빼먹음(\"next the park\" X → \"next to the park\" O / \"across the school\" X → \"across from the school\" O).",
+        "near(가까이에)와 next to(바로 옆에)를 완전히 똑같은 뜻으로 혼동함(바로 옆에 딱 붙어 있을 때는 next to, 근처에 있을 때는 near가 더 알맞다).",
+        "\"behind\"(뒤)와 \"in front of\"(앞)를 서로 반대로 외워 건물 위치를 거꾸로 고름(앞=in front of, 뒤=behind로 짝지어 기억한다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 동네 지도 설명을 읽고 빈칸에 알맞은 위치 전치사를 고르시오.\n[설명] 은행과 공원은 나란히 있고, 도서관은 은행과 공원 한가운데에 있다. 병원은 도로 건너편 도서관 맞은편에 있다.\n(1) The library is (          ) the bank (          ) the park.\n(2) The hospital is (          ) (          ) the library.",
+          "a": "(1) between / and / (2) across from",
+          "point": "두 장소 한가운데는 'between A and B', 도로를 마주 보는 건너편은 'across from'이다."
+        },
+        {
+          "q": "다음 두 문장에서 빠진 낱말을 각각 찾아 문장을 바르게 완성하시오.\n(가) The museum is next the bakery.\n(나) The school is between the park the library.",
+          "a": "(가) The museum is next to the bakery. (to 추가) / (나) The school is between the park and the library. (and 추가)",
+          "point": "next to, across from, between A and B는 반드시 짝이 되는 단어까지 함께 써야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법과 쓰임이 가장 바른 문장은? ① The bank is next the park. ② The library is across the hospital. ③ The post office is between the bank and the school. ④ The cafe is between the park, the bank, and the library.",
+          "a": "③ (두 장소 사이에 and를 바르게 쓴 between A and B 문장이다. ①은 next to, ②는 across from이어야 하고, ④는 세 곳이라 between을 쓰지 않는다.)",
+          "trap": "to/from을 빼먹거나(①·②), 세 곳 사이에 between을 쓰는 실수(④)"
+        },
+        {
+          "q": "뜻과 영어 표현의 연결이 바르지 않은 것은? ① ~바로 옆에 — next to ② ~맞은편에 — across from ③ ~뒤에 — in front of ④ ~사이에 — between A and B",
+          "a": "③ (in front of는 '~앞에'라는 뜻이다. '~뒤에'는 behind다.)",
+          "trap": "앞(in front of)과 뒤(behind)를 서로 바꾸어 외우는 실수"
+        },
+        {
+          "q": "다음 낱말을 알맞은 순서로 배열해 '그 병원은 도서관 뒤에 있어요.'라는 문장을 완성하시오.\n( behind / library / It's / the )",
+          "a": "It's behind the library.",
+          "trap": "우리말 순서대로 'It's the library behind.'라고 배열하는 실수"
+        },
+        {
+          "q": "다음 설명에 맞는 건물 위치 표현으로 가장 알맞은 것은? \"편의점은 학교와 바로 붙어 있지 않지만 걸어서 1분 거리 근처에 있어요.\" ① next to the school ② near the school ③ behind the school ④ between the school",
+          "a": "② ('바로 옆에 딱 붙어 있지 않지만 근처/가까이에'는 near가 가장 알맞다.)",
+          "trap": "near와 next to를 구분하지 못해 ①을 고르는 실수"
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "길 묻고 안내하는 연속 지시 표현",
+      "minGrade": "초6",
+      "strong": [
+        "How can I get to",
+        "Go straight",
+        "turn left",
+        "turn right",
+        "on your left",
+        "on your right",
+        "길 안내 표현"
+      ],
+      "combos": [
+        [
+          "길",
+          "안내"
+        ],
+        [
+          "길",
+          "묻"
+        ],
+        [
+          "two",
+          "blocks"
+        ],
+        [
+          "turn",
+          "left"
+        ],
+        [
+          "turn",
+          "right"
+        ],
+        [
+          "on",
+          "left"
+        ],
+        [
+          "on",
+          "right"
+        ],
+        [
+          "get",
+          "to"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "Go straight two blocks.",
+        "Turn left at the corner.",
+        "It's on your right.",
+        "Excuse me",
+        "길 찾는 영어",
+        "연속 지시"
+      ],
+      "core": "모르는 장소로 가는 길을 물을 때는 정중하게 \"Excuse me. How can I get to the [장소]?\"라고 말한다. 길을 안내할 때는 \"Go straight [숫자] block(s).\"(직진하세요), \"Turn left/right (at the corner).\"(모퉁이에서 왼쪽/오른쪽으로 도세요)를 순서대로 이어 말한다. 목적지가 도착 지점의 어느 쪽에 있는지는 \"It's on your left/right.\"처럼 전치사 on을 써서 표현한다. 두 가지 이상의 지시를 연결할 때는 'and'로 이어 \"Go straight two blocks and turn left.\"처럼 차근차근 안내한다.",
+      "flow": "1단계: \"How can I get to ~?\"로 목적지를 묻는 문장을 익히고 장소 이름 앞에 the를 붙이는 습관 확인하기 → 2단계: straight(직진), turn left/right(회전), on your left/right(위치) 3단계를 구분하기 → 3단계: 2~3단계 연속 지시를 따라 머릿속 약도에서 출발→회전→도착 건물을 찾아보기",
+      "formulas": "길 묻기: How can I get to the [장소]? | 직진·회전: Go straight [숫자] block(s) and turn left/right. | 도착 위치: It's on your left/right.",
+      "traps": [
+        "\"turn left\"(왼쪽으로 도세요)와 \"on your left\"(당신 왼쪽에 있어요)를 같은 뜻으로 섞어 씀(회전할 때는 turn, 건물이 있는 쪽을 말할 때는 on your를 써야 한다).",
+        "\"It's in your right.\"처럼 방향 앞에 전치사 on 대신 in을 잘못 씀(왼편·오른편 위치는 항상 \"on your left/right\"다).",
+        "\"Go straight two block.\"처럼 2블록 이상인데 blocks의 -s를 빼먹음(1블록이면 one block, 2블록 이상이면 two blocks다).",
+        "\"How can I get the park?\"처럼 get 뒤에 to를 빠뜨림(어디에 도착하다라는 길 묻기 표현은 반드시 \"get to the [장소]\"다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 길 안내 대화의 빈칸에 알맞은 말을 넣으시오.\nA: Excuse me. How can I ( ) ( ) the library?\nB: Go straight two ( ) and ( ) left. It's ( ) your right.",
+          "a": "A: get, to / B: blocks, turn, on",
+          "point": "get to(가는 길), two blocks(복수 -s), turn left(회전), on your right(위치)!"
+        },
+        {
+          "q": "우리말 연속 지시를 영어 문장으로 옮기시오.\n\"한 블록 직진해서 오른쪽으로 도세요. 그것은 당신 왼쪽에 있어요.\"",
+          "a": "Go straight one block and turn right. It's on your left.",
+          "point": "1블록은 block(단수), 회전은 turn right, 최종 위치는 on your left!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 바르게 쓴 길 안내 문장을 고르시오.\n① Go straight two block.\n② Turn right and it's in your left.\n③ How can I get to the museum?\n④ How can I get the bank?",
+          "a": "③ (How can I get to the [장소]? 형태가 바르다. ①은 blocks, ②는 on your left, ④는 get to로 고쳐야 한다.)",
+          "trap": "get 뒤의 to 누락(④), on 대신 in 사용(②), blocks의 -s 누락(①)을 놓치는 실수"
+        },
+        {
+          "q": "두 가지 표현의 쓰임이 알맞게 짝지어진 것을 고르시오.\n(가) 모퉁이에서 왼쪽으로 도세요.\n(나) 병원은 당신 왼쪽에 있어요.\n① (가) on your left — (나) turn left\n② (가) turn left — (나) on your left\n③ (가) turn left — (나) in your left\n④ (가) get left — (나) on your left",
+          "a": "② (방향 회전은 turn left, 어느 쪽에 위치함은 on your left다.)",
+          "trap": "모두 '왼쪽'이 들어간다고 ①처럼 둘의 역할을 뒤바꾸어 고르는 실수"
+        },
+        {
+          "q": "다음 연속 지시를 순서대로 따라갈 때 올바른 행동 순서를 고르시오.\n\"Go straight two blocks, turn right at the corner, and go straight one block. The park is on your left.\"\n① 오른쪽으로 돌기 → 두 블록 직진 → 왼쪽 확인\n② 두 블록 직진 → 왼쪽으로 돌기 → 한 블록 직진\n③ 두 블록 직진 → 오른쪽으로 돌기 → 한 블록 직진 → 왼쪽 확인\n④ 한 블록 직진 → 오른쪽으로 돌기 → 두 블록 직진",
+          "a": "③ (직진 2블록 → 우회전 → 직진 1블록 → 왼쪽에 공원 위치 확인 순서다.)",
+          "trap": "left와 right를 거꾸로 읽거나 블록 수(two/one)의 순서를 뒤바꾸는 실수"
+        },
+        {
+          "q": "다음 길 안내에서 틀린 곳 2군데를 찾아 바르게 고쳐 쓰시오.\n\"Go straight three block. It's in your right.\"",
+          "a": "block → blocks / in → on",
+          "trap": "복수형 blocks나 전치사 on 중 한 가지만 고치고 넘어가는 실수"
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "지도·표지판 정보 읽고 파악하기",
+      "minGrade": "초6",
+      "strong": [
+        "약도 정보",
+        "안내 표지판",
+        "층수 안내",
+        "거리 정보",
+        "지도 단서",
+        "화살표 방향",
+        "안내도 정보",
+        "표지판 기호"
+      ],
+      "combos": [
+        [
+          "지도",
+          "표지판"
+        ],
+        [
+          "층수",
+          "floor"
+        ],
+        [
+          "거리",
+          "blocks"
+        ],
+        [
+          "화살표",
+          "방향"
+        ],
+        [
+          "표지판",
+          "기호"
+        ],
+        [
+          "안내도",
+          "위치"
+        ],
+        [
+          "on",
+          "floor"
+        ],
+        [
+          "left",
+          "right"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "안내도·약도·표지판에서는 건물 이름, 화살표 방향, 거리(blocks/meters), 층수(1F, 2F)를 차례대로 확인한다.",
+        "층수는 'on the first/second/third floor'처럼 서수와 전치사 on을 함께 쓴다.",
+        "표지판의 기호(화장실, 출구, 도서관, 금지 표시 등)와 영어 안내 문구를 연결해 뜻을 파악한다.",
+        "출발점 기준 왼쪽(left)과 오른쪽(right), 직진(straight) 화살표를 반대로 읽지 않도록 주의한다."
+      ],
+      "core": "지도, 약도, 안내 표지판, 도표에서 원하는 정보를 정확히 찾으려면 먼저 현재 위치(You are here)나 기준점을 확인해야 한다. 그다음 화살표 방향(straight, left, right), 거리(two blocks, 100m), 층수(1F = first floor, 2F = second floor) 같은 세부 표시를 하나씩 대조한다. 건물의 층별 안내도에서는 'on the second floor'처럼 층수 앞에 on과 서수를 써서 위치를 파악하고, 공공장소 표지판의 기호와 금지 표시(No photos, Don't run 등)도 함께 읽어 안전하고 정확한 정보를 얻는다. 특히 약도의 화살표 방향을 내가 서 있는 방향이 아니라 반대쪽으로 읽거나, 층수 숫자·기호의 뜻을 대충 넘겨짚으면 건물을 잘못 찾기 쉬우므로 글자와 그림 단서를 꼭 맞추어 확인한다.",
+      "flow": "1단계(기준점 찾기): 지도나 안내도에서 출발점(You are here)과 내가 찾으려는 장소 이름을 먼저 찾는다.\n2단계(방향·거리 확인): 화살표 방향(left/right/straight)과 거리 숫자(blocks, m), 맞은편·옆 건물 정보를 읽는다.\n3단계(층수·기호 점검): 층별 안내판의 숫자(1F/2F/3F)와 표지판 기호(Exit, Restroom, 금지 표시 등)를 확인한다.\n4단계(설명 대조): 문장의 내용이 약도·표지판 정보와 모두 맞는지 하나씩 체크해 맞거나 틀린 설명을 가려낸다.",
+      "formulas": "층수 안내 = on the first(1F) / second(2F) / third(3F) floor\n거리·방향 단서 = straight(직진) · left(왼쪽) · right(오른쪽) · two blocks(두 블록)\n표지판 정보 읽기 = [기호/아이콘] + [영어 핵심 낱말(Exit, No photos, Open/Closed)] -> 뜻 파악",
+      "traps": [
+        "출발점 기준 화살표 방향(left와 right)을 반대로 해석하여 목적지 건물을 잘못 찾는다.",
+        "층별 안내표에서 1F(first floor)와 2F(second floor), 3F(third floor)를 다른 장소와 헷갈려 연결한다.",
+        "거리 숫자(two blocks vs three blocks)나 기호(금지 표시 여부)를 대충 보고 틀린 설명을 정답으로 고른다.",
+        "표지판에 적힌 'No photos.'나 'Closed' 같은 짧은 핵심 말을 놓치고 반대 뜻으로 이해한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 층별 안내표를 보고, 맞지 않는 설명을 고르시오.\n[1F: Information Desk / 2F: Library / 3F: Art Room]\n① The library is on the second floor.\n② The art room is on the third floor.\n③ The information desk is on the second floor.",
+          "a": "③",
+          "point": "안내소(Information Desk)는 1F(first floor)에 있으므로 second floor(2층)라는 설명은 틀리다."
+        },
+        {
+          "q": "다음 표지판 문구와 뜻이 가장 알맞게 연결된 것을 고르시오.\n[표지판: Go straight one block -> Turn right -> Bank]\n- 가: 한 블록 직진한 뒤 왼쪽으로 돌면 은행이 있다.\n- 나: 한 블록 직진한 뒤 오른쪽으로 돌면 은행이 있다.",
+          "a": "'나'이다. 표지판에 'Turn right(오른쪽으로 돌기)'로 표시되어 있으므로 '오른쪽'이 바른 해석이다.",
+          "point": "left(왼쪽)와 right(오른쪽) 방향을 꼼꼼히 대조해 확인한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 약도 안내 글을 읽고, 도서관의 위치로 가장 알맞은 것은?\n\"Start at the park. Go straight two blocks and turn left. The library is next to the post office.\"\n① 공원에서 두 블록 직진 후 왼쪽으로 돌면 우체국 옆에 있다.\n② 공원에서 한 블록 직진 후 오른쪽으로 돌면 우체국 앞에 있다.\n③ 공원에서 두 블록 직진 후 오른쪽으로 돌면 우체국 뒤에 있다.\n④ 공원에서 세 블록 직진 후 왼쪽으로 돌면 우체국 옆에 있다.",
+          "a": "①",
+          "trap": "거리(two blocks), 방향(turn left), 위치(next to) 세 가지 단서를 모두 확인해야 한다."
+        },
+        {
+          "q": "다음 층별 안내도 내용과 일치하는 문장은?\n[1F: Cafe / 2F: Bookstore / 3F: Museum]\n① The cafe is on the third floor.\n② The bookstore is on the second floor.\n③ The museum is on the first floor.\n④ The bookstore is on the first floor.",
+          "a": "②",
+          "trap": "1F(first floor), 2F(second floor), 3F(third floor)와 각 장소를 정확히 짝지어야 한다."
+        },
+        {
+          "q": "다음 표지판의 뜻으로 가장 알맞은 것은?\n[표지판 문구: No food or drinks. / Open: 9:00 a.m. - 6:00 p.m.]\n① 이곳에서는 음식과 음료를 먹을 수 있다.\n② 오전 9시부터 오후 6시까지 문을 연다.\n③ 오후 9시부터 문을 연다.\n④ 사진 촬영이 금지된다.",
+          "a": "②",
+          "trap": "No food or drinks는 음식·음료 반입 금지이고(① 오답), 9:00 a.m.은 오전 9시다(③ 오답)."
+        },
+        {
+          "q": "지도나 표지판에서 세부 정보를 읽을 때 가장 바른 태도는?\n① 제목만 대충 보고 거리나 층수 숫자는 건너뛴다.\n② 화살표 방향과 기호는 내 마음대로 바꾸어 읽는다.\n③ 기준점, 화살표 방향, 거리, 층수, 금지 표시를 하나씩 대조한다.\n④ 모든 표지판은 다 같은 뜻이라고 생각한다.",
+          "a": "③",
+          "trap": "세부 단서(방향·거리·층수·기호)를 정확히 맞추어 확인해야 건물을 오인하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "몸이 아픈 증상 묻고 답하기",
+      "minGrade": "초6",
+      "strong": [
+        "What's wrong",
+        "I have a cold",
+        "건강 상태",
+        "아픈 증상",
+        "headache",
+        "stomachache",
+        "fever"
+      ],
+      "combos": [
+        [
+          "what's",
+          "wrong"
+        ],
+        [
+          "have",
+          "a"
+        ],
+        [
+          "아프",
+          "증상"
+        ],
+        [
+          "cold",
+          "fever"
+        ],
+        [
+          "headache",
+          "toothache"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "toothache",
+        "runny nose",
+        "sore throat",
+        "cough",
+        "건강 표현"
+      ],
+      "core": "상대방의 안색이 안 좋거나 아파 보일 때는 'What's wrong?'(무슨 일이니? 어디 아프니?)이라고 묻는다. 아픈 증상을 답할 때는 'I have a + 증상.' 문장 구조를 써서 'I have a cold.'(감기에 걸렸어.), 'I have a fever.'(열이 나.), 'I have a headache.'(머리가 아파.)처럼 말한다. 증상 낱말인 headache(두통), stomachache(복통), toothache(치통)는 몸 부위 이름 뒤에 아픔을 뜻하는 -ache가 붙어 만들어진 말이다. 또한 cold, fever, headache, stomachache, cough, toothache 앞에는 관사 a를 빠뜨리지 않고 써야 한다. 증상을 묻고 답하는 표현을 정확히 익히면 몸이 아플 때 상태를 영어로 쉽게 알리고 도움을 요청할 수 있다.",
+      "flow": "1단계: 이마(fever), 머리(headache), 배(stomachache), 이(toothache), 기침(cold/cough) 부위를 짚으며 영어 증상 낱말 따라 읽기 → 2단계: 'What's wrong?' 질문에 'I have a + 증상.'으로 답하는 짝 대화 연습하기 → 3단계: headache, stomachache, toothache를 [몸 부위 + -ache]로 나누어 철자 확인하기 → 4단계: 'I have a'에서 a를 빼먹은 틀린 문장을 찾아 고쳐 쓰며 마무리하기",
+      "formulas": "증상 묻기: What's wrong? (What's = What is) | 증상 답하기: I have a + [cold / fever / headache / stomachache / toothache / cough]. | 철자 구조: [head / stomach / tooth] + ache",
+      "traps": [
+        "'I have a cold.'에서 a를 빼먹고 'I have cold.'라고 씀(cold, fever, headache, stomachache, toothache 앞에는 반드시 a를 붙여야 한다).",
+        "'I am a headache.'처럼 have 대신 be동사(am)를 씀(감기나 두통 같은 증상을 겪는다고 말할 때는 am이 아니라 'I have a ~.'를 써야 한다).",
+        "headache(두통), stomachache(복통), toothache(치통)의 앞부분 몸 부위를 서로 혼동하거나 -ache 철자를 틀림(head=머리, stomach=배, tooth=이 + ache로 나누어 외운다).",
+        "'What's wrong?' 질문에 'Yes, I do.'나 'I'm fine.'으로 어색하게 답함(어디가 아픈지 묻는 질문이므로 구체적인 증상 문장으로 답해야 한다)."
+      ],
+      "examples": [
+        {
+          "q": "배를 움켜쥔 친구에게 '어디 아프니?'라고 묻고, '배가 아파.'라고 답하는 대화를 영어로 쓰시오.",
+          "a": "질문: What's wrong? / 대답: I have a stomachache.",
+          "point": "복통은 stomach + ache이고, 앞에 'I have a'를 꼭 붙인다!"
+        },
+        {
+          "q": "틀린 문장 'I am cold.'와 'I have headache.'를 각각 감기·두통 증상 문장으로 바르게 고쳐 쓰시오.",
+          "a": "I have a cold. / I have a headache.",
+          "point": "'I am cold.'는 '춥다'는 뜻이고, 감기에 걸렸다는 말은 'I have a cold.'이다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "몸이 아파 보이는 친구에게 무슨 일인지 묻는 질문으로 가장 알맞은 것은? ① What's your name? ② What's wrong? ③ What time is it? ④ Where is it?",
+          "a": "② ('What's wrong?'이 '무슨 일이니? 어디 아프니?'라는 건강 질문이다.)",
+          "trap": "What으로 시작하는 다른 질문과 혼동하는 실수"
+        },
+        {
+          "q": "다음 중 증상과 영어 낱말이 바르게 짝지어지지 않은 것은? ① 두통 - headache ② 복통 - stomachache ③ 치통 - toothache ④ 발열 - cold",
+          "a": "④ (발열·열은 fever이며, cold는 감기이다.)",
+          "trap": "cold와 fever의 뜻을 혼동해 ④를 놓치는 실수"
+        },
+        {
+          "q": "다음 중 증상을 말하는 영어 문장이 바르게 쓰인 것은? ① I have cold. ② I am a fever. ③ I have a toothache. ④ I have stomachache.",
+          "a": "③ ('I have a + 증상' 구조를 바르게 썼다. ①·④는 a 누락, ②는 have 대신 am 오용.)",
+          "trap": "have 뒤의 a를 빠뜨리거나 am을 잘못 쓰는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "증상에 맞는 조언과 지시하기",
+      "minGrade": "초6",
+      "strong": [
+        "You should",
+        "Take this medicine",
+        "Don't eat",
+        "get some rest",
+        "증상 조언",
+        "should 동사원형",
+        "금지 지시",
+        "건강 조언"
+      ],
+      "combos": [
+        [
+          "아프",
+          "조언"
+        ],
+        [
+          "should",
+          "동사원형"
+        ],
+        [
+          "Take",
+          "medicine"
+        ],
+        [
+          "Don't",
+          "eat"
+        ],
+        [
+          "You",
+          "should"
+        ],
+        [
+          "증상",
+          "지시"
+        ],
+        [
+          "rest",
+          "drink"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "drink warm water",
+        "go to bed early",
+        "See a doctor",
+        "감기 조언",
+        "배탈 조언",
+        "should not"
+      ],
+      "core": "몸이 아픈 친구에게 도움이 되는 조언을 할 때는 \"You should (동사원형).\"을 쓰며, 우리말로 \"너는 ~하는 게 좋아.\"라는 뜻이다. 조언할 때 \"should\" 뒤에는 반드시 \"get\", \"drink\", \"take\", \"go\"처럼 변하지 않은 동사원형을 그대로 둔다. \"Take this medicine.(이 약을 먹어라.)\"처럼 동사원형으로 바로 시작하면 분명한 지시나 권유 문장이 되고, 하지 말아야 할 일을 알릴 때는 앞에 \"Don't\"를 붙여 \"Don't eat spicy food.(매운 음식을 먹지 마.)\"처럼 말한다. 증상에 맞게 따뜻한 물 마시기(drink warm water), 푹 쉬기(get some rest), 병원 가기(see a doctor) 같은 알맞은 표현을 연결해 쓰는 것이 핵심이다.",
+      "flow": "1단계: 세 가지 문장 모양 — 조언(You should + 동사원형), 지시(동사원형 ~), 금지(Don't + 동사원형)를 한눈에 비교 → 2단계: 증상(감기·열·두통·배탈)과 어울리는 조언·금지 짝 연결 → 3단계: should 뒤에 -s/-ed/to를 붙이지 않도록 틀린 문장을 직접 찾아 고치는 점검",
+      "formulas": "조언: You should + 동사원형 (You should get some rest. / You should drink warm water.) | 지시: 동사원형 + ~ (Take this medicine. / See a doctor.) | 금지: Don't + 동사원형 (Don't eat spicy food. / Don't drink cold water.)",
+      "traps": [
+        "\"You should gets some rest.\"나 \"You should rested.\"처럼 should 뒤 동사에 -s나 -ed를 붙임(should 뒤에는 언제나 동사원형만 온다).",
+        "\"You should to take this medicine.\"처럼 should와 동사원형 사이에 to를 잘못 끼워 넣음.",
+        "금지 지시를 할 때 \"No eat spicy food.\"라고 씀(동작을 막는 금지 문장은 반드시 \"Don't + 동사원형\"으로 시작한다).",
+        "증상과 반대되는 조언을 고름(배탈 stomachache가 났는데 매운 음식이나 찬 음식을 먹으라고 연결하지 않도록 주의한다)."
+      ],
+      "examples": [
+        {
+          "q": "배가 아픈(stomachache) 친구에게 해 줄 조언과 금지 지시를 각각 한 문장으로 쓰시오.",
+          "a": "조언: You should take this medicine. (또는 You should get some rest.) / 금지: Don't eat spicy food.",
+          "point": "조언은 You should + 동사원형, 금지는 Don't + 동사원형으로 증상에 맞게 짝짓는다!"
+        },
+        {
+          "q": "다음 문장에서 틀린 부분을 찾아 바르게 고치시오: (1) You should drinks warm water.  (2) You should to go to bed early.",
+          "a": "(1) drinks → drink (You should drink warm water.)  (2) to 삭제 (You should go to bed early.)",
+          "point": "should 바로 뒤에는 s, ed, to 없이 동사원형만 온다!"
+        },
+        {
+          "q": "증상과 알맞은 조언을 연결하시오: (가) I have a cold.  (나) I have a fever. → [ Take this medicine and see a doctor. / Drink warm water and get some rest. ]",
+          "a": "(가) Drink warm water and get some rest.  (나) Take this medicine and see a doctor.",
+          "point": "감기·열에는 휴식, 따뜻한 물, 약 복용, 병원 진료를 상황에 맞게 연결한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 바르게 쓴 조언 문장은? ① You should gets some rest.  ② You should to drink water.  ③ You should take this medicine.  ④ You should rested early.",
+          "a": "③ (should 뒤에는 -s, -ed, to 없이 동사원형 take가 와야 한다.)",
+          "trap": "should 뒤에 동사 변형(-s, -ed)이나 to를 붙여 ①·②·④를 고르는 실수"
+        },
+        {
+          "q": "열이 많이 나는 친구에게 \"찬물을 마시지 마.\"라고 말할 때 가장 알맞은 영어 문장은? ① No drink cold water.  ② Don't drink cold water.  ③ Don't drinks cold water.  ④ You should drink cold water.",
+          "a": "② (금지 지시는 \"Don't + 동사원형\"으로 써야 하므로 \"Don't drink cold water.\"가 맞다.)",
+          "trap": "No로 시작하거나(①), Don't 뒤에 -s를 붙이거나(③), 증상과 반대 조언(④)을 고르는 실수"
+        },
+        {
+          "q": "다음 대화의 빈칸에 들어갈 말로 가장 자연스러운 것은? A: What's wrong?  B: I have a bad stomachache.  A: (  ) ① You should eat spicy food.  ② Don't get some rest.  ③ You should go to the dentist.  ④ Don't eat spicy food. Take this medicine.",
+          "a": "④ (배탈이 났을 때는 매운 음식을 피하고 약을 먹으라는 조언이 가장 알맞다.)",
+          "trap": "부정문(Don't)을 놓쳐 ①·②를 고르거나 치과(dentist)와 배탈을 혼동하는 실수"
+        },
+        {
+          "q": "\"너는 일찍 자고 푹 쉬어야 해.\"를 should를 넣어 한 문장으로 영어로 쓰시오. (힌트: go to bed early, get some rest)",
+          "a": "You should go to bed early and get some rest.",
+          "trap": "should 뒤에 \"goes\", \"gets\"를 쓰거나 to를 넣는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "기분과 감정 상태 묘사·공감하기",
+      "minGrade": "초6",
+      "strong": [
+        "How do you feel",
+        "감정 상태",
+        "공감 표현",
+        "excited nervous",
+        "proud disappointed",
+        "bored worried",
+        "감정 묘사"
+      ],
+      "combos": [
+        [
+          "How",
+          "feel"
+        ],
+        [
+          "excited",
+          "bored"
+        ],
+        [
+          "nervous",
+          "worried"
+        ],
+        [
+          "proud",
+          "disappointed"
+        ],
+        [
+          "기분",
+          "공감"
+        ],
+        [
+          "I'm",
+          "sorry"
+        ],
+        [
+          "That's",
+          "great"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "excited",
+        "nervous",
+        "proud",
+        "disappointed",
+        "bored"
+      ],
+      "core": "상대방의 기분이나 감정 상태를 물어볼 때는 'How do you feel?'이라고 묻고, 답할 때는 'I feel ~.' 또는 'I'm ~.'을 씁니다. 신나거나 기대될 때는 'excited', 긴장될 때는 'nervous', 자랑스러울 때는 'proud', 실망했을 때는 'disappointed', 지루할 때는 'bored'처럼 상황에 어울리는 낱말을 정확히 고르는 것이 중요합니다. 상대가 좋은 기분을 말하면 'That's great!'나 'Good for you!'로 함께 기뻐해 주고, 속상하거나 걱정되는 마음을 말하면 'I'm sorry to hear that.'이나 'Don't worry.'로 따뜻하게 공감합니다. 감정 낱말의 뜻을 헷갈리면 기쁜 상황에 슬픈 공감을 하거나 지루한 상황에 신난다고 답하는 실수를 할 수 있습니다. 따라서 대화 속 상황 단서를 먼저 읽고 감정과 공감 표현을 짝지어 연결해야 합니다.",
+      "flow": "1단계(상황 단서 찾기): 시험 전, 대회 우승, 비 와서 취소됨 등 감정을 결정하는 상황 단서를 확인합니다.\n2단계(감정 낱말 고르기): 기쁨(excited, proud), 긴장·걱정(nervous, worried), 아쉬움·지루함(disappointed, bored) 중 맞는 말을 고릅니다.\n3단계(문장 완성): 'I feel [감정].' 또는 'I'm [감정].'으로 자연스럽게 답합니다.\n4단계(공감 응답 연결): 긍정 감정에는 'That's great!', 부정 감정에는 'I'm sorry to hear that. / Don't worry.'로 답합니다.",
+      "formulas": "기분 질문 ↔ 대답 = How do you feel? ↔ I feel / I'm [감정 낱말].\n좋은 기분 공감 = That's great! / Good for you! / I'm happy for you.\n힘든 기분 공감 = I'm sorry to hear that. / Don't worry. / Cheer up!",
+      "traps": [
+        "'excited'(신나는)와 'bored'(지루한)처럼 반대되는 감정 낱말의 맥락을 거꾸로 고르는 실수",
+        "'proud'(자랑스러운)와 'disappointed'(실망한)의 뜻을 혼동해 우승·실패 상황에 반대로 답하는 실수",
+        "상대가 'I feel disappointed.'라고 말했는데 'That's great!'처럼 어울리지 않는 공감을 하는 실수",
+        "'I feel' 뒤에 감정 낱말을 쓸 때 'I feel am excited.'처럼 'am'을 중복해서 넣는 실수"
+      ],
+      "examples": [
+        {
+          "q": "다음 상황에 가장 어울리는 감정 낱말을 고르세요.\n\"내일 피아노 발표회가 있어서 손이 떨리고 심장이 두근거려요.\"\n(excited / nervous / bored)",
+          "a": "nervous",
+          "point": "중요한 발표나 시험 앞에서 떨리고 긴장될 때는 'nervous'를 씁니다."
+        },
+        {
+          "q": "친구가 \"I won first prize! I'm so proud.\"라고 말했습니다. 알맞은 공감 표현은 무엇인가요?",
+          "a": "That's great! (또는 Good for you! / I'm happy for you.)",
+          "point": "1등을 해서 자랑스럽다는 좋은 소식이므로 함께 기뻐해 주는 공감을 합니다."
+        },
+        {
+          "q": "다음 문장에서 틀린 곳을 찾아 바르게 고치세요.\n\"I feel am disappointed.\"",
+          "a": "I feel disappointed. (또는 I'm disappointed.)",
+          "point": "'feel'과 'am'을 함께 쓰지 않고 둘 중 하나만 씁니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 상황에 가장 알맞은 감정 문장은?\n\"소풍을 가기로 했는데 비가 와서 취소되었어요.\"\n① I feel proud.\n② I feel excited.\n③ I feel disappointed.\n④ I feel great.",
+          "a": "③",
+          "trap": "기대했던 일이 취소되어 아쉬울 때는 'disappointed'(실망한)가 알맞습니다."
+        },
+        {
+          "q": "다음 대화의 빈칸에 들어갈 가장 자연스러운 공감 표현은?\nA: How do you feel?\nB: I'm very nervous about the speech.\nA: (          )\n① That's great!\n② Don't worry. You can do it!\n③ Good for you!\n④ Congratulations!",
+          "a": "②",
+          "trap": "발표 때문에 긴장한 친구에게는 격려·위로하는 말(Don't worry.)이 어울립니다."
+        },
+        {
+          "q": "감정 낱말과 상황이 바르게 짝지어지지 않은 것은?\n① 내일 놀이공원에 간다. — excited\n② 아무 할 일이 없어 심심하다. — bored\n③ 어려운 수학 문제를 스스로 풀어냈다. — proud\n④ 아끼던 강아지가 아파서 걱정된다. — excited",
+          "a": "④",
+          "trap": "강아지가 아파서 걱정될 때는 'worried' 또는 'sad'가 맞고, 'excited'는 신날 때 씁니다."
+        },
+        {
+          "q": "다음 대화의 빈칸에 들어갈 말이 순서대로 바르게 짝지어진 것은?\nA: How (        ) you feel?\nB: I (        ) very proud of myself.\n① are — do\n② do — feel\n③ do — am feel\n④ can — feel",
+          "a": "②",
+          "trap": "질문은 'How do you feel?', 대답은 'I feel ~.' 또는 'I am ~.'이며 'am feel'은 틀린 표현입니다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "계절과 날씨 특징 묘사하기",
+      "minGrade": "초6",
+      "strong": [
+        "계절과 날씨 특징",
+        "How's the weather",
+        "날씨 묘사",
+        "spring summer",
+        "fall winter",
+        "sunny cloudy",
+        "windy snowy"
+      ],
+      "combos": [
+        [
+          "계절",
+          "날씨"
+        ],
+        [
+          "날씨",
+          "특징"
+        ],
+        [
+          "How's",
+          "weather"
+        ],
+        [
+          "rain",
+          "rainy"
+        ],
+        [
+          "sun",
+          "sunny"
+        ],
+        [
+          "snow",
+          "snowy"
+        ],
+        [
+          "spring",
+          "warm"
+        ],
+        [
+          "summer",
+          "hot"
+        ],
+        [
+          "fall",
+          "cool"
+        ],
+        [
+          "winter",
+          "cold"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "It's rainy",
+        "It's sunny",
+        "사계절 날씨",
+        "기온 표현",
+        "autumn"
+      ],
+      "core": "계절과 날씨의 특징을 영어로 물을 때는 \"How's the weather?\"(날씨가 어때?) 또는 \"How's the weather in summer?\"(여름 날씨는 어때?)처럼 묻는다. 대답할 때는 반드시 주어 \"It's\"로 시작해 사계절(spring, summer, fall/autumn, winter)과 날씨 낱말(sunny, rainy, cloudy, windy, snowy)을 알맞게 연결한다. 이때 \"rain\"(비), \"sun\"(해), \"snow\"(눈), \"wind\"(바람), \"cloud\"(구름) 같은 명사 뒤에 -y를 붙여야 날씨를 묘사하는 형용사(rainy, sunny, snowy, windy, cloudy)가 된다. 그래서 \"It's rain.\"이나 \"Sunny today.\"처럼 쓰지 않고 \"It's rainy.\"와 \"It's sunny.\"처럼 완전한 문장으로 말한다. 기온 표현인 warm(따뜻한), hot(더운), cool(시원한), cold(추운)를 계절 특징과 묶어 \"It's fall. It's cool and windy.\"처럼 쓰면 훨씬 생생하게 묘사할 수 있다.",
+      "flow": "1단계: 묘사할 계절(spring / summer / fall / winter)과 대표 날씨 확인하기 → 2단계: 명사(sun/rain/snow/wind/cloud)에 -y를 붙여 형용사(sunny/rainy/snowy/windy/cloudy) 만들기 → 3단계: 계절에 어울리는 기온 형용사(warm / hot / cool / cold) 고르기 → 4단계: 꼭 \"It's\"를 앞에 붙여 \"It's [계절]. It's [기온] and [날씨].\"로 완성하기",
+      "formulas": "날씨 질문: How's the weather (in [계절])? → 대답: It's [기온] and [날씨]. | 명사 → 형용사: sun→sunny, rain→rainy, snow→snowy, wind→windy, cloud→cloudy",
+      "traps": [
+        "날씨를 말할 때 \"It's rain.\"이나 \"It's snow.\"처럼 명사를 그대로 쓰는 실수(반드시 -y를 붙인 rainy, snowy 사용).",
+        "\"Sunny and hot.\"처럼 주어 \"It's\"를 빠뜨리고 형용사만 적어 문장을 미완성으로 두는 실수.",
+        "spring(warm), summer(hot), fall/autumn(cool), winter(cold)의 계절·기온 특징 짝을 뒤바꾸는 실수.",
+        "철자가 비슷한 \"sunny\"(맑은)와 \"snowy\"(눈 오는)를 서로 혼동해 반대 날씨로 답하는 실수."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장에서 틀린 곳을 모두 찾아 바르게 고치시오. \"Is sun and hot today.\"",
+          "a": "It's sunny and hot today. (Is → It's, sun → sunny)",
+          "point": "날씨 문장은 주어 It's로 시작하고, 명사 sun 대신 형용사 sunny를 쓴다!"
+        },
+        {
+          "q": "봄(spring)의 날씨 특징인 '따뜻하고 맑다'를 영어로 두 문장으로 묘사하시오.",
+          "a": "It's spring. It's warm and sunny.",
+          "point": "계절(spring) + 기온(warm) + 날씨(sunny)를 and로 자연스럽게 잇자!"
+        },
+        {
+          "q": "겨울에 바람이 불고 눈이 많이 오는 날, \"How's the weather in winter?\"에 알맞은 대답을 쓰시오.",
+          "a": "It's cold, windy, and snowy.",
+          "point": "기온(cold)과 날씨 형용사(windy, snowy)를 모두 It's 뒤에 연결해 묘사한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 문법과 표현이 가장 바른 날씨 묘사 문장은? ① It's rain today. ② It's windy and cool. ③ Sunny and warm today. ④ Is snow in winter.",
+          "a": "② It's windy and cool.",
+          "trap": "명사 rain/snow 그대로 쓰기(①④) 또는 It's 주어 누락(③) 실수"
+        },
+        {
+          "q": "명사와 날씨 형용사의 연결이 잘못된 것은? ① sun - sunny ② cloud - cloudy ③ wind - windy ④ snow - sunny",
+          "a": "④ snow - sunny",
+          "trap": "snow(눈)의 형용사 snowy를 sunny(맑은)와 혼동하는 실수"
+        },
+        {
+          "q": "계절과 특징 묘사가 가장 자연스럽게 이어진 것은? ① It's summer. It's cold and snowy. ② It's fall. It's cool and windy. ③ It's winter. It's hot and sunny. ④ It's spring. It's very cold and snowy.",
+          "a": "② It's fall. It's cool and windy.",
+          "trap": "계절(summer/winter/spring)과 반대되는 기온·날씨를 연결하는 실수"
+        },
+        {
+          "q": "\"How's the weather?\"라는 질문에 알맞지 않은 대답은? ① It's cloudy. ② It's warm and sunny. ③ It's rainy today. ④ I'm fine, thank you.",
+          "a": "④ I'm fine, thank you.",
+          "trap": "날씨 질문(How's the weather?)을 안부 질문(How are you?)과 혼동하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "좋아하는 계절·활동 묻고 이유 답하기",
+      "minGrade": "초6",
+      "strong": [
+        "좋아하는 계절",
+        "Which season",
+        "이유 연결",
+        "because 문장",
+        "계절별 활동",
+        "선호 이유",
+        "I like best",
+        "why 이유 대답"
+      ],
+      "combos": [
+        [
+          "Which",
+          "season"
+        ],
+        [
+          "like",
+          "best"
+        ],
+        [
+          "because",
+          "이유"
+        ],
+        [
+          "spring",
+          "flowers"
+        ],
+        [
+          "summer",
+          "swimming"
+        ],
+        [
+          "fall",
+          "autumn"
+        ],
+        [
+          "winter",
+          "snow"
+        ],
+        [
+          "계절",
+          "활동"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "계절·날씨와 좋아하는 이유 말하기",
+        "Why do you like summer",
+        "I like winter because",
+        "fall autumn",
+        "계절 선호"
+      ],
+      "core": "어떤 계절을 가장 좋아하는지 물을 때는 'Which season do you like best?' 또는 'What's your favorite season?'이라고 질문한다. 가장 좋아하는 계절과 이유를 말할 때는 'I like fall because it's cool.'이나 'I like summer because I can go swimming.'처럼 because 뒤에 이유를 나타내는 완전한 문장(누가 ~하다)을 이어 쓴다. 친구에게 이유를 따로 묻고 싶을 때는 'Why?' 또는 'Why do you like summer?'라고 질문하면 된다. 봄(spring)에는 꽃 구경·소풍, 여름(summer)에는 수영, 가을(fall/autumn)에는 단풍·선선한 바람, 겨울(winter)에는 눈싸움·스키처럼 각 계절에 어울리는 활동과 이유를 연결해 표현하면 훨씬 자연스럽다. because 뒤에는 낱말 하나만 쓰지 않고 완전한 문장을 붙이는 점을 꼭 기억해야 한다.",
+      "flow": "1단계: 'Which season do you like best?'로 가장 좋아하는 계절 묻기 → 2단계: 'I like [spring/summer/fall/winter].'로 계절 고르기 → 3단계: 이유를 물을 때는 'Why?' / 'Why do you like ~?'로 되묻기 → 4단계: 'because + 완전한 문장'으로 날씨나 계절별 활동 이유를 이어 말하기",
+      "formulas": "계절 질문 = Which season do you like best? / What's your favorite season? | 이유 질문 = Why (do you like + [계절])? | 대답 공식 = I like + [계절] + because + [완전한 문장 (I can ~ / it's ~ / there are ~)].",
+      "traps": [
+        "because 뒤에 완전한 문장 대신 낱말 하나만 붙여 'I like winter because snow.'처럼 어색하게 쓴다(→ because it snows. 또는 because I can make a snowman.이 맞음).",
+        "가장 좋아하는 것을 물을 때 'best'를 빼먹고 'Which season do you like?'처럼 질문의 핵심을 흐린다.",
+        "Why do you like summer? 질문에 'Because'를 빼먹거나 앞 문장과 어울리지 않는 계절 활동(예: 여름에 눈사람 만들기)을 이유로 붙인다.",
+        "fall(가을)과 autumn(가을)이 같은 계절을 가리키는 표현임을 몰라 다른 계절로 착각한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 대화의 빈칸에 알맞은 말을 넣으시오.\nA: Which (          ) do you like best?\nB: I like summer (          ) I can go swimming.",
+          "a": "season, because",
+          "point": "가장 좋아하는 계절을 물을 때는 Which season, 이유를 이어 말할 때는 because를 쓴다."
+        },
+        {
+          "q": "어색한 문장을 바르게 고치시오: 'I like spring because pretty flowers.'",
+          "a": "I like spring because there are pretty flowers. (또는 because I can see pretty flowers.)",
+          "point": "because 뒤에는 낱말만 두지 않고 완전한 문장으로 이유를 써야 한다."
+        },
+        {
+          "q": "겨울을 좋아하는 이유를 묻는 질문에 '스키를 탈 수 있기 때문이야.'라고 영어로 답하시오.",
+          "a": "Because I can go skiing. (또는 I like winter because I can go skiing.)",
+          "point": "계절별 대표 활동(go skiing, make a snowman 등)을 'I can ~' 문장으로 연결하면 자연스럽다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "A가 'Which season do you like best?'라고 물었을 때 가장 자연스러운 대답은?\n① It's nine o'clock.\n② I like fall because the weather is cool.\n③ I'm in the sixth grade.\n④ Turn left at the corner.",
+          "a": "② I like fall because the weather is cool.",
+          "trap": "계절 질문에는 좋아하는 계절과 이유(because + 문장)를 함께 답해야 한다."
+        },
+        {
+          "q": "다음 중 because 뒤의 문장 쓰임이 가장 바른 것은?\n① I like winter because snow.\n② I like summer because hot.\n③ I like spring because I can see pretty flowers.\n④ I like fall because cool weather.",
+          "a": "③ I like spring because I can see pretty flowers.",
+          "trap": "①, ②, ④는 모두 because 뒤에 완전한 문장이 아닌 낱말·구만 놓여 어색하다."
+        },
+        {
+          "q": "친구에게 '여름을 왜 좋아하니?'라고 영어로 물을 때 알맞은 문장은?\n① What time is summer?\n② Where is summer?\n③ Why do you like summer?\n④ Who is summer?",
+          "a": "③ Why do you like summer?",
+          "trap": "이유를 물을 때는 When/Where/What time이 아니라 의문사 Why를 써야 한다."
+        },
+        {
+          "q": "빈칸에 들어갈 계절과 활동 짝이 가장 어울리는 것은?\n'I like (   가   ) because I can (   나   ).'\n① 가: summer / 나: make a snowman\n② 가: winter / 나: go to the beach and swim\n③ 가: summer / 나: go swimming at the beach\n④ 가: fall / 나: ski in the heavy snow",
+          "a": "③ 가: summer / 나: go swimming at the beach",
+          "trap": "계절의 날씨 특징과 어울리는 대표 활동을 정확히 짝지어야 한다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "계절별 행사와 그림·도표 정보 파악하기",
+      "minGrade": "초6",
+      "strong": [
+        "계절별 행사",
+        "기온 그래프",
+        "활동 도표",
+        "계절 도표",
+        "참 거짓 판별",
+        "도표 해석",
+        "계절 축제",
+        "안내문 정보"
+      ],
+      "combos": [
+        [
+          "계절",
+          "행사"
+        ],
+        [
+          "기온",
+          "그래프"
+        ],
+        [
+          "도표",
+          "비교"
+        ],
+        [
+          "참",
+          "거짓"
+        ],
+        [
+          "단위",
+          "℃"
+        ],
+        [
+          "날짜",
+          "장소"
+        ],
+        [
+          "가장",
+          "높"
+        ],
+        [
+          "가장",
+          "낮"
+        ],
+        [
+          "spring",
+          "summer"
+        ],
+        [
+          "fall",
+          "winter"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "season",
+        "festival",
+        "temperature",
+        "graph",
+        "안내문",
+        "정보 파악"
+      ],
+      "core": "계절별 행사 안내문이나 기온·활동 도표를 읽을 때는 제목과 항목 이름, 단위를 먼저 확인하는 것이 가장 중요합니다. 안내문에서는 행사가 열리는 계절, 날짜(Date), 시간(Time), 장소(Place), 준비물 같은 세부 정보를 항목별로 짝지어 읽습니다. 기온 그래프나 막대 도표에서는 가로축(계절·월)과 세로축의 단위(℃, 명 등)를 정확히 확인한 뒤 가장 높은 값과 가장 낮은 값을 비교합니다. 영어로 된 설명의 참·거짓(True / False)을 고를 때는 'always', 'only', 'highest', 'lowest' 같은 기준 낱말이 도표와 맞는지 꼭 대조합니다. 두 계절을 비교할 때는 'hotter', 'colder', 'more' 같은 비교 표현과 실제 숫자 크기가 일치하는지 확인해야 합니다. 이렇게 눈으로 보인 숫자·항목·단위를 문장과 하나씩 연결하면 틀리지 않고 세부 정보를 정확하게 파악할 수 있습니다.",
+      "flow": "1단계(제목·단위 확인): 안내문·도표의 제목, 계절 항목, 숫자 단위(℃, 명 등)를 먼저 살펴봐요. → 2단계(핵심 항목 짝짓기): 행사 이름–날짜–장소 또는 계절–기온 값을 선을 긋듯 연결해요. → 3단계(대소·순서 비교): 가장 큰 값, 가장 작은 값, 두 계절의 차이를 숫자로 확인해요. → 4단계(참·거짓 판별): 영어 문장의 계절·숫자·비교 표현이 도표 사실과 정확히 맞는지 대조해요.",
+      "formulas": "도표 읽기 3단계: 제목·단위(℃, 명) 확인 → 항목별 숫자 짝짓기 → 최댓값·최솟값·차이 비교 | 안내문 4요소: Event(행사) · Date(날짜) · Time(시간) · Place(장소)",
+      "traps": [
+        "가로축의 계절·월 이름과 막대 높이를 잘못 짝지어 다른 계절의 기온으로 읽는 실수",
+        "기온 단위(℃)나 학생 수 단위(명)를 놓쳐 숫자의 뜻을 거꾸로 이해하는 실수",
+        "'warm'과 'hot', 'cool'과 'cold' 같은 계절 묘사 낱말을 기온 숫자와 반대로 연결하는 실수",
+        "안내문에서 날짜(Date)와 시간(Time) 또는 장소(Place)를 뒤바꾸어 참·거짓을 잘못 판별하는 실수"
+      ],
+      "examples": [
+        {
+          "q": "기온 표에 'Spring: 15℃ / Summer: 28℃ / Fall: 16℃ / Winter: 2℃'가 적혀 있습니다. 다음 문장은 True인가요, False인가요? 'Winter is the coldest season.'",
+          "a": "True(참)입니다.",
+          "point": "네 계절 중 겨울(Winter)이 2℃로 가장 낮으므로 '가장 추운 계절'이라는 설명이 정확합니다."
+        },
+        {
+          "q": "행사 안내문에 'Autumn Flower Festival / Date: October 12 / Place: City Park / Time: 10:00 a.m.'가 있습니다. 언제, 어디에서 열리는 행사인가요?",
+          "a": "10월 12일 오전 10시에 시티 공원(City Park)에서 열립니다.",
+          "point": "Date(날짜), Time(시간), Place(장소) 이름표에 맞춰 세부 정보를 정확히 짝짓습니다."
+        },
+        {
+          "q": "설문 도표에서 좋아하는 계절이 'Spring 8명, Summer 12명, Fall 10명, Winter 5명'일 때, 가장 인기가 많은 계절과 적은 계절은?",
+          "a": "가장 많은 계절은 Summer(12명), 가장 적은 계절은 Winter(5명)입니다.",
+          "point": "숫자 크기를 먼저 비교하면 가장 많은 항목과 적은 항목을 헷갈리지 않습니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "기온 표 'Spring: 14℃, Summer: 30℃, Fall: 13℃, Winter: 0℃'를 보고 맞지 않는 문장을 고르세요. (Summer is the hottest season. / Fall is hotter than Summer.)",
+          "a": "'Fall is hotter than Summer.'입니다.",
+          "trap": "가을(13℃)은 여름(30℃)보다 기온이 낮으므로 더 덥다(hotter)는 설명은 거짓(False)입니다."
+        },
+        {
+          "q": "안내문 'Winter Ice Show / Date: December 20 / Time: 2:00 p.m. / Place: Green Hall'에 대해 True인 것은? (It is in summer. / It starts at 2:00 p.m.)",
+          "a": "'It starts at 2:00 p.m.'입니다.",
+          "trap": "Winter Ice Show이므로 겨울 행사이며, 시작 시간(Time)은 오후 2시(2:00 p.m.)입니다."
+        },
+        {
+          "q": "기온 막대 그래프를 읽을 때 가장 먼저 확인해야 할 정보로 가장 알맞은 것은? (막대의 색깔 / 항목 이름과 숫자 단위 ℃)",
+          "a": "'항목 이름과 숫자 단위 ℃'입니다.",
+          "trap": "막대 색깔보다 가로축 항목과 세로축 단위를 확인해야 숫자의 의미를 정확히 알 수 있습니다."
+        },
+        {
+          "q": "활동 표 'Spring: picnic / Summer: swimming / Fall: camping / Winter: skating'을 보고 알맞게 짝지은 문장은? (I go skating in winter. / I go swimming in fall.)",
+          "a": "'I go skating in winter.'입니다.",
+          "trap": "항목과 계절을 잘못 연결해 swimming(수영)과 fall(가을)을 섞지 않도록 표를 다시 확인하세요."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "미래 계획 묻고 답하기 (be going to)",
+      "minGrade": "초6",
+      "strong": [
+        "be going to",
+        "미래 계획",
+        "I'm going to",
+        "What are you going to do",
+        "going to 동사원형",
+        "예정된 계획",
+        "주어별 be동사"
+      ],
+      "combos": [
+        [
+          "going",
+          "to"
+        ],
+        [
+          "be",
+          "going"
+        ],
+        [
+          "are",
+          "going"
+        ],
+        [
+          "미래",
+          "계획"
+        ],
+        [
+          "is",
+          "going"
+        ],
+        [
+          "to",
+          "동사원형"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "going to",
+        "I'm going to visit",
+        "She is going to",
+        "Are you going to",
+        "this weekend",
+        "~할 예정이야"
+      ],
+      "core": "앞으로 하려고 이미 정해 둔 미래 계획을 묻거나 말할 때는 \"be going to + 동사원형\" 표현을 사용한다. 질문할 때는 \"What are you going to do?\"(무엇을 할 예정이니?)처럼 be동사를 주어 앞으로 보내어 묻는다. 답할 때는 주어에 맞게 am/are/is를 골라 \"I'm going to visit my grandma.\"(할머니 댁에 갈 예정이야.), \"He is going to play soccer.\"(그는 축구를 할 예정이야.)처럼 말한다. 이때 \"to\" 뒤에는 반드시 -s, -ed, -ing가 붙지 않은 동사원형(go, play, visit, read 등)을 써야 하며, be동사를 빼먹으면 틀린 문장이 된다. 예/아니요로 묻는 \"Are you going to ~?\" 질문에는 \"Yes, I am.\" 또는 \"No, I'm not.\"으로 짧게 답한다.",
+      "flow": "1단계: 주어별 be동사 짝표(I → am / you·we·they → are / he·she·it → is) 먼저 확인하기 → 2단계: [주어] + [am/are/is] + [going to] + [동사원형] 네 칸 틀로 미래 계획 문장 조립하기 → 3단계: 질문 'What are you going to do?'와 'Are you going to ~?'의 대답 방식 비교하기 → 4단계: be동사 누락(I going to) 및 to 뒤 동사 변형(going to going/visits) 오류 찾아 고치기",
+      "formulas": "긍정: [I am / You·We·They are / He·She is] + going to + [동사원형]. | 질문: What are you going to do? / Are you going to [동사원형]? → Yes, I am. / No, I'm not.",
+      "traps": [
+        "be동사(am/are/is)를 빼먹고 \"I going to visit my grandma.\"처럼 씀(반드시 주어에 맞는 be동사를 넣어 \"I'm going to visit my grandma.\"로 써야 한다).",
+        "\"going to\" 뒤에 동사원형 대신 -s, -ed, -ing를 붙임(\"He is going to plays.\" X → \"He is going to play.\" O).",
+        "주어와 be동사를 잘못 짝지음(\"She are going to\" X → \"She is going to\" O / \"They is going to\" X → \"They are going to\" O).",
+        "\"Are you going to swim?\"에 \"Yes, I do.\"로 답함(Are로 묻는 질문에는 \"Yes, I am. / No, I'm not.\"으로 답해야 한다)."
+      ],
+      "examples": [
+        {
+          "q": "주어에 맞게 빈칸에 am, are, is 중 알맞은 말을 쓰고 문장을 완성하시오.\n(1) I (    ) going to read a book.\n(2) She (    ) going to visit her aunt.\n(3) They (    ) going to play baseball.",
+          "a": "(1) am / (2) is / (3) are",
+          "point": "I-am, he/she/it-is, you/we/they-are 짝을 정확히 맞추고 going to 뒤에는 동사원형을 그대로 둔다."
+        },
+        {
+          "q": "다음 두 문장에서 잘못된 부분을 찾아 바르게 고쳐 쓰시오.\n(가) I going to go camping this weekend.\n(나) He is going to plays the piano.",
+          "a": "(가) I am(I'm) going to go camping this weekend. (am 추가) / (나) He is going to play the piano. (to 뒤 동사원형 play)",
+          "point": "be동사 유무와 'to + 동사원형' 두 가지만 확인해도 대부분의 오류를 막을 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 바른 문장은? ① I going to swim tomorrow. ② She is going to visits Seoul. ③ We are going to have a party. ④ He are going to play soccer.",
+          "a": "③ (주어 We에 맞는 are, going to, 동사원형 have가 모두 바르다. ①은 am 누락, ②는 visit, ④는 is여야 한다.)",
+          "trap": "be동사를 빠뜨리거나(①), to 뒤에 -s를 붙이거나(②), 주어와 be동사가 어긋나는 실수(④)"
+        },
+        {
+          "q": "질문 \"Are you going to watch a movie?\"에 대한 알맞은 긍정 대답은? ① Yes, I do. ② Yes, I will. ③ Yes, I am. ④ Yes, I can.",
+          "a": "③ (Are you ~?로 물었으므로 'Yes, I am.'으로 답한다.)",
+          "trap": "다른 조동사/일반동사 대답인 'Yes, I do.'(①)를 고르는 실수"
+        },
+        {
+          "q": "다음 낱말을 모두 써서 '나는 이번 주말에 피자를 만들 예정이야.'라는 문장을 완성하시오.\n( going to / pizza / I'm / make / this weekend )",
+          "a": "I'm going to make pizza this weekend.",
+          "trap": "'make'와 'going to'의 순서를 바꾸거나 'I'm'을 빼는 실수"
+        },
+        {
+          "q": "다음 빈칸에 들어갈 말로 가장 알맞은 것은? \"What (  ) you going to do tomorrow?\" ① am ② is ③ are ④ do",
+          "a": "③ (주어가 you이므로 be동사 are가 알맞다.)",
+          "trap": "do를 쓰거나(④), 주어와 맞지 않는 is를 고르는 실수(②)"
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "방학·주말 예정 일정 말하고 쓰기",
+      "minGrade": "초6",
+      "strong": [
+        "미래 일정",
+        "tomorrow",
+        "this weekend",
+        "next month",
+        "going to",
+        "방학 계획",
+        "주말 계획",
+        "미래 시간표현"
+      ],
+      "combos": [
+        [
+          "going",
+          "to"
+        ],
+        [
+          "this",
+          "weekend"
+        ],
+        [
+          "next",
+          "month"
+        ],
+        [
+          "tomorrow",
+          "yesterday"
+        ],
+        [
+          "next",
+          "week"
+        ],
+        [
+          "방학",
+          "계획"
+        ],
+        [
+          "주말",
+          "일정"
+        ],
+        [
+          "미래",
+          "계획"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "미래 시간 표현: tomorrow(내일), this weekend(이번 주말), next week(다음 주), next month(다음 달), this summer(올여름).",
+        "미래 계획을 말할 때는 'I'm going to + 동사원형 + 미래 시간 표현.' 형태로 쓴다.",
+        "과거 시간 표현인 yesterday(어제)나 last week(지난주)는 going to와 함께 쓰지 않는다.",
+        "주어에 맞춰 am/is/are를 알맞게 쓰고(I'm, He's, We're), to 뒤에는 동사원형을 둔다."
+      ],
+      "core": "방학이나 주말에 앞으로 할 예정 일정을 말하고 쓸 때는 tomorrow(내일), this weekend(이번 주말), next week(다음 주), next month(다음 달), this summer(올여름) 같은 미래 시간 표현을 함께 쓴다. 문장은 '주어 + am/is/are going to + 동사원형 + 미래 시간 표현.' 순서로 만든다(예: I'm going to go camping this weekend.). 이때 yesterday(어제)나 last weekend(지난 주말)처럼 이미 지나간 과거 시간 표현은 미래 계획 문장인 be going to와 섞어 쓸 수 없다. 일정표를 보고 글을 쓸 때는 날짜·요일과 활동 낱말을 정확히 짝짓고, to 뒤에는 -s나 -ed가 붙지 않은 동사원형을 쓰는지 마지막까지 확인한다.",
+      "flow": "1단계(일정 확인): 일정표에서 날짜·시간이 미래(tomorrow, this weekend, next month 등)인지 확인한다.\n2단계(be동사 짝짓기): 주어에 맞게 I'm / You're / He's / She's / We're + going to를 놓는다.\n3단계(활동 동사원형): go camping, visit my grandma, read books 등 활동 표현을 동사원형으로 잇는다.\n4단계(시간 표현 점검): 문장 끝에 알맞은 미래 시간 표현을 붙이고, yesterday 같은 과거 표현이 없는지 확인한다.",
+      "formulas": "미래 일정 문장 = 주어 + am/is/are going to + 동사원형 + 미래 시간 표현.\n미래 시간 표현 = tomorrow(내일) · this weekend(이번 주말) · next week(다음 주) · next month(다음 달)\n시제 짝짓기 = 미래(be going to) <-> tomorrow / next ~ (O) vs yesterday / last ~ (X)",
+      "traps": [
+        "미래 표현(going to) 문장 끝에 과거 시간 표현인 'yesterday'나 'last week'를 잘못 붙인다.",
+        "I'm going to에서 be동사(am/is/are)를 빠뜨리고 'I going to visit my uncle.'처럼 쓴다.",
+        "going to 뒤에 동사원형 대신 'goes', 'visited', 'visiting'처럼 변형된 형태를 쓴다.",
+        "next month(다음 달)와 last month(지난달)의 뜻을 서로 반대로 해석한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 일정표를 보고 이번 주말 계획을 영어 문장으로 완성하시오.\n[This weekend: visit my grandma]\n- I'm (   ) (   ) visit my grandma (   ) (   ).",
+          "a": "going, to, this, weekend",
+          "point": "미래 일정은 'I'm going to + 동사원형 + 미래 시간 표현(this weekend).'으로 완성한다."
+        },
+        {
+          "q": "다음 두 문장 중 어법과 시간 표현이 바른 것을 고르시오.\n- 가: I'm going to go camping yesterday.\n- 나: I'm going to go camping next weekend.",
+          "a": "'나'이다. be going to는 앞으로 할 미래 계획을 나타내므로 yesterday(어제)가 아니라 next weekend(다음 주말)와 어울린다.",
+          "point": "과거 표현(yesterday, last ~)과 미래 표현(be going to)을 섞어 쓰지 않는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 빈칸에 들어갈 미래 시간 표현으로 가장 알맞지 않은 것은?\n\"We're going to go to Jeju (               ).\"\n① tomorrow\n② next month\n③ this summer\n④ yesterday",
+          "a": "④",
+          "trap": "yesterday는 '어제'라는 과거 시간 표현이므로 미래 계획 문장(be going to)과 함께 쓸 수 없다."
+        },
+        {
+          "q": "다음 중 내일 할 일로 '나는 내일 책을 읽을 거야.'를 가장 바르게 쓴 문장은?\n① I going to read books tomorrow.\n② I'm going to read books tomorrow.\n③ I'm going to reads books tomorrow.\n④ I'm going to read books last week.",
+          "a": "②",
+          "trap": "be동사 누락(①), 동사원형 위반(③), 과거 시간 표현 혼용(④)을 모두 피해야 한다."
+        },
+        {
+          "q": "미래 시간 표현과 우리말 뜻이 잘못 연결된 것은?\n① tomorrow - 내일\n② this weekend - 이번 주말\n③ next month - 지난달\n④ next week - 다음 주",
+          "a": "③",
+          "trap": "next month는 '다음 달'이고, '지난달'은 last month이다."
+        },
+        {
+          "q": "다음 일정표 내용과 일치하는 문장은?\n[Tomorrow: play soccer / Next week: visit a museum]\n① I'm going to visit a museum tomorrow.\n② I'm going to play soccer next week.\n③ I'm going to play soccer tomorrow.\n④ I played soccer next week.",
+          "a": "③",
+          "trap": "일정표의 활동과 시간 표현을 정확히 짝짓고, 미래 일정에는 going to를 써야 한다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "되고 싶은 직업과 이유 표현하기",
+      "minGrade": "초6",
+      "strong": [
+        "What do you want to be",
+        "I want to be",
+        "장래 희망",
+        "되고 싶은 직업",
+        "직업과 이유",
+        "want to be",
+        "a an 직업"
+      ],
+      "combos": [
+        [
+          "want",
+          "be"
+        ],
+        [
+          "a",
+          "an"
+        ],
+        [
+          "직업",
+          "이유"
+        ],
+        [
+          "because",
+          "want"
+        ],
+        [
+          "cook",
+          "artist"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "미래 계획과 희망",
+        "doctor",
+        "cook",
+        "pilot",
+        "scientist",
+        "artist",
+        "because"
+      ],
+      "core": "상대방의 장래 희망을 물을 때는 'What do you want to be?'(너는 무엇이 되고 싶니?)라고 묻는다. 대답할 때는 'I want to be a/an + 직업.'의 통째 표현을 사용해 'I want to be a cook.'(나는 요리사가 되고 싶어.)나 'I want to be an artist.'(나는 예술가가 되고 싶어.)처럼 말한다. 이때 직업 이름 앞에 a나 an을 꼭 써야 하며, artist나 actor처럼 모음 소리로 시작하는 직업 앞에는 an을 붙인다. 왜 그 직업이 되고 싶은지 이유를 덧붙일 때는 'I like ~.'나 'because I like ~.'를 이어 'I want to be a doctor because I want to help sick people.'처럼 말할 수 있다. 질문과 대답의 덩어리 표현, 그리고 a/an을 함께 챙기면 자신의 꿈과 까닭을 영어로 또렷하게 소개할 수 있다.",
+      "flow": "1단계: cook, doctor, pilot, scientist, teacher, artist, actor 카드를 보며 자음 소리와 모음 소리 직업으로 나누어 a/an 연결하기 → 2단계: 'What do you want to be?' 질문과 'I want to be a/an + 직업.' 대답을 짝과 번갈아 연습하기 → 3단계: 'want to be'에서 be나 a/an을 빠뜨린 틀린 문장을 찾아 바로잡기 → 4단계: because 또는 'I like ~.'로 되고 싶은 이유 한 문장을 덧붙여 장래 희망 말하기",
+      "formulas": "질문: What do you want to be? | 대답: I want to be a/an + [직업]. (모음 소리 앞은 an) | 이유 덧붙이기: I want to be a/an [직업] because [이유 문장].",
+      "traps": [
+        "'I want to be a cook.'에서 be를 빼고 'I want to a cook.'처럼 씀(직업이 되고 싶다는 표현은 반드시 'want to be'까지 함께 써야 한다).",
+        "직업 이름 앞의 a나 an을 빠뜨림('I want to be cook.'이 아니라 'I want to be a cook.'처럼 붙여야 한다).",
+        "모음 소리로 시작하는 직업 앞에도 무조건 a를 씀('a artist', 'a actor'가 아니라 'an artist', 'an actor'가 맞다).",
+        "'What do you want to be?'와 'What do you want to do?'를 혼동해 직업 질문에 활동만 답함(be는 되고 싶은 직업, do는 하고 싶은 행동을 묻는 말이다)."
+      ],
+      "examples": [
+        {
+          "q": "친구에게 장래 희망을 영어로 묻고, '나는 과학자가 되고 싶어. 나는 과학을 좋아해.'라고 답해 보시오.",
+          "a": "질문: What do you want to be? / 대답: I want to be a scientist. I like science.",
+          "point": "'want to be a + 직업' 뒤에 좋아하는 이유를 붙여 자연스럽게 완성한다!"
+        },
+        {
+          "q": "다음 문장의 빈칸에 알맞은 말을 넣으시오: I want to ________ ________ artist.",
+          "a": "be, an (want to be를 완성하고, 모음 소리로 시작하는 artist 앞에는 an을 쓴다.)",
+          "point": "be 누락과 a/an 선택을 동시에 점검한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "상대방의 장래 희망(되고 싶은 직업)을 묻는 질문으로 가장 알맞은 것은? ① What do you want to do? ② What do you want to be? ③ Where do you want to go? ④ When do you get up?",
+          "a": "② ('What do you want to be?'가 무엇이 되고 싶은지 묻는 장래 희망 질문이다.)",
+          "trap": "want to do(하고 싶은 일)와 want to be(되고 싶은 직업)를 혼동하는 실수"
+        },
+        {
+          "q": "다음 중 장래 희망 문장이 바르게 쓰인 것은? ① I want to cook. ② I want to be pilot. ③ I want to be a artist. ④ I want to be an actor.",
+          "a": "④ (actor가 모음 소리로 시작하므로 'an actor'가 바르다. ①은 be 누락, ②는 a 누락, ③은 an 필요.)",
+          "trap": "be나 a/an을 빠뜨리거나 모음 소리 시작 규칙을 놓치는 실수"
+        },
+        {
+          "q": "'I want to be a doctor because I want to help sick people.'에서 알 수 있는 글쓴이의 장래 희망과 이유는? ① 요리사 - 음식을 좋아해서 ② 의사 - 아픈 사람들을 돕고 싶어서 ③ 조종사 - 비행기를 좋아해서 ④ 과학자 - 실험을 좋아해서",
+          "a": "② (doctor=의사, help sick people=아픈 사람들을 돕다.)",
+          "trap": "because 뒤 이유 부분을 대충 읽고 잘못 연결하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "6.1",
+      "chapter": "6",
+      "title": "사람·사물 외모와 성격 묘사하기",
+      "minGrade": "초6",
+      "strong": [
+        "What does he look like",
+        "What does she look like",
+        "외모 묘사",
+        "성격 묘사",
+        "long curly hair",
+        "has is 구분",
+        "생김새 영어"
+      ],
+      "combos": [
+        [
+          "look",
+          "like"
+        ],
+        [
+          "is",
+          "has"
+        ],
+        [
+          "tall",
+          "kind"
+        ],
+        [
+          "curly",
+          "straight"
+        ],
+        [
+          "long",
+          "hair"
+        ],
+        [
+          "외모",
+          "성격"
+        ],
+        [
+          "생김새",
+          "묻"
+        ],
+        [
+          "does",
+          "look"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "She has long curly hair.",
+        "He is tall and kind.",
+        "straight hair",
+        "big eyes",
+        "short hair",
+        "is vs has"
+      ],
+      "core": "어떤 사람의 외모나 생김새를 물을 때는 \"What does he/she look like?\"라고 말한다. 키·체격·성격처럼 그 사람의 상태를 말할 때는 \"He/She is tall / short / kind.\"처럼 is를 쓴다. 머리카락이나 눈처럼 가지고 있는 특징을 말할 때는 \"He/She has long curly hair / big eyes.\"처럼 has를 쓴다. hair는 보통 셀 수 없는 말로 다루므로 \"a long hair\"라고 하지 않고 \"long hair\"처럼 a 없이 말한다. 머리카락 특징을 여러 개 이어 쓸 때는 '길이(long/short) → 모양(curly/straight) → 색깔(brown/black) → hair' 순서로 배열하면 자연스럽다.",
+      "flow": "1단계: \"What does he/she look like?\"에서 he/she에 따라 does를 쓰는 질문 형태 익히기 → 2단계: is(키·체격·성격: tall, short, kind)와 has(가진 특징: long curly hair, big eyes)를 두 칸 표로 비교하기 → 3단계: 길이·모양·색깔 순서를 맞춰 인물 묘사 문장 완성하기",
+      "formulas": "묻기: What does he/she look like? | 상태(키·성격): He/She is [tall/short/kind/cute]. | 가진 특징(머리·눈): He/She has [길이+모양+색깔] hair / [big] eyes.",
+      "traps": [
+        "\"He has tall.\"이나 \"She is long curly hair.\"처럼 is와 has를 서로 바꾸어 씀(키·성격은 is, 머리카락·눈 같은 소유 특징은 has를 써야 한다).",
+        "\"What do he look like?\"처럼 he/she 앞에 does 대신 do를 씀(he/she가 나오면 반드시 does로 묻는다).",
+        "\"She has a long hair.\"처럼 hair 앞에 a를 잘못 붙임(머리카락 전체를 말할 때는 a 없이 \"long hair\"라고 쓴다).",
+        "\"She have big eyes.\"처럼 he/she 뒤에 have를 그대로 씀(주어가 he/she면 have가 아니라 has로 바꾼다)."
+      ],
+      "examples": [
+        {
+          "q": "괄호 안에서 알맞은 말을 골라 문장을 완성하시오.\n(1) What (do / does) he look like?\n(2) He (is / has) tall and kind.\n(3) She (is / has) long curly hair.",
+          "a": "(1) does / (2) is / (3) has",
+          "point": "질문은 does, 키·성격 상태는 is, 머리카락·눈 특징은 has!"
+        },
+        {
+          "q": "흩어진 낱말을 바르게 배열하여 인물 묘사 문장을 완성하시오.\n[hair / has / She / brown / long]",
+          "a": "She has long brown hair.",
+          "point": "hair 앞에는 a를 붙이지 않고, '길이(long) → 색깔(brown) → hair' 순으로 쓴다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 바르게 쓴 문장을 고르시오.\n① He has tall and kind.\n② She is long straight hair.\n③ She has a black hair.\n④ He has short curly hair.",
+          "a": "④ (머리카락 특징은 has로 쓰고 hair 앞에 a를 붙이지 않는다. ①은 is, ②는 has, ③은 a를 빼야 한다.)",
+          "trap": "is/has 혼용(①·②)이나 hair 앞 불필요한 a(③)를 놓치는 실수"
+        },
+        {
+          "q": "다음 질문에 가장 알맞은 대답을 고르시오.\nA: What does Mina look like?\n① She is ten years old.\n② She likes apples.\n③ She is short and has big eyes.\n④ Yes, she does.",
+          "a": "③ (외모와 생김새를 묻는 질문이므로 키와 눈 특징을 말한 ③이 알맞다.)",
+          "trap": "나이(①), 취향(②), Yes/No 대답(④)을 외모 묘사로 잘못 고르는 실수"
+        },
+        {
+          "q": "틀린 부분을 찾아 바르게 고쳐 쓰시오.\n\"What do he look like? — He have brown eyes.\"",
+          "a": "do → does / have → has",
+          "trap": "he와 짝지어야 할 does와 has 중 한 군데만 고치는 실수"
+        },
+        {
+          "q": "다음 괄호 안에서 자연스러운 낱말 순서를 고르시오.\nMy brother has ( ① black short / ② short black ) hair.",
+          "a": "② short black (머리카락은 '길이(short) → 색깔(black) → hair' 순서가 자연스럽다.)",
+          "trap": "우리말 순서나 감각으로 색깔을 길이보다 앞에 놓는 ①번 실수"
+        }
+      ]
+    },
+    {
+      "id": "6.2",
+      "chapter": "6",
+      "title": "두 대상 비교하기 (비교급 + than)",
+      "minGrade": "초6",
+      "strong": [
+        "비교급 표현",
+        "taller than",
+        "faster than",
+        "bigger than",
+        "두 대상 비교",
+        "규칙 비교급",
+        "비교 대상"
+      ],
+      "combos": [
+        [
+          "비교급",
+          "than"
+        ],
+        [
+          "taller",
+          "than"
+        ],
+        [
+          "faster",
+          "than"
+        ],
+        [
+          "bigger",
+          "than"
+        ],
+        [
+          "than",
+          "then"
+        ],
+        [
+          "more",
+          "중복"
+        ],
+        [
+          "두",
+          "비교"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "than",
+        "taller",
+        "shorter",
+        "older",
+        "younger"
+      ],
+      "core": "두 사람이나 사물의 키, 속도, 크기, 나이를 비교해 '~보다 더 …하다'라고 말할 때는 비교급과 'than'을 함께 씁니다. 대부분의 짧은 낱말은 끝에 -er을 붙여 taller(더 큰), faster(더 빠른), older(더 나이 많은), shorter(더 짧은)처럼 만듭니다. 'big'처럼 짧은 모음 하나와 자음 하나로 끝나는 낱말은 마지막 글자를 한 번 더 써서 'bigger'로 바꿉니다. 비교급 뒤에는 '~보다'라는 뜻의 'than'을 붙여 'A is taller than B.'처럼 문장을 완성합니다. 'more taller'처럼 'more'와 '-er'을 겹쳐 쓰거나, 'than' 대신 'then'(그다음에)으로 잘못 쓰지 않도록 꼭 확인해야 합니다.",
+      "flow": "1단계(두 대상 확인): 비교할 두 대상(A와 B)의 기록표나 특징(키, 속도, 크기 등)을 살핍니다.\n2단계(비교급 만들기): 낱말 끝에 -er을 붙이고, big → bigger처럼 마지막 자음을 두 번 쓰는 규칙을 확인합니다.\n3단계(than 연결): 비교급 바로 뒤에 '~보다'를 뜻하는 'than'을 붙입니다(then 아님).\n4단계(중복 오류 점검): 'more taller'처럼 'more'와 '-er'을 중복해 쓰지 않았는지 확인합니다.",
+      "formulas": "두 대상 비교 문장 = A + is + [비교급(-er)] + than + B.\n규칙 비교급 = tall → taller / fast → faster / old → older / short → shorter / big → bigger",
+      "traps": [
+        "'more taller'나 'more faster'처럼 '-er' 비교급 앞에 'more'를 겹쳐 쓰는 실수",
+        "'~보다'라는 뜻의 'than' 대신 'then'(그때·그다음에)으로 철자를 틀리는 실수",
+        "'biger'처럼 'big'의 마지막 글자 g를 한 번 더 쓰지 않고 빼먹는 실수",
+        "두 대상을 비교할 때 정보를 잘못 읽어 'A'와 'B'의 자리를 서로 바꾸어 쓰는 실수"
+      ],
+      "examples": [
+        {
+          "q": "다음 기록표를 보고 빈칸에 알맞은 말을 써 보세요.\n[민수: 155cm / 지호: 148cm]\n\"Minsu is (          ) (          ) Jiho.\"",
+          "a": "taller than",
+          "point": "민수가 지호보다 키가 더 크므로 'taller than'을 씁니다."
+        },
+        {
+          "q": "다음 문장에서 틀린 곳을 두 군데 찾아 바르게 고치세요.\n\"A cheetah is more faster then a turtle.\"",
+          "a": "A cheetah is faster than a turtle.",
+          "point": "'more'를 빼서 'faster'만 쓰고, 'then'을 'than'으로 고쳐야 합니다."
+        },
+        {
+          "q": "괄호 안에서 올바른 비교급 철자를 고르세요.\n\"An elephant is (biger / bigger) than a dog.\"",
+          "a": "bigger",
+          "point": "'big'은 비교급을 만들 때 g를 한 번 더 써서 'bigger'가 됩니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 두 대상을 비교한 올바른 영어 문장은?\n① My bag is more bigger than yours.\n② My dad is older then my mom.\n③ Tom is taller than Ben.\n④ A rabbit is biger than a bear.",
+          "a": "③",
+          "trap": "①은 more 중복, ②는 then 오기, ④는 biger 철자 오류와 사실 오류입니다."
+        },
+        {
+          "q": "다음 표를 보고 바르게 말한 문장을 고르세요.\n[수진: 12세 / 하준: 10세]\n① Sujin is younger than Hajun.\n② Hajun is older than Sujin.\n③ Sujin is older than Hajun.\n④ Hajun is taller than Sujin.",
+          "a": "③",
+          "trap": "수진이 12세로 하준(10세)보다 나이가 많으므로 'older than'이 맞습니다."
+        },
+        {
+          "q": "다음 빈칸에 들어갈 말이 순서대로 바르게 짝지어진 것은?\n\"A train is (        ) (        ) a bike.\"\n① more faster — than\n② faster — than\n③ fast — then\n④ faster — then",
+          "a": "②",
+          "trap": "비교급 'faster'와 '~보다'를 뜻하는 'than'이 짝을 이룹니다."
+        },
+        {
+          "q": "비교급 철자 짝이 바르게 연결되지 않은 것은?\n① tall — taller\n② fast — faster\n③ big — biger\n④ short — shorter",
+          "a": "③",
+          "trap": "'big'의 바른 비교급 철자는 g를 두 번 쓴 'bigger'입니다."
+        }
+      ]
+    },
+    {
+      "id": "6.3",
+      "chapter": "6",
+      "title": "여럿 중 가장 뛰어난 대상 말하기 (최상급)",
+      "minGrade": "초6",
+      "strong": [
+        "최상급",
+        "the tallest",
+        "the fastest",
+        "the biggest",
+        "the oldest",
+        "가장 큰 대상",
+        "최상급 표현"
+      ],
+      "combos": [
+        [
+          "가장",
+          "비교"
+        ],
+        [
+          "the",
+          "tallest"
+        ],
+        [
+          "the",
+          "fastest"
+        ],
+        [
+          "the",
+          "biggest"
+        ],
+        [
+          "the",
+          "est"
+        ],
+        [
+          "비교급",
+          "최상급"
+        ],
+        [
+          "세",
+          "이상"
+        ],
+        [
+          "tallest",
+          "taller"
+        ],
+        [
+          "fastest",
+          "faster"
+        ],
+        [
+          "가장",
+          "뛰어난"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "Who is the tallest",
+        "가장 빠른",
+        "가장 큰",
+        "shortest",
+        "longest"
+      ],
+      "core": "셋 이상의 사람이나 사물 중에서 '가장 ~한' 대상을 말할 때는 최상급 표현을 사용한다. 기초 최상급은 짧은 낱말 끝에 \"-est\"를 붙이고, 반드시 바로 앞에 \"the\"를 넣어 \"the tallest\"(가장 키가 큰), \"the fastest\"(가장 빠른), \"the biggest\"(가장 큰)처럼 쓴다. \"big\"처럼 짧은 모음+자음으로 끝나는 낱말은 끝 글자 g를 한 번 더 써서 \"the biggest\"로 바꾼다. 둘을 비교할 때는 \"taller than\"(-er)을 쓰지만, 셋 이상에서 1등을 뽑을 때는 \"the tallest\"(-est)를 쓰므로 둘을 헷갈리지 말아야 한다. 예를 들어 친구 세 명의 키를 보고 가장 큰 친구를 소개할 때는 \"Minho is the tallest.\"처럼 \"the\"를 빠뜨리지 않고 말한다.",
+      "flow": "1단계: 비교하는 대상이 둘인지 셋 이상인지 개수 확인하기 → 2단계: 셋 이상이면 최상급 선택하고, 낱말 끝에 -est 붙이기(big → biggest 주의) → 3단계: 최상급 바로 앞에 반드시 \"the\" 넣기 → 4단계: 기록표를 보고 \"[대상] is the [형용사-est].\"로 문장 완성하기",
+      "formulas": "최상급 기본: the + [짧은 낱말]-est (the tallest, the fastest, the longest, the shortest) | 철자 주의: big → the biggest / 구별: 둘(taller than) vs 셋 이상(the tallest)",
+      "traps": [
+        "최상급 앞에 꼭 필요한 \"the\"를 빼먹고 \"Minho is tallest.\"라고 쓰는 실수(\"the tallest\"가 바름).",
+        "셋 이상 중 가장 뛰어난 대상을 말해야 하는데 둘을 비교하는 \"-er\"(\"the taller\")을 섞어 쓰는 실수.",
+        "\"big\"의 최상급을 \"the bigest\"처럼 g를 하나만 써서 틀리는 실수(정답: the biggest).",
+        "최상급 뒤에 \"than\"을 잘못 붙이거나 \"most tallest\"처럼 불필요한 \"most\"를 중복하는 실수."
+      ],
+      "examples": [
+        {
+          "q": "키 기록: 지호 145cm, 민아 152cm, 수호 148cm. 누가 가장 키가 큰지 영어로 쓰시오.",
+          "a": "Mina is the tallest.",
+          "point": "세 명 중 1등이므로 최상급 -est와 앞의 the를 꼭 쓴다!"
+        },
+        {
+          "q": "100m 달리기 기록: 팀(18초), 제인(16초), 민수(15초). 가장 빠른 친구를 영어로 완성하시오. \"Minsu is ___ ___.\"",
+          "a": "the fastest (Minsu is the fastest.)",
+          "point": "기록(초)이 가장 짧은 친구가 가장 빠른(the fastest) 친구다!"
+        },
+        {
+          "q": "다음 문장에서 틀린 곳을 찾아 바르게 고치시오. \"This elephant is bigest of the three.\"",
+          "a": "This elephant is the biggest of the three. (bigest → the biggest)",
+          "point": "최상급 앞에는 the, big은 g를 두 번 써서 biggest!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "셋 이상 중에서 '가장 빠른'을 영어로 바르게 쓴 것은? ① faster than ② the faster ③ the fastest ④ fastest than",
+          "a": "③ the fastest",
+          "trap": "비교급(-er)과 혼동하거나(①②) 최상급에 than을 잘못 붙이는(④) 실수"
+        },
+        {
+          "q": "다음 중 최상급 철자와 표현이 가장 바른 문장은? ① This box is the bigest. ② This box is biggest. ③ This box is the biggest. ④ This box is most biggest.",
+          "a": "③ This box is the biggest.",
+          "trap": "g 누락(①), the 누락(②), most 중복(④) 실수"
+        },
+        {
+          "q": "나이 기록: 민지 11살, 지수 12살, 현우 10살. 알맞은 문장은? ① Jisu is the oldest. ② Minji is the oldest. ③ Hyunwoo is the oldest. ④ Jisu is older than.",
+          "a": "① Jisu is the oldest.",
+          "trap": "세 명 중 1등이 아닌 사람을 고르거나 비교급(older than)으로 잘못 끝낸 실수"
+        },
+        {
+          "q": "최상급 문장을 만들 때 꼭 지켜야 할 규칙은? ① 대상이 두 개일 때만 사용한다. ② 최상급 바로 앞에 반드시 the를 붙인다. ③ 낱말 끝에 항상 -er을 붙인다. ④ big은 g를 하나만 쓰고 -est를 붙인다.",
+          "a": "② 최상급 바로 앞에 반드시 the를 붙인다.",
+          "trap": "둘/셋 기준 혼동(①), -er 혼동(③), biggest 철자 오해(④) 실수"
+        }
+      ]
+    },
+    {
+      "id": "7.1",
+      "chapter": "7",
+      "title": "지난 일과 주말 경험 묻고 답하기 (과거시제)",
+      "minGrade": "초6",
+      "strong": [
+        "과거시제",
+        "What did you do",
+        "규칙 과거형",
+        "불규칙 과거형",
+        "played visited",
+        "went ate saw",
+        "지난 주말",
+        "Did you 질문"
+      ],
+      "combos": [
+        [
+          "어제",
+          "과거"
+        ],
+        [
+          "did",
+          "동사원형"
+        ],
+        [
+          "go",
+          "went"
+        ],
+        [
+          "eat",
+          "ate"
+        ],
+        [
+          "see",
+          "saw"
+        ],
+        [
+          "yesterday",
+          "did"
+        ],
+        [
+          "last",
+          "weekend"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "yesterday",
+        "last weekend",
+        "I went to",
+        "I played soccer",
+        "Yes, I did",
+        "No, I didn't"
+      ],
+      "core": "어제(yesterday)나 지난 주말(last weekend)처럼 이미 지나간 일을 물을 때는 \"What did you do (과거 시간)?\"라고 묻고, \"Did you (동사원형)?\"으로 확인 질문을 한다. 질문에 \"did\"가 이미 과거임을 알려 주므로 \"did\" 뒤의 동사는 반드시 \"do\", \"go\", \"eat\", \"see\" 같은 동사원형을 그대로 두어야 한다. 대답할 때는 규칙 동사 끝에 -ed를 붙여 \"played\", \"visited\", \"watched\"처럼 쓰고, 모양이 달라지는 불규칙 동사는 \"go → went\", \"eat → ate\", \"see → saw\", \"have → had\"로 바꾸어 쓴다. 부정 대답은 \"No, I didn't.\"이며, \"I didn't go ~.\"처럼 \"didn't\" 뒤에도 동사원형을 써야 정확한 문장이 된다.",
+      "flow": "1단계: 과거 시간 표현(yesterday, last weekend, last Sunday)을 신호로 찾아 과거시제 선택 → 2단계: 규칙 변화(play→played, visit→visited, watch→watched)와 필수 불규칙 변화(go→went, eat→ate, see→saw, have→had)를 짝지어 표로 정리 → 3단계: 질문·부정문(did / didn't + 동사원형)과 평서문(과거형)의 차이를 비교해 중복 과거 오류 차단",
+      "formulas": "질문: What did you do yesterday? / Did you + 동사원형 ~? → Yes, I did. / No, I didn't. | 규칙 과거: play→played, visit→visited, watch→watched | 불규칙 과거: go→went, eat→ate, see→saw, have→had",
+      "traps": [
+        "\"Did you went to the park?\"나 \"What did you ate?\"처럼 did 뒤에 과거형을 또 씀(did가 이미 과거 표시이므로 뒤는 반드시 동사원형 go, eat이다).",
+        "불규칙 동사에 습관적으로 -ed를 붙여 \"goed\", \"eated\", \"seed\"라고 씀(go→went, eat→ate, see→saw를 통째로 외워야 한다).",
+        "어제(yesterday)나 지난 주말(last weekend)이 있는데도 \"I go to the zoo yesterday.\"처럼 현재형 동사를 그대로 씀.",
+        "\"I didn't went.\"처럼 didn't 뒤에 과거형을 씀(didn't 뒤에도 동사원형 go를 써야 한다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 현재형 동사의 과거형을 쓰시오: (1) play  (2) visit  (3) go  (4) eat  (5) see",
+          "a": "(1) played  (2) visited  (3) went  (4) ate  (5) saw",
+          "point": "play·visit은 -ed를 붙이는 규칙 변화, go·eat·see는 모양이 바뀌는 불규칙 변화!"
+        },
+        {
+          "q": "다음 문장에서 틀린 부분을 찾아 바르게 고치시오: (1) Did you saw the movie?  (2) I goed to Jeju Island last weekend.",
+          "a": "(1) saw → see (Did you see the movie?)  (2) goed → went (I went to Jeju Island last weekend.)",
+          "point": "질문·부정문의 did/didn't 뒤는 동사원형! go의 과거형은 goed가 아니라 went!"
+        },
+        {
+          "q": "어제 한 일 메모(할머니 댁 방문, 피자 먹음)를 보고 질문에 답하시오: A: What did you do yesterday?",
+          "a": "B: I visited my grandma and ate pizza.",
+          "point": "두 가지 일을 모두 과거형(visited, ate)으로 맞춰 자연스럽게 이어 쓴다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 현재형과 과거형 짝이 바르게 묶이지 않은 것은? ① play - played  ② visit - visited  ③ go - goed  ④ eat - ate",
+          "a": "③ (go는 불규칙 변화 동사여서 과거형이 went다. goed는 틀린 표현이다.)",
+          "trap": "불규칙 동사 go에도 -ed를 붙이면 된다고 착각하는 실수"
+        },
+        {
+          "q": "다음 중 어법상 바르게 쓴 질문은? ① What did you did yesterday?  ② Did you went to school?  ③ Did you watch the game?  ④ What did you ate?",
+          "a": "③ (did 뒤에는 동사원형 watch가 와야 한다. ① do, ② go, ④ eat으로 고쳐야 맞다.)",
+          "trap": "did를 써 놓고도 뒤 동사까지 과거형으로 중복 변형하는 실수"
+        },
+        {
+          "q": "다음 대화의 빈칸에 알맞은 말은? A: What did you do last Sunday?  B: I (  ) a movie with my friend. ① see  ② saw  ③ seed  ④ sees",
+          "a": "② (last Sunday는 지난 일요일이라는 과거 신호이므로 see의 불규칙 과거형 saw를 쓴다.)",
+          "trap": "현재형(①·④)을 고르거나 see에 -ed를 붙인 틀린 모양(③)을 고르는 실수"
+        },
+        {
+          "q": "\"너는 어제 축구를 했니?\" / \"아니, 안 했어.\"를 영어로 바르게 쓰시오.",
+          "a": "Did you play soccer yesterday? / No, I didn't.",
+          "trap": "\"Did you played ~?\"처럼 did 뒤에 -ed를 붙이거나 \"No, I don't.\"로 답하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "7.2",
+      "chapter": "7",
+      "title": "일의 순서 파악하고 이야기 줄거리 말하기",
+      "minGrade": "초6",
+      "strong": [
+        "일의 순서",
+        "순서 접속어",
+        "First Next Then",
+        "Finally 마무리",
+        "이야기 줄거리",
+        "사건 흐름",
+        "순서 배열",
+        "줄거리 요약"
+      ],
+      "combos": [
+        [
+          "First",
+          "Next"
+        ],
+        [
+          "Then",
+          "Finally"
+        ],
+        [
+          "일",
+          "순서"
+        ],
+        [
+          "사건",
+          "흐름"
+        ],
+        [
+          "줄거리",
+          "정리"
+        ],
+        [
+          "순서",
+          "배열"
+        ],
+        [
+          "먼저",
+          "마지막"
+        ],
+        [
+          "과거",
+          "순서"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "과거 경험과 일의 순서 말하기",
+        "First I woke up",
+        "After that",
+        "In the end",
+        "시간 순서"
+      ],
+      "core": "지난 일이나 이야기 줄거리를 차례대로 말할 때는 사건이 일어난 순서대로 연결해 주는 순서 표현을 사용한다. 가장 먼저 일어난 일 앞에는 First,(먼저,), 그다음 일에는 Next,(다음으로,) 또는 Then,(그다음에,), 마지막 일 앞에는 Finally,(마침내/마지막으로,)를 붙이고 뒤에 쉼표(,)를 쓴다. 짧은 이야기의 순서를 파악할 때는 각 문장의 과거 동사와 순서 표현을 단서로 삼아 시작·중간·끝의 핵심 사건을 고른다. 모든 세부 내용을 길게 나열하기보다 누가, 언제, 무엇을 했는지 핵심 사건을 연결하면 깔끔한 줄거리가 된다. 특히 모든 문장은 지난 일을 나타내므로 과거 동사 모양을 일관되게 맞추어 말하고 써야 한다.",
+      "flow": "1단계: 각 문장에서 순서 단서(First, Next, Then, Finally)와 쉼표(,) 찾기 → 2단계: 누가·언제·무엇을 했는지 핵심 사건만 추리기 → 3단계: 시간 흐름(시작 → 중간 → 끝)에 따라 문장 순서 배열하기 → 4단계: 과거 동사가 일관되게 쓰였는지 점검하며 줄거리 완성하기",
+      "formulas": "사건 순서 공식 = First, [첫 번째 일]. → Next, / Then, [가운데 일]. → Finally, [마지막 일]. | 문장부호 = 순서 표현 뒤 쉼표(,) 필수!",
+      "traps": [
+        "First(먼저)와 Finally(마지막으로)의 뜻을 거꾸로 읽어 이야기 시작과 끝을 뒤바꾼다.",
+        "순서 표현(First, Next, Then, Finally)만 보고 앞뒤 사건의 자연스러운 흐름(예: 준비 → 만들기 → 먹기)을 확인하지 않는다.",
+        "줄거리를 말할 때 사건의 핵심 행동보다 사소한 배경 설명만 골라 중심 내용을 놓친다.",
+        "Then(그다음에)을 비교 표현인 than(~보다)과 혼동해 철자를 잘못 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장을 일의 순서에 맞게 배열하시오.\n(가) Finally, we ate the sandwiches together.\n(나) First, we bought bread and cheese.\n(다) Next, we made sandwiches.",
+          "a": "(나) → (다) → (가)",
+          "point": "First(재료 구입) → Next(만들기) → Finally(함께 먹기) 순서로 연결된다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 순서 표현을 쓰시오.\n(          ), I woke up at seven. Then, I ate breakfast. (          ), I went to school.",
+          "a": "First, Finally",
+          "point": "이야기의 시작은 First, 끝 마무리는 Finally를 쓰고 뒤에 쉼표(,)를 붙인다."
+        },
+        {
+          "q": "짧은 글의 줄거리를 한 문장으로 정리할 때 꼭 확인해야 할 요소 두 가지를 고르시오: (주인공의 행동 / 글자 크기 / 사건의 결과 / 종이 색깔)",
+          "a": "주인공의 행동, 사건의 결과",
+          "point": "이야기 줄거리는 누가 무엇을 했고 어떻게 끝났는지 핵심 사건 중심으로 요약한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 주말 일기의 문장 순서로 가장 자연스러운 것은?\n(가) Then, we saw many cute animals.\n(나) First, we took a bus to the zoo.\n(다) Finally, we came home happy.\n(라) Next, we bought tickets.\n① (나) - (라) - (가) - (다)\n② (나) - (가) - (라) - (다)\n③ (라) - (나) - (가) - (다)\n④ (나) - (라) - (다) - (가)",
+          "a": "① (나) - (라) - (가) - (다)",
+          "trap": "동물원에 가기(First) → 표 사기(Next) → 동물 보기(Then) → 집으로 오기(Finally)의 실제 시간 흐름을 따라가야 한다."
+        },
+        {
+          "q": "빈칸에 들어갈 말로 가장 알맞은 것은?\n'First, I cleaned my room. (          ), I did my homework. Finally, I played soccer.'\n① Yesterday\n② Next\n③ Because\n④ Always",
+          "a": "② Next",
+          "trap": "First와 Finally 사이의 중간 사건 앞에는 Next나 Then을 써야 한다."
+        },
+        {
+          "q": "다음 중 순서 표현과 비교 표현의 철자가 바르게 쓰인 문장은?\n① First, I washed my hands. Than, I ate lunch.\n② First, I washed my hands. Then, I ate lunch.\n③ Finally, I woke up. First, I went to bed.\n④ Next, we watched a movie. First, we finished the day.",
+          "a": "② First, I washed my hands. Then, I ate lunch.",
+          "trap": "①의 Than(~보다)은 순서 표현 Then(그다음에)의 오타이고, ③과 ④는 시작과 끝이 뒤바뀌어 있다."
+        },
+        {
+          "q": "다음 짧은 이야기를 읽고 가장 먼저 일어난 일을 고르시오.\n'Yesterday was fun. Next, I made a card for Mom. Finally, I gave it to her. First, I bought colored paper.'\n① 엄마께 카드를 드렸다.\n② 카드를 만들었다.\n③ 색종이를 샀다.\n④ 어제가 재미있었다.",
+          "a": "③ 색종이를 샀다.",
+          "trap": "문장이 쓰인 순서에 속지 말고 순서 표현 'First,'가 붙은 사건을 찾아야 한다."
+        }
+      ]
+    },
+    {
+      "id": "7.3",
+      "chapter": "7",
+      "title": "간단한 일기와 과거 경험 글쓰기",
+      "minGrade": "초6",
+      "strong": [
+        "일기 형식",
+        "과거 경험",
+        "과거 동사",
+        "시제 일치",
+        "규칙 과거",
+        "It was fun",
+        "날짜 날씨",
+        "불규칙 과거"
+      ],
+      "combos": [
+        [
+          "일기",
+          "과거"
+        ],
+        [
+          "went",
+          "ate"
+        ],
+        [
+          "played",
+          "visited"
+        ],
+        [
+          "날짜",
+          "날씨"
+        ],
+        [
+          "과거",
+          "경험"
+        ],
+        [
+          "it",
+          "was"
+        ],
+        [
+          "시제",
+          "일치"
+        ],
+        [
+          "last",
+          "weekend"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "영어 일기는 날짜(월·일·요일)와 날씨(Sunny/Cloudy/Rainy)를 맨 위에 적는다.",
+        "이미 지난 일을 적으므로 문장의 동사를 모두 과거형(played, visited, went, ate, saw)으로 통일한다.",
+        "마지막 문장은 'It was fun / great / happy.'처럼 과거형 소감으로 마무리한다.",
+        "불규칙 과거형(go->went, eat->ate, see->saw)은 끝에 -ed를 붙이지 않도록 주의한다."
+      ],
+      "core": "간단한 영어 일기를 쓸 때는 맨 위에 날짜(월·일·요일)와 그날의 날씨(Sunny, Cloudy, Rainy 등)를 먼저 적는다. 본문은 이미 지나간 경험을 기록하는 글이므로, 활동 메모의 동사를 규칙 과거형(played, watched, visited)이나 불규칙 과거형(went, ate, saw, had)으로 바꾸어 모든 문장의 시제를 과거로 일치시킨다. 문장을 이어 쓸 때는 'First, Next, Then' 같은 순서 표현을 넣으면 흐름이 깔끔해진다. 마지막에는 'It was fun!(정말 재미있었어!)' 또는 'I was very happy.'처럼 과거형으로 소감을 적어 2~4문장의 짧은 일기를 완성한다.",
+      "flow": "1단계(날짜·날씨 쓰기): 맨 윗줄에 월·일·요일과 날씨를 대문자 시작에 맞춰 적는다(예: August 12th, Monday / Sunny).\n2단계(과거 동사 바꾸기): 메모의 활동 동사를 과거형(went, ate, saw, played, visited)으로 알맞게 고친다.\n3단계(본문 2~4문장 작성): 장소, 함께한 사람, 한 일을 짧은 과거형 문장으로 차례대로 쓴다.\n4단계(시제·마무리 점검): 현재형과 과거형이 섞이지 않았는지 확인하고 'It was fun!' 같은 소감으로 마친다.",
+      "formulas": "일기 기본 틀 = [날짜·요일 + 날씨] -> [한 일 2~3문장(과거 동사)] -> [소감: It was fun/great!]\n규칙 과거형 = play -> played / visit -> visited / watch -> watched\n불규칙 과거형 = go -> went / eat -> ate / see -> saw / have -> had",
+      "traps": [
+        "일기 본문에서 'I went to the park. I eat ice cream.'처럼 과거형과 현재형을 무작위로 섞어 시제를 깨뜨린다.",
+        "불규칙 동사에 -ed를 붙여 'goed', 'eated', 'seed' 같은 잘못된 형태를 쓴다.",
+        "마지막 소감 문장을 과거형 'It was fun.' 대신 현재형 'It is fun.'으로 어색하게 마무리한다.",
+        "날짜의 월 이름이나 요일 첫 글자를 소문자로 적거나 문장 끝 마침표를 빠뜨린다."
+      ],
+      "examples": [
+        {
+          "q": "다음 활동 메모를 보고, 빈칸에 알맞은 과거 동사를 넣어 일기를 완성하시오.\n[메모: go to the beach / eat pizza / fun]\n- I (   ) to the beach. I (   ) pizza. It (   ) fun!",
+          "a": "went, ate, was",
+          "point": "이미 겪은 일이므로 go->went, eat->ate, is->was로 모두 과거형으로 통일한다."
+        },
+        {
+          "q": "다음 두 일기 중 시제 일치와 동사 형태가 가장 바른 것을 고르시오.\n- 가: I went to the zoo. I see a lion. It was great.\n- 나: I went to the zoo. I saw a lion. It was great.",
+          "a": "'나'이다. 모든 동사가 과거형(went, saw, was)으로 자연스럽게 통일되었기 때문이다.",
+          "point": "가에서는 see가 현재형으로 섞여 있어 시제가 어긋난다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 영어 일기의 빈칸에 들어갈 말이 바르게 짝지어진 것은?\n[July 20th, Sunday / Sunny]\n\"Yesterday, I (   ) my grandma. We (   ) delicious food.\"\n① visit - ate\n② visited - eat\n③ visited - ate\n④ visited - eated",
+          "a": "③",
+          "trap": "visit의 과거형은 visited, eat의 불규칙 과거형은 ate이다. eated(④)는 틀린 형태다."
+        },
+        {
+          "q": "다음 중 어법과 시제가 가장 바르게 쓰인 영어 일기 문장은?\n① I goed to the park yesterday.\n② I played soccer with my friends. It was fun!\n③ I watched a movie. It is great!\n④ I eat cake last Sunday.",
+          "a": "②",
+          "trap": "goed(①), 현재형 섞임(③), last Sunday와 현재형 eat 혼용(④)에 주의해야 한다."
+        },
+        {
+          "q": "동사의 현재형과 과거형이 잘못 짝지어진 것은?\n① play - played\n② go - went\n③ see - seed\n④ have - had",
+          "a": "③",
+          "trap": "see는 불규칙 동사이므로 과거형은 seed가 아니라 saw이다."
+        },
+        {
+          "q": "영어 일기 맨 마지막에 '정말 신났어/재미있었어.'라고 과거 경험 소감을 쓸 때 가장 알맞은 문장은?\n① It is fun.\n② It was fun.\n③ It going to be fun.\n④ It are fun.",
+          "a": "②",
+          "trap": "이미 지난 일의 소감이므로 과거형 be동사 was를 사용해 'It was fun.'이라고 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "8.1",
+      "chapter": "8",
+      "title": "활동 제안과 초대하기",
+      "minGrade": "초6",
+      "strong": [
+        "How about",
+        "Let's",
+        "활동 제안",
+        "초대 표현",
+        "Can you come to",
+        "going swimming",
+        "제안과 초대"
+      ],
+      "combos": [
+        [
+          "How",
+          "about"
+        ],
+        [
+          "Can you",
+          "come"
+        ],
+        [
+          "Let's",
+          "동사원형"
+        ],
+        [
+          "about",
+          "ing"
+        ],
+        [
+          "활동",
+          "제안"
+        ],
+        [
+          "파티",
+          "초대"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "How about going",
+        "Let's play",
+        "Can you come to my party",
+        "come to my house",
+        "함께 하자",
+        "~하는 게 어때"
+      ],
+      "core": "친구에게 어떤 활동을 함께 하자고 제안할 때는 \"Let's + 동사원형.\" 또는 \"How about + 활동-ing?\" 표현을 쓴다. \"Let's play soccer.\"(축구하자.)처럼 Let's 뒤에는 동사원형이 오고 마침표(.)로 끝나지만, \"How about playing soccer?\"(축구하는 게 어때?)처럼 How about 뒤에는 동사에 -ing를 붙이고 물음표(?)로 끝낸다. 친구를 생일 파티나 집에 초대할 때는 \"Can you come to my birthday party?\"(내 생일 파티에 올 수 있니?)처럼 \"Can you come to [장소/행사]?\" 틀을 사용한다. 이때 초대 문장의 장소 앞에는 방향을 나타내는 \"to\"를 빠뜨리지 않고 써야 한다. 제안이나 초대를 할 때는 언제 어디서 만날지 함께 덧붙이면 상대가 쉽게 결정하고 답할 수 있다.",
+      "flow": "1단계: 제안 2가지(Let's + 동사원형. / How about + 활동-ing?)를 나란히 비교해 끝 모양과 문장부호 구분하기 → 2단계: go → going, play → playing, watch → watching 등 -ing 꼴 짝지어 보기 → 3단계: 초대 표현 'Can you come to [행사/장소]?'에 날짜·장소 덧붙이기 → 4단계: How about 뒤 동사원형 오류(How about go)와 come to 누락 오류 점검하기",
+      "formulas": "제안1: Let's + [동사원형]. (마침표) | 제안2: How about + [활동-ing]? (물음표) | 초대: Can you come to [my party / my house]?",
+      "traps": [
+        "\"How about\" 뒤에 -ing를 붙이지 않고 동사원형을 그대로 씀(\"How about go swimming?\" X → \"How about going swimming?\" O).",
+        "\"Let's\" 뒤에 -ing나 to를 붙여 씀(\"Let's playing soccer.\" X → \"Let's play soccer.\" O: Let's 뒤에는 반드시 동사원형이 온다).",
+        "초대 문장 \"Can you come to my party?\"에서 \"to\"를 빼먹음(\"come my party\" X → \"come to my party\" O).",
+        "\"How about ~?\" 끝에 물음표 대신 마침표를 찍거나, \"Let's ~.\" 끝에 물음표를 찍음(Let's는 제안문이라 마침표, How about은 묻는 문장이라 물음표를 쓴다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 두 제안 문장의 빈칸에 go의 알맞은 모양을 각각 쓰고, 끝에 맞는 문장부호를 채우시오.\n(1) Let's (        ) to the park(  )\n(2) How about (        ) to the park(  )",
+          "a": "(1) go / .  (2) going / ?",
+          "point": "Let's 뒤는 동사원형 + 마침표(.), How about 뒤는 -ing + 물음표(?)다."
+        },
+        {
+          "q": "친구를 이번 주 토요일 생일 파티에 초대하는 영어 문장을 다음 낱말을 모두 써서 완성하시오.\n( my / come to / Can you / birthday party / this Saturday )",
+          "a": "Can you come to my birthday party this Saturday?",
+          "point": "'Can you come to + 행사 + 날짜?' 순서로 쓰고 끝에 물음표를 붙인다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법과 문장부호가 모두 바른 제안 문장은? ① How about go swimming? ② Let's playing badminton. ③ How about watching a movie? ④ Let's to read a book.",
+          "a": "③ (How about 뒤에 -ing 꼴 watching과 물음표(?)가 모두 바르다. ①은 going, ②는 play, ④는 read여야 한다.)",
+          "trap": "How about 뒤에 동사원형을 넣거나(①), Let's 뒤에 -ing/to를 붙이는 실수(②·④)"
+        },
+        {
+          "q": "친구를 자신의 집에 초대할 때 가장 알맞은 문장은? ① How about my house come? ② Can you come to my house? ③ Let's come my house? ④ Can you coming to my house?",
+          "a": "② ('Can you come to + 장소?'가 자연스러운 초대 표현이다.)",
+          "trap": "come 뒤 전치사 to를 빼거나(③), Can you 뒤에 -ing를 붙이는 실수(④)"
+        },
+        {
+          "q": "다음 빈칸 (가)와 (나)에 들어갈 알맞은 말을 차례대로 고르시오.\n\"(  가  ) play basketball this afternoon. (  나  ) playing at 4 o'clock?\"\n① How about — Let's ② Let's — How about ③ Can you — Let's ④ Let's — Let's",
+          "a": "② (동사원형 play 앞에는 Let's, -ing 꼴 playing 앞에는 How about이 알맞다.)",
+          "trap": "뒤에 오는 play와 playing의 모양을 보지 않고 앞뒤를 바꾸는 실수(①)"
+        },
+        {
+          "q": "다음 문장에서 잘못된 부분을 모두 찾아 바르게 고쳐 쓰시오.\n\"How about swim today. Let's going to the pool?\"",
+          "a": "\"How about swimming today? Let's go to the pool.\" (How about 뒤 swimming + ?, Let's 뒤 go + .)",
+          "trap": "두 제안 표현의 동사 모양(-ing vs 원형)과 문장부호(? vs .)를 뒤바꾸어 쓰는 실수"
+        }
+      ]
+    },
+    {
+      "id": "8.2",
+      "chapter": "8",
+      "title": "초대 수락·거절과 이유 말하기",
+      "minGrade": "초6",
+      "strong": [
+        "초대 수락",
+        "초대 거절",
+        "Sounds good",
+        "Sure, I'd love to",
+        "Sorry, I can't",
+        "I have to",
+        "거절 이유",
+        "예의 바른 거절"
+      ],
+      "combos": [
+        [
+          "수락",
+          "거절"
+        ],
+        [
+          "초대",
+          "수락"
+        ],
+        [
+          "초대",
+          "거절"
+        ],
+        [
+          "Sounds",
+          "good"
+        ],
+        [
+          "I'd",
+          "love to"
+        ],
+        [
+          "Sorry",
+          "can't"
+        ],
+        [
+          "have",
+          "to"
+        ],
+        [
+          "거절",
+          "이유"
+        ],
+        [
+          "can",
+          "can't"
+        ],
+        [
+          "Come",
+          "party"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "Sure",
+        "I'm sorry",
+        "초대 응답",
+        "약속 거절",
+        "I have to study",
+        "maybe next time"
+      ],
+      "core": "친구의 초대나 제안을 기쁘게 받아들일 때(수락)는 'Sure, I'd love to.' 또는 'Sounds good!'처럼 밝게 대답합니다. 참석하기 어려워 거절할 때는 그냥 'No.'라고 끊지 않고, 'Sorry, I can't.'로 정중하게 사과하며 시작하는 것이 예의입니다. 거절한 뒤에는 'I have to ~.'(나는 ~해야 해.) 표현을 붙여 가지 못하는 이유를 구체적으로 설명합니다. 이때 'have to' 뒤에는 동작을 나타내는 낱말의 원래 모양(clean my room, visit my grandma, study 등)을 그대로 씁니다. 대화 뒤에 'Maybe next time.'(다음에 같이 하자.) 같은 말을 덧붙이면 상대를 배려하는 마음이 더 잘 전해집니다. 초대 대화에서는 상대의 대답이 수락(can/Sure)인지 거절(can't/Sorry)인지 앞의 표현과 뒤의 이유를 함께 보고 정확히 파악해야 합니다.",
+      "flow": "1단계(초대 내용 확인): 상대가 어디에, 언제 초대하는지(party, movie, park 등) 먼저 확인해요. → 2단계(참석 가능 여부 판단): 갈 수 있으면 수락 표현, 갈 수 없으면 거절 표현을 선택해요. → 3단계(알맞은 응답 말하기): 수락은 'Sure, I'd love to.' / 거절은 'Sorry, I can't. + I have to ~.'로 말해요. → 4단계(배려 마무리): 이유 뒤에는 'Maybe next time.' 등을 붙여 공손하게 대화를 마쳐요.",
+      "formulas": "수락: Sure, I'd love to. / Sounds good! | 거절+이유: Sorry, I can't. I have to + 원래 모양 동작. (예: I have to do my homework.)",
+      "traps": [
+        "초대를 거절하면서 'No.' 또는 'I can't.'만 짧게 말해 무례하게 들리는 실수",
+        "'Sorry, I can.'처럼 사과 표현(Sorry) 뒤에 긍정(can)을 붙여 앞뒤 뜻이 맞지 않는 실수",
+        "'I have to' 뒤에 동작의 원래 모양 대신 -ing나 과거형을 잘못 붙이는 실수",
+        "대화 속 'Sorry, I can't.'를 제대로 듣지 않고 이유만 보고 수락했다고 오해하는 실수"
+      ],
+      "examples": [
+        {
+          "q": "친구 민지가 'Can you come to my birthday party this Saturday?'라고 초대했습니다. 기쁘게 수락하는 대답은? (Sure, I'd love to. / Sorry, I can't.)",
+          "a": "'Sure, I'd love to.'입니다.",
+          "point": "기쁘게 초대를 받아들일 때는 'Sure, I'd love to.' 또는 'Sounds good!'을 사용합니다."
+        },
+        {
+          "q": "'Sorry, I can't.' 뒤에 '나는 방을 청소해야 해.'라는 이유를 영어로 자연스럽게 이어 보세요.",
+          "a": "Sorry, I can't. I have to clean my room.",
+          "point": "'I have to' 뒤에 원래 모양 동작(clean)을 놓아 정중한 거절 이유를 완성합니다."
+        },
+        {
+          "q": "대화 'A: Can you play soccer with me? B: Sorry, I can't. I have to visit my grandma.'에서 B의 대답은 수락인가요, 거절인가요? 이유는?",
+          "a": "거절이며, 이유는 할머니 댁을 방문해야 하기 때문입니다.",
+          "point": "'Sorry, I can't.'는 거절 신호이고, 'I have to ~.' 뒤가 바로 거절 이유입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "초대를 거절할 때 가장 예의 바른 응답은? (No. Go away. / Sorry, I can't. I have to study.)",
+          "a": "'Sorry, I can't. I have to study.'입니다.",
+          "trap": "거절할 때는 사과 표현(Sorry, I can't.)과 함께 구체적인 이유(I have to ~.)를 말하는 것이 예의입니다."
+        },
+        {
+          "q": "빈칸에 알맞은 낱말은? 'I'm sorry, I ( ). I have to help my mom.' (can / can't)",
+          "a": "'can't'입니다.",
+          "trap": "사과하며 이유를 설명하는 문맥이므로 앞부분은 반드시 부정인 can't가 와야 합니다."
+        },
+        {
+          "q": "다음 중 초대를 '수락'하는 표현이 아닌 것은? (Sounds good! / Sure, I'd love to. / Sorry, I can't.)",
+          "a": "'Sorry, I can't.'입니다.",
+          "trap": "Sounds good!과 Sure, I'd love to.는 모두 긍정적인 수락 표현입니다."
+        },
+        {
+          "q": "문장이 올바르게 쓰인 것은? (I have to finishing my homework. / I have to finish my homework.)",
+          "a": "'I have to finish my homework.'입니다.",
+          "trap": "have to 뒤에는 -ing를 붙이지 않고 원래 모양(finish)을 그대로 씁니다."
+        }
+      ]
+    },
+    {
+      "id": "8.3",
+      "chapter": "8",
+      "title": "감사·사과·축하 표현 주고받기",
+      "minGrade": "초6",
+      "strong": [
+        "감사 표현",
+        "사과 표현",
+        "축하 표현",
+        "Thank you for",
+        "You're welcome",
+        "I'm sorry for",
+        "Congratulations"
+      ],
+      "combos": [
+        [
+          "Thank",
+          "for"
+        ],
+        [
+          "You're",
+          "welcome"
+        ],
+        [
+          "sorry",
+          "for"
+        ],
+        [
+          "감사",
+          "사과"
+        ],
+        [
+          "축하",
+          "Congratulations"
+        ],
+        [
+          "for",
+          "helping"
+        ],
+        [
+          "It's",
+          "okay"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "helping",
+        "coming",
+        "inviting",
+        "being late",
+        "예의 표현"
+      ],
+      "core": "고마움이나 미안함을 전할 때는 까닭을 함께 붙이는 'Thank you for ~.'와 'I'm sorry for ~.' 표현을 씁니다. 'for' 뒤에는 선물이나 도움 같은 낱말(the gift, your help)이 오거나, 행동 말에 -ing를 붙인 모양(helping me, coming, being late)이 옵니다. 'Thank you.'를 들었을 때는 'You're welcome.'(천만에요) 또는 'My pleasure.'로 답하고, 'I'm sorry.'를 들었을 때는 'That's okay.' 또는 'It's all right.'로 따뜻하게 답합니다. 친구에게 기쁜 일이 있거나 상을 받았을 때는 'Congratulations!'라고 축하를 건네면 마음을 자연스럽게 전할 수 있습니다. 각 상황에 맞는 표현과 응답을 짝지어 익히면 예의 바른 대화를 이어 갈 수 있습니다.",
+      "flow": "1단계(상황 파악): 고마운 일인지, 미안한 일인지, 기쁜 축하할 일인지 먼저 구분합니다.\n2단계(표현 선택): 감사는 'Thank you for ~.', 사과는 'I'm sorry for ~.', 축하는 'Congratulations!'를 고릅니다.\n3단계(for 뒤 점검): 'for' 뒤에 'help'가 아니라 'your help' 또는 'helping me'처럼 알맞은 모양이 왔는지 확인합니다.\n4단계(응답 연결): 감사에는 'You're welcome.', 사과에는 'That's okay.', 축하에는 'Thank you!'로 답합니다.",
+      "formulas": "감사 ↔ 응답 = Thank you for [낱말 / 행동-ing]. ↔ You're welcome.\n사과 ↔ 응답 = I'm sorry for [낱말 / 행동-ing]. ↔ That's okay. / It's all right.\n축하 ↔ 응답 = Congratulations! ↔ Thank you!",
+      "traps": [
+        "'Thank you for help me.'처럼 'for' 뒤에 -ing 없이 행동 낱말의 원래 모양을 그대로 쓰는 실수",
+        "'Thank you.'라는 감사 인사에 'You're welcome.' 대신 'I'm sorry.'나 'That's okay.'로 잘못 답하는 실수",
+        "'I'm sorry for late.'처럼 늦었다는 말을 쓸 때 'being late' 대신 'late'만 어색하게 붙이는 실수",
+        "축하할 상황에서 'Congratulations!' 대신 'I'm sorry to hear that.'을 잘못 고르는 실수"
+      ],
+      "examples": [
+        {
+          "q": "친구에게 \"도와줘서 고마워.\"라고 영어로 말할 때, 빈칸에 알맞은 모양을 고르세요.\n\"Thank you for (help / helping) me.\"",
+          "a": "helping",
+          "point": "'for' 뒤에 행동을 쓸 때는 '-ing'를 붙여서 'helping me'로 말합니다."
+        },
+        {
+          "q": "다음 대화의 빈칸에 들어갈 알맞은 응답은 무엇인가요?\nA: Thank you for the nice gift!\nB: (          )",
+          "a": "You're welcome. (또는 My pleasure.)",
+          "point": "고맙다는 인사에 대한 자연스러운 응답은 'You're welcome.'입니다."
+        },
+        {
+          "q": "친구가 미술 대회에서 1등을 했습니다. 가장 어울리는 영어 축하 표현은?",
+          "a": "Congratulations!",
+          "point": "수상이나 좋은 소식을 축하할 때는 'Congratulations!'라고 말합니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 빈칸에 들어갈 말이 가장 알맞은 것은?\n\"Thank you for (        ) to my birthday party.\"\n① come\n② coming\n③ came\n④ to come",
+          "a": "②",
+          "trap": "'Thank you for' 뒤에 행동을 쓸 때는 '-ing'를 붙인 'coming'을 써야 합니다."
+        },
+        {
+          "q": "다음 대화 중 서로 알맞게 주고받은 것은?\n① A: Thank you for your help. / B: I'm sorry.\n② A: I'm sorry for being late. / B: That's okay.\n③ A: Congratulations! / B: You're welcome.\n④ A: Thank you for inviting me. / B: That's too bad.",
+          "a": "②",
+          "trap": "①의 응답은 You're welcome., ③의 응답은 Thank you!, ④의 응답은 You're welcome.이 자연스럽습니다."
+        },
+        {
+          "q": "약속 시간에 늦어 친구에게 \"늦어서 미안해.\"라고 말할 때 가장 바른 문장은?\n① I'm sorry for being late.\n② I'm sorry for be late.\n③ Thank you for being late.\n④ Congratulations for being late.",
+          "a": "①",
+          "trap": "사과할 때는 'I'm sorry for ~.'을 쓰며 'for' 뒤에는 '-ing' 모양(being late)이 옵니다."
+        },
+        {
+          "q": "다음 상황에서 할 수 있는 가장 알맞은 표현은?\n\"사촌 언니가 중학교 입학식에서 상을 받았다는 소식을 들었습니다.\"\n① That's too bad.\n② You're welcome.\n③ I'm sorry for that.\n④ Congratulations!",
+          "a": "④",
+          "trap": "기쁜 일과 수상에는 'Congratulations!'로 축하를 건네야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "9.1",
+      "chapter": "9",
+      "title": "문장의 강세·리듬·억양 식별하고 읽기",
+      "minGrade": "초6",
+      "strong": [
+        "문장 강세",
+        "영어 리듬",
+        "영어 억양",
+        "상승 억양",
+        "하강 억양",
+        "내용어 강세",
+        "억양 규칙"
+      ],
+      "combos": [
+        [
+          "강세",
+          "리듬"
+        ],
+        [
+          "억양",
+          "올리"
+        ],
+        [
+          "억양",
+          "내리"
+        ],
+        [
+          "의문사",
+          "억양"
+        ],
+        [
+          "예/아니오",
+          "억양"
+        ],
+        [
+          "강세",
+          "억양"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "발음 강세 리듬 억양",
+        "끝을 내리는 억양",
+        "끝을 올리는 억양",
+        "What Where",
+        "Do you Can you"
+      ],
+      "core": "영어 문장을 자연스럽게 읽으려면 강세, 리듬, 억양 세 가지를 함께 살려야 한다. 강세는 뜻을 담고 있는 중요한 낱말(내용어: 사물 이름, 동작, 느낌·모양, 숫자, 의문사 등)을 더 크고 분명하게 읽는 것이고, a·the·in·to 같은 작은 낱말은 가볍고 빠르게 지나간다. 이렇게 강한 부분과 약한 부분이 규칙적으로 이어지면 영어 특유의 리듬이 만들어진다. 억양은 문장 끝의 목소리 높낮이 변화로, 평서문과 What·Where·Who·When·Why·How로 시작하는 의문사 의문문은 끝을 내린다(↘). 반면 예/아니오로 답하는 'Do you ~?', 'Can you ~?', 'Is this ~?' 질문은 끝을 올려(↗) 묻는다.",
+      "flow": "1단계: 같은 문장을 로봇처럼 똑같은 세기로 읽은 뒤, 핵심 내용어만 손뼉을 치며 강하게 읽어 리듬 차이 느끼기 → 2단계: 평서문('I like apples. ↘')과 의문사 의문문('What time is it? ↘')의 끝을 내리는 화살표 확인하기 → 3단계: 예/아니오 질문('Do you like apples? ↗', 'Can you swim? ↗')의 끝을 올리는 억양 따라 읽기 → 4단계: 문장 유형 카드를 섞어 강세에 동그라미 치고 끝에 화살표(↗/↘) 표시하며 읽기",
+      "formulas": "내용어(강하게) = 이름·동작·꾸미는 말·숫자·의문사 | 기능어(약하게) = a, the, in, on, to | 하강(↘) = 평서문 · 의문사 의문문(What/Where/Who…) | 상승(↗) = 예/아니오 의문문(Do/Can/Is/Are…)",
+      "traps": [
+        "물음표(?)가 붙은 모든 질문의 끝을 무조건 올림(Do/Can/Is 같은 예/아니오 질문만 ↗ 올리고, What·Where·Who·How 같은 의문사 질문은 끝을 ↘ 내려야 한다).",
+        "문장 속 모든 낱말을 똑같은 힘과 속도로 끊어 읽음(핵심 내용어는 강하게, a·the·to 같은 낱말은 약하고 짧게 읽어야 영어 리듬이 살아난다).",
+        "평서문의 끝을 질문처럼 올려 읽음('I am from Korea.'처럼 사실을 전하는 평서문은 끝을 ↘ 차분히 내려 읽어야 한다).",
+        "의문문에서 조동사나 a/the에만 강세를 주고 정작 중요한 동작이나 물건 이름을 약하게 읽음(전달하려는 핵심 뜻이 담긴 낱말에 강세를 두어야 한다)."
+      ],
+      "examples": [
+        {
+          "q": "다음 세 문장 끝에 알맞은 억양 화살표(↗ 또는 ↘)를 각각 쓰시오: (1) She is a doctor.  (2) Where is the park?  (3) Can you play soccer?",
+          "a": "(1) ↘ (평서문)  (2) ↘ (의문사 의문문)  (3) ↗ (예/아니오 의문문)",
+          "point": "물음표가 있어도 Where·What·Who 질문은 ↘ 내리고, Can·Do·Is 질문만 ↗ 올린다!"
+        },
+        {
+          "q": "문장 'I WANT to GO to the PARK.'에서 대문자로 강조한 강세 낱말과 약하게 지나가는 낱말의 공통점을 설명하시오.",
+          "a": "WANT, GO, PARK는 핵심 뜻을 담는 중요한 낱말이라 강하게 읽고, I, to, the는 뜻을 이어 주는 작은 낱말이라 약하게 읽는다.",
+          "point": "핵심 내용어를 강하게, 연결 낱말을 약하게 읽으면 영어 리듬이 살아난다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 문장 끝 억양(↗/↘)이 나머지 셋과 다른 하나는? ① I like music. ② What's your name? ③ Where do you live? ④ Do you like apples?",
+          "a": "④ ('Do you like apples?'는 예/아니오로 답하는 질문이므로 끝을 ↗ 올리고, ①·②·③은 모두 끝을 ↘ 내린다.)",
+          "trap": "물음표가 있다는 이유만으로 ②·③까지 모두 상승 억양(↗)으로 착각하는 실수"
+        },
+        {
+          "q": "영어 문장을 자연스러운 리듬으로 읽는 방법으로 가장 알맞은 것은? ① 모든 낱말을 똑같은 힘과 속도로 읽는다. ② 중요한 뜻을 담은 낱말에 강세를 두고, a·the·to는 약하고 빠르게 읽는다. ③ 문장 맨 끝 낱말만 항상 가장 크게 읽는다. ④ a와 the만 유난히 크고 길게 읽는다.",
+          "a": "② (핵심 내용어를 강하게, 작은 연결 낱말을 약하게 읽어야 영어의 자연스러운 리듬이 만들어진다.)",
+          "trap": "영어의 강세-약세 리듬을 모르고 모든 낱말을 균일하게 읽어야 한다고 착각하는 실수"
+        },
+        {
+          "q": "의문사 의문문과 예/아니오 의문문의 억양 규칙이 바르게 짝지어진 것은? ① What time is it? (↗) / Are you ready? (↘) ② Who is he? (↘) / Can you swim? (↗) ③ How are you? (↗) / Is this your bag? (↗) ④ Let's go home. (↗) / Where is my pen? (↘)",
+          "a": "② (의문사 질문 Who is he?는 ↘, 예/아니오 질문 Can you swim?은 ↗이다.)",
+          "trap": "의문사 의문문(What/Who/How)의 끝을 올려 읽는다고 잘못 외우는 실수"
+        }
+      ]
+    },
+    {
+      "id": "9.2",
+      "chapter": "9",
+      "title": "소리와 철자 관계로 단어 듣고 쓰기",
+      "minGrade": "초6",
+      "strong": [
+        "소리와 철자",
+        "이중자음 규칙",
+        "sh ch th wh",
+        "묵음 기초",
+        "장모음 철자",
+        "끝 e 소리",
+        "단어 철자 규칙"
+      ],
+      "combos": [
+        [
+          "l",
+          "r"
+        ],
+        [
+          "b",
+          "v"
+        ],
+        [
+          "f",
+          "p"
+        ],
+        [
+          "sh",
+          "ch"
+        ],
+        [
+          "th",
+          "wh"
+        ],
+        [
+          "묵음",
+          "철자"
+        ],
+        [
+          "소리",
+          "철자"
+        ],
+        [
+          "끝",
+          "e"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "cake bike home",
+        "ship chair thank",
+        "knife write know",
+        "white what",
+        "장모음 규칙",
+        "발음 철자"
+      ],
+      "core": "영어 낱말은 소리 나는 규칙과 철자를 연결해 익히면 처음 듣는 낱말도 더 정확히 받아 적을 수 있다. 낱말 끝에 소리 나지 않는 e가 붙으면(cake, bike, home) 앞 모음이 자기 알파벳 이름처럼 길게 소리 나고, 끝 e는 읽지 않는다. 두 글자가 합쳐져 새로운 한 소리를 내는 이중자음 sh(쉬), ch(치), th(혀끝 소리), wh(우/ㅎ 소리)는 글자를 따로 떼어 읽지 말고 한 덩어리로 익힌다. 또한 knife(나이프), know(노우), write(라이트)처럼 철자는 있지만 소리가 나지 않는 묵음(k, w 등) 글자를 빼먹지 않도록 주의한다. 한국어 소리로 비슷하게 들리는 l/r, b/v, f/p는 입 모양과 혀 위치 단서를 함께 기억해 구별한다.",
+      "flow": "1단계: cap→cake, pin→pine처럼 끝 e가 붙었을 때 모음 소리가 길어지는 규칙 비교하기 → 2단계: sh·ch·th·wh 이중자음 낱말(ship, chair, thank, white)을 묶어 한 소리로 읽고 쓰기 → 3단계: 묵음이 들어간 낱말(knife, know, write)과 헷갈리는 자음 짝(l/r, b/v, f/p)을 소리 내어 구별하기",
+      "formulas": "장모음(끝 e): a_e(cake), i_e(bike), o_e(home) | 이중자음: sh(ship), ch(chair), th(thank), wh(white) | 대표 묵음: k(knife, know), w(write, wrong)",
+      "traps": [
+        "knife, know, write처럼 묵음이 들어간 낱말을 소리 나는 대로 \"nife\", \"now\", \"rite\"라고 적음(소리 나지 않는 첫 글자 k, w를 꼭 남겨 써야 한다).",
+        "cake, bike, home의 끝 e를 따로 소리 내어 읽거나(케이크에) 받아쓰기에서 끝 e를 빼먹어 \"cak\", \"bik\"으로 씀.",
+        "발음이 비슷한 l/r(light/right), f/p(fan/pan), b/v(bat/vat)을 한글 소리만 듣고 똑같이 써 버림.",
+        "sh나 ch를 두 글자로 따로 끊어 읽고, sh(쉬)와 ch(치)의 철자를 서로 뒤바꾸어 적음."
+      ],
+      "examples": [
+        {
+          "q": "발음과 뜻을 보고 빈칸에 알맞은 이중자음(sh, ch, th, wh)을 쓰시오.\n(1) ( )ip — 배 ('쉬' 소리)\n(2) ( )air — 의자 ('치' 소리)\n(3) ( )ite — 흰색 ('와이'로 시작)",
+          "a": "(1) sh (ship) / (2) ch (chair) / (3) wh (white)",
+          "point": "sh, ch, th, wh는 두 글자가 한 덩어리로 소리를 낸다!"
+        },
+        {
+          "q": "다음 낱말에서 소리가 나지 않는 묵음 글자를 찾아 쓰고, 낱말을 바르게 읽는 소리를 고르시오.\n(1) knife (칼) (2) write (쓰다)",
+          "a": "(1) 묵음 k (나이프) / (2) 묵음 w (라이트)",
+          "point": "묵음은 읽을 때는 소리 내지 않지만, 철자를 쓸 때는 반드시 적어야 한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 끝의 e가 앞 모음을 길게 소리 나게 하는 낱말 짝이 아닌 것은?\n① cap — cape ② kit — kite ③ hop — hope ④ cat — bag",
+          "a": "④ (cat과 bag는 모두 끝 e가 없는 짧은 모음 낱말이다.)",
+          "trap": "철자 길이만 비슷해 보여 ④의 두 낱말을 장모음 규칙으로 착각하는 실수"
+        },
+        {
+          "q": "우리말 뜻과 소리에 맞게 바르게 철자를 쓴 것을 고르시오.\n\"알다 (노우)\"\n① now ② know ③ kow ④ kno",
+          "a": "② know (now는 '지금'이고, '알다'는 묵음 k가 붙은 know다.)",
+          "trap": "묵음 k를 빼먹어 ① now(지금)를 골라 버리는 최빈출 실수"
+        },
+        {
+          "q": "밑줄 친 두 글자가 같은 소리를 내는 낱말끼리 짝지어진 것은?\n① ship — chair ② white — thank ③ fish — wash ④ this — what",
+          "a": "③ (fish와 wash의 sh가 모두 같은 '쉬' 소리를 낸다.)",
+          "trap": "같은 2글자 조합이라는 이유로 sh/ch(①), wh/th(②)를 같은 소리로 고르는 실수"
+        },
+        {
+          "q": "다음 중 철자가 틀린 낱말을 찾아 바르게 고쳐 쓰시오.\n\"I want to rite a letter with a blue pen.\"",
+          "a": "rite → write ('편지를 쓰다'의 write는 첫 글자 묵음 w가 필요하다.)",
+          "trap": "소리만 듣고 rite가 맞다고 생각해 묵음 w 누락을 놓치는 실수"
+        }
+      ]
+    },
+    {
+      "id": "9.3",
+      "chapter": "9",
+      "title": "알파벳 대소문자와 문장부호 바르게 쓰기",
+      "minGrade": "초6",
+      "strong": [
+        "대소문자",
+        "문장부호",
+        "고유명사 대문자",
+        "마침표 물음표",
+        "느낌표 쉼표",
+        "요일 달 대문자",
+        "문장 첫 글자"
+      ],
+      "combos": [
+        [
+          "대문자",
+          "소문자"
+        ],
+        [
+          "문장",
+          "부호"
+        ],
+        [
+          "마침표",
+          "물음표"
+        ],
+        [
+          "느낌표",
+          "쉼표"
+        ],
+        [
+          "첫",
+          "글자"
+        ],
+        [
+          "I",
+          "대문자"
+        ],
+        [
+          "요일",
+          "대문자"
+        ],
+        [
+          "이름",
+          "대문자"
+        ],
+        [
+          "나라",
+          "대문자"
+        ],
+        [
+          "고유명사",
+          "소문자"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "영어 문장부호",
+        "대문자 쓰는 곳",
+        "Monday",
+        "Korea",
+        "May"
+      ],
+      "core": "영어 문장은 언제나 첫 글자를 대문자로 시작하고, 일반 낱말은 소문자로 쓴다. 다만 문장 중간에 오더라도 '나'를 뜻하는 \"I\", 사람 이름(Minho), 나라·도시 이름(Korea, Seoul), 요일(Monday), 달(May) 같은 고유명사는 반드시 첫 글자를 대문자로 쓴다. 문장 끝에는 평서문이면 마침표(.), 질문하는 의문문이면 물음표(?), 기쁨이나 놀람을 강조할 때는 느낌표(!)를 알맞게 붙인다. 또한 여러 낱말을 나열하거나 \"Hi, Minho.\"·\"Yes, I do.\"처럼 잠시 쉬어 읽는 자리에는 쉼표(,)를 찍는다. 글을 다 쓴 뒤에는 문장 첫 글자·중간 대문자·끝 문장부호·쉼표 네 가지를 차례로 점검하면 실수를 크게 줄일 수 있다.",
+      "flow": "1단계: 문장의 맨 첫 글자가 대문자인지 확인하기 → 2단계: 문장 중간에 \"I\", 사람·나라·도시 이름, 요일, 달이 있으면 대문자로 고치기 → 3단계: 문장의 뜻에 맞게 끝에 마침표(.), 물음표(?), 느낌표(!) 붙이기 → 4단계: 나열이나 \"Yes/No\" 뒤에 쉼표(,)가 빠지지 않았는지 최종 점검하기",
+      "formulas": "대문자 필수: 문장 첫 글자 / 나(I) / 사람·나라·도시 이름 / 요일·달(Monday, May) | 문장부호: 설명(.) / 질문(?) / 놀람·강조(!) / 나열·쉬어가기(,)",
+      "traps": [
+        "문장 중간에 나온 \"I\", 사람 이름(mina), 나라 이름(korea), 요일(monday), 달(may)을 소문자로 그대로 쓰는 실수.",
+        "\"Where are you from?\"처럼 묻는 문장 끝에 물음표(?) 대신 마침표(.)를 찍는 실수.",
+        "\"Yes, I am.\"이나 \"apples, bananas, and oranges\"에서 쉼표(,)를 빠뜨리는 실수.",
+        "\"I like Apples.\"처럼 특별하지 않은 일반 낱말(apples, book, dog)을 문장 중간에 대문자로 쓰는 실수."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장에서 틀린 대소문자와 문장부호를 모두 바르게 고치시오. \"i live in korea.\"",
+          "a": "I live in Korea. (i → I, korea → Korea)",
+          "point": "'나'를 뜻하는 I와 나라 이름 Korea는 항상 대문자로 시작한다!"
+        },
+        {
+          "q": "다음 질문의 틀린 곳을 고치시오. \"what do you do on mondays.\"",
+          "a": "What do you do on Mondays? (what → What, mondays → Mondays, . → ?)",
+          "point": "문장 첫 글자(What), 요일(Mondays), 묻는 문장 끝 물음표(?) 세 가지를 모두 확인하자!"
+        },
+        {
+          "q": "쉼표(,)가 들어갈 알맞은 자리를 찾아 쓰시오. \"Yes I like spring summer and fall.\"",
+          "a": "Yes, I like spring, summer, and fall.",
+          "point": "Yes 뒤와 계절 이름을 나열하는 자리에 쉼표(,)를 찍는다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 대소문자와 문장부호가 모두 바르게 쓰인 문장은? ① i am from korea. ② Where is Seoul. ③ On monday, I play soccer. ④ My birthday is in May.",
+          "a": "④ My birthday is in May.",
+          "trap": "I·Korea 소문자(①), 의문문 마침표(②), 요일 monday 소문자(③) 실수"
+        },
+        {
+          "q": "문장 중간에 와도 반드시 첫 글자를 대문자로 써야 하는 낱말로만 묶인 것은? ① book, apple, pen ② Monday, Korea, May ③ happy, sunny, big ④ dog, cat, fish",
+          "a": "② Monday, Korea, May",
+          "trap": "요일·나라·달(고유명사)과 일반 낱말을 구별하지 못하는 실수"
+        },
+        {
+          "q": "다음 중 문장 끝 문장부호가 잘못 쓰인 것은? ① Nice to meet you! ② What's your favorite color. ③ It's warm and sunny. ④ Are you okay?",
+          "a": "② What's your favorite color.",
+          "trap": "의문문(What's...?) 끝에 물음표(?) 대신 마침표(.)를 쓴 실수"
+        },
+        {
+          "q": "빈칸에 공통으로 들어갈 알맞은 문장부호는? \"Hi___ Mina! I like apples___ bananas___ and grapes.\" ① 마침표(.) ② 물음표(?) ③ 쉼표(,) ④ 느낌표(!)",
+          "a": "③ 쉼표(,)",
+          "trap": "인사말 뒤나 나열 자리에 쉼표(,) 대신 다른 부호를 넣는 실수"
+        }
+      ]
+    },
+    {
+      "id": "10.1",
+      "chapter": "10",
+      "title": "그림·도표·짧은 글의 목적과 세부 정보 파악",
+      "minGrade": "초6",
+      "strong": [
+        "글의 목적",
+        "세부 정보",
+        "안내문 포스터",
+        "초대 감사 축하",
+        "시각 단서",
+        "When Where Who",
+        "도표 정보",
+        "핵심 낱말"
+      ],
+      "combos": [
+        [
+          "글",
+          "목적"
+        ],
+        [
+          "세부",
+          "정보"
+        ],
+        [
+          "시간",
+          "장소"
+        ],
+        [
+          "포스터",
+          "안내"
+        ],
+        [
+          "도표",
+          "읽"
+        ],
+        [
+          "제목",
+          "단서"
+        ],
+        [
+          "초대",
+          "파티"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "Please come to",
+        "Thank you for",
+        "Congratulations",
+        "When Where",
+        "포스터 읽기",
+        "짧은 글 독해"
+      ],
+      "core": "포스터, 안내문, 카드, 도표 같은 짧은 영어 글을 읽을 때는 먼저 제목과 핵심 낱말, 그림 단서를 보고 글의 목적을 파악한다. \"Please come to ~\"는 초대, \"Thank you for ~\"는 감사, \"Congratulations!\"는 축하, 행사 이름과 시간·장소가 적힌 글은 안내가 목적이다. 글의 목적을 잡은 뒤에는 \"When(언제)\", \"Where(어디서)\", \"Who(누가/누구를)\", \"What(무엇을)\" 네 가지 질문을 따라 날짜·시각·장소·대상·수치를 정확히 확인한다. 제목이나 그림만 보고 짐작하지 말고, 반드시 본문과 표 안에 적힌 숫자와 고유한 이름(장소·요일·월)을 끝까지 대조해야 틀리지 않는다.",
+      "flow": "1단계: 신호 문장으로 글의 목적(초대·안내·감사·축하) 빠르게 구분 → 2단계: When(날짜·시간) / Where(장소) / Who(대상·보내는 사람) / What(행사·내용) 4칸 표에 본문 사실 채우기 → 3단계: 보기 문장의 시간·장소·숫자를 원문과 1:1 대조해 틀린 세부 정보 찾아내기",
+      "formulas": "목적 신호: 초대(Please come to / Can you come) · 감사(Thank you for) · 축하(Congratulations!) · 안내(Title + When/Where) | 세부 정보 4점검: When(날짜·시각) · Where(장소) · Who(대상·보낸 이) · What(행사·수량)",
+      "traps": [
+        "제목이나 익숙한 단어 하나만 보고 시간·장소·대상을 섣불리 단정함(반드시 본문의 When/Where/Who 정보를 직접 확인해야 한다).",
+        "도표나 안내문에서 항목 이름과 숫자·요일을 한 줄씩 밀려 잘못 짝지음.",
+        "날짜(May 5th)와 시각(5:00 p.m.)처럼 숫자가 비슷하게 나올 때 서로 바꾸어 읽음.",
+        "초대장 맨 아래에 적힌 \"From / 이름\"(보낸 사람)과 맨 위의 \"To / 이름\"(받는 사람)을 거꾸로 이해함."
+      ],
+      "examples": [
+        {
+          "q": "다음 짧은 안내문을 읽고 글의 목적, 날짜, 장소를 찾으시오.\n\"School Book Fair! / When: June 10th, 2:00 p.m. / Where: School Library / Let's share good books!\"",
+          "a": "목적: 학교 도서 행사 안내 / 날짜: June 10th (6월 10일) / 장소: School Library (학교 도서관)",
+          "point": "When(날짜·시각)과 Where(장소) 라벨 바로 뒤의 정보를 그대로 찾아 짝짓는다!"
+        },
+        {
+          "q": "다음 카드의 목적은 무엇인가?\n\"To Mina, Thank you for the nice birthday gift. I love it! From Jinho\"",
+          "a": "목적: 생일 선물에 대한 감사 / 받는 사람: Mina / 보낸 사람: Jinho",
+          "point": "\"Thank you for ~\"는 감사 신호! To는 받는 사람, From은 보낸 사람이다."
+        },
+        {
+          "q": "설문 도표: \"Favorite Season (총 20명) — Spring: 4, Summer: 6, Fall: 7, Winter: 3\". 가장 많은 학생이 좋아하는 계절과 인원수를 쓰시오.",
+          "a": "Fall (가을), 7명",
+          "point": "도표의 각 항목 이름(Fall)과 바로 옆 숫자(7)를 정확히 맞춰 읽는다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 글의 목적으로 가장 알맞은 것은?\n\"Please come to my birthday party! / When: Friday, 4:00 p.m. / Where: My house\"\n① 감사  ② 초대  ③ 축하  ④ 사과",
+          "a": "② (\"Please come to my birthday party!\"는 생일 파티에 와 달라는 초대 표현이다.)",
+          "trap": "birthday라는 단어만 보고 축하(③)로 잘못 고르는 실수"
+        },
+        {
+          "q": "다음 안내문 내용과 일치하지 않는 것은?\n\"Music Festival / When: October 3rd, 1:30 p.m. / Where: Music Room / For: Grade 6 students\"\n① 음악 축제 안내문이다.  ② 10월 3일에 열린다.  ③ 강당에서 열린다.  ④ 6학년 학생이 대상이다.",
+          "a": "③ (안내문의 Where는 Music Room(음악실)이므로 강당이 아니다.)",
+          "trap": "축제라는 제목만 보고 장소를 강당이라고 임의로 짐작하는 실수"
+        },
+        {
+          "q": "다음 카드에서 생일 선물을 보낸 사람은 누구인가?\n\"To Minho, Happy Birthday! Congratulations on winning the race, too! From Sora\"\n① Minho  ② Sora  ③ 둘 다  ④ 알 수 없다",
+          "a": "② (To는 받는 사람 Minho, From은 보낸 사람 Sora다.)",
+          "trap": "To와 From의 뜻을 반대로 알아 ①을 고르는 실수"
+        },
+        {
+          "q": "다음 메모를 보고 \"어디서\" 그리고 \"몇 시에\" 만나는지 쓰시오.\n\"Let's practice soccer this Saturday. Meet at the park at 3:00 p.m. See you!\"",
+          "a": "장소: the park (공원) / 시각: 3:00 p.m. (오후 3시)",
+          "trap": "장소(at the park)와 시각(at 3:00 p.m.)을 놓치거나 오전/오후(p.m.)를 틀리는 실수"
+        }
+      ]
+    },
+    {
+      "id": "10.2",
+      "chapter": "10",
+      "title": "초대장·감사 카드·안내문 목적별 글쓰기",
+      "minGrade": "초6",
+      "strong": [
+        "초대장 작성",
+        "감사 카드",
+        "안내문 구성",
+        "목적별 문서",
+        "일시와 장소",
+        "받는 사람 표기",
+        "보내는 사람 표기",
+        "전치사 on at"
+      ],
+      "combos": [
+        [
+          "초대장",
+          "일시"
+        ],
+        [
+          "감사",
+          "카드"
+        ],
+        [
+          "안내문",
+          "장소"
+        ],
+        [
+          "Dear",
+          "From"
+        ],
+        [
+          "on",
+          "at"
+        ],
+        [
+          "날짜",
+          "장소"
+        ],
+        [
+          "Thank you",
+          "for"
+        ],
+        [
+          "Please",
+          "come"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "이해·표현 통합 전략과 다문화 소통",
+        "Please come to my party",
+        "Thank you for your help",
+        "Date Time Place",
+        "카드 쓰기"
+      ],
+      "core": "초대장, 감사 카드, 안내문은 글을 쓰는 목적에 따라 꼭 들어가야 할 핵심 정보가 정해져 있다. 초대장에는 받는 사람(Dear ~,), 초대하는 말(Please come to my birthday party.), 날짜와 시각(When: on May 10th at 3 p.m.), 장소(Where: at my house), 보내는 사람(From, ~)을 빠뜨리지 않고 써야 한다. 감사 카드에는 받는 사람과 함께 고마운 이유(Thank you for helping me. 또는 Thank you for the gift.)를 적고 보내는 사람으로 마무리한다. 학교나 동네 안내문에는 행사 이름, 일시(Date/Time), 장소(Place), 준비물이나 주의 사항처럼 읽는 사람이 바로 알아야 할 정보를 짧고 정확하게 정리한다. 또한 날짜 앞에는 on, 시각과 구체적인 장소 앞에는 at을 쓰고, 사람 이름과 월 이름의 첫 글자는 대문자로 적는다.",
+      "flow": "1단계: 글의 목적(초대 / 감사 / 안내) 먼저 정하기 → 2단계: 목적별 필수 정보 목록 확인하기(초대장: 대상·일시·장소·보낸 사람 / 감사 카드: 대상·고마운 이유·보낸 사람) → 3단계: 전치사(날짜 on / 시각·장소 at)와 대문자(이름·월)를 지켜 2~3문장 작성하기 → 4단계: 빠진 필수 정보가 없는지 마지막으로 점검하기",
+      "formulas": "초대장 = Dear [이름], + Please come to [행사]. + When: on [날짜] at [시각] / Where: at [장소] + From, [내 이름] | 감사 카드 = Dear [이름], + Thank you for [이유]. + From, [내 이름] | 전치사 = 날짜(on) · 시각(at) · 장소(at)",
+      "traps": [
+        "초대장에서 날짜, 시각, 장소, 보내는 사람 중 하나를 빠뜨려 읽는 사람이 언제 어디로 가야 할지 모르게 쓴다.",
+        "날짜 앞에 on, 시각 앞에 at을 쓰지 않고 'at May 5th on 3:00'처럼 전치사를 반대로 적는다.",
+        "감사 카드에 'Please come to ~'처럼 초대장 문구를 잘못 섞어 글의 목적과 어긋나게 작성한다.",
+        "받는 사람(Dear)과 보내는 사람(From)의 위치를 바꾸어 적거나 이름 첫 글자를 소문자로 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "친구 민지(Minji)를 6월 12일 오후 2시, 우리 집(my house) 생일 파티에 초대하는 2문장 초대장을 완성하시오. (보내는 사람: Jisu)",
+          "a": "Dear Minji, Please come to my birthday party. It is on June 12th at 2:00 p.m. at my house. From, Jisu",
+          "point": "받는 사람(Dear), 초대 문장, 날짜(on June 12th), 시각(at 2:00 p.m.), 장소(at my house), 보내는 사람(From)이 모두 들어갔다."
+        },
+        {
+          "q": "도와준 선생님(Ms. Park)께 감사 카드를 쓸 때 빈칸에 알맞은 말을 넣으시오.\n(          ) Ms. Park,\nThank you (          ) your help.\n(          ), Mina",
+          "a": "Dear, for, From",
+          "point": "받는 사람 앞은 Dear, 고마운 이유 앞은 for, 보내는 사람 앞은 From을 쓴다."
+        },
+        {
+          "q": "다음 안내문에서 빠져 있는 필수 정보를 고르시오.\n'School Market! Date: October 20th / Time: 10:00 a.m. ~ 1:00 p.m. / Bring your bag!'",
+          "a": "장소(Place / Where)",
+          "point": "행사 이름·날짜·시각·준비물은 있지만 어디서 열리는지(장소)가 빠져 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "생일 파티 초대장에 반드시 들어가야 할 필수 정보로 묶인 것은?\n① 좋아하는 음식, 키, 나이\n② 받는 사람, 날짜·시각, 장소, 보내는 사람\n③ 어제 본 영화, 날씨, 숙제\n④ 색깔, 번호, 취미",
+          "a": "② 받는 사람, 날짜·시각, 장소, 보내는 사람",
+          "trap": "초대장에서는 읽는 사람이 찾아올 수 있도록 언제(날짜·시각), 어디서(장소), 누구에게/누가 보냈는지가 필수이다."
+        },
+        {
+          "q": "다음 중 전치사 on과 at의 쓰임이 모두 바른 초대장 문장은?\n① The party is at May 5th on 3:00 p.m.\n② The party is on May 5th at 3:00 p.m.\n③ The party is in May 5th at 3:00 p.m.\n④ The party is on May 5th in 3:00 p.m.",
+          "a": "② The party is on May 5th at 3:00 p.m.",
+          "trap": "특정 날짜(May 5th) 앞에는 on, 시각(3:00 p.m.) 앞에는 at을 써야 한다."
+        },
+        {
+          "q": "친구에게 생일 선물을 받은 뒤 보내는 감사 카드 문장으로 가장 알맞은 것은?\n① Please come to my house.\n② Thank you for the nice gift.\n③ Go straight two blocks.\n④ Where is the library?",
+          "a": "② Thank you for the nice gift.",
+          "trap": "선물에 대한 감사는 'Thank you for + 이유/선물.'로 나타내며 초대·길 안내 문구와 혼동하지 않는다."
+        },
+        {
+          "q": "다음 감사 카드에서 잘못 쓰인 부분은?\n'From, Mom. / Thank you for making dinner. / Dear, Sujin.'\n① Thank you 뒤에 for를 썼다.\n② 받는 사람과 보내는 사람(Dear, From)이 서로 바뀌었다.\n③ dinner 첫 글자가 소문자이다.\n④ 감사하는 이유가 빠졌다.",
+          "a": "② 받는 사람과 보내는 사람(Dear, From)이 서로 바뀌었다.",
+          "trap": "엄마께 보내는 카드라면 맨 위에 Dear Mom, 맨 아래에 From, Sujin이 와야 한다."
+        }
+      ]
+    },
+    {
+      "id": "10.3",
+      "chapter": "10",
+      "title": "다양한 문화 이해와 존중 표현하기",
+      "minGrade": "초6",
+      "strong": [
+        "다문화 소통",
+        "문화 존중",
+        "문화 차이",
+        "세계 인사말",
+        "명절 문화",
+        "생활 문화",
+        "문화 공감",
+        "문화 다양성"
+      ],
+      "combos": [
+        [
+          "문화",
+          "존중"
+        ],
+        [
+          "나라",
+          "인사말"
+        ],
+        [
+          "문화",
+          "차이"
+        ],
+        [
+          "명절",
+          "음식"
+        ],
+        [
+          "공감",
+          "응답"
+        ],
+        [
+          "다른",
+          "문화"
+        ],
+        [
+          "world",
+          "culture"
+        ],
+        [
+          "That's",
+          "interesting"
+        ]
+      ],
+      "keys": [
+        "초6 영어",
+        "초등 영어",
+        "2022 개정",
+        "세계 여러 나라는 서로 다른 인사법, 명절, 음식, 생활 습관을 가지고 있다.",
+        "다른 나라의 문화가 우리와 달라도 '틀리다'고 하지 않고 '다르다'고 이해하며 존중한다.",
+        "흥미와 존중을 나타내는 표현: That's interesting! / That sounds great! / Cool!",
+        "나라 이름은 첫 글자를 항상 대문자로 쓰고(Korea, India, France), 인칭과 예의를 지켜 소통한다."
+      ],
+      "core": "세계 여러 나라에는 각자 고유한 인사말, 명절, 음식, 옷차림, 생활 예절이 있다. 예를 들어 어떤 나라에서는 두 손을 모아 인사하거나 악수하고, 또 어떤 나라에서는 가족이 모여 특별한 명절 음식을 나누어 먹는다. 다른 나라 문화를 영어로 듣고 읽을 때는 우리 문화만을 기준으로 '이상하다·틀리다'라고 판단하지 않고, 서로 다른 모습을 자연스럽게 받아들이는 열린 태도가 필요하다. 상대방의 문화를 들었을 때는 'That's interesting!(흥미롭네!)', 'That sounds fun!(재미있겠다!)', 'Tell me more!(더 알려 줘!)' 같은 공감과 존중의 표현으로 대화를 이어 간다.",
+      "flow": "1단계(정보 찾기): 글이나 대화에서 나라 이름, 인사법, 명절, 음식 등 문화와 관련된 핵심 낱말을 찾는다.\n2단계(차이 비교): 우리 문화와 비슷한 점과 다른 점을 객관적으로 살피며 '다름'으로 이해한다.\n3단계(존중·공감 표현): 'That's interesting!' / 'That sounds great!' / 'Cool!'처럼 긍정적이고 존중하는 말을 고른다.\n4단계(표현 점검): 특정 문화를 낮추거나 틀렸다고 말하는 부적절한 표현이 없는지 확인한다.",
+      "formulas": "존중과 공감 = That's interesting! / That sounds wonderful! / I want to try it.\n문화 대하는 태도 = 우리 문화와 다르다(different) != 틀리다(wrong)\n문화 소개 기본형 = In [나라], people [인사·명절·생활 모습]. (나라 이름 첫 글자 대문자)",
+      "traps": [
+        "우리나라 생활 방식과 다르다는 이유만으로 'It's weird.'나 'That's wrong.'처럼 다른 문화를 잘못 평가한다.",
+        "나라 이름(Korea, Japan, France 등)의 첫 글자를 소문자로 적는다.",
+        "공감 표현 대신 무관하거나 무례한 말(예: 'I don't care.')을 고른다.",
+        "소개 글에서 설명한 나라와 문화 특징(인사법, 음식, 명절)을 서로 엇갈리게 연결한다."
+      ],
+      "examples": [
+        {
+          "q": "친구가 자기 나라의 명절 문화를 소개했을 때, 존중과 관심을 드러내는 가장 알맞은 응답을 고르시오.\nA: In my country, people wear traditional clothes and eat special food on New Year's Day.\nB: (               )\n① That's wrong.\n② That sounds interesting! Tell me more.\n③ I don't like it.",
+          "a": "② That sounds interesting! Tell me more.",
+          "point": "다른 나라 문화를 들을 때는 흥미와 존중을 담은 긍정 표현(That sounds interesting!)으로 답한다."
+        },
+        {
+          "q": "다음 짧은 문화 소개 글의 내용과 가장 알맞은 태도를 고르시오.\n\"People in different countries say hello in different ways. Some bow, some shake hands, and some put their hands together.\"\n- 가: 인사하는 방법이 나라마다 다른 것은 자연스러운 일이므로 서로 존중한다.\n- 나: 우리와 다르게 인사하는 나라는 잘못된 습관을 가진 것이다.",
+          "a": "'가'이다. 나라마다 인사법이 다른 것은 문화적 차이이므로 존중하고 이해해야 한다.",
+          "point": "다름(different)을 틀림(wrong)으로 받아들이지 않는 태도가 핵심이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 대화의 빈칸에 들어갈 존중·공감 표현으로 가장 알맞지 않은 것은?\nA: In Korea, we eat tteokguk on Seollal.\nB: (               )\n① That's interesting!\n② Sounds delicious!\n③ I want to try it.\n④ That's weird and wrong.",
+          "a": "④",
+          "trap": "다른 나라 음식을 이상하고 틀리다고 평가하는 표현(④)은 문화 존중 태도에 어긋난다."
+        },
+        {
+          "q": "다음 문화 소개 글에서 알 수 있는 내용으로 가장 알맞은 것은?\n\"In France, people sometimes greet friends with cheek kisses. In Korea, people often bow to elders.\"\n① 모든 나라는 똑같은 방식으로 인사한다.\n② 프랑스와 한국은 서로 다른 인사 문화를 가지고 있다.\n③ 한국에서는 친구에게 악수만 한다.\n④ 프랑스에서는 어른께 절을 한다.",
+          "a": "②",
+          "trap": "각 나라의 인사 문화를 바꾸어 읽거나 모두 같다고 단정하지 않도록 주의한다."
+        },
+        {
+          "q": "다음 중 나라 이름의 대소문자와 문장 의미가 가장 바른 문장은?\n① In japan, people eat sushi.\n② In korea, people eat kimchi.\n③ In India, people enjoy different festivals.\n④ In france, it's wrong to greet differently.",
+          "a": "③",
+          "trap": "나라 이름 첫 글자는 항상 대문자로 써야 하며(①, ② 오답), 다른 문화를 틀리다고 말하지 않는다(④ 오답)."
+        },
+        {
+          "q": "여러 나라의 문화를 이해하고 대하는 바람직한 태도는?\n① 우리 문화와 비슷한 것만 좋은 문화라고 생각한다.\n② 다른 나라 명절과 음식은 알 필요가 없다고 생각한다.\n③ 서로 다른 생활 문화를 인정하고 존중하는 말로 소통한다.\n④ 낯선 인사법을 보면 곧바로 틀렸다고 말한다.",
+          "a": "③",
+          "trap": "특정 문화를 기준으로 다른 문화를 평가하거나 배제하지 않고 다양성을 존중해야 한다."
+        }
+      ]
+    }
+  ]
+}

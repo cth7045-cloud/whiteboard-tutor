@@ -1,0 +1,2302 @@
+{
+  "id": "note-mid-math-2-2",
+  "order": 2018,
+  "title": "중2-2 수학",
+  "subtitle": "삼각형의 성질 · 사각형의 성질 · 도형의 닮음 · 피타고라스 정리 · 확률",
+  "category": "중등",
+  "levelLabel": "중등 · 2022 개정",
+  "level": "mid",
+  "subject": "math",
+  "description": "5개 장 · 22개 절.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "삼각형의 성질"
+    },
+    {
+      "id": "2",
+      "title": "사각형의 성질"
+    },
+    {
+      "id": "3",
+      "title": "도형의 닮음"
+    },
+    {
+      "id": "4",
+      "title": "피타고라스 정리"
+    },
+    {
+      "id": "5",
+      "title": "확률"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "이등변삼각형의 성질",
+      "minGrade": "중2",
+      "strong": [
+        "이등변삼각형 성질",
+        "두 밑각",
+        "꼭지각",
+        "수직이등분",
+        "밑각의 크기",
+        "꼭지각 이등분선",
+        "밑변 수직이등분"
+      ],
+      "combos": [
+        [
+          "이등변삼각형",
+          "성질"
+        ],
+        [
+          "이등변삼각형",
+          "밑각"
+        ],
+        [
+          "꼭지각",
+          "이등분"
+        ],
+        [
+          "밑변",
+          "수직이등분"
+        ],
+        [
+          "SAS",
+          "합동"
+        ],
+        [
+          "두 변",
+          "각"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "이등변삼각형",
+        "밑변",
+        "이등분선",
+        "합동 설명",
+        "정당화"
+      ],
+      "core": "두 변의 길이가 같은 삼각형을 이등변삼각형이라 하며, 길이가 같은 두 변이 이루는 각을 꼭지각, 꼭지각과 마주 보는 변을 밑변, 밑변의 양 끝 각을 밑각이라고 한다. 이등변삼각형의 두 밑각의 크기는 서로 같으며, 이 성질은 꼭지각의 이등분선을 그어 나뉜 두 삼각형이 $\\text{SAS}$ 합동임을 보이면 설명할 수 있다. 또한 이등변삼각형에서 꼭지각의 이등분선은 밑변을 수직이등분한다. 합동인 두 삼각형의 대응각 합이 평각($180^\\circ$)을 반으로 나눈 $90^\\circ$가 되고, 대응변의 길이가 같아 밑변이 이등분되기 때문이다. 이 두 성질을 이용하면 꼭지각과 밑각 중 하나만 알아도 나머지 각과 선분의 길이를 쉽게 계산할 수 있다.",
+      "flow": "1단계: 이등변삼각형의 구성 요소(꼭지각·밑변·밑각)를 정확히 구분해 이름 붙이기 → 2단계: 꼭지각 $A$의 이등분선 $\\overline{AD}$를 그어 $\\triangle ABD \\equiv \\triangle ACD$($\\text{SAS}$ 합동) 확인 → 3단계: 합동 결과로 두 성질($\\angle B = \\angle C$, $\\overline{BD} = \\overline{CD}$ 및 $\\overline{AD} \\perp \\overline{BC}$) 도출 → 4단계: 각도·길이 계산과 '어느 각이 꼭지각/밑각인지' 경우 나누기 유형 적용",
+      "formulas": "$\\overline{AB} = \\overline{AC}$인 $\\triangle ABC$에서 ① $\\angle B = \\angle C$ ② $\\angle BAD = \\angle CAD$이면 $\\overline{BD} = \\overline{CD}$이고 $\\overline{AD} \\perp \\overline{BC}$ | $\\text{한 밑각} = \\frac{180^\\circ - \\text{꼭지각}}{2}$, $\\text{꼭지각} = 180^\\circ - 2 \\times (\\text{한 밑각})$",
+      "traps": [
+        "문제에서 한 내각이 꼭지각인지 밑각인지 정해지지 않았을 때 한 가지 경우만 답하는 오류(예각이면 두 경우 모두 가능하다).",
+        "꼭지각이 아닌 밑각의 이등분선도 마주 보는 변을 수직이등분한다고 착각하는 오류(반드시 꼭지각의 이등분선이어야 한다).",
+        "한 내각이 둔각($90^\\circ$ 초과)일 때 이를 밑각으로 놓아 세 내각의 합이 $180^\\circ$를 넘는 불가능한 경우를 답에 포함하는 오류.",
+        "이등변삼각형에서 $\\overline{AB}=\\overline{AC}$ 조건을 확인하지 않고 그림의 겉모양만 보고 다른 변을 밑변으로 잘못 잡는 오류."
+      ],
+      "examples": [
+        {
+          "q": "$\\overline{AB} = \\overline{AC}$인 이등변삼각형 $ABC$에서 $\\angle A = 48^\\circ$이고 $\\overline{BC} = 10\\,\\text{cm}$이다. 꼭지각 $A$의 이등분선이 변 $BC$와 만나는 점을 $D$라 할 때, $\\angle B$의 크기, $\\overline{BD}$의 길이, $\\angle ADB$의 크기를 각각 구하시오.",
+          "a": "$\\angle B = 66^\\circ$, $\\overline{BD} = 5\\,\\text{cm}$, $\\angle ADB = 90^\\circ$ ($\\angle B = \\frac{180^\\circ - 48^\\circ}{2} = 66^\\circ$, 꼭지각의 이등분선이 밑변을 수직이등분하므로 $\\overline{BD} = \\frac{10}{2} = 5\\,\\text{cm}$, $\\angle ADB = 90^\\circ$)",
+          "point": "꼭지각의 이등분선이 내려오면 밑변의 길이 이등분($5\\,\\text{cm}$)과 수직($90^\\circ$)을 동시에 표시한다!"
+        },
+        {
+          "q": "$\\overline{AB} = \\overline{AC}$인 이등변삼각형 $ABC$에서 $\\angle B = 70^\\circ$일 때, 꼭지각 $A$의 크기와 $\\angle B$의 외각의 크기를 각각 구하시오.",
+          "a": "$\\angle A = 40^\\circ$, $\\angle B$의 외각 $= 110^\\circ$ (두 밑각이 같으므로 $\\angle C = 70^\\circ \\implies \\angle A = 180^\\circ - 2 \\times 70^\\circ = 40^\\circ$; $\\angle B$의 외각은 $180^\\circ - 70^\\circ = 110^\\circ$)",
+          "point": "주어진 각이 밑각인지 먼저 확인하고, 외각은 이웃한 내각을 $180^\\circ$에서 빼거나 다른 두 내각을 더해 구한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "$\\overline{AB} = \\overline{AC}$인 이등변삼각형 $ABC$에서 $\\angle A = 112^\\circ$일 때, $\\angle C$의 크기는? ① $32^\\circ$ ② $34^\\circ$ ③ $56^\\circ$ ④ $68^\\circ$",
+          "a": "② (두 밑각 $\\angle B$, $\\angle C$의 크기가 같으므로 $\\angle C = \\frac{180^\\circ - 112^\\circ}{2} = \\frac{68^\\circ}{2} = 34^\\circ$)",
+          "trap": "$180^\\circ - 112^\\circ = 68^\\circ$를 $2$로 나누지 않고 ④를 고르거나 $112^\\circ$의 반인 ③을 고르는 오류"
+        },
+        {
+          "q": "$\\overline{AB} = \\overline{AC}$인 이등변삼각형 $ABC$에서 $\\angle A$의 이등분선과 변 $BC$의 교점을 $D$라 하자. $\\overline{BD} = 7\\,\\text{cm}$, $\\angle BAD = 26^\\circ$일 때, $\\overline{BC}$의 길이와 $\\angle C$의 크기를 각각 구하시오.",
+          "a": "$\\overline{BC} = 14\\,\\text{cm}$, $\\angle C = 64^\\circ$ ($\\overline{AD}$가 밑변을 수직이등분하므로 $\\overline{BC} = 2 \\times 7 = 14\\,\\text{cm}$; $\\angle A = 2 \\times 26^\\circ = 52^\\circ$이므로 $\\angle C = \\frac{180^\\circ - 52^\\circ}{2} = 64^\\circ$)",
+          "trap": "$\\angle BAD = 26^\\circ$를 꼭지각 전체로 착각해 $\\angle C = 77^\\circ$로 잘못 구하는 오류"
+        },
+        {
+          "q": "어떤 이등변삼각형의 한 내각의 크기가 $50^\\circ$일 때, 가능한 꼭지각의 크기를 모두 구하시오.",
+          "a": "$50^\\circ$, $80^\\circ$ ($50^\\circ$가 꼭지각이면 밑각은 $\\frac{180^\\circ - 50^\\circ}{2} = 65^\\circ$로 가능하고, $50^\\circ$가 밑각이면 꼭지각은 $180^\\circ - 2 \\times 50^\\circ = 80^\\circ$로 가능하다)",
+          "trap": "주어진 $50^\\circ$를 꼭지각 또는 밑각 중 한 가지로만 고정해 답을 하나만 적는 최빈출 오류"
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "이등변삼각형이 되는 조건",
+      "minGrade": "중2",
+      "strong": [
+        "이등변삼각형",
+        "두 내각",
+        "정당화",
+        "밑각",
+        "두 내각 같음",
+        "이등분선",
+        "엇각",
+        "종이접기"
+      ],
+      "combos": [
+        [
+          "ASA",
+          "합동"
+        ],
+        [
+          "두",
+          "내각"
+        ],
+        [
+          "접은",
+          "각"
+        ],
+        [
+          "엇각",
+          "이등변삼각형"
+        ],
+        [
+          "각",
+          "이등분선"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "삼각형의 성질",
+        "이등변삼각형 조건",
+        "이등변삼각형 정당화",
+        "두 내각이 같은 삼각형",
+        "종이띠 접기",
+        "내신검산"
+      ],
+      "core": "두 내각의 크기가 같은 삼각형은 이등변삼각형이 된다. 이를 정당화하기 위해 $\\angle B = \\angle C$인 $\\triangle ABC$에서 $\\angle A$의 이등분선과 변 $BC$의 교점을 $D$라 하면, 삼각형 내각의 합이 $180^\\circ$이므로 $\\angle ADB = \\angle ADC = 90^\\circ$가 된다. 또한 $\\angle BAD = \\angle CAD$이고 $\\overline{AD}$가 공통이므로 $\\triangle ABD \\equiv \\triangle ACD$(ASA 합동)이다. 따라서 대응변의 길이가 같아 $\\overline{AB} = \\overline{AC}$이므로 $\\triangle ABC$는 이등변삼각형이 된다. 이 성질은 폭이 일정한 종이띠를 접었을 때 접은 각과 평행선의 엇각을 이용해 겹쳐진 삼각형이 이등변삼각형임을 보일 때 자주 쓰인다.",
+      "flow": "1단계: 삼각형에서 주어진 두 각으로 나머지 한 각을 $180^\\circ$에서 빼서 모두 구한다. → 2단계: 크기가 같은 두 내각이 있으면 그 두 각을 마주 보는 두 변(대변)이 서로 같음을 표시한다. → 3단계: 정당화 문제에서는 꼭지각의 이등분선 보조선과 ASA 합동 조건이 순서대로 연결되는지 내신검산한다.",
+      "formulas": "이등변삼각형이 되는 조건: $\\triangle ABC$에서 $\\angle B = \\angle C \\Rightarrow \\overline{AB} = \\overline{AC}$\n정당화 핵심: $\\triangle ABD \\equiv \\triangle ACD$ (ASA 합동: $\\overline{AD}$ 공통, $\\angle BAD = \\angle CAD$, $\\angle ADB = \\angle ADC$)\n종이띠 접기: 접은 각 $=$ 원래 각, 평행선의 엇각 같음 $\\Rightarrow$ 겹친 삼각형은 이등변삼각형",
+      "traps": [
+        "$\\angle A = \\angle C$인데 같은 변을 $\\overline{AB} = \\overline{AC}$로 잘못 짝짓는 착각 — 같은 각의 맞은편 변끼리($\\overline{BC} = \\overline{AB}$) 같다.",
+        "정당화 과정에서 ASA 합동을 써야 하는데 SAS 합동이나 RHS 합동으로 잘못 고르는 오류.",
+        "두 내각이 주어졌을 때 나머지 세 번째 각을 계산하지 않고 이등변삼각형이 아니라고 단정하는 함정.",
+        "종이띠 접기에서 접은 각과 엇각의 위치를 혼동해 밑각과 꼭지각을 거꾸로 구하는 오류."
+      ],
+      "examples": [
+        {
+          "q": "$\\triangle ABC$에서 $\\angle A = 50^\\circ$, $\\angle B = 65^\\circ$일 때, 이 삼각형은 어떤 삼각형인지 설명하고 길이가 같은 두 변을 쓰시오.",
+          "a": "이등변삼각형, $\\overline{AB} = \\overline{AC}$",
+          "point": "나머지 각 $\\angle C = 180^\\circ - (50^\\circ + 65^\\circ) = 65^\\circ$를 구하면 $\\angle B = \\angle C$이므로 맞은편 변 $\\overline{AB}$와 $\\overline{AC}$의 길이가 같다."
+        },
+        {
+          "q": "폭이 일정한 직사각형 종이띠를 접어 겹쳐진 삼각형을 만들었을 때, 접힌 각의 크기가 $55^\\circ$이었다. 겹쳐진 삼각형의 꼭지각의 크기를 구하시오.",
+          "a": "$70^\\circ$",
+          "point": "접은 각과 평행선의 엇각의 크기가 같으므로 겹쳐진 삼각형의 두 밑각이 모두 $55^\\circ$인 이등변삼각형이 되고, 꼭지각은 $180^\\circ - 2 \\times 55^\\circ = 70^\\circ$이다."
+        },
+        {
+          "q": "$\\angle B = \\angle C$인 $\\triangle ABC$에서 $\\angle A$의 이등분선과 변 $BC$의 교점을 $D$라 할 때, $\\triangle ABD \\equiv \\triangle ACD$임을 보이는 데 쓰이는 합동 조건을 쓰시오.",
+          "a": "ASA 합동",
+          "point": "$\\overline{AD}$가 공통이고 $\\angle BAD = \\angle CAD$, $\\angle ADB = \\angle ADC(=90^\\circ)$임을 내신검산한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "$\\triangle ABC$에서 $\\angle B = 40^\\circ$, $\\angle C = 70^\\circ$이고 $\\overline{AB} = 6\\,\\mathrm{cm}$일 때, $\\overline{BC}$의 길이를 구하시오.",
+          "a": "$6\\,\\mathrm{cm}$",
+          "trap": "$\\angle A = 180^\\circ - 110^\\circ = 70^\\circ$임을 구한 뒤, 같은 각 $\\angle A$와 $\\angle C$의 대변이 $\\overline{BC} = \\overline{AB}$임을 확인해야 한다. $\\overline{AC} = 6\\,\\mathrm{cm}$로 착각하지 않는다."
+        },
+        {
+          "q": "$\\angle B = \\angle C$인 이등변삼각형 $ABC$에서 $\\angle B = x$, $\\angle C = 2x - 30^\\circ$일 때, 꼭지각 $\\angle A$의 크기를 구하시오.",
+          "a": "$120^\\circ$",
+          "trap": "$x = 2x - 30^\\circ$에서 $x = 30^\\circ$만 구하고 끝내거나, $30^\\circ$를 꼭지각으로 착각하는 함정. 꼭지각은 $180^\\circ - 60^\\circ = 120^\\circ$이다."
+        },
+        {
+          "q": "폭이 일정한 직사각형 종이띠를 접었을 때 겹쳐진 삼각형의 한 밑각이 $68^\\circ$이었다. 이 삼각형의 꼭지각의 크기를 구하시오.",
+          "a": "$44^\\circ$",
+          "trap": "밑각 $68^\\circ$를 한 번만 빼서 $112^\\circ$로 답하는 함정. 두 밑각의 합 $136^\\circ$를 $180^\\circ$에서 빼야 한다."
+        },
+        {
+          "q": "다음 보기 중 $\\triangle ABC$가 이등변삼각형이 되는 것을 모두 고르시오.\nㄱ. $\\angle A = 50^\\circ, \\angle B = 80^\\circ$\nㄴ. $\\angle A = 45^\\circ, \\angle B = 50^\\circ$\nㄷ. $\\angle B = 70^\\circ, \\angle C = 40^\\circ$",
+          "a": "ㄱ, ㄷ",
+          "trap": "나머지 한 각을 계산하지 않아 ㄱ($\\angle C = 50^\\circ$)과 ㄷ($\\angle A = 70^\\circ$)을 놓치는 함정."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "직각삼각형의 합동 조건",
+      "minGrade": "중2",
+      "strong": [
+        "직각삼각형 합동",
+        "RHA 합동",
+        "RHS 합동",
+        "각의 이등분선",
+        "빗변의 길이",
+        "예각의 크기",
+        "두 변까지의 거리",
+        "직각삼각형 판별"
+      ],
+      "combos": [
+        [
+          "RHA",
+          "합동"
+        ],
+        [
+          "RHS",
+          "합동"
+        ],
+        [
+          "직각",
+          "빗변"
+        ],
+        [
+          "빗변",
+          "예각"
+        ],
+        [
+          "각",
+          "이등분선"
+        ],
+        [
+          "수선",
+          "거리"
+        ],
+        [
+          "두",
+          "직각삼각형"
+        ],
+        [
+          "빗변",
+          "같"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "삼각형의 성질",
+        "합동 조건",
+        "수선의 발",
+        "내신검산"
+      ],
+      "core": "두 직각삼각형에서는 직각(R, Right angle)이 이미 같으므로, 빗변(H, Hypotenuse)의 길이가 같다는 조건 하나만 더 있으면 나머지 한 조건으로 합동을 바로 판별할 수 있다. ① RHA 합동은 두 직각삼각형의 빗변의 길이와 한 예각(A, Angle)의 크기가 각각 같을 때 성립하며, ② RHS 합동은 빗변의 길이와 다른 한 변(S, Side)의 길이가 각각 같을 때 성립한다. RHA·RHS 합동 조건은 반드시 '빗변의 길이'가 같아야 적용할 수 있으며, 빗변이 아닌 두 변이 같을 때는 일반 삼각형의 SAS 합동 등으로 판별해야 한다. 이 성질을 이용하면 '각의 이등분선 위의 한 점에서 그 각을 이루는 두 변까지의 거리는 서로 같다'(RHA 합동)가 성립한다. 거꾸로 '각의 내부의 한 점에서 두 변까지의 거리가 서로 같으면 그 점은 각의 이등분선 위에 있다'(RHS 합동)도 항상 참이다.",
+      "flow": "1단계: 두 삼각형이 직각삼각형(R)인지 확인하고 가장 긴 변인 빗변(H)에 표시 → 2단계: 빗변이 같을 때 한 예각 같음(RHA) vs 다른 한 변 같음(RHS) 판별(빗변 없으면 SAS·ASA로 회귀) → 3단계: 각의 이등분선 성질($\\overline{PA}=\\overline{PB} \\iff \\angle AOP=\\angle BOP$)에 적용해 길이·각도·넓이 계산 및 검산",
+      "formulas": "RHA 합동: 직각(R) + 빗변(H) + 한 예각(A) | RHS 합동: 직각(R) + 빗변(H) + 다른 한 변(S) | 각의 이등분선: $\\overline{PA}\\perp\\overline{OX}, \\overline{PB}\\perp\\overline{OY}$일 때 $\\angle AOP=\\angle BOP \\iff \\overline{PA}=\\overline{PB}$",
+      "traps": [
+        "빗변의 길이가 같다는 확인 없이 직각삼각형이면 무조건 RHA 또는 RHS 합동이라고 단정함(두 직각을 끼고 있는 두 변이 각각 같으면 RHS가 아니라 일반 SAS 합동이다).",
+        "두 직각삼각형에서 직각을 뺀 두 예각의 크기만 각각 같으면 RHA 합동이라고 착각함(빗변이 같지 않으면 모양만 같고 크기가 다를 수 있으므로 합동이 아니다).",
+        "RHA와 RHS에서 A(각)와 S(변)의 의미를 서로 반대로 외워 조건을 잘못 씀(A=Angle 각, S=Side 변).",
+        "각의 이등분선 위 점 $P$에서 변까지의 거리를 수선의 길이가 아닌 비스듬한 선분 길이로 잘못 적용함(반드시 직각 표시 $\\perp$가 있는 수선의 길이여야 한다)."
+      ],
+      "examples": [
+        {
+          "q": "$\\angle C = \\angle F = 90^\\circ$인 두 직각삼각형 $\\triangle ABC$와 $\\triangle DEF$에서 $\\overline{AB} = \\overline{DE} = 10\\text{ cm}$, $\\angle A = \\angle D = 35^\\circ$일 때, 합동 조건과 $\\angle E$의 크기를 구하시오.",
+          "a": "RHA 합동 ($\\triangle ABC \\equiv \\triangle DEF$), $\\angle E = 55^\\circ$ ($\\angle C=90^\\circ$이고 $\\angle D=35^\\circ$이므로 $\\angle E = 90^\\circ - 35^\\circ = 55^\\circ$).",
+          "point": "직각(R) + 빗변($\\overline{AB}=\\overline{DE}$, H) + 한 예각(A) $\\to$ RHA 합동!"
+        },
+        {
+          "q": "$\\angle XOY$의 이등분선 위의 한 점 $P$에서 두 반직선 $OX, OY$에 내린 수선의 발을 각각 $A, B$라 하자. $\\triangle OAP \\equiv \\triangle OBP$임을 설명하는 합동 조건과, 이로 인해 길이가 같은 선분 두 쌍을 쓰시오.",
+          "a": "RHA 합동 ($\\angle OAP=\\angle OBP=90^\\circ$, 공통 빗변 $\\overline{OP}$, $\\angle AOP=\\angle BOP$). 대응변이므로 $\\overline{PA}=\\overline{PB}$, $\\overline{OA}=\\overline{OB}$이다.",
+          "point": "각의 이등분선 + 양 변에 내린 수선 $\\to$ 공통 빗변 RHA 합동으로 $\\overline{PA}=\\overline{PB}$!"
+        },
+        {
+          "q": "$\\angle XOY$의 내부의 한 점 $P$에서 두 변 $OX, OY$에 내린 수선의 발 $A, B$에 대하여 $\\overline{PA} = \\overline{PB}$일 때, $\\triangle OAP$와 $\\triangle OBP$가 합동인 조건은 무엇인가?",
+          "a": "RHS 합동 ($\\angle OAP=\\angle OBP=90^\\circ$, 공통 빗변 $\\overline{OP}$, 다른 한 변 $\\overline{PA}=\\overline{PB}$). 따라서 $\\angle AOP=\\angle BOP$이다.",
+          "point": "두 변까지의 거리가 같으면(RHS 합동) 그 점은 반드시 각의 이등분선 위에 있다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "$\\angle C = \\angle F = 90^\\circ$인 두 직각삼각형 $\\triangle ABC$와 $\\triangle DEF$에서 항상 합동이라고 말할 수 없는 조건은? (1) $\\overline{AB}=\\overline{DE}, \\angle A=\\angle D$ (2) $\\overline{AB}=\\overline{DE}, \\overline{BC}=\\overline{EF}$ (3) $\\overline{AC}=\\overline{DF}, \\overline{BC}=\\overline{EF}$ (4) $\\angle A=\\angle D, \\angle B=\\angle E$",
+          "a": "(4) (세 각의 크기만 같은 경우는 변의 길이가 달라질 수 있으므로 합동이 아니다. (1)은 RHA, (2)는 RHS, (3)은 SAS 합동이다.)",
+          "trap": "(3)이 빗변이 없어 합동이 아니라고 오판하거나, (4)를 RHA 합동으로 착각하는 최빈출 실수"
+        },
+        {
+          "q": "$\\angle C = 90^\\circ$인 직각삼각형 $ABC$에서 $\\angle A$의 이등분선과 변 $BC$의 교점을 $D$라 하고, 점 $D$에서 빗변 $AB$에 내린 수선의 발을 $E$라 하자. $\\overline{CD} = 4\\text{ cm}$, $\\overline{AB} = 10\\text{ cm}$일 때, $\\triangle ABD$의 넓이를 구하시오.",
+          "a": "$20\\text{ cm}^2$ ($\\triangle ACD \\equiv \\triangle AED$ (RHA 합동)이므로 높이 $\\overline{DE} = \\overline{CD} = 4\\text{ cm}$. 따라서 넓이 $= \\frac{1}{2} \\times 10 \\times 4 = 20\\text{ cm}^2$)",
+          "trap": "$\\overline{DE}$와 $\\overline{CD}$가 같다는 RHA 합동 성질을 찾지 못해 높이를 못 구하는 실수"
+        },
+        {
+          "q": "$\\angle XOY = 64^\\circ$의 내부의 한 점 $P$에서 두 반직선 $OX, OY$에 내린 수선의 발 $A, B$에 대하여 $\\overline{PA} = \\overline{PB} = 6\\text{ cm}$이다. 이때 $\\angle APO$의 크기를 구하시오.",
+          "a": "$58^\\circ$ ($\\triangle OAP \\equiv \\triangle OBP$ (RHS 합동)이므로 $\\angle AOP = \\frac{64^\\circ}{2} = 32^\\circ$, 따라서 $\\angle APO = 90^\\circ - 32^\\circ = 58^\\circ$)",
+          "trap": "$\\angle AOP = 32^\\circ$를 최종 답으로 적거나 $64^\\circ$에서 $32^\\circ$를 빼지 않는 실수"
+        },
+        {
+          "q": "$\\angle C = \\angle F = 90^\\circ$인 두 직각삼각형 $\\triangle ABC$와 $\\triangle DEF$에서 $\\overline{AC} = \\overline{DF}$이고 $\\overline{BC} = \\overline{EF}$일 때, 두 삼각형이 합동임을 설명하는 가장 정확한 합동 조건은?",
+          "a": "SAS 합동 (두 변 $\\overline{AC}, \\overline{BC}$와 그 끼인각 $\\angle C = 90^\\circ$가 각각 같기 때문이다. 빗변 $\\overline{AB}, \\overline{DE}$가 조건에 없으므로 RHS라고 쓰지 않는다.)",
+          "trap": "직각삼각형이라는 이유만으로 기계적으로 'RHS 합동'이라고 적는 서술형 감점 실수"
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "삼각형의 외심과 외접원",
+      "minGrade": "중2",
+      "strong": [
+        "외심",
+        "외접원",
+        "외접원의 반지름",
+        "수직이등분선",
+        "빗변의 중점",
+        "꼭짓점 거리",
+        "삼각형 외심 위치",
+        "외심 각도"
+      ],
+      "combos": [
+        [
+          "외심",
+          "수직이등분선"
+        ],
+        [
+          "외심",
+          "꼭짓점"
+        ],
+        [
+          "직각삼각형",
+          "외심"
+        ],
+        [
+          "둔각삼각형",
+          "외심"
+        ],
+        [
+          "예각삼각형",
+          "외심"
+        ],
+        [
+          "빗변",
+          "중점"
+        ],
+        [
+          "외심",
+          "2"
+        ],
+        [
+          "외심",
+          "90"
+        ],
+        [
+          "외접원",
+          "반지름"
+        ],
+        [
+          "외심",
+          "내심"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2",
+        "삼각형의 외심",
+        "외접원과 반지름",
+        "세 변의 수직이등분선",
+        "직각삼각형 빗변의 중점",
+        "∠BOC = 2∠A",
+        "중2 내신검산"
+      ],
+      "core": "삼각형의 세 꼭짓점을 모두 지나는 원을 외접원이라 하고, 외접원의 중심을 삼각형의 외심($O$)이라 한다. 삼각형의 세 변의 수직이등분선은 한 점(외심 $O$)에서 만나며, 외심에서 세 꼭짓점에 이르는 거리는 외접원의 반지름으로 모두 같다($\\overline{OA} = \\overline{OB} = \\overline{OC}$). 외심의 위치는 삼각형의 모양에 따라 달라지는데, 예각삼각형은 내부, 직각삼각형은 빗변의 중점, 둔각삼각형은 외부에 있다. 세 이등변삼각형 $\\triangle OAB, \\triangle OBC, \\triangle OCA$의 밑각 크기를 각각 $x, y, z$라 하면 삼각형 내각의 합이 $180^\\circ$이므로 $x + y + z = 90^\\circ$가 성립한다. 또 점 $O$와 꼭짓점 $A$를 잇는 연장선을 그어 외각 성질을 적용하면 $\\angle BOC = 2\\angle A$ (단, 예각삼각형 기준)라는 중요한 각도 관계가 얻어진다. 특히 직각삼각형에서 빗변의 길이가 주어지면 외접원의 반지름은 빗변의 절반이며, 외심과 직각 꼭짓점을 이은 선분 길이도 반지름과 같다.",
+      "flow": "삼각형의 세 변의 수직이등분선의 교점(외심 $O$) 확인하기 → $\\overline{OA} = \\overline{OB} = \\overline{OC}$로 세 개의 이등변삼각형 표시하기 → 삼각형 모양에 따른 위치(예각: 내부 / 직각: 빗변의 중점 / 둔각: 외부) 파악하기 → 각도 문제는 $x + y + z = 90^\\circ$ 또는 $\\angle BOC = 2\\angle A$를 적용해 계산하고 재확인하기",
+      "formulas": "외심 $O$의 성질: $\\overline{OA} = \\overline{OB} = \\overline{OC}$ (외접원의 반지름) / 각도 공식: $x + y + z = 90^\\circ$ ($x=\\angle OAB, y=\\angle OBC, z=\\angle OCA$) · $\\angle BOC = 2\\angle A$ / 직각삼각형 외접원 반지름 $= \\frac{1}{2} \\times (\\text{빗변의 길이})$",
+      "traps": [
+        "외심(세 변의 수직이등분선의 교점, 꼭짓점까지 거리 같음)과 내심(세 내각의 이등분선의 교점, 변까지 거리 같음)의 정의와 성질을 서로 바꾸어 기억하기 쉽다.",
+        "외심의 각도 공식 $\\angle BOC = 2\\angle A$를 내심 공식($90^\\circ + \\frac{1}{2}\\angle A$)과 혼동하거나 거꾸로 절반으로 나누는 착오를 주의해야 한다.",
+        "모든 삼각형의 외심이 항상 내부에 있다고 생각하기 쉽지만, 직각삼각형은 빗변의 중점, 둔각삼각형은 삼각형 외부에 있다.",
+        "직각삼각형의 외심 문제에서 빗변의 길이 전체를 외접원의 반지름으로 착각하지 말고 반드시 절반($\\frac{1}{2}$)으로 나누어야 한다."
+      ],
+      "examples": [
+        {
+          "q": "예각삼각형 $ABC$의 외심이 $O$이고 $\\angle A = 54^\\circ$일 때, $\\angle BOC$의 크기를 구하시오.",
+          "a": "$\\angle BOC = 2\\angle A = 2 \\times 54^\\circ = 108^\\circ$.",
+          "point": "외심 $O$에서 두 꼭짓점 $B, C$를 이은 각의 크기는 꼭지각 $\\angle A$의 $2$배이다."
+        },
+        {
+          "q": "삼각형 $ABC$의 외심 $O$에 대하여 $\\angle OAB = 25^\\circ$, $\\angle OBC = 35^\\circ$일 때, $\\angle OCA$의 크기를 구하시오.",
+          "a": "세 이등변삼각형의 한 밑각의 합이 $90^\\circ$이므로 $25^\\circ + 35^\\circ + \\angle OCA = 90^\\circ$, 따라서 $\\angle OCA = 30^\\circ$.",
+          "point": "$\\overline{OA}=\\overline{OB}=\\overline{OC}$이므로 세 개의 이등변삼각형이 만들어지며 $x+y+z=90^\\circ$이다."
+        },
+        {
+          "q": "$\\angle C = 90^\\circ$인 직각삼각형 $ABC$의 빗변 $AB$의 길이가 $10\\text{ cm}$일 때, 외접원의 반지름의 길이와 외심 $O$에서 꼭짓점 $C$까지의 거리 $\\overline{OC}$를 각각 구하시오.",
+          "a": "직각삼각형의 외심 $O$는 빗변 $AB$의 중점이므로 외접원의 반지름은 $10 \\div 2 = 5\\text{ cm}$이고, $\\overline{OC} = \\overline{OA} = 5\\text{ cm}$이다.",
+          "point": "직각삼각형에서 외심은 빗변의 중점이므로 $\\overline{OA}=\\overline{OB}=\\overline{OC}=\\frac{1}{2}\\overline{AB}$이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "예각삼각형 $ABC$의 외심이 $O$이고 $\\angle BOC = 130^\\circ$일 때, $\\angle A$의 크기를 구하시오.",
+          "a": "$\\angle BOC = 2\\angle A$이므로 $\\angle A = 130^\\circ \\div 2 = 65^\\circ$.",
+          "trap": "반대로 $2$배($260^\\circ$)하지 않고, $\\angle BOC$가 $\\angle A$의 $2$배임을 확인해 절반으로 나눈다."
+        },
+        {
+          "q": "예각삼각형 $ABC$의 외심 $O$에서 $\\angle OAB = 32^\\circ$, $\\angle OAC = 28^\\circ$일 때, $\\angle BOC$의 크기를 구하시오.",
+          "a": "$\\angle A = 32^\\circ + 28^\\circ = 60^\\circ$이므로 $\\angle BOC = 2 \\times 60^\\circ = 120^\\circ$.",
+          "trap": "$\\angle OAB$와 $\\angle OAC$를 더해 먼저 $\\angle A$를 구한 뒤 $2$배해야 한다."
+        },
+        {
+          "q": "$\\angle B = 90^\\circ$이고 빗변 $AC$의 길이가 $14\\text{ cm}$인 직각삼각형 $ABC$의 외접원의 반지름의 길이를 구하시오.",
+          "a": "외심은 빗변 $AC$의 중점이므로 반지름의 길이는 $14 \\div 2 = 7\\text{ cm}$.",
+          "trap": "빗변의 길이 $14\\text{ cm}$는 외접원의 지름이므로 반지름을 구할 때는 반드시 $2$로 나눈다."
+        },
+        {
+          "q": "삼각형 $ABC$의 외심 $O$가 내부에 있고 $\\angle OAB = 20^\\circ$, $\\angle OCA = 42^\\circ$일 때, $\\angle OBC$의 크기를 구하시오.",
+          "a": "$20^\\circ + \\angle OBC + 42^\\circ = 90^\\circ$이므로 $\\angle OBC = 90^\\circ - 62^\\circ = 28^\\circ$.",
+          "trap": "내심과 달리 외심에서는 $\\angle OAB = \\angle OBA$이며 $\\angle OAB = \\angle OAC$가 아님에 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "삼각형의 내심과 내접원",
+      "minGrade": "중2",
+      "strong": [
+        "내심",
+        "내접원",
+        "삼각형 내심",
+        "내심 성질",
+        "내심 각도",
+        "내접원 반지름",
+        "내접원 넓이"
+      ],
+      "combos": [
+        [
+          "내심",
+          "외심"
+        ],
+        [
+          "내심",
+          "각도"
+        ],
+        [
+          "내접원",
+          "반지름"
+        ],
+        [
+          "내심",
+          "넓이"
+        ],
+        [
+          "이등분선",
+          "내심"
+        ],
+        [
+          "세 변",
+          "내심"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "삼각형의 성질",
+        "세 내각의 이등분선",
+        "접점",
+        "RHS 합동",
+        "RHA 합동",
+        "직각삼각형",
+        "삼각형 둘레"
+      ],
+      "core": "삼각형의 세 변에 모두 접하는 원을 내접원이라 하고, 그 중심 $I$를 삼각형의 내심이라고 한다. 삼각형의 내심은 세 내각의 이등분선의 교점이며, 내심 $I$에서 삼각형의 세 변(접점 $D, E, F$)에 이르는 거리는 내접원의 반지름 $r$로 모두 같다. 이 성질 덕분에 내심은 예각·직각·둔각삼각형 종류에 상관없이 항상 삼각형의 내부에 위치한다. 내심에서 세 꼭짓점을 이으면 세 내각이 각각 이등분되므로, 나뉜 세 각의 합은 $90^\\circ$($\\angle x + \\angle y + \\angle z = 90^\\circ$)이고 $\\angle BIC = 90^\\circ + \\frac{1}{2}\\angle A$가 성립한다. 또한 내심 $I$를 중심으로 삼각형을 세 개의 작은 삼각형 $\\triangle IAB, \\triangle IBC, \\triangle ICA$로 나누면, 전체 넓이는 $\\triangle ABC = \\frac{1}{2}r(a + b + c)$로 계산된다. 아울러 각 꼭짓점에서 두 접점까지 내린 선분의 길이는 직각삼각형의 RHA 합동에 의해 각각 같다($\\overline{AD}=\\overline{AF}$, $\\overline{BD}=\\overline{BE}$, $\\overline{CE}=\\overline{CF}$).",
+      "flow": "1단계: 내심 정의(세 내각의 이등분선의 교점)와 내접원·접점 개념 도입 및 RHA 합동으로 세 변까지의 거리 같음($\\overline{ID}=\\overline{IE}=\\overline{IF}=r$) 증명 → 2단계: 꼭짓점에서 나뉜 6개 각의 쌍($x, x, y, y, z, z$) 합 $180^\\circ$에서 $\\angle x + \\angle y + \\angle z = 90^\\circ$ 및 $\\angle BIC = 90^\\circ + \\frac{1}{2}\\angle A$ 유도 → 3단계: 삼각형 넓이 $\\frac{1}{2}r(a+b+c)$와 직각삼각형 내접원 반지름 구하기, 외심($2\\angle A$, 꼭짓점 거리 같음)과의 비교 표 정리",
+      "formulas": "세 변까지 거리: $\\overline{ID} = \\overline{IE} = \\overline{IF} = r$ | 각도 관계: $\\angle x + \\angle y + \\angle z = 90^\\circ$, $\\angle BIC = 90^\\circ + \\frac{1}{2}\\angle A$ | 넓이: $\\triangle ABC = \\frac{1}{2}r(a + b + c)$ | 접점 선분: $\\overline{AD}=\\overline{AF},\\ \\overline{BD}=\\overline{BE},\\ \\overline{CE}=\\overline{CF}$",
+      "traps": [
+        "내심과 외심의 작도 기준을 뒤바꿈(내심은 세 내각의 이등분선의 교점이고 세 변까지의 거리가 같으며, 외심은 세 변의 수직이등분선의 교점이고 세 꼭짓점까지의 거리가 같다).",
+        "내심에서의 각도 $\\angle BIC$를 외심 공식처럼 $2\\angle A$로 잘못 계산함(외심은 $2\\angle A$, 내심은 $90^\\circ + \\frac{1}{2}\\angle A$다).",
+        "삼각형의 넓이 공식 $\\frac{1}{2}r(a+b+c)$에서 $\\frac{1}{2}$을 빠뜨리고 $r(a+b+c)$로 계산함(세 작은 삼각형의 넓이 합이므로 반드시 $\\frac{1}{2}$을 곱해야 한다).",
+        "둔각삼각형이나 직각삼각형의 내심도 외심처럼 외부나 빗변 중점에 있다고 오해함(내심은 모든 삼각형에서 항상 내부에 있다)."
+      ],
+      "examples": [
+        {
+          "q": "점 $I$가 $\\triangle ABC$의 내심이고 $\\angle A = 64^\\circ$일 때, $\\angle BIC$의 크기를 구하시오.",
+          "a": "$122^\\circ$. 내심의 각도 성질에 의해 $\\angle BIC = 90^\\circ + \\frac{1}{2}\\angle A = 90^\\circ + \\frac{1}{2} \\times 64^\\circ = 90^\\circ + 32^\\circ = 122^\\circ$이다.",
+          "point": "외심이면 $2\\angle A = 128^\\circ$, 내심이면 $90^\\circ + \\frac{1}{2}\\angle A = 122^\\circ$로 즉시 구분!"
+        },
+        {
+          "q": "세 변의 길이가 $6\\text{ cm}$, $8\\text{ cm}$, $10\\text{ cm}$인 직각삼각형 $ABC$($\\angle B = 90^\\circ$)의 내접원의 반지름의 길이를 구하시오.",
+          "a": "$2\\text{ cm}$. 직각삼각형의 넓이는 $\\frac{1}{2} \\times 6 \\times 8 = 24(\\text{cm}^2)$이다. 내접원의 반지름을 $r$이라 하면 $\\frac{1}{2}r(6 + 8 + 10) = 24 \\Rightarrow 12r = 24 \\Rightarrow r = 2(\\text{cm})$이다.",
+          "point": "직각삼각형 넓이를 두 가지 방법($\\frac{1}{2}\\times\\text{밑변}\\times\\text{높이}$와 $\\frac{1}{2}r\\times\\text{둘레}$)으로 같다고 놓고 $r$을 구한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 삼각형의 내심에 대한 설명으로 옳지 않은 것은? ① 세 내각의 이등분선의 교점이다. ② 내심에서 세 변에 이르는 거리는 모두 같다. ③ 둔각삼각형의 내심은 삼각형의 외부에 있다. ④ 내심은 내접원의 중심이다.",
+          "a": "③ (내심은 예각·직각·둔각삼각형 모두 항상 삼각형의 내부에 있다. 외부에 있는 것은 둔각삼각형의 외심이다.)",
+          "trap": "둔각삼각형의 외심(외부)과 내심(항상 내부)의 위치 성질을 혼동하는 실수"
+        },
+        {
+          "q": "점 $I$가 $\\triangle ABC$의 내심이고 $\\angle BIC = 115^\\circ$일 때, $\\angle A$의 크기를 구하시오.",
+          "a": "$50^\\circ$. $90^\\circ + \\frac{1}{2}\\angle A = 115^\\circ$이므로 $\\frac{1}{2}\\angle A = 25^\\circ$, 따라서 $\\angle A = 50^\\circ$이다.",
+          "trap": "$\u0007ngle BIC$에서 $90^\\circ$만 빼고 $25^\\circ$를 $\u0007ngle A$의 크기로 적거나, 외심처럼 반으로 나눠 $57.5^\\circ$로 계산하는 실수"
+        },
+        {
+          "q": "둘레의 길이가 $30\\text{ cm}$이고 내접원의 반지름의 길이가 $3\\text{ cm}$인 $\\triangle ABC$의 넓이를 구하시오.",
+          "a": "$45\\text{ cm}^2$. 삼각형의 넓이는 $\\frac{1}{2}r(a + b + c) = \\frac{1}{2} \\times 3 \\times 30 = 45(\\text{cm}^2)$이다.",
+          "trap": "공식의 $\\frac{1}{2}$을 빠뜨려 $3 \\times 30 = 90\\text{ cm}^2$로 적는 최빈출 실수"
+        },
+        {
+          "q": "세 변의 길이가 $5\\text{ cm}$, $12\\text{ cm}$, $13\\text{ cm}$인 직각삼각형 $ABC$의 내접원의 반지름을 $r$, 내접원과 세 변의 접점을 각각 $D, E, F$라 할 때, 빗변(길이 $13\\text{ cm}$)을 제외한 두 변이 만나는 직각 꼭짓점에서 접점까지의 길이를 구하시오.",
+          "a": "$2\\text{ cm}$. 삼각형의 넓이는 $\\frac{1}{2} \\times 5 \\times 12 = 30(\\text{cm}^2)$이고 둘레는 $5 + 12 + 13 = 30(\\text{cm})$이다. $\\frac{1}{2}r \\times 30 = 30 \\Rightarrow 15r = 30 \\Rightarrow r = 2(\\text{cm})$이다. 직각 꼭짓점과 내심, 두 접점으로 이루어진 사각형은 한 변의 길이가 $r$인 정사각형이므로 구하는 길이는 $2\\text{ cm}$다.",
+          "trap": "내접원의 반지름 $r=2$를 구하지 않고 두 변의 길이 $5, 12$의 차를 계산하거나 정사각형 성질을 놓치는 실수"
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "평행사변형의 정의와 성질",
+      "minGrade": "중2",
+      "strong": [
+        "평행사변형",
+        "대변",
+        "대각",
+        "대각선 이등분",
+        "이웃하는 두 각",
+        "마주 보는 변"
+      ],
+      "combos": [
+        [
+          "평행사변형",
+          "대각선"
+        ],
+        [
+          "평행사변형",
+          "각"
+        ],
+        [
+          "평행사변형",
+          "둘레"
+        ],
+        [
+          "대변",
+          "대각"
+        ],
+        [
+          "이등분",
+          "삼각형"
+        ]
+      ],
+      "keys": [
+        "중2-2 수학",
+        "중2 수학",
+        "사각형의 성질",
+        "두 쌍의 대변",
+        "평행선 엇각",
+        "이등변삼각형",
+        "ASA 합동",
+        "교점 O"
+      ],
+      "core": "평행사변형은 두 쌍의 대변(마주 보는 변)이 각각 평행한 사각형으로 정의하며, 기호로 $\\square ABCD$처럼 나타낸다. 평행사변형에서 대각선을 그어 생기는 두 삼각형이 $\\text{ASA}$ 합동임을 이용하면 세 가지 핵심 성질이 모두 자연스럽게 증명된다. 첫째, 두 쌍의 대변의 길이가 각각 같다($\\overline{AB} = \\overline{CD},\\, \\overline{AD} = \\overline{BC}$). 둘째, 두 쌍의 대각의 크기가 각각 같다($\\angle A = \\angle C,\\, \\angle B = \\angle D$). 셋째, 두 대각선은 서로 다른 것을 이등분한다($\\overline{OA} = \\overline{OC},\\, \\overline{OB} = \\overline{OD}$). 또한 이웃하는 두 내각의 크기의 합은 항상 $180^\\circ$(예: $\\angle A + \\angle B = 180^\\circ$)이므로 한 각의 크기만 알아도 네 각을 모두 구할 수 있다.",
+      "flow": "1단계: 두 쌍의 대변이 평행하다는 정의를 확인하고 대변·대각 용어 정리 → 2단계: 대각선 $AC$를 그어 평행선의 엇각을 표시하고 $\\triangle ABC \\equiv \\triangle CDA$($\\text{ASA}$ 합동)로부터 대변·대각 성질 유도 → 3단계: 두 대각선 교점 $O$에서 $\\triangle OAB \\equiv \\triangle OCD$임을 확인해 대각선 이등분 성질을 도출하고 각의 이등분선+엇각 이등변삼각형 문제에 적용",
+      "formulas": "정의: $\\overline{AB} \\parallel \\overline{DC},\\, \\overline{AD} \\parallel \\overline{BC}$ | 성질: ① $\\overline{AB}=\\overline{CD},\\, \\overline{AD}=\\overline{BC}$ ② $\\angle A=\\angle C,\\, \\angle B=\\angle D$ ③ $\\overline{OA}=\\overline{OC},\\, \\overline{OB}=\\overline{OD}$ | 이웃 두 각: $\\angle A + \\angle B = 180^\\circ$",
+      "traps": [
+        "평행사변형은 두 대각선의 길이가 항상 같다고 착각함($\\overline{AC} = \\overline{BD}$는 직사각형의 성질이며, 일반 평행사변형에서는 서로를 이등분할 뿐 길이가 다를 수 있다).",
+        "두 대각선이 서로 수직으로 만난다고 오판함(대각선 직교는 마름모의 성질이다).",
+        "$\\angle A$의 이등분선이 변 $BC$와 만나는 점 $E$에서 엇각을 놓쳐 $\\overline{BE}$의 길이를 못 구함($\\overline{AD} \\parallel \\overline{BC}$의 엇각으로 $\\triangle ABE$가 이등변삼각형이 된다).",
+        "이웃하는 두 각의 합($180^\\circ$)을 $360^\\circ$나 서로 같음으로 잘못 세움(마주 보는 대각끼리 같고, 이웃한 두 각의 합이 $180^\\circ$이다)."
+      ],
+      "examples": [
+        {
+          "q": "평행사변형 $ABCD$에서 $\\overline{AB} = 7\\,\\text{cm}$, $\\overline{BC} = 10\\,\\text{cm}$, $\\angle A = 115^\\circ$일 때, $\\overline{CD},\\, \\overline{DA},\\, \\angle B,\\, \\angle C$를 각각 구하시오.",
+          "a": "$\\overline{CD} = 7\\,\\text{cm}$, $\\overline{DA} = 10\\,\\text{cm}$, $\\angle B = 65^\\circ$, $\\angle C = 115^\\circ$",
+          "point": "대변은 같고, 대각은 같으며, 이웃한 각의 합은 $180^\\circ$!"
+        },
+        {
+          "q": "평행사변형 $ABCD$의 두 대각선의 교점을 $O$라 하자. $\\overline{AC} = 14\\,\\text{cm}$, $\\overline{BD} = 18\\,\\text{cm}$, $\\overline{AD} = 11\\,\\text{cm}$일 때, $\\triangle OBC$의 둘레의 길이를 구하시오.",
+          "a": "$27\\,\\text{cm}$ ($\\overline{OB} = 9$, $\\overline{OC} = 7$, $\\overline{BC} = \\overline{AD} = 11$이므로 $9 + 7 + 11 = 27$)",
+          "point": "두 대각선은 서로 이등분하므로 각각 절반($\\frac{1}{2}$)을 취한 뒤 대변 $\\overline{AD}$와 더한다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "평행사변형 $ABCD$에서 $\\angle A : \\angle B = 2 : 3$일 때, $\\angle D$의 크기를 구하시오.",
+          "a": "$108^\\circ$ ($\\angle A + \\angle B = 180^\\circ$이므로 $\\angle B = 180^\\circ \\times \\frac{3}{5} = 108^\\circ$, $\\angle D = \\angle B = 108^\\circ$)",
+          "trap": "$\\angle A$와 $\\angle B$의 합을 $360^\\circ$로 놓아 두 배로 구하거나 $\\angle A$($72^\\circ$)를 답으로 적는 오류"
+        },
+        {
+          "q": "평행사변형 $ABCD$의 두 대각선의 교점을 $O$라 할 때, $\\overline{OA} = 2x + 1$, $\\overline{OC} = x + 5$이고 $\\overline{OB} = 3y - 2$, $\\overline{OD} = y + 6$이다. 이때 $x + y$의 값을 구하시오.",
+          "a": "$8$ ($2x + 1 = x + 5 \\Rightarrow x = 4$, $3y - 2 = y + 6 \\Rightarrow y = 4$이므로 $x + y = 8$)",
+          "trap": "$\\overline{OA} = \\overline{OB}$처럼 서로 다른 대각선의 반쪽끼리 같다고 놓는 오류"
+        },
+        {
+          "q": "다음 중 평행사변형 $ABCD$(두 대각선의 교점 $O$)의 성질로 항상 옳지 않은 것은? ① $\\overline{AB} = \\overline{CD}$ ② $\\angle A = \\angle C$ ③ $\\overline{AC} = \\overline{BD}$ ④ $\\overline{OA} = \\overline{OC}$",
+          "a": "③ (두 대각선의 길이가 같은 것은 직사각형의 성질이며 일반 평행사변형에서는 항상 성립하지 않는다.)",
+          "trap": "대각선이 서로 이등분된다는 성질을 '두 대각선의 길이가 같다'와 혼동하는 최빈출 착각"
+        },
+        {
+          "q": "평행사변형 $ABCD$의 꼭짓점 $A$에서 그은 $\\angle A$의 이등분선이 변 $BC$와 만나는 점을 $E$라 하자. $\\overline{AB} = 6\\,\\text{cm}$, $\\overline{BC} = 10\\,\\text{cm}$일 때, $\\overline{EC}$의 길이를 구하시오.",
+          "a": "$4\\,\\text{cm}$ (엇각으로 $\\angle DAE = \\angle AEB = \\angle BAE$이므로 $\\overline{BE} = \\overline{AB} = 6\\,\\text{cm}$, 따라서 $\\overline{EC} = 10 - 6 = 4\\,\\text{cm}$)",
+          "trap": "이등변삼각형 성질을 못 찾아 $\\overline{BE} = \\frac{1}{2}\\overline{BC} = 5\\,\\text{cm}$라고 잘못 단정하는 오류"
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "평행사변형이 되는 조건",
+      "minGrade": "중2",
+      "strong": [
+        "평행사변형 조건",
+        "두 쌍의 대변",
+        "두 쌍의 대각",
+        "대각선 조건",
+        "한 쌍 평행",
+        "대변의 길이",
+        "대각의 크기",
+        "평행사변형 판별"
+      ],
+      "combos": [
+        [
+          "평행사변형",
+          "조건"
+        ],
+        [
+          "한 쌍",
+          "평행"
+        ],
+        [
+          "두 쌍",
+          "대변"
+        ],
+        [
+          "두 쌍",
+          "대각"
+        ],
+        [
+          "대각선",
+          "이등분"
+        ],
+        [
+          "5가지",
+          "조건"
+        ],
+        [
+          "사각형",
+          "평행사변형"
+        ],
+        [
+          "마주",
+          "변"
+        ],
+        [
+          "다른 한 쌍",
+          "길이"
+        ],
+        [
+          "평행",
+          "길이"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2",
+        "중2-2 수학",
+        "평행사변형이 되는 조건",
+        "평행사변형 5가지 조건",
+        "한 쌍 평행 길이 같음",
+        "두 쌍 대변 대각",
+        "대각선 서로 이등분",
+        "평행사변형 안 되는 조건",
+        "사각형 판별 조건"
+      ],
+      "core": "사각형 $ABCD$가 평행사변형이 되려면 다음 $5$가지 조건 중 어느 하나만 만족하면 된다. 첫째 두 쌍의 대변이 각각 평행하다(정의), 둘째 두 쌍의 대변의 길이가 각각 같다, 셋째 두 쌍의 대각의 크기가 각각 같다, 넷째 두 대각선이 서로 다른 것을 이등분한다, 다섯째 한 쌍의 대변이 평행하고 그 길이가 같다. 특히 다섯 번째 조건은 반드시 평행한 바로 그 한 쌍의 대변의 길이가 같아야 성립한다. 한 쌍의 대변이 평행하고 다른 한 쌍의 대변의 길이가 같으면 등변사다리꼴처럼 평행사변형이 아닌 사각형이 될 수 있으므로 주의해야 한다. 또한 이웃한 두 변의 길이가 같거나 이웃한 두 각의 크기가 같은 것만으로는 평행사변형이라고 단정할 수 없다.",
+      "flow": "사각형 ABCD 꼭짓점 순서 확인 → 주어진 변·각·대각선 조건 표시 → 5가지 조건 중 하나에 정확히 맞는지 대조 → 특히 '한 쌍 평행+길이 같음'은 같은 변 쌍인지 확인 → 반례(등변사다리꼴 등) 여부 점검",
+      "formulas": "평행사변형 5가지 조건($\\square ABCD$, 대각선 교점 $O$): ① $\\overline{AB}\\parallel\\overline{DC},\\ \\overline{AD}\\parallel\\overline{BC}$ ② $\\overline{AB}=\\overline{DC},\\ \\overline{AD}=\\overline{BC}$ ③ $\\angle A=\\angle C,\\ \\angle B=\\angle D$ ④ $\\overline{OA}=\\overline{OC},\\ \\overline{OB}=\\overline{OD}$ ⑤ $\\overline{AB}\\parallel\\overline{DC},\\ \\overline{AB}=\\overline{DC}$",
+      "traps": [
+        "한 쌍의 대변이 평행하고 다른 한 쌍의 대변의 길이가 같으면 평행사변형이라고 착각한다(등변사다리꼴이 반례).",
+        "대변이 아닌 이웃한 두 변의 길이가 같다고($\\overline{AB}=\\overline{BC},\\ \\overline{AD}=\\overline{CD}$) 평행사변형으로 오판한다.",
+        "두 대각선의 길이가 같기만 하면($\\overline{AC}=\\overline{BD}$) 평행사변형이 된다고 잘못 생각한다.",
+        "대각선이 서로 이등분하는지 확인하지 않고 한 대각선만 이등분해도 평행사변형이라고 고른다."
+      ],
+      "examples": [
+        {
+          "q": "$\\square ABCD$에서 $\\overline{AD} \\parallel \\overline{BC}$이고 $\\overline{AB} = \\overline{DC}$일 때, 이 사각형은 항상 평행사변형인가?",
+          "a": "아니요, 항상 평행사변형은 아니다.",
+          "point": "평행한 변($\\overline{AD}, \\overline{BC}$)과 길이가 같은 변($\\overline{AB}, \\overline{DC}$)이 다른 쌍이므로 등변사다리꼴일 수 있다."
+        },
+        {
+          "q": "$\\square ABCD$의 두 대각선의 교점을 $O$라 할 때, $\\overline{OA} = 5$, $\\overline{OC} = 2x - 1$, $\\overline{OB} = 4$, $\\overline{OD} = y + 1$이다. 이 사각형이 평행사변형이 되도록 하는 $x, y$의 값을 구하시오.",
+          "a": "$x = 3$, $y = 3$",
+          "point": "두 대각선이 서로 이등분해야 하므로 $2x - 1 = 5 \\Rightarrow x = 3$, $y + 1 = 4 \\Rightarrow y = 3$이다."
+        },
+        {
+          "q": "$\\square ABCD$에서 $\\angle A = 110^\\circ$, $\\angle B = 70^\\circ$, $\\angle C = 110^\\circ$일 때, 이 사각형이 평행사변형인지 판별하시오.",
+          "a": "평행사변형이다.",
+          "point": "사각형 내각의 합이 $360^\\circ$이므로 $\\angle D = 360^\\circ - (110^\\circ + 70^\\circ + 110^\\circ) = 70^\\circ$가 되어 두 쌍의 대각의 크기가 각각 같다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 $\\square ABCD$가 평행사변형이 되는 조건이 아닌 것은? ① $\\overline{AB}=\\overline{DC},\\ \\overline{AD}=\\overline{BC}$ ② $\\angle A=\\angle C,\\ \\angle B=\\angle D$ ③ $\\overline{AB}\\parallel\\overline{DC},\\ \\overline{AD}=\\overline{BC}$ ④ $\\overline{OA}=\\overline{OC},\\ \\overline{OB}=\\overline{OD}$",
+          "a": "③",
+          "trap": "평행한 변($\\overline{AB}, \\overline{DC}$)과 길이가 같은 변($\\overline{AD}, \\overline{BC}$)이 서로 다른 쌍이다."
+        },
+        {
+          "q": "$\\square ABCD$에서 $\\overline{AB} \\parallel \\overline{DC}$일 때, 평행사변형이 되기 위해 추가해야 할 조건을 2가지 말하시오.",
+          "a": "$\\overline{AD} \\parallel \\overline{BC}$ 또는 $\\overline{AB} = \\overline{DC}$",
+          "trap": "$\\overline{AD} = \\overline{BC}$를 추가하면 평행사변형이 되지 않으므로 주의한다."
+        },
+        {
+          "q": "$\\square ABCD$에서 $\\overline{AB} = 3x + 1$, $\\overline{DC} = x + 7$, $\\overline{AD} = 2y$, $\\overline{BC} = y + 5$이다. 이 사각형이 평행사변형일 때, $x + y$의 값을 구하시오.",
+          "a": "$8$",
+          "trap": "두 쌍의 대변이 각각 같아야 하므로 $3x+1=x+7 \\Rightarrow x=3$, $2y=y+5 \\Rightarrow y=5$이고 $x+y=8$이다."
+        },
+        {
+          "q": "평행사변형 $ABCD$에서 $\\angle A = (2x + 20)^\\circ$, $\\angle B = (x + 40)^\\circ$일 때, $\\angle C$의 크기를 구하시오.",
+          "a": "$100^\\circ$",
+          "trap": "이웃한 두 각의 합은 $180^\\circ$이므로 $(2x+20)+(x+40)=180 \\Rightarrow 3x=120 \\Rightarrow x=40$이고, 대각 $\\angle C = \\angle A = 2(40)+20 = 100^\\circ$이다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "여러 가지 사각형의 성질",
+      "minGrade": "중2",
+      "strong": [
+        "직사각형",
+        "마름모",
+        "정사각형",
+        "등변사다리꼴",
+        "대각선 성질",
+        "대각선 수직",
+        "사각형 정의",
+        "마름모 넓이"
+      ],
+      "combos": [
+        [
+          "직사각형",
+          "대각선"
+        ],
+        [
+          "마름모",
+          "대각선"
+        ],
+        [
+          "정사각형",
+          "성질"
+        ],
+        [
+          "등변사다리꼴",
+          "밑각"
+        ],
+        [
+          "변",
+          "길이"
+        ],
+        [
+          "각",
+          "크기"
+        ],
+        [
+          "대각선",
+          "수직"
+        ],
+        [
+          "대각선",
+          "같"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "사각형의 성질",
+        "직사각형 대각선",
+        "마름모 대각선",
+        "정사각형 대각선",
+        "등변사다리꼴 성질",
+        "수직이등분 뜻",
+        "내신검산"
+      ],
+      "core": "직사각형은 네 내각의 크기가 모두 같은 사각형($90^\\circ$)으로, 두 대각선의 길이가 같고 서로 다른 것을 이등분한다. 마름모는 네 변의 길이가 모두 같은 사각형으로, 두 대각선이 서로 다른 것을 수직이등분한다. 정사각형은 네 변의 길이가 모두 같고 네 내각의 크기가 모두 같은 사각형(직사각형이면서 동시에 마름모)으로, 두 대각선의 길이가 같고 서로 다른 것을 수직이등분한다. 등변사다리꼴은 한 쌍의 대변이 평행하고 아랫변의 양 끝 각(밑각)의 크기가 같은 사다리꼴로, 평행하지 않은 한 쌍의 대변의 길이가 같고 두 대각선의 길이가 같다. 사각형의 대각선 성질만으로 종류를 구분할 때는 '길이 같음(직사각형·정사각형·등변사다리꼴)'과 '서로 수직이등분(마름모·정사각형)' 조건을 정확히 비교해야 한다.",
+      "flow": "1. 주어진 사각형의 정의 확인(각만 같음/변만 같음/둘 다 같음/한 쌍 평행+밑각 같음) → 2. 대각선의 성질 비교(서로 이등분 여부 / 길이 같음 여부 / 수직 여부) → 3. 각도($90^\\circ$, 평행선 동측내각 $180^\\circ$)·선분 길이·넓이 계산 → 4. 조건이 정사각형까지 좁혀지는지 내신검산",
+      "formulas": "직사각형: $\\overline{AC}=\\overline{BD}$(이등분) | 마름모: $\\overline{AC}\\perp\\overline{BD}$(수직이등분), 넓이=$\\frac{1}{2}\\times\\overline{AC}\\times\\overline{BD}$ | 정사각형: 길이 같음+수직이등분 | 등변사다리꼴: $\\overline{AB}=\\overline{DC},\\ \\overline{AC}=\\overline{BD}$",
+      "traps": [
+        "등변사다리꼴은 두 대각선의 길이가 같지만, 평행사변형이 아니므로 두 대각선이 서로 다른 것을 이등분하지 않는다.",
+        "직사각형의 대각선은 길이가 같고 서로 이등분하지만, 정사각형이 아닌 한 서로 수직으로 만나지는 않는다.",
+        "마름모의 두 대각선은 서로 수직이등분하지만, 정사각형이 아닌 한 두 대각선의 길이가 서로 같지는 않다.",
+        "등변사다리꼴의 정의를 '평행하지 않은 두 변의 길이가 같은 사다리꼴'로만 외우기 쉽지만, 교과서 정의는 '밑각의 크기가 같은 사다리꼴'이고 대변 길이가 같은 것은 성질이다."
+      ],
+      "examples": [
+        {
+          "q": "직사각형 $ABCD$에서 두 대각선의 교점을 $O$라 하자. $\\overline{AC}=10\\text{cm}$일 때, $\\overline{OB}$와 $\\overline{OD}$의 길이를 각각 구하시오.",
+          "a": "$\\overline{OB}=5\\text{cm}$, $\\overline{OD}=5\\text{cm}$",
+          "point": "직사각형의 두 대각선은 길이가 같고($\\overline{BD}=\\overline{AC}=10\\text{cm}$) 서로 이등분하므로 네 선분 $\\overline{OA}=\\overline{OB}=\\overline{OC}=\\overline{OD}=5\\text{cm}$이다."
+        },
+        {
+          "q": "마름모 $ABCD$에서 두 대각선의 교점을 $O$라 하고 $\\overline{AC}=8\\text{cm}$, $\\overline{BD}=6\\text{cm}$일 때, $\\angle AOB$의 크기와 마름모 $ABCD$의 넓이를 구하시오.",
+          "a": "$\\angle AOB=90^\\circ$, 넓이 $24\\text{cm}^2$",
+          "point": "마름모의 두 대각선은 서로 수직이므로 $\\angle AOB=90^\\circ$이고, 넓이는 $\\frac{1}{2}\\times8\\times6=24\\text{cm}^2$이다."
+        },
+        {
+          "q": "$\\overline{AD}\\parallel\\overline{BC}$인 등변사다리꼴 $ABCD$에서 $\\angle B=65^\\circ$일 때, $\\angle C$와 $\\angle A$의 크기를 각각 구하시오.",
+          "a": "$\\angle C=65^\\circ$, $\\angle A=115^\\circ$",
+          "point": "등변사다리꼴의 두 밑각이 같으므로 $\\angle C=65^\\circ$이고, 평행선 사이 같은 쪽 내각의 합이 $180^\\circ$이므로 $\\angle A=180^\\circ-65^\\circ=115^\\circ$이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "마름모 $ABCD$의 두 대각선의 교점을 $O$라 하자. $\\angle OAB=35^\\circ$일 때, $\\angle B$의 크기를 구하시오.",
+          "a": "$110^\\circ$",
+          "trap": "마름모 대각선은 수직이므로 $\\triangle OAB$에서 $\\angle OBA=90^\\circ-35^\\circ=55^\\circ$이고, 대각선이 내각을 이등분하므로 $\\angle B=2\\times55^\\circ=110^\\circ$이다."
+        },
+        {
+          "q": "다음 중 두 대각선이 '서로 다른 것을 수직이등분'하는 사각형을 모두 고른 것은? (1) 직사각형, 마름모 (2) 마름모, 정사각형 (3) 직사각형, 정사각형 (4) 마름모, 등변사다리꼴",
+          "a": "(2) 마름모, 정사각형",
+          "trap": "직사각형은 수직이 아니고, 등변사다리꼴은 서로 이등분하지 않는다."
+        },
+        {
+          "q": "한 대각선의 길이가 $12\\text{cm}$인 정사각형의 넓이를 구하시오.",
+          "a": "$72\\text{cm}^2$",
+          "trap": "정사각형은 마름모이면서 두 대각선의 길이가 같으므로 $\\frac{1}{2}\\times12\\times12=72\\text{cm}^2$이다."
+        },
+        {
+          "q": "다음 중 등변사다리꼴에 대한 설명으로 옳지 않은 것은? (1) 한 쌍의 대변이 평행하다. (2) 아랫변의 양 끝 각의 크기가 같다. (3) 두 대각선의 길이가 같다. (4) 두 대각선이 서로 다른 것을 이등분한다.",
+          "a": "(4)",
+          "trap": "등변사다리꼴은 두 대각선의 길이가 같지만 서로 이등분하지는 않는다(서로 이등분은 평행사변형 이상의 성질)."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "여러 가지 사각형 사이의 관계와 평행선·넓이",
+      "minGrade": "중2",
+      "strong": [
+        "사각형 포함 관계",
+        "등적변형",
+        "평행선과 넓이",
+        "직사각형과 마름모",
+        "정사각형 조건",
+        "밑변의 비",
+        "높이가 같은 삼각형",
+        "중점 연결 사각형"
+      ],
+      "combos": [
+        [
+          "사각형",
+          "포함"
+        ],
+        [
+          "평행사변형",
+          "직사각형"
+        ],
+        [
+          "평행사변형",
+          "마름모"
+        ],
+        [
+          "직사각형",
+          "정사각형"
+        ],
+        [
+          "마름모",
+          "정사각형"
+        ],
+        [
+          "평행선",
+          "넓이"
+        ]
+      ],
+      "keys": [
+        "중2-2 수학",
+        "중2 수학",
+        "사각형의 성질",
+        "사다리꼴",
+        "평행사변형",
+        "대각선 조건",
+        "넓이 보존",
+        "내신검산"
+      ],
+      "core": "사각형은 조건이 하나씩 추가될수록 사다리꼴 → 평행사변형 → 직사각형 또는 마름모 → 정사각형의 순서로 범위가 좁아지는 포함 관계를 이룬다. 평행사변형에 '한 내각이 직각' 또는 '두 대각선의 길이가 같다'가 추가되면 직사각형이 되고, '이웃하는 두 변의 길이가 같다' 또는 '두 대각선이 서로 수직이다'가 추가되면 마름모가 된다. 정사각형은 직사각형과 마름모의 성질을 모두 가지므로, 직사각형에 마름모 조건을 더하거나 마름모에 직사각형 조건을 더하면 정사각형이 된다. 평행한 두 직선 $l, m$ 사이에서 밑변이 직선 $m$ 위에 있고 꼭짓점이 직선 $l$ 위에 있는 삼각형들은 높이가 모두 같으므로 넓이가 서로 같다. 이를 이용해 사각형이나 꺾인 도형의 모양은 바꾸되 넓이는 그대로 유지하는 등적변형이 가능하며, 높이가 같은 두 삼각형의 넓이의 비는 밑변의 길이의 비와 같다.",
+      "flow": "1단계: 사다리꼴 → 평행사변형 → (직사각형/마름모) → 정사각형 계층도와 추가 조건 화살표를 한눈에 정리 → 2단계: 평행선 $l \\parallel m$ 위에서 꼭짓점을 옮겨도 넓이가 같은 이유(공통 밑변·동일 높이)와 등적변형 원리 확인 → 3단계: '높이가 같을 때 넓이 비 = 밑변 비'를 적용해 분할된 삼각형 넓이를 계산하고 대각선·포함 관계 OX로 내신검산",
+      "formulas": "포함 관계: 정사각형 $\\subset$ 직사각형, 마름모 $\\subset$ 평행사변형 $\\subset$ 사다리꼴 $\\subset$ 사각형 | 평행선과 넓이($l \\parallel m$): $\\triangle ABC = \\triangle DBC$ (밑변 $\\overline{BC}$ 공통, 높이 같음) | 높이 같은 두 삼각형: $\\triangle ABD : \\triangle ADC = \\overline{BD} : \\overline{DC}$",
+      "traps": [
+        "포함 관계의 방향을 거꾸로 읽어 '직사각형은 정사각형이다' 또는 '평행사변형은 마름모이다'를 참이라고 착각함(더 좁은 도형에서 넓은 도형으로 가는 '정사각형은 직사각형이다'만 항상 참이다).",
+        "평행사변형에 '두 대각선이 같다'를 추가했는데 마름모가 된다고 혼동함(대각선 길이 같음 → 직사각형, 대각선 직교 → 마름모다).",
+        "네 변의 중점을 연결해 만든 사각형의 결과를 외울 때 직사각형과 마름모를 반대로 답함(직사각형의 중점 연결 → 마름모, 마름모의 중점 연결 → 직사각형이다).",
+        "등적변형에서 꼭짓점이 이동하는 직선이 밑변과 평행하지 않은데도 넓이가 같다고 가정함(반드시 밑변과 평행한 직선 위를 이동할 때만 높이가 같아져 넓이가 보존된다)."
+      ],
+      "examples": [
+        {
+          "q": "직사각형 $ABCD$가 정사각형이 되기 위해 추가해야 할 조건을 두 가지 쓰시오.",
+          "a": "① 이웃하는 두 변의 길이가 같다($\\overline{AB} = \\overline{BC}$). ② 두 대각선이 서로 수직으로 만난다($\\overline{AC} \\perp \\overline{BD}$).",
+          "point": "직사각형에 '마름모의 조건'을 하나 추가하면 정사각형이 된다!"
+        },
+        {
+          "q": "$\\triangle ABC$에서 변 $BC$ 위의 점 $D$에 대해 $\\overline{BD} : \\overline{DC} = 2 : 3$이고, $\\triangle ABC$의 넓이가 $30\\,\\text{cm}^2$일 때, $\\triangle ABD$와 $\\triangle ADC$의 넓이를 각각 구하시오.",
+          "a": "$\\triangle ABD = 12\\,\\text{cm}^2$, $\\triangle ADC = 18\\,\\text{cm}^2$ (높이가 같으므로 넓이 비 $= 2 : 3$, 전체 $5$등분 중 $2$와 $3$이므로 $30 \\times \\frac{2}{5} = 12$, $30 \\times \\frac{3}{5} = 18$)",
+          "point": "내신검산: $12 + 18 = 30\\,\\text{cm}^2$이고 $12 : 18 = 2 : 3$으로 일치!"
+        },
+        {
+          "q": "사각형 $ABCD$에서 꼭짓점 $D$를 지나고 대각선 $AC$에 평행한 직선이 직선 $BC$와 만나는 점을 $E$라 하자. $\\triangle ABC$의 넓이가 $14\\,\\text{cm}^2$, $\\triangle ACD$의 넓이가 $10\\,\\text{cm}^2$일 때, $\\triangle ABE$의 넓이를 구하시오.",
+          "a": "$24\\,\\text{cm}^2$ ($\\overline{AC} \\parallel \\overline{DE}$이므로 $\\triangle ACD = \\triangle ACE = 10\\,\\text{cm}^2$. 따라서 $\\triangle ABE = \\triangle ABC + \\triangle ACE = 14 + 10 = 24\\,\\text{cm}^2$)",
+          "point": "사각형 $ABCD$와 넓이가 같은 삼각형 $\\triangle ABE$를 만드는 대표적인 등적변형이다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 설명 중 항상 옳은 것은? ① 평행사변형은 직사각형이다. ② 마름모는 정사각형이다. ③ 직사각형은 평행사변형이다. ④ 사다리꼴은 평행사변형이다.",
+          "a": "③ (직사각형은 두 쌍의 대변이 모두 평행하므로 항상 평행사변형이다. ①·②·④는 역방향이라 거짓이다.)",
+          "trap": "좁은 개념과 넓은 개념의 포함 방향을 거꾸로 판단하는 최빈출 실수"
+        },
+        {
+          "q": "마름모 $ABCD$의 각 변의 중점을 차례로 연결하여 만든 사각형은 어떤 사각형인가?",
+          "a": "직사각형 (마름모의 두 대각선이 서로 수직이므로, 중점 연결 사각형의 이웃한 변이 서로 수직이 되어 네 각이 모두 직각이다.)",
+          "trap": "마름모의 중점 연결을 마름모나 정사각형으로 착각하는 실수(마름모 ↔ 직사각형)"
+        },
+        {
+          "q": "$\\overline{AD} \\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선 $\\overline{AC}, \\overline{BD}$의 교점을 $O$라 하자. $\\triangle ABO$의 넓이가 $9\\,\\text{cm}^2$일 때, $\\triangle DCO$의 넓이를 구하시오.",
+          "a": "$9\\,\\text{cm}^2$ ($\\overline{AD} \\parallel \\overline{BC}$이므로 $\\triangle ABC = \\triangle DBC$. 양쪽에서 공통 부분 $\\triangle OBC$를 빼면 $\\triangle ABO = \\triangle DCO = 9\\,\\text{cm}^2$)",
+          "trap": "평행선 사이의 두 삼각형에서 공통 부분($\\triangle OBC$)을 빼는 과정을 놓치는 실수"
+        },
+        {
+          "q": "넓이가 $42\\,\\text{cm}^2$인 평행사변형 $ABCD$에서 대각선 $AC$를 그어 두 삼각형으로 나눈 뒤, 변 $BC$ 위의 점 $P$에 대해 $\\overline{BP} : \\overline{PC} = 3 : 4$가 되도록 잡았다. $\\triangle ABP$의 넓이를 구하시오.",
+          "a": "$9\\,\\text{cm}^2$ (먼저 $\\triangle ABC = \\frac{1}{2} \\times 42 = 21\\,\\text{cm}^2$. $\\overline{BP}:\\overline{PC}=3:4$이므로 $\\triangle ABP = 21 \\times \\frac{3}{7} = 9\\,\\text{cm}^2$)",
+          "trap": "평행사변형 넓이 $42$를 반으로 나누지 않고 바로 $\\frac{3}{7}$을 곱해 $18$이라고 적는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "닮은 도형의 뜻과 성질",
+      "minGrade": "중2",
+      "strong": [
+        "닮은 도형",
+        "닮음비",
+        "닮음의 위치",
+        "닮음의 중심",
+        "닮음 기호",
+        "대응변",
+        "대응각",
+        "대응면"
+      ],
+      "combos": [
+        [
+          "닮음",
+          "기호"
+        ],
+        [
+          "닮음",
+          "합동"
+        ],
+        [
+          "대응각",
+          "크기"
+        ],
+        [
+          "항상",
+          "닮음"
+        ],
+        [
+          "입체도형",
+          "닮음"
+        ],
+        [
+          "대응변",
+          "길이"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "도형의 닮음",
+        "닮은 도형 성질",
+        "평면도형 닮음",
+        "입체도형 닮음",
+        "항상 닮은 도형",
+        "내신검산"
+      ],
+      "core": "한 도형을 일정한 비율로 확대하거나 축소하여 다른 도형과 합동이 될 때, 두 도형은 서로 닮음인 관계에 있다고 하며 기호 $\\backsim$을 써서 대응하는 꼭짓점 순서대로 나타낸다. 서로 닮은 두 평면도형에서 대응하는 변의 길이의 비는 일정하고(이 비가 닮음비), 대응하는 각의 크기는 서로 같다. 서로 닮은 두 입체도형에서는 대응하는 모서리의 길이의 비가 일정하며, 대응하는 면은 서로 닮은 도형이다. 두 원, 두 정다각형(변의 수가 같음), 두 정다면체(면의 수가 같음), 두 구는 항상 서로 닮음이다. 두 도형의 대응점을 이은 직선이 한 점에서 만날 때 두 도형은 닮음의 위치에 있다고 하며, 그 교점을 닮음의 중심이라고 한다.",
+      "flow": "1단계: 닮음 기호 $\\backsim$의 양쪽 꼭짓점 순서를 맞춰 대응변(모서리)과 대응각을 짝짓는다. → 2단계: 대응변의 길이의 비를 가장 간단한 자연수의 비로 약분해 닮음비를 구한다. → 3단계: 대응변의 길이는 비례식으로 구하되, 대응각의 크기는 닮음비를 곱하지 않고 그대로 같음을 내신검산한다.",
+      "formulas": "닮음 기호: $\\triangle ABC \\backsim \\triangle DEF$ ($A \\leftrightarrow D$, $B \\leftrightarrow E$, $C \\leftrightarrow F$)\n닮음비: $\\overline{AB} : \\overline{DE} = \\overline{BC} : \\overline{EF} = \\overline{CA} : \\overline{FD} = m : n$\n대응각: $\\angle A = \\angle D$, $\\angle B = \\angle E$, $\\angle C = \\angle F$ (크기 일정)",
+      "traps": [
+        "닮음비가 $2 : 3$일 때 대응각의 크기에도 $2 : 3$을 곱해 구하는 착각 — 대응각의 크기는 항상 그대로 같다.",
+        "닮음 기호에서 꼭짓점 대응 순서를 무시하고 그림의 위치나 알파벳 순으로 변을 짝짓는 오류.",
+        "두 직사각형, 두 이등변삼각형, 두 마름모가 항상 서로 닮음이라고 오판하는 오류 — 변의 비나 각이 다를 수 있다.",
+        "합동인 두 도형은 닮음비가 $1 : 1$인 닮은 도형임을 놓치는 착각."
+      ],
+      "examples": [
+        {
+          "q": "$\\triangle ABC \\backsim \\triangle DEF$에서 $\\overline{AB} = 4\\,\\mathrm{cm}$, $\\overline{DE} = 6\\,\\mathrm{cm}$, $\\overline{BC} = 6\\,\\mathrm{cm}$, $\\angle C = 50^\\circ$일 때, 닮음비와 $\\overline{EF}$, $\\angle F$를 구하시오.",
+          "a": "닮음비 $2 : 3$, $\\overline{EF} = 9\\,\\mathrm{cm}$, $\\angle F = 50^\\circ$",
+          "point": "닮음비는 $4 : 6 = 2 : 3$이고 $2 : 3 = 6 : \\overline{EF}$에서 $\\overline{EF} = 9\\,\\mathrm{cm}$이다. 대응각 $\\angle F = \\angle C = 50^\\circ$임을 내신검산한다."
+        },
+        {
+          "q": "서로 닮은 두 직육면체 $P, Q$의 닮음비가 $2 : 5$이고, $P$의 한 모서리 길이가 $4\\,\\mathrm{cm}$일 때, 대응하는 $Q$의 모서리 길이를 구하시오.",
+          "a": "$10\\,\\mathrm{cm}$",
+          "point": "입체도형에서도 대응하는 모서리의 길이의 비는 닮음비와 같으므로 $2 : 5 = 4 : x$에서 $x = 10\\,\\mathrm{cm}$이다."
+        },
+        {
+          "q": "다음 중 항상 서로 닮은 도형인 것을 모두 고르시오.\nㄱ. 두 원  ㄴ. 두 직사각형  ㄷ. 두 정삼각형  ㄹ. 두 구  ㅁ. 두 마름모",
+          "a": "ㄱ, ㄷ, ㄹ",
+          "point": "원, 구, 변의 수가 같은 정다각형, 면의 수가 같은 정다면체는 항상 닮음이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "사각형 $ABCD \\backsim$ 사각형 $EFGH$에서 $\\overline{AB} = 6\\,\\mathrm{cm}$, $\\overline{EF} = 8\\,\\mathrm{cm}$, $\\overline{CD} = 9\\,\\mathrm{cm}$일 때, $\\overline{GH}$의 길이를 구하시오.",
+          "a": "$12\\,\\mathrm{cm}$",
+          "trap": "닮음비 $6 : 8 = 3 : 4$의 순서를 거꾸로 적용해 $9 \\times \\frac{3}{4}$로 계산하는 함정."
+        },
+        {
+          "q": "$\\triangle ABC \\backsim \\triangle DEF$이고 닮음비가 $3 : 2$이다. $\\angle A = 60^\\circ$, $\\angle E = 50^\\circ$일 때, $\\angle F$의 크기를 구하시오.",
+          "a": "$70^\\circ$",
+          "trap": "대응각 $\\angle D = \\angle A = 60^\\circ$에 닮음비 $\\frac{2}{3}$를 곱해 $40^\\circ$로 틀리는 함정. 각은 그대로 같다."
+        },
+        {
+          "q": "서로 닮은 두 원기둥 $A, B$의 닮음비가 $3 : 4$이다. 원기둥 $A$의 밑면의 반지름의 길이가 $6\\,\\mathrm{cm}$, 높이가 $9\\,\\mathrm{cm}$일 때, 원기둥 $B$의 밑면의 반지름과 높이를 각각 구하시오.",
+          "a": "반지름 $8\\,\\mathrm{cm}$, 높이 $12\\,\\mathrm{cm}$",
+          "trap": "밑면 반지름에만 닮음비를 적용하고 높이는 그대로 $9\\,\\mathrm{cm}$로 두는 함정."
+        },
+        {
+          "q": "다음 설명 중 옳지 않은 것은?\n(1) 합동인 두 도형의 닮음비는 $1 : 1$이다.\n(2) 서로 닮은 두 입체도형의 대응하는 면은 서로 닮은 도형이다.\n(3) 두 이등변삼각형은 항상 서로 닮음이다.\n(4) 두 정사각형은 항상 서로 닮음이다.",
+          "a": "(3)",
+          "trap": "이등변삼각형은 꼭지각의 크기가 다르면 모양이 달라지므로 항상 닮음이 아니다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "삼각형의 닮음 조건",
+      "minGrade": "중2",
+      "strong": [
+        "닮음 조건",
+        "SSS 닮음",
+        "SAS 닮음",
+        "AA 닮음",
+        "소공식",
+        "직각삼각형 닮음",
+        "대응변의 비",
+        "끼인각"
+      ],
+      "combos": [
+        [
+          "SSS",
+          "닮음"
+        ],
+        [
+          "SAS",
+          "닮음"
+        ],
+        [
+          "AA",
+          "닮음"
+        ],
+        [
+          "삼각형",
+          "닮음"
+        ],
+        [
+          "직각삼각형",
+          "닮음"
+        ],
+        [
+          "대응변",
+          "비"
+        ],
+        [
+          "끼인각",
+          "닮음"
+        ],
+        [
+          "두",
+          "내각"
+        ],
+        [
+          "수선",
+          "발"
+        ],
+        [
+          "닮음",
+          "합동"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2",
+        "삼각형의 닮음 조건",
+        "SSS SAS AA 닮음",
+        "직각삼각형 소공식",
+        "AB^2 = BH × BC",
+        "AH^2 = BH × HC",
+        "중2 내신검산"
+      ],
+      "core": "두 삼각형이 서로 닮았음을 보이려면 세 가지 닮음 조건 중 하나를 만족하면 되며, 닮음 기호는 $\\triangle ABC \\sim \\triangle DEF$처럼 대응점의 순서를 맞추어 쓴다. 세 쌍의 대응변의 길이의 비가 같으면 SSS 닮음, 두 쌍의 대응변의 길이의 비가 같고 그 끼인각의 크기가 같으면 SAS 닮음이다. 두 쌍의 대응각의 크기가 각각 같으면 나머지 한 각도 자동으로 같아지므로 AA 닮음이 성립한다. 특히 $\\angle A = 90^\\circ$인 직각삼각형 $ABC$의 꼭짓점 $A$에서 빗변 $BC$에 내린 수선의 발을 $H$라 하면, 세 직각삼각형 $\\triangle ABC, \\triangle HBA, \\triangle HAC$는 모두 AA 닮음이다. 이 닮음 관계에서 $\\overline{AB}^2 = \\overline{BH} \\times \\overline{BC}$, $\\overline{AC}^2 = \\overline{CH} \\times \\overline{BC}$, $\\overline{AH}^2 = \\overline{BH} \\times \\overline{HC}$라는 공식이 나온다. 또한 직각삼각형의 넓이를 두 가지 방법으로 구해 같다고 놓으면 $\\overline{AB} \\times \\overline{AC} = \\overline{BC} \\times \\overline{AH}$(소공식)가 성립한다.",
+      "flow": "두 삼각형의 대응 꼭짓점 순서 맞추기 → 주어진 조건이 변 3쌍(SSS), 변 2쌍+끼인각(SAS), 각 2쌍(AA) 중 무엇인지 확인하기 → 직각삼각형에서 빗변에 수선을 내린 그림이면 세 삼각형의 AA 닮음과 공식 4개 떠올리기 → 비례식으로 길이를 구한 뒤 닮음비가 모든 대응변에서 같은지 검산하기",
+      "formulas": "삼각형 닮음 조건: SSS / SAS(반드시 끼인각) / AA(두 각 같음) · $\\angle A = 90^\\circ$, $\\overline{AH} \\perp \\overline{BC}$일 때: $\\overline{AB}^2 = \\overline{BH} \\cdot \\overline{BC}$ / $\\overline{AC}^2 = \\overline{CH} \\cdot \\overline{BC}$ / $\\overline{AH}^2 = \\overline{BH} \\cdot \\overline{HC}$ / $\\overline{AB} \\cdot \\overline{AC} = \\overline{BC} \\cdot \\overline{AH}$",
+      "traps": [
+        "SAS 닮음에서는 두 쌍의 대응변 사이에 낀 각(끼인각)이 같아야 하며, 끼인각이 아닌 다른 각이 같으면 닮음이 보장되지 않는다.",
+        "합동의 ASA와 달리 닮음은 변의 길이가 같을 필요가 없으므로 두 각만 같아도 AA 닮음이다(AAA는 굳이 세 각을 다 확인하지 않는다).",
+        "직각삼각형 공식 $\\overline{AB}^2 = \\overline{BH} \\times \\overline{BC}$에서 $\\overline{BC}$ 대신 $\\overline{HC}$를 곱하는 착오를 자주 한다.",
+        "공통각을 가진 겹친 삼각형(뒤집힌 AA 닮음)에서는 대응변이 같은 쪽에 있지 않고 서로 엇갈려 대응하므로 꼭짓점 순서를 다시 적어 확인해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "세 변의 길이가 각각 $4, 6, 8$인 $\\triangle ABC$와 $6, 9, 12$인 $\\triangle DEF$는 닮음인가? 맞다면 닮음 조건과 닮음비를 쓰시오.",
+          "a": "$4:6 = 6:9 = 8:12 = 2:3$으로 세 쌍의 대응변의 길이의 비가 모두 같으므로 SSS 닮음이며, 닮음비는 $2:3$이다.",
+          "point": "변을 크기 순서(가장 짧은 변·중간 변·가장 긴 변)로 짝지어 비가 같은지 확인한다."
+        },
+        {
+          "q": "$\\angle A = 90^\\circ$인 직각삼각형 $ABC$에서 $\\overline{AH} \\perp \\overline{BC}$이고 $\\overline{BH} = 4$, $\\overline{HC} = 9$일 때, $\\overline{AH}$의 길이를 구하시오.",
+          "a": "$\\overline{AH}^2 = \\overline{BH} \\times \\overline{HC} = 4 \\times 9 = 36$이므로 $\\overline{AH} = 6$이다.",
+          "point": "$\\overline{AH}$는 수선의 발에서 나뉘는 두 선분 $\\overline{BH}$와 $\\overline{HC}$의 곱과 제곱이 같다."
+        },
+        {
+          "q": "$\\angle A = 90^\\circ$인 직각삼각형 $ABC$에서 $\\overline{AB} = 6$, $\\overline{AC} = 8$, $\\overline{BC} = 10$이고 $\\overline{AH} \\perp \\overline{BC}$일 때, $\\overline{BH}$와 $\\overline{AH}$의 길이를 구하시오.",
+          "a": "$\\overline{AB}^2 = \\overline{BH} \\times \\overline{BC}$에서 $36 = 10\\overline{BH} \\Rightarrow \\overline{BH} = \\frac{18}{5}(3.6)$, 넓이 공식 $6 \\times 8 = 10\\overline{AH} \\Rightarrow \\overline{AH} = \\frac{24}{5}(4.8)$.",
+          "point": "분수 또는 소수로 정확히 표현하고 $\\overline{BH}+\\overline{CH}=10$인지 검산하면 안전하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "$\\triangle ABC$에서 $\\overline{AB}=4, \\overline{AC}=6, \\angle A=50^\\circ$이고, $\\triangle DEF$에서 $\\overline{DE}=6, \\overline{DF}=9, \\angle D=50^\\circ$일 때 두 삼각형의 닮음 조건을 쓰시오.",
+          "a": "$\\overline{AB}:\\overline{DE} = 4:6 = 2:3$, $\\overline{AC}:\\overline{DF} = 6:9 = 2:3$이고 끼인각 $\\angle A = \\angle D = 50^\\circ$이므로 SAS 닮음이다.",
+          "trap": "같은 각이 두 변 사이의 끼인각인지 반드시 확인해야 한다."
+        },
+        {
+          "q": "$\\angle A = 90^\\circ$인 직각삼각형 $ABC$에서 $\\overline{AH} \\perp \\overline{BC}$이고 $\\overline{BH}=9, \\overline{HC}=16$일 때, $\\overline{AH}, \\overline{AB}, \\overline{AC}$의 길이를 모두 구하시오.",
+          "a": "$\\overline{BC}=9+16=25$. $\\overline{AH}^2 = 9 \\times 16 = 144 \\Rightarrow \\overline{AH}=12$, $\\overline{AB}^2 = 9 \\times 25 = 225 \\Rightarrow \\overline{AB}=15$, $\\overline{AC}^2 = 16 \\times 25 = 400 \\Rightarrow \\overline{AC}=20$.",
+          "trap": "세 값을 구한 뒤 $\\overline{AB} \\cdot \\overline{AC} = \\overline{BC} \\cdot \\overline{AH}$ ($15 \\times 20 = 25 \\times 12 = 300$)로 검산하면 정확하다."
+        },
+        {
+          "q": "세 변의 길이가 $3, 4, 5$인 직각삼각형의 직각 꼭짓점에서 빗변에 내린 수선의 길이를 구하시오.",
+          "a": "$3 \\times 4 = 5 \\times h$이므로 $h = \\frac{12}{5}(2.4)$이다.",
+          "trap": "빗변의 길이 $5$를 수선의 길이와 곱하는 넓이 공식($\\overline{AB}\\cdot\\overline{AC} = \\overline{BC}\\cdot h$)에서 밑변과 높이를 짝짓는 데 유의한다."
+        },
+        {
+          "q": "$\\triangle ABC$의 변 $AB$ 위의 점 $D$와 변 $AC$ 위의 점 $E$에 대하여 $\\angle ADE = \\angle ACB$이다. $\\overline{AD}=6, \\overline{AE}=4, \\overline{AB}=8$일 때, $\\overline{AC}$의 길이를 구하시오.",
+          "a": "$\\angle A$가 공통이고 $\\angle ADE = \\angle ACB$이므로 $\\triangle ADE \\sim \\triangle ACB$ (AA 닮음). 대응변 비 $\\overline{AD}:\\overline{AC} = \\overline{AE}:\\overline{AB}$에서 $6:\\overline{AC} = 4:8 = 1:2$, 따라서 $\\overline{AC} = 12$.",
+          "trap": "뒤집힌 닮음이므로 $\\overline{AD}$의 대응변은 $\\overline{AB}$가 아니라 $\\overline{AC}$이다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "평행선 사이의 선분의 길이의 비",
+      "minGrade": "중2",
+      "strong": [
+        "평행선 길이 비",
+        "삼각형 평행선",
+        "내각의 이등분선",
+        "외각의 이등분선",
+        "사다리꼴 평행선",
+        "평행선 엇갈림",
+        "대각선 교점",
+        "선분 비율 계산"
+      ],
+      "combos": [
+        [
+          "평행선",
+          "길이"
+        ],
+        [
+          "평행선",
+          "비"
+        ],
+        [
+          "내각",
+          "이등분선"
+        ],
+        [
+          "외각",
+          "이등분선"
+        ],
+        [
+          "사다리꼴",
+          "평행선"
+        ],
+        [
+          "DE",
+          "BC"
+        ],
+        [
+          "선분",
+          "비"
+        ],
+        [
+          "세",
+          "평행선"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "도형의 닮음",
+        "AA 닮음",
+        "보조선",
+        "비례식",
+        "내신검산"
+      ],
+      "core": "삼각형 $\\triangle ABC$의 두 변 $AB, AC$(또는 연장선) 위에 점 $D, E$가 있고 $\\overline{DE} \\parallel \\overline{BC}$이면 $\\triangle ADE \\backsim \\triangle ABC$(AA 닮음)가 되어 $\\overline{AD}:\\overline{AB} = \\overline{AE}:\\overline{AC} = \\overline{DE}:\\overline{BC}$가 성립한다. 또한 옆변끼리는 부분의 비 $\\overline{AD}:\\overline{DB} = \\overline{AE}:\\overline{EC}$도 성립하지만, 밑변 $\\overline{DE}:\\overline{BC}$에는 절대 부분의 비 $\\overline{AD}:\\overline{DB}$를 쓰지 않고 반드시 전체 변의 비 $\\overline{AD}:\\overline{AB}$를 써야 한다. 세 개 이상의 평행선이 두 직선과 만날 때도 잘린 선분의 길이의 비가 서로 같다. 삼각형에서 $\\angle A$의 내각의 이등분선이 변 $BC$와 만나는 점을 $D$라 하면 $\\overline{AB}:\\overline{AC} = \\overline{BD}:\\overline{DC}$이고, 외각의 이등분선이 변 $BC$의 연장선과 만나는 점을 $D$라 해도 $\\overline{AB}:\\overline{AC} = \\overline{BD}:\\overline{DC}$가 성립한다. 사다리꼴 $ABCD$($\\overline{AD} \\parallel \\overline{EF} \\parallel \\overline{BC}$)에서는 대각선을 그어 두 삼각형으로 쪼개어 $\\overline{EF}$의 길이를 구한다.",
+      "flow": "1단계: 평행선 표시 확인 → 삼각형($\\overline{DE} \\parallel \\overline{BC}$)에서 '옆변은 부분 비 가능, 밑변($\\overline{DE}:\\overline{BC}$)은 반드시 전체 비($\\overline{AD}:\\overline{AB}$)' 구분 → 2단계: 내각·외각의 이등분선 공식($\\overline{AB}:\\overline{AC} = \\overline{BD}:\\overline{DC}$)의 꼭짓점 대응 순서 확인 → 3단계: 사다리꼴에서 대각선 보조선을 그어 두 닮은 삼각형의 합으로 선분 길이 계산 및 비례 검산",
+      "formulas": "$\\overline{DE} \\parallel \\overline{BC}$: $\\overline{AD}:\\overline{AB}=\\overline{AE}:\\overline{AC}=\\overline{DE}:\\overline{BC}$, $\\overline{AD}:\\overline{DB}=\\overline{AE}:\\overline{EC}$ | 내각·외각 이등분선: $\\overline{AB}:\\overline{AC}=\\overline{BD}:\\overline{DC}$ | 사다리꼴($\\overline{AE}:\\overline{EB}=m:n$): $\\overline{EF}=\\frac{n\\cdot\\overline{AD}+m\\cdot\\overline{BC}}{m+n}$",
+      "traps": [
+        "밑변 $\\overline{DE}:\\overline{BC}$를 구할 때 전체 변의 비 $\\overline{AD}:\\overline{AB}$ 대신 부분의 비 $\\overline{AD}:\\overline{DB}$를 그대로 대입함(가장 흔한 오답!).",
+        "내각의 이등분선 정리에서 비율 순서를 거꾸로 적어 $\\overline{AB}:\\overline{AC}=\\overline{DC}:\\overline{BD}$로 계산함(점 $B$ 쪽은 $B$ 쪽, 점 $C$ 쪽은 $C$ 쪽에 대응해야 한다).",
+        "외각의 이등분선에서 $\\overline{BD}:\\overline{CD}$ 대신 $\\overline{BC}:\\overline{CD}$로 식을 세움(항상 꼭짓점 $B, C$에서 교점 $D$까지의 거리 비다).",
+        "사다리꼴에서 $\\overline{AE}:\\overline{EB}=1:3$일 때 $\\overline{EF}$를 윗변과 아랫변의 단순 평균($\\frac{a+b}{2}$)으로 계산함(중점 $1:1$일 때만 평균이며, $m:n$은 대각선으로 나누어 가중 계산한다)."
+      ],
+      "examples": [
+        {
+          "q": "$\\triangle ABC$에서 변 $AB, AC$ 위의 점 $D, E$에 대하여 $\\overline{DE} \\parallel \\overline{BC}$이고 $\\overline{AD}=4$, $\\overline{DB}=6$, $\\overline{AC}=15$, $\\overline{BC}=20$일 때, $\\overline{AE}$와 $\\overline{DE}$의 길이를 각각 구하시오.",
+          "a": "$\\overline{AE}=6$, $\\overline{DE}=8$ (옆변은 $\\overline{AD}:\\overline{DB}=4:6=2:3$이므로 $\\overline{AE}=15\\times\\frac{2}{5}=6$; 밑변은 전체 비 $\\overline{AD}:\\overline{AB}=4:10=2:5$이므로 $\\overline{DE}=20\\times\\frac{2}{5}=8$).",
+          "point": "옆변끼리는 부분 비($2:3$), 밑변끼리는 반드시 전체 비($2:5$)!"
+        },
+        {
+          "q": "$\\triangle ABC$에서 $\\angle A$의 내각의 이등분선이 변 $BC$와 만나는 점을 $D$라 하자. $\\overline{AB}=10$, $\\overline{AC}=6$, $\\overline{BC}=8$일 때, $\\overline{BD}$와 $\\overline{DC}$의 길이를 각각 구하시오.",
+          "a": "$\\overline{BD}=5$, $\\overline{DC}=3$ ($\\overline{BD}:\\overline{DC}=\\overline{AB}:\\overline{AC}=10:6=5:3$이므로 $\\overline{BD}=8\\times\\frac{5}{8}=5$, $\\overline{DC}=8\\times\\frac{3}{8}=3$).",
+          "point": "내각의 이등분선 $\\to$ 두 변의 비 $10:6$을 그대로 밑변에 배분!"
+        },
+        {
+          "q": "$\\overline{AD} \\parallel \\overline{EF} \\parallel \\overline{BC}$인 사다리꼴 $ABCD$에서 $\\overline{AD}=6$, $\\overline{BC}=14$, $\\overline{AE}:\\overline{EB}=1:3$일 때, $\\overline{EF}$의 길이를 구하시오.",
+          "a": "$8$ (대각선 $AC$와 $\\overline{EF}$의 교점을 $P$라 하면 $\\overline{EP}=14\\times\\frac{1}{4}=3.5$, $\\overline{PF}=6\\times\\frac{3}{4}=4.5$, 따라서 $\\overline{EF}=3.5+4.5=8$).",
+          "point": "사다리꼴은 대각선 보조선을 그어 두 개의 삼각형으로 쪼개면 항상 정확하다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "$\\triangle ABC$에서 $\\angle A$의 외각의 이등분선이 변 $BC$의 연장선과 만나는 점을 $D$라 하자. $\\overline{AB}=9$, $\\overline{AC}=6$, $\\overline{BC}=5$일 때, $\\overline{CD}$의 길이를 구하시오.",
+          "a": "$10$ ($\\overline{BD}:\\overline{CD}=\\overline{AB}:\\overline{AC}=9:6=3:2$. $\\overline{CD}=x$라 하면 $(5+x):x=3:2 \\to 10+2x=3x \\to x=10$)",
+          "trap": "$\\overline{BC}:\\overline{CD}=9:6$으로 잘못 세우거나 $\\overline{BD}=15$를 답으로 적는 실수"
+        },
+        {
+          "q": "서로 평행한 세 직선 $l, m, n$이 두 직선과 만나 잘린 선분의 길이가 왼쪽에서 차례로 $4, 6$이고 오른쪽에서 차례로 $x, 9$일 때, $x$의 값을 구하시오.",
+          "a": "$6$ ($4:6 = x:9 \\to 6x = 36 \\to x = 6$)",
+          "trap": "대응 순서를 뒤바꿔 $4:6 = 9:x$로 식을 세우는 실수"
+        },
+        {
+          "q": "$\\triangle ABC$에서 $\\overline{DE} \\parallel \\overline{BC}$이고 $\\overline{AD}=6$, $\\overline{DB}=3$, $\\overline{DE}=8$일 때, $\\overline{BC}$의 길이를 구하시오.",
+          "a": "$12$ (전체 비 $\\overline{AD}:\\overline{AB}=6:(6+3)=6:9=2:3$이므로 $2:3=8:\\overline{BC} \\to \\overline{BC}=12$)",
+          "trap": "부분 비 $6:3=2:1$을 써서 $\\overline{BC}=4$로 답하는 최빈출 실수"
+        },
+        {
+          "q": "$\\overline{AD} \\parallel \\overline{BC}$인 사다리꼴 $ABCD$의 두 대각선 $AC, BD$의 교점을 $O$라 하고, 점 $O$를 지나며 $\\overline{BC}$에 평행한 직선이 변 $AB, CD$와 만나는 점을 각각 $E, F$라 하자. $\\overline{AD}=4$, $\\overline{BC}=12$일 때, $\\overline{EF}$의 길이를 구하시오.",
+          "a": "$6$ ($\\triangle OAD \\backsim \\triangle OCB$이므로 $\\overline{AO}:\\overline{OC}=4:12=1:3$. 따라서 $\\overline{EO}=12\\times\\frac{1}{4}=3$, $\\overline{OF}=12\\times\\frac{1}{4}=3$, 즉 $\\overline{EF}=3+3=6$)",
+          "trap": "사다리꼴 가운데 선이라고 단순 평균 $\\frac{4+12}{2}=8$로 잘못 계산하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "삼각형의 중점연결정리와 무게중심",
+      "minGrade": "중2",
+      "strong": [
+        "중점연결정리",
+        "무게중심",
+        "삼각형 무게중심",
+        "중선",
+        "무게중심 넓이",
+        "무게중심 비율",
+        "중점 연결"
+      ],
+      "combos": [
+        [
+          "무게중심",
+          "2:1"
+        ],
+        [
+          "무게중심",
+          "넓이"
+        ],
+        [
+          "중선",
+          "무게중심"
+        ],
+        [
+          "중점",
+          "평행"
+        ],
+        [
+          "무게중심",
+          "꼭짓점"
+        ],
+        [
+          "넓이",
+          "6등분"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "도형의 닮음",
+        "두 변의 중점",
+        "세 중선의 교점",
+        "SAS 닮음",
+        "AA 닮음",
+        "삼각형 넓이 6등분",
+        "평행선"
+      ],
+      "core": "삼각형의 중점연결정리는 $\\triangle ABC$에서 두 변 $\\overline{AB}$, $\\overline{AC}$의 중점을 각각 $M$, $N$이라 하면 선분 $MN$은 나머지 한 변 $\\overline{BC}$와 평행하고($\\overline{MN} \\parallel \\overline{BC}$), 그 길이는 $\\overline{BC}$의 절반($\\overline{MN} = \\frac{1}{2}\\overline{BC}$)이라는 성질이다. 삼각형의 한 꼭짓점과 그 대변의 중점을 이은 선분을 중선이라 하며, 세 중선은 한 점에서 만나는데 이 교점 $G$를 삼각형의 무게중심이라고 한다. 무게중심 $G$는 세 중선의 길이를 꼭짓점으로부터 각각 $2 : 1$로 나눈다($\\overline{AG} : \\overline{GD} = \\overline{BG} : \\overline{GE} = \\overline{CG} : \\overline{GF} = 2 : 1$). 이 $2:1$ 비율은 중점연결정리로 생긴 평행선과 두 작은 삼각형의 AA 닮음($\\triangle MNG \\sim \\triangle CBG$, 닮음비 $1:2$)에서 바로 유도된다. 또한 세 중선에 의해 나뉜 $6$개의 작은 삼각형의 넓이는 모두 같아서 각각 전체 $\\triangle ABC$ 넓이의 $\\frac{1}{6}$이 된다. 따라서 $\\triangle GAB = \\triangle GBC = \\triangle GCA = \\frac{1}{3}\\triangle ABC$가 성립한다.",
+      "flow": "1단계: 두 변 중점 $M, N$ 연결 시 $\\triangle AMN \\sim \\triangle ABC$(SAS 닮음, 닮음비 $1:2$)로부터 $\\overline{MN} \\parallel \\overline{BC}$ 및 $\\overline{MN} = \\frac{1}{2}\\overline{BC}$ 유도 → 2단계: 중선의 정의와 세 중선의 교점(무게중심 $G$) 도입 후, 평행선과 AA 닮음을 이용해 꼭짓점에서 $G$까지와 $G$에서 대변 중점까지의 길이 비 $2:1$ 증명 → 3단계: 중선이 넓이를 이등분하는 원리로 $6$개 작은 삼각형 넓이가 모두 $\\frac{1}{6}\\triangle ABC$임을 확인하고 응용 문제 풀이",
+      "formulas": "중점연결정리: $\\overline{MN} \\parallel \\overline{BC}$, $\\overline{MN} = \\frac{1}{2}\\overline{BC}$ | 무게중심 길이 비: $\\overline{AG} : \\overline{GD} = 2 : 1$ ($\\overline{AG} = \\frac{2}{3}\\overline{AD}$, $\\overline{GD} = \\frac{1}{3}\\overline{AD}$) | 넓이 분할: 작은 삼각형 $1$개 $= \\frac{1}{6}\\triangle ABC$, $\\triangle GBC = \\frac{1}{3}\\triangle ABC$",
+      "traps": [
+        "무게중심 $G$의 $2:1$ 비의 순서를 반대로 써서 대변의 중점 쪽을 $2$, 꼭짓점 쪽을 $1$로 계산함(항상 꼭짓점 쪽이 $2$, 변의 중점 쪽이 $1$이다).",
+        "중선의 전체 길이 $\\overline{AD}$가 주어졌을 때 $\\overline{AG}$를 $\\frac{1}{2}\\overline{AD}$로 잘못 계산함(반드시 $\\frac{2}{3}\\overline{AD}$를 곱해야 한다).",
+        "중점연결정리의 역에서 '한 변의 중점을 지나 다른 변에 평행한 직선'은 나머지 한 변의 중점을 지나지만, 단순히 '길이가 절반인 선분'만으로는 평행을 단정할 수 없음.",
+        "무게중심이 만든 작은 삼각형 $6$개의 넓이를 구할 때 $\\frac{1}{3}$과 $\\frac{1}{6}$을 혼동함(세 중선으로 나뉜 $6$칸 중 $1$칸은 $\\frac{1}{6}$, 두 칸이 합쳐진 $\\triangle GBC$는 $\\frac{1}{3}$이다)."
+      ],
+      "examples": [
+        {
+          "q": "점 $G$가 $\\triangle ABC$의 무게중심이고 꼭짓점 $A$에서 변 $BC$에 내린 중선 $\\overline{AD}$의 길이가 $18\\text{ cm}$일 때, $\\overline{AG}$와 $\\overline{GD}$의 길이를 각각 구하시오.",
+          "a": "$\\overline{AG} = 12\\text{ cm}$, $\\overline{GD} = 6\\text{ cm}$. 무게중심은 중선을 꼭짓점으로부터 $2:1$로 나누므로 $\\overline{AG} = 18 \\times \\frac{2}{2+1} = 12(\\text{cm})$, $\\overline{GD} = 18 \\times \\frac{1}{2+1} = 6(\\text{cm})$이다.",
+          "point": "중선 전체 길이 $\\overline{AD}$에 대해 꼭짓점 쪽은 $\\frac{2}{3}$, 중점 쪽은 $\\frac{1}{3}$!"
+        },
+        {
+          "q": "$\\triangle ABC$의 넓이가 $48\\text{ cm}^2$이고 점 $G$가 무게중심, 점 $D$가 변 $BC$의 중점일 때, $\\triangle GBD$의 넓이와 $\\triangle GBC$의 넓이를 각각 구하시오.",
+          "a": "$\\triangle GBD = 8\\text{ cm}^2$, $\\triangle GBC = 16\\text{ cm}^2$. 세 중선에 의해 나뉜 $6$개의 작은 삼각형 넓이가 모두 같으므로 $\\triangle GBD = \\frac{1}{6} \\times 48 = 8(\\text{cm}^2)$이고, $\\triangle GBC = 2 \\times \\triangle GBD = \\frac{1}{3} \\times 48 = 16(\\text{cm}^2)$이다.",
+          "point": "가장 작은 한 칸은 $\\frac{1}{6}$, 한 꼭짓점이 없는 큰 삼각형($\\triangle GBC$)은 $\\frac{1}{3}$!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "$\\triangle ABC$에서 두 변 $AB, AC$의 중점을 각각 $M, N$이라 하자. $\\overline{MN} = 7\\text{ cm}$이고 $\\angle AMN = 52^\\circ$일 때, $\\overline{BC}$의 길이와 $\\angle ABC$의 크기는?",
+          "a": "$\\overline{BC} = 14\\text{ cm}$, $\\angle ABC = 52^\\circ$. 중점연결정리에 의해 $\\overline{BC} = 2\\overline{MN} = 2 \\times 7 = 14(\\text{cm})$이고, $\\overline{MN} \\parallel \\overline{BC}$이므로 동위각의 크기가 같아 $\\angle ABC = \\angle AMN = 52^\\circ$다.",
+          "trap": "$\\overline{BC}$를 구할 때 $\\overline{MN}$의 절반인 $3.5\\text{ cm}$로 거꾸로 계산하는 실수"
+        },
+        {
+          "q": "점 $G$는 $\\triangle ABC$의 무게중심이고, 점 $G'$은 $\\triangle GBC$의 무게중심이다. 꼭짓점 $A$를 지나는 중선 $\\overline{AD}$에서 $\\overline{GD} = 9\\text{ cm}$일 때, $\\overline{AG}$와 $\\overline{GG'}$의 길이를 각각 구하시오.",
+          "a": "$\\overline{AG} = 18\\text{ cm}$, $\\overline{GG'} = 6\\text{ cm}$. $\\overline{AG} : \\overline{GD} = 2 : 1$이므로 $\\overline{AG} = 2 \\times 9 = 18(\\text{cm})$다. 또 점 $G'$은 $\\triangle GBC$의 무게중심으로 중선 $\\overline{GD}$를 $2:1$로 나누므로 $\\overline{GG'} = 9 \\times \\frac{2}{3} = 6(\\text{cm})$다.",
+          "trap": "중첩된 무게중심에서 기준 삼각형($\\triangle GBC$)의 중선 길이를 $\\overline{AD}=27$로 잘못 잡아 계산하는 실수"
+        },
+        {
+          "q": "$\\triangle ABC$의 넓이가 $54\\text{ cm}^2$이고, 점 $G$가 $\\triangle ABC$의 무게중심, 점 $G'$이 $\\triangle GBC$의 무게중심일 때, $\\triangle G'BC$의 넓이를 구하시오.",
+          "a": "$6\\text{ cm}^2$. 먼저 $\\triangle GBC = \\frac{1}{3} \\times \\triangle ABC = \\frac{1}{3} \\times 54 = 18(\\text{cm}^2)$이다. 다시 $\\triangle G'BC = \\frac{1}{3} \\times \\triangle GBC = \\frac{1}{3} \\times 18 = 6(\\text{cm}^2)$이다.",
+          "trap": "두 번 $\\frac{1}{3}$을 곱해야 하는데 $\\frac{1}{6}$만 곱해 $9\\text{ cm}^2$로 적는 실수"
+        },
+        {
+          "q": "사각형 $ABCD$에서 네 변 $AB, BC, CD, DA$의 중점을 각각 $P, Q, R, S$라 할 때, 두 대각선의 길이가 $\\overline{AC} = 16\\text{ cm}$, $\\overline{BD} = 12\\text{ cm}$이다. 사각형 $PQRS$의 둘레의 길이를 구하시오.",
+          "a": "$28\\text{ cm}$. $\\triangle ABC$와 $\\triangle ADC$에서 중점연결정리에 의해 $\\overline{PQ} = \\overline{SR} = \\frac{1}{2}\\overline{AC} = 8(\\text{cm})$이고, $\\triangle ABD$와 $\\triangle BCD$에서 $\\overline{PS} = \\overline{QR} = \\frac{1}{2}\\overline{BD} = 6(\\text{cm})$이다. 따라서 사각형 $PQRS$의 둘레는 $8 + 6 + 8 + 6 = 28(\\text{cm})$다.",
+          "trap": "각 변이 대각선의 절반임을 놓쳐 두 대각선을 그대로 더한 후 $2$를 곱하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "닮은 도형의 넓이의 비와 부피의 비",
+      "minGrade": "중2",
+      "strong": [
+        "길이비 제곱",
+        "넓이의 비",
+        "부피의 비",
+        "축도와 축척",
+        "원뿔 물 채우기",
+        "닮은 입체도형"
+      ],
+      "combos": [
+        [
+          "넓이",
+          "비"
+        ],
+        [
+          "부피",
+          "비"
+        ],
+        [
+          "닮음",
+          "부피"
+        ],
+        [
+          "원뿔",
+          "물"
+        ],
+        [
+          "지도",
+          "축척"
+        ]
+      ],
+      "keys": [
+        "중2-2 수학",
+        "중2 수학",
+        "도형의 닮음",
+        "둘레의 비",
+        "겉넓이의 비",
+        "제곱의 비",
+        "세제곱의 비",
+        "단위 환산"
+      ],
+      "core": "서로 닮은 두 평면도형이나 입체도형의 닮음비가 $m : n$이면, 대응하는 모서리의 길이의 비와 둘레의 길이의 비는 모두 $m : n$이다. 넓이는 두 길이를 곱해 구하므로 대응하는 넓이(또는 겉넓이)의 비는 $m^2 : n^2$이 되며, 부피는 세 길이를 곱해 구하므로 두 닮은 입체도형의 부피의 비는 $m^3 : n^3$이 된다. 반대로 넓이의 비가 $16 : 25$처럼 주어지면 각각 어떤 수의 제곱인지 거꾸로 찾아 닮음비 $4 : 5$를 먼저 구한 뒤 둘레나 부피의 비로 넘어간다. 실생활에서 지도의 실제 거리를 일정한 비율로 줄여 그린 그림을 축도, 줄인 비율($\\frac{\\text{축도에서의 거리}}{\\text{실제 거리}}$)을 축척이라 하며, 넓이를 구할 때는 길이에 축척의 역수를 먼저 적용해 단위를 환산한 뒤 계산하면 오류를 크게 줄일 수 있다. 또한 원뿔 모양 그릇에 물을 채우는 문제에서는 '전체 부피'와 '더 부어야 하는 부피'의 차이를 반드시 구분해야 한다.",
+      "flow": "1단계: 한 변이 $1, 2, 3$인 정사각형·정육면체를 나란히 비교해 길이비($m:n$) → 넓이비($m^2:n^2$) → 부피비($m^3:n^3$) 규칙 확인 → 2단계: 넓이비에서 닮음비로 역산하는 연습(예: $16:25 \\to 4:5$) 및 원뿔 물 채우기($1:2^3 = 1:8$) 적용 → 3단계: 축도와 축척에서 $\\text{cm} \\to \\text{m} \\to \\text{km}$ 단위 환산 및 넓이($1\\,\\text{m}^2 = 10000\\,\\text{cm}^2$) 검산",
+      "formulas": "닮음비 $m : n$ → 둘레비 $m : n$, 넓이비·겉넓이비 $m^2 : n^2$, 부피비 $m^3 : n^3$ | 축척 $= \\frac{\\text{축도에서의 길이}}{\\text{실제 길이}}$ (같은 단위 기준)",
+      "traps": [
+        "닮음비가 $m : n$일 때 넓이비나 부피비도 똑같이 $m : n$이라고 착각함(넓이는 제곱비 $m^2 : n^2$, 부피는 세제곱비 $m^3 : n^3$이다).",
+        "원뿔 그릇 높이의 $\\frac{1}{2}$만큼 물을 채운 뒤 '더 부어야 할 물의 양'을 물을 때 전체 부피($8$배)를 그대로 답함(이미 채운 $1$을 뺀 $8 - 1 = 7$배를 구해야 한다).",
+        "축도에서 공원의 실제 넓이를 구할 때 길이 축척($1 : 2000$)만 1번 곱함(넓이는 $2000^2$배가 되므로 먼저 실제 한 변의 길이를 $\\text{m}$로 바꾼 뒤 제곱하는 것이 안전하다).",
+        "단위 환산($1\\,\\text{m} = 100\\,\\text{cm}$, $1\\,\\text{km} = 100000\\,\\text{cm}$)에서 $0$의 개수를 틀림(반드시 $\\text{cm} \\to \\text{m} \\to \\text{km}$ 2단계로 떼어 바꾼다)."
+      ],
+      "examples": [
+        {
+          "q": "닮음비가 $2 : 3$인 두 닮은 정육면체 $A, B$가 있다. $A$의 겉넓이가 $24\\,\\text{cm}^2$, 부피가 $8\\,\\text{cm}^3$일 때, $B$의 겉넓이와 부피를 각각 구하시오.",
+          "a": "겉넓이: $54\\,\\text{cm}^2$, 부피: $27\\,\\text{cm}^3$ (넓이비 $4 : 9 = 24 : S_B \\Rightarrow S_B = 54$, 부피비 $8 : 27 = 8 : V_B \\Rightarrow V_B = 27$)",
+          "point": "닮음비 $2:3$ → 겉넓이비 $4:9$ → 부피비 $8:27$을 먼저 적어 두고 비례식 작성!"
+        },
+        {
+          "q": "축척이 $\\frac{1}{50000}$인 지도에서 두 지점 사이의 거리가 $4\\,\\text{cm}$일 때, 실제 거리는 몇 $\\text{km}$인지 구하시오.",
+          "a": "$2\\,\\text{km}$ ($4 \\times 50000 = 200000\\,\\text{cm} = 2000\\,\\text{m} = 2\\,\\text{km}$)",
+          "point": "먼저 $\\text{cm}$를 $100$으로 나눠 $\\text{m}$로, 다시 $1000$으로 나눠 $\\text{km}$로 바꾸면 $0$ 개수 오류가 없다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "닮음비가 $3 : 5$인 두 원뿔 $A, B$에서 작은 원뿔 $A$의 부피가 $54\\pi\\,\\text{cm}^3$일 때, 큰 원뿔 $B$의 부피를 구하시오.",
+          "a": "$250\\pi\\,\\text{cm}^3$ (부피비 $3^3 : 5^3 = 27 : 125 = 54\\pi : V_B \\Rightarrow V_B = 2 \\times 125\\pi = 250\\pi$)",
+          "trap": "부피비를 넓이비($9 : 25$)로 잘못 세워 $150\\pi$로 적는 최빈출 오류"
+        },
+        {
+          "q": "서로 닮은 두 평면도형 $P, Q$의 넓이의 비가 $16 : 25$일 때, 둘레의 길이의 비를 구하시오.",
+          "a": "$4 : 5$ ($m^2 : n^2 = 16 : 25 = 4^2 : 5^2$이므로 닮음비이자 둘레의 비는 $4 : 5$이다.)",
+          "trap": "넓이비 $16 : 25$를 그대로 둘레의 비로 답하는 오류"
+        },
+        {
+          "q": "원뿔 모양의 그릇에 그릇 높이의 $\\frac{1}{2}$만큼 물을 채웠다. 채워진 물의 부피가 $15\\,\\text{mL}$일 때, 이 그릇을 가득 채우려면 몇 $\\text{mL}$의 물을 더 부어야 하는지 구하시오.",
+          "a": "$105\\,\\text{mL}$ (닮음비 $1 : 2 \\Rightarrow$ 부피비 $1 : 8$, 전체 부피 $15 \\times 8 = 120\\,\\text{mL}$이므로 더 부을 양 $= 120 - 15 = 105\\,\\text{mL}$)",
+          "trap": "전체 부피 $120\\,\\text{mL}$를 그대로 답하거나 부피비를 $1 : 2$로 계산해 $15\\,\\text{mL}$로 답하는 오류"
+        },
+        {
+          "q": "축척이 $\\frac{1}{2000}$인 지도에서 한 변이 $3\\,\\text{cm}$인 정사각형 모양 공원의 실제 넓이는 몇 $\\text{m}^2$인지 구하시오.",
+          "a": "$3600\\,\\text{m}^2$ (실제 한 변 $= 3 \\times 2000 = 6000\\,\\text{cm} = 60\\,\\text{m}$, 실제 넓이 $= 60 \\times 60 = 3600\\,\\text{m}^2$)",
+          "trap": "넓이 $9\\,\\text{cm}^2$에 $2000$을 한 번만 곱해 $18000\\,\\text{cm}^2 = 1.8\\,\\text{m}^2$로 적는 오류"
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "피타고라스 정리의 뜻과 설명",
+      "minGrade": "중2",
+      "strong": [
+        "피타고라스 정리",
+        "피타고라스 수",
+        "빗변의 제곱",
+        "유클리드 설명",
+        "바스카라 설명",
+        "직각삼각형 빗변",
+        "세 변 제곱"
+      ],
+      "combos": [
+        [
+          "피타고라스",
+          "정리"
+        ],
+        [
+          "피타고라스",
+          "유클리드"
+        ],
+        [
+          "직각삼각형",
+          "빗변"
+        ],
+        [
+          "3",
+          "4"
+        ],
+        [
+          "5",
+          "12"
+        ],
+        [
+          "a²",
+          "b²"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "피타고라스",
+        "빗변",
+        "정사각형 넓이",
+        "바스카라",
+        "a²+b²=c²"
+      ],
+      "core": "직각삼각형에서 직각을 낀 두 변의 길이를 $a$, $b$라 하고 빗변의 길이를 $c$라 할 때, $a^2 + b^2 = c^2$이 항상 성립하는데 이를 피타고라스 정리라고 한다. 이는 직각삼각형의 세 변을 각각 한 변으로 하는 정사각형을 그렸을 때, 작은 두 정사각형 넓이의 합이 빗변 위 큰 정사각형의 넓이와 같다는 뜻이다. 합동인 직각삼각형 $4$개를 정사각형 안에 배열해 넓이를 비교하는 피타고라스·바스카라의 방법과, 삼각형의 넓이 보존을 이용하는 유클리드의 방법으로 이 성질을 설명할 수 있다. 직각을 낀 한 변의 길이를 구할 때는 식을 $a^2 = c^2 - b^2$으로 변형해 계산하며, 빗변은 항상 세 변 중에서 가장 긴 변이다. 중2 과정에서는 $3$-$4$-$5$, $5$-$12$-$13$, $6$-$8$-$10$, $8$-$15$-$17$, $7$-$24$-$25$ 같은 피타고라스 수로 변의 길이를 구하거나 제곱값($c^2$) 자체로 넓이를 다룬다.",
+      "flow": "1단계: 직각과 마주 보는 가장 긴 변이 '빗변($c$)'임을 확인하고 $a^2 + b^2 = c^2$ 기호 약속 → 2단계: 세 변을 한 변으로 하는 정사각형 넓이의 합 관계($S_1 + S_2 = S_3$)로 뜻 시각화 → 3단계: 피타고라스(큰 정사각형 한 변 $a+b$)·바스카라(빗변이 바깥쪽)·유클리드(등적변형) 방법으로 넓이 등식 정당화 → 4단계: 대표 피타고라스 수 암기와 빗변/직각변 구분 계산 연습",
+      "formulas": "직각을 낀 두 변 $a$, $b$와 빗변 $c$에 대해 $a^2 + b^2 = c^2$ | 변형: $a^2 = c^2 - b^2$, $b^2 = c^2 - a^2$ | 주요 피타고라스 수: $(3, 4, 5)$, $(5, 12, 13)$, $(6, 8, 10)$, $(8, 15, 17)$, $(7, 24, 25)$",
+      "traps": [
+        "어느 변이 빗변인지 확인하지 않고 주어진 두 변의 제곱을 무조건 더하는 오류(직각을 낀 변을 구할 때는 반드시 $c^2 - a^2$으로 뺀다).",
+        "계산으로 나온 $c^2$ 값(예: $6^2 + 8^2 = 100$)을 그대로 빗변의 길이 $c$라고 적는 오류(제곱해서 $100$이 되는 양수인 $10$을 구해야 한다).",
+        "거듭제곱 $a^2$을 $2a$로 착각해 $3^2 = 6$, $5^2 = 10$처럼 잘못 계산하는 오류.",
+        "바스카라 설명에서 가운데 생기는 작은 정사각형 한 변의 길이를 $(b - a)$ 대신 $(a + b)$로 잘못 놓는 오류."
+      ],
+      "examples": [
+        {
+          "q": "$\\angle C = 90^\\circ$인 직각삼각형 $ABC$에서 (1) $\\overline{AC} = 6$, $\\overline{BC} = 8$일 때 $\\overline{AB}$의 길이와 (2) $\\overline{AB} = 13$, $\\overline{BC} = 5$일 때 $\\overline{AC}$의 길이를 각각 구하시오.",
+          "a": "(1) $\\overline{AB} = 10$ ($6^2 + 8^2 = 36 + 64 = 100 = 10^2$) (2) $\\overline{AC} = 12$ ($13^2 - 5^2 = 169 - 25 = 144 = 12^2$)",
+          "point": "$\\angle C = 90^\\circ$이므로 빗변은 $\\overline{AB}$다! 빗변을 구할 때는 더하고, 직각을 낀 변을 구할 때는 뺀다."
+        },
+        {
+          "q": "직각을 낀 두 변의 길이가 $5$, $9$인 합동인 직각삼각형 $4$개를 빗변이 바깥쪽을 향하도록 붙여 큰 정사각형을 만들었다(바스카라의 방법). 안쪽에 생기는 작은 정사각형의 넓이와 바깥쪽 큰 정사각형의 넓이를 각각 구하시오.",
+          "a": "작은 정사각형 넓이: $16$, 큰 정사각형 넓이: $106$ (안쪽 한 변의 길이는 $9 - 5 = 4$이므로 넓이 $= 4^2 = 16$; 직각삼각형 $4$개의 넓이 합 $= 4 \\times \\frac{1}{2} \\times 5 \\times 9 = 90$; 큰 정사각형 넓이 $= 16 + 90 = 106$이며, 이는 $5^2 + 9^2 = 25 + 81 = 106$과 같다)",
+          "point": "바스카라의 방법에서 큰 정사각형 넓이 $c^2$은 (가운데 작은 정사각형 넓이) + (직각삼각형 $4$개의 넓이) $= (b-a)^2 + 2ab = a^2 + b^2$이다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "$\\angle B = 90^\\circ$인 직각삼각형 $ABC$에서 $\\overline{AB} = 8\\,\\text{cm}$, $\\overline{BC} = 15\\,\\text{cm}$일 때, 빗변 $\\overline{AC}$의 길이는? ① $16\\,\\text{cm}$ ② $17\\,\\text{cm}$ ③ $19\\,\\text{cm}$ ④ $23\\,\\text{cm}$",
+          "a": "② ($\\overline{AC}^2 = 8^2 + 15^2 = 64 + 225 = 289 = 17^2$이므로 $\\overline{AC} = 17\\,\\text{cm}$)",
+          "trap": "제곱 계산 없이 두 변을 더한 $23\\,\\text{cm}$를 고르거나 $(8, 15, 17)$ 피타고라스 수를 놓치는 오류"
+        },
+        {
+          "q": "빗변의 길이가 $25\\,\\text{cm}$이고 직각을 낀 한 변의 길이가 $7\\,\\text{cm}$인 직각삼각형의 나머지 한 변의 길이와 이 직각삼각형의 넓이를 각각 구하시오.",
+          "a": "나머지 한 변: $24\\,\\text{cm}$, 넓이: $84\\,\\text{cm}^2$ ($25^2 - 7^2 = 625 - 49 = 576 = 24^2$이므로 나머지 직각변은 $24\\,\\text{cm}$; 넓이 $= \\frac{1}{2} \\times 7 \\times 24 = 84\\,\\text{cm}^2$)",
+          "trap": "빗변을 밑변으로 잘못 곱해 넓이를 $\\frac{1}{2} \\times 7 \\times 25$로 계산하는 오류"
+        },
+        {
+          "q": "직각삼각형의 세 변을 각각 한 변으로 하는 정사각형 $P$, $Q$, $R$이 있고 $R$이 빗변 위에 그려져 있다. $P$의 넓이가 $36\\,\\text{cm}^2$, $R$의 넓이가 $100\\,\\text{cm}^2$일 때, 정사각형 $Q$의 넓이와 한 변의 길이를 각각 구하시오.",
+          "a": "넓이: $64\\,\\text{cm}^2$, 한 변의 길이: $8\\,\\text{cm}$ ($P + Q = R$이므로 $Q = 100 - 36 = 64\\,\\text{cm}^2$; $8^2 = 64$이므로 한 변의 길이는 $8\\,\\text{cm}$)",
+          "trap": "$R$이 빗변 위의 정사각형임을 놓치고 $36 + 100 = 136$으로 더하는 최빈출 오류"
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "직각삼각형이 되기 위한 조건",
+      "minGrade": "중2",
+      "strong": [
+        "직각삼각형 조건",
+        "제곱 크기 비교",
+        "예각삼각형 판별",
+        "둔각삼각형 판별",
+        "삼각형의 변과 각",
+        "삼각형 결정 조건",
+        "가장 긴 변",
+        "피타고라스 역"
+      ],
+      "combos": [
+        [
+          "예각",
+          "둔각"
+        ],
+        [
+          "직각",
+          "조건"
+        ],
+        [
+          "가장",
+          "긴변"
+        ],
+        [
+          "3",
+          "4"
+        ],
+        [
+          "5",
+          "12"
+        ],
+        [
+          "제곱",
+          "비교"
+        ],
+        [
+          "삼각형",
+          "결정"
+        ],
+        [
+          "둔각",
+          "부등식"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "피타고라스 정리",
+        "직각삼각형 판별",
+        "예각 둔각 구분",
+        "3-4-5",
+        "5-12-13",
+        "8-15-17",
+        "내신검산"
+      ],
+      "core": "삼각형의 세 변의 길이가 $a,\\ b,\\ c$($c$가 가장 긴 변)일 때, $a^2+b^2=c^2$이면 이 삼각형은 빗변의 길이가 $c$인 직각삼각형이다. 또한 $c$가 가장 긴 변일 때 $c^2 < a^2+b^2$이면 세 각이 모두 예각인 예각삼각형이고, $c^2 > a^2+b^2$이면 길이가 $c$인 변의 대각이 둔각인 둔각삼각형이다. 세 변의 길이로 예각·직각·둔각을 판별하기 전에 반드시 가장 긴 변이 나머지 두 변의 합보다 작다는 삼각형 결정 조건($c < a+b$)을 먼저 확인해야 한다. 직각삼각형을 이루는 세 자연수 쌍인 피타고라스 수 $(3,4,5)$, $(5,12,13)$, $(8,15,17)$, $(7,24,25)$와 그 정수배 $(6,8,10)$, $(9,12,15)$를 외워 두면 판별 속도와 정확도가 크게 올라간다.",
+      "flow": "1. 세 변의 길이를 크기순으로 정렬해 가장 긴 변 $c$ 확정 → 2. 삼각형 결정 조건($c < a+b$) 성립 여부 먼저 확인 → 3. $a^2+b^2$과 $c^2$의 값 비교 → 4. 같으면 직각, $c^2 < a^2+b^2$이면 예각, $c^2 > a^2+b^2$이면 둔각삼각형으로 판별",
+      "formulas": "$c$가 가장 긴 변($c < a+b$): $c^2 < a^2+b^2$ (예각) | $c^2 = a^2+b^2$ (직각) | $c^2 > a^2+b^2$ (둔각) | 대표 피타고라스 수: $(3,4,5),\\ (5,12,13),\\ (8,15,17),\\ (7,24,25)$",
+      "traps": [
+        "세 변의 길이가 $3,\\ 4,\\ 8$일 때 $8^2 > 3^2+4^2$이라고 둔각삼각형이라 오판하기 쉽지만, $8 > 3+4$이므로 아예 삼각형이 만들어지지 않는다.",
+        "변의 길이가 크기순으로 주어지지 않았는데도 무조건 맨 뒤의 수를 가장 긴 변 $c$로 놓아 제곱을 비교하지 않도록 반드시 먼저 정렬한다.",
+        "예각삼각형($c^2 < a^2+b^2$)과 둔각삼각형($c^2 > a^2+b^2$)의 부등호 방향을 거꾸로 외우지 않도록, 가장 긴 변 $c$의 제곱을 기준으로 '작으면 예각, 같으면 직각, 크면 둔각'으로 기억한다.",
+        "세 변 $a,\\ b,\\ c$가 모두 양수여도 $c$가 가장 긴 변임을 문제에서 알려 주지 않았다면 $a^2+b^2=c^2$뿐 아니라 가장 긴 변이 $a$나 $b$인 경우도 점검해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 세 변의 길이를 가지는 삼각형이 예각·직각·둔각삼각형 중 어느 것인지 판별하시오: (1) $5,\\ 12,\\ 13$ (2) $4,\\ 5,\\ 6$ (3) $4,\\ 5,\\ 7$",
+          "a": "(1) 직각삼각형, (2) 예각삼각형, (3) 둔각삼각형",
+          "point": "(1) $5^2+12^2=25+144=169=13^2$, (2) $4^2+5^2=41>36=6^2$, (3) $4^2+5^2=41<49=7^2$ (모두 $c<a+b$ 충족)."
+        },
+        {
+          "q": "세 변의 길이가 $3,\\ 4,\\ 8$인 도형이 둔각삼각형인지 판별하고, 그 까닭을 쓰시오.",
+          "a": "삼각형이 만들어지지 않는다.",
+          "point": "가장 긴 변 $8$이 나머지 두 변의 합 $3+4=7$보다 크므로 삼각형 결정 조건($c<a+b$)을 만족하지 않는다."
+        },
+        {
+          "q": "가장 긴 변이 $x$인 세 변의 길이 $3,\\ 4,\\ x$가 둔각삼각형을 이룰 때, 자연수 $x$의 값을 구하시오.",
+          "a": "$6$",
+          "point": "삼각형 조건 $4 \\le x < 3+4=7$에서 $x^2 > 3^2+4^2=25$를 만족하는 자연수는 $6$뿐이다($5$는 직각)."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 직각삼각형의 세 변의 길이가 될 수 있는 것은? (1) $4,\\ 5,\\ 6$ (2) $6,\\ 7,\\ 10$ (3) $8,\\ 15,\\ 17$ (4) $5,\\ 6,\\ 9$",
+          "a": "(3) $8,\\ 15,\\ 17$",
+          "trap": "$8^2+15^2=64+225=289=17^2$이다. (1)은 예각, (2)와 (4)는 둔각이다."
+        },
+        {
+          "q": "세 변의 길이가 $5,\\ 6,\\ 7$인 삼각형은 어떤 삼각형인가? (1) 예각삼각형 (2) 직각삼각형 (3) 둔각삼각형 (4) 삼각형이 되지 않는다",
+          "a": "(1) 예각삼각형",
+          "trap": "$5^2+6^2=25+36=61$이고 $7^2=49$이므로 $7^2 < 5^2+6^2$인 예각삼각형이다."
+        },
+        {
+          "q": "세 변의 길이가 $7,\\ 8,\\ 10$인 삼각형과 $3,\\ 5,\\ 7$인 삼각형의 종류를 차례대로 쓰시오.",
+          "a": "예각삼각형, 둔각삼각형",
+          "trap": "$7^2+8^2=113>100=10^2$(예각), $3^2+5^2=34<49=7^2$(둔각)이다. 두 쌍 모두 $c<a+b$를 만족한다."
+        },
+        {
+          "q": "세 변의 길이가 $9,\\ 12,\\ 15$인 삼각형에서 가장 큰 각의 크기를 구하시오.",
+          "a": "$90^\\circ$",
+          "trap": "$(9, 12, 15)$는 $(3, 4, 5)$의 $3$배이므로 $9^2+12^2=81+144=225=15^2$인 직각삼각형이며, 가장 큰 각은 $90^\\circ$이다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "피타고라스 정리의 평면·실생활 활용",
+      "minGrade": "중2",
+      "strong": [
+        "피타고라스 활용",
+        "히포크라테스",
+        "초승달 넓이",
+        "최단 거리",
+        "직사각형 대각선",
+        "격자 거리",
+        "수선 내리기",
+        "사다리꼴 높이"
+      ],
+      "combos": [
+        [
+          "피타고라스",
+          "활용"
+        ],
+        [
+          "직사각형",
+          "대각선"
+        ],
+        [
+          "사다리꼴",
+          "높이"
+        ],
+        [
+          "초승달",
+          "넓이"
+        ],
+        [
+          "최단",
+          "거리"
+        ],
+        [
+          "사다리",
+          "벽"
+        ],
+        [
+          "좌표",
+          "거리"
+        ],
+        [
+          "3",
+          "4",
+          "5"
+        ],
+        [
+          "5",
+          "12",
+          "13"
+        ],
+        [
+          "직각삼각형",
+          "넓이"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2",
+        "중2-2 수학",
+        "피타고라스 정리 활용",
+        "히포크라테스의 초승달",
+        "사다리꼴 높이 구하기",
+        "직사각형 대각선 길이",
+        "사다리 문제 피타고라스",
+        "두 점 사이 거리 제곱",
+        "실생활 피타고라스"
+      ],
+      "core": "평면도형이나 실생활 문제에서 직각삼각형이 보이지 않을 때는 수선을 내리거나 대각선을 그어 직각삼각형을 만들어 피타고라스 정리를 적용한다. 직사각형의 대각선, 사다리꼴의 높이, 벽에 기댄 사다리, 부러진 나무, 깃대와 끈 같은 문제는 모두 자주 쓰이는 피타고라스 수($3-4-5$, $5-12-13$, $6-8-10$, $8-15-17$, $7-24-25$)를 확인하면 빠르게 풀 수 있다. 좌표평면에서 두 점을 잇는 선분의 길이의 제곱은 가로 차의 제곱과 세로 차의 제곱을 더하여 구한다. 또한 직각삼각형의 세 변을 지름으로 하는 세 반원에서, 빗변이 아닌 두 변에 그린 반원의 넓이의 합은 빗변에 그린 반원의 넓이와 같다. 이를 응용한 히포크라테스의 초승달 모양 두 부분의 넓이의 합은 항상 가운데 직각삼각형의 넓이와 같다.",
+      "flow": "문제 상황 도식화 → 수선·대각선으로 직각삼각형 찾기 → 빗변과 나머지 두 변 구분 → 피타고라스 수 또는 a²+b²=c² 식 세우기 → 문제에서 요구한 길이(또는 넓이)와 단위 검산",
+      "formulas": "직사각형 대각선: $d^2 = a^2 + b^2$ / 좌표평면 두 점 $(x_1, y_1)$, $(x_2, y_2)$ 사이 거리 제곱: $d^2 = (x_2 - x_1)^2 + (y_2 - y_1)^2$ / 히포크라테스 초승달 넓이 합 $= \\text{가운데 직각삼각형의 넓이} = \\frac{1}{2}ab$ / 직각삼각형 세 반원: $S_1 + S_2 = S_3$",
+      "traps": [
+        "히포크라테스 초승달 넓이의 합을 구할 때 직각삼각형 넓이가 아니라 빗변의 반원 넓이라고 착각한다.",
+        "벽에 기댄 사다리 문제에서 사다리의 길이를 빗변이 아닌 밑변이나 높이에 대입한다.",
+        "사다리꼴에 수선을 내린 뒤 밑변에서 윗변을 뺀 길이를 바로 직각삼각형의 밑변으로 쓰지 않고 혼동한다.",
+        "두 점 사이의 거리의 제곱 $d^2$을 물었는데 최종 답에서 단위를 잘못 쓰거나 제곱 계산에서 부호를 놓친다."
+      ],
+      "examples": [
+        {
+          "q": "가로가 $8\\text{ cm}$, 세로가 $6\\text{ cm}$인 직사각형의 대각선의 길이를 구하시오.",
+          "a": "$10\\text{ cm}$",
+          "point": "대각선을 $d$라 하면 $d^2 = 8^2 + 6^2 = 64 + 36 = 100$이므로 $d = 10\\text{ cm}$이다($6-8-10$)."
+        },
+        {
+          "q": "직각을 낀 두 변의 길이가 각각 $6\\text{ cm}$, $8\\text{ cm}$인 직각삼각형의 세 변을 지름으로 하는 세 반원을 그렸을 때, 히포크라테스의 초승달 모양 두 부분의 넓이의 합을 구하시오.",
+          "a": "$24\\text{ cm}^2$",
+          "point": "초승달 넓이의 합은 가운데 직각삼각형의 넓이와 같으므로 $\\frac{1}{2} \\times 6 \\times 8 = 24\\text{ cm}^2$이다."
+        },
+        {
+          "q": "길이가 $13\\text{ m}$인 사다리를 수직인 벽에 기대어 세웠더니 사다리 아래 끝이 벽에서 $5\\text{ m}$ 떨어져 있다. 사다리 위 끝이 닿은 벽의 높이를 구하시오.",
+          "a": "$12\\text{ m}$",
+          "point": "사다리 길이 $13\\text{ m}$가 빗변이므로 높이 $h$에 대해 $h^2 + 5^2 = 13^2 \\Rightarrow h^2 = 169 - 25 = 144 \\Rightarrow h = 12\\text{ m}$이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "좌표평면 위의 두 점 $A(1, 2)$, $B(4, 6)$에 대하여 선분 $AB$의 길이의 제곱 $\\overline{AB}^2$과 길이 $\\overline{AB}$를 차례대로 구하시오.",
+          "a": "$\\overline{AB}^2 = 25$, $\\overline{AB} = 5$",
+          "trap": "가로 차는 $4-1=3$, 세로 차는 $6-2=4$이므로 $\\overline{AB}^2 = 3^2 + 4^2 = 25$, $\\overline{AB} = 5$이다."
+        },
+        {
+          "q": "윗변이 $4\\text{ cm}$, 아랫변이 $10\\text{ cm}$, 빗변이 아닌 세로변(높이)과 다른 한 빗변이 있는 직각사다리꼴에서 빗변의 길이가 $10\\text{ cm}$일 때, 이 사다리꼴의 높이를 구하시오.",
+          "a": "$8\\text{ cm}$",
+          "trap": "수선을 내리면 밑변 차가 $10 - 4 = 6\\text{ cm}$이므로 $h^2 + 6^2 = 10^2 \\Rightarrow h^2 = 64 \\Rightarrow h = 8\\text{ cm}$이다."
+        },
+        {
+          "q": "직각을 낀 두 변의 길이가 $5\\text{ cm}$, $12\\text{ cm}$인 직각삼각형의 세 변을 지름으로 하는 반원들을 그렸을 때, 히포크라테스의 초승달 모양 두 부분의 넓이의 합을 구하시오.",
+          "a": "$30\\text{ cm}^2$",
+          "trap": "초승달 넓이의 합은 반지름을 계산해 빼는 대신 직각삼각형 넓이 $\\frac{1}{2} \\times 5 \\times 12 = 30\\text{ cm}^2$로 바로 구한다."
+        },
+        {
+          "q": "밑변에서 오른쪽으로 $15\\text{ m}$, 위쪽으로 $8\\text{ m}$ 떨어진 지점까지 직선으로 가로질러 갈 때, 이동해야 하는 최단 거리는 몇 $\\text{m}$인가?",
+          "a": "$17\\text{ m}$",
+          "trap": "$d^2 = 15^2 + 8^2 = 225 + 64 = 289 = 17^2$이므로 최단 거리는 $17\\text{ m}$이다($8-15-17$)."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "사건과 경우의 수",
+      "minGrade": "중2",
+      "strong": [
+        "경우의 수",
+        "사건",
+        "시행",
+        "수형도",
+        "빠짐없이 중복 없이",
+        "주사위 눈의 합",
+        "동전 던지기",
+        "순서쌍 나열"
+      ],
+      "combos": [
+        [
+          "사건",
+          "경우"
+        ],
+        [
+          "표",
+          "수형도"
+        ],
+        [
+          "주사위",
+          "두"
+        ],
+        [
+          "동전",
+          "던지"
+        ],
+        [
+          "경우",
+          "가지"
+        ],
+        [
+          "지불",
+          "금액"
+        ]
+      ],
+      "keys": [
+        "중2-2 수학",
+        "중2 수학",
+        "확률",
+        "모든 경우",
+        "규칙적 나열",
+        "중복 제외",
+        "경우의 수 세기",
+        "내신검산"
+      ],
+      "core": "같은 조건에서 반복할 수 있고 그 결과가 우연에 따라 달라지는 실험이나 관찰을 시행이라 하고, 시행의 결과로 나타나는 일을 사건이라고 한다. 어떤 사건이 일어날 수 있는 가짓수를 그 사건의 경우의 수라고 한다. 경우의 수를 정확하게 세는 핵심 원칙은 '빠짐없이, 중복 없이' 기준을 정해 규칙적으로 나열하는 것이다. 두 개의 주사위나 동전처럼 결과가 차례로 정해질 때는 순서쌍 $(a, b)$로 쓰거나 표를 그려 빠지는 칸이 없는지 한눈에 확인한다. 단계별로 선택지가 달라지는 상황에서는 나뭇가지 모양으로 갈라지는 수형도를 그려 끝 가지의 개수를 세면 중복과 누락을 확실히 막을 수 있다.",
+      "flow": "1단계: 시행(실험)과 찾고자 하는 사건의 조건('이하', '미만', '서로 다른')에 밑줄 긋기 → 2단계: 변수 2개면 표·순서쌍, 3단계 이상이거나 조건이 달라지면 수형도로 빠짐없이 나열 → 3단계: 서로 다른 두 주사위 $(1, 3)$과 $(3, 1)$을 구별했는지, 중복된 가지가 없는지 내신검산",
+      "formulas": "경우의 수 세기 대원칙: 빠짐없이 + 중복 없이 규칙적 나열 | 도구 선택: 결과 2개(주사위 2개 등) → 표·순서쌍 $(a, b)$ / 단계별 제한 조건 → 수형도(끝 가지 수 = 경우의 수) | 서로 다른 주사위 2개 전체 경우의 수 = $36$가지",
+      "traps": [
+        "서로 다른 두 주사위를 던질 때 $(1, 4)$와 $(4, 1)$을 같은 경우로 하나로 합쳐 셈(주사위 A와 B는 구별되므로 $(1, 4)$와 $(4, 1)$은 서로 다른 $2$가지 경우다).",
+        "'눈의 합이 $5$ 이하'처럼 경계값이 포함된 조건에서 합이 $5$인 경우를 빠뜨림('이하·이상'은 경계 포함, '미만·초과'는 경계 제외다).",
+        "동전이나 지폐로 금액을 지불하는 문제에서 서로 다른 조합이 같은 금액을 만들 때 중복을 빼지 않음(예: $100$원짜리 $2$개와 $200$원, 또는 $500$원짜리 $1$개와 $100$원짜리 $5$개).",
+        "규칙 없이 머릿속으로만 세다가 같은 순서쌍을 두 번 세거나 일부 경우를 누락함(반드시 작은 수부터 순서쌍이나 수형도로 적어 검증한다)."
+      ],
+      "examples": [
+        {
+          "q": "서로 다른 두 주사위 A, B를 동시에 던질 때, 나오는 눈의 수의 합이 $5$가 되는 경우의 수를 구하시오.",
+          "a": "$4$가지 ($(1, 4), (2, 3), (3, 2), (4, 1)$)",
+          "point": "주사위 A가 작은 수부터 커지도록 순서쌍을 나열하고, $(1, 4)$와 $(4, 1)$을 각각 세어야 한다!"
+        },
+        {
+          "q": "$1$부터 $12$까지의 자연수가 하나씩 적힌 $12$장의 카드 중에서 한 장을 뽑을 때, $3$의 배수 또는 $4$의 배수가 나오는 경우의 수를 구하시오.",
+          "a": "$6$가지 ($3$의 배수: $3, 6, 9, 12$ / $4$의 배수: $4, 8, 12$ → 공통인 $12$를 한 번만 세면 $3, 4, 6, 8, 9, 12$로 $6$가지)",
+          "point": "내신검산: 두 목록에서 겹치는 $12$를 한 번 빼면 $4 + 3 - 1 = 6$가지!"
+        },
+        {
+          "q": "$100$원짜리 동전 $3$개, $50$원짜리 동전 $4$개가 있을 때, 일부 또는 전부를 사용하여 $250$원을 지불하는 경우의 수를 구하시오.",
+          "a": "$2$가지 ((100원, 50원) 순서쌍으로 나타내면 $(2, 1)$과 $(1, 3)$이다.)",
+          "point": "보유한 동전 개수 한도($100$원 최대 $3$개, $50$원 최대 $4$개) 안에서 큰 단위 동전부터 줄여 가며 센다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "서로 다른 두 주사위를 동시에 던질 때, 두 눈의 수의 차가 $3$인 경우의 수를 구하시오.",
+          "a": "$6$가지 ($(1, 4), (2, 5), (3, 6), (4, 1), (5, 2), (6, 3)$)",
+          "trap": "큰 수에서 작은 수를 뺀 값만 생각해 $(1, 4), (2, 5), (3, 6)$의 $3$가지만 세는 최빈출 실수"
+        },
+        {
+          "q": "한 개의 주사위를 던질 때, 소수의 눈이 나오는 경우의 수는? ① $2$ ② $3$ ③ $4$ ④ $5$",
+          "a": "② ($1$부터 $6$까지 중 소수는 $2, 3, 5$로 $3$가지이다.)",
+          "trap": "$1$을 소수에 잘못 포함해 $4$가지(③)라고 고르는 실수"
+        },
+        {
+          "q": "$100$원짜리 동전 $2$개와 $50$원짜리 동전 $4$개를 사용하여 $200$원을 지불하는 경우의 수를 모두 구하시오.",
+          "a": "$3$가지 ((100원, 50원) = $(2, 0), (1, 2), (0, 4)$)",
+          "trap": "어느 한 종류의 동전을 $0$개 쓰는 경우를 빠뜨려 $1$가지만 세는 실수"
+        },
+        {
+          "q": "A, B, C 세 사람이 서로 다른 세 개의 의자에 앉는 경우를 수형도로 나타낼 때, 맨 앞에 A가 앉는 경우의 수는 몇 가지이고 전체 경우의 수는 몇 가지인가?",
+          "a": "A가 맨 앞인 경우: $2$가지 (A-B-C, A-C-B) / 전체: $6$가지 ($2 \\times 3 = 6$)",
+          "trap": "수형도의 첫 줄만 보고 나머지 B, C가 맨 앞인 경우를 더하지 않는 실수"
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "합의 법칙과 곱의 법칙",
+      "minGrade": "중2",
+      "strong": [
+        "합의 법칙",
+        "곱의 법칙",
+        "동시에 일어나지 않음",
+        "잇달아 일어남",
+        "겹치는 경우",
+        "또는 경우의 수",
+        "길 찾기 경우",
+        "짝짓기 경우"
+      ],
+      "combos": [
+        [
+          "합의",
+          "법칙"
+        ],
+        [
+          "곱의",
+          "법칙"
+        ],
+        [
+          "또는",
+          "더하"
+        ],
+        [
+          "동시에",
+          "곱하"
+        ],
+        [
+          "중복",
+          "빼"
+        ],
+        [
+          "주사위",
+          "합"
+        ],
+        [
+          "길",
+          "경우의 수"
+        ],
+        [
+          "옷",
+          "짝짓기"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "확률",
+        "경우의 수",
+        "동시 발생",
+        "중복 제외",
+        "내신검산"
+      ],
+      "core": "두 사건 $A, B$가 동시에 일어나지 않을 때, 사건 $A$가 일어나는 경우의 수가 $m$이고 사건 $B$가 일어나는 경우의 수가 $n$이면 사건 $A$ 또는 $B$가 일어나는 경우의 수는 $m + n$이다(이를 합의 법칙이라 한다). 이때 두 사건이 겹치는(동시에 일어나는) 경우가 $k$가지 있다면, 두 번 세어진 $k$를 반드시 한 번 빼서 $m + n - k$로 계산해야 한다. 반대로 사건 $A$가 일어나는 경우의 수가 $m$이고, 그 각각에 대하여 사건 $B$가 잇달아(또는 동시에) 일어나는 경우의 수가 $n$이면 두 사건이 함께 일어나는 경우의 수는 $m \\times n$이다(이를 곱의 법칙이라 한다). 문제 속의 '또는', '~이거나'처럼 선택지를 나누는 말은 합의 법칙의 신호이고, '그리고', '잇달아', '각각에 대하여'처럼 짝지어 이어지는 말은 곱의 법칙의 신호다. 복잡한 길 찾기나 선택 문제에서는 먼저 큰 갈래를 나누어(합의 법칙) 각 갈래 안의 단계를 곱하는(곱의 법칙) 순서로 계산한다.",
+      "flow": "1단계: 사건 $A, B$가 '한 번에 둘 중 하나 선택(또는→더하기)'인지 '두 단계가 모두 이어짐(그리고·잇달아→곱하기)'인지 판별 → 2단계: 합의 법칙이면 겹치는 경우($k$)가 있는지 확인해 $m+n-k$ 적용 → 3단계: 복합 문제는 큰 갈래(합)와 각 갈래의 단계(곱)를 분리 계산하고 표·수형도로 누락·중복 검산",
+      "formulas": "합의 법칙(동시 X, 또는): $m + n$ (겹침 $k$가지 있으면 $m + n - k$) | 곱의 법칙(동시/잇달아, 그리고): $m \\times n$",
+      "traps": [
+        "'또는'이 나온 합의 법칙 문제에서 겹치는 경우(공배수 등)를 빼지 않아 중복 계산함(예: $1\\sim 20$에서 $3$의 배수 또는 $4$의 배수는 $6+5=11$이 아니라 $12$를 한 번 빼서 $10$이다).",
+        "옷 입기나 길 이어 가기처럼 앞 선택마다 뒤 선택이 이어지는 문제에서 곱하지 않고 더함(상의 $3$벌, 하의 $4$벌은 $3+4=7$이 아니라 $3\\times 4=12$가지).",
+        "A→C 직접 가는 길과 A→B→C 거쳐 가는 길처럼 큰 갈래를 합칠 때 전부 곱해 버림($(2\\times 3)\\times 2$가 아니라 $(2\\times 3)+2=8$가지).",
+        "주사위 $2$개를 동시에 던질 때 '합이 $4$ 또는 $7$'처럼 동시 발생이 불가능한데도 $3\\times 6=18$로 곱함(두 사건은 동시에 일어나지 않으므로 $3+6=9$가지)."
+      ],
+      "examples": [
+        {
+          "q": "$1$부터 $20$까지의 자연수가 하나씩 적힌 카드 $20$장 중 $1$장을 뽑을 때, $3$의 배수 또는 $4$의 배수가 나올 경우의 수를 구하시오.",
+          "a": "$10$가지 ($3$의 배수 $6$장: $3,6,9,12,15,18$ / $4$의 배수 $5$장: $4,8,12,16,20$ / 동시에 만족하는 $12$의 배수 $1$장: $12$. 따라서 $6 + 5 - 1 = 10$가지).",
+          "point": "합의 법칙에서는 겹치는(공배수) 경우를 반드시 한 번 빼서 중복 제거!"
+        },
+        {
+          "q": "상의 $3$벌, 하의 $4$벌, 모자 $2$개가 있을 때, 상의·하의·모자를 하나씩 골라 짝지어 착용하는 경우의 수는 모두 몇 가지인가?",
+          "a": "$24$가지 (상의 각각에 하의 $4$벌, 그 각각에 모자 $2$개가 잇달아 연결되므로 곱의 법칙 $3 \\times 4 \\times 2 = 24$가지).",
+          "point": "각 단계가 잇달아 이어지는 짝짓기 $\\to$ 곱의 법칙!"
+        },
+        {
+          "q": "A지점에서 B지점으로 가는 길이 $2$가지, B지점에서 C지점으로 가는 길이 $3$가지이고, A지점에서 C지점으로 바로 가는 길이 $2$가지 있다. A에서 C로 가는(한 번만 이동) 모든 경우의 수는?",
+          "a": "$8$가지 (B를 거치는 경우 $2 \\times 3 = 6$가지, 바로 가는 경우 $2$가지. 두 갈래는 동시에 일어나지 않으므로 합의 법칙 $6 + 2 = 8$가지).",
+          "point": "각 갈래 안은 곱의 법칙($2\\times 3$), 서로 다른 갈래끼리는 합의 법칙($+2$)!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "서로 다른 두 개의 주사위를 동시에 던질 때, 나오는 두 눈의 수의 합이 $4$ 또는 $7$이 되는 경우의 수를 구하시오.",
+          "a": "$9$가지 (합이 $4$: $(1,3),(2,2),(3,1)$로 $3$가지 / 합이 $7$: $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$로 $6$가지. 동시 발생 불가하므로 $3 + 6 = 9$가지).",
+          "trap": "주사위 문제라고 기계적으로 곱해 $3 \\times 6 = 18$로 적는 실수"
+        },
+        {
+          "q": "동전 $1$개와 주사위 $1$개를 동시에 던질 때, 일어날 수 있는 모든 경우의 수를 구하시오.",
+          "a": "$12$가지 (동전 $2$가지 $\\times$ 주사위 $6$가지 $= 12$가지).",
+          "trap": "동시라는 말만 보고 $2 + 6 = 8$로 더하는 실수"
+        },
+        {
+          "q": "$1$부터 $30$까지의 자연수 중 $2$의 배수 또는 $5$의 배수의 개수를 구하시오.",
+          "a": "$18$개 ($2$의 배수 $15$개, $5$의 배수 $6$개, 공배수인 $10$의 배수 $3$개 $\\to 15 + 6 - 3 = 18$개).",
+          "trap": "공배수($10, 20, 30$) $3$개를 빼지 않고 $15 + 6 = 21$로 적는 최빈출 실수"
+        },
+        {
+          "q": "A→B 길 $2$가지, B→C 길 $3$가지, C→D 길 $2$가지가 있고, A→D 바로 가는 길이 $1$가지 있을 때, A에서 D까지 가는(한 번만 지나가는) 모든 경우의 수는?",
+          "a": "$13$가지 (A→B→C→D 경로 $2 \\times 3 \\times 2 = 12$가지, A→D 직접 경로 $1$가지 $\\to 12 + 1 = 13$가지).",
+          "trap": "마지막 $+1$을 곱하기 $1$로 잘못 처리해 $12$로 적는 실수"
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "여러 가지 경우의 수",
+      "minGrade": "중2",
+      "strong": [
+        "일렬로 세우기",
+        "이웃하는 경우",
+        "대표 뽑기",
+        "자격이 다른 대표",
+        "자격이 같은 대표",
+        "자연수 만들기",
+        "경우의 수 공식"
+      ],
+      "combos": [
+        [
+          "한 줄",
+          "세우"
+        ],
+        [
+          "이웃",
+          "세우"
+        ],
+        [
+          "대표",
+          "뽑"
+        ],
+        [
+          "반장",
+          "부반장"
+        ],
+        [
+          "0",
+          "자연수"
+        ],
+        [
+          "악수",
+          "경우의 수"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "확률",
+        "곱의 법칙",
+        "순서 있음",
+        "순서 없음",
+        "중복 제외",
+        "0을 포함",
+        "줄 세우기"
+      ],
+      "core": "서로 다른 $n$명을 한 줄로 세우는 경우의 수는 맨 앞부터 차례로 고르는 곱의 법칙에 따라 $n \\times (n - 1) \\times (n - 2) \\times \\cdots \\times 1$이고, 그중 $r$명만 골라 일렬로 세우는 경우의 수는 $n$부터 $1$씩 줄여 가며 $r$개의 수를 곱한다. 특정한 사람들이 서로 이웃하여 서는 경우는 이웃하는 사람들을 한 묶음으로 취급해 전체를 한 줄로 세운 뒤, 묶음 안에서 서로 자리를 바꾸는 경우의 수를 곱한다. 서로 다른 숫자 카드로 자연수를 만들 때는 가장 높은 자리에 $0$이 올 수 없으므로, $0$을 포함한 카드가 있을 때 맨 앞자리의 선택지 개수를 $1$개 줄여 계산해야 한다. $n$명 중 대표를 뽑을 때 반장·부반장처럼 자격이 다르면 순서가 중요하므로 $n \\times (n - 1)$로 계산한다. 반면 대표 2명·청소 당번 2명처럼 자격이 같으면 (A, B)와 (B, A)가 같은 경우이므로 중복되는 $2$로 나누어 $\\frac{n \\times (n - 1)}{2}$로 계산하며, 자격이 같은 대표 3명을 뽑을 때는 3명이 줄 서는 $3 \\times 2 \\times 1 = 6$으로 나눈다.",
+      "flow": "1단계: 일렬로 세우기(순서 중요)를 자리 칸 채우기($n \\times (n-1) \\times \\cdots$)로 시각화하고 이웃 묶음 전략(묶음 1개로 세우기 × 묶음 내부 배열) 도입 → 2단계: $0$을 포함한 숫자 카드로 두·세 자리 자연수를 만들 때 백의·십의 자리에 $0$이 올 수 없는 제약 확인 → 3단계: 자격이 다른 대표(순서 구별)와 자격이 같은 대표(중복 나누기: 2명은 ÷2, 3명은 ÷6)를 나란히 비교하며 실전 문제 적용",
+      "formulas": "$n$명 한 줄 세우기: $n \\times (n-1) \\times \\cdots \\times 1$ | 자격 다른 대표 2명: $n(n-1)$ | 자격 같은 대표 2명: $\\frac{n(n-1)}{2}$ | 자격 같은 대표 3명: $\\frac{n(n-1)(n-2)}{6}$",
+      "traps": [
+        "이웃하는 사람을 한 묶음으로 세운 뒤, 그 묶음 안에서 서로 자리를 바꾸는 경우의 수를 곱하지 않음(2명이 이웃하면 $\\times 2$, 3명이 이웃하면 $\\times 6$을 반드시 곱한다).",
+        "$0$이 포함된 카드로 자연수를 만들 때 맨 앞자리(가장 높은 자리)에 $0$을 넣어 계산함($0$은 맨 앞자리에 올 수 없으며, 두 번째 자리부터는 $0$을 쓸 수 있다).",
+        "자격이 같은 대표 2명을 뽑는데 $2$로 나누지 않거나, 자격이 같은 대표 3명을 뽑는데 $3$으로 잘못 나눔(3명을 한 줄로 세우는 중복 수는 $3$이 아니라 $3 \\times 2 \\times 1 = 6$이다).",
+        "선분 개수·악수 횟수 문제를 순서가 있는 대표 뽑기로 착각함(A와 B의 악수는 B와 A의 악수와 같으므로 자격이 같은 대표 2명 뽑기다)."
+      ],
+      "examples": [
+        {
+          "q": "남학생 2명과 여학생 3명이 한 줄로 설 때, 남학생 2명이 서로 이웃하여 서는 경우의 수를 구하시오.",
+          "a": "$48$. 남학생 2명을 한 묶음으로 보면 전체는 묶음 1개와 여학생 3명, 총 $4$개를 한 줄로 세우는 경우이므로 $4 \\times 3 \\times 2 \\times 1 = 24$가지다. 여기에 남학생 2명이 묶음 안에서 자리를 바꾸는 경우의 수 $2 \\times 1 = 2$를 곱하면 $24 \\times 2 = 48$가지다.",
+          "point": "이웃 문제는 ① 묶음을 1명으로 보고 세우기 × ② 묶음 안에서 자리 바꾸기!"
+        },
+        {
+          "q": "0, 1, 2, 3, 4의 숫자가 각각 적힌 5장의 카드 중 서로 다른 2장을 뽑아 만들 수 있는 두 자리 자연수의 개수를 구하시오.",
+          "a": "$16$개. 십의 자리에는 $0$이 올 수 없으므로 $1, 2, 3, 4$ 중 $4$가지가 올 수 있다. 일의 자리에는 십의 자리에 사용한 $1$장을 제외한 나머지 $4$장($0$ 포함)이 올 수 있으므로 $4 \\times 4 = 16$개다.",
+          "point": "0이 있으면 맨 앞자리만 0을 빼고 세고, 다음 자리에는 0을 다시 포함해 센다!"
+        }
+      ],
+      "problems": [
+        {
+          "q": "6명의 학생 중에서 반장 1명과 부반장 1명을 뽑는 경우의 수를 $a$, 청소 당번 2명을 뽑는 경우의 수를 $b$라 할 때, $a + b$의 값을 구하시오.",
+          "a": "$45$. 반장·부반장은 자격이 다르므로 $a = 6 \\times 5 = 30$이다. 청소 당번 2명은 자격이 같으므로 $b = \\frac{6 \\times 5}{2} = 15$다. 따라서 $a + b = 30 + 15 = 45$다.",
+          "trap": "자격이 같은 청소 당번도 $2$로 나누지 않아 $30 + 30 = 60$으로 답하는 실수"
+        },
+        {
+          "q": "서로 다른 5명의 후보 중에서 자격이 같은 대표 3명을 뽑는 경우의 수를 구하시오.",
+          "a": "$10$. 3명의 자리가 서로 다르다고 가정하면 $5 \\times 4 \\times 3 = 60$가지지만, 같은 3명을 순서만 바꿔 뽑는 중복 경우가 $3 \\times 2 \\times 1 = 6$가지씩 생기므로 $\\frac{5 \\times 4 \\times 3}{6} = 10$가지다.",
+          "trap": "중복 횟수를 $6$이 아니라 $3$으로 나누어 $20$을 답으로 적는 최빈출 실수"
+        },
+        {
+          "q": "A, B, C, D, E의 5명이 한 줄로 설 때, A를 맨 앞에 세우고 나머지 4명을 줄 세우는 경우의 수를 구하시오.",
+          "a": "$24$. A의 자리는 맨 앞으로 고정되어 $1$가지고, 나머지 4명을 뒤에 한 줄로 세우는 경우의 수는 $4 \\times 3 \\times 2 \\times 1 = 24$가지다.",
+          "trap": "고정된 A까지 포함해 $5 \\times 4 \\times 3 \\times 2 \\times 1 = 120$으로 계산하는 실수"
+        },
+        {
+          "q": "어느 모임에 참석한 7명이 서로 한 번씩 모두 악수를 할 때, 악수는 모두 몇 번 일어나는지 구하시오.",
+          "a": "$21$번. A가 B와 악수하는 것과 B가 A와 악수하는 것은 같으므로 7명 중 자격이 같은 대표 2명을 뽑는 경우의 수와 같다. 따라서 $\\frac{7 \\times 6}{2} = 21$번이다.",
+          "trap": "중복을 나누지 않고 $7 \\times 6 = 42$번으로 계산하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "확률의 뜻과 기본 성질",
+      "minGrade": "중2",
+      "strong": [
+        "확률의 뜻",
+        "확률의 성질",
+        "여사건",
+        "절대 일어나지 않는 사건",
+        "반드시 일어나는 사건",
+        "상대도수",
+        "가능성",
+        "기약분수"
+      ],
+      "combos": [
+        [
+          "확률",
+          "성질"
+        ],
+        [
+          "일어나지",
+          "않"
+        ],
+        [
+          "0",
+          "1"
+        ],
+        [
+          "여사건",
+          "확률"
+        ],
+        [
+          "반드시",
+          "일어나"
+        ],
+        [
+          "절대",
+          "일어나"
+        ],
+        [
+          "적어도",
+          "확률"
+        ],
+        [
+          "전체",
+          "경우"
+        ],
+        [
+          "상대도수",
+          "확률"
+        ],
+        [
+          "1",
+          "빼"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2",
+        "확률의 뜻",
+        "확률의 기본 성질",
+        "0 ≤ P(A) ≤ 1",
+        "여사건 확률 1-P(A)",
+        "일어나지 않을 확률",
+        "중2 내신검산"
+      ],
+      "core": "같은 조건에서 어떤 실험이나 관찰을 여러 번 반복할 때 어떤 사건 $A$가 일어나는 상대도수가 일정한 값에 가까워지면, 그 일정한 값을 사건 $A$가 일어날 확률이라 한다. 모든 경우의 수가 일어날 가능성이 모두 같을 때, 사건 $A$가 일어날 확률은 $P(A) = \\frac{(\\text{사건 } A\\text{가 일어나는 경우의 수})}{(\\text{모든 경우의 수})}$로 구한다. 모든 사건 $A$의 확률은 항상 $0 \\le P(A) \\le 1$의 범위에 있으며, 절대로 일어나지 않는 사건의 확률은 $0$, 반드시 일어나는 사건의 확률은 $1$이다. 사건 $A$가 일어날 확률을 $p$라 하면, 사건 $A$가 일어나지 않을 사건(여사건)의 확률은 항상 $1 - p$이다. 확률 문제를 풀 때는 답이 음수이거나 $1$보다 크지 않은지 먼저 점검하고, 분수 답은 반드시 기약분수로 약분해 나타낸다. 또 '사건 $A$가 일어나지 않을 확률'이나 '적어도 하나는 ~일 확률'은 직접 세기보다 $1$에서 반대 사건의 확률을 빼는 방법이 빠르고 정확하다.",
+      "flow": "모든 경우가 일어날 가능성이 같은지 확인하고 전체 경우의 수 구하기 → 사건 $A$가 일어나는 경우의 수(또는 반대 사건의 경우의 수) 세기 → $P(A) = \\frac{\\text{해당 경우의 수}}{\\text{전체 경우의 수}}$ 계산 후 기약분수로 약분하기 → 결과가 $0 \\le P(A) \\le 1$ 안에 있는지 확인하고, 여사건은 $1 - P(A)$로 검산하기",
+      "formulas": "확률: $P(A) = \\frac{a}{n}$ ($n$: 모든 경우의 수, $a$: 사건 $A$의 경우의 수) / 기본 성질: $0 \\le P(A) \\le 1$ (불가능 $= 0$, 반드시 발생 $= 1$) / 사건 $A$가 일어나지 않을 확률 $= 1 - P(A)$",
+      "traps": [
+        "확률은 반드시 $0$ 이상 $1$ 이하이므로, 계산 결과가 $\\frac{5}{4}$처럼 $1$보다 크거나 음수가 나오면 분모·분자를 뒤집었거나 경우의 수를 잘못 센 것이다.",
+        "동전 $2$개를 동시에 던질 때 앞면이 나오는 개수를 $0, 1, 2$의 $3$가지로만 보고 가능성을 같다고 착각하기 쉽지만, 실제 모든 경우는 (앞, 앞), (앞, 뒤), (뒤, 앞), (뒤, 뒤)의 $4$가지이다.",
+        "확률을 분수로 구한 뒤 약분하지 않고 $\\frac{3}{6}$이나 $\\frac{4}{10}$처럼 기약분수가 아닌 상태로 적으면 감점된다.",
+        "사건 $A$가 일어나지 않을 확률을 구할 때 $P(A)$의 부호를 바꿔 $-P(A)$로 쓰는 착오를 피하고, 반드시 $1 - P(A)$로 계산한다."
+      ],
+      "examples": [
+        {
+          "q": "한 개의 주사위를 던질 때, (1) 짝수의 눈이 나올 확률과 (2) $3$의 배수의 눈이 나올 확률을 각각 구하시오.",
+          "a": "(1) 짝수는 $2, 4, 6$의 $3$가지이므로 $\\frac{3}{6} = \\frac{1}{2}$, (2) $3$의 배수는 $3, 6$의 $2$가지이므로 $\\frac{2}{6} = \\frac{1}{3}$.",
+          "point": "모든 경우의 수 $6$에 대해 해당 눈의 개수를 센 뒤 반드시 기약분수로 약분한다."
+        },
+        {
+          "q": "빨간 공 $3$개와 파란 공 $5$개가 들어 있는 주머니에서 공 $1$개를 꺼낼 때, 빨간 공이 나오지 않을 확률을 구하시오.",
+          "a": "전체 공은 $3 + 5 = 8$개이고 빨간 공이 나올 확률이 $\\frac{3}{8}$이므로, 빨간 공이 나오지 않을 확률은 $1 - \\frac{3}{8} = \\frac{5}{8}$이다.",
+          "point": "여사건 공식 $1 - P(A)$를 적용하면 파란 공 개수($5/8$)로 바로 구한 값과 정확히 일치한다."
+        },
+        {
+          "q": "한 개의 주사위를 던질 때, (1) $7$의 눈이 나올 확률과 (2) $6$ 이하의 눈이 나올 확률을 각각 쓰시오.",
+          "a": "(1) $0$ (절대 일어나지 않음), (2) $1$ (반드시 일어남).",
+          "point": "확률의 최솟값은 $0$, 최댓값은 $1$이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "$1$부터 $12$까지의 자연수가 각각 적힌 카드 $12$장 중 임의로 $1$장을 뽑을 때, 소수가 적힌 카드가 나올 확률을 구하시오.",
+          "a": "$1$부터 $12$까지의 소수는 $2, 3, 5, 7, 11$의 $5$개이므로 확률은 $\\frac{5}{12}$이다.",
+          "trap": "$1$은 소수가 아니므로 포함하지 않도록 주의한다($6/12 = 1/2$로 쓰면 오답)."
+        },
+        {
+          "q": "내일 비가 올 확률이 $\\frac{3}{10}$일 때, 내일 비가 오지 않을 확률을 구하시오.",
+          "a": "$1 - \\frac{3}{10} = \\frac{7}{10}$.",
+          "trap": "비가 올 확률과 오지 않을 확률의 합은 항상 $1$이다."
+        },
+        {
+          "q": "서로 다른 동전 $2$개를 동시에 던질 때, 적어도 한 개는 앞면이 나올 확률을 구하시오.",
+          "a": "모두 뒷면이 나오는 경우는 (뒤, 뒤) $1$가지뿐이고 전체 경우는 $4$가지이므로, 구하는 확률은 $1 - \\frac{1}{4} = \\frac{3}{4}$이다.",
+          "trap": "앞면 개수가 $0, 1, 2$라고 전체를 $3$가지로 세지 말고 (앞,뒤)와 (뒤,앞)을 서로 다른 경우로 세어야 한다."
+        },
+        {
+          "q": "흰 공 $4$개와 검은 공 $6$개가 들어 있는 상자에서 임의로 $1$개를 꺼낼 때, 검은 공이 나오지 않을 확률을 기약분수로 구하시오.",
+          "a": "검은 공이 나올 확률은 $\\frac{6}{10} = \\frac{3}{5}$이므로 검은 공이 나오지 않을 확률은 $1 - \\frac{3}{5} = \\frac{2}{5}$이다.",
+          "trap": "$\\frac{4}{10}$에서 멈추지 말고 반드시 기약분수 $\\frac{2}{5}$로 약분해 답을 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "확률의 계산",
+      "minGrade": "중2",
+      "strong": [
+        "합의 확률",
+        "곱의 확률",
+        "여사건 확률 계산",
+        "확률의 계산",
+        "다시 넣기",
+        "연속 뽑기",
+        "적어도 하나",
+        "비복원 추출"
+      ],
+      "combos": [
+        [
+          "적어도",
+          "확률"
+        ],
+        [
+          "또는",
+          "확률"
+        ],
+        [
+          "동시에",
+          "확률"
+        ],
+        [
+          "다시",
+          "넣지"
+        ],
+        [
+          "모두",
+          "아닐"
+        ],
+        [
+          "1",
+          "빼기"
+        ],
+        [
+          "여사건",
+          "계산"
+        ],
+        [
+          "적어도",
+          "여사건"
+        ]
+      ],
+      "keys": [
+        "중2 수학",
+        "중2-2 수학",
+        "확률",
+        "사건 A 또는 B 확률",
+        "사건 A와 B 동시 확률",
+        "꺼낸 공 다시 넣지 않을 때",
+        "적어도 하나일 확률",
+        "내신검산"
+      ],
+      "core": "두 사건 $A$, $B$가 동시에 일어나지 않을 때 사건 $A$ 또는 사건 $B$가 일어날 확률은 두 확률을 더해 $p + q$로 구한다. 두 사건 $A$, $B$가 서로 영향을 주지 않고 동시에(또는 잇달아) 일어날 확률은 두 확률을 곱해 $p \\times q$로 구한다. 주머니에서 공이나 제비를 연속으로 꺼낼 때, 꺼낸 것을 다시 넣으면 전체 개수와 해당 개수가 그대로 유지되지만 다시 넣지 않으면 두 번째 시행의 전체 개수와 뽑힌 종류의 개수가 $1$씩 줄어든다. 어떤 사건이 '적어도 하나는 일어날 확률'은 직접 여러 경우로 나누어 더하기보다, $1$에서 반대 사건(모두 일어나지 않을 확률)을 빼서 구하는 것이 훨씬 빠르고 정확하다.",
+      "flow": "1단계: 문제의 연결어가 '또는'(더하기)인지 '동시에·잇달아'(곱하기)인지 먼저 구분한다. → 2단계: 연속으로 꺼내는 문제에서는 '다시 넣는다 / 다시 넣지 않는다' 조건을 표시해 두 번째 분모를 결정한다. → 3단계: '적어도 ~' 표현이 보이면 $1 - (\\text{반대 사건의 확률})$로 식을 세우고 최종 답을 기약분수로 내신검산한다.",
+      "formulas": "동시에 일어나지 않을 때($A$ 또는 $B$): $P(A \\text{ 또는 } B) = p + q$\n서로 영향 없이 잇달아·동시에($A$ 그리고 $B$): $P(A \\text{ 그리고 } B) = p \\times q$\n적어도 하나가 일어날 확률: $1 - (\\text{모두 일어나지 않을 확률})$",
+      "traps": [
+        "'또는' 문제에서 두 확률을 곱하거나, '동시에·잇달아' 문제에서 두 확률을 더하는 착각.",
+        "꺼낸 공을 다시 넣지 않는데 두 번째 확률의 분모를 처음과 같은 수로 유지하는 누락 오류.",
+        "'적어도 하나' 문제에서 반대 사건의 확률만 구해 놓고 $1$에서 빼는 것을 잊는 함정.",
+        "두 사건 $A$, $B$에 겹치는 경우가 있는데도 그대로 더해 확률이 실제보다 커지는 오류."
+      ],
+      "examples": [
+        {
+          "q": "$1$부터 $10$까지의 자연수가 각각 하나씩 적힌 카드 $10$장 중 한 장을 뽑을 때, $3$의 배수 또는 $4$의 배수가 적힌 카드가 나올 확률을 구하시오.",
+          "a": "$\\frac{1}{2}$",
+          "point": "$3$의 배수는 $3, 6, 9$($\\frac{3}{10}$), $4$의 배수는 $4, 8$($\\frac{2}{10}$)으로 동시에 나오지 않으므로 더하면 $\\frac{5}{10} = \\frac{1}{2}$이다."
+        },
+        {
+          "q": "빨간 공 $3$개와 파란 공 $2$개가 들어 있는 주머니에서 공을 한 개씩 두 번 꺼낼 때, 두 번 모두 빨간 공이 나올 확률을 다음 경우에 대해 각각 구하시오.\n(1) 꺼낸 공을 다시 넣을 때  (2) 꺼낸 공을 다시 넣지 않을 때",
+          "a": "(1) $\\frac{9}{25}$  (2) $\\frac{3}{10}$",
+          "point": "(1)은 $\\frac{3}{5} \\times \\frac{3}{5} = \\frac{9}{25}$, (2)는 전체와 빨간 공이 모두 $1$씩 줄어 $\\frac{3}{5} \\times \\frac{2}{4} = \\frac{3}{10}$임을 내신검산한다."
+        },
+        {
+          "q": "서로 다른 동전 $3$개를 동시에 던질 때, 적어도 한 개는 앞면이 나올 확률을 구하시오.",
+          "a": "$\\frac{7}{8}$",
+          "point": "반대 사건인 '모두 뒷면이 나올 확률'은 $\\frac{1}{2} \\times \\frac{1}{2} \\times \\frac{1}{2} = \\frac{1}{8}$이므로 $1 - \\frac{1}{8} = \\frac{7}{8}$이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "한 개의 주사위를 던질 때, $2$ 이하의 눈 또는 $5$ 이상의 눈이 나올 확률을 구하시오.",
+          "a": "$\\frac{2}{3}$",
+          "trap": "두 사건이 동시에 일어나지 않으므로 $\\frac{2}{6} + \\frac{2}{6} = \\frac{2}{3}$로 더해야 하는데 $\\frac{2}{6} \\times \\frac{2}{6}$으로 곱하는 함정."
+        },
+        {
+          "q": "당첨 제비 $2$장을 포함하여 모두 $6$장의 제비가 든 상자에서 $A$, $B$ 두 사람이 차례로 한 장씩 뽑는다. 뽑은 제비는 다시 넣지 않을 때, $A$, $B$ 모두 당첨 제비를 뽑을 확률을 구하시오.",
+          "a": "$\\frac{1}{15}$",
+          "trap": "다시 넣지 않는 조건을 무시하고 $\\frac{2}{6} \\times \\frac{2}{6} = \\frac{1}{9}$로 계산하는 함정. $\\frac{2}{6} \\times \\frac{1}{5} = \\frac{1}{15}$이다."
+        },
+        {
+          "q": "어떤 시험에서 $A$가 합격할 확률이 $\\frac{2}{3}$, $B$가 합격할 확률이 $\\frac{3}{4}$일 때, 두 사람 중 적어도 한 명이 합격할 확률을 구하시오.",
+          "a": "$\\frac{11}{12}$",
+          "trap": "둘 다 합격할 확률 $\\frac{2}{3} \\times \\frac{3}{4} = \\frac{1}{2}$을 $1$에서 빼는 함정. 반대 사건은 둘 다 불합격($\\frac{1}{3} \\times \\frac{1}{4} = \\frac{1}{12}$)이다."
+        },
+        {
+          "q": "흰 공 $4$개와 검은 공 $3$개가 들어 있는 주머니에서 공을 한 개씩 두 번 꺼낼 때(꺼낸 공은 다시 넣지 않음), 첫 번째는 흰 공, 두 번째는 검은 공이 나올 확률을 구하시오.",
+          "a": "$\\frac{2}{7}$",
+          "trap": "두 번째 검은 공의 개수는 줄지 않으므로 $\\frac{3}{6}$인데 분자까지 $1$을 빼서 $\\frac{2}{6}$으로 틀리는 함정."
+        }
+      ]
+    }
+  ]
+}

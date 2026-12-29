@@ -1,13 +1,12 @@
 {
   "id": "note-elem-math-6-2",
-  "order": 1012,
+  "order": 1030,
   "title": "초등학교 6학년 2학기 수학 (2022 개정)",
   "subtitle": "분수의 나눗셈 · 공간과 입체 · 소수의 나눗셈 · 비례식과 비례배분 · 원의 둘레와 넓이 · 원기둥, 원뿔, 구",
   "category": "초등 수학",
   "levelLabel": "초등 · 2022 개정",
   "level": "elem",
   "subject": "math",
-  "minGrade": "초6",
   "description": "6개 장 · 32개 절. 2022 개정 교육과정 초6-2 수학 전 범위.",
   "chapters": [
     {

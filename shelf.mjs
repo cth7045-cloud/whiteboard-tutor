@@ -198,7 +198,7 @@ export function createShelf(initialBooks = []) {
           if (`${book.id}:${card.id}` === pinnedKey) continue;
           const defGrade = book.level === 'univ' ? '대1' : '초1';
           const cRank = Math.max(0, rankOf(card.minGrade || defGrade));
-          const isUnivCard = cRank >= 12;
+          const isUnivCard = cRank >= 12 && (!book.level || book.level === 'univ' || book.subject === 'math' || book.subject === 'phys_chem' || book.subject === 'bio_earth');
 
           // 학년 · 교육과정 범위 안전 가드 (course.mjs 규칙을 절대 깨지 않음)
           if (isUnivCard) {
@@ -211,8 +211,10 @@ export function createShelf(initialBooks = []) {
           } else if (gRank >= 0 && gRank < cRank && !wide) {
             const directStrong = (card.strong || []).some(k => hasTerm(qNorm, qCompact, k));
             if (!directStrong) continue;
-            if (gRank < 9 && card.id !== '2.1' && card.id !== '1.1') continue;
-            if (gRank === 9 && card.id === '2.1' && !/미분계수|도함수|미분이\s*뭐|미분이란|미분\s*기초|미분\s*개념|미분가능/.test(qNorm)) continue;
+            const sameBand = (gRank < 6 && cRank < 6) || (gRank >= 6 && gRank < 9 && cRank >= 6 && cRank < 9) || (gRank >= 9 && gRank < 12 && cRank >= 9 && cRank < 12);
+            const isDualMath = Boolean(card.highCore || card.highTitle || !book.level) && (card.id === '2.1' || card.id === '1.1');
+            if (gRank < 9 && !sameBand && !isDualMath) continue;
+            if (gRank === 9 && (!book.subject || book.subject === 'math') && card.id === '2.1' && !/미분계수|도함수|미분이\s*뭐|미분이란|미분\s*기초|미분\s*개념|미분가능/.test(qNorm)) continue;
           }
 
           if (isOtherCalc && card.id === '2.1') continue;
@@ -306,7 +308,7 @@ export function createShelf(initialBooks = []) {
     const hits = find(query, opts);
     if (!hits.length) return '';
     const pinned = Boolean(opts.pin && opts.pin.bookId && opts.pin.cardId && hits[0]?.score >= 999);
-    const body = hits.map(formatCard).join('\n\n').slice(0, 4000);
+    const body = hits.map(formatCard).join('\n\n').slice(0, 6000);
     if (pinned) {
       return `\n\nPINNED LIBRARY TEXTBOOK SECTION (the student opened this exact textbook chapter from the Site Library — treat this section as the PRIMARY SYLLABUS of this lesson, NOT optional background!
 - Cover EVERY key concept, formula, decision/transformation strategy, growth/comparison rule, and major pitfall listed below across the lesson (in a 2-part concept lecture: Part 1 builds intuition & visuals; Part 2 MUST explicitly teach this section's core formulas, strategic methods like which factor to move to the denominator or growth hierarchy, and all listed traps — do NOT stop at a surface high-school-only intro).
