@@ -16,7 +16,7 @@ import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.m
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } from './calc.mjs';
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
-import { initShelf, shelfPrompt, skillPrompt, detectExam, createSkillBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
+import { initShelf, shelfPrompt, skillPrompt, roadmapPrompt, detectExam, detectCounseling, createSkillBook, createRoadmapBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
 import { SUBJECTS, detectSubject, detectSubjectFromContents, subjectPrompt, subjectWorkbookPrompt, isQuantitativeSubject } from './subjects.mjs';
 import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
 import LangKit from './langkit.js';
@@ -2642,8 +2642,36 @@ if (process.argv.includes('--selftest')) {
     && createShelf([{ id: 'm1', title: '테스트', cards: [{ id: '1', title: '근의 공식', strong: ['근의 공식'], core: '핵심', examples: [{ q: 'x^2-3x+2=0', a: '1, 2' }], problems: [{ q: 'x^2-5x+6=0', a: '2, 3' }] }] }]).prompt('근의 공식 알려줘').includes('확인·기출 문제')
     && createSkillBook([{ exam: 'csat', subject: 'math', skills: [{ title: '삼차함수 1:2 비율관계', triggers: ['삼차함수', '접선'], cue: '극점·접선 교점', tool: '1:2 비율', steps: '변곡점 기준 비율 적용', avoid: '변곡점 비대칭 착각 금지' }] }]).prompt('삼차함수 접선 교점 구하기', { exam: 'csat', subject: 'math', style: 'both' }).includes('삼차함수 1:2 비율관계');
   if (!skillBookOk) console.log('skillBook fail');
+  const rmBook = createRoadmapBook([{
+    id: 'rm-test',
+    roadmaps: [{
+      id: 'rm-realtor',
+      title: '공인중개사 1·2차 합격 로드맵',
+      exam: 'cert',
+      subject: 'law_cert',
+      triggers: ['공인중개사', '동차'],
+      overview: '1차 2과목(부동산학개론·민법) + 2차 4과목',
+      tracks: [{ name: '동차 1년', duration: '10~12개월', plan: '민법·학개론 선행 후 2차 병행' }],
+      sequence: ['민법', '부동산학개론', '중개사법', '공법'],
+      strategy: '민법 1순위 확보 후 2차 암기 집중',
+      pitfalls: ['기본서 회독만 반복하고 기출을 미루는 실수'],
+      startWith: ['공인중개사 민법총칙'],
+    }],
+  }]);
+  const rmHit = rmBook.prompt('공인중개사 동차 합격하려면 공부 순서 어떻게 잡아?', { exam: 'cert' });
+  const rmNoHit = rmBook.prompt('공인중개사 민법 통정허위표시 알려줘', { exam: 'cert' });
+  const roadmapOk = detectCounseling('공인중개사 동차 합격하려면 공부 순서 어떻게 잡아?') === true
+    && detectCounseling('고1인데 수능 국어 화작 언매 뭐 선택할까') === true
+    && detectCounseling('비전공자인데 정보처리기사 2달 독학 로드맵 알려줘') === true
+    && detectCounseling('미분계수와 도함수 뜻 알려줘') === false
+    && detectCounseling('이 문제 어떻게 풀어?') === false
+    && rmHit.includes('STUDY & EXAM ROADMAP COUNSELING MODE')
+    && rmHit.includes('공인중개사 1·2차 합격 로드맵')
+    && rmHit.includes('공인중개사 민법총칙')
+    && rmNoHit === '';
+  if (!roadmapOk) console.log('roadmap fail');
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const ok = skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -2823,9 +2851,11 @@ http.createServer(async (req, res) => {
       const subj = detectSubjectFromContents(contents, { subject });
       const subjGuide = subjectPrompt(subj.id);
       const shelfQ = shelfQueryOf(contents);
-      const shelfRef = shelfPrompt(shelfQ, { grade, scope, pin: shelfPin });
-      const skillRef = skillPrompt(shelfQ, { exam, subject: subj.id, style });
-      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + shelfRef + skillRef, lang);
+      const isCounseling = !shelfPin && !book && detectCounseling(shelfQ);
+      const roadmapRef = isCounseling ? roadmapPrompt(shelfQ, { grade, exam, subject: subj.id, force: true }) : '';
+      const shelfRef = isCounseling ? '' : shelfPrompt(shelfQ, { grade, scope, pin: shelfPin });
+      const skillRef = isCounseling ? '' : skillPrompt(shelfQ, { exam, subject: subj.id, style });
+      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + roadmapRef + shelfRef + skillRef, lang);
       const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
@@ -3005,11 +3035,13 @@ http.createServer(async (req, res) => {
       const subj = detectSubjectFromContents(contents, { subject });
       const subjGuide = subjectPrompt(subj.id);
       const planQ = shelfQueryOf(contents);
-      const shelfRef = shelfPrompt(planQ, { grade, scope, pin: shelfPin });
-      const skillRef = skillPrompt(planQ, { exam, subject: subj.id, style });
+      const isCounseling = !shelfPin && detectCounseling(planQ);
+      const roadmapRef = isCounseling ? roadmapPrompt(planQ, { grade, exam, subject: subj.id, force: true }) : '';
+      const shelfRef = isCounseling ? '' : shelfPrompt(planQ, { grade, scope, pin: shelfPin });
+      const skillRef = isCounseling ? '' : skillPrompt(planQ, { exam, subject: subj.id, style });
       const planIntent = bookIntentNote(contents, false);
       const planContents = planIntent ? noteAtEnd(contents, planIntent) : contents;
-      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + subjGuide + shelfRef + skillRef, lang), contents: planContents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
+      const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + subjGuide + roadmapRef + shelfRef + skillRef, lang), contents: planContents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       const info = {};
       try {
@@ -3165,7 +3197,7 @@ http.createServer(async (req, res) => {
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
   console.log(`http://localhost:${PORT}  (생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
-  if (shelfInfo.books || shelfInfo.skills) console.log(`참고 지식: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원 · 실전 스킬 ${shelfInfo.skills || 0}개`);
+  if (shelfInfo.books || shelfInfo.skills || shelfInfo.roadmaps) console.log(`참고 지식: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원 · 실전 스킬 ${shelfInfo.skills || 0}개${shelfInfo.roadmaps ? ` · 학습 로드맵 ${shelfInfo.roadmaps}개` : ''}`);
   checkModels();
   if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('graph_worker 예열 참고:', e.message));
   // 브라우저 자동으로 열기 (로그인 때 자동 실행하는 경우엔 --no-open으로 끈다)

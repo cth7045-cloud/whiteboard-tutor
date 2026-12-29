@@ -12,6 +12,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, 'library');
 const NOTES_DIR = join(__dirname, 'library', 'notes');
 const SKILLS_DIR = join(__dirname, 'library', 'skills');
+const ROADMAPS_DIR = join(__dirname, 'library', 'roadmaps');
 const PRIVATE_DIR = join(__dirname, 'data', 'shelf');
 
 // 학생이 대학 미분학 용어·기법을 콕 집어 물었는지 판별 (고등 교육과정에서도 '로피탈로 풀어 줘'처럼 직접 물으면 course.mjs 규칙대로 답한다)
@@ -453,8 +454,131 @@ export function createSkillBook(initialPacks = []) {
   return { addPack, find, prompt, count: () => skills.length };
 }
 
+// ── 학습 로드맵 · 교육과정 · 시험 준비 상담 카드(library/roadmaps/*.json) ──
+const COUNSELING_RE = /(어떻게\s*(공부|준비|시작|잡|짜)|공부\s*(방법|법|순서|계획|전략|루틴|팁)|학습\s*(방법|순서|계획|전략|로드맵|상담)|준비\s*(방법|과정|순서|기간|전략)|커리큘럼|로드맵|합격\s*(전략|로드맵|비법|기준|기간)|독학|비전공자|노베이스|단기\s*(합격|완성|준비)|동차|시간\s*배분|회독|어디부터\s*(시작|공부|봐)|뭐부터\s*(시작|공부|봐)|무엇부터\s*(시작|공부|봐)|먼저\s*공부|과목\s*(선택|추천|조합)|선택\s*과목|(?:뭐|뭘|무엇을?|어떤\s*과목)\s*(?:고를|골라|선택)|몇\s*(?:개월|달|주)\s*(?:걸|안|만|준비|공부)|선행\s*(학습|해야|할까|기준|순서)|고교학점제|2022\s*개정|교육과정\s*(변화|구조|정리|안내|설명)|시험\s*(구조|과목|일정|구성|준비)|과락|공부\s*상담|입시\s*상담|진도\s*(상담|계획|추천))/i;
+
+export function detectCounseling(query = '') {
+  const s = String(query || '').trim();
+  if (s.length < 3) return false;
+  return COUNSELING_RE.test(s);
+}
+
+export function createRoadmapBook(initialPacks = []) {
+  const cards = [];
+  const addPack = raw => {
+    if (!raw || typeof raw !== 'object' || raw.hidden) return;
+    const packs = Array.isArray(raw) ? raw : Array.isArray(raw.packs) ? raw.packs : [raw];
+    for (const p of packs) {
+      if (!p || typeof p !== 'object' || p.hidden) continue;
+      const list = Array.isArray(p.roadmaps) ? p.roadmaps : Array.isArray(p.cards) ? p.cards : (p.title && p.overview ? [p] : []);
+      for (const rm of list) {
+        if (!rm || typeof rm !== 'object' || !rm.title) continue;
+        cards.push({
+          id: String(rm.id || `rm-${cards.length + 1}`),
+          title: String(rm.title),
+          category: String(rm.category || p.category || ''),
+          level: String(rm.level || p.level || 'all').toLowerCase(),
+          exam: String(rm.exam || p.exam || 'all').toLowerCase(),
+          subject: String(rm.subject || p.subject || 'all').toLowerCase(),
+          triggers: [...(rm.triggers || []), ...(rm.strong || [])],
+          combos: Array.isArray(rm.combos) ? rm.combos : [],
+          keys: [...(rm.keys || [])],
+          overview: textOf(rm.overview, ' '),
+          tracks: Array.isArray(rm.tracks) ? rm.tracks : (rm.tracks ? [rm.tracks] : []),
+          sequence: Array.isArray(rm.sequence) ? rm.sequence : (rm.sequence ? [rm.sequence] : []),
+          strategy: textOf(rm.strategy, ' / '),
+          pitfalls: Array.isArray(rm.pitfalls) ? rm.pitfalls : (rm.pitfalls ? [rm.pitfalls] : []),
+          startWith: Array.isArray(rm.startWith) ? rm.startWith : (rm.startWith ? [rm.startWith] : []),
+        });
+      }
+    }
+  };
+  for (const p of initialPacks) addPack(p);
+
+  function find(query, { grade = '', exam = '', subject = '', max = 2 } = {}) {
+    if (!cards.length) return [];
+    const qNorm = norm(query);
+    if (qNorm.length < 2) return [];
+    const qCompact = compact(qNorm);
+    const gRank = rankOf(grade);
+    const resolvedExam = detectExam(query, exam);
+    const gLevel = gRank >= 0 && gRank < 6 ? 'elem'
+      : gRank >= 6 && gRank < 9 ? 'mid'
+      : gRank >= 9 && gRank < 12 ? 'high'
+      : gRank >= 12 ? 'univ' : '';
+    const hits = [];
+    for (const rm of cards) {
+      let score = 0, trigHits = 0;
+      for (const t of rm.triggers) {
+        if (hasTerm(qNorm, qCompact, t)) { score += 6; trigHits++; }
+      }
+      for (const pair of rm.combos) {
+        if (Array.isArray(pair) && pair.length >= 2 && pair.every(k => hasTerm(qNorm, qCompact, k))) {
+          score += 7;
+          trigHits++;
+        }
+      }
+      for (const k of rm.keys) {
+        if (hasTerm(qNorm, qCompact, k)) score += 2;
+      }
+      if (hasTerm(qNorm, qCompact, rm.title)) score += 6;
+      else {
+        const STOP_W = new Set(['로드맵', '합격', '공부', '준비', '학습', '상담', '전략', '교육과정', '대비', '가이드', '기초', '입문']);
+        const parts = norm(rm.title)
+          .split(/[\s,*·/(),]+/)
+          .map(w => w.replace(/(에서|으로|대한|와|과|의|에|을|를|은|는|로|및)$/, ''))
+          .filter(w => w.length >= 2 && !STOP_W.has(w));
+        let titleHits = 0;
+        for (const w of parts) if (hasTerm(qNorm, qCompact, w)) titleHits++;
+        if (titleHits >= 2) score += 5;
+        else if (titleHits === 1 && parts.length <= 3) score += 4;
+      }
+      if (score < 4) continue;
+      if (resolvedExam && rm.exam === resolvedExam) score += 3;
+      if (subject && subject !== 'all' && rm.subject === subject) score += 2;
+      if (gLevel && rm.level === gLevel) score += 3;
+      hits.push({ rm, score, trigHits });
+    }
+    hits.sort((a, b) => b.score - a.score || b.trigHits - a.trigHits);
+    if (!hits.length) return [];
+    const top = [hits[0]];
+    if (max > 1 && hits[1] && hits[1].score >= Math.max(6, hits[0].score * 0.6)) top.push(hits[1]);
+    return top.map(h => h.rm);
+  }
+
+  function formatRoadmap(rm) {
+    const ls = [`[학습 로드맵: ${rm.title}]`];
+    if (rm.overview) ls.push(`- 과정·시험 개요: ${rm.overview}`);
+    if (rm.tracks.length) {
+      const tStr = rm.tracks.map(t => typeof t === 'string' ? t : `${t.name || ''}${t.duration ? ` (${t.duration})` : ''}${t.target ? ` [${t.target}]` : ''}: ${t.plan || ''}`).join(' // ');
+      ls.push(`- 수준·기간별 트랙: ${tStr}`);
+    }
+    if (rm.sequence.length) ls.push(`- 추천 공부 순서: ${rm.sequence.map((s, i) => `${i + 1}) ${typeof s === 'string' ? s : JSON.stringify(s)}`).join(' → ')}`);
+    if (rm.strategy) ls.push(`- 핵심 전략·시간 배분: ${rm.strategy}`);
+    if (rm.pitfalls.length) ls.push(`- 자주 실패하는 공부법 함정: ${rm.pitfalls.join(' / ')}`);
+    if (rm.startWith.length) ls.push(`- 드로터 바로 시작 추천 단원: ${rm.startWith.join(', ')}`);
+    return ls.join('\n');
+  }
+
+  function prompt(query, { grade = '', exam = '', subject = '', force = false } = {}) {
+    if (!force && !detectCounseling(query)) return '';
+    const matched = find(query, { grade, exam, subject, max: 2 });
+    const guide = `STUDY & EXAM ROADMAP COUNSELING MODE (the student is asking for a curriculum overview, study plan, exam-prep sequence, or learning advice — act as a warm, sharp 1-on-1 study & exam consultant using the whiteboard visually):
+- Do NOT dump a wall of chat text or jump into solving a random chapter problem.
+- Emit a clear top roadmap bar (e.g. {"cmd":"roadmap","steps":["① 과정·시험 구조","② 공부 순서","③ 기간별 플랜","④ 실패 함정"],"active":0}) and advance it cleanly.
+- Use a crisp whiteboard table ({"cmd":"table",...}) for subject priorities / weekly or monthly time allocation, short chalk steps (write), red pitfall warnings (tone:"trap"), and a final one-line prescription card (tone:"summary").
+- End warmly by asking any missing personalization info (current level, target score/grade, remaining time) OR inviting the student to start Step 1 right now on Drawtor.`;
+    if (!matched.length) return `\n\n${guide}`;
+    const body = matched.map(formatRoadmap).join('\n\n').slice(0, 4500);
+    return `\n\n${guide}\n\nVERIFIED ROADMAP CARDS (base your curriculum facts, exam structure, study sequence, time allocation, and pitfall warnings strictly on these verified cards — never invent fake exam rules or outdated curriculum info):\n${body}`;
+  }
+
+  return { addPack, find, prompt, count: () => cards.length };
+}
+
 const activeShelf = createShelf();
 const activeSkills = createSkillBook();
+const activeRoadmaps = createRoadmapBook();
 
 function loadDir(dir) {
   if (!dir || !existsSync(dir)) return;
@@ -478,9 +602,21 @@ function loadSkillsDir(dir) {
   }
 }
 
-export function initShelf({ dirs = [PUBLIC_DIR, NOTES_DIR, PRIVATE_DIR], skillDirs = [SKILLS_DIR], env = process.env, skipUrl = false } = {}) {
+function loadRoadmapsDir(dir) {
+  if (!dir || !existsSync(dir)) return;
+  for (const f of readdirSync(dir).filter(n => n.endsWith('.json')).sort()) {
+    try {
+      activeRoadmaps.addPack(JSON.parse(readFileSync(join(dir, f), 'utf8')));
+    } catch (e) {
+      console.warn(`학습 로드맵 카드 읽기 실패(${f}):`, e.message);
+    }
+  }
+}
+
+export function initShelf({ dirs = [PUBLIC_DIR, NOTES_DIR, PRIVATE_DIR], skillDirs = [SKILLS_DIR], roadmapDirs = [ROADMAPS_DIR], env = process.env, skipUrl = false } = {}) {
   for (const d of dirs) loadDir(d);
   for (const d of skillDirs) loadSkillsDir(d);
+  for (const d of roadmapDirs) loadRoadmapsDir(d);
   const keys = ['TUTOR_SHELF_B64', ...Array.from({ length: 20 }, (_, i) => `TUTOR_SHELF_B64_${i + 1}`)];
   for (const k of keys) {
     if (!env[k]) continue;
@@ -505,13 +641,15 @@ export function initShelf({ dirs = [PUBLIC_DIR, NOTES_DIR, PRIVATE_DIR], skillDi
       })
       .catch(e => console.warn('도서관 원격 불러오기 실패:', e.message));
   }
-  return { ...activeShelf.stats(), skills: activeSkills.count() };
+  return { ...activeShelf.stats(), skills: activeSkills.count(), roadmaps: activeRoadmaps.count() };
 }
 
 export const shelfPrompt = (query, opts) => activeShelf.prompt(query, opts);
 export const skillPrompt = (query, opts) => activeSkills.prompt(query, opts);
-export const shelfStats = () => ({ ...activeShelf.stats(), skills: activeSkills.count() });
+export const roadmapPrompt = (query, opts) => activeRoadmaps.prompt(query, opts);
+export const shelfStats = () => ({ ...activeShelf.stats(), skills: activeSkills.count(), roadmaps: activeRoadmaps.count() });
 export const findShelfCards = (query, opts) => activeShelf.find(query, opts);
+export const findRoadmapCards = (query, opts) => activeRoadmaps.find(query, opts);
 export const libraryCatalog = () => activeShelf.catalog();
 export const libraryBook = id => activeShelf.bookOf(id);
 export const libraryPdfSource = id => activeShelf.pdfSource(id);
