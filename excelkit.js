@@ -1188,7 +1188,7 @@
     if (step.select) wb.select = String(step.select);
     else if (step.fill?.to) wb.select = `${step.fill.from}:${step.fill.to}`;
     if (step.ribbon) wb.ribbon = step.ribbon;
-    if (step.dialog !== undefined) wb.dialog = step.dialog;
+    wb.dialog = step.dialog || null;
     if (step.pivot !== undefined) wb.pivot = step.pivot;
     if (step.note !== undefined) wb.note = step.note;
     if (step.fill !== undefined) wb.lastFill = step.fill;
@@ -1284,11 +1284,12 @@
       }
       body.append(list);
       body.append(h('div', 'xl-dlg-sub', '다음 수식이 참인 값의 서식 지정(O):'));
-      body.append(h('div', 'xl-dlg-inp is-formula', esc(dlg.formula || '')));
+      body.append(h('div', 'xl-dlg-inp is-formula', esc(dlg.formula || dlg.rule || dlg.expr || '')));
       const prev = h('div', 'xl-dlg-prev');
       prev.append(h('span', 'xl-dlg-lbl', '미리 보기:'));
       const swatch = h('span', 'xl-dlg-swatch', esc(dlg.previewText || '가나다 123'));
-      if (dlg.bg) swatch.style.background = dlg.bg;
+      const prevBg = dlg.bg || dlg.fill || '#fef08a';
+      if (prevBg) swatch.style.background = prevBg;
       if (dlg.color) swatch.style.color = dlg.color;
       if (dlg.bold) swatch.style.fontWeight = '700';
       prev.append(swatch, h('span', 'xl-dlg-mini-btn', '서식(F)...'));
@@ -2925,7 +2926,7 @@
         setHud(isFormula ? `AI 조작 중 · ${ref.addr} 수식 입력 중` : `AI 조작 중 · ${ref.addr} 값 입력 중`);
 
         // 긴 수식도 답답하지 않게 한 글자당 24~42ms로 탄력 조절
-        const charMs = Math.max(22, Math.min(44, Math.round(1150 / Math.max(10, textToType.length))));
+        const charMs = Math.max(38, Math.min(68, Math.round(1750 / Math.max(10, textToType.length))));
         let showedF4 = false;
         const displayStr = isArray ? textToType.slice(1, -1) : textToType;
         for (let i = 1; i <= displayStr.length; i++) {
@@ -3057,16 +3058,21 @@
     paintExcel(card, data, nextIdx, false);
     saveState(card, data);
 
-    // 대화상자가 열렸다면 확인 버튼 쪽으로 커서를 한 번 자연스럽게 안내
+    // 대화상자가 열렸다면 잠시 보여 준 뒤 확인 버튼을 직접 클릭하고 닫아 시트가 가려지지 않게 함
     if (step.dialog) {
       await raf();
-      const okBtn = card.querySelector('.xl-dlg-btn.is-primary, .xl-dlg-btn');
+      await wait(480);
+      if (!alive()) return;
+      const okBtn = card.querySelector('.xl-dlg-btn.is-ok, .xl-dlg-btn.is-primary, .xl-dlg-btn');
       const pt = relPoint(okBtn);
       if (pt) {
-        setHud('AI 조작 중 · 대화상자 설정 확인');
-        await moveTo(pt, 320);
+        setHud('AI 조작 중 · 대화상자 확인 클릭');
+        await moveTo(pt, 340);
         if (!alive()) return;
-        await wait(180);
+        await clickAt(pt, okBtn);
+        if (!alive()) return;
+        await wait(220);
+        card.querySelector('.xl-dlg')?.remove();
       }
     }
 

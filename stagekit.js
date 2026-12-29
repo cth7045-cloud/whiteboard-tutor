@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
 
-  const CMDS = new Set(['passage', 'diagram', 'cloze', 'codeboard', 'excelboard', 'ledger', 'langboard', 'econ', 'piano']);
+  const CMDS = new Set(['passage', 'diagram', 'cloze', 'codeboard', 'excelboard', 'ledger', 'langboard', 'econ', 'piano', 'webphoto']);
   const UPDATES = new Set(['passage_mark', 'diagram_step', 'cloze_reveal', 'code_step', 'excel_step', 'ledger_add', 'econ_shift']);
   const NS = 'http://www.w3.org/2000/svg';
 
@@ -785,7 +785,7 @@
       for (const v of rows) {
         const tr = h('tr', v.changed ? 'is-changed' : '');
         tr.dataset.skSpot = String(v.name ?? '');
-        tr.append(h('th', '', esc(v.name ?? '')), h('td', '', esc(typeof v.value === 'object' ? JSON.stringify(v.value) : String(v.value ?? ''))));
+        const _vv = v.value !== undefined ? v.value : v.val; tr.append(h('th', '', esc(v.name ?? '')), h('td', '', esc(typeof _vv === 'object' && _vv !== null ? JSON.stringify(_vv) : String(_vv ?? ''))));
         tbl.append(tr);
       }
       box.append(tbl);
@@ -1672,6 +1672,160 @@
     return card;
   }
 
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 9. 실물 웹 사진 + 출처 표기 카드 (webphoto)
+  // ═══════════════════════════════════════════════════════════════════════════
+  function openPhotoLightbox(src, caption, source, sourceUrl) {
+    const prev = document.querySelector('.sk-wp-modal');
+    if (prev) prev.remove();
+    const modal = document.createElement('div');
+    modal.className = 'sk-wp-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    const safeHref = /^https?:\/\//i.test(sourceUrl || '') ? sourceUrl : '';
+    modal.innerHTML =
+      `<div class="sk-wp-modal-box">` +
+        `<button type="button" class="sk-wp-modal-close" aria-label="닫기">✕</button>` +
+        `<img class="sk-wp-modal-img" src="${esc(src)}" alt="${esc(caption || '참고 사진')}" referrerpolicy="no-referrer">` +
+        `<div class="sk-wp-modal-bar">` +
+          `<span class="sk-wp-modal-cap">${esc(caption || '')}</span>` +
+          (safeHref
+            ? `<a class="sk-wp-modal-src" href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer">출처: ${esc(source || '웹')} ↗</a>`
+            : `<span class="sk-wp-modal-src">출처: ${esc(source || '웹')}</span>`) +
+        `</div>` +
+      `</div>`;
+    const close = () => { modal.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.sk-wp-modal-close')) close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(modal);
+  }
+
+  function paintWebphoto(card, data, idx) {
+    const list = Array.isArray(data.candidates) && data.candidates.length
+      ? data.candidates
+      : (data.url ? [{ url: data.url, proxyUrl: data.proxyUrl || '', source: data.source || '웹', sourceUrl: data.sourceUrl || data.url, title: data.caption || '' }] : []);
+    if (!list.length) {
+      card.style.display = 'none';
+      return;
+    }
+    const curIdx = Math.max(0, Math.min(list.length - 1, idx));
+    data.curIdx = curIdx;
+    const item = list[curIdx];
+    const stage = card.querySelector('.sk-wp-stage');
+    const img = card.querySelector('.sk-wp-img');
+    const srcEl = card.querySelector('.sk-wp-src-wrap');
+    const navEl = card.querySelector('.sk-wp-nav');
+    const cntEl = card.querySelector('.sk-wp-cnt');
+
+    if (stage) stage.classList.add('is-loading');
+    const safeSourceUrl = /^https?:\/\//i.test(item.sourceUrl || '') ? item.sourceUrl : '';
+    const srcLabel = item.source || '웹';
+    if (srcEl) {
+      srcEl.innerHTML = safeSourceUrl
+        ? `<span class="sk-wp-src-lbl">출처</span> <a class="sk-wp-src-link" href="${esc(safeSourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(srcLabel)} ↗</a>`
+        : `<span class="sk-wp-src-lbl">출처</span> <span class="sk-wp-src-txt">${esc(srcLabel)}</span>`;
+    }
+    if (navEl && cntEl) {
+      navEl.style.display = list.length > 1 ? 'inline-flex' : 'none';
+      cntEl.textContent = `${curIdx + 1} / ${list.length}`;
+      const [prevBtn, nextBtn] = navEl.querySelectorAll('button');
+      if (prevBtn) prevBtn.disabled = curIdx <= 0;
+      if (nextBtn) nextBtn.disabled = curIdx >= list.length - 1;
+    }
+
+    if (img) {
+      // 1차: 서버 프록시(핫링크 방지 우회), 실패 시 2차: 직접 URL(no-referrer), 실패 시 다음 후보 자동 시도
+      const tryUrls = [];
+      if (item.proxyUrl) tryUrls.push(item.proxyUrl);
+      if (item.url && item.url !== item.proxyUrl) tryUrls.push(item.url);
+      let urlStep = 0;
+      img.onload = () => {
+        if (stage) stage.classList.remove('is-loading');
+        img.classList.add('is-ready');
+      };
+      img.onerror = () => {
+        urlStep++;
+        if (urlStep < tryUrls.length) {
+          img.referrerPolicy = 'no-referrer';
+          img.src = tryUrls[urlStep];
+        } else {
+          // 이 후보는 열 수 없으므로 다음 후보로 자동 넘김; 모두 실패하면 깨진 화면 없이 숨김
+          data.failed = data.failed || {};
+          data.failed[curIdx] = true;
+          const nextOk = list.findIndex((_, i) => !data.failed[i]);
+          if (nextOk >= 0) {
+            paintWebphoto(card, data, nextOk);
+          } else {
+            card.style.display = 'none';
+          }
+        }
+      };
+      img.classList.remove('is-ready');
+      img.alt = data.caption || item.title || '참고 사진';
+      img.src = tryUrls[0] || '';
+    }
+    saveState(card, data);
+  }
+
+  function bindWebphoto(card) {
+    if (card.dataset.skBound === '1') return;
+    card.dataset.skBound = '1';
+    card.addEventListener('click', e => {
+      const btn = e.target.closest('.sk-wp-nav-btn');
+      if (btn) {
+        const data = loadState(card);
+        if (!data) return;
+        const delta = Number(btn.dataset.delta || 0);
+        paintWebphoto(card, data, (data.curIdx ?? 0) + delta);
+        return;
+      }
+      if (e.target.closest('.sk-wp-zoom') || e.target.closest('.sk-wp-img')) {
+        const data = loadState(card);
+        const img = card.querySelector('.sk-wp-img');
+        if (!data || !img || !img.src || !img.classList.contains('is-ready')) return;
+        const list = data.candidates || [];
+        const item = list[data.curIdx ?? 0] || data;
+        openPhotoLightbox(img.currentSrc || img.src, data.caption || item.title || '', item.source || '웹', item.sourceUrl || item.url || '');
+      }
+    });
+  }
+
+  function renderWebphoto(c) {
+    const candidates = Array.isArray(c.candidates) ? c.candidates : [];
+    const data = {
+      caption: c.caption || c.title || c.query || '참고 사진',
+      query: c.query || '',
+      candidates: candidates.length ? candidates : (c.url ? [{ url: c.url, proxyUrl: c.proxyUrl || '', source: c.source || '웹', sourceUrl: c.sourceUrl || c.url, title: c.caption || '' }] : []),
+      curIdx: 0,
+      failed: {},
+    };
+    const card = cardShell('webphoto', c);
+    card.classList.add('sk-webphoto');
+    card.setAttribute('data-sk-spot', data.caption);
+    card.innerHTML =
+      `<div class="sk-wp-head">` +
+        `<span class="sk-wp-badge">📷 실물 사진</span>` +
+        `<span class="sk-wp-cap">${esc(data.caption)}</span>` +
+        `<button type="button" class="sk-wp-zoom" title="크게 보기">확대</button>` +
+      `</div>` +
+      `<div class="sk-wp-stage is-loading">` +
+        `<img class="sk-wp-img" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="${esc(data.caption)}">` +
+      `</div>` +
+      `<div class="sk-wp-foot">` +
+        `<div class="sk-wp-src-wrap"></div>` +
+        `<div class="sk-wp-nav" style="display:none">` +
+          `<button type="button" class="sk-wp-nav-btn" data-delta="-1" aria-label="이전 사진">◀</button>` +
+          `<span class="sk-wp-cnt">1 / 1</span>` +
+          `<button type="button" class="sk-wp-nav-btn" data-delta="1" aria-label="다음 사진">▶</button>` +
+        `</div>` +
+      `</div>`;
+    paintWebphoto(card, data, 0);
+    bindWebphoto(card);
+    return card;
+  }
+
   // ═══════════════════════════════════════════════════════════════════════════
   // Public API: render, update, hydrate, findSpot
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1686,6 +1840,7 @@
       case 'langboard': return renderLangboard(c);
       case 'econ': return renderEcon(c);
       case 'piano': return renderPiano(c);
+      case 'webphoto': return renderWebphoto(c);
       default: return null;
     }
   }
@@ -1715,6 +1870,7 @@
       else if (cmd === 'langboard') bindLangboard(card);
       else if (cmd === 'econ') bindEcon(card);
       else if (cmd === 'piano') bindPiano(card);
+      else if (cmd === 'webphoto') bindWebphoto(card);
     }
   }
 

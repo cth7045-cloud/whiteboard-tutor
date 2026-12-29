@@ -356,6 +356,7 @@
            display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr); gap: 28px; align-items: start; align-content: start; }
   /* 옆판이 비어 있을 때는 본판이 칠판 전체 폭을 넓게 써서 메인 그림이 시원하게 크게 보이게 */
   :is(#board, .ps-sheet):has(> :is(#side, .ps-side):empty) { grid-template-columns: minmax(0, 1fr); }
+  :is(#board, .ps-sheet):has(.sk-excelboard) { grid-template-columns: minmax(0, 1fr); }
   :is(#board, .ps-sheet) > :is(#side, .ps-side):empty { display: none; }
   #board[hidden] { display: none; }
   @container (max-width: 640px) { :is(#board, .ps-sheet) { grid-template-columns: 1fr; gap: 18px; padding: 12px 16px 96px; } }
@@ -811,7 +812,7 @@
   .sk-code-note { font-size: 13px; font-weight: 700; color: var(--sk-blue); flex: 1; min-width: 140px; }
   .sk-code-nav { display: inline-flex; align-items: center; gap: 6px; flex: none; }
   .sk-code-step-cnt { font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--sk-muted); }
-  .sk-code-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+  .sk-code-split { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr); gap: 12px; align-items: start; }
   .sk-code-split.is-single { grid-template-columns: 1fr; }
   @container (max-width: 560px) { .sk-code-split { grid-template-columns: 1fr; } }
   .sk-code-pane { border-radius: 10px; background: #1e293b; color: #e2e8f0; padding: 8px 0; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; line-height: 1.55; overflow-x: auto; }
@@ -1561,7 +1562,7 @@
   }
   .xl-fx-btn {
     border: none; background: transparent; color: #605e5c; cursor: pointer;
-    width: 24px; height: 100%; display: inline-grid; place-items: center; font-size: 11px; padding: 0;
+    flex: none; min-width: 24px; width: 24px; height: 100%; display: inline-grid; place-items: center; font-size: 11px; padding: 0;
   }
   .xl-fx-btn:hover { background: #edebe9; color: #201f1e; }
   .xl-fx-sym { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; color: #201f1e; font-size: 12.5px; border-left: 1px solid #edebe9; }
@@ -1641,6 +1642,111 @@
     background: #ffffff; color: #000000; text-align: left; cursor: cell; min-width: 72px;
     font-size: 12px; line-height: 19px;
   }
+
+  /* ─── 실물 웹 사진 + 출처 카드 (sk-webphoto) ─── */
+  .sk-webphoto {
+    display: flex; flex-direction: column; gap: 0; padding: 0 !important; overflow: hidden;
+    border-radius: 14px; border: 1px solid rgba(15, 23, 42, .12);
+    background: rgba(255, 255, 255, .94); box-shadow: 0 8px 24px rgba(15, 23, 42, .10);
+    max-width: 100%;
+  }
+  .sk-wp-head {
+    display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+    border-bottom: 1px solid rgba(15, 23, 42, .08); background: rgba(248, 250, 252, .9);
+  }
+  .sk-wp-badge {
+    font-size: 11px; font-weight: 700; color: #0f766e; background: rgba(15, 118, 110, .10);
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex: none;
+  }
+  .sk-wp-cap {
+    font-size: 13px; font-weight: 600; color: #1e293b; flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sk-wp-zoom {
+    border: 1px solid rgba(15, 23, 42, .14); background: #fff; color: #334155;
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; cursor: pointer; flex: none;
+    transition: background .15s, border-color .15s;
+  }
+  .sk-wp-zoom:hover { background: #f1f5f9; border-color: rgba(15, 23, 42, .28); }
+  .sk-wp-stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 360px;
+    background: #f1f5f9; display: grid; place-items: center; overflow: hidden;
+  }
+  .sk-wp-stage.is-loading::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(226,232,240,.35) 25%, rgba(241,245,249,.8) 50%, rgba(226,232,240,.35) 75%);
+    background-size: 200% 100%; animation: skWpShimmer 1.3s infinite linear;
+  }
+  @keyframes skWpShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .sk-wp-img {
+    width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in;
+    opacity: 0; transition: opacity .28s ease;
+  }
+  .sk-wp-img.is-ready { opacity: 1; }
+  .sk-wp-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; font-size: 11.5px; color: #475569;
+    border-top: 1px solid rgba(15, 23, 42, .08); background: rgba(248, 250, 252, .9);
+  }
+  .sk-wp-src-wrap { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
+  .sk-wp-src-lbl {
+    font-weight: 700; color: #64748b; font-size: 10.5px; padding: 1px 5px;
+    border-radius: 4px; background: rgba(100, 116, 139, .12); flex: none;
+  }
+  .sk-wp-src-link {
+    color: #0369a1; text-decoration: none; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sk-wp-src-link:hover { text-decoration: underline; }
+  .sk-wp-nav { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .sk-wp-nav-btn {
+    width: 22px; height: 22px; border-radius: 5px; border: 1px solid rgba(15, 23, 42, .14);
+    background: #fff; color: #334155; font-size: 10px; cursor: pointer; display: grid; place-items: center; padding: 0;
+  }
+  .sk-wp-nav-btn:disabled { opacity: .35; cursor: default; }
+  .sk-wp-cnt { font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; min-width: 30px; text-align: center; }
+
+  /* 어두운 칠판 테마 대응 */
+  :is([data-bg="green"], [data-bg="teal"], [data-bg="navy"], [data-bg="charcoal"], [data-bg="burgundy"], [data-bg="vintage-green"], [data-bg="vintage-black"]) .sk-webphoto {
+    background: rgba(24, 28, 36, .92); border-color: rgba(255, 255, 255, .14);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .38);
+  }
+  :is([data-bg="green"], [data-bg="teal"], [data-bg="navy"], [data-bg="charcoal"], [data-bg="burgundy"], [data-bg="vintage-green"], [data-bg="vintage-black"]) :is(.sk-wp-head, .sk-wp-foot) {
+    background: rgba(30, 35, 44, .95); border-color: rgba(255, 255, 255, .10); color: #cbd5e1;
+  }
+  :is([data-bg="green"], [data-bg="teal"], [data-bg="navy"], [data-bg="charcoal"], [data-bg="burgundy"], [data-bg="vintage-green"], [data-bg="vintage-black"]) .sk-wp-cap { color: #f1f5f9; }
+  :is([data-bg="green"], [data-bg="teal"], [data-bg="navy"], [data-bg="charcoal"], [data-bg="burgundy"], [data-bg="vintage-green"], [data-bg="vintage-black"]) .sk-wp-badge { color: #5eead4; background: rgba(45, 212, 191, .16); }
+  :is([data-bg="green"], [data-bg="teal"], [data-bg="navy"], [data-bg="charcoal"], [data-bg="burgundy"], [data-bg="vintage-green"], [data-bg="vintage-black"]) .sk-wp-stage { background: #11141a; }
+  :is([data-bg="green"], [data-bg="teal"], [data-bg="navy"], [data-bg="charcoal"], [data-bg="burgundy"], [data-bg="vintage-green"], [data-bg="vintage-black"]) .sk-wp-src-lbl { color: #94a3b8; background: rgba(148, 163, 184, .18); }
+  :is([data-bg="green"], [data-bg="teal"], [data-bg="navy"], [data-bg="charcoal"], [data-bg="burgundy"], [data-bg="vintage-green"], [data-bg="vintage-black"]) .sk-wp-src-link { color: #7dd3fc; }
+  :is([data-bg="green"], [data-bg="teal"], [data-bg="navy"], [data-bg="charcoal"], [data-bg="burgundy"], [data-bg="vintage-green"], [data-bg="vintage-black"]) :is(.sk-wp-zoom, .sk-wp-nav-btn) {
+    background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); color: #e2e8f0;
+  }
+
+  /* 클릭 확대 라이트박스 */
+  .sk-wp-modal {
+    position: fixed; inset: 0; z-index: 9999; background: rgba(9, 12, 18, .82);
+    backdrop-filter: blur(4px); display: grid; place-items: center; padding: 24px;
+  }
+  .sk-wp-modal-box {
+    position: relative; max-width: min(92vw, 980px); max-height: 90vh;
+    background: #141820; border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  }
+  .sk-wp-modal-close {
+    position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%;
+    border: none; background: rgba(0, 0, 0, .58); color: #fff; font-size: 15px; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .sk-wp-modal-img { max-width: 100%; max-height: 76vh; object-fit: contain; background: #0b0e13; display: block; }
+  .sk-wp-modal-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 16px; color: #e2e8f0; font-size: 13px; border-top: 1px solid rgba(255, 255, 255, .1);
+  }
+  .sk-wp-modal-cap { font-weight: 600; }
+  .sk-wp-modal-src { color: #7dd3fc; text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .sk-wp-modal-src:hover { text-decoration: underline; }
+
   /* 실제 한국어 컴활 실기 표 머리글 톤 (깔끔한 연청회색 #d9e1f2) */
   .xl-cell.is-hdr {
     background: #d9e1f2; font-weight: 700; text-align: center; color: #1f2937;
@@ -1764,6 +1870,7 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .xl-dlg-row.is-hi .xl-dlg-inp, .xl-dlg-inp.is-formula { border-color: #107c41; background: #f3fbf5; font-weight: 700; }
+  .xl-dlg-body > .xl-dlg-inp, .xl-dlg-inp.is-formula { flex: none; min-height: 26px; line-height: 1.5; }
   .xl-dlg-sub { font-size: 11px; font-weight: 600; color: #323130; }
   .xl-dlg-list { background: #ffffff; border: 1px solid #c8c6c4; padding: 3px; display: flex; flex-direction: column; gap: 2px; }
   .xl-dlg-li { padding: 2px 5px; font-size: 11px; border-radius: 2px; }
@@ -2027,6 +2134,7 @@
   #repBar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; align-items: center; gap: 8px;
             min-height: 46px; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 13px; user-select: none; -webkit-user-select: none; }
   body.bb-on #repBar { bottom: var(--capH, 56px); padding: 6px 14px 2px; min-height: 40px; }
+  body:not(.sb-off) #repBar { padding-left: 18px; }
   body.bb-on.replaying #capBar { border-top-color: transparent; }
   body.bb-on #repStop { display: none; }
   .rep-btns { display: inline-flex; align-items: center; gap: 2px; flex: none; }
@@ -4187,21 +4295,38 @@ function glueJosa(el) {
     const s = document.createElement('span'); s.style.whiteSpace = 'nowrap'; box.before(s); t.splitText(m[0].length); s.append(box, t);
   }
 }
+function protectExcelDollars(s) {
+  // 엑셀 절대/혼합참조($D$2:$D$7, $A2, A$2 등)와 단독 '$가/$ 기호'만 보호하고 수학 수식($x^2$의) 닫는 $는 건드리지 않음
+  return String(s)
+    .replace(/(?:\$?[A-Z]{1,3}\$\d+|\$[A-Z]{1,3}\$?\d+)(?::\$?[A-Z]{1,3}\$?\d+)?/g, m => m.replace(/\$/g, '\uE001'))
+    .replace(/(^|[\s('"‘“])\$(?=(?:가|를|을|는|은|이|로|만|도|\s*기호|\s*표시|\s*붙))/g, '$1\uE001');
+}
+function restoreExcelDollars(root) {
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while ((n = tw.nextNode())) { if (n.nodeValue?.includes('\uE001')) n.nodeValue = n.nodeValue.replace(/\uE001/g, '$'); }
+}
 function renderChatMath(el, bare = true) {   // bare: $ 없이 쓴 LaTeX도 식으로 (학생이 쓴 말은 그대로 두고 $ 짝만 본다)
   if (!el) return;
-  const raw = (bare ? MendKit.text : MendKit.fixDollars)(el.dataset.raw ?? el.textContent ?? '');
-  el.dataset.raw = raw;
-  if (!/[$\\]/.test(raw)) { if (el.textContent !== raw) el.textContent = raw; return; }
+  const orig = el.dataset.raw ?? el.textContent ?? '';
+  const guarded = protectExcelDollars(orig);
+  const raw = (bare ? MendKit.text : MendKit.fixDollars)(guarded);
+  el.dataset.raw = orig;
+  if (!/[$\\]/.test(raw)) {
+    const clean = raw.replace(/\uE001/g, '$');
+    if (el.textContent !== clean) el.textContent = clean;
+    return;
+  }
   if (window.renderMathInElement) {
     el.textContent = raw;
     try {
       window.renderMathInElement(el, { delimiters: CHAT_MATH, throwOnError: false });
+      restoreExcelDollars(el);
       glueJosa(el); pendingChatMath.delete(el);
       return;
     } catch (_) {}
   }
   // KaTeX 스크립트가 아직 로드 중이면 일단 읽기 좋게 보여주고 로드 직후 수식 폰트로 다시 렌더
-  el.textContent = fallbackPrettyMath(raw);
+  el.textContent = fallbackPrettyMath(raw).replace(/\uE001/g, '$');
   pendingChatMath.add(el);
 }
 window.addEventListener('load', () => {

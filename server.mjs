@@ -8,7 +8,7 @@ import { exec, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { recordCall, turnSituation, usageReport, todayUsageCounts, canonicalUsageModel } from './usage-log.mjs';
 import { costUsd, BILLING, KRW_PER_USD } from './api-prices.mjs';
@@ -148,8 +148,11 @@ Interactive Exceptions (use ONLY these three interactive tools when teaching cod
   - Show real Korean Excel 2021 UI interactions step-by-step via ribbon:{"tab":"데이터","click":"고급"}, dialog:{"kind":"advanced_filter|cond_format|subtotal|goal_seek|format_cells|validation|macro|vba", ...}, pivot:{"fields":[...],"rows":[...],"cols":[...],"values":["합계 : 기본급"]}, highlights:[{"range":"A2:E2","bg":"#fef08a","color":"#b91c1c","bold":true}], multi-sheet sheets:[{name:"기본작업-1",...},{name:"계산작업",...}], and practice:{"cell":"E2","expected":3200000} for live student self-check!
   - SINGLE WORKBOOK RULE: Emit {"cmd":"excelboard"} ONLY ONCE per lesson (e.g. id:"xl1") and reuse that SAME id with excel_step for every next step AND for student practice! NEVER emit a second excelboard (especially never a blank practice workbook) below the first one.
   - PRACTICAL DEMO RULE: When the student asks how to use an Excel function/feature or asks for a practical screen walkthrough ("실무 화면으로 보여줘", "쓰는 법", "자동채우기 보여줘"), do NOT emit {"cmd":"problem"} ("예제." white sheet) above excelboard — open directly with a short 1-line goal (write) and excelboard.
+  - ZERO CIRCULAR REFERENCE & COMPLETE HEADERS RULE: NEVER write an INDEX/MATCH/VLOOKUP formula into the SAME sheet and SAME column it references (that causes #REF! circular errors!). Either keep source data in separate columns (e.g. A:D source, F:G lookup) OR define 2 sheets (e.g. "기초자료" and "급여표") and set activeSheet:1 (or switch via excel_step sheet:"급여표") BEFORE writing formulas! ALWAYS include every column header in cols (never leave F1/G1 blank), keep each excel_step note synced to that exact step, include bg:"#fef08a" + highlights with dialog:{kind:"cond_format",formula:...}, and place write/trap notes in "col":"main" (never empty) so Excel stays full-width.
 {"cmd":"piano","id":"pn1","col":"main","title":"C Major 코드 (1·3·5)","startOctave":4,"highlight":["C4","E4","G4"],"fingers":{"C4":"1","E4":"3","G4":"5"},"halfSteps":true,"chordName":"C Major (장3화음)","intervals":["도-미: 장3도 (반음 4칸)","미-솔: 단3도 (반음 3칸)","도-솔: 완전5도 (반음 7칸)"]}
   Playable 2-octave keyboard with real sound (click any key + Chord/Arpeggio buttons!), natural half-step markers (미-파, 시-도), and 5-finger badges! Double-check interval note pairs (e.g. C Major: C-E is major 3rd / 4 semitones, E-G is minor 3rd / 3 semitones; C Minor: C-Eb is minor 3rd / 3 semitones).
+{"cmd":"webphoto","id":"ph1","col":"side","query":"경복궁 근정전","queryEn":"Gyeongbokgung Geunjeongjeon","caption":"경복궁 근정전 (조선의 정전)"}
+  Real web photograph with automatic source attribution! Use ONLY when seeing an actual real-world photo genuinely helps the student (historical artifacts/sites/figures, animals/plants/cells/minerals, landforms/architecture, famous artworks, real instruments/hardware). NEVER use for math, algebra, graphs, coding, Excel, or abstract diagrams. At most 1-2 per turn. Provide concise Korean "query", optional English "queryEn", and short Korean "caption" — NEVER invent image URLs (the server searches the web and attaches verified photos + clickable source links automatically).
 {"cmd":"point","id":"t1","part":"..."}                   the same chalk pointing as its own line (fields as in speak's "point"). Prefer "point" inside the speak, because there it follows your words.
 {"cmd":"highlight","id":"t1","color":"yellow"}            colors: yellow | green | pink | blue
 {"cmd":"strike","id":"t1"}                                draws a red line through board item t1 and fades it. Use ONLY to cross out something you wrote earlier that turned out wrong, then write the corrected line right after.
@@ -475,13 +478,14 @@ const pageConcept = (parts, q) => isConcept(q) && !(parts.some(p => AUTO_TAG.tes
 const PRACTICAL_NOTE = `【수업 진행 메모 · 실무/프로그램 시연 · 학생은 못 봄】 학생이 시험 문제 풀이가 아니라 실무 활용법·프로그램 기능 시연을 요청했다.
 1. 흰 시험지 모양의 {"cmd":"problem"}("예제. " 박스)은 절대 띄우지 않는다! 칠판 맨 위에는 짧은 실무 상황 한 줄(write, 12자 안팎)만 띄우거나 곧바로 시뮬레이터(excelboard/codeboard/piano)를 "col":"main"에 열어 주인공으로 보여 준다.
 2. 진행 순서: ① 실무에서 왜 이 기능이 필요한지 1~2문장으로 짚기 → ② 시뮬레이터 1개 열기 → ③ 단계별 실시간 조작 시연(excel_step / code_step 등)과 핵심 원리 설명 → ④ 실무에서 자주 틀리는 함정 1줄(write, tone:"trap") → ⑤ 마지막에 학생이 같은 화면에서 바로 따라 해 볼 수 있게 안내(practice 또는 셀 지목) → ⑥ ★ 한 줄 정리(tone:"summary") → {"cmd":"await"}.
-3. 시뮬레이터 창은 한 수업에 딱 1개만 띄운다! 실습 단계에서도 절대 빈 excelboard를 새로 띄우지 말고, 처음 연 id(예: "xl1") 그대로 excel_step으로 이어 간다. 줄마다 올바른 JSON 한 개.`;
+3. 시뮬레이터 창은 한 수업에 딱 1개만 띄운다! 실습 단계에서도 절대 빈 excelboard를 새로 띄우지 말고, 처음 연 id(예: "xl1") 그대로 excel_step으로 이어 간다.
+4. 엑셀 오류·레이아웃 방지: ① INDEX/MATCH·VLOOKUP 수식은 절대로 같은 시트의 자기 자신 열에 쓰지 말 것(순환 참조 #REF! 금지 — 2개 시트면 반드시 작성 시트로 전환한 뒤 입력, 1개 시트면 원본 열과 조회 열을 분리), ② 쓸 열 제목(합계·순위 등)은 처음 cols에 빠짐없이 채울 것, ③ 엑셀이 열린 수업에서는 경고/요약 판서도 모두 "col":"main"에 두고 본문 내용을 반드시 채울 것, ④ 각 excel_step의 note는 지금 말하는 바로 그 단계 설명과 일치시키고, 조건부 서식 팝업에는 formula·bg:"#fef08a"와 함께 해당 셀 highlights도 같이 넣을 것. 줄마다 올바른 JSON 한 개.`;
 const isPracticalKo = q => {
   const s = String(q || '').trim();
   if (!s) return false;
   // Explicit exam problem-solving request stays in PROBLEM mode
   if (/(?:기출|모의|확인|연습)?\s*문제\s*(?:하나|한\s*개|풀어|내\s*줘|내줘|풀이|해설)|이\s*문제|풀어\s*줘|풀이\s*해/.test(s)) return false;
-  const hasToolDomain = /실무|엑셀|excel|컴활|스프레드시트|피벗|매크로|vlookup|hlookup|xlookup|index|match|sumifs|countifs|averageifs|dsum|절대참조|상대참조|혼합참조|자동채우기|채우기\s*핸들|조건부\s*서식|고급\s*필터|부분합|목표값|데이터\s*유효성|파이썬|python|자바스크립트|javascript|코딩|코드\s*작성|피아노\s*코드|건반/i.test(s);
+  const hasToolDomain = /실무|엑셀|excel|컴활|스프레드시트|피벗|매크로|vlookup|hlookup|xlookup|index|match|sumifs|countifs|averageifs|dsum|절대참조|상대참조|혼합참조|자동채우기|채우기\s*핸들|조건부\s*서식|고급\s*필터|부분합|목표값|데이터\s*유효성|파이썬|python|자바스크립트|javascript|c언어|c\+\+|자바\b|sql|포인터|코딩|코드로|코드\s*작성|피아노\s*코드|건반/i.test(s);
   const asksDemoOrHow = /실무|화면|보여\s*줘|보여줘|시연|쓰는\s*법|사용법|하는\s*법|어떻게\s*(?:써|쓰|하|만들|적용|고정|채우)|알려\s*줘|알려줘|가르쳐|기능|활용|적용|따라/.test(s);
   return hasToolDomain && asksDemoOrHow;
 };
@@ -526,7 +530,7 @@ function lectureNote(contents, mode, resume = false) {
 
 // ── 빠진 그림 뒤에서 다시 받기 (2026-12-25): 그림으로 가르쳐야 할 답에 그림이 하나도 없으면, 앞부분이 재생되는 동안 그림 한 토막만 한 번 더 받아 보낸다.
 // 답은 20초 안팎이면 다 오는데 재생은 몇 분이라, 학생이 더 기다리지 않는다. 화면은 받은 토막을 다음 말 앞에 끼워 넣는다 (index.html의 'late')
-const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg', 'diagram', 'econ', 'piano', 'codeboard', 'excelboard']);
+const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg', 'diagram', 'econ', 'piano', 'codeboard', 'excelboard', 'webphoto']);
 // 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
 const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
   || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
@@ -534,7 +538,7 @@ const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각�
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
 function pictureMissing(contents, cmds, beats, mode, subjectId = 'math') {
-  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg|diagram|econ|piano|codeboard|excelboard)"/.test(p.text ?? '')))) return false;
+  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg|diagram|econ|piano|codeboard|excelboard|webphoto)"/.test(p.text ?? '')))) return false;
   const speaks = cmds.filter(c => c.cmd === 'speak').map(c => String(c.text ?? ''));
   if (SHOWN.test(speaks.join(' ')) || beats.some(b => /그림\s*[:：](?!\s*없)/.test(JSON.stringify(b)))) return true;   // 있지도 않은 그림을 말했거나, 그리겠다고 적어 놓고 안 그렸다
   if (mode !== 'lecture' || contents.some(m => m?.role === 'model')) return false;
@@ -875,6 +879,7 @@ function boardLine(c) {
     case 'langboard': return `칠판${id} 외국어카드(${c.lang ?? ''}): ${cut1(c.title || [].concat(c.pairs ?? c.items ?? []).map(x => x?.text || x?.ruby).join(' / '), 220)}`;
     case 'econ': case 'econ_shift': return `칠판${id} 경제그래프: ${cut1(c.title || `ΔD=${c.dd ?? 0}, ΔS=${c.ds ?? 0}`, 140)}`;
     case 'piano': return `칠판${id} 화성학건반: ${cut1(c.chordName || c.title || [].concat(c.highlight ?? []).join(','), 140)}`;
+    case 'webphoto': return `칠판${id} 실물사진: ${cut1(c.caption || c.query || '', 120)}${c.source ? ` (출처: ${c.source})` : ''}`;
     case 'roadmap': return c.steps ? `수업 지도: ${(c.steps ?? []).join(' → ')}` : '';
     case 'clear': return '(여기서 새 쪽으로 넘김. 앞 쪽은 그대로 남아 있음)';
     default: return '';   // point·highlight·circle·result·await 같은 연출 명령은 뺀다
@@ -2046,6 +2051,179 @@ const AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], aiDoor = { pri
 const fromAi = req => Boolean(req.headers['x-tutor-ai']);
 const aiKeyOk = req => createHash('sha256').update(String(req.headers['x-tutor-ai'])).digest('hex') === aiDoor.print;
 const aiMay = req => aiKeyOk(req) && req.method === 'POST' && AI_PATHS.includes(req.url) && Number(req.headers['content-length']) <= 20e6;
+
+// ─── 일반 웹 이미지 검색 + 출처 남기기 (webphoto) ─────────────────────────────
+// 우선순위: 1) SERPER_API_KEY (구글 웹 이미지) → 2) GOOGLE_CSE_KEY+CX → 3) BRAVE_SEARCH_API_KEY → 4) 위키백과/위키미디어 공용(무료 기본)
+const WEBPHOTO_CACHE = new Map();
+const WEBPHOTO_UA = 'WhiteboardTutor/1.0 (Educational Web Photo Search; +https://whiteboard-tutor-7zuh.onrender.com)';
+
+function webPhotoSecret() {
+  return createHash('sha256').update(`${CLAUDE_KEY || ''}:${ACCESS_CODE || ''}:drawtor-webphoto-v1`).digest();
+}
+function webPhotoSig(rawUrl) {
+  return createHmac('sha256', webPhotoSecret()).update(String(rawUrl)).digest('base64url').slice(0, 22);
+}
+function webPhotoSigOk(rawUrl, sig) {
+  if (!sig || typeof sig !== 'string') return false;
+  const want = webPhotoSig(rawUrl);
+  const a = Buffer.from(sig), b = Buffer.from(want);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+function isSafePublicUrl(raw) {
+  let u;
+  try { u = new URL(String(raw)); } catch { return false; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+  const h = u.hostname.toLowerCase();
+  if (!h || h === 'localhost' || h === '::1' || h.endsWith('.local') || h.endsWith('.internal')) return false;
+  if (/^127\.|^10\.|^192\.168\.|^0\.|^169\.254\./.test(h)) return false;
+  if (/^172\.(?:1[6-9]|2\d|3[01])\./.test(h)) return false;
+  if (/^\[?(?:fe80|fc00|fd00|::1)/i.test(h)) return false;
+  return true;
+}
+function hostLabel(rawUrl, fallback = '웹') {
+  try { return new URL(rawUrl).hostname.replace(/^www\./, ''); } catch { return fallback; }
+}
+function packPhotoCandidate(item) {
+  const url = String(item?.url || '').trim();
+  if (!isSafePublicUrl(url)) return null;
+  if (/\.(?:svg|ico|cur)(?:$|\?)/i.test(url)) return null;
+  const sourceUrl = isSafePublicUrl(item?.sourceUrl) ? String(item.sourceUrl).trim() : url;
+  const source = String(item?.source || '').trim() || hostLabel(sourceUrl);
+  const title = String(item?.title || '').trim().slice(0, 120);
+  const proxyUrl = `/img-proxy?u=${encodeURIComponent(url)}&s=${webPhotoSig(url)}`;
+  return { url, proxyUrl, source: source.slice(0, 60), sourceUrl, title };
+}
+
+async function searchSerperImages(q, signal) {
+  const key = (process.env.SERPER_API_KEY || '').trim();
+  if (!key) return [];
+  const r = await fetch('https://google.serper.dev/images', {
+    method: 'POST',
+    headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q, gl: 'kr', hl: 'ko', num: 6 }),
+    signal,
+  });
+  if (!r.ok) return [];
+  const j = await r.json();
+  return (j.images || []).map(x => packPhotoCandidate({
+    url: x.imageUrl, source: x.source || hostLabel(x.link), sourceUrl: x.link || x.imageUrl, title: x.title,
+  })).filter(Boolean);
+}
+
+async function searchGoogleCseImages(q, signal) {
+  const key = (process.env.GOOGLE_CSE_KEY || '').trim();
+  const cx = (process.env.GOOGLE_CSE_CX || '').trim();
+  if (!key || !cx) return [];
+  const u = `https://www.googleapis.com/customsearch/v1?key=${encodeURIComponent(key)}&cx=${encodeURIComponent(cx)}&q=${encodeURIComponent(q)}&searchType=image&safe=active&num=6`;
+  const r = await fetch(u, { signal });
+  if (!r.ok) return [];
+  const j = await r.json();
+  return (j.items || []).map(x => packPhotoCandidate({
+    url: x.link, source: x.displayLink || hostLabel(x.image?.contextLink), sourceUrl: x.image?.contextLink || x.link, title: x.title,
+  })).filter(Boolean);
+}
+
+async function searchBraveImages(q, signal) {
+  const key = (process.env.BRAVE_SEARCH_API_KEY || '').trim();
+  if (!key) return [];
+  const u = `https://api.search.brave.com/res/v1/images/search?q=${encodeURIComponent(q)}&safesearch=strict&count=6`;
+  const r = await fetch(u, { headers: { 'X-Subscription-Token': key, Accept: 'application/json' }, signal });
+  if (!r.ok) return [];
+  const j = await r.json();
+  return (j.results || []).map(x => packPhotoCandidate({
+    url: x.properties?.url || x.thumbnail?.src, source: x.source || hostLabel(x.url), sourceUrl: x.url, title: x.title,
+  })).filter(Boolean);
+}
+
+async function searchWikiPageImages(q, wikiLang, signal) {
+  const u = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=5&prop=pageimages|info&inprop=url&pithumbsize=960&format=json&origin=*`;
+  const r = await fetch(u, { headers: { 'User-Agent': WEBPHOTO_UA }, signal });
+  if (!r.ok) return [];
+  const j = await r.json();
+  const pages = Object.values(j?.query?.pages || {}).sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
+  const label = wikiLang === 'ko' ? '위키백과' : 'Wikipedia';
+  return pages.map(p => p?.thumbnail?.source ? packPhotoCandidate({
+    url: p.thumbnail.source,
+    source: `${label} (${p.title || q})`,
+    sourceUrl: p.fullurl || `https://${wikiLang}.wikipedia.org/wiki/${encodeURIComponent(p.title || q)}`,
+    title: p.title || q,
+  }) : null).filter(Boolean);
+}
+
+async function searchWikimediaCommons(q, signal) {
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=6&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=960&format=json&origin=*`;
+  const r = await fetch(u, { headers: { 'User-Agent': WEBPHOTO_UA }, signal });
+  if (!r.ok) return [];
+  const j = await r.json();
+  const pages = Object.values(j?.query?.pages || {}).sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
+  const out = [];
+  for (const p of pages) {
+    const ii = p?.imageinfo?.[0];
+    if (!ii || !/^image\/(?:jpeg|png|webp)$/i.test(ii.mime || '')) continue;
+    const imgUrl = ii.thumburl || ii.url;
+    const descUrl = ii.descriptionurl || ii.url;
+    const lic = ii.extmetadata?.LicenseShortName?.value || '';
+    const srcName = lic ? `Wikimedia Commons (${lic})` : 'Wikimedia Commons';
+    const packed = packPhotoCandidate({ url: imgUrl, source: srcName, sourceUrl: descUrl, title: (p.title || '').replace(/^File:/i, '') });
+    if (packed) out.push(packed);
+  }
+  return out;
+}
+
+async function searchWebPhoto(query, queryEn = '', outerSignal = null) {
+  const q = String(query || '').trim();
+  const qEn = String(queryEn || '').trim();
+  if (!q && !qEn) return { candidates: [], provider: '' };
+  const cacheKey = `${q.toLowerCase()}|${qEn.toLowerCase()}`;
+  const hit = WEBPHOTO_CACHE.get(cacheKey);
+  if (hit && Date.now() - hit.at < 30 * 60_000) return hit.data;
+
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 6500);
+  const sig = outerSignal ? AbortSignal.any([outerSignal, ac.signal]) : ac.signal;
+  const dedupe = arr => {
+    const seen = new Set();
+    return arr.filter(x => { if (seen.has(x.url)) return false; seen.add(x.url); return true; }).slice(0, 4);
+  };
+
+  let candidates = [];
+  let provider = '';
+  try {
+    // 1. 일반 웹 이미지 검색 API (키가 설정된 경우 우선 사용)
+    if (process.env.SERPER_API_KEY) {
+      candidates = await searchSerperImages(q || qEn, sig).catch(() => []);
+      if (candidates.length) provider = 'Google Web Images';
+    }
+    if (!candidates.length && process.env.GOOGLE_CSE_KEY && process.env.GOOGLE_CSE_CX) {
+      candidates = await searchGoogleCseImages(q || qEn, sig).catch(() => []);
+      if (candidates.length) provider = 'Google Custom Search';
+    }
+    if (!candidates.length && process.env.BRAVE_SEARCH_API_KEY) {
+      candidates = await searchBraveImages(q || qEn, sig).catch(() => []);
+      if (candidates.length) provider = 'Brave Image Search';
+    }
+    // 2. 무료 웹 백과/공용 저장소 자동 폴백 (키 없이도 바로 동작 + 검색 결과 부족 시 보완)
+    if (!candidates.length) {
+      const pool = [];
+      if (q) pool.push(...await searchWikiPageImages(q, 'ko', sig).catch(() => []));
+      if (pool.length < 2 && (qEn || q)) pool.push(...await searchWikiPageImages(qEn || q, 'en', sig).catch(() => []));
+      if (pool.length < 2) pool.push(...await searchWikimediaCommons(qEn || q, sig).catch(() => []));
+      candidates = dedupe(pool);
+      if (candidates.length) provider = 'Wikipedia / Wikimedia';
+    } else {
+      candidates = dedupe(candidates);
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+  const data = { candidates, provider };
+  if (candidates.length) {
+    if (WEBPHOTO_CACHE.size >= 200) WEBPHOTO_CACHE.delete(WEBPHOTO_CACHE.keys().next().value);
+    WEBPHOTO_CACHE.set(cacheKey, { at: Date.now(), data });
+  }
+  return data;
+}
+
 // 들어와도 되면 true. 아니면 코드 입력 화면(또는 401)을 보내고 false
 async function gate(req, res, lang = 'ko') {
   const T = teller(lang);
@@ -2820,6 +2998,45 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
       return res.end(localize('index.html', await readFile(new URL('./index.html', import.meta.url), 'utf8'), lang).replace('src="/config.js"', 'src="/config.js?ai"'));
     }
+    // 웹 검색 사진 프록시: 서버가 서명한(s) 검색 결과 이미지만 안전하게 중계해 핫링크 차단(403)을 방지한다
+    if (req.method === 'GET' && pathname === '/img-proxy') {
+      const sp = new URL(req.url, 'http://localhost').searchParams;
+      const target = sp.get('u') || '';
+      const sig = sp.get('s') || '';
+      if (!webPhotoSigOk(target, sig) || !isSafePublicUrl(target)) {
+        return res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('forbidden');
+      }
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), 8000);
+      try {
+        const ir = await fetch(target, {
+          headers: { 'User-Agent': WEBPHOTO_UA, Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8' },
+          redirect: 'follow',
+          signal: ac.signal,
+        });
+        if (!ir.ok || !isSafePublicUrl(ir.url || target)) {
+          return res.writeHead(502).end();
+        }
+        const ct = String(ir.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+        if (!ct.startsWith('image/') || ct === 'image/svg+xml') {
+          return res.writeHead(415).end();
+        }
+        const cl = Number(ir.headers.get('content-length') || 0);
+        if (cl > 5 * 1024 * 1024) return res.writeHead(413).end();
+        const buf = Buffer.from(await ir.arrayBuffer());
+        if (buf.length > 5 * 1024 * 1024) return res.writeHead(413).end();
+        res.writeHead(200, {
+          'content-type': ct,
+          'cache-control': 'public, max-age=86400',
+          'x-content-type-options': 'nosniff',
+        });
+        return res.end(buf);
+      } catch {
+        return res.writeHead(502).end();
+      } finally {
+        clearTimeout(t);
+      }
+    }
     if (!(await gate(req, res, lang))) return;
     // 태블릿 접속 주소·코드: 이 컴퓨터에서 연 화면에만 알려 준다
     if (req.method === 'GET' && req.url === '/api/lan') {
@@ -2947,7 +3164,7 @@ http.createServer(async (req, res) => {
       const sit = turnSituation({ mode, contents, resume });   // 비용 기록용 상황 이름 (내용은 저장하지 않음)
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
       let fixing = false;                                        // 지금 받는 것이 틀린 줄을 고쳐 받는 답인가
-      let remembered = 0;
+      let remembered = 0, webPhotos = 0;
       const turnTotals = { calls: 0, freeCalls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, savedUsd: 0, byModel: {} };
       const addTurnUsage = (u, usedModel, keyTier) => {
         if (!u) return;
@@ -2980,6 +3197,27 @@ http.createServer(async (req, res) => {
               const kind = ['style', 'weak', 'done'].includes(c.kind) ? c.kind : 'note';
               if (txt.length >= 3 && remembered < 1) { remembered++; send({ cmd: 'remember', kind, text: txt }); }
               continue;
+            }
+            if (c.cmd === 'webphoto') {
+              if (webPhotos >= 2) continue;
+              const q = String(c.query || '').trim();
+              const qEn = String(c.queryEn || '').trim();
+              if (!c.candidates?.length && (q || qEn)) {
+                const found = await searchWebPhoto(q, qEn, ac.signal).catch(() => ({ candidates: [], provider: '' }));
+                if (!found.candidates.length) {
+                  console.log(`웹 사진 검색 결과 없음: "${q || qEn}" → 생략`);
+                  continue;
+                }
+                c.candidates = found.candidates;
+                c.url = found.candidates[0].url;
+                c.proxyUrl = found.candidates[0].proxyUrl;
+                c.source = found.candidates[0].source;
+                c.sourceUrl = found.candidates[0].sourceUrl;
+                c.provider = found.provider;
+                console.log(`웹 사진 검색 완료(${found.provider}): "${q || qEn}" → ${found.candidates.length}장`);
+              }
+              if (!c.candidates?.length && !c.url) continue;
+              webPhotos++;
             }
             if (c.cmd === 'chapter') {
               if (cStage === 1 && !hasSummary && !chapterNext) { feed(rd.end()); send({ cmd: 'chapter', part: 1, total: 2 }); }
