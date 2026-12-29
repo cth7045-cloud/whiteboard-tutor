@@ -1543,15 +1543,15 @@
     bar.append(info);
     if (hiNotes.length) {
       const acts = h('div', 'sk-piano-acts');
-      const bChord = h('button', 'sk-btn sk-p-chord', '🎹 화음 듣기'); bChord.type = 'button';
-      const bArp = h('button', 'sk-btn sk-p-arp', '🎵 차례로 듣기'); bArp.type = 'button';
+      const bChord = h('button', 'sk-btn sk-p-chord', '♪ 화음 듣기'); bChord.type = 'button';
+      const bArp = h('button', 'sk-btn sk-p-arp', '♬ 차례로 듣기'); bArp.type = 'button';
       acts.append(bChord, bArp);
       bar.append(acts);
     }
     body.append(bar);
 
     // 2-octave SVG keyboard (14 white keys)
-    const kw = 36, kh = 132, bkw = 22, bkh = 82, padX = 10, topY = 26;
+    const kw = 36, kh = 146, bkw = 22, bkh = 80, padX = 10, topY = 26;
     const W = padX * 2 + 14 * kw, H = topY + kh + 26;
     const svg = svgEl('svg', { class: 'sk-svg sk-piano-svg', viewBox: `0 0 ${W} ${H}` });
 
@@ -1567,6 +1567,9 @@
       }
     }
 
+    // Subtle architectural fallboard rail resting directly on the board
+    svg.append(svgEl('rect', { x: padX - 2, y: topY - 4, width: 14 * kw + 3, height: 5.5, rx: 2.5, class: 'sk-piano-rail' }));
+
     // Draw white keys first
     whiteKeys.forEach(k => {
       const on = hiSet.has(k.id);
@@ -1575,8 +1578,8 @@
       g.append(svgEl('text', { x: k.x + kw / 2, y: topY + kh - 24, 'text-anchor': 'middle', class: 'sk-kw-ko' }, WHITE_KO[k.name]));
       g.append(svgEl('text', { x: k.x + kw / 2, y: topY + kh - 8, 'text-anchor': 'middle', class: 'sk-kw-en' }, k.id));
       if (fingers[k.id]) {
-        g.append(svgEl('circle', { cx: k.x + kw / 2, cy: topY + kh - 46, r: 10, class: 'sk-finger-dot' }));
-        g.append(svgEl('text', { x: k.x + kw / 2, y: topY + kh - 42, 'text-anchor': 'middle', class: 'sk-finger-num' }, fingers[k.id]));
+        g.append(svgEl('circle', { cx: k.x + kw / 2, cy: topY + kh - 48, r: 9.5, class: 'sk-finger-dot' }));
+        g.append(svgEl('text', { x: k.x + kw / 2, y: topY + kh - 44.5, 'text-anchor': 'middle', class: 'sk-finger-num' }, fingers[k.id]));
       }
       svg.append(g);
     });
@@ -1590,6 +1593,7 @@
       const bx = k.x + kw - bkw / 2 - 0.5;
       const g = svgEl('g', { class: `sk-key sk-key-b${on ? ' is-hi' : ''}`, 'data-note': id, 'data-sk-spot': id });
       g.append(svgEl('rect', { x: bx, y: topY, width: bkw, height: bkh, rx: 3, class: 'sk-kb-rect' }));
+      g.append(svgEl('line', { x1: bx + 4, y1: topY + 3.5, x2: bx + bkw - 4, y2: topY + 3.5, class: 'sk-kb-sheen' }));
       if (fingers[id]) {
         g.append(svgEl('circle', { cx: bx + bkw / 2, cy: topY + bkh - 16, r: 8.5, class: 'sk-finger-dot' }));
         g.append(svgEl('text', { x: bx + bkw / 2, y: topY + bkh - 12.5, 'text-anchor': 'middle', class: 'sk-finger-num' }, fingers[id]));

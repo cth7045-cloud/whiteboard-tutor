@@ -639,7 +639,8 @@
   #boardPane.board-dark .item:not(.prob) .tm [stroke="#1f4fd1"] { stroke: #7dd3fc; }
   #boardPane.board-dark .item:not(.prob) .tm [stroke="#dc2626"] { stroke: #fda4af; }
   #boardPane.board-dark .item:not(.prob) .tm [stroke="#15803d"] { stroke: #86efac; }
-  #boardPane.board-dark .svg-stage { background: #fffcf4; border-radius: 10px; padding: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .30); }
+  #boardPane.board-dark .svg-stage { background: transparent; border-radius: 0; padding: 0; box-shadow: none; }
+  #boardPane.board-dark .svg-stage img { filter: invert(1) hue-rotate(180deg) brightness(1.12) saturate(1.18); mix-blend-mode: screen; }
   #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#1f4fd1"] { stroke: #7dd3fc; }
   #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [fill="#1f4fd1"] { fill: #7dd3fc; }
   #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#dc2626"] { stroke: #fda4af; }
@@ -965,6 +966,395 @@
   #boardPane.board-dark .sk-role-cue { background: rgba(253, 224, 71, .22); }
   #boardPane.board-dark .sk-node-dot, #boardPane.board-dark .sk-econ-eq { stroke: #0f172a; }
   #boardPane.board-dark .sk-audio-btn.is-speaking { color: #0f172a; }
+
+  /* ── 코딩·피아노 전용: 카드 틀을 벗고 칠판에 자연스럽게 녹아드는 고급 보드 스타일 + 10종 칠판 맞춤 팔레트 ── */
+  #boardPane .sk-card:is(.sk-codeboard, .sk-piano) {
+    /* 기본(아이보리 종이) 팔레트: 아틀리에 만년필 잉크 & 웜 골드 */
+    --sk-fg: #1d263b;
+    --sk-muted: #5d6678;
+    --sk-rule: rgba(29, 38, 59, .18);
+    --sk-rule-soft: rgba(29, 38, 59, .09);
+    --sk-accent: #1e40af;
+    --sk-accent-2: #b45309;
+    --sk-ok: #156542;
+    --sk-danger: #b91c1c;
+    --sk-ctrl-bg: rgba(29, 38, 59, .045);
+    --sk-ctrl-bd: rgba(29, 38, 59, .18);
+    --sk-code-bg: rgba(29, 38, 59, .042);
+    --sk-code-fg: #1d263b;
+    --sk-line-hi: rgba(30, 64, 175, .10);
+    --sk-cell-bg: rgba(255, 253, 248, .58);
+    --sk-rail: #3a2d24;
+    --sk-kw-fill: #fffdf7;
+    --sk-kw-hover: #f2f6ff;
+    --sk-kw-stroke: rgba(29, 38, 59, .34);
+    --sk-kw-hi: #dbeafe;
+    --sk-kw-hi-stroke: #1e40af;
+    --sk-kw-press: #fde68a;
+    --sk-kw-ko: #1d263b;
+    --sk-kw-en: #64748b;
+    --sk-kb-fill: #242938;
+    --sk-kb-hover: #363e54;
+    --sk-kb-stroke: #141824;
+    --sk-kb-hi: #1e40af;
+    --sk-kb-hi-stroke: #93c5fd;
+    --sk-kb-press: #d97706;
+    --sk-finger-fill: #b45309;
+    --sk-finger-fg: #fffdf8;
+
+    /* 카드 외곽선·배경·그림자 완전 제거 → 칠판 위에 직접 그린 듯한 배치 */
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 6px 2px 10px !important;
+    max-width: 680px;
+    color: var(--sk-fg);
+    overflow: visible;
+  }
+
+  /* 10종 칠판 배경별 개별 맞춤 색감 */
+  #boardPane[data-board="whiteboard"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #182230; --sk-muted: #4b5a69; --sk-rule: rgba(24, 34, 48, .20); --sk-rule-soft: rgba(24, 34, 48, .10);
+    --sk-accent: #0f4c81; --sk-accent-2: #c2410c; --sk-ok: #0f766e; --sk-danger: #be123c;
+    --sk-ctrl-bg: rgba(255, 255, 255, .42); --sk-ctrl-bd: rgba(24, 34, 48, .18);
+    --sk-code-bg: rgba(255, 255, 255, .36); --sk-code-fg: #182230; --sk-line-hi: rgba(15, 76, 129, .12);
+    --sk-cell-bg: rgba(255, 255, 255, .48);
+    --sk-rail: #2b3540; --sk-kw-fill: #f9fbfa; --sk-kw-hover: #ebf5fc; --sk-kw-stroke: rgba(24, 34, 48, .34);
+    --sk-kw-hi: #cfe6f7; --sk-kw-hi-stroke: #0f4c81; --sk-kw-press: #fed7aa;
+    --sk-kw-ko: #182230; --sk-kw-en: #52606d;
+    --sk-kb-fill: #1f2937; --sk-kb-hover: #334155; --sk-kb-stroke: #111827; --sk-kb-hi: #0f4c81; --sk-kb-hi-stroke: #7dd3fc; --sk-kb-press: #ea580c;
+    --sk-finger-fill: #c2410c; --sk-finger-fg: #ffffff;
+  }
+  #boardPane[data-board="kraft"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #2b2118; --sk-muted: #6a5746; --sk-rule: rgba(43, 33, 24, .22); --sk-rule-soft: rgba(43, 33, 24, .11);
+    --sk-accent: #8c3b1e; --sk-accent-2: #2f5d46; --sk-ok: #2f5d46; --sk-danger: #a12722;
+    --sk-ctrl-bg: rgba(43, 33, 24, .06); --sk-ctrl-bd: rgba(43, 33, 24, .22);
+    --sk-code-bg: rgba(43, 33, 24, .065); --sk-code-fg: #2b2118; --sk-line-hi: rgba(140, 59, 30, .13);
+    --sk-cell-bg: rgba(248, 241, 230, .52);
+    --sk-rail: #4a3222; --sk-kw-fill: #f8f2e6; --sk-kw-hover: #f3e8d6; --sk-kw-stroke: rgba(43, 33, 24, .38);
+    --sk-kw-hi: #edd2b7; --sk-kw-hi-stroke: #8c3b1e; --sk-kw-press: #f2c98a;
+    --sk-kw-ko: #2b2118; --sk-kw-en: #745f4c;
+    --sk-kb-fill: #2e2219; --sk-kb-hover: #463427; --sk-kb-stroke: #1b130d; --sk-kb-hi: #8c3b1e; --sk-kb-hi-stroke: #f3c9a4; --sk-kb-press: #b45309;
+    --sk-finger-fill: #2f5d46; --sk-finger-fg: #fbf7ef;
+  }
+  #boardPane[data-board="green"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #f4f7f2; --sk-muted: rgba(232, 242, 233, .74); --sk-rule: rgba(244, 247, 242, .22); --sk-rule-soft: rgba(244, 247, 242, .11);
+    --sk-accent: #f2cf7e; --sk-accent-2: #8ee3be; --sk-ok: #8ee3be; --sk-danger: #fca5a5;
+    --sk-ctrl-bg: rgba(244, 247, 242, .08); --sk-ctrl-bd: rgba(244, 247, 242, .22);
+    --sk-code-bg: rgba(10, 24, 17, .26); --sk-code-fg: #f4f7f2; --sk-line-hi: rgba(242, 207, 126, .16);
+    --sk-cell-bg: rgba(12, 28, 20, .28);
+    --sk-rail: #6b533b; --sk-kw-fill: rgba(244, 247, 241, .92); --sk-kw-hover: #fbfcf8; --sk-kw-stroke: rgba(22, 44, 33, .55);
+    --sk-kw-hi: #f6e1a6; --sk-kw-hi-stroke: #d4a437; --sk-kw-press: #a7f3d0;
+    --sk-kw-ko: #1a2e23; --sk-kw-en: #4b6356;
+    --sk-kb-fill: #17271f; --sk-kb-hover: #253d31; --sk-kb-stroke: #0e1913; --sk-kb-hi: #c99a32; --sk-kb-hi-stroke: #fde68a; --sk-kb-press: #34d399;
+    --sk-finger-fill: #1f5c42; --sk-finger-fg: #f8faf7;
+  }
+  #boardPane[data-board="teal"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #f0f8f8; --sk-muted: rgba(212, 238, 240, .74); --sk-rule: rgba(224, 246, 248, .22); --sk-rule-soft: rgba(224, 246, 248, .11);
+    --sk-accent: #7ce8e0; --sk-accent-2: #f9b58d; --sk-ok: #86efac; --sk-danger: #fda4af;
+    --sk-ctrl-bg: rgba(224, 246, 248, .08); --sk-ctrl-bd: rgba(224, 246, 248, .22);
+    --sk-code-bg: rgba(7, 28, 31, .28); --sk-code-fg: #f0f8f8; --sk-line-hi: rgba(124, 232, 224, .16);
+    --sk-cell-bg: rgba(9, 34, 38, .30);
+    --sk-rail: #103236; --sk-kw-fill: rgba(240, 249, 249, .92); --sk-kw-hover: #f7fcfc; --sk-kw-stroke: rgba(16, 48, 52, .52);
+    --sk-kw-hi: #b5f2ec; --sk-kw-hi-stroke: #22b8af; --sk-kw-press: #fcd5bd;
+    --sk-kw-ko: #133337; --sk-kw-en: #4a6b70;
+    --sk-kb-fill: #102a2e; --sk-kb-hover: #1b4147; --sk-kb-stroke: #091a1d; --sk-kb-hi: #1b9b94; --sk-kb-hi-stroke: #99f6e4; --sk-kb-press: #f59e0b;
+    --sk-finger-fill: #c95d3c; --sk-finger-fg: #ffffff;
+  }
+  #boardPane[data-board="navy"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #f1f5fb; --sk-muted: rgba(203, 217, 236, .74); --sk-rule: rgba(219, 232, 250, .20); --sk-rule-soft: rgba(219, 232, 250, .10);
+    --sk-accent: #8cc8ff; --sk-accent-2: #f5d08a; --sk-ok: #7ee2b8; --sk-danger: #fda4af;
+    --sk-ctrl-bg: rgba(219, 232, 250, .08); --sk-ctrl-bd: rgba(219, 232, 250, .20);
+    --sk-code-bg: rgba(10, 18, 30, .30); --sk-code-fg: #f1f5fb; --sk-line-hi: rgba(140, 200, 255, .16);
+    --sk-cell-bg: rgba(13, 23, 37, .32);
+    --sk-rail: #141f2d; --sk-kw-fill: rgba(242, 246, 252, .92); --sk-kw-hover: #f8fbff; --sk-kw-stroke: rgba(20, 32, 48, .55);
+    --sk-kw-hi: #c2e0ff; --sk-kw-hi-stroke: #4d9be6; --sk-kw-press: #f7dfb0;
+    --sk-kw-ko: #182638; --sk-kw-en: #52647d;
+    --sk-kb-fill: #131c29; --sk-kb-hover: #213045; --sk-kb-stroke: #0b111a; --sk-kb-hi: #3a82c9; --sk-kb-hi-stroke: #bae6fd; --sk-kb-press: #e5a93c;
+    --sk-finger-fill: #b87c24; --sk-finger-fg: #ffffff;
+  }
+  #boardPane[data-board="charcoal"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #f6f7f9; --sk-muted: rgba(224, 228, 234, .74); --sk-rule: rgba(245, 247, 250, .21); --sk-rule-soft: rgba(245, 247, 250, .11);
+    --sk-accent: #f3c677; --sk-accent-2: #9ec5fe; --sk-ok: #86efac; --sk-danger: #fca5a5;
+    --sk-ctrl-bg: rgba(245, 247, 250, .08); --sk-ctrl-bd: rgba(245, 247, 250, .21);
+    --sk-code-bg: rgba(20, 22, 25, .28); --sk-code-fg: #f6f7f9; --sk-line-hi: rgba(243, 198, 119, .16);
+    --sk-cell-bg: rgba(24, 26, 30, .28);
+    --sk-rail: #232629; --sk-kw-fill: rgba(247, 248, 249, .93); --sk-kw-hover: #ffffff; --sk-kw-stroke: rgba(36, 40, 44, .52);
+    --sk-kw-hi: #f8e2b8; --sk-kw-hi-stroke: #d49c3d; --sk-kw-press: #bfdbfe;
+    --sk-kw-ko: #222529; --sk-kw-en: #5f656e;
+    --sk-kb-fill: #202327; --sk-kb-hover: #32373d; --sk-kb-stroke: #131518; --sk-kb-hi: #c98f2e; --sk-kb-hi-stroke: #fde68a; --sk-kb-press: #60a5fa;
+    --sk-finger-fill: #2e5d9e; --sk-finger-fg: #ffffff;
+  }
+  #boardPane[data-board="burgundy"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #faf4f5; --sk-muted: rgba(240, 218, 222, .75); --sk-rule: rgba(250, 234, 236, .22); --sk-rule-soft: rgba(250, 234, 236, .11);
+    --sk-accent: #f3d19c; --sk-accent-2: #f4a6b8; --sk-ok: #a7e6c3; --sk-danger: #ff9eaa;
+    --sk-ctrl-bg: rgba(250, 234, 236, .08); --sk-ctrl-bd: rgba(250, 234, 236, .22);
+    --sk-code-bg: rgba(24, 9, 12, .30); --sk-code-fg: #faf4f5; --sk-line-hi: rgba(243, 209, 156, .17);
+    --sk-cell-bg: rgba(28, 11, 15, .30);
+    --sk-rail: #542e33; --sk-kw-fill: rgba(252, 246, 242, .92); --sk-kw-hover: #fffaf7; --sk-kw-stroke: rgba(56, 26, 30, .55);
+    --sk-kw-hi: #f6e1c0; --sk-kw-hi-stroke: #d4a054; --sk-kw-press: #f7cad4;
+    --sk-kw-ko: #33191d; --sk-kw-en: #755359;
+    --sk-kb-fill: #261215; --sk-kb-hover: #3d1d22; --sk-kb-stroke: #17090b; --sk-kb-hi: #c4883a; --sk-kb-hi-stroke: #fce3b8; --sk-kb-press: #e87996;
+    --sk-finger-fill: #8f3247; --sk-finger-fg: #fff8f9;
+  }
+  #boardPane[data-board="vintage-green"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #f4f6ee; --sk-muted: rgba(226, 234, 214, .75); --sk-rule: rgba(242, 246, 234, .22); --sk-rule-soft: rgba(242, 246, 234, .11);
+    --sk-accent: #e9d28b; --sk-accent-2: #b8df98; --sk-ok: #b8df98; --sk-danger: #f7a899;
+    --sk-ctrl-bg: rgba(242, 246, 234, .08); --sk-ctrl-bd: rgba(242, 246, 234, .22);
+    --sk-code-bg: rgba(22, 28, 18, .26); --sk-code-fg: #f4f6ee; --sk-line-hi: rgba(233, 210, 139, .16);
+    --sk-cell-bg: rgba(26, 33, 21, .28);
+    --sk-rail: #4d4230; --sk-kw-fill: rgba(246, 246, 236, .92); --sk-kw-hover: #fcfcf5; --sk-kw-stroke: rgba(44, 54, 36, .52);
+    --sk-kw-hi: #efe1b4; --sk-kw-hi-stroke: #c4a343; --sk-kw-press: #cce8b5;
+    --sk-kw-ko: #273020; --sk-kw-en: #5f6b54;
+    --sk-kb-fill: #222a1d; --sk-kb-hover: #34402d; --sk-kb-stroke: #151a12; --sk-kb-hi: #b59233; --sk-kb-hi-stroke: #f5e6b3; --sk-kb-press: #84cc16;
+    --sk-finger-fill: #4e6e35; --sk-finger-fg: #f9faf5;
+  }
+  #boardPane[data-board="vintage-black"] .sk-card:is(.sk-codeboard, .sk-piano) {
+    --sk-fg: #f7f7f5; --sk-muted: rgba(224, 224, 222, .74); --sk-rule: rgba(248, 248, 244, .22); --sk-rule-soft: rgba(248, 248, 244, .11);
+    --sk-accent: #e8d5a8; --sk-accent-2: #a5d8ff; --sk-ok: #98e6b8; --sk-danger: #fca5a5;
+    --sk-ctrl-bg: rgba(248, 248, 244, .08); --sk-ctrl-bd: rgba(248, 248, 244, .22);
+    --sk-code-bg: rgba(16, 16, 18, .30); --sk-code-fg: #f7f7f5; --sk-line-hi: rgba(232, 213, 168, .16);
+    --sk-cell-bg: rgba(20, 20, 22, .30);
+    --sk-rail: #202022; --sk-kw-fill: rgba(247, 246, 242, .92); --sk-kw-hover: #ffffff; --sk-kw-stroke: rgba(36, 36, 40, .55);
+    --sk-kw-hi: #eee2c2; --sk-kw-hi-stroke: #c9ae68; --sk-kw-press: #bae6fd;
+    --sk-kw-ko: #1f1f22; --sk-kw-en: #606066;
+    --sk-kb-fill: #1a1a1d; --sk-kb-hover: #2d2d32; --sk-kb-stroke: #0e0e10; --sk-kb-hi: #b89b52; --sk-kb-hi-stroke: #f5e6be; --sk-kb-press: #38bdf8;
+    --sk-finger-fill: #3b6ea5; --sk-finger-fg: #ffffff;
+  }
+
+  /* 공통 에디토리얼 헤더 & 미니멀 고스트 버튼 */
+  #boardPane .sk-card:is(.sk-codeboard, .sk-piano) .sk-head {
+    border-bottom: 1px solid var(--sk-rule);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+  #boardPane .sk-card:is(.sk-codeboard, .sk-piano) .sk-badge {
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--sk-accent) 48%, transparent);
+    color: var(--sk-accent);
+    border-radius: 4px;
+    font-size: 10.5px;
+    letter-spacing: .08em;
+    padding: 1px 7px;
+    font-weight: 750;
+  }
+  #boardPane .sk-card:is(.sk-codeboard, .sk-piano) .sk-title {
+    font-size: 16.5px;
+    font-weight: 750;
+    letter-spacing: -.02em;
+    color: var(--sk-fg);
+  }
+  #boardPane .sk-card:is(.sk-codeboard, .sk-piano) .sk-btn {
+    border-radius: 999px;
+    padding: 4px 12px;
+    background: var(--sk-ctrl-bg);
+    border: 1px solid var(--sk-ctrl-bd);
+    color: var(--sk-fg);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    transition: background .15s, border-color .15s, color .15s, transform .1s;
+  }
+  #boardPane .sk-card:is(.sk-codeboard, .sk-piano) .sk-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--sk-accent) 16%, transparent);
+    border-color: color-mix(in srgb, var(--sk-accent) 55%, transparent);
+    color: var(--sk-accent);
+  }
+  #boardPane .sk-card:is(.sk-codeboard, .sk-piano) .sk-btn:active:not(:disabled) { transform: scale(.97); }
+
+  /* ── 코딩 보드: 칠판 결이 비치는 반투명 잉크/분필 코드 스튜디오 ── */
+  #boardPane .sk-codeboard .sk-code-bar { margin-bottom: 10px; gap: 10px; }
+  #boardPane .sk-codeboard .sk-code-note {
+    font-size: 13.5px; font-weight: 650; color: var(--sk-accent);
+    letter-spacing: -.01em;
+  }
+  #boardPane .sk-codeboard .sk-code-step-cnt { color: var(--sk-muted); font-size: 12px; min-width: 38px; text-align: center; }
+  #boardPane .sk-codeboard .sk-code-split { gap: 16px; }
+  #boardPane .sk-codeboard .sk-code-pane {
+    background: var(--sk-code-bg);
+    color: var(--sk-code-fg);
+    border-radius: 0 8px 8px 0;
+    border-left: 2.5px solid var(--sk-accent);
+    padding: 10px 0;
+    font-size: 13.2px;
+    line-height: 1.65;
+  }
+  #boardPane .sk-codeboard .sk-code-ln {
+    padding: 1.5px 12px 1.5px 8px;
+    border-left: 3px solid transparent;
+    margin-left: -2.5px;
+    transition: background .16s;
+  }
+  #boardPane .sk-codeboard .sk-code-ln.is-active {
+    background: var(--sk-line-hi);
+    border-left-color: var(--sk-accent);
+  }
+  #boardPane .sk-codeboard .sk-lno {
+    width: 26px;
+    color: var(--sk-muted);
+    opacity: .72;
+    border-right: 1px solid var(--sk-rule-soft);
+    padding-right: 9px;
+    margin-right: 11px;
+    font-size: 11px;
+  }
+  #boardPane .sk-codeboard .sk-code-ln.is-active .sk-lno {
+    color: var(--sk-accent);
+    opacity: 1;
+    font-weight: 750;
+  }
+  #boardPane .sk-codeboard .sk-state-pane { gap: 12px; }
+  #boardPane .sk-codeboard .sk-st-box {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 2px 0 4px;
+  }
+  #boardPane .sk-codeboard .sk-st-lbl {
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .04em;
+    color: var(--sk-accent);
+    padding-bottom: 5px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid var(--sk-rule);
+  }
+  #boardPane .sk-codeboard .sk-mini-tbl th,
+  #boardPane .sk-codeboard .sk-mini-tbl td {
+    border: none;
+    border-bottom: 1px solid var(--sk-rule-soft);
+    padding: 5px 6px;
+  }
+  #boardPane .sk-codeboard .sk-mini-tbl th { color: var(--sk-muted); font-weight: 650; }
+  #boardPane .sk-codeboard .sk-mini-tbl td { color: var(--sk-fg); font-weight: 750; }
+  #boardPane .sk-codeboard .sk-mini-tbl tr.is-changed {
+    background: color-mix(in srgb, var(--sk-accent-2) 14%, transparent);
+  }
+  #boardPane .sk-codeboard .sk-mini-tbl tr.is-changed td { color: var(--sk-accent-2); }
+  #boardPane .sk-codeboard .sk-mem-cell {
+    background: var(--sk-cell-bg);
+    border: 1px solid var(--sk-rule);
+    border-radius: 6px;
+    padding: 7px 6px 6px;
+  }
+  #boardPane .sk-codeboard .sk-mem-cell.is-active {
+    border-color: var(--sk-accent);
+    background: var(--sk-line-hi);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--sk-accent) 32%, transparent);
+  }
+  #boardPane .sk-codeboard .sk-mem-cell.is-garbage {
+    border-color: var(--sk-danger);
+    background: color-mix(in srgb, var(--sk-danger) 13%, transparent);
+  }
+  #boardPane .sk-codeboard .sk-ptr-flag { color: var(--sk-accent); font-size: 11px; font-weight: 800; }
+  #boardPane .sk-codeboard .sk-mem-addr,
+  #boardPane .sk-codeboard .sk-mem-meta { color: var(--sk-muted); }
+  #boardPane .sk-codeboard .sk-mem-val { color: var(--sk-fg); }
+  #boardPane .sk-codeboard .sk-mem-cell.is-garbage .sk-mem-val { color: var(--sk-danger); }
+  #boardPane .sk-codeboard .sk-idx-tbl th,
+  #boardPane .sk-codeboard .sk-idx-tbl td,
+  #boardPane .sk-codeboard .sk-xl-tbl th,
+  #boardPane .sk-codeboard .sk-xl-tbl td {
+    border: 1px solid var(--sk-rule);
+    background: transparent;
+  }
+  #boardPane .sk-codeboard .sk-idx-tbl th,
+  #boardPane .sk-codeboard .sk-xl-nums th {
+    background: var(--sk-code-bg);
+    color: var(--sk-muted);
+    font-weight: 700;
+  }
+  #boardPane .sk-codeboard .sk-idx-pos { color: var(--sk-accent); }
+  #boardPane .sk-codeboard .sk-idx-neg { color: var(--sk-accent-2); }
+  #boardPane .sk-codeboard .sk-idx-tbl td.is-hi {
+    background: var(--sk-line-hi);
+    color: var(--sk-fg);
+    font-weight: 850;
+  }
+  #boardPane .sk-codeboard .sk-xl-fx {
+    background: var(--sk-code-bg);
+    border: none;
+    border-left: 2.5px solid var(--sk-ok);
+    border-radius: 0 6px 6px 0;
+    color: var(--sk-ok);
+    padding: 5px 10px;
+  }
+  #boardPane .sk-codeboard .sk-xl-tbl .is-key { background: color-mix(in srgb, var(--sk-danger) 13%, transparent); color: var(--sk-danger); }
+  #boardPane .sk-codeboard .sk-xl-tbl .is-ret { background: color-mix(in srgb, var(--sk-accent) 13%, transparent); color: var(--sk-accent); }
+  #boardPane .sk-codeboard .sk-xl-tbl tr.is-match td { outline: 1.5px solid color-mix(in srgb, var(--sk-accent-2) 55%, transparent); }
+  #boardPane .sk-codeboard .sk-xl-tbl td.is-hit { background: color-mix(in srgb, var(--sk-ok) 24%, transparent); color: var(--sk-ok); }
+  #boardPane .sk-codeboard .sk-out-pre {
+    color: var(--sk-ok);
+    background: var(--sk-code-bg);
+    border-left: 2px solid var(--sk-ok);
+    padding: 6px 10px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* ── 피아노 건반: 칠판 위에 바로 놓인 콘서바토리 어쿠스틱 건반 ── */
+  #boardPane .sk-piano .sk-piano-body { gap: 10px; }
+  #boardPane .sk-piano .sk-piano-bar { align-items: baseline; }
+  #boardPane .sk-piano .sk-chord-name {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--sk-accent);
+  }
+  #boardPane .sk-piano .sk-iv-pill {
+    background: transparent;
+    border: 1px solid var(--sk-rule);
+    color: var(--sk-muted);
+    font-size: 11.5px;
+    font-weight: 650;
+    padding: 1.5px 9px;
+  }
+  #boardPane .sk-piano .sk-piano-rail { fill: var(--sk-rail); opacity: .92; }
+  #boardPane .sk-piano .sk-kw-rect {
+    fill: var(--sk-kw-fill);
+    stroke: var(--sk-kw-stroke);
+    stroke-width: 1.1;
+    transition: fill .1s, stroke .1s;
+  }
+  #boardPane .sk-piano .sk-key-w:hover .sk-kw-rect { fill: var(--sk-kw-hover); }
+  #boardPane .sk-piano .sk-key-w.is-hi .sk-kw-rect {
+    fill: var(--sk-kw-hi);
+    stroke: var(--sk-kw-hi-stroke);
+    stroke-width: 1.7;
+  }
+  #boardPane .sk-piano .sk-key-w.is-pressed .sk-kw-rect { fill: var(--sk-kw-press); }
+  #boardPane .sk-piano .sk-kw-ko { fill: var(--sk-kw-ko); font-size: 11.5px; font-weight: 800; }
+  #boardPane .sk-piano .sk-kw-en { fill: var(--sk-kw-en); font-size: 9px; font-weight: 600; }
+  #boardPane .sk-piano .sk-kb-rect {
+    fill: var(--sk-kb-fill);
+    stroke: var(--sk-kb-stroke);
+    stroke-width: 1;
+    transition: fill .1s;
+  }
+  #boardPane .sk-piano .sk-kb-sheen {
+    stroke: rgba(255, 255, 255, .18);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  #boardPane .sk-piano .sk-key-b:hover .sk-kb-rect { fill: var(--sk-kb-hover); }
+  #boardPane .sk-piano .sk-key-b.is-hi .sk-kb-rect {
+    fill: var(--sk-kb-hi);
+    stroke: var(--sk-kb-hi-stroke);
+    stroke-width: 1.5;
+  }
+  #boardPane .sk-piano .sk-key-b.is-pressed .sk-kb-rect { fill: var(--sk-kb-press); }
+  #boardPane .sk-piano .sk-finger-dot { fill: var(--sk-finger-fill); }
+  #boardPane .sk-piano .sk-finger-num { fill: var(--sk-finger-fg); font-size: 10.5px; font-weight: 800; }
+  #boardPane .sk-piano .sk-half-br { stroke: var(--sk-accent-2); stroke-width: 1.5; opacity: .9; }
+  #boardPane .sk-piano .sk-half-lbl { fill: var(--sk-accent-2); font-size: 9.8px; font-weight: 750; }
+  #boardPane .sk-piano .sk-piano-hint {
+    color: var(--sk-muted);
+    font-size: 11.5px;
+    opacity: .85;
+    letter-spacing: -.01em;
+  }
   /* 설정: 칠판 배경 미리보기 격자 */
   .bg-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 6px; }
   @media (max-width: 560px) { .bg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -6810,6 +7200,7 @@ function applyBoardBg(userPicked = false) {
     pane.style.setProperty('--paper', bg.paper);
     pane.style.setProperty('--ink', bg.ink);
     pane.classList.toggle('board-dark', bg.dark && paneMode === 'board');      // 교재는 늘 흰 종이
+    pane.dataset.board = paneMode === 'board' ? bg.id : 'ivory';               // 10종 칠판별 맞춤 색감
   }
   // 어두운 칠판과 밝은 종이 사이를 오갈 때 기본 검정/흰색 펜을 자동으로 맞춰 바로 필기할 수 있게 한다
   if (userPicked && boardInkEngine && activeTool !== 'highlighter') {
