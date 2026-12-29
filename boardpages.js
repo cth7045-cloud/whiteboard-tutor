@@ -614,7 +614,7 @@
       }
       if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.shiftKey || paneMode !== 'board' || total() < 2) return;
       if (document.body.classList.contains('replaying')) return;
-      if (document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select, [contenteditable], [role=separator]')) return;
+      if (document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select, [contenteditable], [role=separator], .xl-win')) return;
       if (step(e.key === 'ArrowLeft' ? -1 : 1)) e.preventDefault();
     });
     sync();
