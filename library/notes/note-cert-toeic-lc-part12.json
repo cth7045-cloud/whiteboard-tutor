@@ -1,0 +1,2493 @@
+{
+  "id": "note-cert-toeic-lc-part12",
+  "order": 4092,
+  "title": "토익 LC ① Part 1·2 사진·질의응답",
+  "subtitle": "발음·연음 · Part 1 인물/사물/수동태 · Part 2 의문사/비의문사/평서문/우회답변",
+  "category": "토익(TOEIC) RC·LC",
+  "levelLabel": "어학·자격 · 고1 이상",
+  "level": "high",
+  "subject": "english",
+  "minGrade": "고1",
+  "description": "5개 장 · 28개 절. 최신 ETS 토익 LC Part 1(사진 6문항)·Part 2(질의응답 25문항) 공식 출제 유형 1:1 반영.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 토익 LC 기초와 발음·연음 전략"
+    },
+    {
+      "id": "2",
+      "title": "제2장 Part 1 인물 사진 묘사"
+    },
+    {
+      "id": "3",
+      "title": "제3장 Part 1 사물·풍경 사진과 시제·태"
+    },
+    {
+      "id": "4",
+      "title": "제4장 Part 2 의문사 의문문"
+    },
+    {
+      "id": "5",
+      "title": "제5장 Part 2 비의문사 의문문과 우회 답변·함정"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "토익 LC Part 1·2 구성과 진행 루틴",
+      "minGrade": "고1",
+      "strong": [
+        "토익 Part 1",
+        "토익 Part 2",
+        "질의응답 구성",
+        "3지선다",
+        "디렉션 시간",
+        "보기 미인쇄",
+        "연필 소거법"
+      ],
+      "combos": [
+        [
+          "Part 1",
+          "6"
+        ],
+        [
+          "Part 2",
+          "25"
+        ],
+        [
+          "마킹",
+          "소거"
+        ]
+      ],
+      "keys": [
+        "현행 토익 LC는 총 100문항·약 45분으로 진행되며, Part 1은 6문항(4지선다), Part 2는 25문항(3지선다)으로 합계 31문항이다.",
+        "Part 1과 Part 2는 모두 시험지에 보기 문장이 인쇄되지 않으므로 오직 청취에만 집중해 즉시 정답을 판별해야 한다.",
+        "디렉션(Direction) 방송 시간에는 문제 풀이 지시를 반복해서 듣기보다 마음을 가라앉히고 Part 1의 6개 사진 배치와 주요 피사체를 먼저 훑어본다.",
+        "Part 1은 사진에 시선을 고정한 채 들리는 각 보기의 주어·동사·전치사를 사진 속 사실과 대조하며 소거한다.",
+        "Part 2는 보기가 3개(A, B, C)뿐이므로 오답을 연필 끝으로 소거하며 표시해 두고 질문의 의문사·시제·핵심 어휘와 논리적으로 맞물리는 보기를 고른다.",
+        "정답 마킹은 각 문항 직후에 바로 끝내 밀려 쓰기를 막고, 이미 지나간 문항을 고민하다 다음 문항의 앞부분을 놓치지 않는 것이 핵심 루틴이다."
+      ],
+      "core": "현행 토익 LC(Listening Comprehension)는 총 100문항으로 약 45분 동안 이어지며, 그중 도입부인 Part 1은 사진 묘사 6문항, Part 2는 질의응답 25문항으로 두 파트를 합쳐 31문항(전체 LC의 31%)을 차지한다. Part 1은 4지선다(A~D), Part 2는 3지선다(A~C)로 구성되지만 두 파트 모두 선택지가 시험지에 적혀 있지 않은 보기 미인쇄 형태이므로 순수 청취력과 즉각적인 소거 습관이 점수를 좌우한다. 특히 Part 1 디렉션 방송이 나오는 동안은 여유롭게 호흡을 정리하며 6장의 사진 속 인물 수, 자세, 배경 사물 등을 미리 눈에 담아 두고, 본 방송이 시작되면 시선을 사진에 고정한 채 들리는 문장을 하나씩 검증해야 한다. Part 2는 질문과 세 보기가 짧은 호흡으로 빠르게 지나가기 때문에 연필 끝을 OMR 답안지나 시험지 보기 위치에 대고 틀린 보기를 즉시 지워 가는 연필 소거법이 실수를 크게 줄여 준다. 한 문항이라도 놓쳤을 때는 미련 없이 가장 그럴듯한 보기에 표시하고 즉시 다음 문항으로 시선을 옮겨 연쇄 오답을 차단하는 루틴을 몸에 익혀야 한다.",
+      "flow": "1단계: [디렉션 구간] Part 1 사진 6장 핵심 대상 미리 훑기 → 2단계: [Part 1 본 풀이] 사진 시선 고정 + (A)~(D) 동사·상태 즉시 검증·마킹 → 3단계: [Part 2 전환] 연필 끝을 보기 위치에 대기·질문 첫 1~2단어(의문사·조동사) 집중 포착 → 4단계: [Part 2 소거·마킹] (A)~(C) 오답 연필 소거 → 최선 보기 즉시 마킹 후 다음 문항 리셋",
+      "formulas": "LC 총 문항(100) = Part 1(6) + Part 2(25) + 나머지 LC(69)\n보기 수: Part 1 = 4지선다(A~D, 보기 미인쇄) / Part 2 = 3지선다(A~C, 보기 미인쇄)",
+      "traps": [
+        "오답: Part 1을 10문항, Part 2를 30문항으로 계산해 학습 시간을 배분함 / 정답: 현행 토익 기준 Part 1은 6문항, Part 2는 25문항으로 합계 31문항이다.",
+        "오답: Part 2에서도 (D)까지 있을 것이라 생각해 답안지 마킹 시 (D)를 체크함 / 정답: Part 2는 3지선다(A, B, C)이므로 (D)는 선택지 자체가 존재하지 않는다.",
+        "오답: 디렉션 방송 시간에 멍하니 대기하거나 방금 푼 Part 1 문항을 계속 되뇌임 / 정답: 디렉션 시간에는 사진의 핵심 피사체를 미리 파악하고, 지나간 문항은 즉시 포기해 다음 문항 첫 단어를 놓치지 않아야 한다.",
+        "오답: Part 1·2의 보기 문장을 시험지에서 눈으로 찾아 읽으려다 시간을 허비함 / 정답: Part 1과 Part 2는 모두 보기 미인쇄 형식이므로 시선을 사진이나 연필 끝 소거 위치에 고정하고 청취로만 판별한다."
+      ],
+      "examples": [
+        {
+          "q": "현행 토익 시험에서 LC 파트 전체 100문항 중 Part 1과 Part 2를 제외한 나머지 문항은 총 몇 문항인가?",
+          "a": "69문항 (Part 1 6문항 + Part 2 25문항 = 31문항, 100 - 31 = 69)",
+          "point": "현행 LC 출제 문항 수(Part 1: 6문항, Part 2: 25문항)를 정확히 기억하고 있어야 시간·집중력 배분이 어긋나지 않는다."
+        },
+        {
+          "q": "Part 2 문제를 풀 때 (A)를 듣고 확실한 오답이라고 판단한 직후 가장 효율적인 행동 루틴은 무엇인가?",
+          "a": "연필 끝이나 손가락을 (A)에서 떼어 (B)와 (C) 후보만 남기는 연필 소거법을 적용하고, 남은 두 보기 중 질문과 어울리는 쪽을 즉시 마킹한다.",
+          "point": "보기가 인쇄되지 않는 3지선다에서는 머릿속으로만 세 보기를 기억하려 하지 말고 물리적으로 오답을 소거해야 혼동을 막을 수 있다."
+        },
+        {
+          "q": "Part 1의 3번 문항을 들었으나 두 보기가 헷갈린 채 4번 문항 번호가 방송되기 시작했다. 어떻게 대처해야 하는가?",
+          "a": "망설이지 말고 두 후보 중 하나에 바로 마킹한 뒤, 곧바로 시선을 4번 사진으로 옮겨 다음 문항의 (A) 보기를 놓치지 않는다.",
+          "point": "한 문항에 매달리면 다음 문항의 첫 단어와 핵심 단서를 연쇄적으로 놓치게 되므로 즉시 리셋 루틴이 필수적이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "현행 토익 LC에서 Part 1과 Part 2의 문항 수와 보기 수(선지 개수)를 올바르게 짝지은 것은? ① Part 1: 6문항·4지선다 / Part 2: 25문항·3지선다 ② Part 1: 10문항·4지선다 / Part 2: 30문항·3지선다 ③ Part 1: 6문항·3지선다 / Part 2: 25문항·4지선다 ④ Part 1: 10문항·3지선다 / Part 2: 25문항·3지선다",
+          "a": "①",
+          "trap": "구 토익 기준(Part 1 10문항·Part 2 30문항)과 현행 기준(6문항·25문항)을 혼동하거나, Part 1·2의 보기 개수(4지선다 vs 3지선다)를 반대로 외워 틀린다."
+        },
+        {
+          "q": "Part 1 디렉션(Direction) 방송이 나오는 시간을 가장 효과적으로 활용하는 방법은? ① 눈을 감고 지나간 안내 방송을 다시 떠올린다 ② Part 1의 6개 사진 속 주요 인물·동작·배경 사물을 미리 훑어본다 ③ OMR 답안지의 Part 2 구역에 미리 정답을 추측해 체크한다 ④ 시험지 여백에 Part 1의 예상 보기를 한글로 전부 적는다",
+          "a": "②",
+          "trap": "디렉션 시간을 휴식이나 딴생각 시간으로 버리거나, 본 방송 전에 불필요한 필기를 하다가 1번 문항의 첫 보기를 놓친다."
+        },
+        {
+          "q": "Part 2 풀이에 관한 설명으로 가장 적절하지 않은 것은? ① 질문과 보기 문장이 시험지에 인쇄되어 있지 않다 ② 선택지는 (A), (B), (C) 세 개뿐이다 ③ 연필 끝으로 오답을 소거하면 기억 부담을 줄일 수 있다 ④ 오답인 (A)를 고민하다 (B)를 놓쳐도 (D)가 있으므로 여유롭게 고르면 된다",
+          "a": "④",
+          "trap": "Part 2가 3지선다라는 사실을 잊어 (D)가 있다고 착각하거나, 지나간 보기에 집착해 다음 보기를 놓치는 실수를 한다."
+        },
+        {
+          "q": "다음 중 Part 1과 Part 2에서 연쇄 오답과 마킹 밀림을 막는 진행 루틴으로 가장 알맞은 것은? ① Part 1·2 31문항을 모두 끝까지 들은 뒤 한꺼번에 OMR에 옮겨 적는다 ② 헷갈리는 문항은 표시를 비워 두고 Part 2가 끝난 뒤 기억을 되살려 채운다 ③ 각 문항 직후 최선의 보기에 바로 마킹하고 다음 문항으로 즉시 시선을 전환한다 ④ 질문이 들리지 않으면 주변 수험생의 답안지 위치를 확인한다",
+          "a": "③",
+          "trap": "보기가 없는 청취 문항은 나중에 기억을 되살릴 단서가 거의 없는데도 마킹을 미루다 몰아서 적으며 밀려 쓰거나 오답이 늘어난다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "미국·영국·호주·캐나다 4개국 발음",
+      "minGrade": "고1",
+      "strong": [
+        "영국식 발음",
+        "호주식 발음",
+        "미국식 발음",
+        "4개국 성우",
+        "토익 발음",
+        "캐나다 발음",
+        "다국적 억양",
+        "혼동 단어"
+      ],
+      "combos": [
+        [
+          "영국",
+          "호주"
+        ],
+        [
+          "발음",
+          "차이"
+        ],
+        [
+          "t",
+          "탈락"
+        ],
+        [
+          "schedule",
+          "발음"
+        ],
+        [
+          "can't",
+          "구별"
+        ]
+      ],
+      "keys": [
+        "토익 LC는 미국·영국·호주·캐나다 4개국 성우가 번갈아 출제되므로 익숙한 미국식 발음만 듣고 있으면 영국·호주식 핵심 단어에서 오답이 발생한다.",
+        "영국식 발음은 모음 뒤의 r 소리를 약하게 빼는 비(非)r 발음(car, park, report)과 단어 중간의 t를 또렷하게 끊어 내는 특징(water, meeting, better)이 뚜렷하다.",
+        "호주식 발음은 이중모음 /eɪ/가 /aɪ/에 가깝게 들리는 경향이 있어 today가 '투다이', late가 '라이트', paper가 '파이퍼'처럼 인식된다.",
+        "미국식 can't는 /æ/로 짧게 발음해 can과 헷갈리기 쉽지만, 영국·호주식 can't는 /ɑː/(칸트)로 길고 분명하게 발음된다.",
+        "schedule(스케줄↔셰줄), brochure(브로슈어↔브로셔), either(이더↔아이더), advertisement(애드버타이즈먼트↔애드버티스먼트)는 억양별 강세·자음 차이를 묶어 암기한다.",
+        "캐나다 발음은 미국식과 대부분 비슷하지만 out, about 같은 단어의 이중모음이 살짝 짧고 높게 들릴 수 있어 문맥과 함께 확인한다."
+      ],
+      "core": "토익 LC Part 1과 Part 2는 미국·영국·호주·캐나다 4개국 성우의 발음이 균등하게 섞여 출제된다. 미국식 발음에서는 water, meeting, better처럼 모음 사이 t가 부드러운 ㄹ(플랩) 소리로 바뀌지만, 영국식 발음에서는 이 t가 또렷하게 파열된다. 또한 영국식과 호주식은 모음 뒤의 r을 거의 굴리지 않아 door, corner, work가 길게 이어진 모음처럼 들린다. 특히 호주식 발음은 /eɪ/ 모음이 /aɪ/ 쪽으로 기울어 today, late, mail, train을 평소와 다른 단어로 착각하기 쉽다. 빈출 어휘인 schedule, privacy, vitamin, can't, half처럼 국가마다 모음이나 강세 위치가 달라지는 단어는 미리 양쪽 발음을 대비해 두어야 한다. 실제 Part 2에서는 한 단어의 소리만 듣고 고르기보다 문장 전체의 의문사와 시제를 함께 묶어 4개국 억양 함정을 피하는 것이 핵심이다.",
+      "flow": "1단계: 성우 억양 감지 [미국/캐나다 vs 영국/호주] → 2단계: 자음 특징 보정 [비(非)r·또렷한 t vs 플랩 t] → 3단계: 모음 변이 환원 [호주 /eɪ/→/aɪ/ · 영국 can't /ɑː/] → 4단계: 강세 이동 단어 대응 [schedule·advertisement] → 5단계: 문맥 결합 판별 [의문사·핵심 동사 확인]",
+      "formulas": "영국식 = 모음 뒤 r 약화 + 중간 t 또렷 + can't(/ɑː/)\n호주식 = 영국식 기반 + /eɪ/ → /aɪ/ (today·late·paper 주의)",
+      "traps": [
+        "오답: 호주 성우가 말한 'today'나 'late'를 발음만 듣고 'to die'나 'light'로 오독한다. / 정답: 호주식 억양에서는 /eɪ/가 /aɪ/처럼 들리므로 시간·일정 문맥에서 today, late, wait, mail로 즉시 환원한다.",
+        "오답: 영국 성우의 'water', 'meeting', 'order'에서 t가 또렷하거나 r이 안 들린다고 전혀 다른 단어로 놓친다. / 정답: 영국식은 모음 뒤 r을 생략하고 t를 정확히 발음하므로 미국식 플랩 t와 1:1로 대응해 듣는다.",
+        "오답: 'can't'의 /ɑː/ 발음(칸트)을 들었을 때 긍정 'can'이나 다른 동사 'count'와 혼동한다. / 정답: 영국·호주 성우의 '칸트'는 부정형 can't이며, Part 2에서 가능·불가능 응답을 가르는 핵심 단서로 확인한다.",
+        "오답: 'schedule'을 '스케줄'로만 기대하고 있다가 '셰줄'로 들리면 의미를 놓친다. / 정답: schedule(스케줄/셰줄), advertisement(강세 위치), either(이더/아이더) 등 양대 발음을 쌍으로 기억한다."
+      ],
+      "examples": [
+        {
+          "q": "Part 2 질문 'When is the package expected to arrive?'에 호주 성우가 'It should be here to-die.'처럼 들리게 답했다면 실제 표현과 의미는 무엇인가?",
+          "a": "'It should be here today.'(오늘 도착할 예정입니다.)이다. 호주식 발음에서 today의 /eɪ/가 /aɪ/에 가깝게 발음된 것이다.",
+          "point": "When 질문 뒤의 응답이므로 날짜·시간 부사(today)가 문맥상 자연스럽다는 점까지 함께 검증한다."
+        },
+        {
+          "q": "영국 성우가 'I cahnt attend the mee-ting this afternoon.'처럼 말했을 때 긍정/부정 여부와 핵심 명사는 무엇인가?",
+          "a": "부정형 can't(참석할 수 없다)이며 핵심 명사는 meeting(회의)이다. 영국식 can't의 /ɑː/와 또렷한 t 발음이 반영된 형태다.",
+          "point": "영국식에서 can't는 /ɑː/로 길고 분명하게 발음되어 오히려 미국식보다 긍정/부정 구별이 쉽다."
+        },
+        {
+          "q": "Part 2에서 'Could you check the sheh-dool for Monday?'라는 질문이 들렸을 때 'sheh-dool'은 어떤 단어인가?",
+          "a": "schedule(일정표)의 영국식 발음이다. 미국식 '스케줄'과 첫 자음이 다르므로 반드시 두 발음을 함께 익혀야 한다.",
+          "point": "초반 1~2문항 디렉션이나 첫 질문에서 영국·호주 성우임을 파악하면 변형 발음에 즉시 대비할 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "미국·영국·호주·캐나다 4개국 중 모음 /eɪ/가 /aɪ/처럼 들려 'paper'가 '파이퍼', 'late'가 '라이트'처럼 인식되는 특징이 강한 억양은?",
+          "a": "호주식 발음",
+          "trap": "호주식 억양의 모음 변이를 모르면 질문의 핵심 명사나 시간 부사를 완전히 다른 단어로 오인한다."
+        },
+        {
+          "q": "영국 성우가 'car', 'park', 'quarter'를 발음할 때 미국식과 가장 뚜렷하게 다른 자음 특징은?",
+          "a": "모음 뒤의 r 소리를 거의 굴리지 않고 약하게 빼는 비(非)r 발음이다.",
+          "trap": "미국식 강한 r 소리에만 익숙하면 영국식 'park'나 'order'를 다른 모음 단어로 혼동한다."
+        },
+        {
+          "q": "다음 중 미국식과 영국식의 강세나 첫 자음이 크게 달라 혼동하기 쉬운 단어 쌍으로 올바른 것은? ① book ② desk ③ schedule ④ pen",
+          "a": "③ schedule (미국식 '스케줄' / 영국식 '셰줄')",
+          "trap": "schedule을 한 가지 발음으로만 외우면 Part 2 첫 문장에서 핵심 목적어를 놓치기 쉽다."
+        },
+        {
+          "q": "영국·호주 성우가 'can't'를 발음할 때 나타나는 대표 모음 특징과 주의할 오답 단어는?",
+          "a": "/ɑː/(칸트)로 길고 분명하게 발음되며, count나 can으로 오독하지 않도록 주의한다.",
+          "trap": "부정형 can't를 긍정 can이나 동사 count로 잘못 들으면 응답의 찬반·가능 여부 판단이 정반대가 된다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "연음·축약·탈락·유음화",
+      "minGrade": "고1",
+      "strong": [
+        "토익 연음",
+        "축약 발음",
+        "자음 탈락",
+        "유음화",
+        "플랩 t"
+      ],
+      "combos": [
+        [
+          "연음",
+          "축약"
+        ],
+        [
+          "did you",
+          "발음"
+        ],
+        [
+          "would you",
+          "연음"
+        ]
+      ],
+      "keys": [
+        "자음으로 끝나는 단어 뒤에 모음으로 시작하는 단어가 오면 두 소리가 자연스럽게 이어지는 연음(Linking)이 발생한다(예: check it out → 체키라웃).",
+        "want to[워너], going to[거너], got to[가러], have to[해프투] 같은 기능어 축약은 Part 2 의문문에서 매우 빠르게 발음된다.",
+        "t/d 뒤에 you/your가 이어지면 유음화·구개음화가 일어나 did you[디쥬], would you[우쥬], could you[쿠쥬], meet you[미츄]로 들린다.",
+        "미국·캐나다·호주 성우 발음에서 모음 사이의 t/d는 혀끝으로 가볍게 치는 플랩 t(약한 ㄹ)로 발음된다(예: water, meeting, better, put it).",
+        "파열음(t, d, p, b, k, g) 뒤에 다른 자음이 오면 앞의 어말 자음이 약해지거나 탈락한다(예: next month → 넥스먼스, ask for → 애스포).",
+        "개별 단어의 철자 발음이 아니라 문장 전체의 리듬과 축약 덩어리(chunk)로 들어야 Part 1·2 첫 세 단어를 놓치지 않는다."
+      ],
+      "core": "토익 LC에서 문장을 눈으로 읽으면 매우 쉬운데 귀로 들으면 놓치는 가장 큰 이유는 원어민이 단어를 하나씩 끊어 읽지 않고 연음·축약·탈락·유음화로 이어 말하기 때문이다. 앞 단어의 끝 자음과 뒤 단어의 첫 모음이 붙어 발음되는 연음, 그리고 모음 사이의 t가 가벼운 ㄹ 소리로 바뀌는 플랩 t(meeting, put it)는 미국식 성우 문장에서 거의 매번 등장한다. 또한 Part 2 질문 첫머리에 자주 나오는 did you[디쥬], would you[우쥬], could you[쿠쥬], going to[거너]는 한 단어처럼 축약되어 들리므로 덩어리 소리로 익혀야 시제와 의도를 즉시 파악할 수 있다. next day, last week처럼 자음과 자음이 충돌할 때는 앞의 t·d 소리가 들리지 않는 자음 탈락이 흔하게 일어나므로 문맥과 뒤따르는 명사로 시제를 보완해 들어야 한다.",
+      "flow": "1단계: 단어 경계 해제 [앞 끝자음 + 뒤 첫모음 → 연음 연결] → 2단계: 기능어 축약 인식 [want to / going to / have to] → 3단계: t/d + y 구개음화 포착 [did you(디쥬) · would you(우쥬)] → 4단계: 모음 사이 플랩 t 처리 [meeting · water · put it] → 5단계: 어말 자음 탈락 보정 [last week · next month → 문맥·시제 확정]",
+      "formulas": "구개음화 3총사: did you → [디쥬]  |  would you → [우쥬]  |  could you → [쿠쥬]\n대표 축약·연음: want to → [워너]  |  going to → [거너]  |  pick it up → [피키럽]",
+      "traps": [
+        "오답: Part 2 질문이 [우쥬]로 시작하면 전혀 모르는 새 동사나 조동사로 듣고 시제를 놓친다. → 정답: [우쥬]는 would you가 연음·유음화된 소리이므로 정중한 요청·권유 의문문으로 즉시 인식해야 한다.",
+        "오답: [디쥬]와 [두유]를 구분하지 못해 과거 의문문(Did you send~?)을 현재 습관 질문(Do you send~?)으로 오인한다. → 정답: [디쥬]는 did + you의 구개음화(과거 시제), [두유]는 do + you(현재 시제)이므로 질문 첫소리 자음의 세기를 정확히 가려야 한다.",
+        "오답: 자음 탈락으로 last week의 t가 안 들렸다는 이유로 현재 시제 문장이라고 단정한다. → 정답: last, next, left, passed 등 t/d가 자음 앞에서 탈락하는 것은 정상 발음이므로 강세 단어(week, yesterday)로 시제를 확정한다.",
+        "오답: 영국식 성우도 모든 모음 사이 t를 미국식처럼 플랩 t(ㄹ 소리)로 뭉개서 발음한다고 생각한다. → 정답: 플랩 t는 주로 미국·캐나다식(및 일부 호주식) 특징이며 영국식 성우는 meeting, water의 t를 또렷하게 파열한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 Part 2 질문을 원어민 속도로 들었을 때 실제 연음·축약 소리 덩어리와 의문문 유형은?\n\"Did you pick it up from the printer?\"",
+          "a": "소리: [디쥬 피키럽 프럼 더 프린러] / 유형: 과거 시제 일반동사 Yes/No 의문문",
+          "point": "did you는 [디쥬]로 구개음화되고 pick it up은 자음+모음 연음과 플랩 t가 결합해 [피키럽] 한 덩어리로 들린다."
+        },
+        {
+          "q": "다음 문장에서 어말 자음 탈락이 일어나는 대표 구간과 실제 발음 특징은?\n\"We moved the launch to next month.\"",
+          "a": "next month의 t 탈락([넥스 먼스]), moved the의 d 약화",
+          "point": "자음 t/d 뒤에 다시 자음(m, th)이 이어지면 파열음을 터뜨리지 않아 소리가 거의 생략된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Part 2 음성이 [쿠쥬 센 미 어 카피 오프 더 리포트?]처럼 들렸을 때, 원래 영문 질문과 알맞은 응답 방향(수락/거절 vs 시점 답변)은?",
+          "a": "원문: Could you send me a copy of the report? / 응답 방향: 요청에 대한 수락·거절(예: Sure, right away. / Actually, I'm out of the office.)",
+          "trap": "Could you[쿠쥬]가 축약되어 들릴 때 Wh-의문사로 착각하지 않고 정중한 요청문으로 파악해야 한다."
+        },
+        {
+          "q": "미국식 발음에서 'put it on'이 [푸리런]처럼 들리게 만드는 두 가지 음운 현상을 쓰시오.",
+          "a": "연음(Linking) + 플랩 t(t가 모음 사이에서 약한 ㄹ 소리로 발음)",
+          "trap": "단어를 각각 [풋-잇-온]으로 또렷이 기다리면 실제 청해 속도에서 세 단어를 놓친다."
+        },
+        {
+          "q": "다음 축약 발음 3쌍을 원래 영어 표현과 1:1로 바르게 연결하시오: [디쥬] / [워너] / [거너]",
+          "a": "[디쥬] = did you, [워너] = want to, [거너] = going to",
+          "trap": "did you(과거)와 do you(현재)를 혼동하면 Part 2 시제 함정 오답에 즉시 걸린다."
+        },
+        {
+          "q": "영국식 성우가 읽은 'water'·'meeting'과 미국식 성우가 읽은 'water'·'meeting'의 t 발음 차이를 설명하시오.",
+          "a": "미국식은 모음 사이 t를 약한 ㄹ(플랩 t)로 부드럽게 발음하고, 영국식은 t를 또렷하게 파열시켜 발음한다.",
+          "trap": "미국식 플랩 t에만 익숙해져 있으면 영국식 성우의 또렷한 t 발음을 낯선 단어로 오인할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "다의어·동음이의어·유사 발음 혼동",
+      "minGrade": "고1",
+      "strong": [
+        "다의어",
+        "동음이의어",
+        "유사 발음",
+        "혼동 어휘",
+        "Part 2 유사발음",
+        "유사발음 함정",
+        "문맥 의미 판별",
+        "동일 발음 주의"
+      ],
+      "combos": [
+        [
+          "유사",
+          "발음"
+        ],
+        [
+          "walk",
+          "work"
+        ],
+        [
+          "copy",
+          "coffee"
+        ],
+        [
+          "book",
+          "다의어"
+        ]
+      ],
+      "keys": [
+        "토익 LC Part 1·2에서는 일상적인 첫째 뜻과 다른 비즈니스 다의어(book, address, check, bill, charge, post)가 정답·보기에 자주 나온다.",
+        "동음이의어(write/right, meet/meat, wear/where, mail/male)는 발음이 같아 질문의 문장 구조와 문맥으로 의미를 구별해야 한다.",
+        "Part 2의 대표적 오답 함정은 질문 속 핵심 단어와 소리가 비슷한 단어(copy/coffee, walk/work, store/floor, late/rate)를 보기에 끼워 넣는 것이다.",
+        "비슷한 소리가 들린다고 반사적으로 고르지 말고, 질문의 의문사·동사·전체 상황과 논리적으로 맞는지 먼저 검증한다.",
+        "Part 1 사진 묘사에서도 'address the audience'(연설하다)나 'post a notice'(공지를 붙이다)처럼 다의어 동작이 정확한 정답이 될 수 있다."
+      ],
+      "core": "토익 LC Part 1·2는 보기 문장을 눈으로 보지 않고 귀로만 판단해야 하므로, 다의어·동음이의어·유사 발음이 가장 강력한 난도 조절 장치로 쓰입니다. 예를 들어 book은 '책' 외에 '예약하다', address는 '주소' 외에 '문제를 다루다·연설하다', charge는 '충전하다' 외에 '요금을 청구하다', post는 '우편' 외에 '게시하다'라는 뜻으로 정답 문장에 자연스럽게 등장합니다. 또한 write/right, meet/meat, mail/male 같은 동음이의어는 소리만으로 구별할 수 없어 앞뒤 단어와 질문 의도로 뜻을 잡아야 합니다. 특히 Part 2에서는 질문에 나온 단어와 발음이 비슷한 copy/coffee, walk/work, sent/rent, sign/fine을 보기 속에 넣어 성급한 선택을 유도하는 유사 발음 함정이 매회 출제됩니다. 따라서 핵심 단어와 똑같거나 비슷한 소리가 들릴수록 정답일 확률보다 함정일 가능성을 먼저 의심하고, 질문에 대한 논리적 응답인지 끝까지 확인하는 습관이 필요합니다.",
+      "flow": "1단계: [질문 핵심어 포착] Part 1·2 음성에서 [의문사 + 핵심 동사/명사] 인식 → 2단계: [다의어 의미 전환] [book/address/charge/post/bill] 등 일상 뜻 대신 상황별 뜻 대입 → 3단계: [동음이의어 문맥 분별] [write/right, meet/meat, wear/where] 앞뒤 문법 자리로 확정 → 4단계: [유사 발음 소거] 질문 단어와 소리만 닮은 [copy↔coffee, walk↔work] 오답 선지 보류·제거 → 5단계: [논리 일치 검증] 의문사·주어·시제에 정확히 답하는 나머지 보기 선택",
+      "formulas": "유사 발음 함정 공식: [질문 단어와 소리 유사(copy↔coffee, walk↔work)]  +  [문맥 불일치]  =  최빈출 오답\n다의어 전환: book(예약하다) | address(연설하다·다루다) | charge(청구하다) | post(게시하다) | bill(청구서)",
+      "traps": [
+        "오답: Part 2 질문에 'copy'가 들렸을 때 보기에서 'coffee'가 들리면 관련 있는 정답이라고 고른다. / 정답: copy/coffee, walk/work, late/rate처럼 소리만 비슷한 단어를 배치한 전형적 유사 발음 오답 함정이므로 문맥 적합성부터 확인해야 한다.",
+        "오답: Part 1 사진에 직원이 게시판에 종이를 붙이고 있을 때 'posting a notice'를 '우편을 보낸다'로 오해해 소거한다. / 정답: post는 '우편'뿐 아니라 '게시하다(부착하다)'라는 다의어이므로 게시판 사진의 정확한 정답 표현이다.",
+        "오답: 'Did you book the conference room?'에서 book을 '책'으로 듣고 서류 관련 응답을 고른다. / 정답: 동사 자리에 쓰인 book은 '예약하다(reserve)'이므로 일정·예약 완료 여부에 답하는 보기를 골라야 한다.",
+        "오답: 'Where should I mail the contract?'에서 mail을 male(남성)로 오인해 사람 이름 보기를 고른다. / 정답: 조동사 뒤 동사 자리의 mail은 '우편으로 보내다'이므로 우체통·우편실·접수처 같은 장소 응답이 정답이다.",
+        "오답: 'Who will address the board?'에서 address를 '주소'로만 이해해 주소가 적힌 보기를 고른다. / 정답: 사람 주어 + Who 질문의 동사 address는 '연설하다·발표하다'이므로 담당자 이름·직책 응답이 정답이다."
+      ],
+      "examples": [
+        {
+          "q": "[Part 2 스크립트]\nQ: Did you make a copy of the contract?\n(A) Yes, I drink coffee every morning.\n(B) Yes, I left it on your desk.\n(C) The contractor arrived late.",
+          "a": "(B) Yes, I left it on your desk.",
+          "point": "(A)는 copy-coffee 유사 발음 함정이고, (C)는 contract-contractor 파생어 반복 오답입니다. 질문에 자연스럽게 답한 (B)가 정답입니다."
+        },
+        {
+          "q": "[Part 2 스크립트]\nQ: When are you going to walk to the station?\n(A) I work on the third floor.\n(B) Right after this meeting ends.\n(C) It's a very long walk.",
+          "a": "(B) Right after this meeting ends.",
+          "point": "(A)는 walk-work 유사 발음 함정이고, (C)는 질문의 walk를 반복한 시점 불일치 오답입니다. When에 시점으로 답한 (B)가 정답입니다."
+        },
+        {
+          "q": "[Part 1 사진 상황: 한 남자가 강단 앞에 서서 마이크를 잡고 청중을 바라보고 있다.]\n다음 중 가장 적절한 묘사는?\n(A) He is writing down an address.\n(B) He is addressing an audience.\n(C) He is ordering a book.",
+          "a": "(B) He is addressing an audience.",
+          "point": "address는 동사로 '청중에게 연설하다'라는 뜻입니다. (A)의 '주소를 적다'는 address의 1차 명사 뜻으로 유도한 오답입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Part 2 스크립트]\nQ: Did you check the rate for overnight shipping?\n(A) Yes, it was twenty dollars.\n(B) Sorry, I'm running a bit late.\n(C) No, I don't need a check.",
+          "a": "(A) Yes, it was twenty dollars.",
+          "trap": "(B)는 rate-late 유사 발음 함정이고, (C)는 동사 check(확인하다)를 명사 check(수표)로 바꾼 다의어 함정입니다."
+        },
+        {
+          "q": "Part 2 질문에서 'Where'로 물었을 때, 질문 단어와 발음이 비슷한 보기를 정답으로 고르기 전에 반드시 확인해야 할 기준 2가지를 쓰시오.",
+          "a": "첫째, 질문의 의문사(Where→장소)나 우회 답변 패턴과 논리적으로 맞는지 확인한다. 둘째, 소리만 비슷한 다른 단어(예: wear/where, store/floor)로 유도한 유사 발음 함정이 아닌지 점검한다.",
+          "trap": "유사 발음 보기는 의문사나 문맥이 빗나가는 경우가 대부분이므로 끝까지 문장 전체 뜻을 들어야 합니다."
+        },
+        {
+          "q": "[Part 1 사진 상황: 한 여성이 사무실 벽 게시판에 안내문을 고정하고 있다.]\n정답이 될 수 있는 다의어 표현을 쓰시오: She is _____ a notice on the bulletin board.",
+          "a": "posting",
+          "trap": "post를 '우편을 부치다'로만 알면 게시판에 붙이는 동작에서 놓치기 쉽습니다."
+        },
+        {
+          "q": "다음 3개 다의어의 토익 LC Part 1·2 빈출 동사/명사 뜻을 각각 쓰시오: (1) book (동사) / (2) charge (동사) / (3) bill (명사)",
+          "a": "(1) 예약하다 / (2) (요금을) 청구하다(또는 충전하다) / (3) 청구서·지폐",
+          "trap": "명사의 기본 뜻(책, 요금, 법안)만 떠올리면 Part 1·2 음성에서 뜻을 놓치게 됩니다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "1인 사진 핵심 동작 동사",
+      "minGrade": "고1",
+      "strong": [
+        "1인 사진",
+        "인물 동작",
+        "examining",
+        "reaching for",
+        "holding",
+        "pointing at",
+        "inspecting"
+      ],
+      "combos": [
+        [
+          "1인",
+          "동작"
+        ],
+        [
+          "looking",
+          "examining"
+        ],
+        [
+          "reach",
+          "손"
+        ],
+        [
+          "holding",
+          "손"
+        ]
+      ],
+      "keys": [
+        "시선 동작 동사: looking at(~을 보다), examining(자세히 살피다), inspecting(점검·조사하다)",
+        "손 동작(접촉·파지): holding(쥐고/들고 있다), gripping(꽉 잡다), carrying(운반하다)",
+        "손 동작(방향·조작): reaching for(~에 손을 뻗다), pointing at(~을 가리키다), turning(돌리다), pushing(밀다)",
+        "이동·보행 동사: walking(걷다), strolling(산책하다), boarding(탑승하다), exiting(나가다)",
+        "진행 시제 확인: 1인 사진의 정답은 주로 현재진행형(He/She is V-ing)으로 눈앞의 동작을 정확히 묘사",
+        "목적어 일치 원칙: 동사가 맞아도 뒤의 목적어(서류/가방/선반)가 실제 대상과 다르면 즉시 오답"
+      ],
+      "core": "토익 LC Part 1의 1인 인물 사진은 인물의 시선, 손동작, 이동 방향을 현재진행형(is V-ing)으로 묘사하는 문장이 핵심이다. 시선 동작에서는 막연히 보는 looking at뿐 아니라 서류·제품·기계를 유심히 살피는 examining이나 inspecting이 정답으로 자주 출제된다. 손동작은 이미 손에 쥐고 있는 상태인 holding과 아직 닿지 않았으나 물건 쪽으로 팔을 뻗는 reaching for, 손가락으로 지시하는 pointing at을 구분해야 한다. 이동 묘사에서는 걷는 walking, 여유롭게 거니는 strolling, 차량이나 기차에 오르는 boarding처럼 행동의 방향성과 장소를 함께 확인해야 한다. 특히 동사 하나만 맞다고 성급히 고르지 말고, 동사 뒤의 목적어 명사(예: monitor, shelf, luggage)가 사진 속 실제 대상과 1:1로 일치하는지 끝까지 확인한다.",
+      "flow": "1단계: [주어 확인] 인물의 성별·수(A man / A woman) 일치 점검 → 2단계: [동사 동작 분류] 시선(examining) · 손(holding/reaching for/pointing at) · 이동(boarding/walking) 판별 → 3단계: [목적어 대조] 동사 뒤 사물·장소 명사가 묘사된 대상과 일치하는지 검증 → 4단계: [오답 소거] 손이 닿지 않은 holding이나 방향이 다른 이동 동사 제거",
+      "formulas": "[주어(A man/woman)] + is + [핵심 동작 V-ing] + [실제 목적어/장소]\n[holding](이미 쥠) ≠ [reaching for](손을 뻗음) | [looking at](단순 응시) → [examining / inspecting](집중 점검)",
+      "traps": [
+        "오답: 물건에 아직 손이 닿지 않고 팔만 뻗은 장면을 holding(들고 있다)으로 고름 / 정답: 손에 닿기 직전이나 뻗어 가는 동작은 reaching for로 구별한다.",
+        "오답: 동사 examining(살피고 있다)만 듣고 뒤의 목적어(document vs equipment)를 확인하지 않음 / 정답: 동사가 맞아도 목적어 명사가 다르면 전체 문장이 오답이다.",
+        "오답: 단순히 버스 정류장에 서서 기다리는 사람을 boarding(탑승 중)으로 착각함 / 정답: boarding은 실제로 차량·기차·비행기에 발을 올려 오르는 동작이 있어야 정답이다.",
+        "오답: 서류를 가리키지 않고 양손으로 들고 읽기만 하는 모습을 pointing at으로 고름 / 정답: pointing at은 손가락이나 도구로 특정 방향·지점을 지시하는 동작이 분명할 때만 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "[상황 묘사] 한 여성이 실험실 작업대 앞에 서서 확대경으로 유리 플라스크 안을 유심히 들여다보고 있다.\n(A) She is examining a container.\n(B) She is sweeping the floor.\n(C) She is boarding a train.\n(D) She is putting on a jacket.",
+          "a": "(A) She is examining a container.",
+          "point": "대상(유리 플라스크)을 상위 명사 container로 받고, 유심히 살피는 시선 동작을 examining으로 정확히 표현했다."
+        },
+        {
+          "q": "[상황 묘사] 한 남성이 마트 진열대 앞에서 윗선반의 상자를 잡으려고 오른팔을 위로 뻗고 있으며, 아직 상자에 손은 닿지 않았다.\n(A) He is carrying a box.\n(B) He is reaching for an item on a shelf.\n(C) He is pushing a cart.\n(D) He is painting a wall.",
+          "a": "(B) He is reaching for an item on a shelf.",
+          "point": "아직 손에 쥐거나 운반(carrying)하는 상태가 아니므로 물건을 향해 손을 뻗는 reaching for가 정답이다."
+        },
+        {
+          "q": "[상황 묘사] 한 남성이 벽에 걸린 지도의 한 지점을 손가락으로 가리키고 있다.\n(A) He is rolling up a map.\n(B) He is pointing at a map.\n(C) He is erasing a board.\n(D) He is sitting by a window.",
+          "a": "(B) He is pointing at a map.",
+          "point": "지도를 말아 올리거나(rolling up) 앉아 있지 않고, 손가락으로 지도를 지시하고 있으므로 pointing at이 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[상황 묘사] 한 여성이 서류철을 양손으로 쥔 채 복사기 앞에서 버튼을 누르고 있다.\n(A) She is pushing a button on a machine.\n(B) She is strolling in a park.\n(C) She is reaching for a book on a high shelf.\n(D) She is boarding a bus.",
+          "a": "(A) She is pushing a button on a machine.",
+          "trap": "복사기를 상위 명사 machine으로 환언하고 버튼을 누르는 손동작을 pushing a button으로 묘사했다. 공원 산책(strolling)이나 탑승(boarding)은 장면과 무관하다."
+        },
+        {
+          "q": "[상황 묘사] 한 남성이 안전모를 쓰고 공장의 제어판 계기들을 주의 깊게 점검하고 있다.\n(A) He is inspecting some equipment.\n(B) He is holding a cup of coffee.\n(C) He is turning a bicycle wheel.\n(D) He is climbing a ladder.",
+          "a": "(A) He is inspecting some equipment.",
+          "trap": "제어판을 점검하는 시선·확인 동작은 inspecting some equipment가 정답이다. 안전모를 썼다는 사실만으로 사다리 오르기(climbing a ladder)를 고르면 과잉 추론 오답이다."
+        },
+        {
+          "q": "[상황 묘사] 한 여성이 여행 가방 손잡이를 잡고 공항 자동문을 통해 밖으로 걸어 나가고 있다.\n(A) She is unpacking a suitcase.\n(B) She is exiting a building.\n(C) She is pointing at a sign.\n(D) She is sitting on a bench.",
+          "a": "(B) She is exiting a building.",
+          "trap": "건물 밖으로 이동하는 방향성이 명확하므로 exiting a building이 정답이다. 여행 가방을 들고 있는 것만으로 짐을 푼다(unpacking)고 해석하면 오답이다."
+        },
+        {
+          "q": "[상황 묘사] 한 남성이 서점 통로에서 왼손에 책 한 권을 쥐고 서서 책장을 바라보고 있다.\n(A) He is reaching for a top shelf.\n(B) He is holding a book.\n(C) He is locking a door.\n(D) He is sweeping the aisle.",
+          "a": "(B) He is holding a book.",
+          "trap": "이미 손에 책을 쥐고 있는 상태이므로 holding a book이 정답이다. 아직 닿지 않은 동작인 reaching for를 고르면 상태·동작 오답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "착용 상태 vs 착용 동작 구별",
+      "minGrade": "고1",
+      "strong": [
+        "wearing",
+        "putting on",
+        "trying on",
+        "착용 상태",
+        "착용 동작",
+        "taking off",
+        "dressed in"
+      ],
+      "combos": [
+        [
+          "wearing",
+          "putting"
+        ],
+        [
+          "상태",
+          "동작"
+        ],
+        [
+          "착용",
+          "함정"
+        ],
+        [
+          "buttoning",
+          "fastening"
+        ]
+      ],
+      "keys": [
+        "착용 상태(이미 입고 있음): wearing, dressed in, have on — 손이 옷에 닿지 않고 이미 걸쳐진 정지 상태 묘사에만 정답",
+        "착용 동작(입는 중): putting on(입다·쓰다·끼다), pulling on(신발·장갑을 당겨 신다), fastening/buttoning(단추·벨트·지퍼를 채우다)",
+        "시착·탈의 동작: trying on(어울리는지 입어 보다, 주로 매장·거울 앞), taking off / removing(벗다·빼다)",
+        "핵심 구분 단서: 인물의 손이 옷깃·소매·안경·모자·단추를 실제로 만지거나 당기고 있어야 동작 표현(putting on/taking off)이 정답이 됨",
+        "단어 함정 주의: 'wear'와 'put on'을 한국어 '입다'로 똑같이 해석하면, 이미 착용한 사진에서 putting on 오답에 속게 됨",
+        "부분 착용·액세서리 동일 적용: glasses, helmet, apron, gloves, tie, safety vest, badge 등 모든 보호구·소품에 같은 원칙을 적용함"
+      ],
+      "core": "토익 LC Part 1 인물 사진에서 착용 관련 동사는 '이미 입고 있는 상태'와 '지금 입거나 벗고 있는 동작'을 엄격히 구별해 출제한다. wearing과 dressed in은 옷이나 보호구를 이미 착용한 상태를 가리키므로, 인물의 손이 옷에 닿아 있지 않아도 정답이 된다. 반면 putting on, trying on, buttoning, fastening, taking off는 모두 진행 중인 동작을 뜻하므로, 사진 속에서 인물이 실제로 옷·안경·장갑 등을 잡거나 당기는 순간이어야만 정답이다. 따라서 Part 1에서는 'wearing'과 'putting on'을 같은 뜻으로 넘기지 말고, 먼저 인물의 손 위치를 확인해 상태인지 동작인지를 가르는 습관이 필수다.",
+      "flow": "1단계: [인물 손 위치 확인] 사진 속 인물의 손이 옷·소품에 닿아 있는지 [접촉 여부] 파악 → 2단계: [접촉 없음(정지)] 이미 걸쳐진 상태 → [wearing / dressed in] 정답, putting on·taking off 오답 → 3단계: [접촉 있음(동작)] 입는 중→[putting on / trying on], 채우는 중→[buttoning / fastening], 벗는 중→[taking off] → 4단계: [명사 일치 점검] 실제로 착용·조작 중인 품목(gloves, helmet, glasses, jacket)이 정확한지 최종 확인",
+      "formulas": "상태 표현(손 접촉 불필요): is wearing / is dressed in + [옷·모자·안경·안전모·장갑]\n동작 표현(손 접촉 필수): is putting on(입는 중) | is trying on(입어보는 중) | is fastening(채우는 중) | is taking off(벗는 중)",
+      "traps": [
+        "오답: 이미 정장 재킷과 넥타이를 완벽히 착용하고 서류만 들고 있는 남자 묘사로 'He is putting on a jacket.'이 정답이다. / 정답: 이미 입고 있는 상태는 wearing이며, putting on은 손으로 재킷을 걸치는 동작 중일 때만 정답이다.",
+        "오답: 양손에 장갑을 낀 채 선반을 정리하는 직원에게 'She is putting on gloves.'가 맞다. / 정답: 장갑을 끼고 있는 완료된 상태이므로 'She is wearing gloves.'가 맞고, putting on은 오답이다.",
+        "오답: 거울 앞에서 모자를 손으로 머리에 써 보는 사람은 'trying on'이 아니라 'taking off'로만 묘사된다. / 정답: 입어 보거나 써 보는 동작은 trying on 또는 putting on이며, taking off는 벗는 동작이다.",
+        "오답: 'is wearing'은 옷에만 쓰고 안경·시계·안전모·앞치마에는 쓸 수 없다. / 정답: 토익 Part 1에서 wearing은 의류뿐 아니라 glasses, watch, helmet, apron, badge 등 모든 착용물에 공통으로 쓰인다."
+      ],
+      "examples": [
+        {
+          "q": "[상황 묘사] 실험실 직원이 이미 보안경과 흰 가운을 착용한 채 두 손으로 현미경을 조절하고 있다. 알맞은 문장은? (A) She is putting on a lab coat. (B) She is wearing safety glasses.",
+          "a": "(B) She is wearing safety glasses.",
+          "point": "두 손이 현미경에 있어 옷을 입는 동작이 아니므로 상태 표현 wearing이 정답이다."
+        },
+        {
+          "q": "[상황 묘사] 정비사가 허리에 맨 안전벨트의 버클을 양손으로 잠그고 있다. 가장 적절한 동작 표현은?",
+          "a": "He is fastening a safety belt.",
+          "point": "fastening(또는 buckling)은 단추·지퍼·버클을 채우는 구체적인 동작을 나타낸다."
+        },
+        {
+          "q": "[상황 묘사] 의류 매장에서 고객이 거울을 보며 코트 소매에 팔을 끼워 보고 있다. putting on 외에 정답이 될 수 있는 표현은?",
+          "a": "She is trying on a coat.",
+          "point": "매장·거울 앞에서 어울리는지 입어 보는 동작에는 trying on이 빈출 정답으로 나온다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[상황 묘사] 두 남성이 안전모를 이미 쓴 상태로 설계도를 함께 바라보고 있다. 'One of the men is putting on a hard hat.'은 정답인가 오답인가?",
+          "a": "오답 (이미 쓰고 있는 상태이므로 is wearing a hard hat이어야 함)",
+          "trap": "putting on을 상태 표현 wearing과 동일하게 해석하면 가장 흔히 틀리는 Part 1 함정이다."
+        },
+        {
+          "q": "[상황 묘사] 여성이 한 손으로 재킷을 벗어 등받이 의자에 걸기 직전이다. 알맞은 동사구는? (putting on / taking off / dressed in)",
+          "a": "taking off",
+          "trap": "재킷을 몸에서 떼어 내는 탈의 동작이므로 taking off(또는 removing)가 맞다."
+        },
+        {
+          "q": "[상황 묘사] 직원이 정장 차림으로 이미 단추가 모두 잠긴 코트를 입고 서 있다. 'He is buttoning his coat.'가 오답인 이유는?",
+          "a": "손으로 단추를 잠그는 동작 중이 아니라 이미 잠가서 입고 있는 상태이기 때문이다.",
+          "trap": "buttoning은 단추를 채우는 순간의 동작 표현이다."
+        },
+        {
+          "q": "[상황 묘사] 정원사가 두 손에 이미 고무장갑을 낀 채 화분에 물을 주고 있다. 적절한 문장은? 'He is wearing gloves.' vs 'He is pulling on gloves.'",
+          "a": "He is wearing gloves.",
+          "trap": "pulling on은 장갑이나 신발을 막 당겨 신는 동작을 뜻하므로 이미 착용한 상태에는 쓸 수 없다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "2인 이상 인물 상호작용 사진",
+      "minGrade": "고1",
+      "strong": [
+        "2인 이상 사진",
+        "상호작용 표현",
+        "facing each other",
+        "handing",
+        "gathering",
+        "exchanging",
+        "shaking hands"
+      ],
+      "combos": [
+        [
+          "다수",
+          "인물"
+        ],
+        [
+          "서로",
+          "facing"
+        ],
+        [
+          "주고",
+          "handing"
+        ],
+        [
+          "공통",
+          "동작"
+        ]
+      ],
+      "keys": [
+        "2인 이상 인물 사진은 모든 인물이 함께 하는 공통 동작과 특정 인물 간 개별 상호작용을 나누어 파악한다.",
+        "공통 동작·배치 표현으로 gathering around(둘러싸고 모이다), seated around(둘러앉아 있다), facing each other(마주 보다), walking side by side(나란히 걷다)가 자주 나온다.",
+        "대화·전달·교환 표현으로 conversing(대화하다), handing A to B(건네다), exchanging(교환하다), shaking hands(악수하다), presenting(발표하다)을 익힌다.",
+        "한 사람만 하는 행동을 They are ~나 Everyone is ~로 일반화한 문장은 대표적인 오답 함정이다.",
+        "주어 Some of the people / One of the men / Two of them처럼 일부 인물을 가리키는 표현은 사진 속 실제 인원수와 일치하는지 확인한다.",
+        "배경 인물의 시선 방향이나 물건 전달 방향(주는 사람↔받는 사람)이 뒤바뀐 문장은 즉시 소거한다."
+      ],
+      "core": "2인 이상이 등장하는 사진은 한 사람의 단순 동작보다 인물들이 서로 어떤 관계로 모여 있는지, 무엇을 주고받는지 묻는 문장이 핵심이다. 먼저 전체 인물을 훑어 모두에게 해당하는 공통 자세나 행동인지, 아니면 한두 명만 수행하는 개별 행동인지 구분해야 한다. 공통 동작에는 모여 있는 상태, 나란히 걷기, 탁자를 사이에 두고 마주 보기, 발표 화면을 함께 응시하기 등이 자주 출제된다. 상호작용 동작에서는 악수하기, 서류나 물건 건네기, 명함 교환하기, 서로 대화하기처럼 두 주체의 행위 방향이 맞물려야 정답이 된다. 특히 주어 범위(All of them vs One of the women)와 전달 방향, 인물의 시선 대상이 실제 사진 묘사와 정확히 일치하는지 따지면 오답을 빠르게 걸러낼 수 있다.",
+      "flow": "1단계: 전체 인원수와 구도 파악([2인 마주보기 vs 다수 그룹]) → 2단계: 공통 동작 분리([gathered·seated·facing]) → 3단계: 개별 상호작용 확인([handing·exchanging·shaking hands]) → 4단계: 주어 범위·방향 대조([전원 vs 일부·주는 쪽 vs 받는 쪽]) → 5단계: 과장 일반화 소거 후 [정답 문장] 확정",
+      "formulas": "공통 동작 문장(They/All) = 사진 속 등장인물 [전원]이 같은 자세·행동을 수행할 때만 정답\n상호작용 문장(handing/facing/shaking hands) = [주체 방향 + 대상 위치 + 접촉·시선] 3요소 일치 필수",
+      "traps": [
+        "오답: 탁자에 앉은 4명 중 1명만 노트북을 입력 중인데 'Everyone is typing on a laptop.'을 정답으로 고른다. / 정답: 일부 인물의 동작은 'One of the women is using a laptop.'처럼 부분 주어로 묘사해야 맞다.",
+        "오답: A가 B에게 서류를 건네는 상황에서 A와 B가 모두 같은 방향으로 바라보지 않는데 'They are shaking hands.'를 선택한다. / 정답: 물리적 접촉 형태(악수 vs 물건 전달)를 정확히 구별해 handing/passing 계열을 골라야 한다.",
+        "오답: 같은 방향으로 나란히 앉아 무대를 보는 사람들에 대해 'They are facing each other.'를 맞다고 판단한다. / 정답: 마주 보는(facing each other) 상태가 아니면 side by side나 facing the same direction을 확인한다.",
+        "오답: 두 사람이 종이 한 장을 각자 들고 살펴보는 장면인데 'They are exchanging business cards.'라고 과잉 추론한다. / 정답: 서로 맞바꾸는 동작과 물건의 종류가 명확히 보이지 않으면 examining/looking at 같은 객관 동작을 우선한다."
+      ],
+      "examples": [
+        {
+          "q": "사진 상황: 회의실 원탁 주위에 남녀 4명이 둘러앉아 모두 화면을 바라보며, 한 남성이 서서 스크린을 가리키고 있다. 적절한 묘사는? ('All of them are seated around the table.' vs 'They are gathered for a presentation.')",
+          "a": "They are gathered for a presentation.",
+          "point": "한 남성이 서 있으므로 All of them are seated는 인원수·자세 불일치 오답이며, 다 함께 모여 발표를 보는 공통 상황이 맞다."
+        },
+        {
+          "q": "사진 상황: 사무실 복도에서 여성 한 명이 남성에게 폴더를 내밀고 있고, 남성은 오른손을 뻗어 폴더를 받으려 한다. 적절한 표현은? (handing a folder vs shaking hands)",
+          "a": "handing a folder (She is handing him a folder.)",
+          "point": "두 사람의 손이 맞닿아 흔드는 악수가 아니라 물건을 건네고 받는 전달 동작이므로 handing이 정확하다."
+        },
+        {
+          "q": "사진 상황: 카페 야외 테이블에 두 남성이 서로 마주 보고 앉아 웃으며 이야기하고 있다. 적절한 표현은? (walking side by side vs facing each other)",
+          "a": "facing each other (They are seated facing each other.)",
+          "point": "이동 중이 아니고 탁자를 사이에 두고 정면으로 마주 앉아 대화 중이므로 facing each other가 맞다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "사진 상황: 세 명의 직원이 책상 하나를 둘러싸고 서서 펼쳐진 도면을 함께 내려다보고 있다. 'They are gathered around a desk.'가 적절한가?",
+          "a": "예, 적절하다.",
+          "trap": "gathered는 '모여 있다'는 완료·상태형 표현으로, 서서 둘러싼 세 명의 공통 구도를 정확히 묘사한다."
+        },
+        {
+          "q": "사진 상황: 공항 카운터 앞에 승객 2명이 줄을 서서 같은 방향을 보고 있으며, 직원은 카운터 반대편에 서 있다. 승객 두 사람에 대해 'The passengers are facing each other.'라고 말하면 왜 오답인가?",
+          "a": "승객들이 마주 보는 것이 아니라 같은 방향(카운터 쪽)을 향하고 있기 때문이다.",
+          "trap": "인물이 둘 이상 등장한다고 무조건 facing each other를 정답으로 고르는 습관을 주의해야 한다."
+        },
+        {
+          "q": "사진 상황: 5명의 동료가 식탁에 앉아 있고, 그중 여성 1명만 물병을 들어 잔에 따르고 있다. 'They are pouring water into glasses.'가 왜 오답인가?",
+          "a": "물을 따르는 사람은 1명뿐이므로 복수 주어 They로 전원 행동처럼 일반화하면 틀린다.",
+          "trap": "주어 범위(일부 vs 전원) 불일치는 다수 인물 사진의 최빈출 오답 함정이다."
+        },
+        {
+          "q": "사진 상황: 정장을 입은 두 남성이 회의실 앞에서 서로의 오른손을 맞잡고 미소 짓고 있다. 'The men are shaking hands.'와 'The men are exchanging documents.' 중 정답은?",
+          "a": "The men are shaking hands.",
+          "trap": "사진에 문서나 교환 물건이 없는데도 비즈니스 상황만 보고 exchanging documents를 고르는 과잉 추론을 피해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "인물+사물 사진의 주체·위치",
+      "minGrade": "고1",
+      "strong": [
+        "인물 사물 사진",
+        "위치 전치사",
+        "leaning against",
+        "across from",
+        "lined up",
+        "placed displayed"
+      ],
+      "combos": [
+        [
+          "인물",
+          "사물"
+        ],
+        [
+          "against",
+          "기대"
+        ],
+        [
+          "across",
+          "맞은편"
+        ]
+      ],
+      "keys": [
+        "인물 주어 문장 vs 사물 주어 문장",
+        "사물 상태 수동태(placed·displayed·stacked)",
+        "일렬 정렬 표현(lined up along)",
+        "기대어 있음(leaning against)",
+        "맞은편 위치(across from)",
+        "인접·아래 위치(next to·underneath)",
+        "전치사 하나 차이로 오답 소거"
+      ],
+      "core": "토익 LC Part 1의 인물+사물 혼합 사진에서는 사람 동작만 들을 것이 아니라 주변 사물의 위치와 상태를 묘사하는 사물 주어 문장이 정답으로 나오는 경우를 반드시 대비해야 합니다. 인물이 주인공처럼 크게 보여도 인물의 행동이 보기와 조금씩 어긋나면, `Some boxes are stacked on a cart.`나 `Merchandise is displayed on shelves.`처럼 사물 상태 문장이 최종 정답이 됩니다. 대표 사물 상태 표현으로는 놓여 있는(`placed`/`set`), 진열된(`displayed`), 쌓여 있는(`stacked`/`piled`), 나란히 줄지어 있는(`lined up`)이 자주 출제됩니다. 위치 전치사에서는 표면에 맞닿아 기대어 있는 `leaning against`(예: 벽에 기대어 선 자전거/사다리), 마주 보는 `across from`(예: 서로 마주 본 두 사람·건물 맞은편)이 핵심 판별 기준입니다. 그 밖에 바로 옆의 `next to`/`beside`, 어떤 물건 바로 아래의 `underneath`/`beneath`, 통로나 벽을 따라 늘어선 `along`도 시각적 배치와 정확히 대조해야 합니다. 따라서 문장을 들을 때는 ① 주어(사람 vs 사물) ② 동사(동작 vs 상태) ③ 위치 전치사의 세 요소를 동시에 검증해야 전치사 하나 바뀐 함정 보기를 걸러낼 수 있습니다.",
+      "flow": "1단계: 사진 요소 분리 [인물 동작 + 주변 사물 배치 동시 포착] → 2단계: 주어 유형 확인 [인물 주어 vs 사물 주어(placed·displayed·lined up)] → 3단계: 위치 전치사 정밀 대조 [against(기댐) · across from(맞은편) · next to(옆) · underneath(아래)] → 4단계: 불일치 즉시 소거 [동사·전치사·주어 중 하나라도 어긋나면 오답]",
+      "formulas": "혼합 사진 정답 공식: [인물 주어 + 동작/자세] OR [사물 주어 + be p.p.(placed/displayed/stacked/lined up) + 위치 전치사]\n핵심 전치사: against(기대어 맞닿음) · across from(맞은편) · underneath(바로 아래) · along(~을 따라)",
+      "traps": [
+        "오답: 사진에 사람이 한 명이라도 등장하면 정답 문장의 주어는 반드시 사람이어야 한다. / 정답: 인물이 있는 사진에서도 인물의 동작을 일부러 틀리게 만들고 `Chairs are lined up along the wall.` 같은 사물 상태 문장을 정답으로 출제하는 경우가 매우 많다.",
+        "오답: `leaning against the wall`을 벽에서 멀찍이 떨어져 서 있는 모습에도 그대로 적용할 수 있다. / 정답: `against`는 대상 표면에 물리적으로 맞닿아 기대고 있을 때만 참이므로, 벽과 떨어져 있으면 오답이다.",
+        "오답: `underneath the table`과 `on top of the table`, `next to`와 `across from`은 둘 다 근처에 있다는 뜻이므로 혼용할 수 있다. / 정답: Part 1에서는 정확한 공간 관계(아래 vs 위, 바로 옆 vs 마주 본 맞은편)가 틀리면 곧바로 오답 처리된다.",
+        "오답: 사물 상태 문장에서 `is being displayed`처럼 `being`이 들어가도 그냥 '진열되어 있다'로 본다. / 정답: `is being p.p.`는 누군가가 지금 막 진열하는 동작이 진행 중일 때만 쓰이며, 이미 진열이 끝난 정지 상태는 단순 수동태 `is displayed`나 완료 수동태 `has been displayed`를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "[텍스트 묘사 상황] 카페 안에서 한 남자가 카운터에 기대지 않고 떨어져 서서 메뉴판을 보고 있고, 창가 옆 벽을 따라 의자들이 나란히 놓여 있다. 다음 두 문장 중 정답에 가까운 것은?\n(A) `The man is leaning against the counter.`\n(B) `Some chairs are lined up along the wall.`",
+          "a": "(B)",
+          "point": "남자가 카운터에 맞닿아 있지 않으므로 `leaning against`는 오답이며, 사물의 배치를 정확히 묘사한 (B)가 정답이다."
+        },
+        {
+          "q": "[텍스트 묘사 상황] 두 직원이 직사각형 책상을 사이에 두고 서로 마주 보며 앉아 있고, 책상 아래 바닥에는 서류 가방 하나가 놓여 있다. 알맞은 전치사를 각각 채우시오.\n- Two employees are sitting _____ each other.\n- A briefcase is placed _____ the desk.",
+          "a": "첫 번째는 `across from`, 두 번째는 `underneath`(또는 `under`).",
+          "point": "마주 보는 배치는 `across from`, 책상 바로 아래 바닥은 `underneath`로 정확히 구분한다."
+        },
+        {
+          "q": "[텍스트 묘사 상황] 직원 한 명이 선반 앞에서 재고를 확인하고 있고, 선반 위 상품들은 이미 깔끔하게 진열되어 있다. `Merchandise is being displayed on the shelves.`가 오답인 이유는?",
+          "a": "직원이 상품을 새로 진열하고 있는 동작이 아니라 이미 진열된 상태이므로 진행 수동태(`is being displayed`)가 아니라 단순 수동태(`is displayed`)여야 한다.",
+          "point": "인물+사물 사진에서는 `being`이 붙은 진행 수동태가 실제 손동작과 연결되는지 반드시 확인해야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[텍스트 묘사 상황] 자전거 한 대가 건물 외벽에 기대어 세워져 있고, 그 옆에서 한 여성이 헬멧을 손에 들고 걸어가고 있다. 사물 중심의 정확한 영어 묘사 문장은?",
+          "a": "`A bicycle is leaning against the wall.` (또는 `A bicycle is propped against the building.`)",
+          "trap": "오답: `A bicycle is hanging from the wall.`이라고 고른다. / 정답: 바닥에 닿아 벽에 기대어 있는 상태는 `leaning against`이며 `hanging from`은 공중에 매달려 있을 때 쓴다."
+        },
+        {
+          "q": "[텍스트 묘사 상황] 매장의 진열대에는 의류가 이미 정돈되어 있고, 손님 한 명이 테이블 맞은편에 서서 가방을 메고 있다. 보기 중 주어와 위치가 모두 맞는 문장을 고르시오.\n(A) `Clothing is displayed on the racks.`\n(B) `A bag is stacked underneath the rack.`",
+          "a": "(A)",
+          "trap": "오답: 사람이 주인공처럼 보여 사물 문장인 (A)를 먼저 지운다. / 정답: 가방이 진열대 아래에 쌓여 있지 않으므로 (B)는 오답이고, 진열 상태를 정확히 말한 (A)가 정답이다."
+        },
+        {
+          "q": "혼합 사진에서 `across from`과 `next to`의 공간적 차이를 각각 설명하시오.",
+          "a": "`across from`은 테이블·통로·도로 등을 사이에 두고 정면으로 마주 보는 위치이고, `next to`는 같은 방향이나 바로 인접한 옆자리에 나란히 놓인 위치다.",
+          "trap": "오답: 둘 다 '가까이 있다'는 뜻으로 서로 바꿔 쓸 수 있다. / 정답: Part 1에서는 마주 봄(`across from`)과 나란히 인접(`next to`)의 차이를 오답 함정으로 자주 출제한다."
+        },
+        {
+          "q": "[텍스트 묘사 상황] 한 남자가 상자 여러 개가 쌓여 있는 손수레(cart) 옆에 서서 클립보드를 보고 있다. 다음 문장 중 오답인 것과 이유를 쓰시오.\n(A) `Some boxes are stacked on a cart.`\n(B) `The man is carrying some boxes.`",
+          "a": "(B)가 오답이다. 남자가 들고 있는 것은 상자가 아니라 클립보드이고, 상자들은 손수레 위에 쌓여 있기 때문이다.",
+          "trap": "오답: 사진에 남자와 상자가 모두 보이므로 (B)도 맞다고 판단한다. / 정답: 주어(남자)와 주변 명사(상자)가 사진에 다 있어도 두 요소를 잇는 동작 동사(`carrying`)가 사실과 다르면 오답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "장소별 인물 빈출 표현",
+      "minGrade": "고1",
+      "strong": [
+        "장소별 어휘",
+        "mowing",
+        "sweeping",
+        "browsing",
+        "filing",
+        "pouring",
+        "trimming"
+      ],
+      "combos": [
+        [
+          "사무실",
+          "동작"
+        ],
+        [
+          "야외",
+          "공사"
+        ],
+        [
+          "매장",
+          "browsing"
+        ],
+        [
+          "식당",
+          "pouring"
+        ]
+      ],
+      "keys": [
+        "Part 1 인물 사진은 사무실·야외/공사·매장/식당 세 가지 대표 공간의 핵심 동작 동사가 반복 출제된다",
+        "사무실 빈출 동사는 typing(타이핑), filing(서류 철), reviewing documents(문서 검토), photocopying(복사), adjusting a monitor(모니터 조정)다",
+        "야외·공사·정원 빈출 동사는 mowing the lawn(잔디 깎기), sweeping(쓸기), trimming(가지치기), digging(땅 파기), operating machinery(장비 조작)다",
+        "매장·쇼핑 빈출 동사는 browsing(둘러보기), pushing a cart(카트 밀기), stocking shelves(진열대 채우기), scanning items(바코드 스캔)다",
+        "식당·주방 빈출 동사는 serving(서빙), pouring a beverage(음료 따르기), clearing a table(테이블 치우기), wiping the counter(조리대 닦기)다",
+        "유사한 도구 동작인 sweeping(빗자루로 쓸기) vs mopping(대걸레질) vs wiping(천으로 닦기)을 도구 기준으로 구분한다",
+        "사진에 보이지 않는 장소 명사(예: 실내인데 garden, 매장인데 warehouse)나 아직 안 하고 있는 도구 동작은 즉시 오답 처리한다"
+      ],
+      "core": "토익 LC Part 1의 인물 사진은 주로 사무실, 야외·공사 현장, 매장·식당이라는 한정된 비즈니스 공간에서 촬영되므로 장소별 핵심 동작 동사를 묶어 익히면 청취 속도가 크게 빨라진다. 사무실에서는 typing, filing, reviewing, photocopying이, 야외와 정원·공사장에서는 mowing the lawn, sweeping, trimming, digging, wheeling a cart가 자주 들린다. 매장과 식당에서는 고객의 browsing, pushing a cart와 직원의 stocking shelves, serving, pouring, clearing a table이 대표 표현이다. 같은 청소 동작이라도 빗자루면 sweeping, 물걸레면 mopping, 천으로 닦으면 wiping으로 구분해야 하며, 배경 장소와 도구 명사가 일치하지 않는 선지는 즉각 소거한다.",
+      "flow": "1단계: [배경 공간 분류(사무실 / 야외·공사 / 매장·식당)] → 2단계: [인물이 쥔 도구·대상 확인(빗자루/잔디깎기/서류/주전자)] → 3단계: [핵심 동작 동사 예측(mowing/sweeping/filing/pouring 등)] → 4단계: [유사 도구 동작·불일치 장소 선지 소거] → 5단계: [최종 정답 선택]",
+      "formulas": "사무실[typing/filing/reviewing/photocopying] · 야외·공사[mowing/sweeping/trimming/digging]\n매장·식당[browsing/stocking shelves/serving/pouring/clearing]   // sweeping(빗자루) ≠ mopping(물걸레) ≠ wiping(천)",
+      "traps": [
+        "오답: 인물이 빗자루를 들고 바닥을 쓸고 있을 때 mopping the floor나 wiping the floor도 청소 의미가 같으므로 정답이다 / 정답: 빗자루(broom)로 쓸면 sweeping, 대걸레(mop)로 닦으면 mopping, 천(cloth)으로 표면이나 탁자를 닦으면 wiping으로 도구가 정확히 일치해야 한다",
+        "오답: 서류를 책상 위에서 눈으로만 읽고 있을 때 filing documents라고 묘사해도 정답이다 / 정답: filing은 서류철이나 캐비닛에 문서를 꽂아 정리하는 동작이며, 단순히 읽거나 확인 중이면 reviewing/examining documents가 맞다",
+        "오답: 직원이 진열대 물건을 꺼내지 않고 고객이 진열대를 구경만 할 때 stocking shelves를 정답으로 고른다 / 정답: 물건을 진열대에 채워 넣는 직원 동작은 stocking shelves, 고객이 상품을 둘러보는 동작은 browsing(looking at merchandise)이다",
+        "오답: 정원에서 가위로 나뭇가지를 다듬는 인물에게 mowing the lawn을 정답으로 선택한다 / 정답: mowing은 잔디깎기로 잔디를 깎는 동작이고, 가위로 가지나 수풀을 다듬는 동작은 trimming(pruning)이다"
+      ],
+      "examples": [
+        {
+          "q": "[텍스트 묘사] 한 여성이 정원용 가위를 들고 울타리 나뭇가지를 다듬고 있다. 'She is trimming the bushes.'와 'She is mowing the lawn.' 중 정답은?",
+          "a": "She is trimming the bushes.",
+          "point": "가위로 수풀·가지를 다듬으면 trimming, 잔디깎기 기계로 잔디를 깎으면 mowing이다."
+        },
+        {
+          "q": "[텍스트 묘사] 한 직원이 서류함(cabinet) 서랍을 열고 폴더를 안으로 정리해 넣고 있다. 가장 알맞은 동사는? (filing / photocopying)",
+          "a": "filing",
+          "point": "서류함에 문서를 분류·보관하는 사무실 동작은 filing이다."
+        },
+        {
+          "q": "[텍스트 묘사] 한 남성이 식당 주전자로 고객의 유리컵에 물을 따르고 있다. 가장 알맞은 표현은? (pouring a beverage / clearing a table)",
+          "a": "pouring a beverage",
+          "point": "액체를 컵에 따르는 동작은 pouring, 빈 접시를 치우는 동작은 clearing이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[텍스트 묘사] 한 남성이 매장 통로에서 쇼핑 카트를 밀며 선반 위 상품을 둘러보고 있다. 가장 적절한 보기 조합은? (A) pushing a cart and browsing (B) stocking the shelves",
+          "a": "(A) pushing a cart and browsing",
+          "trap": "고객의 둘러보기(browsing)와 직원의 물건 채우기(stocking shelves)를 혼동하지 않는다."
+        },
+        {
+          "q": "[텍스트 묘사] 한 작업자가 빗자루를 이용해 보도 위 낙엽을 쓸어 모으고 있다. 'He is mopping the sidewalk.'가 오답인 이유는?",
+          "a": "mopping은 물걸레(mop)로 닦는 동작이고, 빗자루로 쓸어 모으는 동작은 sweeping이기 때문이다.",
+          "trap": "같은 '청소' 범주라도 도구와 표면 동작이 다르면 오답이다."
+        },
+        {
+          "q": "[텍스트 묘사] 한 직원이 식당 테이블 위 빈 접시와 컵을 쟁반에 올려 정리하고 있다. 알맞은 동작 동사 표현은?",
+          "a": "clearing a table(또는 clearing dishes)",
+          "trap": "음식을 새로 내놓는 serving과 식기·자리를 치우는 clearing을 구분한다."
+        },
+        {
+          "q": "[텍스트 묘사] 한 남성이 공사 현장에서 삽(shovel)을 들고 땅을 파고 있다. 알맞은 동작 동사는? (digging / pouring / filing)",
+          "a": "digging",
+          "trap": "pouring(액체·콘크리트 따르기/붓기)과 삽으로 파는 digging을 혼동하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "2.6",
+      "chapter": "2",
+      "title": "인물 사진 최빈출 오답 함정",
+      "minGrade": "고1",
+      "strong": [
+        "Part 1 오답",
+        "과잉 추론",
+        "주어 바꿔치기",
+        "인물 함정",
+        "시제 오류",
+        "보이지 않는 목적어"
+      ],
+      "combos": [
+        [
+          "과잉",
+          "추론"
+        ],
+        [
+          "안보이는",
+          "오답"
+        ],
+        [
+          "성별",
+          "주어"
+        ],
+        [
+          "동작",
+          "상태"
+        ]
+      ],
+      "keys": [
+        "보이지 않는 대상 함정: 사진에 없는 목적어·장소·도구를 언급하는 보기는 동사가 맞아도 무조건 오답",
+        "과잉 추론 함정: 인물의 감정·의도·직업·목적(예: waiting for a job interview)을 단정하는 보기는 오답",
+        "주어·성별 바꿔치기: 남성(He)을 여성(She)으로, 1인을 복수(They)로 바꾼 주어를 최우선 소거",
+        "동작 vs 상태 혼동: 착용 상태(wearing)를 동작(putting on)으로, 이미 든 상태(holding)를 뻗는 동작(reaching)으로 교란",
+        "부분 오답 원칙: A and B 구조처럼 두 동작이 나올 때 하나만 틀려도 문장 전체가 오답",
+        "시제·태 오류: 인물이 실제로 움직이는 장면에 어울리지 않는 과거·미래 추측이나 잘못된 수동태 소거"
+      ],
+      "core": "토익 LC Part 1 인물 사진의 오답 보기는 사진의 일부를 맞춘 뒤 결정적인 한 요소를 비틀어 수험생을 유인한다. 가장 흔한 유형은 사진에 전혀 보이지 않는 사물이나 장소(예: 서류만 보이는데 monitor나 warehouse 언급)를 섞어 넣는 함정이다. 두 번째는 인물의 속마음·직업·방문 목적처럼 눈으로 확인할 수 없는 정보를 덧붙이는 과잉 추론 오답이다. 세 번째는 남성·여성·단수·복수 주어를 교묘히 바꿔치기하거나, 착용·파지 같은 현재 상태와 동작 진행을 혼동시키는 유형이다. 또한 두 개의 동작이나 사물을 나열한 문장에서 앞부분만 맞고 뒷부분이 틀리면 무조건 오답이므로 문장을 끝까지 듣고 소거해야 한다.",
+      "flow": "1단계: [주어 검증] 성별(He/She)·수(단수/복수) 일치 여부 확인 → 2단계: [시각 확인] 보이지 않는 명사·장소 언급 시 즉시 소거 → 3단계: [동작·상태·추론 대조] 눈으로 보이는 사실인지, 감정·의도 추측인지 판별 → 4단계: [끝까지 듣기] A and B 연결부 뒷동작·목적어까지 모두 맞으면 정답 확정",
+      "formulas": "[보이지 않는 명사] + [감정/직업/의도 추론] + [주어 성별·수 불일치] = 즉시 소거\n[부분 일치(앞만 맞고 뒤가 틀림)] ≠ 정답 | 모든 요소(주어+동사+목적어+위치) 100% 시각 확인 = 정답",
+      "traps": [
+        "오답: 정장을 입은 남성이 서 있다는 이유만으로 He is preparing for a job interview 같은 목적 추론 보기를 고름 / 정답: Part 1은 카메라에 찍힌 객관적 동작·상태만 정답이 되며 의도·직업 추측은 오답이다.",
+        "오답: 앞부분 She is holding a folder만 맞았다고 성급히 마킹해 뒷부분의 and unlocking a door를 놓침 / 정답: 연결된 두 동작 중 하나라도 사진과 다르면 문장 전체가 오답이다.",
+        "오답: 여러 사람이 있는 사진에서 한 명만 서 있는데 They are all sitting down처럼 all을 붙인 보기를 놓침 / 정답: all, both, every 같은 수량 한정어가 모든 인물에 해당되는지 반드시 대조한다.",
+        "오답: 이미 안경을 쓰고 있는 모습을 He is putting on his glasses로 고름 / 정답: 이미 착용한 상태는 wearing이며 putting on은 지금 막 걸치는 동작이다."
+      ],
+      "examples": [
+        {
+          "q": "[상황 묘사] 한 여성이 카페 창가에 앉아 노트북을 열고 화면을 바라보고 있으며, 옆 테이블에 커피잔 하나가 놓여 있다.\n(A) She is paying a cashier.\n(B) She is looking at a laptop screen.\n(C) She is buying a cup of coffee.\n(D) They are leaving the café.",
+          "a": "(B) She is looking at a laptop screen.",
+          "point": "커피잔이 있어도 결제·구매(paying, buying)는 보이지 않는 추론 오답이며, (D)는 주어 수(They)가 틀리다."
+        },
+        {
+          "q": "[상황 묘사] 두 남성이 사무실 책상 앞에서 서류를 주고받고 있으며, 두 사람 모두 넥타이를 매고 서 있다.\n(A) Both men are wearing ties.\n(B) They are resting on a sofa.\n(C) One man is repairing a printer.\n(D) They are applying for a promotion.",
+          "a": "(A) Both men are wearing ties.",
+          "point": "착용 상태를 정확히 묘사한 (A)가 정답이다. (D)는 승진 지원이라는 의도 과잉 추론 오답이다."
+        },
+        {
+          "q": "[상황 묘사] 한 남성이 공원 벤치에 앉아 신문을 쥐고 읽고 있다. 주변에 가방은 없다.\n(A) He is reading a newspaper and packing a bag.\n(B) He is holding a newspaper while seated.\n(C) She is sitting on a bench.\n(D) He is folding a map.",
+          "a": "(B) He is holding a newspaper while seated.",
+          "point": "(A)는 뒷부분의 packing a bag(사진 밖 명사) 때문에 부분 오답이고, (C)는 성별(She) 바꿔치기 오답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[상황 묘사] 한 여성이 매장 계산대 뒤에 서서 영수증을 확인하고 있으며, 손님은 보이지 않는다.\n(A) She is thanking a customer for a purchase.\n(B) She is examining a piece of paper.\n(C) She is turning off the lights.\n(D) Both women are counting money.",
+          "a": "(B) She is examining a piece of paper.",
+          "trap": "(A)는 손님과 감사 의도를 추론한 오답이고, (D)는 복수 주어(Both women) 오류다. 눈앞의 영수증을 상위 명사 a piece of paper로 받은 (B)가 정답이다."
+        },
+        {
+          "q": "[상황 묘사] 두 여성이 회의실에 앉아 노트북을 함께 보고 있고, 한 남성만 뒤에 서서 화이트보드를 지우고 있다.\n(A) All of the people are seated at the table.\n(B) One of the men is writing on a board.\n(C) Two women are looking at a laptop.\n(D) The women are putting on coats.",
+          "a": "(C) Two women are looking at a laptop.",
+          "trap": "(A)는 서 있는 남성이 있어 All이 틀리고, (B)는 지우는 중(erasing)인데 writing으로 바꿨다. (D)는 미확인 착용 동작 오답이다."
+        },
+        {
+          "q": "[상황 묘사] 한 남성이 길가에 주차된 자전거 옆에 서서 헬멧을 이미 머리에 쓴 채 지도를 보고 있다.\n(A) He is putting on a helmet.\n(B) He is riding a bicycle down the street.\n(C) He is standing next to a bicycle.\n(D) He is late for a meeting.",
+          "a": "(C) He is standing next to a bicycle.",
+          "trap": "(A)는 상태(wearing)를 동작(putting on)으로 바꾼 함정이고, (D)는 회의에 늦었다는 보이지 않는 과잉 추론 오답이다."
+        },
+        {
+          "q": "[상황 묘사] 한 여성이 정원에서 꽃 화분에 물을 주고 있다.\n(A) She is holding a watering can and painting a fence.\n(B) She is watering some plants.\n(C) He is planting trees in a park.\n(D) She is selling flowers at a market.",
+          "a": "(B) She is watering some plants.",
+          "trap": "(A)는 뒷부분 painting a fence가 사진에 없는 부분 오답이고, (C)는 성별(He) 오류, (D)는 판매 목적 과잉 추론이다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "사물·풍경 사진의 존재·위치 구문",
+      "minGrade": "고1",
+      "strong": [
+        "사물 사진",
+        "풍경 사진",
+        "존재 구문",
+        "자동사 상태",
+        "위치 묘사",
+        "실내 배치",
+        "배경 묘사",
+        "상태 표현"
+      ],
+      "combos": [
+        [
+          "사물",
+          "풍경"
+        ],
+        [
+          "자동사",
+          "수동"
+        ],
+        [
+          "There",
+          "배치"
+        ],
+        [
+          "hang",
+          "sit"
+        ],
+        [
+          "has been",
+          "상태"
+        ]
+      ],
+      "keys": [
+        "사물·풍경 사진에서는 'There is/are + 명사 + 전치사구' 구문이 특정 사물의 존재와 실내·야외 배치를 설명하는 대표 정답 패턴으로 쓰인다.",
+        "Part 1에서 hang, sit, stand, run, stretch, extend 같은 자동사는 사물이 놓여 있거나 길·다리·건물이 뻗어 있는 정적인 상태를 자연스럽게 묘사한다.",
+        "사물이 놓인 결과 상태는 'be + 과거분사'(is placed, are lined up)나 'have/has been + 과거분사'(has been parked)로 표현된다.",
+        "수동태(is being + p.p.)는 현재 움직이는 동작 진행을 뜻하므로, 사람이나 움직임이 없는 정적 사물·풍경 사진에서는 대부분 오답 처리한다.",
+        "거리·건물·실내 사진은 전치사(along, between, overlooking, beneath, next to, lined with)가 실제 위치 관계와 일치하는지 끝까지 확인해야 한다.",
+        "주어 명사가 사진에 실제로 보이더라도 뒤에 따라오는 위치 전치사구나 동사가 맞지 않으면 부분 오답이므로 문장 전체를 검증한다."
+      ],
+      "core": "토익 LC Part 1의 사물·풍경 사진에는 인물이 전혀 등장하지 않기 때문에 동작보다 존재와 위치, 상태를 정확히 듣는 것이 중요하다. 가장 기본적인 정답 구조는 'There is/are + 명사 + 위치 전치사구'이며, 어떤 물건이 어디에 배치되어 있는지를 단정하게 전달한다. 또한 hang(걸려 있다), sit(놓여 있다), stand(서 있다), stretch(뻗어 있다), lead to(이어지다) 같은 자동사는 사람이 없는 정지 장면에서도 자연스럽게 쓰이는 핵심 표현이다. 예를 들어 액자가 벽에 걸려 있거나 도로가 언덕을 따라 뻗어 있을 때 수동태뿐 아니라 자동사 진행형(is hanging, is stretching)도 정답이 될 수 있다. 반대로 사물의 위치를 묘사하면서 사진 속과 다른 전치사를 붙이거나 'is being + p.p.'처럼 진행 중인 동작을 암시하면 오답으로 이어진다. 따라서 명사만 듣고 성급히 고르지 말고 주어(사물), 태(상태 vs 진행), 위치(전치사구)를 순서대로 대조해야 한다.",
+      "flow": "1단계: 사진 인물 유무 확인 [사물·풍경 전용 정지 장면] → 2단계: 주어 명사 검증 [실제 화면 속 존재 여부] → 3단계: 서술어 태 판별 [There is/are·자동사 상태·has been p.p. vs is being p.p.] → 4단계: 위치 전치사 대조 [along·next to·underneath·overlooking] → 5단계: 최종 소거 확정 [부분 불일치 문장 제거]",
+      "formulas": "존재·배치 = There is/are + 명사 + 전치사구\n정적 상태 = 자동사(hang/sit/stand/stretch) 또는 be/has been + p.p.",
+      "traps": [
+        "오답: 'The lamps are hanging on the wall'처럼 자동사가 들어간 문장을 수동태가 아니라고 오답 처리한다. / 정답: hang, sit, stand, stretch 같은 자동사는 사물이 놓여 있거나 걸려 있는 상태를 나타내므로 Part 1에서 정상적인 정답 표현이다.",
+        "오답: 빈 사무실 사진에서 'Chairs are being stacked'처럼 'is/are being + p.p.' 표현을 상태 묘사로 보고 선택한다. / 정답: 진행 수동태(being p.p.)는 현재 누군가 움직이며 동작 중인 장면에만 쓰이므로 정지된 사물 사진에서는 오답이다.",
+        "오답: 주어 명사(boats, trees, buildings)가 화면에 보인다는 이유만으로 곧바로 정답을 고른다. / 정답: 명사 뒤에 이어지는 위치 전치사(in the harbor, along the walkway, across from)가 실제 배치와 일치하는지 끝까지 확인한다.",
+        "오답: 'There is a bridge...'와 'There are some cars...'에서 수 일치나 대상 수량을 대충 넘긴다. / 정답: 단수/복수 명사와 실제 사진 속 물체의 개수를 확인해 존재하지 않거나 단일 물체를 복수로 말한 보기를 소거한다."
+      ],
+      "examples": [
+        {
+          "q": "아무도 없는 회의실에 긴 테이블을 둘러싸고 의자들이 가지런히 놓여 있는 장면을 가장 적절하게 묘사한 문장은? (A) Chairs are being arranged around a table. (B) There are chairs positioned around a table.",
+          "a": "(B) There are chairs positioned around a table.",
+          "point": "인물이 없는 정지 장면에서는 진행 수동태(are being arranged)를 소거하고 존재·상태 구문(There are + 명사 + positioned)을 선택한다."
+        },
+        {
+          "q": "강가 양옆으로 가로수들이 줄지어 서 있고 보트 한 척이 정박해 있는 풍경에서 'A boat is docked near the trees.'와 'Trees are lining the riverbank.'는 모두 정답이 될 수 있는가?",
+          "a": "모두 정답이 될 수 있다. 전자는 상태 수동태(is docked)와 위치 전치사(near)를, 후자는 자동사/타동사 상태 묘사(are lining)를 정확히 사용했다.",
+          "point": "풍경 사진에서는 docked/parked 같은 상태 표현과 line/stretch/overlook 같은 배경 배치 동사가 자주 정답으로 출제된다."
+        },
+        {
+          "q": "탁자 위에 화분이 놓여 있고 벽에 그림이 걸려 있는 실내 장면에서 'A painting is hanging on the wall.'이 어색하지 않은 이유는 무엇인가?",
+          "a": "hang은 '걸려 있다'는 자동사 뜻이 있어 사람이 없는 정적 실내 상태에서도 진행형(is hanging)으로 자연스럽게 쓰이기 때문이다.",
+          "point": "is hanging, is sitting, is standing은 동작 진행이 아니라 위치 상태를 나타내는 대표 Part 1 정답 표현이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "사람이 전혀 보이지 않는 빈 도로 사진에서 다음 중 가장 먼저 소거해야 할 보기는? (A) A road stretches through the hills. (B) A street is being repaved. (C) Streetlights line the sidewalk. (D) There are buildings along the road.",
+          "a": "(B) A street is being repaved.",
+          "trap": "사람이나 중장비의 움직임이 없는 정지된 풍경 사진에서 진행 수동태(is being repaved)를 상태 묘사로 착각하기 쉽다."
+        },
+        {
+          "q": "텅 빈 카페 창가 자리에 컵과 접시가 놓여 있을 때 가장 알맞은 상태 표현은? (A) Cups are sitting on a table. (B) Cups are being washed.",
+          "a": "(A) Cups are sitting on a table.",
+          "trap": "sit을 사람이 앉는 동작으로만 기억하면 사물이 '놓여 있다'는 정답 보기를 놓치게 된다."
+        },
+        {
+          "q": "주차장에 자동차들이 여러 대 서 있는 장면을 묘사할 때 'Cars have been parked in a lot.'이 정답이 되는 이유는?",
+          "a": "완료 수동태(have been parked)는 과거 동작이 끝나 현재 주차된 상태가 유지됨을 뜻하기 때문이다.",
+          "trap": "완료 수동태를 '지금 막 주차하는 중'이라는 진행 동작으로 오해하면 정답을 소거하게 된다."
+        },
+        {
+          "q": "실내 사진에서 'There is a clock above the doorway.'라는 문장이 오답이 되는 가장 흔한 조건은 무엇인가?",
+          "a": "시계(clock)는 실제로 존재하더라도 문 위(above the doorway)가 아니라 다른 벽이나 책상 위 등 전치사 위치가 다를 때 오답이 된다.",
+          "trap": "주어 명사만 맞으면 전체 문장을 정답으로 착각해 위치 전치사 불일치 함정에 걸리기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "진행 수동태 vs 완료 수동태 vs 단순 수동태",
+      "minGrade": "고1",
+      "strong": [
+        "진행 수동태",
+        "완료 수동태",
+        "is being pp",
+        "has been pp",
+        "단순 수동태",
+        "Part 1 수동태",
+        "상태 묘사",
+        "동작 진행 판별"
+      ],
+      "combos": [
+        [
+          "being",
+          "pp"
+        ],
+        [
+          "완료",
+          "상태"
+        ],
+        [
+          "사물",
+          "being"
+        ],
+        [
+          "has been",
+          "사진"
+        ]
+      ],
+      "keys": [
+        "진행 수동태(is/are being + p.p.)는 지금 누군가 그 사물에 동작을 가하고 있는 순간을 묘사하므로, 원칙적으로 사진 속에 인물이나 움직이는 손·도구가 보여야 정답이 된다.",
+        "인물이 전혀 없는 정적인 사물·풍경 사진에서 is/are being + p.p. 보기가 들리면 대표적인 오답 함정으로 즉시 소거한다(예외: display·hang 등 일부 상태가 아닌 동작성 동사가 실제 움직임을 요구할 때).",
+        "완료 수동태(has/have been + p.p.)는 과거 동작이 이미 끝나 현재 그 결과 상태가 눈앞에 놓여 있음을 뜻하므로, 사람이 없는 사물 사진에서도 정답이 될 수 있다.",
+        "단순 수동태(is/are + p.p.)는 현재의 고정된 위치·배치·진열 상태(is parked, are arranged, is placed)를 묘사한다.",
+        "Part 1에서는 사물 사진의 보기에 being이 들리는지만 귀로 빠르게 잡아내도 오답 1~2개를 곧바로 지울 수 있다."
+      ],
+      "core": "토익 LC Part 1의 사물·풍경 사진에서 가장 자주 출제되는 소거 포인트는 수동태 3종(진행·완료·단순)의 시제 차이다. 진행 수동태(is/are being + p.p.)는 동작이 바로 지금 진행 중임을 나타내므로 사진 속에 그 동작을 수행하는 사람이나 움직임이 반드시 함께 보여야 성립한다. 반대로 완료 수동태(has/have been + p.p.)는 이미 완료된 결과 상태를, 단순 수동태(is/are + p.p.)는 현재의 정적인 배치 상태를 나타내므로 사람이 전혀 없는 빈 공간·사물 사진에서도 정답이 된다. 따라서 사물 사진에서 being 소리가 들리면 실제 동작 장면이 있는지 눈으로 즉시 확인해 함정을 피해야 한다.",
+      "flow": "1단계: [인물 유무 확인] 사진 속에 동작을 수행하는 사람·움직임이 있는지 파악 → 2단계: [being 감지] 보기에 is/are being + p.p.가 들리는지 집중 청취 → 3단계: [진행 vs 상태 대조] 사람 없음 + being이면 즉시 소거, 완료(has been p.p.)·단순(is p.p.)은 결과 상태와 사진 대조 → 4단계: [전치사·위치 검증] 놓인 위치·수량까지 일치하는 보기 최종 선택",
+      "formulas": "진행 수동태: is/are being + p.p. (인물/움직임 필수)\n완료·단순 수동태: has/have been + p.p. (완료 결과) | is/are + p.p. (현재 상태)",
+      "traps": [
+        "오답: 사람이 전혀 없는 빈 도로에 차가 주차된 사진에서 'Cars are being parked'를 정답으로 고른다. / 정답: being parked는 지금 운전자가 주차하는 동작 중이라는 뜻이므로 정적인 사진에서는 'Cars have been parked' 또는 'Cars are parked'가 맞다.",
+        "오답: has/have been + p.p.는 과거 사건이므로 현재 정지 사진인 Part 1에서는 항상 오답이다. / 정답: 현재완료 수동태는 동작이 끝나 현재 눈앞에 그 결과가 남아 있음을 뜻하므로 사물 사진의 대표 정답 표현이다.",
+        "오답: 테이블 위에 음식이 차려져 있는 빈 식당 사진에서 'A table is being set'을 고른다. / 정답: 차려 놓은 결과 상태이므로 'A table has been set' 또는 'A table is set'이 정확하다.",
+        "오답: 사물 사진에 being이 들리면 무조건 사물 이름과 무관하다고 생각한다. / 정답: 사물 이름 자체는 사진에 맞게 제시해 놓고 '진행 동작(being)'만 틀리게 끼워 넣는 것이 전형적인 Part 1 함정이다."
+      ],
+      "examples": [
+        {
+          "q": "사진 상황: 사람이 전혀 없는 빈 회의실에 의자들이 긴 탁자 주위에 가지런히 놓여 있다. 알맞은 묘사는? (A) Chairs are being arranged around a table. (B) Chairs have been arranged around a table.",
+          "a": "(B) Chairs have been arranged around a table.",
+          "point": "배치가 이미 끝난 정적 결과 상태이므로 완료 수동태 has/have been p.p.가 정확하다."
+        },
+        {
+          "q": "사진 상황: 작업자 한 명이 벽에 사다리를 기대고 페인트 롤러로 벽을 칠하는 중이다. 알맞은 묘사는? (A) A wall is being painted. (B) A wall has been cleared.",
+          "a": "(A) A wall is being painted.",
+          "point": "실제 사람이 동작을 수행 중이므로 진행 수동태 is being painted가 성립한다."
+        },
+        {
+          "q": "사진 상황: 인적이 없는 공원 잔디밭이 깔끔하게 깎여 있고 작업 도구는 보이지 않는다. 'The lawn is being mowed.'가 오답인 이유는?",
+          "a": "is being mowed는 지금 잔디를 깎는 동작이 진행 중임을 뜻하지만, 사진에는 잔디를 깎는 사람이나 움직임이 없기 때문이다.",
+          "point": "결과 상태라면 'The lawn has been mowed.'처럼 완료 수동태를 써야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "사진 상황: 빈 상점 진열대 위에 여러 켤레의 신발이 나란히 전시되어 있고 직원이나 고객은 없다. 다음 보기 중 정답을 고르시오. (A) Shoes are being displayed on shelves. (B) Shoes are displayed on shelves. (C) A customer is trying on shoes. (D) Shelves are being repaired.",
+          "a": "(B) Shoes are displayed on shelves.",
+          "trap": "사람이 없는 정적인 전시 상태이므로 being이 들어간 (A), (D)와 인물이 없는 (C)는 모두 오답이다."
+        },
+        {
+          "q": "사진 상황: 창고 직원이 지게차로 상자를 트럭 안으로 싣고 있는 장면이다. 다음 중 알맞은 표현은? (A) Boxes are being loaded onto a truck. (B) Boxes have been removed from the room. (C) A truck is being washed. (D) A worker is painting a wall.",
+          "a": "(A) Boxes are being loaded onto a truck.",
+          "trap": "사람이 실제로 상자를 싣는 진행 동작이므로 진행 수동태 are being loaded가 정확히 맞는다."
+        },
+        {
+          "q": "사진 상황: 도로 위에 콘크리트가 이미 매끈하게 포장되어 있고 공사 인부나 장비는 보이지 않는다. 'The road is being paved.'가 오답인 이유와 올바른 수동태 표현을 쓰시오.",
+          "a": "공사 인부나 진행 중인 동작이 없으므로 is being paved는 오답이다. 'The road has been paved.'(또는 is paved)로 표현해야 한다.",
+          "trap": "사물 명사(road)가 사진에 보이더라도 동작 진행(being) 여부가 사진과 어긋나면 오답이다."
+        },
+        {
+          "q": "다음 Part 1 보기 세 개 중 '사람이 전혀 보이지 않는 정적인 사진'에서 가장 먼저 소거해야 할 문장은? (A) Files are stacked on a desk. (B) A bridge has been built over the river. (C) Chairs are being folded and put away.",
+          "a": "(C) Chairs are being folded and put away.",
+          "trap": "진행 수동태 are being folded는 접는 동작 주체(사람)가 사진에 보여야 하므로 최우선 소거 대상이다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "사물·배경 빈출 어휘",
+      "minGrade": "고1",
+      "strong": [
+        "stacked",
+        "mounted",
+        "suspended",
+        "moored",
+        "arranged",
+        "사물 어휘"
+      ],
+      "combos": [
+        [
+          "stacked",
+          "piled"
+        ],
+        [
+          "mounted",
+          "벽"
+        ],
+        [
+          "suspended",
+          "천장"
+        ]
+      ],
+      "keys": [
+        "적재·진열 상태 어휘는 stacked/piled(차곡차곡 쌓인·무더기로 쌓인), arranged(정돈 배치된), stocked(상품이 채워진), displayed(진열된)로 출제된다.",
+        "부착·매달림 설비 어휘는 mounted(벽·기둥에 고정 부착된)와 suspended/hanging(천장에서 공중에 매달린)을 위치 전치사(on the wall vs from the ceiling)와 함께 구분한다.",
+        "교통수단 정박·주차 어휘는 parked(차량 주차), docked/moored(배가 부두·항구에 정박된)를 대상 명사와 짝지어 익힌다.",
+        "야외 도로·자연 배경 어휘는 paved(포장된 도로), shaded(나무·차양으로 그늘진), lining(줄지어 늘어선: Trees are lining the street)이 자주 나온다.",
+        "Part 1 사물·배경 어휘는 전치사와 결합해 상태가 실제로 성립하는지(예: mounted on the wall vs suspended from the ceiling)까지 끝까지 확인해야 한다.",
+        "비슷해 보이는 소규모 사물 동사(leaning against: 기대어 있음, overturned: 뒤집힘, scattered: 흩어짐)도 정반대 상태 함정으로 출제된다."
+      ],
+      "core": "토익 LC Part 1의 사물·풍경 사진 문제는 일상 회화보다 딱딱한 수동 과거분사 어휘가 정답으로 자주 나오므로 핵심 단어군을 시각적 상태별로 묶어 외워 두어야 한다. 물건이 놓인 방식은 차곡차곡 쌓인 stacked/piled, 가지런히 배열된 arranged, 선반이 가득 찬 stocked, 전시된 displayed로 구분하며, 설비 위치는 벽에 고정된 mounted와 천장에 매달린 suspended(hanging)를 전치사와 짝지어 듣는다. 항구·도로 사진에서는 배가 정박된 docked·moored, 차량이 주차된 parked, 포장된 도로 paved가 단골 표현이며, 거리 풍경에서는 가로수나 건물이 길가에 줄지어 있는 lining과 그늘진 shaded가 자주 정답이 된다. 보기를 들을 때는 명사만 맞다고 성급히 고르지 말고 쌓여 있는지 흩어져 있는지, 벽에 붙어 있는지 천장에 매달려 있는지 상태와 전치사의 정확한 일치를 끝까지 점검한다.",
+      "flow": "1단계: 사진 배경 유형 분류 [실내 진열 / 벽·천장 설비 / 항구·도로 / 자연] → 2단계: 적재·배치 어휘 대조 [stacked·piled·arranged·stocked·displayed] → 3단계: 고정 위치 전치사 확인 [mounted on the wall vs suspended from the ceiling] → 4단계: 교통·도로 어휘 검증 [parked · docked · moored · paved · lining] → 5단계: 반대 상태 오답 소거 [stacked vs scattered]",
+      "formulas": "설비 위치 짝: mounted on [벽/표면]  |  suspended / hanging from [천장]\n적재·배경 짝: stacked/piled(쌓임)  |  moored/docked(선박 정박)  |  lining(길가 줄지어 섬)",
+      "traps": [
+        "오답: 천장에서 줄로 내려온 조명을 'A light fixture is mounted on the wall.'이라고 묘사해도 맞다고 고른다. → 정답: 천장에 매달린 상태는 suspended/hanging from the ceiling이며, mounted on the wall은 벽면에 고정 부착된 상태다.",
+        "오답: 바닥에 책들이 어지럽게 흩어져 있는데 'Books are neatly stacked on the floor.'를 정답으로 선택한다. → 정답: neatly stacked는 차곡차곡 정리되어 쌓인 상태이므로 흩어진(scattered) 상태와 정반대다.",
+        "오답: 선박이 항구 부두에 묶여 있는 사진에서 parked at the dock을 자연스러운 정답으로 고른다. → 정답: parked는 주로 차량·자전거 등에 쓰며, 배가 부두나 물가에 정박된 상태는 docked 또는 moored가 표준 표현이다.",
+        "오답: 나무들이 도로 양옆에 늘어서 있는 장면에서 'Trees are lining the road.'를 동사가 이상하다며 소거한다. → 정답: line은 타동사로 '~을 따라 줄지어 서 있다'라는 뜻의 Part 1 최빈출 풍경 어휘다."
+      ],
+      "examples": [
+        {
+          "q": "[사진 상황: 빈 회의실. 텔레비전 모니터가 벽에 고정되어 있고, 원형 조명 3개가 천장 줄에 매달려 있다.]\n알맞은 묘사는?\n(A) Lights are mounted on the floor.\n(B) A monitor is mounted on the wall.\n(C) Chairs are stacked in a corner.\n(D) People are seated around a table.",
+          "a": "(B) A monitor is mounted on the wall.",
+          "point": "벽에 고정된 모니터는 mounted on the wall로 정확히 묘사되며, 천장 조명은 suspended from the ceiling이어야 맞다."
+        },
+        {
+          "q": "[사진 상황: 항구 부두. 작은 어선 여러 척이 부두 옆 물 위에 묶여 정지해 있다.]\n가장 정확한 묘사는?\n(A) Some boats are moored along the pier.\n(B) Boats are being repaired by a crew.\n(C) Cars are parked beside the boats.\n(D) Passengers are boarding a ship.",
+          "a": "(A) Some boats are moored along the pier.",
+          "point": "배가 정박해 있는 상태는 moored/docked along the pier로 표현하며, 인물이 없으므로 (B)·(D)는 즉시 소거된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[사진 상황: 천장에 긴 와이어로 매달린 대형 안내 표지판]\n'suspended from the ceiling'과 'mounted on the wall' 중 알맞은 표현은?",
+          "a": "suspended from the ceiling",
+          "trap": "천장에서 매달려 내려온 설비는 suspended/hanging from이며, 벽면 부착은 mounted on이다."
+        },
+        {
+          "q": "[사진 상황: 마트 진열대에 상품 상자들이 빈틈없이 가득 차 있는 모습]\n가장 알맞은 Part 1 수동 과거분사 표현은?\n(A) scattered  (B) stocked  (C) overturned  (D) torn",
+          "a": "(B) stocked",
+          "trap": "be stocked with(가득 채워져 있다)는 매장 사진의 핵심 정답 어휘이며, scattered(흩어진)와 overturned(뒤집힌)는 반대 상태다."
+        },
+        {
+          "q": "[사진 상황: 가로수가 양쪽에 쭉 늘어서 있고 벤치가 그늘 아래 놓인 산책로]\n'A walkway is _______ by trees.'와 'A walkway is _______ with benches.'의 빈칸에 각각 알맞은 어휘는?",
+          "a": "shaded (또는 lined), lined (또는 shaded — 문맥상 Trees shade the walkway / Trees are lining the walkway, Benches are arranged along the walkway)",
+          "trap": "그늘진 상태는 shaded(by trees), 길가를 따라 줄지어 선 상태는 lining(the street/walkway)으로 전치사와 능동·수동을 정확히 구분해야 한다."
+        },
+        {
+          "q": "[사진 상황: 벽돌로 깔끔하게 깔린 광장 바닥과 벽에 기대어진 자전거 한 대]\n각 상태를 나타내는 Part 1 핵심 표현 2가지를 쓰시오.",
+          "a": "광장 바닥: paved (with bricks) / 자전거: leaning against the wall",
+          "trap": "기대어 있는 상태를 hanging(매달림)이나 stacked(쌓임)와 혼동하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "Part 1 소거법 루틴",
+      "minGrade": "고1",
+      "strong": [
+        "Part 1 소거법",
+        "being 소거",
+        "부분 오답",
+        "보기 소거",
+        "사진 판별",
+        "과잉 추론 소거",
+        "위치 불일치",
+        "시각 검증"
+      ],
+      "combos": [
+        [
+          "being",
+          "제외"
+        ],
+        [
+          "소거법",
+          "Part 1"
+        ],
+        [
+          "하나라도",
+          "틀리면"
+        ],
+        [
+          "사진",
+          "명사"
+        ]
+      ],
+      "keys": [
+        "Part 1(6문항)은 보기가 시험지에 인쇄되지 않으므로, (A)(B)(C)(D)를 들으며 손가락·연필로 오답을 즉시 지우는 소거법이 핵심이다.",
+        "1순위 소거: 사진에 사람이 전혀 없는데 is/are being p.p.(진행 수동태)가 들리면 즉시 소거한다(단, 손·그림자 등 진행 단서 예외 주의).",
+        "2순위 소거: 사진 속에 보이지 않는 명사(없는 사물·장소·인물)가 한 단어라도 나오면 이유 불문하고 오답 처리한다.",
+        "3순위 소거: 전치사 위치(on/under/against/across from)나 착용 상태(wearing) vs 동작(putting on)이 어긋나면 소거한다.",
+        "4순위 소거: 한 문장에 동사·구절이 2개 이상 묶여 있을 때(예: holding A and looking at B) 하나만 틀려도 문장 전체가 오답이다.",
+        "소거하고 남은 마지막 보기는 조금 어색한 표현(예: 다의어·포괄 명사)처럼 들려도 정답일 확률이 매우 높다."
+      ],
+      "core": "토익 LC Part 1은 문장이 한 번만 방송되고 보기가 인쇄되지 않아, 완벽한 정답을 찾기보다 틀린 보기 3개를 확실히 지워 내는 소거법이 훨씬 안정적입니다. 가장 빠른 1차 필터는 진행 수동태(is/are being p.p.) 판별로서, 사람이 없는 정적 사물·풍경 사진에 being이 들리면 거의 즉시 오답으로 제거할 수 있습니다. 이어서 사진 안에 존재하지 않는 명사(부재 사물·장소)와 위치 전치사·착용 동작 불일치 보기를 차례로 걸러 냅니다. 특히 긴 문장에 동사나 목적어가 두 개 이상 이어질 때는 앞부분이 완벽히 맞아도 뒷부분 한 요소가 틀리면 문장 전체가 오답이 되는 부분 오답 함정에 주의해야 합니다. 이렇게 3개의 명백한 결함을 순서대로 소거하고 나면, 다소 낯선 포괄 명사(merchandise, cookware, footwear 등)나 다의어가 쓰인 정답 보기를 흔들림 없이 확정할 수 있습니다.",
+      "flow": "1단계: [사전 사진 스캔] 디렉션 시간에 [인물 유무 · 핵심 동작 · 배경 사물] 파악 → 2단계: [1순위 소거] 사람 없는 사진의 [is/are being p.p.] 즉시 제외(손·그림자 예외 점검) → 3단계: [2순위 소거] 사진에 없는 [명사·인물·장소] 등장 보기 제외 → 4단계: [3순위 소거] [전치사 위치 · wearing vs putting on · 성별] 불일치 제외 → 5단계: [4순위 부분 오답 검증] 2개 이상 동사·명사 중 [1개라도 불일치 = 오답] 후 잔여 보기 확정",
+      "formulas": "Part 1 오답 즉시 소거: [사람 없음 + being p.p.]  OR  [사진 밖 명사]  OR  [A and B 중 1개 불일치]  =  오답\n소거 우선순위: ① 진행수동태(being) → ② 없는 명사 → ③ 위치·동작·성별 불일치 → ④ 잔여 보기(포괄 명사·다의어) 선택",
+      "traps": [
+        "오답: 문장의 앞부분이 사진과 완벽히 일치하므로 뒷부분을 끝까지 듣지 않고 정답으로 마킹한다. / 정답: 'holding a box and standing on a ladder'처럼 뒷부분 동작·위치 1개만 틀리게 만든 부분 오답이 빈출하므로 반드시 문장 끝까지 듣고 판별해야 한다.",
+        "오답: 사물만 보이는 사진에서 'Some vegetables are being sliced.'처럼 손만 살짝 보이는 경우도 무조건 being 소거한다. / 정답: 사람이 전신으로 안 보여도 칼을 쥔 손이나 움직이는 흔적이 있으면 실제 진행 동작이므로 사진 모서리까지 확인해야 한다.",
+        "오답: 'A customer is paying for merchandise.'에서 merchandise라는 단어가 낯설어 오답으로 지운다. / 정답: 구체적 사물(셔츠·책·화장품)을 상위 포괄 명사(merchandise, footwear, beverage)로 바꿔 말하는 것은 Part 1의 대표 정답 방식이다.",
+        "오답: 보기 (A)가 꽤 그럴듯하다고 생각해 (B)(C)(D)를 대충 넘겨 듣는다. / 정답: (A)가 부분 오답·과잉 추론일 수 있으므로 반드시 네 보기를 모두 듣고 가장 결함이 없는 보기를 남겨야 한다.",
+        "오답: 사진 속 책이 책상 '위에(on)' 있는데 'next to'를 들었을 때 비슷한 뜻으로 보고 넘어간다. / 정답: Part 1에서 위치 전치사 불일치(on/under/behind/across from)는 명백한 오답 소거 기준이다."
+      ],
+      "examples": [
+        {
+          "q": "[사진 상황: 빈 회의실에 의자들이 긴 탁자 주위에 가지런히 놓여 있고 사람은 아무도 없다.]\n(A) Some chairs are being arranged around a table.\n(B) Some chairs are positioned around a table.\n(C) Some people are seated in a conference room.\n(D) A table is being wiped down.",
+          "a": "(B) Some chairs are positioned around a table.",
+          "point": "(A)와 (D)는 사람 없는 사진에 being p.p.를 쓴 1순위 소거 오답, (C)는 없는 명사(Some people)를 넣은 2순위 소거 오답입니다."
+        },
+        {
+          "q": "[사진 상황: 한 남자가 책상에 앉아 노트북 화면을 보며 한 손에 커피 머그잔을 들고 있다.]\n(A) He is looking at a laptop and typing with both hands.\n(B) He is holding a mug while looking at a screen.\n(C) He is putting on a jacket.\n(D) He is standing beside a desk.",
+          "a": "(B) He is holding a mug while looking at a screen.",
+          "point": "(A)는 앞부분(looking at a laptop)은 맞지만 뒷부분(typing with both hands)이 사진과 다른 부분 오답입니다. (C)는 없는 동작·사물, (D)는 동작(sitting vs standing) 불일치입니다."
+        },
+        {
+          "q": "[사진 상황: 신발 가게 진열대에 여러 종류의 운동화와 구두가 놓여 있고 사람은 없다.]\n(A) Some footwear is on display.\n(B) Footwear is being placed on the shelves.\n(C) Customers are trying on shoes.\n(D) Shoes are scattered across the floor.",
+          "a": "(A) Some footwear is on display.",
+          "point": "(B)는 being 소거, (C)는 사진 밖 인물(Customers), (D)는 위치·상태 불일치(scattered across the floor)로 제거되어 포괄 명사 footwear를 쓴 (A)가 남습니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Part 1에서 보기를 들으며 가장 먼저 지워야 할 오답 소거 기준 3가지를 순서대로 쓰시오.",
+          "a": "① 사람·동작 없는 사진의 진행 수동태(is/are being p.p.) ② 사진에 없는 명사(사물·인물·장소) ③ 위치 전치사·동작/상태·성별 불일치",
+          "trap": "완벽한 해석보다 결함이 있는 오답 3개를 빠르게 소거하는 것이 정확도를 높입니다."
+        },
+        {
+          "q": "[사진 상황: 한 여자가 노트북을 가방에 넣고 있고, 문 앞에는 다른 사람이 서 있다.]\n보기 'A woman is placing a laptop into a bag and wearing sunglasses.'에서 선글라스를 쓰지 않았다면 이 보기는 정답인가 오답인가? 이유를 쓰시오.",
+          "a": "오답이다. 두 개의 동작·상태 중 앞부분(placing a laptop)이 맞아도 뒷부분(wearing sunglasses)이 사진과 불일치하면 문장 전체가 오답이다.",
+          "trap": "복합 구문에서는 '하나라도 틀리면 전체 오답' 원칙을 엄격히 적용해야 합니다."
+        },
+        {
+          "q": "사진 속에는 컵·접시·냄비가 모두 보이고, 정답 보기에 'cookware'나 'dishes'처럼 구체적 단어 대신 넓은 의미의 단어가 나왔다. 이것이 오답 신호인지 정답 신호인지 쓰시오.",
+          "a": "정답 신호(포괄 명사 패러프레이징)다. Part 1은 여러 개별 사물을 상위 개념 명사로 묶어 묘사하는 표현을 정답으로 자주 쓴다.",
+          "trap": "낯선 상위 명사를 무조건 소거하지 말고 다른 3개 보기의 명백한 결함부터 확인해야 합니다."
+        },
+        {
+          "q": "사람 전신이 보이지 않는 Part 1 사진에서 'is being p.p.' 보기를 무조건 소거하기 전에 확인해야 할 예외 단서는 무엇인가?",
+          "a": "사진 가장자리나 일부분에 작업 중인 손, 팔, 그림자, 혹은 기계적 움직임의 흔적이 있는지 확인한다.",
+          "trap": "인물 얼굴이 잘려 있고 손만 보여도 동작 진행이 확인되면 진행 수동태가 정답이 될 수 있습니다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "Who / Whose 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "Who 의문문",
+        "Whose 의문문",
+        "인물 직책",
+        "부서 응답",
+        "Yes No 오답",
+        "소유격 응답",
+        "우회 인물 응답"
+      ],
+      "combos": [
+        [
+          "Who",
+          "직책"
+        ],
+        [
+          "Whose",
+          "소유"
+        ],
+        [
+          "Who",
+          "Yes"
+        ],
+        [
+          "Who",
+          "부서"
+        ]
+      ],
+      "keys": [
+        "Who 질문 핵심: 사람 이름뿐 아니라 직책(the manager), 부서(accounting), 회사명(a local vendor)도 정답",
+        "Who 우회 답변: I'll do it(제가 할게요), Not me(전 아니에요), I'm not sure(잘 모르겠어요), Ask Ms. Lee",
+        "Whose 질문 핵심: 소유를 묻는 의문문이므로 소유격(mine, hers, David's, the client's)이 정답",
+        "Yes/No 즉시 소거: Who·Whose는 의문사 의문문이므로 Yes/No로 시작하는 보기는 100% 오답",
+        "유사 발음·동일어 경계: Who is(후이즈)를 Whose(후즈)와 혼동하거나 질문의 동사·명사를 그대로 반복한 보기 주의",
+        "인칭·시제 일치: Who sent ~?(과거)에 미래형 제3자 답변이 어색하지 않은지, 주어 성별(he/she)이 맞는지 점검"
+      ],
+      "core": "토익 LC Part 2의 Who 의문문은 질문의 맨 앞 단어인 Who만 정확히 들어도 정답 후보를 크게 좁힐 수 있는 유형이다. 정답에는 고유명사(Mr. Park)만 나오는 것이 아니라 직책(our regional director), 부서(the marketing team), 외부 업체(an outside contractor)가 폭넓게 등장한다. 또한 누가 할 것인지 묻는 질문에는 I'll take care of it, 또는 누가 했는지 묻는 질문에는 It wasn't me나 Check the schedule 같은 우회 답변이 자주 정답이 된다. Whose 의문문은 '누구의 것인가'를 묻는 소유 질문이므로 mine, yours, David's, 또는 I think it belongs to Sarah처럼 소유 주체를 밝히는 응답을 골라야 한다. 두 유형 모두 의문사 의문문이므로 Yes나 No로 시작하는 보기는 듣는 즉시 소거한다.",
+      "flow": "1단계: [의문사 포착] 질문 첫머리 Who(누가/누구) vs Whose(누구의) 즉시 구분 → 2단계: [Yes/No 소거] Yes·No·Sure·Of course로 시작하는 의문사 부적합 보기 제거 → 3단계: [정답 후보 확인] 사람 이름·직책·부서(Who) / 소유격·belong to(Whose) 및 우회 답변 탐색 → 4단계: [함정 검증] 동일 단어 반복·유사 발음(who/whose)·시제 불일치 보기 소거",
+      "formulas": "[Who + 동사] → 이름 / 직책 / 부서 / 회사 / [I'll handle it · I'm not sure]\n[Whose + 명사] → [소유격/소유대명사(mine, Tom's)] / [It belongs to ~] (Yes/No 보기 = 즉시 오답)",
+      "traps": [
+        "오답: Who 의문문에 사람 이름이 안 나온다는 이유로 부서(Accounting)나 직책(The assistant) 보기를 지움 / 정답: 사람 이름 외에도 직책·부서·외부 업체 이름이 모두 정석 정답이다.",
+        "오답: Who나 Whose 질문에 Yes, I know him처럼 Yes/No로 시작하는 자연스러운 척하는 보기를 고름 / 정답: 의문사 의문문은 Yes/No 응답이 성립하지 않으므로 시작과 동시에 소거한다.",
+        "오답: Who is(~는 누구인가)와 발음이 비슷한 Whose(누구의)를 혼동해 소유격이나 인물 보기를 잘못 선택함 / 정답: Whose 뒤에는 반드시 명사(Whose keys, Whose bag)가 따라오는지 함께 듣는다.",
+        "오답: I don't know who ~ / Ask Mr. Kim 같은 모호한 답변을 회피 오답이라고 생각함 / 정답: Part 2에서는 제3자 전가나 모름 표현이 최빈출 우회 정답이다."
+      ],
+      "examples": [
+        {
+          "q": "Who is leading the product orientation this afternoon?\n(A) Yes, it starts at two.\n(B) Mr. Rivera from sales.\n(C) In conference room B.",
+          "a": "(B) Mr. Rivera from sales.",
+          "point": "Who 질문에 사람 이름과 부서를 함께 제시한 (B)가 정답이며, (A)는 Yes 오답, (C)는 Where 질문에 어울리는 장소 오답이다."
+        },
+        {
+          "q": "Whose laptop was left on the reception desk?\n(A) I believe it belongs to Ms. Chen.\n(B) No, I already closed the desk.\n(C) At the front entrance.",
+          "a": "(A) I believe it belongs to Ms. Chen.",
+          "point": "Whose(누구의) 질문에는 소유 주체를 밝히는 belongs to 표현이 정답이다. (B)는 No와 동일 단어(desk) 반복 함정이다."
+        },
+        {
+          "q": "Who can review the revised contract before Friday?\n(A) I'll be happy to take a look.\n(B) Yes, I signed a contract.\n(C) By courier delivery.",
+          "a": "(A) I'll be happy to take a look.",
+          "point": "미래·가능을 묻는 Who 질문에 본인이 하겠다고 나서는 우회 답변(I'll be happy to ~)이 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Who should I contact about a faulty printer?\n(A) Yes, the printer is jammed.\n(B) The IT help desk handles that.\n(C) On the second floor.",
+          "a": "(B) The IT help desk handles that.",
+          "trap": "사람 이름 대신 담당 부서(The IT help desk)를 제시한 (B)가 정답이다. (A)는 Yes와 printer 반복 함정이고, (C)는 Where 질문용 장소 오답이다."
+        },
+        {
+          "q": "Whose signature is required on this travel form?\n(A) The department director's.\n(B) I traveled to Busan last week.\n(C) Yes, please sign here.",
+          "a": "(A) The department director's.",
+          "trap": "소유격 's로 답한 (A)가 Whose 질문의 정확한 응답이다. (B)는 travel 파생어 연상 함정, (C)는 Yes 오답이다."
+        },
+        {
+          "q": "Who locked the storage room last night?\n(A) Every Friday at six.\n(B) I'm not sure—let's check the security log.\n(C) Yes, it was very dark.",
+          "a": "(B) I'm not sure—let's check the security log.",
+          "trap": "정확히 모른다고 답하며 확인 방법을 제시하는 (B)가 토익 최빈출 우회 정답이다. (A)는 When/How often용 시간 오답이다."
+        },
+        {
+          "q": "Who ordered the extra boxes of copier paper?\n(A) About ten boxes.\n(B) No, we ran out yesterday.\n(C) Probably Ms. Morales.",
+          "a": "(C) Probably Ms. Morales.",
+          "trap": "추측 부사 Probably와 사람 이름을 결합한 (C)가 정답이다. (A)는 How many 수량 오답이고, (B)는 No 오답이다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "When 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "When 의문문",
+        "시제 일치",
+        "시점 응답",
+        "until 응답",
+        "as soon as",
+        "우회 일정 응답",
+        "Yes No 소거"
+      ],
+      "combos": [
+        [
+          "When",
+          "시제"
+        ],
+        [
+          "When",
+          "기간"
+        ],
+        [
+          "When",
+          "schedule"
+        ],
+        [
+          "When",
+          "Yes"
+        ]
+      ],
+      "keys": [
+        "의문사 첫 단어 고정: When으로 시작하면 가장 먼저 Yes/No가 들어간 보기를 즉시 소거함",
+        "직접 시점 응답: 요일·날짜·시간(on Friday, next month, at 3 P.M.), 경과·예정 표현(last week, in two days, two hours ago)",
+        "접속사 절 응답: as soon as / right after / once / not until / before + 사건으로 시점을 간접 제시하는 패턴 최빈출",
+        "질문 시제 일치: did(과거)→ago/yesterday/last, will·is going to(미래)→in/next/soon, have/has(완료)→already/just/not yet",
+        "우회 답변: It's been delayed/postponed(연기됨), Check the schedule/website(일정표 확인), I'll let you know(추후 알림), It hasn't been decided yet(미정)",
+        "유사 의문사 주의: How long(기간: for 3 days)과 When(시점: in 3 days / on Friday)을 혼동하지 않도록 전치사 for vs in 확인"
+      ],
+      "core": "토익 LC Part 2의 When 의문문은 사건이나 일정의 시점을 묻기 때문에 Yes/No로 시작하는 보기는 예외 없이 오답으로 먼저 지운다. 직접 정답은 특정 날짜·요일·시간뿐 아니라 in two days(이틀 뒤에), last week(지난주에), two days ago(이틀 전에)처럼 질문의 시제와 맞물리는 상대 시점 표현으로 나온다. 특히 최근 출제 경향에서는 숫자 대신 as soon as, right after, not until 같은 접속사 절이나 '일정이 연기되었다·아직 정해지지 않았다·일정표를 보라'는 우회 답변이 정답이 되는 비중이 높다. 따라서 첫 단어 When을 듣는 순간 바로 뒤의 조동사(did/will/are/have)로 시제를 먼저 확정해 두고, 시제가 어긋난 보기를 소거해야 정확도가 올라간다.",
+      "flow": "1단계: [첫 단어 포착] When 확인 → [Yes/No 시작 보기] 무조건 소거 → 2단계: [조동사 시제 고정] did([과거]) / will·be going to([미래]) / have([완료]) 체크 → 3단계: [직접·절 응답 확인] 날짜·전치사([in/ago/next/until]) 또는 [as soon as / after 절] 대조 → 4단계: [우회 답변 허용] 시점이 없어도 [delayed / check the schedule / not decided yet]면 정답 후보 유지",
+      "formulas": "시제-전치사 짝: did(과거) ↔ ago / last / yesterday  |  will(미래) ↔ in + 기간 / next / soon\n우회·절 응답: Not until [시점] | As soon as [사건] | Right after [행사] | It hasn't been decided yet",
+      "traps": [
+        "오답: 'When does the seminar start?'에 'For two hours.'가 정답이 된다. / 정답: for two hours는 기간(How long 질문의 답)이며, When 질문에는 at 2 P.M.이나 in two hours 같은 시점 표현이 와야 한다.",
+        "오답: 'When did you submit the report?'에 'By next Friday.'가 자연스럽다. / 정답: did(과거) 질문에 미래 시점(next Friday)을 답하면 시제 불일치 오답이며, yesterday나 two days ago 같은 과거 표현이 필요하다.",
+        "오답: When 질문에는 반드시 날짜나 시간 숫자가 들어간 보기만 정답이다. / 정답: 'Check the updated schedule.', 'It's been postponed.', 'As soon as the manager arrives.'처럼 숫자 없는 우회·절 응답이 자주 정답이 된다.",
+        "오답: 'When is the flight arriving?'에 'Yes, it arrives on time.'처럼 Yes가 붙어도 내용만 맞으면 정답이다. / 정답: When 같은 의문사 의문문에는 Yes/No로 시작하는 보기가 무조건 오답이다."
+      ],
+      "examples": [
+        {
+          "q": "Q: When will the new branch open? (A) For three months. (B) Right after the renovation ends. (C) Yes, next door.",
+          "a": "(B) Right after the renovation ends.",
+          "point": "(A)는 기간(How long) 오답, (C)는 의문사 질문에 Yes 오답이며, (B)는 사건으로 시점을 제시한 전형적인 정답이다."
+        },
+        {
+          "q": "Q: When did Mr. Kim leave for Busan? (A) This morning. (B) Tomorrow at noon. (C) By train.",
+          "a": "(A) This morning.",
+          "point": "did(과거)와 시제가 일치하는 시점은 (A)뿐이다. (B)는 미래 시제 불일치, (C)는 방법(How) 오답이다."
+        },
+        {
+          "q": "Q: When is the budget meeting rescheduled for? (A) In Room 302. (B) Let me check my calendar. (C) About fifty people.",
+          "a": "(B) Let me check my calendar.",
+          "point": "정확한 시점을 바로 말하지 않고 일정을 확인하겠다는 우회 답변(B)이 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Q: When are we supposed to receive the shipment? (A) In three days. (B) For three days. (C) At the front gate.",
+          "a": "(A) In three days.",
+          "trap": "in three days는 '3일 뒤에(시점)'이고, for three days는 '3일 동안(기간)'이다."
+        },
+        {
+          "q": "Q: When was the equipment inspected? (A) Next Tuesday. (B) Every Monday. (C) Last Friday morning.",
+          "a": "(C) Last Friday morning.",
+          "trap": "was(과거) 질문에 미래(Next)나 빈도(Every)를 고르는 시제·유형 함정을 조심한다."
+        },
+        {
+          "q": "Q: When can I pick up my repaired laptop? (A) Yes, it's fixed. (B) Not until Thursday afternoon. (C) At the service counter.",
+          "a": "(B) Not until Thursday afternoon.",
+          "trap": "'Not until + 시점'은 '~가 되어서야 가능하다'는 Part 2 최빈출 When 정답 패턴이다."
+        },
+        {
+          "q": "Q: When will Ms. Han announce the final candidates? (A) She hasn't decided yet. (B) In the main hall. (C) Ms. Han from HR.",
+          "a": "(A) She hasn't decided yet.",
+          "trap": "시점이 미정임을 알리는 우회 답변(A)이 장소(B)·인물(C) 오답을 제치고 정답이 된다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "Where 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "Where 의문문",
+        "장소 응답",
+        "위치 안내",
+        "Where 우회답변",
+        "전치사구 응답",
+        "장소 질문 소거"
+      ],
+      "combos": [
+        [
+          "Where",
+          "장소"
+        ],
+        [
+          "Where",
+          "ask"
+        ],
+        [
+          "Where",
+          "website"
+        ],
+        [
+          "Where",
+          "전치사"
+        ]
+      ],
+      "keys": [
+        "Where 의문문은 장소나 위치를 묻는 질문이므로 Yes/No로 시작하는 선택지는 무조건 즉시 소거한다.",
+        "직접 답변은 in/on/at/next to/across from/upstairs/down the hall 같은 장소 전치사구와 공간 부사로 시작하는 경우가 많다.",
+        "Where + be동사/일반동사 뒤에 오는 주어(단수/복수, 사물/사람/행사)와 응답 대명사(it/they/he/she)가 일치하는지 확인한다.",
+        "최빈출 우회 답변으로 I'm not sure, Ask [사람/부서], Check the website/map/email, I left it on your desk가 자주 출제된다.",
+        "전치사 없이도 동작이나 상태를 말해 위치를 암시하는 표현(It's being stored in ~, It hasn't arrived yet)도 정답이 될 수 있다.",
+        "질문에 나온 장소·물건 단어와 발음이 비슷하거나 동일한 단어를 반복하는 선택지는 함정일 가능성이 높다."
+      ],
+      "core": "Where 의문문은 사람, 물건, 회의, 행사의 위치나 목적지를 묻는 핵심 질의응답 유형이다. 가장 먼저 질문 첫머리에서 Where를 잡았다면 Yes나 No가 포함된 응답을 즉시 지우고, 장소 전치사구(on, at, in, next to, across from)나 방향·층수 표현(upstairs, on the third floor)이 들리는지 귀 기울여야 한다. 최근 출제 경향에서는 단순한 지명·건물명보다 '담당자에게 물어보라', '안내 책자나 웹사이트를 확인하라', '아직 도착하지 않았다' 같은 우회 답변이 정답으로 자주 나온다. 또한 Where can I buy/find ~? 형태는 가게 이름뿐 아니라 온라인 링크나 창구 번호로 답하기도 하므로 주어와 시제를 함께 맞추어 들어야 한다. 반대로 where와 발음이 비슷한 wear·were 또는 질문 속 명사를 그대로 반복해 다른 시점·이유를 말하는 오답은 빠르게 소거한다.",
+      "flow": "1단계: 의문사 [Where] 확인 → 2단계: [Yes/No 응답] 즉시 소거 → 3단계: 질문 대상·시제 파악([사물/사람/행사 · 현재/과거/미래]) → 4단계: 정답 후보 매칭([전치사구·층수·장소명] vs [확인·전가 우회답변]) → 5단계: 유사 발음·단어 반복 오답 제거 후 [최종 선택]",
+      "formulas": "Where 질문 직접 정답 = [장소 명사 / 전치사구(in·on·at·next to) / 공간 부사(upstairs·here)]\nWhere 질문 우회 정답 = [불확실(not sure) · 제3자 전가(Ask ~) · 확인 안내(Check ~) · 미도착/이동 상태]",
+      "traps": [
+        "오답: 'Where is the quarterly report?'에 'Yes, I finished it yesterday.'처럼 Yes/No로 답하는 보기를 고른다. / 정답: 의문사 Where 질문에는 Yes/No가 절대 정답이 될 수 없으므로 즉시 소거한다.",
+        "오답: 'Where are we holding the seminar?'에 'It starts at 3:00 P.M.'처럼 시간(When) 응답을 고른다. / 정답: 개최 장소(Room B, In the main hall 등)나 장소 미확정 우회 답변을 선택한다.",
+        "오답: 'Where'와 유사하게 들리는 'wear(입다)'나 'were'가 들어간 문장을 발음만 듣고 고른다. / 정답: 질문의 핵심 대상(예: printer, brochure)과 실제로 연결되는 위치·안내 의미인지 문맥을 검증한다.",
+        "오답: 'Where did you put the extra chairs?'에 'On the chair.'처럼 동일 단어를 반복한 엉뚱한 문장을 고른다. / 정답: 질문 명사를 그대로 반복하기보다 'In the storage closet.'처럼 구체적 보관 장소를 말하거나 대명사로 받는 보기가 자연스럽다."
+      ],
+      "examples": [
+        {
+          "q": "질문: 'Where should I leave these signed contracts?'에 대한 가장 자연스러운 응답은? (A) Yes, I signed them. / (B) On Ms. Lee's desk. / (C) At four o'clock.",
+          "a": "(B) On Ms. Lee's desk.",
+          "point": "장소를 묻는 Where 질문이므로 (A) Yes/No와 (C) 시간 응답은 즉시 소거되고 전치사구 장소 응답 (B)가 정답이다."
+        },
+        {
+          "q": "질문: 'Where can I find the updated employee handbook?'에 대한 우회 정답은? (A) Check the company intranet. / (B) It was printed yesterday. / (C) About twenty pages.",
+          "a": "(A) Check the company intranet.",
+          "point": "물리적 장소가 아니더라도 '어디서 찾을 수 있는가'에 대한 확인 경로 안내(사내 인트라넷)는 전형적인 우회 정답이다."
+        },
+        {
+          "q": "질문: 'Where is Mr. Kim right now?'에 대한 자연스러운 응답은? (A) He wears a blue suit. / (B) At a client meeting downtown. / (C) Mr. Kim called this morning.",
+          "a": "(B) At a client meeting downtown.",
+          "point": "(A)는 where-wear 유사 발음 함정, (C)는 인명 반복 함정이며, 현재 위치를 전치사구로 답한 (B)가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "질문: 'Where is the nearest subway station?'에 대해 'It's just across from the city library.'가 정답인 이유는?",
+          "a": "장소 전치사구(across from the city library)로 가장 가까운 지하철역의 위치를 직접 알려 주기 때문이다.",
+          "trap": "where 질문에 exact distance(시간·거리)나 Yes/No 응답을 고르면 오답이 된다."
+        },
+        {
+          "q": "질문: 'Where did you buy that coffee maker?'에 대해 'You should ask Hannah—it was a gift from her.'가 왜 정답이 될 수 있는가?",
+          "a": "본인이 직접 구매하지 않아 위치를 모르므로 선물한 제3자(Hannah)에게 물어보라고 안내하는 자연스러운 우회 답변이기 때문이다.",
+          "trap": "가게 이름(store name)만 기다리다가 제3자 전가형 우회 정답을 놓치는 실수를 주의해야 한다."
+        },
+        {
+          "q": "질문: 'Where are the shipment labels?'에 대해 'They haven't arrived from the warehouse yet.'가 적절한 이유는?",
+          "a": "물건의 현재 위치 상태를 '아직 창고에서 도착하지 않았다'라고 우회적으로 설명해 질문에 논리적으로 답하기 때문이다.",
+          "trap": "전치사구 위치가 직접 보이지 않더라도 미도착·보관·이동 상태 표현은 정답이 될 수 있다."
+        },
+        {
+          "q": "질문: 'Where will the orientation take place?'에 대해 'By the end of the week.'가 오답인 이유는?",
+          "a": "장소(Where)가 아니라 시점·마감 기한(When)에 대한 응답이기 때문이다.",
+          "trap": "질문 첫 단어(Where vs When)를 놓치면 시제나 어휘만 어울려 보이는 시간 보기에 속기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "What / Which 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "What 의문문",
+        "Which 의문문",
+        "What time",
+        "What kind of",
+        "What happened",
+        "선택 의문사"
+      ],
+      "combos": [
+        [
+          "What",
+          "Which"
+        ],
+        [
+          "Which",
+          "one"
+        ],
+        [
+          "What",
+          "시간"
+        ]
+      ],
+      "keys": [
+        "의문사 질문 Yes/No 오답 즉시 소거",
+        "What + 명사(시간·종류·이유) 질문",
+        "What happened(과거 사건 설명)",
+        "What did you think of(의견 응답)",
+        "Which + 명사(정해진 범위 내 선택)",
+        "Which 정답 패턴(The one ~ / Either / Neither)",
+        "우회 답변(확인 필요·제3자 전가)"
+      ],
+      "core": "토익 LC Part 2의 `What`과 `Which` 의문문은 모두 구체적 대상이나 정보를 묻는 의문사 의문문이므로 `Yes`/`No`로 시작하는 보기는 기본적으로 즉시 소거합니다. `What`은 범위가 열려 있는 구체 정보(`What is the deadline?`, `What happened?`)를 묻고, 뒤에 명사가 붙어 `What time`(시각), `What kind of`(종류), `What color`(색상)처럼 초점이 더 좁아지기도 합니다. 특히 `What do you think of ~?`는 사실이 아니라 의견·평가를 묻는 질문이며, `What happened?`는 과거에 벌어진 사건·원인을 설명하는 답변과 짝을 이룹니다. 반면 `Which`는 '정해진 몇 가지 후보 중 어느 것'을 고르도록 요구하므로(`Which flight/folder/restaurant`), `The one next to ...`, `The blue one`, `Either is fine`, `Neither` 같은 선택·지칭 표현이 정답으로 자주 나옵니다. `Which` 질문은 '둘 다 상관없다'(`Either`)나 '둘 다 아니다'(`Neither`)처럼 후보 전체를 받아치는 응답도 자연스러운 정답이 됩니다. 실전에서는 첫 두 단어(`What time` vs `What kind` vs `Which + N`)만 놓치지 않아도 질문과 무관한 연상 오답·유사 발음 오답을 빠르게 걸러낼 수 있습니다.",
+      "flow": "1단계: 문두 키워드 포착 [What (+ time/kind/happened) vs Which (+ 명사)] → 2단계: 의문사 기본 소거 [Yes/No 응답 · 동일 단어 반복 오답 제거] → 3단계: 질문 유형별 정답 매칭 [정보·의견·사건 설명 vs The one / Either / Neither] → 4단계: 우회 답변 점검 [Let me check / Ask ~ / I haven't decided yet]",
+      "formulas": "What time → 시각(at 3 PM)  |  What kind of → 종류/범주  |  What happened → 사건·원인 설명\nWhich + 명사(범위 한정) → [The one ~] · [명사/고유명사] · [Either is fine / Neither / I'm not sure]",
+      "traps": [
+        "오답: `What time does the seminar start?`에 `For two hours.`(기간)를 정답으로 고른다. / 정답: `What time`은 특정 시작 시각(`At 2:00 P.M.`)을 묻는 질문이고, 기간은 `How long` 질문의 응답이다.",
+        "오답: `Which conference room are we using?`에 `Yes, it's a large room.`을 고른다. / 정답: `Which`는 의문사 의문문이므로 `Yes`/`No` 응답은 오답이며, `Room 302.`나 `The one on the third floor.`처럼 대상을 특정해야 한다.",
+        "오답: `Which option do you prefer?`에서 `Either one is fine.`이 둘 중 하나를 고르지 않았으니 오답이라고 지운다. / 정답: 선택 범위 안의 '둘 다 괜찮다'(`Either`)와 '둘 다 별로다'(`Neither`)는 `Which` 질문의 대표 정답 패턴이다.",
+        "오답: `What did you think of the presentation?`에 `I thought about it yesterday.`처럼 유사 표현(`think`-`thought`)이 들리는 보기를 고른다. / 정답: `What do/did you think of ~?`는 의견·평가(`It was very informative.`)를 묻는 질문이다."
+      ],
+      "examples": [
+        {
+          "q": "Q: `What kind of music do you usually listen to?`\n(A) `Yes, I play the piano.`\n(B) `Mostly classical and jazz.`\n(C) `About an hour a day.`",
+          "a": "(B)",
+          "point": "`What kind of`는 종류를 물으므로 장르를 답한 (B)가 정답이다. (A)는 `Yes` 오답, (C)는 기간(`How long`) 오답이다."
+        },
+        {
+          "q": "Q: `Which supplier offered the lowest quote?`\n(A) `The one based in Daejeon.`\n(B) `Yes, the price was low.`\n(C) `By the end of the week.`",
+          "a": "(A)",
+          "point": "`Which` 질문에는 `The one ~`으로 후보를 특정하는 (A)가 대표 정답이며 (B)는 `Yes`·단어 반복 오답, (C)는 시점(`When`) 오답이다."
+        },
+        {
+          "q": "Q: `What happened to the photocopier on the second floor?`\n(A) `A technician is fixing a paper jam.`\n(B) `Two copies, please.`\n(C) `Next to the elevator.`",
+          "a": "(A)",
+          "point": "`What happened`는 현재/과거 문제 상황을 묻는 질문이므로 원인과 조치를 설명한 (A)가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Q: `What time should we leave for the airport?`\n(A) `About 40 minutes.`\n(B) `No later than 6 A.M.`\n(C) `Yes, Terminal 2.`",
+          "a": "(B)",
+          "trap": "오답: 이동 시간을 말하는 (A) `About 40 minutes.`를 고른다. / 정답: `What time`은 시각(`6 A.M.`)을 묻는 질문이므로 (B)가 정답이고 (A)는 소요 시간(`How long`) 응답이다."
+        },
+        {
+          "q": "Q: `Which jacket did you decide to buy?`\n(A) `At the department store.`\n(B) `Actually, neither of them fit well.`\n(C) `Yes, it's on sale.`",
+          "a": "(B)",
+          "trap": "오답: 실제로 구매한 옷을 말하지 않아 (B)를 소거한다. / 정답: `neither of them`(둘 다 아님)은 구매하지 않은 이유를 자연스럽게 밝히는 `Which` 의문문의 정답 패턴이다."
+        },
+        {
+          "q": "Q: `What's the best way to reach the downtown branch?`\n(A) `The subway is usually fastest.`\n(B) `It reaches the second floor.`\n(C) `On Monday morning.`",
+          "a": "(A)",
+          "trap": "오답: `reach`-`reaches` 동일 단어 반복 보기인 (B)를 고른다. / 정답: `What's the best way to ~?`는 이동 수단·방법을 물으므로 교통수단을 제시한 (A)가 정답이다."
+        },
+        {
+          "q": "`What`과 `Which` 의문문에서 `Which one`이나 `Either is fine` 같은 표현이 `What`보다 `Which` 쪽 정답으로 훨씬 자주 나오는 이유를 한 문장으로 쓰시오.",
+          "a": "`Which`는 정해진 범위·후보 중에서 선택하도록 묻기 때문에 대상을 특정(`the one`)하거나 후보 전체를 지칭(`either`/`neither`)하는 응답과 구조적으로 맞물린다.",
+          "trap": "오답: `Which`는 항상 사람만, `What`은 사물만 묻기 때문이다. / 정답: `What`과 `Which`의 핵심 차이는 사람/사물이 아니라 '열린 범위' vs '한정된 선택 범위'이다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "Why 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "Why 의문문",
+        "Why don't we",
+        "제안형 Why",
+        "이유 응답",
+        "우회 이유",
+        "because 없는 답변",
+        "Why Yes No 예외"
+      ],
+      "combos": [
+        [
+          "Why",
+          "because"
+        ],
+        [
+          "Why don't",
+          "제안"
+        ],
+        [
+          "Why",
+          "거절"
+        ]
+      ],
+      "keys": [
+        "일반 Why 의문문은 이유·목적을 묻는 질문이므로 Yes/No로 시작하는 응답 보기를 즉시 소거한다",
+        "직접 이유 답변은 Because/Since/As + 주어+동사, To + 동사원형(목적), For + 명사(용도/사유) 형태로 나온다",
+        "최신 Part 2에서는 Because를 생략한 채 상황이나 원인을 바로 말하는 'because 없는 이유 답변'이 정답으로 자주 출제된다",
+        "Why don't we / Why don't you ~?는 이유 질문이 아니라 제안·권유이므로 동의(Sure, Sounds good)·거절(Actually, I'm busy)과 Yes/No가 예외적으로 가능하다",
+        "Why 질문에도 모르겠다(I'm not sure), 담당자 확인(Ask the manager) 같은 우회 답변이 정답이 될 수 있다",
+        "질문의 주어·동사와 똑같은 단어나 유사 발음을 반복하는 연상 오답을 경계하고, 원인-결과 연결이 자연스러운지 판단한다",
+        "질문 첫 3단어가 'Why don't'인지 'Why didn't/isn't/wasn't'인지 시제와 조동사로 즉시 구분한다"
+      ],
+      "core": "토익 LC Part 2에서 Why 의문문은 일반 이유 질문과 제안형 질문(Why don't we/you) 두 가지로 반드시 갈라서 들어야 한다. 일반 Why 의문문은 원인이나 목적을 묻기 때문에 Yes/No 응답을 즉시 소거하고, Because/Since/To + 동사원형/For + 명사뿐 아니라 접속사 없이 이유 상황만 바로 말하는 답변까지 정답 후보로 열어 둔다. 반면 'Why don't we/you ~?'는 '~하는 게 어때요?'라는 제안 표현이므로 Sure, Good idea, I'd love to 같은 수락이나 Sorry, I already have plans 같은 거절 응답, 그리고 예외적인 Yes/No 응답이 정답이 된다. 따라서 문두에서 Why 뒤에 바로 don't가 들리는지 아니면 과거·be동사(didn't/wasn't/isn't)가 들리는지 순간적으로 구분하는 것이 핵심이다.",
+      "flow": "1단계: [문두 신호 판별: 일반 Why vs 제안형 Why don't we/you] → 2단계: [일반 Why면 Yes/No 오답 즉시 소거] → 3단계: [직접 이유(Because/To/For) 및 because 생략 상황 응답 탐색] → 4단계: [제안형이면 수락/거절·대안 제시 응답 탐색] → 5단계: [유사 발음·동일 단어 반복 오답 제거 후 확정]",
+      "formulas": "일반 Why: [이유·목적] → Because/Since + 절 · To + 동사원형 · For + 명사 · 접속사 없는 상황 설명 (Yes/No 오답)\n제안형 Why don't we/you ~?: [제안·권유] → 수락(Sounds good/Sure) · 거절(I'm busy) · 대안 제시 (Yes/No 가능 예외)",
+      "traps": [
+        "오답: Why로 시작하는 질문은 예외 없이 모든 경우에 Yes/No 답변이 오답이다 / 정답: 일반 Why 의문문에서는 Yes/No가 오답이지만, 제안형 'Why don't we/you ~?'는 제안에 대한 응답이므로 Sure, Yes, No 같은 반응이 정답이 될 수 있다",
+        "오답: Why 의문문의 정답에는 반드시 Because나 To부정사가 들어 있어야 한다 / 정답: Part 2에서는 'It's undergoing repairs.'처럼 Because를 생략한 채 이유 사실만 바로 던지는 답변이 더 자주 정답으로 출제된다",
+        "오답: 'Why didn't you attend the meeting?'도 제안 표현으로 오해해 'Sure, sounds great!'을 정답으로 고른다 / 정답: 제안형은 현재 조동사 'Why don't we/you'이고, 'Why didn't you'는 과거 불참 이유를 묻는 일반 Why 의문문이다",
+        "오답: 질문에 budget이 들리면 이유와 무관하게 budget 단어가 들어간 보기를 정답으로 선택한다 / 정답: 동일 단어를 반복하면서 이유·목적을 설명하지 않는 보기는 Part 2의 대표적 동일 단어 반복 함정이다"
+      ],
+      "examples": [
+        {
+          "q": "Q: Why was the marketing presentation moved to Friday? (A) Yes, it was very informative. (B) The projector in Room 3 is being repaired. (C) On the second floor.",
+          "a": "(B) The projector in Room 3 is being repaired.",
+          "point": "because가 없지만 일정 변경의 원인을 직접 설명하는 'because 없는 이유 답변'이다. (A)는 의문사 Yes/No 오답, (C)는 Where 오답이다."
+        },
+        {
+          "q": "Q: Why don't we review the updated budget after lunch? (A) Because it's over $5,000. (B) Actually, I have a client call at 1:30. (C) Yes, the lunch was delicious.",
+          "a": "(B) Actually, I have a client call at 1:30.",
+          "point": "제안형 Why don't we 질문에 일정 충돌을 들어 완곡하게 거절하는 응답이다. (A)는 일반 Why 이유 함정이다."
+        },
+        {
+          "q": "Q: Why are you heading to the supply room? (A) To pick up some printer toner. (B) Usually on Mondays. (C) Mr. Han ordered it.",
+          "a": "(A) To pick up some printer toner.",
+          "point": "To + 동사원형은 Why 의문문의 전형적인 목적 응답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Q: Why didn't Ms. Cho join the morning conference call? (A) Sounds like a good plan. (B) She was meeting with a vendor downtown. (C) Yes, I called her.",
+          "a": "(B) She was meeting with a vendor downtown.",
+          "trap": "Why didn't(과거 이유)를 Why don't(제안)로 혼동해 (A)를 고르거나, (C) Yes 응답을 고르면 오답이다."
+        },
+        {
+          "q": "Q: Why don't you take the express train to the airport? (A) That's a great idea. (B) Because the ticket is blue. (C) It leaves from Gate 4.",
+          "a": "(A) That's a great idea.",
+          "trap": "Why don't you는 상대방에게 권유·제안하는 표현이므로 수락 응답이 자연스럽다. (B)의 Because는 함정이다."
+        },
+        {
+          "q": "Q: Why is the lobby entrance closed today? (A) Near the parking garage. (B) I'm not sure—let's check the notice board. (C) Yes, it closes at six.",
+          "a": "(B) I'm not sure—let's check the notice board.",
+          "trap": "Why 질문에서도 '모르겠다 + 확인 제안' 형태의 우회 답변이 정답이 될 수 있다."
+        },
+        {
+          "q": "Q: Why did we purchase extra chairs for the seminar? (A) For the additional guest speakers. (B) Next Thursday afternoon. (C) In the main auditorium.",
+          "a": "(A) For the additional guest speakers.",
+          "trap": "For + 명사(용도/사유)는 Because 절 없이도 Why 의문문의 정확한 정답이 된다."
+        }
+      ]
+    },
+    {
+      "id": "4.6",
+      "chapter": "4",
+      "title": "How 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "How 의문문",
+        "How long",
+        "How often",
+        "How much",
+        "How far",
+        "How soon",
+        "How many"
+      ],
+      "combos": [
+        [
+          "How long",
+          "기간"
+        ],
+        [
+          "How often",
+          "빈도"
+        ],
+        [
+          "How",
+          "like"
+        ],
+        [
+          "How much",
+          "가격"
+        ]
+      ],
+      "keys": [
+        "How(방법·수단): By + V-ing / By + 교통수단 / With + 도구로 응답",
+        "How long(기간·길이): For + 기간 / About two hours / Until Friday / Two meters",
+        "How often(빈도): Every day / Twice a week / Once a month / Rarely",
+        "How many / How much(수량·가격): 구체 숫자(Twenty copies / $50) 또는 충분함(About a dozen / Free)",
+        "How far(거리): About two miles / A ten-minute walk / Right around the corner",
+        "How soon(얼마나 빨리): By tomorrow / Within an hour / In about ten minutes / Right away",
+        "How do you like ~?(의견·감상): It's great / I really enjoy it / Very helpful (동사 like와 무관하게 의견 응답)"
+      ],
+      "core": "토익 LC Part 2의 How 의문문은 뒤에 붙는 형용사·부사에 따라 묻는 정보가 완전히 달라지므로 첫 두 단어를 묶어서 들어야 한다. 단독 How는 방법이나 수단을 물어 By + 동명사나 교통수단으로 답하며, How do you like ~?는 좋아하느냐가 아니라 감상·의견을 묻는다. How long은 기간이나 길이, How often은 빈도, How far는 거리나 도보 시간, How soon은 완료 시점의 빠르기를 요구한다. How many와 How much는 각각 개수와 금액·양을 묻되, No charge나 It depends on the size 같은 우회 답변도 자주 정답이 된다. 모두 의문사 의문문이므로 Yes/No로 시작하는 보기는 듣자마자 소거한다.",
+      "flow": "1단계: [How+뒤 단어 결합] 단독 How vs long/often/many/much/far/soon 즉시 구분 → 2단계: [Yes/No 소거] 의문사 질문에 부적합한 Yes/No·Sure 보기 제거 → 3단계: [단위·형식 매칭] 기간(for/hours) · 빈도(every/twice) · 수량/가격(숫자/$) · 거리(miles/walk) · 의견 연결 → 4단계: [함정 제거] How long과 How often 혼동·동일어 반복 보기 소거",
+      "formulas": "[How long] → 기간(for/hours) | [How often] → 빈도(once/every) | [How soon] → By/In/Within + 시점·시간\n[How many/much] → 수량·가격($/free) | [How far] → 거리/소요 시간 | [How do you like ~?] → 의견·평가",
+      "traps": [
+        "오답: How do you like ~?를 Yes/No 선호 질문으로 착각해 Yes, I like it 보기를 고름 / 정답: '~은 어떠세요?'라는 의견 질문이므로 Great, It's convenient 같은 평가 답변이 정답이다.",
+        "오답: How often(빈도)에 For two weeks(기간)를, How long(기간)에 Twice a week(빈도)를 잘못 연결함 / 정답: long은 길이·기간, often은 반복 횟수·주기로 짝지어 구분한다.",
+        "오답: How soon(얼마나 빨리)에 Yesterday처럼 과거 시점 보기를 고름 / 정답: How soon은 앞으로 얼마나 빨리 완료될지를 묻는 미래 시점 응답(In ten minutes, By Friday)이 온다.",
+        "오답: How 의문문에 Yes나 No로 시작하는 보기를 문맥상 그럴듯해 보인다는 이유로 선택함 / 정답: 모든 How 의문문은 의문사 의문문이므로 Yes/No 보기를 즉시 소거한다."
+      ],
+      "examples": [
+        {
+          "q": "How often do you back up the customer database?\n(A) For about three years.\n(B) Every Friday afternoon.\n(C) Yes, the data is secure.",
+          "a": "(B) Every Friday afternoon.",
+          "point": "빈도(How often)를 묻는 질문이므로 Every Friday afternoon이 정답이며, (A)는 How long용 기간 오답이다."
+        },
+        {
+          "q": "How soon can the technician repair the air conditioner?\n(A) Within an hour.\n(B) Last Tuesday morning.\n(C) By credit card.",
+          "a": "(A) Within an hour.",
+          "point": "얼마나 빨리 가능한지(How soon)를 묻는 질문이므로 미래 소요 시간 Within an hour가 정답이다."
+        },
+        {
+          "q": "How do you like the new office layout?\n(A) Yes, I like going out.\n(B) It's much brighter and quieter.\n(C) On the fifth floor.",
+          "a": "(B) It's much brighter and quieter.",
+          "point": "의견 질문(How do you like ~?)에 구체적인 감상을 답한 (B)가 정답이며, (A)는 Yes와 like 반복 함정이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "How long will the budget review meeting last?\n(A) Twice a month.\n(B) Probably around ninety minutes.\n(C) In conference room C.",
+          "a": "(B) Probably around ninety minutes.",
+          "trap": "기간(How long)에 대한 소요 시간(ninety minutes)이 정답이다. (A)는 빈도(How often) 오답, (C)는 장소(Where) 오답이다."
+        },
+        {
+          "q": "How far is the hotel from the train station?\n(A) About a ten-minute walk.\n(B) At 3:00 P.M.\n(C) Yes, I took the train.",
+          "a": "(A) About a ten-minute walk.",
+          "trap": "거리(How far)는 마일·킬로미터뿐 아니라 도보 소요 시간(a ten-minute walk)으로도 자주 답한다."
+        },
+        {
+          "q": "How much does it cost to upgrade to express delivery?\n(A) Only twelve dollars extra.\n(B) Yes, it was delivered yesterday.\n(C) By truck.",
+          "a": "(A) Only twelve dollars extra.",
+          "trap": "비용(How much)을 묻는 질문에 추가 금액(twelve dollars extra)을 제시한 (A)가 정답이다."
+        },
+        {
+          "q": "How many brochures should we print for the trade show?\n(A) Every quarter.\n(B) Let's order at least five hundred.\n(C) On glossy paper.",
+          "a": "(B) Let's order at least five hundred.",
+          "trap": "수량(How many)을 묻는 질문에 숫자로 답한 (B)가 정답이다. (A)는 빈도 오답이다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "Be동사·조동사·Do동사 Yes/No 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "Yes No 의문문",
+        "일반동사 의문문",
+        "Be동사 의문문",
+        "조동사 의문문",
+        "시제 확인"
+      ],
+      "combos": [
+        [
+          "Yes",
+          "생략"
+        ],
+        [
+          "조동사",
+          "일치"
+        ],
+        [
+          "Did",
+          "과거"
+        ]
+      ],
+      "keys": [
+        "Be동사(Is/Are/Was/Were), Do동사(Do/Does/Did), Have동사(Have/Has), 조동사(Can/Will/Should)로 시작하는 의문문은 모두 Yes/No 의문문이다.",
+        "Part 2 Yes/No 의문문에서는 질문 첫 단어와 응답의 주어(인칭)·조동사·시제가 일치하는지 먼저 확인해야 한다.",
+        "최근 토익 LC에서는 Yes/No를 직접 말하지 않고 'Sure, I'd be happy to.', 'Actually, it's been canceled.'처럼 긍정·부정을 함축한 우회 답변이 더 자주 정답이 된다.",
+        "Yes/No가 들어 있어도 뒷내용의 시제·주어·의미가 질문과 맞지 않으면 대표적인 매력적 오답 함정이다.",
+        "Did(과거)로 물었는데 현재/미래로 답하거나, Can you(상대)로 물었는데 He can(제3자)으로 빗나가는 불일치 선지를 즉시 소거한다.",
+        "질문에 나온 동일 단어·파생어·유사 발음을 그대로 반복하는 보기는 오답 확률이 매우 높으므로 주의한다."
+      ],
+      "core": "토익 LC Part 2의 Yes/No 의문문은 Be동사·Do동사·Have동사·조동사로 시작해 사실 확인·완료 여부·가능성·일정 등을 묻는다. 첫 단어에서 의문문 유형과 시제(과거 Did/Was vs 현재 Do/Is vs 미래 Will vs 완료 Have)를 잡아내고, 이어지는 주어(you/he/she/they/it)까지 정확히 기록해 두어야 한다. 실제 시험에서는 단순히 'Yes, I did.'로 끝나는 문장보다 'Yes/No'를 생략한 채 'I sent it this morning.'이나 'Sorry, I'm tied up right now.'처럼 자연스럽게 사실이나 이유를 말하는 응답이 훨씬 많이 정답으로 나온다. 반대로 보기에 Yes나 No가 붙어 있다는 이유만으로 덜컥 고르면 시제 불일치·주어 불일치·동일 단어 반복 함정에 걸리기 쉽다. 따라서 Yes/No 유무가 아니라 주어·시제·의미의 논리적 일치를 기준으로 오답을 소거해야 한다.",
+      "flow": "1단계: 첫 단어 포착 [Be / Do·Does·Did / Have·Has / Can·Will·Should] → 2단계: 시제·주어 고정 [과거/현재/미래/완료 · you/he/it] → 3단계: 보기 3개 스캔 [Yes/No 포함 여부보다 논리적 응답 확인] → 4단계: 함정 즉시 소거 [시제 오류 · 주어 불일치 · 동일 단어 반복] → 5단계: 최종 정답 확정 [Yes/No 생략 우회 답변 포함]",
+      "formulas": "시제 짝 확인: Did S V? (과거) | Do/Does S V? (현재) | Will S V? (미래) | Have S p.p.? (완료)\n우회 긍정·부정: Yes 생략 → [Sure / I already ~]  |  No 생략 → [Actually, ~ / Not yet / It's canceled]",
+      "traps": [
+        "오답: Be/Do/조동사 의문문이니까 보기에 Yes나 No가 들어 있는 선지만 정답 후보로 남긴다. → 정답: 현행 토익 Part 2에서는 Yes/No 없이 'I already mailed it.'처럼 직접 상황을 말해 주는 응답이 매우 빈번하게 정답이다.",
+        "오답: 'Did you book the flight?'에 'Yes, I'll book it tomorrow.'처럼 Yes가 붙었으니 맞다고 고른다. → 정답: 질문은 과거(Did) 완료 여부를 묻는데 응답은 미래(will) 예정이므로 시제·의미가 충돌하는 오답이다.",
+        "오답: 'Has Ms. Kim submitted the report?'에 'No, he hasn't.'가 나오면 부정 대답이 자연스러워 고른다. → 정답: 질문 주어는 여성 Ms. Kim(she)인데 응답 주어가 he로 바뀐 인칭 불일치 함정이다.",
+        "오답: 'Can I reserve a table for four?'에 'The table is made of wood.'처럼 table이 반복되니 정답으로 선택한다. → 정답: 질문 핵심 단어(table)를 그대로 반복해 엉뚱한 연상 내용을 말하는 전형적 오답이다."
+      ],
+      "examples": [
+        {
+          "q": "[Q] Did you finalize the budget report for tomorrow's meeting?\n(A) Yes, the meeting room is on the third floor.\n(B) Actually, I'm still waiting for the sales numbers.\n(C) He usually reviews the budget on Mondays.",
+          "a": "(B) Actually, I'm still waiting for the sales numbers.",
+          "point": "Yes/No는 없지만 '아직 매출 수치를 기다리는 중이라 확정하지 못했다'는 자연스러운 부정 우회 답변이다. (A)는 동일 단어(meeting) 연상 오답, (C)는 주어·시제 불일치다."
+        },
+        {
+          "q": "[Q] Will the courier arrive before noon?\n(A) Yes, it's scheduled for 11:00 A.M.\n(B) No, I didn't deliver it.\n(C) By express mail.",
+          "a": "(A) Yes, it's scheduled for 11:00 A.M.",
+          "point": "미래 질문(Will)과 오전 11시 예정(scheduled for 11:00 A.M.)이 시제·주어(it)·의미 모두 정확히 일치한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Q] Have you had a chance to read the revised contract?\n(A) No, I've been swamped all week.\n(B) Yes, I'll sign it last Friday.\n(C) At the law office.",
+          "a": "(A) No, I've been swamped all week.",
+          "trap": "(B)는 Yes로 시작하지만 미래(I'll)와 과거(last Friday)가 충돌하고, (C)는 Where 질문에 어울리는 장소 오답이다."
+        },
+        {
+          "q": "[Q] Are the quarterly brochures ready for printing?\n(A) Yes, they were ready last month.\n(B) I'm just making one final edit.\n(C) The printer is near the lobby.",
+          "a": "(B) I'm just making one final edit.",
+          "trap": "No가 생략된 자연스러운 진행 답변이며, (A)는 시제 불일치(현재 vs 과거), (C)는 printing↔printer 파생어 반복 함정이다."
+        },
+        {
+          "q": "[Q] Does Mr. Tanaka work in the Tokyo branch?\n(A) Yes, he transferred there in May.\n(B) No, she didn't visit Tokyo.\n(C) It works very well.",
+          "a": "(A) Yes, he transferred there in May.",
+          "trap": "(B)는 Mr. Tanaka를 she로 바꾼 성별 불일치이고, (C)는 work의 다의어('일하다' vs '작동하다') 함정이다."
+        },
+        {
+          "q": "[Q] Should we postpone the outdoor picnic due to the rain?\n(A) Yes, it rained heavily yesterday.\n(B) Let's wait and check the forecast at noon.\n(C) Near the main park entrance.",
+          "a": "(B) Let's wait and check the forecast at noon.",
+          "trap": "제안/권유 성격의 Should we 질문에 Yes/No 없이 합리적인 대안(정오 예보 확인)을 제시하는 우회 정답 패턴이다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "부정 의문문·부가 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "부정 의문문",
+        "부가 의문문",
+        "영어식 Yes No",
+        "긍정 사실 Yes",
+        "부정 사실 No",
+        "Part 2 부정",
+        "사실 기준 응답",
+        "우회 응답"
+      ],
+      "combos": [
+        [
+          "부정",
+          "Yes"
+        ],
+        [
+          "부가",
+          "의문문"
+        ],
+        [
+          "Didn't",
+          "Yes"
+        ],
+        [
+          "부가",
+          "Yes No"
+        ]
+      ],
+      "keys": [
+        "부정 의문문(Didn't/Isn't/Haven't ~?)과 부가 의문문(..., isn't it? / ..., did you?)은 토익 Part 2에서 긍정 의문문과 똑같은 방식으로 취급해 답한다.",
+        "영어식 Yes/No 원칙은 질문의 부정 어조가 아니라 답변 뒤의 실제 사실이 긍정이면 Yes, 부정이면 No를 쓰는 것이다.",
+        "예를 들어 '보내지 않았나요?'에 '아니요, 보냈어요'라고 한국어로 해석하더라도 영어로는 'Yes, I did.'가 정답이다.",
+        "부정·부가 의문문은 질문의 n't나 꼬리말에 신경 쓰지 말고 핵심 동사·주어·시제만 잡아 듣는 것이 실전 오답을 줄이는 지름길이다.",
+        "Yes/No가 아예 생략된 상태 설명·이유·우회 답변(예: It's still under review. / I sent it this morning.)도 매우 자주 정답으로 출제된다."
+      ],
+      "core": "토익 LC Part 2의 부정 의문문(Didn't you ~?, Isn't it ~?)과 부가 의문문(You finished it, didn't you?)에서 가장 많이 틀리는 이유는 한국어식 Yes/No 감각을 그대로 대입하기 때문이다. 영어에서는 질문이 부정형으로 물었는지와 무관하게, 이어지는 답변의 실제 사실이 긍정이면 Yes, 부정이면 No로 일관되게 답한다. 따라서 실제 청취 시에는 문두의 n't나 문말의 부가 꼬리표를 잠시 떼어 내고 긍정 의문문처럼 핵심 내용과 주어·시제만 파악하면 훨씬 정확하다. 또한 최근 출제 경향에서는 Yes/No를 직접 말하지 않고 '아직 확인 중입니다', '이미 오전에 제출했어요'처럼 사실만 바로 전하는 우회 답변이 정답이 되는 경우도 잦다.",
+      "flow": "1단계: [부정 꼬리 무시] Didn't/Isn't의 n't와 문말 부가 표현(~, isn't it?)을 걷어내고 핵심 질문 파악 → 2단계: [주어·시제 확인] 질문의 대상(you/he/it)과 시제(과거/현재/미래) 고정 → 3단계: [Yes/No 사실 검증] 답변 뒷문장이 긍정 사실이면 Yes, 부정 사실이면 No 일치 확인 → 4단계: [우회 답변 체크] Yes/No 없이 사실·이유를 자연스럽게 답하는 보기도 후보에 유지",
+      "formulas": "긍정 사실 → Yes, (주어 + 긍정 조동사) | 부정 사실 → No, (주어 + 부정 조동사)\n부정·부가 의문문 듣기 = [핵심 내용 + 주어 + 시제]만 추출해 긍정 의문문처럼 판별",
+      "traps": [
+        "오답: 'Didn't you receive the invoice?'에 '아니요, 받았어요'라는 뜻으로 'No, I did.'를 고른다. / 정답: 실제 받은 사실이 긍정이므로 영어에서는 'Yes, I did.' 또는 'Yes, I received it this morning.'이 맞다.",
+        "오답: 부가 의문문 문말에 'didn't you?'가 붙었다고 뒤쪽 꼬리 표현에만 반응해 시제를 놓친다. / 정답: 부가 의문문의 핵심 정보는 앞쪽 주절에 있으므로 주절의 동사와 주어를 먼저 파악해야 한다.",
+        "오답: 부정 의문문에 'Yes, I haven't.'처럼 앞의 Yes와 뒤의 부정형을 섞어 쓴다. / 정답: 영어에서는 Yes 뒤는 반드시 긍정, No 뒤는 반드시 부정으로 호응해야 한다.",
+        "오답: Yes 또는 No로 시작하는 보기만 부정·부가 의문문의 정답이 될 수 있다고 생각한다. / 정답: 'I'll send it right after lunch.'처럼 Yes/No가 없는 직접 사실·행동 답변도 최빈출 정답이다."
+      ],
+      "examples": [
+        {
+          "q": "질문: 'Didn't Ms. Park submit the budget report yet?' — 보고서를 아직 제출하지 않았다는 의미의 올바른 응답은? (A) No, she hasn't. (B) Yes, she hasn't. (C) On the third floor.",
+          "a": "(A) No, she hasn't.",
+          "point": "아직 제출하지 않은 부정 사실이므로 No로 시작하고 부정 조동사 hasn't로 짝을 맞춘다."
+        },
+        {
+          "q": "질문: 'The conference room is on the second floor, isn't it?' — 회의실이 2층에 있다는 긍정 사실로 답할 때 알맞은 것은? (A) No, it is. (B) Yes, right next to the elevator. (C) At 3:00 P.M.",
+          "a": "(B) Yes, right next to the elevator.",
+          "point": "실제 사실이 긍정이면 Yes로 답하고, 추가 위치 정보를 자연스럽게 이어 준다."
+        },
+        {
+          "q": "질문: 'You ordered extra printer toner, didn't you?'에 대한 Yes/No 없는 정답 예시로 가장 알맞은 것은? (A) Yes, the printer is broken. (B) It should arrive tomorrow morning. (C) About fifty dollars.",
+          "a": "(B) It should arrive tomorrow morning.",
+          "point": "주문을 완료해 내일 오전 도착 예정이라는 자연스러운 후속 사실 답변으로 정답이 된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "질문: 'Isn't the quarterly review meeting scheduled for Tuesday?' — 회의가 실제로 화요일에 예정되어 있을 때 가장 자연스러운 영어 응답은? (A) Yes, at 10 A.M. (B) No, it is on Tuesday. (C) I attended last year. (D) In Conference Room B.",
+          "a": "(A) Yes, at 10 A.M.",
+          "trap": "질문이 Isn't로 시작했더라도 사실이 긍정이면 Yes로 답해야 하며, (B)처럼 No와 긍정 사실을 섞는 표현은 오답이다."
+        },
+        {
+          "q": "질문: 'You haven't seen my badge anywhere, have you?' — 본 적 없다는 부정 사실과 일치하는 응답은? (A) Yes, I haven't. (B) No, try checking the reception desk. (C) Tomorrow afternoon. (D) Yes, I will order some.",
+          "a": "(B) No, try checking the reception desk.",
+          "trap": "부정 사실에는 No로 답하고, 앞의 Yes와 뒤의 haven't가 충돌하는 (A)는 즉시 소거한다."
+        },
+        {
+          "q": "질문: 'Haven't we already updated the client list?'에서 실제 청취 시 가장 먼저 걸러내도 되는 요소와 꼭 잡아야 하는 요소를 각각 쓰시오.",
+          "a": "걸러낼 요소: n't(부정 표현) / 잡아야 할 요소: we(주어), updated the client list(핵심 동작), 현재완료(시제)",
+          "trap": "부정 어미에 매달리면 한국어식 Yes/No 해석에 빠져 오답을 고르기 쉽다."
+        },
+        {
+          "q": "질문: 'Mr. Tan is leading the new marketing campaign, isn't he?'에 대한 정답으로 가장 적절한 것은? (A) Yes, he visited last week. (B) Actually, Ms. Lopez took over the project. (C) For two months. (D) At the main branch.",
+          "a": "(B) Actually, Ms. Lopez took over the project.",
+          "trap": "Yes/No 없이도 Actually로 정정하며 실제 담당자를 알려주는 자연스러운 우회 답변이 정답이 된다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "선택 의문문(A or B)",
+      "minGrade": "고1",
+      "strong": [
+        "선택 의문문",
+        "A or B",
+        "Neither",
+        "Either",
+        "Both",
+        "제3의 대안"
+      ],
+      "combos": [
+        [
+          "or",
+          "Yes오답"
+        ],
+        [
+          "선택",
+          "Neither"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      "keys": [
+        "선택 의문문은 질문 속에 or로 연결된 두 가지 이상의 후보(A or B)를 제시하며, Yes나 No로 시작하는 보기는 원칙적으로 즉시 오답 처리한다.",
+        "가장 기본적인 정답은 A 또는 B 중 하나를 그대로 말하거나 동의어·대명사(The first one, The former 등)로 바꿔 선택하는 형태다.",
+        "둘 다 해당할 때는 Both(both of them), 둘 다 아닐 때는 Neither(neither of them)로 답하는 표현이 자주 정답으로 출제된다.",
+        "어느 쪽이든 상관없다는 의미를 전달할 때는 Either is fine., It doesn't matter., I have no preference. 같은 중립 표현이 정답이 된다.",
+        "A와 B가 모두 맞지 않거나 불가능한 상황에서는 제3의 대안(C)을 직접 제시하는 우회 답변이 고득점 정답 패턴이다.",
+        "질문 속 A나 B의 발음·단어를 그대로 반복하더라도 맥락이 어긋나면 함정 보기이므로 끝까지 문장 전체의 의미를 대조해야 한다."
+      ],
+      "core": "토익 LC Part 2의 선택 의문문은 'Would you like A or B?'처럼 or를 중심으로 두 선택지를 제시해 화자의 선호나 결정을 묻는 유형이다. 이때 Yes나 No로 답하면 논리적으로 성립하지 않으므로 질문에 or가 들리는 순간 Yes·No로 시작하는 보기를 가장 먼저 소거해야 한다. 가장 직관적인 정답은 A나 B를 직접 고르거나 The latter(후자), The one on the left처럼 바꿔 표현하는 방식이다. 한 걸음 더 나아간 빈출 정답은 두 선택지를 묶어 처리하는 Both(둘 다), Neither(둘 다 아님), Either is fine(어느 쪽이든 괜찮다) 같은 표현이다. 최근 시험에서는 A와 B 어느 것도 고르지 않고 제3의 대안(C)을 제안하거나 아직 결정하지 못했다고 답하는 우회 답변 비중도 높으므로 or 뒤의 두 단어만 들으며 단순 매칭하지 않도록 주의해야 한다.",
+      "flow": "1단계: [질문 청취] 'A or B?' 구조와 억양(앞 상승·뒤 하강) 포착 → 2단계: [즉시 소거] Yes·No로 시작하는 보기 1순위 제거 → 3단계: [유형 판별] A/B 직접 선택 · Both · Neither · Either 중립 · 제3의 대안(C) 확인 → 4단계: [최종 마킹] 질문과 동일한 단어만 반복한 엉뚱한 보기 제외 후 정답 선택",
+      "formulas": "선택 의문문(A or B) → Yes / No 원칙적 오답!\n정답 5갈래 = A 선택 | B 선택 | Both(둘 다) | Neither(둘 다 X) | Either(상관없음) · 제3의 대안(C)",
+      "traps": [
+        "오답: 'Would you prefer coffee or tea?'에 'Yes, I do.'처럼 Yes/No로 답하는 보기를 고름 / 정답: 선택 의문문은 두 대상을 고르는 질문이므로 Yes나 No로 답할 수 없다.",
+        "오답: A와 B 중 하나만 정답이 된다고 단정하고 'Neither of them.'을 소거함 / 정답: 둘 다 해당하면 Both, 둘 다 아니면 Neither, 상관없으면 Either is fine이 자연스러운 정답이 된다.",
+        "오답: 질문에 들린 단어(A나 B)가 보기에 똑같이 들어가면 무조건 정답으로 선택함 / 정답: 동일 단어 반복이 엉뚱한 문맥을 만드는 함정일 수 있으므로 실제로 A나 B를 선택하거나 대안을 제시하는지 확인해야 한다.",
+        "오답: 질문의 두 선택지가 보기에 나오지 않는다는 이유로 제3의 대안(C)을 오답 처리함 / 정답: 'Actually, I'm going by train.'처럼 A·B 밖의 새로운 대안(C)을 제시하는 우회 답변도 빈출 정답이다."
+      ],
+      "examples": [
+        {
+          "q": "Q: Should we take the morning train or the afternoon bus to Busan? / (A) Yes, I booked a ticket. (B) Either is fine with me. (C) Busan is very sunny today.",
+          "a": "(B) Either is fine with me.",
+          "point": "선택 의문문이므로 Yes로 시작한 (A)는 즉시 소거한다. '어느 쪽이든 괜찮다'는 중립 표현 (B)가 정확한 정답이다."
+        },
+        {
+          "q": "Q: Would you like to sit near the window or by the aisle? / (A) Actually, we're getting takeout. (B) No, I'm not tired. (C) The window is broken.",
+          "a": "(A) Actually, we're getting takeout.",
+          "point": "A(창가)와 B(통로) 중 어느 것도 고르지 않고 '사실 포장해 갈 겁니다'라는 제3의 대안(C)을 제시한 우회 정답 패턴이다. (C)는 window를 반복한 연상 함정이다."
+        },
+        {
+          "q": "Q: Did Mr. Kim review the budget report or the marketing proposal? / (A) He went through both of them. (B) Yes, he's in his office. (C) It's a three-page budget.",
+          "a": "(A) He went through both of them.",
+          "point": "두 보고서 중 무엇을 검토했는지 묻는 질문에 '둘 다 검토했다'는 Both 응답 (A)가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "선택 의문문 'Should I send the invoice by e-mail or by fax?'에 대한 응답으로 가장 적절한 것은? ① Yes, please send it right away. ② Neither, I'll pick it up in person. ③ No, the fax machine is new. ④ I sent an e-mail yesterday.",
+          "a": "②",
+          "trap": "Yes/No로 시작하는 ①·③을 선택하거나 질문의 e-mail 단어만 반복한 과거 사실 ④에 속기 쉽다."
+        },
+        {
+          "q": "질문 'Would you rather meet on Tuesday or on Thursday?'의 정답으로 어색한 것은? ① Tuesday works better for me. ② Either day is fine. ③ Let's actually make it Friday. ④ Yes, I'd love to meet you.",
+          "a": "④",
+          "trap": "화자의 의도가 긍정적이라는 느낌만으로 Yes로 시작하는 ④를 정답으로 착각하기 쉽다."
+        },
+        {
+          "q": "질문 'Are the brochures being printed in color or in black and white?'에 대한 응답으로 가장 알맞은 것은? ① Both options are too expensive, so we're going digital. ② Yes, in color. ③ The brochure is on the shelf. ④ No, I didn't print it.",
+          "a": "①",
+          "trap": "선택 의문문에 Yes/No를 붙인 ②·④와 brochure 단어를 단순 반복한 ③을 걸러 내고, 둘 다 제외하고 제3의 대안(디지털 전환)을 제시한 ①을 골라야 한다."
+        },
+        {
+          "q": "다음 중 선택 의문문(A or B) 풀이 루틴에서 가장 먼저 제거해야 할 보기 유형은? ① A와 B를 모두 부정하는 Neither 표현 ② Yes 또는 No로 답변을 시작하는 보기 ③ 어느 쪽이든 좋다고 답하는 Either 표현 ④ A·B 대신 제3의 대안(C)을 제시하는 보기",
+          "a": "②",
+          "trap": "선택 의문문에서 Yes·No 보기는 1순위 소거 대상인데도, 일상 대화 습관 때문에 이를 자연스러운 응답으로 남겨 두어 오답에 빠진다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "요청·제안·권유·허락 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "요청 의문문",
+        "제안 의문문",
+        "Would you mind",
+        "수락 거절",
+        "Would you like",
+        "권유 의문문",
+        "허락 요청",
+        "완곡 표현"
+      ],
+      "combos": [
+        [
+          "mind",
+          "No"
+        ],
+        [
+          "요청",
+          "수락"
+        ],
+        [
+          "제안",
+          "거절"
+        ],
+        [
+          "Could you",
+          "요청"
+        ],
+        [
+          "Should we",
+          "제안"
+        ]
+      ],
+      "keys": [
+        "Could you / Can you / Will you ~? 는 상대에게 행동을 부탁하는 요청 의문문으로, Yes/No 없이도 'Sure, right away.'나 'I'm afraid I'm busy.' 같은 수락·거절 표현이 정답이 된다.",
+        "Would you mind + V-ing / if ~? 는 '꺼리십니까?'라는 뜻이므로 요청을 수락할 때 오히려 'No, not at all.'이나 'Of course not.'처럼 부정어로 답해야 한다.",
+        "Should we / Shall we / Why don't we ~? 는 함께 행동하자고 권하는 제안 의문문으로, 동의(Sounds good / Good idea) 또는 이유를 든 거절·대안 제시가 정답이다.",
+        "Would you like + 명사 / to-V? 는 음식·물건·행동을 권유하는 질문이며, 'Yes, please.'와 'No, thank you.'는 물론 'I already had one.' 같은 우회 거절도 자연스럽다.",
+        "May I / Can I / Could I ~? 는 화자 자신의 행동에 대한 허락을 구하는 질문으로 'Go ahead.', 'Sure, help yourself.', 'Sorry, it's reserved.'가 빈출 정답이다.",
+        "요청·제안·권유 의문문에서는 질문 속 동사·명사를 그대로 반복하거나 주어가 어긋난(예: Could you ~?에 Yes, I'm going to ~ 대신 엉뚱한 3인칭 사실 언급) 보기를 먼저 소거한다."
+      ],
+      "core": "토익 LC Part 2의 요청·제안·권유·허락 의문문은 겉보기에 일반 조동사 질문처럼 시작하지만 단순 사실 확인이 아니라 행동을 이끌어 내는 의사소통 기능이 핵심이다. Could you나 Can you로 시작하는 요청에는 즉각적인 수락(Sure, I'd be happy to.)이나 정중한 거절 및 대안 제시가 이어진다. 가장 빈출되는 함정은 'Would you mind ~?' 구문으로, mind의 뜻이 '꺼리다'이기 때문에 부탁을 들어줄 때는 'Yes'가 아니라 'No, not at all.'이나 'I don't mind at all.'이라고 답해야 한다. Should we나 Why don't we 같은 제안에는 동의(That sounds great.)나 일정상의 거절 이유가 붙고, Would you like는 선호·선택(Please, I'd love some. / No, I'm fine.)으로 연결된다. 또한 May I나 Could I처럼 화자가 허락을 구할 때는 'Please go ahead.'나 'Feel free.' 같은 허용 표현이 자주 정답이 된다. 따라서 첫 2~3단어로 질문의 기능(요청·제안·권유·허락)을 분류한 뒤, 응답의 찬반 방향과 주어 일치를 함께 확인해야 한다.",
+      "flow": "1단계: 도입 구문으로 기능 분류 [요청 Could you / 제안 Should we / 권유 Would you like / 허락 May I] → 2단계: 특수 반전 체크 [Would you mind → 수락 시 No/Not at all] → 3단계: 응답 태도 판별 [수락·동의 vs 거절·대안 제시] → 4단계: 우회 응답 허용 [I'm busy · Go ahead · Help yourself] → 5단계: 함정 소거 [동일 단어 반복·주어 불일치 제거]",
+      "formulas": "Would you mind ~? → 수락 = No, not at all / Of course not\n요청(Could you)·제안(Should we)·권유(Would you like) → Yes/No 생략 우회 수락·거절 가능",
+      "traps": [
+        "오답: 'Would you mind closing the window?'에 부탁을 수락하려는 의도로 'Yes, not at all.'을 고른다. / 정답: mind(꺼리다)의 반대 의미 때문에 수락 시에는 반드시 'No, not at all.'이나 'Of course not.' 같은 부정 표현을 써야 한다.",
+        "오답: 'Could you send me the budget file?'에서 'Sure'나 'Yes'가 보이지 않으면 정답에서 제외한다. / 정답: 'I'll e-mail it to you after lunch.'처럼 Yes/No를 생략하고 구체적 이행 시점이나 거절 이유를 말한 보기가 실제 정답으로 자주 출제된다.",
+        "오답: 'Should we order lunch now?'를 미래 시제 확인으로 착각해 엉뚱한 과거/3인칭 사실을 고른다. / 정답: 제안 의문문에는 'Good idea.' 같은 동의나 'Let's wait until noon.' 같은 대안 제시가 알맞은 응답이다.",
+        "오답: 'Would you like a receipt?'에 Yes/No가 없거나 'I already paid'만 보고 혼동한다. / 정답: 권유 질문에는 'No, I don't need one.'이나 'Yes, please.'처럼 필요 여부·수락 의사를 직접 밝힌 보기를 선택한다."
+      ],
+      "examples": [
+        {
+          "q": "질문 'Would you mind if I borrowed your stapler?'에 대한 가장 자연스러운 수락 응답은? (A) Yes, I do. (B) Not at all, go ahead. (C) I bought it yesterday.",
+          "a": "(B) Not at all, go ahead.",
+          "point": "Would you mind if ~?에 허락·수락으로 답할 때는 Not at all / No, go right ahead가 정답이다."
+        },
+        {
+          "q": "질문 'Could you help me carry these boxes to the storage room?'에 대해 가장 적절한 응답은? (A) I'd be glad to. (B) Yes, I carried it yesterday. (C) The room is on the third floor.",
+          "a": "(A) I'd be glad to.",
+          "point": "요청 의문문은 'I'd be glad to.' 같은 완곡 수락이 정답이며, (B)는 시제 불일치·(C)는 키워드 연상 오답이다."
+        },
+        {
+          "q": "질문 'Would you like some coffee while you wait?'에 대한 알맞은 우회 거절 응답은?",
+          "a": "'No, thank you. I just had one.' 또는 'I'm fine, thanks.'가 적절하다.",
+          "point": "권유 질문에 거절할 때는 감사 인사(thanks)와 함께 현재 상태나 이유를 덧붙이는 패턴이 자주 정답이 된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "질문 'Would you mind proofreading this report before five?'에 대해 흔히 수락으로 착각하기 쉬운 오답 보기는? (A) Of course not. (B) Yes, I'm too busy right now. (C) I'll do it right after my meeting. (D) No problem, leave it on my desk.",
+          "a": "(B) Yes, I'm too busy right now.",
+          "trap": "한국어식 '네, 알겠습니다' 감각으로 Yes만 듣고 수락으로 오독하지만, mind 질문에서 Yes는 '꺼린다(거절)'는 뜻이다."
+        },
+        {
+          "q": "질문 'Should we take a taxi to the conference center?'에 가장 알맞은 대안 제시형 응답은?",
+          "a": "'The subway is actually faster during rush hour.' 또는 'Let's walk, it's only five minutes away.'",
+          "trap": "제안 의문문은 반드시 찬성(Yes)이나 단순 반대(No)로만 답하지 않고 제3의 교통수단이나 대안을 제시하는 우회 답변이 정답이 된다."
+        },
+        {
+          "q": "질문 'May I use the empty desk by the window?'에 대한 적절한 허락 응답 2가지는?",
+          "a": "'Sure, go ahead.' / 'Feel free to sit there.'",
+          "trap": "May I ~?는 상대방의 허락을 구하는 질문인데 'Yes, I used it.'처럼 주어가 어긋난 보기에 속기 쉽다."
+        },
+        {
+          "q": "질문 'Would you like to join our team for dinner?'에 대해 'I'd love to, but I have a dentist appointment.'가 정답이 되는 이유는?",
+          "a": "권유에 대한 정중한 거절 의사와 구체적 이유(치과 예약)를 모두 자연스럽게 제시했기 때문이다.",
+          "trap": "'I'd love to'만 듣고 수락으로 착각해 뒷부분 but 절의 거절 이유를 놓치지 않도록 끝까지 들어야 한다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "평서문(Statement) 유형",
+      "minGrade": "고1",
+      "strong": [
+        "평서문 유형",
+        "Statement",
+        "해결책 응답",
+        "불평 대응",
+        "정보 전달",
+        "후속 조치",
+        "추가 질문 응답",
+        "평서문 Yes No 오답"
+      ],
+      "combos": [
+        [
+          "평서문",
+          "해결"
+        ],
+        [
+          "평서문",
+          "Yes"
+        ],
+        [
+          "불평",
+          "제안"
+        ],
+        [
+          "사실 보고",
+          "반응"
+        ]
+      ],
+      "keys": [
+        "평서문(Statement)은 의문사 없이 사실·문제·일정·의견을 말하는 문장으로, 문장 끝 억양이 내려가는 것이 특징이다.",
+        "평서문에는 질문이 아니므로 Yes/No로 시작하는 보기가 대부분 오답이다(우선 소거 대상).",
+        "문제·불평·부족을 말할 때는 해결책 제안(I'll check/call ~, Let's ~, You can ~)이나 사과·안내 응답이 정답이다.",
+        "일정·사실·변경 정보를 전달할 때는 감사·동의·놀람·후속 조치·추가 질문(That's great, When does it start?, I'll let him know)이 자연스럽다.",
+        "제3자 부재·미완료를 알리는 평서문에는 메모·전달·대체 담당자 안내 같은 실무 후속 행동이 정답으로 이어진다.",
+        "평서문 속 핵심 단어와 같거나 발음이 비슷한 단어를 반복하는 보기는 여전히 대표적 오답 함정이다."
+      ],
+      "core": "토익 LC Part 2에서 평서문(Statement) 유형은 의문사로 시작하지 않고 주어와 동사로 사실이나 상황을 말하기 때문에 초반 집중력이 흐트러지면 놓치기 쉽습니다. 이 유형은 크게 세 가지 흐름으로 나뉘는데, 첫째 문제·불평을 제기하면 해결책이나 대안을 제시하고, 둘째 새로운 정보·일정을 전하면 반응·감사·추가 질문을 던지며, 셋째 의견이나 선호를 밝히면 동의·반대·이유를 덧붙입니다. 무엇보다 평서문은 Yes/No 의문문이 아니므로 보기 맨 앞에 Yes나 No가 붙어 나오면 오답일 가능성이 매우 높아 우선적으로 걸러 낼 수 있습니다. 또한 평서문에서는 화자의 숨은 목적(도움 요청, 일정 확인, 사과 기대 등)에 자연스럽게 이어지는 실무적 후속 행동이 정답이 됩니다. 따라서 첫 단어 의문사가 들리지 않으면 곧바로 '평서문 모드'로 전환해, 문장의 감정(긍정/부정/문제)과 상황 변화에 가장 자연스럽게 반응하는 대화를 골라야 합니다.",
+      "flow": "1단계: [유형 감지] 첫 단어가 의문사/조동사가 아니고 억양이 내려가면 [평서문(Statement)] 확정 → 2단계: [Yes/No 우선 소거] 보기가 [Yes / No]로 시작하면 오답 후보로 분리 → 3단계: [화자 의도 분류] [문제·불평 / 정보·일정 전달 / 의견·제안] 중 하나 판별 → 4단계: [자연스러운 다음 말 매칭] 문제→[해결책·사과] | 정보→[반응·추가 질문·후속 조치] | 의견→[동의·대안] → 5단계: [유사 발음·반복어 제거] 키워드만 반복한 엉뚱한 보기 소거 후 확정",
+      "formulas": "평서문 정답 매칭: [문제·불평 → 해결책/제안]  |  [사실·일정 전달 → 반응·감사·추가질문·후속조치]\n오답 1순위 필터: 평서문(Statement) + [Yes / No 시작 보기]  =  대부분 오답 (우선 소거)",
+      "traps": [
+        "오답: 'The printer on the second floor is out of paper.'처럼 평서문인데 Yes/No로 답하는 보기가 정답이 된다. / 정답: 평서문은 질문이 아니므로 Yes/No로 시작하는 보기는 문맥상 부자연스러워 대부분 오답으로 즉시 소거한다.",
+        "오답: 평서문에서 'budget'이나 'report' 같은 명사가 들렸을 때 같은 단어가 든 보기를 정답으로 고른다. / 정답: 동일 단어 반복은 Part 2의 전형적 오답 함정이며, 실제 정답은 해결책·대안·추가 질문처럼 상황에 맞는 다음 대화로 이어진다.",
+        "오답: 화자가 'I can't open the attached file.'이라고 말했을 때 'file'과 관련한 엉뚱한 과거 사실 보기를 고른다. / 정답: 문제 제기 평서문에는 'Let me resend it.'이나 'Try downloading it again.'처럼 문제를 해결하는 응답이 정답이다.",
+        "오답: 평서문 응답으로 의문문(예: 'What time is it?')이 나오면 질문에 질문으로 답해 무조건 오답이라고 지운다. / 정답: 정보 전달이나 문제 제기에 대해 'When do you need it?'·'Did you call IT?'처럼 추가 정보를 묻는 의문문은 매우 흔한 정답 유형이다.",
+        "오답: 의문사가 안 들렸다고 당황해 주어와 시제만 맞추려 한다. / 정답: 평서문은 화자가 이 말을 '왜 했는지(불평·보고·부탁)' 파악하고 그에 어울리는 실무적 반응(해결·동의·감사·후속 조치)을 골라야 한다."
+      ],
+      "examples": [
+        {
+          "q": "[Part 2 스크립트]\nQ: The air conditioner in Conference Room B isn't working.\n(A) Yes, I worked there last year.\n(B) Let's move our meeting to Room C.\n(C) It's a very nice conference.",
+          "a": "(B) Let's move our meeting to Room C.",
+          "point": "에어컨 고장이라는 문제 제기 평서문입니다. (A)는 Yes 오답 + work 반복, (C)는 conference 반복 오답이며, 대안을 제시한 (B)가 정답입니다."
+        },
+        {
+          "q": "[Part 2 스크립트]\nQ: Ms. Sato has been promoted to regional manager.\n(A) That's wonderful news.\n(B) No, I'm not the manager.\n(C) The region is quite large.",
+          "a": "(A) That's wonderful news.",
+          "point": "승진 소식을 전하는 정보 전달 평서문입니다. (B)는 No 오답 + manager 반복, (C)는 region 반복 오답이며, 축하 반응인 (A)가 정답입니다."
+        },
+        {
+          "q": "[Part 2 스크립트]\nQ: I forgot to bring the printed handouts for the clients.\n(A) Yes, they were printed yesterday.\n(B) I'll make some extra copies right now.\n(C) The clients arrived early.",
+          "a": "(B) I'll make some extra copies right now.",
+          "point": "자료 미지참이라는 난처한 상황 보고에 대해 즉각적 해결책을 제안한 (B)가 정답입니다. (A)는 Yes 오답 + printed 반복입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[Part 2 스크립트]\nQ: Our flight to Chicago has been delayed by two hours.\n(A) Yes, I flew there twice.\n(B) I'd better inform the hotel about our late arrival.\n(C) Two hours is my favorite movie.",
+          "a": "(B) I'd better inform the hotel about our late arrival.",
+          "trap": "일정 지연 평서문에 대한 실무적 후속 조치(호텔에 늦은 도착 알리기)가 정답이며, (A)는 Yes 오답입니다."
+        },
+        {
+          "q": "[Part 2 스크립트]\nQ: We're running low on packing tape in the shipping area.\n(A) I'll order some more today.\n(B) Yes, it was packed well.\n(C) The tape is on television.",
+          "a": "(A) I'll order some more today.",
+          "trap": "재고 부족 평서문에는 보충·주문 같은 해결책이 정답으로 이어지며, (B)는 Yes + packed 반복 오답입니다."
+        },
+        {
+          "q": "Part 2에서 평서문(Statement)이 나왔을 때 가장 먼저 소거 후보로 걸러 낼 수 있는 보기 시작 단어 2개와, 반대로 정답이 잘 되는 응답 유형 2가지를 쓰시오.",
+          "a": "우선 소거: Yes, No / 정답 빈출: 해결책·대안 제시, 자연스러운 반응(감사·동의·추가 질문·후속 조치)",
+          "trap": "평서문은 질문이 아니므로 Yes/No 응답이 매우 어색하고, 오히려 추가 의문문으로 되묻는 보기가 자주 정답이 됩니다."
+        },
+        {
+          "q": "[Part 2 스크립트]\nQ: The client asked us to revise the final budget before noon.\n(A) When is the client visiting?\n(B) No, it's already noon.\n(C) Did he approve the logo design?",
+          "a": "(A) When is the client visiting?",
+          "trap": "평서문 뒤에는 추가 정보를 묻는 의문문도 자연스러운 정답이 될 수 있습니다. (B)는 No + noon 반복, (C)는 주제 불일치입니다."
+        }
+      ]
+    },
+    {
+      "id": "5.6",
+      "chapter": "5",
+      "title": "간접 의문문",
+      "minGrade": "고1",
+      "strong": [
+        "간접 의문문",
+        "Do you know",
+        "Can you tell me",
+        "복합 의문문",
+        "if 간접의문문",
+        "의문사 간접응답"
+      ],
+      "combos": [
+        [
+          "Do you know",
+          "의문사"
+        ],
+        [
+          "tell me",
+          "정보"
+        ],
+        [
+          "간접",
+          "응답"
+        ],
+        [
+          "know",
+          "if"
+        ]
+      ],
+      "keys": [
+        "대표 질문 틀: Do you know / Could you tell me / Do you happen to know + 의문사(or if/whether)",
+        "핵심 정보 위치: 앞머리 조동사가 아니라 뒤따르는 의문사(where, when, who, why, how, what)가 실제 질문",
+        "Yes/No 생략 응답: Do you know where ~?처럼 Yes/No 형태로 물어도 곧바로 장소·시간·인물을 답하는 보기가 정답",
+        "모름·확인 우회 정답: I'm not sure / I haven't heard yet / Let me check처럼 모른다는 표현도 자주 정답",
+        "if/whether 간접의문문: '인지 아닌지'를 묻는 질문이므로 Yes/No나 사실 확인(I think so / Not yet)이 모두 가능",
+        "연상·동일어 함정 주의: 앞부분 know나 tell 단어만 보고 Yes, I know him 같은 무관한 응답을 고르지 않도록 주의"
+      ],
+      "core": "토익 LC Part 2의 간접 의문문은 Do you know, Can you tell me, Could you let me know 같은 공손한 도입부 뒤에 실제 질문인 의문사나 if·whether절을 붙인 형태다. 수험생이 앞부분 Do you나 Can you만 듣고 일반 Yes/No 의문문으로 착각하면 핵심 정보를 놓치기 쉽다. 뒤따르는 의문사가 where·when·who·how 중 무엇인지 정확히 포착하면, Yes/No 없이 바로 장소·시간·인물·방법을 제시하는 보기가 정석 정답이 된다. 반대로 뒤가 if나 whether로 이어질 때는 '~인지 아닌지'를 묻는 것이므로 Yes/No 또는 확인이 필요하다는 답변이 자연스럽게 맞물린다. 또한 실제 업무 대화처럼 I'm not sure, Let me check, Ask Ms. Kim 같은 우회 답변도 빈출 정답이므로, 질문 앞부분이 아니라 진짜 궁금한 정보에 반응하는 보기를 끝까지 고르는 연습이 중요하다.",
+      "flow": "1단계: [도입부 분리] Do you know / Could you tell me 뒤를 실제 질문 구간으로 인식 → 2단계: [핵심어 포착] 의문사(where/when/who/how) vs if·whether 구분 → 3단계: [정답 유형 연결] 의문사 정보 직답 / Yes·No 가능(if절) / 모름·전가 우회 답변 탐색 → 4단계: [함정 소거] 단순 Yes, I do나 동일 단어 반복 보기 제거",
+      "formulas": "[Do you know / Can you tell me] + [의문사절] → 의문사 정보 직답 / I'm not sure / Check ~\n[Do you know] + [if / whether절] → Yes/No 가능 / [I think so / Not yet / Let me check]",
+      "traps": [
+        "오답: Do you know where ~?에서 앞의 Do you만 듣고 Yes, I do. 같은 단순 긍정 응답을 고름 / 정답: 도입부 뒤에 의문사가 있으면 Yes/No 없이 바로 핵심 정보(장소·시간·사람)를 답하는 보기가 정답이다.",
+        "오답: 의문사 질문이라는 이유로 I don't know, Ask Sarah 같은 응답을 오답으로 지움 / 정답: 간접 의문문에서는 실제로 알고 있는지 여부를 묻는 문맥상 모름·확인·제3자 전가 답변이 매우 자주 정답으로 나온다.",
+        "오답: if나 whether가 붙은 간접 의문문을 일반 의문사 질문처럼 생각해 Yes/No 보기를 무조건 소거함 / 정답: if/whether는 '~인지 아닌지'를 확인하는 질문이므로 Yes/No와 동의·부정 응답이 모두 가능하다.",
+        "오답: 질문에 나온 tell이나 know를 반복하는 보기에 속아 문맥 일치 여부를 놓침 / 정답: 동일 단어 반복 보기는 Part 2의 대표 오답 함정이므로 핵심 정보와 연결되는지 확인한다."
+      ],
+      "examples": [
+        {
+          "q": "Do you know where the quarterly sales report is stored?\n(A) Yes, I know him well.\n(B) In the shared drive under Finance.\n(C) Last Friday afternoon.",
+          "a": "(B) In the shared drive under Finance.",
+          "point": "핵심 의문사가 where이므로 Yes/No 없이 저장 위치(In the shared drive)를 바로 답한 (B)가 정답이다."
+        },
+        {
+          "q": "Could you tell me when the delivery truck is expected to arrive?\n(A) It should be here by noon.\n(B) Yes, I ordered a truck.\n(C) Mr. Han from logistics.",
+          "a": "(A) It should be here by noon.",
+          "point": "when(언제)에 대한 시간 정보(by noon)를 제시한 (A)가 정답이다. (B)는 Yes와 truck 반복 오답이다."
+        },
+        {
+          "q": "Do you happen to know if the conference room is booked at three?\n(A) Every Tuesday morning.\n(B) Let me check the online calendar.\n(C) On the fourth floor.",
+          "a": "(B) Let me check the online calendar.",
+          "point": "예약 여부(if절)를 묻는 질문에 바로 확인해 주겠다는 우회 답변 (B)가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Can you tell me who approved the travel budget?\n(A) Yes, I traveled to Seoul.\n(B) It was signed off by Ms. Bennett.\n(C) About five hundred dollars.",
+          "a": "(B) It was signed off by Ms. Bennett.",
+          "trap": "핵심 의문사가 who이므로 승인 주체(Ms. Bennett)를 밝힌 (B)가 정답이다. (A)는 Yes와 travel 파생어 반복 함정이고, (C)는 How much용 금액 오답이다."
+        },
+        {
+          "q": "Do you know how long the software update will take?\n(A) Probably about twenty minutes.\n(B) Yes, I know how to update it.\n(C) In the IT department.",
+          "a": "(A) Probably about twenty minutes.",
+          "trap": "how long(얼마나 오래)에 대한 기간(about twenty minutes)을 답한 (A)가 정답이다. (B)는 know·how·update를 반복한 함정이다."
+        },
+        {
+          "q": "Could you let me know whether Mr. Cho will attend the workshop?\n(A) He mentioned he's on vacation that week.\n(B) At the convention center.\n(C) Yes, the workshop was last month.",
+          "a": "(A) He mentioned he's on vacation that week.",
+          "trap": "whether(참석 여부) 질문에 그 주에 휴가 중이라고 간접적으로 불참을 알리는 (A)가 정답이다. (C)는 시제가 과거로 어긋난 오답이다."
+        },
+        {
+          "q": "Do you know why the morning shuttle was delayed?\n(A) Around eight thirty.\n(B) I haven't heard anything yet.\n(C) Yes, I took the subway.",
+          "a": "(B) I haven't heard anything yet.",
+          "trap": "why(이유)를 묻는 간접 의문문에 아직 들은 바가 없다는 우회 답변 (B)가 정답이다. (A)는 When용 시간 오답이다."
+        }
+      ]
+    },
+    {
+      "id": "5.7",
+      "chapter": "5",
+      "title": "우회적·회피적 답변 패턴",
+      "minGrade": "고1",
+      "strong": [
+        "우회 답변",
+        "회피 답변",
+        "모르겠다 표현",
+        "반문형 답변",
+        "I'm not sure",
+        "제3자 전가"
+      ],
+      "combos": [
+        [
+          "우회",
+          "전가"
+        ],
+        [
+          "반문",
+          "정답"
+        ],
+        [
+          "not sure",
+          "확인"
+        ],
+        [
+          "모름",
+          "응답"
+        ]
+      ],
+      "keys": [
+        "모름·미정 표현: I'm not sure / I have no idea / It hasn't been decided yet / I wasn't informed",
+        "제3자 전가 패턴: Ask Ms. Park / You should check with HR / Mr. Lee is in charge of that",
+        "확인·조사 필요: Let me check the schedule / I'll look into it / I'll get back to you",
+        "조건·전제 변화: The event was canceled / I just started working here / The deadline was extended",
+        "반문형 정답: Why? Is there a problem? / Didn't you get my e-mail? / Are you free tomorrow?",
+        "소거법 활용: 명확한 직답이 없고 나머지 두 보기가 시제·의문사·발음 함정이면 우회 답변이 정답"
+      ],
+      "core": "최신 토익 LC Part 2의 고난도 문제는 질문에 곧바로 답하지 않고 상황을 돌려 말하는 우회적·회피적 답변이 정답인 비율이 높다. 대표 패턴은 잘 모르겠다(I'm not sure, I wasn't told), 담당자나 부서에 물어보라(Ask Mr. Kim, Check with accounting), 일정·자료를 확인해 보겠다(Let me check the file)다. 또한 행사 취소나 기한 연장 같은 전제 변화 사실을 알려 주거나, 상대에게 이유를 되묻는 반문형 응답(Why? Is it urgent?)도 빈출 정답이다. 직답이 안 들린다고 당황하지 말고, 다른 두 보기의 의문사 불일치·Yes/No 오류·유사 발음 함정을 소거하면 우회 정답이 자연스럽게 남는다.",
+      "flow": "1단계: [직답 유무 탐색] 의문사·Yes/No에 맞는 직접 정보가 있는지 먼저 확인 → 2단계: [함정 보기 소거] 동일 단어 반복·유사 발음·시제 불일치·인칭 불일치 제거 → 3단계: [우회 패턴 검증] 모름/전가/확인/전제변화/반문형 중 문맥상 자연스러운 반응 확인 → 4단계: [최종 선택] 질문의 핵심 문제 상황을 받아 주는 1개 확정",
+      "formulas": "[질문 핵심 상황] → [모름/미정 · 제3자 전가 · 확인 필요 · 전제 변화 · 반문]\n직답 부재 시 = [다른 2개 오답 함정 소거] → 남은 논리적 우회 답변이 정답",
+      "traps": [
+        "오답: Where나 When 질문에 Ask the receptionist 같은 답변이 직접 정보 없다는 이유로 오답 처리함 / 정답: 모르는 내용을 담당자에게 안내하는 제3자 전가 표현은 Part 2 최빈출 정답이다.",
+        "오답: 질문에 질문으로 되묻는 반문형 보기(Why? Do you need a ride?)를 어색하다고 지움 / 정답: 실제 비즈니스 대화에서는 이유나 조건을 되묻는 반문형이 자연스러운 정답으로 자주 나온다.",
+        "오답: I'm not sure가 들어간 보기가 항상 만능 정답이라고 생각하고 나머지 보기의 직답을 듣지 않음 / 정답: 명확한 직답이 있을 때는 직답을 고르고, 우회 답변은 문맥이 자연스러울 때만 확정한다.",
+        "오답: 질문에 나온 단어 하나를 그대로 반복하는 보기를 내용 연관성 때문에 선택함 / 정답: 우회 정답은 대개 질문 단어를 반복하지 않고 다른 표현으로 상황을 전환한다."
+      ],
+      "examples": [
+        {
+          "q": "Where did the marketing team hold yesterday's meeting?\n(A) Yes, we met yesterday.\n(B) I wasn't able to attend, so I'm not sure.\n(C) About ten team members.",
+          "a": "(B) I wasn't able to attend, so I'm not sure.",
+          "point": "장소 직답은 없지만 불참해서 모른다는 자연스러운 우회 답변 (B)가 정답이다. (A)는 Yes와 동일어 반복, (C)는 수량 오답이다."
+        },
+        {
+          "q": "Can we submit the expense report next Monday?\n(A) Didn't you see the memo about the Friday deadline?\n(B) In the accounting office.\n(C) Yes, it was expensive.",
+          "a": "(A) Didn't you see the memo about the Friday deadline?",
+          "point": "금요일 마감 공지를 보지 못했느냐고 되묻는 반문형 우회 정답 (A)다. (C)는 expense-expensive 파생어 함정이다."
+        },
+        {
+          "q": "When will the new intern start?\n(A) Let me check with the HR manager.\n(B) Yes, she started a business.\n(C) At the front desk.",
+          "a": "(A) Let me check with the HR manager.",
+          "point": "인사 담당자에게 확인해 보겠다는 전형적인 확인·전가형 우회 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Who is going to pick up the client at the airport?\n(A) Check the whiteboard in the lobby.\n(B) By taxi or subway.\n(C) Yes, the flight landed.",
+          "a": "(A) Check the whiteboard in the lobby.",
+          "trap": "사람 이름 대신 로비 화이트보드를 확인하라는 확인 유도형 우회 답변 (A)가 정답이다. (B)는 How 수단, (C)는 Yes 오답이다."
+        },
+        {
+          "q": "Should we order more catering trays for the reception?\n(A) Why? Are more guests coming?\n(B) At six o'clock tonight.\n(C) No, I didn't attend.",
+          "a": "(A) Why? Are more guests coming?",
+          "trap": "추가 주문 여부를 묻는 말에 손님이 더 오느냐고 이유를 되묻는 반문형 정답이다."
+        },
+        {
+          "q": "Has the updated software been installed on all computers?\n(A) Every Tuesday morning.\n(B) I just got back from vacation, so I haven't checked.\n(C) On the top shelf.",
+          "a": "(B) I just got back from vacation, so I haven't checked.",
+          "trap": "방금 휴가에서 돌아와 확인하지 못했다는 모름·상황 설명형 우회 정답이다."
+        },
+        {
+          "q": "What time does the workshop resume after lunch?\n(A) It was canceled this morning.\n(B) Yes, I enjoyed lunch.\n(C) Near the cafeteria.",
+          "a": "(A) It was canceled this morning.",
+          "trap": "오전에 이미 취소되었다는 전제 변화형 우회 답변이다. (B)는 Yes와 lunch 반복 함정이다."
+        }
+      ]
+    },
+    {
+      "id": "5.8",
+      "chapter": "5",
+      "title": "Part 2 최빈출 오답 함정 총정리",
+      "minGrade": "고1",
+      "strong": [
+        "Part 2 함정",
+        "동일 단어 반복",
+        "연상 오답",
+        "인칭 불일치",
+        "오답 패턴",
+        "유사 발음 함정"
+      ],
+      "combos": [
+        [
+          "동일",
+          "단어"
+        ],
+        [
+          "연상",
+          "오답"
+        ],
+        [
+          "의문사",
+          "YesNo"
+        ],
+        [
+          "시제",
+          "불일치"
+        ]
+      ],
+      "keys": [
+        "함정 1(유사 발음): copy/coffee, walk/work, store/floor처럼 발음이 닮은 단어로 청각 교란",
+        "함정 2(동일 단어·파생어 반복): 질문의 명사·동사(report, sign, travel)를 그대로 되풀이하는 보기 경계",
+        "함정 3(의문사+Yes/No): Who/When/Where/What/How 질문에 Yes/No로 답하면 100% 소거(Why don't 제안 제외)",
+        "함정 4(시제 불일치): 과거 질문(Did)에 미래형 계획만, 미래 질문(Will)에 무관한 과거 완료만 짝짓기",
+        "함정 5(주어·인칭 불일치): 질문 주어(he/she/they/you)와 대답 주어의 성별·수·인칭이 어긋나는 보기 제거",
+        "함정 6(연상 오답): 질문 키워드(flight, hotel, budget)에서 연상되지만 실제 묻는 정보와 무관한 사실 제시"
+      ],
+      "core": "토익 LC Part 2는 보기 3개 중 오답 2개에 정형화된 함정 패턴이 반복 출제되므로, 정답을 못 잡았을 때도 오답을 지우면 정답률이 급격히 오른다. 가장 대표적인 함정은 발음이 비슷한 유사 발음 단어와 질문 속 단어나 파생어를 그대로 반복하는 동일어 함정이다. 또한 의문사 의문문과 선택 의문문(A or B) 뒤에 붙은 Yes/No 보기는 예외 없이 소거해야 한다. 이어서 질문과 대답 사이의 시제 불일치(과거 vs 미래), 주어의 성별·인칭 불일치(you/we/he/she), 그리고 키워드와 분위기만 비슷한 연상 오답을 차례로 제거한다. 이 6가지 함정만 빠르게 걸러 내도 평서문과 고난도 우회 답변까지 안정적으로 맞힐 수 있다.",
+      "flow": "1단계: [유형 판별] 의문사/선택(A or B) → Yes/No 보기 즉시 제거 → 2단계: [소리 함정 제거] 유사 발음·동일 단어/파생어 반복 보기 표시 및 소거 → 3단계: [문법 일치 점검] 시제(과거/현재/미래)와 주어·인칭(he/she/they) 불일치 확인 → 4단계: [연상 오답 제거] 키워드만 닮은 무관 문장을 지우고 남은 논리적 응답 확정",
+      "formulas": "[6대 오답 함정] = 유사발음 + 동일어/파생어 반복 + 의문사 Yes/No + 시제 불일치 + 인칭 불일치 + 연상 오답\n정확도 공식 = [질문 첫 2단어 포착] + [오답 2개 소거] → 남은 1개 확정",
+      "traps": [
+        "오답: 질문에 나온 핵심 단어(예: report, meeting)가 그대로 들리는 보기를 반가워서 정답으로 고름 / 정답: Part 2에서는 질문 단어를 반복하는 보기가 오답 함정일 확률이 매우 높으므로 의미를 끝까지 확인한다.",
+        "오답: 비슷하게 들리는 단어(coffee vs copy, walk vs work)를 문맥 확인 없이 연결함 / 정답: 앞뒤 동사·전치사 문맥과 질문 의문사에 맞는 뜻인지 반드시 대조한다.",
+        "오답: 시제가 분명한 질문(When did ~?)에 앞으로 할 일(Next Tuesday)만 나오는 보기를 무심코 선택함 / 정답: 과거 질문에는 과거 시점이나 완료 맥락이 와야 하므로 시제 불일치 보기를 우선 소거한다.",
+        "오답: 주제 관련 어휘(예: 비행기 질문에 기내식/티켓 이야기)가 나오면 자연스럽다고 오해함 / 정답: 연상 어휘가 많아도 질문의 핵심 요구(시간·장소·이유·주체)에 답하지 않으면 연상 오답이다."
+      ],
+      "examples": [
+        {
+          "q": "Did you make a copy of the contract?\n(A) No, I prefer tea over coffee.\n(B) Yes, it's on your desk.\n(C) He signed it last week.",
+          "a": "(B) Yes, it's on your desk.",
+          "point": "(A)는 copy-coffee 유사 발음 함정이고, (C)는 주어 인칭 불일치(you vs He)다."
+        },
+        {
+          "q": "When did Ms. Yoon leave for the conference?\n(A) Tomorrow afternoon.\n(B) She departed about an hour ago.\n(C) Yes, the conference was helpful.",
+          "a": "(B) She departed about an hour ago.",
+          "point": "(A)는 과거 질문(did)과 맞지 않는 미래 시제 불일치이고, (C)는 Yes와 conference 반복 함정이다."
+        },
+        {
+          "q": "Where can I store these extra chairs?\n(A) The store closes at nine.\n(B) In the storage closet down the hall.\n(C) About twenty dollars each.",
+          "a": "(B) In the storage closet down the hall.",
+          "point": "(A)는 동사 store(보관하다)와 명사 store(가게)를 노린 동음이의어·유사 의미 함정이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Who booked the hotel room for our guests?\n(A) The hotel has a swimming pool.\n(B) Yes, the guests arrived.\n(C) Ms. Patel took care of it.",
+          "a": "(C) Ms. Patel took care of it.",
+          "trap": "(A)는 hotel 키워드만 닮은 연상 오답이고, (B)는 Who 의문문에 Yes를 붙인 오답이다."
+        },
+        {
+          "q": "Would you prefer coffee or green tea?\n(A) Yes, I'd love some.\n(B) The fee is fifty dollars.\n(C) Green tea, please.",
+          "a": "(C) Green tea, please.",
+          "trap": "(A)는 선택 의문문(A or B)에 Yes로 답한 오답이고, (B)는 coffee-fee 유사 발음 함정이다."
+        },
+        {
+          "q": "Why did Mr. Kim cancel his morning flight?\n(A) His meeting was postponed.\n(B) Yes, the flight was smooth.\n(C) Around seven o'clock.",
+          "a": "(A) His meeting was postponed.",
+          "trap": "(B)는 Yes와 flight 반복 함정, (C)는 When용 시간 오답이다. 취소 이유를 밝힌 (A)가 정답이다."
+        },
+        {
+          "q": "Have you finished reviewing the budget report?\n(A) I reported it to the police.\n(B) No, I still have two pages left.\n(C) Next Monday morning.",
+          "a": "(B) No, I still have two pages left.",
+          "trap": "(A)는 report 동일 단어·연상 함정이고, (C)는 Have you 완료 질문과 맞지 않는 시간 오답이다."
+        }
+      ]
+    }
+  ]
+}

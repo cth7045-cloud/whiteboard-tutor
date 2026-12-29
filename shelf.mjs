@@ -252,25 +252,41 @@ export function createShelf(initialBooks = []) {
           }
 
           // 학년과 책 수준이 일치하면 우선순위 가산점(초등→elem, 중등→mid, 고등→high, 대학→univ, 동학년 정확 일치 +2)
-          if (score >= 4) {
-            if (gRank >= 0 && gRank < 6 && book.level === 'elem') score += 4;
-            else if (gRank >= 6 && gRank < 9 && book.level === 'mid') score += 4;
-            else if (gRank >= 9 && gRank < 12 && book.level === 'high' && !explicitUniv) score += 3;
-            else if (gRank >= 12 && book.level === 'univ') score += 3;
-            else if (gRank < 0 && queryLevel && book.level === queryLevel) score += 3;
-            if (gRank >= 0 && cRank === gRank) score += 2;
-            // 질문에 시험명·교재명 핵심어(공무원·공인중개사·전기기사·세법·물권법 등)가 직접 들어 있으면 해당 책에 강한 가산점
+          if (score >= 2) {
+            if (score >= 4) {
+              if (gRank >= 0 && gRank < 6 && book.level === 'elem') score += 4;
+              else if (gRank >= 6 && gRank < 9 && book.level === 'mid') score += 4;
+              else if (gRank >= 9 && gRank < 12 && book.level === 'high' && !explicitUniv) score += 3;
+              else if (gRank >= 12 && book.level === 'univ') score += 3;
+              else if (gRank < 0 && queryLevel && book.level === queryLevel) score += 3;
+              if (gRank >= 0 && cRank === gRank) score += 2;
+            }
+            // 질문에 시험명·교재명 핵심어(동의어·급수 포함)가 직접 들어 있으면 해당 책에 강한 가산점
             const bNorm = norm(book.title || '');
-            const CERT_TAGS = ['공인중개사', '공무원', '전기기사', '산업안전기사', '전산회계', '전산세무', '재경관리사', '투자자산운용사', '한능검', '한국사능력검정', '토익', '컴활', '컴퓨터활용능력', '정보처리기사', 'sqld', 'adsp', '빅데이터분석기사', '운전면허', '부동산 세법', '민법총칙', '물권법', '계약법', '민사특별법', '부동산등기법', '지적법', '행정법', '헌법', '행정학'];
+            const bComp = compact(bNorm);
+            const CERT_GROUPS = [
+              ['공인중개사'], ['공무원'], ['전기기사'], ['산업안전기사'],
+              ['전산회계'], ['전산세무'], ['재경관리사'], ['투자자산운용사'], ['매경test', 'tesat'],
+              ['한능검', '한국사능력검정', '한국사능력검정시험'],
+              ['토익', 'toeic'], ['토플', 'toefl'], ['오픽', 'opic'], ['아이엘츠', 'ielts'],
+              ['jlpt', '일본어능력시험'], ['hsk'], ['컴활', '컴퓨터활용능력'],
+              ['정보처리기사', '정처기'], ['sqld'], ['adsp'], ['빅데이터분석기사'],
+              ['운전면허'], ['파이썬', 'python'], ['자료구조'], ['운영체제'], ['네트워크'], ['정보보안'],
+              ['미시경제', '미시경제학'], ['거시경제', '거시경제학'],
+              ['부동산 세법'], ['민법총칙'], ['물권법'], ['계약법'], ['민사특별법'], ['부동산등기법'], ['지적법'], ['행정법'], ['헌법'], ['행정학'],
+            ];
             let certHit = false;
-            for (const tag of CERT_TAGS) {
-              if (hasTerm(qNorm, qCompact, tag) && hasTerm(bNorm, compact(bNorm), tag)) {
-                score += 10;
+            for (const grp of CERT_GROUPS) {
+              if (grp.some(t => hasTerm(qNorm, qCompact, t)) && grp.some(t => hasTerm(bNorm, bComp, t))) {
+                score += 12;
                 certHit = true;
               }
             }
-            if (!certHit && (book.level === 'elem' || book.level === 'mid') && /공인중개사|공무원|전기기사|산업안전기사|전산회계|전산세무|재경관리사|한능검|토익|컴활|정보처리기사|sqld|adsp|빅데이터분석기사/i.test(qNorm)) {
-              score -= 8;
+            // 급수·레벨 정확 일치 보너스 (1급/2급/N1~N5/3급~6급)
+            const qLvl = qNorm.match(/(?:[1-6]급|n[1-5])/i)?.[0];
+            if (certHit && qLvl && hasTerm(bNorm, bComp, qLvl)) score += 6;
+            if (!certHit && (book.level === 'elem' || book.level === 'mid' || book.level === 'high') && /공인중개사|공무원|전기기사|산업안전기사|전산회계|전산세무|재경관리사|한능검|한국사능력검정|토익|toeic|jlpt|hsk|컴활|정보처리기사|정처기|sqld|adsp|빅데이터분석기사/i.test(qNorm)) {
+              score -= 10;
             }
           }
 

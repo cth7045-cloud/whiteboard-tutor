@@ -1,0 +1,2814 @@
+{
+  "id": "note-toeic-rc-1-grammar",
+  "order": 4089,
+  "title": "토익 RC ① Part 5·6 문법",
+  "subtitle": "품사/문장구조 · 동사(수/태/시제) · 준동사 · 전치사/접속사 · 관계사/비교/도치 · Part 6 문맥 문법",
+  "category": "TOEIC · 공인영어",
+  "levelLabel": "어학 · ETS 최신 출제기준(Part 5·6)",
+  "level": "high",
+  "subject": "english",
+  "minGrade": "고1",
+  "description": "6개 장 · 32개 절. 신토익 ETS 공식 출제기준 Part 5(30문항)·Part 6(16문항) 핵심 문법 및 문맥 문법 전 범위.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 문장 구조와 품사 자리"
+    },
+    {
+      "id": "2",
+      "title": "제2장 동사 ① 수 일치·태·시제"
+    },
+    {
+      "id": "3",
+      "title": "제3장 준동사(to부정사·동명사·분사)"
+    },
+    {
+      "id": "4",
+      "title": "제4장 전치사·접속사·접속부사"
+    },
+    {
+      "id": "5",
+      "title": "제5장 관계사·비교·특수구문"
+    },
+    {
+      "id": "6",
+      "title": "제6장 Part 6 문맥 문법 및 지문 완결"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "문장 5형식과 목적어·보어 판별",
+      "minGrade": "고1",
+      "strong": [
+        "문장 5형식",
+        "주격보어",
+        "목적격보어",
+        "자동사 타동사",
+        "4형식 동사",
+        "5형식 동사"
+      ],
+      "combos": [
+        [
+          "2형식",
+          "형용사"
+        ],
+        [
+          "5형식",
+          "보어"
+        ],
+        [
+          "자동사",
+          "전치사"
+        ],
+        [
+          "4형식",
+          "수동"
+        ]
+      ],
+      "keys": [
+        "1형식(S+V) 자동사·전치사 수반",
+        "2형식(S+V+C) be·become·remain·seem + 형용사",
+        "3형식(S+V+O) 타동사 바로 뒤 목적어",
+        "4형식(S+V+IO+DO) give·offer·provide 주의",
+        "5형식(S+V+O+OC) keep·make·find·consider + 형용사",
+        "보어 자리 부사(-ly) 불가 원칙",
+        "4형식 수동태: be given + 직접목적어(명사)"
+      ],
+      "core": "토익 Part 5 문법의 출발점은 빈칸이 포함된 문장의 뼈대(1~5형식)를 먼저 파악해 목적어(명사)와 보어(명사·형용사) 자리를 구분하는 것이다. 1형식 완전 자동사(arrive, wait, proceed, participate)는 목적어를 직접 받지 못해 전치사가 필요하고, 2형식 연결 동사(be, become, remain, seem, appear) 뒤에는 주어 상태를 설명하는 주격보어(명사 또는 형용사)가 온다. 3형식 타동사(discuss, mention, approach, attend)는 우리말 해석상 전치사가 어울려 보여도 바로 뒤에 목적어 명사를 취하므로 전치사를 넣으면 틀린다. 4형식 수여동사(give, offer, send, grant)는 간접목적어와 직접목적어를 연달아 취해 수동태(be given)가 되어도 뒤에 직접목적어 명사가 하나 더 남을 수 있다. 5형식 동사(keep, make, find, consider, leave)는 목적어 뒤 목적격보어 자리에 형용사를 요구하며, 주격보어와 목적격보어 자리 모두 부사(-ly)는 절대 들어갈 수 없다.",
+      "flow": "1단계: 주어·본동사 찾기 [수식어구 괄호 제거] → 2단계: 동사 성질 판별 [자동사 / 타동사 / 연결·수여·5형식] → 3단계: 뒤 요소 개수 확인 [명사 0·1·2개] → 4단계: 보어 품사 확정 [형용사/명사, 부사 소거]",
+      "formulas": "2형식: S + V(be/become/remain/seem) + SC(명사/형용사)   ※ 부사 불가\n5형식: S + V(keep/make/find/consider) + O + OC(명사/형용사)   ※ 부사 불가",
+      "traps": [
+        "오답: The store remains openingly on Sundays.처럼 2형식 동사 remain 뒤에 부사를 넣는다. / 정답: remain은 2형식 연결 동사이므로 주격보어 자리에 형용사 open을 써야 한다.",
+        "오답: We will discuss about the budget tomorrow.처럼 타동사 discuss 뒤에 전치사 about을 붙인다. / 정답: discuss, mention, attend, approach는 타동사이므로 전치사 없이 목적어를 바로 써야 한다.",
+        "오답: Employees found the new software easily to use.처럼 5형식 목적격보어 자리에 부사 easily를 고른다. / 정답: find + 목적어 + 목적격보어(형용사) 구조이므로 easily가 아니라 형용사 easy가 정답이다.",
+        "오답: 수동태 be given 뒤에는 전치사구만 올 수 있고 명사(목적어)는 절대 올 수 없다. / 정답: 4형식 수여동사(give/offer/grant)는 간접목적어가 주어로 나가 수동태가 되어도 직접목적어 명사가 뒤에 그대로 남는다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 알맞은 품사를 고르시오: All documents must remain ______ (secure / securely) during the audit.",
+          "a": "secure (형용사)",
+          "point": "remain은 2형식 동사로 주격보어 자리에 형용사가 필요하며 부사 securely는 올 수 없다."
+        },
+        {
+          "q": "빈칸에 알맞은 표현을 고르시오: The manager considers the proposal ______ (practical / practically).",
+          "a": "practical (형용사)",
+          "point": "consider + 목적어(the proposal) + 목적격보어(형용사) 5형식 구조다."
+        },
+        {
+          "q": "빈칸에 알맞은 표현을 고르시오: The team will discuss ______ (the schedule / about the schedule) at 2 p.m.",
+          "a": "the schedule",
+          "point": "discuss는 3형식 타동사이므로 전치사 about 없이 목적어를 바로 취한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빈칸에 알맞은 형태를 쓰시오: The new software makes daily reporting much more ______ (efficient / efficiently).",
+          "a": "efficient",
+          "trap": "동사 makes를 수식한다고 오인해 부사 efficiently를 고르지 않도록 주의한다(5형식 목적격보어)."
+        },
+        {
+          "q": "빈칸에 알맞은 표현을 쓰시오: Every applicant should attend ______ (the orientation / to the orientation) on Monday.",
+          "a": "the orientation",
+          "trap": "우리말 '~에 참석하다'에 끌려 전치사 to를 넣지 않도록 주의한다(attend는 타동사)."
+        },
+        {
+          "q": "Ms. Lee was offered a promotion last week.가 문법적으로 맞는 이유를 4형식 수동태 원리로 설명하시오.",
+          "a": "offer는 4형식 수여동사(offer + 사람 + 사물)이므로 간접목적어 Ms. Lee가 주어로 이동해 수동태(was offered)가 되어도 직접목적어 a promotion이 뒤에 남을 수 있다.",
+          "trap": "be + p.p. 뒤에 명사가 보이면 무조건 능동태로 바꿔야 한다고 오답하지 않도록 주의한다."
+        },
+        {
+          "q": "다음 두 문장 중 문법적으로 올바른 것을 고르시오: (가) The meeting ended peaceful. (나) The room remained quiet.",
+          "a": "(나) The room remained quiet.",
+          "trap": "end는 1형식 자동사라 부사 peacefully가 필요하고, remain은 2형식 동사라 형용사 quiet가 필요함을 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "명사 자리·가산/불가산·복합명사",
+      "minGrade": "고1",
+      "strong": [
+        "가산 불가산",
+        "토익 불가산명사",
+        "복합명사",
+        "명사 자리",
+        "사람 사물 명사",
+        "관사 뒤 명사"
+      ],
+      "combos": [
+        [
+          "명사",
+          "가산"
+        ],
+        [
+          "equipment",
+          "불가산"
+        ],
+        [
+          "복합명사",
+          "형용사"
+        ],
+        [
+          "사람명사",
+          "사물명사"
+        ]
+      ],
+      "keys": [
+        "명사는 문장에서 주어, 타동사의 목적어, 주격·목적격 보어, 전치사의 목적어 자리에 들어간다.",
+        "관사(a/an/the), 소유격(my/our/their), 지시형용사(this/these), 형용사 뒤에서 뒤에 다른 명사가 없으면 빈칸은 명사 자리다.",
+        "가산 단수 명사는 원칙적으로 혼자 쓰일 수 없으며 앞에 한정사(a/an/the/소유격 등)를 동반하거나 복수형(-s/-es)으로 써야 한다.",
+        "information, equipment, furniture, advice, access, luggage는 복수형(-s)이나 부정관사(a/an)를 붙일 수 없는 토익 대표 불가산 명사다.",
+        "동일한 어근에서 사람 명사(applicant, representative, participant)와 추상·사물 명사(application, representation, participation)가 함께 보이면 문맥상 의미와 가산성을 확인한다.",
+        "명사 두 개가 나란히 붙어 하나의 의미를 이루는 복합명사(safety regulations, customer satisfaction, account manager)에서는 앞 명사가 형용사 역할을 하며 보통 단수형을 유지한다."
+      ],
+      "core": "토익 Part 5에서 명사 문제는 빈칸 앞뒤의 한정사와 전치사만 정확히 읽어도 빠르게 정답 후보를 좁힐 수 있다. 주어, 타동사 뒤 목적어, 전치사 뒤 목적어 자리에 오면서 관사·소유격·형용사의 수식을 받는 자리가 기본 명사 자리다. 빈칸에 명사가 둘 이상 남았다면 먼저 가산·불가산 여부를 따지는데, 가산 단수 명사는 a/an/the 같은 한정사 없이 단독으로 쓸 수 없고 information, equipment, furniture, advice, access, luggage 같은 대표 불가산 명사는 a/an이나 복수 어미 -s를 취하지 않는다. 이어서 사람 명사와 사물·추상 명사가 함께 보이면 주어의 행동이나 동사와의 의미 호응을 확인해 가산성까지 맞춘다. 또한 명사 앞 빈칸에는 무조건 형용사만 오는 것이 아니라 이미 굳어진 복합명사를 이루는 앞 명사가 정답이 되는 경우도 자주 출제되므로 빈출 짝 표현을 함께 익혀야 한다.",
+      "flow": "1단계: [빈칸 자리 확인] 주어·목적어·전치사 뒤 및 관사/소유격 뒤 여부 점검 → 2단계: [뒤 요소 확인] 뒤에 다른 명사가 없으면 명사, 명사가 있으면 형용사/복합명사 앞 명사 검토 → 3단계: [가산성 소거] a/an·복수형(-s) 가능 여부로 불가산 명사 오답 제거 → 4단계: [의미 일치] 사람 명사 vs 사물/추상 명사 구분 후 최종 확정",
+      "formulas": "[관사/소유격/형용사] + (명사) + [전치사/동사]\n[복합명사]: 명사(단수 중심) + 명사 (예: safety regulations, refund policy)",
+      "traps": [
+        "오답: an equipment나 equipments, informations처럼 대표 불가산 명사에 부정관사나 복수 어미 -s를 붙인다. / 정답: equipment, information, furniture, advice, access, luggage는 불가산 명사이므로 a/an과 복수형 -s를 모두 쓰지 않는다.",
+        "오답: 빈칸 바로 뒤에 명사가 있으면 무조건 형용사만 정답이라고 단정해 복합명사를 놓친다. / 정답: safety regulations, customer satisfaction, account manager처럼 관용적으로 굳어진 복합명사는 앞자리에 명사가 와야 한다.",
+        "오답: 주어 자리의 빈칸에 한정사 없이 가산 단수 명사(예: Manager)를 단독으로 넣는다. / 정답: 가산 단수 명사는 앞에 관사나 소유격 등 한정사가 반드시 필요하며, 한정사가 없다면 복수형(Managers)이나 불가산 명사를 써야 한다.",
+        "오답: 관사 뒤에 -tion/-ment/-ity 명사만 찾다가 사람 명사(applicant/participant)와 사물·추상 명사(application/participation)를 혼동한다. / 정답: 수식하는 동사(hire, invite, contact)나 주어의 행동 주체 여부를 확인해 사람 명사와 사물 명사를 구분해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The IT team will install new ------- in the conference room tomorrow. (A) equip (B) equipped (C) equipment (D) equipments",
+          "a": "(C) equipment. 타동사 install의 목적어 자리이며 형용사 new의 수식을 받는 명사가 필요합니다. equipment는 불가산 명사이므로 복수형 (D) equipments는 오답입니다.",
+          "point": "목적어 자리 명사 판별 및 대표 불가산 명사(equipment) 복수형 소거"
+        },
+        {
+          "q": "Every ------- for the marketing position must submit a résumé by Friday. (A) apply (B) applicant (C) application (D) applicable",
+          "a": "(B) applicant. 형용사적 한정사 Every 뒤의 가산 단수 명사 자리이며, submit a résumé(이력서를 제출하다)라는 행위의 주체이므로 사람 명사 applicant가 정답입니다.",
+          "point": "Every 뒤 가산 단수 명사 자리에서 사람 명사와 추상 명사의 의미 호응"
+        },
+        {
+          "q": "Please review the updated ------- policy before submitting your claim. (A) refund (B) refunds (C) refunded (D) refunding",
+          "a": "(A) refund. 뒤에 명사 policy가 있지만 '환불 정책'을 뜻하는 고정 복합명사 refund policy가 쓰였으므로 단수 명사 refund가 정답입니다.",
+          "point": "명사 앞 빈칸에서 형용사가 아닌 복합명사 앞 명사(단수형) 선택"
+        }
+      ],
+      "problems": [
+        {
+          "q": "Employees can find useful ------- about health benefits on the company intranet. (A) inform (B) informative (C) information (D) informations",
+          "a": "(C) information. 타동사 find의 목적어 자리이자 형용사 useful의 수식을 받는 명사 자리입니다. information은 불가산 명사이므로 복수형 (D)는 성립하지 않습니다.",
+          "trap": "관사 a/an이 없는 것을 보고 무심코 복수형 (D) informations를 고르기 쉽지만 information은 불가산 명사입니다."
+        },
+        {
+          "q": "The hotel staff offered to carry the guest's heavy ------- to the elevator. (A) luggages (B) luggage (C) baggages (D) lug",
+          "a": "(B) luggage. 소유격(the guest's)과 형용사(heavy) 뒤 명사 자리이며, luggage와 baggage는 불가산 명사이므로 복수형 -s를 붙인 (A), (C)는 오답입니다. (D) lug는 동사('힘겹게 끌다')이므로 명사 자리에 쓸 수 없습니다.",
+          "trap": "복수 의미를 나타낼 때 luggage나 baggage에 -s를 붙여야 한다고 오해하기 쉽지만 두 단어 모두 불가산 명사로 항상 단수형으로 취급합니다."
+        },
+        {
+          "q": "To enter the research lab, all visitors must have written ------- from a supervisor. (A) permit (B) permission (C) permissive (D) permitted",
+          "a": "(B) permission. 타동사 have의 목적어 자리이며 형용사 written의 수식을 받습니다. '허가/승인'의 불가산 추상 명사 permission이 정답이며, (A) permit은 가산 명사('허가증')이므로 한정사 a/an이나 복수형 -s 없이 단독으로 쓸 수 없습니다.",
+          "trap": "한정사 유무를 확인하지 않고 가산 단수 명사 permit을 그대로 넣으면 가산성 규칙을 위반합니다."
+        },
+        {
+          "q": "Our director emphasized the importance of ------- satisfaction during the annual workshop. (A) customer (B) customers (C) customary (D) customize",
+          "a": "(A) customer. 명사 satisfaction 앞에서 '고객 만족'이라는 복합명사 customer satisfaction을 이루므로 앞 명사 단수형 (A) customer가 정답입니다.",
+          "trap": "복합명사 앞자리에 형용사 customary('관례적인')를 넣으면 의미가 어색하고, 명사 앞자리 명사를 복수형 customers로 쓰면 비자연스럽습니다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "대명사 격과 지시·부정대명사",
+      "minGrade": "고1",
+      "strong": [
+        "대명사 격",
+        "재귀대명사",
+        "소유대명사",
+        "부정대명사",
+        "another other",
+        "those of"
+      ],
+      "combos": [
+        [
+          "재귀대명사",
+          "강조"
+        ],
+        [
+          "another",
+          "other"
+        ],
+        [
+          "소유격",
+          "명사"
+        ]
+      ],
+      "keys": [
+        "인칭대명사 격은 문장 내 자리로 결정한다: 동사 앞은 주격(he), 타동사·전치사 뒤는 목적격(him), 명사 앞은 소유격(his + N), 명사를 대신해 단독으로 쓰이면 소유대명사(his/hers/theirs/ours/yours)다.",
+        "재귀대명사(-self/-selves)는 주어와 목적어가 동일 대상일 때의 재귀 용법, 주어·목적어·문장 끝을 강조하는 강조 용법, 그리고 전치사 뒤 관용 표현(by oneself 혼자서, for oneself 스스로)에 쓰인다.",
+        "비교 구문에서 앞에 나온 명사의 반복을 피할 때 단수 명사는 that of, 복수 명사는 those of로 받으며, 사람·사물을 가리키는 선행사 뒤의 those who는 '~하는 사람들'로 해석한다.",
+        "another는 불특정한 단수 가산 명사 앞에 쓰이거나 단독 대명사로 쓰이고(another + 단수명사), other는 단독 대명사로 쓰지 않고 복수 명사나 불가산 명사 앞에 한정사로 온다.",
+        "the other는 정해진 나머지 하나(또는 둘 중 다른 하나)를, others는 정해지지 않은 다른 사람·사물들(= other + 복수명사)을 가리킨다.",
+        "each는 대명사와 형용사로 모두 쓰이며 항상 단수 취급(each of the + 복수명사 + 단수동사)하지만, every는 형용사 전용이라 단독 대명사로 쓰거나 every of로 쓸 수 없다."
+      ],
+      "core": "토익 Part 5 대명사 문제는 빈칸 앞뒤의 품사와 문장 구조를 먼저 보면 빠르게 풀 수 있다. 동사 앞 주어 자리는 주격, 타동사나 전치사 뒤는 목적격, 뒤에 수식받는 명사가 있으면 소유격, 명사 없이 앞의 '소유격+명사'를 통째로 대신하면 소유대명사를 넣는다. 주어와 같은 대상을 다시 목적어로 받을 때는 재귀대명사를 쓰며, 문장이 이미 완전한 상태에서 주어 바로 뒤나 문장 끝에 놓이면 강조 용법의 재귀대명사가 정답이 된다. 비교 문장에서는 앞에 나온 명사의 수에 맞춰 단수면 that, 복수면 those로 받아야 병렬 비교가 성립한다. 부정대명사는 뒤 명사의 가산·수 여부와 범위 확정 여부가 핵심이며, another는 단수, other는 복수·불가산 명사 앞, others는 명사 없이 복수 개념으로 쓰인다. 또한 each는 each of the 복수명사 구조로 쓸 수 있지만 every는 반드시 바로 뒤에 단수 명사가 와야 한다는 차이를 반드시 구분해야 한다.",
+      "flow": "1단계: 빈칸 자리 판별 [동사 앞=주격 / 동사·전치사 뒤=목적격 / 명사 앞=소유격 / 단독=소유대명사·재귀대명사] → 2단계: 주어·목적어 동일성 점검 [동일 대상·완전한 절 끝=재귀대명사] → 3단계: 지시대명사 수 일치 [단수 명사=that / 복수 명사=those] → 4단계: 부정대명사 뒤 명사 확인 [another+단수 / other+복수·불가산 / each vs every]",
+      "formulas": "소유격 + 명사 = 소유대명사 (her report = hers)  |  비교 반복 명사: 단수 → that of / 복수 → those of\nanother + 단수명사  |  other + 복수/불가산명사  |  each (of the + 복수명사) + 단수동사  vs  every + 단수명사",
+      "traps": [
+        "오답: 소유격 자리라고 판단해 명사 뒤에 our를 두거나, 단독 목적어 자리에 our을 넣는다. / 정답: 소유격(our) 뒤에는 반드시 명사가 와야 하며, 명사 없이 단독으로 쓰려면 소유대명사(ours)를 써야 한다.",
+        "오답: '혼자서'라는 뜻으로 전치사 by 뒤에 그냥 목적격 me(complete the form by me)를 넣는다. / 정답: '혼자서'를 뜻하는 관용 표현은 by oneself(by myself, by himself 등)이므로 재귀대명사를 써야 한다.",
+        "오답: The salaries at Company A are higher than that at Company B.처럼 비교 대상 명사가 복수여도 that으로 받는다. / 정답: 반복되는 명사 salaries가 복수이므로 단수 that이 아니라 복수 those를 써야 한다.",
+        "오답: Every of the applicants must submit a résumé.처럼 every 뒤에 of를 붙여 쓸 수 있다. / 정답: every는 명사 앞에서만 쓰이는 형용사 전용이므로 every of는 불가하며, Each of the applicants나 Every applicant로 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The manager reviewed the proposal ______ before sending it to the client. (A) him (B) his (C) himself (D) he",
+          "a": "(C) himself입니다. 주어(The manager), 동사(reviewed), 목적어(the proposal)가 모두 갖춰진 완전한 절 뒤에 강조 용법으로 들어갈 수 있는 것은 재귀대명사뿐입니다.",
+          "point": "완전한 절 뒤 또는 주어 바로 뒤에 빈칸이 있으면 강조용 재귀대명사를 우선 확인한다."
+        },
+        {
+          "q": "The performance of the new printer is superior to ______ of the previous model. (A) it (B) that (C) those (D) this",
+          "a": "(B) that입니다. 비교 대상인 단수 명사 performance를 뒤의 전치사구(of the previous model)와 함께 받을 때는 it이 아니라 that을 씁니다.",
+          "point": "전치사구(of ~)의 수식을 받는 반복 명사는 it/they 대신 단수 that, 복수 those로 받는다."
+        },
+        {
+          "q": "The first invoice has been approved, so please review ______ invoice carefully before signing. (A) other (B) another (C) others (D) each of",
+          "a": "(B) another입니다. 문맥상 '또 다른 한 건의 청구서'이고 바로 뒤에 단수 가산 명사 invoice가 왔으므로 another가 유일한 정답입니다.",
+          "point": "another는 단수 가산 명사 앞, other는 복수·불가산 명사 앞, others는 단독 대명사, each of는 뒤의 한정사+복수명사가 필수다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Our office is larger than ______ on the third floor. (A) their (B) them (C) theirs (D) themselves",
+          "a": "(C) theirs입니다. 비교 대상은 '그들의 사무실(their office)'이므로 소유격+명사를 단독으로 대신하는 소유대명사 theirs가 필요합니다.",
+          "trap": "소유격 their는 뒤에 명사가 없어 단독으로 쓸 수 없다."
+        },
+        {
+          "q": "We need to schedule ______ meeting next week to finalize the budget. (A) other (B) another (C) others (D) the others",
+          "a": "(B) another입니다. 뒤에 단수 가산 명사 meeting이 왔으므로 '또 다른 하나의'를 뜻하는 another가 정답입니다.",
+          "trap": "other는 복수·불가산 명사 앞에 쓰며, 단수 가산 명사 앞에는 한정사(the/my 등) 없이 단독으로 못 온다."
+        },
+        {
+          "q": "The safety standards in Europe are as strict as ______ in North America. (A) that (B) it (C) those (D) they",
+          "a": "(C) those입니다. 반복되는 비교 명사 standards가 복수이므로 in North America의 수식을 받는 복수 지시대명사 those가 정답입니다.",
+          "trap": "they는 전치사구(in North America)의 수식을 바로 받을 수 없다."
+        },
+        {
+          "q": "______ of the ten finalists will receive a participation certificate. (A) Every (B) Each (C) Another (D) Other",
+          "a": "(B) Each입니다. 뒤에 'of the + 복수명사(ten finalists)' 구조가 오고 단수 취급할 수 있는 대명사는 Each뿐입니다.",
+          "trap": "every는 형용사 전용이라 every of 구조로 쓸 수 없다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "형용사 자리·수량 형용사·감정 형용사",
+      "minGrade": "고1",
+      "strong": [
+        "형용사 자리",
+        "수량 형용사",
+        "most almost",
+        "보어 형용사",
+        "few little 차이",
+        "감정 형용사",
+        "서술적 형용사",
+        "가산 불가산 수량"
+      ],
+      "combos": [
+        [
+          "most",
+          "almost"
+        ],
+        [
+          "few",
+          "little"
+        ],
+        [
+          "many",
+          "much"
+        ],
+        [
+          "보어",
+          "형용사"
+        ]
+      ],
+      "keys": [
+        "형용사는 명사 앞·뒤에서 명사를 꾸미는 한정적 용법과, 2형식(be/become/remain/seem)·5형식(make/keep/find)의 보어 자리에 오는 서술적 용법으로 쓰인다.",
+        "보어 자리(be/remain/keep + 목적어 + ___)에는 부사가 아니라 반드시 형용사가 와야 한다.",
+        "alive·aware·afraid 같은 a-형용사는 주로 서술적 보어 자리에만 쓰이며 명사 앞에서 직접 수식하지 않는다.",
+        "수량 형용사는 뒤 명사의 가산·불가산에 따라 many/a few/few(+복수 가산명사)와 much/a little/little(+불가산명사)로 엄격히 나뉜다.",
+        "a few·a little은 '조금 있는(긍정)'이고, few·little은 '거의 없는(부정)' 의미 차이를 가진다.",
+        "most는 명사를 직접 꾸미는 형용사(most employees)이고, almost는 all·every·no·숫자·형용사를 꾸미는 부사(almost all employees)다.",
+        "some은 주로 긍정문·권유에, any는 부정문·의문문과 '어떤 ~라도'의 조건·긍정 맥락에 쓰인다."
+      ],
+      "core": "토익 Part 5에서 형용사 문제는 먼저 빈칸이 명사를 직접 수식하는 자리인지, 2형식·5형식 동사의 보어 자리인지 판별하는 것에서 출발한다. 특히 remain·seem·become 뒤나 make/keep/find + 목적어 뒤의 보어 자리에는 부사가 올 수 없고 반드시 형용사가 들어가야 한다. 수량 형용사 빈칸은 뒤 명사가 복수 가산인지 불가산인지 확인해 many/a few/few와 much/a little/little을 짝짓고, a의 유무로 긍정·부정 뉘앙스를 맞춘다. 빈출 함정인 most와 almost는 품사가 다르므로 명사 앞에는 most, all·every·no·형용사 앞에는 almost를 선택해야 한다. 한편 감정 형용사나 a-형용사(alive·aware 등)는 수식 대상과 서술적 자리 제한까지 함께 점검해야 오답을 피할 수 있다.",
+      "flow": "1단계: [자리 확인] 명사 수식(한정적)인지 2·5형식 보어(서술적)인지 판별 → 2단계: [보어 검증] 보어 자리면 부사 오답 소거 후 형용사 선택 → 3단계: [명사 수 판별] 복수 가산(many/few) vs 불가산(much/little) 매칭 → 4단계: [품사·뉘앙스 대조] most(명사 앞) vs almost(all·every 앞), a 유무 점검",
+      "formulas": "2형식(be/remain/seem) + 형용사 | 5형식(make/keep/find) + O + 형용사\nmost + 명사 (형용사) vs almost + all/every/no/형용사 (부사)",
+      "traps": [
+        "오답: almost employees attended the workshop. / 정답: almost는 부사라 명사를 직접 꾸밀 수 없으므로 Most employees 또는 Almost all employees로 고쳐야 한다.",
+        "오답: The new policy keeps customers safely. / 정답: 5형식 keep + 목적어 뒤는 목적격보어 자리이므로 부사 safely가 아니라 형용사 safe가 와야 한다.",
+        "오답: There is a few information left in the report. / 정답: information은 불가산명사이므로 a few가 아니라 a little을 써야 한다.",
+        "오답: Ms. Park met an aware manager. / 정답: aware·alive·afraid 같은 a-형용사는 명사 앞 직접 수식을 하지 않고 be aware of처럼 보어 자리에 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "_____ of the applicants met the minimum language score required for the position. (A) Most (B) Almost (C) Nearly (D) Very",
+          "a": "(A) Most",
+          "point": "전치사 of 앞 대명사/한정사 자리에 올 수 있는 것은 Most뿐이며 Almost·Nearly·Very는 부사라 오답이다."
+        },
+        {
+          "q": "Because the budget was tight, the team made _____ changes to the original layout. (A) much (B) a little (C) few (D) little",
+          "a": "(C) few",
+          "point": "뒤 명사 changes가 복수 가산명사이므로 불가산 수량 표현(much, a little, little)은 모두 탈락하고 few가 정답이다."
+        },
+        {
+          "q": "Despite the unexpected delay, the schedule remains _____. (A) flexibility (B) flexible (C) flexibly (D) flex",
+          "a": "(B) flexible",
+          "point": "2형식 동사 remains 뒤 주격보어 자리이므로 명사·부사·동사 원형이 아닌 형용사 flexible을 고른다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "_____ every employee signed the updated confidentiality agreement before Friday. (A) Most (B) Almost (C) Many (D) Much",
+          "a": "(B) Almost",
+          "trap": "뒤에 한정사 every가 있으므로 형용사 Most가 아니라 부사 Almost가 꾸며야 한다."
+        },
+        {
+          "q": "The updated user manual provides _____ guidance on troubleshooting network errors. (A) many (B) a few (C) several (D) a little",
+          "a": "(D) a little",
+          "trap": "guidance는 불가산명사이므로 복수 가산명사 전용인 many·a few·several은 올 수 없다."
+        },
+        {
+          "q": "The management team found the revised proposal highly _____. (A) attractively (B) attraction (C) attractive (D) attract",
+          "a": "(C) attractive",
+          "trap": "부사 highly 바로 뒤지만 문장 구조상 5형식 find + 목적어 + 목적격보어 자리이므로 형용사 attractive가 정답이다."
+        },
+        {
+          "q": "We have _____ time left before the client arrives, so please keep the summary brief. (A) few (B) little (C) many (D) several",
+          "a": "(B) little",
+          "trap": "time이 불가산명사이고 요약을 짧게 하라는 문맥상 '시간이 거의 없다(부정)'는 뜻의 little이 맞다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "부사 자리와 혼동하기 쉬운 부사",
+      "minGrade": "고1",
+      "strong": [
+        "부사 자리",
+        "혼동 부사",
+        "hard hardly",
+        "high highly",
+        "close closely",
+        "late lately",
+        "부사 위치"
+      ],
+      "combos": [
+        [
+          "부사",
+          "형용사"
+        ],
+        [
+          "high",
+          "highly"
+        ],
+        [
+          "near",
+          "nearly"
+        ],
+        [
+          "hard",
+          "hardly"
+        ]
+      ],
+      "keys": [
+        "부사는 동사·형용사·다른 부사·문장 전체·수사·접속사(또는 전치사) 앞을 수식하며 명사는 직접 수식하지 않는다",
+        "문장의 필수 성분(주어·동사·목적어·보어)이 모두 갖춘 완전한 절 안팎의 수식 자리는 부사 자리다",
+        "조동사와 동사원형 사이, be동사와 과거분사 사이, have와 과거분사 사이 빈칸은 부사가 최우선 정답이다",
+        "hard(열심히·단단히) vs hardly(거의 ~않다), late(늦게) vs lately(최근에)처럼 -ly 유무로 뜻이 완전히 달라진다",
+        "high(높이) vs highly(매우·높게 평가), close(가까이) vs closely(면밀히), near(가까이) vs nearly(거의)를 구별한다",
+        "숫자·비율 앞에는 almost, nearly, approximately, roughly 같은 부사가 온다(most 불가)",
+        "2형식 be/become/remain/seem 뒤 보어 자리에는 부사가 아니라 형용사가 와야 한다"
+      ],
+      "core": "토익 Part 5에서 부사는 명사를 제외한 동사, 형용사, 다른 부사, 문장 전체, 숫자, 접속사구를 수식하는 수식어 품사다. 주어·동사·목적어·보어가 이미 완성된 완전한 문장에서 빈칸이 비어 있거나, 조동사와 본동사 사이·be동사와 과거분사 사이·have와 과거분사 사이에 빈칸이 있으면 부사를 먼저 의심한다. 반면 2형식 동사의 주격보어 자리나 5형식 동사의 목적격보어 자리처럼 문장 성분이 비어 있는 곳에는 부사를 넣을 수 없다. 의미 문제에서는 -ly를 붙였을 때 물리적 정도가 아니라 추상적·빈도적 의미로 바뀌는 혼동 부사 쌍(hard/hardly, high/highly, late/lately, close/closely, near/nearly)을 반드시 문맥으로 판별해야 한다.",
+      "flow": "1단계: [문장 필수 성분(S·V·O·C) 완성 여부 확인] → 2단계: [조동사-동사원형 / be-과거분사 / 숫자 앞 등 부사 신호 탐색] → 3단계: [보어 자리·명사 앞 수식 여부로 형용사 오답 배제] → 4단계: [혼동 부사 쌍(-ly 유무) 문맥 대입] → 5단계: [최종 정답 확정]",
+      "formulas": "부사 빈출 위치: [조동사 + 부사 + 동사원형] / [be + 부사 + 과거분사] / [부사 + 형용사] / [부사 + 숫자]\n혼동 쌍: hard(열심히)/hardly(거의 ~않다) · high(높이)/highly(매우) · late(늦게)/lately(최근에) · close(가까이)/closely(면밀히) · near(가까이)/nearly(거의)",
+      "traps": [
+        "오답: highly는 high의 부사형이므로 건물이 물리적으로 '높이' 올라갔다는 문맥에도 그대로 쓴다 / 정답: 물리적 높이를 나타낼 때는 high를 쓰고, highly는 '매우·상당히·높게(추상적 평가)' 의미(예: highly recommended)로 사용한다",
+        "오답: 주어 + is + ___ + 형용사 구조에서 be동사 뒤이므로 무조건 형용사가 정답이다 / 정답: 뒤에 이미 형용사 보어가 완성되어 있으므로 빈칸은 그 형용사를 꾸며 주는 부사 자리다",
+        "오답: hard의 부사형은 hardly이므로 '열심히 일한다'는 work hardly로 쓴다 / 정답: hard 자체가 '열심히'라는 부사이며, hardly는 '거의 ~않다'라는 준부정어다",
+        "오답: 숫자 200 앞 빈칸에 near나 most를 넣어 '거의 200명'을 표현한다 / 정답: 숫자 앞 '거의'는 부사 nearly 또는 almost를 써야 하며 near는 물리적 근접 의미다"
+      ],
+      "examples": [
+        {
+          "q": "The updated manual is _____ recommended for all newly hired engineers. (high / highly) 중 알맞은 것은?",
+          "a": "highly",
+          "point": "be동사와 과거분사(recommended) 사이 부사 자리이며, '매우·높게'라는 추상적 평가 의미이므로 highly가 정답이다."
+        },
+        {
+          "q": "Ms. Park has been monitoring the supply chain _____ since last quarter. (close / closely) 중 알맞은 것은?",
+          "a": "closely",
+          "point": "'면밀히·자세히 지켜보다'는 close가 아니라 closely를 사용한다."
+        },
+        {
+          "q": "_____ 300 participants registered for the annual workshop before the deadline. (Near / Nearly) 중 알맞은 것은?",
+          "a": "Nearly",
+          "point": "수사(300) 앞에서 '거의·약'의 의미를 나타내는 부사는 Nearly다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "We have received _____ any complaints about the redesigned packaging. (hard / hardly) 중 정답과 이유는?",
+          "a": "hardly다. any와 함께 '거의 ~않다'라는 준부정 의미를 완성하기 때문이다.",
+          "trap": "hard를 넣으면 '열심히'라는 뜻이 되어 any complaints와 문맥상 호응하지 않는다."
+        },
+        {
+          "q": "The company will _____ relocate its regional office to Busan next month. (official / officially) 중 정답과 이유는?",
+          "a": "officially다. 조동사(will)와 동사원형(relocate) 사이의 수식 자리는 부사 자리이기 때문이다.",
+          "trap": "문장 필수 성분이 이미 완전하므로 형용사 official은 들어갈 수 없다."
+        },
+        {
+          "q": "Mr. Lee has been working overtime _____ to meet the tight project deadline. (late / lately) 중 정답과 이유는?",
+          "a": "lately다. 현재완료진행형(has been working)과 어울려 '최근에'라는 시점 의미를 전달하기 때문이다.",
+          "trap": "'늦게까지 일했다'면 과거의 특정 시점 등과 호응하지만, 진행·완료 시제에서 '최근에'는 lately를 쓴다."
+        },
+        {
+          "q": "The report was _____ reviewed by the legal department prior to release. (thorough / thoroughly) 중 정답과 이유는?",
+          "a": "thoroughly다. be동사(was)와 과거분사(reviewed) 사이의 수식 자리는 부사 자리이기 때문이다.",
+          "trap": "was 뒤만 보고 형용사 보어 자리로 오판하지 말고 뒤의 과거분사를 함께 확인해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "1.6",
+      "chapter": "1",
+      "title": "품사 접미사 패턴과 빈칸 자리 판별",
+      "minGrade": "고1",
+      "strong": [
+        "품사 접미사",
+        "ly 형용사",
+        "al 명사",
+        "빈칸 자리 판별",
+        "명사형 접미사",
+        "형용사형 접미사",
+        "동사형 접미사"
+      ],
+      "combos": [
+        [
+          "-ly",
+          "형용사"
+        ],
+        [
+          "-al",
+          "명사"
+        ],
+        [
+          "접미사",
+          "품사"
+        ]
+      ],
+      "keys": [
+        "토익 Part 5 품사 문제는 해석보다 빈칸 앞뒤 단어로 자리를 먼저 확정한 뒤 접미사로 품사를 매칭한다",
+        "명사형 대표 접미사는 -tion, -sion, -ment, -ity, -ness, -ance, -ence, -ship, -ry 등이다",
+        "형용사형 대표 접미사는 -able, -ible, -ive, -ous, -al, -ic, -ful, -less 등이다",
+        "동사형 대표 접미사는 -ize, -ify, -ate, -en이며 문장에 본동사가 없을 때 우선 선택한다",
+        "-ly로 끝나도 명사에 붙어 형용사가 되는 예외(friendly, timely, costly, likely, lively, quarterly, monthly)를 암기한다",
+        "-al로 끝나도 형용사가 아니라 명사로 쓰이는 예외(approval, arrival, renewal, proposal, refusal, withdrawal, potential)를 주의한다",
+        "동일 어근에서 명사와 동사 형태가 모두 보일 때는 관사·소유격·전치사 뒤인지, 주어 뒤 본동사 자리인지로 구분한다"
+      ],
+      "core": "토익 Part 5에서 품사 문제는 어휘 뜻을 몰라도 문장 구조와 단어 끝 접미사만으로 빠르게 풀 수 있는 핵심 점수원이다. 먼저 빈칸 앞뒤 단어를 보고 명사(-tion/-ment/-ity/-ness/-ance), 형용사(-able/-ive/-ous/-al/-ic), 동사(-ize/-ify/-ate/-en), 부사(-ly) 중 어느 자리가 필요한지 확정한다. 특히 출제자가 자주 노리는 예외 패턴인 -ly 형용사(friendly, timely, costly, likely, quarterly)는 부사 자리 오답으로, -al 명사(approval, arrival, renewal, proposal, refusal)는 형용사 자리 오답으로 활용되므로 반드시 별도로 외워 두어야 한다. 마지막으로 관사/소유격 + 형용사 + 명사 어순과 완전한 절의 부사 수식 규칙을 결합하면 함정을 안정적으로 피할 수 있다.",
+      "flow": "1단계: [빈칸 앞뒤 핵심 품사 신호(관사·전치사·be동사·조동사) 확인] → 2단계: [필요 품사(명/형/동/부) 결정] → 3단계: [보기 접미사 분류] → 4단계: [-ly 형용사·-al 명사 예외 필터링] → 5단계: [최종 정답 확정]",
+      "formulas": "대표 접미사: 명사(-tion/-ment/-ity/-ness/-ance) · 형용사(-able/-ive/-ous/-al/-ic) · 동사(-ize/-ify/-ate/-en)\n빈출 예외: [-ly 형용사: friendly/timely/costly/likely] · [-al 명사: approval/arrival/renewal/proposal]",
+      "traps": [
+        "오답: 단어가 -ly로 끝나면 예외 없이 부사이므로 조동사-동사원형 사이나 문장 수식 자리에 넣을 수 있다 / 정답: 명사 + -ly 형태인 friendly, timely, costly, likely, quarterly는 형용사이므로 명사 앞이나 보어 자리에 써야 한다",
+        "오답: -al로 끝나는 단어는 모두 형용사이므로 관사(the)와 전치사(of) 사이 명사 자리에서 소거한다 / 정답: approval(승인), arrival(도착), renewal(갱신), proposal(제안), refusal(거절) 등은 -al로 끝나지만 명사다",
+        "오답: 빈칸 앞에 관사(a/the)가 보이면 무조건 바로 뒤 빈칸은 명사가 정답이다 / 정답: 빈칸 바로 뒤에 이미 명사가 있으면 [관사 + 형용사 + 명사] 또는 [관사 + 부사 + 형용사 + 명사] 구조가 된다",
+        "오답: -ive나 -able로 끝나는 단어는 항상 동사 수식 자리에 그대로 쓸 수 있다 / 정답: -ive, -able은 형용사 접미사이므로 동사를 수식하려면 반드시 -ly를 붙인 부사형으로 바꿔야 한다"
+      ],
+      "examples": [
+        {
+          "q": "The manager appreciated the team's _____ response to the client inquiry. (time / timely / timelessly) 중 알맞은 것은?",
+          "a": "timely",
+          "point": "소유격(the team's)과 명사(response) 사이의 형용사 자리이며, timely는 -ly로 끝나지만 '시의적절한' 형용사다."
+        },
+        {
+          "q": "All budget changes require final _____ from the vice president. (approve / approval / approvingly) 중 알맞은 것은?",
+          "a": "approval",
+          "point": "타동사 require의 목적어이자 형용사 final의 수식을 받는 명사 자리이며, approval은 -al로 끝나는 명사다."
+        },
+        {
+          "q": "The seminar will cover _____ strategies for reducing energy costs. (effect / effective / effectively) 중 알맞은 것은?",
+          "a": "effective",
+          "point": "명사(strategies) 앞 수식 자리는 형용사 자리이며, -ive 접미사가 형용사를 만든다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 -ly로 끝나지만 품사가 부사가 아니라 형용사인 단어만 모두 고르라: carefully, costly, likely, clearly, friendly",
+          "a": "costly, likely, friendly",
+          "trap": "명사에 -ly가 붙은 단어는 형용사이고, 형용사에 -ly가 붙은 단어(carefully, clearly)는 부사다."
+        },
+        {
+          "q": "We are still awaiting the _____ of the revised contract from headquarters. (renew / renewal / renewably) 중 정답과 이유는?",
+          "a": "renewal이다. 정관사 the와 전치사 of 사이의 명사 자리이며, renewal은 -al로 끝나는 명사이기 때문이다.",
+          "trap": "-al을 형용사 접미사로만 단정해 renewal을 오답 처리하지 않도록 주의한다."
+        },
+        {
+          "q": "The new policy aims to _____ the reimbursement process for all employees. (simple / simplicity / simplify) 중 정답과 이유는?",
+          "a": "simplify다. to부정사의 to 뒤에는 동사원형이 와야 하며 -ify는 동사형 접미사이기 때문이다.",
+          "trap": "명사 simplicity나 형용사 simple은 to부정사 자리의 본동사 역할을 할 수 없다."
+        },
+        {
+          "q": "Please submit a _____ before Friday to reserve the exhibition booth. (propose / proposal / proposed) 중 정답과 이유는?",
+          "a": "proposal이다. 부정관사 a 뒤 목적어 자리에 오는 단수 가산 명사이며, -al 예외 명사이기 때문이다.",
+          "trap": "proposed는 분사/형용사이므로 단독으로 부정관사 a 뒤의 목적어 명사 역할을 못한다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "본동사 vs 준동사 판별",
+      "minGrade": "고1",
+      "strong": [
+        "본동사 준동사",
+        "동사 자리",
+        "접속사 동사 개수",
+        "명령문 동사원형",
+        "한 문장 한 동사",
+        "동사 개수 공식",
+        "동사 자리 판별"
+      ],
+      "combos": [
+        [
+          "본동사",
+          "준동사"
+        ],
+        [
+          "접속사",
+          "동사"
+        ],
+        [
+          "문두",
+          "명령문"
+        ]
+      ],
+      "keys": [
+        "영어의 한 문장(또는 한 절)에는 주어의 시제·수를 반영하는 본동사가 반드시 정확히 1개 있어야 한다.",
+        "문장 안의 접속사(관계사·의문사 포함) 개수는 항상 본동사 개수 - 1과 같다(본동사 수 = 접속사 수 + 1).",
+        "to부정사(to V), 동명사(V-ing), 분사(V-ing/p.p.)는 준동사이므로 혼자서는 문장의 본동사 자리를 채울 수 없다.",
+        "빈칸이 본동사 자리라면 준동사 보기를 먼저 소거하고, 이미 본동사가 있고 접속사가 없다면 본동사 보기를 먼저 소거한다.",
+        "주어가 보이지 않고 문장 맨 앞이 빈칸이며 마침표로 끝나는 명령문은 동사원형(또는 Please + 동사원형)을 정답으로 고른다.",
+        "분사형 동사 과거형(V-ed)과 과거분사(p.p.)는 형태가 같을 수 있으므로 앞뒤 주어·목적어·접속사 구조로 본동사 여부를 판별한다."
+      ],
+      "core": "토익 Part 5 동사 문제의 첫 단계는 빈칸이 본동사 자리인지 준동사 자리인지 판별하는 것이다. 영어는 한 절에 반드시 본동사가 1개만 와야 하며, 절을 늘리는 접속사·관계사가 추가될 때마다 본동사도 1개씩 늘어나 '본동사 수 = 접속사 수 + 1' 공식이 성립한다. 따라서 문장 전체에서 접속사 개수와 이미 존재하는 본동사 개수를 먼저 세면, 빈칸에 본동사가 필요한지 아니면 준동사(to V, V-ing, p.p.)가 필요한지가 즉시 결정된다. 만약 문장에 본동사가 없고 주어도 생략된 채 문두에 빈칸이 있다면 명령문일 가능성이 높으므로 동사원형을 선택한다. 또한 V-ed 형태가 과거시제 본동사인지 수식용 과거분사인지 혼동하기 쉬우므로, 앞의 주어와 시제 단서·뒤의 목적어 유무를 함께 확인해 오답을 소거해야 한다.",
+      "flow": "1단계: [문장 뼈대 파악] 주어(S)와 수식어구(전치사구·콤마 삽입) 괄호로 묶기 → 2단계: [접속사·동사 계수] 접속사(관계사 포함) 수와 기존 본동사 수 세기 → 3단계: [자리 확정] 본동사 수 < 접속사 수+1이면 [본동사 자리](준동사 소거), 같으면 [준동사 자리](본동사 소거) → 4단계: [특수 확인] 주어 없는 문두 빈칸은 [명령문 동사원형] 검토",
+      "formulas": "본동사-접속사 공식: 본동사 개수 = 접속사(관계사·의문사 포함) 개수 + 1\n오답 소거 원칙: 본동사 자리 → to V / V-ing / 단독 p.p. 제외  |  준동사 자리 → 시제·수 일치 본동사 제외",
+      "traps": [
+        "오답: 빈칸 앞에 명사 주어가 있으면 동명사(V-ing)나 to부정사(to V)도 단독으로 본동사 역할을 할 수 있다. / 정답: 준동사는 시제와 수를 나타내지 못하므로 접속사 없는 단일 절의 빈 동사 자리에는 반드시 본동사 형태만 올 수 있다.",
+        "오답: 문장에 접속사가 1개뿐인데 본동사 1개를 더 추가해 총 3개의 본동사를 쓴다. / 정답: 접속사가 1개면 본동사는 정확히 2개(1+1)여야 하므로 세 번째 동사는 준동사로 바꿔야 한다.",
+        "오답: 문장 맨 앞이 빈칸이면 무조건 동명사(V-ing) 주어 자리로 단정한다. / 정답: 뒤쪽에 별도의 본동사가 없다면 주어가 생략된 명령문이므로 동사원형을 써야 한다.",
+        "오답: 콤마(,)로만 두 절을 이어 본동사를 2개 나열하는 문장을 정답으로 고른다. / 정답: 콤마는 접속사가 아니므로(comma splice 오류) 두 번째 절을 연결하려면 접속사를 넣거나 준동사로 축약해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The new marketing director _____ the quarterly budget proposal yesterday. (A) review (B) reviewing (C) reviewed (D) to review",
+          "a": "(C) reviewed이다. 접속사가 0개이므로 본동사 1개가 필요하고, yesterday라는 과거 단서 때문에 준동사 (B)·(D)와 수 불일치 (A)가 소거된다.",
+          "point": "접속사 수(0) + 1 = 본동사 수(1) 공식을 먼저 적용하면 준동사 보기를 즉시 지울 수 있다."
+        },
+        {
+          "q": "_____ the attached safety manual carefully before operating the machinery. (A) Read (B) Reading (C) To read (D) Reads",
+          "a": "(A) Read이다. 접속사 before 뒤에 절이 없고 전체 문장에 본동사가 없으므로 주어가 생략된 명령문이며 동사원형 Read가 정답이다.",
+          "point": "문장 전체에 본동사가 없는 문두 빈칸은 명령문 동사원형 자리이다."
+        },
+        {
+          "q": "All employees _____ the training session must submit a brief feedback form. (A) attend (B) attended (C) attending (D) will attend",
+          "a": "(C) attending이다. 이미 본동사 must submit이 있고 접속사가 없으므로 빈칸은 employees를 뒤에서 수식하는 준동사 자리이다.",
+          "point": "이미 본동사가 충족된 상태에서는 접속사 없이 또 다른 본동사를 넣을 수 없다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "한 문장에 접속사(because) 1개와 관계대명사(who) 1개가 들어 있다면, 이 문장 전체에 반드시 있어야 하는 본동사는 총 몇 개인가?",
+          "a": "3개이다. 접속사 역할(because, who)이 총 2개이므로 본동사 개수 = 2 + 1 = 3개여야 한다.",
+          "trap": "오답: 관계대명사는 접속사 개수로 세지 않고 2개라고 계산 / 정답: 관계대명사와 의문사도 절을 연결하므로 접속사 개수에 포함해 센다."
+        },
+        {
+          "q": "The report _____ by the finance team contains updated sales figures.에서 빈칸에 들어갈 올바른 형태를 is prepared와 prepared 중에서 고르고 이유를 쓰시오.",
+          "a": "prepared이다. 문장에 이미 본동사 contains가 있고 접속사가 없으므로 빈칸은 수식용 과거분사(준동사) 자리이다.",
+          "trap": "오답: 주어 The report가 수동 관계라 is prepared를 고름 / 정답: is prepared는 본동사여서 접속사 없이 contains와 한 문장에 공존할 수 없다."
+        },
+        {
+          "q": "Please _____ your contact details before Friday to avoid service delays.에서 Please 뒤 빈칸에 들어갈 품사·형태는?",
+          "a": "동사원형(예: confirm, update)이다. Please로 시작하는 명령문으로 본동사가 필요하기 때문이다.",
+          "trap": "오답: to부정사(to confirm)나 -ing(confirming)를 선택 / 정답: 명령문은 Please + 동사원형 어순을 따른다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "주어-동사 수 일치 핵심 규칙",
+      "minGrade": "고1",
+      "strong": [
+        "주어 동사 수 일치",
+        "부분표현 수 일치",
+        "a number of",
+        "the number of",
+        "수식어구 제거",
+        "상관접속사 수 일치"
+      ],
+      "combos": [
+        [
+          "수 일치",
+          "of"
+        ],
+        [
+          "each",
+          "단수"
+        ],
+        [
+          "number of",
+          "복수"
+        ]
+      ],
+      "keys": [
+        "수식어구 괄호 처리 후 주어 찾기",
+        "단순 A of B는 앞 명사 A 일치",
+        "부분표현 of B는 뒤 명사 B 일치",
+        "each·every·one of + 복수명사 + 단수동사",
+        "a number of(복수) vs the number of(단수)",
+        "상관접속사 B에 동사 수 일치",
+        "to부정사구·동명사구·명사절 주어 단수 취급"
+      ],
+      "core": "토익 Part 5·6 주어-동사 수 일치 문제는 주어와 동사 사이에 긴 전치사구·분사구·관계사절 수식어구를 넣어 바로 앞 명사에 속게 만드는 패턴이 가장 많습니다. 따라서 빈칸 앞의 수식어구를 괄호로 묶어 덜어내고 문장의 진짜 핵심 주어부터 찾는 것이 출발점입니다. 일반적인 `A of B` 구조는 핵심 명사 `A`에 동사를 일치시키지만, `most`·`all`·`some`·`half`·`분수`·`percent` 같은 부분표현 뒤의 `of B`는 `B`의 단·복수에 동사를 맞춥니다. 반면 `each of`, `one of`, `neither of`, `every + 단수명사`는 뒤에 복수명사가 오더라도 개별 단위를 가리키므로 단수동사를 받습니다. `a number of + 복수명사`는 '많은 ~'을 뜻해 복수동사를, `the number of + 복수명사`는 '~의 수' 자체를 가리켜 단수동사를 취하며, `both A and B`를 제외한 상관접속사(`either A or B`, `neither A nor B`, `not only A but also B`)는 동사에 더 가까운 `B`에 수를 일치시킵니다. 또한 `to부정사구`, `동명사구`, `that/what 명사절`이 주어로 올 때는 하나의 덩어리로 보아 단수동사를 사용합니다.",
+      "flow": "1단계: 수식어구 괄호 제거 [전치사구·분사구·관계사절 묶기] → 2단계: 특수 주어 유형 판별 [부분표현 of B | each/one/the number of | 상관접속사] → 3단계: 진짜 핵심 주어 수 확정 [단수 vs 복수 | 동명사·명사절은 단수] → 4단계: 본동사 단·복수 대입 [현재시제 -s 유무 · be/have/do 일치]",
+      "formulas": "일반 [A of B] → A에 일치  |  부분표현 [most/all/some/half/% of B] → B에 일치  |  each/one/the number of + 복수N → 단수V\na number of + 복수N → 복수V  |  either A or B · neither A nor B · not only A but also B → B에 일치",
+      "traps": [
+        "오답: `of` 바로 뒤에 복수명사가 보이면 무조건 복수동사를 고른다. / 정답: `one of`, `each of`, `the number of`처럼 핵심 주어가 단수인 표현은 뒤에 복수명사가 와도 반드시 단수동사를 써야 한다.",
+        "오답: `Most of the equipment`는 `most`가 '대부분'이라는 복수 느낌이므로 복수동사를 쓴다. / 정답: 부분표현 `most of B`는 `B`에 수를 맞추며 `equipment`는 대표 불가산 단수명사이므로 단수동사(`is`/`has`)를 쓴다.",
+        "오답: `A number of employees`는 `a`가 붙어 있으므로 단수동사를 쓴다. / 정답: `a number of`는 '많은'이라는 수량 표현이므로 뒤 복수명사에 맞춰 복수동사를 쓰고, `the number of`('~의 수')만 단수동사를 쓴다.",
+        "오답: `Neither the manager nor the assistants`는 `neither`가 들어갔으므로 무조건 단수동사를 쓴다. / 정답: 상관접속사 `neither A nor B`는 동사와 가까운 `B`(`the assistants`)에 수를 맞추므로 복수동사를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 알맞은 동사를 고르시오.\n`The schedule of upcoming training workshops _____ been finalized.` (has / have)",
+          "a": "`has`",
+          "point": "전치사구 `of upcoming training workshops`를 괄호로 묶으면 핵심 주어는 단수 명사 `The schedule`이므로 `has`가 정답이다."
+        },
+        {
+          "q": "빈칸에 알맞은 동사를 고르시오.\n`A number of applicants _____ asked for an extension.` (was / were)",
+          "a": "`were`",
+          "point": "`a number of + 복수명사`는 '많은 지원자들'을 뜻하므로 복수동사 `were`를 사용한다."
+        },
+        {
+          "q": "빈칸에 알맞은 동사를 고르시오.\n`One-third of the budget _____ allocated to marketing.` (is / are)",
+          "a": "`is`",
+          "point": "분수(`One-third`)는 부분표현이므로 `of` 뒤 명사 `the budget`(단수)에 맞춰 `is`를 고른다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빈칸에 알맞은 동사는?\n`The number of registered attendees _____ expected to exceed 500 this year.` (is / are)",
+          "a": "`is`",
+          "trap": "오답: 바로 앞 `registered attendees`가 복수이므로 `are`를 고른다. / 정답: 진짜 주어는 `The number`('등록 참석자의 수')이므로 단수동사 `is`가 정답이다."
+        },
+        {
+          "q": "빈칸에 알맞은 동사는?\n`Either the director or the regional managers _____ scheduled to lead the briefing.` (is / are)",
+          "a": "`are`",
+          "trap": "오답: 앞 주어 `the director`가 단수이므로 `is`를 고른다. / 정답: `either A or B` 구문은 동사에 가까운 `B`(`the regional managers`)에 수를 맞춘다."
+        },
+        {
+          "q": "빈칸에 알맞은 동사는?\n`Reviewing customer feedback carefully _____ essential before launching the updated app.` (is / are)",
+          "a": "`is`",
+          "trap": "오답: `customer feedback`을 지나 동명사구 전체를 복수로 혼동해 `are`를 고른다. / 정답: 동명사구(`Reviewing ...`) 주어는 하나의 행위를 나타내므로 항상 단수동사 `is`를 쓴다."
+        },
+        {
+          "q": "빈칸에 알맞은 동사는?\n`Every member of the finance committees _____ required to submit a signed receipt.` (is / are)",
+          "a": "`is`",
+          "trap": "오답: 전치사구 끝의 `committees`를 보고 복수동사 `are`를 고른다. / 정답: `Every + 단수명사`가 주어이면 뒤 수식어구가 복수여도 무조건 단수동사 `is`를 사용한다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "능동태 vs 수동태(자동사 예외 포함)",
+      "minGrade": "고1",
+      "strong": [
+        "능동태 수동태",
+        "자동사 수동태 불가",
+        "4형식 수동태",
+        "5형식 수동태",
+        "목적어 유무",
+        "감정동사 수동"
+      ],
+      "combos": [
+        [
+          "능동",
+          "수동"
+        ],
+        [
+          "자동사",
+          "수동태"
+        ],
+        [
+          "consist",
+          "of"
+        ]
+      ],
+      "keys": [
+        "3형식 타동사는 빈칸 뒤에 목적어(명사/명사절)가 있으면 능동태, 목적어 없이 전치사구·부사·마침표가 오면 수동태가 기본 원칙이다.",
+        "자동사는 원래 목적어를 취하지 않으므로 occur, happen, remain, appear, arrive, rise, last, consist of 등은 수동태(be p.p.)를 절대 쓸 수 없다.",
+        "4형식 수여동사(give, offer, award, send, grant)가 수동태가 되어도 직접목적어(명사)가 뒤에 1개 그대로 남을 수 있다.",
+        "5형식 동사(ask, require, expect, encourage, allow)의 수동태 뒤에는 목적격보어였던 to부정사가 그대로 이어져 be asked to V 형태가 된다.",
+        "사람 주어가 감정을 느낄 때는 please, satisfy, interest, disappoint 같은 타동사의 수동태(be pleased with, be interested in)를 쓴다.",
+        "be + p.p. 뒤에 by 대신 다른 전치사를 짝지어 쓰는 표현(be located in, be composed of, be equipped with)은 목적어 없는 수동태 패턴으로 자주 출제된다."
+      ],
+      "core": "토익 Part 5·6에서 태 문제는 수 일치 다음으로 빈출되는 동사 핵심 유형으로, 기본적으로 빈칸 뒤의 목적어 유무로 능동태와 수동태를 판별한다. 일반 3형식 타동사는 뒤에 명사 목적어가 있으면 능동태, 전치사구나 부사만 이어지거나 문장이 끝나면 수동태가 정답이다. 하지만 이 공식에는 세 가지 중요한 예외가 있는데, 첫째 occur·happen·remain·appear·arrive·consist of 같은 자동사는 목적어가 없어도 항상 능동태만 써야 한다. 둘째 give·offer·award 같은 4형식 동사는 간접목적어(사람)가 주어로 빠져도 뒤에 직접목적어(사물 명사)가 남으므로 수동태 뒤에 명사가 오는 것처럼 보인다. 셋째 ask·require·expect 같은 5형식 동사의 수동태 뒤에는 목적격보어(to부정사·형용사)가 그대로 남으며, 사람 주어와 감정동사의 결합도 수동태(be satisfied with)로 표현한다.",
+      "flow": "1단계: 동사 유형 확인 [자동사 vs 3형식 타동사 vs 4·5형식/감정동사] → 2단계: 자동사 예외 필터 [occur/happen/remain/consist of → 무조건 능동태] → 3단계: 빈칸 뒤 성분 점검 [명사 목적어 유무 / 전치사구 / to부정사] → 4단계: 4·5형식 특수 검증 [be given + DO / be asked + to V] → 5단계: 최종 태 확정 [능동 vs be + p.p.]",
+      "formulas": "3형식 타동사 기본: 능동태 + 목적어(명사/명사절)  |  수동태(be + p.p.) + 전치사구/부사/마침표\n4·5형식 수동태: be given/offered/awarded + 직접목적어(명사)  |  be asked/required/expected + to V",
+      "traps": [
+        "오답: 빈칸 뒤에 전치사 in이 있으므로 The accident was occurred in the lobby.처럼 수동태로 써야 한다. → 정답: occur는 자동사로 수동태 자체가 불가능하므로 The accident occurred in the lobby.처럼 능동태로 써야 한다.",
+        "오답: 빈칸 뒤에 명사 a bonus가 있으므로 All employees gave a bonus for their hard work.가 맞다. → 정답: give는 4형식 동사로 주어(직원들)가 보너스를 받는 대상이므로 수동태 were given a bonus가 정답이다.",
+        "오답: The committee consists of five members. 대신 is consisted of를 써야 '구성되다'는 뜻이 된다. → 정답: consist of는 자동사 숙어이므로 항상 능동태(consists of)로 쓰며, 수동태 표현은 is composed of / is made up of다.",
+        "오답: 뒤에 명사가 없으니 Applicants are required submit the form.처럼 수동태 뒤에 동사원형을 바로 쓴다. → 정답: 5형식 수동태(be required) 뒤에는 목적격보어였던 to부정사가 남아야 하므로 to submit이 정답이다."
+      ],
+      "examples": [
+        {
+          "q": "The new regional branch _______ in downtown Busan last month.\n(A) opened  (B) was opened  (C) is consisting  (D) was occurred",
+          "a": "(B) was opened (또는 문맥상 자동사 open도 가능하나, 정형 ETS 기준 '지점이 개설되었다'는 타동사 수동태/자동사 중 오답이 명백한 occur/consist 소거) → 정확히는 빈칸 뒤 전치사구 in downtown Busan + last month(과거) 기준 수동태 문항: The contract _______ by both managers yesterday. (A) signed (B) was signed (C) signing (D) was remained",
+          "point": "빈칸 뒤에 행위자 by both managers가 있고 목적어가 없으므로 과거 수동태 (B) was signed가 정답이다. remain은 자동사라 수동태 (D)가 불가능하다."
+        },
+        {
+          "q": "All visitors are _______ to wear an identification badge at all times.\n(A) asking  (B) asked  (C) ask  (D) asks",
+          "a": "(B) asked",
+          "point": "5형식 동사 ask(ask + O + to V)의 수동태 패턴으로, 목적어가 주어로 이동해 are asked to wear가 된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "The technical issue _______ during the system update earlier today.\n(A) was happened  (B) happened  (C) is happening to  (D) has been happened",
+          "a": "(B) happened",
+          "trap": "happen은 수동태를 쓸 수 없는 대표 자동사이므로 빈칸 뒤에 전치사구(during ~)가 와도 (A), (D)는 무조건 오답이다."
+        },
+        {
+          "q": "Ms. Park was _______ a leadership award for her outstanding sales performance.\n(A) giving  (B) gave  (C) given  (D) give",
+          "a": "(C) given",
+          "trap": "빈칸 뒤에 명사 a leadership award가 있다고 해서 능동태를 고르면 안 된다. give는 4형식 동사로 수동태 뒤에도 직접목적어가 남는다."
+        },
+        {
+          "q": "Our team _______ of three designers and four software engineers.\n(A) consists  (B) is consisted  (C) consisting  (D) is consisting of",
+          "a": "(A) consists",
+          "trap": "consist of는 상태·구성을 나타내는 자동사구로 수동태(is consisted of)와 진행형 모두 불가하다."
+        },
+        {
+          "q": "The director was deeply _______ with the quality of the final proposal.\n(A) please  (B) pleasing  (C) pleased  (D) pleases",
+          "a": "(C) pleased",
+          "trap": "사람 주어(The director)가 감정을 느끼는 쪽이므로 과거분사 수동태 pleased with가 정답이며, pleasing은 '기쁘게 하는(사물 성격)'이다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "시제 ① 단순·진행·완료 시제",
+      "minGrade": "고1",
+      "strong": [
+        "현재완료",
+        "과거완료",
+        "미래완료",
+        "시간 조건 부사절",
+        "by next",
+        "since for 시제",
+        "시제 단서 부사"
+      ],
+      "combos": [
+        [
+          "since",
+          "현재완료"
+        ],
+        [
+          "by",
+          "미래완료"
+        ],
+        [
+          "시간",
+          "부사절"
+        ],
+        [
+          "over the past",
+          "현재완료"
+        ],
+        [
+          "ago",
+          "과거시제"
+        ]
+      ],
+      "keys": [
+        "단순 현재: 반복 습관·불변 사실·확정된 일정(depart/open/begin) / 단순 과거: 명백한 과거 시점(yesterday, ago, last, in 2022)",
+        "현재완료(have/has p.p.): since + 과거시점, for + 기간, over the past/last ~, recently, so far 등과 결합",
+        "명백한 과거 시점 부사가 있을 때는 현재완료가 아니라 반드시 단순 과거시제 선택",
+        "과거완료(had p.p.): 기준이 되는 과거 시점보다 더 먼저 일어난 대과거 사건 표현(before/when/by the time + 과거)",
+        "미래완료(will have p.p.): by + 미래시점(by next month, by the end of the year), by the time + 현재시제 절과 결합",
+        "시간·조건 부사절(when, before, after, until, as soon as, once, if, unless) 안에서는 미래 대신 현재시제 사용"
+      ],
+      "core": "토익 Part 5 시제 문제는 문장 안의 시간 부사와 접속사 단서를 찾아 동사의 시점을 맞추는 유형이다. 명백한 과거 시점(yesterday, last year, ~ ago, in 2020)이 있으면 단순 과거시제를 쓰고, since + 과거시점이나 for/over the past + 기간이 있으면 과거부터 현재까지 이어지는 현재완료(have/has p.p.)를 선택한다. 과거의 특정 사건보다 더 먼저 발생한 일은 과거완료(had p.p.)로 나타내며, by + 미래시점이나 by the time + 현재시제 절이 오면 그 시점까지 완료될 미래완료(will have p.p.)가 정답이 된다. 특히 when, until, as soon as, once, if, unless 같은 시간·조건 부사절 내부에서는 미래의 일이더라도 will을 쓰지 않고 현재시제로 미래를 대신한다. 단, 명사절(I wonder when he will arrive)에서는 미래시제 will을 정상적으로 쓸 수 있으므로 부사절과 명사절을 반드시 구분해야 한다.",
+      "flow": "1단계: [시간 단서 탐색] yesterday/ago · since/for · by+미래 · 시간/조건 접속사 확인 → 2단계: [기준 시점 확정] 과거 시점 단독? [단순 과거] / 과거→현재? [현재완료] / 과거 이전? [과거완료] → 3단계: [미래 기준 검사] by+미래? [will have p.p.] → 4단계: [부사절 예외] 시간·조건 부사절이면 [will 제거 → 현재시제]",
+      "formulas": "완료 단서 공식: since + 과거시점 / over the past + 기간 → have/has p.p.  |  by + 미래시점 → will have p.p.\n부사절 시제 대체: [시간·조건 접속사(when/once/if/unless) + S + 현재동사], [주절 S + will + V]",
+      "traps": [
+        "오답: 문장에 last year나 two weeks ago가 있어도 한국어로 '해왔다/했다'로 해석되면 현재완료(has done)를 쓸 수 있다. / 정답: yesterday, last ~, ~ ago, in + 과거 연도처럼 명백한 과거 시점 부사가 있으면 현재완료가 아닌 단순 과거시제만 정답이다.",
+        "오답: As soon as the package will arrive, we will inspect it.처럼 미래 사건이면 시간 부사절에도 will을 넣어야 한다. / 정답: as soon as, when, once, if, unless 등 시간·조건 부사절 안에서는 현재시제(arrives)가 미래를 대신한다.",
+        "오답: 'by next Friday'와 'next Friday'는 똑같이 단순 미래(will V)만 정답이다. / 정답: by + 미래시점은 '~까지 완료된다'는 뜻이므로 미래완료(will have p.p.)를 우선 확인해야 한다(단순 예정이면 문맥상 will V도 가능하나 선지가 함께 나올 때 완료 단서로 by가 출제된다).",
+        "오답: 명사절로 쓰인 if/when절에서도 무조건 will을 빼고 현재시제를 써야 한다. / 정답: 타동사 목적어로 쓰인 명사절(e.g., ask when the flight will depart)에서는 미래 의미일 때 will을 그대로 사용한다."
+      ],
+      "examples": [
+        {
+          "q": "Over the past five years, the company _______ three new regional offices in Asia. (A) opens (B) opened (C) has opened (D) will open",
+          "a": "(C) has opened",
+          "point": "'over the past five years(지난 5년간)'는 과거부터 현재까지 이어지는 기간이므로 현재완료(has opened)가 정답이다."
+        },
+        {
+          "q": "By the end of next month, the construction team _______ the renovation of the main lobby. (A) completed (B) has completed (C) will have completed (D) completes",
+          "a": "(C) will have completed",
+          "point": "'by the end of next month(다음 달 말까지)'라는 미래 완료 기준 시점이 있으므로 미래완료가 정답이다."
+        },
+        {
+          "q": "Ms. Park will send out the finalized agenda once all department heads _______ their proposals. (A) submit (B) will submit (C) submitted (D) submitting",
+          "a": "(A) submit",
+          "point": "시간·조건 부사절 접속사 once 뒤에서는 미래 의미라도 will을 쓰지 않고 복수 주어에 맞춰 현재시제 submit을 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "The software firm _______ its flagship accounting program at the tech expo two months ago. (A) has launched (B) launched (C) will launch (D) launches",
+          "a": "(B) launched",
+          "trap": "'two months ago'는 명백한 과거 시점이므로 현재완료 (A) has launched를 고르지 않도록 주의한다."
+        },
+        {
+          "q": "By the time the CEO arrived at the venue, the keynote speaker _______ the opening remarks. (A) finishes (B) has finished (C) had finished (D) will have finished",
+          "a": "(C) had finished",
+          "trap": "기준 시점이 과거(arrived)이고 그보다 먼저 끝난 사건이므로 현재완료나 미래완료가 아닌 과거완료 had finished가 정답이다."
+        },
+        {
+          "q": "The manager asked when the revised budget report _______ ready for final review next week. (A) is (B) would be (C) had been (D) be",
+          "a": "(B) would be",
+          "trap": "asked의 목적어로 쓰인 명사절(when절)이므로 주절 과거 시제와 맞춘 미래 시제 would be가 정답이다. 시간·조건 부사절로 착각해 현재시제 (A)를 고르지 않도록 주의한다."
+        },
+        {
+          "q": "Since relocating to Busan in 2021, Hanbit Logistics _______ its annual export volume by 40 percent. (A) increased (B) has increased (C) increases (D) will have increased",
+          "a": "(B) has increased",
+          "trap": "in 2021만 보고 단순 과거 (A)를 고르지 말고, 절 전체를 이끄는 Since(2021년 이래로 현재까지)를 보고 현재완료 (B)를 선택한다."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "시제 ② 시제 일치와 당위성(should 생략)",
+      "minGrade": "고1",
+      "strong": [
+        "당위성 should 생략",
+        "주장 제안 요구 동사",
+        "시제 일치",
+        "동사원형 that절",
+        "recommend that",
+        "insist suggest",
+        "mandatory essential",
+        "과거완료 시제 일치"
+      ],
+      "combos": [
+        [
+          "suggest",
+          "that"
+        ],
+        [
+          "require",
+          "동사원형"
+        ],
+        [
+          "당위성",
+          "생략"
+        ],
+        [
+          "should",
+          "원형"
+        ]
+      ],
+      "keys": [
+        "주절의 동사가 과거 시제이면 종속절(that절 등)의 동사도 원칙적으로 과거 또는 과거완료(주절보다 먼저 일어난 일)로 일치시킨다.",
+        "일반적인 사실·불변의 진리·현재에도 유효한 정책이나 습관은 주절이 과거여도 종속절에 현재시제를 쓸 수 있다.",
+        "주장·제안·요구·명령 동사(suggest, recommend, require, request, demand, insist, urge) 뒤 that절이 '~해야 한다'는 당위성을 나타내면 (should) + 동사원형을 쓴다.",
+        "essential, necessary, mandatory, imperative, vital, crucial 같은 당위성 형용사의 It is + 형용사 + that절에서도 (should) + 동사원형을 쓴다.",
+        "당위성 that절의 주어가 3인칭 단수이거나 주절이 과거여도, 생략된 should 때문에 -s나 과거형을 붙이지 않고 동사원형을 유지한다.",
+        "당위성 that절이 수동 의미일 때는 (should) be + p.p. 형태를 취하므로, 빈칸에 be를 고르는 문제가 빈출된다.",
+        "suggest·insist 등이 '~해야 한다'는 제안이 아니라 '사실을 시사한다·주장한다'는 의미일 때는 동사원형이 아니라 일반 시제 일치 규칙을 따른다."
+      ],
+      "core": "토익 Part 5·6에서 시제 일치 문제는 주절 동사의 시제를 기준으로 종속절 시제를 맞추는 원리에서 출발합니다. 주절이 과거(confirmed, announced, reported)이면 종속절은 같은 시점의 과거이거나 그보다 앞선 사건을 뜻하는 과거완료(had p.p.)를 쓰며, 불변의 진리나 현재까지 변함없는 사실만 예외적으로 현재시제를 유지합니다. 반면 당위성 구문은 이 시제 일치·수 일치 규칙을 깨는 대표적 예외입니다. recommend·suggest·require·request·demand·insist 같은 동사나 mandatory·essential·imperative 같은 형용사 뒤의 that절이 '~해야 한다'는 의무를 나타낼 때는, 조동사 should가 생략되어 주어 인칭·주절 시제와 무관하게 반드시 동사원형(수동 시 be p.p.)을 씁니다. 다만 suggest가 '데이터가 ~을 시사하다', insist가 '~가 사실이라고 우기다'처럼 단순 사실을 전달할 때는 당위성이 없으므로 일반 시제 일치를 적용해야 오답을 피할 수 있습니다.",
+      "flow": "1단계: [주절 단서 탐색] [주장·제안·요구·명령 동사/형용사] + that절 구조인지 확인 → 2단계: [의미 판별] that절이 [~해야 한다(당위성)]인지 [단순 사실 전달]인지 해석으로 검증 → 3단계: [당위성 적용] 당위성이 맞으면 주어·시제 무시하고 [능동: 동사원형 / 수동: be + p.p.] 선택 → 4단계: [일반 시제 일치] 단순 사실이면 주절 과거 기준 [동시=과거 / 선행=had p.p. / 일반 사실=현재] 적용 → 5단계: [최종 검산] 3인칭 단수 -s나 과거형 오답 선지 소거 확인",
+      "formulas": "당위성 that절 (미국 비즈니스 표준): [suggest/recommend/require/request/demand/insist/essential/mandatory] + that S (should) + V원형 (수동: be p.p.)\n일반 시제 일치: 주절 과거 + 종속절 [동시: 과거 V-ed | 선행: 과거완료 had p.p. | 불변·현재 사실: 현재 V]",
+      "traps": [
+        "오답: The manager recommended that Ms. Lee submits the report by Friday.처럼 3인칭 단수 주어 뒤에는 -s를 붙인다. / 정답: recommend that절은 당위성 (should) 생략 구문이므로 Ms. Lee가 단수이고 주절이 과거여도 동사원형 submit을 써야 한다.",
+        "오답: It is mandatory that the form is signed by the director.처럼 be동사를 단수 현재형 is로 쓴다. / 정답: mandatory that절은 당위성 수동 구문이므로 (should) be signed가 되어야 하며, is가 아니라 동사원형 be가 정답이다.",
+        "오답: suggest가 보이면 해석과 무관하게 무조건 that절 동사를 동사원형으로 고른다. / 정답: The survey suggests that customers prefer online orders.처럼 '~을 시사하다'는 사실 전달이면 일반 시제(prefer/preferred)를 써야 한다.",
+        "오답: 주절이 과거(announced)이면 종속절의 더 앞선 사건도 무조건 단순 과거로만 써야 한다. / 정답: 과거 기준점보다 더 먼저 발생한 동작임을 명확히 보여 줄 때는 과거완료(had p.p.)를 사용한다.",
+        "오답: 당위성 that절의 부정은 doesn't/didn't + 동사원형으로 만든다. / 정답: 생략된 조동사 should 뒤의 부정이므로 doesn't가 아니라 not + 동사원형(예: that staff not share)을 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "The committee demanded that every department _____ its annual budget by next Monday.\n(A) submit  (B) submits  (C) submitted  (D) will submit",
+          "a": "(A) submit",
+          "point": "demand that절이 '~해야 한다'는 당위성을 나타내므로, 단수 주어(every department)와 과거 주절(demanded)에 관계없이 동사원형 submit이 정답입니다."
+        },
+        {
+          "q": "It is essential that all visitor badges _____ at the reception desk upon departure.\n(A) return  (B) be returned  (C) are returned  (D) returned",
+          "a": "(B) be returned",
+          "point": "essential that절의 당위성 구문이며, visitor badges는 반납되는 대상(수동)이므로 (should) be + p.p. 형태인 be returned가 정답입니다."
+        },
+        {
+          "q": "Recent sales figures suggest that the new campaign _____ customer engagement last quarter.\n(A) boost  (B) boosted  (C) be boosted  (D) boosting",
+          "a": "(B) boosted",
+          "point": "여기서 suggest는 제안이 아니라 '수치가 ~임을 시사한다'는 사실 전달이며, last quarter가 과거 시점이므로 단순 과거 boosted가 정답입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "The director requested that Mr. Kim _____ the presentation slides before the meeting.\n(A) revises  (B) revised  (C) revise  (D) revising",
+          "a": "(C) revise",
+          "trap": "주어 Mr. Kim(3인칭 단수)과 과거 주절 requested에 끌려 (A)나 (B)를 고르기 쉽지만, 당위성 (should) 생략 구문이므로 동사원형 revise가 정답입니다."
+        },
+        {
+          "q": "The policy states it is imperative that confidential files not _____ outside the office.\n(A) take  (B) taken  (C) be taken  (D) are taken",
+          "a": "(C) be taken",
+          "trap": "부정어 not이 앞에 있어도 당위성 수동 구조((should) not be + p.p.)는 유지되므로 be taken이 정답입니다."
+        },
+        {
+          "q": "Ms. Choi confirmed that the shipment _____ at the warehouse the previous day.\n(A) arrive  (B) arrived  (C) had arrived  (D) will arrive",
+          "a": "(C) had arrived",
+          "trap": "confirmed(과거)보다 더 앞선 시점(the previous day)에 일어난 사실 전달이므로 당위성이 아니라 과거완료 시제 일치(had arrived)를 적용합니다."
+        },
+        {
+          "q": "당위성 동사 suggest가 that절에 동사원형을 쓰지 않고 일반 시제 일치를 따르는 경우를 예문과 함께 한 문장으로 설명하시오.",
+          "a": "suggest가 '~을 제안하다'가 아니라 '~을 시사하다/보여 주다'라는 단순 사실 전달의 뜻일 때 일반 시제를 쓴다. (예: The data suggests that costs rose last year.)",
+          "trap": "단순 암기로 suggest 뒤를 무조건 원형 처리하면 사실 전달 문항에서 오답을 고르게 됩니다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "to부정사의 역할·의미상 주어·목적어 동사",
+      "minGrade": "고1",
+      "strong": [
+        "to부정사 용법",
+        "의미상 주어",
+        "to부정사 목적어",
+        "in order to",
+        "be likely to",
+        "부사적 목적"
+      ],
+      "combos": [
+        [
+          "to부정사",
+          "for"
+        ],
+        [
+          "to부정사",
+          "목적"
+        ],
+        [
+          "eligible",
+          "to"
+        ],
+        [
+          "agree",
+          "to"
+        ]
+      ],
+      "keys": [
+        "명사적(주어·목적어·보어, 단수 취급)",
+        "형용사적(명사 뒤 수식)",
+        "부사적 목적(in order to / so as to + V)",
+        "의미상 주어: for + 목적격 + to V",
+        "사람 성격 형용사(kind/generous): of + 목적격",
+        "목적어 동사(wish·hope·expect·agree·refuse·plan·manage)",
+        "빈출 형용사 + to V(be able/eligible/likely/ready to)"
+      ],
+      "core": "to부정사(to + 동사원형)는 문장 안에서 명사적(주어·목적어·보어, 주어일 때 단수 취급), 형용사적(명사 뒤에서 수식), 부사적(목적·원인·결과) 역할을 수행하는 준동사다. 토익 Part 5에서는 완전한 절 앞이나 뒤에 놓여 '~하기 위해'의 목적을 나타내는 부사적 용법(in order to V / so as to V)이 매우 자주 출제된다. to부정사의 동작 주체를 명시할 때는 일반적으로 'for + 목적격 + to V'를 쓰며, generous·kind·careless처럼 사람의 성격을 평가하는 형용사가 앞에 있을 때만 'of + 목적격 + to V'를 쓴다. 또한 wish, hope, expect, agree, refuse, plan, manage, fail, afford 같은 동사는 목적어로 동명사(-ing)가 아니라 to부정사를 취한다. 형용사 중에서는 be able to, be eligible to, be likely to, be willing to, be reluctant to, be authorized to가 뒤에 동사원형을 이끄는 대표 구문이다.",
+      "flow": "1단계: 본동사 유무 확인 [준동사 자리 판별] → 2단계: 앞뒤 단서 확인 [타동사·형용사 관용 / 완전한 절 앞뒤 목적] → 3단계: 의미상 주어 점검 [일반 for + 목적격 / 성격 of + 목적격] → 4단계: 능동/수동·목적어 유무 검증 [to V vs to be p.p.]",
+      "formulas": "목적 부사구: (in order / so as) to + 동사원형  |  의미상 주어: for + 목적격 + to V\n대표 동사: plan / agree / expect / manage / refuse / afford + to + 동사원형",
+      "traps": [
+        "오답: 완전한 절 뒤에 목적을 나타낼 때 in order for reduce costs처럼 for 뒤에 동사원형을 붙인다. / 정답: 목적의 부사적 용법은 in order to + 동사원형(in order to reduce)이어야 하며, for 뒤에는 명사·동명사가 와야 한다.",
+        "오답: It is necessary of all staff to submit the report.처럼 일반 형용사 뒤에 of를 쓴다. / 정답: necessary, important, possible 같은 일반 판단 형용사는 의미상 주어 앞에 for(for all staff)를 써야 한다.",
+        "오답: The committee agreed reviewing the revised policy.처럼 agree 뒤에 동명사를 목적어로 쓴다. / 정답: agree, plan, expect, refuse, manage, fail은 to부정사만 목적어로 취하므로 to review가 정답이다.",
+        "오답: To부정사의 부정형은 to not attend처럼 to 뒤에 not을 붙이는 것이 표준이다. / 정답: 표준 어순은 not to attend처럼 부정어 not/never를 to 앞에 둔다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 알맞은 표현을 고르시오: ______ (Meet / To meet / Meeting) the tight deadline, the team worked overtime.",
+          "a": "To meet",
+          "point": "뒤에 완전한 절(the team worked overtime)이 이어지며 '~하기 위해'의 목적을 나타내므로 부사적 to부정사가 온다."
+        },
+        {
+          "q": "빈칸에 알맞은 전치사를 쓰시오: It is important ______ every employee to complete the security training.",
+          "a": "for",
+          "point": "important는 사람 성격 형용사가 아니므로 to부정사 의미상 주어 앞에 for를 쓴다."
+        },
+        {
+          "q": "빈칸에 알맞은 형태를 고르시오: The supplier refused ______ (extend / extending / to extend) the warranty period.",
+          "a": "to extend",
+          "point": "refuse는 to부정사를 목적어로 취하는 대표 동사다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빈칸에 알맞은 표현을 쓰시오: Full-time employees are eligible ______ (receive / to receive / receiving) annual bonuses.",
+          "a": "to receive",
+          "trap": "be eligible 뒤 전치사 to와 부정사 to를 혼동해 receiving을 고르지 않도록 주의한다."
+        },
+        {
+          "q": "빈칸에 알맞은 전치사를 쓰시오: It was very generous ______ Mr. Park to donate the equipment.",
+          "a": "of",
+          "trap": "generous는 사람의 성품을 나타내는 형용사이므로 습관적으로 for를 쓰지 않도록 주의한다."
+        },
+        {
+          "q": "빈칸에 알맞은 형태를 쓰시오: Management plans ______ (not launch / to not launch / not to launch) the product until June.",
+          "a": "not to launch",
+          "trap": "부정어 not의 위치를 to 뒤로 넣지 않도록 주의한다."
+        },
+        {
+          "q": "다음 중 목적어로 to부정사를 취하는 동사만 모두 고르시오: (가) agree, (나) avoid, (다) manage, (라) consider",
+          "a": "(가) agree, (다) manage",
+          "trap": "avoid와 consider는 동명사(-ing)를 목적어로 취한다는 점을 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "동명사(-ing)와 관용 표현",
+      "minGrade": "고1",
+      "strong": [
+        "동명사 목적어",
+        "전치사 to 동명사",
+        "look forward to",
+        "동명사 명사 구별",
+        "dedicated to",
+        "동명사 관용",
+        "object to"
+      ],
+      "combos": [
+        [
+          "look forward to",
+          "-ing"
+        ],
+        [
+          "동명사",
+          "명사"
+        ],
+        [
+          "consider",
+          "-ing"
+        ],
+        [
+          "avoid",
+          "-ing"
+        ]
+      ],
+      "keys": [
+        "동명사(V-ing)는 문장에서 주어(단수 동사 호응), 타동사 목적어, 보어, 전치사 뒤 목적어 자리에 들어간다.",
+        "avoid, enjoy, consider, finish, postpone, recommend, suggest, mind 뒤에는 to부정사가 아니라 동명사(-ing)를 목적어로 쓴다.",
+        "look forward to, be dedicated/committed/devoted to, object to, contribute to, lead to의 to는 전치사이므로 뒤에 동명사 또는 명사가 온다.",
+        "빈칸 뒤에 목적어(명사)가 있으면 동사 성질이 있는 동명사(-ing)를 고르고, 목적어가 없거나 앞에 관사·형용사가 수식하면 일반 명사를 고른다.",
+        "동명사의 부정은 바로 앞에 not 또는 never를 붙이고(not attending), 의미상 주어는 소유격 또는 목적격(your/you joining)으로 나타낸다.",
+        "by -ing(~함으로써), without -ing(~하지 않고), upon/on -ing(~하자마자), be busy -ing, spend 시간 -ing는 Part 5 최빈출 관용 구문이다.",
+        "be worth -ing, have difficulty/trouble (in) -ing, cannot help -ing처럼 전치사가 생략되거나 고정된 표현도 함께 익혀 둔다."
+      ],
+      "core": "동명사는 동사원형에 -ing를 붙여 문장에서 명사처럼 쓰이는 준동사로, 주어·보어·타동사의 목적어·전치사의 목적어 자리에 온다. 동명사구가 주어로 쓰이면 원칙적으로 단수 취급해 단수 동사와 호응하며, avoid·enjoy·consider·finish·postpone·recommend·suggest·mind 같은 동사는 목적어로 to부정사를 받지 않고 동명사만 받는다. 토익에서 자주 함정으로 나오는 look forward to, be dedicated to, object to, contribute to의 to는 to부정사의 to가 아니라 전치사이므로 반드시 뒤에 동사원형이 아닌 명사나 동명사(-ing)가 와야 한다. 또한 빈칸이 명사 자리일 때 보기에서 일반 명사와 동명사가 함께 나오면 빈칸 뒤 목적어 유무와 앞의 관사·형용사 수식 여부를 확인해 구별한다. 동사의 성질이 남아 있어 뒤에 목적어를 곧바로 받을 수 있으면 동명사를, 앞에 the/a나 형용사의 수식을 받으면서 뒤에 목적어가 없으면 일반 명사를 정답으로 고른다.",
+      "flow": "1단계: [빈칸 자리 확인: 주어 / 타동사 목적어 / 전치사 뒤] → 2단계: [앞 동사·관용 표현 점검: consider·avoid 또는 전치사 to] → 3단계: [일반 명사와 동명사 보기 경합 시 뒤 목적어 유무 확인] → 4단계: [앞 관사·형용사 수식 및 부사 수식 여부 대조] → 5단계: [동명사(-ing) 또는 일반 명사 확정]",
+      "formulas": "avoid / consider / finish / postpone / suggest + V-ing\nlook forward to / be dedicated to / object to / contribute to + V-ing (or N)",
+      "traps": [
+        "오답: I look forward to meet you soon.처럼 to 뒤라서 동사원형 meet을 고른다. / 정답: look forward to의 to는 전치사이므로 뒤에 동명사 meeting을 써야 한다.",
+        "오답: The committee is considering to postpone the conference.처럼 consider 뒤에 to부정사를 고른다. / 정답: consider는 동명사만을 목적어로 취하는 동사이므로 postponing이 정답이다.",
+        "오답: 빈칸 뒤에 목적어 명사가 있는데도 일반 명사를 선택한다(예: Thank you for [participation / participating] the survey). / 정답: 전치사 for 뒤에서 목적어 the survey를 직접 받을 수 있는 동명사 participating이 정답이다(명사 participation을 쓰려면 전치사 in이 필요하다).",
+        "오답: Before [review / reviewing] the contract, sign here.에서 빈칸 앞에 the가 있으므로 일반 명사 review를 고른다. / 정답: 빈칸 뒤에 목적어 the contract가 있고 앞에는 전치사 Before만 있으므로 동명사 reviewing이 정답이다."
+      ],
+      "examples": [
+        {
+          "q": "The manager suggested _______ (revise) the quarterly budget before the meeting.",
+          "a": "revising",
+          "point": "suggest는 to부정사가 아니라 동명사(-ing)를 목적어로 취하는 대표 동사다."
+        },
+        {
+          "q": "Our team is strongly committed to _______ (improve) customer response times.",
+          "a": "improving",
+          "point": "be committed to의 to는 전치사이므로 동사원형 improve가 아니라 동명사 improving이 와야 한다."
+        },
+        {
+          "q": "We appreciate your prompt _______ (respond / response / responding) to the billing inquiry.",
+          "a": "response",
+          "point": "소유격 your와 형용사 prompt의 수식을 받고 뒤에 목적어가 없으므로 일반 명사 response가 정답이다(to the billing inquiry는 전치사구)."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Please avoid _______ (make) unnecessary changes to the shared template during the audit.",
+          "a": "making",
+          "trap": "avoid는 목적어로 to make가 아닌 동명사 making만 허용한다."
+        },
+        {
+          "q": "Several residents objected to _______ (build) a parking structure next to the park.",
+          "a": "building",
+          "trap": "object to의 to는 전치사이므로 동사원형 build가 아니라 building을 써야 한다."
+        },
+        {
+          "q": "빈칸에 알맞은 것은? Reducing overhead costs _______ (is / are) a top priority this year.",
+          "a": "is",
+          "trap": "앞의 복수 명사 costs에 이끌려 are를 고르기 쉽지만, 진짜 주어는 동명사구 Reducing overhead costs이므로 단수 동사 is와 호응한다."
+        },
+        {
+          "q": "빈칸에 알맞은 것은? Ms. Park spent three hours _______ (prepare / preparing / to prepare) the presentation slides.",
+          "a": "preparing",
+          "trap": "spend + 시간/돈 + -ing 구문은 고정 관용 표현이므로 preparing만 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "to부정사 vs 동명사 의미 차이 동사",
+      "minGrade": "고1",
+      "strong": [
+        "remember to ing",
+        "stop to ing",
+        "used to 구별",
+        "forget regret",
+        "동명사 부정사 차이"
+      ],
+      "combos": [
+        [
+          "stop",
+          "to"
+        ],
+        [
+          "be used to",
+          "-ing"
+        ],
+        [
+          "remember",
+          "-ing"
+        ],
+        [
+          "regret",
+          "to"
+        ]
+      ],
+      "keys": [
+        "remember와 forget은 뒤에 to V가 오면 앞으로 할 일(미래), -ing가 오면 이미 한 일(과거)을 뜻한다.",
+        "regret to V는 유감스러운 소식을 지금 알리게 되어 유감이라는 뜻이고, regret -ing는 과거의 행동을 후회한다는 뜻이다.",
+        "stop -ing는 하던 동작 자체를 멈추는 것이고, stop to V는 다른 동작을 하기 위해 잠시 멈추는 부사적 목적 표현이다.",
+        "try to V는 목표를 이루려고 애쓰다·노력하다이고, try -ing는 해결책을 찾기 위해 시험 삼아 한 번 해 보다이다.",
+        "mean to V는 ~할 의도다이고, mean -ing는 어떤 결과를 수반하거나 의미하다이다.",
+        "used to V(~하곤 했다), be used to -ing(~하는 데 익숙하다), be used to V(~하는 데 사용되다)는 주어의 성질과 시제 문맥으로 구별한다."
+      ],
+      "core": "일부 핵심 동사는 뒤에 to부정사가 오느냐 동명사가 오느냐에 따라 문법적 오류가 아니라 문장 의미 자체가 완전히 달라진다. 가장 기본적인 구분축은 시점 방향인데, remember·forget·regret은 to V가 미래·예정 행동을 가리키고 -ing가 이미 일어난 과거 행동을 가리킨다. stop은 동명사를 목적어로 받아 진행 중인 동작을 중단한다는 뜻이 되지만, stop to V는 '하기 위해 멈추다'라는 목적 표현으로 해석된다. try와 mean 역시 to V는 노력과 의도에, -ing는 시험 삼은 시도와 결과 수반에 연결된다. 토익에서 자주 혼동하는 used to 계열은 앞의 be동사 유무와 뒤의 형태를 짝지어 세 가지 패턴(과거 습관, 익숙함, 수동 용도)으로 정확히 구별해야 한다.",
+      "flow": "1단계: [동사 확인] remember·forget·regret·stop·try·mean·used to 여부 파악 → 2단계: [시간·의미 단서 탐색] 미래 지시·의도 vs 과거 완료·중단·익숙함 단서 확인 → 3단계: [형태 연결] 미래·목적·노력은 to V, 과거·중단·시도·익숙함은 -ing 연결 → 4단계: [최종 해석 검산] 빈칸 대입 후 비즈니스 문맥과 주어(사람/사물) 호응 확인",
+      "formulas": "[미래/목적/의도]: remember·forget·regret·stop·try·mean + to V\n[과거/중단/익숙함]: remember·forget·regret·stop·try·mean + V-ing / be used to + V-ing",
+      "traps": [
+        "오답: stop 뒤에 to V가 오면 'V하는 것을 멈추다'라는 뜻으로 해석한다. / 정답: 하던 동작을 멈춘다는 뜻은 stop -ing이고, stop to V는 'V하기 위해 잠시 멈추다'라는 목적의 뜻이다.",
+        "오답: be used to 뒤에도 무조건 동사원형만 온다고 생각해 -ing 보기를 소거한다. / 정답: used to V(~하곤 했다)와 be used to V(~하는 데 사용되다)는 동사원형이지만, 사람이 주어인 be used to -ing(~하는 데 익숙하다)에서는 to가 전치사이므로 동명사가 온다.",
+        "오답: 비즈니스 거절·안내 메일의 'We regret ------- you that...' 문장에 informing을 넣는다. / 정답: '유감스럽게도 ~을 알려 드린다'라는 공식 안내는 regret to inform처럼 to부정사를 써야 하며, regret -ing는 과거의 일을 후회할 때 쓴다.",
+        "오답: remember/forget 뒤에 과거 시점 부사(last week, earlier)가 있는데도 to V를 고른다. / 정답: 이미 완료한 과거 행동을 기억하거나 잊었다는 문맥에서는 동명사(-ing)를 선택해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "Please remember ------- off all lights before leaving the office tonight. (A) turn (B) turning (C) to turn (D) turned",
+          "a": "(C) to turn. 오늘 밤 사무실을 떠나기 전에 앞으로 해야 할 미래의 일을 잊지 말고 기억하라는 안내이므로 remember to V가 정답입니다.",
+          "point": "미래에 할 일을 당부하는 remember + to V 구문"
+        },
+        {
+          "q": "We regret ------- you that the scheduled workshop has been postponed. (A) inform (B) informing (C) to inform (D) informed",
+          "a": "(C) to inform. '유감스럽게도 ~을 알려 드립니다'라는 공식 비즈니스 공지 표현이므로 regret to inform이 정답입니다.",
+          "point": "안내·거절 문맥의 고정 표현 regret to inform/announce"
+        },
+        {
+          "q": "This software is used ------- monthly expense reports automatically. (A) generate (B) generating (C) to generate (D) to generating",
+          "a": "(C) to generate. 주어 This software는 사물이므로 '자동으로 생성하는 데 사용된다'라는 수동태 be used to V 구조가 정답입니다.",
+          "point": "사물 주어 수동 용도(be used to V)와 사람 주어 익숙함(be used to -ing) 구별"
+        }
+      ],
+      "problems": [
+        {
+          "q": "After receiving several noise complaints, the construction crew stopped ------- after 6:00 P.M. (A) work (B) to work (C) working (D) worked",
+          "a": "(C) working. 소음 민원을 받은 뒤 오후 6시 이후에는 공사를 하는 동작 자체를 중단했다는 뜻이므로 stop working이 정답입니다.",
+          "trap": "(B) to work를 고르면 '오후 6시 이후에 일하기 위해 멈췄다'라는 반대 의미가 되어 문맥에 맞지 않습니다."
+        },
+        {
+          "q": "Having worked in international sales for ten years, Ms. Park is used to ------- with clients across different time zones. (A) communicate (B) communicating (C) communicated (D) communication",
+          "a": "(B) communicating. 사람 주어(Ms. Park)가 '소통하는 데 익숙하다'라는 의미이며, 전치사 with가 바로 이어지므로 명사 (D)가 아니라 동명사 (B) communicating이 정답입니다.",
+          "trap": "be used to의 to를 부정사로 착각해 동사원형 (A) communicate를 고르거나, 목적어 전치사 구조를 놓쳐 명사 (D)를 고르기 쉽습니다."
+        },
+        {
+          "q": "I clearly remember ------- the signed contract to Mr. Kim yesterday afternoon. (A) send (B) to send (C) sending (D) sent",
+          "a": "(C) sending. 어제 오후(yesterday afternoon)에 이미 완료한 과거의 행동을 기억한다는 뜻이므로 remember sending이 정답입니다.",
+          "trap": "앞으로 보낼 일이라면 to send를 쓰지만, 과거 시점 부사가 있을 때는 이미 한 일을 가리키는 동명사(-ing)를 써야 합니다."
+        },
+        {
+          "q": "Accepting this expedited order will mean ------- the entire production team over the weekend. (A) schedule (B) to schedule (C) scheduling (D) scheduled",
+          "a": "(C) scheduling. '~할 의도다(mean to V)'가 아니라 '긴급 주문을 수락하는 것은 주말 근무 일정을 잡는 결과를 수반한다'라는 의미이므로 mean -ing가 정답입니다.",
+          "trap": "mean 뒤에 항상 to부정사만 온다고 단정하면 '수반하다·의미하다'의 mean -ing 용법을 놓칩니다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "분사(-ing/-ed)의 수식·보어·감정분사",
+      "minGrade": "고1",
+      "strong": [
+        "현재분사 과거분사",
+        "감정분사",
+        "명사 수식 분사",
+        "분사 목적어 유무",
+        "attached enclosed",
+        "분사 보어",
+        "자동사 현재분사",
+        "remaining existing"
+      ],
+      "combos": [
+        [
+          "현재분사",
+          "과거분사"
+        ],
+        [
+          "감정분사",
+          "사람"
+        ],
+        [
+          "분사",
+          "목적어"
+        ],
+        [
+          "자동사",
+          "-ing"
+        ]
+      ],
+      "keys": [
+        "분사는 동사에서 파생되어 형용사 역할을 하며, 현재분사(-ing)는 능동·진행, 과거분사(-ed/p.p.)는 수동·완료의 의미를 가진다.",
+        "단독 분사는 보통 명사 앞에서, 목적어나 전치사구를 동반한 분사구는 명사 뒤에서 수식한다.",
+        "타동사에서 나온 분사가 명사 뒤에서 수식할 때, 빈칸 뒤에 목적어가 있으면 현재분사(-ing), 목적어 없이 전치사구 등이 바로 오면 과거분사(-ed)를 먼저 점검한다(4·5형식 수동 예외 주의).",
+        "감정을 유발하는 원인(주로 사물·상황)은 -ing(exciting/disappointing/surprising), 감정을 느끼는 대상(주로 사람)은 -ed(excited/disappointed/surprised)로 고른다.",
+        "leading·rising·existing·remaining처럼 수동이 불가능한 자동사 분사는 항상 현재분사(-ing) 형태로 명사를 수식한다.",
+        "updated·attached·enclosed·revised처럼 이미 완료·첨부된 상태를 나타내는 과거분사도 명사 앞에서 매우 자주 출제된다."
+      ],
+      "core": "토익에서 분사 문제는 동사의 형태를 활용해 명사를 수식하거나 보어 자리를 채우는 형용사형 준동사를 고르는 유형이다. 수식받는 명사와 분사의 의미 관계가 능동·진행이면 현재분사(-ing), 수동·완료이면 과거분사(-ed/p.p.)를 선택한다. 특히 타동사 분사가 명사 뒤에서 후치 수식할 때는 빈칸 뒤의 목적어 유무가 핵심 단서가 된다. 다만 감정분사는 수식 대상이 감정을 일으키는 원인(-ing)인지 느끼는 주체(-ed)인지로 판별하고, remaining·existing·leading 같은 자동사 파생 분사는 수동형(-ed)이 성립하지 않음을 함께 기억해야 한다.",
+      "flow": "1단계: [수식 대상 찾기] 분사가 꾸미는 명사(또는 주어·목적어) 확인 → 2단계: [감정·자동사 예외 체크] 감정 유발(-ing)/느낌(-ed), 자동사(remaining·leading 등 -ing 고정) 판별 → 3단계: [능동·수동 검증] 타동사 뒤 목적어 있으면 -ing, 없으면 p.p. 우선 적용(4·5형식 제외) → 4단계: [관용 분사 점검] attached·enclosed·updated 등 빈출 완료형 확인",
+      "formulas": "타동사 분사 후치 수식: 명사 + [V-ing + 목적어] vs 명사 + [p.p. + 전치사구/수식어]\n감정분사: 원인(사물/상황) → -ing | 주체(사람) → -ed",
+      "traps": [
+        "오답: The remained balance must be paid by Friday. / 정답: remain은 자동사라 수동 의미의 과거분사가 불가능하므로 The remaining balance가 맞다.",
+        "오답: The presentation was very impressed. / 정답: 발표(사물)는 감정을 느끼는 대상이 아니라 감정을 유발하는 원인이므로 impressive를 써야 한다.",
+        "오답: The candidates possessing strong skills were invited에서 possessing 뒤에 명사가 없어야 한다. / 정답: possessing은 타동사 possess의 현재분사로 뒤 목적어(strong skills)를 정상적으로 취한다.",
+        "오답: Please sign the attaching contract. / 정답: 계약서는 첨부되는 대상(수동·완료)이므로 attaching이 아니라 attached를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The _____ documents should be submitted to the HR office before noon. (A) request (B) requested (C) requesting (D) requests",
+          "a": "(B) requested",
+          "point": "문서는 '요청되는' 수동 대상이므로 명사 documents 앞에서 과거분사 requested가 수식한다."
+        },
+        {
+          "q": "Attendees were _____ with the keynote speaker's practical insights. (A) impressed (B) impressive (C) impressing (D) impress",
+          "a": "(A) impressed",
+          "point": "주어 Attendees(사람)가 감정을 느끼는 주체이므로 과거분사형 감정분사 impressed가 정답이다."
+        },
+        {
+          "q": "The company is looking for candidates _____ strong analytical skills. (A) possess (B) possessed (C) possessing (D) possession",
+          "a": "(C) possessing",
+          "point": "빈칸 뒤에 목적어 strong analytical skills가 있으므로 명사 candidates를 능동으로 꾸미는 현재분사 possessing을 선택한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Please review the _____ brochure for details on the upcoming trade show. (A) attach (B) attaches (C) attaching (D) attached",
+          "a": "(D) attached",
+          "trap": "브로슈어는 '첨부된' 상태(수동·완료)이므로 현재분사 attaching이 아닌 과거분사 attached가 정답이다."
+        },
+        {
+          "q": "Ms. Lee delivered an _____ presentation on sustainable packaging. (A) inspiring (B) inspired (C) inspire (D) inspiration",
+          "a": "(A) inspiring",
+          "trap": "발표(사물)는 청중에게 영감을 주는 원인이므로 -ed가 아니라 -ing(inspiring)를 써야 한다."
+        },
+        {
+          "q": "The _____ funds will be allocated to the research department next quarter. (A) remain (B) remaining (C) remained (D) remains",
+          "a": "(B) remaining",
+          "trap": "remain은 자동사이므로 과거분사 remained로 명사를 수식할 수 없고 항상 remaining으로 쓴다."
+        },
+        {
+          "q": "Proposals _____ after the deadline will not be considered by the committee. (A) submit (B) submitting (C) submitted (D) submits",
+          "a": "(C) submitted",
+          "trap": "빈칸 뒤에 목적어 없이 전치사구(after the deadline)가 이어지고 제안서는 '제출되는' 대상이므로 수동 과거분사 submitted가 맞다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "분사구문(능동/수동·접속사 유지·독립분사)",
+      "minGrade": "고1",
+      "strong": [
+        "분사구문",
+        "능동 분사구문",
+        "수동 분사구문",
+        "접속사 분사구문",
+        "with 목적어 분사",
+        "완료 분사구문",
+        "부대상황"
+      ],
+      "combos": [
+        [
+          "분사구문",
+          "주어"
+        ],
+        [
+          "while",
+          "분사"
+        ],
+        [
+          "with",
+          "과거분사"
+        ]
+      ],
+      "keys": [
+        "분사구문은 부사절의 접속사와 주절과 같은 주어를 생략하고 동사를 현재분사(V-ing)나 과거분사로 바꾼 축약 구문이다",
+        "능동·수동 판별은 반드시 주절의 주어를 의미상 주어로 삼고, 타동사 뒤 목적어 유무까지 함께 확인한다",
+        "수동 분사구문에서 being은 거의 항상 생략되므로 문두나 접속사 뒤에 과거분사가 바로 온 형태가 정답이 된다",
+        "토익에서는 의미를 분명히 하기 위해 when, while, once, if, unless, although 같은 접속사를 남겨 둔 분사구문이 자주 출제된다",
+        "부사절의 시점이 주절보다 한 시제 앞설 때는 having + 과거분사(완료 분사구문)를 사용한다",
+        "부대상황 구문(with + 명사 + 분사)에서는 명사와 분사의 능동(-ing)/수동(과거분사) 관계를 판별한다",
+        "접속사가 살아 있는 분사구문 자리에는 전치사(during 등)나 단순 동사원형/시제 동사를 넣을 수 없다"
+      ],
+      "core": "분사구문은 접속사·주어·동사를 갖춘 부사절을 간결한 분사 구로 줄인 표현으로, 콤마(,)로 주절과 연결되는 자리에 자주 출제된다. 핵심 판별 기준은 주절의 주어가 분사 동작을 직접 수행하는지(능동 V-ing) 아니면 받는 입장인지(수동 과거분사) 따지는 것이며, 타동사라면 빈칸 뒤 목적어 유무도 함께 확인한다. 수동 분사구문에서는 being이 생략되어 과거분사만 남는 경우가 많고, 의미를 명확히 하려고 when, while, once, if 같은 접속사를 생략하지 않고 유지하기도 한다. 또한 부사절 사건이 주절보다 먼저 일어났을 때는 having + 과거분사(완료 분사구문)를 쓰고, 동시 동작이나 상태는 with + 명사 + 분사 부대상황 구문으로 표현한다.",
+      "flow": "1단계: [주절(S + V) 존재 확인 및 부사절 축약 자리 판별] → 2단계: [접속사 유지 여부(when/while/once 등) 확인] → 3단계: [주절 주어를 분사의 의미상 주어로 대입] → 4단계: [능동(V-ing·목적어 유무) vs 수동(과거분사) 판정] → 5단계: [시제 선후(having+과거분사) 또는 with 구문 최종 점검]",
+      "formulas": "분사구문: [(접속사) + V-ing / (being) 과거분사 , 주절 S + V]   // 주절보다 앞선 시제: Having + 과거분사\n부대상황: [with + 목적어(명사) + 현재분사(능동) / 과거분사(수동)]",
+      "traps": [
+        "오답: 문두에 접속사(when/while/once)가 보이면 뒤에는 반드시 주어+본동사 완전한 절만 올 수 있다 / 정답: 주절과 주어가 같을 때 주어와 be동사를 생략한 접속사 유지 분사구문(when V-ing, once 과거분사 등)도 토익 최빈출 정답이다",
+        "오답: 분사구문 빈칸에 타동사가 오면 주절 주어 해석만으로 무조건 능동(-ing)을 고른다 / 정답: 주절 주어가 사물인지 사람인지 확인하고, 타동사 뒤에 목적어가 없으면 수동(과거분사)일 가능성이 높다",
+        "오답: with + 명사 + 분사 구문에서 명사가 사물이면 무조건 과거분사를 쓴다 / 정답: 사물이라도 목적어를 가지며 동작을 수행하면 현재분사(예: with the system running), 대상이면 과거분사(예: with the door locked)를 쓴다",
+        "오답: 부사절과 주절의 주어가 달라도 무조건 접속사 뒤 주어를 생략하고 분사로 바꿀 수 있다 / 정답: 원칙적으로 주절 주어와 같을 때 생략하며, 주어가 다르면 생략하지 않고 남겨 두는 독립분사구문 형태를 취한다"
+      ],
+      "examples": [
+        {
+          "q": "_____ in 2018, the research center has developed over forty patents. (Founding / Founded) 중 알맞은 것은?",
+          "a": "Founded",
+          "point": "주절 주어(the research center)는 '설립된' 수동 대상이고 뒤 목적어도 없으므로 (Being) Founded가 정답이다."
+        },
+        {
+          "q": "Once _____, the warranty registration cannot be transferred to another owner. (submit / submitted) 중 알맞은 것은?",
+          "a": "submitted",
+          "point": "접속사 Once가 살아 있는 수동 분사구문이며 주절 주어(the warranty registration)가 제출되는 대상이다."
+        },
+        {
+          "q": "With the renovation _____, the flagship store will reopen on Monday. (completing / completed) 중 알맞은 것은?",
+          "a": "completed",
+          "point": "with + 목적어(the renovation) + 분사 부대상황 구문에서 보수 공사가 '완료된' 수동 관계이므로 completed가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "_____ the final sales figures, the director decided to postpone the launch. (Review / Reviewing / Reviewed) 중 정답과 이유는?",
+          "a": "Reviewing이다. 주절 주어(the director)가 판매 수치를 직접 검토하는 능동 관계이고 뒤에 목적어(the final sales figures)가 있기 때문이다.",
+          "trap": "문두에 동사원형 Review를 넣으면 콤마 뒤 주절과 접속사 없이 두 문장이 충돌한다."
+        },
+        {
+          "q": "When _____ a refund online, customers must attach a copy of the receipt. (requesting / requested) 중 정답과 이유는?",
+          "a": "requesting이다. 주절 주어(customers)가 환불을 요청하는 능동 주체이고 뒤에 목적어(a refund)를 취하기 때문이다.",
+          "trap": "접속사 When 뒤라고 해서 무조건 동사 형태만 찾지 말고 분사구문 능동/수동을 먼저 따져야 한다."
+        },
+        {
+          "q": "_____ all the required training courses, Ms. Choi is now eligible for promotion. (Having completed / Completed) 중 정답과 이유는?",
+          "a": "Having completed다. 교육 과정 이수가 주절의 승진 자격 획득보다 먼저 일어난 능동 동작이며 목적어(all the required training courses)가 있기 때문이다.",
+          "trap": "시점이 주절보다 앞선 능동 사건일 때 완료 분사구문(Having + 과거분사)을 사용한다."
+        },
+        {
+          "q": "_____ properly, the sensor will operate reliably for up to five years. (Installing / Installed) 중 정답과 이유는?",
+          "a": "Installed다. 주절 주어(the sensor)는 '설치되는' 수동 대상이고 뒤에 목적어가 없기 때문이다.",
+          "trap": "properly는 부사이므로 목적어가 아니다. 빈칸 뒤 품사를 정확히 확인해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "전치사 vs 접속사 구분 핵심 쌍",
+      "minGrade": "고1",
+      "strong": [
+        "전치사 접속사 구분",
+        "despite although",
+        "during while",
+        "because of due to",
+        "전치사 뒤 명사",
+        "접속사 뒤 절"
+      ],
+      "combos": [
+        [
+          "despite",
+          "although"
+        ],
+        [
+          "during",
+          "while"
+        ],
+        [
+          "because",
+          "of"
+        ]
+      ],
+      "keys": [
+        "빈칸 뒤 구조 확인(구 vs 절)",
+        "이유: because of/due to vs because/since",
+        "양보: despite/in spite of vs although/even though",
+        "시간: during vs while",
+        "접속사 뒤 주어+be 생략 분사구문",
+        "분사형 전치사(regarding·concerning·following)",
+        "접속부사(however·therefore) 품사 구분"
+      ],
+      "core": "토익 Part 5·6에서 뜻이 같은 전치사와 접속사가 함께 보기로 나오면 해석보다 빈칸 뒤 문장 구조를 먼저 확인해야 합니다. 빈칸 뒤에 명사(구)나 동명사(`-ing`)만 오면 전치사를, 주어와 본동사를 갖춘 완전한 절(`S + V`)이 오면 부사절 접속사를 고르는 것이 기본 원칙입니다. 가장 자주 출제되는 대조 쌍은 이유의 `because of`/`due to`/`owing to`(전) vs `because`/`since`/`as`(접), 양보의 `despite`/`in spite of`(전) vs `although`/`even though`/`though`(접), 시간의 `during`(전) vs `while`(접)입니다. `regarding`·`concerning`·`following`·`given`처럼 `-ing`/`-ed` 모양이지만 명사를 목적어로 받는 분사형 전치사는 동명사나 분사와 혼동하지 않도록 함께 정리해야 합니다. 또한 `while` 같은 접속사는 주절과 주어가 같을 때 `주어 + be동사`를 생략하고 뒤에 분사(`-ing`/`p.p.`)나 전치사구가 바로 올 수 있어, 분사가 보인다고 무조건 전치사 `during`을 고르면 오답에 빠집니다. 한편 `however`·`therefore`·`nevertheless`는 두 절을 직접 연결할 수 없는 접속부사이므로, 콤마 하나로 절을 잇는 빈칸에 넣지 않도록 전치사·접속사와 구분해야 합니다.",
+      "flow": "1단계: 보기 유형 확인 [같은 뜻의 전치사 vs 접속사 혼재] → 2단계: 빈칸 뒤 구조 스캔 [동사 존재? → 절(S+V) | 동사 없음 → 명사구/동명사] → 3단계: 예외 구조 점검 [while + 분사/전치사구 생략형 · 접속부사 소거] → 4단계: 대조 쌍 확정 [despite/during/because of vs although/while/because]",
+      "formulas": "전치사 + [명사(구) / 동명사]  :  because of · due to  |  despite · in spite of  |  during  |  regarding\n접속사 + [주어 + 본동사]  :  because · since  |  although · even though  |  while (+ 분사 축약 가능)",
+      "traps": [
+        "오답: `despite`는 `in spite of`와 같으므로 뒤에 `of`를 붙여 `despite of`로 쓴다. / 정답: `despite` 자체에 이미 '에도 불구하고'의 뜻이 포함되어 있어 뒤에 바로 명사(구)만 오며 `despite of`는 항상 오답이다.",
+        "오답: 빈칸 뒤에 `S + V`가 없고 `visiting` 같은 분사(`-ing`)만 있으면 무조건 전치사 `during`을 고른다. / 정답: 부사절 접속사 `while`은 `주어 + be동사`가 생략된 분사구문(`while visiting ...`, `while on vacation`)을 이끌 수 있으므로 의미를 보고 `while`을 선택해야 한다.",
+        "오답: `however`는 `although`와 뜻이 비슷하므로 절과 절 사이에 콤마와 함께 그대로 쓸 수 있다. / 정답: `however`는 부사(접속부사)여서 두 절을 문법적으로 연결하지 못하며, 절을 연결하려면 `although` 같은 접속사를 써야 한다.",
+        "오답: `because of` 뒤에 `the system failed`처럼 `주어 + 동사`가 와도 자연스럽게 들리므로 정답이 된다. / 정답: `because of`는 전치사이므로 명사구(`the system failure`)만 받을 수 있고, 절이 오면 접속사 `because`를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 알맞은 것을 고르시오.\n`_____ the heavy rain, the outdoor promotional event started on time.` (Despite / Although)",
+          "a": "`Despite`",
+          "point": "빈칸 뒤 `the heavy rain`은 동사가 없는 명사구이므로 전치사 `Despite`가 정답이다."
+        },
+        {
+          "q": "빈칸에 알맞은 것을 고르시오.\n`The flight was delayed _____ a technical issue was discovered.` (due to / because)",
+          "a": "`because`",
+          "point": "빈칸 뒤에 주어(`a technical issue`)와 동사(`was discovered`)가 있는 절이 이어지므로 접속사 `because`를 고른다."
+        },
+        {
+          "q": "빈칸에 알맞은 것을 고르시오.\n`Please do not leave your bag unattended _____ waiting at the terminal.` (during / while)",
+          "a": "`while`",
+          "point": "`while (you are) waiting`처럼 `주어 + be동사`가 생략된 구조이므로 전치사 `during`이 아니라 접속사 `while`이 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빈칸에 알맞은 것은?\n`_____ several staff members requested remote work, the office remained fully open.` (In spite of / Even though)",
+          "a": "`Even though`",
+          "trap": "오답: 문맥이 양보이므로 익숙한 `In spite of`를 고른다. / 정답: 뒤에 주어(`several staff members`)와 동사(`requested`)가 있으므로 접속사 `Even though`가 필요하다."
+        },
+        {
+          "q": "빈칸에 알맞은 것은?\n`Sales rose steadily _____ the third quarter following the product redesign.` (during / while)",
+          "a": "`during`",
+          "trap": "오답: 뒤에 `following`이 보이므로 분사구문으로 착각해 `while`을 고른다. / 정답: `following`은 여기서 `the product redesign`을 받는 전치사이고 본동사가 없으므로 명사구(`the third quarter`) 앞에는 `during`이 정답이다."
+        },
+        {
+          "q": "빈칸에 알맞은 것은?\n`All shipments were halted _____ severe weather warnings along the coast.` (because / owing to)",
+          "a": "`owing to`",
+          "trap": "오답: '때문에'의 대표 단어인 `because`를 고른다. / 정답: `severe weather warnings along the coast`는 동사 없는 명사구이므로 전치사구 `owing to`를 써야 한다."
+        },
+        {
+          "q": "다음 문장에서 문법적으로 잘못된 부분을 찾아 바르게 고치시오.\n`Despite of the tight budget, the team delivered the prototype early.`",
+          "a": "`Despite of` → `Despite` (또는 `In spite of`)",
+          "trap": "오답: `Despite`를 `Although`로 고친다. / 정답: 뒤에 명사구 `the tight budget`만 있으므로 접속사 `Although`는 쓸 수 없으며 `of`만 제거하거나 `In spite of`로 바꿔야 한다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "등위접속사·상관접속사와 병렬구조",
+      "minGrade": "고1",
+      "strong": [
+        "등위접속사",
+        "상관접속사",
+        "병렬구조",
+        "not only but also",
+        "either or",
+        "between A and B"
+      ],
+      "combos": [
+        [
+          "병렬",
+          "and"
+        ],
+        [
+          "neither",
+          "nor"
+        ],
+        [
+          "both",
+          "and"
+        ]
+      ],
+      "keys": [
+        "등위접속사(and, but, or, so, nor, yet)는 문법적으로 동등한 단어·구·절을 연결하며 앞뒤 품사와 형태를 똑같이 맞추는 병렬구조를 이룬다.",
+        "상관접속사는 고정된 짝으로만 사용하므로 both A and B, either A or B, neither A nor B, not only A but also B, between A and B를 짝지어 암기한다.",
+        "not only A but also B에서 also는 생략될 수 있지만 but은 생략되지 않으며, A와 B는 같은 문법 단위여야 한다.",
+        "neither와 nor가 짝을 이룰 때는 이미 부정 의미가 포함되어 있으므로 같은 절에 not을 중복해 쓰지 않는다.",
+        "between A and B는 두 대상을 함께 묶을 때 항상 and와만 결합하며 or·to와 짝짓지 않는다.",
+        "세 개 이상의 나열(A, B, and C)이나 상관접속사 문항에서는 빈칸 앞뒤에 먼저 등장한 A의 형태(명사/동명사/to부정사/동사 시제)를 찾아 그대로 맞춘다."
+      ],
+      "core": "등위접속사와 상관접속사는 토익 Part 5·6에서 짝 맞추기와 병렬구조 두 가지 유형으로 꾸준히 출제된다. 먼저 등위접속사(and, but, or, so, nor, yet)로 연결된 대상은 단어·구·절의 품사와 형태가 정확히 대칭을 이루어야 하므로, 빈칸이 B 자리라면 접속사 앞의 A 자리 형태를 찾아 동일하게 선택한다. 상관접속사는 두 단어가 반드시 정해진 짝으로만 호응하므로 both 뒤에는 and, either 뒤에는 or, neither 뒤에는 nor, between 뒤에는 and가 오며 빈칸 하나만 보고도 1초 만에 오답을 소거할 수 있다. 또한 not only A but (also) B처럼 강조 상관접속사도 A와 B의 품사를 똑같이 맞추는 것이 필수다. 이처럼 짝 확인과 병렬 대칭 검사 두 단계를 습관화하면 해석에 의존하지 않고도 정확하고 빠르게 정답을 고를 수 있다.",
+      "flow": "1단계: 접속사 유형 식별 [등위(and/but/or) vs 상관(both/either/neither/between/not only)] → 2단계: 상관접속사 짝 검증 [both-and / either-or / neither-nor / between-and] → 3단계: 병렬 기준 A 찾기 [명사 · -ing · to V · 동사원형 · 과거동사] → 4단계: 빈칸 B 형태 일치 [A와 동일한 품사·시제·태 선택] → 5단계: 의미 중복 점검 [neither/nor + not 이중부정 제거]",
+      "formulas": "고정 짝: both A and B  |  either A or B  |  neither A nor B  |  between A and B  |  not only A but (also) B\n병렬 원칙: A (명사 / V-ing / to V / 동사)  +  [등위·상관접속사]  +  B (동일 형태)",
+      "traps": [
+        "오답: between A and B 대신 선택 의미가 있으니 between A or B를 써도 자연스럽다. → 정답: between은 항상 and와만 결합하며, 둘 중 하나를 고르는 선택 의미는 either A or B로 표현한다.",
+        "오답: neither A or B처럼 neither 뒤에 or를 짝지어 사용한다. → 정답: or는 either의 짝이며, neither는 반드시 nor와 짝을 이뤄야 한다.",
+        "오답: The company offers health insurance and to provide flexible hours.처럼 명사와 to부정사를 나란히 연결해도 된다. → 정답: and 앞뒤가 대칭을 이뤄야 하므로 offers [health insurance and flexible hours]처럼 명사-명사로 병렬을 맞춰야 한다.",
+        "오답: He neither called nor did not send an e-mail.처럼 부정문을 강조하기 위해 nor 뒤에 not을 다시 넣는다. → 정답: nor 자체가 부정의 의미를 담고 있으므로 이중부정이 되지 않게 nor sent처럼 긍정 형태로 이어 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "Neither the manager _______ the assistants were notified about the sudden change.\n(A) or  (B) nor  (C) and  (D) but",
+          "a": "(B) nor",
+          "point": "문두의 Neither와 반드시 짝을 이루는 상관접속사는 nor다."
+        },
+        {
+          "q": "The new policy aims to reduce operating costs and _______ customer satisfaction.\n(A) improve  (B) improving  (C) improvement  (D) improved",
+          "a": "(A) improve",
+          "point": "to [reduce ... and _______] 구조에서 and 앞의 동사원형 reduce와 병렬을 이뤄야 하므로 improve가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Both the accounting department _______ the marketing team approved the budget.\n(A) or  (B) nor  (C) and  (D) but",
+          "a": "(C) and",
+          "trap": "Both가 나오면 무조건 and와 짝을 이루므로 해석상 대조가 아니라도 (A), (B), (D)는 모두 즉시 소거한다."
+        },
+        {
+          "q": "Please submit your feedback either by e-mail _______ in person at the front desk.\n(A) and  (B) or  (C) nor  (D) both",
+          "a": "(B) or",
+          "trap": "either A or B의 고정 짝을 확인하고, 전치사구 by e-mail과 in person이 대칭을 이루는 점도 함께 점검한다."
+        },
+        {
+          "q": "The workshop is designed for employees interested in improving their writing, speaking, and _______ skills.\n(A) negotiate  (B) negotiation  (C) negotiated  (D) negotiating",
+          "a": "(D) negotiating",
+          "trap": "앞에 나열된 writing, speaking과 동일한 -ing 형태인 negotiating이 skills를 수식하며 병렬구조를 완성한다."
+        },
+        {
+          "q": "Applicants must choose between attending the morning session _______ joining the afternoon webinar.\n(A) and  (B) or  (C) nor  (D) but",
+          "a": "(A) and",
+          "trap": "choose(선택하다)라는 동사 때문에 or를 고르기 쉽지만, between A and B 고정 짝 규칙이 우선하므로 (A) and가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "명사절 접속사(that·what·whether/if)",
+      "minGrade": "고1",
+      "strong": [
+        "명사절 접속사",
+        "that what 구별",
+        "whether if 구별",
+        "간접의문문 어순",
+        "동격 that절",
+        "명사절 주어"
+      ],
+      "combos": [
+        [
+          "whether",
+          "if"
+        ],
+        [
+          "that",
+          "완전"
+        ],
+        [
+          "what",
+          "불완전"
+        ]
+      ],
+      "keys": [
+        "명사절은 문장 전체에서 명사처럼 주어·목적어·보어·전치사의 목적어·동격(the fact that) 자리에 들어간다.",
+        "that 뒤에는 필수 성분이 빠지지 않은 완전한 절이 오고, what 뒤에는 주어·목적어·보어 중 하나가 빠진 불완전한 절이 온다.",
+        "what은 선행사를 자체 포함하므로 명사절 접속사 자리에서 앞에 선행사 명사가 오지 않는다.",
+        "whether(~인지 아닌지)는 주어·보어·목적어·전치사 뒤 및 whether or not / whether to V 구조에 모두 쓰인다.",
+        "명사절 if(~인지 아닌지)는 타동사의 목적어 자리에만 쓸 수 있으며, 주어 자리·전치사 뒤·if or not 붙임·if to V는 불가하다.",
+        "의문사절(간접의문문)은 반드시 '의문사 + 주어 + 동사'의 평서문 어순을 유지한다."
+      ],
+      "core": "명사절 접속사는 하나의 절(주어+동사)을 문장의 주어·목적어·보어·동격 명사 자리에 연결해 주는 역할을 한다. 토익 Part 5에서 가장 자주 대조되는 쌍은 that과 what으로, 빈칸 뒤가 주어·목적어·보어가 다 갖춰진 완전한 절이면 that을, 하나 이상이 비어 있는 불완전한 절이면 what을 고른다. '~인지 아닌지'를 뜻하는 whether와 if는 모두 타동사의 목적어 자리에 쓸 수 있지만, 문장 맨 앞 주어 자리·전치사 뒤·to부정사 앞(whether to V)·or not 바로 앞에서는 오직 whether만 가능하다. 또한 who, when, where, how 같은 의문사가 이끄는 명사절은 의문문처럼 동사를 먼저 쓰지 않고 '의문사 + 주어 + 동사'의 간접의문문 어순을 따라야 한다. 동격의 that절(the fact/news/rumor that + 완전절) 역시 앞의 추상명사를 보충 설명하는 명사절 구조이므로 관계대명사 자리와 혼동하지 않아야 한다.",
+      "flow": "1단계: [자리 확인] 주어·타동사 목적어·보어·전치사 뒤·추상명사 뒤(동격)인지 파악 → 2단계: [완전성 검사] 빈칸 뒤가 [완전한 절]이면 that/whether/if, [불완전한 절]이면 what 선택 → 3단계: [whether vs if] 주어·전치사 뒤·or not·to V 앞이면 [whether] 고정 → 4단계: [어순 검증] 의문사절은 [의문사 + S + V] 어순 확인",
+      "formulas": "that / whether / if + 완전한 절(S + V + O/C)  |  what + 불완전한 절(주어·목적어·보어 누락)\n간접의문문 어순: 의문사 + 주어(S) + 동사(V)  [※ whether: 주어·전치사 뒤·to V·or not 가능]",
+      "traps": [
+        "오답: 전치사 about/on 뒤나 문장 맨 앞 주어 자리에 '~인지 아닌지' 뜻으로 if를 쓴다. / 정답: 명사절 if는 타동사 목적어 자리에만 쓸 수 있으므로 주어·전치사 뒤·보어 자리에는 반드시 whether를 써야 한다.",
+        "오답: 동격의 명사 뒤(the news _____ the store closed)에서 앞 명사가 사물이라 which를 고른다. / 정답: 뒤 절(the store closed)이 자동사 문장으로 완전하므로 관계대명사 which가 아니라 동격 명사절 접속사 that이 정답이다.",
+        "오답: I wonder where is the conference room.처럼 명사절 안에서도 의문문 도치 어순을 유지한다. / 정답: 간접의문문은 '의문사 + 주어 + 동사' 어순이므로 where the conference room is로 써야 한다.",
+        "오답: 'we expect'처럼 타동사만 있고 목적어가 비어 있는 절 앞에 that을 고른다. / 정답: expect의 목적어가 빠져 불완전한 절이므로 선행사를 포함한 what을 선택해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "_____ the merger will be approved before Q3 remains uncertain. (A) If (B) Whether (C) What (D) Which",
+          "a": "(B) Whether이다. 문장 맨 앞 주어 자리이며 뒤 절(the merger will be approved)이 수동태 완전절이므로 명사절 if가 아닌 Whether만 가능하다.",
+          "point": "문장 주어 자리의 '~인지 아닌지'는 무조건 whether가 정답이고 if는 오답이다."
+        },
+        {
+          "q": "The supervisor asked _____ the client had signed the revised contract. (A) that (B) what (C) whether (D) which",
+          "a": "(C) whether이다. ask는 불확실성(~인지 아닌지)을 묻는 동사이고 뒤가 완전한 절이므로 whether가 문맥과 문법에 모두 맞는다.",
+          "point": "ask/wonder/not sure처럼 불확실한 내용을 이끄는 타동사 뒤에는 that 대신 whether/if를 쓴다."
+        },
+        {
+          "q": "Please double-check _____ we need to bring to the client workshop. (A) that (B) what (C) whether (D) if",
+          "a": "(B) what이다. bring의 목적어가 비어 있는 불완전한 절이므로 선행사를 포함한 명사절 접속사 what이 정답이다.",
+          "point": "뒤 절에서 타동사 목적어나 주어가 빠져 있는지 확인하는 것이 that vs what 판별의 핵심이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 빈칸에 if와 whether 중 무엇이 정답인지 고르고 이유를 쓰시오: Our decision depends on _____ the supplier can lower the unit price.",
+          "a": "whether이다. 전치사 on의 목적어 자리에 명사절 if는 올 수 없고 whether만 가능하다.",
+          "trap": "오답: '~인지 아닌지' 의미가 같아서 if도 가능하다고 판단 / 정답: 전치사 뒤 명사절 자리에는 if가 불가하고 whether만 허용된다."
+        },
+        {
+          "q": "I am pleased _____ the entire team met the deadline ahead of schedule.에서 빈칸에 that과 what 중 무엇이 들어가는가?",
+          "a": "that이다. 뒤 절(the entire team met the deadline)이 주어·동사·목적어를 모두 갖춘 완전한 절이기 때문이다.",
+          "trap": "오답: pleased 뒤에 명사가 없어서 what을 선택 / 정답: be pleased that + 완전절 구조이므로 완전성을 기준으로 that을 고른다."
+        },
+        {
+          "q": "Could you tell me when _____?의 빈칸에 들어갈 올바른 어순을 (A) will the shipment arrive와 (B) the shipment will arrive 중 고르시오.",
+          "a": "(B) the shipment will arrive이다. tell의 목적어인 간접의문문은 '의문사 + 주어 + 동사' 평서문 어순을 따라야 하기 때문이다.",
+          "trap": "오답: 문장 끝이 물음표(?)라 (A) 도치 어순을 선택 / 정답: 앞절 Could you tell me가 이미 의문문 어순이므로 종속절 when 뒤는 평서문 어순이다."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "부사절 접속사 의미별 정리와 축약",
+      "minGrade": "고1",
+      "strong": [
+        "부사절 접속사",
+        "provided that",
+        "unless 조건",
+        "now that",
+        "as soon as",
+        "주어 be 생략"
+      ],
+      "combos": [
+        [
+          "unless",
+          "not"
+        ],
+        [
+          "provided",
+          "that"
+        ],
+        [
+          "once",
+          "부사절"
+        ]
+      ],
+      "keys": [
+        "부사절 접속사는 반드시 완전한 절(S + V)을 이끌어 시간·조건·양보·이유·목적의 의미를 주절에 덧붙이며, 콤마(,) 없이 문장 중간에 오거나 문두에 오고 뒤에 콤마를 둔다.",
+        "시간·조건 부사절(when, as soon as, once, until, before, after, if, unless, provided that, as long as)에서는 미래의 일이라도 현재시제를 써서 미래(will)를 대신한다.",
+        "unless는 if ~ not(~하지 않는 한)의 부정 의미를 자체적으로 포함하므로, 같은 절 안에 이중 부정(not)을 함부로 넣으면 뜻이 반대로 뒤집힌다.",
+        "조건 접속사 provided (that), providing (that), as long as는 '~하는 한, 만약 ~라면'을 뜻하며, 양보 접속사 although/even though는 사실 양보, even if는 가정 양보에 주로 쓰인다.",
+        "이유 접속사 now that은 '~이므로, 이제 ~이니까'로 현재 변화된 원인을 나타내고, 목적 접속사 so that / in order that 뒤에는 주어 + 조동사(can/may/will) + 동사원형이 자주 이어진다.",
+        "부사절의 주어가 주절 주어와 같고 동사가 be동사일 때는 '주어 + be'를 생략할 수 있어, 접속사 바로 뒤에 형용사·분사(-ing/p.p.)·전치사구가 남는 축약 형태가 토익에 매우 자주 출제된다."
+      ],
+      "core": "토익 Part 5에서 부사절 접속사 문제는 빈칸 뒤에 주어와 동사가 있는 완전한 절인지 확인한 뒤, 주절과의 논리 관계(시간·조건·양보·이유·목적)를 따져 푸는 것이 기본이다. 시간이나 조건을 나타내는 부사절 안에서는 미래 시점의 사건이라도 will 대신 현재시제를 쓴다는 시제 규칙이 자주 함께 출제된다. 의미 면에서는 부정 의미를 내포한 unless, 조건을 뜻하는 provided that/as long as, 변화된 상황을 이유로 드는 now that, 목적을 나타내는 so that의 짝꿍 구조를 정확히 익혀 두어야 한다. 또한 접속부사(however, therefore)는 두 절을 문법적으로 연결하지 못하는 별도 품사이므로, 빈칸에 부사절 접속사가 들어갈 자리인지 반드시 구별해야 한다. 마지막으로 부사절의 주어가 주절 주어와 같을 때 '주어+be동사'가 생략되어 when reviewing이나 once approved처럼 분사·형용사가 접속사 바로 뒤에 붙는 축약 구문도 핵심 빈출 패턴이다.",
+      "flow": "1단계: 빈칸 뒤 구조 확인 [완전한 S+V 절 → 부사절 접속사 / 분사·형용사 → 주어+be 생략 축약 점검] → 2단계: 논리 관계 판별 [시간 / 조건 / 양보 / 이유 / 목적] → 3단계: 시제·이중부정 검증 [시간·조건 부사절 현재시제 / unless+not 중복 확인] → 4단계: 접속부사 오답 소거 [however·therefore는 두 절 연결 불가]",
+      "formulas": "시간·조건 부사절: 접속사 + S + 현재동사,  S + will + V  (단, unless = if ~ not)\n부사절 축약(주어 일치): 접속사 + (S + be) + [-ing / p.p. / 형용사],  S + V",
+      "traps": [
+        "오답: Once the contract will be signed, production will begin.처럼 시간 부사절 안에도 will을 넣는다. / 정답: once 같은 시간·조건 부사절에서는 현재시제가 미래를 대신하므로 is signed로 써야 한다.",
+        "오답: Unless you do not confirm by Friday, the order will be canceled.처럼 unless 뒤에 습관적으로 not을 추가한다. / 정답: unless 자체가 'if ~ not'의 부정을 뜻하므로 긍정형 Unless you confirm by Friday로 써야 의도한 의미가 된다.",
+        "오답: 접속사 바로 뒤에는 반드시 주어와 동사가 있어야 하므로 Once approved나 While waiting 같은 표현은 비문이다. / 정답: 부사절 주어가 주절 주어와 같고 동사가 be동사일 때 '주어+be'를 생략할 수 있으므로 접속사 뒤에 분사나 형용사가 바로 올 수 있다.",
+        "오답: however나 therefore는 although·because와 같은 접속사이므로 한 문장 안에서 두 절을 콤마로 바로 연결할 수 있다. / 정답: however·therefore는 품사가 접속부사여서 두 절을 문법적으로 연결하지 못하므로, 한 문장에서 두 절을 이으려면 부사절 접속사를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "______ the final report is submitted, the committee will review all recommendations. (A) As soon as (B) Because of (C) Despite (D) Therefore",
+          "a": "(A) As soon as입니다. 빈칸 뒤에 완전한 절(the final report is submitted)이 왔으므로 접속사가 필요하며, Because of/Despite는 전치사, Therefore는 접속부사라 탈락합니다.",
+          "point": "뒤에 S+V가 오면 전치사와 접속부사를 먼저 소거하고 의미에 맞는 접속사를 고른다."
+        },
+        {
+          "q": "You will not be charged a cancellation fee ______ you notify us at least 24 hours in advance. (A) unless (B) provided that (C) despite (D) so",
+          "a": "(B) provided that입니다. '적어도 24시간 전에 통보한다면(조건)' 수수료가 부과되지 않는다는 긍정 조건 문맥이므로 provided that이 정확합니다.",
+          "point": "조건 접속사 unless(부정)와 provided that(긍정)은 반드시 해석으로 방향을 검증한다."
+        },
+        {
+          "q": "Once ______ by the director, the budget plan will be distributed to all departments. (A) approve (B) approving (C) approved (D) approval",
+          "a": "(C) approved입니다. 부사절 주어(the budget plan)와 be동사(is)가 생략된 수동 분사 축약 구조이므로 과거분사 approved가 정답입니다.",
+          "point": "Once / When / While 뒤에 바로 빈칸이 오면 주절 주어와의 능동(-ing)/수동(p.p.) 관계를 판별한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "______ we have updated the software, employees can process invoices twice as fast. (A) Now that (B) Due to (C) Unless (D) Even though",
+          "a": "(A) Now that입니다. '소프트웨어를 업데이트했으므로(이제 ~이니까)' 두 배 빠르게 처리할 수 있다는 현재 변화 원인 문맥이 자연스럽습니다.",
+          "trap": "Due to는 전치사라 뒤에 주어+동사 절을 받을 수 없다."
+        },
+        {
+          "q": "The system automatically logs users out ______ they remain inactive for 15 minutes. (A) during (B) until (C) if (D) so that",
+          "a": "(C) if입니다. '15분간 비활성 상태로 남아 있다면' 자동 로그아웃되는 조건 문맥이며, 시간·조건 부사절 규칙에 따라 현재시제 remain이 쓰였습니다.",
+          "trap": "during은 전치사라 뒤에 S+V 절이 올 수 없다."
+        },
+        {
+          "q": "Please double-check all figures ______ the presentation contains no errors. (A) because of (B) in spite of (C) so that (D) despite",
+          "a": "(C) so that입니다. '발표 자료에 오류가 없도록 하기 위해'라는 목적을 나타내는 부사절 접속사가 정답입니다.",
+          "trap": "so that과 나머지 전치사 3개를 품사 기준으로 즉시 구분할 수 있다."
+        },
+        {
+          "q": "While ______ for the flight, Ms. Park revised her keynote slides. (A) wait (B) waiting (C) waited (D) to wait",
+          "a": "(B) waiting입니다. While (she was) waiting의 주어+be 생략 축약형이며, 주절 주어 Ms. Park이 기다리는 동작의 능동 주체이므로 현재분사 waiting이 맞습니다.",
+          "trap": "자동사 wait는 수동 과거분사 waited로 쓰지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "핵심 전치사(시간·장소)와 접속부사 구별",
+      "minGrade": "고1",
+      "strong": [
+        "시간 전치사",
+        "by until 구별",
+        "for during",
+        "between among",
+        "접속부사 위치",
+        "전치사 within"
+      ],
+      "combos": [
+        [
+          "by",
+          "until"
+        ],
+        [
+          "for",
+          "during"
+        ],
+        [
+          "however",
+          "콤마"
+        ],
+        [
+          "between",
+          "among"
+        ]
+      ],
+      "keys": [
+        "at(시각)·on(요일/날짜)·in(월/연도/계절)",
+        "by(완료 시한) vs until(상태 지속)",
+        "for(숫자 기간) vs during(특정 기간 명사)",
+        "within(~이내)·throughout(~내내/곳곳)",
+        "between(둘) vs among(셋 이상)",
+        "across(가로질러) vs through(통과해)",
+        "접속부사(however/therefore): 절 연결 불가·부사 자리"
+      ],
+      "core": "시간 전치사는 범위 크기에 따라 시각에 at, 요일과 특정 날짜에 on, 월·계절·연도에 in을 쓰며, 토익에서는 완료 기한(~까지 끝냄)을 뜻하는 by와 상태 지속(~까지 계속함)을 뜻하는 until의 구별이 최빈출이다. 기간 표현에서는 숫자 기간 명사(two hours, five days) 앞에 for를, 특정 기간 명사(the conference, the summer) 앞에 during을 쓰고, 일정 기한 안쪽을 강조할 때는 within을 쓴다. 장소·대상 전치사에서는 둘 사이를 나타낼 때 between을, 셋 이상 사이를 나타낼 때 among을 쓰며, 평면을 가로지르면 across, 내부를 통과하면 through를 선택한다. 반면 however, therefore, otherwise, furthermore 같은 접속부사는 품사가 부사이므로 두 개의 절을 콤마(,) 하나만으로 연결할 수 없고, 반드시 마침표나 세미콜론(;) 뒤 또는 문장 내부의 부사 자리에 배치해야 한다. 따라서 빈칸 앞뒤에 완전한 절이 있고 콤마만 보이면 접속부사가 아니라 등위·종속 접속사를 골라야 한다.",
+      "flow": "1단계: 빈칸 뒤 구조 확인 [명사구: 전치사 / 절: 접속사·접속부사] → 2단계: 구두점 점검 [콤마만 있으면 접속부사 탈락] → 3단계: 시간 성격 판별 [완료 by / 지속 until / 숫자 for / 특정 during] → 4단계: 대상 수·공간 확인 [between/among, across/through]",
+      "formulas": "by + 시점 (완료 동작: submit by Friday)  |  until + 시점 (지속 상태: remain open until Friday)\n접속부사 문장 결합: 절1; however, 절2.   또는   절1. However, 절2.",
+      "traps": [
+        "오답: Please submit the invoice until Friday.처럼 완료 기한 동사 submit 뒤에 until을 쓴다. / 정답: 제출을 금요일까지 완료하는 동작이므로 지속을 뜻하는 until이 아니라 완료 시한의 by를 써야 한다.",
+        "오답: The store was closed during three days.처럼 숫자 기간 앞에 during을 쓴다. / 정답: 숫자 기간(three days) 앞에는 for를 써야 하며, during 뒤에는 the holiday·the meeting 같은 특정 기간 명사가 온다.",
+        "오답: Sales dropped, however, profits increased.처럼 콤마(,)만으로 두 절을 however로 연결할 수 있다. / 정답: however는 접속사가 아닌 부사이므로 두 절을 이으려면 세미콜론(;)이나 마침표를 쓰거나 접속사 but/although로 바꿔야 한다.",
+        "오답: The bonus was divided between all five team members.처럼 셋 이상에도 기계적으로 between을 쓴다. / 정답: 일반적 분배·비교에서 둘은 between, 셋 이상(all five)은 among을 쓰는 것이 토익 표준이다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 알맞은 전치사를 고르시오: All refund requests must be submitted ______ (by / until) October 31.",
+          "a": "by",
+          "point": "제출(submit)은 특정 시점까지 한 번 완료하는 동작이므로 by가 알맞다."
+        },
+        {
+          "q": "빈칸에 알맞은 전치사를 고르시오: Photography is strictly prohibited ______ (for / during) the performance.",
+          "a": "during",
+          "point": "뒤에 숫자 기간이 아니라 특정 행사 명사(the performance)가 왔으므로 during을 쓴다."
+        },
+        {
+          "q": "빈칸에 알맞은 연결어를 고르시오: The delivery was delayed; ______ (although / however), the client accepted the shipment.",
+          "a": "however",
+          "point": "세미콜론(;) 뒤 콤마(,)가 있는 독립 부사 자리이므로 종속접속사 although가 아니라 접속부사 however가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빈칸에 알맞은 전치사를 쓰시오: The reception desk will remain open ______ (by / until) 8:00 p.m. tonight.",
+          "a": "until",
+          "trap": "remain open(열려 있는 상태가 계속됨)이므로 완료 전치사 by를 쓰지 않도록 주의한다."
+        },
+        {
+          "q": "빈칸에 알맞은 전치사를 쓰시오: The engineers worked on the prototype ______ (for / during) six weeks.",
+          "a": "for",
+          "trap": "six weeks는 숫자 기간 표현이므로 during으로 오답하지 않도록 주의한다."
+        },
+        {
+          "q": "빈칸에 알맞은 연결어를 고르시오: It rained heavily, ______ (therefore / so) the outdoor event was canceled.",
+          "a": "so",
+          "trap": "콤마(,)만으로 두 절을 잇는 자리이므로 부사 therefore를 고르지 않도록 주의한다."
+        },
+        {
+          "q": "빈칸에 알맞은 전치사를 쓰시오: The new policy was praised ______ (between / among) all regional directors.",
+          "a": "among",
+          "trap": "all regional directors(셋 이상)이므로 between이 아니라 among을 써야 한다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "관계대명사 격과 선행사 수 일치",
+      "minGrade": "고1",
+      "strong": [
+        "관계대명사 격",
+        "주격 관계대명사",
+        "소유격 whose",
+        "목적격 생략",
+        "선행사 수 일치",
+        "whom who",
+        "관계사 불완전절"
+      ],
+      "combos": [
+        [
+          "whose",
+          "명사"
+        ],
+        [
+          "관계대명사",
+          "불완전"
+        ],
+        [
+          "who",
+          "whom"
+        ],
+        [
+          "선행사",
+          "동사"
+        ],
+        [
+          "목적격",
+          "생략"
+        ]
+      ],
+      "keys": [
+        "관계대명사 = 접속사 + 대명사 역할이므로 뒤에 반드시 주어 또는 목적어가 빠진 불완전한 절이 연결",
+        "선행사 기준 선택: 사람(who / whom / whose), 사물·동물(which / whose), 사람·사물 공통 제한적 용법(that)",
+        "주격 관계대명사(who / which / that) 뒤의 동사는 바로 앞 선행사(실제 수식 대상 명사)의 단/복수에 일치",
+        "목적격 관계대명사(whom / who / which / that)는 타동사 또는 전치사의 목적어 자리에서 단독 생략 가능",
+        "소유격 관계대명사 whose는 사람·사물 모두 가능하며, 빈칸 바로 뒤에 무관사 명사가 와서 겉보기에 완전한 절을 이룸"
+      ],
+      "core": "관계대명사는 앞 명사(선행사)를 수식하는 형용사절을 이끌며 접속사와 대명사 역할을 동시에 수행한다. 따라서 빈칸 뒤에는 주어나 목적어 하나가 빠진 불완전한 절이 오는 것이 원칙이며, 선행사가 사람이면 who·whom, 사물이면 which를 쓰고 제한적 용법에서는 둘 다 that으로 바꿀 수 있다. 주격 관계대명사(who·which·that) 바로 뒤에 오는 동사는 관계사 자체가 아니라 선행사의 단수·복수 여부에 맞춰 수 일치시켜야 한다. 목적격 관계대명사는 단독으로 생략할 수 있으므로 명사 두 개가 이어진 뒤 동사가 나오면 생략된 목적격 관계사절을 먼저 의심해야 한다. 특히 소유격 관계대명사 whose는 사람과 사물 선행사 모두에 쓸 수 있고 바로 뒤에 관사 없는 명사(소유 대상)가 결합되어 뒷절이 문장 성분상 완전해 보인다는 점이 핵심 함정이다.",
+      "flow": "1단계: [선행사 확인] 앞 명사 단/복수·사람/사물 파악 → 2단계: [뒷절 구조] 주어 없음 [주격] / 목적어 없음 [목적격] / 무관사 명사+완전절 [whose] → 3단계: [격 선택] 사람 [who/whom/whose] · 사물 [which/whose] → 4단계: [동사 수 일치] 주격 뒤 동사 = [선행사 단/복수]",
+      "formulas": "격 판별: [사람 + (who/whom/that)] · [사물 + (which/that)] · [사람·사물 + whose + 무관사 명사]\n수 일치: [선행사(단/복수)] + [who / which / that] + [선행사에 맞춘 동사]",
+      "traps": [
+        "오답: 소유격 관계대명사 whose는 사람 선행사 뒤에만 쓸 수 있고 사물 뒤에는 쓸 수 없다. / 정답: whose는 사람과 사물 선행사 모두 받을 수 있다(예: a company whose products are reliable).",
+        "오답: 뒷절이 주어·동사·목적어(또는 보어)를 모두 갖춘 완전한 절처럼 보이면 무조건 관계부사나 접속사만 정답이고 whose는 오답이다. / 정답: whose + 무관사 명사가 한 덩어리로 주어·목적어 역할을 하므로 겉보기에 완전한 절을 이룰 때 바로 whose가 정답이 된다.",
+        "오답: 주격 관계대명사 who/which는 항상 단수 취급해 뒤에 단수 동사(is/has/V-s)를 쓴다. / 정답: 관계대명사 뒤 동사는 반드시 선행사의 수에 맞춘다(예: employees who work, an employee who works).",
+        "오답: whom은 주격 자리(바로 뒤에 동사가 오는 자리)에도 쓸 수 있다. / 정답: whom은 목적격 전용(뒤에 주어+타동사 또는 전치사 뒤)이므로 빈칸 바로 뒤에 동사가 오면 주격 who가 정답이다."
+      ],
+      "examples": [
+        {
+          "q": "The applicants _______ submit their portfolios by Friday will be invited to an interview. (A) who (B) whom (C) whose (D) which",
+          "a": "(A) who",
+          "point": "선행사가 사람(applicants)이고 빈칸 바로 뒤에 동사 submit이 오므로 주격 관계대명사 who가 정답이다."
+        },
+        {
+          "q": "We are looking for a vendor _______ delivery schedule aligns with our production timeline. (A) who (B) whom (C) whose (D) which",
+          "a": "(C) whose",
+          "point": "빈칸 뒤에 무관사 명사구 delivery schedule과 동사 aligns가 이어지므로 소유격 whose가 정답이다."
+        },
+        {
+          "q": "The revised safety guidelines that _______ posted on the intranet apply to all warehouse staff. (A) was (B) is (C) were (D) has been",
+          "a": "(C) were",
+          "point": "주격 관계대명사 that의 선행사가 복수 명사 guidelines이므로 복수 동사 were가 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "The consultants _______ the board hired last quarter presented the cost-reduction plan yesterday. (A) whose (B) whom (C) what (D) which",
+          "a": "(B) whom",
+          "trap": "뒷절 'the board hired'에서 타동사 hired의 목적어가 빠져 있고 선행사가 사람(consultants)이므로 목적격 whom이 정답이다."
+        },
+        {
+          "q": "This device features a rechargeable battery _______ lifespan exceeds 24 hours on a single charge. (A) which (B) that (C) whose (D) who",
+          "a": "(C) whose",
+          "trap": "선행사가 사물(battery)이라도 뒤에 무관사 명사 lifespan이 소유 대상으로 오고 뒷절이 완전해 보이므로 whose가 정답이다."
+        },
+        {
+          "q": "One of the marketing campaigns that _______ launched in June exceeded the sales target. (A) was (B) were (C) has (D) is being",
+          "a": "(B) were",
+          "trap": "문장 전체 주어는 One(단수)이지만, 관계절 that의 선행사는 복수 명사 campaigns이므로 복수 동사 were가 정답이다."
+        },
+        {
+          "q": "Customers _______ experience technical issues should contact our support desk immediately. (A) whom (B) who (C) whose (D) which",
+          "a": "(B) who",
+          "trap": "experience는 여기서 명사가 아니라 타동사(경험하다)로 쓰였으므로 소유격 (C) whose가 아니라 주격 (B) who가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "what vs that vs which와 전치사+관계사",
+      "minGrade": "고1",
+      "strong": [
+        "전치사 관계대명사",
+        "what that which",
+        "전치사 that 불가",
+        "most of which",
+        "선행사 포함 what",
+        "관계대명사 완전절",
+        "전치사 whom"
+      ],
+      "combos": [
+        [
+          "전치사",
+          "which"
+        ],
+        [
+          "전치사",
+          "that"
+        ],
+        [
+          "most of",
+          "which"
+        ],
+        [
+          "each of",
+          "whom"
+        ]
+      ],
+      "keys": [
+        "what은 선행사를 자체 포함한 관계대명사이므로 앞에 수식받을 명사가 없고 뒤에 주어·목적어가 빠진 불완전한 절이 온다.",
+        "that은 앞에 선행사가 없는 명사절(뒤 완전)로도 쓰이고, 선행사가 있는 관계대명사절(뒤 불완전)로도 쓰인다.",
+        "which는 앞의 사물 선행사를 받아 불완전한 절을 이끌며, 단독으로 명사절을 이끌어 '것'으로 쓰이지 않는다.",
+        "전치사 + 관계대명사(in which, for which, with whom) 뒤에는 전치사의 목적어가 앞으로 이동했으므로 완전한 절이 온다.",
+        "전치사 바로 뒤에는 관계대명사 that이나 who를 쓸 수 없고, 사물이면 which, 사람이면 whom만 쓸 수 있다.",
+        "콤마 뒤 수량표현 + of + 관계대명사(most of which, many of whom, each of which)는 두 절을 연결하므로 대명사(them/it) 대신 관계대명사를 고른다.",
+        "빈칸이 선행사 유무와 뒤 절의 완전·불완전 여부를 동시에 결정하므로, 앞 명사와 뒷문장 필수 성분을 짝지어 확인해야 한다."
+      ],
+      "core": "토익 Part 5에서 what, that, which가 보기에 함께 나오면 앞의 선행사 유무와 빈칸 뒤 절의 완전·불완전 여부 두 가지를 동시에 확인해야 한다. what은 선행사를 스스로 품고 있어 앞에는 수식받을 명사가 없고 뒤에는 주어나 목적어가 빠진 불완전한 절이 온다. 반면 that은 앞 명사가 없을 때 완전한 절을 이끄는 명사절 접속사로 쓰이고, 앞 명사가 있을 때는 불완전한 절을 이끄는 관계대명사로 쓰이며, which는 사물 선행사 뒤에서 불완전한 절을 연결한다. 전치사 + 관계대명사 구조(in which, to whom 등)에서는 전치사의 목적어 자리가 이미 채워졌으므로 뒤에 반드시 완전한 절이 이어지며, 전치사 바로 뒤에는 that이나 주격 who를 절대 쓸 수 없다. 또한 콤마 뒤에서 두 개의 절을 연결하는 most of which, each of whom 같은 수량 표현에서는 일반 대명사(most of them)가 아니라 반드시 관계대명사를 선택해야 한다.",
+      "flow": "1단계: [빈칸 앞 선행사(명사) 유무 및 전치사 여부 확인] → 2단계: [빈칸 뒤 절의 주어·목적어 완전/불완전 판별] → 3단계: [앞 명사 없음 + 불완전 → what / 완전 → that] → 4단계: [전치사 바로 뒤 + 완전한 절 → 사물 which / 사람 whom (that 불가)] → 5단계: [콤마 뒤 두 절 연결 수량표현 → some/most of which·whom 확정]",
+      "formulas": "앞 명사 없음 + what + 불완전한 절   |   앞 명사 없음 + that + 완전한 절\n전치사 + which(사물) / whom(사람) + 완전한 절   (전치사 + that / who 불가)",
+      "traps": [
+        "오답: The policy about that we discussed was approved.처럼 전치사 바로 뒤에 that을 쓴다. / 정답: 전치사 뒤에는 관계대명사 that을 쓸 수 없으므로 about which로 고쳐야 한다(또한 discuss는 타동사라 전치사 about 없이 which we discussed가 자연스럽다).",
+        "오답: The room in which the seminar will be held it is large.처럼 전치사 + which 뒤에 빠진 자리가 있다고 생각해 불완전한 절을 넣는다. / 정답: 전치사 + which는 관계부사처럼 동작해 뒤에는 이미 완전한 절이 와야 하므로 불필요한 대명사 it을 빼야 한다.",
+        "오답: He reviewed five proposals, most of them were rejected.처럼 콤마로 이어진 두 절 사이에 일반 대명사 them을 쓴다. / 정답: 접속사 없이 두 절을 연결할 수 없으므로 일반 대명사가 아닌 관계대명사 most of which를 써야 한다.",
+        "오답: Please review the document what I sent yesterday.처럼 선행사 the document 뒤에 what을 고른다. / 정답: what은 선행사를 이미 포함하므로 앞에 명사 선행사가 있는 자리에는 which나 that을 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The report summarized _______ the regional managers requested during the call.",
+          "a": "what",
+          "point": "타동사 summarized 뒤에 선행사가 없고, requested의 목적어가 빠진 불완전한 절이므로 선행사를 포함한 what이 정답이다."
+        },
+        {
+          "q": "The manual describes the procedure by _______ all expenses are reimbursed.",
+          "a": "which",
+          "point": "앞에 사물 선행사 the procedure와 전치사 by가 있고 뒤가 완전한 수동태 절이므로 전치사 + which가 정답이다(that 불가)."
+        },
+        {
+          "q": "We hired twelve interns, several of _______ have prior experience in accounting.",
+          "a": "whom",
+          "point": "콤마 뒤에서 접속사 없이 두 절을 연결하고 사람 선행사 twelve interns를 받으며 전치사 of 뒤이므로 목적격 whom이 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "The deadline _______ was announced yesterday has been extended by one week.",
+          "a": "which (또는 that)",
+          "trap": "앞에 선행사 The deadline이 있고 뒤의 주어가 빠졌으므로 선행사를 포함한 what은 절대 올 수 없다."
+        },
+        {
+          "q": "The company announced _______ the merger will be finalized next quarter.",
+          "a": "that",
+          "trap": "앞에 명사 선행사가 없지만 뒤의 the merger will be finalized가 완전한 절이므로 what이 아니라 명사절 접속사 that이다."
+        },
+        {
+          "q": "The client to _______ you sent the invoice has already submitted payment.",
+          "a": "whom",
+          "trap": "선행사가 사람(The client)이라도 전치사 to 바로 뒤에서는 주격 who나 that을 쓸 수 없고 반드시 whom을 써야 한다."
+        },
+        {
+          "q": "She submitted three drafts, each of _______ (them / which) required minor revisions.",
+          "a": "which",
+          "trap": "접속사 and가 없는 상태에서 콤마로 두 번째 동사(required) 절을 연결하려면 them이 아니라 관계대명사 which가 필요하다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "관계부사와 계속적 용법",
+      "minGrade": "고1",
+      "strong": [
+        "관계부사",
+        "계속적 용법",
+        "the way how",
+        "콤마 뒤 that 불가",
+        "where 완전절",
+        "앞 절 선행사",
+        "전치사 which 전환",
+        "when where why"
+      ],
+      "combos": [
+        [
+          "관계부사",
+          "완전"
+        ],
+        [
+          "콤마",
+          "which"
+        ],
+        [
+          "the way",
+          "how"
+        ],
+        [
+          "선행사",
+          "단수 취급"
+        ]
+      ],
+      "keys": [
+        "관계부사(when, where, why, how)는 [전치사 + 관계대명사]의 역할을 대신하며, 뒤에는 반드시 완전한 절(주어+동사+필수성분)이 온다.",
+        "선행사가 시간이면 when, 장소·상황이면 where, 이유(the reason)이면 why, 방법이면 how를 사용한다.",
+        "방법의 선행사 the way와 관계부사 how는 나란히 쓸 수 없으며, the way / how / the way in which 중 하나만 선택한다.",
+        "관계사의 계속적 용법은 선행사 뒤에 콤마(,)를 찍고 부연 설명을 덧붙이며, 콤마 바로 뒤에는 that과 what을 쓸 수 없다.",
+        "계속적 용법의 which는 앞 명사뿐 아니라 앞 절 전체를 선행사로 받을 수 있으며, 이때 뒤 동사는 반드시 단수 취급한다.",
+        "장소 선행사(the hotel, the office)가 있어도 뒷절에 주어·목적어가 빠져 불완전하면 where가 아니라 which/that을 써야 한다.",
+        "관계부사절 뒤 자동사(work, live, stay, arrive)나 수동태(be held, be stored)가 오면 완전한 절일 가능성이 높다."
+      ],
+      "core": "토익 Part 5·6에서 관계부사(when, where, why, how)는 관계대명사(which, that)와의 빈칸 뒷구조 차이로 출제됩니다. 관계부사는 문장 안에서 부사 역할(전치사+관계대명사)을 하므로 뒤에는 주어·목적어·보어가 모두 갖춰진 완전한 절이 오지만, 관계대명사 뒤에는 주어나 목적어가 빠진 불완전한 절이 옵니다. 특히 방법 표현에서는 the way와 how를 동시에 쓰면 중복 오류가 되므로 둘 중 하나만 쓰거나 the way in which(또는 the way that)로 써야 합니다. 한편 선행사 뒤에 콤마(,)가 붙는 계속적 용법에서는 부연 설명을 이어 가되, 콤마 뒤에 관계대명사 that이나 what이 올 수 없다는 규칙이 최빈출 함정입니다. 또한 계속적 용법의 which가 앞 문장 전체 내용을 선행사로 받아줄 때는 단수 취급하므로 뒤 동사를 is, has, makes 등 단수형으로 일치시켜야 합니다.",
+      "flow": "1단계: [콤마 유무 확인] 콤마(,) 뒤 빈칸이면 [that / what 즉시 소거] → 2단계: [the way 패턴 점검] the way 바로 뒤 [how 소거] → 3단계: [빈칸 뒷절 완전성 판별] [주어+목적어/보어 완비 = 완전절] vs [주어·목적어 누락 = 불완전절] → 4단계: [품사 확정] 완전절이면 [관계부사(when/where/why/how) 또는 전치사+which], 불완전절이면 [관계대명사(which/who/that)] → 5단계: [수 일치 검산] 앞 절 전체 선행사 [, which]는 [단수 동사] 확정",
+      "formulas": "관계부사 = 전치사 + 관계대명사  +  완전한 절   |   관계대명사  +  불완전한 절 (주어/목적어 누락)\nthe way + how (X)  →  the way  /  how  /  the way in which (O)   |   콤마(,) + that / what (X)",
+      "traps": [
+        "오답: 선행사가 the building(장소)이므로 뒷절 구조와 상관없이 무조건 where를 고른다. / 정답: The building _____ we visited yesterday is new.처럼 뒷절 타동사 visited의 목적어가 빠져 불완전하면 where가 아니라 which/that이 정답이다.",
+        "오답: I like the way how Ms. Han organized the files.처럼 the way와 how를 함께 써서 강조한다. / 정답: 영어 표준 문법에서 the way how는 중복이므로 I like the way / how / the way in which 중 하나만 써야 한다.",
+        "오답: The launch was delayed, that disappointed the clients.처럼 콤마 뒤에 that을 써서 앞 절을 받는다. / 정답: 계속적 용법의 콤마(,) 뒤에는 that과 what을 쓸 수 없으므로 앞 절 전체를 받는 which를 써야 한다.",
+        "오답: He missed the deadline, which have caused several delays.처럼 복수 느낌에 맞춰 복수 동사 have를 쓴다. / 정답: 앞 절 전체를 선행사로 받는 계속적 용법 which는 항상 단수 취급하므로 단수 동사 has를 써야 한다.",
+        "오답: The policy applies to departments _____ employees work remotely.에서 departments가 사람이 아닌 사물이므로 where는 불가하다. / 정답: 뒷절 employees work remotely가 완전한 절이고 '그 부서들에서'라는 의미이므로 관계부사 where가 자연스럽다."
+      ],
+      "examples": [
+        {
+          "q": "The conference center _____ the annual summit will be held next month offers free parking.\n(A) which  (B) where  (C) what  (D) whose",
+          "a": "(B) where",
+          "point": "수동태 will be held로 끝나는 뒷절이 완전한 절이고, 선행사 the conference center가 장소를 나타내므로 관계부사 where(= at which)가 정답입니다."
+        },
+        {
+          "q": "The new software significantly cut processing time, _____ impressed the executive team.\n(A) that  (B) what  (C) which  (D) where",
+          "a": "(C) which",
+          "point": "콤마(,) 뒤이므로 that과 what은 즉시 소거되며, 뒷절에 주어가 빠져 불완전하고 앞 절 전체를 받으므로 which가 정답입니다."
+        },
+        {
+          "q": "The warehouse _____ we leased last year is too small for our current inventory.\n(A) where  (B) when  (C) which  (D) how",
+          "a": "(C) which",
+          "point": "선행사가 장소(the warehouse)이지만 뒷절 타동사 leased의 목적어가 빠져 불완전하므로 where가 아니라 목적격 관계대명사 which가 정답입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "The survey asked customers to explain the reason _____ they canceled their subscription.\n(A) which  (B) what  (C) why  (D) whose",
+          "a": "(C) why",
+          "trap": "뒷절 they canceled their subscription이 주어·동사·목적어를 모두 갖춘 완전한 절이고 선행사가 the reason이므로 why가 정답입니다."
+        },
+        {
+          "q": "The shipment arrived two days late, which _____ a temporary shortage at our branch.\n(A) cause  (B) causes  (C) have caused  (D) causing",
+          "a": "(B) causes",
+          "trap": "앞 절 전체를 선행사로 받는 계속적 용법 which는 단수 취급하므로 단수 동사 causes가 정답입니다."
+        },
+        {
+          "q": "We need to improve the way _____ we handle client inquiries during peak hours.\n(A) how  (B) in which  (C) which  (D) where",
+          "a": "(B) in which",
+          "trap": "the way 바로 뒤에는 how를 나란히 쓸 수 없으므로 (A)는 오답이며, 전치사+관계대명사 형태인 (B) in which가 정답입니다."
+        },
+        {
+          "q": "관계부사 where와 관계대명사 which 중 어느 것을 쓸지 장소 선행사 뒤에서 가장 빠르게 판별하는 기준을 쓰시오.",
+          "a": "빈칸 뒷절의 완전성이다. 주어·목적어·보어가 모두 갖춘 완전한 절이면 where, 주어나 목적어가 빠진 불완전한 절이면 which를 쓴다.",
+          "trap": "선행사가 장소라고 무조건 where를 고르면 leased, visited, renovated 같은 타동사 목적어가 빈 문항에서 오답이 됩니다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "복합관계대명사와 복합관계부사",
+      "minGrade": "고1",
+      "strong": [
+        "복합관계대명사",
+        "복합관계부사",
+        "whoever whomever",
+        "however 어순",
+        "whatever whichever",
+        "양보 부사절"
+      ],
+      "combos": [
+        [
+          "however",
+          "형용사"
+        ],
+        [
+          "whoever",
+          "주격"
+        ],
+        [
+          "whatever",
+          "부사절"
+        ],
+        [
+          "whenever",
+          "완전"
+        ]
+      ],
+      "keys": [
+        "복합관계대명사(whoever, whomever, whatever, whichever)는 선행사를 포함해 명사절이나 양보 부사절을 이끌며 뒤에 불완전한 절이 온다.",
+        "복합관계대명사 절이 주어·목적어·전치사 뒤의 명사절로 쓰일 때는 빈칸 뒤 절 내부의 격(주격/목적격)으로 whoever와 whomever를 구별한다.",
+        "whatever와 whichever는 뒤에 명사를 바로 붙여 복합관계형용사(whatever option, whichever route)로도 쓸 수 있으며, 선택 범위가 정해져 있으면 whichever가 자연스럽다.",
+        "복합관계부사(whenever, wherever, however)는 시간·장소·양보 부사절만 이끌며 뒤에 주어와 동사가 갖춘 완전한 절이 온다.",
+        "however가 '아무리 ~하더라도'라는 복합관계부사로 쓰일 때는 반드시 'however + 형용사/부사 + 주어 + 동사' 어순을 취한다."
+      ],
+      "core": "관계사에 -ever가 붙은 복합관계사는 크게 복합관계대명사와 복합관계부사로 나뉘며, 토익에서는 절의 역할(명사절/부사절)과 뒷절의 완전성으로 판별한다. whoever·whomever·whatever·whichever는 복합관계대명사로 명사절과 양보 부사절을 모두 이끌 수 있고, 뒷절에는 주어나 목적어가 빠진 불완전한 구조가 이어진다. 특히 사람 복합관계사는 전체 문장 안에서의 위치가 아니라 빈칸 바로 뒤 종속절에서 주어 역할이면 whoever, 목적어 역할이면 whomever를 고르는 것이 원칙이다. 반면 whenever·wherever·however는 복합관계부사로 부사절에만 쓰이며 뒷절이 완전한 문장 구조를 갖춘다. 그중 however는 '아무리 ~하더라도'의 뜻일 때 반드시 형용사나 부사를 바로 뒤에 끌어와 however + 형용사/부사 + 주어 + 동사 어순을 만들어야 한다.",
+      "flow": "1단계: [절의 역할 확인] 주어·목적어·전치사 뒤(명사절)인지 콤마 분리 수식(부사절)인지 판별 → 2단계: [뒷절 완전성 검사] 불완전하면 복합관계대명사, 완전하면 복합관계부사 → 3단계: [세부 격·범위 확인] 주격 whoever/목적격 whomever, 한정 선택 whichever, 불특정 whatever → 4단계: [어순 검산] however 뒤 형용사/부사 위치 및 수식 대상(be/감각동사 vs 일반동사) 확인",
+      "formulas": "[복합관계대명사]: whoever/whomever/whatever/whichever + 불완전한 절 (명사절·양보 부사절)\n[복합관계부사]: whenever/wherever + 완전한 절 | however + 형/부 + S + V",
+      "traps": [
+        "오답: 전치사 뒤 빈칸이라서 뒷절이 주어 없는 불완전한 절인데도 목적격 whomever를 고른다. / 정답: whoever와 whomever는 앞 전치사가 아니라 자신이 이끄는 뒷절 내부의 역할로 격을 결정하므로, 뒷절에 동사가 바로 오면 주격 whoever가 정답이다.",
+        "오답: '아무리 어려워도'를 쓸 때 however the task is difficult처럼 평서문 어순 그대로 둔다. / 정답: 복합관계부사 however 뒤에는 형용사나 부사를 바로 붙여 however difficult the task is 어순으로 배열해야 한다.",
+        "오답: 뒷절이 주어·목적어·보어를 모두 갖춘 완전한 문장인데도 복합관계대명사 whatever를 고른다. / 정답: 뒷절이 완전한 부사절에는 whenever·wherever·however 같은 복합관계부사를 써야 한다.",
+        "오답: whatever와 whichever를 구별하지 않고 항상 whatever만 고른다. / 정답: 주어진 보기나 제한된 선택지 중 하나를 고르는 문맥(of the two, listed below)에서는 whichever가 정확하다."
+      ],
+      "examples": [
+        {
+          "q": "The prize will be awarded to ------- submits the most innovative design proposal. (A) whoever (B) whomever (C) whatever (D) whichever",
+          "a": "(A) whoever. 전치사 to 뒤 명사절이지만, 종속절 동사 submits의 주어 역할이므로 주격 복합관계대명사 whoever가 정답입니다.",
+          "point": "전치사 뒤 명사절이라도 뒷절 내부 격(주어)을 기준으로 whoever 선택"
+        },
+        {
+          "q": "------- busy the schedule becomes, the team must complete the safety inspection on time. (A) Whenever (B) Wherever (C) Whatever (D) However",
+          "a": "(D) However. 바로 뒤에 형용사 busy와 완전한 절(the schedule becomes)이 이어지며 '아무리 바빠도'라는 양보 의미를 만들므로 However가 정답입니다.",
+          "point": "however + 형용사 + 주어 + 동사 어순 판별"
+        },
+        {
+          "q": "Customers may choose ------- of the two shipping options best suits their budget. (A) whoever (B) whichever (C) whenever (D) however",
+          "a": "(B) whichever. 뒤에 of the two shipping options처럼 제한된 선택 범위가 주어졌으며 주어 자리가 비어 있는 불완전한 절이므로 whichever가 정답입니다.",
+          "point": "한정된 선택지(of the two)를 받는 복합관계대명사 whichever"
+        }
+      ],
+      "problems": [
+        {
+          "q": "Please notify reception immediately ------- you notice any missing office supplies. (A) whoever (B) whatever (C) whenever (D) whichever",
+          "a": "(C) whenever. 뒷절(you notice any missing office supplies)이 주어·동사·목적어를 모두 갖춘 완전한 절이고 '알아차릴 때마다'라는 시간 부사절이므로 whenever가 정답입니다.",
+          "trap": "불완전한 절에만 쓰이는 복합관계대명사(whoever/whatever/whichever)는 완전한 절 앞에 올 수 없습니다."
+        },
+        {
+          "q": "The manager agreed to support ------- decision the committee reaches during the meeting. (A) whoever (B) whenever (C) whatever (D) however",
+          "a": "(C) whatever. 명사 decision을 직접 수식하며 뒷절(the committee reaches)에 목적어가 빠진 불완전한 구조이므로 복합관계형용사 역할이 가능한 whatever가 정답입니다.",
+          "trap": "명사 앞에 복합관계부사 whenever나 however는 놓을 수 없습니다."
+        },
+        {
+          "q": "------- the client invites to the gala dinner will receive a complimentary parking pass. (A) Whoever (B) Whomever (C) Whatever (D) Wherever",
+          "a": "(B) Whomever. 전체 문장에서는 주어 역할을 하는 명사절이지만, 종속절(the client invites)의 목적어가 비어 있고 사람을 가리키므로 목적격 Whomever가 정답입니다.",
+          "trap": "문두가 주어 자리라고 해서 무조건 주격 Whoever를 고르기 쉽지만, 격은 반드시 종속절 내부의 역할로 결정해야 합니다."
+        },
+        {
+          "q": "Employees can access the updated training portal from ------- they are working remotely. (A) whatever (B) whoever (C) wherever (D) whichever",
+          "a": "(C) wherever. 전치사 from 뒤의 장소 표현이며 뒷절(they are working remotely)이 자동사 working으로 완전하므로 '어디에서든'을 뜻하는 wherever가 정답입니다.",
+          "trap": "전치사 뒤라는 단서만 보고 명사절 복합관계대명사를 고르면 완전한 뒷절과 충돌합니다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "비교 구문(원급·비교급·최상급·강조)",
+      "minGrade": "고1",
+      "strong": [
+        "비교급 강조",
+        "원급 as as",
+        "최상급 강조",
+        "the 비교급",
+        "라틴 비교급",
+        "very 비교급 불가",
+        "배수사 원급",
+        "superior prior to"
+      ],
+      "combos": [
+        [
+          "비교급",
+          "much"
+        ],
+        [
+          "very",
+          "비교급"
+        ],
+        [
+          "prior",
+          "to"
+        ],
+        [
+          "the",
+          "비교급"
+        ]
+      ],
+      "keys": [
+        "원급 비교(as + 형용사/부사 원급 + as)에서는 앞의 동사나 문장 구조에 따라 형용사인지 부사인지를 먼저 가려내며, 배수사는 첫 as 앞에 온다.",
+        "비교급(-er/more + than)을 강조하는 부사는 much·even·far·still·a lot·considerably 등이며, 원급 강조 부사인 very·so·too는 쓸 수 없다.",
+        "최상급 앞에는 보통 the를 붙이고 범위 표현(in + 단수 장소/집단, of + 복수 명사)과 함께 쓰며, 강조할 때는 by far·much 등을 사용한다.",
+        "'the + 비교급 ~, the + 비교급 ~' 구문은 '~할수록 더 ~하다'의 비례 관계를 나타내며 두 절의 비교급 형태를 짝맞춘다.",
+        "superior·inferior·prior·senior·junior 같은 라틴 비교급은 than이 아니라 전치사 to와 결합한다.",
+        "소유격이 최상급 앞에 올 때(her best work)는 관사 the를 중복해 쓰지 않는다."
+      ],
+      "core": "토익 Part 5의 비교 구문 문제는 원급(as ~ as), 비교급(than), 최상급(the ~ in/of) 표지를 먼저 찾고 빈칸의 품사와 수식어를 검증하는 방식으로 푼다. 원급 비교에서는 as와 as를 괄호로 묶어 버렸을 때 문장에 형용사가 필요한지 부사가 필요한지 확인하면 함정을 쉽게 피할 수 있다. 비교급 앞자리에서는 원급 강조 부사 very를 오답으로 지우고 much·even·far·still·a lot 같은 비교급 강조 부사를 골라야 한다. 또한 비례 관계를 나타내는 'the 비교급, the 비교급' 구문과 전치사 to를 동반하는 라틴 비교급(superior to, prior to)은 토익에서 반복 출제되는 고정 패턴이므로 한 쌍으로 익혀 둔다.",
+      "flow": "1단계: [비교 표지 탐색] as ~ as(원급) · than(비교급) · the ~ in/of(최상급) 확인 → 2단계: [강조어 검증] 비교급 앞 very 오답 소거(much/even/far/still/a lot 선택) → 3단계: [품사 확인] as ~ as 사이 형용사/부사 자리 판별 → 4단계: [고정 구문 점검] the 비교급, the 비교급 · 라틴 비교급 + to 확인",
+      "formulas": "비교급 강조: much / even / far / still / a lot + 비교급 (very 불가)\n라틴 비교급: superior / inferior / prior / senior + to + 명사",
+      "traps": [
+        "오답: This laptop is very lighter than the previous model. / 정답: very는 원급만 꾸미고 비교급을 수식할 수 없으므로 much lighter(또는 even/far lighter)로 써야 한다.",
+        "오답: The updated version is superior than the old one. / 정답: superior·prior·junior 같은 라틴 비교급은 than이 아니라 전치사 to와 결합해 superior to로 쓴다.",
+        "오답: The meeting was as successfully as we expected. / 정답: be동사(was)의 보어 자리이므로 부사 successfully가 아니라 형용사 원급 successful이 와야 한다.",
+        "오답: This is our the finest product of the year. / 정답: 소유격(our)과 정관사(the)는 최상급 앞에서 나란히 쓰지 않으므로 our finest product로 고쳐야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The upgraded server processes data _____ faster than the previous model. (A) very (B) much (C) so (D) too",
+          "a": "(B) much",
+          "point": "비교급 faster 앞 강조 자리이므로 very·so·too는 불가하며 much가 정답이다."
+        },
+        {
+          "q": "Please submit all expense receipts _____ to the end of the fiscal quarter. (A) prior (B) earlier (C) before (D) sooner",
+          "a": "(A) prior",
+          "point": "뒤의 전치사 to와 결합해 '~ 이전에'라는 뜻의 prior to를 이루는 라틴 비교급 표현이다."
+        },
+        {
+          "q": "This year's annual conference was as _____ as last year's event. (A) successfully (B) success (C) successful (D) more successful",
+          "a": "(C) successful",
+          "point": "as ~ as 사이 원급 자리이자 2형식 동사 was의 주격보어 자리이므로 형용사 원급 successful을 고른다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Sales grew _____ more rapidly in the second quarter than in the first. (A) very (B) even (C) quite (D) highly",
+          "a": "(B) even",
+          "trap": "more rapidly가 비교급이므로 원급 수식어 very·quite·highly는 쓸 수 없고 even이 정답이다."
+        },
+        {
+          "q": "Of all the regional branches, the Busan office achieved the _____ customer satisfaction rating. (A) high (B) higher (C) highest (D) highly",
+          "a": "(C) highest",
+          "trap": "Of all the regional branches(전체 범위)와 정관사 the가 최상급 단서이므로 highest를 선택한다."
+        },
+        {
+          "q": "The new material is far _____ to the old plastic in terms of heat resistance. (A) superior (B) better (C) stronger (D) more durable",
+          "a": "(A) superior",
+          "trap": "뒤에 than이 아니라 전치사 to가 이어지므로 라틴 비교급 superior만 문법적으로 성립한다."
+        },
+        {
+          "q": "The _____ the review process takes, the more likely applicants are to withdraw. (A) long (B) longer (C) longest (D) length",
+          "a": "(B) longer",
+          "trap": "뒷절의 the more likely와 짝을 이루는 'the 비교급, the 비교급' 구문이므로 longer가 맞다."
+        }
+      ]
+    },
+    {
+      "id": "5.6",
+      "chapter": "5",
+      "title": "가정법·도치·강조 구문",
+      "minGrade": "고1",
+      "strong": [
+        "가정법 도치",
+        "Should 도치",
+        "Had 과거분사 도치",
+        "부정어 도치",
+        "혼합 가정법",
+        "강조 구문",
+        "가정법 과거완료"
+      ],
+      "combos": [
+        [
+          "should",
+          "도치"
+        ],
+        [
+          "never",
+          "도치"
+        ],
+        [
+          "if",
+          "생략"
+        ]
+      ],
+      "keys": [
+        "가정법 과거는 현재 사실 반대를 나타내며 [If + S + 과거동사/were, S + would/could + 동사원형] 구조를 취한다",
+        "가정법 과거완료는 과거 사실 반대를 나타내며 [If + S + had + 과거분사, S + would/could + have + 과거분사] 구조를 취한다",
+        "혼합 가정법은 과거 조건이 현재 결과에 이어질 때 [If + S + had + 과거분사, S + would + 동사원형 + now/today] 형태를 쓴다",
+        "토익 최빈출 if 생략 도치 3종은 [Should + S + 동사원형], [Were + S + ...], [Had + S + 과거분사]다",
+        "부정어(Never, Rarely, Hardly, Seldom, Little, Not only, Only then 등)가 문두로 나가면 [부정어 + 조동사/be동사 + S + 동사] 어순으로 도치된다",
+        "It is/was + 강조 대상 + that 구문은 문장에서 강조할 명사구·부사구를 앞으로 꺼내 부각하며, 강조 대상을 빼도 원래 문장이 성립한다",
+        "Should 도치 절은 주절이 명령문·미래(will)·조동사(can/may/please)일 때 '만약 ~라면'의 정중한 조건문으로 정답이 된다"
+      ],
+      "core": "토익 Part 5·6에서 가정법과 도치 구문은 정형화된 짝꿍 공식만 정확히 기억하면 빠르게 정답을 고를 수 있는 고득점 문법 영역이다. 현재 사실 반대의 가정법 과거(were/과거동사 ~ would V)와 과거 사실 반대의 가정법 과거완료(had 과거분사 ~ would have 과거분사)의 시제 짝을 맞추되, 주절에 now나 today가 있으면 혼합 가정법으로 처리한다. 조건절에서 접속사 if를 생략하면 Should/Were/Had가 주어 앞으로 나가는 도치가 일어나는데, 특히 'Should you have any questions, please contact us' 같은 비즈니스 이메일 문형은 최빈출 패턴이다. 또한 Never, Rarely, Not only 같은 부정어가 문두에 오면 의문문 어순(조동사 + S + 본동사)으로 도치되고, It is ~ that 강조 구문은 that 뒤에 강조 대상을 제외한 나머지 문장 성분이 이어진다.",
+      "flow": "1단계: [문두 신호(If / Should / Had / Were / 부정어 / It is) 확인] → 2단계: [조건절·부정어·강조 구문 유형 판별] → 3단계: [가정법이면 주절 조동사 시제·now/today 단서 매칭] → 4단계: [도치면 조동사/be동사 + 주어 + 동사원형 어순 확인] → 5단계: [최종 정답 확정]",
+      "formulas": "if 생략 도치: [Should + S + 동사원형] · [Were + S + ...] · [Had + S + 과거분사]\n부정어 도치: [Never/Rarely/Not only + 조동사(do/did/has/will) + S + 동사]   // 강조: It is/was + 대상 + that + 나머지",
+      "traps": [
+        "오답: 문두에 Should가 있으면 무조건 의문문이나 '~해야 한다'는 의무 해석으로 보고 물음표가 없으니 오답 처리한다 / 정답: 콤마 뒤 주절(명령문/will/please)이 이어지는 평서문 문두의 Should는 if 생략 조건 도치(If S should V)다",
+        "오답: 과거 조건절(If I had studied)이 보이면 주절은 무조건 would have 과거분사만 정답이다 / 정답: 주절 끝에 now, today, currently 같은 현재 시간 단서가 있으면 과거 원인이 현재 결과로 이어지는 혼합 가정법(would + 동사원형)이 정답이다",
+        "오답: 부정어 Never나 Rarely가 문두에 와도 평서문처럼 주어 + 일반동사 어순을 그대로 유지한다 / 정답: 부정어 문두 도치에서는 반드시 일반동사 대신 do/does/did 또는 조동사/be동사를 주어 앞으로 꺼내야 한다",
+        "오답: Had + S + 과거분사 구문을 일반 과거완료 평서문과 혼동해 앞에 If를 또 붙인다 / 정답: Had가 주어 앞에 도치된 형태는 이미 if가 생략된 상태이므로 앞에 if를 중복해 쓸 수 없다"
+      ],
+      "examples": [
+        {
+          "q": "_____ you require further assistance, please do not hesitate to call our support desk. (If / Should / Had) 중 알맞은 것은?",
+          "a": "Should",
+          "point": "주어(you)와 동사원형(require)이 바로 이어지고 주절이 명령문이므로 if 생략 조건 도치 Should가 정답이다."
+        },
+        {
+          "q": "_____ the vendor delivered the parts on time, the factory would be operating normally now. (If / Had / Were) 중 알맞은 것은?",
+          "a": "Had",
+          "point": "주어 뒤 delivered(과거분사)가 있고 주절 끝에 now가 있는 혼합 가정법의 if 생략 도치다."
+        },
+        {
+          "q": "Rarely _____ the executive board reject a proposal backed by strong market data. (does / is / has) 중 알맞은 것은?",
+          "a": "does",
+          "point": "문두 부정어 Rarely 때문에 일반동사 현재형(reject)을 도치할 조동사 does가 필요하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Not only _____ the deadline extended, but the team also received additional funding. (was / did / had) 중 정답과 이유는?",
+          "a": "was다. 뒤에 과거분사(extended)가 오므로 수동태(was extended)의 be동사 도치가 필요하기 때문이다.",
+          "trap": "문두 부정어(Not only) 뒤라고 무조건 did를 고르지 말고 뒤 동사가 원형인지 과거분사인지 확인해야 한다."
+        },
+        {
+          "q": "If the company had invested in automation earlier, it _____ lower operating costs today. (would enjoy / would have enjoyed) 중 정답과 이유는?",
+          "a": "would enjoy다. 과거 사실 반대 조건(had invested)이지만 주절 끝에 현재 단서(today)가 있는 혼합 가정법이기 때문이다.",
+          "trap": "today를 놓치면 would have enjoyed를 고르는 함정에 빠진다."
+        },
+        {
+          "q": "_____ I you, I would accept the updated compensation package immediately. (Was / Were / Had) 중 정답과 이유는?",
+          "a": "Were다. 가정법 과거의 if 생략 도치에서는 주어 인칭과 관계없이 be동사 were를 문두에 두기 때문이다.",
+          "trap": "직설법 수 일치처럼 Was를 선택하면 오답이다."
+        },
+        {
+          "q": "It was the marketing director _____ suggested launching the campaign in September. (what / that / which) 중 강조 구문에 알맞은 것은?",
+          "a": "that(또는 사람 선행사 기준 who 가능하나 강조 구문 기본형은 that)이다.",
+          "trap": "It was ~ that 강조 구문에서 강조 대상을 빼도 'The marketing director suggested launching...' 완전한 문장이 성립한다."
+        }
+      ]
+    },
+    {
+      "id": "6.1",
+      "chapter": "6",
+      "title": "Part 6 시제 일관성과 시간 단서 추적",
+      "minGrade": "고1",
+      "strong": [
+        "Part 6 시제",
+        "앞뒤 문장 시제",
+        "시간 단서 추적",
+        "공지문 미래시제",
+        "문맥 시제 판별"
+      ],
+      "combos": [
+        [
+          "Part 6",
+          "시제"
+        ],
+        [
+          "문맥",
+          "시간"
+        ],
+        [
+          "앞 문장",
+          "시제"
+        ]
+      ],
+      "keys": [
+        "Part 6 시제 문제는 빈칸이 속한 한 문장 안에 시간 부사가 없는 경우가 많아 반드시 앞 문장과 뒷 문장의 동사 시제와 시간 단서를 함께 확인해야 한다.",
+        "last quarter·yesterday·in 2023 같은 명확한 과거 시점이 앞 문장에 제시되면 뒤따르는 사건도 과거시제로 유지하는 것이 원칙이다.",
+        "currently·at present·at this time은 현재 또는 현재진행, recently·over the past few months·since는 현재완료와 주로 호응한다.",
+        "next Friday·starting next month·upcoming처럼 예정된 미래 단서가 있는 공지문이나 안내문은 will + V 또는 be scheduled to V 미래 표현을 사용한다.",
+        "하나의 글에서도 '과거 실적 요약 → 현재 진행 상황 → 향후 계획'처럼 문단 전환에 따라 시제가 자연스럽게 이동하므로 시간 부사 변화 지점을 놓치지 말아야 한다.",
+        "이메일의 끝맺음 안내, 공지문, 기사문 등 문서 장르별 기본 시제 흐름(예: 사건 기사는 과거, 향후 행사는 미래)을 파악하면 오답을 빠르게 소거할 수 있다."
+      ],
+      "core": "토익 Part 6의 시제 문항은 한 문장만 읽고 풀 수 없도록 설계되는 경우가 많아, 지문 전체의 시간축을 먼저 그리는 습관이 중요하다. 빈칸 문장 자체에 시간 부사가 없다면 즉시 앞 문장과 뒷 문장에서 last quarter, currently, recently, next Friday 같은 시간 단서와 이미 확정된 본동사의 시제를 추적해야 한다. 사내 공지문과 행사 안내문은 다가올 일정과 변경 사항을 다루므로 미래시제(will V)가 기본 축이 되며, 보도자료나 사고 보고서는 이미 발생한 사건을 서술하므로 과거시제가 중심이 된다. 또한 한 지문 안에서도 '지난 분기 완료(과거) → 현재 검토 중(현재진행) → 다음 주 발표(미래)'처럼 시간 흐름이 전환되는 경우가 흔하므로 문맥상 사건의 선후 관계를 따져야 한다. 결국 Part 6 시제의 정답은 보기 동사의 형태가 아니라 지문 앞뒤에 흩어져 있는 시간 단서들의 일관성에 달려 있다.",
+      "flow": "1단계: 빈칸 문장 내 시간 부사 확인 [있으면 1차 시제 후보 설정] → 2단계: 앞·뒷 문장 스캔 [확정 동사 시제 · last/next/currently/recently 추적] → 3단계: 문서 장르 파악 [보도/보고서(과거) · 공지/안내(미래) · 현황(현재/현재완료)] → 4단계: 사건 선후·시제 전환 점검 [과거 → 현재 → 미래 흐름 일치] → 5단계: 수·태와 결합해 최종 동사 선택",
+      "formulas": "시제 전환 기본 흐름: [과거 실적: last/in+연도 → V-ed]  →  [현재/최근: currently/recently → is V-ing / has p.p.]  →  [향후 일정: next/upcoming → will V]\n대과거·미래완료 단서: had p.p.(과거 기준 이전 완료)  |  by + 미래 시점 → will have p.p.",
+      "traps": [
+        "오답: Part 6에서도 빈칸 문장 안에 yesterday나 tomorrow가 없으면 무조건 현재시제를 정답으로 고른다. → 정답: Part 6는 문장 간 연결을 평가하므로 앞 문장의 last month나 뒷 문장의 next week가 시제를 결정한다.",
+        "오답: 한 지문의 첫 문장이 과거시제이면 지문 끝 문장까지 모든 빈칸이 예외 없이 과거시제여야 한다. → 정답: 첫 문장에서 지난 실적을 과거로 말하고 뒤에서 향후 계획을 미래(will V)로 제시하는 시제 전환이 매우 빈번하다.",
+        "오답: 앞 문장에 over the past six months가 나왔는데도 단순 과거시제를 그대로 선택한다. → 정답: 과거부터 현재까지의 기간을 나타내는 over the past ~나 since는 현재완료(have/has p.p.)가 표준 정답이다.",
+        "오답: 이미 예정된 다음 달 이전(next month) 공지문에 현재완료(has relocated)를 넣는다. → 정답: 미래 시점 단서가 명시된 공지문에서는 미래시제(will relocate) 또는 be scheduled to relocate가 맞다."
+      ],
+      "examples": [
+        {
+          "q": "[지문] Starting next Monday, our headquarters will begin renovating the third-floor lobby. During the renovation, visitors _______ to use the side entrance on Elm Street.\n(A) asked  (B) were asked  (C) will be asked  (D) had been asked",
+          "a": "(C) will be asked",
+          "point": "앞 문장의 Starting next Monday와 will begin이 미래 시점 단서이므로, 뒤 문장 역시 미래 수동태 will be asked로 시제 일관성을 유지해야 한다."
+        },
+        {
+          "q": "[지문] Last quarter, Apex Electronics launched its latest smart speaker. Customer demand _______ steadily since its release.\n(A) grows  (B) will grow  (C) has grown  (D) grew to",
+          "a": "(C) has grown",
+          "point": "첫 문장의 출시(과거) 이후 since its release(그때부터 지금까지)가 등장하므로 현재완료 has grown이 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[지문] We completed the server migration last Friday. Currently, our IT team _______ final security checks across all branches.\n(A) conducted  (B) is conducting  (C) will conduct  (D) had conducted",
+          "a": "(B) is conducting",
+          "trap": "앞 문장의 last Friday(과거)에 끌려 (A) conducted를 고르기 쉽지만, 빈칸 문두의 Currently가 현재진행으로 시제를 전환한다."
+        },
+        {
+          "q": "[지문] By the end of next year, Green Energy Corp. _______ three new solar plants in the region.\n(A) builds  (B) built  (C) was building  (D) will have built",
+          "a": "(D) will have built",
+          "trap": "By the end of next year(내년 말까지 완료)는 미래 특정 시점까지의 완료를 뜻하므로 미래완료 will have p.p.가 정답이다."
+        },
+        {
+          "q": "[지문] Yesterday's keynote speech attracted over 500 attendees. The event organizer _______ a full video recording next week.\n(A) releases  (B) will release  (C) has released  (D) released",
+          "a": "(B) will release",
+          "trap": "앞 문장이 Yesterday(과거)라도 뒷 문장 끝의 next week가 명확한 미래 단서이므로 will release로 전환해야 한다."
+        },
+        {
+          "q": "[지문] When Ms. Lee arrived at the conference hall yesterday morning, the opening session _______ already _______.\n(A) has / begun  (B) will / begin  (C) had / begun  (D) begins / now",
+          "a": "(C) had / begun",
+          "trap": "과거 시점(arrived yesterday morning)보다 더 먼저 일어난 완료 사건이므로 현재완료가 아니라 과거완료(had begun)를 써야 한다."
+        }
+      ]
+    },
+    {
+      "id": "6.2",
+      "chapter": "6",
+      "title": "Part 6 대명사·지시어 지칭 연결",
+      "minGrade": "고1",
+      "strong": [
+        "지칭 연결",
+        "Part 6 대명사",
+        "such 지시",
+        "this these 지칭",
+        "관사 재언급",
+        "단복수 일치"
+      ],
+      "combos": [
+        [
+          "Part 6",
+          "지칭"
+        ],
+        [
+          "this",
+          "앞 문장"
+        ],
+        [
+          "such",
+          "명사"
+        ]
+      ],
+      "keys": [
+        "앞 문장 선행사 명사 찾기",
+        "단수/복수·사람/사물 일치(it vs they)",
+        "this/that 앞 문장 내용 전체 지칭",
+        "these/those 복수 선행사 지칭",
+        "such (+a/an) + 명사('그러한') 재지칭",
+        "첫 언급 a/an → 재언급 the + 명사",
+        "동일 의미 재지칭(the event/the device)"
+      ],
+      "core": "토익 Part 6 지문 완결 문제는 빈칸이 포함된 한 문장만 보아서는 대명사나 지시어의 대상을 확정할 수 없도록 설계되며, 반드시 앞 문장(또는 직전 단락)에서 가리키는 명사를 찾아 연결해야 합니다. 가장 기본적인 단서는 지칭 대상의 단·복수와 사람·사물 여부로, 단수 사물·기관은 `it`, 복수 사람·사물은 `they`/`them`/`their`, 한 사람을 특정할 때는 문맥상 성별·역할이 맞는 대명사를 연결합니다. 지시어 `this`와 `that`은 단수 명사뿐만 아니라 앞 문장 전체가 말한 상황·제안·변경 사항을 통째로 받아 다음 문장으로 넘기는 데 자주 쓰입니다. 반면 `these`와 `those`는 반드시 앞 문장의 복수 명사나 복수 항목을 가리키므로, 빈칸 뒤 명사나 동사의 수와 앞 문장 복수 명사를 동시에 대조해야 합니다. `such + 명사`는 '그러한 ~'라는 뜻으로 앞서 구체적으로 설명한 유형·조치·문제를 묶어 다시 가리킬 때 쓰이며, 관사는 처음 등장할 때 `a`/`an`을, 같은 대상을 다시 받을 때는 정관사 `the`를 붙이는 흐름을 따릅니다. 특히 이메일·공지문에서 '회사가 행사를 연다'고 말한 뒤 다음 문장에서 `the event`·`this change`·`such inquiries`처럼 포괄 명사로 바꿔 다시 가리키는 패턴을 놓치지 말아야 합니다.",
+      "flow": "1단계: 지시어 유형 포착 [it/they · this/these · such · the] → 2단계: 앞 문장 선행사 탐색 [명사 후보 1개 vs 앞 문장 사건 전체] → 3단계: 수·성격 대조 [단수↔it/this · 복수↔they/these/those] → 4단계: 재지칭 어감 확인 [a(첫 언급) → the(재언급) · 포괄 명사 치환]",
+      "formulas": "단수 명사/앞 문장 전체 → it · this · that  |  복수 명사 → they · them · these · those\n재지칭 흐름: [a/an + 구체 명사] (첫 언급) → [the / this / such + (포괄) 명사] (재언급)",
+      "traps": [
+        "오답: `this`는 바로 앞 문장의 단수 명사 하나만 가리킬 수 있고 문장 전체의 내용은 가리킬 수 없다. / 정답: 비즈니스 글에서 `This change`, `This issue`, 혹은 단독 `This`는 앞 문장에서 설명한 상황·조치 전체를 통째로 받는 경우가 매우 많다.",
+        "오답: `such`는 앞 문장 내용과 무관하게 '매우'라는 부사처럼 아무 명사 앞에나 붙일 수 있다. / 정답: Part 6 문맥에서 `such + 명사`는 '앞서 언급한 그러한 ~'을 뜻하므로 앞 문장에 대응하는 사례나 항목이 반드시 먼저 제시되어야 한다.",
+        "오답: 앞 문장에서 `the company`가 주어였으므로 다음 문장에서 직원을 함께 가리킬 때도 `it`을 쓴다. / 정답: 조직 전체를 가리키면 `it`이지만, 직전 문장의 복수 명사(`employees`, `managers`, `members`)나 사람 집단을 받으면 `they`/`them`으로 수 일치를 맞춰야 한다.",
+        "오답: 빈칸 문장에 `the device`가 보이면 같은 문장 안에만 선행사가 있어야 한다. / 정답: Part 6에서는 직전 문장에서 `a new scanner`처럼 부정관사(`a`/`an`)로 처음 언급한 대상을 다음 문장에서 정관사(`the device`)나 상위 명사로 재지칭한다."
+      ],
+      "examples": [
+        {
+          "q": "앞 문장이 `We have introduced a new online booking system.`일 때, 다음 문장의 빈칸에 알맞은 것은?\n`_____ feature allows clients to reschedule appointments instantly.` (This / These)",
+          "a": "`This`",
+          "point": "앞 문장의 `a new online booking system`이 단수이며 빈칸 뒤 `feature`도 단수 명사이므로 `This`가 정답이다."
+        },
+        {
+          "q": "앞 문장이 `Several participants reported audio delays during the webinar.`일 때, 다음 문장 빈칸에 알맞은 것은?\n`We apologize for _____ inconvenience.` (such / these)",
+          "a": "`such` (단수·불가산 불가 `these` 소거)",
+          "point": "`inconvenience`는 단수/불가산 명사이므로 복수 한정사 `these`는 쓸 수 없으며 앞선 문제를 가리키는 `such`가 자연스럽다."
+        },
+        {
+          "q": "앞 문장이 `All interns must submit their safety forms by Friday.`일 때, 다음 문장 주어 자리에 알맞은 것은?\n`_____ will then receive their security badges.` (It / They)",
+          "a": "`They`",
+          "point": "배지를 받는 주체는 복수 사람 선행사 `All interns`이므로 `They`로 연결한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "앞 문장: `Ms. Park updated the travel reimbursement guidelines yesterday.`\n다음 문장 빈칸에 알맞은 지시어는?\n`_____ revisions take effect on Monday.` (This / These)",
+          "a": "`These`",
+          "trap": "오답: 앞 문장에 `the travel reimbursement guidelines` 대신 Ms. Park 한 사람만 보고 `This`를 고른다. / 정답: 빈칸 뒤 `revisions`가 복수 명사이므로 복수 지시형용사 `These`를 써야 한다."
+        },
+        {
+          "q": "앞 문장: `Our branch is relocating to Harbor Plaza next month.`\n다음 문장의 `this move`가 가리키는 대상을 쓰시오.",
+          "a": "앞 문장 전체가 설명하는 '다음 달 Harbor Plaza로의 지점 이전' 사실이다.",
+          "trap": "오답: `Harbor Plaza`라는 건물 이름만 가리킨다. / 정답: `this + 추상/포괄 명사`(`move`)는 직전 문장 사건 전체를 요약해 재지칭한다."
+        },
+        {
+          "q": "앞 문장: `A new express delivery option is now available.`\n다음 문장에서 같은 대상을 다시 가리킬 때 `a service`보다 `the service`가 적절한 이유를 쓰시오.",
+          "a": "앞 문장에서 `a new express delivery option`으로 이미 처음 언급되었기 때문에, 다음 문장에서는 특정된 대상을 가리키는 정관사 `the`가 자연스럽다.",
+          "trap": "오답: `service`가 단수 가산명사이므로 언제나 `a`만 써야 한다. / 정답: 첫 언급은 `a/an`, 직전 문장에서 소개된 대상의 재언급은 `the`를 사용한다."
+        },
+        {
+          "q": "앞 문장: `Please include your invoice number and purchase date when contacting support.`\n다음 문장 빈칸에 알맞은 표현은?\n`Providing _____ details will speed up processing.` (it / those)",
+          "a": "`those`",
+          "trap": "오답: '지원팀에 연락하는 일' 전체로 보아 `it`을 고른다. / 정답: 빈칸 뒤 복수 명사 `details`가 앞 문장의 `invoice number`와 `purchase date` 두 항목을 받으므로 복수 지시형용사 `those`가 정답이다."
+        }
+      ]
+    },
+    {
+      "id": "6.3",
+      "chapter": "6",
+      "title": "Part 6 접속부사 논리 흐름 판별",
+      "minGrade": "고1",
+      "strong": [
+        "Part 6 접속부사",
+        "역접 접속부사",
+        "인과 접속부사",
+        "추가 예시",
+        "meanwhile instead",
+        "논리 흐름",
+        "문맥 논리 관계"
+      ],
+      "combos": [
+        [
+          "however",
+          "therefore"
+        ],
+        [
+          "Part 6",
+          "논리"
+        ],
+        [
+          "instead",
+          "전환"
+        ],
+        [
+          "for example",
+          "예시"
+        ]
+      ],
+      "keys": [
+        "접속부사는 문법상 부사이므로 마침표(.) 뒤 문두나 세미콜론(;) 뒤 콤마(,) 앞에서 두 문장의 논리를 연결한다",
+        "앞 문장과 뒷 문장의 방향이 정반대·예외이면 역접(however, nevertheless, nonetheless, on the other hand)을 고른다",
+        "앞 문장이 원인·근거이고 뒷 문장이 결과·조치이면 인과(therefore, consequently, thus, as a result)를 고른다",
+        "같은 방향의 정보·장점을 덧붙이면 추가(furthermore, moreover, in addition, besides)를 선택한다",
+        "포괄적 진술 뒤에 구체적 사례가 이어지면 예시(for example, for instance)를 선택한다",
+        "동시에 벌어지는 다른 상황은 meanwhile, 앞 대안 대신 택하는 교체 행동은 instead로 연결한다",
+        "접속부사 자리에는 접속사(although, because)나 전치사(despite, because of)를 넣어 문장 구조를 깨면 오답이다"
+      ],
+      "core": "토익 Part 6의 접속부사 문제는 빈칸 문장만 읽어서는 절대 풀리지 않으며, 반드시 직전 문장의 핵심 주장과 빈칸 문장의 결론을 나란히 놓고 논리 방향을 대조해야 한다. 먼저 방향이 뒤집히면 역접(however, nevertheless), 원인과 결과로 이어지면 인과(therefore, consequently), 같은 방향의 내용을 보태면 추가(furthermore, in addition)로 분류한다. 앞 문장의 일반적 개념을 구체적 항목으로 풀어내면 예시(for example), 앞 행동을 취소하거나 대안으로 대체하면 instead, 같은 시점에 진행되는 별개 소식을 전하면 meanwhile이 정답이다. 접속부사는 품사가 부사이므로 두 절을 문법적으로 이어 주는 접속사(although, because)와 달리 보통 마침표나 세미콜론 뒤 콤마와 함께 쓰인다는 구조적 단서도 함께 확인한다.",
+      "flow": "1단계: [빈칸 뒤 콤마·앞 마침표/세미콜론으로 접속부사 자리 확정] → 2단계: [앞 문장 핵심 의미 요약(+/- 방향 표시)] → 3단계: [빈칸 문장 핵심 의미 요약(+/- 방향 표시)] → 4단계: [5유형(역접·인과·추가·예시·동시/전환) 매칭] → 5단계: [접속사·전치사 오답 소거 후 최종 확정]",
+      "formulas": "논리 5유형: 역접(however/nevertheless) · 인과(therefore/consequently) · 추가(furthermore/in addition) · 예시(for example) · 동시/전환(meanwhile/instead)\n구두점 신호: [앞 문장. + 접속부사, + 뒷 문장.] 또는 [앞 문장; + 접속부사, + 뒷 문장.]",
+      "traps": [
+        "오답: 뜻이 비슷하면 '_____, S + V' 문두 콤마 자리에 however와 although를 자유롭게 바꿔 쓸 수 있다 / 정답: however는 접속부사라 콤마와 함께 단독으로 쓰지만, although는 종속접속사이므로 두 개의 절을 이어야 하며 콤마 바로 앞에 홀로 쓰지 못한다",
+        "오답: 앞 문장에 부정어가 있으면 빈칸에는 무조건 instead를 고른다 / 정답: instead는 '그 대신에(대안 실행)'라는 교체 의미이며, 단순 반전·예외 사실이 이어질 때는 however나 nevertheless를 선택해야 한다",
+        "오답: 앞 문장에 시간 표현이 있다는 이유만으로 therefore 대신 meanwhile을 고른다 / 정답: 앞 문장이 원인이고 뒷 문장이 그에 따른 결과나 조치라면 시간 표현이 있어도 인과 접속부사(therefore, consequently)가 정답이다",
+        "오답: 두 문장이 같은 긍정 방향이기만 하면 furthermore와 for example은 언제든 서로 대체 가능하다 / 정답: 동등한 수준의 새 정보를 덧붙이면 furthermore, 앞 문장의 상위 개념을 구체적 사례로 좁혀 주면 for example을 구분해 쓴다"
+      ],
+      "examples": [
+        {
+          "q": "The software patch was delayed due to testing. _____, the final release will still occur this month. (Therefore / Nevertheless) 중 알맞은 것은?",
+          "a": "Nevertheless",
+          "point": "패치 지연(부정) 뒤에도 이번 달 예정대로 출시(긍정 유지)라는 역접·양보 흐름이므로 Nevertheless가 정답이다."
+        },
+        {
+          "q": "The main conference hall is currently under repair. _____, the keynote speech will be held in Room 204. (Consequently / Furthermore) 중 알맞은 것은?",
+          "a": "Consequently",
+          "point": "본 회의장 수리(원인) → 다른 강의실로 이동 개최(결과)라는 인과 관계다."
+        },
+        {
+          "q": "The café will no longer accept paper coupons. _____, customers can scan a digital code via the mobile application. (Instead / Meanwhile) 중 알맞은 것은?",
+          "a": "Instead",
+          "point": "종이 쿠폰 중단이라는 기존 방식을 대신해(대안 교체) 디지털 코드를 쓰는 흐름이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "앞 문장이 '우리 제품은 다양한 산업에서 활용된다'이고 뒷 문장이 '병원에서는 예약 알림에 사용한다'라면 가장 알맞은 접속부사 유형과 대표 표현은?",
+          "a": "예시 유형이며 for example(또는 for instance)이 알맞다.",
+          "trap": "동등한 장점 추가(furthermore)가 아니라 상위 개념을 구체 사례로 좁혀 주는 예시 흐름이다."
+        },
+        {
+          "q": "앞 문장이 '영업팀은 이번 분기 목표를 초과 달성했다'이고 뒷 문장이 '제품팀은 신규 기능 설계를 마무리하고 있다'라면 알맞은 접속부사는? (Therefore / Meanwhile)",
+          "a": "Meanwhile",
+          "trap": "원인-결과 관계가 아니라 같은 시기에 병행되는 서로 다른 부서의 소식을 연결한다."
+        },
+        {
+          "q": "The budget was cut significantly; _____, the team canceled the annual retreat. (however / therefore / although) 중 정답과 오답 소거 이유는?",
+          "a": "therefore다. 예산 삭감(원인)→워크숍 취소(결과)의 인과 관계이며, although는 접속부사 자리에 올 수 없는 접속사다.",
+          "trap": "세미콜론(;) 뒤 콤마(,) 앞 자리는 접속부사만 가능하다."
+        },
+        {
+          "q": "The new policy reduces shipping costs. _____, it shortens average delivery times by one day. (In addition / Instead) 중 정답과 이유는?",
+          "a": "In addition이다. 배송비 절감에 더해 배송 시간 단축이라는 같은 방향의 장점을 추가하기 때문이다.",
+          "trap": "앞 내용을 대체하는 것이 아니므로 Instead는 오답이다."
+        }
+      ]
+    },
+    {
+      "id": "6.4",
+      "chapter": "6",
+      "title": "Part 6 문장 삽입 문항 해법",
+      "minGrade": "고1",
+      "strong": [
+        "Part 6 문장 삽입",
+        "문장 연결 고리",
+        "이메일 문장 삽입",
+        "유의어 재등장",
+        "지시어 단서",
+        "시제 연속성"
+      ],
+      "combos": [
+        [
+          "문장 삽입",
+          "지시어"
+        ],
+        [
+          "Part 6",
+          "삽입"
+        ],
+        [
+          "이메일",
+          "결말"
+        ],
+        [
+          "유의어",
+          "연결"
+        ]
+      ],
+      "keys": [
+        "앞 문장 + 빈칸 + 뒤 문장 3문장 결합",
+        "연결 고리 ① 지시어·대명사(this/these/they)",
+        "연결 고리 ② 논리 접속부사(however/therefore)",
+        "연결 고리 ③ 키워드·유의어 재등장(패러프레이징)",
+        "연결 고리 ④ 시제·주어 연속성",
+        "이메일 도입(감사·안내) vs 결말(문의·회신) 패턴",
+        "지칭 대상 없는 선지 즉시 소거"
+      ],
+      "core": "토익 Part 6 문장 삽입 문제는 지문 전체를 막연히 감으로 읽는 것이 아니라, 빈칸 바로 앞 문장과 바로 뒤 문장에 걸리는 4가지 연결 고리를 근거로 정답을 좁히는 문항이다. 첫째는 this, these, those, such, it, they 같은 지시어·대명사가 앞 문장의 명사·내용을 정확히 받는지 확인하는 것이고, 둘째는 however, therefore, as a result, in addition 같은 접속부사가 앞뒤 논리 방향과 일치하는지 검증하는 것이다. 셋째는 앞뒤 문장에 나온 핵심 단어가 동의어·유의어로 자연스럽게 반복되는지(패러프레이징) 살피는 것이며, 넷째는 시제와 화자·주어(I/we/you) 흐름이 갑자기 튀지 않는지 대조하는 것이다. 또한 비즈니스 이메일이나 공지문에서는 빈칸이 맨 첫 문장이면 작성 목적·감사 도입부가, 맨 마지막 문장이면 후속 조치 안내나 문의 유도 결말부가 오는 정형화된 패턴이 자주 정답이 된다. 특히 지시어가 가리킬 대상이 앞 문장에 전혀 없는 선지나, 이미 해결된 내용을 다시 문제로 제기하는 선지는 앞뒤 흐름이 끊기므로 즉시 소거한다.",
+      "flow": "1단계: 빈칸 위치 파악 [도입 / 중간 / 결말] → 2단계: 앞·뒤 문장 2개 정독 [주어·시제·논리 방향 표시] → 3단계: 4대 연결 고리 대조 [지시어·접속부사·유의어·시제] → 4단계: 미지칭·역행 선지 소거 [가장 매끄러운 1문장 확정]",
+      "formulas": "4대 연결 고리: ① 지시어·대명사 + ② 접속부사 + ③ 키워드·유의어 재등장 + ④ 시제·주어 연속성\n검증 공식: [앞 문장] → (지칭·논리 연결) → [빈칸 문장] → (후속 전개) → [뒤 문장]",
+      "traps": [
+        "오답: 빈칸 앞 문장과 뜻이 자연스러워 보이면 뒤 문장은 읽지 않고 바로 정답을 고른다. / 정답: 빈칸 직후 문장이 this problem, these fees 같은 지시어로 시작하는 경우가 많아 뒤 문장까지 반드시 확인해야 오답을 피할 수 있다.",
+        "오답: 선지 안의 'This delay'나 'They'가 앞 문장에 단수·복수 대상이 없어도 문맥상 어울리면 정답이 될 수 있다. / 정답: 지시어·대명사의 수와 지칭 대상이 앞 문장에 실제로 존재하지 않으면 연결 고리가 깨진 오답이다.",
+        "오답: 글 전체 주제와 비슷한 키워드가 가장 많이 들어간 선지가 항상 정답이다. / 정답: 키워드가 겹쳐도 시제가 어긋나거나(예: 이미 끝난 과거 행사에 앞으로 열릴 예정이라고 서술) 논리 방향이 반대면 오답이다.",
+        "오답: 이메일 마지막 문장 빈칸에 처음 인사를 하거나 이미 끝난 사건의 배경을 새로 꺼내는 선지를 고른다. / 정답: 이메일 결말 빈칸에는 회신 요청, 추가 문의 안내, 양해 감사 같은 마무리 표현이 오는 것이 표준이다."
+      ],
+      "examples": [
+        {
+          "q": "앞 문장: 'The conference room on the third floor is currently under renovation.' 뒤 문장: 'We apologize for this temporary inconvenience.' 빈칸에 가장 알맞은 문장 방향을 쓰시오.",
+          "a": "임시로 다른 회의실(예: 5층)을 이용해 달라거나 일정 중 이용이 불가하다는 안내 문장이 와야 한다.",
+          "point": "뒤 문장의 'this temporary inconvenience'가 빈칸의 이용 제한·장소 변경 내용을 그대로 받아 준다."
+        },
+        {
+          "q": "이메일 맨 마지막 문장 빈칸에서 앞 문장이 'Attached is the revised invoice for April.'일 때 가장 어울리는 결말 문장을 쓰시오.",
+          "a": "'Please let me know if you have any questions regarding the charges.' 같은 문의·회신 유도 문장이다.",
+          "point": "문서 전달 후에는 확인·문의 안내가 이메일 결말의 표준 연결 패턴이다."
+        },
+        {
+          "q": "앞 문장이 'We hired two new designers last week.'일 때 빈칸 선지 'This employee will start on Monday.'가 오답인 이유를 쓰시오.",
+          "a": "앞 문장은 복수(two new designers)인데 선지는 단수 지시어(This employee)로 받아 수 일치가 깨지기 때문이다.",
+          "point": "단수/복수 지시어 불일치는 가장 빠르게 오답을 걸러내는 단서다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Part 6 문장 삽입 문제를 풀 때 확인해야 하는 4가지 핵심 연결 고리를 쓰시오.",
+          "a": "지시어·대명사, 논리 접속부사, 동일 키워드·유의어 재등장, 시제·주어 연속성",
+          "trap": "앞 문장만 보고 감으로 해석해 뒤 문장과의 연결 고리를 놓치지 않도록 주의한다."
+        },
+        {
+          "q": "앞 문장 'The shipment arrived damaged.'와 뒤 문장 'A replacement order will be sent out today.' 사이에 들어가기 가장 알맞은 선지를 고르시오: (가) We are sorry for this issue. (나) The new product launches next year.",
+          "a": "(가) We are sorry for this issue.",
+          "trap": "주제가 비슷한 단어(product)만 보고 논리 흐름과 무관한 (나)를 고르지 않도록 주의한다."
+        },
+        {
+          "q": "빈칸 바로 뒤 문장이 'Therefore, please bring your employee ID.'로 시작할 때, 빈칸 문장에 들어가야 할 내용의 논리 성격은 무엇인가?",
+          "a": "신분증을 반드시 지참해야 하는 이유나 원인(예: 보안 절차 강화, 출입 통제 실시)이다.",
+          "trap": "Therefore 뒤가 결과이므로 앞 문장이 반대(역접) 내용이어야 한다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "공지문에서 'Parking lot A will close on May 1.' 다음에 이어질 문장으로 'They were very satisfied.'가 부적절한 이유를 쓰시오.",
+          "a": "앞 문장에 복수 사람 대명사 They가 가리킬 선행 대상이 전혀 없기 때문이다.",
+          "trap": "문장 자체의 문법이 맞으면 앞 문장 지칭 대상이 없어도 정답이 될 수 있다고 오인하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "6.5",
+      "chapter": "6",
+      "title": "Part 5·6 핵심 문법 함정 종합 점검",
+      "minGrade": "고1",
+      "strong": [
+        "토익 문법 함정",
+        "Part 5 검산",
+        "실전 오답 함정",
+        "수 태 시제 순서",
+        "빈칸 판별 루틴",
+        "품사 자리 함정",
+        "전치사 to 혼동"
+      ],
+      "combos": [
+        [
+          "문법",
+          "함정"
+        ],
+        [
+          "Part 5",
+          "루틴"
+        ],
+        [
+          "품사",
+          "수태시"
+        ]
+      ],
+      "keys": [
+        "Part 5·6 문법 문제는 '선택지 유형 확인 → 문장 뼈대 파악 → 빈칸 품사·자리 → 수·태·시제 → 문맥' 순서로 점검한다.",
+        "-ly로 끝나지만 형용사인 어휘(friendly, timely, costly, likely)와 -al로 끝나지만 명사인 어휘(approval, arrival, renewal, proposal)를 최우선 암기한다.",
+        "주어와 동사 사이의 전치사구·분사구·관계사절을 괄호로 묶어 제거한 뒤 진짜 주어에 수 일치한다.",
+        "자동사(occur, happen, remain, appear, arrive, consist of)는 수동태(be p.p.) 형태로 절대 쓰지 않는다.",
+        "전치사 뒤에는 관계대명사 that을 쓸 수 없고(전치사+which/whom), 비교급 앞에는 very 대신 much/even/far/still/a lot을 쓴다.",
+        "전치사 to(look forward to, be dedicated to, object to, prior to) 뒤에는 동사원형이 아니라 동명사(-ing)나 명사를 쓴다."
+      ],
+      "core": "토익 Part 5·6에서 시간을 줄이고 실수를 막으려면 보기를 먼저 훑어 품사·동사·연결사·어휘 중 어떤 유형인지 파악한 뒤 문장 뼈대부터 잡아야 한다. 동사 보기가 나열되어 있으면 한 문장의 접속사 개수와 본동사 개수를 확인해 준동사를 소거하고, 수 일치 → 태(목적어 유무·자동사 예외) → 시제 순서로 검산한다. 품사 문제에서는 -ly 형용사(timely, costly)나 -al 명사(approval, renewal) 같은 접미사 예외 함정을 반드시 경계해야 한다. 연결사·전치사·비교급 문제에서는 전치사+that 불가, 비교급 앞 very 불가, 전치사 to 뒤 -ing 필수 같은 고빈도 오답 장치를 즉시 점검한다. 특히 Part 6에서는 단일 문장 안에서 문법적으로 맞아 보여도 앞뒤 문장의 시제·지시어·논리 접속부사와 충돌하는 오답이 많으므로 마지막에 반드시 문맥 일관성을 확인한다.",
+      "flow": "1단계: [유형 분류] 선택지 4개를 보고 품사/동사/연결사/문맥 유형 판별 → 2단계: [뼈대 정리] 수식어구(전치사구·분사구) 괄호 처리로 주어·본동사·접속사 확인 → 3단계: [핵심 검산] 동사는 [수 → 태 → 시제], 품사는 [-ly/-al 예외], 기타는 [전치사+which / 비교급 강조 / 전치사 to+-ing] 점검 → 4단계: [문맥 확정] Part 6은 앞뒤 문장 시제·지칭·논리 연결까지 최종 확인",
+      "formulas": "실전 검산 순서: 선택지 유형 → 문장 뼈대(S+V) → 수 일치 → 태(자동사 예외) → 시제 → 문맥\n최빈출 불가 패턴: 자동사+be p.p. (X) | 전치사+that (X) | very+비교급 (X) | look forward to+동사원형 (X)",
+      "traps": [
+        "오답: 빈칸이 동사 자리일 때 시제 단서부터 먼저 찾고 수 일치를 건너뛴다. / 정답: 단·복수 수 일치만으로 오답 2개가 지워지는 경우가 많으므로 항상 수 일치 → 태 → 시제 순서로 검산한다.",
+        "오답: -ly로 끝나는 timely나 costly를 부사로 판단해 동사 수식 자리에 넣는다. / 정답: friendly, timely, costly, likely는 명사+-ly로 만들어진 형용사이므로 명사 앞이나 보어 자리에 쓴다.",
+        "오답: '전치사 to'가 보이면 습관적으로 뒤에 동사원형을 붙인다. / 정답: look forward to, be dedicated to, contribute to, object to의 to는 전치사이므로 반드시 명사 또는 동명사(-ing)가 온다.",
+        "오답: 비교급 앞에 강조 부사로 very를 선택한다. / 정답: very는 원급만 수식하며, 비교급 강조에는 much, even, far, still, a lot만 사용할 수 있다."
+      ],
+      "examples": [
+        {
+          "q": "The new shipping policy will be _____ than expected. (A) very efficient (B) very more efficient (C) much more efficient (D) much efficient",
+          "a": "(C) much more efficient이다. 뒤에 than이 있어 비교급이 필요하며, 비교급을 강조할 수 있는 부사는 very가 아니라 much이다.",
+          "point": "very+비교급 불가, much+원급 불가(일반 형용사) 규칙을 한 번에 점검한다."
+        },
+        {
+          "q": "Ms. Park is dedicated to _____ customer satisfaction across all branches. (A) improve (B) improving (C) improved (D) improvement of",
+          "a": "(B) improving이다. be dedicated to에서 to는 전치사이고 뒤에 목적어 customer satisfaction이 이어지므로 명사 대신 동명사 improving이 정답이다.",
+          "point": "전치사 to 뒤에서 목적어 유무까지 확인해야 동명사와 순수 명사를 정확히 구별할 수 있다."
+        },
+        {
+          "q": "An unexpected delay _____ during the server migration last night. (A) occurred (B) was occurred (C) has occurred (D) occurring",
+          "a": "(A) occurred이다. occur는 수동태가 불가능한 자동사이므로 (B)는 절대 오답이고, last night 때문에 과거시제 본동사 occurred가 정답이다.",
+          "point": "접속사 0개→본동사 자리, 자동사→수동태 소거, last night→과거시제 확정 순서로 푼다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 문법적으로 틀린 표현을 모두 고르고 바르게 고치시오: (가) very faster (나) in which (다) in that(관계사) (라) was happened",
+          "a": "(가), (다), (라)가 틀렸다. (가)는 much faster, (다)는 in which, (라)는 happened로 고쳐야 한다.",
+          "trap": "오답: (다)와 (라)를 자연스러운 표현으로 착각 / 정답: 전치사+관계대명사 that 불가, 자동사 happen의 수동태 불가, 비교급 앞 very 불가 원칙을 적용한다."
+        },
+        {
+          "q": "The final _____ for the renovation project was signed this morning.에서 빈칸에 approve와 approval 중 무엇이 정답이며, 왜 -al로 끝나는데도 명사인지 쓰시오.",
+          "a": "approval이다. 관사 the와 형용사 final 뒤는 명사 자리이며, approve+-al처럼 예외적으로 -al 접미사가 명사를 만드는 토익 빈출 어휘(approval, arrival, renewal, proposal)이기 때문이다.",
+          "trap": "오답: -al로 끝나면 무조건 형용사라고 단정해 approval을 소거 / 정답: 접미사 예외 명사 4종(approval, arrival, renewal, proposal)을 별도로 구분한다."
+        },
+        {
+          "q": "Part 6 문법 빈칸을 풀 때 Part 5와 달리 마지막 단계에서 반드시 추가 확인해야 하는 요소는 무엇인가?",
+          "a": "단일 문장 밖 앞뒤 문장의 시제 일관성, 대명사·지시어 지칭 대상 일치, 논리 접속부사 흐름이다.",
+          "trap": "오답: Part 6도 빈칸이 있는 한 문장만 읽으면 충분하다고 판단 / 정답: Part 6은 문맥 문법이 출제되므로 앞뒤 문장 단서 확인이 필수이다."
+        }
+      ]
+    }
+  ]
+}

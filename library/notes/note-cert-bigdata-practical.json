@@ -1,0 +1,2811 @@
+{
+  "id": "note-cert-bigdata-practical",
+  "order": 4073,
+  "title": "빅데이터분석기사 실기(Python 전처리·모델링)",
+  "subtitle": "Pandas 기초 · 제1유형 전처리/집계 · 제2유형 머신러닝 파이프라인 · 제3유형 가설검정/회귀모델링",
+  "category": "빅데이터분석기사",
+  "levelLabel": "자격증 · 빅분기",
+  "level": "high",
+  "subject": "it_coding",
+  "minGrade": "고1",
+  "description": "5개 장 · 31개 절. K-Data 작업형 1·2·3유형 최신 출제기준을 1:1 반영한 빅데이터분석기사 실기 Python 전 범위.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 Python·Pandas 기초와 시험 환경"
+    },
+    {
+      "id": "2",
+      "title": "제2장 작업형 제1유형 — 데이터 전처리와 집계"
+    },
+    {
+      "id": "3",
+      "title": "제3장 작업형 제2유형 — 머신러닝 전처리·모델링·평가"
+    },
+    {
+      "id": "4",
+      "title": "제4장 작업형 제3유형 — 통계적 가설검정 (scipy.stats)"
+    },
+    {
+      "id": "5",
+      "title": "제5장 작업형 제3유형 — 회귀분석·로지스틱 회귀 (statsmodels)"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "시험 환경과 입출력·자료형 확인",
+      "minGrade": "고1",
+      "strong": [
+        "read_csv",
+        "to_csv",
+        "index=False",
+        "df.info",
+        "df.dtypes",
+        "작업형 배점",
+        "df.shape",
+        "df.describe"
+      ],
+      "combos": [
+        [
+          "help",
+          "dir"
+        ],
+        [
+          "csv",
+          "index"
+        ],
+        [
+          "shape",
+          "dtypes"
+        ],
+        [
+          "read",
+          "csv"
+        ]
+      ],
+      "keys": [
+        "실기 시험 구성: 100% 작업형(1유형 40점·2유형 40점·3유형 20점, 60점 이상 합격·과락 없음)",
+        "CSV 파일 읽기: df = pd.read_csv('파일경로.csv')",
+        "제출 파일 저장: result.to_csv('result.csv', index=False) 필수",
+        "시험장 내장 탐색: dir(모듈)로 속성·함수 목록 확인, help(함수)로 파라미터 확인",
+        "df.shape: (행 수, 열 수) 튜플 반환(괄호 없는 속성)",
+        "df.info(): 컬럼명, 결측 아닌 값 개수(Non-Null), 자료형, 메모리 요약 출력",
+        "df.dtypes: 각 컬럼별 자료형(int64, float64, object 등) Series 반환",
+        "df.describe(include='all'): 수치형·범주형 핵심 요약 통계량 확인"
+      ],
+      "core": "빅데이터분석기사 실기 시험은 과락 없이 100점 만점 중 60점 이상이면 합격하는 100% 작업형 시험으로, 제1유형(40점)·제2유형(40점)·제3유형(20점)으로 구성됩니다. Python 환경에서는 pandas의 pd.read_csv()로 데이터를 불러오며, 제2유형 예측 결과를 저장할 때는 반드시 index=False 옵션을 주어 행 번호 컬럼이 추가되지 않게 해야 합니다. 외부 검색이 차단된 시험장에서는 dir(라이브러리)로 사용 가능한 함수명을 찾고, help(함수)로 정확한 인자 이름과 기본값을 바로 확인할 수 있습니다. 데이터 로드 직후에는 df.shape(행·열 개수), df.dtypes(컬럼별 자료형), df.info()(결측치·자료형 통합 요약)를 차례로 실행해 데이터 구조를 파악합니다. df.describe()는 기본적으로 수치형 컬럼의 개수·평균·표준편차·사분위수를 보여 주며, include='object'나 include='all'을 주면 범주형 고유값 수·최빈값까지 점검할 수 있습니다. df.shape와 df.dtypes는 메서드 호출 괄호()를 붙이지 않는 속성이고, df.info()와 df.describe()는 괄호를 붙이는 메서드라는 점을 구분해야 오류를 줄일 수 있습니다.",
+      "flow": "1단계: [시험 구조 확인] 작업형 [1유형 40점 / 2유형 40점 / 3유형 20점] 및 제출 형식 파악 → 2단계: [데이터 로드] [pd.read_csv('경로.csv')]로 train·test 불러오기 → 3단계: [구조·자료형 점검] [df.shape · df.info() · df.dtypes · df.describe()] 순차 실행 → 4단계: [미상 함수 확인] 파라미터가 헷갈릴 때 [dir() / help()]로 즉시 조회 → 5단계: [결과 저장 검증] [to_csv('result.csv', index=False)] 저장 후 재로딩해 컬럼·행수 확인",
+      "formulas": "배점: 1유형(40점) + 2유형(40점) + 3유형(20점) = 100점 (60점 이상 합격, 과락 없음)\n입출력 기본: df = pd.read_csv('train.csv')  |  out.to_csv('result.csv', index=False)",
+      "traps": [
+        "오답: 예측 결과 DataFrame을 out.to_csv('result.csv')처럼 기본 옵션으로 저장해도 채점에 문제없다. / 정답: 기본값이 index=True이므로 'Unnamed: 0' 인덱스 컬럼이 추가되어 제출 양식 불일치(감점·0점)가 발생할 수 있어 반드시 index=False를 지정해야 합니다.",
+        "오답: 행과 열 개수를 확인할 때 df.shape()처럼 괄호를 붙여 메서드로 호출한다. / 정답: df.shape와 df.dtypes는 속성(attribute)이므로 괄호 없이 df.shape, df.dtypes로 참조해야 합니다.",
+        "오답: df.describe()를 아무 인자 없이 실행하면 문자열(object) 컬럼의 통계량도 모두 출력된다. / 정답: 기본값은 수치형 컬럼만 요약하므로 범주형까지 보려면 include='object' 또는 include='all'을 지정해야 합니다.",
+        "오답: 시험장에서 함수 인자 이름이 기억나지 않으면 외부 웹 검색을 사용할 수 없다. / 정답: 파이썬 내장 함수 dir(객체)와 help(함수)를 코드 셀에 실행하면 오프라인 환경에서도 함수명과 파라미터 설명을 즉시 확인할 수 있습니다."
+      ],
+      "examples": [
+        {
+          "q": "예측 결과 데이터프레임 res를 행 번호 없이 'submission.csv'로 저장하는 올바른 코드는?",
+          "a": "res.to_csv('submission.csv', index=False)",
+          "point": "index=False를 생략하면 첫 번째 열에 불필요한 인덱스 번호가 저장됩니다."
+        },
+        {
+          "q": "sklearn.ensemble 모듈 안에 어떤 모델 클래스가 있는지, RandomForestClassifier의 파라미터가 무엇인지 시험장에서 바로 확인하는 내장 함수 쌍은?",
+          "a": "dir(sklearn.ensemble)와 help(RandomForestClassifier)",
+          "point": "dir()로 이름 목록을, help()로 상세 문서와 인자 기본값을 오프라인에서 확인합니다."
+        },
+        {
+          "q": "df의 행 개수는 1000, 열 개수는 12일 때 df.shape의 반환값과 df.shape[0]의 값은?",
+          "a": "(1000, 12)와 1000입니다.",
+          "point": "shape는 (행 수, 열 수) 튜플을 반환하므로 shape[0]은 행 수, shape[1]은 열 수입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빅데이터분석기사 실기 작업형 제1·2·3유형의 배점은 각각 몇 점이며 과락이 있는가?",
+          "a": "제1유형 40점, 제2유형 40점, 제3유형 20점이며 과락은 없다.",
+          "trap": "총점 60점 이상이면 유형별 점수와 무관하게 합격합니다."
+        },
+        {
+          "q": "다음 중 괄호()를 붙이지 않고 속성 형태로 접근해야 하는 것은? (df.info, df.describe, df.shape, df.head)",
+          "a": "df.shape",
+          "trap": "info()·describe()·head()는 메서드이고, shape·dtypes·columns는 속성입니다."
+        },
+        {
+          "q": "제2유형 제출 파일을 저장한 뒤 가장 안전하게 형식 오류를 예방하는 점검 코드는 무엇인가?",
+          "a": "pd.read_csv('result.csv').shape 및 head()로 행 수·컬럼명·인덱스 열 미포함 확인",
+          "trap": "저장 후 다시 읽어 행 수가 test와 같은지, Unnamed 컬럼이 없는지 반드시 확인합니다."
+        },
+        {
+          "q": "df.describe()로 수치형과 범주형 컬럼의 요약 정보를 한꺼번에 확인하기 위해 전달해야 하는 옵션은?",
+          "a": "include='all'",
+          "trap": "옵션을 생략하면 수치형만 나오고 범주형 컬럼의 고유값 수·최빈값은 표시되지 않습니다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "DataFrame 인덱싱·슬라이싱·필터링",
+      "minGrade": "고1",
+      "strong": [
+        "loc iloc",
+        "불리언 인덱싱",
+        "isin",
+        "between",
+        "query",
+        "DataFrame 슬라이싱"
+      ],
+      "combos": [
+        [
+          "loc",
+          "iloc"
+        ],
+        [
+          "조건",
+          "괄호"
+        ],
+        [
+          "필터",
+          "불리언"
+        ],
+        [
+          "isin",
+          "between"
+        ]
+      ],
+      "keys": [
+        "df.loc[행라벨, 열라벨]",
+        "df.iloc[행위치, 열위치]",
+        "불리언 연산자(&, |, ~)",
+        "조건식 소괄호 필수",
+        "isin() 다중 포함",
+        "between() 구간 필터",
+        "query() 문자열 조건"
+      ],
+      "core": "Pandas DataFrame에서 원하는 행과 열을 정확히 추출하는 인덱싱·필터링은 제1유형 전처리와 집계 문제의 출발점이다. df.loc[행라벨, 열라벨]은 인덱스·컬럼 이름(라벨)을 기준으로 선택하며 슬라이싱의 끝 라벨을 포함하지만, df.iloc[행위치, 열위치]는 0부터 시작하는 정수 위치 기준이며 끝 위치를 제외한다. 여러 조건을 결합하는 불리언 인덱싱에서는 and·or·not 대신 비트 연산자 &·|·~를 써야 하며, 연산자 우선순위 오류를 막기 위해 각 조건식을 반드시 소괄호 ()로 감싸야 한다. 특정 값 목록에 속하는 행은 isin(['A', 'B'])으로, 닫힌 구간(양끝 기본 포함)은 between(low, high)으로 간결하게 걸러낼 수 있다. df.query('age >= 20 and city == \"Seoul\"')처럼 문자열 조건식을 활용하면 가독성이 높아지며, 외부 변수는 @ 기호로 참조한다.",
+      "flow": "1단계: 선택 기준 판별 [라벨(loc) vs 정수 위치(iloc)] → 2단계: 개별 조건식 작성 [비교식마다 소괄호 감싸기] → 3단계: 논리 결합·보조 메서드 적용 [& · | · ~ / isin / between / query] → 4단계: 추출 결과 검증 [행 수·컬럼·끝 인덱스 확인]",
+      "formulas": "df.loc[시작라벨:끝라벨, 열] (끝 포함)  |  df.iloc[시작위치:끝위치, 열] (끝 제외)\ndf[(조건1) & (조건2)]  |  df[col].isin(목록)  |  df[col].between(a, b)",
+      "traps": [
+        "오답: df.loc[0:3]과 df.iloc[0:3]은 모두 3행(인덱스 0, 1, 2)을 반환한다. / 정답: df.iloc[0:3]은 끝 위치를 제외해 3행(0, 1, 2)을 반환하지만, 라벨 기반 df.loc[0:3]은 끝 라벨을 포함해 4행(0, 1, 2, 3)을 반환한다.",
+        "오답: 불리언 인덱싱에서 df[df['a'] > 10 and df['b'] == 1]처럼 and/or 키워드를 사용할 수 있다. / 정답: Series 간 복합 조건에서 and/or를 쓰면 ValueError가 발생하므로 반드시 &·|·~ 연산자를 사용해야 한다.",
+        "오답: df[df['a'] > 10 & df['b'] < 5]처럼 괄호 없이 & 연산자를 연결해도 정상 동작한다. / 정답: &·|·~는 비교 연산자(>, <, ==)보다 우선순위가 높아 오류가 발생하므로 반드시 df[(조건1) & (조건2)]처럼 괄호로 감싸야 한다.",
+        "오답: df.loc['a':'c', ['x', 'y']]에서 마지막 행 라벨 'c'는 결과에서 제외된다. / 정답: loc 슬라이싱은 일반 파이썬 슬라이싱과 달리 시작 라벨과 끝 라벨을 모두 포함한다."
+      ],
+      "examples": [
+        {
+          "q": "인덱스가 [0, 1, 2, 3, 4]인 5행 DataFrame에서 df.loc[1:3]과 df.iloc[1:3]이 반환하는 행 수는 각각 몇 개인가?",
+          "a": "df.loc[1:3]은 라벨 1, 2, 3을 모두 포함해 3행을 반환하고, df.iloc[1:3]은 위치 1, 2만 포함해 2행을 반환한다.",
+          "point": "loc는 끝 라벨 포함, iloc는 끝 위치 제외라는 차이를 행 개수로 즉시 검산한다."
+        },
+        {
+          "q": "score가 80 이상이면서 dept가 'AI' 또는 'DS'인 행을 필터링하는 코드를 작성하시오.",
+          "a": "df[(df['score'] >= 80) & (df['dept'].isin(['AI', 'DS']))]",
+          "point": "다중 값 비교를 |로 길게 잇는 대신 isin()을 쓰고, 두 조건을 각각 소괄호로 감싸 &로 결합한다."
+        },
+        {
+          "q": "age가 20 이상 29 이하인 행을 between()과 query()로 각각 필터링하시오.",
+          "a": "df[df['age'].between(20, 29)] 또는 df.query('20 <= age <= 29')",
+          "point": "between()의 기본값은 inclusive='both'이므로 양끝 경계값 20과 29가 모두 포함된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "0부터 9까지의 정수 인덱스를 가진 DataFrame에서 len(df.loc[2:6])과 len(df.iloc[2:6])의 값을 각각 구하시오.",
+          "a": "len(df.loc[2:6]) = 5(인덱스 2, 3, 4, 5, 6), len(df.iloc[2:6]) = 4(위치 2, 3, 4, 5).",
+          "trap": "정수 인덱스라고 해서 loc가 파이썬 리스트 슬라이싱처럼 끝을 제외한다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "df[df['x'] > 5 or df['y'] < 3] 코드에서 발생하는 오류 원인을 2가지 찾고 올바르게 수정하시오.",
+          "a": "논리 키워드 or 대신 |를 써야 하고, 각 조건을 소괄호로 감싸야 한다. 수정 코드: df[(df['x'] > 5) | (df['y'] < 3)]",
+          "trap": "or만 |로 바꾸고 조건식 괄호를 빠뜨리면 연산자 우선순위 때문에 여전히 오류가 발생한다."
+        },
+        {
+          "q": "city 컬럼 값이 'Seoul'과 'Busan'이 아닌 행만 추출하는 코드를 ~ 연산자와 isin()으로 작성하시오.",
+          "a": "df[~df['city'].isin(['Seoul', 'Busan'])]",
+          "trap": "부정 연산자 ~ 대신 not을 쓰면 Series 진리값 오류(ValueError)가 발생한다."
+        },
+        {
+          "q": "df.query('score >= @cut')에서 @ 기호의 역할과, df['age'].between(10, 20)이 경계값 10과 20을 포함하는지 쓰시오.",
+          "a": "@ 기호는 외부 파이썬 변수(cut)를 문자열 조건식 내부에서 참조하는 역할을 하며, between(10, 20)은 기본 설정(inclusive='both')상 10과 20을 모두 포함한다.",
+          "trap": "between(10, 20)을 파이썬 range(10, 20)처럼 상한 20 미포함으로 착각하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "정렬·중복제거·열/행 조작",
+      "minGrade": "고1",
+      "strong": [
+        "sort_values",
+        "drop_duplicates",
+        "reset_index",
+        "SettingWithCopyWarning",
+        "컬럼 삭제",
+        "rename"
+      ],
+      "combos": [
+        [
+          "sort",
+          "values"
+        ],
+        [
+          "drop",
+          "중복"
+        ],
+        [
+          "reset",
+          "index"
+        ],
+        [
+          "inplace",
+          "None"
+        ]
+      ],
+      "keys": [
+        "df.sort_values(by=['열1', '열2'], ascending=[False, True])처럼 리스트를 넘기면 다중 기준 정렬 방향을 각각 다르게 지정할 수 있다.",
+        "df.drop_duplicates(subset=['키열'], keep='first')는 지정 열 기준 중복 행을 제거하며, keep='last'는 마지막 행, keep=False는 중복을 모두 삭제한다.",
+        "열 삭제는 df.drop(columns=['열명']) 또는 axis=1, 행 삭제는 df.drop(index=[행라벨]) 또는 axis=0을 사용한다.",
+        "df.rename(columns={'기존': '신규'})으로 열 이름을 변경하며, inplace=True 옵션을 쓸 때는 변수에 재할당하면 None이 저장된다.",
+        "정렬이나 필터링 후에는 df.reset_index(drop=True)로 기존 인덱스를 버리고 0부터 새 정수 인덱스를 부여한다.",
+        "필터링한 DataFrame을 수정할 때는 .copy()로 명시적 복사본을 만들어 SettingWithCopyWarning과 원본 훼손을 방지한다."
+      ],
+      "core": "Pandas에서 데이터 전처리의 시작은 정렬, 중복 제거, 그리고 불필요한 행·열을 정리하는 조작이다. sort_values()는 하나 이상의 열을 기준으로 오름차순·내림차순 정렬을 수행하며, 결측치는 na_position='last'가 기본값이라 오름차순과 내림차순 모두 맨 끝에 배치된다. drop_duplicates()는 전체 열 또는 subset으로 지정한 열을 기준으로 중복 행을 제거하며, keep 옵션에 따라 첫 번째 행('first'), 마지막 행('last'), 또는 중복 자체를 모두 제거(False)할 수 있다. 열이나 행을 지울 때는 drop(columns=...)나 drop(index=...)를 사용하면 axis를 혼동하지 않아 실수를 줄일 수 있고, 열 이름은 rename(columns=...) 딕셔너리로 깔끔하게 바꾼다. 정렬·중복제거·필터링 뒤에는 기존 행 인덱스가 뒤섞이므로 반드시 reset_index(drop=True)로 새 정수 인덱스를 정리해야 위치 기반 연산과 결합이 안전하다. 특히 슬라이싱이나 조건 필터링 결과의 값을 수정할 때는 뒤에 .copy()를 붙여 SettingWithCopyWarning을 예방하고, inplace=True는 반환값이 None이므로 절대 df = df.drop(..., inplace=True)처럼 재할당하지 않는다.",
+      "flow": "1단계: [정렬] sort_values(by, ascending)로 순서 배치 → 2단계: [중복 제거] drop_duplicates(subset, keep) → 3단계: [행·열 정리] drop(columns=...) / rename(columns=...) → 4단계: [인덱스 초기화] reset_index(drop=True) → 5단계: [안전 복사] 수정 전 .copy() 적용으로 [SettingWithCopyWarning 방지]",
+      "formulas": "df = df.sort_values(by=['A', 'B'], ascending=[False, True]).drop_duplicates(subset=['ID'], keep='first')\ndf = df.drop(columns=['불필요열']).rename(columns={'old': 'new'}).reset_index(drop=True)",
+      "traps": [
+        "오답: df = df.sort_values('score', ascending=False, inplace=True)로 작성하면 정렬된 DataFrame이 df에 저장된다 / 정답: inplace=True는 원본을 직접 수정하고 None을 반환하므로, 재할당과 동시에 쓰면 df가 None으로 덮어씌워진다.",
+        "오답: reset_index()만 호출해도 기존 뒤섞인 인덱스가 깔끔하게 삭제된다 / 정답: drop=True를 생략하면 기존 인덱스가 'index'라는 새 열로 남아 이후 컬럼 수나 모델 입력 피처가 달라지므로 reset_index(drop=True)를 써야 한다.",
+        "오답: drop_duplicates(subset=['ID'], keep='first')는 정렬 여부와 관계없이 항상 가장 큰 값의 행을 남긴다 / 정답: keep='first'는 단순히 현재 순서상 첫 번째 행을 남기므로, 최댓값 행을 남기려면 먼저 내림차순 sort_values()를 수행해야 한다.",
+        "오답: df.drop('col1')처럼 axis를 생략하면 'col1' 열이 삭제된다 / 정답: drop()의 기본값은 axis=0(행 삭제)이므로 열을 지우려면 columns=['col1'] 또는 axis=1을 명시해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "df에서 'score' 내림차순, 동점 시 'name' 오름차순으로 정렬한 뒤 'id' 중복 행 중 가장 높은 점수 행만 남기려면?",
+          "a": "df = df.sort_values(by=['score', 'name'], ascending=[False, True]).drop_duplicates(subset=['id'], keep='first').reset_index(drop=True)",
+          "point": "최댓값 행을 남기려면 sort_values(내림차순)를 drop_duplicates(keep='first')보다 먼저 실행해야 한다."
+        },
+        {
+          "q": "df에서 불필요한 'temp' 열을 삭제하고 'qty' 열 이름을 'quantity'로 변경하는 안전한 코드는?",
+          "a": "df = df.drop(columns=['temp']).rename(columns={'qty': 'quantity'})",
+          "point": "columns= 인자를 명시하면 axis=0/1 혼동을 원천 차단할 수 있다."
+        },
+        {
+          "q": "조건 필터링으로 만든 sub = df[df['age'] >= 20]에 새 열 sub['group'] = 'adult'를 대입할 때 발생하는 경고와 해결법은?",
+          "a": "SettingWithCopyWarning이 발생하며, sub = df[df['age'] >= 20].copy()처럼 복사본을 생성한 뒤 수정하면 해결된다.",
+          "point": "필터링 결과는 뷰(View)일 수 있으므로 값 변경 전 .copy()를 붙이는 습관이 안전하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "df = df.drop(columns=['id'], inplace=True) 실행 직후 df의 타입(type(df))은 무엇인가?",
+          "a": "NoneType(None)이다.",
+          "trap": "inplace=True를 사용할 때는 재할당(df = ...)을 함께 쓰지 않는다."
+        },
+        {
+          "q": "df.drop_duplicates(subset=['user'], keep=False)는 중복된 'user' 행이 2건 있을 때 몇 건을 남기는가?",
+          "a": "0건(중복된 행을 모두 삭제)을 남긴다.",
+          "trap": "keep='first'나 'last'(1건 유지)와 keep=False(모두 삭제)의 차이를 구분한다."
+        },
+        {
+          "q": "df.reset_index()에서 drop=True 옵션을 누락했을 때 DataFrame에 어떤 변화가 생기는가?",
+          "a": "기존 인덱스가 삭제되지 않고 'index'라는 새로운 열(Column)로 추가되어 열 개수가 1개 늘어난다.",
+          "trap": "열 개수가 늘어난 채로 머신러닝 학습이나 제출에 사용하지 않도록 drop=True를 지정한다."
+        },
+        {
+          "q": "df.sort_values(by='price', ascending=False)를 실행했을 때 결측치(NaN)는 기본적으로 어느 위치에 배치되는가?",
+          "a": "맨 마지막(하단)에 배치된다(기본값 na_position='last').",
+          "trap": "내림차순이라고 NaN이 맨 위로 올라간다고 오답 선택하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "데이터 결합과 재구조화",
+      "minGrade": "고1",
+      "strong": [
+        "pd.concat",
+        "pd.merge",
+        "pivot_table",
+        "pd.melt",
+        "데이터 결합",
+        "재구조화"
+      ],
+      "combos": [
+        [
+          "concat",
+          "merge"
+        ],
+        [
+          "pivot",
+          "table"
+        ],
+        [
+          "axis",
+          "결합"
+        ],
+        [
+          "melt",
+          "Wide"
+        ],
+        [
+          "stack",
+          "unstack"
+        ]
+      ],
+      "keys": [
+        "pd.concat([df1, df2], axis=0)은 두 DataFrame을 위아래(행 방향)로 단순 연결하고, axis=1은 좌우(열 방향)로 인덱스 기준 연결한다.",
+        "pd.concat() 이후 기존 인덱스가 중복될 수 있으므로 행 결합 시 ignore_index=True로 0부터 새 인덱스를 부여하는 습관이 안전하다.",
+        "pd.merge(left, right, on='key', how='inner')는 공통 키 컬럼의 값을 기준으로 병합하며, how는 'inner'(교집합, 기본값), 'left', 'right', 'outer'(합집합)를 지원한다.",
+        "양쪽 테이블의 조인 키 컬럼명이 다르면 left_on='id1', right_on='id2'로 명시하고, 중복 키가 있으면 카테시안 곱처럼 행 수가 폭발할 수 있다.",
+        "pd.melt(df, id_vars=[...], value_vars=[...])는 넓은 형태(Wide)의 여러 열을 행 방향으로 길게(Long) 변환하는 재구조화 함수이다.",
+        "pd.pivot_table(df, index=..., columns=..., values=..., aggfunc='mean')은 긴 형태 데이터를 교차 요약표로 변환하며, 중복 조합은 aggfunc(기본값 mean)으로 집계한다.",
+        "stack()은 컬럼을 행 인덱스로 내려 긴 형태로 만들고, unstack()은 행 인덱스를 컬럼으로 올려 넓은 형태로 되돌린다."
+      ],
+      "core": "빅데이터분석기사 실기 작업형 제1유형에서는 분리된 두 파일을 합치거나 교차 집계표 형태로 바꾸는 데이터 결합과 재구조화가 자주 출제된다. pd.concat()은 키 비교 없이 축 방향에 따라 단순 연결하며, axis=0이면 행(위아래), axis=1이면 열(좌우) 기준으로 붙는다. pd.merge()는 지정한 키 컬럼 값의 일치 여부에 따라 두 테이블을 결합하며 how 옵션('inner', 'left', 'right', 'outer')으로 유지할 행의 범위를 결정한다. 데이터 형태 변환에서는 여러 열을 행으로 길게 펼치는 pd.melt()와 반대로 행을 열로 피벗하면서 집계하는 pd.pivot_table()이 핵심 쌍을 이룬다. 또한 멀티인덱스 수준을 내리고 올리는 stack()과 unstack()까지 익히면 대부분의 표 재구조화 문제를 간결하게 해결할 수 있다.",
+      "flow": "1단계: [결합 방식 판별] 단순 연결([pd.concat]: axis=0/1) vs 키 기준 결합([pd.merge]: on, how) 선택 → 2단계: [정합성 검증] 결합 전후 df.shape로 중복 키 행 폭발·결측치 증가 여부 확인 → 3단계: [재구조화] Wide→Long([pd.melt / stack]) 또는 Long→Wide 집계([pd.pivot_table / unstack]) 적용 → 4단계: [인덱스 정리] ignore_index=True 또는 reset_index()로 결과 테이블 확정",
+      "formulas": "결합: concat(axis=0 행 / axis=1 열) | merge(on='키', how='inner|left|right|outer')\n재구조화: Wide→Long = pd.melt() / stack() | Long→Wide(집계) = pd.pivot_table(aggfunc='mean') / unstack()",
+      "traps": [
+        "오답: pd.concat([df1, df2], axis=1)은 두 테이블을 위아래(행 방향)로 이어 붙인다. / 정답: axis=0이 위아래(행) 결합이고, axis=1이 좌우(열) 결합이다.",
+        "오답: pd.merge(df1, df2, on='id')에서 왼쪽 테이블의 모든 행을 보존하려면 기본 옵션 그대로 두면 된다. / 정답: pd.merge()의 how 기본값은 'inner'(양쪽 공통 키만 유지)이므로 왼쪽 전체를 유지하려면 how='left'를 명시해야 한다.",
+        "오답: pd.pivot_table()은 동일한 index·columns 조합이 여러 행 존재할 때 오류를 발생시킨다. / 정답: 오류를 내는 것은 pd.pivot()이며, pd.pivot_table()은 중복 조합을 aggfunc(기본값 mean)으로 자동 집계한다.",
+        "오답: 두 테이블을 pd.merge()로 left 조인하면 결과 행 수는 항상 왼쪽 테이블의 행 수와 같다. / 정답: 오른쪽 테이블에 동일한 조인 키가 여러 행(중복 키) 존재하면 매칭된 수만큼 행이 늘어나 왼쪽 행 수보다 커진다."
+      ],
+      "examples": [
+        {
+          "q": "df_a(3행 2열)와 df_b(2행 2열)가 동일한 컬럼을 가질 때, 위아래로 이어 붙이고 인덱스를 0부터 4까지 새로 매기는 코드는?",
+          "a": "pd.concat([df_a, df_b], axis=0, ignore_index=True)",
+          "point": "행 방향 결합은 axis=0(기본값)이며, ignore_index=True를 추가해야 기존 0,1,2,0,1 중복 인덱스를 0~4로 깔끔하게 초기화한다."
+        },
+        {
+          "q": "df1(키: user_id)과 df2(키: member_id)를 df1의 모든 행을 유지하면서 병합하려고 한다. 올바른 merge 호출 코드는?",
+          "a": "pd.merge(df1, df2, left_on='user_id', right_on='member_id', how='left')",
+          "point": "양쪽 키 컬럼명이 다르면 on 대신 left_on과 right_on을 모두 지정하고, 왼쪽 행 보존을 위해 how='left'를 사용한다."
+        },
+        {
+          "q": "df에 ['region', 'category', 'sales'] 컬럼이 있을 때, 지역을 행, 카테고리를 열, 매출 합계를 값으로 하는 교차표를 만드는 코드는?",
+          "a": "pd.pivot_table(df, index='region', columns='category', values='sales', aggfunc='sum')",
+          "point": "pd.pivot_table()의 aggfunc 기본값은 'mean'이므로 합계를 구하려면 반드시 aggfunc='sum'을 명시해야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "두 DataFrame을 좌우(열 방향)로 단순 연결하기 위해 pd.concat([df1, df2], axis=□)에서 □에 들어갈 숫자를 쓰시오.",
+          "a": "1",
+          "trap": "axis=0은 행 방향(위아래) 결합, axis=1은 열 방향(좌우) 결합이다. drop()이나 mean()과 같은 축 번호 의미를 헷갈리지 않는다."
+        },
+        {
+          "q": "pd.merge()에서 how 인자를 생략했을 때 적용되는 기본 조인 방식 문자열을 쓰시오.",
+          "a": "'inner'",
+          "trap": "양쪽 모두에 존재하는 키만 남기는 내부 조인(inner)이 기본값이다. 왼쪽 전체를 남기려면 'left'를 직접 지정해야 한다."
+        },
+        {
+          "q": "가로로 여러 개 나열된 과목 점수 컬럼('국어', '영어', '수학')을 '과목'과 '점수' 두 개 컬럼으로 세로 방향(Long format)으로 길게 펼치는 Pandas 함수를 쓰시오.",
+          "a": "pd.melt()",
+          "trap": "긴 데이터를 넓은 교차표로 요약하는 pd.pivot_table()과 방향이 반대이다."
+        },
+        {
+          "q": "다음 중 중복된 (index, columns) 조합이 있을 때도 집계 함수(기본값 mean)를 적용해 에러 없이 요약표를 만들어 주는 Pandas 함수를 쓰시오.",
+          "a": "pd.pivot_table()",
+          "trap": "단순 형태 변환용 pd.pivot()은 중복 인덱스가 있으면 ValueError를 발생시키지만 pd.pivot_table()은 aggfunc으로 집계 처리한다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "문자열·날짜형(datetime) 처리",
+      "minGrade": "고1",
+      "strong": [
+        "pd.to_datetime",
+        "str.contains",
+        "str.split",
+        "Timedelta",
+        "dayofweek",
+        "문자열 처리",
+        "dt.days"
+      ],
+      "combos": [
+        [
+          "날짜",
+          "차이"
+        ],
+        [
+          "dt",
+          "days"
+        ],
+        [
+          "na",
+          "False"
+        ],
+        [
+          "str",
+          "contains"
+        ]
+      ],
+      "keys": [
+        "Pandas에서 문자열 컬럼을 일괄 처리할 때는 반드시 .str 접근자(str.contains, str.split, str.replace, str.strip, str.slice)를 사용한다.",
+        "str.contains('패턴', na=False)에서 na=False를 누락하면 결측치(NaN)가 섞인 컬럼을 불리언 인덱싱할 때 ValueError가 발생한다.",
+        "str.split('구분자', expand=True) 옵션을 주면 분리된 토큰이 별도 컬럼의 DataFrame으로 확장되어 인덱싱하기 편리하다.",
+        "날짜 문자열 컬럼은 pd.to_datetime(df['col'], format='%Y-%m-%d')으로 datetime64 타입으로 변환해야 .dt 접근자를 쓸 수 있다.",
+        ".dt 접근자로 .dt.year, .dt.month, .dt.day, .dt.hour, .dt.dayofweek를 추출하며, dayofweek는 월요일=0 ~ 일요일=6이다.",
+        "두 datetime 컬럼의 차이는 Timedelta 객체이며, 경과 일수는 .dt.days, 경과 초는 .dt.total_seconds()로 구한다.",
+        "str.strip()은 양끝 공백을 제거하며, str.replace('a', 'b')는 부분 문자열을 치환해 숫자 변환 전 쉼표(',')나 단위 제거에 자주 쓰인다."
+      ],
+      "core": "빅데이터분석기사 실기 작업형 제1유형에서는 문자열 정제와 날짜·시간 경과 계산이 거의 매회 출제된다. 문자열 컬럼에 .str 접근자를 붙이면 contains(포함 여부), split(분리), replace(치환), strip(공백 제거), slice(자르기)를 반복문 없이 벡터화해 실행할 수 있다. 특히 str.contains()로 필터링할 때 결측치가 하나라도 있으면 결과가 NaN이 되어 불리언 인덱싱 오류가 발생하므로 na=False 옵션을 습관적으로 지정해야 한다. 날짜 데이터는 object(문자열) 상태로 두면 연·월·일 추출이나 날짜 간 뺄셈이 불가능하므로 반드시 pd.to_datetime()으로 변환한 뒤 .dt 접근자를 사용한다. 요일을 나타내는 .dt.dayofweek는 월요일이 0, 금요일이 4, 토요일이 5, 일요일이 6으로 매핑된다는 점에 주의해야 한다. 마지막으로 두 날짜 컬럼을 뺀 결과(Timedelta)에서 .dt.days는 정수 일수만 반환하고, 시간·분·초까지 포함한 전체 초 차이는 .dt.total_seconds()로 계산한다.",
+      "flow": "1단계: [타입 확인] object 문자열 vs datetime64 여부 점검 → 2단계: [문자열 정제] [.str.strip / replace / split / contains(na=False)] 적용 → 3단계: [날짜 변환] [pd.to_datetime(format=...)] 변환 후 .dt.year/month/dayofweek(월=0~일=6) 추출 → 4단계: [기간 계산] (종료일 - 시작일) [Timedelta] → .dt.days / .dt.total_seconds()",
+      "formulas": "문자열 안전 필터: df[df['col'].str.contains('키워드', na=False)] | 공백·단위 제거: .str.replace(',', '').astype(int)\n날짜 차이 계산: diff = pd.to_datetime(end) - pd.to_datetime(start) ⇒ diff.dt.days (일) | diff.dt.total_seconds() (초)",
+      "traps": [
+        "오답: 결측치가 포함된 컬럼에 df[df['text'].str.contains('VIP')]를 실행하면 결측치는 자동으로 False 처리된다. / 정답: na=False를 생략하면 NaN이 남아 불리언 인덱싱에서 ValueError가 발생하므로 반드시 na=False를 지정해야 한다.",
+        "오답: Pandas의 .dt.dayofweek에서 일요일은 0, 월요일은 1이다. / 정답: Pandas .dt.dayofweek는 월요일=0, 화요일=1, ..., 토요일=5, 일요일=6이다(주말 필터는 >= 5).",
+        "오답: 두 datetime 컬럼의 차이(Timedelta)에서 .dt.seconds를 쓰면 일수까지 포함된 전체 초 차이가 반환된다. / 정답: .dt.seconds는 일수(days)를 제외한 0~86399초 나머지 값만 반환하며, 전체 경과 초는 .dt.total_seconds()를 써야 한다.",
+        "오답: df['date'].str.split('-')에서 각 원소 뒤에 바로 [0]을 붙이려면 그냥 df['date'].str.split('-')[0]이라고 쓴다. / 정답: df['date'].str.split('-')[0]은 0번 행 전체 리스트를 반환하므로, 첫 번째 토큰 컬럼은 .str.split('-').str[0] 또는 expand=True로 꺼내야 한다."
+      ],
+      "examples": [
+        {
+          "q": "결측치가 섞인 'name' 컬럼에서 '김'으로 시작하거나 '김'을 포함하는 행만 에러 없이 필터링하는 코드는?",
+          "a": "df[df['name'].str.contains('김', na=False)]",
+          "point": "결측치 포함 컬럼에서 str.contains()는 반드시 na=False 지정"
+        },
+        {
+          "q": "'2026-12-29'(화요일)을 pd.to_datetime으로 변환한 뒤 .dt.dayofweek로 조회하면 어떤 정수가 반환되는가?",
+          "a": "1이다. (월요일=0, 화요일=1, ..., 토요일=5, 일요일=6)",
+          "point": "월=0 기준이므로 주말 필터 조건은 df['date'].dt.dayofweek >= 5"
+        },
+        {
+          "q": "start='2026-01-01 00:00:00', end='2026-01-03 12:00:00'일 때 (end - start).dt.days와 .dt.total_seconds()의 차이는?",
+          "a": ".dt.days는 2(정수 일수), .dt.total_seconds()는 216000.0(2.5일 × 86400초)이다.",
+          "point": "dt.days=정수 일수 내림, dt.total_seconds()=일+시+분+초 전체"
+        }
+      ],
+      "problems": [
+        {
+          "q": "Pandas에서 '2026-01-10' 형식의 날짜 컬럼 'dt'에서 주말(토·일)에 해당하는 행만 추출하는 조건식을 작성하시오.",
+          "a": "df[pd.to_datetime(df['dt']).dt.dayofweek >= 5]",
+          "trap": "월=0, 토=5, 일=6이므로 >= 5(또는 .isin([5, 6]))를 사용한다."
+        },
+        {
+          "q": "'12,300'처럼 쉼표가 섞인 문자열 컬럼 'price'를 정수형(int)으로 변환하는 Pandas 코드는?",
+          "a": "df['price'].str.replace(',', '').astype(int)",
+          "trap": "쉼표(',')를 먼저 제거하지 않고 바로 astype(int)를 호출하면 ValueError가 발생한다."
+        },
+        {
+          "q": "Timedelta 컬럼 'diff'에서 날짜 차이를 포함한 전체 경과 시간을 '시간(hour)' 단위로 구하는 표현식은?",
+          "a": "diff.dt.total_seconds() / 3600",
+          "trap": "diff.dt.seconds는 24시간 미만 나머지 초만 반환하므로 반드시 total_seconds()를 사용한다."
+        },
+        {
+          "q": "df['email'].str.split('@') 결과에서 도메인(두 번째 토큰)만 Series로 추출하는 코드는?",
+          "a": "df['email'].str.split('@').str[1] (또는 expand=True로 분리 후 [1])",
+          "trap": "str 접근자 없이 [1]만 붙이면 1번 인덱스 행이 선택되는 흔한 실수를 피해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "결측치 탐색과 처리",
+      "minGrade": "고1",
+      "strong": [
+        "결측치 처리",
+        "isnull",
+        "dropna",
+        "fillna",
+        "최빈값 대체",
+        "ffill",
+        "bfill",
+        "interpolate"
+      ],
+      "combos": [
+        [
+          "mode",
+          "0"
+        ],
+        [
+          "결측",
+          "대체"
+        ],
+        [
+          "dropna",
+          "subset"
+        ],
+        [
+          "ffill",
+          "bfill"
+        ],
+        [
+          "isnull",
+          "sum"
+        ]
+      ],
+      "keys": [
+        "df.isnull().sum()(또는 df.isna().sum())으로 컬럼별 결측치 개수를 가장 먼저 파악한다.",
+        "dropna(subset=['컬럼'])는 지정한 컬럼에 결측치가 있는 행만 제거하며, 원본에 반영하려면 재할당이 필요하다.",
+        "수치형 결측치는 평균(mean)이나 이상치에 덜 민감한 중앙값(median)으로 fillna() 대체한다.",
+        "범주형 최빈값 df[col].mode()는 Series를 반환하므로 반드시 [0] 인덱싱을 붙여 단일 스칼라 값으로 fillna()에 전달해야 한다.",
+        "시계열이나 정렬된 데이터는 ffill()(직전 값 채우기), bfill()(다음 값 채우기), interpolate()(선형 보간)로 결측치를 메울 수 있다.",
+        "작업형 제1유형에서는 지시한 순서(정렬→대체 또는 제거→통계 계산)를 정확히 지켜야 최종 수치가 일치한다.",
+        "결측치 대체 후 평균·표준편차 등을 다시 계산할 때는 원본 값이 아닌 대체가 끝난 컬럼을 기준으로 집계한다."
+      ],
+      "core": "작업형 제1유형에서 결측치 처리는 거의 매 회차 출제되는 핵심 전처리 단계다. 먼저 df.isnull().sum()으로 어느 컬럼에 결측치가 몇 건 있는지 확인하고, 문제의 지시에 따라 삭제할지 대체할지 결정한다. 특정 컬럼의 결측 행만 지워야 할 때는 dropna(subset=['col'])를 사용하며, 결측치를 채울 때는 수치형은 mean()이나 median(), 범주형은 최빈값 mode()[0]를 fillna()에 넘긴다. 여기서 mode()는 공동 최빈값을 고려해 항상 Series를 반환하므로 [0]을 빠뜨리면 의도한 대로 대체되지 않을 수 있다. 데이터가 날짜나 순서대로 정렬된 상태라면 직전 값으로 채우는 ffill(), 다음 값으로 채우는 bfill(), 앞뒤 값 사이를 잇는 interpolate()가 유용하다. 모든 삭제·대체 함수는 기본적으로 원본 DataFrame을 바꾸지 않으므로 결과를 반드시 변수에 다시 대입해야 이후 계산에 반영된다.",
+      "flow": "1단계: 결측치 탐색 [df.isnull().sum() / df.isna().sum()] → 2단계: 처리 전략 결정 [삭제(dropna) vs 대체(fillna)] → 3단계: 대체값 산출 [수치형 mean/median, 범주형 mode()[0]] → 4단계: 순서형 보간 [정렬 후 ffill() / bfill() / interpolate()] → 5단계: 반영 확인 [재할당 후 isnull().sum() == 0 점검]",
+      "formulas": "탐색/삭제: df.isnull().sum() / df = df.dropna(subset=['col'])\n대체: df['col'] = df['col'].fillna(df['col'].mode()[0]) | df['col'] = df['col'].ffill()",
+      "traps": [
+        "오답: df['cat'].fillna(df['cat'].mode())처럼 mode() 결과를 그대로 넣으면 모든 결측치가 최빈값으로 채워진다 / 정답: mode()는 Series를 반환하므로 반드시 df['cat'].mode()[0]처럼 인덱싱해 스칼라 값으로 넣어야 한다.",
+        "오답: df.dropna(subset=['a'])만 실행해도 df에서 해당 행이 자동으로 영구 삭제된다 / 정답: Pandas의 dropna()와 fillna()는 기본이 inplace=False이므로 df = df.dropna(...) 형태로 재할당해야 원본에 반영된다.",
+        "오답: 결측치가 있는 컬럼을 fillna(0)으로 채워도 평균(mean) 계산 결과는 결측 제거 후 평균과 같다 / 정답: 0이 분자에 더해지고 행 개수도 분모에 포함되므로 평균이 실제보다 낮아진다.",
+        "오답: ffill()은 결측치를 뒤(다음 행)의 값으로 채우고 bfill()은 앞(이전 행)의 값으로 채운다 / 정답: ffill(forward fill)은 앞의 값으로 뒤쪽 결측을 채우고, bfill(backward fill)은 뒤의 값으로 앞쪽 결측을 채운다."
+      ],
+      "examples": [
+        {
+          "q": "df['city'] 컬럼의 결측치를 최빈값으로 대체하려 할 때 올바른 Pandas 코드는 무엇인가?",
+          "a": "df['city'] = df['city'].fillna(df['city'].mode()[0])",
+          "point": "mode()는 Series를 반환하므로 [0]을 붙여 첫 번째 최빈값 스칼라를 추출해 fillna()에 전달하고 재할당한다."
+        },
+        {
+          "q": "시계열 Series s = [10, None, None, 20]에 s.ffill()을 적용하면 결과는 무엇인가?",
+          "a": "[10, 10, 10, 20]",
+          "point": "forward fill(ffill)은 결측치 바로 앞의 유효한 값(10)을 뒤쪽 결측 위치에 채워 넣는다."
+        },
+        {
+          "q": "컬럼 'score'의 결측치가 있는 행만 제거하고 'age'의 결측치는 유지하려면 어떤 옵션을 써야 하는가?",
+          "a": "df = df.dropna(subset=['score'])",
+          "point": "subset 인자에 검사 대상 컬럼 리스트를 지정하면 해당 컬럼 기준 결측 행만 제거된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Series s = [10, None, 30]에 s.interpolate()를 기본(linear) 옵션으로 적용한 결과는 무엇인가?",
+          "a": "[10.0, 20.0, 30.0]",
+          "trap": "오답: 앞의 값 10으로 채우는 ffill() 결과와 혼동하기 쉽다. 선형 보간은 앞뒤 값의 중간값 20.0을 채운다."
+        },
+        {
+          "q": "정수 컬럼 [2, 4, None]의 결측치를 0으로 채운 뒤 평균을 구하면 결측치를 무시한 평균(3.0)과 어떻게 달라지는가?",
+          "a": "2.0으로 낮아진다.",
+          "trap": "오답: 0은 값에 영향을 주지 않아 평균이 그대로 3.0이라고 착각하기 쉽다. (2+4+0)/3 = 2.0이다."
+        },
+        {
+          "q": "다음 코드의 출력으로 옳은 것은? df = pd.DataFrame({'a': [1, None, 3], 'b': [None, None, 5]}); print(df['a'].isna().sum())",
+          "a": "1",
+          "trap": "오답: 전체 결측치 개수(3)를 출력한다고 오해하기 쉽다. df['a'] 단일 컬럼만 지정했으므로 1이 출력된다."
+        },
+        {
+          "q": "정렬되지 않은 데이터에서 ffill()을 먼저 호출한 뒤 날짜순 정렬을 하면 어떤 문제가 생기는가?",
+          "a": "시간상 직전 값이 아닌 무작위 행의 값이 채워져 잘못된 값이 들어간다.",
+          "trap": "오답: ffill()이 날짜를 자동 인식해 채워준다고 오해하기 쉽다. 반드시 시간/기준 순서로 먼저 정렬한 뒤 적용한다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "이상치 탐지와 처리",
+      "minGrade": "고1",
+      "strong": [
+        "이상치 탐지",
+        "IQR",
+        "quantile",
+        "Z-score",
+        "clip",
+        "사분위수",
+        "백분위수",
+        "표준편차 ddof",
+        "이상치 제거"
+      ],
+      "combos": [
+        [
+          "IQR",
+          "1.5"
+        ],
+        [
+          "Q1",
+          "Q3"
+        ],
+        [
+          "이상치",
+          "clip"
+        ],
+        [
+          "std",
+          "ddof"
+        ]
+      ],
+      "keys": [
+        "IQR 방식: Q1 = df[col].quantile(0.25), Q3 = df[col].quantile(0.75), IQR = Q3 - Q1",
+        "이상치 경계: lower = Q1 - 1.5 * IQR, upper = Q3 + 1.5 * IQR",
+        "이상치 필터링 조건은 양끝 합집합이므로 &가 아닌 | 연산자 사용(괄호 필수)",
+        "Z-score 방식: (x - mean) / std 계산 후 |z| > 3 또는 |z| > 1.5 조건으로 탐지",
+        "Pandas std() 기본값은 표본표준편차(ddof=1), NumPy np.std() 기본값은 모표준편차(ddof=0)",
+        "처리 방법: 제거(조건 필터링), 상·하한 대체(df[col].clip(lower, upper)), 백분위수 절단"
+      ],
+      "core": "이상치(Outlier)는 데이터의 일반적인 분포에서 크게 벗어난 극단값으로, 평균과 모델 학습에 왜곡을 일으키므로 작업형 제1유형에서 매우 자주 출제됩니다. Pandas에서는 quantile(0.25)와 quantile(0.75)로 제1사분위수(Q1)와 제3사분위수(Q3)를 구한 뒤, IQR = Q3 - Q1을 이용해 하한(Q1 - 1.5 × IQR)과 상한(Q3 + 1.5 × IQR)을 계산합니다. 이상치 행만 추출할 때는 하한 미만 또는 상한 초과 조건을 | 연산자와 괄호로 묶어야 하며, 정상 범위만 남길 때는 두 조건을 & 연산자로 연결합니다. Z-score 기반 탐지에서는 Pandas의 std() 기본값이 표본표준편차(ddof=1)이고 NumPy의 np.std() 기본값이 모표준편차(ddof=0)라는 차이에 주의해야 합니다. 이상치를 삭제하지 않고 경계값으로 눌러 줄 때는 clip(lower, upper) 메서드를 사용해 깔끔하게 대체할 수 있습니다.",
+      "flow": "1단계: [기준값 산출] [quantile(0.25/0.75)]로 Q1·Q3·[IQR](또는 평균·std) 계산 → 2단계: [경계 판정] 이상치 추출([|]) vs 정상 범위 유지([&]) 괄호 조건 적용 → 3단계: [처리·집계] 행 제거 또는 [clip(lower, upper)] 대체 후 합계·평균 산출",
+      "formulas": "Q1=s.quantile(0.25); Q3=s.quantile(0.75); iqr=Q3-Q1; lower, upper = Q1-1.5*iqr, Q3+1.5*iqr\noutliers = s[(s < lower) | (s > upper)];  clipped = s.clip(lower=lower, upper=upper)",
+      "traps": [
+        "오답: 이상치를 추출할 때 df[(df[col] < lower) & (df[col] > upper)]처럼 & 연산자를 사용한다. / 정답: 하한보다 작으면서 동시에 상한보다 큰 값은 존재하지 않으므로 항상 0행이 반환된다. 이상치 추출은 반드시 | 연산자를 써야 한다.",
+        "오답: 불리언 조건에서 괄호를 생략하고 df[df[col] < lower | df[col] > upper]로 작성해도 된다. / 정답: 비트 연산자 |가 비교 연산자(<, >)보다 우선순위가 높아 TypeError가 발생하므로 각 조건을 반드시 괄호로 감싸야 한다.",
+        "오답: Pandas의 s.std()와 NumPy의 np.std(s)는 항상 똑같은 표준편차 값을 반환한다. / 정답: s.std()는 기본값이 ddof=1(표본표준편차)이고 np.std()는 ddof=0(모표준편차)이므로 문제 지시에 맞춰 ddof 옵션을 명시해야 한다.",
+        "오답: 이상치 경계를 계산할 때 upper = Q3 + 1.5 * Q3처럼 IQR 대신 Q3를 곱한다. / 정답: 사분위수 범위 IQR = Q3 - Q1을 구한 뒤 하한은 Q1 - 1.5 * IQR, 상한은 Q3 + 1.5 * IQR로 계산한다."
+      ],
+      "examples": [
+        {
+          "q": "Q1=20, Q3=40인 컬럼에서 IQR 기준 이상치로 판정되는 하한과 상한 경계값은?",
+          "a": "IQR = 40 - 20 = 20이므로 하한(lower) = 20 - 1.5×20 = -10, 상한(upper) = 40 + 1.5×20 = 70입니다.",
+          "point": "lower = Q1 - 1.5*IQR, upper = Q3 + 1.5*IQR"
+        },
+        {
+          "q": "시리즈 s에서 IQR 기준 이상치들의 합계를 구하는 한 줄 Python 코드는?",
+          "a": "s[(s < lower) | (s > upper)].sum()입니다.",
+          "point": "양끝 이상치 합집합 필터링 = | 연산자 + 괄호"
+        },
+        {
+          "q": "이상치 행을 삭제하지 않고 하한 lower 미만 값은 lower로, 상한 upper 초과 값은 upper로 치환하는 Pandas 메서드는?",
+          "a": "s.clip(lower=lower, upper=upper)입니다.",
+          "point": "상·하한 경계값 일괄 대체 = clip()"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 코드가 항상 빈 DataFrame(0행)을 반환하는 이유는? df[(df['x'] < lower) & (df['x'] > upper)]",
+          "a": "한 값이 lower 미만이면서 동시에 upper 초과일 수 없기 때문입니다. 이상치를 추출하려면 & 대신 | 연산자를 사용해야 합니다.",
+          "trap": "오답: lower와 upper 계산식이 잘못되었거나 df에 이상치가 없다고 단정함."
+        },
+        {
+          "q": "시리즈 s의 평균이 100, 표준편차(ddof=1)가 10일 때, Z-score가 |z| > 3인 이상치 판정 기준(하한·상한)은?",
+          "a": "70 미만 또는 130 초과입니다(100 - 3×10 = 70, 100 + 3×10 = 130).",
+          "trap": "오답: 평균 ± 1.5×표준편차를 적용하거나 양쪽 중 한쪽(상한만) 확인함."
+        },
+        {
+          "q": "다음 코드에서 정상 범위(lower 이상 upper 이하) 행만 남기는 올바른 조건식은? (① (s < lower) | (s > upper) ② (s >= lower) & (s <= upper) ③ s >= lower & s <= upper)",
+          "a": "②번입니다. 정상 구간은 두 조건의 교집합(&)이며, 각 조건을 괄호로 감싸야 연산자 우선순위 오류가 발생하지 않습니다.",
+          "trap": "오답: 괄호를 생략한 ③번이나 이상치 조건인 ①번을 선택함."
+        },
+        {
+          "q": "Python에서 Pandas Series s와 NumPy 배열 arr의 기본 표준편차 계산 결과가 서로 다른 이유는?",
+          "a": "Pandas s.std()는 기본값이 ddof=1(분모 n-1, 표본표준편차)이고, NumPy np.std(arr)는 기본값이 ddof=0(분모 n, 모표준편차)이기 때문입니다.",
+          "trap": "오답: 부동소수점 반올림 오차 때문이라고만 판단함."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "스케일링과 데이터 변환",
+      "minGrade": "고1",
+      "strong": [
+        "MinMaxScaler",
+        "StandardScaler",
+        "RobustScaler",
+        "스케일링",
+        "log1p",
+        "로그 역변환",
+        "데이터 변환"
+      ],
+      "combos": [
+        [
+          "fit",
+          "transform"
+        ],
+        [
+          "표준화",
+          "정규화"
+        ],
+        [
+          "로그",
+          "변환"
+        ],
+        [
+          "Box-Cox",
+          "왜도"
+        ]
+      ],
+      "keys": [
+        "MinMaxScaler: 최솟값 0, 최댓값 1 범위로 선형 변환(이상치에 민감)",
+        "StandardScaler: 평균 0, 표준편차 1로 표준화(정규분포 가정 모형에 적합)",
+        "RobustScaler: 중앙값과 IQR 사용으로 이상치 영향이 적은 스케일링",
+        "로그 변환 np.log1p(x) = ln(1+x)와 역변환 np.expm1(y) = e^y - 1",
+        "제곱근(np.sqrt)·Box-Cox 변환을 통한 오른쪽 꼬리(양의 왜도) 완화",
+        "train은 fit_transform(), test는 transform()만 호출해 데이터 누수 방지",
+        "sklearn 스케일러 입력은 2차원 DataFrame(df[['col']]) 형태 필수"
+      ],
+      "core": "스케일링은 서로 다른 단위와 범위를 가진 수치형 변수를 일정한 척도로 맞추어 거리 기반·경사하강 기반 모형의 학습 편향을 막는 전처리 기법입니다. MinMaxScaler는 값을 0과 1 사이로 압축해 직관적이지만 극단적인 이상치에 민감하고, StandardScaler는 평균 0·표준편차 1로 맞추며, RobustScaler는 중앙값과 사분위수 범위(IQR)를 써서 이상치 영향을 줄입니다. scikit-learn 스케일러에 단일 컬럼을 넣을 때는 반드시 대괄호 두 쌍으로 2차원 입력(df[['col']])을 전달해야 오류를 피할 수 있습니다. 실무·시험에서 가장 중요한 원칙은 훈련 데이터(train)에는 fit_transform()을 호출하고 평가·테스트 데이터(test)에는 transform()만 호출하여 데이터 누수를 막는 것입니다. 분포가 오른쪽으로 치우친 양의 왜도가 큰 변수는 0 값을 안전하게 처리하는 np.log1p() 로그 변환이나 제곱근·Box-Cox 변환으로 분포를 대칭에 가깝게 완화합니다. 타깃 변수를 np.log1p()로 변환해 학습했다면 최종 예측값을 제출하기 전에 반드시 역변환 함수 np.expm1()로 원래 단위를 복원해야 합니다.",
+      "flow": "1단계: 분포·이상치 점검 [범위 · 왜도 · 이상치 확인] → 2단계: 스케일러/변환기 선택 [MinMax / Standard / Robust / log1p] → 3단계: 2차원 입력 준비 [df[['col']] 형태 유지] → 4단계: 누수 없는 변환 [train: fit_transform() → test: transform()] → 5단계: 타깃 역변환 및 조건 집계 [np.expm1() · 필터 개수 산출]",
+      "formulas": "MinMax = (x - min) / (max - min)  |  Standard = (x - μ) / σ  |  Robust = (x - median) / IQR\n로그 변환: y = np.log1p(x) = ln(1 + x)   ↔   역변환: x = np.expm1(y) = exp(y) - 1",
+      "traps": [
+        "오답: test 데이터에도 scaler.fit_transform(test)를 호출하면 각 데이터 분포에 맞게 더 정확히 변환된다. / 정답: test에 fit_transform()을 호출하면 train과 기준(평균·최솟값·최댓값)이 달라지고 데이터 누수가 발생하므로, test에는 반드시 scaler.transform(test)만 호출해야 한다.",
+        "오답: scaler.fit_transform(df['score'])처럼 1차원 Series를 바로 넣어도 정상 동작한다. / 정답: sklearn 스케일러는 2차원 배열/DataFrame을 요구하므로 df[['score']]처럼 이중 대괄호를 사용해야 ValueError가 나지 않는다.",
+        "오답: 0이 포함된 양수 변수에 np.log(df['x'])를 적용해도 안전하다. / 정답: ln(0)은 음의 무한대(-inf)가 되어 오류가 나므로, 0이 포함될 수 있는 데이터에는 ln(1+x)를 계산하는 np.log1p()를 사용해야 한다.",
+        "오답: 이상치가 매우 많은 컬럼에서 MinMaxScaler가 RobustScaler보다 이상치에 더 강건하다. / 정답: MinMaxScaler는 최솟값과 최댓값에 직접 의존해 이상치에 매우 민감하며, 중앙값과 IQR을 쓰는 RobustScaler가 이상치에 더 강건하다.",
+        "오답: np.log1p()로 변환한 타깃을 예측한 뒤 원래 단위로 되돌릴 때 np.exp(pred)만 호출하면 된다. / 정답: np.log1p(x)는 ln(1+x)이므로 정확한 역변환은 1을 빼 주는 np.expm1(pred)를 사용해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "df['qsec'] 컬럼을 MinMaxScaler로 변환한 뒤 0.5보다 큰 행의 개수를 구하는 핵심 코드는?",
+          "a": "scaler = MinMaxScaler()\ndf['qsec_mm'] = scaler.fit_transform(df[['qsec']])\nprint((df['qsec_mm'] > 0.5).sum())",
+          "point": "스케일러 입력은 반드시 2차원 df[['qsec']]로 넣고, 조건 만족 개수는 불리언 합(.sum())으로 계산한다."
+        },
+        {
+          "q": "train과 test의 'age' 컬럼을 StandardScaler로 표준화할 때 올바른 호출 순서는?",
+          "a": "scaler = StandardScaler()\ntrain['age'] = scaler.fit_transform(train[['age']])\ntest['age'] = scaler.transform(test[['age']])",
+          "point": "기준 통계량(평균·표준편차)은 train에서만 학습(fit)하고, test에는 동일 기준으로 transform()만 적용한다."
+        },
+        {
+          "q": "0 이상인 금액 컬럼 'amount'의 오른쪽 꼬리 왜도를 완화하기 위해 변환한 뒤, 예측값 pred를 원래 금액으로 복원하는 함수 쌍은?",
+          "a": "변환은 np.log1p(df['amount']), 복원(역변환)은 np.expm1(pred)이다.",
+          "point": "0 값이 있을 때 np.log()는 -inf를 만들므로 반드시 np.log1p() ↔ np.expm1() 쌍을 사용한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "데이터에 극단적인 이상치가 많이 포함되어 있을 때, 최솟값·최댓값 대신 중앙값(median)과 사분위수 범위(IQR)를 사용하여 이상치 영향을 줄이는 스케일러는?",
+          "a": "RobustScaler",
+          "trap": "이상치에 민감한 MinMaxScaler나 평균·표준편차를 쓰는 StandardScaler와 혼동하지 않는다."
+        },
+        {
+          "q": "StandardScaler를 사용해 test 데이터를 변환할 때 fit_transform() 대신 transform()만 호출해야 하는 이유는?",
+          "a": "train과 동일한 평균·표준편차 기준을 적용하고 test 정보가 모델 전처리에 새어 나가는 데이터 누수를 방지하기 위해서다.",
+          "trap": "test마다 별도로 fit_transform()하면 같은 원래 값이 서로 다른 스케일 값으로 변환된다."
+        },
+        {
+          "q": "sklearn 스케일러에 df['fare']를 전달했더니 2차원 배열이 필요하다는 오류가 발생했다. 어떻게 수정해야 하는가?",
+          "a": "df[['fare']]처럼 이중 대괄호를 사용해 2차원 DataFrame 형태로 전달한다.",
+          "trap": "1차원 Series와 2차원 DataFrame의 차원(shape) 차이를 놓치기 쉽다."
+        },
+        {
+          "q": "MinMaxScaler로 변환할 때 원래 최솟값이 10, 최댓값이 50인 컬럼에서 값 30은 몇으로 변환되는가?",
+          "a": "0.5 ((30 - 10) / (50 - 10) = 20 / 40 = 0.5)",
+          "trap": "분모에 최댓값(50)만 넣고 계산하는 오류(30/50 = 0.6)를 피한다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "그룹별 집계와 변환",
+      "minGrade": "고1",
+      "strong": [
+        "groupby",
+        "agg 다중집계",
+        "transform",
+        "value_counts",
+        "crosstab",
+        "그룹 집계",
+        "numeric_only"
+      ],
+      "combos": [
+        [
+          "count",
+          "size"
+        ],
+        [
+          "numeric",
+          "only"
+        ],
+        [
+          "그룹",
+          "집계"
+        ]
+      ],
+      "keys": [
+        "df.groupby('기준열', as_index=False)는 그룹 기준 열을 인덱스가 아닌 일반 컬럼으로 유지하므로 후속 필터링과 병합에 편리하다.",
+        ".agg(['mean', 'sum', 'count']) 또는 딕셔너리 형태로 컬럼별 서로 다른 여러 집계 함수를 한 번에 계산할 수 있다.",
+        ".count()는 결측치(NaN)를 제외한 값의 개수를 세고, .size()는 결측치(NaN)를 포함한 그룹의 전체 행 수를 센다.",
+        "문자열 등 비수치형 컬럼이 섞인 DataFrame에서 df.groupby('기준').mean()을 실행하면 오류가 발생할 수 있으므로 수치형 컬럼을 먼저 선택하거나 numeric_only=True를 지정한다.",
+        ".transform('mean')은 집계 결과를 원본 DataFrame과 동일한 행 수로 반환하므로, 그룹 평균으로 결측치를 채우거나 새 파생 컬럼을 붙일 때 사용한다.",
+        "value_counts(normalize=True)는 범주별 비율을 반환하며, pd.crosstab(df['A'], df['B'])는 두 범주형 변수의 교차표(빈도표)를 생성한다."
+      ],
+      "core": "빅데이터분석기사 실기 작업형 제1유형에서 가장 자주 쓰이는 패턴이 그룹별 집계(Split-Apply-Combine)이다. groupby()로 기준 컬럼별 묶음을 만든 뒤 mean·sum·max 같은 단일 집계나 agg()를 통한 다중 집계를 수행한다. 이때 행 수를 줄여 요약표를 만드는 agg()와 달리, transform()은 원본 행 수를 그대로 유지해 각 행에 소속 그룹의 통계량을 돌려주므로 그룹별 결측치 대체나 '그룹 평균 이상 행 필터링'에 필수적이다. 실전에서 자주 발생하는 오류는 두 가지인데, 첫째는 문자열 컬럼이 포함된 상태에서 numeric_only=True 없이 mean()을 호출해 발생하는 에러이고, 둘째는 결측치를 제외하는 count()와 결측치를 포함하는 size()를 혼동하는 실수이다. 또한 범주형 분포 비율은 value_counts(normalize=True), 두 범주형 변수의 교차 빈도표는 pd.crosstab()으로 빠르게 만든다.",
+      "flow": "1단계: [그룹 분할] groupby('기준열', as_index=False) → 2단계: [대상 컬럼 지정] 수치형 열 선택 또는 numeric_only=True → 3단계: [집계·변환 적용] 요약(agg·count·size) vs 행 유지(transform) → 4단계: [빈도·교차표] value_counts(normalize=True) · pd.crosstab()",
+      "formulas": "결측 포함 여부: count() → NaN 제외 개수 | size() → NaN 포함 전체 행 수\n행 수 유지 변환: df['결측열'] = df['결측열'].fillna(df.groupby('그룹')['결측열'].transform('median'))",
+      "traps": [
+        "오답: groupby() 뒤의 count()와 size()는 결측치(NaN)가 있어도 항상 같은 숫자를 반환한다. / 정답: count()는 NaN을 제외한 유효 값 개수만 세고, size()는 NaN을 포함한 그룹의 전체 행 수를 반환한다.",
+        "오답: df.groupby('부서')['급여'].mean()과 df.groupby('부서')['급여'].transform('mean')은 동일한 크기의 결과를 반환한다. / 정답: mean()은 부서 개수만큼 행이 축소되지만, transform('mean')은 원본 DataFrame과 동일한 행 수를 유지해 반환한다.",
+        "오답: 문자열 컬럼이 섞여 있는 DataFrame에서 df.groupby('부서').mean()은 자동으로 문자열 컬럼을 무시하고 항상 정상 실행된다. / 정답: 최신 Pandas에서는 수치형 컬럼을 명시적으로 선택하거나 numeric_only=True 옵션을 지정하지 않으면 오류가 발생한다.",
+        "오답: groupby('부서').mean() 결과에서 '부서'는 그대로 일반 컬럼(df['부서'])으로 접근할 수 있다. / 정답: 기본값 as_index=True이므로 '부서'가 인덱스로 들어가며, 일반 컬럼으로 쓰려면 as_index=False 또는 reset_index()를 사용해야 한다.",
+        "오답: value_counts()는 기본적으로 NaN 결측치의 개수와 비율까지 모두 포함해 계산한다. / 정답: value_counts()의 기본값은 dropna=True이므로 결측치를 제외하며, 결측치까지 보려면 dropna=False를 명시해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "그룹 A의 score 값이 [10, NaN, 30]일 때 groupby('grp')['score'].count()와 groupby('grp').size()의 결과는?",
+          "a": "count()는 NaN을 제외한 2를 반환하고, size()는 NaN을 포함한 전체 행 수 3을 반환한다.",
+          "point": "결측치가 존재할 때 count()와 size()의 결과가 달라진다."
+        },
+        {
+          "q": "각 행의 '점수'가 소속 '반'의 평균 점수보다 높은 행만 추출하는 Pandas 코드 패턴은?",
+          "a": "df[df['점수'] > df.groupby('반')['점수'].transform('mean')] 이다.",
+          "point": "원본 행 수와 맞춘 불리언 비교를 하려면 반드시 transform()을 사용해야 한다."
+        },
+        {
+          "q": "범주형 컬럼 '등급'의 각 값이 전체에서 차지하는 비율(0~1)을 구하고 싶을 때 사용하는 메서드는?",
+          "a": "df['등급'].value_counts(normalize=True) 이다.",
+          "point": "normalize=True 옵션을 켜면 개수 대신 합이 1.0인 비율로 변환된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 Pandas groupby() 집계 시 결측치(NaN) 포함 여부와 반환 크기에 대한 설명으로 가장 옳은 것은? (1) count()는 NaN을 포함해 전체 행 수를 센다. (2) size()는 NaN을 제외한 유효 값 개수만 센다. (3) transform('mean')은 그룹별 평균을 원본 DataFrame과 같은 행 수로 반환한다. (4) as_index=False를 지정하면 기준 열이 인덱스로 이동한다.",
+          "a": "(3)이다. transform()은 원본 행 수를 유지하며, count()는 NaN 제외, size()는 NaN 포함, as_index=False는 기준 열을 일반 컬럼으로 유지한다.",
+          "trap": "count vs size, agg vs transform, as_index=True vs False의 차이를 정확히 구분한다."
+        },
+        {
+          "q": "문자열 컬럼과 수치형 컬럼이 섞인 df에서 df.groupby('team').mean() 실행 시 오류가 발생했다. 가장 올바른 해결책은? (1) df.groupby('team').size()로 바꾼다. (2) df.groupby('team').mean(numeric_only=True) 또는 df.groupby('team')[수치열].mean()을 사용한다. (3) as_index=False 옵션을 추가한다. (4) value_counts(normalize=True)를 호출한다.",
+          "a": "(2)이다. numeric_only=True 옵션을 지정하거나 평균을 구할 수치형 컬럼을 직접 선택해야 한다.",
+          "trap": "비수치형 컬럼 포함 시 발생하는 TypeError는 numeric_only=True 또는 컬럼 선택으로 해결한다."
+        },
+        {
+          "q": "두 범주형 컬럼 '성별'과 '합격여부'의 빈도 교차표를 한 줄로 생성하는 Pandas 함수는? (1) pd.concat() (2) pd.merge() (3) pd.crosstab() (4) pd.melt()",
+          "a": "(3) pd.crosstab()이다. pd.crosstab(df['성별'], df['합격여부'])로 교차표를 만들고 제3유형 카이제곱 독립성 검정 입력으로 바로 활용할 수 있다.",
+          "trap": "데이터 결합(concat/merge), 재구조화(melt), 빈도 교차표(crosstab)의 용도를 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "기술통계량과 상관·분위수 계산",
+      "minGrade": "고1",
+      "strong": [
+        "기술통계량",
+        "ddof",
+        "표본표준편차",
+        "왜도",
+        "첨도",
+        "상관계수",
+        "qcut",
+        "cut"
+      ],
+      "combos": [
+        [
+          "std",
+          "ddof"
+        ],
+        [
+          "qcut",
+          "cut"
+        ],
+        [
+          "자기",
+          "상관"
+        ],
+        [
+          "왜도",
+          "첨도"
+        ]
+      ],
+      "keys": [
+        "Pandas std() / var() 기본값: ddof=1 (표본표준편차·표본분산, 분모 n-1)",
+        "NumPy np.std() / np.var() 기본값: ddof=0 (모표준편차·모분산, 분모 n)",
+        "skew(): 왜도(오른쪽 꼬리 긺 > 0) / kurt(): 초과첨도(정규분포 기준 0)",
+        "df.corr(numeric_only=True): 상관계수 행렬(대각선 자기상관 1.0 제외 필수)",
+        "pd.qcut(s, q): 동일 빈도(개수) 기준 분위수 분할",
+        "pd.cut(s, bins): 동일 구간 너비(또는 지정 경계) 기준 분할"
+      ],
+      "core": "Pandas에서 Series나 DataFrame의 중심·산포 요약은 mean(), median(), mode()[0], var(), std() 메서드로 계산하며, 비수치형 컬럼이 섞여 있으면 numeric_only=True 옵션을 지정해야 오류를 막을 수 있습니다. 작업형 제1유형에서 가장 자주 발생하는 차이는 Pandas s.std()의 기본값이 자유도 ddof=1(표본표준편차, 분모 n-1)인 반면 NumPy np.std(s)의 기본값은 ddof=0(모표준편차, 분모 n)이라는 점입니다. 분포의 비대칭성과 뾰족함은 skew()(왜도)와 kurt()(피셔 초과첨도, 정규분포 기준 0)로 확인합니다. 변수 간 선형 관계는 df.corr(numeric_only=True)로 구하며, 가장 큰 상관계수를 찾을 때는 대각선에 위치한 자기상관 1.0을 제외하거나 abs()로 음의 강한 상관계수까지 함께 비교해야 합니다. 연속형 변수를 범주화할 때 pd.qcut()은 각 구간에 들어가는 데이터 개수(빈도)가 같도록 나누고, pd.cut()은 구간의 길이(너비)가 같거나 사용자가 지정한 경계값 기준으로 나눕니다.",
+      "flow": "1단계: [중심·산포 계산] mean/median · [std(ddof)] 기준 확인(Pandas=1, NumPy=0) → 2단계: [형태·상관 분석] skew/kurt 및 [corr](자기상관 1.0 제외) → 3단계: [구간 분할] [pd.qcut](동일 빈도) vs [pd.cut](동일 너비)",
+      "formulas": "Pandas: s.std() = ddof=1 (분모 n-1) | NumPy: np.std(s) = ddof=0 (분모 n)\npd.qcut(x, q): 동일 빈도 분할 | pd.cut(x, bins): 동일 구간 너비 분할",
+      "traps": [
+        "오답: Pandas의 s.std()와 NumPy의 np.std(s)는 항상 같은 표준편차 값을 반환한다. / 정답: Pandas는 ddof=1(분모 n-1), NumPy는 ddof=0(분모 n)이 기본값이므로 표본 데이터에서는 값이 다르게 나온다.",
+        "오답: df.corr() 결과에서 최댓값을 구하면 서로 다른 변수 중 가장 상관이 높은 값이 나온다. / 정답: 대각선 원소인 자기상관 1.0이 항상 포함되므로 이를 제외(또는 mask)하고 찾아야 한다.",
+        "오답: pd.cut(s, 4)는 각 구간에 전체 데이터의 25%씩 동일한 개수가 들어가도록 나눈다. / 정답: 동일 빈도(25%씩)로 나누는 함수는 pd.qcut(s, 4)이고, pd.cut(s, 4)는 최솟값~최댓값 범위를 동일 너비 4구간으로 나눈다.",
+        "오답: s.mode()는 최빈값 숫자 하나(스칼라)를 바로 반환한다. / 정답: 최빈값은 여러 개일 수 있으므로 Series 형태로 반환되며 단일 값 사용 시 s.mode()[0]으로 인덱싱해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "s = pd.Series([2, 4, 6])일 때 s.var()와 np.var(s)의 값은 각각 얼마인가?",
+          "a": "s.var()는 4.0(ddof=1, 8/2), np.var(s)는 약 2.667(ddof=0, 8/3)입니다.",
+          "point": "Pandas 기본 ddof=1, NumPy 기본 ddof=0"
+        },
+        {
+          "q": "데이터 100건을 4개 구간으로 나누었을 때 모든 구간에 25건씩 들어가도록 만드는 코드는?",
+          "a": "pd.qcut(s, 4)입니다. 동일 빈도(사분위) 기준으로 분할하기 때문입니다.",
+          "point": "동일 빈도 = qcut, 동일 너비 = cut"
+        },
+        {
+          "q": "타깃 변수 target과 절대값 기준 가장 강한 선형 상관을 보이는 다른 변수를 찾을 때 반드시 제외해야 하는 값은?",
+          "a": "target 자기 자신과의 상관계수(1.0)입니다. corr['target'].drop('target').abs().idxmax() 형태로 탐색합니다.",
+          "point": "자기상관(1.0) 제외 후 abs() 비교"
+        }
+      ],
+      "problems": [
+        {
+          "q": "Pandas에서 NumPy np.std(s)와 동일한 모표준편차(분모 n) 결과를 얻기 위해 지정해야 하는 옵션은?",
+          "a": "ddof=0입니다. 즉 s.std(ddof=0)으로 호출해야 합니다.",
+          "trap": "오답: Pandas 기본값이 ddof=0이라고 판단해 옵션을 생략함."
+        },
+        {
+          "q": "다음 중 기술통계량 메서드 설명으로 옳지 않은 것은? (① pd.qcut은 동일 빈도로 나눈다 ② pd.cut은 동일 구간 너비로 나눈다 ③ Pandas kurt()는 정규분포 기준 3을 반환한다 ④ s.mode()[0]으로 최빈값 첫 번째 값을 꺼낸다)",
+          "a": "③번입니다. Pandas의 kurt()는 피셔 초과첨도 기준이므로 정규분포에서 3이 아니라 0에 가깝습니다.",
+          "trap": "오답: 교과서 기본 첨도(3)와 Pandas kurt()의 초과첨도(0) 기준을 혼동함."
+        },
+        {
+          "q": "s = pd.Series([1, 2, 3, 4, 100])에 pd.cut(s, 2)를 적용하면 1~4는 같은 구간에 묶이지만, pd.qcut(s, 2)를 적용하면 어떻게 나뉘는가?",
+          "a": "데이터 개수(빈도) 기준으로 절반씩(중앙값 3을 경계로 [1, 2, 3]과 [4, 100]처럼) 나뉩니다.",
+          "trap": "오답: pd.qcut도 최솟값~최댓값의 중간값(50.5)으로 나눈다고 잘못 판단함."
+        }
+      ]
+    },
+    {
+      "id": "2.6",
+      "chapter": "2",
+      "title": "이동평균·누적·순위와 시계열 집계",
+      "minGrade": "고1",
+      "strong": [
+        "이동평균",
+        "rolling",
+        "cumsum",
+        "shift",
+        "diff",
+        "rank",
+        "resample"
+      ],
+      "combos": [
+        [
+          "전월",
+          "대비"
+        ],
+        [
+          "이동",
+          "평균"
+        ],
+        [
+          "rank",
+          "method"
+        ],
+        [
+          "shift",
+          "diff"
+        ]
+      ],
+      "keys": [
+        "rolling(window).mean()",
+        "expanding() 누적 확장",
+        "cumsum()·cumprod()",
+        "shift(n) 행 이동",
+        "diff(n) 차분",
+        "pct_change() 증감률",
+        "rank(method, ascending)",
+        "resample() 주기 재표집"
+      ],
+      "core": "시계열이나 순서가 있는 데이터에서는 정렬된 상태를 유지한 채 이동평균·누적합·시차 차이·순위를 계산하는 작업이 제1유형에 자주 출제된다. rolling(window).mean()은 고정 크기 창을 이동하며 평균을 내어 초반 window-1개 행이 NaN이 되고, expanding().mean()은 처음부터 현재 행까지 범위를 넓혀 누적 집계한다. cumsum()과 cumprod()는 각각 누적합과 누적곱을 계산하며, shift(1)은 이전 행 값을 현재 행으로 끌어오고 shift(-1)은 다음 행 값을 끌어온다. diff(1)은 현재 값에서 이전 값을 뺀 차분, pct_change()는 이전 값 대비 상대 증감률을 구하므로 계산 전 시간·순서 정렬이 필수다. rank(method, ascending)는 동률 처리 방식(average·min·max·dense·first)에 따라 순위가 달라지며, DatetimeIndex가 설정된 자료는 resample()로 월별·연별 주기 집계를 수행할 수 있다.",
+      "flow": "1단계: 시계열 인덱스·정렬 확인 [날짜 오름차순·DatetimeIndex] → 2단계: 이동·누적 계산 [rolling / expanding / cumsum / cumprod] → 3단계: 시차·변화율·순위 산출 [shift / diff / pct_change / rank] → 4단계: 주기 재표집·결측 확인 [resample·초반 NaN 처리]",
+      "formulas": "diff(1) = x[t] - x[t-1],  pct_change(1) = (x[t] - x[t-1]) / x[t-1]\nrolling(w): 초반 (w-1)행 NaN  |  shift(1): 이전 행 값  |  shift(-1): 다음 행 값",
+      "traps": [
+        "오답: shift(1)은 다음 행의 값을 현재 행으로 가져오고, shift(-1)은 이전 행의 값을 가져온다. / 정답: shift(1)은 데이터를 아래로 1칸 밀어 이전 행 값을 현재 행에 가져오고, shift(-1)은 위로 1칸 당겨 다음 행 값을 가져온다.",
+        "오답: rolling(3).mean()은 데이터가 10행일 때 초반 결측 없이 10개 모두 숫자로 채워진다. / 정답: min_periods를 지정하지 않으면 창 크기(3)만큼 값이 모여야 계산되므로 처음 2행(window-1)은 NaN이 된다.",
+        "오답: rank()의 기본 동률 처리 방식(average)은 항상 정수 순위만 반환한다. / 정답: 기본값 method='average'는 동률의 평균 순위(예: 2.5)를 반환하며, 빈틈없는 정수 순위가 필요하면 method='dense'를 지정한다.",
+        "오답: 날짜 컬럼이 문자열 상태여도 바로 df.resample('M').sum()을 실행할 수 있다. / 정답: resample()은 DatetimeIndex가 필요하므로 먼저 pd.to_datetime() 변환 후 인덱스로 설정해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "Series [10, 20, 30, 40]에 rolling(3).mean()을 적용한 결과는 무엇인가?",
+          "a": "[NaN, NaN, 20.0, 30.0]이다. 초반 2개(3-1)는 창이 채워지지 않아 NaN이며, 이후 (10+20+30)/3=20.0, (20+30+40)/3=30.0으로 계산된다.",
+          "point": "rolling(window) 적용 시 처음 window-1행은 기본 설정에서 NaN으로 채워진다."
+        },
+        {
+          "q": "월별 매출 Series [100, 120, 90]의 diff(1)과 pct_change(1) 결과를 각각 구하시오.",
+          "a": "diff(1)은 [NaN, 20.0, -30.0], pct_change(1)은 [NaN, 0.2, -0.25]이다. (120-100)/100=0.2, (90-120)/120=-0.25다.",
+          "point": "증감률 분모는 현재 값이 아니라 직전 행 값(x[t-1])이다."
+        },
+        {
+          "q": "Series [10, 20, 20, 30]에 대해 ascending=True로 rank()를 호출할 때 method='average', 'min', 'dense' 결과를 비교하시오.",
+          "a": "average는 [1.0, 2.5, 2.5, 4.0], min은 [1.0, 2.0, 2.0, 4.0], dense는 [1.0, 2.0, 2.0, 3.0]이다.",
+          "point": "min은 동률 다음 순위를 건너뛰고(2→4), dense는 건너뛰지 않고 이어 붙인다(2→3)."
+        }
+      ],
+      "problems": [
+        {
+          "q": "정렬된 시계열 [50, 80, 60, 100]에서 shift(1), diff(1), cumsum()의 마지막 행(인덱스 3) 값을 각각 구하시오.",
+          "a": "shift(1)은 60, diff(1)은 100 - 60 = 40, cumsum()은 50 + 80 + 60 + 100 = 290이다.",
+          "trap": "shift(1)과 shift(-1)의 방향을 혼동해 마지막 행 shift(1) 값을 NaN으로 답하지 않도록 주의한다."
+        },
+        {
+          "q": "데이터 [10, 20, 30, 40, 50]에 rolling(4).mean()을 적용할 때 생성되는 NaN 개수와 마지막 값을 구하시오.",
+          "a": "NaN 개수는 3개(4-1)이고, 마지막 값은 (20+30+40+50)/4 = 35.0이다.",
+          "trap": "결측 개수를 창 크기(4)로 쓰지 말고 반드시 window-1(3)로 계산해야 한다."
+        },
+        {
+          "q": "점수 [90, 80, 80, 70]을 내림차순(ascending=False)으로 rank() 할 때 method='dense'와 method='min'에서 70점의 순위를 각각 구하시오.",
+          "a": "dense 기준 3위, min 기준 4위다.",
+          "trap": "내림차순(ascending=False) 조건을 놓치고 오름차순으로 계산하면 70점이 1위가 되는 오답이 발생한다."
+        },
+        {
+          "q": "문자열 날짜 컬럼 'date'와 매출 'sales'로 구성된 DataFrame에서 resample()로 월별 합계를 구하기 위해 선행해야 하는 2단계를 쓰시오.",
+          "a": "1) pd.to_datetime(df['date'])로 날짜형 변환, 2) df.set_index('date')로 DatetimeIndex 설정.",
+          "trap": "날짜형 변환만 하고 인덱스로 지정하지 않으면 resample() 호출 시 TypeError가 발생한다."
+        }
+      ]
+    },
+    {
+      "id": "2.7",
+      "chapter": "2",
+      "title": "작업형 제1유형 실전 풀이 패턴",
+      "minGrade": "고1",
+      "strong": [
+        "제1유형 패턴",
+        "상위 퍼센트",
+        "반올림",
+        "버림",
+        "복합 전처리",
+        "절대값 차이"
+      ],
+      "combos": [
+        [
+          "round",
+          "int"
+        ],
+        [
+          "상위",
+          "비율"
+        ],
+        [
+          "1유형",
+          "실전"
+        ],
+        [
+          "결측",
+          "비교"
+        ]
+      ],
+      "keys": [
+        "작업형 제1유형은 단일 숫자·문자열을 print()로 출력하는 3문제(총 40점)로 구성되며, 전처리 순서를 문제 지시대로 엄격히 지켜야 한다.",
+        "정렬 후 상위 N% 추출은 int(len(df) * 비율)로 행 개수를 계산해 iloc[:k]로 슬라이싱하며, 상위 10번째 값 치환 등 경계 조건을 확인한다.",
+        "결측치를 앞·뒤 값(ffill/bfill)이나 그룹별 중앙값으로 대체할 때는 정렬·그룹화 선행 여부에 따라 결과가 크게 달라지므로 순서를 점검한다.",
+        "다중 조건 필터링 후 비율을 구할 때는 각 조건을 괄호로 감싸 & 또는 | 로 결합하고 (조건 만족 행 수 / 전체 대상 행 수)를 계산한다.",
+        "절대값 차이 비교는 (df['A'] - df['B']).abs() 또는 abs(val1 - val2)를 사용하며, 최댓값·최솟값의 위치는 idxmax()/idxmin()으로 찾는다.",
+        "최종 출력 시 '정수로 버림(절사)'은 int() 또는 math.floor(), '소수점 k자리 반올림'은 round(val, k)를 구분해 사용한다."
+      ],
+      "core": "빅데이터분석기사 실기 작업형 제1유형은 데이터 전처리와 집계 능력을 검증하며 최종 답안 하나를 정확히 출력해야 점수를 얻는다. 가장 자주 나오는 패턴은 특정 열 기준으로 정렬한 뒤 상위 N% 데이터를 잘라 평균·합계·표준편차를 구하거나, 결측치를 대체하기 전과 후의 통계량 차이를 비교하는 유형이다. 여러 조건을 만족하는 행의 개수나 비율을 구하는 문제에서는 필터링 분모가 전체 데이터인지 특정 그룹인지 문제 문장을 꼼꼼히 읽어야 한다. 또한 두 열의 절대값 차이가 가장 큰 행의 식별자를 찾거나, 날짜별 집계 후 전월 대비 증감률이 최대인 시점을 뽑는 복합 패턴도 빈출한다. 마지막 출력 단계에서는 '정수 부분만 출력', '소수점 이하 버림', '소수점 둘째 자리에서 반올림' 같은 지시어에 맞춰 int(), math.floor(), round()를 정확히 적용해야 한다. 특히 음수를 버림할 때 int(-3.7)은 -3(0 방향 절사)이고 math.floor(-3.7)은 -4(내림)라는 차이를 주의해야 한다.",
+      "flow": "1단계: [문제 해체] 필터·결측대체·정렬 순서 번호 매기기 → 2단계: [1차 가공] 결측치 처리 및 파생열 생성 → 3단계: [슬라이싱·집계] 상위 N% iloc[:k] / groupby 집계 → 4단계: [비교·산출] abs() 차이·비율 계산 → 5단계: [출력 포맷] [int() 버림] vs [round() 반올림] 검산 후 print()",
+      "formulas": "상위 p% 슬라이싱: k = int(len(df) * p),  df_top = df.sort_values(col, ascending=False).iloc[:k]\n비율 = len(df[조건]) / len(df),  절대값 차이 최댓값 = (s1 - s2).abs().max()",
+      "traps": [
+        "오답: '소수점 이하를 버리고 정수로 출력하시오'라는 지시에 round(val)을 사용하면 된다 / 정답: round()는 반올림이므로 3.8을 4로 바꾸며, 버림 지시에는 int(val) 또는 양수 기준 math.floor(val)을 사용해야 한다.",
+        "오답: 음수 값에 대해 int(-3.7)과 math.floor(-3.7)은 항상 같은 결과를 반환한다 / 정답: int(-3.7)은 0 방향으로 소수점을 절사해 -3을 반환하지만, math.floor(-3.7)은 더 작은 정수로 내림해 -4를 반환한다.",
+        "오답: 상위 10개 값으로 하위 값을 대체할 때 iloc[:10] 대신 loc[:10]을 써도 항상 10행만 선택된다 / 정답: loc[:10]은 끝 라벨 10을 포함하므로 인덱스가 0부터 시작하면 11행이 선택될 수 있어 위치 기반 iloc[:10]을 써야 한다.",
+        "오답: 결측치를 평균으로 대체한 뒤 그 열의 평균과 표준편차를 구하면 결측치 제거 후와 동일한 값이 나온다 / 정답: 평균 대체는 평균을 유지하지만 분산·표준편차를 작게 만들므로, 문제에서 요구하는 처리 전·후 순서를 반드시 지켜야 한다."
+      ],
+      "examples": [
+        {
+          "q": "전체 500행인 df에서 'sales' 기준 내림차순 정렬 후 상위 20%의 평균을 구하고 소수점 둘째 자리까지 반올림해 출력하는 코드는?",
+          "a": "k = int(len(df) * 0.2); top = df.sort_values('sales', ascending=False).iloc[:k]; print(round(top['sales'].mean(), 2))",
+          "point": "상위 20%는 k = 100행이며, 위치 기반 iloc[:k]로 정확히 100행을 슬라이싱한다."
+        },
+        {
+          "q": "df에서 'score' 열의 결측치를 앞 행의 값(ffill)으로 채우기 전과 후의 중앙값 차이를 절대값으로 구해 정수로 버림 출력하려면?",
+          "a": "before = df['score'].median(); after = df['score'].ffill().median(); print(int(abs(after - before)))",
+          "point": "abs()로 절대값을 취한 뒤 int()로 소수점을 절사해 출력한다."
+        },
+        {
+          "q": "두 열 'pred'와 'actual'의 절대값 차이가 가장 큰 행의 'id' 값을 추출하는 코드는?",
+          "a": "diff = (df['pred'] - df['actual']).abs(); print(df.loc[diff.idxmax(), 'id'])",
+          "point": "idxmax()는 최댓값의 인덱스 라벨을 반환하므로 df.loc[인덱스, '열명']으로 값을 조회한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "계산 결과가 42.89일 때, '소수점 첫째 자리에서 반올림하여 정수로 출력'과 '소수점 이하를 버리고 정수로 출력'의 각 출력값은?",
+          "a": "반올림 출력값은 43(round(42.89)), 버림 출력값은 42(int(42.89))이다.",
+          "trap": "반올림(round)과 버림(int) 지시어를 오독해 1점 단위로 오답이 나지 않게 확인한다."
+        },
+        {
+          "q": "행이 1,000건인 DataFrame(인덱스 0~999)에서 df.sort_values('x').reset_index(drop=True).loc[:9]는 몇 행을 반환하는가?",
+          "a": "10행(인덱스 0부터 9까지 끝 포함)을 반환한다.",
+          "trap": "loc[:10]을 써서 11행을 선택하는 오프바이원(off-by-one) 실수를 피한다."
+        },
+        {
+          "q": "int(-2.9)와 math.floor(-2.9)의 반환값은 각각 얼마인가?",
+          "a": "int(-2.9)는 -2이고, math.floor(-2.9)는 -3이다.",
+          "trap": "음수에서 int()의 0 방향 절사와 floor()의 음의 무한대 방향 내림을 혼동하지 않는다."
+        },
+        {
+          "q": "그룹별 집계 후 A와 B 두 조건의 비율을 구할 때 분모 오류를 피하기 위한 가장 안전한 확인 습관은?",
+          "a": "문제 문장에서 비율의 기준(전체 행 수 vs 특정 그룹·조건 만족 행 수)을 표시하고 len() 값을 중간 print()로 검증한다.",
+          "trap": "전체 데이터 행 수로 나눠야 할 문제를 필터링된 행 수로 나누어 비율을 왜곡하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "제2유형 엔드투엔드 파이프라인",
+      "minGrade": "고1",
+      "strong": [
+        "제2유형 파이프라인",
+        "엔드투엔드",
+        "제출 파일",
+        "ID 컬럼 분리",
+        "결측 처리",
+        "검증 분할",
+        "제출 행수 확인",
+        "데이터 정합성"
+      ],
+      "combos": [
+        [
+          "test",
+          "dropna"
+        ],
+        [
+          "2유형",
+          "제출"
+        ],
+        [
+          "ID",
+          "분리"
+        ],
+        [
+          "index",
+          "False"
+        ]
+      ],
+      "keys": [
+        "표준 7단계: 로드 → EDA → ID 분리 → 전처리 → 검증 분할 → 학습/평가 → 예측·저장",
+        "EDA 필수 확인: shape, info(), isnull().sum(), describe(), 타깃 분포",
+        "ID 컬럼은 예측 시 다시 붙이기 위해 별도 저장 후 학습 피처에서 제외",
+        "test 데이터는 절대 행 삭제(dropna) 금지(행 수 불일치 시 0점 처리)",
+        "전처리 기준(평균·중앙값·인코더·스케일러)은 train으로 fit 후 test에 transform",
+        "train_test_split으로 검증셋 분리 후 문제 요구 평가지표로 성능 점검",
+        "분류·회귀 및 확률(predict_proba) vs 라벨(predict) 제출 형식 일치",
+        "최종 저장 후 to_csv('result.csv', index=False) 및 재로드 검증"
+      ],
+      "core": "작업형 제2유형은 주어진 train·test 데이터로 예측 모델을 만들어 제출 파일을 생성하는 40점짜리 문제로, 실수 없는 표준 7단계 엔드투엔드 파이프라인을 고정해 두는 것이 안전합니다. 먼저 데이터 로드 후 shape, info(), 결측치 개수, describe(), 타깃 분포를 확인해 분류·회귀 여부와 결측·범주형 컬럼을 빠르게 파악합니다. 다음으로 제출에 필요한 ID 컬럼은 test_id 등으로 별도 보관하고, 의미 없는 식별자가 학습에 섞이지 않도록 학습 피처에서 제거합니다. 전처리 단계에서 test 데이터의 행을 dropna()로 삭제하면 제출 행 수가 맞지 않아 0점 처리되므로, test 결측치는 반드시 train 기준 통계량(평균·중앙값·최빈값)으로 대체해야 합니다. 전처리 완료 후 검증 분할(train_test_split)을 수행해 문제에서 제시한 평가지표로 성능을 확인한 뒤, test 데이터를 예측해 ID와 함께 데이터프레임으로 묶습니다. 마지막으로 to_csv(index=False)로 저장하고 다시 read_csv로 읽어 행 수, 컬럼명, 결측치 0건, 값 범위가 요구사항과 일치하는지 최종 검증합니다.",
+      "flow": "1단계: [로드·EDA] train/test 읽기 → [shape·info·결측·타깃] 점검 → 2단계: [타깃·ID 분리] y = train.pop(target), ID 컬럼 별도 보관 후 학습 제외 → 3단계: [전처리] 결측 대체([test 행 삭제 금지]) · 범주형 인코딩 · 필요 시 스케일링 → 4단계: [검증·학습] [train_test_split] 분할 → 모델 학습 및 요구 평가지표 점수 확인 → 5단계: [예측·제출 검증] test 예측([predict / predict_proba]) → [to_csv(index=False)] → 재로딩 점검",
+      "formulas": "파이프라인 7단계: 로드 → EDA → 타깃/ID 분리 → 전처리 → 검증 분할 → 학습·평가 → 예측·to_csv(index=False)\n제출 체크: len(pred) == len(test)  AND  pred.isnull().sum() == 0  AND  'Unnamed: 0' 없음",
+      "traps": [
+        "오답: test 데이터에도 결측치가 있으면 깔끔하게 test = test.dropna()로 지운 뒤 예측해도 된다. / 정답: 제출 파일의 행 수는 원본 test와 정확히 같아야 하므로 test 행을 삭제하면 채점 불일치로 0점 처리됩니다.",
+        "오답: 고객 ID나 주문 번호 같은 고유 식별자 컬럼을 그대로 학습 피처에 넣으면 모델 성능이 항상 좋아진다. / 정답: 단순 식별자는 일반화 규칙이 없어 과대적합을 유발하므로 반드시 별도 변수에 빼 둔 뒤 학습에서 제외해야 합니다.",
+        "오답: test 결측치는 test 자체 평균으로 채우는 것이 train 평균으로 채우는 것보다 더 원칙적이다. / 정답: 미래(테스트) 정보를 참조하지 않기 위해 train에서 구한 대치값·스케일러를 test에 그대로 적용(transform)해야 합니다.",
+        "오답: submission.to_csv('result.csv')만 실행하고 바로 시험을 종료해도 안전하다. / 정답: index=False 누락, 컬럼명 오타, 결측치 잔존을 막기 위해 반드시 index=False를 쓰고 다시 읽어 shape와 head()를 확인해야 합니다."
+      ],
+      "examples": [
+        {
+          "q": "train shape가 (800, 10), test shape가 (200, 9)이고 제출 파일은 'ID, pred' 두 컬럼이어야 할 때 제출 파일의 올바른 shape는?",
+          "a": "(200, 2)입니다.",
+          "point": "행 수는 test와 같은 200행, 열 수는 ID와 pred 2개여야 합니다."
+        },
+        {
+          "q": "test에서 'age' 컬럼에 결측치가 5건 발견되었을 때 제2유형에서 올바른 처리 방법은?",
+          "a": "train['age']의 중앙값(또는 평균)을 계산해 test['age'].fillna(값)으로 채웁니다.",
+          "point": "test.dropna()를 쓰면 행 수가 5개 줄어 제출 오류가 발생합니다."
+        },
+        {
+          "q": "test 예측 결과를 저장한 'result.csv'를 제출 전 다시 읽어 확인해야 할 핵심 점검 항목 3가지는?",
+          "a": "행 수(len==len(test)), 컬럼명 일치(인덱스 열 없음), 결측치 0건입니다.",
+          "point": "여기에 더해 이진분류 확률이면 0~1 범위, 회귀면 비정상 음수·극단치 여부까지 확인하면 완벽합니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "제2유형에서 제출 파일의 행 수가 원본 test와 달라져 0점을 받는 가장 흔한 코딩 실수는?",
+          "a": "test 데이터에 dropna() 또는 중복 제거(drop_duplicates())를 적용해 행을 삭제한 경우",
+          "trap": "행 삭제는 train에서만 신중히 고려하고, test는 반드시 원본 행 수를 그대로 유지해야 합니다."
+        },
+        {
+          "q": "다음 중 제2유형 학습 피처(X)에서 반드시 분리해 별도 보관해야 하는 컬럼은? (age, income, customer_id, gender)",
+          "a": "customer_id",
+          "trap": "제출 시 다시 결합하기 위해 test_id = test['customer_id']로 저장한 뒤 X에서는 제거합니다."
+        },
+        {
+          "q": "제2유형에서 결과 DataFrame을 CSV로 저장할 때 'Unnamed: 0' 컬럼이 자동으로 추가되는 것을 막는 옵션은?",
+          "a": "index=False",
+          "trap": "to_csv('result.csv', index=False) 형태로 매번 습관처럼 지정해야 합니다."
+        },
+        {
+          "q": "train의 타깃 변수가 0/1 범주형이고 평가 지표가 'ROC-AUC'일 때 모델 검증 및 제출 예측에 써야 하는 메서드는?",
+          "a": "predict_proba(X)[:, 1]",
+          "trap": "확률 지표를 요구할 때 predict()(0/1 라벨)를 제출하면 점수가 크게 하락하므로 양성(1) 클래스 확률을 제출합니다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "범주형 인코딩과 train/test 정합성",
+      "minGrade": "고1",
+      "strong": [
+        "범주형 인코딩",
+        "LabelEncoder",
+        "OrdinalEncoder",
+        "OneHotEncoder",
+        "get_dummies",
+        "handle_unknown",
+        "unseen 범주",
+        "train test 정합성"
+      ],
+      "combos": [
+        [
+          "원핫",
+          "인코딩"
+        ],
+        [
+          "get",
+          "dummies"
+        ],
+        [
+          "train",
+          "test"
+        ],
+        [
+          "handle",
+          "unknown"
+        ]
+      ],
+      "keys": [
+        "LabelEncoder: 문자열 범주를 0, 1, 2... 정수로 변환(트리 모델과 궁합 우수, 단 unseen 범주 transform 시 에러)",
+        "OrdinalEncoder: 2차원 피처 입력, 순서형 범주 변환(handle_unknown='use_encoded_value', unknown_value=-1 지원)",
+        "pd.get_dummies(): 간편한 원-핫 인코딩(train/test 개별 호출 시 컬럼 수 불일치 주의)",
+        "OneHotEncoder(handle_unknown='ignore', sparse_output=False): unseen 범주를 모두 0 벡터로 안전하게 처리",
+        "train/test 정합성 확보: pd.concat([X_train, X_test])로 합쳐서 get_dummies() 적용 후 iloc[:len(X_train)]로 재분리",
+        "LightGBM/XGBoost 활용 시 object 컬럼을 category 타입으로 변환하면 별도 인코딩 없이 학습 가능"
+      ],
+      "core": "머신러닝 모델은 문자열(object) 컬럼을 직접 입력받지 못하므로 작업형 제2유형에서는 모든 범주형 변수를 숫자로 바꾸는 인코딩 과정이 필수입니다. LabelEncoder는 범주를 정수로 매핑해 컬럼 수가 늘어나지 않아 랜덤포레스트·LightGBM 같은 트리 기반 모델에서 간편하게 쓰이지만, test에만 존재하는 새로운 범주(Unseen Label)에 transform()을 호출하면 ValueError가 발생합니다. pd.get_dummies()로 원-핫 인코딩을 할 때도 train과 test에 각각 따로 적용하면 범주 구성 차이로 컬럼 개수와 순서가 어긋나 predict()에서 오류가 납니다. 이를 막기 위해 가장 안전한 실전 방법은 X_train과 X_test를 pd.concat으로 합친 뒤 인코딩하고 iloc[:len(X_train)]과 iloc[len(X_train):]로 다시 분리하거나, OneHotEncoder(handle_unknown='ignore')를 사용하는 것입니다. 순서가 없는 명목형 변수를 선형·거리 기반 모델에 넣을 때는 임의의 크기 오해를 피하기 위해 레이블 인코딩 대신 원-핫 인코딩을 적용해야 합니다.",
+      "flow": "1단계: [범주형 탐색] select_dtypes(include='object')로 대상 컬럼 확보 → 2단계: [정합성 전략] [pd.concat] 후 [get_dummies()] 재분리 또는 [OneHotEncoder(handle_unknown='ignore')] 선택 → 3단계: [차원 검산] X_train.shape[1] == X_test.shape[1] 일치 확인 후 모델 학습",
+      "formulas": "all_X = pd.concat([X_train, X_test], axis=0); all_X = pd.get_dummies(all_X)\nX_train_enc, X_test_enc = all_X.iloc[:len(X_train)], all_X.iloc[len(X_train):]",
+      "traps": [
+        "오답: train과 test에 각각 pd.get_dummies()를 별도로 호출해도 컬럼 수와 순서가 항상 일치한다. / 정답: 한쪽 데이터에만 등장하는 범주가 있으면 컬럼 수와 순서가 달라져 predict()에서 오류가 발생하므로, 합쳐서 인코딩한 뒤 재분리하거나 OneHotEncoder를 사용해야 한다.",
+        "오답: test 데이터에도 LabelEncoder.fit_transform()을 새로 호출해도 문제없다. / 정답: test에 fit_transform()을 다시 호출하면 train과 전혀 다른 정수 번호가 매핑되어 예측 성능이 크게 무너진다(반드시 train 기준 매핑 유지).",
+        "오답: LabelEncoder는 test에만 처음 등장하는 unseen 범주를 자동으로 -1로 처리해 준다. / 정답: LabelEncoder.transform()은 unseen 범주를 만나면 ValueError를 발생시킨다.",
+        "오답: 합쳐서 인코딩한 뒤 재분리할 때 pd.concat([X_train, X_test], axis=1)로 가로 결합한다. / 정답: 행 방향(세로)으로 이어 붙여야 하므로 axis=0으로 결합해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "X_train에는 지역 ['서울', '부산']만 있고 X_test에는 ['서울', '제주']가 있을 때, LabelEncoder().fit(X_train['지역']).transform(X_test['지역']) 실행 결과는?",
+          "a": "ValueError가 발생합니다. 학습 데이터에 없던 unseen 범주 '제주'가 test에 등장했기 때문입니다.",
+          "point": "LabelEncoder.transform() = unseen 범주 만나면 에러"
+        },
+        {
+          "q": "unseen 범주가 발생해도 오류 없이 모든 원-핫 컬럼을 0으로 처리하도록 하는 OneHotEncoder 옵션은?",
+          "a": "OneHotEncoder(handle_unknown='ignore')입니다.",
+          "point": "안전한 원-핫 인코딩 핵심 파라미터 = handle_unknown='ignore'"
+        },
+        {
+          "q": "X_train(1,000행)과 X_test(300행)를 합쳐 get_dummies()로 인코딩한 all_X에서 다시 X_train과 X_test를 분리하는 코드는?",
+          "a": "X_train_enc = all_X.iloc[:len(X_train)], X_test_enc = all_X.iloc[len(X_train):]입니다.",
+          "point": "재분리 슬라이싱 기준 = iloc[:len(X_train)] / iloc[len(X_train):]"
+        }
+      ],
+      "problems": [
+        {
+          "q": "train과 test를 pd.concat([X_train, X_test])로 합쳐서 get_dummies()를 적용하기 전에 반드시 먼저 분리해야 하는 컬럼은?",
+          "a": "타깃(종속변수 y) 컬럼과 ID 컬럼입니다.",
+          "trap": "오답: 타깃 컬럼까지 포함한 채 합쳐서 인코딩하거나 ID 컬럼을 원-핫 인코딩해 컬럼이 폭발함."
+        },
+        {
+          "q": "test 데이터에만 있는 범주에 LabelEncoder를 fit_transform()으로 다시 적용할 때 생기는 치명적 문제는?",
+          "a": "train과 test의 동일한 범주가 서로 다른 정수로 인코딩되어 모델이 잘못된 값을 기준으로 예측하게 됩니다.",
+          "trap": "오답: 에러가 안 나므로 정상적으로 학습·예측이 된다고 판단함."
+        },
+        {
+          "q": "다음 중 선형회귀나 KNN처럼 크기·거리에 민감한 모델에 순서 없는 명목형 변수(예: 색상 빨강/파랑/초록)를 투입할 때 가장 적절한 인코딩은? (① LabelEncoder ② 원-핫 인코딩 ③ OrdinalEncoder)",
+          "a": "② 원-핫 인코딩입니다. 정수 레이블을 쓰면 모델이 빨강(0) < 파랑(1) < 초록(2) 같은 가짜 순서·크기 관계를 학습할 수 있습니다.",
+          "trap": "오답: 컬럼이 적다는 이유만으로 명목형 변수에 LabelEncoder를 무조건 적용함."
+        },
+        {
+          "q": "원-핫 인코딩 후 train과 test의 정합성을 1초 만에 점검하는 가장 확실한 확인식은?",
+          "a": "X_train_enc.shape[1] == X_test_enc.shape[1] (및 list(X_train_enc.columns) == list(X_test_enc.columns)) 확인입니다.",
+          "trap": "오답: 행 수(shape[0])만 확인하고 열 수·열 순서 일치를 점검하지 않음."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "데이터 분할과 교차검증",
+      "minGrade": "고1",
+      "strong": [
+        "train_test_split",
+        "stratify",
+        "교차검증",
+        "StratifiedKFold",
+        "cross_val_score",
+        "데이터 누수"
+      ],
+      "combos": [
+        [
+          "KFold",
+          "교차검증"
+        ],
+        [
+          "데이터",
+          "누수"
+        ],
+        [
+          "random",
+          "state"
+        ],
+        [
+          "scoring",
+          "roc_auc"
+        ],
+        [
+          "cv",
+          "fold"
+        ]
+      ],
+      "keys": [
+        "train_test_split(X, y, test_size=0.2, random_state=42)의 반환 순서는 반드시 X_train, X_test, y_train, y_test 순서이다.",
+        "분류 문제 특히 클래스 불균형 데이터에서는 train과 validation의 타깃 비율을 동일하게 유지하기 위해 stratify=y 옵션을 지정해야 한다.",
+        "회귀 문제는 연속형 타깃이므로 stratify=y를 사용할 수 없으며, 재현성을 위해 random_state만 고정한다.",
+        "KFold는 데이터를 K개 폴드로 나누어 번갈아 검증하고, StratifiedKFold는 각 폴드의 클래스 비율까지 동일하게 유지해 분류 교차검증에 적합하다.",
+        "cross_val_score(model, X, y, cv=5, scoring='roc_auc')는 K번 학습·검증 점수를 배열로 반환하므로 보통 .mean()으로 평균 성능을 확인한다.",
+        "cross_val_score의 회귀 오차 지표는 높을수록 좋은 점수 규칙을 따르므로 'neg_root_mean_squared_error'처럼 음수로 반환되며, 실제 RMSE를 보려면 -scores.mean()으로 부호를 반전한다.",
+        "데이터 누수(Data Leakage)를 막기 위해 결측치 대체·스케일링·인코딩의 fit()은 반드시 train 데이터에만 적용하고, validation/test 데이터에는 transform()만 적용해야 한다."
+      ],
+      "core": "작업형 제2유형에서 제출 전 모델의 일반화 성능을 객관적으로 확인하려면 학습용과 검증용 데이터 분할 및 교차검증이 필수적이다. train_test_split()은 (X_train, X_val, y_train, y_val) 순서로 결과를 반환하며, 분류 문제에서는 stratify=y로 클래스 비율을 보존하고 random_state로 실험 재현성을 확보한다. 단일 분할의 우연성을 줄이려면 KFold나 분류용 StratifiedKFold를 적용하고, cross_val_score()의 scoring 매개변수에 대회 평가지표('roc_auc', 'f1_macro', 'neg_root_mean_squared_error' 등)를 정확히 지정해 평균 점수를 산출한다. 이때 분할 전에 전체 데이터의 평균·표준편차로 스케일링하거나 결측치를 채우면 검증 정보가 학습에 스며드는 데이터 누수(Data Leakage)가 발생한다. 따라서 모든 전처리 객체의 fit_transform()은 train에만, transform()은 validation과 test에만 적용하는 원칙을 지켜야 한다.",
+      "flow": "1단계: [분할 방식 선택] 분류([stratify=y]) vs 회귀(stratify 생략)로 train_test_split 수행 → 2단계: [누수 차단] 전처리(결측·스케일링)는 train에만 [fit_transform], val/test에는 [transform]만 적용 → 3단계: [교차검증] [KFold / StratifiedKFold]와 cross_val_score(scoring=...)로 안정적 성능 측정 → 4단계: [점수 해석] neg_* 지표는 음수 부호 반전 후 평균(.mean()) 비교",
+      "formulas": "반환 순서: X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)\n누수 방지: X_tr = scaler.fit_transform(X_tr) | X_val = scaler.transform(X_val) | RMSE = -cross_val_score(..., scoring='neg_root_mean_squared_error').mean()",
+      "traps": [
+        "오답: train_test_split(X, y)의 반환 순서는 X_train, y_train, X_test, y_test이다. / 정답: 올바른 반환 순서는 X_train, X_test, y_train, y_test이다.",
+        "오답: 회귀 모델에서도 성능 편차를 줄이려면 train_test_split에 stratify=y를 지정하는 것이 좋다. / 정답: stratify=y는 범주형(분류) 타깃 비율을 맞추는 옵션이므로 연속형 회귀 타깃에 넣으면 ValueError가 발생한다.",
+        "오답: 데이터를 나누기 전에 전체 X에 StandardScaler().fit_transform(X)를 한 뒤 분할하면 코드가 깔끔하고 성능도 정확하다. / 정답: 검증 데이터의 평균·표준편차가 학습에 유출되는 데이터 누수가 발생해 검증 점수가 과대평가되므로 반드시 분할 후 train에만 fit해야 한다.",
+        "오답: cross_val_score의 scoring='neg_root_mean_squared_error' 결과값에 그대로 평균을 취하면 실제 RMSE이다. / 정답: sklearn은 점수가 클수록 좋다는 일관성을 위해 오차 지표에 음수(-)를 붙여 반환하므로 실제 RMSE는 -scores.mean()이다."
+      ],
+      "examples": [
+        {
+          "q": "불균형 이진 분류 데이터(X, y)에서 검증 비율 20%, 시드 42, 클래스 비율 유지를 만족하는 분할 코드는?",
+          "a": "X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)",
+          "point": "반환 변수 순서(X_tr, X_val, y_tr, y_val)와 불균형 분류용 stratify=y 옵션을 빠뜨리지 않아야 한다."
+        },
+        {
+          "q": "회귀 모델에서 5-Fold 교차검증으로 실제 양수 RMSE 평균을 구하는 cross_val_score 코드는?",
+          "a": "scores = cross_val_score(model, X, y, cv=5, scoring='neg_root_mean_squared_error')\nrmse = -scores.mean()",
+          "point": "neg_root_mean_squared_error는 음수 점수로 반환되므로 마지막에 마이너스(-) 부호를 붙여 양수 RMSE로 해석한다."
+        },
+        {
+          "q": "StandardScaler를 사용해 학습 데이터(X_tr)와 검증 데이터(X_val)를 표준화할 때 데이터 누수가 없는 올바른 코드는?",
+          "a": "scaler = StandardScaler()\nX_tr = scaler.fit_transform(X_tr)\nX_val = scaler.transform(X_val)",
+          "point": "평균과 표준편차는 오직 X_tr에서만 fit()으로 학습하고, X_val 및 test에는 동일한 기준으로 transform()만 적용한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "sklearn의 train_test_split(X, y)에서 반환되는 4개 변수의 정확한 순서를 쓰시오.",
+          "a": "X_train, X_test, y_train, y_test",
+          "trap": "X_train, y_train 순서로 받아 두면 X_test와 y_train이 뒤바뀌어 모델 fit() 시 행 수 불일치 에러가 난다."
+        },
+        {
+          "q": "분류 교차검증에서 불균형한 클래스 비율이 모든 폴드에 동일하게 유지되도록 분할하는 sklearn 클래스를 쓰시오.",
+          "a": "StratifiedKFold",
+          "trap": "단순 무작위 분할인 KFold와 달리 타깃 y의 분포 비율을 각 폴드마다 고르게 배분한다."
+        },
+        {
+          "q": "데이터 분할 전에 전체 데이터의 평균으로 스케일링하거나 결측치를 채워 검증 데이터의 정보가 학습 과정에 흘러 들어가는 문제를 무엇이라 하는지 쓰시오.",
+          "a": "데이터 누수(Data Leakage)",
+          "trap": "검증 점수는 비정상적으로 높게 나오지만 실제 제출 test 데이터 성능이 크게 떨어지는 대표 원인이다."
+        },
+        {
+          "q": "cross_val_score(model, X, y, cv=5, scoring='neg_root_mean_squared_error')의 평균값이 -12.5로 출력되었을 때 실제 평균 RMSE 값을 쓰시오.",
+          "a": "12.5",
+          "trap": "sklearn의 neg_* 스코어링은 손실 지표에 음수 부호를 붙인 것이므로 실제 오차 크기는 절댓값(12.5)이다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "분류 모델 학습과 예측",
+      "minGrade": "고1",
+      "strong": [
+        "RandomForestClassifier",
+        "GradientBoostingClassifier",
+        "LightGBM",
+        "XGBoost",
+        "LogisticRegression",
+        "predict_proba",
+        "이진 분류",
+        "다중 분류"
+      ],
+      "combos": [
+        [
+          "predict",
+          "proba"
+        ],
+        [
+          "분류",
+          "확률"
+        ],
+        [
+          "0",
+          "1"
+        ],
+        [
+          "이진",
+          "ROC-AUC"
+        ],
+        [
+          "다중",
+          "확률"
+        ]
+      ],
+      "keys": [
+        "작업형 제2유형 분류 문제는 RandomForestClassifier, GradientBoostingClassifier, LGBMClassifier, XGBClassifier 등 트리 기반 앙상블이 안정적인 성능을 낸다.",
+        "LogisticRegression은 선형 분류 기준 모델로 유용하며, 피처 스케일링(StandardScaler 등)을 선행할 때 수렴과 성능이 좋아진다.",
+        "최종 클래스 라벨(0/1 또는 범주명)을 제출해야 하면 model.predict(X_test)를 호출한다.",
+        "평가지표가 ROC-AUC나 LogLoss처럼 확률 기반이면 반드시 model.predict_proba(X_test)[:, 1]로 양성 클래스(1) 확률을 제출한다.",
+        "predict_proba(X)의 반환 배열 각 행은 클래스별 확률이며 행 합계는 1.0이고, 열 순서는 model.classes_ 속성과 일치한다.",
+        "다중 분류에서 확률 제출을 요구하면 모든 클래스 열을 제출해야 하고, 클래스 라벨 예측이 요구되면 predict(X_test)를 쓴다.",
+        "모델 학습은 X_train, y_train으로 fit()하고, 검증 데이터(X_val) 점수로 모델을 고른 뒤 동일한 전처리를 거친 X_test로 최종 예측한다."
+      ],
+      "core": "작업형 제2유형의 분류 문제에서는 RandomForestClassifier, GradientBoostingClassifier, LGBMClassifier, XGBClassifier와 같은 앙상블 분류기나 스케일링을 적용한 LogisticRegression을 주로 학습한다. 모델 학습 후 검증 단계와 최종 제출 단계에서 가장 치명적인 실수는 평가 지표에 맞지 않는 예측 메서드를 선택하는 것이다. 정확도나 F1 스코어처럼 클래스 라벨을 요구하는 지표에는 model.predict(X_test)를 사용하지만, ROC-AUC나 LogLoss처럼 확률을 요구하는 이진 분류에서는 반드시 model.predict_proba(X_test)[:, 1]을 추출해야 한다. predict_proba()는 각 행마다 클래스별 확률을 반환하므로 1번 열이 양성(1) 클래스 확률인지 model.classes_로 확인해 두는 것이 안전하다. 다중 분류에서 클래스 확률 제출이 지시된 경우에는 1개 열만 뽑지 말고 전체 확률 컬럼을 문제의 컬럼명 규격에 맞춰 저장해야 한다. 마지막으로 test 데이터의 행을 절대 삭제하지 않고 ID와 예측 결과를 1대1로 맞춰 저장한다.",
+      "flow": "1단계: 문제 유형 확인 [이진 분류 vs 다중 분류] → 2단계: 모델 선택·학습 [RandomForest / GBDT / LightGBM / XGBoost / LogisticRegression fit] → 3단계: 평가지표 확인 [라벨(F1·Accuracy) vs 확률(ROC-AUC·LogLoss)] → 4단계: 예측 메서드 호출 [predict() vs predict_proba()[:, 1]] → 5단계: 검증·제출 점검 [classes_ 순서·행 수·결측 0건]",
+      "formulas": "클래스 라벨 제출(Accuracy/F1): pred = model.predict(X_test)\n이진 확률 제출(ROC-AUC/LogLoss): pred = model.predict_proba(X_test)[:, 1]",
+      "traps": [
+        "오답: 평가 지표가 ROC-AUC인 이진 분류에서도 model.predict(X_test)의 0/1 값을 그대로 제출하면 된다 / 정답: ROC-AUC와 LogLoss는 예측 확률을 기준으로 평가하므로 model.predict_proba(X_test)[:, 1]을 제출해야 점수가 크게 떨어지지 않는다.",
+        "오답: model.predict_proba(X_test)[:, 0]이 양성(1) 클래스의 확률이다 / 정답: classes_가 [0, 1]일 때 [:, 0]은 음성(0) 확률이고 양성(1) 확률은 [:, 1]이다.",
+        "오답: LogisticRegression은 트리 모델처럼 피처 스케일링이 전혀 필요하지 않다 / 정답: 선형 모델은 피처 단위 차이에 민감하므로 StandardScaler 등으로 스케일링하는 것이 안전하다.",
+        "오답: 다중 분류 확률 예측에서도 무조건 [:, 1] 한 열만 추출해 제출한다 / 정답: 다중 분류 확률 제출은 요구된 모든 클래스별 확률 열을 함께 제출해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "이진 분류 문제에서 평가 지표가 roc_auc_score일 때, 학습된 RandomForestClassifier 모델로 test 예측값을 추출하는 올바른 코드는?",
+          "a": "pred = model.predict_proba(X_test)[:, 1]",
+          "point": "ROC-AUC는 확률 기반 지표이므로 predict()가 아닌 predict_proba()의 양성 클래스(1) 열을 추출한다."
+        },
+        {
+          "q": "이진 분류 모델의 model.classes_가 [0, 1]이고 한 샘플의 predict_proba 결과가 [0.25, 0.75]일 때, 양성(1) 확률과 기본 predict() 결과는?",
+          "a": "양성 확률 0.75, predict() 결과 1",
+          "point": "두 번째 열(인덱스 1)이 클래스 1의 확률이며, 기본 임계값 0.5 이상이므로 predict()는 1을 반환한다."
+        },
+        {
+          "q": "다중 분류(클래스 0, 1, 2)에서 f1_score(average='macro')로 평가하고 라벨을 제출할 때 사용할 메서드는?",
+          "a": "model.predict(X_test)",
+          "point": "F1 스코어는 이산적인 클래스 라벨 예측값을 비교하므로 predict() 결과를 제출한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "평가 지표가 log_loss인 이진 분류 문제에서 predict(X_test)의 0/1 값을 제출하면 어떤 문제가 발생하는가?",
+          "a": "확률 대신 0과 1만 제출해 오분류 시 손실이 극단적으로 커지며 점수가 급락한다.",
+          "trap": "오답: 이진 분류 결과는 모두 0/1로 내야 한다고 단정해 predict_proba()를 놓치기 쉽다."
+        },
+        {
+          "q": "predict_proba(X_test) 결과 배열에서 각 행의 모든 열 값을 더하면 항상 얼마가 되는가?",
+          "a": "1.0",
+          "trap": "오답: 개별 클래스 확률이 독립적으로 합계 1을 초과할 수 있다고 오해하기 쉽다."
+        },
+        {
+          "q": "RandomForestClassifier의 predict_proba(X_val)[:, 1]에서 1번 열이 실제 양성 클래스인지 확인하는 속성은?",
+          "a": "model.classes_",
+          "trap": "오답: 확인 없이 항상 마지막 열이 특정 문자열 라벨이라고 가정하다가 순서가 바뀐 경우를 놓치기 쉽다."
+        },
+        {
+          "q": "검증 데이터를 분리한 뒤 모델 학습(fit)에 사용할 올바른 대상은 무엇인가?",
+          "a": "X_train과 y_train만 사용한다.",
+          "trap": "오답: 성능 확인 전에 X_val까지 포함해 fit()하면 검증 점수가 과대평가되는 데이터 누수가 발생한다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "회귀 모델 학습과 예측",
+      "minGrade": "고1",
+      "strong": [
+        "RandomForestRegressor",
+        "LGBMRegressor",
+        "Ridge",
+        "Lasso",
+        "타깃 로그변환",
+        "expm1",
+        "np.log1p"
+      ],
+      "combos": [
+        [
+          "회귀",
+          "예측"
+        ],
+        [
+          "log1p",
+          "expm1"
+        ],
+        [
+          "음수",
+          "예측"
+        ]
+      ],
+      "keys": [
+        "작업형 제2유형 회귀 문제의 대표 모델은 RandomForestRegressor, GradientBoostingRegressor, LGBMRegressor, XGBRegressor, 그리고 선형 규제 모델인 Ridge·Lasso이다.",
+        "트리 기반 앙상블 회귀 모델은 스케일링에 둔감해 실기에서 빠르고 안정적인 기준 성능을 내며, Ridge·Lasso는 반드시 스케일링(StandardScaler 등) 후 학습해야 한다.",
+        "타깃(y) 분포가 오른쪽으로 치우쳐 왜도가 큰 경우 y_log = np.log1p(y)로 변환해 학습하고, 예측 후에는 반드시 pred = np.expm1(pred_log)로 원래 단위로 복원해야 한다.",
+        "np.log1p(x)는 log(1 + x)를 계산하므로 타깃에 0이 포함되어 있어도 -inf 오류 없이 안전하게 변환할 수 있다.",
+        "평가 지표가 RMSLE인 회귀 문제에서 선형 모델 등을 쓸 때 음수 예측값이 나오면 오류가 발생하므로 np.clip(pred, 0, None)으로 음수를 차단해야 한다.",
+        "회귀 모델은 분류와 달리 predict_proba()가 없으며 항상 predict(X)로 연속형 수치를 예측해 제출한다."
+      ],
+      "core": "연속형 수치를 맞히는 작업형 제2유형 회귀 문제는 분류 문제와 전체 파이프라인이 같지만, 사용하는 모델 클래스(Regressor)와 예측·복원 처리가 다르다. 실기 시험장에서는 결측치·범주형 인코딩만 깔끔히 마치면 별도 스케일링 없이도 안정적인 성능을 내는 RandomForestRegressor나 LGBMRegressor를 기본 모델로 삼고, 선형 모델인 Ridge·Lasso를 비교할 때는 반드시 StandardScaler 등을 선행한다. 가격·매출액·대여량처럼 왜도가 큰 양수 타깃은 np.log1p(y)로 로그 변환해 학습하면 큰 값 오차에 끌려가는 현상을 줄일 수 있지만, 제출 전에는 반드시 역변환인 np.expm1()으로 원래 스케일로 되돌려야 한다. 또한 RMSLE처럼 로그가 포함된 평가 지표에서는 예측값에 음수가 섞이면 계산이 깨지므로 np.clip(pred, 0, None)으로 0 이상을 보장한다. 마지막으로 회귀 검증 시에도 항상 원래 단위의 y_val과 복원된 pred_val을 비교해 RMSE나 R²를 산출해야 실제 채점 성능과 일치한다.",
+      "flow": "1단계: [타깃 분포 점검] 왜도 큰 양수 타깃 시 y_log = np.log1p(y) → 2단계: [회귀 모델 학습] RandomForestRegressor·LGBMRegressor 또는 스케일링+Ridge/Lasso → 3단계: [예측 및 역변환] pred = np.expm1(pred_log) · 필요 시 np.clip(pred, 0, None) → 4단계: [원래 단위 검증] RMSE·MAE·R² 확인 후 to_csv(index=False)",
+      "formulas": "타깃 로그변환 ↔ 역변환: y_log = np.log1p(y) = ln(1 + y)   ↔   y = np.expm1(y_log) = exp(y_log) - 1\n음수 예측값 방지: pred = np.clip(pred, 0, None)   (RMSLE 등 음수 불가 지표 필수)",
+      "traps": [
+        "오답: y_train에 np.log1p()를 적용해 학습한 뒤 예측값 model.predict(X_test)를 역변환 없이 그대로 제출한다. / 정답: 로그 스케일 예측값을 그대로 내면 실제 단위가 완전히 틀려 0점에 가까운 점수를 받으므로, 반드시 np.expm1()으로 원래 단위로 복원해 제출해야 한다.",
+        "오답: 타깃에 0 값이 포함되어 있어도 np.log(y)를 쓰면 안전하게 변환된다. / 정답: np.log(0)은 -inf가 되어 학습이 불가능하므로, 0이 포함될 수 있는 데이터에는 항상 np.log1p(y)를 사용해야 한다.",
+        "오답: 회귀 문제에서도 RandomForestRegressor에 predict_proba()를 호출해야 점수가 높다. / 정답: predict_proba()는 분류(Classifier) 모델 전용이며, 회귀(Regressor) 모델은 항상 predict(X)로 연속형 예측값을 산출한다.",
+        "오답: Ridge와 Lasso는 트리 기반 모델처럼 변수 단위가 달라도 스케일링 없이 동일한 규제를 받는다. / 정답: Ridge(L2)와 Lasso(L1)는 회귀계수 크기에 직접 패널티를 부과하므로 스케일링을 하지 않으면 단위가 큰 변수가 유리/불리하게 왜곡된다.",
+        "오답: RMSLE가 평가 지표인 문제에서 선형회귀가 음수 예측값을 출력해도 그대로 제출해 채점된다. / 정답: RMSLE는 로그(1+예측값) 계산이 포함되므로 -1 이하 음수 예측값이 있으면 오류가 발생하며, 양수 타깃 문제는 np.clip(pred, 0, None)으로 음수를 막아야 한다."
+      ],
+      "examples": [
+        {
+          "q": "y_train = np.log1p(y)로 변환해 RandomForestRegressor를 학습한 후, test 예측값을 원래 단위로 복원하는 한 줄 코드는?",
+          "a": "pred = np.expm1(model.predict(X_test)) 이다.",
+          "point": "log1p의 정확한 역함수는 expm1이며, exp가 아니라 expm1(-1 포함)을 써야 한다."
+        },
+        {
+          "q": "대여량(0 이상 정수) 예측 문제에서 Ridge 회귀의 예측 배열 pred에 -3.2 같은 음수가 섞여 있을 때 처리 코드는?",
+          "a": "pred = np.clip(pred, 0, None) 으로 0 미만의 값을 모두 0으로 고정한다.",
+          "point": "평가 지표가 RMSLE이거나 타깃이 본질적으로 0 이상인 문제에서 필수 안전장치이다."
+        },
+        {
+          "q": "log1p 변환한 값으로 모델을 학습·예측했을 때 검증 점수(RMSE)를 올바르게 계산하는 방법은?",
+          "a": "원래 단위의 y_val과 역변환한 np.expm1(model.predict(X_val)) 사이에서 RMSE를 계산한다.",
+          "point": "실제 채점 기준이 원래 단위라면 검증 역시 역변환된 원래 단위에서 비교해야 정확하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "타깃 y에 0 이상의 오른쪽 꼬리가 긴 매출액 데이터가 들어 있다. np.log1p(y)로 학습한 모델의 최종 예측값을 원래 매출액 단위로 복원하는 함수는? (1) np.exp() (2) np.expm1() (3) np.log() (4) np.sqrt()",
+          "a": "(2) np.expm1()이다. np.log1p(y) = ln(1 + y)의 역함수는 exp(z) - 1을 계산하는 np.expm1(z)이다.",
+          "trap": "np.exp()를 쓰면 모든 예측값에 +1씩 오차가 생기므로 반드시 np.expm1()을 사용해야 한다."
+        },
+        {
+          "q": "다음 중 작업형 제2유형 회귀 문제에서 오류나 점수 급락을 유발하는 행동으로 가장 옳은 것은? (1) RandomForestRegressor의 predict(X_test)로 연속형 예측값을 만든다. (2) Ridge 회귀 학습 전에 StandardScaler를 훈련 데이터에 fit해 적용한다. (3) 로그 변환한 타깃의 예측값을 역변환하지 않고 바로 csv로 저장한다. (4) RMSLE 지표에서 예측값에 np.clip(pred, 0, None)을 적용한다.",
+          "a": "(3)이다. 역변환을 생략하면 제출값의 스케일이 완전히 달라져 오차가 극도로 커진다.",
+          "trap": "타깃 변환과 역변환은 항상 한 쌍으로 실행해야 한다."
+        },
+        {
+          "q": "다음 중 Scikit-Learn에서 스케일링의 영향을 상대적으로 가장 크게 받는 회귀 모델은? (1) RandomForestRegressor (2) GradientBoostingRegressor (3) LGBMRegressor (4) Ridge",
+          "a": "(4) Ridge이다. Ridge·Lasso 같은 선형 규제 모델은 계수 크기에 패널티를 주므로 변수 스케일을 맞추는 전처리가 필수이다.",
+          "trap": "트리 기반 모델(RF·GB·LGBM·XGB)과 거리/규제 기반 선형 모델(Ridge·Lasso)의 스케일링 필요성을 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "3.6",
+      "chapter": "3",
+      "title": "모델 평가 지표 총정리",
+      "minGrade": "고1",
+      "strong": [
+        "평가 지표",
+        "roc_auc_score",
+        "f1_score",
+        "RMSE",
+        "MAE",
+        "RMSLE",
+        "r2_score"
+      ],
+      "combos": [
+        [
+          "roc",
+          "auc"
+        ],
+        [
+          "f1",
+          "macro"
+        ],
+        [
+          "MSE",
+          "RMSE"
+        ],
+        [
+          "predict",
+          "proba"
+        ]
+      ],
+      "keys": [
+        "분류 클래스 예측 지표(accuracy_score, precision_score, recall_score, f1_score)는 model.predict(X) 결과를 입력한다.",
+        "이진 분류 확률 평가 지표(roc_auc_score, log_loss)는 model.predict_proba(X)[:, 1] 양성 확률을 입력해야 점수가 정확히 나온다.",
+        "다중 분류에서 f1_score, precision_score, recall_score를 쓸 때는 average='macro' 또는 average='weighted' 옵션을 반드시 지정한다.",
+        "회귀 오차 지표는 MSE(mean_squared_error), RMSE(제곱근 MSE), MAE(mean_absolute_error), MAPE, RMSLE가 있으며 모두 작을수록 우수하다.",
+        "scikit-learn 최신 버전에서는 root_mean_squared_error를 사용하거나 구버전 호환을 위해 mean_squared_error(y, pred) ** 0.5를 사용한다.",
+        "r2_score(결정계수)는 1에 가까울수록 우수하며, 인자 순서는 항상 (y_true, y_pred) 순서로 전달한다.",
+        "RMSLE(root_mean_squared_log_error)는 로그가 포함되므로 예측값에 음수가 있으면 ValueError가 발생해 np.clip(pred, 0, None)으로 방어한다."
+      ],
+      "core": "빅데이터분석기사 실기 작업형 제2유형에서 가장 큰 점수 차이를 만드는 요소는 문제의 평가 지표에 맞는 예측 메서드와 scikit-learn 함수 인자를 정확히 사용하는 것이다. 분류 문제에서 accuracy_score나 f1_score가 지표라면 클래스 라벨(predict)을 제출해야 하지만, roc_auc_score나 log_loss가 지표라면 반드시 양성 클래스 확률(predict_proba[:, 1])을 제출해야 한다. 다중 분류에서 f1_score를 계산할 때 average 옵션을 생략하면 ValueError가 발생하므로 문제 지시에 따라 'macro'나 'weighted'를 명시해야 한다. 회귀 문제에서는 RMSE, MAE, MAPE, RMSLE처럼 작을수록 좋은 오차 지표와 1에 가까울수록 좋은 결정계수(r2_score)를 구분한다. 특히 RMSE는 scikit-learn 버전마다 squared=False 옵션 지원 여부가 다르므로 mean_squared_error(y_val, pred) ** 0.5로 계산하면 버전과 무관하게 안전하다. 또한 모든 metric 함수는 (실제값, 예측값) 순서를 지키고 RMSLE처럼 음수를 허용하지 않는 지표는 예측값 하한을 0으로 보정해야 한다.",
+      "flow": "1단계: [유형·지표 확인] 분류([accuracy · f1 · roc_auc]) vs 회귀([RMSE · MAE · RMSLE · r2]) 확인 → 2단계: [예측 형태 매칭] 클래스 라벨([predict()]) vs 양성 확률([predict_proba()[:, 1]]) → 3단계: [옵션 점검] 다중 분류 [average='macro'/'weighted'] · RMSLE [음수 방지 clip(0)] · RMSE [** 0.5] → 4단계: [인자 순서 검산] 모든 metric(y_true, y_pred) 순서 확인 및 검증 점수 출력",
+      "formulas": "분류 확률 지표: roc_auc_score(y_val, pred_proba) | log_loss(y_val, pred_proba) [predict_proba[:, 1]]\n회귀 안전 RMSE: mean_squared_error(y_val, pred) ** 0.5 | RMSLE: root_mean_squared_log_error(y_val, np.clip(pred, 0, None))",
+      "traps": [
+        "오답: 평가 지표가 ROC-AUC인 이진 분류 문제에서 model.predict(X_test)로 0과 1만 제출해도 확률 제출과 점수가 같다. / 정답: ROC-AUC는 순위 기반 확률 지표이므로 0/1 대신 반드시 model.predict_proba(X_test)[:, 1]로 양성 확률을 제출해야 한다.",
+        "오답: 다중 분류(클래스 3개 이상) 검증 시 f1_score(y_val, pred)처럼 average 옵션을 빼고 호출하면 자동으로 macro 평균을 구한다. / 정답: 기본값 average='binary' 때문에 ValueError가 발생하므로 반드시 average='macro' 또는 'weighted'를 지정해야 한다.",
+        "오답: r2_score(y_pred, y_true)처럼 예측값과 실제값의 순서를 바꿔 넣어도 항상 같은 결정계수가 나온다. / 정답: r2_score는 비대칭 지표이므로 반드시 (y_true, y_pred) 순서를 지켜야 한다.",
+        "오답: RMSLE를 계산할 때 회귀 모델 예측값이 음수여도 자동으로 0으로 보정되어 계산된다. / 정답: log(1 + y_pred)에서 음수가 -1 이하로 들어가면 ValueError 또는 NaN이 발생하므로 np.clip(pred, 0, None)으로 음수를 막아야 한다."
+      ],
+      "examples": [
+        {
+          "q": "이진 분류 문제에서 평가지표가 roc_auc_score일 때 test 데이터 제출용 예측값을 구하는 코드는?",
+          "a": "pred = model.predict_proba(X_test)[:, 1]",
+          "point": "ROC-AUC·LogLoss = predict_proba(X)[:, 1] (양성 클래스 확률)"
+        },
+        {
+          "q": "3개 클래스를 가진 다중 분류 검증에서 클래스별 비중을 동등하게 반영하는 F1-score 계산 코드는?",
+          "a": "f1_score(y_val, pred, average='macro')",
+          "point": "다중 분류 F1 = average='macro' (동등) 또는 'weighted' (비중 반영)"
+        },
+        {
+          "q": "scikit-learn 버전에 구애받지 않고 RMSE를 가장 안전하게 계산하는 한 줄 코드는?",
+          "a": "rmse = mean_squared_error(y_val, pred) ** 0.5",
+          "point": "squared=False 미지원/폐기 버전에서도 ** 0.5는 항상 동작"
+        }
+      ],
+      "problems": [
+        {
+          "q": "scikit-learn의 평가지표 함수에서 첫 번째 인자와 두 번째 인자에 들어가야 하는 값은 각각 무엇인가?",
+          "a": "첫 번째는 실제값(y_true), 두 번째는 예측값(y_pred)",
+          "trap": "특히 r2_score나 MAPE는 순서를 바꾸면 전혀 다른 값이 나온다."
+        },
+        {
+          "q": "이진 분류에서 평가 지표가 accuracy_score나 f1_score일 때 model.predict()와 model.predict_proba()[:, 1] 중 무엇을 사용해야 하는가?",
+          "a": "model.predict() (클래스 라벨)",
+          "trap": "확률값을 그대로 f1_score나 accuracy_score에 넣으면 ValueError가 발생한다."
+        },
+        {
+          "q": "RMSLE 평가 지표에서 회귀 모델이 음수 값을 예측했을 때 오류를 막기 위한 전처리 함수 호출은?",
+          "a": "np.clip(pred, 0, None)",
+          "trap": "음수 예측값을 방치하면 log 계산 시 ValueError 또는 NaN이 발생한다."
+        },
+        {
+          "q": "다음 중 값이 클수록 모델 성능이 우수한 지표만 고르시오. (RMSE, MAE, roc_auc_score, f1_score, log_loss, r2_score)",
+          "a": "roc_auc_score, f1_score, r2_score",
+          "trap": "RMSE·MAE·log_loss는 손실·오차 지표이므로 작을수록 우수하다."
+        }
+      ]
+    },
+    {
+      "id": "3.7",
+      "chapter": "3",
+      "title": "하이퍼파라미터 튜닝과 제출 파일 검증",
+      "minGrade": "고1",
+      "strong": [
+        "하이퍼파라미터 튜닝",
+        "GridSearchCV",
+        "feature_importances",
+        "제출 검증",
+        "n_estimators",
+        "RandomizedSearchCV"
+      ],
+      "combos": [
+        [
+          "max",
+          "depth"
+        ],
+        [
+          "제출",
+          "확인"
+        ],
+        [
+          "결측",
+          "0"
+        ],
+        [
+          "learning",
+          "rate"
+        ]
+      ],
+      "keys": [
+        "n_estimators(트리 수)",
+        "max_depth(트리 깊이)",
+        "learning_rate(학습률)",
+        "GridSearchCV(전수 탐색)",
+        "RandomizedSearchCV(무작위 탐색)",
+        "feature_importances_(중요도)",
+        "제출 파일 검증(shape·컬럼·결측)"
+      ],
+      "core": "제2유형에서는 기본 모델로 기준선 점수를 먼저 확보한 뒤 핵심 하이퍼파라미터를 조정해 검증 성능을 개선하고, 마지막에 제출 CSV 파일의 무결성을 점검한다. 트리 기반 앙상블 모델에서는 트리 개수(n_estimators), 최대 깊이(max_depth), 학습률(learning_rate)이 주요 제어 변수이며 max_depth가 지나치게 크면 과대적합이 발생한다. GridSearchCV는 후보 조합을 모두 교차검증해 정밀하지만 탐색 공간이 크면 시간 초과 위험이 있고, RandomizedSearchCV는 지정 횟수(n_iter)만큼 무작위 탐색해 연산량을 통제한다. 학습 완료 후 feature_importances_ 속성으로 주요 기여 피처를 확인하고, refit=True 기준 best_estimator_로 최적 모델을 꺼내 예측한다. 저장 직후에는 pd.read_csv()로 파일을 다시 읽어 행 수(len(test) 일치), 컬럼명, 결측치 0건, 예측값 범위를 반드시 확인해야 한다.",
+      "flow": "1단계: 기준선 모델 확보 [기본 파라미터 검증 점수] → 2단계: 하이퍼파라미터 탐색 [GridSearchCV / RandomizedSearchCV] → 3단계: 최적 모델·중요도 확인 [best_estimator_·feature_importances_] → 4단계: 제출 파일 재검증 [shape·컬럼명·결측 0건·범위]",
+      "formulas": "GridSearchCV 총 학습 횟수 = (각 파라미터 후보 수의 곱) × cv\n제출 검증: len(sub) == len(test),  sub.isnull().sum().sum() == 0",
+      "traps": [
+        "오답: GridSearchCV에 가능한 모든 파라미터 범위를 크게 넣어도 제한 시간 안에 항상 최적 모델을 얻는다. / 정답: 후보 조합 곱에 cv 횟수를 곱한 만큼 학습이 반복되어 시간 초과가 발생하므로, 핵심 파라미터 2~3개만 좁게 설정하거나 RandomizedSearchCV를 활용한다.",
+        "오답: to_csv('result.csv')에서 index=False를 생략해도 채점 컬럼이 자동으로 인식된다. / 정답: 인덱스가 추가 컬럼으로 저장되어 제출 형식 불일치 오류가 나므로 반드시 index=False를 지정하고 요구 컬럼명을 정확히 맞춰야 한다.",
+        "오답: GridSearchCV를 fit()한 뒤 best_params_로 파라미터를 확인하고 별도로 다시 학습해야만 예측할 수 있다. / 정답: 기본값 refit=True이면 best_estimator_에 최적 조합으로 재학습된 모델이 저장되어 바로 predict() 또는 predict_proba()를 호출할 수 있다.",
+        "오답: 파일 저장 시 에러가 없다면 제출 CSV를 다시 읽어 확인할 필요가 없다. / 정답: 행 수 불일치, 컬럼명 오타, NaN 포함, 값 범위 오류로 0점 처리될 수 있으므로 반드시 pd.read_csv()로 재검증해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "param_grid = {'n_estimators': [100, 200], 'max_depth': [5, 10, 15]}이고 cv=5일 때 GridSearchCV의 총 학습 횟수는 몇 회인가?",
+          "a": "2 × 3 × 5 = 30회다. 조합 수(2×3=6)마다 5-Fold 교차검증을 반복한다.",
+          "point": "GridSearchCV 실행 전 후보 수 곱 × cv를 계산해 시간 초과 가능성을 먼저 점검한다."
+        },
+        {
+          "q": "후보 공간이 매우 넓을 때 RandomizedSearchCV(model, param_dist, n_iter=10, cv=3)의 총 학습 횟수는 몇 회인가?",
+          "a": "10 × 3 = 30회다. 전체 조합 수와 무관하게 n_iter(10)번의 조합만 무작위로 선택해 평가한다.",
+          "point": "제한된 실행 환경에서는 RandomizedSearchCV로 탐색 횟수 상한을 고정하는 것이 안전하다."
+        },
+        {
+          "q": "result.csv 저장 후 제출 전 확인해야 할 필수 검증 코드 구성을 쓰시오.",
+          "a": "sub = pd.read_csv('result.csv') 후 sub.shape(행 수 일치), sub.columns(컬럼명 일치), sub.isnull().sum()(결측 0건), sub.describe()(값 범위·이상치 확인)를 출력해 확인한다.",
+          "point": "디스크에 저장된 최종 파일을 직접 다시 읽어 확인해야 실수 누락을 100% 막을 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "n_estimators 후보 3개, max_depth 후보 4개, learning_rate 후보 2개에 cv=3으로 GridSearchCV를 수행할 때 총 모델 학습 횟수를 구하시오.",
+          "a": "3 × 4 × 2 × 3 = 72회다.",
+          "trap": "교차검증 폴드 수(cv=3)를 곱하지 않고 조합 수(24회)만 답하지 않도록 주의한다."
+        },
+        {
+          "q": "학습이 끝난 GridSearchCV 객체 gs에서 '최적 파라미터 조합', '최고 교차검증 점수', '최적 재학습 모델'을 꺼내는 속성명 3가지를 쓰시오.",
+          "a": "gs.best_params_, gs.best_score_, gs.best_estimator_",
+          "trap": "끝의 밑줄(_)을 누락하거나 best_model_ 같은 존재하지 않는 속성명을 쓰면 AttributeError가 발생한다."
+        },
+        {
+          "q": "제2유형 제출 파일(result.csv) 최종 검증 시 반드시 확인해야 할 핵심 체크 항목 4가지를 쓰시오.",
+          "a": "1) 행 수(len(test) 일치), 2) 정확한 컬럼명(오타·추가 인덱스 없음), 3) 결측치 0건, 4) 예측값 범위 및 형식(예: ROC-AUC 시 확률 0~1).",
+          "trap": "검증 세트 점수가 높더라도 test 행 수나 컬럼명이 다르면 0점 처리되므로 제출 검증을 생략하지 않는다."
+        },
+        {
+          "q": "트리 부스팅 모델에서 max_depth를 지나치게 크게 하거나 learning_rate를 너무 크게 설정했을 때 발생하는 위험을 각각 설명하시오.",
+          "a": "max_depth가 너무 크면 훈련 데이터에만 치우쳐 과대적합(분산 증가) 위험이 커지고, learning_rate가 너무 크면 최적점을 지나쳐 수렴 실패나 손실 불안정이 발생할 수 있다.",
+          "trap": "학습률이나 트리 깊이는 클수록 항상 성능이 좋아진다고 오인하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "가설검정의 기초와 p-value 해석",
+      "minGrade": "고1",
+      "strong": [
+        "가설검정",
+        "귀무가설",
+        "대립가설",
+        "유의확률",
+        "유의수준",
+        "제1종 오류",
+        "제2종 오류",
+        "단측 검정"
+      ],
+      "combos": [
+        [
+          "p",
+          "value"
+        ],
+        [
+          "기각",
+          "채택"
+        ],
+        [
+          "greater",
+          "less"
+        ],
+        [
+          "1종",
+          "2종 오류"
+        ]
+      ],
+      "keys": [
+        "귀무가설(H0): 기존 주장·차이 없음 / 대립가설(H1): 입증하려는 새 주장·차이 있음",
+        "유의수준(α): 보통 0.05 (제1종 오류를 허용하는 최대 확률)",
+        "p-value < α: 귀무가설 기각 (통계적으로 유의함, H1 지지)",
+        "p-value ≥ α: 귀무가설 기각 불가(채택, H1 지지 근거 부족)",
+        "alternative: 'two-sided'(≠) · 'greater'(>) · 'less'(<)",
+        "제1종 오류(α): 참인 H0 기각 / 제2종 오류(β): 거짓인 H0 채택(기각 실패)"
+      ],
+      "core": "통계적 가설검정은 표본 데이터를 바탕으로 기존 주장인 귀무가설(H0: 차이가 없다)을 기각하고 입증하려는 대립가설(H1: 차이가 있다)을 채택할 수 있는지 판단하는 절차입니다. 유의수준(α)은 제1종 오류(참인 H0을 잘못 기각할 확률)의 최대 허용 기준으로 보통 0.05를 사용합니다. Python의 scipy.stats 검정 함수가 반환하는 유의확률(p-value)이 유의수준 α보다 작으면(p < α) 귀무가설을 기각하고 통계적으로 유의하다고 결론 내리며, α 이상이면(p ≥ α) 귀무가설을 기각할 수 없습니다. 검정 방향은 대립가설(H1)을 기준으로 설정하며, 다르다면 'two-sided', 크다면 'greater', 작다면 'less'를 alternative 인자에 지정합니다. 표본 크기가 고정된 상태에서 유의수준(α)을 낮추면 제1종 오류는 줄지만 제2종 오류(β)는 커지는 상충 관계가 나타납니다.",
+      "flow": "1단계: [가설·방향 설정] H0/H1 정의 및 [alternative](two-sided/greater/less) 지정 → 2단계: [검정 실행] scipy.stats로 검정통계량·[p-value] 산출 → 3단계: [판정] [p < α]면 H0 기각, [p ≥ α]면 H0 기각 불가",
+      "formulas": "p-value < α (0.05) → 귀무가설(H0) 기각 (유의함)\n검정력(Power) = 1 - β (거짓인 H0을 올바르게 기각할 확률)",
+      "traps": [
+        "오답: p-value가 0.03(< 0.05)이면 귀무가설(H0)을 채택하고 차이가 없다고 결론 내린다. / 정답: p-value < α이면 귀무가설을 기각하고 대립가설(H1)을 지지(유의함)한다.",
+        "오답: scipy.stats 함수의 alternative 인자는 귀무가설(H0)의 부등호 방향을 기준으로 정한다. / 정답: alternative('greater'/'less'/'two-sided')는 항상 입증하려는 대립가설(H1)의 방향을 기준으로 지정한다.",
+        "오답: 제1종 오류(α)와 제2종 오류(β)는 표본 크기와 무관하게 둘 다 동시에 0으로 줄일 수 있다. / 정답: 표본 크기가 같으면 α와 β는 상충 관계이며, 둘을 동시에 줄이려면 표본 크기 n을 늘려야 한다.",
+        "오답: p-value ≥ 0.05이면 귀무가설(H0)이 100% 사실임이 증명된 것이다. / 정답: H0이 참이라는 증명이 아니라 H0을 기각할 통계적 근거가 부족함(기각 불가)을 의미한다."
+      ],
+      "examples": [
+        {
+          "q": "유의수준 α = 0.05에서 검정 결과 p-value = 0.018이 나왔다. 귀무가설(H0)에 대한 판정은?",
+          "a": "귀무가설(H0) 기각입니다. p-value(0.018) < α(0.05)이므로 대립가설(H1)을 지지합니다.",
+          "point": "p < α → H0 기각"
+        },
+        {
+          "q": "신약 복용 후 평균 혈압이 감소했는지(μ_after < μ_before) 검정할 때 ttest_rel(after, before, alternative=?)에 넣어야 할 값은?",
+          "a": "'less'입니다. 첫 번째 인자(after)가 두 번째 인자(before)보다 작다는 대립가설 방향에 맞춥니다.",
+          "point": "alternative는 H1과 인자 순서 기준"
+        },
+        {
+          "q": "유의수준 α = 0.05, 제2종 오류 확률 β = 0.20일 때 이 검정의 검정력(Power)은?",
+          "a": "0.80(80%)입니다. 검정력 = 1 - β = 1 - 0.20 = 0.80입니다.",
+          "point": "검정력 = 1 - β"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 가설검정의 p-value 해석으로 옳은 것은? (① p = 0.08, α = 0.05이면 H0을 기각한다 ② p = 0.01, α = 0.05이면 통계적으로 유의하다 ③ 제1종 오류는 거짓인 H0을 기각하지 못하는 오류다 ④ alternative='greater'는 H0이 크다는 뜻이다)",
+          "a": "②번입니다. p(0.01) < α(0.05)이므로 H0을 기각하며 통계적으로 유의합니다.",
+          "trap": "오답: ①번처럼 p가 α보다 클 때 기각한다고 반대로 판단함."
+        },
+        {
+          "q": "참인 귀무가설(H0)을 잘못 기각하는 오류와 그 오류를 허용하는 최대 확률 기준을 차례로 쓰시오.",
+          "a": "제1종 오류와 유의수준(α)입니다.",
+          "trap": "오답: 제1종 오류와 제2종 오류의 정의를 바꿔 답함."
+        },
+        {
+          "q": "유의수준 α = 0.01에서 p-value = 0.032가 산출되었다. 귀무가설(H0) 기각 여부를 답하시오.",
+          "a": "기각할 수 없음(채택)입니다. 0.032 > 0.01이므로 α = 0.01 기준에서는 유의하지 않습니다.",
+          "trap": "오답: 관습적인 0.05와 비교해 무조건 기각으로 잘못 판정함."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "정규성 검정과 등분산성 검정",
+      "minGrade": "고1",
+      "strong": [
+        "정규성 검정",
+        "등분산성 검정",
+        "shapiro",
+        "levene",
+        "bartlett",
+        "kstest"
+      ],
+      "combos": [
+        [
+          "정규성",
+          "shapiro"
+        ],
+        [
+          "등분산",
+          "levene"
+        ],
+        [
+          "equal",
+          "var"
+        ],
+        [
+          "bartlett",
+          "정규"
+        ]
+      ],
+      "keys": [
+        "정규성 검정의 귀무가설(H0)은 '데이터가 정규분포를 따른다'이며, p-value ≥ 0.05이면 정규성 가정을 만족한다고 본다.",
+        "대표적인 정규성 검정 함수는 stats.shapiro()(소표본 강점), stats.kstest()(표본-이론분포 비교), stats.anderson()이다.",
+        "등분산성 검정의 귀무가설(H0)은 '비교하는 집단들의 분산이 모두 같다'이며, p-value ≥ 0.05이면 등분산을 가정할 수 있다.",
+        "stats.levene()은 정규성 가정에 민감하지 않아 비정규 데이터에도 강건한 등분산성 검정이고, stats.bartlett()은 정규성 가정 하에 민감하다.",
+        "독립표본 t-검정에서 등분산성 검정 결과 p < 0.05(기각)이면 ttest_ind(g1, g2, equal_var=False)(Welch t-검정)를 적용한다.",
+        "정규성 검정에서 p < 0.05(기각)이면 모수 검정(t-검정·ANOVA) 대신 비모수 검정(wilcoxon·mannwhitneyu·kruskal)으로 전환한다."
+      ],
+      "core": "작업형 제3유형에서 평균 비교 검정을 수행하기 전에는 데이터가 모수 검정의 기본 가정인 정규성과 등분산성을 만족하는지 먼저 확인해야 한다. 정규성 검정은 stats.shapiro(x)가 가장 자주 쓰이며, 귀무가설은 '표본이 정규분포를 따른다'이므로 p-value가 유의수준 0.05 이상이어야 정규성을 만족하고 0.05 미만이면 정규성을 위배한 것이다. 등분산성 검정은 두 집단 이상에서 stats.levene(g1, g2) 또는 stats.bartlett(g1, g2)를 사용하며, 역시 귀무가설은 '집단 간 분산이 같다'이다. bartlett 검정은 데이터가 정규분포를 따를 때 검정력이 높지만 정규성에서 벗어나면 결과가 왜곡되기 쉬워 실전에서는 비정규에 강한 levene 검정이 더 폭넓게 쓰인다. 검정 결과 정규성이 기각되면 t-검정 대신 비모수 순위 검정으로 넘어가고, 정규성은 만족하지만 등분산성이 기각되면 독립표본 t-검정에서 equal_var=False 옵션을 지정해 Welch t-검정을 수행한다.",
+      "flow": "1단계: [정규성 검정] stats.shapiro(g1), stats.shapiro(g2) → 2단계: [분기] p < 0.05면 [비모수 검정] 전환 → 3단계: [등분산성 검정] stats.levene(g1, g2) → 4단계: [옵션 결정] p ≥ 0.05면 [equal_var=True] / p < 0.05면 [equal_var=False] → 5단계: [본 검정 수행] ttest_ind / f_oneway 실행",
+      "formulas": "정규성/등분산성 공통 판정: H0 = 가정 만족(정규분포 / 분산 동일)\np ≥ α(0.05) → 가정 채택(모수 / equal_var=True),  p < α(0.05) → 가정 기각(비모수 / equal_var=False)",
+      "traps": [
+        "오답: stats.shapiro(x) 결과 p-value가 0.01로 나왔으므로 데이터가 정규분포를 따른다고 판단한다 / 정답: shapiro의 귀무가설이 '정규분포를 따른다'이므로 p < 0.05이면 귀무가설을 기각해 정규성을 만족하지 않는다고 해석해야 한다.",
+        "오답: stats.levene(g1, g2) 결과 p-value가 0.02이면 ttest_ind(g1, g2, equal_var=True)를 사용한다 / 정답: p < 0.05이면 등분산성 귀무가설이 기각되어 이분산 상태이므로 equal_var=False(Welch t-검정)를 지정해야 한다.",
+        "오답: 데이터가 정규분포를 크게 벗어난 상태에서는 stats.levene()보다 stats.bartlett()이 더 안전하다 / 정답: bartlett 검정은 정규성에 매우 민감해 비정규 데이터에서는 거짓 기각 위험이 높으며, 이런 경우 levene 검정이 훨씬 강건하다.",
+        "오답: stats.kstest()에 원본 데이터만 넣고 정규성 검정을 하면 평균 0, 표준편차 1이 아닌 데이터도 자동으로 표준화해 검정한다 / 정답: kstest(x, 'norm')는 기본값이 표준정규분포 N(0, 1)과의 비교이므로 일반 정규분포 비교 시 args=(x.mean(), x.std())를 지정해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "두 집단 g1, g2에 대해 shapiro 검정 결과가 각각 p = 0.24, p = 0.18이고 levene 검정 결과가 p = 0.01이었다면, 이어서 수행할 독립표본 t-검정 코드는?",
+          "a": "stats.ttest_ind(g1, g2, equal_var=False)",
+          "point": "정규성은 두 집단 모두 만족(p ≥ 0.05)하지만 등분산성은 기각(p < 0.05)되었으므로 equal_var=False를 사용한다."
+        },
+        {
+          "q": "표본 x에 대해 stats.shapiro(x)의 반환값 (stat, p)에서 유의수준 0.05 기준 정규성 만족 여부를 출력하는 코드는?",
+          "a": "stat, p = stats.shapiro(x); print('정규성 만족' if p >= 0.05 else '정규성 불만족')",
+          "point": "shapiro는 (검정통계량, p-value) 튜플을 반환하며 p ≥ 0.05일 때 귀무가설(정규성)을 유지한다."
+        },
+        {
+          "q": "stats.shapiro(x)에서 p = 0.003이 나온 두 독립 집단 평균을 비교하려 할 때, 모수 검정 대신 선택해야 할 scipy.stats 함수는?",
+          "a": "stats.mannwhitneyu(g1, g2)이다.",
+          "point": "정규성 가정이 기각된 독립 2집단 비교는 비모수 맨-휘트니 U 검정으로 전환한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "stats.shapiro()와 stats.levene()의 귀무가설(H0)을 각각 한 문장으로 적으시오.",
+          "a": "shapiro: '데이터가 정규분포를 따른다.' / levene: '비교하는 집단들의 분산이 모두 같다(등분산이다).'",
+          "trap": "귀무가설을 '정규성이 없다' 또는 '분산이 다르다'로 반대로 암기하지 않는다."
+        },
+        {
+          "q": "세 집단 g1, g2, g3의 등분산성을 확인하려는데 정규성을 확신할 수 없을 때 bartlett과 levene 중 더 적절한 함수는?",
+          "a": "stats.levene(g1, g2, g3)이다.",
+          "trap": "정규성에 민감한 bartlett을 비정규 가능성이 있는 데이터에 무조건 쓰지 않는다."
+        },
+        {
+          "q": "stats.levene(g1, g2)에서 p = 0.35가 나왔을 때 stats.ttest_ind()의 equal_var 인자 값은?",
+          "a": "equal_var=True이다.",
+          "trap": "p ≥ 0.05를 기각으로 오독해 equal_var=False로 잘못 설정하지 않는다."
+        },
+        {
+          "q": "stats.shapiro(x)의 반환값 개수는 몇 개이며 각 위치가 의미하는 값은?",
+          "a": "2개이며, 첫 번째는 검정통계량(W), 두 번째는 유의확률(p-value)이다.",
+          "trap": "stat과 p-value의 순서를 바꿔 판정하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "단일표본·대응표본·독립표본 t-검정",
+      "minGrade": "고1",
+      "strong": [
+        "단일표본 t검정",
+        "대응표본 t검정",
+        "독립표본 t검정",
+        "ttest_1samp",
+        "ttest_rel",
+        "ttest_ind",
+        "equal_var"
+      ],
+      "combos": [
+        [
+          "대응",
+          "독립"
+        ],
+        [
+          "ttest",
+          "ind"
+        ],
+        [
+          "ttest",
+          "rel"
+        ],
+        [
+          "after",
+          "before"
+        ]
+      ],
+      "keys": [
+        "단일표본 t-검정: stats.ttest_1samp(a, popmean, alternative)",
+        "대응표본 t-검정: stats.ttest_rel(after, before, alternative) — 전후 차이(after - before)",
+        "독립표본 t-검정: stats.ttest_ind(g1, g2, equal_var=True/False, alternative)",
+        "등분산성 만족 시 equal_var=True(스튜던트), 불만족 시 equal_var=False(웰치)",
+        "alternative 인자: 'two-sided'(양측), 'greater'(첫째>둘째), 'less'(첫째<둘째)",
+        "모평균 신뢰구간: stats.t.interval(confidence, df, loc=mean, scale=sem)"
+      ],
+      "core": "t-검정은 집단의 평균 차이가 우연인지 통계적으로 유의한지 판단하는 모수 검정이며, scipy.stats 모듈의 세 가지 함수로 수행합니다. 하나의 표본 평균을 특정 기준값(모평균)과 비교할 때는 stats.ttest_1samp(a, popmean, alternative)를 사용합니다. 같은 대상의 처치 전과 후처럼 짝을 이룬 두 집단을 비교할 때는 대응표본 검정인 stats.ttest_rel(after, before, alternative)을 호출하며, 내부적으로 첫 번째 인자에서 두 번째 인자를 뺀 차이(after - before)를 검정합니다. 서로 다른 두 집단의 평균을 비교할 때는 독립표본 검정인 stats.ttest_ind(g1, g2, equal_var=True/False, alternative)를 쓰며, 등분산 검정(levene) 결과에 따라 equal_var 옵션을 결정합니다. 단측 검정에서는 alternative='greater'가 첫 번째 인자 평균이 두 번째보다 크다는 대립가설을 뜻하고, 'less'는 작다는 대립가설을 뜻합니다. 표본 평균의 신뢰구간이 필요할 때는 stats.t.interval()에 자유도(n-1), 표본평균, 표준오차(stats.sem)를 전달해 구합니다.",
+      "flow": "1단계: 표본 구조 판별 [1집단 / 동일 대상 전후 / 서로 다른 2집단] → 2단계: 등분산성 확인 [독립표본 시 levene() 검정] → 3단계: 함수 선택 [ttest_1samp / ttest_rel / ttest_ind] → 4단계: 인자 순서·방향 설정 [after, before · alternative] → 5단계: 통계량·p-value 해석 [p < 0.05이면 H0 기각]",
+      "formulas": "ttest_rel(after, before, alternative='greater')  ⇔  H₁: μ_(after - before) > 0\n신뢰구간: stats.t.interval(0.95, df=len(x)-1, loc=x.mean(), scale=stats.sem(x))",
+      "traps": [
+        "오답: '처치 후(after) 평균이 전(before)보다 커졌다'를 검정할 때 stats.ttest_rel(before, after, alternative='greater')로 호출한다. / 정답: ttest_rel(a, b)는 a - b를 검정하므로 after > before를 보려면 stats.ttest_rel(after, before, alternative='greater')로 넣거나 (before, after, alternative='less')로 넣어야 한다.",
+        "오답: 등분산성 검정에서 p < 0.05로 등분산 가정이 기각되었을 때 ttest_ind(..., equal_var=True)를 사용한다. / 정답: 등분산이 성립하지 않을 때는 웰치(Welch) t-검정인 equal_var=False를 지정해야 한다.",
+        "오답: 같은 환자에게 약을 투여하기 전과 후의 혈압을 비교하면서 ttest_ind()를 호출한다. / 정답: 동일 대상의 짝지어진 측정값은 서로 독립이 아니므로 대응표본 검정인 ttest_rel()을 사용해야 한다.",
+        "오답: 두 그룹의 평균이 '다르다'는 양측 검정에 alternative='greater'를 지정한다. / 정답: 크기 방향을 지정하지 않고 '다르다(같지 않다)'를 검정할 때는 기본값인 alternative='two-sided'를 사용해야 한다.",
+        "오답: stats.t.interval()의 scale 인자에 표본표준편차(x.std())를 그대로 넣는다. / 정답: 평균의 신뢰구간을 구할 때는 표준편차가 아니라 표준오차(s / √n = stats.sem(x))를 scale 인자에 넣어야 한다."
+      ],
+      "examples": [
+        {
+          "q": "한 공장의 제품 무게 표본(w) 평균이 기준값 500g과 다른지 양측 검정하는 코드는?",
+          "a": "stat, pval = stats.ttest_1samp(w, popmean=500, alternative='two-sided')",
+          "point": "단일 집단과 특정 상수(기준 평균) 비교는 ttest_1samp, '다르다'는 양측 검정이다."
+        },
+        {
+          "q": "동일한 30명의 학습 전(before)과 후(after) 점수를 비교해 '학습 후 평균이 증가했다'고 검정하는 코드는?",
+          "a": "stat, pval = stats.ttest_rel(after, before, alternative='greater')",
+          "point": "첫 번째 인자에서 두 번째 인자를 뺀 값(after - before)의 평균이 0보다 크다는 뜻으로 방향을 맞춘다."
+        },
+        {
+          "q": "A반(a)과 B반(b) 성적이 등분산을 만족하지 않을 때, A반 평균이 B반보다 작은지 검정하는 코드는?",
+          "a": "stat, pval = stats.ttest_ind(a, b, equal_var=False, alternative='less')",
+          "point": "서로 다른 두 집단은 ttest_ind, 등분산 불만족은 equal_var=False, 첫째 < 둘째는 alternative='less'다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "동일한 피험자의 운동 전(pre)과 후(post) 체중 변화를 측정해 '운동 후 체중이 감소했다(post < pre)'를 검정할 때 올바른 코드는?",
+          "a": "stats.ttest_rel(post, pre, alternative='less')",
+          "trap": "인자 순서(post, pre)와 alternative='greater'를 섞으면 반대로 '증가했다'를 검정하게 된다."
+        },
+        {
+          "q": "서로 다른 두 집단의 평균을 비교하는 독립표본 t-검정에서 levene 검정 결과 등분산성이 기각(p < 0.05)되었을 때 설정해야 할 옵션은?",
+          "a": "equal_var=False",
+          "trap": "기본값인 equal_var=True를 그대로 두면 등분산 가정 위배 상태에서 스튜던트 t-검정이 수행된다."
+        },
+        {
+          "q": "단일표본 평균이 기준치 100과 '차이가 있는지' 확인하기 위해 사용하는 scipy.stats 함수는?",
+          "a": "stats.ttest_1samp",
+          "trap": "ttest_rel(대응표본)이나 ttest_ind(독립표본)와 함수 이름을 혼동하지 않는다."
+        },
+        {
+          "q": "stats.t.interval(0.95, df=len(x)-1, loc=x.mean(), scale=?)에서 scale 자리에 들어가야 할 값은?",
+          "a": "stats.sem(x) (표준오차 = 표본표준편차 / √n)",
+          "trap": "표준편차(x.std())를 그대로 넣으면 신뢰구간이 √n배만큼 넓게 잘못 계산된다."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "비모수 검정 (Wilcoxon·Mann-Whitney·Kruskal)",
+      "minGrade": "고1",
+      "strong": [
+        "비모수 검정",
+        "wilcoxon",
+        "mannwhitneyu",
+        "kruskal",
+        "순위합 검정",
+        "부호순위 검정",
+        "scipy.stats 비모수",
+        "정규성 위배"
+      ],
+      "combos": [
+        [
+          "비모수",
+          "검정"
+        ],
+        [
+          "윌콕슨",
+          "맨휘트니"
+        ],
+        [
+          "크루스칼",
+          "월리스"
+        ],
+        [
+          "대응표본",
+          "wilcoxon"
+        ]
+      ],
+      "keys": [
+        "비모수 검정 사용 조건: 정규성 검정(shapiro 등) 기각 또는 소표본·서열형 자료",
+        "평균 대신 값의 순위(Rank)나 중앙값 위치 차이를 비교",
+        "대응표본 비모수(전후 비교): stats.wilcoxon(after, before, alternative=...)",
+        "독립 2집단 비모수: stats.mannwhitneyu(g1, g2, alternative=...)",
+        "독립 3집단 이상 비모수: stats.kruskal(g1, g2, g3)",
+        "모수 검정 1:1 대응: ttest_rel↔wilcoxon, ttest_ind↔mannwhitneyu, f_oneway↔kruskal",
+        "wilcoxon 인자 순서 주의: (after, before)와 alternative='greater' 방향 일치",
+        "반환값 언패킹: stat, p = stats.함수(...) 후 p < 0.05면 귀무가설 기각"
+      ],
+      "core": "비모수 검정은 모집단의 정규성 가정이 충족되지 않거나(예: shapiro 검정 p < 0.05), 표본 크기가 매우 작거나, 서열형 자료일 때 모수 검정 대신 사용하는 순위 기반 가설검정입니다. 실기 작업형 제3유형에서는 데이터의 독립·대응 여부와 집단 수에 맞춰 scipy.stats의 세 가지 핵심 함수를 1:1로 선택해야 합니다. 동일 대상의 사전·사후 측정값처럼 쌍을 이루는 대응표본(ttest_rel의 비모수 대응)은 stats.wilcoxon(after, before) 윌콕슨 부호순위 검정을 사용합니다. 서로 다른 두 집단의 분포 위치를 비교하는 독립 2집단(ttest_ind의 비모수 대응)은 stats.mannwhitneyu(g1, g2) 맨-휘트니 U 검정을 사용합니다. 서로 다른 세 집단 이상을 비교하는 독립 3집단 이상(f_oneway ANOVA의 비모수 대응)은 stats.kruskal(g1, g2, g3) 크루스칼-월리스 검정을 사용합니다. 모든 함수는 (검정통계량, p-value)를 반환하며, 유의수준 α(보통 0.05)보다 p-value가 작으면 '차이가 없다'는 귀무가설을 기각합니다.",
+      "flow": "1단계: [정규성 점검] [shapiro p < 0.05] 또는 서열형·소표본 확인 → [비모수 검정 진입] → 2단계: [집단 구조 판별] [대응(전후) / 독립 2집단 / 독립 3집단 이상] 분류 → 3단계: [함수 1:1 매핑] 대응→[wilcoxon] / 독립2→[mannwhitneyu] / 독립3+→[kruskal] → 4단계: [단측·양측 옵션 확인] wilcoxon·mannwhitneyu에서 [인자 순서 + alternative] 일치 검증 → 5단계: [판정] stat, p 언패킹 후 [p < α → 귀무가설 기각] 결론 도출",
+      "formulas": "모수 ↔ 비모수 대응: ttest_rel ↔ stats.wilcoxon  |  ttest_ind ↔ stats.mannwhitneyu  |  f_oneway ↔ stats.kruskal\n판정 규칙: stat, p = stats.함수(...)  →  p < α(0.05)이면 H0 기각 (중앙값/분포 위치 차이 유의)",
+      "traps": [
+        "오답: 동일 환자의 투약 전·후 수치가 정규성을 만족하지 않을 때 stats.mannwhitneyu(before, after)를 사용한다. / 정답: 대응표본 비모수 검정은 stats.wilcoxon()이며, mannwhitneyu()는 서로 독립인 두 집단에 사용합니다.",
+        "오답: 3개 브랜드(A, B, C)의 선호도 순위를 비교할 때 stats.wilcoxon(A, B, C)를 호출하면 된다. / 정답: wilcoxon은 대응 2표본 전용이므로 독립 3집단 이상 비모수 검정은 반드시 stats.kruskal(A, B, C)를 사용해야 합니다.",
+        "오답: '처치 후(after)가 전(before)보다 커졌는가'를 검정할 때 stats.wilcoxon(before, after, alternative='greater')로 작성한다. / 정답: wilcoxon은 (첫 번째 인자 - 두 번째 인자) 부호를 보므로 after > before 검정 시 (after, before, alternative='greater')로 넣어야 합니다.",
+        "오답: 정규성 검정에서 p-value가 0.01(유의수준 0.05 미만)이 나왔으므로 정규성을 만족한다. / 정답: shapiro 검정의 귀무가설이 '정규성을 따른다'이므로 p < 0.05이면 정규성이 기각되어 비모수 검정으로 넘어가야 합니다."
+      ],
+      "examples": [
+        {
+          "q": "두 서로 다른 지역(서울, 부산)의 소규모 표본이 정규성 검정을 통과하지 못했을 때, scipy.stats에서 호출할 함수는?",
+          "a": "stats.mannwhitneyu(seoul, busan)입니다.",
+          "point": "독립 2집단의 모수 검정 ttest_ind에 대응하는 비모수 함수는 mannwhitneyu입니다."
+        },
+        {
+          "q": "세 가지 학습법(g1, g2, g3)의 성적이 정규성을 위배할 때 집단 간 차이를 검정하는 코드는?",
+          "a": "stat, p = stats.kruskal(g1, g2, g3)",
+          "point": "독립 3집단 이상에서 f_oneway(ANOVA) 대신 크루스칼-월리스 검정을 사용합니다."
+        },
+        {
+          "q": "동일 참가자 12명의 다이어트 전(before)과 후(after) 체중 차이가 정규성을 따르지 않을 때 '후 < 전' 감소 여부를 검정하는 코드는?",
+          "a": "stat, p = stats.wilcoxon(after, before, alternative='less')",
+          "point": "대응표본이므로 wilcoxon을 쓰고, after - before < 0을 검정하기 위해 인자 순서와 alternative='less'를 맞춥니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "scipy.stats에서 독립된 3개 이상 집단의 비모수 중앙값·분포 위치 차이를 검정하는 함수명은?",
+          "a": "stats.kruskal",
+          "trap": "독립 2집단용 mannwhitneyu나 대응 2표본용 wilcoxon과 혼동하지 않아야 합니다."
+        },
+        {
+          "q": "대응표본 t-검정(stats.ttest_rel)이 정규성 위배로 부적절할 때 대체하는 scipy.stats 비모수 검정 함수는?",
+          "a": "stats.wilcoxon",
+          "trap": "전후 쌍 데이터는 반드시 윌콕슨 부호순위 검정(wilcoxon)을 선택합니다."
+        },
+        {
+          "q": "stats.mannwhitneyu(a, b)를 실행했을 때 p-value = 0.023, 유의수준 α = 0.05라면 귀무가설(H0)을 어떻게 판정하는가?",
+          "a": "귀무가설(H0) 기각 (두 집단 분포 위치에 유의한 차이 있음)",
+          "trap": "p-value(0.023) < α(0.05)이므로 채택이 아니라 기각으로 판정합니다."
+        },
+        {
+          "q": "모수 검정(f_oneway, ttest_ind, ttest_rel)과 1:1로 대응되는 비모수 검정 함수 3개를 순서대로 쓰시오.",
+          "a": "kruskal, mannwhitneyu, wilcoxon",
+          "trap": "f_oneway↔kruskal(독립3+), ttest_ind↔mannwhitneyu(독립2), ttest_rel↔wilcoxon(대응2) 짝을 고정해 외웁니다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "일원·이원 분산분석 (ANOVA)",
+      "minGrade": "고1",
+      "strong": [
+        "일원 분산분석",
+        "이원 분산분석",
+        "f_oneway",
+        "anova_lm",
+        "상호작용 효과",
+        "사후검정 Tukey",
+        "pairwise_tukeyhsd"
+      ],
+      "combos": [
+        [
+          "일원",
+          "이원"
+        ],
+        [
+          "C(",
+          "anova"
+        ],
+        [
+          "F",
+          "통계량"
+        ],
+        [
+          "typ",
+          "2"
+        ]
+      ],
+      "keys": [
+        "일원 분산분석(One-way ANOVA)은 1개 범주형 요인의 3개 이상 집단 평균 차이를 scipy.stats.f_oneway(g1, g2, g3)로 검정한다.",
+        "f_oneway()는 (F-통계량, p-value) 튜플을 반환하며, p-value < 유의수준(0.05)이면 '적어도 한 집단의 평균이 다르다'고 귀무가설을 기각한다.",
+        "이원 분산분석(Two-way ANOVA)은 statsmodels.formula.api.ols('y ~ C(A) * C(B)', data=df).fit() 적합 후 statsmodels.stats.anova.anova_lm(model, typ=2)로 수행한다.",
+        "수식에서 C(A) + C(B)는 주효과만 포함하고, C(A) * C(B)는 주효과(C(A), C(B))와 상호작용 효과(C(A):C(B))를 모두 포함한다.",
+        "숫자로 코딩된 범주형 요인(예: 1, 2, 3)은 반드시 C()로 감싸야 연속형 회귀변수가 아닌 범주형 요인(자유도 k-1)으로 올바르게 처리된다.",
+        "anova_lm() 결과표에서 F값 컬럼은 'F', p-value 컬럼은 'PR(>F)', 자유도는 'df', 제곱합은 'sum_sq'로 확인한다.",
+        "ANOVA 귀무가설이 기각되었을 때 어느 집단 쌍에 차이가 있는지 확인하려면 statsmodels.stats.multicomp.pairwise_tukeyhsd(endog, groups, alpha=0.05) 사후검정을 수행한다."
+      ],
+      "core": "작업형 제3유형에서 세 집단 이상의 연속형 종속변수 평균을 비교할 때는 독립변수가 1개면 일원 분산분석(f_oneway), 범주형 요인이 2개면 이원 분산분석(ols + anova_lm)을 사용한다. scipy.stats.f_oneway()는 각 집단 배열을 인자로 받아 F-통계량과 p-value를 반환하며, 귀무가설은 '모든 집단의 모평균이 같다'이고 기각 시에는 '적어도 한 집단의 평균이 다르다'고 해석한다. 이원 분산분석에서는 statsmodels의 ols 수식에 두 요인을 C(A) * C(B) 형태로 지정해야 각 주효과와 상호작용 효과(C(A):C(B))를 동시에 검정할 수 있다. 이때 요인이 정수(1, 2, 3)로 저장되어 있으면 C()를 빼먹을 경우 연속형 변수로 오인되어 자유도가 1로 왜곡되므로 반드시 C()로 감싸야 한다. 분산분석 결과 유의한 차이가 확인된 뒤 구체적으로 어떤 두 집단이 다른지 알고 싶을 때는 pairwise_tukeyhsd() 사후검정을 수행해 다중 비교의 제1종 오류 누적을 방지한다.",
+      "flow": "1단계: [요인 수 판별] 범주형 요인 1개(일원) vs 2개(이원) 확인 → 2단계: [함수 선택] 일원[f_oneway(g1, g2, g3)] · 이원[ols('y ~ C(A) * C(B)') + anova_lm(model, typ=2)] → 3단계: [수치 추출] F-통계량(stat / table['F']) · p-value(p / table['PR(>F)']) · df 확인 → 4단계: [가설 판정·사후검정] p < 0.05이면 귀무가설 기각 후 필요 시 [pairwise_tukeyhsd] 실행",
+      "formulas": "일원 ANOVA: f_stat, p_val = stats.f_oneway(g1, g2, g3) (F = MSB / MSW, dfB = k - 1, dfW = N - k)\n이원 ANOVA: anova_lm(ols('y ~ C(A) * C(B)', data=df).fit(), typ=2)  # 상호작용 포함: C(A) * C(B) = C(A) + C(B) + C(A):C(B)",
+      "traps": [
+        "오답: 이원 분산분석에서 요인 A가 1, 2, 3 같은 숫자로 되어 있으면 ols('y ~ A * B', data=df)처럼 C() 없이 넣어도 동일하다. / 정답: C()로 감싸지 않으면 숫자 요인이 연속형 변수(자유도 1)로 취급되어 F값과 p-value가 완전히 틀어지므로 반드시 C(A) * C(B)로 감싸야 한다.",
+        "오답: 이원 분산분석에서 두 요인의 상호작용 효과를 보려면 ols 수식에 C(A) + C(B)를 작성한다. / 정답: +는 주효과만 포함하는 가법 모형이며, 상호작용 효과 C(A):C(B)까지 포함하려면 반드시 C(A) * C(B)를 사용해야 한다.",
+        "오답: f_oneway()의 p-value가 0.05보다 작으면 모든 집단의 평균이 서로 전부 다르다는 뜻이다. / 정답: 귀무가설(μ1 = μ2 = ... = μk)을 기각할 뿐이므로 '적어도 한 쌍의 집단 평균이 다르다'까지만 결론 내릴 수 있으며, 구체적 쌍은 사후검정(Tukey HSD)으로 확인한다.",
+        "오답: anova_lm() 결과표에서 p-value는 'pvalue' 컬럼으로 조회한다. / 정답: statsmodels의 anova_lm() 표는 F-통계량이 'F', p-value가 'PR(>F)', 제곱합이 'sum_sq', 자유도가 'df' 컬럼명이다."
+      ],
+      "examples": [
+        {
+          "q": "3개 비료(A, B, C)별 수확량 리스트가 주어졌을 때 일원 분산분석으로 F-통계량과 p-value를 소수 넷째 자리까지 출력하는 코드는?",
+          "a": "from scipy import stats\nf_stat, p_val = stats.f_oneway(A, B, C)\nprint(round(f_stat, 4), round(p_val, 4))",
+          "point": "f_oneway()는 (F-통계량, p-value) 순서의 튜플을 반환하며, 3개 이상의 1차원 배열을 개별 인자로 넘긴다."
+        },
+        {
+          "q": "데이터프레임 df에서 정수형 요인 'method'(1, 2, 3)와 'region'(1, 2)에 따른 점수 'score'의 이원 분산분석(상호작용 포함)을 수행하고 상호작용의 p-value를 추출하는 코드는?",
+          "a": "from statsmodels.formula.api import ols\nfrom statsmodels.stats.anova import anova_lm\nmodel = ols('score ~ C(method) * C(region)', data=df).fit()\ntbl = anova_lm(model, typ=2)\np_inter = tbl.loc['C(method):C(region)', 'PR(>F)']",
+          "point": "상호작용 행 이름은 'C(요인1):C(요인2)' 형식이며, p-value 컬럼명은 'PR(>F)'이다."
+        },
+        {
+          "q": "요인 A의 수준이 3개(a=3), 요인 B의 수준이 2개(b=2), 각 조합당 반복 관측 수가 5개(총 N=30)인 이원 분산분석에서 상호작용 항과 잔차(Residual)의 자유도는 각각 얼마인가?",
+          "a": "상호작용 자유도는 (3-1)×(2-1) = 2, 잔차 자유도는 30 - (3×2) = 24이다.",
+          "point": "주효과 df(A)=a-1=2, df(B)=b-1=1, 상호작용 df(AB)=(a-1)(b-1)=2, 잔차 df(E)=N-ab=24이며 합이 N-1=29가 된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "4개 집단(k=4), 집단당 6명(총 N=24)의 자료로 일원 분산분석을 수행할 때 집단 간(Between) 자유도와 집단 내(Within) 자유도를 순서대로 구하시오.",
+          "a": "집단 간 자유도 3, 집단 내 자유도 20",
+          "trap": "dfB = k - 1 = 3, dfW = N - k = 20이며, 두 자유도의 합은 N - 1 = 23이다."
+        },
+        {
+          "q": "statsmodels의 이원 분산분석에서 숫자 1, 2, 3으로 코딩된 두 범주형 요인 grp와 dose의 주효과와 상호작용 효과를 모두 포함해 적합하는 ols 수식 문자열을 쓰시오.",
+          "a": "'y ~ C(grp) * C(dose)'",
+          "trap": "C()를 누락하면 연속형 변수로 처리되고, * 대신 +를 쓰면 상호작용 항 C(grp):C(dose)가 빠진다."
+        },
+        {
+          "q": "일원 분산분석 결과 F = 6.24, p-value = 0.008(유의수준 0.05)이 나왔다. 귀무가설 판정과 '어느 집단 쌍이 다른지 확인하기 위해' 추가로 실행할 statsmodels 사후검정 함수 이름을 쓰시오.",
+          "a": "귀무가설 기각(적어도 한 집단 평균 차이 있음) / pairwise_tukeyhsd",
+          "trap": "p < 0.05일 때 모든 집단이 서로 다르다고 단정하지 말고, pairwise_tukeyhsd()로 쌍별 비교를 수행한다."
+        },
+        {
+          "q": "anova_lm(model, typ=2) 결과 데이터프레임에서 각 요인의 검정통계량과 유의확률이 저장된 컬럼명을 순서대로 쓰시오.",
+          "a": "'F', 'PR(>F)'",
+          "trap": "scipy나 ols.summary()의 표기와 혼동해 'fvalue'나 'pvalue'로 조회하면 KeyError가 발생한다."
+        }
+      ]
+    },
+    {
+      "id": "4.6",
+      "chapter": "4",
+      "title": "카이제곱 검정 (적합도·독립성·동질성)",
+      "minGrade": "고1",
+      "strong": [
+        "카이제곱 검정",
+        "적합도 검정",
+        "독립성 검정",
+        "chi2_contingency",
+        "chisquare",
+        "기대도수"
+      ],
+      "combos": [
+        [
+          "카이제곱",
+          "독립성"
+        ],
+        [
+          "기대",
+          "도수"
+        ],
+        [
+          "chi2",
+          "자유도"
+        ],
+        [
+          "적합도",
+          "f_exp"
+        ],
+        [
+          "교차표",
+          "crosstab"
+        ]
+      ],
+      "keys": [
+        "카이제곱 검정은 범주형 데이터의 빈도(도수)를 바탕으로 관측도수(O)와 기대도수(E)의 차이를 검증하는 검정이며, 검정통계량은 χ² = Σ((O - E)² / E)이다.",
+        "적합도 검정(단일 범주형 변수)은 stats.chisquare(f_obs=관측도수, f_exp=기대도수)를 사용하며, 자유도는 k - 1(범주 수 - 1)이다.",
+        "적합도 검정에서 f_exp(기대도수)를 비율로 그대로 넣지 말고, 반드시 f_obs 총합과 f_exp 총합이 같아지도록 (총합 × 기대비율)로 환산해 전달해야 한다.",
+        "독립성·동질성 검정(두 범주형 변수)은 먼저 pd.crosstab(df['A'], df['B'])로 교차표를 만든 뒤 stats.chi2_contingency(table)에 전달한다.",
+        "stats.chi2_contingency()는 (chi2 검정통계량, p-value, 자유도 dof, 기대도수 배열 expected) 4개 값을 튜플로 반환한다.",
+        "교차표(r행 × c열)에서 기대도수는 (행 합 × 열 합) / 전체 합으로 계산하며, 자유도는 (r - 1) × (c - 1)이다.",
+        "독립성 검정의 귀무가설(H0)은 '두 변수는 서로 독립이다(연관성이 없다)'이며, p-value < 유의수준(0.05)이면 H0을 기각해 두 변수가 유의하게 연관되어 있다고 결론 내린다."
+      ],
+      "core": "작업형 제3유형에서 범주형 변수의 분포나 변수 간 관련성을 묻는 문제는 scipy.stats의 카이제곱 검정으로 푼다. 하나의 범주형 변수가 특정 기대 비율을 따르는지 확인하는 적합도 검정은 stats.chisquare(f_obs, f_exp)를 사용하며, 반드시 관측도수 합계와 기대도수 합계가 일치해야 한다. 두 범주형 변수의 독립성이나 집단 간 분포의 동질성을 검정할 때는 pd.crosstab()으로 분할표(교차표)를 먼저 생성한 뒤 stats.chi2_contingency()에 넣어 실행한다. chi2_contingency()는 검정통계량(chi2), 유의확률(p), 자유도(dof), 기대도수 행렬(expected)의 네 값을 순서대로 반환하며, 자유도는 (행 수 - 1) × (열 수 - 1)이다. p-value가 유의수준(0.05)보다 작으면 귀무가설(독립이다·기대분포와 같다)을 기각한다.",
+      "flow": "1단계: [유형 판별] 단일 변수 비율=[적합도: chisquare] vs 두 변수 연관=[독립성/동질성: chi2_contingency] → 2단계: [입력 정비] 적합도는 [sum(f_obs)==sum(f_exp)] 확인, 독립성은 [pd.crosstab()]으로 교차표 생성 → 3단계: [결과 언패킹] chi2, p, dof, expected = stats.chi2_contingency(table) → 4단계: [결론 판정] p < 0.05이면 H0 기각(독립 아님/비율 다름), 요구 반올림 자리수 출력",
+      "formulas": "검정통계량: χ² = Σ((O - E)² / E) | 기대도수 E_ij = (행합 × 열합) / 전체합\n자유도(dof): 적합도 = k - 1 | 독립성·동질성(r×c 교차표) = (r - 1)(c - 1)",
+      "traps": [
+        "오답: stats.chi2_contingency()에 원시 DataFrame의 두 컬럼(df['A'], df['B'])을 그대로 넣으면 자동으로 독립성 검정을 수행한다. / 정답: 반드시 pd.crosstab(df['A'], df['B'])로 집계된 교차표(분할표)를 만든 뒤 전달해야 한다.",
+        "오답: stats.chisquare(f_obs=[30, 70], f_exp=[0.4, 0.6])처럼 기대비율을 소수 그대로 넣어도 된다. / 정답: f_exp의 합계가 f_obs 합계(100)와 같아야 하므로 f_exp=[40, 60]처럼 빈도로 환산해 넣어야 한다.",
+        "오답: 독립성 검정에서 p-value = 0.01(< 0.05)이면 두 변수는 서로 독립이다. / 정답: 귀무가설(H0)이 '두 변수는 독립이다'이므로 p < 0.05이면 H0을 기각해 '서로 독립이 아니다(연관성이 있다)'로 해석한다.",
+        "오답: 3행 4열 교차표의 독립성 검정 자유도는 12 - 1 = 11이다. / 정답: 독립성 검정의 자유도는 (r - 1)(c - 1) = (3 - 1)(4 - 1) = 6이다."
+      ],
+      "examples": [
+        {
+          "q": "성별(남/여)과 선호 제품(A/B/C)의 독립성 검정을 위해 pd.crosstab()을 만든 뒤 chi2, p, dof, expected를 모두 얻는 코드는?",
+          "a": "table = pd.crosstab(df['성별'], df['제품'])\nchi2, p, dof, expected = stats.chi2_contingency(table)",
+          "point": "교차표 생성 후 chi2_contingency()를 호출하면 4개 값이 순서대로 반환되며, expected는 기대도수 numpy 배열이다."
+        },
+        {
+          "q": "주사위 60회 던진 관측도수가 [8, 12, 10, 9, 11, 10]일 때 공정한 주사위(모두 동일 비율)인지 적합도 검정을 수행하는 코드는?",
+          "a": "stat, p = stats.chisquare(f_obs=[8, 12, 10, 9, 11, 10], f_exp=[10, 10, 10, 10, 10, 10])",
+          "point": "sum(f_obs)=60, sum(f_exp)=60으로 합계를 정확히 맞추어야 하며, 자유도는 6 - 1 = 5이다."
+        },
+        {
+          "q": "어느 2×2 교차표의 1행 합이 40, 1열 합이 50, 전체 표본 수가 100일 때 (1행, 1열) 셀의 기대도수 E와 교차표의 자유도 dof는?",
+          "a": "E = 20, dof = 1",
+          "point": "E = (40 × 50) / 100 = 20이며, 자유도는 (2 - 1)(2 - 1) = 1이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "3행 4열 교차표에 대해 카이제곱 독립성 검정을 수행할 때 자유도(dof)는 얼마인지 쓰시오.",
+          "a": "6",
+          "trap": "전체 셀 개수에서 1을 뺀 11이 아니라 (행 수 - 1) × (열 수 - 1) = 2 × 3 = 6으로 계산한다."
+        },
+        {
+          "q": "두 범주형 변수의 교차표(table)를 입력받아 검정통계량, p-value, 자유도, 기대도수 배열 4개 값을 반환하는 scipy.stats 함수명을 쓰시오.",
+          "a": "chi2_contingency",
+          "trap": "단일 범주형 변수의 적합도 검정 함수인 chisquare와 구분한다."
+        },
+        {
+          "q": "관측도수가 [45, 55]이고 기대 비율이 4:6일 때, stats.chisquare(f_obs, f_exp)에 넣어야 하는 올바른 f_exp 리스트를 쓰시오.",
+          "a": "[40, 60]",
+          "trap": "비율 [0.4, 0.6]이나 [4, 6]을 그대로 넣으면 합계가 총합(100)과 달라져 오류가 발생한다."
+        },
+        {
+          "q": "카이제곱 독립성 검정에서 유의수준 α = 0.05 기준 p-value가 0.003으로 계산되었다. '두 변수는 서로 독립이다'는 귀무가설에 대한 결론(기각/채택)을 쓰시오.",
+          "a": "기각 (두 변수는 서로 독립이 아니다 / 유의한 연관성이 있다)",
+          "trap": "p-value(0.003) < α(0.05)이므로 귀무가설을 기각해야 한다. '독립이다'로 반대 결론을 내지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "4.7",
+      "chapter": "4",
+      "title": "상관분석과 검정",
+      "minGrade": "고1",
+      "strong": [
+        "상관분석",
+        "pearsonr",
+        "spearmanr",
+        "kendalltau",
+        "피어슨 상관",
+        "스피어만 상관",
+        "켄달타우",
+        "단조 관계"
+      ],
+      "combos": [
+        [
+          "피어슨",
+          "스피어만"
+        ],
+        [
+          "순위",
+          "상관"
+        ],
+        [
+          "상관",
+          "p-value"
+        ],
+        [
+          "선형",
+          "단조"
+        ]
+      ],
+      "keys": [
+        "피어슨(stats.pearsonr): 연속형·정규성 가정, 두 변수의 선형 관계 측정(-1 ~ +1)",
+        "스피어만(stats.spearmanr): 순위(Rank) 기반 비모수 검정, 서열형 또는 비정규·단조 관계 측정",
+        "켄달타우(stats.kendalltau): 순위 일치·불일치 쌍 기반 비모수 상관(소표본·동률 많을 때 유용)",
+        "반환값 언패킹: r, p = stats.pearsonr(x, y) (첫 번째가 상관계수, 두 번째가 p-value)",
+        "귀무가설(H0): 모상관계수 ρ = 0(상관관계 없음) vs 대립가설(H1): ρ ≠ 0",
+        "주의: 상관계수 0은 선형 관계 없음을 뜻할 뿐 비선형 관계·독립성까지 보장하지 않음"
+      ],
+      "core": "상관분석은 두 변수 사이의 관련 방향과 강도를 -1에서 +1 사이의 수치로 측정하고 그 통계적 유의성을 검정하는 기법입니다. Python의 scipy.stats에서는 연속형 두 변수의 선형 관계를 보는 pearsonr, 순위 기반 비모수 단조 관계를 보는 spearmanr, 일치·불일치 순위 쌍을 비교하는 kendalltau를 사용합니다. 세 함수 모두 (상관계수, p-value) 튜플을 반환하며, 귀무가설은 '두 변수 간 상관관계가 없다(ρ = 0)'입니다. 유의수준 α=0.05 기준으로 p-value < 0.05이면 귀무가설을 기각해 상관관계가 통계적으로 유의하다고 결론 내립니다. 피어슨 상관계수가 0이라도 U자형 같은 비선형 관계가 존재할 수 있으며, 상관관계가 유의하다는 결과가 곧 인과관계를 의미하지는 않습니다.",
+      "flow": "1단계: [데이터 특성] 연속형·선형([pearsonr]) vs 서열형·비정규·단조([spearmanr]/[kendalltau]) 선택 → 2단계: [함수 실행] r, p = stats.함수(x, y)로 상관계수와 [p-value] 추출 → 3단계: [유의성 판정] p < 0.05이면 H0 기각(유의한 상관 존재) · 인과관계와 구분",
+      "formulas": "from scipy import stats\nr, p = stats.pearsonr(x, y)  # 스피어만: stats.spearmanr(x, y) / 켄달타우: stats.kendalltau(x, y)",
+      "traps": [
+        "오답: 피어슨 상관계수가 0이면 두 변수는 서로 완전히 독립이며 아무 관계도 없다. / 정답: 피어슨 상관계수는 선형 관계만 측정하므로 0이어도 U자형(y=x²) 같은 비선형 관계가 존재할 수 있다.",
+        "오답: 순위(서열형) 변수나 정규성을 만족하지 않는 비정규 변수에도 항상 pearsonr()만 사용한다. / 정답: 순위·비정규·단조 관계 검정에는 비모수 방법인 spearmanr() 또는 kendalltau()를 사용해야 한다.",
+        "오답: stats.pearsonr(x, y)는 입력 변수에 결측치(NaN)가 있어도 자동으로 제외하고 계산한다. / 정답: scipy.stats.pearsonr()는 결측치가 포함되면 ValueError를 발생시키므로 dropna()로 결측치를 먼저 제거한 뒤 투입해야 한다.",
+        "오답: df.corr()를 실행하면 상관계수와 p-value를 모두 한꺼번에 반환한다. / 정답: df.corr()는 상관계수 행렬만 반환하며, p-value까지 얻으려면 scipy.stats의 pearsonr/spearmanr/kendalltau를 사용해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "두 연속형 변수 x, y의 피어슨 상관계수와 p-value를 구해 각각 r, p에 저장하는 코드는?",
+          "a": "r, p = stats.pearsonr(df['x'], df['y'])입니다.",
+          "point": "반환값 순서 = (상관계수, p-value)"
+        },
+        {
+          "q": "정규성을 만족하지 않는 두 변수의 단조 관계(순위 상관)를 검정할 때 사용하는 scipy.stats 함수 2가지는?",
+          "a": "stats.spearmanr(x, y)와 stats.kendalltau(x, y)입니다.",
+          "point": "비모수 순위 상관 = spearmanr, kendalltau"
+        },
+        {
+          "q": "피어슨 상관검정 결과 r = 0.72, p-value = 0.003일 때 유의수준 0.05에서의 결론은?",
+          "a": "p-value(0.003) < 0.05이므로 귀무가설(ρ=0)을 기각하며, 통계적으로 유의한 강한 양의 선형 상관관계가 있습니다.",
+          "point": "p < 0.05 → 귀무가설 기각(상관관계 유의)"
+        }
+      ],
+      "problems": [
+        {
+          "q": "df[['x', 'y']].dropna()를 생략하고 stats.pearsonr(df['x'], df['y'])를 실행했는데 오류가 발생했다. 가장 흔한 원인은?",
+          "a": "x 또는 y 컬럼에 결측치(NaN)나 무한대(inf) 값이 포함되어 있기 때문입니다.",
+          "trap": "오답: scipy.stats 함수도 Pandas corr()처럼 결측치를 자동 무시한다고 판단함."
+        },
+        {
+          "q": "다음 중 y = x² (x는 -5 ~ 5 대칭 구간) 데이터에서 피어슨 상관계수 r이 0에 가깝게 나오는 이유를 바르게 설명한 것은?",
+          "a": "피어슨 상관계수는 직선(선형) 관계만 포착하므로 좌우 대칭인 2차 함수(비선형) 관계는 0으로 측정됩니다.",
+          "trap": "오답: x와 y 사이에 아무런 수학적 관계가 없기 때문이라고 답함."
+        },
+        {
+          "q": "스피어만 상관분석 결과 r = -0.65, p-value = 0.12일 때 유의수준 0.05에서의 올바른 판정은?",
+          "a": "p-value(0.12) ≥ 0.05이므로 귀무가설을 기각할 수 없으며, 통계적으로 유의한 상관관계가 있다고 볼 수 없습니다.",
+          "trap": "오답: |r| = 0.65가 크다는 이유만으로 p-value를 무시하고 유의하다고 단정함."
+        },
+        {
+          "q": "데이터프레임 전체의 상관계수 행렬에서 자기 자신과의 상관계수(1.0)를 제외하고 가장 큰 상관관계를 찾으려 할 때 반드시 주의할 점은?",
+          "a": "대각 성분(1.0)을 제외해야 하며, 양·음의 방향을 모두 보려면 절댓값 abs()를 적용한 뒤 탐색해야 합니다.",
+          "trap": "오답: 대각 성분 1.0이 최댓값으로 선택되거나 강한 음의 상관(-0.9)을 놓침."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "단순·다중 선형회귀 (ols)",
+      "minGrade": "고1",
+      "strong": [
+        "statsmodels",
+        "ols",
+        "단순 선형회귀",
+        "다중 선형회귀",
+        "rsquared",
+        "회귀계수",
+        "pvalues"
+      ],
+      "combos": [
+        [
+          "ols",
+          "summary"
+        ],
+        [
+          "결정",
+          "계수"
+        ],
+        [
+          "수정",
+          "R2"
+        ]
+      ],
+      "keys": [
+        "작업형 제3유형 선형회귀는 회귀계수·p-value·결정계수·F-통계량을 한 번에 제공하는 statsmodels.formula.api.ols()를 사용한다(sklearn LinearRegression은 p-value 미제공).",
+        "ols('y ~ x1 + x2', data=df).fit()처럼 formula 방식을 사용하면 절편(Intercept)이 자동으로 포함되며, 범주형 변수는 C(col)로 감싸 더미 변수로 변환한다.",
+        "적합된 model 객체의 핵심 속성은 params(회귀계수), pvalues(각 계수의 유의확률), rsquared(R²), rsquared_adj(수정된 R²), fvalue(F-통계량), f_pvalue(모형 전체 p-value)이다.",
+        "유의수준 0.05에서 유의한 독립변수 개수를 셀 때는 반드시 절편(Intercept)을 제외하고 model.pvalues.drop('Intercept') < 0.05 조건으로 계산한다.",
+        "범주형 변수가 숫자 코드(0, 1, 2)로 저장되어 있으면 C(col)을 붙이지 않았을 때 연속형 변수로 잘못 취급된다.",
+        "다중회귀 모형에서 절편을 제거하고 싶을 때는 formula에 '- 1' 또는 '+ 0'을 붙이고, summary() 표로 전체 결과를 교차 검산한다."
+      ],
+      "core": "빅데이터분석기사 실기 작업형 제3유형의 선형회귀 문제는 예측 정확도가 아니라 회귀계수, p-value, 결정계수, F-통계량 같은 통계적 추론 값을 요구하므로 반드시 statsmodels의 ols()를 사용해야 한다. formula 인터페이스인 ols('y ~ x1 + x2', data=df).fit()을 호출하면 절편(Intercept)이 기본으로 들어가고, 숫자형 코드라도 범주형 의미를 지닌 컬럼은 C(col)로 명시해 원-핫 더미화할 수 있다. 학습된 결과 객체에서 model.params는 회귀계수, model.pvalues는 각 회귀계수의 유의확률, model.rsquared와 rsquared_adj는 각각 일반 결정계수와 수정된 결정계수를 돌려준다. 실전에서 가장 잦은 감점 포인트는 '유의한 독립변수 개수'를 셀 때 절편(Intercept)의 p-value까지 함께 포함해 1개를 더 세는 실수이다. 따라서 독립변수 개수 집계 시에는 항상 drop('Intercept') 또는 슬라이싱([1:])으로 절편을 먼저 제외한 뒤 비교해야 한다.",
+      "flow": "1단계: [모델 정의] from statsmodels.formula.api import ols → 2단계: [formula 작성] ols('y ~ x1 + C(cat)', data=df).fit() (절편 자동 포함) → 3단계: [통계량 추출] params · pvalues · rsquared · rsquared_adj · fvalue → 4단계: [해석·검산] 절편 제외 유의변수 카운트 및 summary() 교차 확인",
+      "formulas": "선형회귀 기본식: model = ols('y ~ x1 + x2 + C(cat)', data=df).fit()\n유의한 독립변수 수: (model.pvalues.drop('Intercept') < 0.05).sum()",
+      "traps": [
+        "오답: 작업형 제3유형에서 p-value와 F-통계량을 확인하기 위해 sklearn의 LinearRegression을 사용한다. / 정답: sklearn LinearRegression은 예측 중심 라이브러리라 p-value·F-통계량·summary()를 기본 제공하지 않으므로 반드시 statsmodels를 사용해야 한다.",
+        "오답: 유의수준 0.05 미만인 독립변수의 개수를 구할 때 (model.pvalues < 0.05).sum()을 그대로 답으로 쓴다. / 정답: model.pvalues에는 절편(Intercept)도 포함되어 있으므로 반드시 Intercept를 제외한 독립변수들만 세어야 한다.",
+        "오답: 정수 1·2·3으로 코딩된 지역 코드 변수를 formula에 그대로 넣어도 ols가 알아서 범주형으로 처리한다. / 정답: 숫자형 컬럼은 연속형으로 취급되므로 범주형으로 처리하려면 반드시 C(지역코드) 형태로 감싸야 한다.",
+        "오답: statsmodels의 formula 방식 ols('y ~ x1', data=df)에서는 상수항(절편)을 sm.add_constant()로 따로 추가해야 한다. / 정답: formula 방식(ols)은 절편이 자동으로 포함되며, add_constant()는 행렬 방식(sm.OLS(y, X))을 쓸 때만 필요하다.",
+        "오답: 다중회귀 모형에서 일반 결정계수는 model.r2_score, 수정된 결정계수는 model.adj_r2 속성으로 꺼낸다. / 정답: statsmodels 회귀 결과 객체의 속성명은 각각 model.rsquared와 model.rsquared_adj이다."
+      ],
+      "examples": [
+        {
+          "q": "df에서 y를 종속변수, 연속형 x1·x2와 범주형(숫자 코드 0/1/2) group을 독립변수로 두는 ols 적합 코드는?",
+          "a": "model = ols('y ~ x1 + x2 + C(group)', data=df).fit() 이다.",
+          "point": "숫자 코드로 된 범주형 변수는 반드시 C()로 감싸 더미 변수로 변환한다."
+        },
+        {
+          "q": "적합된 model의 pvalues가 Intercept: 0.001, x1: 0.02, x2: 0.35, x3: 0.004 일 때 유의수준 0.05에서 유의한 독립변수 개수는?",
+          "a": "2개(x1, x3)이다. Intercept(절편)는 독립변수가 아니므로 반드시 제외하고 센다.",
+          "point": "Intercept p-value가 0.05 미만이어서 3개로 잘못 답하는 함정이 매우 자주 출제된다."
+        },
+        {
+          "q": "model 객체에서 수정된 결정계수(Adjusted R²)와 모형 전체 F-검정의 p-value를 추출하는 속성은 각각 무엇인가?",
+          "a": "수정된 결정계수는 model.rsquared_adj, 모형 전체 F-검정 p-value는 model.f_pvalue 이다.",
+          "point": "변수별 p-value(pvalues)와 모형 전체 p-value(f_pvalue)를 정확히 구분한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 statsmodels.formula.api.ols('y ~ x1 + x2', data=df).fit() 결과 객체에서 속성명 연결이 가장 옳지 않은 것은? (1) 회귀계수 — model.params (2) 회귀계수 유의확률 — model.pvalues (3) 수정된 결정계수 — model.adj_r2 (4) 모형 전체 F-통계량 — model.fvalue",
+          "a": "(3)이다. 수정된 결정계수의 올바른 속성명은 model.rsquared_adj이다.",
+          "trap": "sklearn 함수명이나 약어(adj_r2)와 statsmodels 실제 속성명(rsquared_adj)을 혼동하지 않는다."
+        },
+        {
+          "q": "독립변수 4개(x1~x4)로 다중선형회귀를 적합한 뒤 (model.pvalues < 0.05).sum()을 출력했더니 3이 나왔다. 이때 Intercept의 p-value가 0.0001이라면 유의수준 0.05에서 통계적으로 유의한 독립변수 개수는? (1) 1개 (2) 2개 (3) 3개 (4) 4개",
+          "a": "(2) 2개이다. 전체 3개 중 절편(Intercept) 1개를 제외해야 하므로 유의한 독립변수는 2개이다.",
+          "trap": "model.pvalues.drop('Intercept') 습관을 들이면 1개 오차 실수를 원천 차단할 수 있다."
+        },
+        {
+          "q": "다음 중 statsmodels의 formula 방식 ols('y ~ x1 + x2', data=df).fit()에 대한 설명으로 가장 옳은 것은? (1) 절편(Intercept)을 포함하려면 반드시 add_constant()를 호출해야 한다. (2) 숫자 코드(1, 2, 3)로 된 범주형 변수는 C(변수명)으로 감싸야 범주형으로 처리된다. (3) sklearn의 LinearRegression과 동일하게 p-value를 계산하지 않는다. (4) 변수 x1의 회귀계수만 확인하려면 model.fvalue를 조회한다.",
+          "a": "(2)이다. formula 방식은 절편이 자동 포함되며, 숫자 코드 범주형 변수는 C()로 감싸야 더미 변환된다.",
+          "trap": "sm.OLS(행렬 방식, add_constant 필요)와 formula.api.ols(절편 자동 포함)의 차이를 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "선형회귀 예측·신뢰구간·잔차 진단",
+      "minGrade": "고1",
+      "strong": [
+        "신뢰구간",
+        "예측구간",
+        "get_prediction",
+        "잔차 진단",
+        "다중공선성",
+        "VIF"
+      ],
+      "combos": [
+        [
+          "신뢰",
+          "예측"
+        ],
+        [
+          "VIF",
+          "10"
+        ],
+        [
+          "add",
+          "constant"
+        ],
+        [
+          "mean",
+          "ci"
+        ]
+      ],
+      "keys": [
+        "선형회귀 모형에서 점 예측값은 model.predict(new_df)로 구하며, 구간 추정값은 model.get_prediction(new_df).summary_frame(alpha=0.05)로 확인한다.",
+        "summary_frame()의 mean_ci_lower/upper는 평균 반응값의 신뢰구간(CI), obs_ci_lower/upper는 개별 관측치의 예측구간(PI)이다.",
+        "개별 관측치에는 평균 추정 오차와 오차항 변동이 모두 포함되므로 예측구간(obs_ci)이 신뢰구간(mean_ci)보다 항상 더 넓다.",
+        "적합 모형의 잔차는 model.resid로 추출하며, 잔차의 정규성(shapiro)·등분산성·독립성(Durbin-Watson≈2)을 진단한다.",
+        "다중공선성은 statsmodels의 variance_inflation_factor(X.values, i)로 계산하며, 일반적으로 VIF ≥ 10이면 다중공선성이 심각하다고 판단한다.",
+        "VIF를 계산할 때는 설명변수 행렬 X에 상수항(sm.add_constant(X))을 반드시 추가한 뒤 상수항 열을 제외한 변수별 VIF를 해석한다."
+      ],
+      "core": "statsmodels의 OLS 회귀모형을 적합한 뒤에는 새로운 입력 데이터에 대한 예측값뿐 아니라 구간 추정과 모형 가정의 타당성을 함께 진단한다. model.get_prediction(new_df).summary_frame(alpha=0.05)를 호출하면 95% 신뢰수준에서 평균의 신뢰구간(mean_ci_lower, mean_ci_upper)과 개별 관측치의 예측구간(obs_ci_lower, obs_ci_upper)을 한 번에 얻을 수 있다. 이때 예측구간은 평균의 불확실성에 개별 오차의 변동까지 더해지므로 같은 조건에서 항상 신뢰구간보다 폭이 넓다. 잔차 진단에서는 model.resid에 대해 정규성 검정과 더빈-왓슨 통계량(2에 가까우면 독립, 0은 양의 자기상관, 4는 음의 자기상관)을 확인해 회귀 가정 위배 여부를 살핀다. 또한 다중선형회귀에서는 독립변수 간 강한 상관관계로 회귀계수 분산이 부풀어 오르는 다중공선성을 점검해야 한다. variance_inflation_factor()는 반드시 sm.add_constant()로 상수항 열을 포함한 행렬을 넣어 계산해야 정확한 VIF가 나오며, 보통 10 이상이면 변수 제거·결합 등을 검토한다.",
+      "flow": "1단계: [예측 생성] model.get_prediction(new_df) → 2단계: [구간 추출] summary_frame(alpha=0.05) [mean_ci vs obs_ci] → 3단계: [잔차 추출] model.resid 정규성·더빈왓슨 점검 → 4단계: [상수항 추가] X_const = sm.add_constant(X) → 5단계: [VIF 계산] variance_inflation_factor() → [VIF ≥ 10] 다중공선성 판별",
+      "formulas": "VIF_j = 1 / (1 - R_j²)   (R_j² = x_j를 나머지 독립변수로 회귀했을 때의 결정계수)\nsummary_frame(alpha=0.05): mean_ci(신뢰구간) ⊂ obs_ci(예측구간, 더 넓음)",
+      "traps": [
+        "오답: summary_frame()에서 개별 새로운 관측치의 95% 예측구간을 물을 때 mean_ci_lower/upper를 제출한다 / 정답: mean_ci는 평균 반응값의 신뢰구간이고, 개별 관측치의 예측구간은 obs_ci_lower/upper이다.",
+        "오답: variance_inflation_factor(X.values, i)에 상수항 없이 순수 독립변수 행렬 X만 넣어도 정확한 VIF가 계산된다 / 정답: statsmodels의 VIF 함수는 내부적으로 절편을 자동 추가하지 않으므로 반드시 sm.add_constant(X)를 먼저 적용해야 한다.",
+        "오답: 같은 신뢰수준(95%)에서 평균 신뢰구간(mean_ci)이 개별 예측구간(obs_ci)보다 항상 더 넓다 / 정답: 개별 예측에는 오차항의 분산이 추가로 포함되므로 예측구간(obs_ci)이 신뢰구간(mean_ci)보다 항상 더 넓다.",
+        "오답: 더빈-왓슨(Durbin-Watson) 통계량이 0에 가까울수록 잔차가 서로 독립이다 / 정답: 더빈-왓슨 값이 2에 가까워야 잔차 간 자기상관이 없는 독립 상태이며, 0에 가까우면 양의 자기상관, 4에 가까우면 음의 자기상관이다."
+      ],
+      "examples": [
+        {
+          "q": "ols 적합 모형 model과 새로운 데이터 new_df에 대해 95% 신뢰수준의 개별 예측구간 상한(upper)을 구하는 코드는?",
+          "a": "sf = model.get_prediction(new_df).summary_frame(alpha=0.05); print(sf['obs_ci_upper'])",
+          "point": "개별 예측구간은 obs_ci, 평균 신뢰구간은 mean_ci 컬럼을 사용한다."
+        },
+        {
+          "q": "독립변수 X1을 나머지 독립변수들로 회귀했을 때의 결정계수 R₁²가 0.9라면 X1의 VIF 값은 얼마이며, 다중공선성을 의심해야 하는가?",
+          "a": "VIF = 1 / (1 - 0.9) = 10.0이다. 기준치인 10 이상이므로 다중공선성을 의심해야 한다.",
+          "point": "VIF = 1 / (1 - R_j²) 공식을 이용해 R²가 커질수록 VIF가 급증함을 확인한다."
+        },
+        {
+          "q": "설명변수 DataFrame X에 대해 정확한 VIF를 계산하기 위해 variance_inflation_factor() 호출 전에 반드시 실행해야 하는 전처리 코드는?",
+          "a": "X_const = sm.add_constant(X)  (이후 각 컬럼 i에 대해 variance_inflation_factor(X_const.values, i) 계산)",
+          "point": "상수항(const)을 추가한 뒤 결과 표에서 const 행의 VIF는 해석 대상에서 제외한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "model.get_prediction(new_df).summary_frame(alpha=0.05)의 결과에서 mean_ci 폭이 4.2라면, 같은 행의 obs_ci 폭은 4.2보다 큰가 작은가?",
+          "a": "4.2보다 크다(예측구간은 평균 추정 오차에 개별 오차항의 변동까지 더해지므로 항상 더 넓다).",
+          "trap": "신뢰구간(mean_ci)과 예측구간(obs_ci)의 포함 관계를 반대로 생각하지 않는다."
+        },
+        {
+          "q": "어떤 독립변수의 VIF가 20으로 계산되었다면, 이 변수를 나머지 독립변수들로 설명했을 때의 결정계수 R_j²는 얼마인가?",
+          "a": "20 = 1 / (1 - R_j²)이므로 1 - R_j² = 0.05, 따라서 R_j² = 0.95이다.",
+          "trap": "공식의 분모(1 - R²)를 R² 자체로 착각해 계산하지 않는다."
+        },
+        {
+          "q": "statsmodels OLS 결과에서 잔차(Residual) 배열을 바로 꺼내는 속성과, 잔차 자기상관 판정 시 독립으로 보는 더빈-왓슨 기준값은?",
+          "a": "속성은 model.resid이며, 더빈-왓슨 기준값은 2(2에 가까울수록 독립)이다.",
+          "trap": "더빈-왓슨 값이 0일 때 독립이라고 오답 처리하지 않는다."
+        },
+        {
+          "q": "statsmodels에서 99% 신뢰구간을 구하려면 summary_frame()의 alpha 인자를 얼마로 지정해야 하는가?",
+          "a": "alpha=0.01이다(alpha = 1 - 신뢰수준).",
+          "trap": "신뢰수준 0.99를 그대로 alpha에 넣지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "로지스틱 회귀분석 (logit)",
+      "minGrade": "고1",
+      "strong": [
+        "로지스틱 회귀",
+        "logit",
+        "오즈비",
+        "odds ratio",
+        "로그우도",
+        "잔차 이탈도",
+        "np.exp"
+      ],
+      "combos": [
+        [
+          "오즈",
+          "비"
+        ],
+        [
+          "잔차",
+          "이탈도"
+        ],
+        [
+          "llf",
+          "-2"
+        ],
+        [
+          "logit",
+          "exp"
+        ]
+      ],
+      "keys": [
+        "작업형 제3유형에서 p-value와 회귀계수 검정이 필요하면 sklearn 대신 statsmodels.formula.api.logit('y ~ x1 + x2', data=df).fit()을 사용한다.",
+        "logit()은 포뮬러 기반으로 절편(Intercept)을 자동 추가하며, 범주형 독립변수는 C(col)로 감싸 더미 변수 처리한다.",
+        "model.params에 담긴 회귀계수 β는 독립변수가 1단위 증가할 때의 '로그 오즈(Log-Odds) 변화량'이다.",
+        "오즈비(Odds Ratio)는 회귀계수에 지수 함수를 취한 np.exp(model.params['변수명'])으로 계산한다.",
+        "오즈비가 1보다 크면 해당 변수가 증가할 때 사건 발생 확률(오즈)이 커지고, 1보다 작으면 작아지며, 1이면 영향이 없다.",
+        "로그우도(Log-Likelihood)는 model.llf로 바로 추출하며, 잔차 이탈도(Residual Deviance)는 -2 * model.llf이다.",
+        "독립변수가 k단위 증가할 때의 오즈비는 np.exp(β * k)이며, k=1일 때만 np.exp(β)이다."
+      ],
+      "core": "빅데이터분석기사 실기 작업형 제3유형에서 이진 분류 종속변수(0/1)의 통계적 유의성과 오즈비를 구할 때는 반드시 statsmodels의 logit()을 사용해야 한다. logit('y ~ x1 + x2', data=df).fit()으로 모델을 적합하면 회귀계수(params), 유의확률(pvalues), 로그우도(llf), summary() 표를 한 번에 얻을 수 있다. 여기서 가장 자주 출제되는 계산 함정은 회귀계수 β를 그대로 오즈비로 착각하는 것이다. 회귀계수 β는 로그 오즈의 선형 변화량일 뿐이므로, 실제 오즈비(Odds Ratio)를 구하려면 반드시 np.exp(β)로 지수 변환해야 하며 x가 k단위 증가하면 np.exp(k * β)가 된다. 또한 모형 적합도 문항에서 잔차 이탈도(Residual Deviance)를 요구하면 로그우도(model.llf)에 -2를 곱해 양수로 변환(-2 * model.llf)해야 한다. 참고로 model.llf는 보통 음수이므로 -2를 곱한 잔차 이탈도는 항상 양수가 되어야 정상이다.",
+      "flow": "1단계: [모형 적합] [logit('y ~ x1 + C(x2)', data=df).fit()] 실행 (절편 자동 포함) → 2단계: [계수·유의성 확인] [model.params] · [model.pvalues] · [model.summary()] 조회 → 3단계: [오즈비 변환] 1단위 증가 [np.exp(β)] / k단위 증가 [np.exp(k * β)] → 4단계: [적합도 산출] 로그우도 [model.llf] → 잔차 이탈도 [-2 * model.llf]",
+      "formulas": "오즈비(Odds Ratio): 1단위 증가 = np.exp(β) | k단위 증가 = np.exp(k * β) [β = model.params]\n로그우도 · 잔차 이탈도: Log-Likelihood = model.llf | Residual Deviance = -2 * model.llf",
+      "traps": [
+        "오답: statsmodels logit() 모델에서 출력된 회귀계수 coef(β)가 곧 오즈비(Odds Ratio)이다. / 정답: 회귀계수 β는 로그 오즈의 변화량이며, 오즈비는 반드시 지수 변환을 적용한 np.exp(β)이다.",
+        "오답: 잔차 이탈도(Residual Deviance)는 model.llf 값에 2를 곱해 음수 그대로 답안에 제출한다. / 정답: 잔차 이탈도는 반드시 -2 * model.llf로 계산해 양수 값으로 산출해야 한다.",
+        "오답: 독립변수 x가 3단위 증가할 때의 오즈비는 3 * np.exp(β)이다. / 정답: x가 3단위 증가하면 로그 오즈가 3β 증가하므로 오즈비는 np.exp(3 * β) = (np.exp(β))^3이다.",
+        "오답: sklearn.linear_model.LogisticRegression의 summary() 메서드를 호출해 회귀계수의 p-value를 확인한다. / 정답: sklearn LogisticRegression에는 summary()와 p-value가 없으므로 제3유형에서는 statsmodels의 logit()을 사용해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "logit() 적합 결과 'age' 변수의 회귀계수가 0.25였다. age가 1단위 증가할 때의 오즈비(Odds Ratio)를 구하는 코드와 근사값은?",
+          "a": "np.exp(0.25) ≈ 1.284 (약 28.4% 오즈 증가)",
+          "point": "1단위 증가 오즈비 = np.exp(β)"
+        },
+        {
+          "q": "어떤 로지스틱 회귀 모형의 로그우도(model.llf)가 -45.32일 때 잔차 이탈도(Residual Deviance)는?",
+          "a": "-2 * (-45.32) = 90.64",
+          "point": "Residual Deviance = -2 * model.llf (항상 양수)"
+        },
+        {
+          "q": "독립변수 'score'의 회귀계수가 0.1일 때 score가 5단위 증가하면 오즈는 몇 배가 되는가?",
+          "a": "np.exp(0.1 * 5) = np.exp(0.5) ≈ 1.649배",
+          "point": "k단위 증가 오즈비 = np.exp(k * β) (k * np.exp(β) 아님)"
+        }
+      ],
+      "problems": [
+        {
+          "q": "statsmodels.formula.api.logit으로 적합한 model에서 로그우도와 잔차 이탈도를 추출하는 파이썬 표현식을 순서대로 쓰시오.",
+          "a": "model.llf, -2 * model.llf",
+          "trap": "부호(-)를 빼먹어 음수로 제출하지 않도록 주의한다."
+        },
+        {
+          "q": "로지스틱 회귀계수 β가 0일 때 오즈비(np.exp(β))의 값은 얼마이며 어떤 의미인가?",
+          "a": "1이며, 해당 변수가 사건 발생 오즈(확률)에 아무런 영향을 주지 않는다는 의미이다.",
+          "trap": "오즈비가 0이 아니라 1(e^0 = 1)일 때 무영향이다."
+        },
+        {
+          "q": "logit() 결과 어떤 변수의 회귀계수가 -0.5이고 p-value가 0.01이었다. 유의수준 0.05에서 오즈비 방향(증가/감소)과 유의성 판정은?",
+          "a": "통계적으로 유의하며(0.01 < 0.05), 오즈비 = np.exp(-0.5) ≈ 0.607(< 1)이므로 변수 증가 시 발생 오즈가 감소한다.",
+          "trap": "음수 회귀계수의 지수값은 음수가 아니라 0과 1 사이의 양수(< 1)이다."
+        },
+        {
+          "q": "이진 종속변수 y를 정수 범주형 변수 group과 연속형 변수 age로 설명하는 logit() 포뮬러 문자열을 작성하시오.",
+          "a": "'y ~ C(group) + age'",
+          "trap": "정수 코드로 된 범주형 변수를 C()로 감싸지 않으면 연속형으로 오인된다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "로지스틱 회귀 예측·혼동행렬·오류율",
+      "minGrade": "고1",
+      "strong": [
+        "혼동행렬",
+        "오류율",
+        "confusion_matrix",
+        "임계값",
+        "이진화",
+        "오즈비 예측",
+        "accuracy_score",
+        "로지스틱 예측"
+      ],
+      "combos": [
+        [
+          "오류율",
+          "정확도"
+        ],
+        [
+          "임계값",
+          "0.5"
+        ],
+        [
+          "혼동",
+          "행렬"
+        ],
+        [
+          "logit",
+          "predict"
+        ],
+        [
+          "오류율",
+          "1 - acc"
+        ]
+      ],
+      "keys": [
+        "statsmodels의 logit().fit() 모델에서 model.predict(test)는 클래스 라벨이 아니라 양성(1) 클래스일 확률(0~1)을 반환한다.",
+        "임계값 0.5 기준으로 이진 분류 결과를 만들려면 pred_cls = (pred_prob >= 0.5).astype(int)로 변환한다.",
+        "혼동행렬 confusion_matrix(y_true, y_pred)는 실제값과 예측값의 교차표로 TN, FP, FN, TP 개수를 산출한다.",
+        "정확도(Accuracy)는 accuracy_score(y_true, y_pred) 또는 (TP + TN) / 전체 행 수로 계산한다.",
+        "오류율(Error Rate)은 1 − 정확도이며 (FP + FN) / 전체 행 수와 같다.",
+        "포뮬러식에서 범주형 변수가 숫자 코드로 되어 있으면 반드시 C(col)로 감싸 더미 변수로 처리한다.",
+        "특정 변수 x가 Δ만큼 증가할 때의 오즈비는 np.exp(coef × Δ)로 계산하며, 문제에서 요구한 소수점 자리수로 round() 반올림한다."
+      ],
+      "core": "작업형 제3유형에서 statsmodels 로지스틱 회귀(logit) 모델로 test 데이터를 예측하면 sklearn과 달리 0/1 라벨이 아니라 0과 1 사이의 성공 확률이 반환된다. 따라서 정해진 임계값(보통 0.5) 이상을 1, 미만을 0으로 바꾸는 이진화 과정 (model.predict(test) >= 0.5).astype(int)가 반드시 필요하다. 이진화된 예측값과 실제 정답을 confusion_matrix(y_true, y_pred)와 accuracy_score(y_true, y_pred)에 넣어 분류 성능을 확인한다. 시험 문항에서 정확도 대신 오류율(Error Rate)을 물으면 1 − accuracy_score(y_true, y_pred)로 계산해 오분류 비율을 답해야 한다. 숫자형으로 코딩된 범주형 변수는 logit 포뮬러에 그대로 넣으면 연속형으로 오인되므로 C(col)로 감싸서 적합해야 정확한 계수와 예측 확률을 얻는다. 최종 답안을 출력할 때는 문제에서 지정한 반올림 자리수와 오류율·정확도 구분을 한 번 더 검산한다.",
+      "flow": "1단계: 로지스틱 적합 [logit('y ~ x1 + C(cat)', data=train).fit()] → 2단계: 확률 예측 [prob = model.predict(test)] → 3단계: 임계값 이진화 [pred = (prob >= 0.5).astype(int)] → 4단계: 혼동행렬 산출 [confusion_matrix(y_test, pred)] → 5단계: 지표 계산 [정확도 acc / 오류율 1 − acc]",
+      "formulas": "이진화: pred = (model.predict(test) >= 0.5).astype(int)\n오류율(Error Rate) = 1 − accuracy_score(y_true, y_pred) = (FP + FN) / (TP + TN + FP + FN)",
+      "traps": [
+        "오답: statsmodels logit 모델의 model.predict(test) 결과를 그대로 confusion_matrix()에 넣으면 된다 / 정답: statsmodels predict()는 연속적인 확률(0~1)을 반환하므로 임계값으로 이진화한 뒤 confusion_matrix()에 넣어야 한다.",
+        "오답: 문제에서 오류율(Error Rate)을 물었을 때 accuracy_score(y_true, y_pred) 값을 그대로 제출한다 / 정답: 오류율은 오분류 비율이므로 반드시 1 − accuracy_score(y_true, y_pred)를 계산해 제출한다.",
+        "오답: 숫자(1, 2, 3)로 저장된 범주형 변수를 포뮬러 'y ~ group'처럼 그대로 투입해도 자동으로 더미 변수 처리된다 / 정답: 숫자형 범주 변수는 연속형으로 해석되므로 반드시 'y ~ C(group)'로 감싸야 한다.",
+        "오답: 변수 x가 5만큼 증가할 때의 오즈비를 np.exp(coef) × 5로 계산한다 / 정답: 로그 오즈가 5 × coef만큼 증가하므로 오즈비는 np.exp(coef × 5)로 계산해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "이진 분류 test 데이터 100건에서 TP = 42, TN = 38, FP = 12, FN = 8일 때 정확도와 오류율은 각각 얼마인가?",
+          "a": "정확도 0.80, 오류율 0.20",
+          "point": "정확도는 (42 + 38) / 100 = 0.80이고, 오류율은 1 − 0.80 = 0.20(또는 (12 + 8) / 100)이다."
+        },
+        {
+          "q": "statsmodels logit 모델의 test 예측 확률이 [0.18, 0.50, 0.73, 0.49]일 때 임계값 0.5(이상) 기준 이진화 결과는?",
+          "a": "[0, 1, 1, 0]",
+          "point": "0.5 이상(>= 0.5) 조건이므로 0.50은 1, 0.49는 0으로 변환된다."
+        },
+        {
+          "q": "어느 로지스틱 회귀계수 β가 0.2일 때 해당 변수가 3단위 증가하면 오즈비는 몇 배가 되는가? (소수점 둘째 자리 반올림)",
+          "a": "약 1.82배",
+          "point": "np.exp(0.2 × 3) = np.exp(0.6) ≈ 1.8221이므로 반올림하면 1.82다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "TP = 30, TN = 50, FP = 10, FN = 10일 때 오류율(Error Rate)은 얼마인가?",
+          "a": "0.20",
+          "trap": "오답: 정확도 0.80을 그대로 답안으로 제출하기 쉽다. 오류율은 (FP + FN) / 100 = 0.20이다."
+        },
+        {
+          "q": "statsmodels logit().fit()에서 예측 확률 prob가 있을 때 임계값 0.5 이상을 1로 만드는 올바른 Python 코드는?",
+          "a": "pred = (prob >= 0.5).astype(int)",
+          "trap": "오답: astype(int) 없이 prob.astype(int)만 호출하면 0.9도 모두 0으로 버림 처리된다."
+        },
+        {
+          "q": "숫자 1, 2, 3으로 코딩된 지역 변수 'region'을 범주형으로 logit 식에 반영하려면 어떻게 써야 하는가?",
+          "a": "C(region)",
+          "trap": "오답: region을 그대로 쓰면 연속형 숫자(1→2→3이 동일 간격 효과)로 잘못 적합된다."
+        },
+        {
+          "q": "confusion_matrix(y_true, y_pred)에서 ravel() 순서를 풀어 쓸 때 올바른 변수 배치는?",
+          "a": "tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()",
+          "trap": "오답: tp부터 나온다고 착각해 tp, fn, fp, tn 순서로 언패킹하기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "변수 선택·다중회귀 모델 비교와 답안 반올림 기준",
+      "minGrade": "고1",
+      "strong": [
+        "변수 선택",
+        "AIC",
+        "BIC",
+        "모형 비교",
+        "반올림 기준",
+        "단계적 제거"
+      ],
+      "combos": [
+        [
+          "AIC",
+          "BIC"
+        ],
+        [
+          "변수",
+          "제거"
+        ],
+        [
+          "소수점",
+          "반올림"
+        ],
+        [
+          "수정",
+          "결정계수"
+        ]
+      ],
+      "keys": [
+        "유의수준 0.05 변수 제거",
+        "후진 제거(1개씩 재적합)",
+        "수정된 결정계수(rsquared_adj)",
+        "AIC(아카이케 정보기준)",
+        "BIC(베이지안 정보기준)",
+        "우도비 검정(LRT)",
+        "round(val, n) 반올림 기준"
+      ],
+      "core": "제3유형 다중회귀 문제에서는 모든 변수를 투입한 전체 모형을 적합한 뒤 유의수준(보통 0.05)을 초과하는 비유의 변수를 제거하고 재적합해 최종 모형을 비교한다. 변수 간 상관관계로 인해 한 변수를 빼면 남은 변수의 p-value가 바뀔 수 있으므로, 비유의 변수를 한 번에 제거하지 않고 가장 큰 p-value부터 1개씩 제거하며 재적합하는 후진 제거 방식이 정확하다. 독립변수를 추가하면 일반 결정계수(rsquared)는 결코 줄어들지 않으므로, 변수 수가 다른 모형은 자유도 패널티를 반영한 수정된 결정계수(rsquared_adj)나 AIC·BIC로 비교한다. AIC와 BIC는 값이 작을수록 적합도와 간결성의 균형이 우수하며, BIC는 표본 크기(ln n)를 가중치로 써서 AIC보다 복잡한 모형에 더 큰 패널티를 준다. 최종 답안을 제출할 때는 우도비 검정(LRT)으로 모형 차이를 확인한 뒤 문제에서 요구한 소수점 반올림 자리수를 정확히 맞춰야 한다.",
+      "flow": "1단계: 전체 모형 적합 [ols/logit fit·pvalues 확인] → 2단계: 비유의 변수 단계적 제거 [최대 p-value 1개씩 제거·재적합] → 3단계: 모형 적합도 비교 [rsquared_adj ↑ / AIC·BIC ↓ / LRT] → 4단계: 최종 답안 반올림 검증 [round(val, 지정 자리수)]",
+      "formulas": "AIC = -2·ln(L) + 2k,  BIC = -2·ln(L) + k·ln(n)  (작을수록 우수)\n우도비 검정 통계량 LRT = -2·(ln(L_축소) - ln(L_전체))",
+      "traps": [
+        "오답: 다중회귀에서 p-value가 0.05 이상인 변수를 한꺼번에 모두 제거해도 최종 모형은 항상 동일하다. / 정답: 한 변수를 제거하면 남은 변수의 p-value가 다시 변할 수 있으므로, p-value가 가장 큰 변수부터 1개씩 제거하고 재적합해야 한다.",
+        "오답: AIC와 BIC는 결정계수처럼 값이 클수록 더 우수한 모형이다. / 정답: AIC와 BIC는 복잡도 패널티를 포함한 정보기준이므로 값이 작을수록 우수한 모형이다.",
+        "오답: 독립변수 개수가 다른 두 모형을 비교할 때 일반 rsquared가 가장 큰 모형을 고르면 된다. / 정답: 일반 rsquared는 무의미한 변수를 추가해도 감소하지 않으므로 수정된 결정계수(rsquared_adj) 또는 AIC·BIC로 비교해야 한다.",
+        "오답: 문제에서 '소수점 넷째 자리에서 반올림'이라고 지시하면 round(val, 4)를 사용한다. / 정답: 넷째 자리에서 반올림해 셋째 자리까지 나타내야 하므로 round(val, 3)을 사용해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "모형 A(변수 5개, rsquared=0.81, rsquared_adj=0.77, AIC=120.5)와 모형 B(변수 3개, rsquared=0.80, rsquared_adj=0.78, AIC=115.2) 중 어느 모형이 더 우수한가?",
+          "a": "모형 B다. 일반 rsquared는 A가 소폭 높지만, 변수 수 패널티를 반영한 수정된 결정계수(rsquared_adj)는 B가 더 높고 AIC는 B가 더 낮다.",
+          "point": "모형 비교 시 일반 rsquared가 아니라 rsquared_adj(높을수록 우수)와 AIC/BIC(낮을수록 우수)를 본다."
+        },
+        {
+          "q": "표본 크기 n=100일 때 AIC와 BIC가 파라미터 1개 추가에 부과하는 패널티 크기를 비교하시오.",
+          "a": "AIC는 2를 부과하고, BIC는 ln(100) ≈ 4.61을 부과하므로 BIC가 더 강한 패널티를 부여한다.",
+          "point": "표본 크기 n이 8 이상이면 ln(n) > 2이므로 BIC가 AIC보다 간결한 모형을 선호한다."
+        },
+        {
+          "q": "계산 결과가 val = 0.34567일 때 '소수점 셋째 자리까지 반올림'과 '소수점 셋째 자리에서 반올림'의 결과를 각각 구하시오.",
+          "a": "셋째 자리까지 반올림: round(0.34567, 3) = 0.346, 셋째 자리에서 반올림: round(0.34567, 2) = 0.35.",
+          "point": "'~자리까지'는 그 자리수를 남기고, '~자리에서'는 그 자리에서 반올림해 한 자리 위까지 남긴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다중회귀 결과 각 변수의 p-value가 x1=0.01, x2=0.18, x3=0.42였다. 유의수준 0.05 기준 후진 제거법에서 다음으로 수행할 작업은 무엇인가?",
+          "a": "p-value가 가장 큰 x3만 먼저 제거하고, x1과 x2로 모형을 재적합한 뒤 남은 변수의 p-value를 다시 확인한다.",
+          "trap": "x2와 x3가 모두 0.05를 넘는다고 한 번에 둘 다 제거하면 재적합 후 유의해질 수 있는 변수를 놓치게 된다."
+        },
+        {
+          "q": "model_a.aic = 210.4, model_b.aic = 204.8일 때 더 우수한 모형과, n=500일 때 AIC와 BIC 중 더 간결한 모형을 선호하는 지표를 쓰시오.",
+          "a": "더 우수한 모형은 model_b이고, 더 간결한 모형을 선호하는 지표는 BIC(ln(500) ≈ 6.21 > 2)다.",
+          "trap": "AIC가 큰 model_a를 더 좋은 모형으로 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "축소 모형의 로그우도(llf)가 -105.0이고 전체 모형의 로그우도가 -100.0일 때 우도비 검정 통계량(LRT) 값을 구하시오.",
+          "a": "LRT = -2 × (-105.0 - (-100.0)) = -2 × (-5.0) = 10.0이다.",
+          "trap": "전체 모형과 축소 모형의 빼기 순서를 뒤집어 음수 통계량(-10.0)이 나오지 않도록 검산한다."
+        },
+        {
+          "q": "계산 결과가 2.71828일 때 (1) 소수점 넷째 자리에서 반올림한 값과 (2) 소수점 둘째 자리까지 반올림한 값을 각각 쓰시오.",
+          "a": "(1) 2.718 (round(2.71828, 3)), (2) 2.72 (round(2.71828, 2)).",
+          "trap": "문구의 '~에서'와 '~까지'를 혼동하면 반올림 자리수가 1칸 밀려 오답이 된다."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2712 @@
+{
+  "id": "note-cert-sqld-2-sql",
+  "order": 4070,
+  "title": "SQLD ② SQL 기본·활용·관리 구문",
+  "subtitle": "SELECT·함수·WHERE · 집계·조인 · 서브쿼리·집합·계층형·정규표현식 · 윈도우 함수·TOP-N · DDL·DML·TCL·DCL",
+  "category": "SQLD",
+  "levelLabel": "자격증 · SQLD",
+  "level": "high",
+  "subject": "it_coding",
+  "minGrade": "고1",
+  "description": "5개 장 · 30개 절. 한국데이터산업진흥원 SQLD 제2과목(SQL 기본 및 활용·관리 구문, 2024 개정 반영) 공식 출제기준 1:1 반영.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 관계형 데이터베이스 개요 및 SQL 기본"
+    },
+    {
+      "id": "2",
+      "title": "제2장 집계·정렬 및 조인(Join)"
+    },
+    {
+      "id": "3",
+      "title": "제3장 SQL 활용 ① 서브쿼리·집합·계층형·정규표현식"
+    },
+    {
+      "id": "4",
+      "title": "제4장 SQL 활용 ② 윈도우 함수와 TOP-N 쿼리"
+    },
+    {
+      "id": "5",
+      "title": "제5장 관리 구문 (DDL·DML·TCL·DCL)"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "관계형 데이터베이스 개요와 SQL 문장 4분류",
+      "minGrade": "고1",
+      "strong": [
+        "SQL 4분류",
+        "DML",
+        "DDL",
+        "DCL",
+        "TCL",
+        "비절차적 언어",
+        "관계형 DB"
+      ],
+      "combos": [
+        [
+          "TRUNCATE",
+          "DDL"
+        ],
+        [
+          "SELECT",
+          "DML"
+        ],
+        [
+          "GRANT",
+          "DCL"
+        ],
+        [
+          "COMMIT",
+          "TCL"
+        ]
+      ],
+      "keys": [
+        "관계형 DB 테이블(행/튜플 · 열/칼럼)",
+        "DML(SELECT · INSERT · UPDATE · DELETE)",
+        "DDL(CREATE · ALTER · DROP · RENAME · TRUNCATE)",
+        "DCL(GRANT · REVOKE)",
+        "TCL(COMMIT · ROLLBACK · SAVEPOINT)",
+        "비절차적(선언적) 언어 특성"
+      ],
+      "core": "관계형 데이터베이스(RDB)는 데이터를 행(Row/튜플)과 열(Column/어트리뷰트)로 구성된 2차원 테이블 형태로 저장하고 관리하는 시스템입니다. SQL(Structured Query Language)은 원하는 데이터를 '어떻게' 가져올지가 아니라 '무엇을' 얻을지 선언하는 비절차적(선언적) 데이터 언어입니다. SQL 문장은 역할에 따라 DML, DDL, DCL, TCL의 4가지로 분류됩니다. DML(데이터 조작어)은 테이블 안의 데이터를 조회·삽입·수정·삭제하는 SELECT, INSERT, UPDATE, DELETE입니다. DDL(데이터 정의어)은 테이블 구조 자체를 생성·변경·삭제·이름변경·초기화하는 CREATE, ALTER, DROP, RENAME, TRUNCATE입니다. DCL(데이터 제어어)은 접근 권한을 부여·회수하는 GRANT, REVOKE이며, TCL(트랜잭션 제어어)은 트랜잭션의 확정·취소·저장점을 제어하는 COMMIT, ROLLBACK, SAVEPOINT입니다.",
+      "flow": "1단계: [대상 구분] 테이블 내부 행 데이터 vs 테이블 구조 vs 권한 vs 트랜잭션 → 2단계: [데이터 조작] SELECT·INSERT·UPDATE·DELETE = [DML] → 3단계: [구조 정의] CREATE·ALTER·DROP·RENAME·TRUNCATE = [DDL] → 4단계: [권한·트랜잭션] GRANT·REVOKE = [DCL], COMMIT·ROLLBACK·SAVEPOINT = [TCL]",
+      "formulas": "DML: SELECT·INSERT·UPDATE·DELETE | DDL: CREATE·ALTER·DROP·RENAME·TRUNCATE\nDCL: GRANT·REVOKE | TCL: COMMIT·ROLLBACK·SAVEPOINT",
+      "traps": [
+        "오답: TRUNCATE는 테이블 안의 행을 지우므로 DELETE와 같은 DML이다. / 정답: TRUNCATE는 테이블의 데이터와 저장 공간을 초기화하고 구조를 남기는 DDL이며, Oracle에서 기본적으로 ROLLBACK할 수 없다.",
+        "오답: COMMIT과 ROLLBACK은 사용자 권한을 제어하는 DCL 명령어이다. / 정답: 권한 부여·회수(GRANT, REVOKE)는 DCL이고, COMMIT·ROLLBACK·SAVEPOINT는 트랜잭션을 제어하는 TCL이다.",
+        "오답: SQL은 사용자가 루프와 탐색 순서를 한 줄씩 지시하는 절차적 언어이다. / 정답: SQL은 필요한 데이터 조건만 선언하고 실행 방법은 DBMS 옵티마이저가 결정하는 비절차적 언어이다.",
+        "오답: SELECT는 데이터를 변경하지 않으므로 DML이 아닌 별도 조회 언어(DQL)로만 분류해 DML과 무관하다. / 정답: SQLD 표준 4분류에서는 SELECT를 INSERT·UPDATE·DELETE와 함께 DML로 분류한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 SQL 명령어들을 DML, DDL, DCL, TCL로 바르게 분류하시오: SELECT, TRUNCATE, REVOKE, SAVEPOINT",
+          "a": "SELECT = DML, TRUNCATE = DDL, REVOKE = DCL, SAVEPOINT = TCL입니다.",
+          "point": "TRUNCATE=DDL, SAVEPOINT=TCL 최빈출 구분"
+        },
+        {
+          "q": "테이블의 이름을 기존 EMP에서 EMPLOYEE로 바꾸는 RENAME 명령어는 SQL 4분류 중 어디에 속하는가?",
+          "a": "DDL(데이터 정의어)입니다.",
+          "point": "구조·이름 정의/변경 = DDL"
+        },
+        {
+          "q": "관계형 DB 테이블에서 한 명의 학생 정보를 나타내는 가로 한 줄을 뜻하는 용어는?",
+          "a": "행(Row) 또는 튜플(Tuple)입니다.",
+          "point": "가로=행(튜플/레코드), 세로=열(칼럼/어트리뷰트)"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 DDL(데이터 정의어)에 속하는 명령어만으로 묶인 것은? (① CREATE, ALTER, TRUNCATE ② INSERT, UPDATE, DELETE ③ GRANT, REVOKE ④ COMMIT, ROLLBACK)",
+          "a": "①번(CREATE, ALTER, TRUNCATE)입니다.",
+          "trap": "오답: TRUNCATE를 DML로 착각해 ①번을 제외함."
+        },
+        {
+          "q": "다음 중 SQL의 트랜잭션 제어어(TCL)에 해당하지 않는 것은? (① COMMIT ② ROLLBACK ③ SAVEPOINT ④ REVOKE)",
+          "a": "④번 REVOKE입니다. REVOKE는 권한을 회수하는 DCL(데이터 제어어)입니다.",
+          "trap": "오답: DCL과 TCL 명령어를 하나로 묶어 혼동함."
+        },
+        {
+          "q": "SQL이 C·Java 같은 일반 프로그래밍 언어와 달리 '원하는 데이터의 조건만 기술하면 내부 탐색 절차는 DBMS가 자동으로 수행하는' 특징을 무엇이라 하는가?",
+          "a": "비절차적(선언적) 언어 특성입니다.",
+          "trap": "오답: SQL 실행 순서가 있다는 이유로 절차적 언어라고 답함."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "SELECT 절·별칭(ALIAS)·DISTINCT·산술/합성연산자",
+      "minGrade": "고1",
+      "strong": [
+        "SELECT 절",
+        "DISTINCT",
+        "ALIAS",
+        "합성연산자",
+        "CONCAT",
+        "산술연산자",
+        "NULL 산술연산"
+      ],
+      "combos": [
+        [
+          "NULL",
+          "산술연산"
+        ],
+        [
+          "합성연산자",
+          "Oracle"
+        ],
+        [
+          "ALIAS",
+          "큰따옴표"
+        ],
+        [
+          "DISTINCT",
+          "다중칼럼"
+        ]
+      ],
+      "keys": [
+        "SELECT * 는 테이블의 모든 칼럼을 조회하며, 필요한 칼럼만 쉼표(,)로 나열해 출력 순서를 지정할 수 있다.",
+        "DISTINCT 키워드는 SELECT 절 맨 앞에 1회만 쓰며, 칼럼이 여러 개면 나열된 모든 칼럼 값의 조합이 같은 중복 행을 제거한다.",
+        "칼럼 별칭(ALIAS)은 AS 키워드(생략 가능)로 지정하며, 공백·특수문자·대소문자 유지가 필요하면 큰따옴표(\" \")로 감싼다.",
+        "산술연산자 우선순위는 괄호() → 곱셈/나눗셈(*, /) → 덧셈/뺄셈(+, -) 순이다.",
+        "산술연산 식에 NULL이 단 하나라도 포함되면 결과는 항상 NULL이 된다(NULL + 100 = NULL).",
+        "합성연산자(문자열 결합): Oracle은 ||, SQL Server는 +, 두 DBMS 공통 함수는 CONCAT(문자열1, 문자열2)이다.",
+        "SELECT 절에서 만든 별칭(ALIAS)은 ORDER BY 절에서는 사용할 수 있지만 WHERE 절에서는 사용할 수 없다."
+      ],
+      "core": "SELECT 문은 데이터베이스 테이블에서 원하는 칼럼과 행을 조회하는 가장 기본적인 DML 구문으로, SELECT * 로 전체 칼럼을 불러오거나 필요한 칼럼 이름을 직접 나열해 사용한다. 조회 결과에서 중복된 행을 없애려면 SELECT 바로 뒤에 DISTINCT를 붙이는데, 이때 칼럼이 두 개 이상이면 개별 칼럼이 아니라 나열된 칼럼 값들의 조합이 완전히 일치하는 행만 하나로 묶어 제거한다. 출력 헤더 이름을 바꿀 때는 칼럼 별칭(ALIAS)을 사용하며 AS 키워드는 생략할 수 있지만, 별칭에 공백이나 특수문자가 들어가거나 영문 대소문자를 그대로 유지해야 할 때는 반드시 큰따옴표(\" \")로 감싸야 한다. SELECT 절에서 산술연산자(+, -, *, /)로 계산식을 만들 때는 괄호와 곱셈·나눗셈이 먼저 처리되며, 피연산자 중 NULL이 하나라도 섞여 있으면 전체 산술 결과가 NULL로 반환된다. 문자열을 하나로 이어 붙이는 합성연산자는 Oracle에서 ||, SQL Server에서 + 를 사용하며, 양쪽 DBMS에서 공통으로 쓰려면 CONCAT 함수를 활용한다. SQLD 실기·필기에서는 DISTINCT의 다중 칼럼 적용 범위, 별칭의 큰따옴표 규칙, NULL 산술 결과, Oracle과 SQL Server의 합성연산자 기호 차이를 구분하는 문제가 자주 출제된다.",
+      "flow": "1단계: [칼럼 선택] [SELECT *] 또는 [칼럼명1, 칼럼명2] 나열 → 2단계: [중복 제거] 필요 시 SELECT 직후 [DISTINCT] 배치(다중 칼럼은 조합 기준) → 3단계: [연산·별칭 부여] 산술([+, -, *, /] · NULL 포함=NULL) · 합성([Oracle || / SQL Server + / CONCAT]) · 별칭([공백·특수문자 \" \"]) → 4단계: [최종 출력 검증] 헤더명·중복 행 수·NULL 결과 점검",
+      "formulas": "합성연산자 비교: Oracle = 'A' || 'B' | SQL Server = 'A' + 'B' | 공통 = CONCAT('A', 'B')\nNULL 산술 규칙: NULL + 10 = NULL | NULL - 10 = NULL | NULL * 10 = NULL | NULL / 10 = NULL",
+      "traps": [
+        "오답: SELECT DISTINCT 부서, 직급 FROM 사원; 에서 DISTINCT는 바로 뒤의 '부서' 칼럼에만 개별적으로 적용된다. / 정답: DISTINCT는 SELECT 절의 모든 칼럼을 묶은 (부서, 직급) 조합 단위로 중복 행을 제거한다.",
+        "오답: 칼럼 별칭(ALIAS)에 공백이나 특수문자를 넣을 때는 작은따옴표(' ')로 감싸야 한다. / 정답: 문자열 리터럴은 작은따옴표(' ')로 감싸고, 공백·특수문자·대소문자가 포함된 칼럼 별칭(ALIAS)은 큰따옴표(\" \")로 감싼다.",
+        "오답: 급여가 300이고 보너스가 NULL일 때 SELECT 급여 + 보너스 FROM 사원; 의 결과는 300이다. / 정답: 산술연산에 NULL이 포함되면 NULL은 0으로 자동 치환되지 않고 전체 결과가 항상 NULL이 된다.",
+        "오답: Oracle과 SQL Server 모두 문자열을 합칠 때 '+' 연산자를 사용한다. / 정답: SQL Server는 '+'를 사용하지만 Oracle은 '||'를 사용하며, 공통 표준 함수 형태는 CONCAT이다."
+      ],
+      "examples": [
+        {
+          "q": "사원 테이블에 (부서, 직급) 행이 ('개발', '사원'), ('개발', '대리'), ('개발', '사원'), ('영업', '사원') 총 4행 있을 때 SELECT DISTINCT 부서, 직급 FROM 사원; 의 결과 행 수는?",
+          "a": "3행 (('개발', '사원'), ('개발', '대리'), ('영업', '사원'))",
+          "point": "DISTINCT는 개별 칼럼이 아니라 (부서, 직급) 조합 전체가 같은 행만 제거하므로 4행 중 중복 1행이 빠진 3행이 나온다."
+        },
+        {
+          "q": "이름이 '김철수', 직급이 '과장'일 때 Oracle에서 '김철수(과장)'으로 출력하는 SELECT 합성 표현식은?",
+          "a": "SELECT 이름 || '(' || 직급 || ')' FROM 사원;",
+          "point": "Oracle은 문자열 결합(합성연산자)에 || 를 사용하며, SQL Server는 + 를 사용한다."
+        },
+        {
+          "q": "SELECT 급여 AS \"월 급여\" FROM 사원; 에서 AS 뒤의 '월 급여'를 큰따옴표(\" \")로 감싸야 하는 이유는?",
+          "a": "별칭(ALIAS) 안에 공백 문자가 포함되어 있기 때문이다.",
+          "point": "별칭에 공백·특수문자 포함 또는 대소문자 구분이 필요할 때 큰따옴표를 쓰며, 일반 단어 별칭은 따옴표와 AS를 생략할 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 Oracle과 SQL Server의 문자열 합성연산자 기호 짝이 옳은 것은? (1) Oracle: + / SQL Server: || (2) Oracle: || / SQL Server: + (3) 둘 다 && (4) 둘 다 +",
+          "a": "(2) Oracle: || / SQL Server: +",
+          "trap": "두 DBMS의 기호를 반대로 외우지 않도록 Oracle=||, SQL Server=+ 를 정확히 구분한다."
+        },
+        {
+          "q": "SELECT 가격 * 수량 + 배송비 AS 총액 FROM 주문; 에서 가격=1000, 수량=2, 배송비=NULL인 행의 총액 계산 결과는?",
+          "a": "NULL",
+          "trap": "배송비 NULL을 0으로 간주해 2000으로 계산하지 않는다. 산술식에 NULL이 들어가면 결과는 무조건 NULL이다."
+        },
+        {
+          "q": "SELECT DISTINCT A, B FROM T; 구문에서 DISTINCT가 중복을 제거하는 기준을 한 줄로 설명하시오.",
+          "a": "칼럼 A와 칼럼 B의 값 조합(A, B)이 완전히 동일한 행을 하나로 묶어 중복 제거한다.",
+          "trap": "A 칼럼 값만 기준으로 중복을 없앤다고 오해하지 않는다."
+        },
+        {
+          "q": "SQL에서 문자열 리터럴(상수 값)을 감쌀 때 쓰는 따옴표와 공백이 포함된 칼럼 별칭(ALIAS)을 감쌀 때 쓰는 따옴표를 각각 쓰시오.",
+          "a": "문자열 리터럴: 작은따옴표(' ') / 공백 포함 별칭(ALIAS): 큰따옴표(\" \")",
+          "trap": "두 따옴표의 용도를 혼용하면 구문 오류나 의도치 않은 문자열 출력이 발생한다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "함수 ① 문자·숫자·날짜 함수 (Oracle vs SQL Server)",
+      "minGrade": "고1",
+      "strong": [
+        "SUBSTR",
+        "TRIM",
+        "MOD",
+        "CEIL FLOOR",
+        "ROUND TRUNC",
+        "SYSDATE",
+        "GETDATE",
+        "단일행 함수"
+      ],
+      "combos": [
+        [
+          "Oracle",
+          "CHR SQL Server CHAR"
+        ],
+        [
+          "TRUNC",
+          "날짜 숫자"
+        ],
+        [
+          "SUBSTR",
+          "SUBSTRING"
+        ],
+        [
+          "CEIL",
+          "FLOOR"
+        ]
+      ],
+      "keys": [
+        "단일행 함수는 각 행마다 개별적으로 실행되어 행 하나당 하나의 결과를 반환하며, SELECT·WHERE·ORDER BY 절에서 사용할 수 있다.",
+        "문자 함수는 대소문자 변환(LOWER/UPPER), 코드 변환(ASCII, Oracle CHR vs SQL Server CHAR), 결합(CONCAT), 부분 추출(Oracle SUBSTR vs SQL Server SUBSTRING, 시작 인덱스 1), 길이(Oracle LENGTH vs SQL Server LEN), 공백·문자 제거(LTRIM/RTRIM/TRIM)를 수행한다.",
+        "숫자 함수의 ABS는 절댓값, SIGN은 부호(-1/0/1), MOD(m, n)는 나머지, CEIL/CEILING은 올림(크거나 같은 최소 정수), FLOOR는 내림(작거나 같은 최대 정수)을 반환한다.",
+        "ROUND(숫자, n)는 소수점 n번째 자리까지 반올림하고, TRUNC(숫자, n)는 n번째 자리 이후를 버림한다(n이 음수이면 정수 자릿수 기준으로 처리).",
+        "음수에 대한 CEIL과 FLOOR는 수직선 기준으로 판정해야 하므로 CEIL(-3.2) = -3, FLOOR(-3.2) = -4가 된다.",
+        "현재 날짜·시간 조회는 Oracle에서 SYSDATE, SQL Server에서 GETDATE()를 사용하며, 연·월·일 추출은 Oracle의 EXTRACT(YEAR/MONTH/DAY FROM 날짜)와 SQL Server의 DATEPART를 사용한다.",
+        "Oracle의 ADD_MONTHS(날짜, n)는 지정 날짜에 n개월을 더하거나 빼며, TRUNC(날짜, 'MM')처럼 날짜 절사에도 활용할 수 있다."
+      ],
+      "core": "SQL의 단일행 함수는 문자, 숫자, 날짜 데이터를 가공해 각 행마다 하나의 결과값을 반환한다. SQLD 시험에서는 표준 기능과 함께 Oracle과 SQL Server 사이의 함수명 차이(CHR vs CHAR, SUBSTR vs SUBSTRING, LENGTH vs LEN, CEIL vs CEILING, SYSDATE vs GETDATE())가 자주 출제된다. 문자열 위치는 대부분의 프로그래밍 언어와 달리 1부터 시작하므로 SUBSTR('ABCD', 2, 2)는 'BC'를 반환한다는 점을 유의해야 한다. 숫자 함수에서는 특히 음수 인수가 들어올 때의 CEIL/FLOOR 결과와 음수 자릿수가 주어졌을 때의 ROUND/TRUNC 결과를 수직선과 자릿수 기준으로 정확히 계산해야 한다. 날짜 함수 역시 DBMS별 함수명과 월 단위 연산(ADD_MONTHS 등)의 동작을 함께 익혀 두면 실전 오답을 줄일 수 있다.",
+      "flow": "1단계: [데이터 유형 확인] 문자 · 숫자 · 날짜 중 대상 컬럼 유형 식별 → 2단계: [DBMS 함수명 대조] Oracle(CHR/SUBSTR/LENGTH/CEIL/SYSDATE) vs SQL Server(CHAR/SUBSTRING/LEN/CEILING/GETDATE) 확인 → 3단계: [인수·경계 계산] 문자열 1번 인덱스 시작 · 음수 CEIL/FLOOR 수직선 방향 · ROUND/TRUNC 음수 자릿수 적용 → 4단계: [최종 반환값 검증] 공백·대소문자·정수/실수 형태 확인",
+      "formulas": "Oracle vs SQL Server: CHR↔CHAR | SUBSTR↔SUBSTRING | LENGTH↔LEN | CEIL↔CEILING | SYSDATE↔GETDATE()\n숫자 핵심: CEIL(-3.2)=-3 · FLOOR(-3.2)=-4  |  ROUND(1234, -2)=1200 · TRUNC(3.149, 2)=3.14",
+      "traps": [
+        "오답: SUBSTR('SQLD_TEST', 2, 3)은 0번 인덱스부터 세어 'LD_'를 반환한다. / 정답: SQL의 SUBSTR/SUBSTRING은 1번 인덱스부터 시작하므로 2번째 문자 'Q'부터 3글자인 'QLD'를 반환한다.",
+        "오답: CEIL(-3.2)는 -4이고 FLOOR(-3.2)는 -3이다. / 정답: CEIL은 크거나 같은 최소 정수(-3), FLOOR는 작거나 같은 최대 정수(-4)이므로 음수에서는 절댓값이 줄어드는 쪽이 CEIL이다.",
+        "오답: Oracle과 SQL Server 모두 현재 날짜를 구할 때 SYSDATE를 사용하고 문자열 길이는 LENGTH를 사용한다. / 정답: Oracle은 SYSDATE·LENGTH·CHR·SUBSTR을 사용하고, SQL Server는 GETDATE()·LEN·CHAR·SUBSTRING을 사용한다.",
+        "오답: ROUND(1234.56, -2)는 소수점 둘째 자리까지 반올림해 1234.56이 된다. / 정답: 둘째 인수가 음수(-2)이면 정수부의 십의 자리에서 반올림하므로 결과는 1200이 된다."
+      ],
+      "examples": [
+        {
+          "q": "Oracle에서 SUBSTR('DATABASE', 5, 4)와 LENGTH('SQLD')의 결과는 각각 무엇인가?",
+          "a": "5번째 문자 'B'부터 4글자인 'BASE'와, 문자열 길이 4이다.",
+          "point": "SQL 문자열 시작 위치 = 1"
+        },
+        {
+          "q": "CEIL(-3.2), FLOOR(-3.2), MOD(10, 3), SIGN(-5)의 결과를 순서대로 구하시오.",
+          "a": "-3, -4, 1, -1이다.",
+          "point": "수직선 위 오른쪽(큰 정수)=CEIL, 왼쪽(작은 정수)=FLOOR"
+        },
+        {
+          "q": "ROUND(3.145, 2)와 TRUNC(3.149, 2)의 결과를 비교하시오.",
+          "a": "ROUND(3.145, 2)는 반올림해 3.15, TRUNC(3.149, 2)는 버림해 3.14이다.",
+          "point": "ROUND = 반올림, TRUNC = 버림(절사)"
+        }
+      ],
+      "problems": [
+        {
+          "q": "Oracle의 CHR(65)와 동일한 기능을 수행하는 SQL Server 함수 호출식은?",
+          "a": "CHAR(65)이다(결과: 'A').",
+          "trap": "Oracle은 CHR, SQL Server는 CHAR를 사용한다."
+        },
+        {
+          "q": "TRIM('x' FROM 'xxSQLxx')의 반환 결과는?",
+          "a": "'SQL'이다.",
+          "trap": "양쪽 끝에서 지정 문자를 연속으로 제거하며 중간에 있는 문자는 지우지 않는다."
+        },
+        {
+          "q": "SELECT ROUND(1256, -2) FROM DUAL; 의 실행 결과는?",
+          "a": "1300이다.",
+          "trap": "두 번째 인수가 -2이므로 십의 자리(5)에서 반올림해 백의 자리까지 표현한다."
+        },
+        {
+          "q": "Oracle에서 현재 시스템 날짜와 시간을 반환하는 함수와, SQL Server에서 동일한 역할을 하는 함수는?",
+          "a": "Oracle은 SYSDATE, SQL Server는 GETDATE()이다.",
+          "trap": "두 DBMS의 날짜 반환 함수명을 서로 바꾸어 답하지 않도록 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "함수 ② 변환 함수와 NULL 관련 함수",
+      "minGrade": "고1",
+      "strong": [
+        "NVL",
+        "NVL2",
+        "NULLIF",
+        "COALESCE",
+        "ISNULL",
+        "TO_CHAR",
+        "TO_DATE",
+        "NULL 함수"
+      ],
+      "combos": [
+        [
+          "NULLIF",
+          "같으면 NULL"
+        ],
+        [
+          "COALESCE",
+          "첫 번째"
+        ],
+        [
+          "NVL",
+          "ISNULL"
+        ],
+        [
+          "TO_NUMBER",
+          "형변환"
+        ],
+        [
+          "CAST",
+          "CONVERT"
+        ]
+      ],
+      "keys": [
+        "명시적 형변환은 변환 함수를 직접 지정해 데이터 타입을 바꾸는 방식이며, 암시적 형변환은 DBMS가 자동으로 타입을 바꾸는 방식으로 인덱스 미사용이나 오류 위험 때문에 명시적 형변환을 권장한다.",
+        "Oracle의 대표 변환 함수는 TO_NUMBER(문자열→숫자), TO_CHAR(숫자·날짜→문자열), TO_DATE(문자열→날짜)이며, SQL Server에서는 CAST(값 AS 타입)와 CONVERT(타입, 값)를 사용한다.",
+        "NULL은 '아직 정의되지 않았거나 알 수 없는 값'으로 숫자 0이나 빈 문자열('')과 다르며(단 Oracle에서는 ''를 NULL로 취급), NULL이 포함된 산술 연산 결과는 항상 NULL이다.",
+        "NVL(값1, 값2)(Oracle)과 ISNULL(값1, 값2)(SQL Server)는 값1이 NULL이면 값2를, NULL이 아니면 값1을 반환하며 두 인자의 데이터 타입이 호환되어야 한다.",
+        "NVL2(값1, 값2, 값3)(Oracle)는 값1이 NULL이 아니면 값2를 반환하고, 값1이 NULL이면 값3을 반환한다.",
+        "NULLIF(값1, 값2)는 두 값이 같으면 NULL을 반환하고, 서로 다르면 첫 번째 값(값1)을 반환한다.",
+        "COALESCE(값1, 값2, 값3, ...)는 ANSI 표준 함수로, 왼쪽부터 순서대로 검사해 최초로 나타나는 NOT NULL 값을 반환하고 모두 NULL이면 NULL을 반환한다."
+      ],
+      "core": "SQL의 변환 함수는 숫자, 문자, 날짜 간 데이터 타입을 안전하게 바꾸는 명시적 형변환에 사용되며 Oracle의 TO_CHAR, TO_NUMBER, TO_DATE와 SQL Server의 CAST, CONVERT가 대표적이다. NULL은 숫자 0이나 공백과 다른 '알 수 없는 값'으로 산술 연산에 포함되면 결과 전체가 NULL이 되므로, 이를 의도한 값으로 치환하는 NULL 관련 함수의 정확한 동작을 알아야 한다. Oracle의 NVL과 SQL Server의 ISNULL은 첫 번째 인자가 NULL일 때 두 번째 인자로 대체하고, Oracle의 NVL2는 첫 번째 인자의 NULL 여부에 따라 두 번째 또는 세 번째 인자를 선택해 반환한다. NULLIF(a, b)는 두 인자가 같으면 NULL을, 다르면 첫 번째 인자 a를 반환해 특정 값을 NULL로 바꿀 때 사용한다. COALESCE는 ANSI 표준 함수로 여러 인자 중 NULL이 아닌 첫 번째 값을 반환하며, Oracle과 SQL Server 모두에서 동일하게 동작한다.",
+      "flow": "1단계: [DBMS·타입 확인] Oracle(TO_*/NVL/NVL2) vs SQL Server(CAST/CONVERT/ISNULL) vs 표준(COALESCE/NULLIF) 구분 → 2단계: [명시적 변환] 문자·숫자·날짜 간 형변환 결과 타입 확정 → 3단계: [NULL 판정] 각 인자의 NULL 여부 및 두 값 동일 여부(NULLIF) 검사 → 4단계: [최종 값 반환] 치환 결과와 후속 산술·문자열 연산(NULL 전파 주의) 확정",
+      "formulas": "치환 규칙: NVL(a,b) / ISNULL(a,b) → a NULL이면 b, 아니면 a | NVL2(a,b,c) → a NOT NULL이면 b, NULL이면 c\n표준 함수: NULLIF(a,b) → a=b면 NULL, 다르면 a | COALESCE(a,b,c,...) → 최초 NOT NULL 값",
+      "traps": [
+        "오답: NVL2(expr1, expr2, expr3)는 expr1이 NULL이면 expr2를 반환하고 NULL이 아니면 expr3를 반환한다. / 정답: NVL2는 expr1이 NOT NULL이면 두 번째 인자(expr2)를, NULL이면 세 번째 인자(expr3)를 반환한다.",
+        "오답: NULLIF('A', 'B')의 결과는 'B' 또는 NULL이다. / 정답: NULLIF는 두 값이 같을 때만 NULL을 반환하고, 다르면 항상 첫 번째 인자('A')를 반환한다.",
+        "오답: Oracle과 SQL Server 모두에서 NVL(SAL, 0) 함수를 표준으로 사용할 수 있다. / 정답: NVL과 NVL2는 Oracle 전용이고, SQL Server에서는 ISNULL(SAL, 0)을 쓰며 양쪽 공통 ANSI 표준은 COALESCE(SAL, 0)이다.",
+        "오답: COALESCE(NULL, 0, 10)에서 0은 값이 없는 것으로 취급되어 10을 반환한다. / 정답: 숫자 0은 NULL이 아닌 명확한 값이므로 COALESCE는 최초로 만난 NOT NULL 값인 0을 반환한다."
+      ],
+      "examples": [
+        {
+          "q": "Oracle에서 다음 SQL의 실행 결과는?\nSELECT NVL2(NULL, 10, 20), NULLIF(5, 5), COALESCE(NULL, NULL, 30, 40) FROM DUAL;",
+          "a": "20, NULL, 30",
+          "point": "NVL2의 첫 인자가 NULL이므로 세 번째 인자 20 반환, NULLIF(5, 5)는 두 값이 같으므로 NULL 반환, COALESCE는 최초 NOT NULL인 30을 반환한다."
+        },
+        {
+          "q": "다음 SQL의 실행 결과는?\nSELECT NULLIF(10, 20) + NVL(NULL, 5) FROM DUAL;",
+          "a": "15",
+          "point": "NULLIF(10, 20)은 두 값이 다르므로 첫 번째 값 10을 반환하고, NVL(NULL, 5)는 5를 반환하므로 10 + 5 = 15이다."
+        },
+        {
+          "q": "Oracle에서 숫자 1234.5를 문자열 '1,234.5'로 변환하는 함수와 문자열 '2026-05-01'을 날짜 타입으로 변환하는 함수를 순서대로 쓰시오.",
+          "a": "TO_CHAR, TO_DATE",
+          "point": "TO_CHAR(1234.5, '9,999.9')처럼 숫자/날짜→문자 변환은 TO_CHAR, TO_DATE('2026-05-01', 'YYYY-MM-DD')처럼 문자→날짜 변환은 TO_DATE를 사용한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "SELECT COALESCE(NULLIF(100, 100), NULLIF(200, 300), 400) FROM DUAL; 의 실행 결과를 쓰시오.",
+          "a": "200",
+          "trap": "NULLIF(100, 100)은 같으므로 NULL, NULLIF(200, 300)은 다르므로 첫 인자 200을 반환한다. COALESCE가 최초 NOT NULL 값인 200을 선택한다."
+        },
+        {
+          "q": "Oracle에서 SELECT NVL2(0, 'A', 'B') FROM DUAL; 의 실행 결과를 쓰시오.",
+          "a": "A",
+          "trap": "숫자 0은 NULL이 아니므로(NOT NULL) 두 번째 인자인 'A'를 반환한다."
+        },
+        {
+          "q": "SELECT NVL(NULL, 'X') || NULLIF('Y', 'Y') FROM DUAL; (Oracle 기준)의 실행 결과를 쓰시오.",
+          "a": "X",
+          "trap": "산술 연산(+,-,*,/)은 NULL과 만나면 NULL이 되지만, Oracle의 문자열 연결 연산자(||)는 NULL을 빈 문자열처럼 무시하므로 'X'가 된다."
+        },
+        {
+          "q": "Oracle의 NVL(a, b)과 동일한 기능을 수행하며, SQL Server에서 사용하는 함수명을 쓰시오.",
+          "a": "ISNULL",
+          "trap": "두 인자를 모두 허용하는 ANSI 표준 함수 COALESCE와 구분해 SQL Server 전용 대체 함수명인 ISNULL로 답한다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "CASE 표현식과 DECODE 함수",
+      "minGrade": "고1",
+      "strong": [
+        "CASE 표현식",
+        "Searched CASE",
+        "Simple CASE",
+        "DECODE",
+        "ELSE 생략",
+        "WHEN THEN",
+        "조건 분기",
+        "기본값 NULL"
+      ],
+      "combos": [
+        [
+          "CASE",
+          "ELSE NULL"
+        ],
+        [
+          "DECODE",
+          "Oracle"
+        ],
+        [
+          "Simple",
+          "Searched"
+        ],
+        [
+          "DECODE",
+          "기본값"
+        ],
+        [
+          "CASE",
+          "END"
+        ]
+      ],
+      "keys": [
+        "CASE 표현식은 ANSI SQL 표준 조건 분기 구문으로 Oracle과 SQL Server 모두에서 동일하게 동작한다.",
+        "Simple CASE는 'CASE 칼럼 WHEN 값 THEN 결과' 형식으로 동등 비교(=)만 수행한다.",
+        "Searched CASE는 'CASE WHEN 조건식 THEN 결과' 형식으로 범위 비교(>, <, BETWEEN)와 복합 논리 조건(AND, OR)을 표현할 수 있다.",
+        "CASE 표현식에서 ELSE 절을 생략하고 일치하는 WHEN 조건이 없으면 NULL을 반환한다.",
+        "CASE 표현식은 반드시 END 키워드로 닫아야 하며, 위에서 아래로 순차 평가해 처음 참인 분기 결과를 반환한다.",
+        "DECODE는 Oracle 전용 함수로 'DECODE(칼럼, 값1, 결과1, ..., 기본값)' 형태이며 동등 비교만 가능하다.",
+        "DECODE에서 마지막 기본값을 생략하고 일치하는 값이 없으면 CASE의 ELSE 생략과 동일하게 NULL을 반환한다."
+      ],
+      "core": "CASE 표현식은 SQL에서 조건에 따라 다른 값을 반환할 때 사용하는 표준 분기 구문이며, Simple CASE와 Searched CASE 두 가지 형식으로 나뉜다. Simple CASE는 CASE 뒤에 대상 칼럼을 두고 WHEN 절에 비교 값을 나열해 동등 비교(=)만 처리하며, Searched CASE는 CASE 바로 뒤 WHEN 절에 비교 연산자나 AND·OR 같은 조건식을 자유롭게 작성할 수 있다. 두 형식 모두 위에서 아래 순서로 조건을 평가해 가장 먼저 참이 되는 THEN 절의 값을 돌려주고, 끝에는 반드시 END 키워드를 붙여야 한다. 만약 ELSE 절을 생략한 상태에서 어떤 WHEN 조건에도 해당하지 않으면 오류 대신 NULL이 반환된다. Oracle 전용 함수인 DECODE(칼럼, 값1, 결과1, 값2, 결과2, ..., 기본값)는 Simple CASE와 유사하게 동등 비교를 수행하며, 마지막 기본값을 생략하면 불일치 시 NULL을 반환한다. 따라서 범위 조건이 필요하거나 DBMS 간 이식성을 지켜야 하는 쿼리에서는 Searched CASE 표현식을 선택하는 것이 안전하다.",
+      "flow": "1단계: 비교 유형 판별 [동등 비교(=) vs 범위·복합 조건] → 2단계: 구문 선택 [Simple CASE / Searched CASE / Oracle DECODE] → 3단계: 분기 순서 배치 [위→아래 우선 평가] → 4단계: 기본값 지정 [ELSE 또는 마지막 인자, 생략 시 NULL] → 5단계: 구문 종료 [CASE는 END 필수]",
+      "formulas": "Simple CASE: CASE 칼럼 WHEN 값 THEN 결과 ELSE 기본값 END\nSearched CASE: CASE WHEN 조건식 THEN 결과 ELSE 기본값 END | Oracle: DECODE(칼럼, 값1, 결과1, ..., 기본값)",
+      "traps": [
+        "오답: CASE 표현식에서 ELSE 절을 생략하고 일치하는 조건이 없으면 오류 또는 빈 문자열이 반환된다 / 정답: ELSE 절이 생략되면 일치하는 조건이 없을 때 NULL이 반환된다.",
+        "오답: Simple CASE 구문에서 'CASE SCORE WHEN >= 90 THEN 'A' END'처럼 부등호 범위 비교를 쓸 수 있다 / 정답: Simple CASE는 동등 비교만 가능하므로 범위 비교는 'CASE WHEN SCORE >= 90 THEN 'A' END' 형태의 Searched CASE를 써야 한다.",
+        "오답: DECODE 함수는 ANSI SQL 표준으로 SQL Server에서도 그대로 사용할 수 있다 / 정답: DECODE는 Oracle 전용 함수이며, 범용 표준 조건 분기에는 CASE 표현식을 사용한다.",
+        "오답: CASE 표현식은 여러 WHEN 조건이 모두 참일 때 마지막으로 참인 결과를 반환한다 / 정답: 위에서 아래로 순차 평가하여 가장 먼저 참이 되는 첫 번째 WHEN 절의 결과만 반환하고 종료한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 쿼리에서 DEPTNO가 30인 행의 반환값은? SELECT CASE DEPTNO WHEN 10 THEN '인사' WHEN 20 THEN '개발' END FROM EMP;",
+          "a": "NULL",
+          "point": "ELSE 절이 생략되었고 30과 일치하는 WHEN 값이 없으므로 NULL을 반환한다."
+        },
+        {
+          "q": "다음 Oracle DECODE의 결과는? SELECT DECODE(GRADE, 'A', 100, 'B', 80, 60) FROM SCORE; (단, GRADE = 'C')",
+          "a": "60",
+          "point": "인자 개수가 짝수(6개)이므로 마지막 60은 불일치 시 반환되는 기본값이다."
+        },
+        {
+          "q": "SCORE가 95인 행에 대해 'CASE WHEN SCORE >= 80 THEN 'B' WHEN SCORE >= 90 THEN 'A' ELSE 'C' END'의 결과는?",
+          "a": "'B'",
+          "point": "CASE는 위에서 아래로 평가하므로 먼저 참이 된 'SCORE >= 80' 분기에서 즉시 'B'를 반환하고 종료한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 ANSI 표준 SQL로 Oracle과 SQL Server 모두에서 범위 조건(예: SAL >= 3000)을 분기 처리할 수 있는 구문은?",
+          "a": "Searched CASE 표현식",
+          "trap": "오답: Simple CASE나 Oracle 전용 DECODE 함수로 범위 조건을 직접 처리할 수 있다고 혼동하기 쉽다."
+        },
+        {
+          "q": "DECODE(JOB, 'MANAGER', 1, 'CLERK', 2)에서 JOB이 'SALESMAN'일 때 반환되는 값은?",
+          "a": "NULL",
+          "trap": "오답: 기본값이 생략된 상태에서 0이나 에러가 발생한다고 잘못 예측하기 쉽다."
+        },
+        {
+          "q": "Simple CASE와 Searched CASE의 가장 큰 문법적 차이는 무엇인가?",
+          "a": "Simple CASE는 CASE 뒤에 비교할 칼럼(표현식)을 적고 동등 비교만 수행하지만, Searched CASE는 CASE 뒤에 칼럼 없이 WHEN 절에 완전한 조건식을 작성한다.",
+          "trap": "오답: 두 구문의 차이를 단순히 ELSE 필수 여부나 END 생략 가능 여부로 오해하기 쉽다."
+        },
+        {
+          "q": "DECODE(COL, NULL, '없음', '있음')에서 COL이 실제 NULL일 때 Oracle은 어떤 값을 반환하는가?",
+          "a": "'없음'",
+          "trap": "오답: 일반 비교 연산자처럼 NULL = NULL이 UNKNOWN이라 기본값 '있음'이 나온다고 착각하기 쉽다. DECODE 내부 비교에서는 NULL을 같은 값으로 취급한다."
+        }
+      ]
+    },
+    {
+      "id": "1.6",
+      "chapter": "1",
+      "title": "WHERE 절 연산자(BETWEEN/IN/LIKE/IS NULL) 및 우선순위",
+      "minGrade": "고1",
+      "strong": [
+        "WHERE 절",
+        "BETWEEN",
+        "LIKE ESCAPE",
+        "IS NULL",
+        "IN 연산자",
+        "연산자 우선순위"
+      ],
+      "combos": [
+        [
+          "NULL",
+          "등호 비교"
+        ],
+        [
+          "AND",
+          "OR 우선순위"
+        ],
+        [
+          "LIKE",
+          "ESCAPE"
+        ]
+      ],
+      "keys": [
+        "BETWEEN a AND b: a 이상 b 이하의 범위를 검색하며 양쪽 경계값(a, b)을 모두 포함",
+        "IN (값1, 값2, ...): 지정된 리스트 중 어느 하나와 일치하는 행을 검색(OR 조건의 축약형)",
+        "LIKE 와일드카드: %는 0개 이상의 임의 문자열, _는 정확히 1개의 임의 문자와 매칭",
+        "ESCAPE 옵션: 와일드카드 문자(%, _) 자체를 일반 문자로 검색할 때 지정 문자(예: ESCAPE '/')와 함께 사용",
+        "IS NULL / IS NOT NULL: NULL 여부는 반드시 IS NULL로 판별하며 = NULL 비교는 UNKNOWN이 되어 행이 조회되지 않음",
+        "연산자 우선순위: 괄호 () → 비교·SQL 연산자 → NOT → AND → OR 순서로 평가"
+      ],
+      "core": "WHERE 절은 테이블에서 조건을 만족하는 행만 걸러내는 절로, 비교 연산자와 SQL 연산자(BETWEEN, IN, LIKE, IS NULL), 논리 연산자를 조합해 사용한다. BETWEEN a AND b는 양쪽 경계값을 모두 포함하는 폐구간(a 이상 b 이하) 검색이며, IN은 나열된 값 중 하나라도 일치하면 참이 된다. LIKE는 %로 0개 이상의 문자를, _로 정확히 1개의 문자를 대체하며, 실제 기호로서의 %나 _를 찾으려면 ESCAPE 절을 지정한다. NULL은 알 수 없는 값이므로 등호(= NULL)나 부등호(<> NULL)로 비교하면 UNKNOWN이 되어 결과가 반환되지 않으며 반드시 IS NULL 또는 IS NOT NULL을 사용해야 한다. 복합 조건에서는 괄호가 최우선이고, 그다음 NOT, AND, OR 순서로 평가되므로 AND와 OR를 함께 쓸 때는 의도한 대로 괄호를 명시하는 것이 안전하다.",
+      "flow": "1단계: [FROM 테이블 스캔] → 2단계: [괄호 () 내부 조건 우선 평가] → 3단계: [비교·SQL 연산자(BETWEEN/IN/LIKE/IS NULL) 판별] → 4단계: [논리 연산자 적용(NOT → AND → OR)] → 5단계: [TRUE인 행만 반환(FALSE·UNKNOWN 제외)]",
+      "formulas": "BETWEEN a AND b ≡ (col >= a AND col <= b)  |  NOT BETWEEN a AND b ≡ (col < a OR col > b)\n연산자 우선순위: 괄호 () > 비교·SQL 연산자 > NOT > AND > OR",
+      "traps": [
+        "오답: WHERE col = NULL 조건으로 값이 비어 있는 행을 조회할 수 있다. / 정답: NULL과의 등호 비교는 UNKNOWN이 되어 조회되지 않으므로 반드시 WHERE col IS NULL을 사용해야 한다.",
+        "오답: BETWEEN 10 AND 20은 10 초과 20 미만의 값을 조회한다. / 정답: BETWEEN a AND b는 양쪽 경계값을 모두 포함하므로 10 이상 20 이하의 행을 조회한다.",
+        "오답: WHERE A = 1 OR B = 2 AND C = 3은 왼쪽부터 순서대로 (A=1 OR B=2) AND C=3으로 계산된다. / 정답: AND가 OR보다 우선순위가 높으므로 A = 1 OR (B = 2 AND C = 3)으로 계산된다.",
+        "오답: LIKE 'A_%'에서 _는 0개 이상의 문자를 의미하므로 'A'도 조회된다. / 정답: _는 반드시 정확히 1개의 문자를 요구하므로 최소 2글자 이상이며 'A'로 시작하는 값만 조회된다."
+      ],
+      "examples": [
+        {
+          "q": "상품명에 밑줄(_)이 포함된 'ITEM_01' 같은 데이터만 찾으려면 LIKE 조건을 어떻게 써야 하는가?",
+          "a": "WHERE prod_name LIKE '%/_%' ESCAPE '/' 형태로 작성한다.",
+          "point": "ESCAPE로 지정한 문자 바로 뒤의 _나 %는 와일드카드가 아닌 일반 문자로 인식된다."
+        },
+        {
+          "q": "테이블의 5개 행 중 comm 컬럼 값이 각각 100, 200, NULL, NULL, 0일 때 WHERE comm <> 100의 결과 행 수는?",
+          "a": "2개 행(200, 0)이다.",
+          "point": "NULL은 <> 100 비교에서도 UNKNOWN이 되므로 결과에서 제외된다."
+        },
+        {
+          "q": "WHERE deptno = 10 OR deptno = 20 AND sal >= 3000의 논리적 결합 순서는?",
+          "a": "WHERE deptno = 10 OR (deptno = 20 AND sal >= 3000) 순서로 평가된다.",
+          "point": "AND가 OR보다 먼저 계산되므로 부서 10번은 급여와 무관하게 모두 조회된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "score 컬럼 값이 70, 80, 90, 100일 때 WHERE score BETWEEN 80 AND 90으로 조회되는 행 수는?",
+          "a": "2개 행(80, 90)이다.",
+          "trap": "경계값(80, 90)을 제외한다고 착각해 0개 행으로 계산하지 않도록 주의한다."
+        },
+        {
+          "q": "name 컬럼 값이 '김', '김철', '김철수', '이김철'일 때 WHERE name LIKE '김_'의 결과는?",
+          "a": "'김철' 1건만 조회된다.",
+          "trap": "_를 %와 혼동해 '김'이나 '김철수'까지 포함하면 오답이다."
+        },
+        {
+          "q": "WHERE job IN ('CLERK', 'ANALYST') 조건을 비교 연산자와 논리 연산자로 풀어 쓰시오.",
+          "a": "WHERE job = 'CLERK' OR job = 'ANALYST'",
+          "trap": "IN 리스트를 AND 조건으로 잘못 바꾸면 동시에 두 직무를 가질 수 없어 결과가 0건이 된다."
+        },
+        {
+          "q": "WHERE bonus = NULL로 조회했을 때 bonus가 NULL인 행이 3건 존재한다면 반환되는 행 수는?",
+          "a": "0건이다.",
+          "trap": "NULL은 등호 비교가 불가능하므로 IS NULL을 쓰지 않으면 항상 0건이 반환된다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "GROUP BY 절과 집계 함수(다중행 함수)",
+      "minGrade": "고1",
+      "strong": [
+        "GROUP BY",
+        "COUNT(*)",
+        "집계 함수",
+        "다중행 함수",
+        "AVG NULL 제외",
+        "GROUP BY 규칙"
+      ],
+      "combos": [
+        [
+          "COUNT",
+          "NULL 포함"
+        ],
+        [
+          "AVG",
+          "NVL 0"
+        ],
+        [
+          "SUM",
+          "NULL"
+        ],
+        [
+          "GROUP BY",
+          "SELECT"
+        ]
+      ],
+      "keys": [
+        "집계 함수(다중행 함수): 여러 행을 묶어 하나의 요약 값을 반환(COUNT·SUM·AVG·MAX·MIN)",
+        "COUNT(*) vs COUNT(칼럼): COUNT(*)는 NULL 포함 전체 행 수, COUNT(칼럼)은 해당 칼럼의 NULL 제외 건수",
+        "NULL 제외 원칙: SUM·AVG·MAX·MIN·COUNT(칼럼)은 모두 NULL 값을 제외하고 계산",
+        "AVG 평균 함정: AVG(칼럼)은 NULL을 빼고 나누지만, AVG(NVL(칼럼, 0))은 NULL을 0으로 치환해 전체 행으로 나눔",
+        "전체 NULL 시 결과: 모든 행이 NULL이면 SUM·AVG·MAX·MIN은 NULL, COUNT(칼럼)은 0을 반환",
+        "GROUP BY 기본 규칙: GROUP BY를 쓰면 SELECT 절에는 그룹 기준 칼럼과 집계 함수만 작성 가능",
+        "별칭(ALIAS) 사용 주의: GROUP BY 절은 SELECT 절보다 먼저 실행되므로 SELECT 별칭을 사용할 수 없음"
+      ],
+      "core": "GROUP BY 절은 지정한 칼럼의 값이 같은 행들끼리 그룹을 묶고, 집계 함수(다중행 함수)로 그룹별 요약 통계를 구할 때 사용합니다. 집계 함수에서 가장 중요한 함정은 NULL 처리 규칙입니다. COUNT(*)는 NULL 여부와 관계없이 모든 행을 세지만, COUNT(칼럼)과 SUM·AVG·MAX·MIN은 NULL 값을 아예 제외하고 연산합니다. 이 때문에 NULL이 섞인 칼럼에서 AVG(칼럼)을 구하면 분모에서 NULL 행이 빠져 값이 커지고, NULL을 0으로 간주한 AVG(NVL(칼럼, 0))과 전혀 다른 결과가 나옵니다. 또한 GROUP BY로 그룹을 나눈 쿼리에서는 SELECT 절에 그룹 기준 칼럼과 집계 함수만 올 수 있으며, GROUP BY에 없는 일반 칼럼을 직접 넣으면 오류가 발생합니다. 실행 순서상 GROUP BY가 SELECT보다 먼저 수행되므로 SELECT 절에서 만든 칼럼 별칭은 GROUP BY 절에서 쓸 수 없습니다.",
+      "flow": "1단계: [그룹 묶기] GROUP BY 기준 칼럼으로 동일 값 행 집합 구성 → 2단계: [NULL 확인] COUNT(*)(포함) vs COUNT(칼럼)·SUM·AVG·MAX·MIN(제외) 적용 → 3단계: [SELECT 검증] 그룹 기준 칼럼·집계 함수 외 일반 칼럼 포함 여부 확인",
+      "formulas": "COUNT 차이: [COUNT(*)] NULL 포함 전체 행 수 · [COUNT(칼럼)] NULL 제외 건수\nAVG 함정: [AVG(칼럼)] = NULL 제외 합 ÷ NOT NULL 행 수 · [AVG(NVL(칼럼, 0))] = 전체 합 ÷ 전체 행 수",
+      "traps": [
+        "오답: AVG(칼럼)은 NULL 값을 자동으로 0으로 취급하여 전체 행 수로 나눈다. / 정답: [AVG(칼럼)]은 NULL 행을 분모와 분자에서 모두 제외하고 계산한다. 0으로 취급해 나누려면 [AVG(NVL(칼럼, 0))]처럼 명시적으로 치환해야 한다.",
+        "오답: COUNT(*)와 COUNT(칼럼)은 테이블의 모든 행 수를 반환하므로 언제나 같은 값이 나온다. / 정답: 해당 칼럼에 NULL이 1건이라도 있으면 [COUNT(*)]는 NULL을 포함해 세고, [COUNT(칼럼)]은 NULL을 제외하므로 값이 달라진다.",
+        "오답: GROUP BY deptno 쿼리의 SELECT 절에 GROUP BY에 없는 일반 칼럼 ename을 함께 써도 첫 번째 행 이름이 자동 출력된다. / 정답: 표준 SQL에서 GROUP BY 절에 없는 일반 칼럼을 집계 함수 없이 SELECT 절에 쓰면 [구문 오류]가 발생한다.",
+        "오답: SELECT deptno AS dno, SUM(sal) FROM emp GROUP BY dno; 처럼 SELECT 별칭을 GROUP BY 절에 바로 쓸 수 있다. / 정답: 논리적 실행 순서상 GROUP BY가 SELECT보다 먼저 실행되므로 SELECT 별칭 [dno]는 GROUP BY에서 참조할 수 없다."
+      ],
+      "examples": [
+        {
+          "q": "4개 행의 BONUS 값이 순서대로 (100, 200, NULL, NULL)일 때 COUNT(*), COUNT(BONUS), AVG(BONUS), AVG(NVL(BONUS, 0))의 결과는?",
+          "a": "COUNT(*) = [4], COUNT(BONUS) = [2], AVG(BONUS) = 300÷2 = [150], AVG(NVL(BONUS, 0)) = 300÷4 = [75]이다.",
+          "point": "NULL 제외 평균(150) vs NULL→0 치환 평균(75) 차이 검산"
+        },
+        {
+          "q": "테이블에 조건을 만족하는 행이 존재하지만 지정한 칼럼 값이 모두 NULL일 때, SUM(칼럼)과 COUNT(칼럼)의 반환값은?",
+          "a": "SUM(칼럼)은 [NULL], COUNT(칼럼)은 [0]을 반환한다.",
+          "point": "COUNT는 건수이므로 0, 나머지 집계 함수는 NULL"
+        },
+        {
+          "q": "SELECT deptno, job, SUM(sal) FROM emp GROUP BY deptno; 가 오류를 일으키는 이유는?",
+          "a": "SELECT 절의 [job] 칼럼이 GROUP BY 절에 포함되지 않았고 집계 함수로도 감싸지지 않았기 때문이다.",
+          "point": "GROUP BY에 없는 일반 칼럼은 SELECT 절 단독 사용 불가"
+        }
+      ],
+      "problems": [
+        {
+          "q": "집계 함수 중 칼럼의 NULL 값을 포함하여 전체 행 개수를 세는 함수 표기는?",
+          "a": "COUNT(*)이다.",
+          "trap": "NULL을 제외하고 세는 COUNT(칼럼)과 혼동하지 말 것"
+        },
+        {
+          "q": "점수 칼럼 값이 (80, 100, NULL, NULL)인 4개 행에 대해 AVG(점수)를 실행하면 결과는 얼마인가?",
+          "a": "90이다 ((80 + 100) ÷ 2 = 90).",
+          "trap": "NULL을 0으로 간주해 180 ÷ 4 = 45로 오답하지 말 것"
+        },
+        {
+          "q": "특정 조건의 대상 행이 0건일 때 SUM(sal)과 COUNT(*)가 각각 반환하는 값은?",
+          "a": "SUM(sal)은 NULL, COUNT(*)는 0이다.",
+          "trap": "SUM(sal)도 0이 나온다고 오해하지 말 것"
+        },
+        {
+          "q": "GROUP BY 절에서 SELECT 절에 정의한 칼럼 별칭(ALIAS)을 사용할 수 없는 이유는?",
+          "a": "SQL의 논리적 실행 순서상 GROUP BY 절이 SELECT 절보다 먼저 실행되기 때문이다.",
+          "trap": "ORDER BY 절에서 별칭 사용이 가능한 것과 혼동하지 말 것"
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "HAVING 절과 SQL 논리적 실행 순서",
+      "minGrade": "고1",
+      "strong": [
+        "HAVING 절",
+        "SQL 실행 순서",
+        "WHERE HAVING 차이",
+        "그룹 필터링",
+        "행 단위 조건",
+        "집계함수 조건",
+        "별칭 사용 범위"
+      ],
+      "combos": [
+        [
+          "WHERE",
+          "집계함수 불가"
+        ],
+        [
+          "실행순서",
+          "SELECT ALIAS"
+        ],
+        [
+          "HAVING",
+          "GROUP BY"
+        ]
+      ],
+      "keys": [
+        "SQL의 논리적 실행 순서는 작성 순서와 달리 FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 순서로 진행된다.",
+        "WHERE 절은 GROUP BY 이전에 개별 행(Row) 단위로 조건을 걸러내며, 집계 함수(SUM·AVG·COUNT 등)를 조건에 사용할 수 없다.",
+        "HAVING 절은 GROUP BY 이후에 생성된 그룹(Group) 단위로 조건을 걸러내며, 집계 함수를 조건식에 직접 사용할 수 있다.",
+        "SELECT 절에서 정의한 칼럼 별칭(ALIAS)은 실행 순서상 SELECT보다 앞서 실행되는 WHERE·GROUP BY·HAVING 절에서 사용할 수 없다.",
+        "ORDER BY 절은 SELECT 절 이후인 가장 마지막 단계에 실행되므로, SELECT에서 정의한 칼럼 별칭이나 칼럼 순번을 사용할 수 있다.",
+        "일반 칼럼 필터링은 그룹핑 전에 WHERE 절로 먼저 행 수를 줄여 두는 것이 논리적으로 명확하며, GROUP BY 없이 HAVING을 쓰면 전체 테이블이 단일 그룹으로 취급된다."
+      ],
+      "core": "SQL 문장은 사람이 작성하는 순서(SELECT → FROM → WHERE → ...)와 데이터베이스가 논리적으로 해석하는 실행 순서가 서로 다르다. 실제 논리적 실행 순서는 FROM으로 대상 테이블을 찾은 뒤, WHERE로 개별 행을 걸러내고, GROUP BY로 그룹을 묶으며, HAVING으로 집계된 그룹을 다시 걸러낸 다음, SELECT로 출력 칼럼을 결정하고 마지막에 ORDER BY로 정렬한다. 이 순서 때문에 그룹이 아직 만들어지지 않은 WHERE 절에서는 AVG나 SUM 같은 집계 함수를 쓸 수 없으며, 집계 조건은 반드시 HAVING 절에 작성해야 한다. 또한 SELECT 절에서 붙인 칼럼 별칭(ALIAS)은 실행 순서가 더 앞선 WHERE·GROUP BY·HAVING 절에서는 아직 정의되지 않아 오류가 나지만, 가장 마지막에 실행되는 ORDER BY 절에서는 정상적으로 사용할 수 있다. 결국 WHERE(행 단위·그룹핑 전)와 HAVING(그룹 단위·그룹핑 후)의 역할과 실행 순서를 한 흐름으로 기억하면 별칭 오류와 집계 조건 오류를 한 번에 피할 수 있다.",
+      "flow": "1단계: [FROM] 대상 테이블·뷰 확정 → 2단계: [WHERE] 행 단위 조건 필터링(집계함수·별칭 불가) → 3단계: [GROUP BY] 그룹 묶기 → 4단계: [HAVING] 그룹 단위 집계 조건 필터링(집계함수 가능·별칭 불가) → 5단계: [SELECT] 출력 칼럼·별칭 생성 → 6단계: [ORDER BY] 최종 정렬(별칭·순번 가능)",
+      "formulas": "SQL 논리적 실행 순서: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY\n별칭(ALIAS) 사용 가능 여부: WHERE(X) | GROUP BY(X) | HAVING(X) | ORDER BY(O)",
+      "traps": [
+        "오답: SQL은 작성 순서대로 SELECT 절을 가장 먼저 실행하므로 WHERE 절에서 SELECT의 칼럼 별칭을 쓸 수 있다. → 정답: 논리적 실행 순서는 FROM → WHERE → ... → SELECT 순서이므로, WHERE·GROUP BY·HAVING 절에서는 SELECT 별칭을 참조할 수 없고 ORDER BY 절에서만 사용할 수 있다.",
+        "오답: WHERE AVG(sal) >= 2500 처럼 WHERE 절에 집계 함수를 직접 넣어 그룹을 걸러낼 수 있다. → 정답: WHERE 절은 그룹핑 전 개별 행에 적용되므로 집계 함수를 사용할 수 없으며, 집계 조건은 GROUP BY 이후의 HAVING AVG(sal) >= 2500 형태로 작성해야 한다.",
+        "오답: GROUP BY 절을 생략하고 HAVING 절만 단독으로 쓰면 항상 문법 오류가 발생한다. → 정답: HAVING 절을 단독으로 사용하면 테이블 전체를 하나의 그룹으로 보고 집계 조건을 평가하므로 문법적으로 허용된다.",
+        "오답: HAVING 절에는 SELECT 절에 출력하지 않는 칼럼의 집계 조건은 작성할 수 없다. → 정답: SELECT 절은 HAVING 절보다 나중에 실행되므로, HAVING 절은 SELECT 출력 목록과 무관하게 집계 함수 조건을 자유롭게 지정할 수 있다.",
+        "오답: GROUP BY와 HAVING의 작성 순서를 서로 바꾸면 실행 순서도 바뀐다. → 정답: 일부 DBMS에서 작성 순서 유연성을 허용하는 것처럼 보여도 표준 논리적 실행 순서는 항상 GROUP BY → HAVING으로 고정되어 있으며, 표준 SQL에서는 GROUP BY를 먼저 작성해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "SELECT deptno, AVG(sal) AS avg_sal FROM emp WHERE sal >= 1000 GROUP BY deptno HAVING AVG(sal) >= 2500 ORDER BY avg_sal DESC; 에서 각 절의 논리적 실행 순서를 나열하시오.",
+          "a": "1) FROM emp → 2) WHERE sal >= 1000 → 3) GROUP BY deptno → 4) HAVING AVG(sal) >= 2500 → 5) SELECT deptno, AVG(sal) AS avg_sal → 6) ORDER BY avg_sal DESC 순서이다.",
+          "point": "WHERE는 급여 1000 미만 행을 먼저 제외하고, HAVING은 부서별 평균 급여 2500 미만 그룹을 제외한다."
+        },
+        {
+          "q": "위 예제에서 HAVING AVG(sal) >= 2500 대신 HAVING avg_sal >= 2500 으로 바꾸면 어떻게 되는가?",
+          "a": "오류가 발생한다. HAVING 절은 SELECT 절보다 먼저 실행되므로, SELECT에서 부여한 별칭 avg_sal을 인식하지 못한다.",
+          "point": "SELECT 별칭은 실행 순서상 SELECT 뒤에 오는 ORDER BY 절에서만 사용할 수 있다."
+        },
+        {
+          "q": "SELECT deptno AS d, COUNT(*) AS cnt FROM emp WHERE d = 10 GROUP BY deptno; 를 실행하면 어떤 문제가 생기는가?",
+          "a": "WHERE 절에서 식별자(별칭) 'd'가 유효하지 않다는 오류가 발생한다. WHERE d = 10을 WHERE deptno = 10으로 수정해야 한다.",
+          "point": "WHERE 절은 FROM으로 불러온 테이블의 원래 칼럼명만 참조할 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 SQL 문장의 논리적 실행 순서로 가장 옳은 것은? (1) SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY (2) FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY (3) FROM → GROUP BY → WHERE → HAVING → ORDER BY → SELECT (4) FROM → WHERE → HAVING → GROUP BY → SELECT → ORDER BY",
+          "a": "(2)이다. FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 순서로 논리적 실행이 이루어진다.",
+          "trap": "작성 순서(SELECT 우선)와 논리적 실행 순서(FROM 우선), WHERE와 HAVING의 앞뒤 관계를 정확히 구분한다."
+        },
+        {
+          "q": "다음 중 SELECT 절에서 정의한 칼럼 별칭(ALIAS)을 표준 SQL 기준으로 오류 없이 사용할 수 있는 절은? (1) WHERE 절 (2) GROUP BY 절 (3) HAVING 절 (4) ORDER BY 절",
+          "a": "(4) ORDER BY 절이다. SELECT 절보다 나중에 실행되는 유일한 절이므로 별칭과 칼럼 순번을 모두 사용할 수 있다.",
+          "trap": "WHERE·GROUP BY·HAVING은 모두 SELECT보다 먼저 실행되므로 별칭을 참조할 수 없다."
+        },
+        {
+          "q": "다음 중 WHERE 절과 HAVING 절에 대한 설명으로 가장 옳지 않은 것은? (1) WHERE 절은 그룹핑 전 개별 행에 조건을 적용한다. (2) HAVING 절은 그룹핑 후 그룹 단위에 조건을 적용한다. (3) WHERE 절에는 SUM·AVG 같은 집계 함수를 직접 사용할 수 있다. (4) 집계 함수가 없는 일반 행 필터링 조건은 WHERE 절에 작성하는 것이 원칙이다.",
+          "a": "(3)이다. WHERE 절은 GROUP BY 이전에 실행되므로 집계 함수를 사용할 수 없으며, 집계 함수 조건은 HAVING 절에 작성해야 한다.",
+          "trap": "행 단위 필터링(WHERE)과 그룹 단위 필터링(HAVING)의 실행 시점 차이를 반대로 바꾼 오답이다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "ORDER BY 절과 NULL 정렬 차이",
+      "minGrade": "고1",
+      "strong": [
+        "ORDER BY",
+        "NULL 정렬",
+        "NULLS FIRST",
+        "NULLS LAST",
+        "ASC DESC",
+        "별칭 정렬",
+        "위치 번호 정렬",
+        "오름차순 내림차순"
+      ],
+      "combos": [
+        [
+          "Oracle",
+          "NULL 가장 큰 값"
+        ],
+        [
+          "SQL Server",
+          "NULL 처음"
+        ],
+        [
+          "ORDER BY",
+          "별칭"
+        ],
+        [
+          "ASC",
+          "DESC"
+        ]
+      ],
+      "keys": [
+        "ORDER BY 기본 정렬 방향은 ASC(오름차순), DESC는 내림차순",
+        "다중 정렬 기준 지정(앞 칼럼 값이 같을 때만 뒤 칼럼 기준 적용)",
+        "실행 순서상 가장 마지막이므로 SELECT 절 별칭(ALIAS)과 칼럼 순번(1부터) 사용 가능",
+        "SELECT 절에 없는 일반 칼럼도 GROUP BY 미사용 시 ORDER BY 정렬 가능",
+        "Oracle NULL 취급: 가장 큰 값(ASC → 마지막, DESC → 맨 처음)",
+        "SQL Server NULL 취급: 가장 작은 값(ASC → 맨 처음, DESC → 마지막)",
+        "명시적 NULL 위치 제어: NULLS FIRST / NULLS LAST(Oracle·ANSI 등)",
+        "GROUP BY 사용 시 ORDER BY에는 그룹 기준 칼럼·집계 함수만 지정 가능"
+      ],
+      "core": "ORDER BY 절은 SELECT로 조회한 결과 행들을 지정한 칼럼 기준으로 정렬하며, 방향을 생략하면 기본값인 ASC(오름차순)가 적용되고 내림차순은 DESC를 명시합니다. SQL 논리적 실행 순서(FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY)에서 가장 마지막에 실행되므로, SELECT 절에서 정의한 별칭(ALIAS)이나 칼럼 위치 번호(1부터 시작)를 그대로 쓸 수 있습니다. 여러 칼럼을 쉼표로 나열하면 왼쪽 칼럼을 우선 정렬하고 값이 동일한 행들 사이에서만 오른쪽 칼럼 기준을 적용하며, ASC/DESC는 각 칼럼마다 따로 지정해야 합니다. NULL 정렬 기준은 DBMS마다 정반대여서 Oracle은 NULL을 가장 큰 값으로 취급해 ASC 시 맨 마지막, DESC 시 맨 처음에 배치합니다. 반면 SQL Server는 NULL을 가장 작은 값으로 취급해 ASC 시 맨 처음, DESC 시 맨 마지막에 배치합니다. Oracle 등에서는 기본 동작을 바꾸기 위해 칼럼 뒤에 NULLS FIRST 또는 NULLS LAST 옵션을 명시해 NULL의 위치를 직접 제어할 수 있습니다.",
+      "flow": "1단계: [실행 순서 확인] FROM→WHERE→GROUP BY→HAVING→SELECT 완료 후 마지막에 [ORDER BY] 진입 → 2단계: [정렬 기준 해석] 칼럼명·[SELECT 별칭(ALIAS)]·[위치 번호(1부터)] 순서대로 우선순위 결정 → 3단계: [방향 개별 적용] 각 칼럼별 생략 시 [ASC] / 명시 시 [DESC] 독립 적용 → 4단계: [NULL 위치 분기] [Oracle: NULL=최대값] vs [SQL Server: NULL=최소값] (또는 NULLS FIRST/LAST 우선) → 5단계: [최종 출력 행 순서 확정]",
+      "formulas": "Oracle: NULL = 가장 큰 값  →  ASC(맨 마지막) / DESC(맨 처음)  |  제어: NULLS FIRST / NULLS LAST\nSQL Server: NULL = 가장 작은 값  →  ASC(맨 처음) / DESC(맨 마지막)",
+      "traps": [
+        "오답: Oracle에서 ORDER BY SAL ASC로 정렬하면 SAL이 NULL인 행이 가장 먼저 출력된다. / 정답: Oracle은 NULL을 가장 큰 값으로 취급하므로 ASC(오름차순)에서는 맨 마지막, DESC(내림차순)에서는 맨 처음에 출력됩니다.",
+        "오답: ORDER BY A, B DESC; 를 실행하면 A와 B가 모두 내림차순(DESC)으로 정렬된다. / 정답: 정렬 방향은 각 칼럼마다 독립적으로 적용되므로 A는 기본값 ASC(오름차순), B만 DESC(내림차순)로 정렬됩니다.",
+        "오답: SELECT SAL * 12 AS ANN_SAL FROM EMP ORDER BY ANN_SAL; 는 WHERE 절처럼 별칭 오류를 발생시킨다. / 정답: ORDER BY는 SELECT 절 이후 마지막에 실행되므로 별칭(ANN_SAL)과 칼럼 순번(1)을 정상 사용할 수 있습니다.",
+        "오답: SQL Server에서 ORDER BY COMM DESC로 정렬하면 NULL 행이 맨 처음에 나온다. / 정답: SQL Server는 NULL을 가장 작은 값으로 취급하므로 DESC(내림차순)에서는 맨 마지막에 배치됩니다."
+      ],
+      "examples": [
+        {
+          "q": "점수 칼럼(SCORE) 값이 {70, NULL, 90, 80}일 때 Oracle에서 'ORDER BY SCORE ASC'와 'ORDER BY SCORE DESC'의 결과 순서는?",
+          "a": "ASC: 70, 80, 90, NULL / DESC: NULL, 90, 80, 70입니다.",
+          "point": "Oracle은 NULL을 가장 큰 값으로 취급합니다."
+        },
+        {
+          "q": "같은 점수 데이터 {70, NULL, 90, 80}일 때 SQL Server에서 'ORDER BY SCORE ASC'와 'ORDER BY SCORE DESC'의 결과 순서는?",
+          "a": "ASC: NULL, 70, 80, 90 / DESC: 90, 80, 70, NULL입니다.",
+          "point": "SQL Server는 NULL을 가장 작은 값으로 취급합니다."
+        },
+        {
+          "q": "Oracle에서 'ORDER BY SCORE ASC NULLS FIRST'를 실행하면 {70, NULL, 90, 80}은 어떤 순서로 출력되는가?",
+          "a": "NULL, 70, 80, 90입니다.",
+          "point": "NULLS FIRST 옵션을 지정하면 기본 최대값 규칙보다 우선해 NULL이 맨 앞에 위치합니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Oracle에서 급여(SAL)가 {100, 300, NULL, 200}인 테이블에 'SELECT SAL FROM EMP ORDER BY SAL DESC;'를 실행할 때 첫 번째 행의 값은?",
+          "a": "NULL",
+          "trap": "Oracle에서 NULL은 가장 큰 값으로 취급되므로 내림차순(DESC)의 첫 행은 300이 아니라 NULL입니다."
+        },
+        {
+          "q": "SQL Server에서 'ORDER BY DEPTNO, SAL DESC'를 실행했을 때 DEPTNO와 SAL 각각의 정렬 방향은?",
+          "a": "DEPTNO는 ASC(오름차순), SAL은 DESC(내림차순)",
+          "trap": "DESC를 끝에 한 번만 쓰면 마지막 칼럼(SAL)에만 적용되며, DEPTNO는 기본값 ASC로 정렬됩니다."
+        },
+        {
+          "q": "SQL 논리적 실행 순서상 SELECT 절에서 부여한 별칭(ALIAS)을 그대로 참조할 수 있는 절은 WHERE, GROUP BY, HAVING, ORDER BY 중 무엇인가?",
+          "a": "ORDER BY",
+          "trap": "WHERE·GROUP BY·HAVING은 모두 SELECT보다 먼저 실행되므로 별칭을 쓸 수 없고 ORDER BY만 가능합니다."
+        },
+        {
+          "q": "Oracle에서 내림차순 정렬 시 NULL 값을 맨 마지막으로 보내기 위해 ORDER BY 칼럼 DESC 뒤에 붙여야 하는 옵션은?",
+          "a": "NULLS LAST",
+          "trap": "Oracle의 DESC 기본은 NULL이 맨 처음이므로, 뒤로 보내려면 NULLS LAST를 명시해야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "INNER JOIN·NATURAL JOIN·USING·ON",
+      "minGrade": "고1",
+      "strong": [
+        "INNER JOIN",
+        "EQUI JOIN",
+        "Non-EQUI JOIN",
+        "NATURAL JOIN",
+        "USING 절",
+        "ON 절",
+        "테이블 별칭 접두사"
+      ],
+      "combos": [
+        [
+          "NATURAL JOIN",
+          "접두사 금지"
+        ],
+        [
+          "USING",
+          "별칭 금지"
+        ],
+        [
+          "EQUI",
+          "Non-EQUI"
+        ],
+        [
+          "USING",
+          "괄호"
+        ]
+      ],
+      "keys": [
+        "EQUI JOIN(= 등호 조건) vs Non-EQUI JOIN(BETWEEN·<·>)",
+        "INNER JOIN ... ON(공통 칼럼 2번 출력·별칭 사용 가능)",
+        "NATURAL JOIN(동일 이름 모든 칼럼 자동 조인·별칭/접두사 금지)",
+        "USING (칼럼)(괄호 필수·지정 칼럼만 조인·별칭/접두사 금지)",
+        "NATURAL JOIN과 USING 절의 공통 칼럼은 결과 맨 앞에 1회만 출력"
+      ],
+      "core": "조인은 두 개 이상의 테이블을 연결해 데이터를 함께 조회하는 기능이며, 등호(=) 조건을 쓰면 EQUI JOIN, BETWEEN이나 부등호(<, >)로 범위를 매칭하면 Non-EQUI JOIN이라고 합니다. ANSI 표준의 INNER JOIN ... ON은 조인 조건이 참인 행만 반환하며, 두 테이블의 칼럼을 모두 별도로 출력하므로 이름이 같은 칼럼은 반드시 테이블명이나 별칭(예: E.DEPTNO)으로 구분해야 합니다. NATURAL JOIN은 두 테이블에서 이름이 같은 모든 칼럼을 자동으로 등가 조인하며, SQL Server에서는 지원하지 않습니다. USING (칼럼) 절은 이름이 같은 칼럼이 여러 개일 때 괄호 안에 명시한 칼럼만으로 등가 조인합니다. NATURAL JOIN과 USING 절의 핵심 출제 함정은 기준(공통) 칼럼에 테이블명이나 별칭 접두사(예: A.DEPTNO)를 붙이면 구문 오류가 발생한다는 점입니다.",
+      "flow": "1단계: [조건 연산자] =([EQUI]) vs BETWEEN/부등호([Non-EQUI]) 구분 → 2단계: [조인 구문] ON(별칭 필요·칼럼 2회) vs NATURAL/USING(별칭 금지·공통 칼럼 1회) 선택 → 3단계: [구문 오류 점검] USING 괄호 유무 및 접두사 사용 여부 확인",
+      "formulas": "ON 절: SELECT E.DEPTNO, D.DEPTNO FROM EMP E INNER JOIN DEPT D ON E.DEPTNO = D.DEPTNO\nUSING/NATURAL: SELECT DEPTNO ... (공통 칼럼 접두사/별칭 사용 불가 · 괄호 필수)",
+      "traps": [
+        "오답: SELECT E.DEPTNO FROM EMP E JOIN DEPT D USING (DEPTNO); 는 정상 실행된다. / 정답: USING 절(또는 NATURAL JOIN)에 사용된 기준 칼럼에는 SELECT·WHERE·ORDER BY 어디에서도 테이블명이나 별칭 접두사를 붙일 수 없다.",
+        "오답: SELECT * FROM EMP JOIN DEPT USING DEPTNO; 처럼 USING 뒤의 괄호를 생략해도 된다. / 정답: USING 절의 칼럼명은 반드시 USING (DEPTNO)처럼 괄호로 감싸야 한다.",
+        "오답: NATURAL JOIN은 두 테이블의 데이터 타입만 같으면 칼럼 이름이 달라도 자동으로 조인한다. / 정답: NATURAL JOIN은 칼럼 이름이 같은 모든 칼럼을 기준으로 조인한다(이름이 같고 타입이 호환되지 않으면 오류 발생).",
+        "오답: Non-EQUI JOIN은 조인 조건에 반드시 != 연산자만 사용하는 조인이다. / 정답: Non-EQUI JOIN은 등호(=)가 아닌 BETWEEN, <, <=, >, >= 등 범위·비교 연산자를 사용하는 조인이다."
+      ],
+      "examples": [
+        {
+          "q": "다음 SQL 중 문법 오류가 발생하는 문장은? (① SELECT DEPTNO, ENAME FROM EMP NATURAL JOIN DEPT ② SELECT E.DEPTNO, E.ENAME FROM EMP E NATURAL JOIN DEPT D)",
+          "a": "②번입니다. NATURAL JOIN에서 기준 칼럼 DEPTNO에 별칭 접두사(E.)를 붙일 수 없습니다.",
+          "point": "NATURAL JOIN 기준 칼럼 = 별칭·테이블명 금지"
+        },
+        {
+          "q": "EMP와 DEPT 테이블에 DEPTNO와 LOC 두 칼럼의 이름이 동일하다. DEPTNO로만 조인하고 싶을 때 사용해야 하는 ANSI 절은?",
+          "a": "USING (DEPTNO)입니다. NATURAL JOIN을 쓰면 LOC까지 함께 조인 조건에 포함됩니다.",
+          "point": "동일 이름 칼럼이 여러 개일 때 선택 조인 = USING (칼럼)"
+        },
+        {
+          "q": "사원의 급여(SAL)가 급여등급 테이블(SALGRADE)의 LOSAL과 HISAL 사이에 속하는 등급을 찾기 위해 사용하는 조인 유형은?",
+          "a": "Non-EQUI JOIN(비등가 조인)입니다. BETWEEN LOSAL AND HISAL 조건을 사용합니다.",
+          "point": "BETWEEN·부등호 조건 = Non-EQUI JOIN"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 SQL 실행 시 오류가 발생하는 이유는? SELECT A.DEPTNO, A.ENAME, B.DNAME FROM EMP A JOIN DEPT B USING (DEPTNO);",
+          "a": "USING 절에 지정한 조인 칼럼 DEPTNO에 SELECT 절에서 별칭 접두사(A.)를 사용했기 때문입니다.",
+          "trap": "오답: USING 절을 ON 절처럼 취급해 별칭 접두사 사용이 정상이라고 판단함."
+        },
+        {
+          "q": "NATURAL JOIN의 결과에서 두 테이블에 공통으로 존재하던 칼럼은 몇 번 출력되는가?",
+          "a": "한 번(1회)만 맨 앞에 출력됩니다.",
+          "trap": "오답: INNER JOIN ... ON처럼 양쪽 테이블의 공통 칼럼이 모두 중복 출력된다고 답함."
+        },
+        {
+          "q": "다음 중 ANSI 표준 INNER JOIN ... ON과 USING 절의 비교로 옳은 것은? (① ON은 서로 다른 이름의 칼럼도 조인할 수 있다 ② USING은 괄호를 생략할 수 있다 ③ ON은 별칭 접두사를 절대 못 쓴다 ④ USING은 부등호 조인에도 쓴다)",
+          "a": "①번입니다. ON 절은 칼럼명이 달라도 조인 조건을 자유롭게 지정할 수 있으며, Non-EQUI 조인도 가능합니다.",
+          "trap": "오답: USING 절이 비등가 조건이나 다른 칼럼명 조인도 지원한다고 판단함."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "OUTER JOIN·CROSS JOIN·Oracle (+)",
+      "minGrade": "고1",
+      "strong": [
+        "OUTER JOIN",
+        "LEFT OUTER JOIN",
+        "RIGHT OUTER JOIN",
+        "FULL OUTER JOIN",
+        "CROSS JOIN",
+        "카테시안 곱"
+      ],
+      "combos": [
+        [
+          "Oracle",
+          "(+) 기호"
+        ],
+        [
+          "FULL OUTER",
+          "Oracle"
+        ],
+        [
+          "CROSS",
+          "M×N"
+        ],
+        [
+          "LEFT",
+          "NULL"
+        ]
+      ],
+      "keys": [
+        "OUTER JOIN은 조인 조건을 만족하지 않아 INNER JOIN에서 탈락하는 행까지 결과에 포함시키고, 대응되는 행이 없는 상대 칼럼은 NULL로 채운다.",
+        "LEFT OUTER JOIN은 왼쪽 테이블의 모든 행을 기준으로 유지하고, RIGHT OUTER JOIN은 오른쪽 테이블의 모든 행을 기준으로 유지한다.",
+        "FULL OUTER JOIN은 양쪽 테이블의 모든 행을 유지하며, 양쪽 중 어느 한쪽에만 존재하는 행의 반대편 칼럼은 NULL로 채운다(LEFT와 RIGHT의 합집합 결과).",
+        "CROSS JOIN은 조인 조건 없이 두 테이블의 모든 행을 조합한 카테시안 곱(Cartesian Product)을 생성하므로, M행과 N행 테이블의 결과는 항상 M × N행이다.",
+        "Oracle 전통 외부 조인 기호 (+)는 기준 테이블의 반대쪽, 즉 데이터가 부족해 NULL이 채워져야 하는 쪽 칼럼 뒤에 붙인다.",
+        "Oracle의 (+) 기호로 LEFT OUTER JOIN은 WHERE A.키 = B.키(+)로, RIGHT OUTER JOIN은 WHERE A.키(+) = B.키로 표현한다.",
+        "Oracle의 (+) 외부 조인은 양쪽에 동시에 붙일 수 없어 FULL OUTER JOIN을 직접 표현할 수 없으며, IN·OR 연산자와 함께 사용할 때 제약이 따른다."
+      ],
+      "core": "조인 조건에 일치하는 행만 반환하는 INNER JOIN과 달리 OUTER JOIN은 기준 테이블의 일치하지 않는 행까지 NULL로 채워 보존한다. LEFT·RIGHT·FULL OUTER JOIN은 어느 쪽 테이블을 기준으로 삼느냐에 따라 결과 행 수가 달라지므로, 기준이 되는 테이블의 모든 행이 살아남는다는 원리로 행 수를 추적해야 한다. CROSS JOIN은 조인 조건을 생략했을 때와 동일하게 두 테이블을 모든 쌍으로 곱해 M × N행의 카테시안 곱을 만든다. Oracle 전용 문법에서는 OUTER JOIN 대신 부족한 쪽 칼럼에 (+)를 붙이는데, 이 표기는 양쪽에 동시에 쓸 수 없어 FULL OUTER JOIN이 불가능하다는 점이 단골 함정이다. 따라서 ANSI 표준 OUTER JOIN과 Oracle (+) 표기 간의 1:1 변환 방향을 정확히 익혀 두어야 한다.",
+      "flow": "1단계: [조인 유형 확인] 기준 보존(LEFT/RIGHT/FULL OUTER) vs 모든 조합 곱(CROSS) 구분 → 2단계: [기준 테이블 고정] LEFT는 왼쪽, RIGHT는 오른쪽, FULL은 양쪽 전체 행 유지 → 3단계: [Oracle (+) 변환] NULL이 채워지는 부족한 쪽 칼럼에 (+) 부착(양쪽 동시 불가) → 4단계: [행 수 검산] 일치 행 + 미일치 기준 행(NULL 채움), CROSS는 M × N행 확인",
+      "formulas": "Oracle (+) 변환: A LEFT JOIN B → A.키 = B.키(+)  |  A RIGHT JOIN B → A.키(+) = B.키\n행 수 계산: CROSS JOIN = M × N행  |  FULL OUTER = 일치 행 + A만 있는 행 + B만 있는 행",
+      "traps": [
+        "오답: Oracle에서 LEFT OUTER JOIN을 작성할 때는 기준이 되는 왼쪽 테이블 칼럼에 (+)를 붙여 A.키(+) = B.키로 쓴다. / 정답: (+)는 데이터가 부족해 NULL이 채워지는 반대쪽 칼럼에 붙이므로 LEFT OUTER JOIN은 A.키 = B.키(+)이다.",
+        "오답: Oracle에서 WHERE A.키(+) = B.키(+)처럼 양쪽에 (+)를 붙이면 FULL OUTER JOIN이 된다. / 정답: Oracle (+) 기호는 한 번에 한쪽에만 붙일 수 있어 FULL OUTER JOIN을 표현할 수 없으며, ANSI 표준 FULL OUTER JOIN(또는 LEFT/RIGHT의 UNION)을 써야 한다.",
+        "오답: A(3행)와 B(4행)를 CROSS JOIN하면 최대 4행이 반환된다. / 정답: CROSS JOIN은 카테시안 곱이므로 조인 조건 없이 모든 쌍을 결합해 3 × 4 = 12행이 반환된다.",
+        "오답: FULL OUTER JOIN의 결과 행 수는 항상 LEFT OUTER JOIN과 RIGHT OUTER JOIN의 결과 행 수를 단순히 더한 값과 같다. / 정답: 양쪽 모두에 일치하는 공통 행이 중복으로 더해지므로 LEFT와 RIGHT의 합에서 공통(INNER JOIN) 행 수를 빼야 한다."
+      ],
+      "examples": [
+        {
+          "q": "테이블 A의 키가 {1, 2, 3}, 테이블 B의 키가 {2, 3, 4, 5}일 때 LEFT·RIGHT·FULL OUTER JOIN과 CROSS JOIN의 결과 행 수는?",
+          "a": "LEFT는 3행(1, 2, 3), RIGHT는 4행(2, 3, 4, 5), FULL은 5행(1, 2, 3, 4, 5), CROSS는 3 × 4 = 12행이다.",
+          "point": "LEFT=A기준(3), RIGHT=B기준(4), FULL=합집합(5), CROSS=곱(12)"
+        },
+        {
+          "q": "ANSI 표준 SELECT * FROM 사원 E RIGHT OUTER JOIN 부서 D ON E.부서코드 = D.부서코드; 를 Oracle 전통 (+) 표기로 바꾸시오.",
+          "a": "SELECT * FROM 사원 E, 부서 D WHERE E.부서코드(+) = D.부서코드; 이다.",
+          "point": "RIGHT는 오른쪽(부서) 기준 → 부족한 왼쪽(사원)에 (+)"
+        },
+        {
+          "q": "테이블 A(5행)와 테이블 B(2행)를 조인 조건 없이 CROSS JOIN하면 몇 행이 출력되는가?",
+          "a": "10행이다(5 × 2 = 10).",
+          "point": "카테시안 곱 행 수 = M × N"
+        }
+      ],
+      "problems": [
+        {
+          "q": "Oracle의 WHERE A.ID = B.ID(+) 구문과 동일한 ANSI 표준 조인 유형은?",
+          "a": "A LEFT OUTER JOIN B 이다.",
+          "trap": "(+)가 붙은 쪽(B)이 NULL로 채워지는 쪽이고, 붙지 않은 쪽(A)이 기준 테이블이다."
+        },
+        {
+          "q": "Oracle 전통 (+) 외부 조인 문법으로 직접 구현할 수 없는 조인 유형은?",
+          "a": "FULL OUTER JOIN이다.",
+          "trap": "양쪽 칼럼 모두에 (+)를 동시에 붙이면 구문 오류가 발생한다."
+        },
+        {
+          "q": "키 중복이 없는 테이블 A(키: 1, 2)와 테이블 B(키: 2, 3, 4)를 FULL OUTER JOIN했을 때 결과 행 수와 A 쪽 칼럼에 NULL이 들어가는 행 수는?",
+          "a": "전체 결과는 4행(키: 1, 2, 3, 4)이며, A에 없는 키 3과 4의 2행에서 A 쪽 칼럼이 NULL이 된다.",
+          "trap": "INNER JOIN 행(키: 2) 1행 + A 전용(1) 1행 + B 전용(3, 4) 2행 = 총 4행이다."
+        },
+        {
+          "q": "두 테이블의 모든 행을 조인 조건 없이 곱해 M × N행의 결과를 만드는 ANSI 조인 키워드는?",
+          "a": "CROSS JOIN이다.",
+          "trap": "동일 이름 칼럼을 자동 연결하는 NATURAL JOIN과 혼동하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "2.6",
+      "chapter": "2",
+      "title": "3개 이상 테이블 조인 및 SELF JOIN",
+      "minGrade": "고1",
+      "strong": [
+        "SELF JOIN",
+        "다중 조인",
+        "별칭 부여",
+        "외부조인 함정",
+        "조인 조건 개수",
+        "ON WHERE 차이"
+      ],
+      "combos": [
+        [
+          "SELF JOIN",
+          "별칭"
+        ],
+        [
+          "OUTER JOIN",
+          "WHERE 조건"
+        ],
+        [
+          "다중 조인",
+          "N-1"
+        ],
+        [
+          "외부조인",
+          "변질"
+        ]
+      ],
+      "keys": [
+        "다중 조인 조건 수: N개 테이블을 모두 연결해 카테시안 곱을 방지하려면 최소 N−1개의 조인 조건 필요",
+        "순차적 조인 수행: SQL은 보통 두 테이블씩 순차적으로 조인하고, 그 결과와 다음 테이블을 이어서 조인",
+        "SELF JOIN(셀프 조인): 동일 테이블 안의 서로 다른 행(예: 사원과 상위 관리자)을 비교·연결할 때 사용",
+        "SELF JOIN 별칭 필수: 같은 테이블이 두 번 등장하므로 반드시 서로 다른 테이블 별칭(e, m 등)을 지정",
+        "OUTER JOIN의 ON 절 조건: 우측 테이블 조건을 ON 절에 쓰면 매칭 실패한 좌측 행이 NULL과 함께 유지됨",
+        "OUTER JOIN의 WHERE 절 함정: LEFT OUTER JOIN 후 WHERE 절에 우측 테이블 일반 조건을 걸면 NULL 행이 제거되어 INNER JOIN과 같아짐",
+        "조인 조건 누락 주의: 3개 테이블 조인 시 조건 1개만 빠져도 의도치 않은 카테시안 곱(M×N) 발생"
+      ],
+      "core": "실무에서는 3개 이상의 테이블을 연결하는 다중 조인이나 같은 테이블을 스스로 참조하는 SELF JOIN이 자주 쓰입니다. N개 테이블을 조인할 때는 모든 테이블이 끊기지 않고 이어지도록 최소 N−1개의 조인 조건이 있어야 의도치 않은 카테시안 곱을 피할 수 있습니다. SELF JOIN은 사원 테이블 안에서 각 사원의 관리자 번호(mgr)가 같은 테이블의 사원 번호(empno)를 가리키는 것처럼, 동일 테이블의 두 행을 매칭할 때 활용합니다. 이때 FROM 절에 같은 테이블을 두 번 적으므로 반드시 서로 다른 별칭(예: e와 m)을 부여해 칼럼이 어느 쪽인지 명확히 구분해야 합니다. 한편 LEFT OUTER JOIN을 작성할 때 우측 테이블 조건을 ON 절에 두면 매칭되지 않은 좌측 행도 NULL로 채워져 보존됩니다. 반대로 그 조건을 WHERE 절에 두면 우측 값이 NULL인 행이 조건 검사에서 탈락해 결과적으로 INNER JOIN처럼 변질되는 대표적인 함정이 생깁니다.",
+      "flow": "1단계: [조건 수 점검] N개 테이블 조인 시 최소 N−1개 조인 조건 확인 → 2단계: [별칭 부여] SELF JOIN은 동일 테이블에 e, m 등 서로 다른 별칭 지정 → 3단계: [ON vs WHERE 확인] LEFT OUTER JOIN의 우측 테이블 조건 위치를 ON으로 배치해 NULL 행 보존 검증",
+      "formulas": "최소 조인 조건 수 = [N − 1] (N: 조인 대상 테이블 수)\nOUTER JOIN 위치 함정: [ON 절] 우측 조건 → 좌측 NULL 행 유지 · [WHERE 절] 우측 조건 → INNER JOIN으로 변질",
+      "traps": [
+        "오답: LEFT OUTER JOIN을 수행한 뒤 WHERE 절에 우측 테이블 조건(예: b.status = 'Y')을 걸어도 매칭되지 않은 좌측 행은 그대로 유지된다. / 정답: 매칭되지 않은 좌측 행의 b.status는 NULL이므로 WHERE 조건에서 탈락해 버려지며, 결국 [INNER JOIN]과 같은 결과가 된다.",
+        "오답: 4개 테이블을 조인할 때 카테시안 곱이 발생하지 않기 위한 최소 조인 조건 개수는 4개이다. / 정답: N개 테이블을 모두 연결하는 최소 조인 조건 개수는 [N − 1]개이므로 4개 테이블에는 최소 [3개]가 필요하다.",
+        "오답: SELF JOIN에서는 같은 테이블을 한 번만 읽으므로 FROM 절에 별칭을 부여하지 않아도 칼럼이 자동 구분된다. / 정답: 동일 테이블을 두 개의 논리적 역할로 조인하므로 [서로 다른 별칭](예: emp e JOIN emp m)을 반드시 지정해야 한다.",
+        "오답: LEFT OUTER JOIN의 우측 테이블 필터 조건은 ON 절에 적으나 WHERE 절에 적으나 항상 같은 행 수를 반환한다. / 정답: [ON 절] 조건은 조인 매칭 시점에 적용되어 좌측 미매칭 행을 살리지만, [WHERE 절] 조건은 조인 후 전체 결과에서 걸러내므로 행 수가 줄어들 수 있다."
+      ],
+      "examples": [
+        {
+          "q": "사원(emp) 테이블에서 각 사원의 이름과 그 사원의 관리자 이름을 한 행에 함께 출력하려면 어떤 조인 기법과 필수 문법 요소가 필요한가?",
+          "a": "[SELF JOIN]을 사용하며, emp e JOIN emp m ON e.mgr = m.empno 처럼 동일 테이블에 [서로 다른 별칭]을 반드시 부여한다.",
+          "point": "동일 테이블 내 상하관계 매칭 = SELF JOIN + 별칭 필수"
+        },
+        {
+          "q": "부서(A)와 사원(B)을 LEFT OUTER JOIN하여 소속 사원이 없는 부서도 출력하면서 '급여 300 이상 사원만' 함께 표시하려면 B.sal >= 300 조건을 어느 절에 써야 하는가?",
+          "a": "[ON 절](ON A.deptno = B.deptno AND B.sal >= 300)에 써야 한다. WHERE 절에 쓰면 사원이 없는 부서(B.sal IS NULL)가 사라진다.",
+          "point": "LEFT OUTER JOIN에서 우측 조건은 ON 절에 배치"
+        },
+        {
+          "q": "주문, 주문상세, 상품, 고객, 결제 등 총 5개 테이블을 모두 연결할 때 카테시안 곱을 피하기 위한 최소 조인 조건 개수는?",
+          "a": "5 − 1 = [4개]이다.",
+          "point": "N개 테이블 → 최소 N−1개 조인 조건"
+        }
+      ],
+      "problems": [
+        {
+          "q": "N개의 테이블을 카테시안 곱 없이 모두 연결하기 위해 필요한 최소 조인 조건의 개수는?",
+          "a": "N − 1개이다.",
+          "trap": "테이블 개수와 동일한 N개로 착각하지 말 것"
+        },
+        {
+          "q": "하나의 테이블을 자기 자신과 조인할 때(SELF JOIN) 칼럼의 소속을 구분하기 위해 반드시 사용해야 하는 문법 요소는?",
+          "a": "서로 다른 테이블 별칭(ALIAS)이다.",
+          "trap": "별칭 없이 테이블명을 그대로 두 번 쓰면 모호한 칼럼 오류 발생"
+        },
+        {
+          "q": "A LEFT OUTER JOIN B 결과에서 WHERE B.col = 'X' 조건을 추가했을 때 발생할 수 있는 의도치 않은 변화는?",
+          "a": "B.col이 NULL인 미매칭 행이 제거되어 사실상 INNER JOIN과 같은 결과로 변질된다.",
+          "trap": "미매칭 행을 유지하려면 우측 조건을 WHERE가 아닌 ON 절에 두어야 함"
+        },
+        {
+          "q": "3개 테이블(A, B, C)을 조인할 때 A와 B의 조인 조건만 쓰고 C와의 조인 조건을 빠뜨리면 어떤 현상이 발생하는가?",
+          "a": "(A⋈B) 결과와 C 사이에 카테시안 곱(CROSS JOIN)이 발생해 행 수가 급증한다.",
+          "trap": "자동으로 공통 칼럼이 연결된다고 오해하지 말 것(NATURAL JOIN 제외)"
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "서브쿼리 기초 (단일행·다중행·다중칼럼·NOT IN 함정)",
+      "minGrade": "고1",
+      "strong": [
+        "서브쿼리",
+        "단일행 서브쿼리",
+        "다중행 서브쿼리",
+        "다중칼럼 서브쿼리",
+        "EXISTS",
+        "NOT IN NULL",
+        "ANY ALL"
+      ],
+      "combos": [
+        [
+          "NOT IN",
+          "NULL 0건"
+        ],
+        [
+          "EXISTS",
+          "연관"
+        ],
+        [
+          "ANY",
+          "ALL"
+        ],
+        [
+          "다중행",
+          "서브쿼리"
+        ]
+      ],
+      "keys": [
+        "서브쿼리는 하나의 SQL 문 안에 포함된 SELECT 문으로 괄호로 감싸며, 일반적으로 메인 쿼리보다 안쪽에서 먼저 평가된다.",
+        "단일행 서브쿼리는 반환 행이 1건 이하일 때 단일행 비교 연산자(=, <>, >, >=, <, <=)와 함께 사용한다.",
+        "다중행 서브쿼리는 반환 행이 2건 이상일 수 있으므로 IN, ANY(SOME), ALL, EXISTS 같은 다중행 연산자를 반드시 사용한다.",
+        "다중칼럼 서브쿼리는 (부서, 급여) IN (SELECT ...)처럼 여러 칼럼을 튜플로 묶어 동시에 비교한다(Oracle 지원, SQL Server 미지원).",
+        "> ANY(S)는 S의 최솟값보다 크면 참(하나라도 만족), > ALL(S)는 S의 최댓값보다 커야 참(모두 만족)이다.",
+        "NOT IN 서브쿼리 결과에 NULL이 단 1건이라도 포함되면 모든 비교가 UNKNOWN이 되어 최종 결과가 0건이 된다.",
+        "EXISTS/NOT EXISTS는 조건을 만족하는 행의 존재 여부만 확인하므로 NULL 함정을 피하며 주로 연관 서브쿼리로 작성한다."
+      ],
+      "core": "SQLD 2과목에서 서브쿼리 기초 문항은 반환 형태에 맞는 연산자 선택과 NOT IN의 NULL 함정을 집중적으로 평가한다. 서브쿼리는 결과의 행·칼럼 수에 따라 단일행, 다중행, 다중칼럼으로 구분되며, 다중행 결과를 = 나 > 같은 단일행 연산자로 단독 비교하면 실행 오류가 발생한다. 다중행 비교에서는 > ANY를 최솟값 초과, > ALL을 최댓값 초과로 바꾸어 읽으면 결과 행을 빠르고 정확하게 찾을 수 있다. 특히 시험에서 가장 자주 나오는 함정은 NOT IN 서브쿼리 결과 집합에 NULL이 한 건이라도 섞여 있을 때이다. SQL에서 x NOT IN (10, NULL)은 x <> 10 AND x <> NULL로 풀리며 NULL과의 비교가 모두 UNKNOWN으로 평가되므로 조건을 만족하는 행이 단 1건도 반환되지 않는다. 따라서 제외 조건이 필요할 때는 서브쿼리 내부 WHERE 절에 IS NOT NULL을 추가하거나 EXISTS의 부정형인 NOT EXISTS로 대체해 작성해야 한다.",
+      "flow": "1단계: [반환 형태 분류] 단일행(<=1행) vs 다중행(>=2행) vs 다중칼럼(튜플) 확인 → 2단계: [연산자 매칭] 단일행(=,>,<) · 다중행(IN, ANY/SOME, ALL, EXISTS) 검증 → 3단계: [NULL 함정 점검] NOT IN 내부 NULL 포함 시 결과 [0건] 확정(IS NOT NULL · NOT EXISTS 회피) → 4단계: [범위 치환 검산] > ANY(MIN 초과) · > ALL(MAX 초과) · < ANY(MAX 미만) · < ALL(MIN 미만)",
+      "formulas": "NOT IN 함정: x NOT IN (v, NULL) ≡ x <> v AND x <> NULL ⇒ UNKNOWN (결과 0건) | 대안: NOT EXISTS · IS NOT NULL\nANY/ALL 치환: > ANY ≡ > MIN | > ALL ≡ > MAX | < ANY ≡ < MAX | < ALL ≡ < MIN",
+      "traps": [
+        "오답: 테이블 A={1, 2, 3}, B={1, NULL}일 때 WHERE id NOT IN (SELECT id FROM B)는 2, 3을 반환한다. / 정답: B에 NULL이 1건이라도 포함되면 모든 비교가 UNKNOWN이 되어 최종 결과는 0건이다.",
+        "오답: 서브쿼리가 2건 이상의 행을 반환할 때도 = 연산자나 > 연산자를 단독으로 사용할 수 있다. / 정답: 다중행 서브쿼리에는 반드시 IN, ANY(SOME), ALL, EXISTS 중 하나를 사용해야 하며 단일행 연산자를 단독으로 쓰면 오류가 발생한다.",
+        "오답: WHERE 급여 > ALL (200, 300)은 급여가 200보다 큰 행을 모두 조회한다. / 정답: > ALL은 집합의 모든 값보다 커야 하므로 최댓값(300) 초과만 조회하며, 최솟값(200) 초과는 > ANY이다.",
+        "오답: NOT IN과 NOT EXISTS는 서브쿼리 결과에 NULL이 있을 때도 항상 똑같은 행을 반환한다. / 정답: NOT IN은 NULL 포함 시 0건을 반환하지만, NOT EXISTS는 행의 존재 여부만 판단하므로 NULL이 섞여 있어도 의도한 미일치 행을 정상 반환한다."
+      ],
+      "examples": [
+        {
+          "q": "테이블 EMP의 DEPTNO가 {10, 20, 30}이고, 테이블 EXCL의 DEPTNO가 {10, NULL}일 때 'SELECT DEPTNO FROM EMP WHERE DEPTNO NOT IN (SELECT DEPTNO FROM EXCL);'의 결과 행 수는?",
+          "a": "0건이다. 서브쿼리 결과에 NULL이 포함되어 모든 행의 비교식이 UNKNOWN으로 평가된다.",
+          "point": "NOT IN 서브쿼리에 NULL이 단 1건이라도 있으면 항상 0건 반환"
+        },
+        {
+          "q": "제품 가격 테이블에 {1000, 2500, 4000}이 있을 때 'WHERE 가격 > ANY (2000, 3000)'과 'WHERE 가격 > ALL (2000, 3000)'의 결과 값은 각각?",
+          "a": "> ANY는 {2500, 4000}(2건), > ALL은 {4000}(1건)이다.",
+          "point": "> ANY = 최솟값(2000) 초과, > ALL = 최댓값(3000) 초과"
+        },
+        {
+          "q": "부서별 최고 급여를 받는 사원을 한 번에 조회할 때 'WHERE (DEPTNO, SAL) IN (SELECT DEPTNO, MAX(SAL) FROM EMP GROUP BY DEPTNO)' 같은 형태를 무엇이라 하는가?",
+          "a": "다중칼럼 서브쿼리(Multi-Column Subquery)이다.",
+          "point": "두 개 이상의 칼럼을 튜플로 묶어 비교(Oracle 지원, SQL Server 미지원)"
+        }
+      ],
+      "problems": [
+        {
+          "q": "테이블 T1(id) = {1, 2, 3, 4}, T2(id) = {2, 4, NULL}일 때 다음 SQL의 결과 행 수는? SELECT id FROM T1 WHERE id NOT IN (SELECT id FROM T2);",
+          "a": "0건",
+          "trap": "2와 4만 제외하고 1, 3(2건)을 반환한다고 오답 처리하지 않도록 NULL 포함 여부를 최우선으로 확인한다."
+        },
+        {
+          "q": "위 문제의 쿼리에서 NULL을 제외하고 {1, 3} 두 행을 정상적으로 반환받기 위해 고쳐 쓰는 가장 대표적인 두 가지 방법은?",
+          "a": "서브쿼리 WHERE 절에 'id IS NOT NULL' 조건을 추가하거나, 'NOT EXISTS' 서브쿼리로 변경한다.",
+          "trap": "EXISTS/NOT EXISTS는 행의 존재 여부만 평가해 NOT IN의 NULL 함정을 피한다."
+        },
+        {
+          "q": "점수 집합이 {50, 65, 80, 95}일 때 'WHERE 점수 < ANY (60, 75)' 조건을 만족하는 행은 모두 몇 건인가?",
+          "a": "2건 ({50, 65})",
+          "trap": "< ANY는 최댓값(75)보다 작기만 하면 참이므로 60 미만이 아닌 75 미만으로 계산한다."
+        },
+        {
+          "q": "서브쿼리 결과가 2건 이상 반환될 때 사용할 수 없는 연산자는? (=, IN, ANY, ALL, EXISTS)",
+          "a": "=",
+          "trap": "단일행 비교 연산자(=, <>, <, >)는 다중행 서브쿼리에 단독으로 쓸 수 없다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "연관 서브쿼리·스칼라 서브쿼리·인라인 뷰",
+      "minGrade": "고1",
+      "strong": [
+        "연관 서브쿼리",
+        "스칼라 서브쿼리",
+        "인라인 뷰",
+        "WITH 절",
+        "CTE"
+      ],
+      "combos": [
+        [
+          "스칼라",
+          "단일행 단일칼럼"
+        ],
+        [
+          "인라인 뷰",
+          "FROM"
+        ],
+        [
+          "연관",
+          "서브쿼리"
+        ]
+      ],
+      "keys": [
+        "연관(상호) 서브쿼리: 서브쿼리 내부에서 메인 쿼리의 컬럼을 참조하여, 메인 쿼리의 행마다 반복 평가되는 형태",
+        "비연관 서브쿼리: 메인 쿼리 컬럼을 참조하지 않고 독립적으로 한 번 실행된 뒤 결과를 메인 쿼리에 전달",
+        "스칼라 서브쿼리(Scalar Subquery): SELECT 절에 주로 위치하며 정확히 1행 1컬럼(단일 값)만 반환하고, 조회 결과가 없으면 NULL을 반환",
+        "인라인 뷰(Inline View): FROM 절에 작성하는 동적 뷰로, SQL 실행 중에만 임시로 존재하며 메인 쿼리에서 일반 테이블처럼 조인·필터링 가능",
+        "WITH 절(CTE, Common Table Expression): 쿼리 상단에 임시 결과 집합에 이름을 부여해 정의하고, 본문에서 여러 번 재사용해 가독성을 높이는 구문",
+        "서브쿼리 사용 제약: 스칼라 서브쿼리가 2행 이상을 반환하면 오류가 발생하며, 인라인 뷰 내부의 ORDER BY는 상위 쿼리 결과 순서를 보장하지 않을 수 있음"
+      ],
+      "core": "서브쿼리는 메인 쿼리와의 연결 방식과 작성 위치에 따라 연관 서브쿼리, 스칼라 서브쿼리, 인라인 뷰 등으로 구분된다. 연관 서브쿼리는 서브쿼리 내부에서 메인 쿼리의 컬럼을 참조하기 때문에 메인 쿼리가 먼저 수행되고 각 행에 대해 서브쿼리가 반복 실행된다. 스칼라 서브쿼리는 주로 SELECT 절에 쓰여 반드시 1행 1컬럼의 단일 값을 반환해야 하며, 일치하는 데이터가 없을 때는 NULL을 돌려주고 2행 이상이 나오면 오류가 발생한다. 인라인 뷰는 FROM 절에 정의하는 동적 뷰로서 데이터베이스에 영구 저장되지 않고 쿼리 실행 시점에만 임시 테이블처럼 활용된다. WITH 절(CTE)을 사용하면 복잡한 인라인 뷰에 이름을 붙여 상단에 미리 선언해 두고 본문에서 반복 참조할 수 있어 SQL 가독성과 유지보수성이 크게 높아진다.",
+      "flow": "1단계: [WITH 절(CTE) 임시 집합 정의] → 2단계: [FROM 절 인라인 뷰 생성] → 3단계: [WHERE 절 연관/비연관 서브쿼리 조건 평가] → 4단계: [SELECT 절 스칼라 서브쿼리 단일값 반환(없으면 NULL)] → 5단계: [최종 결과 집합 출력]",
+      "formulas": "스칼라 서브쿼리 반환 규칙: 0행 → NULL | 1행 1열 → 단일 값 | 2행 이상 또는 2열 이상 → 오류\n위치별 명칭: SELECT 절 = 스칼라 서브쿼리 | FROM 절 = 인라인 뷰 | 상단 정의 = WITH 절(CTE)",
+      "traps": [
+        "오답: 스칼라 서브쿼리에서 일치하는 행이 없으면 오류가 발생한다. / 정답: 일치하는 행이 0건일 때는 NULL을 반환하며, 2행 이상이 반환될 때 오류가 발생한다.",
+        "오답: 인라인 뷰는 데이터베이스 딕셔너리에 영구적으로 저장되는 뷰 객체다. / 정답: 인라인 뷰는 FROM 절 내부에 작성된 동적 뷰로 쿼리 실행 중에만 임시로 존재하며 저장되지 않는다.",
+        "오답: 연관 서브쿼리는 메인 쿼리와 무관하므로 단독으로 실행할 수 있다. / 정답: 연관 서브쿼리는 메인 쿼리의 테이블 별칭·컬럼을 참조하므로 단독 실행 시 컬럼을 찾지 못해 오류가 발생한다.",
+        "오답: SELECT 절의 스칼라 서브쿼리는 한 번에 여러 컬럼(예: 부서명, 위치)을 반환할 수 있다. / 정답: 스칼라 서브쿼리는 반드시 1행 1컬럼(단일 값)만 반환해야 하며 여러 컬럼을 쓰면 오류가 발생한다."
+      ],
+      "examples": [
+        {
+          "q": "SELECT e.ename, (SELECT d.dname FROM dept d WHERE d.deptno = e.deptno) FROM emp e; 에서 서브쿼리의 유형 두 가지는?",
+          "a": "스칼라 서브쿼리이자 연관 서브쿼리다.",
+          "point": "SELECT 절에서 단일 값을 반환하므로 스칼라 서브쿼리이며, 메인 쿼리의 e.deptno를 참조하므로 연관 서브쿼리다."
+        },
+        {
+          "q": "위 쿼리에서 어떤 사원의 deptno에 해당하는 부서가 dept 테이블에 없다면 부서명 자리에 무엇이 출력되는가?",
+          "a": "NULL이 출력된다.",
+          "point": "스칼라 서브쿼리는 조회 결과가 0건일 때 오류 대신 NULL을 반환한다."
+        },
+        {
+          "q": "SELECT * FROM (SELECT deptno, AVG(sal) avg_sal FROM emp GROUP BY deptno) v WHERE v.avg_sal >= 2000; 에서 v는 무엇인가?",
+          "a": "인라인 뷰(Inline View)다.",
+          "point": "FROM 절에 작성되어 쿼리 실행 동안 임시 테이블처럼 동작하는 서브쿼리다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "스칼라 서브쿼리가 0행, 1행 1열, 2행 1열을 각각 반환할 때의 결과를 쓰시오.",
+          "a": "0행은 NULL, 1행 1열은 해당 단일 값, 2행 1열은 오류가 발생한다.",
+          "trap": "0행일 때 오류가 난다고 반대로 알고 있는 실수에 주의한다."
+        },
+        {
+          "q": "연관 서브쿼리와 비연관 서브쿼리를 구분하는 가장 명확한 기준은 무엇인가?",
+          "a": "서브쿼리 내부에서 메인 쿼리의 컬럼을 참조하는지 여부다.",
+          "trap": "단일행/다중행 여부로 연관과 비연관을 구분하면 오답이다."
+        },
+        {
+          "q": "동일한 인라인 뷰를 한 SQL 문장에서 3번 재사용해야 할 때 가독성을 높이기 위해 상단에 선언하는 구문은?",
+          "a": "WITH 절(CTE, Common Table Expression)이다.",
+          "trap": "FROM 절의 인라인 뷰와 달리 WITH 절은 쿼리 맨 앞에 별칭으로 선언한다."
+        },
+        {
+          "q": "인라인 뷰를 사용할 때 메인 쿼리에서 인라인 뷰 내부에 정의한 컬럼 별칭을 참조할 수 있는가?",
+          "a": "참조할 수 있다.",
+          "trap": "SELECT 절의 별칭은 같은 SELECT나 WHERE에서는 못 쓰지만, FROM 절 인라인 뷰에서 만든 별칭은 메인 쿼리에서 일반 컬럼처럼 사용 가능하다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "집합 연산자 (UNION·UNION ALL·INTERSECT·MINUS)",
+      "minGrade": "고1",
+      "strong": [
+        "집합 연산자",
+        "UNION",
+        "UNION ALL",
+        "INTERSECT",
+        "MINUS",
+        "EXCEPT",
+        "합집합",
+        "교집합",
+        "차집합"
+      ],
+      "combos": [
+        [
+          "UNION",
+          "UNION ALL"
+        ],
+        [
+          "집합연산",
+          "칼럼 수"
+        ],
+        [
+          "MINUS",
+          "EXCEPT"
+        ],
+        [
+          "UNION",
+          "ORDER BY"
+        ]
+      ],
+      "keys": [
+        "UNION(합집합·중복 행 제거·정렬 부하 발생)",
+        "UNION ALL(합집합·중복 행 허용·정렬 없음·성능 유리)",
+        "INTERSECT(교집합·두 결과에 공통으로 존재하는 행만 반환·중복 제거)",
+        "MINUS(Oracle) / EXCEPT(SQL Server)(차집합·앞 쿼리 결과에서 뒤 쿼리 결과 제외)",
+        "모든 SELECT 절의 칼럼 수와 대응 위치의 데이터 타입 일치 필수",
+        "결과 칼럼의 별칭(헤더)은 첫 번째 SELECT 절 기준 적용",
+        "ORDER BY 절은 전체 문장의 맨 마지막에 1회만 작성 가능"
+      ],
+      "core": "집합 연산자는 두 개 이상의 SELECT 문의 실행 결과를 세로(행 방향)로 결합해 하나의 결과 집합으로 반환하는 연산자입니다. UNION은 합집합을 구하면서 중복 행을 제거하기 위해 내부적으로 정렬(Sort) 작업을 수행하므로 UNION ALL보다 상대적으로 느립니다. UNION ALL은 중복을 제거하지 않고 두 SELECT 결과를 그대로 이어 붙이므로 정렬 부하가 없어 빠르고, 중복이 없거나 중복을 유지해야 할 때 유리합니다. INTERSECT는 두 결과 집합에 모두 포함된 공통 행(교집합)을 반환하고, 차집합은 Oracle에서 MINUS, SQL Server에서 EXCEPT 키워드를 사용해 첫 번째 결과에서 두 번째 결과를 뺀 나머지 행을 반환합니다. 집합 연산을 정상 실행하려면 참여하는 모든 SELECT 절의 칼럼 개수가 같아야 하고, 같은 순서 위치의 칼럼끼리 데이터 타입이 호환되어야 합니다. 최종 출력되는 칼럼 이름(별칭)은 첫 번째 SELECT 절의 이름을 따르며, ORDER BY 절은 각 SELECT마다 쓸 수 없고 전체 SQL 문의 맨 마지막에 한 번만 작성할 수 있습니다.",
+      "flow": "1단계: [칼럼 검증] 모든 SELECT의 칼럼 수·데이터 타입 일치 확인 → 2단계: [연산자 선택] 합집합([UNION]/[UNION ALL])·교집합([INTERSECT])·차집합([MINUS]/[EXCEPT]) 결정 → 3단계: [출력 규칙] 첫 SELECT 별칭 적용 및 마지막 [ORDER BY] 1회 배치",
+      "formulas": "SELECT col1, col2 FROM A UNION [ALL] | INTERSECT | MINUS(Oracle)/EXCEPT(SQL Server) SELECT col1, col2 FROM B\nORDER BY col1; (칼럼 수·타입 일치 · ORDER BY는 맨 마지막 1회만 허용)",
+      "traps": [
+        "오답: UNION과 UNION ALL은 항상 같은 행 수를 반환하며 속도 차이만 있다. / 정답: 두 결과에 중복 행이 있으면 UNION은 중복을 제거해 행 수가 줄어들고, UNION ALL은 중복 행을 모두 유지하므로 행 수가 더 많다.",
+        "오답: 집합 연산자로 연결하는 두 SELECT 문은 칼럼 이름(명칭)까지 반드시 같아야 한다. / 정답: 칼럼 이름은 달라도 되며, 칼럼 개수와 각 위치의 데이터 타입이 일치(호환)하면 된다. 결과 헤더는 첫 번째 SELECT 절의 이름을 따른다.",
+        "오답: 첫 번째 SELECT 절 끝에도 ORDER BY를 써서 각 결과를 먼저 정렬한 뒤 UNION으로 합칠 수 있다. / 정답: 집합 연산자 앞의 개별 SELECT 문에는 ORDER BY를 사용할 수 없으며, 전체 문장의 맨 마지막에 1회만 작성해야 한다.",
+        "오답: SQL Server에서도 차집합 연산자로 MINUS 키워드를 사용한다. / 정답: 차집합 연산자는 Oracle에서 MINUS, SQL Server에서 EXCEPT를 사용한다."
+      ],
+      "examples": [
+        {
+          "q": "테이블 A의 값이 (1, 2, 2)이고 테이블 B의 값이 (2, 3)일 때, UNION과 UNION ALL의 결과 행 수는 각각 몇 건인가?",
+          "a": "UNION은 중복을 제거해 {1, 2, 3}의 3건이고, UNION ALL은 중복을 유지해 {1, 2, 2, 2, 3}의 5건입니다.",
+          "point": "UNION = 중복 제거(정렬 발생) / UNION ALL = 중복 허용(그대로 결합)"
+        },
+        {
+          "q": "테이블 A의 값이 (10, 20, 20, 30)이고 테이블 B의 값이 (20, 40)일 때, Oracle에서 A MINUS B와 A INTERSECT B의 결과는?",
+          "a": "A MINUS B는 {10, 30}(2건)이고, A INTERSECT B는 중복이 제거된 {20}(1건)입니다.",
+          "point": "MINUS/EXCEPT(차집합)·INTERSECT(교집합) 모두 중복 행을 제거해 반환"
+        },
+        {
+          "q": "SELECT EMPNO AS ID FROM EMP UNION SELECT DEPTNO AS CODE FROM DEPT; 실행 시 결과 칼럼의 제목은 무엇인가?",
+          "a": "ID입니다. 집합 연산의 결과 칼럼명은 첫 번째 SELECT 절의 별칭을 따릅니다.",
+          "point": "칼럼명은 달라도 무방하며, 출력 헤더는 첫 번째 SELECT 절 기준"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 SQL에서 문법 오류가 발생하는 이유는? SELECT ENAME FROM EMP ORDER BY ENAME UNION SELECT DNAME FROM DEPT;",
+          "a": "첫 번째 SELECT 절에 ORDER BY를 작성했기 때문입니다. ORDER BY는 집합 연산이 끝난 전체 쿼리의 맨 마지막에 한 번만 작성할 수 있습니다.",
+          "trap": "오답: 각 SELECT 결과를 개별 정렬한 뒤 UNION으로 합칠 수 있다고 판단함."
+        },
+        {
+          "q": "집합 연산 시 두 결과 집합에 중복 데이터가 없음이 확실할 때, 성능상 UNION보다 UNION ALL을 권장하는 이유는?",
+          "a": "UNION ALL은 중복 제거를 위한 별도의 정렬(Sort) 작업을 수행하지 않아 실행 속도가 더 빠르고 시스템 부하가 적기 때문입니다.",
+          "trap": "오답: UNION이 항상 UNION ALL보다 빠르거나 두 연산자의 내부 처리 비용이 같다고 판단함."
+        },
+        {
+          "q": "SELECT DEPTNO, DNAME FROM DEPT MINUS SELECT DEPTNO FROM EMP; 문장이 실행되지 않는 이유는?",
+          "a": "첫 번째 SELECT 절은 칼럼이 2개, 두 번째 SELECT 절은 칼럼이 1개로 칼럼 개수가 일치하지 않기 때문입니다.",
+          "trap": "오답: 공통 칼럼 DEPTNO가 포함되어 있으면 나머지 칼럼은 NULL로 채워져 자동 실행된다고 판단함."
+        },
+        {
+          "q": "Oracle의 MINUS 연산자와 동일한 기능(차집합)을 수행하는 SQL Server의 연산자는 무엇인가?",
+          "a": "EXCEPT입니다.",
+          "trap": "오답: SQL Server에서도 MINUS 또는 NOT INTERSECT를 사용한다고 답함."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "그룹 함수 (ROLLUP·CUBE·GROUPING SETS·GROUPING)",
+      "minGrade": "고1",
+      "strong": [
+        "ROLLUP",
+        "CUBE",
+        "GROUPING SETS",
+        "GROUPING 함수",
+        "소계 총계",
+        "그룹 함수",
+        "다차원 집계"
+      ],
+      "combos": [
+        [
+          "ROLLUP",
+          "순서 중요"
+        ],
+        [
+          "CUBE",
+          "2의 n제곱"
+        ],
+        [
+          "GROUPING",
+          "소계 1"
+        ],
+        [
+          "GROUPING SETS",
+          "지정 조합"
+        ]
+      ],
+      "keys": [
+        "그룹 함수(소계 함수)는 GROUP BY 절에 사용해 일반 집계 결과와 함께 소계·중간계·총계 행을 한 번의 SQL로 생성한다.",
+        "ROLLUP(A, B)는 인수의 왼쪽부터 계층적 소계를 생성해 (A, B), (A), () 총 (N+1)개 조합을 만들며, 인수의 순서가 바뀌면 결과도 달라진다.",
+        "CUBE(A, B)는 지정된 칼럼의 모든 가능한 부분집합 조합을 만들어 (A, B), (A), (B), () 총 2^N개 조합을 생성하며, 인수 순서와 결과가 무관하다.",
+        "GROUPING SETS(A, B)는 지정한 개별 그룹별 집계만 반환하며, 전체 총계가 필요하면 괄호 안에 ()를 명시해야 한다.",
+        "GROUPING(칼럼) 함수는 해당 칼럼이 소계·총계를 만들기 위해 집계(NULL 표시)된 행이면 1, 일반 데이터 행이면 0을 반환한다.",
+        "GROUPING(칼럼)과 CASE(또는 DECODE)를 결합하면 소계·총계 행의 NULL을 '소계', '전체 합계' 같은 읽기 쉬운 라벨로 치환할 수 있다.",
+        "GROUP BY A, ROLLUP(B)처럼 일부 칼럼만 ROLLUP에 넣으면 A별 소계까지만 생성되고 전체 총계() 행은 생성되지 않는다."
+      ],
+      "core": "SQL의 그룹 함수는 일반 GROUP BY 결과에 소계·중간계·총계 행을 자동으로 덧붙여 다차원 보고서를 한 번에 조회하게 해 준다. ROLLUP(A, B)는 칼럼을 왼쪽부터 계층적으로 묶어 (A, B) 상세 집계, (A) 소계, () 전체 총계의 N+1개 조합을 생성하므로 칼럼 순서가 바뀌면 전혀 다른 소계 결과가 나온다. 반면 CUBE(A, B)는 나열한 모든 칼럼으로 만들 수 있는 모든 조합((A, B), (A), (B), ())을 2의 N제곱 개만큼 생성하기 때문에 칼럼 순서가 결과 조합에 영향을 주지 않는다. GROUPING SETS(A, B)는 계층이나 전체 조합 대신 사용자가 직접 지정한 그룹(A별, B별)의 집계 결과만 뽑아내며, 전체 총계는 ()를 따로 적어야 포함된다. 소계나 총계 행에서 집계에 참여하지 않은 칼럼은 NULL로 표시되므로 원래 데이터에 들어 있던 NULL과 헷갈릴 수 있는데, 이때 GROUPING(칼럼) 함수를 쓰면 집계로 생긴 NULL은 1, 실제 데이터 행은 0을 반환해 정확히 구분할 수 있다. 실전 문제에서는 칼럼 개수에 따른 조합 수 계산(ROLLUP=N+1, CUBE=2^N)과 GROUP BY A, ROLLUP(B)처럼 부분 적용 시 총계 행이 빠진다는 점을 반드시 검산해야 한다.",
+      "flow": "1단계: [그룹 함수 선택] 계층 소계([ROLLUP]) · 모든 조합([CUBE]) · 지정 그룹만([GROUPING SETS]) 결정 → 2단계: [조합 수 계산] 칼럼 N개 기준 [ROLLUP = N+1] · [CUBE = 2^N] · [부분 ROLLUP = 총계 제외] → 3단계: [NULL 구분] [GROUPING(칼럼)]으로 집계 행([1]) vs 원본 데이터 행([0]) 판별 → 4단계: [라벨 치환] CASE/DECODE와 결합해 '소계'·'전체합계' 표시",
+      "formulas": "조합 개수(칼럼 N개): ROLLUP = N + 1개 (순서 중요) | CUBE = 2^N개 (순서 무관) | GROUPING SETS = 명시한 조합 수\nGROUPING(칼럼): 소계·총계로 집계되어 NULL 표시된 행 → 1 | 일반 데이터 행 → 0",
+      "traps": [
+        "오답: ROLLUP(부서, 직급)과 ROLLUP(직급, 부서)는 생성되는 소계 행이 완전히 같다. / 정답: ROLLUP은 왼쪽부터 계층적으로 집계하므로 ROLLUP(부서, 직급)은 부서별 소계를, ROLLUP(직급, 부서)는 직급별 소계를 만들어 결과가 다르다.",
+        "오답: CUBE(A, B, C)가 생성하는 그룹핑 조합 수는 3 + 1 = 4개다. / 정답: 4개는 ROLLUP(A, B, C)의 조합 수이고, CUBE(A, B, C)는 모든 조합을 만들므로 2³ = 8개 조합을 생성한다.",
+        "오답: GROUPING(부서) 함수는 해당 행이 소계·총계 행이면 0을, 일반 행이면 1을 반환한다. / 정답: 반대로 집계로 인해 소계·총계 행이 되었을 때 1을, 일반 데이터 행일 때 0을 반환한다.",
+        "오답: GROUPING SETS(부서, 직급)에는 기본적으로 전체 총계() 행이 자동으로 포함된다. / 정답: GROUPING SETS는 괄호 안에 명시한 그룹만 반환하므로 전체 총계를 보려면 GROUPING SETS(부서, 직급, ())처럼 ()를 직접 추가해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "칼럼 3개(A, B, C)에 대해 ROLLUP(A, B, C)와 CUBE(A, B, C)가 생성하는 그룹핑 조합 수는 각각 몇 개인가?",
+          "a": "ROLLUP(A, B, C)는 4개(3+1), CUBE(A, B, C)는 8개(2³)",
+          "point": "ROLLUP은 (A,B,C), (A,B), (A), ()의 4개 계층 조합이고, CUBE는 모든 부분집합 2³=8개 조합을 생성한다."
+        },
+        {
+          "q": "GROUP BY ROLLUP(부서, 직급) 결과에서 부서가 '개발', 직급이 NULL인 '개발부 소계' 행의 GROUPING(부서)와 GROUPING(직급) 값은?",
+          "a": "GROUPING(부서) = 0, GROUPING(직급) = 1",
+          "point": "직급 칼럼이 집계되어 소계를 만든 행이므로 GROUPING(직급)만 1이고, 부서는 실제 값 '개발'이 있으므로 0이다."
+        },
+        {
+          "q": "GROUP BY 부서, ROLLUP(직급)을 실행했을 때 전체 총계() 행이 출력되는가?",
+          "a": "출력되지 않는다. (부서, 직급)별 상세와 (부서)별 소계만 출력된다.",
+          "point": "'부서' 칼럼이 ROLLUP 바깥에 고정되어 있으므로 모든 부서를 합친 전체 총계() 행은 만들어지지 않는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 인수(칼럼)의 작성 순서를 바꾸었을 때 집계 결과 조합이 달라지는 그룹 함수는? (1) CUBE (2) ROLLUP (3) GROUPING SETS (4) 모두 동일함",
+          "a": "(2) ROLLUP",
+          "trap": "CUBE와 GROUPING SETS는 인수 순서와 무관하지만 ROLLUP은 왼쪽부터 계층적으로 묶으므로 순서가 중요하다."
+        },
+        {
+          "q": "SELECT CASE WHEN GROUPING(부서) = 1 THEN '전체' ELSE 부서 END, SUM(급여) FROM 사원 GROUP BY ROLLUP(부서); 에서 '전체'로 출력되는 행의 특징을 쓰시오.",
+          "a": "모든 부서의 급여를 합산한 전체 총계() 행이다.",
+          "trap": "GROUPING(부서)=1은 원본 데이터의 부서 값이 NULL인 행이 아니라 ROLLUP이 만든 집계(총계) 행만 가리킨다."
+        },
+        {
+          "q": "GROUP BY GROUPING SETS(지역, 상품)를 실행할 때 생성되는 그룹핑 조합 2가지를 쓰시오.",
+          "a": "(지역), (상품)",
+          "trap": "(지역, 상품) 결합 집계나 전체 총계()는 자동으로 포함되지 않는다."
+        },
+        {
+          "q": "CUBE(A, B)가 생성하는 모든 그룹핑 조합 4가지를 괄호 표기로 나열하시오.",
+          "a": "(A, B), (A), (B), ()",
+          "trap": "ROLLUP(A, B)에는 없는 (B) 단독 소계가 CUBE(A, B)에는 반드시 포함된다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "계층형 질의 (START WITH·CONNECT BY·PRIOR)",
+      "minGrade": "고1",
+      "strong": [
+        "계층형 질의",
+        "START WITH",
+        "CONNECT BY",
+        "PRIOR",
+        "LEVEL",
+        "ORDER SIBLINGS BY",
+        "SYS_CONNECT_BY_PATH"
+      ],
+      "combos": [
+        [
+          "PRIOR 자식",
+          "순방향"
+        ],
+        [
+          "ORDER SIBLINGS",
+          "형제 정렬"
+        ],
+        [
+          "PRIOR 부모",
+          "역방향"
+        ],
+        [
+          "CONNECT_BY_ISLEAF",
+          "단말"
+        ],
+        [
+          "CONNECT_BY_ROOT",
+          "루트"
+        ]
+      ],
+      "keys": [
+        "Oracle 계층형 질의는 동일 테이블 내에 부모-자식(예: 관리자-사원, 상위부서-하위부서) 관계가 있을 때 트리 구조 데이터를 조회하는 구문이다.",
+        "START WITH 조건은 계층 구조 전개의 시작점인 루트(Root) 노드를 지정하는 절이다.",
+        "CONNECT BY PRIOR 자식칼럼 = 부모칼럼은 부모에서 자식으로 내려가는 순방향(Top-Down) 전개이고, PRIOR 부모칼럼 = 자식칼럼은 자식에서 부모로 올라가는 역방향(Bottom-Up) 전개이다.",
+        "PRIOR 키워드는 직전에 읽은(이전 행의) 칼럼 값을 의미하므로, PRIOR가 붙은 쪽을 기준으로 다음 행을 연결한다.",
+        "가상 칼럼 LEVEL은 루트 행을 1로 시작해 하위 단계마다 1씩 증가하며, LPAD와 함께 사용해 들여쓰기를 표현한다.",
+        "계층형 질의 전용 함수로 루트 행의 값을 반환하는 CONNECT_BY_ROOT(칼럼), 루트부터 현재 행까지의 경로 문자열을 잇는 SYS_CONNECT_BY_PATH(칼럼, 구분자), 단말 노드(리프)이면 1을 반환하는 CONNECT_BY_ISLEAF가 있다.",
+        "ORDER SIBLINGS BY는 계층 구조를 깨뜨리지 않으면서 같은 부모를 둔 형제 노드 사이에서만 정렬을 수행한다."
+      ],
+      "core": "Oracle의 계층형 질의는 하나의 테이블에 자기 참조 관계로 저장된 조직도, 카테고리, 부품 구조 같은 계층 데이터를 단일 SQL로 전개하는 기능이다. START WITH 절로 전개를 시작할 루트 행을 지정하고, CONNECT BY 절의 PRIOR 키워드로 부모와 자식 방향을 결정한다. PRIOR는 '이전 행의 값'을 가리키므로 PRIOR 자식칼럼 = 부모칼럼이면 부모에서 자식으로 내려가는 순방향 전개이고, PRIOR 부모칼럼 = 자식칼럼이면 자식에서 부모로 올라가는 역방향 전개이다. 실행 중 생성되는 LEVEL 가상 칼럼과 CONNECT_BY_ROOT, SYS_CONNECT_BY_PATH, CONNECT_BY_ISLEAF를 활용하면 깊이, 최상위 노드, 전체 경로, 말단 여부를 한 번에 얻을 수 있다. 일반 ORDER BY를 쓰면 계층 순서가 무너지므로, 계층 구조를 유지한 채 같은 레벨 형제 노드만 정렬하려면 반드시 ORDER SIBLINGS BY를 사용해야 한다.",
+      "flow": "1단계: [루트 지정] START WITH 조건으로 시작 행(LEVEL=1) 추출 → 2단계: [방향 판별] PRIOR 위치 확인 ([PRIOR 자식=부모] 순방향 / [PRIOR 부모=자식] 역방향) → 3단계: [계층 전개] CONNECT BY 조건으로 다음 행을 재귀 연결하며 LEVEL 증가 → 4단계: [계층 정렬] ORDER SIBLINGS BY로 형제 노드 간 순서만 확정",
+      "formulas": "전개 방향: PRIOR 자식 = 부모 (순방향 Top-Down: 부모→자식) | PRIOR 부모 = 자식 (역방향 Bottom-Up: 자식→부모)\n보조 요소: LEVEL(루트=1) · CONNECT_BY_ROOT(루트값) · SYS_CONNECT_BY_PATH(경로) · CONNECT_BY_ISLEAF(리프=1)",
+      "traps": [
+        "오답: CONNECT BY PRIOR EMP_NO = MGR_NO는 사번에서 관리자로 올라가는 역방향 전개이다. / 정답: PRIOR가 자식(EMP_NO)에 붙었으므로 이전 행의 사번을 다음 행의 관리자 번호(MGR_NO)와 매칭해 부모→자식으로 내려가는 순방향 전개이다.",
+        "오답: 계층형 질의에서 LEVEL의 시작 번호는 0이다. / 정답: START WITH로 선택된 루트 행의 LEVEL은 항상 1부터 시작하며 하위 단계로 내려갈수록 1씩 증가한다.",
+        "오답: 계층 구조를 유지하면서 이름순으로 정렬하려면 일반 ORDER BY ENAME을 사용하면 된다. / 정답: 일반 ORDER BY는 전체 결과를 다시 정렬해 계층 트리를 깨뜨리므로 형제 노드만 정렬하는 ORDER SIBLINGS BY ENAME을 써야 한다.",
+        "오답: WHERE 절에 조건을 추가하면 해당 행과 그 하위 자식 노드들이 모두 전개 대상에서 제외된다. / 정답: Oracle 계층형 질의는 START WITH·CONNECT BY로 계층을 먼저 전개한 뒤 WHERE 절로 개별 행만 필터링한다."
+      ],
+      "examples": [
+        {
+          "q": "EMP 테이블(EMPNO: 사번, MGR: 관리자사번)에서 최상위 관리자(MGR IS NULL)부터 하위 부하 직원 방향으로 순방향 전개하는 계층형 질의의 START WITH와 CONNECT BY 절은?",
+          "a": "START WITH MGR IS NULL CONNECT BY PRIOR EMPNO = MGR",
+          "point": "루트는 관리자가 없는 행(MGR IS NULL)이며, 이전 행의 사번(PRIOR EMPNO)이 다음 행의 관리자(MGR)와 같아지는 순방향 전개이다."
+        },
+        {
+          "q": "사번 7369에서 시작해 상위 관리자를 따라 올라가는 역방향 전개를 수행할 때 CONNECT BY 절을 올바르게 작성하시오.",
+          "a": "CONNECT BY PRIOR MGR = EMPNO",
+          "point": "이전 행의 관리자 번호(PRIOR MGR)가 다음 행의 사번(EMPNO)과 일치해야 부모 방향으로 올라간다. 좌우 변 위치(EMPNO = PRIOR MGR)가 바뀌어도 PRIOR가 붙은 쪽 기준이므로 동일하다."
+        },
+        {
+          "q": "계층형 질의 결과에서 (A) 최상위 루트 행의 부서명을 모든 행에 표시하는 함수와 (B) 더 이상 하위 노드가 없는 단말 노드인지(1/0) 판별하는 의사 칼럼은?",
+          "a": "(A) CONNECT_BY_ROOT(부서명), (B) CONNECT_BY_ISLEAF",
+          "point": "경로 문자열 연결은 SYS_CONNECT_BY_PATH(칼럼, 구분자), 루트 값은 CONNECT_BY_ROOT, 단말 여부는 CONNECT_BY_ISLEAF(단말이면 1, 아니면 0)로 구분한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Oracle 계층형 질의에서 PRIOR가 부모 칼럼(예: MGR)에 붙어 자식에서 부모로 거슬러 올라가는 전개 방식을 무엇이라 하는지 쓰시오.",
+          "a": "역방향 전개(Bottom-Up)",
+          "trap": "PRIOR 자식 = 부모는 순방향(Top-Down), PRIOR 부모 = 자식은 역방향(Bottom-Up)이다. 등호 좌우 위치가 아니라 PRIOR가 어느 칼럼에 붙었는지가 기준이다."
+        },
+        {
+          "q": "Oracle 계층형 질의에서 전체 계층 구조를 깨뜨리지 않고 같은 부모를 가진 형제 노드 사이에서만 정렬할 때 사용하는 절을 쓰시오.",
+          "a": "ORDER SIBLINGS BY",
+          "trap": "일반 ORDER BY를 쓰면 트리 계층 구조가 무너져 전체 행이 섞여 출력된다."
+        },
+        {
+          "q": "계층형 질의에서 루트 노드부터 현재 행까지의 전개 경로를 지정한 구분자로 연결해 문자열로 반환하는 함수를 쓰시오.",
+          "a": "SYS_CONNECT_BY_PATH",
+          "trap": "루트 행의 단일 값만 반환하는 CONNECT_BY_ROOT와 혼동하지 않도록 '경로 문자열' 키워드로 구분한다."
+        },
+        {
+          "q": "CONNECT_BY_ISLEAF 가상 칼럼이 반환하는 값 중 해당 행이 자식 노드를 하나도 갖지 않는 단말(Leaf) 노드일 때의 숫자를 쓰시오.",
+          "a": "1",
+          "trap": "자식 노드가 존재하면 0, 자식이 없는 말단 노드이면 1을 반환한다."
+        }
+      ]
+    },
+    {
+      "id": "3.6",
+      "chapter": "3",
+      "title": "PIVOT/UNPIVOT 절 및 정규표현식",
+      "minGrade": "고1",
+      "strong": [
+        "PIVOT",
+        "UNPIVOT",
+        "정규표현식",
+        "REGEXP_LIKE",
+        "REGEXP_SUBSTR",
+        "REGEXP_REPLACE",
+        "REGEXP_INSTR",
+        "REGEXP_COUNT",
+        "메타문자"
+      ],
+      "combos": [
+        [
+          "PIVOT",
+          "행 열"
+        ],
+        [
+          "UNPIVOT",
+          "열 행"
+        ],
+        [
+          "PIVOT",
+          "집계함수"
+        ],
+        [
+          "REGEXP_LIKE",
+          "패턴"
+        ],
+        [
+          "정규표현식",
+          "메타문자"
+        ]
+      ],
+      "keys": [
+        "PIVOT 절은 행 데이터를 열(칼럼) 방향으로 회전시키는 구문이며 반드시 SUM·COUNT 같은 집계함수가 필요하다.",
+        "PIVOT 사용 시 집계 대상과 FOR 절에 지정되지 않은 나머지 칼럼이 자동으로 GROUP BY 기준 역할을 수행한다.",
+        "UNPIVOT 절은 열(칼럼) 데이터를 행 방향으로 풀어내는 구문이며 INCLUDE NULLS를 쓰지 않으면 NULL 행은 기본 제외된다.",
+        "정규표현식 메타문자 중 ^는 문자열 시작, $는 문자열 끝, .은 임의의 단일 문자, |는 OR 선택을 의미한다.",
+        "반복 수량자 중 *는 0회 이상, +는 1회 이상, ?는 0회 또는 1회, {m,n}은 m회 이상 n회 이하 반복을 뜻한다.",
+        "문자 클래스 [abc]는 나열된 문자 중 하나를 의미하고, 대괄호 맨 앞의 ^가 붙은 [^abc]는 제외(부정)를 의미한다.",
+        "Oracle 정규표현식 함수 5종은 REGEXP_LIKE(조건), REGEXP_SUBSTR(추출), REGEXP_REPLACE(치환), REGEXP_INSTR(위치), REGEXP_COUNT(개수)로 구분한다."
+      ],
+      "core": "PIVOT과 UNPIVOT은 테이블의 행과 열 구조를 상호 변환해 보고서 형태의 교차표를 작성할 때 사용하는 SQL 절이다. PIVOT은 행 값을 새 칼럼 헤더로 올리므로 한 셀에 여러 행이 모일 수 있어 반드시 집계함수를 함께 지정해야 하며, 인라인 뷰로 필요한 칼럼만 먼저 추리는 것이 안전하다. 반대로 UNPIVOT은 여러 칼럼을 하나의 이름-값 쌍 행 구조로 펼치며 기본 설정에서는 값이 NULL인 행을 결과에서 제외한다. 정규표현식은 LIKE의 단순 와일드카드(%·_)로 표현하기 어려운 복잡한 문자열 패턴을 메타문자와 수량자로 정밀하게 다루는 도구다. 대괄호 안의 ^는 부정 문자 클래스를 뜻하지만 문자열 맨 앞의 ^는 시작 앵커를 뜻하므로 위치에 따른 의미를 정확히 구분해야 한다. REGEXP_LIKE는 WHERE 조건으로, REGEXP_SUBSTR·REGEXP_REPLACE·REGEXP_INSTR·REGEXP_COUNT는 각각 부분 문자열 추출, 치환, 시작 위치, 패턴 등장 횟수 반환에 활용한다.",
+      "flow": "1단계: 작업 목적 구분 [행↔열 구조 회전 vs 문자열 패턴 처리] → 2단계: 회전 구문 작성 [PIVOT(집계함수 필수) / UNPIVOT(NULL 기본 제외)] → 3단계: 정규표현식 패턴 설계 [앵커(^/$) + 문자클래스([ ]/[^ ]) + 수량자(*,+,?,{m,n})] → 4단계: 함수 선택 [LIKE / SUBSTR / REPLACE / INSTR / COUNT]",
+      "formulas": "PIVOT: SELECT ... FROM 대상 PIVOT (집계함수(값칼럼) FOR 기준칼럼 IN ('값1', '값2'))\nUNPIVOT: SELECT ... FROM 대상 UNPIVOT (값칼럼 FOR 이름칼럼 IN (열1, 열2))",
+      "traps": [
+        "오답: PIVOT 절은 단순히 행을 열로 옮기기만 하므로 집계함수 없이 단독으로 작성할 수 있다 / 정답: PIVOT 절은 교차 셀 값을 산출하기 위해 SUM, COUNT, MAX 같은 집계함수가 반드시 필요하다.",
+        "오답: 정규표현식에서 [^a]와 ^a는 모두 문자열이 'a'로 시작하는지 검사한다 / 정답: 대괄호 밖의 ^a는 'a'로 시작함을 뜻하고, 대괄호 안의 [^a]는 'a'가 아닌 임의의 한 문자를 뜻한다.",
+        "오답: 수량자 *와 +는 모두 1회 이상 반복을 의미해 빈 문자열을 허용하지 않는다 / 정답: +는 1회 이상이지만 *는 0회 이상 반복이므로 해당 패턴이 전혀 없어도 일치한다.",
+        "오답: UNPIVOT 절은 원본 열의 값이 NULL이어도 항상 결과 행에 NULL로 그대로 남긴다 / 정답: UNPIVOT은 기본적으로 EXCLUDE NULLS로 동작해 NULL인 행을 제외하며, 유지하려면 INCLUDE NULLS를 명시해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "분기별 매출 행 데이터를 Q1, Q2, Q3, Q4 열로 펼치고 싶을 때 사용하는 절과 필수 요소는 무엇인가?",
+          "a": "PIVOT 절과 집계함수(예: SUM(매출))",
+          "point": "행→열 회전은 PIVOT이며, FOR 절의 IN 목록에 새 열이 될 값을 나열하고 집계함수를 지정한다."
+        },
+        {
+          "q": "Oracle에서 REGEXP_LIKE('A12B', '^[A-Z][0-9]+B$')의 평가 결과는 참인가 거짓인가?",
+          "a": "참(TRUE)",
+          "point": "시작(^) 영대문자 1자([A-Z]), 숫자 1회 이상([0-9]+), 끝(B$) 조건을 모두 만족한다."
+        },
+        {
+          "q": "REGEXP_COUNT('ababa', 'ab')의 반환값은 얼마인가?",
+          "a": "2",
+          "point": "문자열에서 패턴 'ab'가 겹치지 않게 등장한 횟수(1~2번째, 3~4번째)인 2를 반환한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 열(칼럼) 데이터를 행 방향으로 변환하는 UNPIVOT의 기본 NULL 처리 방식은?",
+          "a": "NULL 값을 가진 행은 결과에서 제외된다(EXCLUDE NULLS).",
+          "trap": "오답: NULL도 일반 값처럼 자동으로 결과 행에 포함된다고 가정해 출력 행수를 과다 계산하기 쉽다."
+        },
+        {
+          "q": "정규표현식 패턴 'a|b{2}'가 의미하는 문자열 집합으로 옳은 것은?",
+          "a": "'a' 또는 'bb'",
+          "trap": "오답: '(a|b){2}'처럼 괄호가 적용된 것으로 오해해 'aa', 'ab', 'ba', 'bb'로 착각하기 쉽다. |는 양옆 식 전체를 나눈다."
+        },
+        {
+          "q": "REGEXP_REPLACE('010-1234-5678', '[^0-9]', '')의 실행 결과는 무엇인가?",
+          "a": "'01012345678'",
+          "trap": "오답: '[^0-9]'를 숫자로 오해해 숫자만 지우고 하이픈('--')만 남긴다고 잘못 판단하기 쉽다."
+        },
+        {
+          "q": "PIVOT 절에서 원하지 않는 행 그룹화가 발생하는 것을 막기 위한 실무 권장 작성법은 무엇인가?",
+          "a": "FROM 절에 인라인 뷰를 사용해 PIVOT에 필요한 칼럼만 먼저 SELECT한 뒤 PIVOT을 적용한다.",
+          "trap": "오답: 원본 테이블의 모든 칼럼이 있는 상태에서 PIVOT하면 의도치 않은 칼럼까지 GROUP BY 기준으로 묶인다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "윈도우 함수 구문 구조 (OVER·ROWS vs RANGE)",
+      "minGrade": "고1",
+      "strong": [
+        "윈도우 함수",
+        "OVER 절",
+        "PARTITION BY",
+        "ROWS BETWEEN",
+        "RANGE BETWEEN",
+        "UNBOUNDED PRECEDING",
+        "CURRENT ROW",
+        "UNBOUNDED FOLLOWING"
+      ],
+      "combos": [
+        [
+          "ROWS",
+          "RANGE 동률"
+        ],
+        [
+          "윈도우 함수",
+          "행 수 유지"
+        ],
+        [
+          "OVER",
+          "PARTITION BY"
+        ]
+      ],
+      "keys": [
+        "윈도우 함수(분석 함수)는 GROUP BY와 달리 전체 행 수를 축소하지 않고 유지하면서, 각 행마다 그룹 내 집계·순위·순서 값을 함께 계산해 출력한다.",
+        "기본 구문은 함수명(칼럼) OVER ([PARTITION BY 칼럼] [ORDER BY 칼럼] [ROWS|RANGE BETWEEN 시작 AND 끝])이며, OVER 절이 반드시 포함되어야 한다.",
+        "PARTITION BY는 전체 행을 소그룹으로 나누는 역할이며 생략하면 테이블 전체가 하나의 파티션이 된다.",
+        "프레임 경계 키워드는 UNBOUNDED PRECEDING(파티션 첫 행), n PRECEDING/FOLLOWING(n만큼 앞/뒤), CURRENT ROW(현재 행), UNBOUNDED FOLLOWING(파티션 마지막 행)이다.",
+        "ROWS는 물리적인 행(Row) 개수를 기준으로 프레임을 자르고, RANGE는 ORDER BY 칼럼의 논리적인 값 범위를 기준으로 동률(같은 값) 행을 함께 포함한다.",
+        "ORDER BY 절이 있고 윈도우 프레임 절(ROWS/RANGE)을 생략하면 기본값은 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW로 동작한다."
+      ],
+      "core": "일반적인 GROUP BY 집계는 여러 행을 한 행으로 압축해 버리지만, 윈도우 함수는 원본 행 수를 그대로 유지한 채 각 행 옆에 소계·누적합·순위 같은 계산 결과를 붙인다. 모든 윈도우 함수는 반드시 OVER 절을 동반하며, OVER 내부는 PARTITION BY(그룹 분할), ORDER BY(정렬 기준), 그리고 계산 대상 범위를 지정하는 윈도우 프레임(ROWS/RANGE)으로 구성된다. 프레임 범위를 정할 때는 물리적인 행 개수를 세는 ROWS와 ORDER BY 값의 논리적 범위를 기준으로 묶는 RANGE의 차이가 매우 중요하다. 특히 ORDER BY만 적고 프레임을 생략하면 기본값이 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW로 적용되어, 같은 값(동률)을 가진 뒤쪽 행까지 한꺼번에 누적 계산에 포함된다. 따라서 중복 값이 있는 데이터에서 행 하나씩 순차적으로 누적합을 구하고 싶다면 반드시 ROWS 단위로 프레임을 명시해야 의도한 결과를 얻을 수 있다.",
+      "flow": "1단계: [PARTITION BY] 소그룹 분할(생략 시 전체 1그룹) → 2단계: [ORDER BY] 파티션 내부 정렬 → 3단계: [ROWS/RANGE 프레임] 행 수 유지 상태에서 계산 범위 확정(생략 시 RANGE 기본) → 4단계: [윈도우 함수 계산] 각 행에 결과 칼럼 부착",
+      "formulas": "구문 구조: 함수() OVER ([PARTITION BY ...] [ORDER BY ...] [ROWS|RANGE BETWEEN 시작 AND 끝])\n기본 프레임(ORDER BY 명시 시): RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW (동률 행 함께 포함)",
+      "traps": [
+        "오답: 윈도우 함수도 GROUP BY처럼 파티션 단위로 행이 1건씩 축소되어 반환된다. → 정답: 윈도우 함수는 원본 행 수를 그대로 유지하며 각 행에 계산 결과 칼럼을 추가할 뿐이다.",
+        "오답: ORDER BY만 쓰고 프레임을 생략하면 기본값은 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW이다. → 정답: 기본 프레임은 ROWS가 아니라 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW이므로, 동률 값이 있으면 같은 값의 행들이 한꺼번에 묶여 계산된다.",
+        "오답: ROWS와 RANGE는 어떤 데이터에서도 항상 동일한 누적합 결과를 반환한다. → 정답: ORDER BY 칼럼에 중복(동률) 값이 없으면 결과가 같지만, 중복 값이 있으면 ROWS는 행 단위로 1행씩 누적하고 RANGE는 동률 행 전체를 포함해 계산하므로 결과가 달라진다.",
+        "오답: WHERE 절에 SUM(sal) OVER (...) > 1000 처럼 윈도우 함수를 직접 작성해 행을 걸러낼 수 있다. → 정답: 윈도우 함수는 SELECT·ORDER BY 절에서만 사용할 수 있으며, 결과로 필터링하려면 인라인 뷰로 감싼 뒤 바깥쪽 WHERE 절에서 걸러야 한다.",
+        "오답: 윈도우 프레임은 ROWS BETWEEN CURRENT ROW AND 1 PRECEDING 처럼 시작이 끝보다 뒤에 오도록 적을 수 있다. → 정답: BETWEEN 앞쪽에는 반드시 더 이전(작은) 경계, 뒤쪽에는 더 이후(큰) 경계를 적어야 한다."
+      ],
+      "examples": [
+        {
+          "q": "급여 데이터가 (100, 200, 200, 300)인 4개 행에 SUM(sal) OVER (ORDER BY sal)과 SUM(sal) OVER (ORDER BY sal ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)를 각각 적용하면 결과는?",
+          "a": "기본 프레임(RANGE)을 쓰는 첫 번째 쿼리는 (100, 500, 500, 800)이고, ROWS를 명시한 두 번째 쿼리는 (100, 300, 500, 800)이다.",
+          "point": "RANGE는 200 동률 두 행을 함께 묶어 100+200+200=500을 두 행 모두에 출력하고, ROWS는 물리적 행 순서대로 100→300→500→800을 출력한다."
+        },
+        {
+          "q": "파티션 안에서 직전 1행과 현재 행의 합만 구하고 싶을 때 어떤 프레임 절을 써야 하는가?",
+          "a": "ROWS BETWEEN 1 PRECEDING AND CURRENT ROW 를 사용한다.",
+          "point": "행 개수 기준 이동 구간은 ROWS, 값의 차이 기준 구간은 RANGE를 사용한다."
+        },
+        {
+          "q": "OVER 절 안에 PARTITION BY를 생략하면 어떤 범위로 계산되는가?",
+          "a": "테이블(또는 WHERE 절을 통과한 결과 집합) 전체가 하나의 파티션으로 취급되어 계산된다.",
+          "point": "OVER ()처럼 빈 괄호로 두면 전체 행을 기준으로 계산하며, 원본 행 수는 그대로 유지된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 윈도우 함수(분석 함수)의 특징으로 가장 옳지 않은 것은? (1) GROUP BY와 달리 조회 결과의 행 수가 줄어들지 않는다. (2) OVER 절이 반드시 포함되어야 한다. (3) WHERE 절에 직접 작성하여 윈도우 함수 결과로 행을 필터링할 수 있다. (4) PARTITION BY를 생략하면 전체 행을 하나의 파티션으로 처리한다.",
+          "a": "(3)이다. 윈도우 함수는 WHERE 절에서 직접 사용할 수 없으며, 인라인 뷰 등으로 감싼 뒤 외부 쿼리의 WHERE 절에서 필터링해야 한다.",
+          "trap": "윈도우 함수는 SELECT·ORDER BY 단계에서 평가되므로 WHERE 절 필터링에는 사용할 수 없다."
+        },
+        {
+          "q": "정렬 기준 칼럼에 (10, 20, 20, 30) 값이 들어 있을 때, SUM(val) OVER (ORDER BY val)의 두 번째 행(val=20) 결과값은? (1) 20 (2) 30 (3) 50 (4) 80",
+          "a": "(3) 50이다. 프레임 절을 생략하면 기본값인 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW가 적용되어 동률인 20 두 행을 모두 포함한 10 + 20 + 20 = 50이 반환된다.",
+          "trap": "기본 프레임을 ROWS로 착각하면 30을 고르게 되는 대표 출제 함정이다."
+        },
+        {
+          "q": "윈도우 프레임 경계 키워드의 의미 연결이 가장 옳지 않은 것은? (1) UNBOUNDED PRECEDING: 파티션의 첫 번째 행 (2) UNBOUNDED FOLLOWING: 파티션의 마지막 행 (3) CURRENT ROW: 현재 계산 중인 행 (4) 2 FOLLOWING: 현재 행보다 2행 이전의 행",
+          "a": "(4)이다. 2 FOLLOWING은 현재 행보다 2행 이후(다음)의 행을 뜻하며, 이전 행은 2 PRECEDING이다.",
+          "trap": "PRECEDING(이전)과 FOLLOWING(이후)의 방향을 정확히 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "순위 함수 (RANK·DENSE_RANK·ROW_NUMBER)",
+      "minGrade": "고1",
+      "strong": [
+        "RANK",
+        "DENSE_RANK",
+        "ROW_NUMBER",
+        "순위 함수",
+        "동점 처리",
+        "OVER ORDER BY",
+        "PARTITION BY 순위",
+        "윈도우 순위"
+      ],
+      "combos": [
+        [
+          "RANK",
+          "DENSE_RANK"
+        ],
+        [
+          "ROW_NUMBER",
+          "고유 번호"
+        ],
+        [
+          "동점",
+          "건너뜀"
+        ],
+        [
+          "PARTITION",
+          "순위"
+        ]
+      ],
+      "keys": [
+        "순위 함수 공통 구문: 함수명() OVER (PARTITION BY ... ORDER BY ...)",
+        "RANK(): 동점에 같은 순위 부여 후 다음 순위를 건너뜀(1, 1, 3)",
+        "DENSE_RANK(): 동점에 같은 순위 부여 후 다음 순위를 연속 부여(1, 1, 2)",
+        "ROW_NUMBER(): 동점이어도 고유한 연속 번호 부여(1, 2, 3)",
+        "행 수 유지 특성: GROUP BY와 달리 원본 행이 축소되지 않고 그대로 출력",
+        "PARTITION BY 지정 시 그룹별 순위가 1부터 독립적으로 초기화",
+        "WHERE 절에 윈도우 함수 직접 사용 불가(인라인 뷰로 감싸서 필터링)",
+        "동점 정렬 순서가 달라질 수 있는 ROW_NUMBER의 2차 정렬 기준 지정 권장"
+      ],
+      "core": "SQL의 순위 윈도우 함수는 OVER 절 안의 ORDER BY 기준에 따라 각 행에 순위를 부여하며, GROUP BY와 달리 원본 행의 개수를 줄이지 않고 그대로 유지합니다. 세 가지 대표 함수 RANK(), DENSE_RANK(), ROW_NUMBER()는 중복 값이 없을 때는 모두 같은 결과를 내지만, 동점이 발생했을 때 다음 번호를 매기는 규칙이 다릅니다. RANK()는 동점에 동일한 순위를 주고 동점 인원수만큼 건너뛰어 다음 순위를 매기므로 [90, 90, 80] 점수는 (1, 1, 3)이 됩니다. DENSE_RANK()는 동점에 동일한 순위를 주되 다음 순위를 건너뛰지 않고 연속으로 매기므로 [90, 90, 80] 점수는 (1, 1, 2)가 됩니다. ROW_NUMBER()는 값이 같더라도 무조건 고유한 연속 번호를 부여하므로 [90, 90, 80] 점수는 (1, 2, 3)이 되며, 파티션별로 1건씩만 뽑을 때 자주 쓰입니다. OVER 안에 PARTITION BY 칼럼을 추가하면 그룹마다 순위가 1부터 다시 시작하며, WHERE 절에서는 윈도우 함수를 직접 쓸 수 없어 반드시 인라인 뷰로 한 번 감싼 뒤 조건을 걸어야 합니다.",
+      "flow": "1단계: [그룹 분할] PARTITION BY가 있으면 그룹별 분리(없으면 전체 1그룹) → 2단계: [정렬 적용] OVER 내 [ORDER BY 칼럼 ASC/DESC]로 순위 기준 정렬 → 3단계: [동점 분기] 동점 발생 시 [RANK: 건너뜀(1,1,3)] / [DENSE_RANK: 연속(1,1,2)] / [ROW_NUMBER: 고유(1,2,3)] → 4단계: [원본 행 유지] 그룹핑 없이 모든 행에 계산된 순위 칼럼 부착 → 5단계: [상위 N건 필터] 순위 조건 필요 시 [인라인 뷰(FROM절 서브쿼리)] 밖 WHERE 절에서 추출",
+      "formulas": "점수 [90, 90, 80] DESC 기준 → RANK: 1, 1, 3  |  DENSE_RANK: 1, 1, 2  |  ROW_NUMBER: 1, 2, 3\n기본 문법: {RANK | DENSE_RANK | ROW_NUMBER}() OVER ([PARTITION BY 그룹] ORDER BY 기준 [ASC|DESC])",
+      "traps": [
+        "오답: 점수 [100, 90, 90, 80]을 내림차순으로 RANK() 적용하면 순위는 1, 2, 2, 3이다. / 정답: 90점이 2명이므로 다음 순위 3을 건너뛰어 1, 2, 2, 4가 됩니다(1, 2, 2, 3은 DENSE_RANK 결과).",
+        "오답: ROW_NUMBER()는 동점 행에 동일한 번호를 부여한다. / 정답: ROW_NUMBER()는 값이 같더라도 중복 없이 고유한 연속 번호(1, 2, 3, 4)를 부여합니다.",
+        "오답: WHERE RANK() OVER (ORDER BY SAL DESC) <= 3 처럼 WHERE 절에 순위 함수를 바로 쓸 수 있다. / 정답: 윈도우 함수는 SELECT 단계에서 계산되므로 WHERE 절에 직접 쓸 수 없으며, 인라인 뷰로 감싸 바깥 WHERE 절에서 필터링해야 합니다.",
+        "오답: RANK() 함수는 괄호 안에 순위를 매길 칼럼명을 반드시 적어야 한다. / 정답: RANK(), DENSE_RANK(), ROW_NUMBER()는 모두 인자가 없는 빈 괄호()로 작성하고 기준 칼럼은 OVER (ORDER BY ...)에 적습니다."
+      ],
+      "examples": [
+        {
+          "q": "급여 데이터 [500, 400, 400, 300]에 DESC 기준으로 RANK(), DENSE_RANK(), ROW_NUMBER()를 적용한 결과는?",
+          "a": "RANK: (1, 2, 2, 4), DENSE_RANK: (1, 2, 2, 3), ROW_NUMBER: (1, 2, 3, 4)입니다.",
+          "point": "400이 2건 동점이므로 RANK는 3을 건너뛰고, DENSE_RANK는 3을 이어가며, ROW_NUMBER는 고유 번호를 부여합니다."
+        },
+        {
+          "q": "부서(DEPTNO)별로 급여(SAL)가 가장 높은 사원 1명씩만 고르려 할 때, OVER 절에 반드시 포함해야 할 키워드는?",
+          "a": "PARTITION BY DEPTNO ORDER BY SAL DESC",
+          "point": "PARTITION BY로 부서마다 순위를 1부터 초기화한 뒤 인라인 뷰 바깥 WHERE rn = 1로 추출합니다."
+        },
+        {
+          "q": "점수 [95, 95, 95, 80]을 내림차순으로 정렬할 때 80점 행의 RANK() 값과 DENSE_RANK() 값은 각각 얼마인가?",
+          "a": "RANK()는 4, DENSE_RANK()는 2입니다.",
+          "point": "1위가 3명이므로 RANK는 2·3위를 건너뛴 4, DENSE_RANK는 바로 다음 정수인 2가 됩니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "점수가 [100, 100, 90, 90, 80]일 때 ORDER BY SCORE DESC 기준 80점의 RANK() 값은?",
+          "a": "5",
+          "trap": "앞에 4행이 있으므로 1, 1, 3, 3, 5가 되어 80점의 RANK()는 5입니다(DENSE_RANK()는 3)."
+        },
+        {
+          "q": "같은 점수 [100, 100, 90, 90, 80]일 때 ORDER BY SCORE DESC 기준 80점의 DENSE_RANK() 값은?",
+          "a": "3",
+          "trap": "동점을 한 단계로 압축해 1, 1, 2, 2, 3 순으로 연속 부여합니다."
+        },
+        {
+          "q": "다음 중 동점 값이 존재해도 모든 행에 중복 없는 고유 순번을 부여하는 윈도우 함수는?",
+          "a": "ROW_NUMBER()",
+          "trap": "RANK()와 DENSE_RANK()는 동점에 같은 순위를 부여하지만 ROW_NUMBER()는 고유한 순번을 부여합니다."
+        },
+        {
+          "q": "순위 함수 결과를 기준으로 상위 3위 이내 행만 걸러내기 위해 반드시 거쳐야 하는 SQL 구문 패턴은?",
+          "a": "인라인 뷰(FROM 절 서브쿼리)로 감싼 뒤 바깥 WHERE 절에서 조건 필터링",
+          "trap": "실행 순서상 WHERE 절이 SELECT 절의 윈도우 함수보다 먼저 실행되므로 직접 필터링할 수 없습니다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "일반 집계 윈도우 함수 및 행 순서 함수",
+      "minGrade": "고1",
+      "strong": [
+        "누적합",
+        "이동평균",
+        "FIRST_VALUE",
+        "LAST_VALUE",
+        "LAG",
+        "LEAD",
+        "행 순서 함수",
+        "윈도우 프레임"
+      ],
+      "combos": [
+        [
+          "LAG",
+          "이전 행"
+        ],
+        [
+          "LEAD",
+          "다음 행"
+        ],
+        [
+          "LAST_VALUE",
+          "프레임"
+        ],
+        [
+          "ROWS",
+          "PRECEDING"
+        ]
+      ],
+      "keys": [
+        "누적합: SUM(칼럼) OVER (ORDER BY 정렬칼럼)",
+        "이동평균: AVG(...) OVER (ORDER BY ... ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)",
+        "FIRST_VALUE(칼럼): 파티션 내 첫 번째 값",
+        "LAST_VALUE(칼럼): 기본 프레임 주의(UNBOUNDED FOLLOWING 필요)",
+        "LAG(칼럼, n, 기본값): 이전 n번째 행 값",
+        "LEAD(칼럼, n, 기본값): 이후 n번째 행 값"
+      ],
+      "core": "일반 집계 함수를 OVER 절과 함께 쓰면 GROUP BY처럼 행 수를 줄이지 않고도 파티션별 합계·평균·최대·최소와 누적 계산을 수행할 수 있습니다. ORDER BY를 포함하면 기본 윈도우 프레임이 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW로 설정되므로 SUM(매출) OVER (ORDER BY 일자)는 누적합이 됩니다. 이동평균은 ROWS BETWEEN 2 PRECEDING AND CURRENT ROW처럼 현재 행 기준 앞뒤 행 개수를 명시해 계산합니다. 행 순서 함수 중 FIRST_VALUE는 파티션의 첫 값을, LAST_VALUE는 마지막 값을 반환하는데, ORDER BY가 있을 때 LAST_VALUE의 기본 프레임은 현재 행까지로 제한되므로 파티션 전체의 마지막 값을 얻으려면 UNBOUNDED FOLLOWING을 명시해야 합니다. LAG(칼럼, n, 기본값)는 현재 행보다 n행 이전의 값을, LEAD(칼럼, n, 기본값)는 n행 이후의 값을 가져오며 해당 행이 없을 때 기본값(생략 시 NULL)을 반환합니다.",
+      "flow": "1단계: [OVER 절] PARTITION BY·ORDER BY로 그룹과 순서 설정 → 2단계: [프레임 지정] 누적합(기본) · 이동평균(ROWS BETWEEN) · LAST_VALUE(UNBOUNDED FOLLOWING) → 3단계: [행 순서 함수] 이전 행 [LAG], 이후 행 [LEAD] 오프셋·기본값 대입",
+      "formulas": "LAG(칼럼, offset, default) = 이전 행 값 | LEAD(칼럼, offset, default) = 다음 행 값\nLAST_VALUE 전체 마지막 값: ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING",
+      "traps": [
+        "오답: LAST_VALUE(SAL) OVER (ORDER BY SAL)는 항상 파티션 전체에서 가장 큰 마지막 값을 반환한다. / 정답: ORDER BY가 있을 때 기본 프레임이 현재 행까지로 한정되므로, UNBOUNDED FOLLOWING을 지정하지 않으면 현재 행(동률 포함 범위)의 마지막 값만 반환한다.",
+        "오답: LAG 함수는 다음 행의 값을, LEAD 함수는 이전 행의 값을 가져온다. / 정답: LAG는 이전 행(뒤처진 행) 값을, LEAD는 이후 행(앞선 행) 값을 가져온다.",
+        "오답: LAG(SAL, 1, 0)에서 첫 번째 행은 이전 행이 없으므로 오류가 발생한다. / 정답: 이전 행이 없으면 지정한 기본값 0을 반환하며, 기본값을 생략하면 NULL을 반환한다.",
+        "오답: SUM(금액) OVER (ORDER BY 날짜)에서 같은 날짜가 2건 있으면 ROWS와 RANGE 기본값의 누적합이 항상 같다. / 정답: 기본 프레임은 RANGE이므로 같은 날짜 2건이 한꺼번에 묶여 더해지며, 행 단위로 순차 누적하려면 ROWS를 명시해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "일별 매출이 [100, 200, 300, 400]인 테이블에서 3번째 행(300)의 AVG(매출) OVER (ORDER BY 일자 ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) 값은?",
+          "a": "200입니다. 앞 2행(100, 200)과 현재 행(300)의 평균인 (100 + 200 + 300) / 3 = 200입니다.",
+          "point": "2 PRECEDING AND CURRENT ROW = 총 3행 이동평균"
+        },
+        {
+          "q": "월별 판매량이 [10, 20, 30]일 때 각 행의 LAG(판매량, 1, 0)과 LEAD(판매량, 1, -1) 결과는?",
+          "a": "LAG 결과는 [0, 10, 20], LEAD 결과는 [20, 30, -1]입니다.",
+          "point": "범위 밖 행은 3번째 인수(기본값)로 대체"
+        },
+        {
+          "q": "부서별 급여 오름차순 정렬에서 모든 사원 행에 해당 부서의 최고 급여를 표시하려고 LAST_VALUE(SAL)를 썼더니 본인 급여만 나왔다. 빠진 절은?",
+          "a": "ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING(또는 CURRENT ROW AND UNBOUNDED FOLLOWING)입니다.",
+          "point": "LAST_VALUE는 프레임 끝을 UNBOUNDED FOLLOWING으로 확장 필수"
+        }
+      ],
+      "problems": [
+        {
+          "q": "급여 데이터가 [100, 200, 300]인 테이블에서 ORDER BY 급여 기준으로 LAG(급여, 2, 0)을 실행한 결과 배열은?",
+          "a": "[0, 0, 100]입니다. 1·2번째 행은 2행 이전 값이 없어 기본값 0을 반환하고 3번째 행만 100을 반환합니다.",
+          "trap": "오답: 오프셋 2를 무시하고 1행 이전 값 [0, 100, 200]으로 계산함."
+        },
+        {
+          "q": "다음 중 윈도우 함수와 기본 윈도우 프레임 동작에 대한 설명으로 옳지 않은 것은? (① 집계 윈도우 함수는 행 수를 유지한다 ② ORDER BY가 있는 기본 프레임은 RANGE 단위다 ③ LEAD는 다음 행 값을 반환한다 ④ LAG 기본값을 생략하면 0을 반환한다)",
+          "a": "④번입니다. LAG·LEAD의 기본값(3번째 인수)을 생략하면 0이 아니라 NULL을 반환합니다.",
+          "trap": "오답: 숫자 컬럼이므로 기본값이 자동으로 0이라고 판단함."
+        },
+        {
+          "q": "월별 매출이 [10, 20, 30, 40]일 때 4번째 행(40)에서 1행 앞부터 현재 행까지의 합계 SUM(매출) OVER (ORDER BY 월 ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) 값은?",
+          "a": "70입니다. 직전 행(30)과 현재 행(40)의 합인 30 + 40 = 70입니다.",
+          "trap": "오답: 전체 누적합인 100으로 계산함."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "비율 함수 (RATIO_TO_REPORT·PERCENT_RANK·CUME_DIST·NTILE)",
+      "minGrade": "고1",
+      "strong": [
+        "RATIO_TO_REPORT",
+        "PERCENT_RANK",
+        "CUME_DIST",
+        "NTILE",
+        "비율 함수",
+        "누적 백분율"
+      ],
+      "combos": [
+        [
+          "PERCENT_RANK",
+          "0 시작"
+        ],
+        [
+          "NTILE",
+          "등분"
+        ],
+        [
+          "CUME_DIST",
+          "동률"
+        ],
+        [
+          "RATIO_TO_REPORT",
+          "합계"
+        ]
+      ],
+      "keys": [
+        "비율 함수는 윈도우(파티션) 내에서 전체 합 대비 비중, 상대적 순서 비율, 누적 분포 비율, 등분 버킷 번호를 계산하며 OVER 절과 함께 사용한다.",
+        "RATIO_TO_REPORT(칼럼)는 파티션 내 전체 합계(SUM)에서 현재 행 값이 차지하는 비율(0 초과 ~ 1 이하)을 반환하며, OVER 절에 ORDER BY를 쓰지 않는다.",
+        "PERCENT_RANK()는 파티션 내 맨 처음 행을 0, 맨 마지막 행을 1로 두는 상대 순서 비율이며, 공식은 (RANK - 1) / (전체 행 수 - 1)이다.",
+        "CUME_DIST()는 파티션 내 현재 행 값보다 작거나 같은(동률 포함) 행의 누적 비율로, 공식은 (현재 값 이하 행 수) / 전체 행 수이며 범위는 0 초과 ~ 1 이하이다.",
+        "동률(같은 값)이 있을 때 PERCENT_RANK는 해당 동률의 RANK(최소 순위)를 쓰고, CUME_DIST는 동률 행을 모두 포함해 계산한다.",
+        "NTILE(n)은 정렬된 파티션의 전체 행을 n개의 버킷(그룹)으로 거의 균등하게 나누어 1부터 n까지의 버킷 번호를 부여한다.",
+        "전체 행 수가 n으로 나누어떨어지지 않을 때는 앞에서부터(작은 번호 버킷부터) 나머지만큼 1행씩 더 배정한다(예: 14행을 NTILE(4)로 나누면 4·4·3·3행)."
+      ],
+      "core": "SQL 윈도우 비율 함수는 집계처럼 행을 축소하지 않으면서 파티션 내 각 행의 상대적 위치와 비중을 계산해 준다. RATIO_TO_REPORT는 합계 대비 개별 행의 점유 비중을 구할 때 쓰고, PERCENT_RANK와 CUME_DIST는 정렬된 순서에서 백분위 위치를 계산할 때 사용한다. 두 비율 함수의 가장 중요한 차이는 시작값과 공식인데, PERCENT_RANK는 0부터 시작해 (RANK-1)/(N-1)로 계산하는 반면 CUME_DIST는 0보다 큰 값에서 시작해 동률을 포함한 (현재 값 이하 행 수)/N으로 계산한다. NTILE(n)은 전체 행을 n개 그룹으로 분할해 버킷 번호를 붙이며, 나머지가 남으면 항상 1번 버킷부터 차례로 1행씩 더 할당한다는 규칙을 정확히 적용해야 한다.",
+      "flow": "1단계: [함수 목적 확인] 합계 비중(RATIO_TO_REPORT) · 상대 순서(PERCENT_RANK) · 누적 비율(CUME_DIST) · 등분 그룹(NTILE) 구분 → 2단계: [파티션·정렬] PARTITION BY로 구간 분할 후 PERCENT_RANK/CUME_DIST/NTILE은 ORDER BY 적용 → 3단계: [공식 대입] RANK 및 동률 행 수 확인 후 비율 산출(NTILE은 몫·나머지 분배) → 4단계: [범위 검산] PERCENT_RANK [0, 1] · CUME_DIST (0, 1] · RATIO 합 = 1 확인",
+      "formulas": "PERCENT_RANK = (RANK - 1) / (N - 1) [범위 0~1]  |  CUME_DIST = (현재 값 이하 행 수) / N [범위 0초과~1]\nRATIO_TO_REPORT = 현재 값 / 파티션 SUM  |  NTILE(n): 나머지는 앞 버킷부터 1행씩 추가 배정",
+      "traps": [
+        "오답: PERCENT_RANK()와 CUME_DIST()는 모두 파티션 첫 번째 행(동률 없음)에서 0을 반환한다. / 정답: PERCENT_RANK는 (1 - 1)/(N - 1) = 0을 반환하지만, CUME_DIST는 1/N을 반환하므로 항상 0보다 크다.",
+        "오답: 10개 행을 NTILE(4)로 나누면 1번~3번 버킷에 2행씩, 4번 버킷에 4행이 배정된다. / 정답: 나머지는 항상 앞쪽(1번) 버킷부터 1행씩 더 배정되므로 10 = 4×2 + 2에 따라 3·3·2·2행으로 나뉜다.",
+        "오답: RATIO_TO_REPORT(칼럼)의 파티션 내 결과값을 모두 더하면 전체 행 수 N과 같다. / 정답: 각 행이 전체 합계에서 차지하는 비중이므로 RATIO_TO_REPORT의 파티션 내 총합은 1(단, 모두 0이면 NULL)이다.",
+        "오답: 오름차순 값 [10, 20, 20, 30]에서 두 번째 20 행의 CUME_DIST()는 2/4 = 0.5이다. / 정답: CUME_DIST는 동률 행을 모두 포함해 센다. 20 이하인 행은 10, 20, 20 총 3개이므로 3/4 = 0.75가 된다."
+      ],
+      "examples": [
+        {
+          "q": "정렬된 급여 값 [100, 200, 200, 500](총 4행)에서 200을 받는 두 행의 PERCENT_RANK와 CUME_DIST를 구하시오.",
+          "a": "200의 RANK는 2이므로 PERCENT_RANK = (2 - 1)/(4 - 1) = 1/3(약 0.33)이고, 200 이하 행은 3개이므로 CUME_DIST = 3/4 = 0.75이다.",
+          "point": "PERCENT_RANK=(RANK-1)/(N-1), CUME_DIST=(동률 포함 누적)/N"
+        },
+        {
+          "q": "급여 값 [100, 200, 200, 500](합계 1000)에 대한 RATIO_TO_REPORT 값은 각각 얼마인가?",
+          "a": "0.1, 0.2, 0.2, 0.5이다(합계 1.0).",
+          "point": "개별 값 / 파티션 전체 합계"
+        },
+        {
+          "q": "전체 14개 행에 NTILE(4)를 적용하면 1번~4번 버킷에는 각각 몇 행씩 배정되는가?",
+          "a": "4행, 4행, 3행, 3행이다(14 ÷ 4 = 몫 3, 나머지 2 → 1·2번 버킷에 +1행).",
+          "point": "나머지 r개는 1번~r번 버킷에 1행씩 추가"
+        }
+      ],
+      "problems": [
+        {
+          "q": "윈도우 비율 함수 중 반환값의 범위가 0 이상 1 이하이며(첫 행 = 0), 공식이 (RANK - 1) / (전체 행 수 - 1)인 함수는?",
+          "a": "PERCENT_RANK()이다.",
+          "trap": "0 초과 1 이하의 범위를 가지는 CUME_DIST()와 시작값 및 분모를 혼동하지 않도록 주의한다."
+        },
+        {
+          "q": "정렬된 10개 행에 NTILE(3)을 적용했을 때 1번, 2번, 3번 버킷에 들어가는 행 수를 순서대로 쓰시오.",
+          "a": "4행, 3행, 3행이다(10 = 3×3 + 1).",
+          "trap": "남은 1행을 마지막(3번) 버킷이 아니라 첫 번째(1번) 버킷에 넣어야 한다."
+        },
+        {
+          "q": "Oracle의 RATIO_TO_REPORT(칼럼) OVER (PARTITION BY 부서) 함수에서 파티션 합계 대비 각 행의 비율을 모두 더한 값은?",
+          "a": "1이다(단, 모든 값이 0인 경우는 제외).",
+          "trap": "퍼센트(%)가 아닌 0~1 사이의 소수 비율로 반환된다."
+        },
+        {
+          "q": "동률이 없는 5개 행을 오름차순으로 정렬했을 때 첫 번째 행의 CUME_DIST() 값은?",
+          "a": "0.2(1/5)이다.",
+          "trap": "PERCENT_RANK()의 첫 행 값(0)과 혼동하지 않도록 '1/N'으로 계산한다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "TOP-N 쿼리 (ROWNUM·TOP·FETCH FIRST·OFFSET)",
+      "minGrade": "고1",
+      "strong": [
+        "TOP-N 쿼리",
+        "ROWNUM",
+        "FETCH FIRST",
+        "OFFSET",
+        "TOP WITH TIES",
+        "인라인 뷰 정렬"
+      ],
+      "combos": [
+        [
+          "ROWNUM",
+          "2 이상 0건"
+        ],
+        [
+          "TOP",
+          "WITH TIES"
+        ],
+        [
+          "OFFSET",
+          "FETCH"
+        ],
+        [
+          "ORDER BY",
+          "ROWNUM"
+        ]
+      ],
+      "keys": [
+        "TOP-N 쿼리: 정렬된 결과 집합에서 상위 N개(또는 특정 구간)의 행만 추출하는 질의",
+        "Oracle ROWNUM 부여 시점: WHERE 절에서 행이 통과할 때마다 1부터 순차 부여(ORDER BY보다 먼저 실행)",
+        "ROWNUM = 2 / ROWNUM > 1 함정: 첫 행이 ROWNUM=1을 받아 탈락하면 다음 행도 다시 1이 되어 항상 0건 반환",
+        "Oracle 올바른 TOP-N 패턴: 인라인 뷰(FROM 절 서브쿼리)에서 먼저 ORDER BY로 정렬한 뒤 바깥에서 ROWNUM <= N 적용",
+        "SQL Server TOP (n) [WITH TIES]: 상위 n행 반환, WITH TIES 지정 시 마지막 n번째 행과 ORDER BY 값이 같은 동률 행까지 포함",
+        "ANSI 표준 Row Limiting: ORDER BY ... OFFSET m ROWS FETCH FIRST n ROWS ONLY (앞 m행 건너뛰고 n행 추출)",
+        "OFFSET / FETCH 동률 처리: ONLY는 정확히 n행만, WITH TIES는 마지막 행과 같은 값의 동률 행까지 함께 출력"
+      ],
+      "core": "TOP-N 쿼리는 정렬된 데이터에서 상위 N개 행이나 특정 페이지 범위만 효율적으로 잘라내는 SQL 기법입니다. Oracle에서는 가상 칼럼인 ROWNUM을 쓰는데, WHERE 절이 ORDER BY 절보다 먼저 실행되므로 같은 SELECT 문에서 ROWNUM과 ORDER BY를 나란히 쓰면 정렬 전 임의의 N행이 먼저 잘립니다. 특히 ROWNUM은 조건을 통과한 행에 1부터 매겨지므로 WHERE ROWNUM = 2 또는 WHERE ROWNUM > 1이라고 쓰면 모든 행이 1번에서 탈락해 항상 0건이 반환됩니다. 따라서 Oracle에서 상위 N행을 정확히 뽑으려면 인라인 뷰에서 먼저 ORDER BY로 정렬하고, 바깥 쿼리에서 ROWNUM <= N을 걸어야 합니다. SQL Server는 SELECT TOP (n) 구문을 제공하며 WITH TIES 옵션을 붙이면 마지막 순위와 동률인 행까지 모두 포함합니다. ANSI 표준에서는 ORDER BY 뒤에 OFFSET m ROWS FETCH FIRST n ROWS ONLY를 써서 m개 행을 건너뛰고 n개 행을 깔끔하게 가져옵니다.",
+      "flow": "1단계: [정렬 선행] 인라인 뷰 또는 ORDER BY 기준으로 원하는 순서 정렬 → 2단계: [제한 방식 선택] Oracle [ROWNUM <= N] · SQL Server [TOP (n)] · ANSI [OFFSET/FETCH] → 3단계: [동률·구간 점검] WITH TIES 여부 및 ROWNUM >= 2 중첩 인라인 뷰 적용",
+      "formulas": "Oracle TOP-N: SELECT * FROM (SELECT ... ORDER BY 기준 DESC) WHERE ROWNUM <= N\nANSI 표준 제한: ORDER BY 기준 OFFSET m ROWS FETCH FIRST n ROWS ONLY (m행 스킵 후 n행 반환)",
+      "traps": [
+        "오답: Oracle에서 SELECT * FROM emp WHERE ROWNUM = 2; 를 실행하면 테이블의 두 번째 행이 정상 출력된다. / 정답: 첫 번째 행이 ROWNUM=1을 받아 탈락하면 다음 행도 다시 1을 부여받아 계속 탈락하므로 결과는 항상 [0건]이다.",
+        "오답: SELECT ename, sal FROM emp WHERE ROWNUM <= 3 ORDER BY sal DESC; 는 급여 상위 3명을 정확히 출력한다. / 정답: WHERE 절이 ORDER BY보다 먼저 실행되므로 정렬되지 않은 임의 3명을 뽑은 뒤 그 3명만 정렬한다. 반드시 [인라인 뷰에서 먼저 정렬]한 후 바깥에서 ROWNUM <= 3을 걸어야 한다.",
+        "오답: SQL Server에서 TOP (3) WITH TIES를 쓰면 ORDER BY 값과 무관하게 항상 정확히 3개 행만 반환된다. / 정답: [WITH TIES] 옵션은 3번째 행과 ORDER BY 칼럼 값이 동일한 [동률 행까지 모두] 함께 출력하므로 4건 이상이 나올 수 있다.",
+        "오답: OFFSET 5 ROWS FETCH FIRST 3 ROWS ONLY는 5번째 행부터 3개 행(5, 6, 7번째)을 반환한다. / 정답: OFFSET 5는 앞의 5개 행(1~5번째)을 건너뛰라는 뜻이므로 [6, 7, 8번째 행] 3건을 반환한다."
+      ],
+      "examples": [
+        {
+          "q": "급여(sal) 내림차순으로 정렬한 emp 테이블에서 상위 3위와 동률인 사원까지 모두 포함해 출력하는 SQL Server 구문은?",
+          "a": "[SELECT TOP (3) WITH TIES * FROM emp ORDER BY sal DESC;]이다.",
+          "point": "TOP (n) WITH TIES = 마지막 순위 동률 행까지 포함"
+        },
+        {
+          "q": "정렬된 결과에서 앞의 10건을 건너뛰고 다음 5건(11~15번째 행)만 가져오는 ANSI 표준 구문은?",
+          "a": "[ORDER BY 기준 OFFSET 10 ROWS FETCH FIRST 5 ROWS ONLY;]이다.",
+          "point": "OFFSET m = 앞의 m건 건너뛰기, FETCH FIRST n = 그다음 n건"
+        },
+        {
+          "q": "Oracle에서 SELECT * FROM emp WHERE ROWNUM > 1; 을 실행했을 때 반환되는 행 수는?",
+          "a": "[0건]이다. ROWNUM=1이 조건을 통과하지 못하면 번호가 2로 증가하지 못해 모든 행이 탈락한다.",
+          "point": "WHERE ROWNUM = 2 또는 ROWNUM > 1은 항상 0건"
+        }
+      ],
+      "problems": [
+        {
+          "q": "Oracle에서 SELECT * FROM emp WHERE ROWNUM = 2; 를 실행하면 반환되는 결과 행 수는 몇 건인가?",
+          "a": "0건이다.",
+          "trap": "2번째 행이 반환된다고 오해하지 말 것"
+        },
+        {
+          "q": "Oracle에서 급여 상위 5명을 정확히 추출하기 위해 ORDER BY 절과 ROWNUM <= 5 조건을 함께 쓸 때 반드시 사용해야 하는 구조는?",
+          "a": "인라인 뷰(FROM 절 서브쿼리)에서 먼저 ORDER BY로 정렬한 뒤 바깥 쿼리에서 ROWNUM <= 5를 적용한다.",
+          "trap": "같은 쿼리 블록에 WHERE ROWNUM <= 5와 ORDER BY를 함께 두면 오답"
+        },
+        {
+          "q": "SQL Server에서 상위 N건을 조회할 때 마지막 N번째 행과 ORDER BY 값이 같은 동률 행까지 모두 출력하도록 추가하는 옵션은?",
+          "a": "WITH TIES이다.",
+          "trap": "WITH TIES를 쓰면 반환 행 수가 N건보다 많아질 수 있음"
+        },
+        {
+          "q": "ANSI 표준에서 ORDER BY sal DESC OFFSET 3 ROWS FETCH FIRST 2 ROWS ONLY는 정렬된 전체 결과 중 몇 번째 행들을 반환하는가?",
+          "a": "4번째와 5번째 행(총 2건)이다.",
+          "trap": "3번째 행부터 시작한다고 오해해 3, 4번째로 답하지 말 것"
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "DDL ① CREATE TABLE·데이터 타입 및 제약조건",
+      "minGrade": "고1",
+      "strong": [
+        "CREATE TABLE",
+        "VARCHAR2",
+        "CHAR 차이",
+        "PRIMARY KEY",
+        "FOREIGN KEY",
+        "ON DELETE CASCADE",
+        "CHECK 제약"
+      ],
+      "combos": [
+        [
+          "CHAR",
+          "VARCHAR2 비교"
+        ],
+        [
+          "PRIMARY KEY",
+          "NULL 불가"
+        ],
+        [
+          "ON DELETE",
+          "CASCADE"
+        ]
+      ],
+      "keys": [
+        "CHAR(n) vs VARCHAR2(n)/VARCHAR(n): CHAR는 고정 길이(남는 공간 공백 채움), VARCHAR2(Oracle)/VARCHAR(SQL Server)는 가변 길이(실제 입력 길이만큼 저장)",
+        "주요 데이터 타입: 숫자(NUMBER, DECIMAL/NUMERIC), 날짜·시간(DATE, DATETIME)",
+        "제약조건 5종: PRIMARY KEY(유일+NOT NULL), UNIQUE(유일, NULL 허용), NOT NULL(필수 입력), CHECK(값의 범위·조건 제한), FOREIGN KEY(참조무결성)",
+        "DEFAULT 옵션: 데이터 입력(INSERT) 시 컬럼 값을 생략했을 때 자동으로 들어갈 기본값을 지정(제약조건은 아님)",
+        "참조 동작(ON DELETE): CASCADE(부모 행 삭제 시 자식 행 연쇄 삭제), SET NULL(자식 FK를 NULL로 변경), RESTRICT/NO ACTION(자식 행이 있으면 부모 삭제 거부)",
+        "CREATE TABLE 명명 규칙: 문자로 시작하며 예약어 사용 불가, 같은 사용자 스키마 내 테이블명은 유일해야 함"
+      ],
+      "core": "CREATE TABLE은 테이블 이름과 컬럼의 데이터 타입, 기본값(DEFAULT), 제약조건을 정의하는 DDL 구문이다. 문자 타입에서 CHAR는 지정 길이만큼 고정 공간을 차지하고 남는 자리를 공백으로 채우는 반면, VARCHAR2(Oracle)와 VARCHAR(SQL Server)는 실제 입력된 길이만큼만 저장하는 가변 길이 타입이다. 데이터 무결성을 지키기 위해 PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK, NOT NULL의 5가지 제약조건을 사용한다. UNIQUE는 중복을 막지만 NULL 값을 허용하는 반면, PRIMARY KEY는 중복과 NULL을 모두 금지하며 테이블당 1개만 지정할 수 있다. 외래키(FOREIGN KEY)에는 ON DELETE CASCADE, SET NULL, RESTRICT 같은 참조 동작 옵션을 붙여 부모 행 삭제 시 자식 행을 어떻게 처리할지 결정한다.",
+      "flow": "1단계: [테이블명 결정(문자 시작·중복/예약어 금지)] → 2단계: [컬럼·데이터 타입 정의(CHAR/VARCHAR2/NUMBER/DATE)] → 3단계: [DEFAULT 기본값 지정] → 4단계: [제약조건 설정(PK/FK/UNIQUE/CHECK/NOT NULL)] → 5단계: [FK 참조 동작 지정(CASCADE/SET NULL/RESTRICT)]",
+      "formulas": "CHAR(10)에 'AB' 저장 → 길이 10(공백 8칸 포함) | VARCHAR2(10)에 'AB' 저장 → 길이 2\nPRIMARY KEY = UNIQUE + NOT NULL (테이블당 1개) | UNIQUE = 중복 불가(NULL 허용)",
+      "traps": [
+        "오답: CHAR(10)과 VARCHAR2(10)에 'AB'를 저장하고 비교하면 항상 같다. / 정답: CHAR는 남는 공간을 공백으로 채우므로 공백을 무시하지 않는 비교에서는 'AB        '와 'AB'가 다르게 판정될 수 있다.",
+        "오답: UNIQUE 제약조건이 걸린 컬럼에는 NULL 값을 넣을 수 없다. / 정답: UNIQUE는 중복만 금지하므로 NULL 값을 허용하며, NOT NULL까지 결합되어야 NULL 입력이 차단된다.",
+        "오답: ON DELETE CASCADE 옵션은 자식 테이블의 행을 삭제할 때 부모 테이블의 행까지 함께 지운다. / 정답: ON DELETE CASCADE는 부모 테이블의 행이 삭제될 때 이를 참조하는 자식 테이블의 행을 연쇄 삭제하는 옵션이다.",
+        "오답: DEFAULT는 CHECK, NOT NULL과 같은 데이터 무결성 제약조건 중 하나다. / 정답: DEFAULT는 INSERT 시 값을 생략했을 때 자동 입력할 기본값을 지정하는 옵션이며 제약조건(Constraint)의 한 종류는 아니다."
+      ],
+      "examples": [
+        {
+          "q": "CREATE TABLE emp (empno NUMBER(4) PRIMARY KEY, ename VARCHAR2(20) NOT NULL, sal NUMBER(8,2) CHECK (sal > 0)); 에서 sal에 -100을 입력하면?",
+          "a": "CHECK 제약조건 위반으로 입력이 거부된다.",
+          "point": "CHECK 제약조건은 지정된 조건을 만족하는 값만 저장되도록 제한한다."
+        },
+        {
+          "q": "VARCHAR2(5)와 CHAR(5)에 각각 'SQL'을 저장했을 때 차지하는 문자 길이는?",
+          "a": "VARCHAR2(5)는 3, CHAR(5)는 5다.",
+          "point": "CHAR는 고정 길이이므로 남는 2자리가 공백으로 채워진다."
+        },
+        {
+          "q": "부모 테이블의 행 삭제 시 자식 테이블의 참조 컬럼을 NULL로 바꾸려면 어떤 외래키 옵션을 지정해야 하는가?",
+          "a": "ON DELETE SET NULL이다.",
+          "point": "CASCADE는 연쇄 삭제, SET NULL은 자식 FK를 NULL로 변경, RESTRICT는 삭제를 거부한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "PRIMARY KEY와 UNIQUE 제약조건의 가장 큰 차이점을 NULL 허용 여부와 테이블당 지정 개수 기준으로 쓰시오.",
+          "a": "PRIMARY KEY는 NULL 불가·테이블당 1개, UNIQUE는 NULL 허용·테이블당 여러 개 지정 가능하다.",
+          "trap": "UNIQUE도 NULL을 허용하지 않는다고 혼동하기 쉽다."
+        },
+        {
+          "q": "NUMBER(6, 2) 타입에 저장할 수 있는 정수부 최대 자릿수와 소수부 자릿수는 각각 몇 자리인가?",
+          "a": "정수부 최대 4자리, 소수부 2자리다(전체 6자리 중 소수 2자리).",
+          "trap": "정수 6자리 + 소수 2자리 = 총 8자리로 잘못 계산하지 않도록 주의한다."
+        },
+        {
+          "q": "외래키에 ON DELETE CASCADE가 설정되어 있을 때 부모 행을 삭제하면 자식 테이블의 참조 행은 어떻게 되는가?",
+          "a": "함께 자동으로 삭제된다.",
+          "trap": "자식 행을 삭제했을 때 부모 행이 삭제된다고 방향을 반대로 생각하면 오답이다."
+        },
+        {
+          "q": "CREATE TABLE의 제약조건 5가지 이름을 모두 쓰시오.",
+          "a": "PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK, NOT NULL",
+          "trap": "DEFAULT를 제약조건 5가지 중 하나로 포함시키면 오답이다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "DDL ② ALTER TABLE·DROP·RENAME·TRUNCATE",
+      "minGrade": "고1",
+      "strong": [
+        "ALTER TABLE",
+        "MODIFY COLUMN",
+        "ALTER COLUMN",
+        "DROP TABLE",
+        "TRUNCATE TABLE",
+        "RENAME",
+        "CASCADE CONSTRAINT"
+      ],
+      "combos": [
+        [
+          "Oracle",
+          "MODIFY"
+        ],
+        [
+          "SQL Server",
+          "ALTER COLUMN"
+        ],
+        [
+          "DROP",
+          "CASCADE"
+        ],
+        [
+          "TRUNCATE",
+          "DDL"
+        ]
+      ],
+      "keys": [
+        "ALTER TABLE ADD는 새 칼럼을 추가하며, 새로 추가된 칼럼은 기존 행에 대해 NULL(또는 DEFAULT 지정 시 기본값)로 채워진다.",
+        "ALTER TABLE DROP COLUMN은 칼럼과 그 안의 데이터를 영구 삭제하며, 복구가 불가능하다(Oracle에서 괄호 없이 단일 칼럼 삭제).",
+        "칼럼 데이터 타입·크기·DEFAULT·NOT NULL 변경 시 Oracle은 MODIFY, SQL Server는 ALTER COLUMN 구문을 사용한다.",
+        "SQL Server에서는 ALTER COLUMN 하나로 여러 칼럼을 동시에 수정하거나 DEFAULT를 직접 변경할 수 없는 등 구문 제약이 있다.",
+        "칼럼명 변경은 Oracle에서 ALTER TABLE ... RENAME COLUMN 구문, SQL Server에서 sp_rename 저장 프로시저를 사용한다.",
+        "DROP TABLE은 테이블의 구조와 데이터를 모두 제거하며, 다른 테이블이 외래키로 참조 중이면 CASCADE CONSTRAINT 옵션으로 제약조건을 함께 제거할 수 있다.",
+        "TRUNCATE TABLE은 테이블 구조(정의)는 남기고 모든 행과 저장 공간을 즉시 비우는 DDL 명령어이다."
+      ],
+      "core": "SQLD 2과목 관리 구문에서는 기존 테이블을 변경·삭제하는 DDL 명령어와 Oracle 대 SQL Server 구문 차이를 정확히 구분해야 한다. ALTER TABLE은 칼럼 추가(ADD), 칼럼 삭제(DROP COLUMN), 칼럼 속성 변경(MODIFY / ALTER COLUMN), 칼럼명 변경(RENAME COLUMN), 제약조건 추가·삭제(ADD/DROP CONSTRAINT)를 수행한다. 특히 시험에서는 칼럼 타입이나 크기를 바꿀 때 Oracle이 MODIFY를, SQL Server가 ALTER COLUMN을 쓴다는 차이가 단골로 출제된다. 또한 이미 데이터가 들어 있는 칼럼의 크기를 줄이거나 다른 타입으로 바꾸려 할 때 기존 값과 충돌하면 오류가 발생하며, NULL 값이 포함된 칼럼에 바로 NOT NULL을 걸 수 없다. RENAME은 테이블 이름을 바꿀 때 쓰며, Oracle은 RENAME 구형 TO 신형을, SQL Server는 sp_rename을 사용한다. 마지막으로 DROP TABLE은 테이블 정의와 데이터를 모두 없애고 TRUNCATE TABLE은 구조만 남긴 채 전체 데이터를 비워 저장 공간을 해제한다는 차이를 분명히 기억해야 한다.",
+      "flow": "1단계: [작업 유형 분류] 칼럼 추가(ADD) · 삭제(DROP COLUMN) · 속성 변경(MODIFY/ALTER COLUMN) · 이름 변경(RENAME) · 테이블 비우기/삭제(TRUNCATE/DROP) → 2단계: [DBMS 구문 대조] Oracle([MODIFY] · RENAME) vs SQL Server([ALTER COLUMN] · sp_rename) → 3단계: [기존 데이터 제약 점검] 크기 축소·NOT NULL 변경 가능 여부 및 FK 참조 확인 → 4단계: [삭제 범위 확정] [TRUNCATE: 구조 유지] vs [DROP: 구조+데이터 삭제]",
+      "formulas": "칼럼 변경: Oracle → ALTER TABLE T MODIFY (col type) | SQL Server → ALTER TABLE T ALTER COLUMN col type\n삭제·이름: DROP TABLE T [CASCADE CONSTRAINT] (구조+데이터) | TRUNCATE TABLE T (구조 유지·전체 행 삭제)",
+      "traps": [
+        "오답: SQL Server에서도 칼럼의 데이터 타입을 변경할 때 Oracle과 똑같이 MODIFY 키워드를 사용한다. / 정답: Oracle은 MODIFY를 사용하지만, SQL Server는 ALTER COLUMN 키워드를 사용한다.",
+        "오답: NULL 값이 이미 저장되어 있는 칼럼에 ALTER TABLE ... MODIFY로 곧바로 NOT NULL 제약을 추가하면 NULL 값이 자동으로 공백으로 바뀐다. / 정답: 기존 데이터에 NULL이 존재하면 NOT NULL 제약 변경 시 오류가 발생하므로 먼저 UPDATE로 값을 채워야 한다.",
+        "오답: TRUNCATE TABLE을 실행하면 테이블 안의 데이터뿐 아니라 테이블의 칼럼 구조(정의)까지 모두 삭제된다. / 정답: 테이블 구조까지 삭제하는 것은 DROP TABLE이며, TRUNCATE TABLE은 테이블 정의는 남기고 전체 행만 삭제한다.",
+        "오답: 이미 데이터가 들어 있는 칼럼의 길이를 저장된 데이터보다 작게 축소해도 자동으로 뒷부분이 잘리며 MODIFY가 성공한다. / 정답: 기존 데이터 중 새 크기보다 큰 값이 하나라도 있으면 칼럼 크기 축소는 오류로 실패한다."
+      ],
+      "examples": [
+        {
+          "q": "Oracle에서 EMP 테이블의 ENAME 칼럼 길이를 VARCHAR2(50)으로 늘리려는 SQL과, SQL Server에서 동일한 작업을 수행하는 키워드는?",
+          "a": "Oracle은 'ALTER TABLE EMP MODIFY (ENAME VARCHAR2(50));'이고, SQL Server는 MODIFY 대신 'ALTER COLUMN'을 사용한다.",
+          "point": "Oracle=MODIFY, SQL Server=ALTER COLUMN"
+        },
+        {
+          "q": "테이블 구조는 그대로 유지하면서 테이블에 저장된 모든 행과 사용하던 저장 공간을 빠르게 초기화하는 DDL 명령어는?",
+          "a": "TRUNCATE TABLE 테이블명;",
+          "point": "구조 유지 + 전체 행 삭제 + 저장 공간 해제 = TRUNCATE TABLE"
+        },
+        {
+          "q": "다른 테이블이 외래키(FK)로 참조하고 있는 부모 테이블을 Oracle에서 참조 제약조건과 함께 삭제할 때 붙이는 옵션은?",
+          "a": "CASCADE CONSTRAINT (예: DROP TABLE 부모테이블 CASCADE CONSTRAINT;)",
+          "point": "참조 제약조건 동시 제거 후 테이블 삭제"
+        }
+      ],
+      "problems": [
+        {
+          "q": "Oracle에서 테이블 T1의 이름을 T2로 변경하는 DDL 구문을 작성하시오.",
+          "a": "RENAME T1 TO T2;",
+          "trap": "TO 키워드와 세미콜론을 빠뜨리지 않고, SQL Server의 sp_rename과 구분한다."
+        },
+        {
+          "q": "다음 중 SQL Server에서 기존 칼럼의 데이터 타입이나 NOT NULL 속성을 변경할 때 사용하는 절은? (1) MODIFY (2) CHANGE (3) ALTER COLUMN (4) RENAME COLUMN",
+          "a": "(3) ALTER COLUMN",
+          "trap": "Oracle의 MODIFY와 혼동하지 않도록 DBMS별 키워드를 정확히 매칭한다."
+        },
+        {
+          "q": "이미 '홍길동' 같은 문자열과 NULL 값이 들어 있는 칼럼에 즉시 적용할 때 오류가 발생하는 작업은? (단, 길이는 VARCHAR2(20) 기준)",
+          "a": "NOT NULL 제약조건 추가 (또는 기존 데이터 길이보다 작은 크기로 축소)",
+          "trap": "기존 행 중 NULL이 하나라도 남아 있으면 NOT NULL 제약을 바로 걸 수 없다."
+        },
+        {
+          "q": "ALTER TABLE 구문으로 기존 테이블에 새로운 칼럼을 추가할 때 기존 행들의 해당 칼럼 값은 기본적으로 무엇으로 채워지는가? (DEFAULT 미지정 시)",
+          "a": "NULL",
+          "trap": "숫자형이라도 DEFAULT를 명시하지 않으면 0이 아니라 NULL로 채워진다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "DML (INSERT·UPDATE·DELETE·MERGE) 및 3대 삭제 비교",
+      "minGrade": "고1",
+      "strong": [
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "MERGE",
+        "DELETE TRUNCATE DROP",
+        "롤백 가능 여부"
+      ],
+      "combos": [
+        [
+          "TRUNCATE",
+          "롤백 불가"
+        ],
+        [
+          "DELETE",
+          "DML WHERE"
+        ],
+        [
+          "DROP",
+          "DDL"
+        ],
+        [
+          "MERGE",
+          "MATCHED"
+        ]
+      ],
+      "keys": [
+        "INSERT INTO 테이블(칼럼목록) VALUES(값목록)으로 행을 추가하며, 칼럼 목록을 생략하면 정의된 모든 칼럼 순서대로 값을 넣어야 한다.",
+        "UPDATE 테이블 SET 칼럼 = 값 [WHERE 조건]에서 WHERE 절을 생략하면 테이블의 모든 행이 변경된다.",
+        "DELETE FROM 테이블 [WHERE 조건]은 DML로 로그를 기록하며, WHERE 생략 시 전체 행이 삭제되지만 ROLLBACK 복구가 가능하다.",
+        "MERGE INTO는 조건 일치 여부에 따라 WHEN MATCHED(UPDATE/DELETE)와 WHEN NOT MATCHED(INSERT)를 한 번에 처리한다.",
+        "TRUNCATE TABLE은 DDL로 전체 데이터를 일괄 삭제하고 저장 공간을 즉시 반환·재사용 가능하게 하며, 테이블 구조는 남는다(Oracle 롤백 불가).",
+        "DROP TABLE은 DDL로 데이터와 테이블 구조(정의·인덱스·제약조건)를 모두 제거하며, Oracle에서는 ROLLBACK으로 복구할 수 없다."
+      ],
+      "core": "데이터 조작어(DML)는 테이블에 저장된 실제 행을 추가·수정·삭제하는 명령으로 INSERT, UPDATE, DELETE, MERGE가 핵심이다. INSERT는 VALUES로 단일 행을 넣거나 서브쿼리 결과(INSERT INTO ... SELECT)를 일괄 삽입하며, UPDATE와 DELETE에서 WHERE 절을 생략하면 테이블 전체 행이 수정·삭제되므로 조건 확인이 필수다. MERGE는 원본 테이블과 대상 테이블을 비교해 조건이 일치하면 UPDATE 또는 DELETE를, 일치하지 않으면 INSERT를 단일 문장으로 수행한다. 시험에서 가장 자주 비교하는 3대 삭제 명령은 DELETE, TRUNCATE, DROP이며, DELETE만 DML이고 TRUNCATE와 DROP은 DDL로 분류된다. DELETE는 행 단위로 로그를 남겨 COMMIT 전 ROLLBACK으로 복구할 수 있지만 저장 공간이 즉시 반환되지 않고 속도가 상대적으로 느리다. 반면 TRUNCATE는 테이블 구조만 남기고 데이터와 저장 공간을 빠르게 비우며, DROP은 테이블 구조 자체까지 완전히 삭제하고 두 명령 모두 Oracle 기준 ROLLBACK이 불가능하다.",
+      "flow": "1단계: [DML 작업 선택] 행 추가([INSERT]) · 수정([UPDATE]) · 삭제([DELETE]) · 조건부 병합([MERGE]) 구분 → 2단계: [WHERE 검증] UPDATE/DELETE 실행 전 대상 행 수 확인(누락 시 전체 적용) → 3단계: [3대 삭제 비교] 행 단위·복구 필요 [DELETE(DML)] | 구조 유지·빠른 초기화 [TRUNCATE(DDL)] | 구조까지 삭제 [DROP(DDL)] → 4단계: [트랜잭션 확정] DML은 COMMIT/ROLLBACK 선택",
+      "formulas": "3대 삭제 분류: DELETE(DML · WHERE 가능 · 공간 유지 · 복구 가능) | TRUNCATE(DDL · 전체 삭제 · 공간 반환 · 구조 유지) | DROP(DDL · 구조까지 삭제)\nMERGE 구조: WHEN MATCHED THEN UPDATE/DELETE | WHEN NOT MATCHED THEN INSERT",
+      "traps": [
+        "오답: TRUNCATE TABLE은 DML 명령어이므로 Oracle에서 WHERE 절을 붙이고 ROLLBACK으로 복구할 수 있다. → 정답: TRUNCATE는 DDL 명령어이므로 WHERE 절을 쓸 수 없으며, Oracle 기준 자동 커밋되어 ROLLBACK으로 복구할 수 없다.",
+        "오답: TRUNCATE TABLE을 실행하면 테이블의 구조(칼럼 정의)까지 모두 삭제된다. → 정답: 테이블 구조까지 삭제하는 명령은 DROP TABLE이며, TRUNCATE는 데이터만 비우고 테이블 구조는 남겨 둔다.",
+        "오답: DELETE FROM EMP; 실행 시 WHERE 절이 없으므로 문법 오류가 발생한다. → 정답: 문법 오류는 발생하지 않고 EMP 테이블의 모든 행이 삭제된다(COMMIT 전이면 ROLLBACK 가능).",
+        "오답: INSERT INTO 테이블 VALUES (10, 'Kim');처럼 칼럼 목록을 생략해도 테이블의 일부 칼럼에만 값을 넣을 수 있다. → 정답: 칼럼 목록을 생략하면 테이블에 정의된 모든 칼럼의 개수와 순서에 맞춰 값을 입력해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "테이블의 구조(칼럼·제약조건)는 그대로 유지하면서 100만 건의 데이터를 가장 빠르게 비우고 저장 공간까지 즉시 반환하려는 명령은?",
+          "a": "TRUNCATE TABLE 테이블명;",
+          "point": "DDL로 최소 로그만 기록해 빠르며 데이터와 저장 공간을 비우고 구조는 유지한다(단, Oracle에서 ROLLBACK 불가)."
+        },
+        {
+          "q": "원본 테이블(SRC)과 대상 테이블(TGT)을 사번으로 비교해 이미 존재하면 급여를 수정하고 없으면 신규 행을 추가하는 단일 SQL 문장은?",
+          "a": "MERGE INTO TGT ... USING SRC ON (...) WHEN MATCHED THEN UPDATE ... WHEN NOT MATCHED THEN INSERT ...",
+          "point": "조건 일치(UPDATE/DELETE)와 불일치(INSERT)를 한 번의 문장으로 동시 처리한다."
+        },
+        {
+          "q": "DELETE FROM EMP WHERE DEPTNO = 10; 실행 후 실수로 잘못 지웠음을 바로 알았다. COMMIT 전이라면 어떻게 복구하는가?",
+          "a": "ROLLBACK;",
+          "point": "DELETE는 DML이므로 로그를 남기며, COMMIT 이전에는 ROLLBACK으로 되돌릴 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "DELETE, TRUNCATE, DROP 세 명령 중 DDL이 아닌 것은 무엇이며, 복구(ROLLBACK) 및 테이블 구조 유지 여부는?",
+          "a": "DELETE (DML, ROLLBACK 가능, 테이블 구조 유지)",
+          "trap": "TRUNCATE와 DROP은 모두 DDL이며, Oracle 기준 ROLLBACK 복구가 불가능하다."
+        },
+        {
+          "q": "다음 중 Oracle 기준 TRUNCATE TABLE과 DROP TABLE의 공통점으로 옳은 것은? (테이블 구조가 유지된다 / WHERE 절로 일부 행만 삭제 가능하다 / DDL로 분류되어 ROLLBACK이 불가능하다 / 저장 공간이 반환되지 않는다)",
+          "a": "DDL로 분류되어 ROLLBACK이 불가능하다",
+          "trap": "TRUNCATE는 구조를 유지하고 DROP은 구조까지 삭제하지만, 둘 다 DDL이며 저장 공간을 반환하고 ROLLBACK이 안 된다."
+        },
+        {
+          "q": "UPDATE EMP SET SAL = 3000; 구문을 실행했을 때 10행이 있는 EMP 테이블에서 발생하는 결과는?",
+          "a": "10행 모두의 SAL 값이 3000으로 수정된다.",
+          "trap": "WHERE 절이 생략되면 문법 오류가 아니라 테이블 전체 행이 갱신된다."
+        },
+        {
+          "q": "MERGE 문에서 대상 테이블과 원본 테이블의 조인 조건이 일치하지 않을 때 새 행을 삽입하기 위해 사용하는 절은?",
+          "a": "WHEN NOT MATCHED THEN INSERT",
+          "trap": "조건이 일치할 때는 WHEN MATCHED(UPDATE/DELETE), 일치하지 않을 때는 WHEN NOT MATCHED(INSERT)를 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "뷰(View)의 개념·특징(독립성·편리성·보안성)",
+      "minGrade": "고1",
+      "strong": [
+        "뷰 View",
+        "가상 테이블",
+        "논리적 독립성",
+        "보안성",
+        "편리성",
+        "WITH CHECK OPTION",
+        "DROP VIEW"
+      ],
+      "combos": [
+        [
+          "뷰",
+          "독립성 편리성 보안성"
+        ],
+        [
+          "뷰",
+          "데이터 저장"
+        ],
+        [
+          "CREATE VIEW",
+          "AS"
+        ],
+        [
+          "DROP VIEW",
+          "원본"
+        ],
+        [
+          "뷰",
+          "가상 테이블"
+        ]
+      ],
+      "keys": [
+        "뷰(View)는 실제 데이터를 물리적으로 저장하지 않고 데이터 딕셔너리에 SELECT 정의(쿼리문)만 저장해 두는 가상 테이블이다.",
+        "뷰는 조회될 때마다 정의된 SELECT 문을 실행해 기본 테이블의 최신 데이터를 가져오므로 저장 공간을 거의 차지하지 않고 데이터 중복도 발생시키지 않는다.",
+        "뷰의 3대 장점은 독립성(테이블 구조가 변경되어도 뷰를 사용하는 응용프로그램은 수정하지 않아도 됨), 편리성(복잡한 조인·집계 질의를 단순한 SELECT로 재사용), 보안성(민감한 칼럼이나 행을 숨기고 허용된 정보만 공개)이다.",
+        "뷰 생성 구문은 CREATE VIEW 뷰이름 AS SELECT ... 이며, WITH CHECK OPTION을 붙이면 뷰의 WHERE 조건에 위배되는 INSERT·UPDATE를 차단한다.",
+        "뷰는 DROP VIEW 뷰이름;으로 삭제하며, 뷰를 삭제해도 원본 기본 테이블과 실제 데이터는 삭제되지 않는다.",
+        "반대로 원본 테이블을 삭제하거나 참조 칼럼을 변경하면 해당 뷰는 정상적으로 조회할 수 없는 상태가 된다.",
+        "일반 뷰는 자체 인덱스를 가질 수 없으며, 조인이나 집계 함수·GROUP BY·DISTINCT가 포함된 복합 뷰는 데이터 변경(INSERT·UPDATE·DELETE)에 제약이 따른다."
+      ],
+      "core": "뷰(View)는 하나 이상의 기본 테이블로부터 유도되어 사용자에게 테이블처럼 보이지만, 실제 데이터를 저장하지 않고 SELECT 정의만 데이터 딕셔너리에 보관하는 가상 테이블이다. 뷰를 조회할 때마다 내부의 정의 쿼리가 실행되므로 항상 원본 테이블의 최신 상태를 반영한다. 뷰는 테이블 구조 변화의 파급을 막는 독립성, 복잡한 조인과 조건을 감추는 편리성, 급여나 개인정보 같은 민감 데이터를 가리는 보안성의 3대 장점을 제공한다. CREATE VIEW 구문에 WITH CHECK OPTION을 추가하면 뷰의 조건을 만족하지 않는 행이 뷰를 통해 입력되거나 수정되는 것을 방지할 수 있다. DROP VIEW로 뷰를 제거하더라도 정의만 사라질 뿐 원본 테이블의 데이터는 그대로 보존된다.",
+      "flow": "1단계: [뷰 정의] CREATE VIEW 뷰이름 AS SELECT ... 로 질의문만 데이터 딕셔너리에 저장 → 2단계: [3대 목적 확인] [독립성·편리성·보안성] 요구사항과 WITH CHECK OPTION 적용 여부 검토 → 3단계: [뷰 조회] 사용자 SELECT 시 정의 쿼리가 원본 테이블에 재실행되어 최신 행 반환 → 4단계: [뷰 삭제] DROP VIEW 실행 시 뷰 정의만 제거(원본 테이블 데이터 유지)",
+      "formulas": "구문: CREATE VIEW 뷰명 AS SELECT ... [WITH CHECK OPTION] | 삭제: DROP VIEW 뷰명\n3대 장점: 독립성(구조 변경 보호) · 편리성(복잡한 질의 단순화) · 보안성(민감 정보 은닉)",
+      "traps": [
+        "오답: 뷰를 생성하면 기본 테이블의 데이터가 뷰 전용 공간에 복사되어 저장된다. / 정답: 일반 뷰는 실제 데이터를 저장하지 않는 가상 테이블이며, 데이터 딕셔너리에 SELECT 정의문만 저장된다.",
+        "오답: DROP VIEW V_EMP;를 실행하면 원본 테이블 EMP의 데이터도 함께 삭제된다. / 정답: DROP VIEW는 뷰의 정의만 제거하며 원본 기본 테이블과 데이터에는 아무 영향을 주지 않는다.",
+        "오답: 뷰의 3대 장점은 독립성, 편리성, 무결성이다. / 정답: SQLD 출제 기준상 뷰의 3대 장점은 독립성, 편리성, 보안성이다.",
+        "오답: 뷰는 자체적으로 독립된 인덱스를 자유롭게 생성할 수 있다. / 정답: 일반 뷰는 물리적 데이터를 저장하지 않으므로 자체 인덱스를 가질 수 없다."
+      ],
+      "examples": [
+        {
+          "q": "사원 테이블에서 급여와 주민등록번호 칼럼을 제외하고 사번, 이름, 부서명만 외부 협력사 계정에 조회 권한으로 공개하기 위해 뷰를 활용했다. 이는 뷰의 3대 장점 중 무엇에 해당하는가?",
+          "a": "보안성",
+          "point": "사용자에게 보여 주고 싶지 않은 민감 칼럼이나 행을 숨기고 제한된 정보만 노출하는 것은 뷰의 보안성 장점이다."
+        },
+        {
+          "q": "CREATE VIEW V_DEPT10 AS SELECT EMPNO, ENAME, DEPTNO FROM EMP WHERE DEPTNO = 10 WITH CHECK OPTION; 으로 뷰를 만든 뒤, UPDATE V_DEPT10 SET DEPTNO = 20 WHERE EMPNO = 7782; 를 실행하면 어떻게 되는가?",
+          "a": "오류가 발생하며 수정되지 않는다.",
+          "point": "WITH CHECK OPTION은 뷰의 WHERE 조건(DEPTNO = 10)을 벗어나는 데이터 입력이나 수정을 차단해 뷰 조회 범위의 일관성을 유지한다."
+        },
+        {
+          "q": "매번 4개 테이블을 조인하고 GROUP BY를 수행하는 복잡한 SQL을 V_SALES 뷰로 만들어 두고 이후 SELECT * FROM V_SALES;로 간편하게 조회하고 있다. 이는 뷰의 어떤 장점인가?",
+          "a": "편리성",
+          "point": "복잡한 질의를 미리 정의해 두고 단순한 SELECT 문으로 반복 사용할 수 있는 점은 뷰의 편리성이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "데이터베이스에서 실제 데이터를 물리적으로 저장하지 않고 SELECT 쿼리 정의만 데이터 딕셔너리에 저장해 두는 가상 테이블을 무엇이라 하는지 쓰시오.",
+          "a": "뷰(View)",
+          "trap": "물리적 데이터를 중복 저장하는 복사 테이블이나 반정규화 테이블과 혼동하지 않도록 '정의만 저장·가상 테이블'로 구분한다."
+        },
+        {
+          "q": "뷰의 3대 장점 중 테이블의 구조가 변경되어도 그 뷰를 사용하는 응용프로그램은 수정하지 않아도 되는 특성을 쓰시오.",
+          "a": "독립성",
+          "trap": "복잡한 질의를 단순화하는 '편리성', 민감 정보를 숨기는 '보안성'과 정확히 구분한다."
+        },
+        {
+          "q": "뷰를 생성할 때 뷰의 WHERE 조건에 위배되는 행이 해당 뷰를 통해 INSERT 또는 UPDATE 되지 않도록 막아 주는 옵션을 쓰시오.",
+          "a": "WITH CHECK OPTION",
+          "trap": "DCL의 권한 위임 옵션인 WITH GRANT OPTION과 철자가 비슷하므로 '뷰 조건 검증=WITH CHECK OPTION'으로 구분한다."
+        },
+        {
+          "q": "DROP VIEW V_TEST; 문을 실행했을 때 원본 기본 테이블의 데이터는 어떻게 되는지 쓰시오.",
+          "a": "원본 테이블과 데이터는 그대로 유지된다(삭제되지 않는다).",
+          "trap": "뷰 삭제는 데이터 딕셔너리의 뷰 정의만 지울 뿐이며, 원본 테이블의 행을 지우는 DROP TABLE/DELETE와 다르다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "트랜잭션의 특성(ACID)과 격리성 이상 현상",
+      "minGrade": "고1",
+      "strong": [
+        "트랜잭션",
+        "ACID",
+        "원자성",
+        "Dirty Read",
+        "Non-Repeatable Read",
+        "Phantom Read",
+        "격리성 이상 현상"
+      ],
+      "combos": [
+        [
+          "ACID",
+          "원자성"
+        ],
+        [
+          "Phantom Read",
+          "유령 읽기"
+        ],
+        [
+          "Dirty Read",
+          "미커밋"
+        ],
+        [
+          "Non-Repeatable",
+          "반복 읽기"
+        ]
+      ],
+      "keys": [
+        "트랜잭션(Transaction)은 데이터베이스의 논리적 연산 단위로, 하나의 작업으로 묶인 여러 SQL 문이 함께 성공하거나 함께 취소되어야 한다.",
+        "원자성(Atomicity): 트랜잭션의 모든 연산은 전부 실행되어 반영되거나(All) 전혀 반영되지 않아야(Nothing) 한다.",
+        "일관성(Consistency): 트랜잭션 실행 전후에 데이터베이스의 제약조건과 규칙이 깨지지 않고 일관된 상태를 유지해야 한다.",
+        "고립성(Isolation): 동시에 실행되는 여러 트랜잭션은 서로의 중간 작업 상태에 간섭하거나 영향을 받지 않아야 한다.",
+        "지속성(Durability): 성공적으로 완료(COMMIT)된 트랜잭션의 결과는 장애가 발생해도 영구적으로 보존되어야 한다.",
+        "Dirty Read(더티 리드): 다른 트랜잭션이 수정하고 아직 COMMIT하지 않은 데이터를 읽었다가, 그 작업이 ROLLBACK되면 잘못된 값을 참조하게 되는 현상.",
+        "Non-Repeatable Read(반복 불가능 읽기): 한 트랜잭션 안에서 같은 행을 두 번 읽었을 때, 그사이 다른 트랜잭션의 UPDATE·DELETE COMMIT 때문에 값이 달라지는 현상.",
+        "Phantom Read(유령 읽기): 같은 범위 조건으로 두 번 조회했을 때, 다른 트랜잭션의 INSERT·COMMIT 때문에 이전에 없던 새 행이 나타나거나 사라지는 현상."
+      ],
+      "core": "트랜잭션은 계좌 이체처럼 분리해서 처리하면 안 되는 SQL 작업들을 하나의 논리적 단위로 묶어 데이터베이스 상태를 안전하게 전환하는 개념이다. 신뢰할 수 있는 트랜잭션은 반드시 ACID 네 가지 특성을 지켜야 하는데, 모두 반영되거나 모두 취소되는 원자성, 실행 전후 제약조건이 유지되는 일관성, 동시 실행 간 간섭을 막는 고립성, 완료(COMMIT) 결과가 장애 후에도 남는 지속성을 뜻한다. 여러 트랜잭션이 동시에 수행될 때 고립성 수준이 낮으면 성능은 올라가지만 세 가지 대표적인 읽기 이상 현상이 나타날 수 있다. Dirty Read는 아직 확정되지 않은 미커밋 데이터를 다른 트랜잭션이 읽어 버리는 문제이고, Non-Repeatable Read는 동일 행을 다시 조회했더니 다른 트랜잭션의 수정 때문에 값이 바뀐 문제이다. Phantom Read는 같은 WHERE 범위 조건으로 재조회했을 때 이전에 없던 새로운 행(유령 행)이 추가되거나 기존 행이 사라진 현상이다. SQLD에서는 ACID 각 용어의 정의를 서로 바꿔 놓은 오답과 세 가지 읽기 이상 현상(미커밋 읽기·동일 행 값 변동·유령 행 추가)을 구분하는 문제가 자주 출제된다.",
+      "flow": "1단계: [ACID 4대 특성 확인] [원자성(All or Nothing)] · [일관성(제약 유지)] · [고립성(독립 실행)] · [지속성(영구 보존)] → 2단계: [동시 실행 상황 판별] 미커밋 값 읽기 vs 동일 행 재조회 vs 범위 조건 재조회 → 3단계: [이상 현상 3종 매핑] [Dirty Read(미커밋)] · [Non-Repeatable Read(행 값 변경)] · [Phantom Read(행 집합 변동)] → 4단계: [원인·차단 확인] COMMIT 여부와 UPDATE/INSERT 차이 검산",
+      "formulas": "ACID 4특성: Atomicity(원자성) · Consistency(일관성) · Isolation(고립성) · Durability(지속성)\n읽기 이상 3종: Dirty Read(미커밋 읽기) | Non-Repeatable Read(동일 행 값 변경) | Phantom Read(새 행 출현·소실)",
+      "traps": [
+        "오답: 트랜잭션의 고립성(Isolation)은 성공적으로 COMMIT된 결과가 시스템 장애 후에도 영구적으로 보존되는 특성이다. / 정답: 영구 보존은 지속성(Durability)이고, 실행 중인 트랜잭션들이 서로 간섭하지 않도록 분리하는 특성이 고립성(Isolation)이다.",
+        "오답: Dirty Read는 다른 트랜잭션이 이미 COMMIT을 마친 정상 데이터를 읽을 때 발생한다. / 정답: Dirty Read는 아직 COMMIT되지 않은 수정 데이터를 읽고, 이후 상대 트랜잭션이 ROLLBACK되어 존재하지 않는 값을 근거로 삼게 되는 현상이다.",
+        "오답: 같은 범위 조건(WHERE 가격 >= 1000)으로 두 번 조회했더니 두 번째에 새 행이 1건 더 나타난 것은 Non-Repeatable Read다. / 정답: 동일 행의 컬럼 값이 바뀌는 것은 Non-Repeatable Read이고, 새 행(유령 행)이 나타나거나 사라지는 것은 Phantom Read다.",
+        "오답: 트랜잭션 중 일부 SQL이 실패했더라도 이미 성공한 앞선 SQL은 DB에 남기고 나머지만 취소하는 것이 원자성이다. / 정답: 원자성(All or Nothing)은 트랜잭션의 모든 연산이 함께 성공해 반영되거나 하나라도 실패하면 전부 취소되어야 하는 특성이다."
+      ],
+      "examples": [
+        {
+          "q": "A 계좌에서 10만 원을 출금한 직후 B 계좌 입금 단계에서 오류가 발생해 출금까지 모두 원래대로 되돌렸다. 지켜진 트랜잭션 특성은?",
+          "a": "원자성(Atomicity)",
+          "point": "모든 작업이 전부 반영되거나(All) 전부 취소(Nothing)되는 성질이 원자성이다."
+        },
+        {
+          "q": "트랜잭션 T1이 고객 등급을 '일반'에서 'VIP'로 바꾸고 아직 COMMIT하지 않은 상태에서 T2가 'VIP'를 읽은 뒤, T1이 ROLLBACK되었다. 발생한 이상 현상은?",
+          "a": "Dirty Read(더티 리드)",
+          "point": "커밋되지 않은 임시 데이터를 읽은 것이 핵심 단서다."
+        },
+        {
+          "q": "트랜잭션 T1이 'WHERE 부서 = '영업''으로 10명을 조회한 뒤, T2가 영업부 신입사원 1명을 INSERT·COMMIT하고 나서 T1이 같은 조건으로 다시 조회하니 11명이 나왔다. 이 현상은?",
+          "a": "Phantom Read(유령 읽기)",
+          "point": "같은 조건의 재조회 결과에 없던 새 행이 추가되었으므로 Phantom Read다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "트랜잭션 ACID 4대 특성 중 '트랜잭션이 성공적으로 COMMIT된 결과는 정전이나 장애가 발생해도 영구히 반영되어야 한다'는 특성을 쓰시오.",
+          "a": "지속성(Durability)",
+          "trap": "실행 전후 제약조건을 지키는 일관성(Consistency)이나 동시 간섭을 막는 고립성(Isolation)과 혼동하지 않는다."
+        },
+        {
+          "q": "한 트랜잭션 안에서 동일한 행(PK 기준)을 두 번 SELECT했는데, 그사이 다른 트랜잭션의 UPDATE·COMMIT 때문에 첫 번째와 두 번째 값이 다르게 조회되는 현상을 쓰시오.",
+          "a": "Non-Repeatable Read(반복 불가능 읽기)",
+          "trap": "범위 조회에서 새로운 행이 생기는 Phantom Read와 구별한다."
+        },
+        {
+          "q": "다음 중 낮은 격리성 수준에서 발생하는 3대 이상 현상과 원인의 연결이 옳지 않은 것은? (1) Dirty Read: 미커밋 데이터 읽기 (2) Non-Repeatable Read: 동일 행 값 변경 (3) Phantom Read: 조건에 맞는 행 추가/삭제 (4) Dirty Read: COMMIT 완료 후 장애 복구",
+          "a": "(4) Dirty Read: COMMIT 완료 후 장애 복구",
+          "trap": "Dirty Read는 미커밋 데이터를 읽었을 때의 고립성 문제이지 장애 복구 개념이 아니다."
+        },
+        {
+          "q": "트랜잭션의 특성 중 '하나의 트랜잭션은 데이터베이스가 정의한 모든 무결성 제약조건을 실행 전후 모두 만족해야 한다'는 성질을 쓰시오.",
+          "a": "일관성(Consistency)",
+          "trap": "전부 실행 또는 전부 취소를 뜻하는 원자성(Atomicity)과 정의를 뒤바꾸지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "5.6",
+      "chapter": "5",
+      "title": "TCL (COMMIT·ROLLBACK·SAVEPOINT)과 DBMS 차이",
+      "minGrade": "고1",
+      "strong": [
+        "COMMIT",
+        "ROLLBACK",
+        "SAVEPOINT",
+        "AUTO COMMIT",
+        "SAVE TRANSACTION",
+        "부분 롤백",
+        "트랜잭션 종료"
+      ],
+      "combos": [
+        [
+          "Oracle",
+          "DDL 자동 커밋"
+        ],
+        [
+          "SQL Server",
+          "DDL 롤백"
+        ],
+        [
+          "SAVEPOINT",
+          "부분 롤백"
+        ],
+        [
+          "COMMIT",
+          "영구 반영"
+        ],
+        [
+          "TCL",
+          "DML"
+        ]
+      ],
+      "keys": [
+        "TCL(Transaction Control Language)은 DML로 변경된 데이터의 반영·취소·중간 저장 지점을 제어하는 명령군이다.",
+        "COMMIT은 현재 트랜잭션의 모든 변경 내용을 데이터베이스에 영구적으로 반영하고 트랜잭션을 종료한다.",
+        "ROLLBACK은 마지막 COMMIT 이후(또는 지정한 SAVEPOINT 이후)의 변경 사항을 취소해 이전 상태로 되돌린다.",
+        "Oracle에서는 SAVEPOINT 지정 후 ROLLBACK TO 저장점명으로, SQL Server에서는 SAVE TRANSACTION 저장점명 후 ROLLBACK TRANSACTION 저장점명으로 부분 롤백한다.",
+        "Oracle은 DML 실행 시 수동 커밋이 기본이지만, DDL(CREATE·ALTER·DROP·TRUNCATE 등)을 실행하면 실행 전후로 자동 COMMIT된다.",
+        "SQL Server는 기본적으로 문장 단위 AUTO COMMIT으로 동작하며, BEGIN TRANSACTION으로 묶은 명시적 트랜잭션 안에서는 DDL도 ROLLBACK할 수 있다.",
+        "COMMIT이 완료된 데이터는 이후 ROLLBACK을 실행하더라도 취소할 수 없다."
+      ],
+      "core": "TCL은 트랜잭션의 결과를 확정하거나 취소해 데이터 일관성을 유지하는 제어 명령어다. COMMIT은 버퍼에 기록된 DML 변경 사항을 데이터베이스에 영구 반영하고 관련 잠금을 해제하며, ROLLBACK은 확정되지 않은 변경 내용을 직전 확정 시점으로 되돌린다. 긴 작업 도중 일부만 취소해야 할 때는 Oracle에서 SAVEPOINT, SQL Server에서 SAVE TRANSACTION으로 중간 저장점을 만들어 부분 롤백을 수행할 수 있다. 시험에서 가장 자주 다루는 핵심은 Oracle과 SQL Server의 결정적 동작 차이다. Oracle은 DML을 수동으로 커밋하지만 CREATE나 DROP 같은 DDL을 실행하는 순간 직전 DML까지 자동으로 COMMIT되며, 정상 종료 시에도 자동 커밋된다. 반면 SQL Server는 기본적으로 AUTO COMMIT 모드이며, BEGIN TRANSACTION으로 명시적 트랜잭션을 시작한 뒤라면 DDL 작업까지 ROLLBACK으로 되돌릴 수 있다.",
+      "flow": "1단계: 트랜잭션 시작 [DML 실행 / SQL Server는 BEGIN TRANSACTION] → 2단계: 중간 지점 표시 [Oracle SAVEPOINT / SQL Server SAVE TRANSACTION] → 3단계: 예외·오류 확인 [전체 취소 vs 부분 롤백 분기] → 4단계: 확정·취소 [COMMIT 영구 반영 / ROLLBACK 취소] → 5단계: DBMS 동작 주의 [Oracle DDL 자동 커밋 vs SQL Server DDL 롤백 가능]",
+      "formulas": "Oracle: SAVEPOINT sp1; → ROLLBACK TO sp1; (DDL 실행 시 자동 COMMIT)\nSQL Server: BEGIN TRAN; → SAVE TRAN sp1; → ROLLBACK TRAN sp1; (명시적 트랜잭션 내 DDL도 ROLLBACK 가능)",
+      "traps": [
+        "오답: Oracle에서 INSERT 직후 CREATE TABLE 같은 DDL을 실행하고 ROLLBACK하면 앞서 실행한 INSERT까지 취소된다 / 정답: Oracle은 DDL 실행 시 자동 COMMIT이 발생하므로 직전 INSERT는 영구 반영되어 ROLLBACK으로 되돌릴 수 없다.",
+        "오답: SQL Server에서는 어떤 경우에도 DDL 문을 ROLLBACK할 수 없다 / 정답: SQL Server는 BEGIN TRANSACTION으로 시작한 명시적 트랜잭션 내부에서 실행한 DDL도 ROLLBACK할 수 있다.",
+        "오답: SAVEPOINT를 지정해 두고 ROLLBACK TO를 실행하면 그 이전의 모든 DML 작업까지 전부 취소된다 / 정답: 지정한 SAVEPOINT 이후에 수행된 변경만 부분 롤백되며, 저장점 이전의 작업은 유지된다.",
+        "오답: COMMIT을 실행한 직후에도 ROLLBACK을 한 번 더 입력하면 직전 COMMIT 내용을 취소할 수 있다 / 정답: 일단 COMMIT으로 영구 반영되어 트랜잭션이 종료된 변경 사항은 ROLLBACK으로 되돌릴 수 없다."
+      ],
+      "examples": [
+        {
+          "q": "Oracle에서 다음 순서로 실행했을 때 최종 테이블에 남는 행은? INSERT(A) → SAVEPOINT S1 → INSERT(B) → ROLLBACK TO S1 → COMMIT;",
+          "a": "행 A만 남는다.",
+          "point": "ROLLBACK TO S1로 저장점 S1 이후의 INSERT(B)만 취소하고, S1 이전의 INSERT(A)는 COMMIT으로 영구 반영된다."
+        },
+        {
+          "q": "Oracle에서 DELETE FROM EMP; 실행 후 실수로 CREATE TABLE TMP(ID NUMBER);를 실행했다. 이어서 ROLLBACK;을 하면 삭제된 EMP 행이 복구되는가?",
+          "a": "복구되지 않는다.",
+          "point": "Oracle에서는 DDL(CREATE TABLE) 실행 시 자동 COMMIT이 발생해 직전 DELETE 작업까지 확정된다."
+        },
+        {
+          "q": "SQL Server에서 BEGIN TRANSACTION; → CREATE TABLE T1(ID INT); → INSERT INTO T1 VALUES(1); → ROLLBACK; 순서로 실행하면 T1 테이블은 존재하는가?",
+          "a": "존재하지 않는다.",
+          "point": "SQL Server는 명시적 트랜잭션 안에서 실행한 DDL(CREATE TABLE)과 DML(INSERT)이 모두 ROLLBACK된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 Oracle과 SQL Server의 트랜잭션 처리 차이로 옳은 것은?",
+          "a": "Oracle은 DDL 실행 시 자동 COMMIT이 발생하지만, SQL Server는 명시적 트랜잭션 내에서 DDL도 ROLLBACK할 수 있다.",
+          "trap": "오답: 모든 관계형 DBMS에서 DDL은 항상 자동 COMMIT되고 ROLLBACK이 불가능하다고 단정하기 쉽다."
+        },
+        {
+          "q": "Oracle에서 INSERT(1) → SAVEPOINT A → INSERT(2) → SAVEPOINT B → INSERT(3) → ROLLBACK TO A; 실행 후 COMMIT하면 남는 데이터는?",
+          "a": "1",
+          "trap": "오답: 중간 저장점 B가 존재해 2까지 남는다고 착각하기 쉽다. ROLLBACK TO A는 저장점 A 이후의 모든 작업(2, 3)을 취소한다."
+        },
+        {
+          "q": "다음 중 SQL Server에서 부분 롤백 지점을 설정하는 명령어는 무엇인가?",
+          "a": "SAVE TRANSACTION(또는 SAVE TRAN)",
+          "trap": "오답: Oracle 명령어인 SAVEPOINT를 SQL Server 표준 구문으로 혼동하기 쉽다."
+        },
+        {
+          "q": "Oracle에서 세션이 비정상 종료되었을 때 아직 COMMIT하지 않은 DML 변경 사항은 어떻게 처리되는가?",
+          "a": "자동으로 ROLLBACK된다.",
+          "trap": "오답: 정상 종료 시 자동 COMMIT되는 동작과 혼동해 비정상 종료에도 COMMIT된다고 오해하기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "5.7",
+      "chapter": "5",
+      "title": "DCL (GRANT·REVOKE·ROLE)과 권한 관리",
+      "minGrade": "고1",
+      "strong": [
+        "GRANT",
+        "REVOKE",
+        "ROLE",
+        "WITH GRANT OPTION",
+        "WITH ADMIN OPTION",
+        "시스템 권한",
+        "객체 권한",
+        "연쇄 회수"
+      ],
+      "combos": [
+        [
+          "WITH GRANT OPTION",
+          "REVOKE"
+        ],
+        [
+          "ROLE",
+          "권한 그룹"
+        ],
+        [
+          "시스템 권한",
+          "객체 권한"
+        ],
+        [
+          "GRANT",
+          "REVOKE"
+        ]
+      ],
+      "keys": [
+        "DCL(GRANT·REVOKE): 데이터베이스 접근 및 객체 조작 권한 제어",
+        "시스템 권한(CREATE TABLE 등 DB 작업 권한) vs 객체 권한(특정 테이블 SELECT·INSERT·UPDATE·DELETE)",
+        "GRANT 권한 ON 객체 TO 사용자 [WITH GRANT OPTION]",
+        "REVOKE 권한 ON 객체 FROM 사용자 (객체 권한 회수 시 CASCADE로 연쇄 회수 주의)",
+        "WITH GRANT OPTION(객체 권한 재부여 가능·상위 회수 시 연쇄 회수) vs WITH ADMIN OPTION(시스템 권한·연쇄 회수 없음)",
+        "ROLE(다수 권한을 묶어 사용자에게 일괄 부여·회수하는 권한 그룹)"
+      ],
+      "core": "DCL(Data Control Language)은 데이터베이스 사용자에게 접근 및 작업 권한을 부여(GRANT)하거나 회수(REVOKE)하는 제어 언어입니다. 권한은 테이블·뷰 생성처럼 DB 전체에 영향을 주는 시스템 권한과 특정 테이블·뷰에 대한 SELECT·INSERT·UPDATE·DELETE를 허용하는 객체 권한으로 나뉩니다. GRANT 문을 실행할 때 WITH GRANT OPTION을 붙이면 권한을 받은 사용자가 다른 사용자에게 같은 객체 권한을 다시 부여할 수 있으며, 원래 부여자가 REVOKE로 회수하면 재부여된 권한까지 연쇄 회수됩니다. 반면 시스템 권한에 쓰는 WITH ADMIN OPTION은 상위 사용자의 권한을 REVOKE하더라도 이미 다른 사용자에게 넘겨준 권한이 연쇄 회수되지 않습니다. 여러 사용자에게 반복해서 권한을 관리해야 할 때는 CREATE ROLE로 역할(ROLE)을 생성해 권한을 묶은 뒤 사용자에게 일괄 부여하면 보안과 유지보수가 편리해집니다.",
+      "flow": "1단계: [권한 유형] DB 작업([시스템 권한]) vs 특정 테이블 조작([객체 권한]) 구분 → 2단계: [권한 부여/묶기] [GRANT](또는 [ROLE] 생성 후 일괄 부여) 및 재부여 옵션 지정 → 3단계: [권한 회수] [REVOKE] 실행 시 객체 권한([연쇄 회수])과 시스템 권한(유지) 차이 확인",
+      "formulas": "부여: GRANT 권한1[, 권한2] ON 객체명 TO 사용자|ROLE [WITH GRANT OPTION];\n회수: REVOKE 권한1[, 권한2] ON 객체명 FROM 사용자|ROLE [CASCADE];",
+      "traps": [
+        "오답: 객체 권한 부여 시 사용한 WITH GRANT OPTION은 상위 사용자의 권한을 REVOKE해도 하위 사용자 권한이 그대로 남는다. / 정답: WITH GRANT OPTION으로 재부여된 객체 권한은 상위 부여자가 REVOKE하면 하위 사용자에게 부여된 권한까지 연쇄 회수(Cascading)된다.",
+        "오답: 시스템 권한에 부여한 WITH ADMIN OPTION도 객체 권한과 동일하게 REVOKE 시 연쇄 회수가 일어난다. / 정답: WITH ADMIN OPTION으로 부여된 시스템 권한은 상위 사용자의 권한을 회수해도 하위 사용자가 받은 권한이 연쇄 회수되지 않고 유지된다.",
+        "오답: GRANT 명령의 대상은 항상 ON 뒤에 쓰고, REVOKE 명령은 TO 뒤에 사용자를 지정한다. / 정답: GRANT는 TO 사용자, REVOKE는 FROM 사용자를 사용하며 객체명은 ON 객체명 절로 지정한다.",
+        "오답: ROLE에는 시스템 권한만 담을 수 있고 특정 테이블의 객체 권한은 담을 수 없다. / 정답: ROLE은 시스템 권한과 객체 권한을 모두 묶어서 관리할 수 있는 권한 집합이다."
+      ],
+      "examples": [
+        {
+          "q": "A가 B에게 EMP 테이블의 SELECT 권한을 WITH GRANT OPTION과 함께 주고, B가 다시 C에게 같은 권한을 주었다. 이후 A가 B의 권한을 REVOKE하면 C의 권한은 어떻게 되는가?",
+          "a": "연쇄 회수되어 C의 SELECT 권한도 함께 취소됩니다.",
+          "point": "WITH GRANT OPTION(객체 권한) = REVOKE 시 연쇄 회수 발생"
+        },
+        {
+          "q": "A가 B에게 CREATE TABLE 권한(시스템 권한)을 WITH ADMIN OPTION으로 주고, B가 C에게 같은 권한을 주었다. 이후 A가 B의 권한을 REVOKE하면 C의 권한은?",
+          "a": "유지됩니다. WITH ADMIN OPTION은 연쇄 회수가 발생하지 않습니다.",
+          "point": "WITH ADMIN OPTION(시스템 권한) = REVOKE 시 연쇄 회수 없음"
+        },
+        {
+          "q": "신규 입사자 50명에게 동일한 10개의 SELECT 권한을 부여하고 관리 효율을 높이려 할 때 가장 적합한 DCL 객체는?",
+          "a": "ROLE(역할)입니다. 10개 권한을 하나의 ROLE에 부여한 뒤, 50명에게 해당 ROLE만 GRANT합니다.",
+          "point": "다수 사용자·권한의 일괄 관리 = ROLE"
+        }
+      ],
+      "problems": [
+        {
+          "q": "사용자 SCOTT에게 EMP 테이블에 대한 조회 및 수정 권한을 부여하되, 다른 사용자에게 권한을 재부여할 수 있게 하는 Oracle DCL 문장은?",
+          "a": "GRANT SELECT, UPDATE ON EMP TO SCOTT WITH GRANT OPTION;",
+          "trap": "오답: TO 대신 FROM을 쓰거나, 객체 권한에 WITH ADMIN OPTION을 사용함."
+        },
+        {
+          "q": "다음 중 DCL 명령어 REVOKE의 올바른 구문은? (① REVOKE SELECT ON EMP TO KIM; ② REVOKE SELECT ON EMP FROM KIM; ③ REVOKE SELECT FROM EMP ON KIM;)",
+          "a": "②번입니다. 회수할 권한과 대상 객체는 ON으로, 회수 대상 사용자는 FROM으로 지정합니다.",
+          "trap": "오답: GRANT와 똑같이 TO 사용자로 작성함."
+        },
+        {
+          "q": "시스템 권한과 객체 권한의 예시를 바르게 짝지은 것은? (① 시스템: SELECT / 객체: CREATE USER ② 시스템: CREATE TABLE / 객체: UPDATE ③ 시스템: DELETE / 객체: DROP TABLE)",
+          "a": "②번입니다. CREATE TABLE·CREATE USER 등은 시스템 권한이고, 특정 테이블에 대한 SELECT·INSERT·UPDATE·DELETE는 객체 권한입니다.",
+          "trap": "오답: 테이블 조작 명령(SELECT/UPDATE/DELETE)을 시스템 권한으로 분류함."
+        },
+        {
+          "q": "한 사용자가 ROLE을 통해 SELECT 권한을 받은 상태에서, 관리자가 ROLE에서 SELECT 권한을 REVOKE하면 해당 사용자의 권한은 어떻게 되는가?",
+          "a": "즉시 회수(상실)됩니다. ROLE에 묶인 권한을 변경하면 해당 ROLE을 부여받은 모든 사용자에게 즉시 반영됩니다.",
+          "trap": "오답: ROLE 생성 시점의 권한이 각 사용자에게 복사되므로 ROLE 수정이 반영되지 않는다고 판단함."
+        }
+      ]
+    }
+  ]
+}

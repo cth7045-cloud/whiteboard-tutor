@@ -1,0 +1,2722 @@
+{
+  "id": "note-it-python-2-practical",
+  "order": 4079,
+  "title": "파이썬(Python) ② 실무(파일·API·DB·비동기)",
+  "subtitle": "파일/직렬화 · HTTP/REST API · FastAPI · SQLite/SQLAlchemy · 동시성/asyncio · 로깅/테스트/패키징",
+  "category": "IT · 프로그래밍 실무",
+  "levelLabel": "실무 · Python 3.14/3.15 최신 표준",
+  "level": "high",
+  "subject": "it_coding",
+  "minGrade": "고1",
+  "description": "6개 장 · 30개 절. Python 3.14/3.15 최신 공식 표준 기반 파일·직렬화, HTTP/REST API, FastAPI, DB/ORM, asyncio 비동기, 테스트·패키징 실무 전 범위.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 파일·경로·직렬화와 환경 설정"
+    },
+    {
+      "id": "2",
+      "title": "제2장 HTTP·REST API 클라이언트와 데이터 검증"
+    },
+    {
+      "id": "3",
+      "title": "제3장 웹 API 서버 구축(FastAPI) 및 파싱"
+    },
+    {
+      "id": "4",
+      "title": "제4장 데이터베이스 연동과 ORM 실무"
+    },
+    {
+      "id": "5",
+      "title": "제5장 동시성·병렬성·비동기(asyncio)"
+    },
+    {
+      "id": "6",
+      "title": "제6장 로깅·테스트·패키징 및 운영 실무"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "파일 입출력과 컨텍스트 매니저(with)·인코딩",
+      "minGrade": "고1",
+      "strong": [
+        "파일 입출력",
+        "컨텍스트 매니저",
+        "open 모드",
+        "UTF-8 인코딩",
+        "자원 자동 해제",
+        "with 문"
+      ],
+      "combos": [
+        [
+          "with",
+          "open"
+        ],
+        [
+          "encoding",
+          "utf-8"
+        ],
+        [
+          "파일",
+          "모드"
+        ],
+        [
+          "newline",
+          "줄바꿈"
+        ]
+      ],
+      "keys": [
+        "open(path, mode, encoding='utf-8')의 기본 모드는 읽기 텍스트('rt')이며, w는 덮어쓰기, a는 이어쓰기, x는 배타적 신규 생성(기존 파일 있으면 오류)이다.",
+        "바이너리 파일(이미지·압축 등)은 'rb'/'wb' 모드로 열며, 이때 encoding 인자를 함께 넘기면 ValueError가 발생한다.",
+        "with 문은 __enter__()로 자원을 획득하고 블록 종료 시(예외 발생 포함) __exit__()로 close()를 자동 호출해 파일 디스크립터 누수를 막는다.",
+        "텍스트 파일은 OS별 기본 인코딩 차이로 인한 UnicodeDecodeError·한글 깨짐을 피하기 위해 항상 encoding='utf-8'을 명시한다.",
+        "csv 모듈 등으로 줄바꿈을 직접 제어할 때는 open(..., newline='')을 지정해 Windows 환경의 이중 빈 줄(\\r\\r\\n)을 방지한다.",
+        "read()는 전체 문자열, readline()은 한 줄, readlines()는 줄 리스트를 반환하며, 메모리 효율을 위해서는 파일 객체를 직접 순회하는 것이 안전하다."
+      ],
+      "core": "파이썬 실무에서 파일 입출력은 항상 컨텍스트 매니저(with open(...))와 함께 사용해 작업이 끝나거나 중간에 예외가 발생해도 파일 핸들이 즉시 닫히도록 보장해야 한다. 파일 열기 모드는 읽기(r), 덮어쓰기(w), 이어쓰기(a), 새 파일만 허용(x)에 텍스트(t) 또는 바이너리(b)와 읽기·쓰기 겸용(+)을 조합해 지정한다. 특히 w 모드는 기존 파일 내용을 확인 없이 비워 버리므로 덮어쓰기 사고를 막아야 할 때는 x 모드를 고려하는 것이 안전하다. 텍스트 파일을 다룰 때는 OS마다 기본 로케일 인코딩이 달라질 수 있으므로(Windows cp949 vs Linux/macOS UTF-8) encoding='utf-8'을 습관적으로 명시해야 이식성이 확보된다. 반면 바이너리 모드는 원시 바이트(bytes)를 다루므로 encoding 인자를 지정하면 오류가 나며, 줄바꿈 변환을 외부 라이브러리에 맡길 때는 newline='' 옵션으로 이중 개행을 예방한다.",
+      "flow": "1단계: [열기 설정] [open(경로, 모드, encoding='utf-8')] → 2단계: [컨텍스트 진입] with 문 [__enter__()] 파일 핸들 획득 → 3단계: [읽기/쓰기] 텍스트(str) vs 바이너리(bytes) 처리 → 4단계: [예외·정상 종료] [__exit__()] 자동 실행 → 5단계: [자원 해제] close() 보장 및 버퍼 플러시",
+      "formulas": "with open('data.txt', mode='r', encoding='utf-8') as f:\n    for line in f:  # 한 줄씩 스트리밍 읽기(메모리 절약)",
+      "traps": [
+        "오답: 기존에 중요한 데이터가 담긴 파일을 'w' 모드로 열면 내용을 유지한 채 끝에 추가된다 / 정답: 'w' 모드는 여는 즉시 기존 파일 내용을 모두 지우고(Truncate) 새로 쓰며, 끝부분 이어쓰기는 'a' 모드를 사용해야 한다.",
+        "오답: 바이너리 파일('rb', 'wb')을 열 때도 한글 깨짐 방지를 위해 encoding='utf-8'을 반드시 적어야 한다 / 정답: 바이너리 모드는 바이트 스트림을 그대로 다루므로 encoding 인자를 전달하면 ValueError가 발생한다.",
+        "오답: with open(...) 블록 안에서 예외가 발생하면 파일이 닫히지 않고 열린 채로 남는다 / 정답: 컨텍스트 매니저는 예외가 발생하더라도 __exit__()를 반드시 실행해 파일을 안전하게 닫는다.",
+        "오답: open()에서 encoding을 생략해도 모든 운영체제에서 항상 UTF-8로 읽고 쓴다 / 정답: 구 환경 및 일부 OS(Windows 등)는 기본 로케일 인코딩(cp949 등)을 사용하므로 encoding='utf-8'을 명시하는 것이 안전하다."
+      ],
+      "examples": [
+        {
+          "q": "이미 존재하는 'report.txt'가 있을 때 실수로 덮어쓰는 것을 막고 예외(FileExistsError)를 발생시키고 싶다면 어떤 모드를 써야 하는가?",
+          "a": "'x' 모드(open('report.txt', 'x', encoding='utf-8'))를 사용한다.",
+          "point": "'x'는 배타적 생성 모드로, 파일이 없을 때만 새로 만들고 이미 있으면 오류를 낸다."
+        },
+        {
+          "q": "이미지 파일을 복사하기 위해 원본을 여는 코드로 올바른 것은? open('a.png', 'rb', encoding='utf-8') vs open('a.png', 'rb')",
+          "a": "open('a.png', 'rb')이다(바이너리 모드에서는 encoding 인자를 지정하면 ValueError 발생).",
+          "point": "텍스트(t)는 str + encoding, 바이너리(b)는 bytes + encoding 미지정이다."
+        },
+        {
+          "q": "Windows에서 UTF-8로 저장된 텍스트 파일을 기본 encoding으로 열 때 한글이 깨지거나 UnicodeDecodeError가 발생하는 이유와 해결법은?",
+          "a": "OS 기본 로케일 인코딩(cp949)과 파일 인코딩(utf-8)이 달라서 발생하며, open(..., encoding='utf-8')을 명시하면 해결된다.",
+          "point": "텍스트 파일 입출력에는 항상 encoding='utf-8'을 명시한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "open() 모드 중 'r', 'w', 'a', 'x'에서 파일이 이미 존재할 때 기존 내용을 보존하지 않고 즉시 비우는 모드는?",
+          "a": "'w' 모드이다.",
+          "trap": "이어쓰기인 'a' 모드나 오류를 내는 'x' 모드와 혼동하지 않는다."
+        },
+        {
+          "q": "with 문이 자원 해제를 보장하기 위해 내부적으로 호출하는 특수 메서드 쌍 2가지는?",
+          "a": "__enter__()와 __exit__()이다.",
+          "trap": "생성자 __init__()이나 소멸자 __del__()만 호출된다고 오답 선택하지 않는다."
+        },
+        {
+          "q": "open('file.bin', 'wb', encoding='utf-8') 실행 시 발생하는 예외는?",
+          "a": "ValueError이다(binary mode doesn't take an encoding argument).",
+          "trap": "TypeError나 UnicodeEncodeError로 잘못 고르지 않는다."
+        },
+        {
+          "q": "BOM이 포함된 UTF-8 텍스트 파일을 Python에서 BOM(\\ufeff) 없이 깔끔하게 읽을 때 사용하는 encoding 값은?",
+          "a": "encoding='utf-8-sig'이다.",
+          "trap": "일반 'utf-8'로 읽으면 첫 줄 맨 앞에 보이지 않는 \\ufeff 문자가 남을 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "pathlib.Path 경로 조작·탐색·shutil",
+      "minGrade": "고1",
+      "strong": [
+        "pathlib Path",
+        "경로 결합",
+        "glob rglob",
+        "shutil 복사",
+        "디렉터리 탐색",
+        "OS 독립 경로"
+      ],
+      "combos": [
+        [
+          "pathlib",
+          "Path"
+        ],
+        [
+          "stem",
+          "suffix"
+        ],
+        [
+          "mkdir",
+          "exist_ok"
+        ]
+      ],
+      "keys": [
+        "Path 객체와 / 연산자 결합",
+        "parent·name·stem·suffix 속성",
+        "exists()와 is_file()·is_dir()",
+        "mkdir(parents=True, exist_ok=True)",
+        "glob() vs rglob() 재귀 탐색",
+        "with_suffix() 파일명 변환",
+        "shutil.copy2()와 rmtree() 주의"
+      ],
+      "core": "pathlib.Path는 파일 경로를 단순 문자열 대신 객체로 다루어 Windows와 Linux/macOS 환경 모두에서 안전하게 동작하는 OS 독립 경로 표준 도구다. 슬래시(/) 연산자로 디렉터리와 파일명을 직관적으로 결합할 수 있으며, parent(상위 경로), name(전체 파일명), stem(확장자 제외 이름), suffix(확장자) 속성으로 경로 구성 요소를 손쉽게 분리한다. 경로 상태 확인에는 exists(), is_file(), is_dir()를 사용하고, 다단계 디렉터리를 한 번에 생성할 때는 mkdir(parents=True, exist_ok=True) 옵션을 지정해 기존 폴더로 인한 FileExistsError를 방지한다. 파일 탐색 시 glob('*.py')는 현재 디렉터리만 검색하지만, rglob('*.py')는 모든 하위 디렉터리까지 재귀적으로 순회하며 Path 객체 이터레이터를 반환한다. 파일 복사·이동·폴더 삭제 등 고수준 파일 작업에는 표준 shutil 모듈을 활용하며, shutil.copy2()는 파일 내용과 수정 시각 등 메타데이터를 함께 보존한다. 반면 shutil.rmtree()는 비어 있지 않은 디렉터리와 하위 파일을 휴지통 없이 영구 삭제하므로 실행 전 대상 경로 검증이 필수다.",
+      "flow": "1단계: [Path('data') / '2026' / 'report.csv']로 OS 독립 경로 객체 생성 → 2단계: [mkdir(parents=True, exist_ok=True)]로 저장 폴더 확보 및 [rglob('*.csv')]로 하위 파일 탐색 → 3단계: [stem·suffix·with_suffix()]로 대상 경로 계산 후 [shutil.copy2()]로 메타데이터 보존 복사",
+      "formulas": "경로 분리: p = Path('data/2026/report.csv') → name='report.csv', stem='report', suffix='.csv'\n안전한 폴더 생성: target.mkdir(parents=True, exist_ok=True)",
+      "traps": [
+        "오답: 문자열 연결('data' + '\\\\' + 'a.csv')로 경로를 만들면 모든 운영체제에서 동일하게 동작한다. / 정답: 구분자 차이로 다른 OS에서 경로 오류가 발생하므로 pathlib.Path('data') / 'a.csv'처럼 객체 결합을 사용해야 한다.",
+        "오답: Path('data').glob('*.py')는 하위 폴더 안의 파이썬 파일까지 모두 찾아 준다. / 정답: glob('*.py')는 지정 디렉터리 직속만 검색하며, 하위 폴더 전체를 재귀 탐색하려면 rglob('*.py') 또는 glob('**/*.py')를 써야 한다.",
+        "오답: Path('report.csv').suffix는 'csv'를 반환하고, Path('a/b/c').mkdir()는 중간 폴더 a/b가 없어도 자동 생성한다. / 정답: suffix는 점(.)을 포함한 '.csv'를 반환하며, 중간 폴더까지 생성하려면 parents=True 옵션을 명시해야 한다.",
+        "오답: shutil.rmtree(path)는 빈 폴더만 지우므로 실수로 호출해도 안전한 삭제 함수다. / 정답: shutil.rmtree()는 내부의 모든 파일과 하위 폴더를 확인 없이 영구 삭제하므로, 빈 폴더만 삭제하려면 Path.rmdir()을 사용해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "p = Path('data') / '2026' / 'report.csv'일 때 p.name, p.stem, p.suffix, p.with_suffix('.json')의 값은?",
+          "a": "name은 'report.csv', stem은 'report', suffix는 '.csv', with_suffix('.json')은 Path('data/2026/report.json')이다.",
+          "point": "suffix는 앞의 점(.)을 포함하며, with_suffix()는 원본 파일을 건드리지 않고 새 Path 객체를 반환한다."
+        },
+        {
+          "q": "중간 폴더가 아직 없는 'outputs/2026/logs' 경로를 에러 없이 안전하게 만들고, 이미 존재해도 실패하지 않게 하는 코드는?",
+          "a": "Path('outputs/2026/logs').mkdir(parents=True, exist_ok=True)",
+          "point": "parents=True는 누락된 상위 폴더 생성을 허용하고, exist_ok=True는 이미 존재하는 경우의 FileExistsError를 무시한다."
+        },
+        {
+          "q": "백업 복사 시 파일 내용뿐 아니라 수정 시각(mtime) 같은 메타데이터도 유지해야 할 때 적합한 shutil 함수는?",
+          "a": "shutil.copy2(src, dst)를 사용한다.",
+          "point": "일반 copy()와 달리 copy2()는 파일 메타데이터 보존을 시도한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Path('archive/logs/app.log')에서 확장자를 제외한 파일명과 점(.)을 포함한 확장자를 얻는 속성은 각각 무엇인가?",
+          "a": "stem ('app')과 suffix ('.log')",
+          "trap": "name은 확장자까지 포함한 'app.log'를 반환하며, suffix에는 점(.)이 포함된다."
+        },
+        {
+          "q": "지정한 디렉터리뿐 아니라 모든 하위 디렉터리에서 '.json' 파일을 재귀적으로 찾는 pathlib 메서드는?",
+          "a": "path.rglob('*.json')",
+          "trap": "path.glob('*.json')은 현재 디렉터리 직속 파일만 반환한다."
+        },
+        {
+          "q": "Path('a/b/c').mkdir() 실행 시 이미 폴더가 있을 때와 상위 폴더 'a/b'가 없을 때의 오류를 모두 막기 위해 추가해야 할 두 옵션은?",
+          "a": "parents=True, exist_ok=True",
+          "trap": "exist_ok=True만 주면 상위 폴더가 없을 때 FileNotFoundError가 발생한다."
+        },
+        {
+          "q": "빈 디렉터리만 안전하게 삭제하는 Path 메서드와, 하위 파일까지 모두 영구 삭제하는 shutil 함수의 차이는?",
+          "a": "Path.rmdir()은 빈 디렉터리만 삭제(비어 있지 않으면 OSError 발생)하고, shutil.rmtree()는 하위 내용 전체를 영구 삭제한다.",
+          "trap": "중요 경로에 검증 없이 shutil.rmtree()를 호출하면 복구 불가능한 데이터 손실이 발생한다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "구조화 데이터 처리(csv, json)",
+      "minGrade": "고1",
+      "strong": [
+        "DictReader",
+        "DictWriter",
+        "newline 옵션",
+        "utf-8-sig",
+        "json.loads",
+        "json.dumps",
+        "ensure_ascii",
+        "JSONDecodeError"
+      ],
+      "combos": [
+        [
+          "json",
+          "loads"
+        ],
+        [
+          "csv",
+          "newline"
+        ],
+        [
+          "ensure_ascii",
+          "False"
+        ],
+        [
+          "DictWriter",
+          "writeheader"
+        ]
+      ],
+      "keys": [
+        "csv.reader는 각 행을 리스트로, csv.DictReader는 헤더 키 기반 딕셔너리로 읽어 컬럼 이름으로 안전하게 접근하게 합니다.",
+        "csv 파일을 열 때는 newline=\"\" 옵션을 지정해야 csv 모듈의 줄바꿈 처리가 운영체제 자동 변환과 충돌해 빈 줄이 생기는 문제를 막을 수 있습니다.",
+        "엑셀과 주고받는 한글 CSV 파일은 utf-8-sig 인코딩으로 BOM을 포함해 저장하면 문자 깨짐 없이 호환됩니다.",
+        "json.loads/dumps는 JSON 문자열과 파이썬 객체 간 변환을, json.load/dump는 파일 객체와의 직접 입출력을 담당합니다.",
+        "json.dumps에서 ensure_ascii=False를 지정하면 한글이 \\uXXXX 이스케이프 문자열 대신 원문 그대로 직렬화됩니다.",
+        "datetime이나 Decimal처럼 기본 직렬화가 불가능한 타입은 default= 인자에 변환 함수를 전달해 문자열 등으로 커스텀 직렬화합니다.",
+        "손상되거나 비어 있는 JSON 입력을 파싱할 때는 json.JSONDecodeError 예외를 포착해 안전하게 실패 처리해야 합니다."
+      ],
+      "core": "파이썬 표준 라이브러리의 csv와 json 모듈은 표 형식 데이터와 중첩 구조 데이터를 별도 외부 패키지 없이 안정적으로 읽고 쓰게 해 줍니다. CSV 파일은 csv.reader로 행 단위 리스트를 읽거나 헤더가 있을 때 DictReader·DictWriter를 사용해 컬럼 이름 기준으로 매핑하면 열 순서 변경에 따른 오류를 줄일 수 있습니다. 이때 open() 호출에 newline=\"\"을 반드시 지정하고, 엑셀 호환이 필요한 한글 CSV에는 utf-8-sig 인코딩을 적용해 빈 줄 삽입과 문자 깨짐을 예방합니다. JSON은 문자열을 다루는 loads·dumps와 파일 객체를 다루는 load·dump를 구분해 사용하며, 한글을 그대로 남기려면 ensure_ascii=False를 지정합니다. 표준 JSON 타입이 아닌 datetime이나 Decimal 객체가 포함되면 dumps의 default= 콜백으로 직렬화 규칙을 정의해 TypeError를 방지합니다. 또한 외부 입력 파싱 시 형식이 깨진 문자열이나 빈 응답을 만날 수 있으므로 json.JSONDecodeError를 예외 처리해 서비스 중단을 막습니다.",
+      "flow": "1단계: 입력 형식 확인 [원본: CSV 표 | JSON 계층] → 2단계: 안전한 파일 열기 [encoding=\"utf-8-sig\" + newline=\"\"(CSV) / \"utf-8\"(JSON)] → 3단계: 파싱 및 매핑 [DictReader | json.load/loads + try/except JSONDecodeError] → 4단계: 데이터 가공 [타입 변환·결측 검증·딕셔너리 갱신] → 5단계: 직렬화 및 저장 [DictWriter.writeheader() | json.dump(ensure_ascii=False, default=...)]",
+      "formulas": "CSV 안전 열기/쓰기: open(path, \"w\", encoding=\"utf-8-sig\", newline=\"\") → DictWriter(f, fieldnames=cols).writeheader()\nJSON 한글·커스텀 직렬화: json.dumps(obj, ensure_ascii=False, default=lambda x: x.isoformat() if isinstance(x, datetime) else str(x))",
+      "traps": [
+        "오답: json.load()에 JSON 문자열을 넘겨 파일 대신 문자열을 파싱하려 함 / 정답: 문자열 파싱은 json.loads(), 파일 객체 읽기는 json.load()를 사용한다.",
+        "오답: CSV 파일을 쓸 때 newline 옵션을 생략해 윈도우 환경에서 행마다 빈 줄이 하나씩 삽입됨 / 정답: csv 모듈 사용 시 open()에 반드시 newline=\"\"을 지정한다.",
+        "오답: json.dumps(data)의 기본값으로 한글을 저장해 \\uD55C\\uAE00 형태로 출력됨 / 정답: ensure_ascii=False를 지정해 한글을 원문 그대로 직렬화한다.",
+        "오답: datetime이나 Decimal 객체를 별도 옵션 없이 json.dumps()에 넘겨 TypeError가 발생함 / 정답: default= 인자에 ISO 문자열 등으로 변환하는 함수를 전달한다."
+      ],
+      "examples": [
+        {
+          "q": "헤더가 있는 users.csv에서 name과 email 컬럼을 읽어 리스트로 모으는 코드를 작성하세요.",
+          "a": "with open(\"users.csv\", \"r\", encoding=\"utf-8-sig\", newline=\"\") as f:\n    reader = csv.DictReader(f)\n    rows = [(r[\"name\"], r[\"email\"]) for r in reader]",
+          "point": "DictReader는 첫 줄을 헤더 키로 사용하므로 컬럼 인덱스가 바뀌어도 이름으로 안정적으로 값을 참조할 수 있습니다."
+        },
+        {
+          "q": "한글과 datetime 객체가 포함된 딕셔너리를 JSON 문자열로 변환하려면 어떻게 작성해야 하나요?",
+          "a": "from datetime import datetime\nimport json\n\ndata = {\"제목\": \"점검\", \"시각\": datetime(2026, 5, 1, 9, 30)}\ntext = json.dumps(data, ensure_ascii=False, default=lambda o: o.isoformat())",
+          "point": "ensure_ascii=False로 한글 깨짐(이스케이프)을 막고, default= 콜백으로 datetime을 ISO 8601 문자열로 직렬화합니다."
+        },
+        {
+          "q": "외부에서 받은 JSON 문자열이 비어 있거나 문법이 틀렸을 때 안전하게 기본 딕셔너리를 반환하려면?",
+          "a": "try:\n    payload = json.loads(raw_text)\nexcept json.JSONDecodeError:\n    payload = {}",
+          "point": "형식이 손상된 입력은 JSONDecodeError(ValueError 하위 클래스)를 일으키므로 명시적으로 잡아 복구합니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "csv.DictWriter로 딕셔너리 목록을 CSV 파일에 저장할 때 헤더 행을 가장 먼저 출력하는 메서드는?",
+          "a": "writeheader() 메서드를 writerows() 또는 writerow() 호출 전에 실행합니다.",
+          "trap": "fieldnames만 지정하면 헤더가 자동으로 써진다고 오해해 데이터 행만 출력되는 실수가 잦습니다."
+        },
+        {
+          "q": "JSON 문자열을 파이썬 딕셔너리로 변환할 때 json.load()와 json.loads() 중 무엇을 써야 하며 그 차이는?",
+          "a": "json.loads()를 사용합니다. 끝의 s는 string을 뜻하며 문자열 입력을 받고, json.load()는 .read()를 지원하는 파일 객체를 받습니다.",
+          "trap": "두 함수 이름을 혼동해 문자열을 json.load()에 전달하면 AttributeError가 발생합니다."
+        },
+        {
+          "q": "Decimal(\"12.50\") 값을 포함한 결제 데이터를 JSON으로 직렬화할 때 TypeError를 피하는 방법은?",
+          "a": "json.dumps(data, default=str)처럼 default= 인자에 변환 함수를 전달해 Decimal을 문자열(또는 필요한 경우 정밀도를 고려한 표현)로 변환합니다.",
+          "trap": "float으로 일괄 변환하면 소수 정밀도 손실이 생길 수 있으므로 금액 데이터는 문자열 직렬화가 안전합니다."
+        },
+        {
+          "q": "파이썬에서 생성한 한글 CSV 파일을 엑셀에서 열었을 때 한글이 깨지는 문제를 예방하는 인코딩 설정은?",
+          "a": "open()에서 encoding=\"utf-8-sig\"를 지정해 UTF-8 BOM을 포함시켜 저장합니다.",
+          "trap": "일반 utf-8로 저장하면 일부 엑셀 환경에서 인코딩을 잘못 인식해 글자가 깨질 수 있습니다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "설정·직렬화(tomllib, YAML, pickle 보안, .env)",
+      "minGrade": "고1",
+      "strong": [
+        "tomllib",
+        "YAML safe_load",
+        "pickle 보안",
+        "환경변수 관리",
+        "임의 코드 실행",
+        "설정 파일 분리",
+        "역직렬화 위험",
+        "dotenv 분리"
+      ],
+      "combos": [
+        [
+          "pickle",
+          "보안"
+        ],
+        [
+          "yaml",
+          "safe_load"
+        ],
+        [
+          "os.environ",
+          "비밀"
+        ],
+        [
+          "tomllib",
+          "rb 모드"
+        ],
+        [
+          "dotenv",
+          "gitignore"
+        ]
+      ],
+      "keys": [
+        "tomllib: Python 3.11+ 표준 라이브러리의 읽기 전용 TOML 파서로, 파일 열기 시 반드시 바이너리 모드('rb')를 사용",
+        "TOML 쓰기 제약: tomllib는 load/loads 읽기 기능만 제공하므로 TOML 파일 생성·수정이 필요하면 외부 라이브러리(tomli-w 등)를 사용",
+        "YAML 안전 파싱: 외부 패키지 PyYAML 사용 시 기본 unsafe 로더 위험을 피하기 위해 항상 yaml.safe_load()를 사용",
+        "pickle 보안 위험: pickle 역직렬화는 내부 __reduce__ 등을 통해 임의 코드 실행(RCE)이 가능하므로 신뢰할 수 없는 외부 데이터에는 절대 사용 금지",
+        "안전한 대체 포맷: 외부나 클라이언트와 주고받는 데이터 직렬화에는 실행 로직이 없는 JSON·TOML·안전 YAML(safe_load)을 우선 선택",
+        "환경변수 조회: os.environ.get('KEY', default)로 키 부재 시 KeyError를 방지하며, 비밀값은 코드가 아닌 실행 환경에서 주입",
+        ".env 파일 관리: 로컬 개발용 환경변수는 .env 파일에 분리하고 버전 관리(.gitignore)에서 제외해 저장소 유출을 방지"
+      ],
+      "core": "실무 파이썬 애플리케이션은 일반 설정과 민감한 인증 정보를 소스코드에서 분리해 TOML, YAML, 환경변수로 관리합니다. Python 3.11 이상에 포함된 표준 라이브러리 tomllib는 pyproject.toml 같은 설정 파일을 바이너리 모드('rb')로 안전하게 읽어 들이지만 쓰기 기능은 제공하지 않습니다. YAML을 파싱할 때는 임의 객체 생성을 차단하는 yaml.safe_load()를 사용해야 하며, pickle은 역직렬화 과정에서 임의 코드 실행(RCE)이 발생할 수 있어 신뢰 경계 밖 데이터에는 절대 사용해서는 안 됩니다. API 토큰이나 DB 접속 정보 같은 비밀값은 os.environ.get()으로 환경변수에서 읽어 오고, 로컬 개발용 .env 파일은 반드시 저장소 추적에서 제외(.gitignore)합니다. 이처럼 설정 포맷의 읽기·쓰기 제약과 역직렬화 보안 경계를 명확히 지켜야 운영 사고와 정보 유출을 예방할 수 있습니다.",
+      "flow": "1단계: [일반 설정은 TOML/YAML, 비밀값은 환경변수/.env로 분리] → 2단계: [TOML은 'rb' 모드로 tomllib.load() 호출] → 3단계: [YAML은 반드시 yaml.safe_load()로 파싱] → 4단계: [비밀값은 os.environ.get()으로 주입(하드코딩 금지)] → 5단계: [신뢰할 수 없는 입력의 pickle 역직렬화 차단]",
+      "formulas": "TOML 읽기: with open('config.toml', 'rb') as f: cfg = tomllib.load(f)\n비밀값 주입: val = os.environ.get('SERVICE_TOKEN')  |  안전 YAML: data = yaml.safe_load(raw_text)",
+      "traps": [
+        "오답: tomllib.load()에 텍스트 모드 open('config.toml', 'r', encoding='utf-8') 파일 객체를 전달한다. / 정답: tomllib.load()는 bytes 스트림을 요구하므로 반드시 'rb' 바이너리 모드로 열어야 TypeError를 피할 수 있습니다.",
+        "오답: 신뢰할 수 없는 사용자가 보낸 pickle 데이터를 검증 없이 pickle.loads()로 복원한다. / 정답: pickle 역직렬화는 임의 코드 실행(RCE)으로 이어질 수 있으므로 외부 입력에는 JSON 같은 데이터 전용 포맷을 사용해야 합니다.",
+        "오답: PyYAML에서 Loader 인자를 생략한 yaml.load()는 항상 안전한 기본값으로 동작한다. / 정답: 안전하지 않은 로더는 임의 파이썬 객체를 생성할 수 있으므로 명시적으로 yaml.safe_load()를 호출해야 합니다.",
+        "오답: 로컬 테스트용 .env 파일은 편리하므로 원격 코드 저장소에 함께 커밋해 공유한다. / 정답: .env에는 민감한 인증 정보가 담기므로 반드시 .gitignore에 등록해 유출을 막고, 저장소에는 키 이름만 담은 .env.example만 둡니다."
+      ],
+      "examples": [
+        {
+          "q": "Python 표준 라이브러리로 pyproject.toml을 읽을 때 반드시 지정해야 하는 open() 모드는 무엇인가?",
+          "a": "'rb'(바이너리 읽기 모드)입니다. (with open('pyproject.toml', 'rb') as f: data = tomllib.load(f))",
+          "point": "TOML 명세상 UTF-8 바이트 처리를 위해 tomllib.load()는 텍스트가 아닌 바이너리 파일 객체를 요구합니다."
+        },
+        {
+          "q": "환경변수 APP_MODE가 설정되지 않았을 때 KeyError를 발생시키지 않고 기본값 'dev'를 반환하는 코드는?",
+          "a": "os.environ.get('APP_MODE', 'dev')입니다.",
+          "point": "os.environ['APP_MODE']는 키가 없을 때 KeyError가 발생하므로 선택적 설정에는 .get()이 안전합니다."
+        },
+        {
+          "q": "외부 사용자가 업로드한 직렬화 캐시 파일을 서버에서 복원해야 할 때 pickle 대신 어떤 포맷을 써야 하는가?",
+          "a": "JSON이나 TOML 같은 비실행형 데이터 교환 포맷을 사용해야 합니다.",
+          "point": "pickle은 역직렬화 중 임의 파이썬 코드가 실행될 수 있어 외부 입력 처리에 사용하면 심각한 보안 취약점이 됩니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "tomllib.loads()와 tomllib.load()의 입력 자료형 차이와, tomllib가 지원하지 않는 기능은 무엇인가?",
+          "a": "loads()는 str 문자열, load()는 바이너리('rb') 파일 객체를 입력받으며, tomllib는 읽기 전용이라 TOML 쓰기(dump/dumps)는 지원하지 않습니다.",
+          "trap": "tomllib에도 json.dump()처럼 내장 dump() 함수가 있다고 오해하지 않도록 주의합니다."
+        },
+        {
+          "q": "yaml.load(text, Loader=yaml.FullLoader) 대신 가장 안전한 파싱 함수를 써야 하는 경우의 권장 호출문은?",
+          "a": "yaml.safe_load(text)입니다.",
+          "trap": "Loader 지정 없이 yaml.load(text)만 호출하는 구식·위험 패턴을 안전한 코드로 판단하지 않아야 합니다."
+        },
+        {
+          "q": "외부 네트워크에서 수신한 바이트열을 pickle.loads()로 처리할 때 발생할 수 있는 가장 치명적인 보안 위험은 무엇인가?",
+          "a": "역직렬화 과정에서 악의적으로 조작된 페이로드가 실행되어 임의 코드 실행(RCE)으로 이어질 수 있습니다.",
+          "trap": "pickle이 단순 데이터 압축 포맷이라 타입 오류만 발생한다고 오해하지 않도록 주의합니다."
+        },
+        {
+          "q": "운영 서버 비밀값을 코드에서 분리하기 위해 저장소에는 어떤 파일만 포함하고 어떤 파일은 .gitignore로 제외해야 하는가?",
+          "a": "실제 값이 없는 키 목록 예시 파일(.env.example)만 저장소에 포함하고, 실제 값이 담긴 .env 파일은 .gitignore로 제외합니다.",
+          "trap": "로컬 전용이라는 이유로 실제 토큰이 든 .env를 커밋 이력에 남기지 않도록 주의합니다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "대용량 스트리밍 읽기·임시파일·원자적 쓰기",
+      "minGrade": "고1",
+      "strong": [
+        "스트리밍 읽기",
+        "청크 읽기",
+        "tempfile",
+        "원자적 쓰기",
+        "os.replace",
+        "메모리 절약"
+      ],
+      "combos": [
+        [
+          "대용량",
+          "read"
+        ],
+        [
+          "원자적",
+          "replace"
+        ],
+        [
+          "임시파일",
+          "tempfile"
+        ],
+        [
+          "청크",
+          "스트리밍"
+        ]
+      ],
+      "keys": [
+        "줄 단위 스트리밍(for line in f)",
+        "read()/readlines() 메모리 폭주",
+        "청크(chunk) 단위 읽기",
+        "tempfile.NamedTemporaryFile",
+        "tempfile.TemporaryDirectory",
+        "os.replace() 원자적 교체",
+        "fsync() 디스크 내구성"
+      ],
+      "core": "수 기가바이트 이상의 대용량 파일을 f.read()나 f.readlines()로 한 번에 메모리에 적재하면 OOM(메모리 부족)이 발생하므로, for line in f:로 한 줄씩 순회하는 스트리밍 읽기 방식을 사용해야 한다. 줄바꿈이 없는 이진 파일이나 지나치게 긴 줄은 while chunk := f.read(65536):처럼 고정 크기 청크 단위로 나누어 처리한다. 중간 산출물이나 임시 작업 파일은 이름 충돌을 피하고 자동 정리되도록 tempfile.NamedTemporaryFile이나 TemporaryDirectory를 with 문과 함께 생성한다. 기존 파일을 직접 'w' 모드로 덮어쓰다 장애가 나면 원본이 반쯤 잘려 손상되므로, 대상 파일과 같은 디렉터리의 임시 파일에 전체 내용을 기록·닫은 뒤 os.replace(tmp, target)로 원자적 교체를 수행한다. os.replace()는 동일 파일시스템 내에서 기존 대상 파일을 덮어쓰며 교체하므로, 다른 프로세스가 불완전한 중간 파일을 읽는 문제를 방지한다.",
+      "flow": "1단계: 파일 크기·유형 판별 [텍스트 줄 vs 바이너리 청크] → 2단계: 스트리밍 처리 [for line in f / f.read(chunk)] → 3단계: 동일 디렉터리 임시파일 쓰기 [NamedTemporaryFile·flush/fsync] → 4단계: 원자적 교체 [os.replace(tmp, target)]",
+      "formulas": "메모리 안전 읽기: for line in f: (줄 단위 스트리밍)  |  while chunk := f.read(size):\n원자적 쓰기: tmp 작성 → flush·os.fsync → 닫기 → os.replace(tmp, target)",
+      "traps": [
+        "오답: 대용량 로그 파일 처리 시 f.readlines()로 전체 리스트를 만든 뒤 순회해도 메모리 사용량은 비슷하다. / 정답: readlines()는 파일 전체를 메모리에 올려 OOM을 유발하므로, 파일 객체를 직접 순회하는 for line in f: 스트리밍 방식을 써야 한다.",
+        "오답: 대상 파일과 다른 파티션(/tmp 등)에 임시 파일을 만든 뒤 os.replace()를 호출해도 항상 원자적으로 교체된다. / 정답: 서로 다른 파일시스템 간 이동은 OSError(EXDEV)로 실패할 수 있으므로 반드시 대상 파일과 같은 디렉터리에 임시 파일을 생성해야 한다.",
+        "오답: 기존 대상 파일이 있을 때 os.rename()을 쓰면 모든 운영체제에서 안전하게 덮어쓰기가 된다. / 정답: Windows에서 os.rename()은 대상 파일이 이미 존재하면 FileExistsError가 발생하므로, 크로스 플랫폼 덮어쓰기는 os.replace()를 사용해야 한다.",
+        "오답: NamedTemporaryFile(delete=True)로 파일을 열어 둔 채 이름으로 교체하면 모든 OS에서 정상 동작한다. / 정답: Windows에서는 열려 있는 임시 파일 재접근이 차단되므로, 원자적 교체 시 delete=False로 생성해 닫은 뒤 os.replace()하고 예외 시 수동 삭제해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "10GB 로그 파일에서 'ERROR'가 포함된 줄의 개수를 메모리 폭주 없이 세는 파이썬 표현을 쓰시오.",
+          "a": "with open('app.log', encoding='utf-8') as f: count = sum(1 for line in f if 'ERROR' in line)",
+          "point": "파일 객체 자체가 줄 단위 이터레이터이므로 한 줄만 메모리에 유지하면서 집계할 수 있다."
+        },
+        {
+          "q": "줄바꿈이 없는 대용량 바이너리 파일을 64KB 청크 단위로 안전하게 읽는 패턴을 쓰시오.",
+          "a": "with open('data.bin', 'rb') as f: while chunk := f.read(65536): process(chunk)",
+          "point": "파일 끝에 도달하면 f.read()가 빈 바이트열 b''를 반환해 반복문이 자동으로 종료된다."
+        },
+        {
+          "q": "설정 파일 target을 손상 위험 없이 원자적으로 갱신하는 절차를 설명하시오.",
+          "a": "NamedTemporaryFile('w', dir=target.parent, delete=False, encoding='utf-8')에 전체 내용을 쓰고 flush()·os.fsync(f.fileno()) 후 파일을 닫은 다음, os.replace(tmp_name, target)으로 교체한다. 예외 발생 시 unlink(missing_ok=True)로 임시 파일을 지운다.",
+          "point": "동일 디렉터리(파일시스템) + flush/fsync + 닫기 + os.replace 4박자가 원자적 쓰기의 핵심이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "5GB 텍스트 파일을 처리할 때 f.read(), f.readlines(), for line in f: 중 메모리 효율이 가장 뛰어난 방식과 이유를 쓰시오.",
+          "a": "for line in f:. 파일 전체를 메모리에 올리지 않고 한 줄씩 스트리밍해 읽기 때문이다.",
+          "trap": "f.read() 대신 f.readlines()를 쓰면 메모리가 절약된다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "기존 파일을 직접 'w' 모드로 덮어쓰지 않고 임시 파일에 먼저 쓴 뒤 os.replace()를 호출하는 이유 2가지를 쓰시오.",
+          "a": "1) 쓰기 도중 장애나 예외가 발생해도 원본 파일이 손상되지 않고, 2) 동일 파일시스템 내 원자적 교체로 읽기 측에 불완전한 중간 파일이 노출되지 않기 때문이다.",
+          "trap": "단순히 쓰기 속도를 높이기 위해서라고 답하지 않도록 주의한다."
+        },
+        {
+          "q": "크로스 플랫폼 원자적 교체에서 os.rename() 대신 os.replace()를 사용해야 하는 이유를 쓰시오.",
+          "a": "Windows에서 대상 파일이 이미 존재할 때 os.rename()은 FileExistsError를 발생시키지만, os.replace()는 기존 파일을 안전하게 덮어쓰며 교체하기 때문이다.",
+          "trap": "POSIX에서만 테스트하고 os.rename()이 Windows에서도 동일하게 동작한다고 가정하지 않도록 주의한다."
+        },
+        {
+          "q": "NamedTemporaryFile(dir=target.parent, delete=False)에서 dir=target.parent를 지정하는 이유와, 쓰기 실패 시 남는 임시 파일 정리 방법을 쓰시오.",
+          "a": "대상 파일과 같은 파일시스템에 임시 파일을 두어 os.replace()가 파일시스템 간 이동 오류(EXDEV) 없이 원자적으로 동작하게 하기 위함이다. 쓰기 실패 시 except 블록에서 Path(tmp_name).unlink(missing_ok=True)로 삭제한다.",
+          "trap": "기본 임시 디렉터리(/tmp 등)를 그대로 쓰면 운영 환경에 따라 별도 마운트 파티션이어서 replace가 실패할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "HTTP 프로토콜 기초(메서드·상태코드·헤더)",
+      "minGrade": "고1",
+      "strong": [
+        "HTTP 메서드",
+        "멱등성",
+        "HTTP 상태코드",
+        "401 403 차이",
+        "REST API",
+        "쿼리 파라미터"
+      ],
+      "combos": [
+        [
+          "401",
+          "403"
+        ],
+        [
+          "POST",
+          "PUT"
+        ],
+        [
+          "429",
+          "503"
+        ],
+        [
+          "GET",
+          "본문"
+        ]
+      ],
+      "keys": [
+        "HTTP 요청/응답 구성: 시작 줄(메서드·경로 / 상태코드) + 헤더 + 빈 줄 + 본문(Body)",
+        "주요 메서드와 멱등성: GET(조회)·PUT(전체 교체)·DELETE(삭제)는 멱등 / POST(생성)·PATCH(부분 수정)는 주의",
+        "성공 상태코드: 200 OK(정상) · 201 Created(생성 완료) · 204 No Content(응답 본문 없음)",
+        "클라이언트 오류(4xx): 400(잘못된 요청) · 401(미인증) · 403(권한 부족) · 404(없음) · 422(검증 실패) · 429(요청 초과)",
+        "서버 오류(5xx): 500(내부 오류) · 503(일시적 서비스 불가/과부하)",
+        "전달 위치 구분: 쿼리 파라미터(?k=v, 필터·정렬) vs 요청 헤더(Content-Type·Authorization) vs 본문(JSON)"
+      ],
+      "core": "파이썬으로 REST API 클라이언트를 호출하거나 웹 서버를 만들 때는 HTTP 요청·응답 구조와 메서드·상태코드의 의미를 정확히 구분해야 합니다. HTTP 메시지는 시작 줄, 헤더(Content-Type·Authorization 등 메타 정보), 빈 줄, 본문(Body)으로 이루어지며 조회 조건은 주로 URL 뒤의 쿼리 파라미터(?page=1)로, 생성·수정 데이터는 본문(JSON)으로 보냅니다. 메서드 중 GET·PUT·DELETE는 같은 요청을 여러 번 반복해도 서버 상태가 동일하게 유지되는 멱등성을 가지지만, POST는 호출할 때마다 새 리소스를 만들 수 있어 비멱등적입니다. 응답 상태코드의 첫 자리는 결과 범주를 뜻하며 2xx는 성공(200/201/204), 3xx는 이동, 4xx는 클라이언트 오류, 5xx는 서버 오류입니다. 특히 401(미인증)과 403(권한 부족), 422(형식·검증 오류), 그리고 재시도 판단에 직결되는 429(요청 한도 초과)·503(일시적 과부하)을 정확히 구분해야 안전한 API 연동과 예외 처리를 작성할 수 있습니다.",
+      "flow": "1단계: 요청 조립 [메서드 + URL/쿼리 파라미터 + 헤더 + JSON 본문] → 2단계: 서버 처리 [인증(401) · 인가(403) · 검증(422) · 비즈니스 수행] → 3단계: 상태코드 분기 [2xx 성공 / 4xx 수정 / 429·503 재시도 고려] → 4단계: 응답 해석 [204는 본문 없음 · 200/201은 JSON 파싱]",
+      "formulas": "멱등성: GET · PUT · DELETE (안전/반복 동일)  vs  POST (비멱등, 생성 중복 주의)\n핵심 코드: 401=미인증(로그인 필요) | 403=권한 부족(인가 실패) | 429=호출 제한 | 503=일시 불가",
+      "traps": [
+        "오답: 401 Unauthorized와 403 Forbidden은 모두 로그인하지 않은 상태라서 똑같은 의미로 쓴다. / 정답: 401은 신원이 확인되지 않은 미인증(로그인/토큰 필요) 상태이고, 403은 인증은 되었으나 해당 자원에 접근할 권한이 없는 인가 실패 상태다.",
+        "오답: 204 No Content 응답을 받은 뒤에도 response.json()을 바로 호출해 결과를 읽는다. / 정답: 204는 성공했지만 응답 본문이 비어 있다는 뜻이므로, json()을 호출하면 JSON 디코딩 오류가 발생한다.",
+        "오답: POST 요청이 네트워크 타임아웃으로 응답이 안 왔으니 GET처럼 무조건 자동 재시도해도 안전하다. / 정답: POST는 비멱등적이라 서버에서 이미 처리되었으면 중복 생성·중복 결제가 발생할 수 있다.",
+        "오답: 400 Bad Request나 422 Unprocessable Entity 오류가 나면 일시적 장애이므로 잠시 뒤 똑같은 요청을 반복 재시도한다. / 정답: 400/422는 요청 형식이나 데이터 검증이 잘못된 클라이언트 오류이므로 재시도해도 계속 실패한다(일시 재시도 대상은 429/502/503/504).",
+        "오답: PUT과 PATCH는 완전히 같아서 둘 다 리소스의 일부 필드만 수정하는 메서드다. / 정답: PUT은 대상 리소스를 전체 교체(멱등)하는 메서드이고, PATCH는 지정한 일부 필드만 수정하는 메서드다."
+      ],
+      "examples": [
+        {
+          "q": "사용자가 유효한 Bearer 토큰을 보냈지만 관리자 전용 API를 호출해 거부당했다. 가장 적절한 HTTP 상태코드는?",
+          "a": "403 Forbidden이다. 신원 인증은 통과했으나 접근 권한(인가)이 부족하기 때문이다.",
+          "point": "401=누구인지 모름(인증 실패), 403=누구인지는 알지만 권한 없음(인가 실패)."
+        },
+        {
+          "q": "API 클라이언트가 새 게시물 생성(POST)에 성공해 생성된 리소스 ID를 돌려받았을 때와, 삭제(DELETE)에 성공해 본문이 없을 때 반환되는 대표 상태코드는?",
+          "a": "생성 성공은 201 Created, 본문 없는 삭제 성공은 204 No Content다.",
+          "point": "204 응답에서는 response.json()을 호출하지 않도록 상태코드부터 확인한다."
+        },
+        {
+          "q": "외부 API에서 짧은 시간에 너무 많은 요청을 보내 429 응답을 받았다. 어떤 의미이며 어떻게 대응해야 하는가?",
+          "a": "429 Too Many Requests(호출 한도 초과)다. 즉시 반복하지 말고 Retry-After 헤더나 지수 백오프로 대기한 뒤 재시도한다.",
+          "point": "4xx 중에서도 429는 일시적 제한이므로 대기 후 재시도 대상이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "HTTP 상태코드 중 '인증은 되었으나 해당 작업에 대한 권한이 없음'을 뜻하는 코드는?",
+          "a": "403 (Forbidden)",
+          "trap": "미인증(토큰 없음/만료)을 뜻하는 401과 혼동하지 않는다."
+        },
+        {
+          "q": "다음 HTTP 메서드 중 같은 요청을 여러 번 반복해도 중복 생성 위험이 있어 일반적으로 '멱등성'이 성립하지 않는 것은? (GET / POST / PUT / DELETE)",
+          "a": "POST",
+          "trap": "PUT(전체 교체)과 DELETE(삭제)는 멱등성을 가지며 POST만 비멱등적이다."
+        },
+        {
+          "q": "DELETE 요청 성공 후 서버가 응답 본문 없이 204 상태코드를 반환했을 때, 파이썬 클라이언트에서 response.json()을 호출하면 어떤 문제가 생기는가?",
+          "a": "응답 본문이 비어 있어 JSONDecodeError(파싱 오류)가 발생한다.",
+          "trap": "2xx 성공이라고 해서 항상 JSON 본문이 들어 있다고 가정하지 않는다."
+        },
+        {
+          "q": "외부 API 호출 시 짧은 시간 내 요청 횟수 초과를 알리는 4xx 코드와 서버의 일시적 과부하를 알리는 5xx 코드를 순서대로 쓰면?",
+          "a": "429, 503",
+          "trap": "영구적인 요청 오류인 400/404와 재시도 가능한 429/503을 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "requests와 httpx 클라이언트·타임아웃",
+      "minGrade": "고1",
+      "strong": [
+        "requests Session",
+        "httpx Client",
+        "타임아웃 설정",
+        "raise_for_status",
+        "연결 풀 재사용",
+        "예외 처리"
+      ],
+      "combos": [
+        [
+          "requests",
+          "timeout"
+        ],
+        [
+          "httpx",
+          "Client"
+        ],
+        [
+          "json",
+          "data"
+        ],
+        [
+          "raise_for_status",
+          "4xx 5xx"
+        ],
+        [
+          "verify",
+          "SSL 검증"
+        ]
+      ],
+      "keys": [
+        "requests.get() 같은 단발성 호출을 반복하면 매번 TCP 연결과 TLS 핸드셰이크를 새로 수행하므로, requests.Session() 또는 httpx.Client()를 with 문으로 감싸 연결 풀(Connection Pool)을 재사용한다.",
+        "requests는 기본 타임아웃이 없어(None) 서버가 응답하지 않으면 프로그램이 무한 대기할 수 있으므로, 반드시 timeout=(connect, read) 튜플 등으로 명시적 제한을 둔다.",
+        "httpx는 requests와 유사한 동기 Client API뿐 아니라 비동기 AsyncClient와 HTTP/2 지원을 함께 제공하며, 기본적으로 5초 타임아웃이 설정되어 있다.",
+        "HTTP 404나 500 같은 오류 응답은 requests/httpx에서 자동으로 예외를 발생시키지 않으므로, 응답 직후 resp.raise_for_status()를 호출해 4xx/5xx 상태를 예외(HTTPError / HTTPStatusError)로 전환한다.",
+        "json= 인자는 딕셔너리를 JSON 문자열로 직렬화하고 Content-Type: application/json 헤더를 자동 설정하지만, data= 인자는 폼 인코딩(application/x-www-form-urlencoded)이나 바이트 본문으로 전송한다.",
+        "SSL/TLS 인증서 오류를 우회하려고 verify=False를 지정하면 중간자 공격(MITM)에 노출되므로, 운영 코드에서는 절대 금지하고 사설 인증서는 verify='/path/to/ca.pem'으로 신뢰 경로를 명시한다.",
+        "Session이나 Client는 공통 헤더(Authorization 등), 기본 URL(base_url), 쿠키, 타임아웃을 한 곳에 모아 관리하고 종료 시 소켓 자원을 안전하게 반환한다."
+      ],
+      "core": "파이썬에서 외부 HTTP API를 호출할 때는 requests와 httpx가 널리 쓰이며, 반복 요청 환경에서는 단발성 함수 대신 requests.Session()이나 httpx.Client()를 컨텍스트 매니저(with)로 사용해 연결 풀을 재사용해야 지연과 자원 낭비를 줄일 수 있다. 특히 requests는 기본 timeout이 없어 장애 시 무한 대기에 빠지므로 connect와 read 타임아웃을 반드시 명시해야 하며, httpx는 기본 타임아웃(5초)과 함께 비동기 AsyncClient 및 HTTP/2까지 지원한다. 또한 두 라이브러리 모두 4xx·5xx HTTP 오류 응답을 받아도 자동 예외를 던지지 않으므로 resp.raise_for_status() 호출로 실패를 즉시 감지하고, 요청 본문은 용도에 맞게 json=과 data=를 구분해 전달한다. 마지막으로 인증서 오류를 회피하기 위해 verify=False로 TLS 검증을 끄는 행위는 심각한 중간자 공격 위험을 초래하므로 피하고 올바른 CA 인증서 경로를 설정해야 한다.",
+      "flow": "1단계: [클라이언트 생성] with 문으로 [requests.Session()] 또는 [httpx.Client()] 생성해 [연결 풀 재사용] → 2단계: [안전한 요청] [timeout=(connect, read)] 및 [json=/data=] 구분 지정 → 3단계: [상태 검증] 응답 수신 직후 [raise_for_status()]로 4xx/5xx 오류 즉시 예외화 → 4단계: [자원 정리] 블록 종료 시 소켓 반환 및 [TLS 검증 유지](verify=False 금지)",
+      "formulas": "연결·타임아웃 패턴: with httpx.Client(timeout=5.0) as client: r = client.get(url); r.raise_for_status()\nrequests 분리 타임아웃: requests.get(url, timeout=(3.05, 10.0))  # (connect_timeout, read_timeout)",
+      "traps": [
+        "오답: requests.get(url)은 timeout을 지정하지 않아도 몇 초 뒤 자동으로 시간 초과 예외를 발생시킨다. / 정답: requests의 기본 timeout은 None이어서 서버가 응답을 멈추면 프로세스가 영구 대기할 수 있으므로, 반드시 timeout=(connect, read)를 명시해야 한다.",
+        "오답: 서버가 HTTP 404 또는 500을 반환하면 requests.get() 호출 자체가 즉시 예외를 일으킨다. / 정답: 네트워크 실패나 타임아웃이 아닌 이상 4xx·5xx 응답도 정상 Response 객체로 반환되므로, 반드시 resp.raise_for_status()를 호출해야 예외로 처리된다.",
+        "오답: POST 요청에서 json=payload와 data=payload는 항상 동일한 헤더와 본문으로 전송된다. / 정답: json=은 JSON 직렬화와 Content-Type: application/json 헤더를 자동 설정하는 반면, data=는 기본적으로 폼 인코딩(application/x-www-form-urlencoded)으로 전송한다.",
+        "오답: 사내 서버에서 SSL 인증서 오류가 나면 verify=False를 넣어 두는 것이 표준 해결 방법이다. / 정답: verify=False는 모든 인증서 검증을 해제해 중간자 공격(MITM)에 무방비가 되므로 운영 코드에서 금지하며, 신뢰할 CA 인증서 파일 경로를 verify='/path/to/ca.pem'으로 지정해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "동일한 호스트에 100번의 API GET 요청을 보내야 할 때, requests.get()을 루프에서 직접 호출하는 방식과 requests.Session()을 with 문으로 재사용하는 방식의 핵심 차이는?",
+          "a": "requests.Session()은 연결 풀을 재사용해 TCP/TLS 핸드셰이크를 반복하지 않으므로 속도와 자원 효율이 훨씬 높다.",
+          "point": "연결 풀 재사용과 공통 헤더·쿠키 유지를 위해 반복 호출에는 항상 Session 또는 httpx.Client를 사용한다."
+        },
+        {
+          "q": "with requests.Session() as s:\\n    r = s.post('https://example.com/items', json={'name': 'book'}, timeout=(3, 10))\\n    r.raise_for_status()\\n위 코드에서 timeout=(3, 10)의 두 숫자가 각각 의미하는 것은?",
+          "a": "앞의 3은 연결 수립(connect) 대기 제한 3초, 뒤의 10은 서버 응답 데이터 수신(read) 대기 제한 10초이다.",
+          "point": "connect와 read 타임아웃을 튜플로 분리하면 서버 접속 불능은 빠르게 실패시키고 정상 처리가 긴 응답은 적절히 기다릴 수 있다."
+        },
+        {
+          "q": "외부 API 서버가 HTTP 503을 응답했을 때 resp.raise_for_status()를 호출하지 않고 곧바로 resp.json()을 실행하면 어떤 문제가 생기는가?",
+          "a": "HTTP 오류를 놓친 채 HTML 오류 페이지나 빈 본문을 JSON으로 파싱하려다 JSONDecodeError가 발생하거나 잘못된 로직으로 이어진다.",
+          "point": "응답 본문을 파싱하기 전에 먼저 raise_for_status()로 2xx 성공 여부를 검증해야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "requests 라이브러리에서 HTTP 4xx 또는 5xx 상태 코드를 받았을 때 명시적으로 예외를 발생시키기 위해 호출하는 Response 메서드를 쓰시오.",
+          "a": "raise_for_status()",
+          "trap": "4xx·5xx 응답만으로는 requests.get()이 자동으로 예외를 던지지 않는다."
+        },
+        {
+          "q": "requests.post()에서 파이썬 딕셔너리를 JSON 문자열로 직렬화하고 Content-Type: application/json 헤더까지 자동으로 설정해 주는 매개변수 이름을 쓰시오.",
+          "a": "json",
+          "trap": "data= 매개변수는 폼 인코딩(application/x-www-form-urlencoded)으로 전송되므로 API 규격과 맞지 않을 수 있다."
+        },
+        {
+          "q": "requests.get(url) 호출 시 timeout 인자를 생략했을 때의 기본 동작과 그 위험성을 쓰시오.",
+          "a": "기본값이 None이어서 서버가 응답하지 않으면 프로그램이 무한 대기(행)에 빠질 수 있다.",
+          "trap": "httpx의 기본 5초 타임아웃과 달리 requests는 기본 타임아웃이 없다."
+        },
+        {
+          "q": "SSL/TLS 인증서 검증 오류가 발생할 때 verify=False 대신 취해야 하는 안전한 설정 방법을 쓰시오.",
+          "a": "신뢰할 수 있는 CA 인증서 파일 경로를 verify='/path/to/ca.pem'처럼 지정하거나 시스템 인증서 저장소를 갱신한다.",
+          "trap": "verify=False로 검증을 끄면 중간자 공격(MITM)에 노출된다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "API 인증(API Key·Bearer JWT·OAuth2 기초)",
+      "minGrade": "고1",
+      "strong": [
+        "Bearer 토큰",
+        "JWT 구조",
+        "API Key 보안",
+        "OAuth2 기초",
+        "토큰 만료",
+        "Authorization 헤더",
+        "Base64URL",
+        "서명 검증"
+      ],
+      "combos": [
+        [
+          "JWT",
+          "암호화"
+        ],
+        [
+          "Bearer",
+          "헤더"
+        ],
+        [
+          "OAuth2",
+          "토큰"
+        ],
+        [
+          "API Key",
+          "환경변수"
+        ]
+      ],
+      "keys": [
+        "API Key 전달 원칙: URL 쿼리 스트링은 로그·리퍼러에 노출되기 쉬우므로 HTTP 헤더로 전달하고 환경변수로 분리",
+        "Bearer 토큰: `Authorization: Bearer <token>` 헤더에 토큰을 담아 '소유자가 권한을 가짐'을 증명하는 표준 방식",
+        "JWT(JSON Web Token) 3부분: 점(`.`)으로 구분된 `Header.Payload.Signature` 문자열 구조",
+        "서명은 암호화가 아님: JWT의 Header와 Payload는 Base64URL 인코딩일 뿐 누구나 디코딩 가능하므로 비밀정보 저장 금지",
+        "JWT 핵심 클레임: `iss`(발급자), `sub`(대상), `aud`(수신자), `exp`(만료 시각), `iat`(발급 시각)",
+        "JWT 검증 필수 항목: 서명 일치 여부와 함께 만료 시각(`exp`)·발급자(`iss`)·알고리즘 고정(`alg: none` 차단) 확인",
+        "OAuth 2.0 Authorization Code 흐름: 사용자 동의 → 임시 인가 코드 발급 → 백엔드에서 비밀키로 Access Token 교환",
+        "HTTPS 필수와 시크릿 관리: 토큰·API Key는 반드시 TLS(HTTPS) 위에서 전송하고 소스코드 하드코딩 금지"
+      ],
+      "core": "외부 REST API를 호출할 때는 요청자의 신원과 권한을 증명하기 위해 API Key, Bearer JWT, OAuth 2.0 같은 인증 방식을 사용합니다. API Key는 URL 쿼리 스트링에 붙이면 서버 접근 로그나 브라우저 기록에 그대로 남으므로 `X-API-Key` 같은 HTTP 헤더에 담고 환경변수에서 불러와야 합니다. Bearer 방식은 `Authorization: Bearer <token>` 헤더를 사용하며, 토큰 자체로 정보를 담는 JWT는 점(`.`)으로 나뉜 `Header.Payload.Signature` 구조를 가집니다. 중요한 점은 Header와 Payload가 암호화된 것이 아니라 Base64URL로 인코딩된 평문이라는 사실이므로, 비밀번호나 주민번호 같은 민감정보를 JWT 안에 넣어서는 안 됩니다. OAuth 2.0 인가 코드 흐름에서는 브라우저가 받은 짧은 수명의 인가 코드를 백엔드 서버가 클라이언트 시크릿과 함께 Access Token으로 교환해 토큰 노출 위험을 줄입니다. 모든 인증 정보는 반드시 HTTPS 위에서 전송하며, 토큰 만료(`exp`)와 서명 검증을 거쳐 재사용 피해를 최소화해야 합니다.",
+      "flow": "1단계: [인증 정보 준비] 환경변수에서 API Key / 시크릿 로드 (하드코딩 금지) → 2단계: [OAuth2 인가 코드 교환] [사용자 동의 → code 발급] → [백엔드: code + secret → Access Token] → 3단계: [API 요청·검증] HTTPS + `Authorization: Bearer <JWT>` 전송 → 서버가 [서명·exp·iss] 검증 후 응답",
+      "formulas": "JWT 구조: base64url(Header) + \".\" + base64url(Payload) + \".\" + Signature\nHTTP 인증 헤더: Authorization: Bearer <access_token>  (쿼리 ?api_key= 대신 헤더 사용)",
+      "traps": [
+        "오답: JWT는 서명(Signature)이 붙어 있으므로 Payload의 내용도 외부에서 읽을 수 없게 암호화되어 있다. / 정답: 서명은 위변조 방지용일 뿐이며, Header와 Payload는 Base64URL 인코딩이라 누구나 디코딩해 볼 수 있으므로 민감정보를 담으면 안 된다.",
+        "오답: API Key를 코드 상단에 `API_KEY = \"sk-...\"`처럼 적어 두고 요청 URL 끝에 `?key=`로 붙이면 안전하다. / 정답: 소스코드 하드코딩은 저장소 유출 위험이 크고 URL 쿼리는 로그에 남으므로 환경변수와 HTTP 헤더로 분리해야 한다.",
+        "오답: JWT를 받을 때 Payload만 Base64URL 디코딩해 `exp`가 남아 있으면 서명 검증을 생략해도 된다. / 정답: 서명 검증을 생략하면 공격자가 임의로 `sub`나 권한 클레임을 바꾼 위조 토큰도 그대로 통과하게 된다.",
+        "오답: OAuth 2.0에서 인가 코드(Authorization Code)는 Access Token과 같으므로 브라우저에서 그대로 API 호출에 사용한다. / 정답: 인가 코드는 일회성 임시 코드이며, 백엔드가 클라이언트 시크릿과 함께 토큰 엔드포인트로 보내 Access Token으로 교환해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "파이썬 `httpx` 클라이언트로 Bearer 토큰 `tok`를 실어 보내는 올바른 헤더 딕셔너리 형태는?",
+          "a": "`headers = {\"Authorization\": f\"Bearer {tok}\"}`",
+          "point": "표준 `Authorization` 헤더 값 앞에 `Bearer ` 접두사와 공백 한 칸을 정확히 붙인다."
+        },
+        {
+          "q": "점(`.`)으로 구분된 JWT 문자열 `token`의 두 번째 조각(Payload)을 파이썬 표준 라이브러리로 확인(단순 열람)하려면 어떻게 하는가?",
+          "a": "`base64.urlsafe_b64decode`에 패딩(`=` 보정)을 맞춰 디코딩한 뒤 `json.loads`로 파싱한다.",
+          "point": "Base64URL은 암호화가 아니므로 키 없이도 읽을 수 있다. 단, 신뢰·인가 판단 전에는 반드시 서명 검증을 거쳐야 한다."
+        },
+        {
+          "q": "외부 API 키를 환경변수 `SERVICE_API_KEY`에서 읽되, 값이 없으면 즉시 예외를 발생시켜 실수를 조기에 잡는 코드는?",
+          "a": "`api_key = os.environ[\"SERVICE_API_KEY\"]`",
+          "point": "`os.environ.get()`은 없으면 `None`을 반환해 뒤늦게 401 오류로 이어지지만, 대괄호 조회는 시작 시점에 `KeyError`로 즉시 드러난다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "쉬움: JWT(JSON Web Token)를 구성하는 3개의 영역을 순서대로 쓰시오.",
+          "a": "Header(헤더), Payload(페이로드), Signature(서명)",
+          "trap": "3개 영역이 점(`.`)으로 연결되며, 앞 두 영역은 암호화가 아니라 Base64URL 인코딩이다."
+        },
+        {
+          "q": "표준: 다음 코드로 JWT Payload 조각 `p = \"eyJzdWIiOiJ1MSIsImV4cCI6MTkwMDAwMDAwMH0\"`를 디코딩했을 때 나오는 딕셔너리는?",
+          "a": "`{'sub': 'u1', 'exp': 1900000000}`",
+          "trap": "Base64URL 문자열은 끝에 `=` 패딩이 생략되는 경우가 많아 `=`를 보정한 뒤 디코딩해야 오류(`binascii.Error`)가 나지 않는다."
+        },
+        {
+          "q": "표준: HTTP 요청 시 API Key를 `?api_key=...` 쿼리 스트링 대신 `X-API-Key` 또는 `Authorization` 헤더에 넣어야 하는 이유 2가지를 쓰시오.",
+          "a": "URL 쿼리는 웹 서버 접근 로그·프록시 로그·브라우저 히스토리·Referer 헤더에 평문으로 쉽게 노출되기 때문이다.",
+          "trap": "HTTPS를 쓰더라도 URL 자체는 서버·프록시 로그에 기록될 수 있으므로 쿼리 전달은 피해야 한다."
+        },
+        {
+          "q": "함정: JWT 검증 시 `exp`(만료 시각)가 지났는지와 서명이 맞는지 확인했지만, 헤더의 `alg` 값이 `none`인 토큰도 서명 없이 통과하도록 두었다. 왜 위험하며 어떻게 막는가?",
+          "a": "서명 검증을 우회해 누구나 임의의 권한·사용자 ID로 위조 토큰을 만들 수 있다. 서버가 허용할 서명 알고리즘 목록(예: `HS256` 또는 `RS256`)을 명시적으로 고정해 `none`을 거부해야 한다.",
+          "trap": "토큰 헤더에 적힌 `alg` 값을 검증 없이 그대로 믿고 검증 루틴을 분기하면 치명적인 인증 우회가 발생한다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "재시도·지수 백오프·페이지네이션·레이트 리밋",
+      "minGrade": "고1",
+      "strong": [
+        "지수 백오프",
+        "지터",
+        "레이트 리밋",
+        "커서 페이지네이션",
+        "오프셋 페이지네이션",
+        "Retry-After",
+        "멱등성 키"
+      ],
+      "combos": [
+        [
+          "백오프",
+          "지터"
+        ],
+        [
+          "429",
+          "재시도"
+        ],
+        [
+          "커서",
+          "오프셋"
+        ],
+        [
+          "멱등성",
+          "재시도"
+        ]
+      ],
+      "keys": [
+        "재시도는 일시적 오류(429·502·503·504·일시 네트워크 타임아웃)에만 적용하며, 클라이언트 오류(400·401·403·404)는 즉시 실패 처리함",
+        "지수 백오프(Exponential Backoff)는 재시도 대기 시간을 base × 2^attempt 형태로 늘려 과부하 상태의 서버가 회복할 시간을 확보함",
+        "지터(Jitter)는 대기 시간에 무작위 편차를 더해 여러 클라이언트가 동시에 재시도하는 집중 부하(Thundering Herd)를 분산시킴",
+        "서버가 429(Too Many Requests)나 503 응답에 Retry-After 헤더를 포함하면, 임의 백오프보다 해당 초(또는 시각)를 우선 존중해 대기함",
+        "오프셋 페이지네이션(offset/limit)은 구현이 단순하지만 앞부분 행을 모두 건너뛰어야 해 대용량에서 느리고 중간 삽입·삭제 시 중복·누락이 발생할 수 있음",
+        "커서 페이지네이션(cursor/next_token)은 마지막 기준값을 사용해 대량 데이터에서도 일정한 속도와 일관된 순회를 보장함",
+        "POST 결제·생성처럼 비멱등 요청을 재시도할 때는 서버가 중복 처리를 막을 수 있도록 멱등성 키(Idempotency-Key 헤더)를 함께 전송함"
+      ],
+      "core": "외부 API는 일시적인 네트워크 흔들림이나 레이트 리밋(429) 때문에 언제든 실패할 수 있으므로, 무작정 반복 호출하는 대신 선별적 재시도 전략이 필요합니다. 400·401·403·404처럼 요청 자체가 잘못된 오류는 다시 보내도 결과가 같으므로 즉시 중단하고, 429나 502·503·504 같은 일시적 오류에만 최대 횟수 제한을 두고 재시도합니다. 이때 대기 시간을 지수적으로 늘리는 지수 백오프에 무작위 지터를 더하면 동시 재시도 폭주를 막을 수 있으며, 응답에 Retry-After 헤더가 있다면 그 값을 우선 따릅니다. 대량 목록을 가져올 때는 중간 변경에 취약한 오프셋 방식보다 마지막 기준점을 따라가는 커서 페이지네이션이 성능과 정합성 모두에 유리합니다. 또한 생성·결제 같은 비멱등 요청은 멱등성 키를 부여해 재시도 시 데이터가 중복 생성되지 않도록 보호해야 합니다.",
+      "flow": "1단계: [응답 분류] [200: 성공] vs [400/401/403/404: 즉시 실패] vs [429/502/503/504: 재시도 후보] → 2단계: [대기 시간 계산] [Retry-After 헤더] 우선 적용, 없으면 [min(max_delay, base×2^n) + 지터] → 3단계: [멱등성 보장] 비멱등 요청은 [Idempotency-Key] 헤더 포함 재전송 → 4단계: [페이지 순회] [next_cursor]가 없을 때까지 반복 요청해 전체 데이터 수집",
+      "formulas": "지수 백오프 + 지터: delay = random.uniform(0, min(max_delay, base * (2 ** attempt)))\n오프셋 페이지네이션 조회 범위: OFFSET = (page - 1) * limit  (대용량·실시간 변경 시 커서 방식 권장)",
+      "traps": [
+        "오답: HTTP 400(잘못된 요청)이나 401(인증 실패) 응답이 오면 성공할 때까지 계속 재시도하면 해결된다. / 정답: 400·401·403·404는 요청 내용이나 권한 문제이므로 재시도해도 실패하며, 불필요한 부하만 키우므로 즉시 중단해야 한다.",
+        "오답: 모든 클라이언트가 똑같이 1초, 2초, 4초 고정 간격의 지수 백오프를 쓰면 서버 부하가 완전히 분산된다. / 정답: 장애 직후 다수 클라이언트가 같은 주기로 동시에 재시도하는 집중 현상이 생기므로 반드시 무작위 지터(Jitter)를 섞어야 한다.",
+        "오답: 오프셋 페이지네이션으로 수백만 건의 데이터를 끝까지 순회하면 실시간 데이터 삽입이 있어도 중복이나 누락이 전혀 없다. / 정답: 페이지 이동 사이에 앞쪽 행이 추가·삭제되면 인덱스가 밀려 같은 항목을 중복 수신하거나 일부 항목을 건너뛸 수 있다.",
+        "오답: POST 결제 요청이 타임아웃으로 실패했을 때 멱등성 키 없이 그대로 재시도해도 안전하다. / 정답: 서버는 첫 요청을 이미 처리했을 수 있으므로, 멱등성 키 없이는 중복 결제·중복 생성이 발생할 수 있다."
+      ],
+      "examples": [
+        {
+          "q": "base = 1초, max_delay = 10초, Full Jitter 방식일 때 attempt = 0, 1, 2, 4일 때 대기 시간의 상한(상한값 캡 적용 후)은 각각 몇 초인가?",
+          "a": "attempt=0: min(10, 1×1)=1초, attempt=1: min(10, 1×2)=2초, attempt=2: min(10, 1×4)=4초, attempt=4: min(10, 1×16)=10초. 실제 대기는 0 이상 해당 상한 이하의 난수로 정한다.",
+          "point": "지수 증가분(base × 2^attempt)에 max_delay 상한을 반드시 걸어 무한 대기를 방지함."
+        },
+        {
+          "q": "API 서버가 429 Too Many Requests 응답과 함께 헤더 `Retry-After: 5`를 반환했다. 클라이언트는 어떻게 동작해야 하는가?",
+          "a": "임의로 0.5초만 기다리고 재요청하지 말고, 서버가 명시한 최소 5초(필요시 약간의 지터 추가)를 대기한 뒤 재시도해야 한다.",
+          "point": "Retry-After 헤더가 있으면 일반 백오프 계산보다 우선 존중함."
+        },
+        {
+          "q": "한 페이지당 20건씩 오프셋 페이지네이션으로 1페이지(offset=0, limit=20)를 읽은 직후 최신 글 1건이 맨 앞에 새로 INSERT되었다. 이어서 2페이지(offset=20, limit=20)를 요청하면 어떤 문제가 생기는가?",
+          "a": "1페이지의 마지막 글이 21번째로 밀려 2페이지의 첫 번째 항목으로 다시 반환되는 중복 조회 문제가 발생한다.",
+          "point": "정렬 기준값이 계속 변하는 목록에서는 커서(예: last_id) 기반 페이지네이션을 사용해야 중복·누락을 막을 수 있음."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 HTTP 상태코드 중 일반적으로 재시도 대상에 포함하는 것과 제외하는 것을 구분하라: 400, 403, 404, 429, 502, 503.",
+          "a": "재시도 대상: 429, 502, 503(일시적 제한·게이트웨이·서비스 불가). 제외 대상: 400, 403, 404(클라이언트 오류·권한·미존재).",
+          "trap": "모든 4xx를 재시도 불가로 뭉뚱그리면 레이트 리밋(429)까지 놓치므로 429는 예외적으로 재시도 대상임을 기억할 것."
+        },
+        {
+          "q": "오프셋 페이지네이션에서 page = 5, limit = 25일 때 offset 값은 얼마인가?",
+          "a": "(5 - 1) × 25 = 100이다.",
+          "trap": "1페이지가 offset=0부터 시작하므로 5 × 25 = 125로 잘못 계산하지 말 것."
+        },
+        {
+          "q": "외부 API 클라이언트 코드에 '최대 재시도 횟수' 없이 while True로 백오프 재시도를 구현하면 어떤 위험이 있는가?",
+          "a": "상대 서버가 장시간 장애일 때 요청이 영원히 끝나지 않아 스레드·연결·비용을 고갈시키며, 장애가 연쇄 확산될 수 있다.",
+          "trap": "지수 백오프를 쓰더라도 반드시 max_retries와 전체 타임아웃 한도를 함께 설정할 것."
+        },
+        {
+          "q": "결제 생성 POST API 호출 중 응답 타임아웃이 발생해 재시도하려 한다. 중복 결제를 막기 위한 가장 표준적인 설계 방법은?",
+          "a": "최초 요청 시 생성한 고유한 Idempotency-Key 헤더를 재시도 요청에도 똑같이 실어 보내고, 서버가 해당 키의 기존 처리 결과를 반환하도록 구현한다.",
+          "trap": "재시도할 때마다 매번 새로운 Idempotency-Key를 생성하면 중복 방지 효과가 완전히 사라짐에 주의할 것."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "pydantic v2 스키마 검증·직렬화",
+      "minGrade": "고1",
+      "strong": [
+        "pydantic v2",
+        "BaseModel",
+        "model_validate",
+        "model_dump",
+        "field_validator",
+        "런타임 검증",
+        "ConfigDict"
+      ],
+      "combos": [
+        [
+          "pydantic",
+          "v2"
+        ],
+        [
+          "model_dump",
+          "json"
+        ],
+        [
+          "validator",
+          "검증"
+        ],
+        [
+          "Field",
+          "제약"
+        ],
+        [
+          "model_validator",
+          "교차"
+        ]
+      ],
+      "keys": [
+        "BaseModel: 파이썬 타입 힌트를 실행 시점(런타임) 스키마 검증기로 활용하는 핵심 데이터 모델 클래스",
+        "Field 제약 조건: ge/le/gt/lt(숫자 범위), min_length/max_length(문자열·컬렉션 길이), pattern(정규식) 명시",
+        "검증·파싱 API: model_validate(dict), model_validate_json(json_str) — 실패 시 ValidationError 발생",
+        "직렬화 API: model_dump()(파이썬 dict 반환, exclude_none/mode='json'), model_dump_json()(JSON 문자열 반환)",
+        "커스텀 검증 데코레이터: @field_validator('필드')(단일 필드, @classmethod 필수) · @model_validator(mode='after')(필드 간 교차 검증)",
+        "ConfigDict 설정: model_config = ConfigDict(extra='forbid', strict=True, frozen=True)로 허용 정책 제어",
+        "가변 기본값 안전성: 리스트·딕셔너리 기본값은 default_factory=list/dict로 지정해 인스턴스 간 공유 방지"
+      ],
+      "core": "파이썬의 일반 타입 힌트는 실행 시점에 강제되지 않으므로, 외부 API 응답이나 사용자 요청 JSON을 안전하게 다루려면 pydantic v2의 BaseModel을 통해 런타임 검증을 수행해야 한다. 필드 타입과 Field 제약 조건(ge·le·min_length 등)을 선언하고 model_validate() 또는 model_validate_json()을 호출하면, 누락된 필수 값이나 형식이 맞지 않는 입력을 ValidationError로 즉시 차단한다. 검증을 통과한 모델은 model_dump()로 딕셔너리로 변환하거나 model_dump_json()으로 JSON 문자열로 직렬화할 수 있으며, exclude_none=True나 exclude={'password'} 옵션으로 불필요하거나 민감한 필드를 걸러낸다. 단일 필드의 추가 규칙은 @field_validator로, 시작일과 종료일 비교 같은 다중 필드 교차 검증은 @model_validator(mode='after')로 작성한다. 또한 model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)처럼 모델 동작을 선언적으로 제어하고, 엄격한 타입 검증이 필요할 때는 strict=True를 지정해 자동 형변환(Coercion)을 막을 수 있다.",
+      "flow": "1단계: [스키마 정의] BaseModel 상속 → 타입 힌트 + [Field 제약] + [ConfigDict] 선언 → 2단계: [커스텀 검증 추가] 단일 필드 [@field_validator] / 교차 조건 [@model_validator] 등록 → 3단계: [입력 파싱] [model_validate] / [model_validate_json] 호출 → 4단계: [오류 분기] 위반 시 [ValidationError] 상세 경로·원인 수집 → 5단계: [직렬화 출력] [model_dump(exclude=...)] 또는 [model_dump_json()] 반환",
+      "formulas": "입력 검증: model_validate(raw_dict) | model_validate_json(raw_json_str)  → 실패 시 ValidationError\n출력 직렬화: model_dump(mode='json', exclude_none=True) → dict  |  model_dump_json() → str",
+      "traps": [
+        "오답: pydantic v2에서 기본 모드로 age: int 필드에 문자열 '25'를 넣으면 항상 ValidationError가 발생한다. / 정답: 기본(lax) 모드는 안전한 자동 형변환을 허용하므로 '25'가 정수 25로 변환된다. 문자열 '25'까지 엄격히 거부하려면 Field(strict=True) 또는 ConfigDict(strict=True)를 설정해야 한다.",
+        "오답: model_dump()와 model_dump_json()은 모두 같은 파이썬 dict 객체를 반환한다. / 정답: model_dump()는 파이썬 dict를 반환하고(datetime 등은 객체 그대로 유지 가능), model_dump_json()은 곧바로 전송·저장 가능한 JSON str 문자열을 반환한다.",
+        "오답: 모델에 정의되지 않은 예상 밖 키(extra key)가 JSON에 들어오면 pydantic v2는 기본으로 예외를 발생시킨다. / 정답: 기본 동작은 extra='ignore'(조용히 무시)다. 알 수 없는 필드를 거부해 오타나 의심 입력을 차단하려면 model_config = ConfigDict(extra='forbid')를 명시해야 한다.",
+        "오답: @model_validator(mode='after') 메서드는 클래스 전체를 다루므로 @classmethod로 선언하고 cls를 받아야 한다. / 정답: mode='after'는 이미 생성된 인스턴스를 검증하므로 일반 메서드로 self를 받아 self를 반환한다(반면 @field_validator는 @classmethod로 cls와 v를 받는다)."
+      ],
+      "examples": [
+        {
+          "q": "class Item(BaseModel): name: str = Field(min_length=1); price: int = Field(gt=0) 에서 Item.model_validate({'name': 'Book', 'price': 0})의 결과는?",
+          "a": "price 필드에 gt=0(0 초과) 제약이 있으므로 0은 허용되지 않아 ValidationError가 발생한다.",
+          "point": "gt(greater than)는 경계값을 제외하고, ge(greater than or equal)는 경계값을 포함한다."
+        },
+        {
+          "q": "class User(BaseModel): model_config = ConfigDict(extra='forbid'); id: int; name: str 에 {'id': '7', 'name': 'Kim', 'role': 'admin'}을 검증하면 어느 조건에서 실패하는가?",
+          "a": "'id': '7'은 기본 lax 모드에서 정수 7로 자동 변환되지만, 미정의 필드 'role' 때문에 extra='forbid' 규칙을 위반해 ValidationError가 발생한다.",
+          "point": "외부 요청에서 허용되지 않은 필드(예: role)의 무단 주입을 막을 때 extra='forbid'가 유용하다."
+        },
+        {
+          "q": "시작일 start와 종료일 end가 모두 있는 DateRange 모델에서 end < start를 차단하려면 어떤 검증기를 써야 하는가?",
+          "a": "@model_validator(mode='after')를 사용한다. def check_range(self): if self.end < self.start: raise ValueError('종료일이 시작일보다 빠름'); return self 처럼 두 필드를 함께 비교한다.",
+          "point": "단일 필드 검증은 @field_validator, 여러 필드 간 관계 검증은 @model_validator(mode='after')로 분리한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "class Order(BaseModel): tags: list[str] = Field(default_factory=list) 처럼 default_factory를 쓰는 이유와, default=[]로 둘 때의 주의점을 설명하시오.",
+          "a": "default_factory=list는 인스턴스를 생성할 때마다 새 빈 리스트를 만들어 반환해 의도치 않은 참조 공유 위험을 원천 차단하고, 정적 분석·스키마 가독성 측면에서도 표준 권장 패턴이다.",
+          "trap": "pydantic은 내부적으로 가변 기본값을 deepcopy해 보호하지만, default_factory=list를 명시하는 것이 파이썬 dataclass 및 모델 설계의 일관된 표준이다."
+        },
+        {
+          "q": "API 응답으로 datetime 필드가 포함된 모델을 dict 형태로 내려주려 할 때 model_dump()와 model_dump(mode='json')의 차이를 쓰시오.",
+          "a": "model_dump()는 datetime 값을 파이썬 datetime 객체 그대로 담은 dict를 반환하는 반면, model_dump(mode='json')은 datetime을 ISO 8601 문자열 등 JSON 직렬화 가능한 기본 타입으로 변환한 dict를 반환한다.",
+          "trap": "model_dump(mode='json')의 반환 타입이 str이라고 착각하면 오답이다. 문자열(str) 반환은 model_dump_json()이고 mode='json'은 JSON 호환 dict다."
+        },
+        {
+          "q": "model_validate(data)를 실행한 뒤 민감한 필드 password_hash를 제외하고 응답용 딕셔너리를 만들고 싶을 때 어떤 옵션을 쓰는지 코드 한 줄로 작성하시오.",
+          "a": "user.model_dump(exclude={'password_hash'}) 또는 응답 전용 별도 스키마(UserOut)를 정의해 필터링한다.",
+          "trap": "exclude 인자는 리스트가 아닌 집합(set) 형태 {'password_hash'}로 전달하는 것이 명확하고 표준적이다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "ASGI·WSGI 이해와 FastAPI 라우팅",
+      "minGrade": "고1",
+      "strong": [
+        "FastAPI 라우팅",
+        "ASGI",
+        "WSGI",
+        "uvicorn",
+        "경로 매개변수",
+        "쿼리 매개변수",
+        "APIRouter",
+        "라우트 순서"
+      ],
+      "combos": [
+        [
+          "FastAPI",
+          "me"
+        ],
+        [
+          "ASGI",
+          "WSGI"
+        ],
+        [
+          "경로",
+          "쿼리"
+        ],
+        [
+          "APIRouter",
+          "prefix"
+        ]
+      ],
+      "keys": [
+        "WSGI(동기 요청-응답) vs ASGI(비동기·WebSocket 지원, uvicorn 서버)",
+        "경로 매개변수: @app.get('/items/{item_id}') — 타입 힌트로 자동 변환·검증",
+        "쿼리 매개변수: 경로에 없는 함수 인자(예: skip: int = 0, limit: int = 10)",
+        "타입 불일치 시 자동 422 Unprocessable Entity 응답 반환",
+        "라우트 정의 순서: 고정 경로(/users/me)를 동적 경로(/users/{user_id})보다 먼저 선언",
+        "APIRouter: 도메인별 라우트를 분리하고 app.include_router()로 등록"
+      ],
+      "core": "WSGI는 동기식 요청-응답 처리를 위한 파이썬 웹 표준 인터페이스이고, ASGI는 이를 확장해 비동기(async/await) 요청과 WebSocket 같은 양방향 통신까지 지원하는 표준으로 FastAPI는 uvicorn 같은 ASGI 서버 위에서 실행됩니다. FastAPI는 앱 인스턴스(app = FastAPI())에 데코레이터(@app.get, @app.post 등)를 붙여 HTTP 메서드와 경로를 매핑하며, 함수 매개변수에 타입 힌트를 지정하면 자동 형변환과 유효성 검증을 수행합니다. 경로 템플릿에 포함된 인자({item_id})는 경로 매개변수로, 경로에 없는 인자는 쿼리 매개변수(?skip=0&limit=10)로 자동 해석되며 타입이 맞지 않으면 422 오류를 반환합니다. 라우트는 위에서 아래로 선언 순서대로 매칭되므로 고정 경로(/users/me)는 반드시 동적 경로(/users/{user_id})보다 먼저 정의해야 합니다. 규모가 커지면 APIRouter(prefix=..., tags=...)로 기능별 엔드포인트를 분리한 뒤 메인 앱에 include_router()로 통합해 관리합니다.",
+      "flow": "1단계: [서버·앱 구동] [ASGI] 서버(uvicorn)와 FastAPI() 앱 연결 → 2단계: [매개변수 해석] [경로] vs [쿼리] 자동 분리·타입 검증(실패 시 422) → 3단계: [라우팅 구조화] 고정 경로 우선 배치 및 [APIRouter] 모듈 분리",
+      "formulas": "고정 경로(/users/me) → 동적 경로(/users/{user_id}) 순서로 선언\n라우트 등록: app.include_router(router, prefix='/api/v1', tags=['users'])",
+      "traps": [
+        "오답: @app.get('/users/{user_id}')를 먼저 선언하고 @app.get('/users/me')를 아래에 두어도 FastAPI가 'me'를 고정 경로로 우선 매칭한다. / 정답: 선언 순서대로 매칭되므로 'me'가 user_id 값으로 먼저 잡혀(int 타입이면 422 오류) 의도한 엔드포인트에 도달하지 못한다.",
+        "오답: FastAPI는 WSGI 표준이므로 gunicorn 기본 동기 워커만으로 WebSocket과 비동기 코루틴을 직접 실행할 수 있다. / 정답: FastAPI는 ASGI 표준이므로 uvicorn 같은 ASGI 서버(또는 ASGI 워커)로 실행해야 한다.",
+        "오답: 경로 매개변수에 잘못된 타입(예: int 자리에 'abc')이 들어오면 500 Internal Server Error가 발생한다. / 정답: 타입 힌트 기반 검증이 실패하므로 422 Unprocessable Entity 응답을 자동으로 반환한다.",
+        "오답: 쿼리 매개변수는 반드시 별도 데코레이터 인자로 선언해야 하며 함수 시그니처만으로는 인식되지 않는다. / 정답: 경로 문자열에 없는 함수 매개변수는 자동으로 쿼리 매개변수로 해석된다."
+      ],
+      "examples": [
+        {
+          "q": "@app.get('/items/{item_id}') def read_item(item_id: int, q: str | None = None): 에서 GET /items/42?q=book 요청 시 각 매개변수 값은?",
+          "a": "경로 매개변수 item_id는 정수 42, 쿼리 매개변수 q는 문자열 'book'입니다.",
+          "point": "경로에 있으면 경로 매개변수, 없으면 쿼리 매개변수"
+        },
+        {
+          "q": "위 엔드포인트에 GET /items/abc 요청을 보내면 어떤 HTTP 상태코드가 반환되는가?",
+          "a": "422(Unprocessable Entity)입니다. 'abc'를 int로 변환·검증할 수 없기 때문입니다.",
+          "point": "타입 검증 실패 = 422 자동 응답"
+        },
+        {
+          "q": "GET /users/me와 GET /users/{user_id: int}를 모두 구현할 때 올바른 선언 순서는?",
+          "a": "/users/me를 위쪽에 먼저 선언하고, /users/{user_id}를 아래쪽에 선언해야 합니다.",
+          "point": "고정 경로는 항상 동적 경로보다 먼저 선언"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 WSGI와 ASGI에 대한 설명으로 옳지 않은 것은? (① WSGI는 동기 요청-응답 중심 인터페이스다 ② ASGI는 비동기 처리와 WebSocket을 지원한다 ③ FastAPI는 ASGI 애플리케이션이다 ④ uvicorn은 WSGI 전용 서버라 FastAPI를 실행할 수 없다)",
+          "a": "④번입니다. uvicorn은 대표적인 ASGI 서버로 FastAPI 실행의 표준 도구입니다.",
+          "trap": "오답: uvicorn을 동기 WSGI 전용 서버로 혼동함."
+        },
+        {
+          "q": "@app.get('/users/{user_id}') 아래에 @app.get('/users/me')를 배치한 상태에서 GET /users/me를 호출했다. user_id: int일 때 발생하는 결과는?",
+          "a": "422 Unprocessable Entity 오류가 반환됩니다. 'me'가 먼저 선언된 user_id 매개변수로 매칭되어 정수 변환에 실패하기 때문입니다.",
+          "trap": "오답: 'me' 엔드포인트가 정상 실행된다고 잘못 판단함."
+        },
+        {
+          "q": "FastAPI 프로젝트에서 엔드포인트가 많아질 때 도메인별로 라우트를 파일 단위로 분리해 app.include_router()로 묶는 데 사용하는 클래스는?",
+          "a": "APIRouter입니다.",
+          "trap": "오답: 각 파일마다 새로운 FastAPI() 인스턴스를 중복 생성해 묶으려 함."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "요청 본문·응답 모델·예외 핸들링",
+      "minGrade": "고1",
+      "strong": [
+        "response_model",
+        "HTTPException",
+        "민감 필드 제외",
+        "커스텀 예외 핸들러",
+        "요청 본문",
+        "상태코드 지정",
+        "JSONResponse"
+      ],
+      "combos": [
+        [
+          "response_model",
+          "비밀번호"
+        ],
+        [
+          "HTTPException",
+          "404"
+        ],
+        [
+          "204",
+          "본문"
+        ],
+        [
+          "exception_handler",
+          "예외"
+        ],
+        [
+          "status_code",
+          "201"
+        ]
+      ],
+      "keys": [
+        "요청 본문(Request Body): FastAPI 엔드포인트 매개변수에 pydantic v2 BaseModel을 선언하면 JSON 본문을 자동 파싱·검증",
+        "검증 실패 자동 응답: 요청 본문 타입·제약 조건이 맞지 않으면 FastAPI가 422 Unprocessable Entity 오류를 반환",
+        "response_model: 응답 직렬화 스키마를 지정해 비밀번호 해시 등 민감 필드를 자동으로 제외하고 OpenAPI 문서에 반영",
+        "상태코드 지정(status_code): 리소스 생성 성공은 201 Created, 삭제 등 본문 없는 성공 응답은 204 No Content 사용",
+        "HTTPException: 의도한 클라이언트/비즈니스 오류 발생 시 raise HTTPException(status_code=..., detail=...)로 즉시 중단",
+        "커스텀 예외 핸들러: @app.exception_handler(예외클래스)로 도메인 예외를 통일된 JSON 오류 형식으로 변환",
+        "정보 노출 방지: 운영 응답에는 스택 트레이스나 내부 DB 오류 문구를 담지 않고 안전한 메시지·오류 코드만 반환"
+      ],
+      "core": "FastAPI에서 POST·PUT·PATCH 요청의 JSON 데이터를 받을 때는 pydantic v2의 BaseModel 하위 클래스를 매개변수 타입으로 지정해 요청 본문을 자동 파싱·검증한다. 입력값 타입이나 Field 제약 조건을 어기면 핸들러 본문을 실행하지 않고 422 상태코드와 상세 위치 정보를 담은 오류 응답을 반환한다. 반대로 서버가 클라이언트에 데이터를 돌려줄 때는 response_model 또는 반환 타입 어노테이션에 출력 전용 스키마를 지정해 비밀번호 해시 같은 민감 필드가 새어나가지 않도록 차단한다. 엔드포인트 데코레이터의 status_code 인자를 활용하면 생성 요청은 201, 삭제 요청처럼 본문이 없는 응답은 204로 REST 규약에 맞게 명시할 수 있다. 리소스 미존재나 권한 부족 같은 오류는 HTTPException을 raise해 적절한 상태코드로 응답하고, 도메인 전용 예외는 @app.exception_handler로 일관된 JSONResponse 구조로 통일하며 내부 스택 트레이스는 서버 로그에만 남긴다.",
+      "flow": "1단계: [요청 본문 수신] BaseModel 입력 스키마로 JSON 파싱·검증 (실패 시 422 반환) → 2단계: [비즈니스 로직 수행] 오류 조건 발생 시 [HTTPException / 도메인 예외 raise] → 3단계: [예외 핸들러 분기] @app.exception_handler가 스택 트레이스 숨김 처리 및 안전 JSON 반환 → 4단계: [응답 필터링] [response_model] 적용으로 민감 필드 자동 제외 → 5단계: [상태코드 확정] 200 / 201 / 204 등 status_code 지정 후 응답 전송",
+      "formulas": "안전한 입출력 분리 패턴 = 입력 모델(UserCreate: password 포함) → 처리 → 출력 모델(UserOut: password 제외)\nHTTP 오류 반환 규칙 = raise HTTPException(status_code=404, detail='리소스를 찾을 수 없습니다.')",
+      "traps": [
+        "오답: 입력과 출력에 동일한 User 스키마를 그대로 반환해도 클라이언트는 민감 필드를 볼 수 없다. / 정답: password나 내부 플래그가 포함된 모델을 그대로 반환하면 응답 JSON에 그대로 노출되므로 반드시 별도 response_model(출력 모델)로 민감 필드를 제외해야 한다.",
+        "오답: status_code=204 No Content로 설정한 엔드포인트에서 {\"ok\": true} 같은 JSON 본문을 함께 반환해도 정상 동작한다. / 정답: HTTP 204 응답은 본문을 허용하지 않으므로 FastAPI에서는 본문 없는 None 반환이나 Response(status_code=204)로 응답해야 한다.",
+        "오답: 예외 핸들러에서 str(exc)로 DB 연결 정보나 스택 트레이스를 detail에 담아 보내면 디버깅에 안전하고 편리하다. / 정답: 내부 스택 트레이스나 DB 오류 원문을 클라이언트에 노출하면 보안 취약점이 되므로, 서버 로그에만 기록하고 응답에는 일반화된 메시지와 오류 코드만 담는다.",
+        "오답: FastAPI에서 HTTPException은 return HTTPException(status_code=404)처럼 반환(return)해야 404 응답이 나간다. / 정답: HTTPException은 예외 객체이므로 반드시 raise로 발생시켜야 FastAPI가 오류 응답으로 변환한다."
+      ],
+      "examples": [
+        {
+          "q": "회원가입 요청에서 email·password를 받아 생성하되, 응답에는 id·email만 내보내고 상태코드 201을 반환하도록 데코레이터와 반환 스키마를 설계하면?",
+          "a": "@app.post('/users', response_model=UserOut, status_code=201)",
+          "point": "입력 모델(UserCreate)과 출력 모델(UserOut)을 분리해 response_model로 password를 자동 필터링하고 생성 성공 코드 201을 명시한다."
+        },
+        {
+          "q": "조회하려는 게시글 ID가 없을 때 404 상태코드와 안내 메시지를 반환하는 올바른 FastAPI 구문은?",
+          "a": "raise HTTPException(status_code=404, detail='게시글을 찾을 수 없습니다.')",
+          "point": "return이 아니라 raise로 HTTPException을 발생시켜야 즉시 실행을 중단하고 HTTP 404 JSON 응답을 전송한다."
+        },
+        {
+          "q": "도메인 예외 InsufficientBalanceError가 발생했을 때 HTTP 400과 {'error': 'INSUFFICIENT_BALANCE'} 형식으로 통일 응답하는 데코레이터 선언은?",
+          "a": "@app.exception_handler(InsufficientBalanceError)",
+          "point": "커스텀 예외 핸들러에서 JSONResponse(status_code=400, content={'error': 'INSUFFICIENT_BALANCE'})를 반환하면 내부 구현 노출 없이 오류 형식을 일원화할 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "FastAPI 엔드포인트의 BaseModel 요청 본문에 정수형 age 필드가 문자열 'abc'로 전달되었을 때 자동으로 반환되는 HTTP 상태코드 숫자는?",
+          "a": "422",
+          "trap": "일반 문법 오류(400)가 아니라 pydantic v2 검증 실패 시 FastAPI가 기본 반환하는 코드는 422 Unprocessable Entity다."
+        },
+        {
+          "q": "DELETE /items/{item_id} 엔드포인트가 본문 없는 삭제 성공을 나타내기 위해 지정하는 HTTP 상태코드는 무엇이며, 이때 반환해야 하는 값은?",
+          "a": "204 (반환값: None 또는 본문 없는 Response)",
+          "trap": "204 No Content에 딕셔너리 본문을 return하면 프로토콜 위반 오류가 발생한다."
+        },
+        {
+          "q": "응답 객체에 password_hash 속성이 들어 있어도 response_model=UserOut을 지정했을 때 클라이언트에 password_hash가 전송되지 않는 이유는?",
+          "a": "FastAPI가 response_model 스키마에 정의된 필드만 추출·직렬화해 필터링하기 때문이다.",
+          "trap": "입력 모델만 검증하면 충분하다고 여겨 response_model을 생략하면 민감 필드가 그대로 노출된다."
+        },
+        {
+          "q": "운영 API의 커스텀 예외 핸들러에서 예기치 않은 DB 오류 발생 시 클라이언트 응답에 절대 그대로 넣지 말아야 할 정보 두 가지를 쓰시오.",
+          "a": "스택 트레이스, 내부 DB 오류 원문(또는 접속 정보)",
+          "trap": "디버깅 편의를 이유로 상세 예외 원문을 detail에 담으면 공격자에게 시스템 구조가 노출된다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "의존성 주입(Depends)·미들웨어·CORS·라이프스팬",
+      "minGrade": "고1",
+      "strong": [
+        "의존성 주입",
+        "Depends yield",
+        "CORS 설정",
+        "FastAPI 미들웨어",
+        "lifespan",
+        "allow_credentials"
+      ],
+      "combos": [
+        [
+          "Depends",
+          "yield"
+        ],
+        [
+          "CORS",
+          "credentials"
+        ],
+        [
+          "lifespan",
+          "startup"
+        ],
+        [
+          "미들웨어",
+          "실행"
+        ]
+      ],
+      "keys": [
+        "FastAPI의 Depends는 DB 세션, 인증 검증, 공통 쿼리 파라미터 같은 로직을 선언적으로 재사용하고 테스트 시 오버라이드(dependency_overrides)하기 쉽게 만든다.",
+        "yield 기반 의존성은 yield 앞부분에서 자원을 열고, 응답 전송 완료 후(예외 발생 포함) finally/뒷부분에서 자원을 안전하게 정리한다.",
+        "미들웨어는 요청 전처리와 응답 후처리를 감싸는 양파(Onion) 구조로 동작하며, 나중에 추가한 미들웨어가 가장 바깥쪽에서 먼저 요청을 받는다.",
+        "CORS는 브라우저 보안 정책으로, CORSMiddleware에서 allow_credentials=True일 때 allow_origins=['*'] 와일드카드를 함께 쓸 수 없으므로 명시적 출처를 지정한다.",
+        "애플리케이션 시작·종료 시 자원 초기화와 해제는 구 이벤트 데코레이터 대신 @asynccontextmanager 기반의 lifespan 매개변수를 사용한다.",
+        "lifespan 함수 안에서 yield 이전은 서버 시작(Startup) 로직, yield 이후는 서버 종료(Shutdown) 정리 로직으로 실행된다."
+      ],
+      "core": "FastAPI 실무 아키텍처의 중심에는 의존성 주입(Depends), 미들웨어, CORS, 그리고 lifespan 관리가 있다. Depends를 사용하면 인증 확인이나 DB 세션 생성 같은 반복 코드를 엔드포인트에서 분리해 깔끔하게 재사용할 수 있으며, 특히 yield 문과 결합하면 응답이 끝난 뒤 예외 여부와 관계없이 세션 닫기 같은 정리 작업을 보장한다. 미들웨어는 모든 요청과 응답의 앞뒤에 로깅·시간 측정·보안 헤더를 삽입하는 계층으로, 여러 개를 등록하면 마지막에 등록된 미들웨어가 가장 바깥 껍질처럼 먼저 요청을 가로채고 응답은 역순으로 거쳐 나간다. 프론트엔드와 도메인이 다른 API에서는 CORSMiddleware로 허용 출처를 명시해야 하는데, 쿠키나 인증 헤더를 허용(allow_credentials=True)할 때는 보안을 위해 와일드카드('*') 대신 정확한 오리진 목록을 적어야 한다. 마지막으로 앱 전체 수명 동안 공유할 DB 커넥션 풀이나 HTTP 클라이언트는 @asynccontextmanager로 정의한 lifespan 함수에서 안전하게 열고 닫는 것이 현행 표준이다.",
+      "flow": "1단계: [서버 시작] [lifespan] yield 이전 자원 초기화 → 2단계: [요청 수신] [미들웨어(외곽→내부)] & [CORS 검증] → 3단계: [의존성 실행] [Depends] yield 이전(DB 세션·인증) → 4단계: [라우터 처리] 비즈니스 로직 실행 → 5단계: [정리·응답] Depends yield 이후(세션 닫기) → 미들웨어(내부→외곽)",
+      "formulas": "미들웨어 등록 순서 A → B  ⇒  요청: B → A → 라우터,  응답: 라우터 → A → B (양파 구조)\nlifespan: yield 이전 = 시작 초기화(Startup),  yield 이후 = 종료 정리(Shutdown)",
+      "traps": [
+        "오답: CORSMiddleware에서 allow_origins=['*']와 allow_credentials=True를 함께 설정하면 모든 도메인에서 쿠키 인증이 안전하게 허용된다 / 정답: 브라우저 CORS 표준상 자격 증명(credentials)을 허용할 때는 와일드카드 '*'를 사용할 수 없으므로 허용할 정확한 출처(예: ['https://app.example.com'])를 명시해야 한다.",
+        "오답: FastAPI 앱의 시작·종료 훅은 최신 표준에서도 @app.on_event('startup') 데코레이터를 사용하는 것이 권장된다 / 정답: on_event 방식은 폐기 예정이므로 @asynccontextmanager로 작성한 lifespan 함수를 FastAPI(lifespan=lifespan)에 전달하는 것이 현행 표준이다.",
+        "오답: 미들웨어 A를 먼저 등록하고 B를 나중에 등록하면 요청은 A → B 순서로 들어온다 / 정답: FastAPI(Starlette) 미들웨어는 스택처럼 감싸므로 나중에 등록한 B가 요청을 먼저 받고(B → A), 응답은 역순(A → B)으로 빠져나간다.",
+        "오답: yield를 쓰는 Depends 함수에서 엔드포인트가 예외를 일으키면 yield 뒷부분 정리 코드가 절대 실행되지 않는다 / 정답: try ... finally 블록으로 yield를 감싸 두면 예외가 발생해도 정리 코드(예: db.close())가 반드시 실행된다."
+      ],
+      "examples": [
+        {
+          "q": "FastAPI에서 매 요청마다 DB 세션을 열고 예외 발생 여부와 관계없이 반드시 닫는 yield 의존성 함수 구조는?",
+          "a": "def get_db(): db = SessionLocal(); try: yield db; finally: db.close() 형태로 작성하고 엔드포인트에 db = Depends(get_db)로 주입한다.",
+          "point": "try/finally로 yield를 감싸면 예외 시에도 세션 누수를 원천 차단할 수 있다."
+        },
+        {
+          "q": "프론트엔드(https://web.example.com)가 쿠키를 포함해 FastAPI 서버에 요청할 때 올바른 CORSMiddleware 설정 핵심은?",
+          "a": "allow_origins=['https://web.example.com']처럼 정확한 출처를 명시하고 allow_credentials=True를 설정한다.",
+          "point": "allow_credentials=True일 때 allow_origins=['*']는 사용하면 안 된다."
+        },
+        {
+          "q": "미들웨어 Logger를 먼저 add_middleware하고 Timer를 나중에 add_middleware했을 때, 요청 진입 순서와 응답 반환 순서는?",
+          "a": "요청 진입: Timer → Logger → 라우터 / 응답 반환: 라우터 → Logger → Timer이다.",
+          "point": "나중에 추가한 미들웨어가 가장 바깥쪽 계층이 된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "FastAPI에서 @app.on_event('startup') 대신 현행 표준으로 사용하는 시작·종료 관리 매개변수는?",
+          "a": "lifespan 매개변수(@asynccontextmanager 기반)이다.",
+          "trap": "폐기 예정인 on_event 데코레이터를 현행 표준으로 고르지 않는다."
+        },
+        {
+          "q": "CORSMiddleware에서 allow_credentials=True일 때 allow_origins에 지정하면 안 되는 값은?",
+          "a": "와일드카드 '*' (allow_origins=['*'])이다.",
+          "trap": "편의상 '*'와 allow_credentials=True를 동시에 켜면 브라우저가 요청을 차단한다."
+        },
+        {
+          "q": "테스트 코드에서 실제 DB 의존성 get_db를 가짜 테스트 DB 의존성으로 손쉽게 교체할 때 사용하는 FastAPI 속성은?",
+          "a": "app.dependency_overrides[get_db] = override_get_db이다.",
+          "trap": "엔드포인트 소스코드 자체를 테스트용으로 직접 수정하지 않는다."
+        },
+        {
+          "q": "미들웨어가 여러 개 등록되었을 때 실행되는 전체 구조를 비유하는 대표 용어는?",
+          "a": "양파(Onion) 모델(또는 스택 구조)이다.",
+          "trap": "요청과 응답이 동일한 FIFO 순서로 통과한다고 오답 선택하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "백그라운드 작업·파일 업로드·OpenAPI 문서",
+      "minGrade": "고1",
+      "strong": [
+        "BackgroundTasks",
+        "UploadFile",
+        "StreamingResponse",
+        "OpenAPI 문서",
+        "파일 업로드 보안",
+        "FileResponse"
+      ],
+      "combos": [
+        [
+          "UploadFile",
+          "크기"
+        ],
+        [
+          "BackgroundTasks",
+          "큐"
+        ],
+        [
+          "Swagger",
+          "OpenAPI"
+        ]
+      ],
+      "keys": [
+        "BackgroundTasks 인프로세스 실행과 한계",
+        "외부 메시지 큐(Celery 등) 전환 기준",
+        "UploadFile 스풀링 기반 스트리밍 업로드",
+        "업로드 크기 제한·확장자 화이트리스트",
+        "FileResponse와 StreamingResponse",
+        "OpenAPI 스키마와 Swagger UI·ReDoc"
+      ],
+      "core": "FastAPI의 BackgroundTasks는 HTTP 응답을 먼저 반환한 뒤 같은 서버 프로세스 안에서 간단한 후처리 작업(이메일 발송 요청, 로그 기록 등)을 이어서 실행한다. 다만 인프로세스 메모리에서 동작하므로 서버가 재시작되면 대기 작업이 유실될 수 있어, 결제·정산·장시간 변환처럼 내구성과 재시도가 필요한 작업은 Celery나 외부 메시지 큐로 분리해야 한다. 파일 업로드에는 전체 바이트를 메모리에 한꺼번에 올리는 bytes 타입 대신, 일정 크기를 넘으면 임시 디스크에 스풀링하는 UploadFile을 사용해 대용량 업로드 시 메모리 고갈을 막는다. 실무에서는 UploadFile 수신 시 허용 확장자 화이트리스트, 파일 크기 상한 검사, 난수 파일명 저장, 웹 루트 외부 분리를 함께 적용해야 안전하다. 서버의 파일을 내려줄 때는 FileResponse를, 생성형 데이터나 대용량 결과를 조금씩 흘려보낼 때는 StreamingResponse를 사용한다. FastAPI는 타입 힌트와 Pydantic 모델을 바탕으로 OpenAPI 스키마를 자동 생성하며, 기본 경로인 /docs(Swagger UI)와 /redoc(ReDoc)에서 대화형 API 문서를 즉시 제공한다.",
+      "flow": "1단계: [클라이언트 요청(UploadFile 또는 후처리 트리거)] 수신 → 2단계: [크기 제한·확장자 화이트리스트 검증] 및 [임시 스풀링·분리 저장] 수행 → 3단계: [응답 즉시 반환(FileResponse/StreamingResponse)] 후 [BackgroundTasks] 실행 (중요 작업은 외부 큐 전달)",
+      "formulas": "응답 후 처리: background_tasks.add_task(write_audit_log, user_id)\n자동 문서 경로: /openapi.json(스키마) · /docs(Swagger UI) · /redoc(ReDoc)",
+      "traps": [
+        "오답: FastAPI의 BackgroundTasks에 넣은 작업은 서버가 강제 종료되어도 재시작 후 자동으로 다시 실행된다. / 정답: BackgroundTasks는 인프로세스 메모리 기반이라 재시작 시 유실되므로, 유실 방지·재시도가 필요하면 외부 메시지 큐와 워커를 사용해야 한다.",
+        "오답: 대용량 파일 업로드 엔드포인트에서 file: bytes = File()로 받는 것이 UploadFile보다 메모리 효율이 좋다. / 정답: bytes는 파일 전체를 RAM에 적재하지만, UploadFile은 일정 크기 이상을 임시 파일로 스풀링해 메모리를 보호한다.",
+        "오답: StreamingResponse와 FileResponse는 응답 본문을 모두 JSON으로 직렬화해 한 번에 전송한다. / 정답: FileResponse는 디스크 파일을 효율적으로 전송하고, StreamingResponse는 제너레이터/이터레이터에서 나오는 청크를 순차적으로 전송한다.",
+        "오답: OpenAPI 문서를 보기 위해 별도의 YAML 명세서를 매번 수동 작성해야 /docs가 활성화된다. / 정답: FastAPI는 엔드포인트 시그니처와 타입 힌트에서 OpenAPI 스키마(/openapi.json)와 /docs, /redoc을 자동 생성한다."
+      ],
+      "examples": [
+        {
+          "q": "사용자의 CSV 파일(최대 200MB)을 업로드받아 처리할 때 매개변수 타입으로 bytes와 UploadFile 중 무엇을 선택해야 하며, 그 이유는?",
+          "a": "UploadFile을 선택한다. UploadFile은 SpooledTemporaryFile을 사용해 일정 크기 초과 시 디스크에 임시 저장하고, 비동기 read(청크) 메서드를 지원해 메모리 폭주를 방지한다.",
+          "point": "대용량 업로드는 항상 스트리밍/청크 단위 읽기와 크기 상한 검증을 결합한다."
+        },
+        {
+          "q": "주문 완료 후 '간단한 감사 로그 파일 추가'와 '결제 승인 및 재고 차감 배치 재시도' 중 BackgroundTasks에 적합한 작업은?",
+          "a": "간단한 감사 로그 기록은 BackgroundTasks에 적합하지만, 결제·재고처럼 유실되면 안 되는 핵심 작업은 Celery 같은 영속적 메시지 큐 워커로 분리해야 한다.",
+          "point": "유실 허용 여부와 실행 시간·재시도 필요성이 인프로세스 vs 외부 큐 선택 기준이다."
+        },
+        {
+          "q": "FastAPI 서버를 실행했을 때 OpenAPI JSON 스키마와 두 가지 자동 문서 화면의 기본 URL 경로는?",
+          "a": "JSON 스키마는 /openapi.json, Swagger UI는 /docs, ReDoc은 /redoc이다.",
+          "point": "운영 환경에서 내부 API 노출을 막아야 한다면 docs_url=None, redoc_url=None 등으로 비활성화할 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "FastAPI에서 응답을 먼저 반환한 뒤 가벼운 후처리 작업을 같은 프로세스 안에서 실행하는 기능은?",
+          "a": "BackgroundTasks",
+          "trap": "영속적 재시도가 보장되는 분산 작업 큐가 아니므로 중요 비동기 작업에는 적합하지 않다."
+        },
+        {
+          "q": "파일 업로드 시 UploadFile이 bytes 방식보다 유리한 핵심 이유는?",
+          "a": "파일 전체를 한 번에 메모리에 올리지 않고 일정 임계값 초과 시 임시 디스크로 스풀링하며, filename·content_type 같은 메타데이터를 함께 제공한다.",
+          "trap": "크기 제한 없이 업로드하면 디스크나 메모리 고갈로 이어질 수 있으므로 상한 검사가 필수다."
+        },
+        {
+          "q": "서버에 저장된 정적 PDF 파일을 그대로 내려줄 때와, 실시간으로 생성되는 대용량 텍스트 청크를 흘려보낼 때 각각 적합한 FastAPI 응답 클래스는?",
+          "a": "정적 파일은 FileResponse, 실시간 청크 전송은 StreamingResponse를 사용한다.",
+          "trap": "대용량 데이터를 일반 dict/JSONResponse로 반환하면 전체가 메모리에 적재된다."
+        },
+        {
+          "q": "FastAPI가 타입 힌트를 기반으로 자동 생성하는 대화형 API 문서 UI의 기본 경로(/docs) 이름과, 원본 명세 규격 이름은?",
+          "a": "Swagger UI와 OpenAPI(기본 경로 /openapi.json)",
+          "trap": "정확한 문서 자동화를 위해 엔드포인트의 요청·응답 모델과 상태코드를 타입으로 명시해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "웹 파싱(BeautifulSoup·CSS 선택자)과 윤리",
+      "minGrade": "고1",
+      "strong": [
+        "BeautifulSoup",
+        "CSS 선택자",
+        "select_one",
+        "robots.txt",
+        "정적 동적 파싱",
+        "크롤링 윤리"
+      ],
+      "combos": [
+        [
+          "BeautifulSoup",
+          "select"
+        ],
+        [
+          "robots.txt",
+          "크롤링"
+        ],
+        [
+          "정적",
+          "동적"
+        ],
+        [
+          "User-Agent",
+          "간격"
+        ]
+      ],
+      "keys": [
+        "BeautifulSoup 정적 HTML 파싱",
+        "파서 선택(html.parser vs lxml)",
+        "select() 리스트 반환",
+        "select_one() 단일 요소·None",
+        "정적 vs 동적 JS 렌더링",
+        "robots.txt·User-Agent 준수",
+        "요청 간격·약관/저작권 준수"
+      ],
+      "core": "웹 파싱은 서버가 응답한 HTML 문서에서 원하는 요소를 구조적으로 추출하는 작업이며, 파이썬에서는 BeautifulSoup(html, 'lxml')처럼 파서를 지정해 DOM 트리를 구성한다. CSS 선택자 기반의 soup.select()는 조건에 맞는 모든 요소를 리스트로 반환하고, soup.select_one()은 첫 번째 일치 요소만 반환하며 없으면 None을 반환한다. 정적 HTML은 응답 본문에 데이터가 바로 포함되어 파싱할 수 있지만, 자바스크립트가 브라우저에서 비동기로 채우는 동적 페이지는 초기 HTML에 원하는 요소가 비어 있을 수 있다. 요소를 찾지 못해 None이 반환된 상태에서 .text나 속성에 바로 접근하면 AttributeError가 발생하므로 반드시 None 여부를 먼저 확인해야 한다. 자동화된 웹 수집은 반드시 robots.txt와 이용약관·저작권을 준수하고, 식별 가능한 User-Agent와 적절한 요청 간격을 두어 대상 서버에 과부하를 주지 않아야 한다.",
+      "flow": "1단계: 수집 허용성 점검 [robots.txt·약관·저작권] → 2단계: 정적 HTML 수신 [User-Agent·요청 간격·타임아웃] → 3단계: DOM 트리·선택자 추출 [BeautifulSoup·select/select_one] → 4단계: 결측 안전 검증 [None 체크·텍스트/속성 정제]",
+      "formulas": "soup.select('CSS선택자') → Tag 리스트 (없으면 [])\nsoup.select_one('CSS선택자') → 첫 Tag 또는 None (접근 전 None 확인 필수)",
+      "traps": [
+        "오답: soup.select_one('div.item').text를 호출하면 요소가 없을 때 빈 문자열 ''이 반환된다. / 정답: 일치 요소가 없으면 select_one()은 None을 반환하므로, 바로 .text에 접근하면 AttributeError가 발생한다.",
+        "오답: 자바스크립트로 뒤늦게 채워지는 동적 데이터도 정적 HTML 응답을 BeautifulSoup으로 파싱하면 항상 추출된다. / 정답: 초기 HTML에 포함되지 않은 동적 렌더링 콘텐츠는 정적 파싱으로 얻을 수 없으므로 공식 API 제공 여부나 페이지 구조를 먼저 확인해야 한다.",
+        "오답: 공개 웹페이지라면 robots.txt 제한이나 요청 간격 없이 대량 요청을 보내도 문제없다. / 정답: robots.txt와 이용약관·저작권을 준수하고, 적절한 요청 간격 및 User-Agent 명시를 통해 서버 부하를 방지해야 한다.",
+        "오답: soup.select()와 soup.select_one()은 일치하는 요소가 없을 때 예외를 발생시킨다. / 정답: select()는 빈 리스트 []를, select_one()은 None을 반환하며 예외를 발생시키지 않는다."
+      ],
+      "examples": [
+        {
+          "q": "HTML '<ul class=\"menu\"><li><a>홈</a></li><li><a>소개</a></li></ul>'에서 soup.select('ul.menu a')와 soup.select_one('ul.menu a').get_text(strip=True)의 결과는?",
+          "a": "select()는 [<a>홈</a>, <a>소개</a>](원소 2개 리스트)를, select_one().get_text(strip=True)는 '홈' 문자열을 반환한다.",
+          "point": "복수 항목 순회는 select(), 단일 대표 항목 추출은 select_one()을 사용한다."
+        },
+        {
+          "q": "링크 요소가 없거나 href 속성이 빠져 있을 때도 예외 없이 안전하게 주소를 꺼내는 코드를 쓰시오.",
+          "a": "el = soup.select_one('a.next'); href = el.get('href') if el else None",
+          "point": "el None 체크로 AttributeError를 막고, .get('href')로 KeyError를 방지한다."
+        },
+        {
+          "q": "자동화 웹 수집 시 대상 서버를 존중하고 법적·윤리적 위험을 줄이는 기본 수칙 3가지를 제시하시오.",
+          "a": "robots.txt 허용 경로 준수, 식별 가능한 User-Agent 헤더 명시 및 요청 간격 제한, 이용약관·저작권·개인정보 규정 준수다.",
+          "point": "수집을 허용하는 공식 오픈 API가 있다면 HTML 파싱보다 API를 우선 사용한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "HTML 문서에 일치하는 요소가 하나도 없을 때 soup.select('p.none')과 soup.select_one('p.none')의 반환값을 각각 쓰시오.",
+          "a": "soup.select('p.none') → [] (빈 리스트), soup.select_one('p.none') → None.",
+          "trap": "select_one()도 빈 리스트를 반환하거나 예외를 던진다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "title = soup.select_one('h1.missing').get_text() 실행 시 발생하는 예외와 안전한 수정 코드를 쓰시오.",
+          "a": "AttributeError. 수정: el = soup.select_one('h1.missing'); title = el.get_text(strip=True) if el else None.",
+          "trap": "if문으로 None 여부를 검사하지 않고 체이닝(.get_text())하면 운영 중 사이트 개편 시 즉시 중단된다."
+        },
+        {
+          "q": "정적 HTML 응답에는 태그 구조만 있고 실제 원하는 데이터가 보이지 않을 때 가장 먼저 의심해야 할 원인은 무엇인가?",
+          "a": "자바스크립트가 브라우저에서 비동기로 데이터를 채우는 동적 렌더링 페이지이기 때문이다.",
+          "trap": "HTML 파서를 html.parser에서 lxml로 바꾸면 동적 데이터가 보인다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "웹 파싱 자동화 시 반드시 지켜야 할 윤리적·기술적 수칙 3가지를 쓰시오.",
+          "a": "1) robots.txt 규칙 준수, 2) User-Agent 명시 및 요청 간격 제한(과부하 방지), 3) 이용약관·저작권·개인정보 보호 규정 준수.",
+          "trap": "기술적으로 접근이 가능하다고 해서 수집 허용 여부를 확인하지 않아도 된다고 오판하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "sqlite3 CRUD와 파라미터 바인딩",
+      "minGrade": "고1",
+      "strong": [
+        "sqlite3 CRUD",
+        "파라미터 바인딩",
+        "SQL 인젝션 방지",
+        "row_factory",
+        "fetchall fetchone",
+        "DB-API 2.0",
+        "executemany",
+        "단일 원소 튜플"
+      ],
+      "combos": [
+        [
+          "sqlite3",
+          "바인딩"
+        ],
+        [
+          "f-string",
+          "SQL"
+        ],
+        [
+          "cursor",
+          "execute"
+        ],
+        [
+          "row_factory",
+          "sqlite3.Row"
+        ]
+      ],
+      "keys": [
+        "DB-API 2.0 표준 흐름: connect()로 연결 생성 → cursor() 확보 → execute() 실행 → fetchone()/fetchall() 조회 → close() 정리",
+        "파라미터 바인딩(?): SQL 문장 구조와 데이터 값을 분리해 sqlite3 드라이버가 안전하게 바인딩하므로 SQL 인젝션을 근본적으로 차단",
+        "f-string SQL 결합 금지: 사용자 입력을 문자열 포매팅으로 쿼리에 직접 합치면 악의적 입력이 SQL 구문으로 해석되어 SQL 인젝션 취약점이 발생",
+        "단일 원소 튜플 문법: 바인딩 인자가 1개일 때 ('kim')은 문자열일 뿐이므로 반드시 쉼표를 붙인 ('kim',) 튜플로 전달",
+        "다건 처리 executemany(): 여러 행을 삽입·수정할 때 반복 execute() 대신 executemany(sql, seq_of_params)로 간결하게 일괄 실행",
+        "조회 메서드: fetchone()은 1행(없으면 None), fetchmany(n)는 최대 n행, fetchall()은 전체 결과 리스트를 반환",
+        "row_factory = sqlite3.Row: 기본 튜플 인덱스 접근 대신 컬럼명(row['name'])과 인덱스 양쪽으로 행 데이터에 접근 가능"
+      ],
+      "core": "파이썬 표준 라이브러리 sqlite3는 DB-API 2.0 규격을 따르며 별도 서버 없이 파일이나 메모리(':memory:') 기반 데이터베이스로 CRUD 작업을 수행할 수 있습니다. 가장 중요한 보안 원칙은 f-string으로 사용자 입력을 SQL 문자열에 직접 끼워 넣지 않고, 반드시 물음표(?) 플레이스홀더를 이용한 파라미터 바인딩으로 값과 구문을 분리하는 것입니다. 바인딩 값이 하나일 때는 반드시 쉼표를 포함한 단일 원소 튜플((val,))로 전달해야 하며, 대량 삽입에는 executemany()를 활용합니다. 조회 결과는 fetchone()이나 fetchall()로 가져오고, conn.row_factory = sqlite3.Row를 설정하면 인덱스 대신 컬럼명으로 명확하게 데이터를 읽을 수 있습니다. 데이터 변경(INSERT·UPDATE·DELETE) 후에는 커밋을 수행해야 파일 데이터베이스에 변경 내용이 영구 반영됩니다.",
+      "flow": "1단계: [sqlite3.connect() 및 row_factory 설정] → 2단계: [cursor() 생성] → 3단계: [? 플레이스홀더 SQL + 튜플 인자로 execute()] → 4단계: [조회는 fetchone()/fetchall(), 변경은 commit()] → 5단계: [예외 처리 및 close() 자원 해제]",
+      "formulas": "안전 바인딩: cur.execute('SELECT id, name FROM users WHERE name = ?', (name,))\n행 딕셔너리형 접근: conn.row_factory = sqlite3.Row  →  row['name'] (컬럼명·인덱스 겸용)",
+      "traps": [
+        "오답: cur.execute(f\"SELECT * FROM users WHERE name = '{user_input}'\")처럼 f-string으로 SQL을 조립하면 간결하고 안전하다. / 정답: 입력값이 SQL 구문으로 해석되어 SQL 인젝션에 노출되므로 반드시 '?' 파라미터 바인딩을 사용해야 합니다.",
+        "오답: 바인딩 값이 1개일 때 cur.execute('SELECT * FROM users WHERE name = ?', (name))처럼 쉼표 없이 괄호만 쓰면 된다. / 정답: (name)은 튜플이 아닌 단순 문자열로 해석되어 ProgrammingError가 발생하므로 반드시 (name,)처럼 쉼표를 붙여야 합니다.",
+        "오답: fetchone()은 일치하는 행이 없을 때 빈 튜플 ()이나 빈 리스트 []를 반환한다. / 정답: fetchone()은 결과가 없으면 None을 반환하며, fetchall()은 빈 리스트 []를 반환합니다.",
+        "오답: sqlite3의 INSERT·UPDATE 실행은 자동으로 파일 DB에 영구 저장되므로 commit()이 필요 없다. / 정답: 기본 트랜잭션 모드에서는 conn.commit()을 호출하지 않으면 연결 종료 시 변경 사항이 유실(롤백)됩니다."
+      ],
+      "examples": [
+        {
+          "q": "변수 email에 담긴 값으로 users 테이블을 안전하게 조회하는 sqlite3 execute() 코드는?",
+          "a": "cur.execute('SELECT id, name FROM users WHERE email = ?', (email,))",
+          "point": "플레이스홀더 '?'와 단일 원소 튜플 (email,)을 사용해 SQL 인젝션과 바인딩 개수 오류를 동시에 방지합니다."
+        },
+        {
+          "q": "sqlite3에서 조회 결과를 row[0] 대신 row['name']처럼 컬럼명으로 읽으려면 연결 객체에 어떤 설정을 추가해야 하는가?",
+          "a": "conn.row_factory = sqlite3.Row",
+          "point": "row_factory를 sqlite3.Row로 지정하면 가독성이 높아지고 컬럼 순서 변경에 따른 버그를 줄일 수 있습니다."
+        },
+        {
+          "q": "items = [('a', 1), ('b', 2)] 목록을 한 번의 호출로 items 테이블에 삽입할 때 적합한 메서드는?",
+          "a": "cur.executemany('INSERT INTO items(k, v) VALUES (?, ?)', items)",
+          "point": "동일한 SQL 구문을 여러 데이터 튜플에 반복 적용할 때 executemany()가 간결하고 효율적입니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "cur.execute('SELECT * FROM users WHERE name = ?', ('alice')) 실행 시 발생하는 문제와 수정 방법은?",
+          "a": "('alice')가 튜플이 아닌 5글자 문자열로 해석되어 바인딩 수 불일치(ProgrammingError)가 발생하므로 ('alice',)로 수정해야 합니다.",
+          "trap": "괄호만 감싸면 단일 원소 튜플이 된다고 오해하지 않도록 주의합니다."
+        },
+        {
+          "q": "SELECT 조건에 맞는 행이 0건일 때 fetchone()과 fetchall()의 반환값은 각각 무엇인가?",
+          "a": "fetchone()은 None, fetchall()은 빈 리스트 []입니다.",
+          "trap": "두 메서드 모두 None 또는 빈 리스트를 반환한다고 혼동하지 않아야 합니다."
+        },
+        {
+          "q": "sqlite3에서 파라미터 바인딩('?')을 사용해야 하는 가장 핵심적인 보안 이유는 무엇인가?",
+          "a": "SQL 문장 구조와 입력 값을 분리해 사용자 입력이 SQL 명령어로 실행되는 SQL 인젝션을 방지하기 때문입니다.",
+          "trap": "f-string이 따옴표만 잘 감싸면 보안상 동등하다고 오해하지 않도록 주의합니다."
+        },
+        {
+          "q": "파일 DB에 INSERT를 수행하고 commit() 없이 연결을 닫으면 데이터는 어떻게 되는가?",
+          "a": "트랜잭션이 확정되지 않아 롤백되며 INSERT한 데이터는 파일 DB에 저장되지 않습니다.",
+          "trap": "자동 커밋이 항상 켜져 있다고 가정하지 않도록 주의합니다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "트랜잭션(commit·rollback)과 커넥션 풀",
+      "minGrade": "고1",
+      "strong": [
+        "commit rollback",
+        "트랜잭션 관리",
+        "커넥션 풀",
+        "연결 누수",
+        "ACID 기본",
+        "with conn"
+      ],
+      "combos": [
+        [
+          "commit",
+          "rollback"
+        ],
+        [
+          "커넥션",
+          "풀"
+        ],
+        [
+          "트랜잭션",
+          "원자성"
+        ],
+        [
+          "sqlite3",
+          "close"
+        ]
+      ],
+      "keys": [
+        "트랜잭션(ACID): 원자성·일관성·고립성·지속성으로 여러 DB 변경을 하나의 논리 단위로 묶음",
+        "commit(): 변경 사항을 영구 확정  |  rollback(): 오류 시 트랜잭션 시작 전 상태로 되돌림",
+        "sqlite3의 with conn:: 블록 정상 종료 시 commit(), 예외 시 rollback() (단, 연결 닫기는 별도 close() 필요)",
+        "커넥션 풀(Connection Pool): DB 연결을 미리 열어 재사용해 매 요청마다 발생하는 연결 생성 비용 절감",
+        "풀 핵심 설정: 최대 풀 크기(max_size) · 대기 타임아웃(timeout) · 유휴 연결 정리",
+        "연결 누수 방지: 예외가 나도 finally 또는 컨텍스트 매니저로 반드시 풀에 연결 반환"
+      ],
+      "core": "계좌 이체처럼 여러 쓰기 연산이 모두 성공하거나 모두 취소되어야 할 때는 트랜잭션으로 묶어 원자성(Atomicity)을 지켜야 합니다. 파이썬 DB-API에서는 작업이 정상 완료되면 conn.commit()으로 변경을 확정하고, 예외가 발생하면 conn.rollback()으로 이전 상태로 되돌립니다. 표준 라이브러리 sqlite3에서 with conn: 구문은 블록이 정상 종료되면 자동 commit(), 예외가 나면 자동 rollback()을 수행하지만 연결 자체를 닫아(close) 주지는 않으므로 종료 시 close()나 closing()을 따로 챙겨야 합니다. 웹 API처럼 동시 요청이 많은 환경에서는 매번 DB TCP·인증 연결을 새로 만들지 않고 미리 만들어 둔 연결을 빌려 쓰고 반납하는 커넥션 풀을 사용합니다. 커넥션 풀에는 최대 크기와 대기 타임아웃을 반드시 설정하고, 예외 상황에서도 연결이 누수되지 않도록 컨텍스트 매니저로 즉시 반환해야 서비스 중단을 막을 수 있습니다.",
+      "flow": "1단계: 연결 획득 [커넥션 풀에서 대여 (또는 sqlite3 connect)] → 2단계: 트랜잭션 시작 [여러 DML 연산을 단일 논리 단위로 실행] → 3단계: 결과 분기 [정상: commit() / 예외: rollback()] → 4단계: 연결 반환·종료 [풀에 반납 또는 conn.close()로 누수 방지]",
+      "formulas": "정상 흐름: try { DML 실행 → conn.commit() }  |  예외 흐름: except { conn.rollback() }\nsqlite3 주의: with conn: → commit/rollback만 자동 (close()는 별도 호출)",
+      "traps": [
+        "오답: sqlite3에서 with conn: 블록을 빠져나오면 파일과 DB 연결이 자동으로 닫힌다(close). / 정답: sqlite3의 연결 컨텍스트 매니저는 트랜잭션의 commit()과 rollback()만 자동 처리하며, 연결을 닫으려면 conn.close()나 contextlib.closing()을 별도로 사용해야 한다.",
+        "오답: insert·update 쿼리를 실행한 뒤 commit()을 호출하지 않아도 프로그램이 끝나면 항상 디스크에 저장된다. / 정답: 트랜잭션이 열린 상태에서 commit() 없이 연결이 닫히면 미확정 변경 사항은 자동 롤백되어 사라진다.",
+        "오답: 커넥션 풀의 최대 크기(max_size)를 무조건 크게 늘리면 DB 성능이 끝없이 좋아진다. / 정답: 너무 많은 동시 연결은 DB 서버의 메모리와 CPU 컨텍스트 스위칭 부담을 키워 오히려 전체 처리량이 급락한다.",
+        "오답: 예외가 발생했을 때 rollback() 없이 연결을 풀에 바로 반납하면 다음 요청에 영향이 없다. / 정답: 열린 트랜잭션과 잠금이 남은 채 반환되면 다음 요청이 오류가 나거나 잠금 대기에 빠지므로, 반드시 rollback()으로 정리한 뒤 반환해야 한다.",
+        "오답: 웹 API 서버에서 요청마다 매번 새 DB 연결을 생성하고 닫는 것이 커넥션 풀보다 항상 빠르다. / 정답: TCP 핸드셰이크와 인증 비용이 매 요청마다 반복되므로, 커넥션 풀로 연결을 재사용하는 편이 지연 시간과 자원 효율 면에서 훨씬 유리하다."
+      ],
+      "examples": [
+        {
+          "q": "sqlite3에서 다음과 같이 실행한 뒤 테이블 t에 남아 있는 행은?\nwith conn:\n    conn.execute('INSERT INTO t VALUES (1)')\ntry:\n    with conn:\n        conn.execute('INSERT INTO t VALUES (2)')\n        raise RuntimeError('fail')\nexcept RuntimeError:\n    pass",
+          "a": "행 (1,)만 남아 있고 (2,)는 롤백되어 없으며, 연결 conn은 여전히 열려 있다.",
+          "point": "with conn:은 첫 블록을 commit, 예외가 난 두 번째 블록을 rollback하며 연결은 닫지 않는다."
+        },
+        {
+          "q": "커넥션 풀을 사용할 때 try 블록 중간에 예외가 발생했는데 finally에서 연결을 반환하지 않으면 어떤 장애가 생기는가?",
+          "a": "연결 누수(Connection Leak)가 누적되어 풀의 모든 연결이 고갈되고, 이후 요청들이 타임아웃으로 실패한다.",
+          "point": "연결 대여·반환은 항상 with 문 또는 try/finally로 감싸 예외 시에도 확실히 반납한다."
+        },
+        {
+          "q": "계좌 A에서 출금하고 계좌 B로 입금하는 두 UPDATE 문 중 두 번째 문장에서 오류가 발생했다. 필수 호출과 그 이유는?",
+          "a": "conn.rollback()을 호출해야 한다. 첫 번째 출금만 반영되고 입금은 누락되는 불일치를 막고 원자성을 지키기 위해서다.",
+          "point": "논리적으로 하나의 작업은 모두 성공(commit)하거나 모두 취소(rollback)되어야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "파이썬 표준 sqlite3에서 with conn: 블록이 정상 종료될 때 자동으로 수행되는 것과 자동으로 수행되지 않는 것은?",
+          "a": "자동 수행: commit() (예외 시 rollback()) / 자동 미수행: conn.close()(연결 닫기)",
+          "trap": "파일 open()의 with 문처럼 연결까지 자동 종료된다고 오해하지 않는다."
+        },
+        {
+          "q": "트랜잭션 실행 도중 예외가 발생해 이미 수행한 INSERT·UPDATE 결과를 작업 시작 전 상태로 되돌리는 메서드는?",
+          "a": "rollback()",
+          "trap": "commit()은 변경을 영구 확정하는 메서드다."
+        },
+        {
+          "q": "예외 발생 시 빌려온 DB 연결을 풀에 반납하지 않아 풀의 사용 가능한 연결이 모두 바닥나는 현상은?",
+          "a": "연결 누수(Connection Leak)",
+          "trap": "최대 풀 크기를 무한히 늘리는 것이 아니라 반납 보장이 근본 해결책이다."
+        },
+        {
+          "q": "여러 요청이 매번 TCP 핸드셰이크와 인증을 반복하지 않도록 미리 열어 둔 DB 연결을 재사용하는 구조는?",
+          "a": "커넥션 풀(Connection Pool)",
+          "trap": "풀 크기와 대기 타임아웃을 함께 제한해야 과부하를 막을 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "SQLAlchemy 2.0 Core & ORM",
+      "minGrade": "고1",
+      "strong": [
+        "SQLAlchemy 2.0",
+        "DeclarativeBase",
+        "mapped_column",
+        "Session",
+        "scalars",
+        "select 구문",
+        "Unit of Work",
+        "Engine"
+      ],
+      "combos": [
+        [
+          "SQLAlchemy",
+          "2.0"
+        ],
+        [
+          "Mapped",
+          "mapped_column"
+        ],
+        [
+          "select",
+          "scalars"
+        ],
+        [
+          "Session",
+          "commit"
+        ]
+      ],
+      "keys": [
+        "Engine: DB 연결 풀과 방언(Dialect) 관리 핵심 객체(create_engine)",
+        "Session: ORM 객체의 변경 사항을 추적하고 트랜잭션을 묶어 반영(Unit of Work)",
+        "2.0 선언적 매핑: class Base(DeclarativeBase) + Mapped[타입] = mapped_column()",
+        "2.0 조회 표준: session.scalars(select(User).where(...)).all()",
+        "execute() vs scalars(): Row 튜플 반환 vs 첫 번째 컬럼/ORM 엔티티 언래핑",
+        "변경 반영 흐름: session.add(obj) → flush/commit 시 일괄 SQL 실행"
+      ],
+      "core": "SQLAlchemy 2.0에서 Engine은 데이터베이스 연결 풀과 SQL 방언(Dialect)을 관리하는 기반 객체이며, Session은 트랜잭션 범위 안에서 ORM 객체의 생성·수정·삭제를 추적하는 작업 단위입니다. 모델 클래스는 DeclarativeBase를 상속하고 타입 힌트 Mapped[...]와 mapped_column()을 조합해 선언하므로 정적 타입 체커와 호환됩니다. 조회 시에는 Core와 일관된 2.0 스타일인 select(Model).where(...) 구문을 작성해 session.scalars(stmt).all() 또는 session.execute(stmt)로 실행합니다. session.execute(stmt)는 Row 튜플을 반환하므로 단일 ORM 객체 목록을 바로 얻으려면 scalars()를 사용해야 합니다. Session은 Unit of Work 패턴을 따라 변경 사항을 메모리에 모아 두었다가 flush 또는 commit() 시점에 의존성 순서에 맞춰 한꺼번에 SQL을 실행합니다.",
+      "flow": "1단계: [기반·모델 정의] [Engine] 생성 및 [DeclarativeBase]·Mapped/mapped_column 선언 → 2단계: [쿼리 작성] 2.0 스타일 [select().where()] 생성 → 3단계: [실행·반영] [Session.scalars()] 조회 및 [Unit of Work](commit) 반영",
+      "formulas": "선언: class User(Base): id: Mapped[int] = mapped_column(primary_key=True)\n조회: users = session.scalars(select(User).where(User.active == True)).all()",
+      "traps": [
+        "오답: SQLAlchemy 2.0에서 session.execute(select(User)).all()을 호출하면 곧바로 User 객체 리스트가 반환된다. / 정답: execute()는 (User,) 형태의 Row 튜플 리스트를 반환하므로 User 객체 자체를 얻으려면 session.scalars(select(User)).all()을 사용해야 한다.",
+        "오답: session.add(user)를 호출하는 즉시 데이터베이스에 INSERT 쿼리가 영구 커밋된다. / 정답: Unit of Work 패턴에 따라 세션 내부에 대기 상태로 등록될 뿐이며, flush 또는 session.commit() 호출 시 DB에 반영된다.",
+        "오답: 모델 클래스 선언 시 매번 create_engine()을 새로 호출해야 각 테이블이 독립적으로 연결된다. / 정답: Engine은 애플리케이션 전역에서 재사용해 연결 풀을 공유하고, 요청·작업 단위마다 Session을 열고 닫아야 한다.",
+        "오답: SQLAlchemy 2.0에서는 Mapped 타입 힌트 없이도 mapped_column()만으로 정적 타입 체커가 컬럼 타입을 자동 추론한다. / 정답: 타입 안전성과 자동 DDL 매핑을 위해 Mapped[int] 또는 Mapped[str | None]과 mapped_column()을 함께 작성하는 것이 2.0 표준이다."
+      ],
+      "examples": [
+        {
+          "q": "SQLAlchemy 2.0에서 User 테이블의 모든 행을 User 객체 리스트로 가져오는 표준 코드는?",
+          "a": "session.scalars(select(User)).all()입니다.",
+          "point": "ORM 객체 리스트 조회 = scalars()"
+        },
+        {
+          "q": "nullable한 문자열 컬럼 bio를 SQLAlchemy 2.0 모델에 선언하는 올바른 문법은?",
+          "a": "bio: Mapped[str | None] = mapped_column(nullable=True) 또는 Mapped[str | None] = mapped_column()입니다.",
+          "point": "선택적 컬럼은 Mapped[T | None]"
+        },
+        {
+          "q": "Session에서 user.name = 'Kim'으로 속성을 수정한 뒤 DB에 영구 저장하기 위해 반드시 호출해야 하는 메서드는?",
+          "a": "session.commit()입니다. with Session(engine) as session: 블록이 끝나더라도 commit() 없이 종료되면 롤백됩니다.",
+          "point": "Unit of Work 영구 반영 = commit()"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 SQLAlchemy 2.0에 대한 설명으로 옳지 않은 것은? (① DeclarativeBase를 상속해 모델을 선언한다 ② Mapped와 mapped_column으로 컬럼 타입을 지정한다 ③ session.scalars(select(User)).all()은 User 객체 리스트를 반환한다 ④ session.add()는 호출 즉시 DB에 자동 commit된다)",
+          "a": "④번입니다. session.add()는 객체를 세션 추적 대상에 추가할 뿐이며, 실제 영구 반영은 commit() 시점에 이루어집니다.",
+          "trap": "오답: add()와 commit()의 역할을 동일시해 즉시 영구 저장된다고 판단함."
+        },
+        {
+          "q": "session.execute(select(User)).all()과 session.scalars(select(User)).all()의 반환 원소 형태 차이를 쓰시오.",
+          "a": "execute().all()은 (User,) 형태의 Row 튜플 리스트를, scalars().all()은 언래핑된 User 객체 리스트를 반환합니다.",
+          "trap": "오답: 두 메서드 모두 동일한 User 객체 리스트를 반환한다고 잘못 판단함."
+        },
+        {
+          "q": "SQLAlchemy에서 변경된 여러 ORM 객체를 즉시 SQL로 날리지 않고 세션에 모아 두었다가 commit 시 의존성 순서대로 한 번에 반영하는 설계 패턴의 이름은?",
+          "a": "Unit of Work(작업 단위) 패턴입니다.",
+          "trap": "오답: 단일 테이블 연결 풀 관리 기능인 Engine과 개념을 혼동함."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "ORM 관계 매핑·N+1 문제와 Eager Loading",
+      "minGrade": "고1",
+      "strong": [
+        "N+1 문제",
+        "selectinload",
+        "joinedload",
+        "Eager Loading",
+        "지연 로딩",
+        "back_populates",
+        "relationship"
+      ],
+      "combos": [
+        [
+          "N+1",
+          "selectinload"
+        ],
+        [
+          "지연",
+          "로딩"
+        ],
+        [
+          "joinedload",
+          "1:N"
+        ],
+        [
+          "back_populates",
+          "관계"
+        ],
+        [
+          "M:N",
+          "연결 테이블"
+        ]
+      ],
+      "keys": [
+        "ForeignKey와 relationship: ForeignKey는 DB 제약조건을, relationship()은 파이썬 객체 탐색 속성을 연결",
+        "양방향 관계 back_populates: 양쪽 모델에 relationship을 명시하고 서로의 속성명을 연결해 메모리 동기화",
+        "M:N 관계 매핑: 별도의 연결 테이블(Association Table)을 secondary= 인자로 지정해 다대다 관계 표현",
+        "지연 로딩(Lazy Loading): 관계 속성에 실제 접근하는 순간 추가 SELECT를 실행하는 기본 전략",
+        "N+1 쿼리 문제: 부모 목록 1회 조회(N건) 후 루프에서 자식 속성을 접근할 때마다 N회의 추가 SELECT 발생",
+        "selectinload(): 부모 PK 목록을 모아 WHERE fk IN (...) 쿼리 1회로 일괄 조회(1:N·M:N 컬렉션 권장)",
+        "joinedload(): LEFT OUTER JOIN으로 단일 쿼리 조회(다대일 N:1·일대일 1:1에 유리, 1:N은 행 중복 및 .unique() 필수)"
+      ],
+      "core": "SQLAlchemy 2.0에서 테이블 간 외래키는 mapped_column(ForeignKey(...))로 선언하고, 파이썬 객체에서 연관 엔티티를 자연스럽게 탐색할 수 있게 묶어 주는 것은 relationship()과 back_populates 설정이다. 다대다(M:N) 관계는 두 외래키를 묶은 연결 테이블(Table 또는 연관 모델)을 secondary= 인자로 연결해 표현한다. 이때 기본 전략인 지연 로딩(Lazy Loading)을 그대로 둔 채 부모 N건을 조회하고 반복문에서 각 부모의 자식 목록에 접근하면, 최초 1회 쿼리에 더해 N번의 추가 SELECT가 날아가는 N+1 쿼리 문제가 발생한다. 이를 해결하려면 select(User).options(...)로 미리 연관 데이터를 읽어 오는 Eager Loading 전략을 적용해야 한다. 컬렉션(1:N, M:N)은 IN 절로 2회 쿼리에 깔끔히 가져오는 selectinload()가 행 팽창을 막아 유리하고, 단일 객체(N:1, 1:1)는 1회 JOIN 쿼리로 가져오는 joinedload()가 적합하다.",
+      "flow": "1단계: [관계 매핑] ForeignKey + [relationship(back_populates=...)] 선언 → 2단계: [N+1 징후 탐지] SQL 에코 로그에서 [부모 1회 + 자식 N회 SELECT] 반복 확인 → 3단계: [로딩 전략 선택] 1:N/M:N 컬렉션 → [selectinload], N:1/1:1 단일 참조 → [joinedload] → 4단계: [2.0 스타일 실행] [select(Model).options(전략)] 실행(joinedload 컬렉션 시 [.unique()] 호출) → 5단계: [쿼리 수 검증] 총 SQL 실행 횟수가 1~2회로 고정됐는지 확인",
+      "formulas": "지연 로딩(N+1) 총 쿼리 수 = 1(부모 N건 조회) + N(자식 개별 조회)\nEager Loading 총 쿼리 수: selectinload = 2회(부모 + IN 절), joinedload = 1회(LEFT OUTER JOIN)",
+      "traps": [
+        "오답: SQLAlchemy에서 ForeignKey만 선언하면 부모 객체.children처럼 자식 목록을 자동으로 탐색할 수 있다. / 정답: ForeignKey는 DB 수준의 외래키 제약조건만 만든다. 파이썬 객체 속성으로 연관 데이터를 탐색하려면 relationship()을 별도로 정의해야 한다.",
+        "오답: 1:N 컬렉션을 joinedload()로 가져올 때 session.scalars(stmt).all()만 호출해도 언제나 정상 동작한다. / 정답: JOIN으로 인해 부모 행이 자식 수만큼 중복 반환되므로 SQLAlchemy 2.0에서는 중복 제거를 위해 반드시 .unique().all()을 호출해야 하며, 그렇지 않으면 InvalidRequestError가 발생한다.",
+        "오답: 1:N 관계가 여러 개인 대용량 목록 조회에서는 joinedload()가 항상 selectinload()보다 빠르다. / 정답: 여러 1:N 관계를 한꺼번에 JOIN하면 카테시안 곱으로 결과 행 수가 폭발한다. 1:N·M:N 컬렉션에는 행 중복이 없는 selectinload()가 기본 권장된다.",
+        "오답: 비동기 AsyncSession 환경에서도 별도 옵션 없이 지연 로딩 속성에 자유롭게 접근할 수 있다. / 정답: AsyncSession에서는 암묵적 동기 I/O가 금지되어 지연 로딩 접근 시 MissingGreenlet 오류가 발생하므로, 반드시 selectinload() 등 Eager Loading으로 미리 조회해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "사용자(User) 100명을 조회한 뒤 for u in users: print(len(u.orders))를 실행할 때 지연 로딩, selectinload, joinedload의 총 SELECT 쿼리 수는 각각 몇 회인가?",
+          "a": "지연 로딩은 1 + 100 = 101회, selectinload(User.orders)는 2회(User 1회 + WHERE user_id IN (...) 1회), joinedload(User.orders)는 1회(LEFT OUTER JOIN)다.",
+          "point": "데이터 건수가 N=10,000으로 늘어도 selectinload는 2회, joinedload는 1회로 유지되지만 지연 로딩은 10,001회로 폭증한다."
+        },
+        {
+          "q": "1:N 관계인 Post → Comment에서 댓글 목록을 조회하며 각 댓글의 작성자(N:1, comment.author)를 함께 가져올 때 가장 적합한 Eager Loading 옵션은?",
+          "a": "다대일(N:1) 단일 참조이므로 행 중복이 발생하지 않는 joinedload(Comment.author)를 select(Comment).options(joinedload(Comment.author)) 형태로 사용하면 1회 JOIN으로 깔끔하게 조회된다.",
+          "point": "단일 객체(N:1, 1:1)에는 joinedload, 다수 컬렉션(1:N, M:N)에는 selectinload를 쓰는 것이 표준 기준이다."
+        },
+        {
+          "q": "SQLAlchemy 2.0에서 User와 Post 양쪽 모델에 relationship을 연결할 때 back_populates 인자에 적어야 할 값은?",
+          "a": "상대방 모델 클래스에 정의된 relationship 속성 이름을 문자열로 적는다. 예: User.posts는 back_populates='author', Post.author는 back_populates='posts'로 맞춘다.",
+          "point": "양쪽 이름이 정확히 짝을 이뤄야 한쪽에서 객체를 추가할 때 반대쪽 참조도 자동으로 동기화된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "stmt = select(User).options(selectinload(User.orders).selectinload(Order.items)) 처럼 옵션을 중첩(chaining)했을 때 사용자 50명, 주문 120건이 있다면 SELECT 쿼리는 총 몇 회 실행되는가?",
+          "a": "총 3회 실행된다. ① User 조회 1회, ② Order 조회(WHERE user_id IN (...)) 1회, ③ OrderItem 조회(WHERE order_id IN (...)) 1회로 계층 깊이(3단계)만큼만 실행된다.",
+          "trap": "주문 120건마다 항목을 조회해 121회가 된다고 착각하기 쉽지만, selectinload 중첩은 각 계층마다 IN 절 1회씩만 날린다."
+        },
+        {
+          "q": "1:N 관계에서 select(User).options(joinedload(User.orders)) 실행 결과를 session.scalars(stmt).all()로 바로 꺼냈을 때 발생하는 문제와 해결 코드는?",
+          "a": "JOIN 결과에서 동일한 User 기본키가 주문 수만큼 중복되므로 SQLAlchemy 2.0이 오류(InvalidRequestError)를 발생시킨다. session.scalars(stmt).unique().all()처럼 .unique()를 호출해 해결한다.",
+          "trap": "SQL에 DISTINCT를 붙이는 대신 파이썬 결과 스트림에서 엔티티 중복을 정리하는 .unique() 메서드를 써야 한다."
+        },
+        {
+          "q": "다대다(M:N) 관계인 Student ↔ Course에 단순 연결 테이블 대신 '수강 신청 시각·학점' 같은 추가 컬럼이 필요할 때의 매핑 설계 방법은?",
+          "a": "secondary= 연결 테이블만으로는 추가 컬럼을 객체 속성으로 다루기 어렵기 때문에, 연결 테이블을 별도 ORM 모델(Association Object, 예: Enrollment)로 승격시켜 Student 1:N Enrollment N:1 Course 구조로 매핑한다.",
+          "trap": "추가 속성이 있는데도 단순 secondary= 인자만으로 억지 매핑하려 하면 수강 신청 시각·학점에 접근할 수 없다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "마이그레이션(Alembic)과 비동기 DB 기초",
+      "minGrade": "고1",
+      "strong": [
+        "Alembic 마이그레이션",
+        "AsyncSession",
+        "create_async_engine",
+        "asyncpg",
+        "MissingGreenlet",
+        "스키마 버전"
+      ],
+      "combos": [
+        [
+          "Alembic",
+          "upgrade"
+        ],
+        [
+          "AsyncSession",
+          "lazy"
+        ],
+        [
+          "asyncpg",
+          "비동기"
+        ],
+        [
+          "autogenerate",
+          "리비전"
+        ],
+        [
+          "downgrade",
+          "롤백"
+        ]
+      ],
+      "keys": [
+        "데이터베이스 스키마 마이그레이션은 테이블·컬럼·인덱스 변경 이력을 코드 버전 파일로 관리하여, 개발·테스트·운영 환경의 DB 구조를 안전하고 재현 가능하게 동기화하는 절차이다.",
+        "Alembic은 SQLAlchemy와 짝을 이루는 스키마 마이그레이션 도구로, revision --autogenerate로 모델 차이를 초안 파일로 생성하고 반드시 사람이 검토한 뒤 upgrade head로 적용한다.",
+        "Alembic 리비전 파일에는 변경을 적용하는 upgrade() 함수와 이전 상태로 되돌리는 downgrade() 함수가 쌍으로 포함되며, alembic_version 테이블이 현재 적용된 버전을 기록한다.",
+        "autogenerate는 테이블·컬럼 추가나 삭제는 잘 감지하지만 컬럼 이름 변경을 삭제 후 추가처럼 잘못 해석하거나 일부 제약조건 변경을 놓칠 수 있어 검토 없이 운영에 바로 실행하면 위험하다.",
+        "비동기 웹 서버(FastAPI 등)에서 I/O 대기로 이벤트 루프가 막히지 않게 하려면 create_async_engine과 asyncpg 같은 비동기 드라이버, 그리고 async_sessionmaker로 만든 AsyncSession을 사용한다.",
+        "AsyncSession은 async with 컨텍스트로 열고 await session.execute(...) 및 await session.commit()으로 실행하며, 닫기 전에 접근한 객체 속성이 만료되지 않도록 expire_on_commit=False 옵션을 자주 함께 쓴다.",
+        "비동기 세션에서는 암묵적인 지연 로딩(Lazy Loading)이 동기 I/O처럼 동작해 MissingGreenlet 오류가 발생하므로, selectinload()나 joinedload() 같은 Eager Loading으로 연관 데이터를 미리 함께 조회한다."
+      ],
+      "core": "운영 중인 애플리케이션의 DB 스키마를 안전하게 변경하려면 Alembic으로 변경 이력을 버전 파일(리비전)로 관리하고, revision --autogenerate로 만든 초안을 직접 검토한 뒤 upgrade head로 순차 적용해야 한다. 되돌리기가 필요한 상황을 대비해 downgrade() 함수도 함께 관리하며, 데이터 유실 위험이 큰 테이블 일괄 삭제·재생성은 운영 환경에서 절대 사용하지 않는다. 한편 비동기 애플리케이션에서는 이벤트 루프 블로킹을 피하기 위해 create_async_engine, asyncpg 드라이버, AsyncSession 조합으로 쿼리와 커밋을 await 기반으로 실행한다. 특히 비동기 세션에서는 관계 속성을 뒤늦게 읽으려 할 때 MissingGreenlet 예외가 발생하므로, 처음 쿼리할 때부터 selectinload()나 joinedload()로 필요한 연관 데이터를 명시적으로 함께 로딩하는 습관이 필수적이다.",
+      "flow": "1단계: [모델 변경 감지] [alembic revision --autogenerate]로 리비전 초안 생성 → 2단계: [초안 검토·적용] upgrade()/downgrade() 직접 확인 후 [alembic upgrade head] 실행 → 3단계: [비동기 DB 연결] [create_async_engine + asyncpg]와 [AsyncSession(expire_on_commit=False)] 구성 → 4단계: [안전한 조회] [selectinload/joinedload]로 Eager Loading 적용해 [MissingGreenlet] 방지",
+      "formulas": "Alembic 기본 흐름: alembic revision --autogenerate -m \"msg\" -> (검토) -> alembic upgrade head | 되돌리기: alembic downgrade -1\n비동기 세션: async with async_session() as session: res = await session.execute(select(User).options(selectinload(User.posts)))",
+      "traps": [
+        "오답: alembic revision --autogenerate가 생성한 파일은 항상 완벽하므로 내용 검토 없이 운영 DB에 바로 적용해도 된다. / 정답: autogenerate는 컬럼 이름 변경을 삭제 후 재생성으로 인식해 데이터 유실을 부르거나 일부 제약 변경을 놓칠 수 있으므로 반드시 사람이 직접 검토해야 한다.",
+        "오답: 비동기 AsyncSession에서도 일반 동기 세션처럼 관계 속성(user.posts)에 처음 접근하면 자동으로 추가 쿼리가 실행된다. / 정답: 비동기 환경에서는 암묵적 지연 로딩이 허용되지 않아 MissingGreenlet 예외가 발생하므로, selectinload()나 joinedload()로 미리 함께 조회해야 한다.",
+        "오답: 운영 환경에서 모델 컬럼이 바뀌었을 때 Base.metadata.drop_all() 후 create_all()을 실행하는 것이 가장 간단한 스키마 업데이트 방법이다. / 정답: 기존 운영 데이터가 전부 유실되므로 절대 금지하며, Alembic 리비전을 통한 점진적 스키마 마이그레이션으로 변경해야 한다.",
+        "오답: create_async_engine에는 기존 동기 DB URL(postgresql://...)을 그대로 넘겨도 자동으로 비동기로 동작한다. / 정답: postgresql+asyncpg://처럼 비동기 DB 드라이버 스킴을 명시해야 비동기 엔진이 정상적으로 생성된다."
+      ],
+      "examples": [
+        {
+          "q": "SQLAlchemy 모델에서 User.username 컬럼 이름을 User.handle로 바꾼 뒤 alembic revision --autogenerate를 실행했다. 바로 upgrade head를 실행하기 전에 확인해야 할 위험은?",
+          "a": "Alembic이 이름 변경을 'username 삭제 + handle 추가'로 생성해 기존 username 데이터가 모두 유실될 수 있으므로 op.alter_column(..., new_column_name=...)로 수정해야 한다.",
+          "point": "autogenerate는 단순 비교 도구이므로 이름 변경과 데이터 보존이 필요한 마이그레이션은 반드시 사람이 검수·보완한다."
+        },
+        {
+          "q": "FastAPI 비동기 엔드포인트에서 AsyncSession으로 User만 조회한 뒤 응답 직렬화 시 user.orders에 접근하자 MissingGreenlet 오류가 발생했다. 원인과 해결책은?",
+          "a": "원인은 비동기 세션에서 암묵적 지연 로딩(Lazy Loading)을 시도했기 때문이며, 조회 쿼리에 .options(selectinload(User.orders))를 추가해 Eager Loading으로 해결한다.",
+          "point": "AsyncSession은 동기식 암묵 I/O를 차단하므로 연관 객체는 쿼리 시점에 명시적으로 로딩해야 한다."
+        },
+        {
+          "q": "AsyncSession에서 await session.commit() 직후 user.id 같은 속성에 다시 접근할 때 MissingGreenlet을 예방하기 위해 sessionmaker에 자주 지정하는 옵션은?",
+          "a": "expire_on_commit=False",
+          "point": "기본값 True에서는 커밋 시 ORM 객체의 속성이 만료되어 재접근 시 추가 쿼리를 시도한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Alembic에서 현재까지 작성된 가장 최신 리비전(head)까지 스키마 변경을 적용하는 CLI 명령어를 쓰시오.",
+          "a": "alembic upgrade head",
+          "trap": "직전 버전으로 되돌릴 때는 alembic downgrade -1을 사용한다."
+        },
+        {
+          "q": "SQLAlchemy 2.0 비동기 환경(AsyncSession)에서 관계 속성을 암묵적 지연 로딩으로 접근했을 때 발생하는 대표적인 예외 이름을 쓰시오.",
+          "a": "MissingGreenlet",
+          "trap": "selectinload()나 joinedload() 같은 명시적 Eager Loading으로 방지할 수 있다."
+        },
+        {
+          "q": "PostgreSQL에 SQLAlchemy 비동기 엔진(create_async_engine)으로 접속할 때 널리 사용하는 비동기 드라이버 이름과 URL 접두어를 쓰시오.",
+          "a": "asyncpg, postgresql+asyncpg://",
+          "trap": "동기 드라이버용 URL을 그대로 넣으면 비동기 엔진에서 동작하지 않는다."
+        },
+        {
+          "q": "Alembic이 현재 데이터베이스에 적용된 스키마 리비전 번호를 추적하기 위해 DB 내부에 자동으로 유지하는 테이블 이름을 쓰시오.",
+          "a": "alembic_version",
+          "trap": "이 테이블이 손상되거나 임의로 삭제되면 버전 이력이 꼬일 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "I/O 바운드 vs CPU 바운드와 GIL·Free-threading",
+      "minGrade": "고1",
+      "strong": [
+        "동시성 병렬성",
+        "I/O 바운드",
+        "CPU 바운드",
+        "CPython GIL",
+        "Free-threading",
+        "no-GIL"
+      ],
+      "combos": [
+        [
+          "IO",
+          "CPU"
+        ],
+        [
+          "GIL",
+          "멀티스레드"
+        ],
+        [
+          "동시성",
+          "병렬성"
+        ],
+        [
+          "no-GIL",
+          "멀티코어"
+        ]
+      ],
+      "keys": [
+        "동시성(Concurrency)은 여러 작업을 번갈아 진행해 동시에 처리하는 것처럼 보이게 하는 구조이고, 병렬성(Parallelism)은 멀티코어에서 실제로 같은 순간에 실행하는 것이다.",
+        "I/O 바운드 작업(HTTP 요청·DB 질의·파일 대기)은 대기 시간이 길어 asyncio 또는 멀티스레딩(ThreadPoolExecutor)이 효과적이다.",
+        "CPU 바운드 작업(대규모 수치 연산·이미지 변환·압축)은 연산 코어가 병목이므로 멀티프로세싱(ProcessPoolExecutor) 또는 Free-threading 빌드를 활용한다.",
+        "CPython의 GIL(Global Interpreter Lock)은 한 번에 하나의 스레드만 파이썬 바이트코드를 실행하도록 보호하는 전역 뮤텍스다.",
+        "스레드가 I/O 대기 상태에 들어가면 GIL을 해제하므로, 표준 CPython에서도 I/O 바운드 작업에는 멀티스레딩이 충분히 큰 성능 향상을 준다.",
+        "Python 3.13부터 선택적 Free-threading(no-GIL) 빌드가 도입되어, CPU 바운드 작업도 단일 프로세스 멀티스레드로 멀티코어를 활용하는 방향이 확대되고 있다."
+      ],
+      "core": "파이썬에서 동시성 도구를 고르기 전에는 먼저 작업의 병목이 입출력 대기(I/O 바운드)인지 연산 자체(CPU 바운드)인지 구분해야 한다. 네트워크 API 호출이나 디스크 읽기처럼 기다리는 시간이 대부분인 I/O 바운드 작업은 단일 코어에서도 번갈아 처리하는 동시성만으로 처리량이 크게 늘어나며, asyncio나 멀티스레딩이 적합하다. 반면 영상 인코딩이나 대규모 수치 계산처럼 CPU가 쉬지 않는 CPU 바운드 작업은 여러 코어를 동시에 쓰는 물리적 병렬성이 필요하다. 표준 CPython은 메모리 참조 카운팅의 안전성을 지키기 위해 한 시점에 한 스레드만 바이트코드를 실행하는 GIL을 두지만, I/O 대기 중에는 GIL을 놓아주기 때문에 I/O 바운드 멀티스레딩은 매우 효과적이다. 반대로 순수 파이썬 CPU 바운드 작업은 GIL 때문에 일반 스레드를 늘려도 빨라지지 않으므로 멀티프로세싱을 사용하거나, Python 3.13 이후 선택적으로 제공되는 Free-threading(no-GIL) 빌드를 검토할 수 있다.",
+      "flow": "1단계: [병목 진단] 작업 프로파일링 → 2단계: [분류] [I/O 바운드(대기 위주)] vs [CPU 바운드(연산 위주)] → 3단계: [I/O 선택] [asyncio] 또는 [ThreadPoolExecutor] (GIL 해제) → 4단계: [CPU 선택] [ProcessPoolExecutor] (프로세스 격리) 또는 [Free-threading(no-GIL)] → 5단계: [검증] 동시성·병렬성 효과 측정",
+      "formulas": "I/O 바운드 ⇒ asyncio / ThreadPoolExecutor (대기 중 GIL 해제 → 동시성 유리)\nCPU 바운드 ⇒ ProcessPoolExecutor / Free-threading(no-GIL) (멀티코어 병렬성)",
+      "traps": [
+        "오답: CPython에는 GIL이 있기 때문에 멀티스레딩은 I/O 바운드 작업에서도 항상 단일 스레드보다 느리다 / 정답: 스레드가 네트워크·디스크 I/O를 기다릴 때는 GIL을 해제하므로, I/O 바운드 작업에서는 멀티스레딩으로 대기 시간을 겹쳐 큰 성능 향상을 얻는다.",
+        "오답: 동시성(Concurrency)과 병렬성(Parallelism)은 완전히 같은 뜻이므로 단일 코어 CPU에서도 병렬성이 구현된다 / 정답: 동시성은 단일 코어에서도 시분할·협력 전환으로 가능하지만, 병렬성은 여러 CPU 코어에서 실제로 같은 순간에 여러 작업을 실행해야 한다.",
+        "오답: 순수 파이썬 반복 연산(CPU 바운드)을 표준 CPython의 ThreadPoolExecutor에 넣으면 코어 수에 비례해 빨라진다 / 정답: 표준 CPython에서는 GIL 때문에 파이썬 바이트코드를 한 번에 한 스레드만 실행하므로 CPU 바운드 작업은 ProcessPoolExecutor(멀티프로세싱)나 Free-threading 빌드를 써야 한다.",
+        "오답: GIL만 없으면 공유 변수에 Lock을 전혀 쓰지 않아도 모든 멀티스레드 코드가 자동으로 안전해진다 / 정답: GIL이 해제되는 Free-threading 환경에서는 오히려 사용자 코드의 공유 가변 상태에 대한 race condition 방지를 위해 Lock 등 명시적 동기화가 더욱 중요하다."
+      ],
+      "examples": [
+        {
+          "q": "외부 웹 API 100개에 HTTP 요청을 보내 응답을 모아야 한다. 표준 CPython 환경에서 가장 적합한 동시성 도구 2가지는?",
+          "a": "asyncio(httpx.AsyncClient) 또는 ThreadPoolExecutor이다.",
+          "point": "네트워크 대기가 대부분인 I/O 바운드 작업이므로 GIL의 제약 없이 대기 시간을 겹칠 수 있다."
+        },
+        {
+          "q": "표준 CPython(GIL 활성)에서 1억 번의 순수 파이썬 정수 제곱합 계산을 8코어 CPU에서 병렬로 빠르게 처리하려면?",
+          "a": "ProcessPoolExecutor(멀티프로세싱)를 사용해 프로세스별로 독립된 GIL과 메모리를 갖게 한다.",
+          "point": "CPU 바운드 작업은 멀티프로세싱(또는 Python 3.13+ Free-threading 빌드)이 필요하다."
+        },
+        {
+          "q": "Python 3.13 이후 도입된 'Free-threading' 빌드가 기존 표준 CPython과 다른 핵심 특징은?",
+          "a": "GIL을 비활성화(no-GIL)해 단일 프로세스 안의 여러 파이썬 스레드가 멀티코어에서 동시에 바이트코드를 실행할 수 있게 선택적으로 지원한다.",
+          "point": "C 확장 호환성과 스레드 안전성(명시적 Lock) 점검이 병행되어야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "한 번에 하나의 스레드만 파이썬 바이트코드를 실행하도록 제한하는 CPython의 전역 잠금 메커니즘 약어는?",
+          "a": "GIL(Global Interpreter Lock)이다.",
+          "trap": "모든 파이썬 구현체(PyPy, Jython 등)에 무조건 동일한 GIL이 있다고 단정하지 않는다."
+        },
+        {
+          "q": "표준 CPython의 멀티스레딩이 I/O 바운드 작업에서 성능 향상을 낼 수 있는 결정적 이유는?",
+          "a": "스레드가 I/O 대기 상태에 들어가면 GIL을 다른 스레드에게 해제(양보)하기 때문이다.",
+          "trap": "GIL 때문에 I/O 작업에서도 스레드가 전혀 효과 없다고 오답 선택하지 않는다."
+        },
+        {
+          "q": "단일 코어 환경에서도 여러 작업을 번갈아 진행해 동시에 처리하는 것처럼 보이게 하는 개념은 동시성과 병렬성 중 무엇인가?",
+          "a": "동시성(Concurrency)이다.",
+          "trap": "멀티코어 동시 실행을 뜻하는 병렬성(Parallelism)과 혼동하지 않는다."
+        },
+        {
+          "q": "표준 CPython에서 대량의 이미지 필터 연산(CPU 바운드)을 수행할 때 ThreadPoolExecutor 대신 권장되는 concurrent.futures 클래스는?",
+          "a": "ProcessPoolExecutor이다.",
+          "trap": "ThreadPoolExecutor로 CPU 바운드 속도가 코어 수만큼 빨라진다고 잘못 선택하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "멀티스레딩(threading, ThreadPoolExecutor)",
+      "minGrade": "고1",
+      "strong": [
+        "ThreadPoolExecutor",
+        "Race Condition",
+        "threading Lock",
+        "RLock",
+        "as_completed",
+        "데몬 스레드",
+        "공유 상태 보호"
+      ],
+      "combos": [
+        [
+          "ThreadPool",
+          "IO"
+        ],
+        [
+          "Lock",
+          "경쟁"
+        ],
+        [
+          "RLock",
+          "데드락"
+        ],
+        [
+          "submit",
+          "as_completed"
+        ]
+      ],
+      "keys": [
+        "threading.Thread는 개별 스레드를 직접 생성·시작(start)·대기(join)하며, ThreadPoolExecutor는 max_workers 수만큼 스레드 풀을 재사용해 작업을 효율적으로 분배합니다.",
+        "ThreadPoolExecutor의 map()은 입력 순서대로 결과를 반환하고, submit()과 as_completed() 조합은 먼저 끝난 작업부터 즉시 처리할 수 있습니다.",
+        "파이썬의 멀티스레딩은 네트워크 요청이나 파일 I/O 대기 중에 다른 스레드가 실행되므로 I/O 바운드 작업에서 뚜렷한 성능 이점을 얻습니다.",
+        "여러 스레드가 같은 전역 변수나 컬렉션을 동시에 수정하면 실행 순서에 따라 값이 어긋나는 경쟁 조건(Race Condition)이 발생합니다.",
+        "threading.Lock을 with lock: 구문과 함께 사용하면 임계 영역을 한 번에 하나의 스레드만 통과시켜 공유 상태를 안전하게 보호할 수 있습니다.",
+        "RLock(재진입 가능 락)은 같은 스레드가 이미 획득한 락을 중첩 호출로 다시 요청할 때 자기 자신과 데드락에 빠지는 문제를 방지합니다.",
+        "데몬 스레드(daemon=True)는 메인 스레드가 종료될 때 함께 강제 종료되므로 데이터 손실이 없는 보조 작업에만 사용해야 합니다."
+      ],
+      "core": "파이썬의 threading 모듈과 concurrent.futures.ThreadPoolExecutor는 같은 프로세스 안에서 메모리를 공유하며 여러 작업을 동시에 실행하는 실무 도구입니다. 특히 네트워크 응답이나 디스크 입출력을 기다리는 I/O 바운드 작업에서는 스레드가 대기하는 동안 다른 스레드가 작업을 이어가므로 전체 처리 시간이 크게 줄어듭니다. 직접 Thread 객체를 관리하는 대신 with ThreadPoolExecutor(max_workers=...) 컨텍스트 매니저를 사용하면 스레드 생성·정리가 자동화되며, map()으로 순서를 유지하거나 submit()과 as_completed()로 완료 순서대로 결과를 수거할 수 있습니다. 다만 스레드는 메모리를 공유하므로 여러 스레드가 동일 상태를 읽고 쓰는 과정에서 경쟁 조건(Race Condition)이 생겨 값이 유실될 수 있습니다. 이를 막으려면 threading.Lock으로 임계 영역을 감싸고, 같은 스레드 안에서 중첩 획득이 필요한 재귀·헬퍼 구조에는 RLock을 선택해 자기 데드락을 피해야 합니다. 또한 daemon=True로 설정한 데몬 스레드는 프로그램 종료 시 정리 없이 끊길 수 있으므로 파일 쓰기나 트랜잭션처럼 반드시 완료되어야 하는 작업에는 일반 스레드를 사용합니다.",
+      "flow": "1단계: 작업 성격 확인 [I/O 바운드 대기 작업인가?] → 2단계: 풀 크기 설정 [with ThreadPoolExecutor(max_workers=N) as pool] → 3단계: 작업 제출 [순서 유지: pool.map() | 완료순 처리: pool.submit() → as_completed()] → 4단계: 공유 상태 보호 [with lock: 임계 영역(Lock / RLock)] → 5단계: 결과 수거·예외 처리 [future.result() try/except + 자동 join]",
+      "formulas": "완료순 병렬 I/O 수집: futures = [pool.submit(fn, x) for x in items] → [f.result() for f in as_completed(futures)]\n공유 상태 보호: with lock: shared_counter += 1  (동일 스레드 중첩 획득 시 threading.RLock 사용)",
+      "traps": [
+        "오답: count += 1은 한 줄 코드이므로 여러 스레드에서 Lock 없이 실행해도 안전하다고 판단함 / 정답: 읽기·더하기·저장 단계가 나뉘어 경쟁 조건이 발생하므로 with lock:으로 보호해야 한다.",
+        "오답: Thread(target=worker())처럼 함수를 즉시 호출해 인자로 넘김 / 정답: 호출 결과가 아니라 함수 객체 자체를 target=worker, args=(...) 형태로 전달해야 별도 스레드에서 실행된다.",
+        "오답: 일반 threading.Lock을 획득한 스레드가 내부 함수에서 같은 락을 다시 acquire()해 프로그램이 영구 대기함 / 정답: 같은 스레드의 재진입이 필요한 구조에서는 threading.RLock을 사용한다.",
+        "오답: submit()으로 실행한 작업 내부의 예외가 제출 시점에 바로 발생한다고 가정함 / 정답: Future 객체가 예외를 보관하므로 future.result()를 호출할 때 예외를 try/except로 잡아야 한다."
+      ],
+      "examples": [
+        {
+          "q": "ThreadPoolExecutor로 여러 URL 요청을 동시에 보내고 가장 먼저 완료된 응답부터 처리하는 기본 구조를 작성하세요.",
+          "a": "from concurrent.futures import ThreadPoolExecutor, as_completed\n\nwith ThreadPoolExecutor(max_workers=5) as pool:\n    futures = [pool.submit(fetch, url) for url in urls]\n    for fut in as_completed(futures):\n        print(fut.result())",
+          "point": "submit()은 Future 객체를 즉시 반환하며, as_completed()는 제출 순서가 아니라 완료된 순서대로 결과를 순회하게 해 줍니다."
+        },
+        {
+          "q": "여러 스레드가 공통 카운터 변수를 안전하게 증가시키도록 Lock을 적용해 보세요.",
+          "a": "import threading\n\nlock = threading.Lock()\ncount = 0\n\ndef add_one():\n    global count\n    with lock:\n        count += 1",
+          "point": "with lock: 구문은 블록 내부에서 예외가 발생하더라도 자동으로 release()를 호출해 락 누수를 막습니다."
+        },
+        {
+          "q": "스레드 안에서 같은 락을 요구하는 helper() 함수를 호출할 때 데드락을 피하는 방법은?",
+          "a": "lock = threading.RLock()\n\ndef outer():\n    with lock:\n        helper()\n\ndef helper():\n    with lock:\n        update_state()",
+          "point": "RLock은 현재 락을 소유한 스레드가 다시 획득하는 것을 허용하고, 획득 횟수만큼 모두 해제될 때 락을 반환합니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "ThreadPoolExecutor에서 map()과 as_completed(submit(...))의 가장 큰 결과 반환 차이는?",
+          "a": "map()은 작업 완료 순서와 관계없이 입력 이터러블의 순서대로 결과를 반환하고, as_completed()는 먼저 완료된 Future부터 즉시 반환합니다.",
+          "trap": "가장 빠른 작업 결과를 먼저 화면에 표시해야 하는데 map()을 쓰면 앞선 느린 작업이 끝날 때까지 출력이 지연됩니다."
+        },
+        {
+          "q": "데몬 스레드(daemon=True)를 파일 저장 작업에 사용하면 위험한 이유는?",
+          "a": "메인 스레드가 끝나면 데몬 스레드는 실행 중이더라도 정리 과정 없이 즉시 종료되어 파일이 깨지거나 데이터가 유실될 수 있습니다.",
+          "trap": "백그라운드에서 조용히 실행된다는 이유만으로 모든 스레드에 daemon=True를 지정하는 실수가 잦습니다."
+        },
+        {
+          "q": "with lock: 대신 lock.acquire()와 lock.release()를 직접 나열할 때 생길 수 있는 문제는?",
+          "a": "임계 영역 중간에 예외가 발생하면 release()가 실행되지 않아 다른 모든 스레드가 영원히 대기하는 데드락이 생길 수 있습니다.",
+          "trap": "finally 블록을 빼먹으면 예외 발생 한 번으로 전체 스레드 풀이 멈출 수 있으므로 with lock:을 기본으로 사용합니다."
+        },
+        {
+          "q": "수백 개의 외부 API 요청을 동시에 처리할 때 max_workers를 무제한에 가깝게 크게 잡으면 어떤 문제가 생기나요?",
+          "a": "스레드 생성·컨텍스트 전환 메모리 비용이 급증하고, 대상 서버의 레이트 리밋이나 연결 한도를 초과해 오류가 늘어납니다.",
+          "trap": "워커 수가 많을수록 항상 빨라진다고 오해하기 쉬우나, I/O 대기와 상대 서버 허용량에 맞춰 적정 크기를 제한해야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "멀티프로세싱(multiprocessing, ProcessPoolExecutor)",
+      "minGrade": "고1",
+      "strong": [
+        "ProcessPoolExecutor",
+        "멀티프로세싱",
+        "spawn 가드",
+        "피클링 오버헤드",
+        "메모리 격리",
+        "IPC 통신",
+        "Queue Pipe",
+        "CPU 병렬 처리"
+      ],
+      "combos": [
+        [
+          "ProcessPool",
+          "main"
+        ],
+        [
+          "멀티프로세싱",
+          "CPU"
+        ],
+        [
+          "피클",
+          "오버헤드"
+        ],
+        [
+          "메모리",
+          "격리"
+        ]
+      ],
+      "keys": [
+        "멀티프로세싱 활용처: 각 프로세스가 독립된 인터프리터와 메모리를 가져 CPU 바운드 연산을 멀티코어에서 병렬 실행",
+        "프로세스 메모리 격리: 전역 변수나 리스트를 자식 프로세스가 수정해도 부모 프로세스의 원본에는 반영되지 않음",
+        "ProcessPoolExecutor: `concurrent.futures`의 표준 풀 인터페이스로 작업 제출(`submit`/`map`)과 자원 회수(`with`)를 단순화",
+        "`if __name__ == \"__main__\":` 가드: Windows·macOS의 `spawn` 방식에서 자식 프로세스가 모듈을 재실행하며 무한 생성되는 오류를 방지",
+        "피클링(Pickling) 직렬화 제약: 워커 함수·인자·반환값은 모두 pickle 가능해야 하며(`lambda`·로컬 중첩 함수 불가)",
+        "직렬화·IPC 오버헤드: 대용량 데이터를 프로세스 간 자주 주고받으면 직렬화 비용이 병렬 이득보다 커질 수 있음",
+        "IPC(프로세스 간 통신): 격리된 프로세스끼리 데이터를 안전하게 주고받을 때 `multiprocessing.Queue`·`Pipe`를 사용",
+        "적절한 워커 수(`max_workers`): 보통 `os.cpu_count()` 이하로 맞추고, 작업이 너무 작으면 청크 단위로 묶어 제출"
+      ],
+      "core": "파이썬의 멀티프로세싱은 각 자식 프로세스마다 독립적인 인터프리터와 메모리 공간을 띄우기 때문에 CPU 바운드 작업을 여러 코어에서 실제로 병렬 실행할 수 있습니다. 실무에서는 프로세스 수명을 직접 관리하기보다 `with ProcessPoolExecutor() as ex:` 구문으로 작업을 제출하고 결과를 모으는 방식이 깔끔하고 안전합니다. 프로세스는 메모리가 서로 격리되어 있으므로, 자식 프로세스가 전역 변수를 바꿔도 부모 프로세스에는 반영되지 않으며 값을 공유하려면 `Queue`나 `Pipe` 같은 IPC 통로를 써야 합니다. Windows와 macOS의 기본 시작 방식(`spawn`)은 자식 프로세스가 스크립트를 처음부터 다시 임포트하므로 진입점을 `if __name__ == \"__main__\":`으로 감싸지 않으면 무한 프로세스 생성 오류가 납니다. 또한 함수와 인자, 반환값은 모두 프로세스 경계를 넘기 위해 pickle로 직렬화되어야 하므로 `lambda`나 클로저 함수는 넘길 수 없습니다. 작은 작업을 지나치게 잘게 쪼개거나 큰 데이터를 자주 넘기면 프로세스 생성·피클링 오버헤드가 연산 이득을 상쇄하므로, 충분한 크기의 계산 단위로 묶어 처리해야 합니다.",
+      "flow": "1단계: [진입점 보호] `if __name__ == \"__main__\":` 가드 안에서 `with ProcessPoolExecutor(max_workers=...) as ex:` 생성 → 2단계: [직렬화·전달] [부모 프로세스] ──(pickle 직렬화 / 인자 전달)──▶ [격리된 자식 워커 1..N] → 3단계: [결과 수집] 각 워커가 멀티코어 병렬 계산 후 반환값(또는 IPC Queue)을 부모로 회수",
+      "formulas": "병렬 작업 제출: with ProcessPoolExecutor() as ex: results = list(ex.map(fn, items))\n데이터 공유 방식: 직접 전역 변수 수정(불가·격리됨)  →  Queue / Pipe IPC 또는 반환값 수집",
+      "traps": [
+        "오답: 자식 프로세스에서 전역 리스트 `results.append(x)`를 호출하면 부모 프로세스의 `results`에도 값이 모두 모인다. / 정답: 프로세스 간 메모리는 격리되어 있으므로 각 자식은 복사본만 수정하며, 부모로 결과를 모으려면 반환값이나 `Queue`/`Pipe` IPC를 써야 한다.",
+        "오답: `ProcessPoolExecutor`에 `ex.map(lambda x: x * x, nums)`처럼 람다 함수를 넘기면 코드가 간결하고 정상 동작한다. / 정답: `lambda`와 함수 내부에 정의된 로컬 함수는 기본 pickle 직렬화가 불가능해 `PicklingError` 또는 `AttributeError`가 발생하므로 모듈 최상위 `def` 함수를 넘겨야 한다.",
+        "오답: `if __name__ == \"__main__\":` 가드는 관습일 뿐이므로 생략해도 모든 운영체제에서 동일하게 실행된다. / 정답: `spawn` 방식을 쓰는 Windows·macOS 등에서는 자식 프로세스가 모듈을 다시 실행하면서 프로세스를 무한히 띄워 `RuntimeError`가 발생한다.",
+        "오답: 네트워크 요청 100개 같은 I/O 대기 작업도 무조건 `ProcessPoolExecutor`가 `ThreadPoolExecutor`나 `asyncio`보다 빠르다. / 정답: I/O 바운드 작업에는 프로세스 생성·직렬화 오버헤드가 불필요하게 크므로 스레드 풀이나 비동기 I/O가 훨씬 효율적이다."
+      ],
+      "examples": [
+        {
+          "q": "다음 코드가 Windows/macOS의 `spawn` 방식에서 오류를 일으키지 않도록 반드시 추가해야 할 한 줄과, 수정 대상 함수는?\n`def sq(n): return n * n`\n`with ProcessPoolExecutor() as ex:`\n`    print(list(ex.map(sq, [1, 2, 3, 4])))`",
+          "a": "실행 블록을 `if __name__ == \"__main__\":` 아래로 들여쓰기한다. (`sq`는 이미 모듈 최상위 `def` 함수이므로 pickle 가능)",
+          "point": "`spawn` 방식에서 모듈 최상위 실행 코드가 재귀적으로 풀을 다시 생성하지 않도록 진입점을 보호해야 한다."
+        },
+        {
+          "q": "다음 코드에서 `print(shared)`의 출력 결과는?\n`shared = []`\n`def worker(x): shared.append(x)`\n`# ProcessPoolExecutor로 worker(1), worker(2) 실행 후 부모에서 확인`",
+          "a": "`[]` (빈 리스트)",
+          "point": "각 자식 프로세스는 독립된 메모리 공간을 가지므로 부모의 `shared`는 전혀 변경되지 않는다."
+        },
+        {
+          "q": "`ex.map(fn, items)`에 매우 작은 덧셈 작업 10,000개를 `chunksize=1`로 넘길 때 성능이 느린 이유와 개선 인자는?",
+          "a": "작업 하나마다 직렬화·IPC 왕복 비용이 반복되기 때문이다. `chunksize`를 키워(예: `chunksize=500`) 여러 항목을 한 번에 묶어 전달하면 오버헤드가 크게 줄어든다.",
+          "point": "작은 CPU 작업이 많을 때는 `chunksize` 조정이 프로세스 풀 성능의 핵심이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "쉬움: `concurrent.futures`에서 CPU 바운드 작업을 멀티코어에서 병렬로 실행하기 위해 사용하는 프로세스 풀 클래스 이름은?",
+          "a": "`ProcessPoolExecutor`",
+          "trap": "`ThreadPoolExecutor`는 같은 프로세스 안에서 스레드를 사용하므로 CPU 바운드 연산 병렬화에는 한계가 있다."
+        },
+        {
+          "q": "표준: 다음 코드가 실패하는 이유와 올바른 수정 방법을 쓰시오.\n`if __name__ == \"__main__\":`\n`    with ProcessPoolExecutor() as ex:`\n`        print(list(ex.map(lambda x: x + 1, [1, 2, 3])))`",
+          "a": "`lambda` 함수는 pickle 직렬화가 불가능해 실패한다. 모듈 최상위에 `def add_one(x): return x + 1` 함수를 정의해 `ex.map(add_one, [1, 2, 3])`으로 호출해야 한다.",
+          "trap": "스레드 풀에서는 `lambda`가 동작하지만 프로세스 풀에서는 직렬화 제약을 받는다."
+        },
+        {
+          "q": "표준: 격리된 두 프로세스 사이에서 계산 결과를 안전하게 전달할 때 사용하는 대표적인 `multiprocessing` IPC 객체 2가지는?",
+          "a": "`Queue`, `Pipe`",
+          "trap": "일반 파이썬 `list`나 전역 변수는 프로세스 간에 자동 공유되지 않는다."
+        },
+        {
+          "q": "함정: CPU 코어가 4개인 머신에서 `max_workers=64`로 `ProcessPoolExecutor`를 열어 소수 판별 작업을 돌렸더니 오히려 `max_workers=4`보다 느려졌다. 그 이유는?",
+          "a": "코어 수(4)를 훨씬 초과한 프로세스들이 생성·메모리 점유·컨텍스트 스위칭 경쟁을 일으켜 오버헤드가 커졌기 때문이다.",
+          "trap": "프로세스 수를 무작정 크게 잡으면 CPU 바운드 성능이 선형으로 오르지 않고 오히려 저하된다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "코루틴과 이벤트 루프(async/await)",
+      "minGrade": "고1",
+      "strong": [
+        "async await",
+        "코루틴 객체",
+        "이벤트 루프",
+        "asyncio.run",
+        "블로킹 코드 주의",
+        "협력적 멀티태스킹",
+        "비동기 IO"
+      ],
+      "combos": [
+        [
+          "async",
+          "await"
+        ],
+        [
+          "time.sleep",
+          "블로킹"
+        ],
+        [
+          "코루틴",
+          "호출"
+        ],
+        [
+          "asyncio",
+          "run"
+        ]
+      ],
+      "keys": [
+        "async def로 정의한 코루틴 함수는 호출만 하면 본문이 즉시 실행되지 않고 코루틴 객체만 반환하며, await 또는 태스크 예약이 있어야 실제 실행됨",
+        "await 키워드는 async def 함수 안에서만 쓸 수 있으며, I/O 대기 지점에서 실행 제어권을 이벤트 루프에 양보(협력적 멀티태스킹)함",
+        "이벤트 루프는 보통 단일 스레드에서 여러 코루틴의 대기·재개를 스케줄링하며, I/O 대기 시간 동안 다른 코루틴을 실행해 동시성을 확보함",
+        "asyncio.run(main())은 새 이벤트 루프를 생성해 최상위 코루틴을 끝까지 실행하고 종료 시 자원을 정리하는 표준 진입점임",
+        "Python 3.14부터는 실행 중인 루프가 없을 때 asyncio.get_event_loop()가 더 이상 암묵적으로 새 루프를 만들지 않고 RuntimeError를 발생시키므로 asyncio.run()이나 get_running_loop()를 사용함",
+        "코루틴 내부에서 time.sleep()이나 동기 requests.get() 같은 블로킹 코드를 직접 호출하면 이벤트 루프 전체가 멈추므로 asyncio.sleep()·httpx.AsyncClient·asyncio.to_thread()로 대체해야 함"
+      ],
+      "core": "파이썬의 asyncio는 단일 스레드 위의 이벤트 루프를 중심으로 여러 작업을 협력적으로 전환하며 I/O 대기 시간을 겹쳐 처리하는 비동기 모델입니다. async def로 선언한 코루틴 함수는 일반 함수처럼 호출해도 즉시 실행되지 않고 코루틴 객체만 만들어내며, 반드시 await로 대기하거나 태스크로 등록해야 본문이 동작합니다. await 지점에 도달한 코루틴은 제어권을 이벤트 루프에 돌려주어 다른 대기 중인 코루틴이 실행될 수 있게 합니다. 진입점으로는 asyncio.run()을 표준으로 사용하며, Python 3.14 이상에서는 루프가 없을 때 get_event_loop()가 오류를 내므로 실행 중인 루프 참조에는 get_running_loop()를 씁니다. 특히 코루틴 안에 time.sleep() 같은 동기 블로킹 호출이 섞이면 이벤트 루프가 통째로 멈춰 비동기 이점이 사라지므로 반드시 비동기 API나 to_thread()로 분리해야 합니다.",
+      "flow": "1단계: [코루틴 생성] [async def f():] 호출 → 실행되지 않고 [코루틴 객체] 반환 → 2단계: [루프 시작] [asyncio.run(main())]으로 이벤트 루프 생성·구동 → 3단계: [양보·전환] [await asyncio.sleep()] 등 I/O 대기 시 이벤트 루프로 제어권 반환 → 4단계: [다른 코루틴 실행] 대기 중인 다른 태스크 재개(블로킹 호출 금지) → 5단계: [완료·정리] 루프 종료 및 미정리 자원 해제",
+      "formulas": "코루틴 실행 원칙: coro = fn() (실행 X)  →  result = await fn() (실행·대기)\n단일 루프 내 대기 전환: await asyncio.sleep(t) (비블로킹)  vs  time.sleep(t) (전체 루프 정지)",
+      "traps": [
+        "오답: async def 함수를 일반 함수처럼 fetch()로 호출하기만 하면 함수 본문이 백그라운드에서 자동 실행된다. / 정답: 코루틴 함수 호출은 코루틴 객체만 생성할 뿐 실행하지 않으며, await fetch()나 asyncio.create_task(fetch())로 스케줄링해야 동작한다.",
+        "오답: async def 함수 안에서 time.sleep(2)를 호출하면 다른 코루틴이 그 2초 동안 동시에 실행된다. / 정답: time.sleep()은 스레드 자체를 멈추는 블로킹 호출이라 이벤트 루프가 정지되므로, 반드시 비블로킹인 await asyncio.sleep(2)를 써야 한다.",
+        "오답: asyncio.run()은 여러 번 동시에 중첩 호출해도 현재 루프 위에서 안전하게 동작한다. / 정답: 이미 이벤트 루프가 실행 중인 코루틴 내부에서 asyncio.run()을 다시 호출하면 RuntimeError가 발생한다.",
+        "오답: Python 3.14에서도 이벤트 루프가 없을 때 asyncio.get_event_loop()가 자동으로 새 루프를 생성해 준다. / 정답: Python 3.14부터는 실행 중인 루프가 없으면 RuntimeError가 발생하므로 진입점은 asyncio.run(), 루프 참조는 get_running_loop()를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 코드의 실행 결과는?\nimport asyncio\nasync def greet():\n    return 'hi'\nprint(type(greet()).__name__)\nprint(asyncio.run(greet()))",
+          "a": "coroutine\nhi",
+          "point": "greet()만 호출하면 coroutine 객체가 반환되며, asyncio.run()으로 실행해야 실제 반환값 'hi'를 얻음."
+        },
+        {
+          "q": "다음 코드에서 두 번째 await를 순차로 실행할 때 총 소요 시간은 약 몇 초인가?\nasync def main():\n    await asyncio.sleep(1)\n    await asyncio.sleep(1)",
+          "a": "약 2초이다. 두 코루틴을 태스크로 묶지 않고 await를 차례로 적으면 첫 번째 대기가 끝난 뒤 두 번째 대기가 시작된다.",
+          "point": "async/await를 썼다는 사실만으로 자동 병렬 실행되지 않으며, 겹쳐 실행하려면 create_task/gather/TaskGroup이 필요함."
+        },
+        {
+          "q": "async def fetch() 안에서 불가피하게 동기 라이브러리 함수 slow_io()를 호출해야 할 때 이벤트 루프를 막지 않는 방법은?",
+          "a": "await asyncio.to_thread(slow_io)를 사용해 별도 작업자 스레드로 위임한다.",
+          "point": "동기 I/O를 코루틴 안에서 직접 실행하지 않고 to_thread()로 격리해 이벤트 루프 블로킹을 방지함."
+        }
+      ],
+      "problems": [
+        {
+          "q": "코루틴 함수를 호출한 뒤 await 없이 버렸을 때 파이썬이 출력하는 대표적인 경고 메시지는?",
+          "a": "RuntimeWarning: coroutine '...' was never awaited 경고가 발생하며, 함수 본문은 실행되지 않는다.",
+          "trap": "문법 오류가 나지 않으므로 조용히 넘어갔다가 로직이 아예 실행되지 않는 버그를 놓치지 말 것."
+        },
+        {
+          "q": "async def 함수가 아닌 일반 def 함수 안에서 await asyncio.sleep(1)을 작성하면 어떤 예외가 발생하는가?",
+          "a": "SyntaxError('await' outside function / 'await' outside async function)가 발생한다.",
+          "trap": "await는 반드시 async def 코루틴 함수 내부에서만 사용할 수 있음을 기억할 것."
+        },
+        {
+          "q": "비동기 웹 서버 내부에서 동기 방식의 requests.get()을 그대로 호출하면 전체 동시 처리량에 어떤 문제가 생기는가?",
+          "a": "응답이 올 때까지 단일 이벤트 루프 스레드가 완전히 블로킹되어, 다른 사용자의 모든 요청 처리가 함께 멈춘다.",
+          "trap": "async def로 감싸기만 하면 내부 동기 코드가 자동으로 비동기로 바뀐다고 착각하지 말 것."
+        },
+        {
+          "q": "Python 3.14 이상에서 이미 실행 중인 코루틴 내부에서 현재 이벤트 루프 객체를 안전하게 얻으려면 어떤 함수를 사용해야 하는가?",
+          "a": "asyncio.get_running_loop()를 사용한다.",
+          "trap": "루프 미생성 시 RuntimeError를 일으키는 구 관용구 get_event_loop() 대신 get_running_loop()를 쓸 것."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "동시 실행 패턴(gather, TaskGroup, 타임아웃)",
+      "minGrade": "고1",
+      "strong": [
+        "asyncio gather",
+        "TaskGroup",
+        "구조적 동시성",
+        "ExceptionGroup",
+        "asyncio timeout",
+        "CancelledError",
+        "create_task"
+      ],
+      "combos": [
+        [
+          "gather",
+          "TaskGroup"
+        ],
+        [
+          "except*",
+          "ExceptionGroup"
+        ],
+        [
+          "timeout",
+          "취소"
+        ],
+        [
+          "create_task",
+          "await"
+        ],
+        [
+          "return_exceptions",
+          "gather"
+        ]
+      ],
+      "keys": [
+        "create_task(): 코루틴을 이벤트 루프에 즉시 예약해 백그라운드 Task 객체로 동시 실행 시작",
+        "asyncio.gather(): 여러 awaitable을 동시 실행하고 입력 순서대로 결과 리스트 반환(return_exceptions=True 지원)",
+        "asyncio.TaskGroup(3.11+): async with 블록 종료 시 모든 자식 태스크의 완료·취소를 보장하는 구조적 동시성",
+        "ExceptionGroup·except*: TaskGroup 내에서 하나 이상 예외가 발생하면 묶어서 전달하며 except*로 타입별 분리 처리",
+        "asyncio.timeout()(3.11+): async with asyncio.timeout(초): 블록 시간 초과 시 내부 작업을 취소하고 TimeoutError 발생",
+        "asyncio.wait_for(): 단일 코루틴에 타임아웃을 걸어 초과 시 취소 후 TimeoutError 발생",
+        "CancelledError 처리 원칙: BaseException 계열 취소 신호이므로 정리 작업 후 반드시 다시 raise하거나 전파"
+      ],
+      "core": "비동기 함수를 단순히 순차 await하면 하나가 끝날 때까지 다음 작업이 대기해 동시성 이점을 얻지 못한다. 여러 작업을 겹쳐 실행하려면 create_task()로 이벤트 루프에 미리 등록하거나 asyncio.gather() 및 asyncio.TaskGroup()을 사용한다. gather()는 결과 순서를 호출 순서대로 돌려주고 return_exceptions=True 옵션으로 일부 실패가 전체 중단으로 번지지 않게 할 수 있다. Python 3.11+에서 권장되는 TaskGroup은 구조적 동시성을 구현해 한 태스크가 실패하면 나머지 형제 태스크를 자동 취소하고, 발생한 예외들을 ExceptionGroup으로 묶어 except*로 처리하게 한다. 외부 응답 지연에 대비하려면 asyncio.timeout()이나 wait_for()로 상한 시간을 두고, 작업 취소 시 발생하는 CancelledError는 정리 후 조용히 삼키지 말고 상위로 전파해야 한다.",
+      "flow": "1단계: [독립 작업 식별] 서로 대기하지 않는 I/O 코루틴 목록 도출 → 2단계: [동시 실행 전략 선택] 부분 성공 허용(gather + return_exceptions) vs 전체 원자적 취소(TaskGroup) → 3단계: [타임아웃 경계 설정] [async with asyncio.timeout(초)]로 무한 대기 차단 → 4단계: [예외 수집·처리] TaskGroup 실패 시 [ExceptionGroup → except*]로 타입별 대응 → 5단계: [취소 신호 전파] CancelledError 정리 작업 수행 후 재전파",
+      "formulas": "순차 실행 총시간 ≈ t1 + t2 + t3  |  gather / TaskGroup 동시 실행 총시간 ≈ max(t1, t2, t3)\n구조적 동시성 패턴 = async with asyncio.TaskGroup() as tg: t1 = tg.create_task(coro1())",
+      "traps": [
+        "오답: async def 안에서 await f1(); await f2()를 나란히 쓰면 두 비동기 작업이 자동으로 동시 실행된다. / 정답: await는 해당 코루틴이 끝날 때까지 현재 실행 흐름을 멈추므로 동시 실행하려면 gather(), TaskGroup, create_task()를 써야 한다.",
+        "오답: asyncio.TaskGroup에서 자식 태스크 하나가 ValueError를 내면 일반 except ValueError:로 항상 잡을 수 있다. / 정답: TaskGroup은 예외를 ExceptionGroup으로 감싸서 던지므로 except* ValueError: 문법으로 처리해야 한다.",
+        "오답: asyncio.gather()에서 결과 리스트의 순서는 가장 빨리 끝난 작업 순서대로 정렬된다. / 정답: gather()는 완료 순서와 무관하게 인자로 넘긴 입력 순서대로 결과를 반환한다.",
+        "오답: CancelledError를 잡았을 때는 로그만 찍고 pass로 넘겨야 프로그램이 안전하다. / 정답: CancelledError는 태스크 취소 메커니즘의 핵심 신호이므로 필요한 자원 정리만 한 뒤 반드시 다시 raise하여 취소 흐름을 보존해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "res = await asyncio.gather(ok(3), boom(), return_exceptions=True)에서 ok(3)은 6을 반환하고 boom()은 ValueError를 발생시킨다. res의 구조는?",
+          "a": "[6, ValueError('bad')]",
+          "point": "return_exceptions=True를 주면 예외가 즉시 전파되지 않고 해당 위치의 결과 값으로 리스트에 담긴다."
+        },
+        {
+          "q": "3초짜리 I/O 요청과 5초짜리 I/O 요청을 TaskGroup으로 동시에 실행할 때 이상적인 총 소요 시간은 약 몇 초인가?",
+          "a": "약 5초 (max(3, 5))",
+          "point": "순차 await의 약 8초가 아니라 가장 오래 걸리는 작업 시간에 수렴한다."
+        },
+        {
+          "q": "async with asyncio.timeout(2.0): 블록 내부 작업이 3초 걸릴 때 발생하는 예외와 내부 태스크의 상태는?",
+          "a": "TimeoutError 발생, 내부 작업은 취소(CancelledError)됨",
+          "point": "asyncio.timeout()은 제한 시간을 넘기면 내부 작업을 취소하고 외부로 TimeoutError를 전달한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Python 3.11+에서 async with 블록을 빠져나가기 전에 모든 자식 태스크의 완료나 취소를 보장하는 구조적 동시성 API 이름은?",
+          "a": "asyncio.TaskGroup",
+          "trap": "일부 태스크가 실패하면 나머지 태스크가 고아(orphan) 상태로 남을 수 있는 단순 create_task() 남용과 구분한다."
+        },
+        {
+          "q": "asyncio.TaskGroup 내부에서 발생한 예외 묶음(ExceptionGroup)을 예외 타입별로 나누어 잡기 위해 사용하는 Python 키워드는?",
+          "a": "except*",
+          "trap": "일반 except 키워드와 달리 *를 붙여야 ExceptionGroup 내부의 개별 하위 예외와 매칭된다."
+        },
+        {
+          "q": "asyncio.gather(a(), b(), c())에서 c()가 가장 먼저 완료되고 a()가 가장 늦게 완료될 때 반환 리스트의 원소 순서는?",
+          "a": "[a() 결과, b() 결과, c() 결과]",
+          "trap": "완료 순서대로 받으려면 gather()가 아니라 asyncio.as_completed()를 써야 한다."
+        },
+        {
+          "q": "Python 3.8+에서 asyncio.CancelledError가 except Exception:에 걸리지 않도록 상속 계층이 변경된 상위 클래스는 무엇인가?",
+          "a": "BaseException",
+          "trap": "CancelledError는 정상 취소 신호이므로 설령 직접 catch하더라도 정리 후 반드시 다시 raise해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "5.6",
+      "chapter": "5",
+      "title": "비동기 동기화·백프레셔(Semaphore, Queue)",
+      "minGrade": "고1",
+      "strong": [
+        "asyncio Semaphore",
+        "asyncio Queue",
+        "httpx AsyncClient",
+        "백프레셔",
+        "to_thread",
+        "동시성 제한"
+      ],
+      "combos": [
+        [
+          "Semaphore",
+          "동시성"
+        ],
+        [
+          "Queue",
+          "백프레셔"
+        ],
+        [
+          "to_thread",
+          "블로킹"
+        ]
+      ],
+      "keys": [
+        "asyncio.Semaphore 동시 요청 제한",
+        "asyncio.Queue 생산자-소비자 패턴",
+        "maxsize 기반 백프레셔(Backpressure)",
+        "task_done()과 queue.join() 종료 동기화",
+        "httpx.AsyncClient 연결 풀 재사용",
+        "asyncio.to_thread() 동기 블로킹 격리"
+      ],
+      "core": "수천 개의 비동기 작업을 제한 없이 한꺼번에 실행하면 대상 API의 레이트 리밋 초과나 소켓 고갈이 발생하므로, asyncio.Semaphore(n)으로 동시에 진입할 수 있는 작업 수를 n개로 제한한다. async with sem: 블록은 진입 시 내부 카운터를 1 줄이고 0이면 대기시키며, 블록을 빠져나갈 때 예외 여부와 무관하게 카운터를 복구한다. 생산자와 소비자의 처리 속도가 다를 때는 asyncio.Queue(maxsize=k)를 사용해 대기열 상한을 두면, 큐가 가득 찼을 때 생산자가 put()에서 자동 대기하며 자연스러운 백프레셔(Backpressure)가 걸린다. 소비자는 항목 처리가 끝날 때마다 queue.task_done()을 호출하고, 메인 코루틴은 await queue.join()으로 모든 작업이 완료될 때까지 대기한다. 외부 HTTP API를 비동기로 반복 호출할 때는 요청마다 클라이언트를 새로 열지 말고 async with httpx.AsyncClient() as client:로 연결 풀을 재사용해야 성능을 확보할 수 있다. 어쩔 수 없이 호출해야 하는 동기 블로킹 I/O 함수는 이벤트 루프에서 직접 부르지 말고 await asyncio.to_thread(func, arg)로 별도 워커 스레드에 위임해 이벤트 루프 멈춤을 방지한다.",
+      "flow": "1단계: [생산자]가 [asyncio.Queue(maxsize=k)]에 작업 적재 (가득 차면 백프레셔 대기) → 2단계: [소비자 워커]가 [async with sem:] 및 [httpx.AsyncClient] 연결 풀로 동시성 제한 호출 → 3단계: 동기 블로킹 작업은 [asyncio.to_thread()]로 격리하고 처리 후 [task_done() → join()]으로 종료",
+      "formulas": "동시성 제한: sem = asyncio.Semaphore(10); async with sem: await client.get(url)\n동기 격리·백프레셔: queue = asyncio.Queue(maxsize=100); result = await asyncio.to_thread(sync_io, x)",
+      "traps": [
+        "오답: asyncio.Semaphore(10)만 생성하면 모든 코루틴이 자동으로 최대 10개씩만 실행된다. / 정답: 세마포어를 생성한 뒤 각 코루틴이 실제로 async with sem: 블록 안에서 작업을 수행해야 동시 실행 수가 10개로 제한된다.",
+        "오답: asyncio.Queue()를 기본값(maxsize=0)으로 두면 소비자가 느릴 때도 메모리 사용량이 안전하게 제한된다. / 정답: maxsize=0은 대기열 크기 무제한을 의미하므로, 백프레셔를 걸려면 반드시 maxsize에 양수를 지정해야 한다.",
+        "오답: 비동기 루프에서 매 요청마다 async with httpx.AsyncClient() as client:를 생성하는 것이 가장 빠르다. / 정답: 요청마다 클라이언트를 새로 만들면 TCP/TLS 연결을 매번 다시 맺으므로, 상위 스코프에서 한 번 생성해 연결 풀을 재사용해야 한다.",
+        "오답: async def 함수 안에서 동기 I/O 함수를 호출하면 파이썬이 알아서 비동기로 변환해 준다. / 정답: 동기 함수는 그대로 이벤트 루프를 블로킹하므로, await asyncio.to_thread()로 워커 스레드에 오프로드해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "외부 API 1,000건을 비동기로 조회하되 동시에 최대 5건만 요청하고 연결 풀도 재사용하려면 어떤 조합을 써야 하는가?",
+          "a": "상위에서 async with httpx.AsyncClient() as client:를 한 번 열고, sem = asyncio.Semaphore(5)를 만든 뒤 각 작업 코루틴 내부에서 async with sem: await client.get(url)을 호출한다.",
+          "point": "연결 풀 재사용(AsyncClient)과 동시성 제어(Semaphore)를 함께 적용하는 것이 실무 표준 패턴이다."
+        },
+        {
+          "q": "생산자 속도가 초당 500건, 소비자 처리 속도가 초당 50건일 때 메모리 폭주를 막는 asyncio.Queue 설정은?",
+          "a": "asyncio.Queue(maxsize=100)처럼 유한한 상한을 설정한다. 큐가 가득 차면 await queue.put(item)이 소비자가 공간을 비울 때까지 일시 대기한다.",
+          "point": "유한 큐의 자동 대기가 비동기 백프레셔(Backpressure)의 핵심 원리다."
+        },
+        {
+          "q": "비동기 FastAPI/asyncio 서비스에서 동기 전용 SDK 함수 read_legacy_file(path)를 이벤트 루프 블로킹 없이 호출하는 방법은?",
+          "a": "await asyncio.to_thread(read_legacy_file, path)를 사용한다.",
+          "point": "to_thread()는 동기 I/O 함수를 스레드풀에서 실행하고 결과를 코루틴으로 await하게 해 준다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "asyncio에서 500개의 코루틴을 동시에 실행하더라도 외부 서버에 동시에 날아가는 요청을 최대 8개로 제한하는 동기화 도구는?",
+          "a": "asyncio.Semaphore(8) (async with sem: 구문으로 보호)",
+          "trap": "세마포어는 작업 생성 수가 아니라 동시 진입(실행) 수를 제한한다."
+        },
+        {
+          "q": "asyncio.Queue에서 기본값 maxsize=0의 의미와, 백프레셔를 활성화하기 위한 올바른 설정 방법은?",
+          "a": "maxsize=0은 크기 무제한이다. 백프레셔를 걸려면 maxsize=100처럼 양수 상한을 지정해야 한다.",
+          "trap": "0을 '아무것도 넣을 수 없음'으로 오해하면 안 된다."
+        },
+        {
+          "q": "asyncio.Queue 소비자 코루틴에서 항목 1개 처리를 마친 뒤 호출하지 않으면 await queue.join()이 영원히 대기하게 되는 메서드는?",
+          "a": "queue.task_done()",
+          "trap": "get() 호출 횟수만큼 task_done()이 정확히 호출되어야 내부 미완료 카운터가 0이 된다."
+        },
+        {
+          "q": "이벤트 루프 안에서 호출해야 하는 오래된 동기 I/O 함수를 별도 스레드로 안전하게 위임하는 Python 표준 asyncio 함수는?",
+          "a": "asyncio.to_thread(func, *args, **kwargs)",
+          "trap": "CPU 연산이 무거운 작업은 GIL 영향 때문에 ProcessPoolExecutor가 더 적합할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "6.1",
+      "chapter": "6",
+      "title": "구조화 로깅(logging)과 예외 설계",
+      "minGrade": "고1",
+      "strong": [
+        "logging 레벨",
+        "Handler",
+        "Formatter",
+        "logger.exception",
+        "구조화 로그",
+        "예외 체이닝",
+        "민감정보 마스킹",
+        "커스텀 예외"
+      ],
+      "combos": [
+        [
+          "logging",
+          "print"
+        ],
+        [
+          "raise",
+          "from"
+        ],
+        [
+          "로그",
+          "레벨"
+        ],
+        [
+          "Handler",
+          "Formatter"
+        ]
+      ],
+      "keys": [
+        "5단계 레벨(낮음→높음): DEBUG(10) < INFO(20) < WARNING(30) < ERROR(40) < CRITICAL(50)",
+        "구성 4요소: Logger(발생) · Handler(출력 대상) · Formatter(형식) · Filter(선별)",
+        "logger.exception(): ERROR 레벨로 기록하면서 현재 스택 트레이스 자동 포함",
+        "예외 체이닝: raise DomainError('...') from e 로 원인 예외 보존",
+        "보안 원칙: 비밀번호·API 키·주민번호·토큰은 로그 기록 전 마스킹 필수",
+        "지연 포매팅: logger.info('id=%s', user_id) 사용(불필요한 문자열 연산 방지)"
+      ],
+      "core": "운영 환경에서는 출력 대상·형식·중요도 제어가 불가능한 print() 대신 표준 logging 모듈을 사용해 이벤트를 구조화하여 기록합니다. logging은 심각도 순서대로 DEBUG, INFO, WARNING, ERROR, CRITICAL 5단계 레벨을 제공하며, 설정된 기준 레벨 이상의 로그만 출력됩니다. 내부 구조는 로그를 생성하는 Logger, 콘솔·파일 등 목적지를 정하는 Handler, 출력 형식을 지정하는 Formatter, 특정 조건으로 걸러내는 Filter로 역할을 분리합니다. except 블록 안에서는 logger.exception()을 호출하면 ERROR 레벨 메시지와 함께 스택 트레이스를 자동으로 남길 수 있고, 예외를 상위 의미 예외로 감싸 재발생시킬 때는 raise CustomError('...') from e로 원래 원인을 체이닝해 디버깅 단서를 보존합니다. 또한 비밀번호, 액세스 토큰, 개인식별정보 등 민감정보는 절대 평문으로 기록하지 않고 반드시 마스킹해야 합니다.",
+      "flow": "1단계: [레벨·구성 설정] DEBUG~CRITICAL 기준 및 [Logger·Handler·Formatter] 연결 → 2단계: [예외·로그 기록] except 블록 내 [logger.exception()] 및 [raise ... from e] 체이닝 → 3단계: [운영 보호] [민감정보 마스킹] 및 구조화 포맷 출력",
+      "formulas": "로그 레벨 순서: DEBUG(10) < INFO(20) < WARNING(30) < ERROR(40) < CRITICAL(50)\n예외 체이닝: raise ServiceError('처리 실패') from err",
+      "traps": [
+        "오답: Logger 레벨을 INFO로 설정하면 DEBUG와 INFO 로그가 모두 출력된다. / 정답: 설정한 레벨 이상만 출력되므로 INFO, WARNING, ERROR, CRITICAL만 출력되고 DEBUG는 무시된다.",
+        "오답: except 블록에서 raise NewError('실패')만 작성해도 원래 발생한 예외의 원인(__cause__)이 명시적으로 연결된다. / 정답: 원래 원인을 명시적 체이닝(__cause__)으로 보존하려면 raise NewError('실패') from e 구문을 써야 한다.",
+        "오답: logger.exception()은 함수 바깥 일반 코드에서 호출해도 언제나 정상적으로 스택 트레이스를 출력한다. / 정답: 활성화된 except 블록 내부에서 호출해야 현재 예외의 스택 트레이스가 함께 기록된다.",
+        "오답: 디버깅 편의를 위해 운영 로그에 사용자 비밀번호나 Authorization 헤더 값을 그대로 남겨 둔다. / 정답: 토큰·비밀번호·개인정보는 유출 위험이 크므로 로그 필터나 포매터 단계에서 반드시 마스킹해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "로거 레벨이 WARNING(30)으로 설정되어 있을 때 debug(), info(), warning(), error() 중 실제로 출력되는 메서드는?",
+          "a": "warning()과 error()입니다. WARNING(30) 이상 레벨만 출력되기 때문입니다.",
+          "point": "설정 레벨 이상만 출력"
+        },
+        {
+          "q": "except ValueError as e: 블록 안에서 스택 트레이스를 포함한 ERROR 로그를 남기는 가장 간결한 logging 호출은?",
+          "a": "logger.exception('입력값 파싱 실패')입니다.",
+          "point": "except 내부 = logger.exception()"
+        },
+        {
+          "q": "하위 라이브러리 예외 e를 업무용 예외 OrderError로 감싸면서 원래 원인 예외를 보존해 던지는 구문은?",
+          "a": "raise OrderError('주문 처리 실패') from e입니다.",
+          "point": "원인 보존 = raise ... from e"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 logging 모듈의 4대 구성 요소와 역할 연결이 옳지 않은 것은? (① Logger: 로그 이벤트 발생 ② Handler: 콘솔·파일 등 출력 위치 지정 ③ Formatter: 타임스탬프·메시지 등 출력 형식 정의 ④ Filter: 예외 스택 트레이스 자동 복구)",
+          "a": "④번입니다. Filter는 로그 레코드를 조건에 따라 통과시킬지 제외할지 선별하는 역할을 합니다.",
+          "trap": "오답: Filter를 예외 복구 기능으로 혼동함."
+        },
+        {
+          "q": "파이썬 logging의 5단계 레벨을 낮은 수준부터 높은 수준 순서대로 모두 쓰시오.",
+          "a": "DEBUG → INFO → WARNING → ERROR → CRITICAL입니다.",
+          "trap": "오답: INFO와 DEBUG 또는 ERROR와 CRITICAL의 순서를 바꿔 적음."
+        },
+        {
+          "q": "운영 환경 API 서버의 except 블록에서 logger.info(f'headers={req.headers}')처럼 요청 헤더 전체를 출력할 때 발생하는 보안 위험과 조치 방법은?",
+          "a": "Authorization 토큰·쿠키 등 민감정보가 로그에 평문 노출되므로, 기록 전에 민감 필드를 제외하거나 마스킹해야 합니다.",
+          "trap": "오답: 내부 서버 로그이므로 민감정보를 그대로 기록해도 안전하다고 판단함."
+        }
+      ]
+    },
+    {
+      "id": "6.2",
+      "chapter": "6",
+      "title": "테스트(pytest, 픽스처, 목킹, 비동기 테스트)",
+      "minGrade": "고1",
+      "strong": [
+        "pytest fixture",
+        "parametrize",
+        "unittest mock",
+        "conftest.py",
+        "patch 위치",
+        "pytest-asyncio"
+      ],
+      "combos": [
+        [
+          "pytest",
+          "fixture"
+        ],
+        [
+          "mock",
+          "patch"
+        ],
+        [
+          "mark",
+          "parametrize"
+        ],
+        [
+          "yield",
+          "teardown"
+        ]
+      ],
+      "keys": [
+        "pytest 명명 규칙(test_*.py)",
+        "fixture·yield 정리(Teardown)",
+        "conftest.py 공유 픽스처",
+        "@pytest.mark.parametrize",
+        "pytest.raises() 예외 검증",
+        "unittest.mock.patch 위치 규칙",
+        "pytest-asyncio·ASGITransport"
+      ],
+      "core": "pytest는 test_*.py 파일 안의 test_* 함수를 자동 탐색해 실행하고, 표준 assert 문으로 간결하게 결과를 검증하는 테스트 프레임워크다. @pytest.fixture는 테스트 사전 준비를 모듈화하며 yield 앞은 준비(Setup), 뒤는 정리(Teardown) 단계로 동작하고 conftest.py에 두면 하위 테스트에서 import 없이 공유된다. @pytest.mark.parametrize는 동일한 테스트 로직에 여러 입력·기대값 쌍을 주입해 중복 코드 없이 독립 테스트 케이스를 실행한다. 외부 API나 현재 시각 같은 의존성은 unittest.mock.patch로 대체하되, 정의된 원본 모듈이 아니라 실제 참조·호출되는 모듈 경로를 패치해야 한다. 비동기 함수는 pytest-asyncio의 @pytest.mark.asyncio로 실행하며, FastAPI 같은 ASGI 앱은 httpx.AsyncClient와 ASGITransport를 결합해 별도 서버 기동 없이 인프로세스로 검증한다.",
+      "flow": "1단계: 테스트 구조·픽스처 설계 [test_*.py·conftest.py·yield] → 2단계: 매개변수화 케이스 정의 [@pytest.mark.parametrize] → 3단계: 외부 의존성 격리 [mock.patch 호출 위치 지정] → 4단계: 실행·예외·비동기 검증 [assert·pytest.raises·ASGITransport]",
+      "formulas": "patch('사용되는_모듈.이름')  (정의된 원본 모듈이 아니라 import해서 쓰는 곳 패치)\n@pytest.fixture → Setup → yield 자원 → Teardown 정리",
+      "traps": [
+        "오답: app.py가 from api import fetch로 가져다 쓸 때 patch('api.fetch')를 하면 app.py 내부 호출이 바뀐다. / 정답: 이미 app.py 네임스페이스에 바인딩된 이름을 바꿔야 하므로 실제 사용되는 위치인 patch('app.fetch')를 지정해야 한다.",
+        "오답: @pytest.fixture의 yield 뒤에 둔 정리 코드는 테스트가 실패하면 실행되지 않는다. / 정답: yield 뒤의 Teardown 코드는 테스트 성공·실패 여부와 무관하게 항상 실행되어 자원을 정리한다.",
+        "오답: conftest.py에 만든 픽스처는 각 test_*.py에서 from conftest import ...로 가져와야 한다. / 정답: pytest가 conftest.py를 자동 탐색하므로 테스트 함수 매개변수 이름만 맞추면 import 없이 주입된다.",
+        "오답: 예외 발생을 검증할 때 try/except로 잡고 pass해도 충분하다. / 정답: 예외가 전혀 발생하지 않는 버그도 통과해 버리므로 반드시 with pytest.raises(예외클래스): 블록으로 검증해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "service.py 상단에 'from clock import now'가 적혀 있을 때 service.py 안의 now() 반환값을 100으로 고정하는 patch 대상은?",
+          "a": "patch('service.now', return_value=100)이다. clock.now가 아니라 실제 참조가 일어나는 service 모듈의 이름을 패치한다.",
+          "point": "패치 규칙의 핵심은 '어디에 정의되었는가'가 아니라 '어디서 조회(사용)되는가'다."
+        },
+        {
+          "q": "@pytest.mark.parametrize('x, expected', [(0, 0), (2, 4), (-3, 9)])를 함수 test_sq에 붙이면 어떻게 실행되는가?",
+          "a": "(0, 0), (2, 4), (-3, 9)가 각각 독립된 3개의 테스트 케이스로 실행되어 한 케이스가 실패해도 나머지를 모두 검증할 수 있다.",
+          "point": "for 루프 대신 parametrize를 쓰면 어떤 입력에서 실패했는지 리포트에 정확히 분리 표시된다."
+        },
+        {
+          "q": "비동기 FastAPI 앱을 별도 포트 서버 없이 테스트하는 기본 구성을 설명하시오.",
+          "a": "pytest-asyncio 환경에서 httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test')를 async with로 열어 비동기 요청을 보내고 응답 상태코드·본문을 검증한다.",
+          "point": "ASGITransport를 사용하면 네트워크 지연 없이 인프로세스로 빠르고 결정적인 API 테스트가 가능하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "orders.py 상단에 'from mailer import send_mail'이 작성되어 있을 때, orders.py 내부의 메일 발송을 목킹하는 올바른 patch 대상 문자열을 쓰시오.",
+          "a": "'orders.send_mail'",
+          "trap": "정의처인 'mailer.send_mail'을 패치하면 orders.py에 이미 바인딩된 참조가 바뀌지 않는다."
+        },
+        {
+          "q": "@pytest.fixture에서 yield 앞부분과 뒷부분의 역할을 각각 쓰고, 테스트 함수가 AssertionError로 실패했을 때 뒷부분이 실행되는지 쓰시오.",
+          "a": "앞부분은 준비(Setup), 뒷부분은 정리(Teardown)다. 테스트가 실패해도 뒷부분은 항상 실행된다.",
+          "trap": "실패 시 Teardown이 건너뛰어져 DB 연결이나 임시 파일이 누수된다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "conftest.py에 정의한 sample_user 픽스처를 같은 폴더의 test_user.py에서 사용할 때 import 문이 필요한가?",
+          "a": "필요 없다. test_user.py의 테스트 함수 매개변수에 sample_user를 적기만 하면 pytest가 자동으로 주입한다.",
+          "trap": "일반 유틸리티 함수처럼 from conftest import sample_user를 명시적으로 작성하는 안티패턴을 피한다."
+        },
+        {
+          "q": "@pytest.mark.parametrize('a,b,out', [(1,2,3), (0,5,5), (-1,1,0)])가 붙은 테스트 함수 1개는 pytest 실행 시 총 몇 개의 테스트 항목으로 집계되는가?",
+          "a": "3개.",
+          "trap": "함수 정의가 1개라고 해서 테스트 결과도 1건으로 집계된다고 오인하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "6.3",
+      "chapter": "6",
+      "title": "프로젝트 구조·의존성 관리(pyproject.toml, uv)",
+      "minGrade": "고1",
+      "strong": [
+        "pyproject.toml",
+        "PEP 621",
+        "src 레이아웃",
+        "가상환경 venv",
+        "uv 패키지 관리",
+        "락파일 재현성",
+        "ruff 포매터",
+        "정적 타입 체커"
+      ],
+      "combos": [
+        [
+          "pyproject",
+          "toml"
+        ],
+        [
+          "uv",
+          "venv"
+        ],
+        [
+          "requirements",
+          "lock"
+        ],
+        [
+          "ruff",
+          "린터"
+        ],
+        [
+          "mypy",
+          "pyright"
+        ]
+      ],
+      "keys": [
+        "pyproject.toml(PEP 621): 프로젝트 메타데이터([project]), 의존성(dependencies), 빌드·린터·테스트 도구 설정을 단일 파일로 통합하는 현대 표준",
+        "src/ 레이아웃: 소스코드를 src/<package>/ 아래에 배치해 테스트 시 설치된 패키지가 아닌 작업 디렉터리의 로컬 폴더가 실수로 import되는 문제를 방지",
+        "가상환경(.venv): 프로젝트마다 독립된 인터프리터와 site-packages 공간을 분리해 패키지 버전 충돌을 차단",
+        "uv: 가상환경 생성, Python 버전 관리, 의존성 설치·동기화(uv sync), 락파일 관리를 단일 도구로 고속 처리하는 패키지 관리자",
+        "락파일(uv.lock): 직접·전이 의존성의 정확한 버전과 해시를 고정해 개발·CI·운영 환경에서 동일한 설치 결과를 재현",
+        "ruff: 린팅(정적 오류·스타일 검사)과 포매팅(코드 정렬)을 하나의 빠른 도구로 수행",
+        "타입 체커(mypy/pyright): 실행 전 타입 힌트 불일치를 검출해 런타임 버그를 조기에 발견"
+      ],
+      "core": "현대 파이썬 프로젝트는 단일 설정 파일인 pyproject.toml(PEP 621)을 중심으로 메타데이터, 의존성, 개발 도구 설정을 통합 관리합니다. 소스코드를 src/<패키지명>/ 구조로 배치하는 src/ 레이아웃을 사용하면 테스트가 실제 배포·설치된 패키지 기준으로 실행되어 로컬 경로 혼선을 예방할 수 있습니다. 모든 프로젝트는 .venv 가상환경으로 의존성을 격리해야 하며, uv 같은 통합 도구를 활용하면 가상환경 생성부터 uv.lock 기반의 재현 가능한 동기화(uv sync)까지 빠르고 일관되게 처리할 수 있습니다. 락파일은 직접 의존성뿐 아니라 하위 전이 의존성의 정확한 버전과 해시까지 고정하므로 팀원 간 또는 운영 서버에서 발생하는 환경 불일치를 최소화합니다. 여기에 ruff(린트·포매팅)와 mypy/pyright(정적 타입 검사)를 pyproject.toml에 연결하면 코드 품질을 자동으로 유지할 수 있습니다.",
+      "flow": "1단계: [src/ 레이아웃 + pyproject.toml(PEP 621) 초기화] → 2단계: [.venv 가상환경 생성 및 Python 버전 고정] → 3단계: [uv add로 의존성 추가 및 uv.lock 생성] → 4단계: [협업·CI에서 uv sync로 동일 환경 재현] → 5단계: [ruff·mypy/pyright 검사로 품질 검증]",
+      "formulas": "표준 구조: project/ [pyproject.toml, uv.lock, .venv/, src/pkg/__init__.py, tests/]\n의존성 재현 원칙: pyproject.toml(허용 범위 명시) + uv.lock(정확한 버전·해시 고정) → uv sync",
+      "traps": [
+        "오답: 전역 Python 환경에 모든 프로젝트의 패키지를 한꺼번에 설치해도 문제없다. / 정답: 프로젝트 간 패키지 버전 요구가 충돌하므로 반드시 .venv 가상환경으로 프로젝트별 환경을 분리해야 합니다.",
+        "오답: pyproject.toml만 커밋하고 uv.lock 같은 락파일은 제외해야 협업에 유리하다. / 정답: 애플리케이션 재현성을 보장하려면 직접·전이 의존성의 정확한 버전이 기록된 락파일을 함께 버전 관리해야 합니다.",
+        "오답: 개발 의존성(pytest, ruff 등)과 운영 의존성을 구분 없이 하나의 dependencies에 넣는 것이 표준이다. / 정답: 배포 이미지 경량화와 보안 관리를 위해 운영 의존성과 개발 도구([dependency-groups] dev 등)를 분리해 관리합니다.",
+        "오답: src/ 레이아웃 없이 프로젝트 루트에 패키지 폴더를 두는 것이 항상 더 안전하다. / 정답: 루트 배치 시 현재 디렉터리가 sys.path에 먼저 들어가 설치되지 않은 로컬 코드가 우연히 import되어 패키징 누락 버그를 놓칠 수 있습니다."
+      ],
+      "examples": [
+        {
+          "q": "팀원이 저장소를 새로 클론한 뒤 작성자와 완전히 동일한 패키지 버전 환경을 구성하려면 어떤 파일과 명령을 사용해야 하는가?",
+          "a": "커밋된 pyproject.toml과 uv.lock이 있는 상태에서 uv sync를 실행합니다.",
+          "point": "uv.lock에 기록된 정확한 버전과 해시를 기반으로 동기화하므로 환경 차이에 따른 오류를 방지합니다."
+        },
+        {
+          "q": "테스트 실행 시 작업 디렉터리의 로컬 모듈이 아니라 실제 설치된 패키지를 검증하기 위해 권장되는 디렉터리 구조는?",
+          "a": "src/ 레이아웃(src/<package_name>/...)입니다.",
+          "point": "패키징 설정 누락이나 의도치 않은 상대 경로 import 오류를 테스트 단계에서 즉시 발견할 수 있습니다."
+        },
+        {
+          "q": "pyproject.toml을 사용할 때 별도의 설정 파일 여러 개를 두는 방식 대비 얻는 가장 큰 장점은?",
+          "a": "프로젝트 메타데이터, 의존성, ruff·mypy·pytest 등 도구 설정을 표준 단일 파일로 중앙 집중화할 수 있습니다.",
+          "point": "PEP 621과 [tool.*] 섹션 규격 덕분에 도구 간 일관성과 프로젝트 가독성이 크게 향상됩니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "현대 파이썬 프로젝트에서 pyproject.toml(PEP 621)과 락파일(uv.lock)의 역할을 각각 구분해 쓰시오.",
+          "a": "pyproject.toml은 프로젝트 메타데이터와 허용 의존성 범위를 선언하고, uv.lock은 전이 의존성까지 포함한 정확한 버전과 해시를 고정해 재현성을 보장합니다.",
+          "trap": "락파일이 단순 캐시 파일이라 언제든 삭제·무시해도 된다고 오해하지 않도록 주의합니다."
+        },
+        {
+          "q": "가상환경(.venv)을 Git 같은 버전 관리 저장소에 커밋하지 않고 대신 커밋해야 하는 파일은 무엇인가?",
+          "a": "pyproject.toml과 uv.lock(또는 고정 버전 명세)입니다.",
+          "trap": ".venv 폴더에는 OS·아키텍처 의존 바이너리가 포함되어 있어 그대로 공유하면 다른 환경에서 깨집니다."
+        },
+        {
+          "q": "파이썬 코드 품질 자동화에서 ruff와 mypy/pyright의 핵심 역할 차이는 무엇인가?",
+          "a": "ruff는 스타일 검사·린팅·포매팅을 담당하고, mypy/pyright는 실행 전 타입 힌트 정합성을 검증하는 정적 타입 체커입니다.",
+          "trap": "포매터 실행만으로 타입 불일치 버그까지 모두 검출된다고 오해하지 않아야 합니다."
+        },
+        {
+          "q": "src/ 레이아웃이 테스트 신뢰성을 높이는 이유를 간략히 설명하시오.",
+          "a": "프로젝트 루트에 패키지가 직접 있지 않아 테스트 시 실제 설치된 패키지를 import하도록 강제하고, 패키징 누락을 조기에 검출할 수 있습니다.",
+          "trap": "단순히 폴더를 예쁘게 정리하기 위한 관습이라고만 오해하지 않도록 주의합니다."
+        }
+      ]
+    },
+    {
+      "id": "6.4",
+      "chapter": "6",
+      "title": "CLI·스케줄링·프로파일링과 성능 병목",
+      "minGrade": "고1",
+      "strong": [
+        "argparse typer",
+        "perf_counter",
+        "cProfile",
+        "스케줄링 cron",
+        "병목 프로파일링",
+        "CLI 도구"
+      ],
+      "combos": [
+        [
+          "perf_counter",
+          "time"
+        ],
+        [
+          "cProfile",
+          "병목"
+        ],
+        [
+          "cron",
+          "APScheduler"
+        ],
+        [
+          "argparse",
+          "옵션"
+        ]
+      ],
+      "keys": [
+        "표준 라이브러리 argparse는 의존성 없이 CLI 인자를 파싱하고, typer는 타입 힌트 기반으로 간결한 CLI와 자동 --help 문서를 생성한다.",
+        "주기적 작업은 OS 수준에서 프로세스를 독립 실행하는 cron과 파이썬 앱 내부에서 동적으로 관리하는 APScheduler 중 운영 환경에 맞춰 선택한다.",
+        "코드 실행 시간 측정은 시스템 시계 보정의 영향을 받지 않는 단조 시계 time.perf_counter()를 사용해야 정확하다(time.time() 지양).",
+        "cProfile은 함수별 호출 횟수(ncalls), 내부 순수 시간(tottime), 하위 호출 포함 누적 시간(cumtime)을 측정해 병목 함수를 찾는다.",
+        "성능 최적화는 추측이 아니라 '벤치마크 측정 → 프로파일링 병목 식별 → 알고리즘·I/O 개선 → 재측정 검증' 순서로 진행한다.",
+        "운영 중인 프로세스의 오버헤드를 최소화하려면 샘플링 기반·비침습 프로파일링(Python 3.15 비침습 통계 프로파일링 동향 포함)을 고려한다."
+      ],
+      "core": "파이썬 스크립트를 실제 운영 도구로 발전시키려면 일관된 명령줄 인터페이스(CLI), 신뢰할 수 있는 작업 스케줄링, 그리고 데이터 기반의 성능 병목 분석이 필요하다. 외부 패키지 없이 가볍게 배포할 때는 표준 argparse를 사용하고, 타입 힌트로 깔끔한 서브커맨드와 도움말을 구성할 때는 typer가 유리하다. 배치 작업을 주기적으로 돌릴 때는 앱 크래시와 무관하게 OS가 독립 실행하는 cron(또는 시스템 타이머)과, 실행 중인 파이썬 서비스 안에서 동적으로 잡을 등록·취소하는 APScheduler의 차이를 이해해 선택해야 한다. 실행 시간을 잴 때는 NTP 시각 동기화로 뒤로 갈 수 있는 time.time() 대신 단조 시계 기반의 time.perf_counter()를 써야 오차가 없다. 또한 최적화를 시작하기 전에는 cProfile이나 샘플링 프로파일러로 tottime과 cumtime이 가장 큰 진짜 병목 함수를 먼저 찾아 개선하고 다시 측정해 효과를 검증하는 것이 핵심이다.",
+      "flow": "1단계: [CLI 인터페이스] [argparse / typer] 인자 파싱·도움말 → 2단계: [스케줄링 배치] [cron(OS 독립)] vs [APScheduler(인프로세스)] → 3단계: [시간 측정] [time.perf_counter()]로 기준선 기록 → 4단계: [병목 프로파일링] [cProfile] tottime·cumtime 상위 함수 식별 → 5단계: [개선·재측정] 병목 수정 후 전후 비교",
+      "formulas": "실행 시간 측정: start = time.perf_counter(); 작업(); elapsed = time.perf_counter() - start\ncProfile 핵심: tottime = 함수 자체 순수 시간,  cumtime = 하위 함수 호출 포함 누적 시간",
+      "traps": [
+        "오답: 코드 구간의 경과 시간을 정밀하게 잴 때 time.time()의 차이를 쓰면 항상 단조 증가하므로 안전하다 / 정답: time.time()은 시스템 시계 조정(NTP 등)으로 값이 점프하거나 역행할 수 있으므로, 구간 측정에는 단조 고해상도 시계 time.perf_counter()를 써야 한다.",
+        "오답: cProfile 결과에서 cumtime이 가장 큰 함수가 항상 코드 자체를 고쳐야 할 직접적인 병목이다 / 정답: 진입점 main() 같은 함수는 하위 함수를 모두 포함하므로 cumtime이 높을 수밖에 없으며, 실제 자체 연산이 느린 함수를 찾으려면 tottime과 호출 횟수(ncalls)를 함께 봐야 한다.",
+        "오답: cron은 파이썬 애플리케이션 프로세스가 중단되어도 메모리에 남아 작업을 계속 실행한다 / 정답: cron은 OS가 독립적으로 프로세스를 띄우는 방식이고, APScheduler 같은 인프로세스 스케줄러가 앱 종료 시 함께 중단될 수 있는 방식이다.",
+        "오답: 성능 최적화는 프로파일링 없이 직관적으로 가장 복잡해 보이는 함수부터 미리 리팩토링하는 것이 빠르다 / 정답: 대부분의 시간은 소수의 핫스팟에 몰려 있으므로 반드시 먼저 프로파일링으로 병목을 측정한 뒤 개선하고 재측정해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "스크립트의 데이터 처리 구간 경과 시간을 NTP 시각 보정 영향 없이 정확히 측정하는 파이썬 코드는?",
+          "a": "start = time.perf_counter(); process_data(); elapsed = time.perf_counter() - start; print(f'{elapsed:.4f}s')",
+          "point": "time.time()이 아니라 단조 시계 time.perf_counter()를 사용한다."
+        },
+        {
+          "q": "cProfile 출력에서 함수 A는 tottime=0.01s, cumtime=5.20s이고 함수 B는 tottime=4.80s, cumtime=4.80s일 때 우선 최적화 대상 함수는?",
+          "a": "함수 B이다(자체 연산 시간인 tottime이 4.80초로 대부분을 차지하며, 함수 A는 B 등을 호출하는 상위 래퍼다).",
+          "point": "하위 호출 포함(cumtime)과 자체 순수 시간(tottime)을 구분해 진짜 병목을 찾는다."
+        },
+        {
+          "q": "매일 새벽 3시에 독립적인 파이썬 배치 스크립트를 한 번 실행하고 종료하려면 APScheduler와 cron 중 어느 쪽이 단순하고 안정적인가?",
+          "a": "OS 수준의 cron(또는 시스템 타이머)이다(상시 떠 있어야 하는 웹 서버 프로세스가 불필요하고 장애 격리가 쉽다).",
+          "point": "단순 정기 배치는 OS 스케줄러, 동적 인앱 스케줄링은 APScheduler가 적합하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "파이썬에서 시스템 시각 변경의 영향을 받지 않고 정밀한 경과 시간을 측정하는 표준 함수는?",
+          "a": "time.perf_counter()이다.",
+          "trap": "시스템 벽시계 기반 time.time()을 벤치마크 기준으로 쓰지 않는다."
+        },
+        {
+          "q": "cProfile 결과 컬럼 중 '하위 함수 호출 시간을 제외한 해당 함수 자체의 순수 실행 시간'을 뜻하는 이름은?",
+          "a": "tottime이다.",
+          "trap": "하위 호출까지 합산한 cumtime과 혼동하지 않는다."
+        },
+        {
+          "q": "외부 라이브러리 설치 없이 표준 라이브러리만으로 CLI 옵션(--input, --verbose 등)을 파싱하는 모듈은?",
+          "a": "argparse이다.",
+          "trap": "외부 패키지인 typer나 click을 표준 라이브러리로 잘못 답하지 않는다."
+        },
+        {
+          "q": "파이썬 성능 개선의 올바른 4단계 순서를 나열하시오.",
+          "a": "기준선 측정 → 프로파일링으로 병목 식별 → 병목 구간 개선 → 재측정으로 효과 검증이다.",
+          "trap": "측정 단계를 건너뛰고 바로 미세 최적화를 시작하지 않는다."
+        }
+      ]
+    }
+  ]
+}

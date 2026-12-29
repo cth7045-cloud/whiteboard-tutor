@@ -1,0 +1,2652 @@
+{
+  "id": "note-it-git-docker",
+  "order": 4088,
+  "title": "Git 협업·Docker 컨테이너 실무",
+  "subtitle": "Git 내부 원리 · 브랜치/리베이스/충돌 · PR 협업 · Docker 엔진 · Dockerfile 최적화 · 볼륨/네트워크/Compose · CI/CD",
+  "category": "IT · 개발 실무",
+  "levelLabel": "개발 실무 · Git & Docker",
+  "level": "high",
+  "subject": "it_coding",
+  "minGrade": "고1",
+  "description": "6개 장 · 30개 절. 공식 Git·Docker 기준에 맞춘 버전관리, 팀 협업, 컨테이너, Dockerfile, Compose, CI/CD 실무 전 범위.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 Git 기초와 내부 동작 원리"
+    },
+    {
+      "id": "2",
+      "title": "제2장 브랜치·병합·리베이스와 충돌 해결"
+    },
+    {
+      "id": "3",
+      "title": "제3장 원격 저장소와 팀 협업 워크플로우"
+    },
+    {
+      "id": "4",
+      "title": "제4장 Docker 기초와 컨테이너 핵심 원리"
+    },
+    {
+      "id": "5",
+      "title": "제5장 Dockerfile 작성과 이미지 최적화"
+    },
+    {
+      "id": "6",
+      "title": "제6장 볼륨·네트워크·Docker Compose 및 CI/CD"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "버전관리와 Git 아키텍처",
+      "minGrade": "고1",
+      "strong": [
+        "Git 4대 영역",
+        "스테이징 영역",
+        "분산형 버전관리",
+        "git init clone",
+        "git config",
+        "Working Directory",
+        "Local Repository",
+        "SVN 차이"
+      ],
+      "combos": [
+        [
+          "Git",
+          "스테이징"
+        ],
+        [
+          "분산형",
+          "SVN"
+        ],
+        [
+          "워킹",
+          "레포지토리"
+        ],
+        [
+          "git config",
+          "global"
+        ]
+      ],
+      "keys": [
+        "Git은 각 개발자가 전체 변경 이력을 로컬에 복제해 보유하는 분산형 버전관리 시스템(DVCS)이다.",
+        "중앙집중식(SVN)은 서버 장애 시 커밋·이력 조회가 막히지만, Git은 오프라인에서도 로컬 커밋과 이력 탐색이 가능하다.",
+        "Git 작업 흐름은 Working Directory → Staging Area(Index) → Local Repository(.git) → Remote Repository 4대 영역으로 구성된다.",
+        "git init은 현재 디렉터리에 .git 폴더를 만들어 새 저장소를 초기화하고, git clone은 원격 저장소와 전체 이력을 복제한다.",
+        "git config는 --local(저장소별, 최우선), --global(사용자 전체), --system(시스템 전체) 순으로 설정 범위를 가진다.",
+        "커밋 작성자 정보는 git config --global user.name과 user.email로 최초 1회 설정하며, init.defaultBranch main 지정이 현대 표준이다.",
+        "Staging Area(Index)는 다음 커밋에 포함할 변경분만 선별해 묶는 중간 완충 영역이다."
+      ],
+      "core": "버전관리는 파일의 변경 시점·작성자·이유를 기록해 언제든 이전 상태로 되돌리고 협업을 안전하게 만드는 체계입니다. 중앙 서버 하나에 이력이 집중되는 중앙집중식(SVN)과 달리, Git은 모든 개발자가 전체 커밋 이력을 자신의 컴퓨터에 가진 분산형 버전관리(DVCS)여서 오프라인 작업과 빠른 브랜치 전환이 가능합니다. Git의 핵심 구조는 파일을 실제로 수정하는 Working Directory, 다음 커밋에 넣을 변경만 골라 담는 Staging Area(Index), 커밋 스냅샷이 영구 기록되는 Local Repository(.git), 팀원과 공유하는 Remote Repository 4대 영역으로 이어집니다. 새 프로젝트는 git init으로 시작하고 기존 저장소는 git clone <URL>으로 받아오며, 두 경우 모두 숨김 디렉터리인 .git 안에 저장소 전체 메타데이터와 이력이 보관됩니다. 작업을 시작하기 전에는 git config --global로 user.name·user.email을 등록하고, 저장소별 예외가 필요할 때는 --local 설정이 --global보다 우선 적용된다는 점을 활용합니다.",
+      "flow": "1단계: [환경 설정] [git config --global user.name / user.email / init.defaultBranch main] → 2단계: [저장소 준비] 신규 [git init] 또는 원격 복제 [git clone <URL>] (.git 생성) → 3단계: [작업 수정] [Working Directory]에서 코드 편집 → 4단계: [선별 스테이징] git add로 [Staging Area(Index)]에 커밋 후보 등록 → 5단계: [저장·공유] git commit → [Local Repository(.git)] | git push → [Remote Repository]",
+      "formulas": "4대 영역 이동 경로: Working Directory --(git add)--> Staging Area --(git commit)--> Local Repo(.git) --(git push)--> Remote Repo\ngit config 우선순위: --local (.git/config)  >  --global (~/.gitconfig)  >  --system (/etc/gitconfig)",
+      "traps": [
+        "오답: git commit을 실행하면 Working Directory의 모든 수정 파일이 Staging Area를 거치지 않고 바로 커밋된다. / 정답: Git은 Staging Area(Index)에 올라간 변경분만 스냅샷으로 커밋하므로, 반드시 git add로 먼저 스테이징해야 한다.",
+        "오답: Git은 중앙집중식(SVN)과 마찬가지로 네트워크 연결이 끊기면 커밋과 로그 조회가 모두 불가능하다. / 정답: Git은 분산형(DVCS)이므로 Local Repository(.git)에 전체 이력이 있어 오프라인에서도 커밋·diff·log 조회가 가능하며, 원격 push/pull 시에만 네트워크가 필요하다.",
+        "오답: 같은 항목(user.email)이 --global과 --local에 모두 설정되어 있으면 범위가 넓은 --global 값이 적용된다. / 정답: 더 구체적인 범위가 우선하므로 저장소 내부의 --local(.git/config) 설정이 --global(~/.gitconfig)을 덮어쓴다.",
+        "오답: git clone을 실행하면 현재 작업 중인 최신 파일만 내려받고 과거 커밋 이력은 서버에만 남는다. / 정답: 기본 git clone은 전체 커밋 이력과 원격 정보를 포함한 .git 디렉터리 전체를 로컬로 복제한다.",
+        "오답: git init은 실행 시 원격 저장소(origin)까지 자동으로 연결해 준다. / 정답: git init은 로컬에 .git 디렉터리만 새로 생성하며, 원격 저장소는 이후 git remote add origin <URL>으로 별도 연결해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 설정이 적용된 저장소에서 git config user.email 의 출력값은?\n1) git config --global user.email \"home@example.com\"\n2) 저장소 내부에서 git config --local user.email \"work@example.com\"",
+          "a": "work@example.com",
+          "point": "git config는 --local > --global > --system 순으로 우선순위가 적용되므로 저장소별 --local 값이 선택됩니다."
+        },
+        {
+          "q": "개발자가 파일 A와 B를 수정한 뒤 git add A만 실행하고 git commit -m \"feat: A\"를 실행했다. A와 B는 각각 어느 영역에 반영·잔류하는가?",
+          "a": "A는 Local Repository에 커밋되고, B는 Working Directory에 수정 상태로 남아 있다.",
+          "point": "Staging Area(Index)를 거쳐 선별된 A만 커밋 스냅샷에 포함되므로, 논리적으로 다른 변경 B를 안전하게 다음 커밋으로 분리할 수 있습니다."
+        },
+        {
+          "q": "기존 원격 저장소 https://example.com/team/app.git 을 로컬로 복제해 시작할 때와, 빈 로컬 폴더를 새 Git 저장소로 초기화할 때 사용하는 명령어는 각각 무엇인가?",
+          "a": "원격 복제: git clone https://example.com/team/app.git / 신규 초기화: git init",
+          "point": "두 명령 모두 로컬에 .git 디렉터리를 생성하지만, clone은 원격 이력과 origin 연결까지 함께 구성합니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Git의 4대 영역을 파일이 생성·저장·공유되는 순서대로 쓰시오.",
+          "a": "Working Directory → Staging Area(Index) → Local Repository(.git) → Remote Repository",
+          "trap": "Staging Area를 빠뜨리면 git add의 역할과 부분 커밋 원리를 놓치기 쉽습니다."
+        },
+        {
+          "q": "중앙집중식 버전관리(SVN) 대비 분산형 버전관리(Git)의 핵심 차이점을 네트워크 장애(오프라인) 상황 기준으로 설명하시오.",
+          "a": "Git은 각 로컬 저장소에 전체 커밋 이력을 보유하므로 오프라인에서도 커밋·브랜치 생성·이력 조회가 가능하지만, SVN은 중앙 서버에 의존해 커밋과 이력 조회가 제한된다.",
+          "trap": "Git에서 원격 서버는 협업을 위한 공유 지점일 뿐, 단일 이력 보관소가 아닙니다."
+        },
+        {
+          "q": "git config에서 새 저장소 기본 브랜치 이름을 main으로 전역 설정하고, 현재 적용된 모든 설정과 출처 파일을 함께 확인하는 명령어를 각각 쓰시오.",
+          "a": "설정: git config --global init.defaultBranch main / 확인: git config --list --show-origin",
+          "trap": "--show-origin 옵션을 붙이면 어떤 값이 --local·--global·--system 중 어디서 왔는지 즉시 구분할 수 있습니다."
+        },
+        {
+          "q": "로컬 프로젝트 폴더 안의 숨김 디렉터리 .git 을 실수로 삭제하면 어떤 일이 벌어지는가?",
+          "a": "Working Directory의 현재 파일들은 남지만, 모든 로컬 커밋 이력·브랜치·Staging Area·설정 정보(Local Repository)가 완전히 사라진다.",
+          "trap": "Git의 Local Repository 본체가 .git 디렉터리 자체이므로 절대 임의로 수정하거나 삭제하면 안 됩니다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "변경 추적과 커밋의 이해",
+      "minGrade": "고1",
+      "strong": [
+        "git status add",
+        "git commit",
+        "git diff log",
+        "원자적 커밋",
+        "커밋 해시",
+        "파일 상태 4종",
+        "스테이징 diff"
+      ],
+      "combos": [
+        [
+          "git",
+          "diff"
+        ],
+        [
+          "add",
+          "commit"
+        ],
+        [
+          "Staged",
+          "Modified"
+        ],
+        [
+          "Untracked",
+          "추적"
+        ]
+      ],
+      "keys": [
+        "Git 작업 디렉터리의 파일은 Untracked, Unmodified, Modified, Staged 4가지 상태 중 하나에 속한다",
+        "git status는 현재 브랜치와 각 파일의 상태(추적 여부·수정·스테이징)를 한눈에 확인하는 기본 명령이다",
+        "git add는 변경 내용을 Staging Area(인덱스)에 올려 다음 커밋 스냅샷 대상으로 확정한다",
+        "git diff는 작업 디렉터리와 Staging Area를 비교하고, git diff --staged는 Staging Area와 직전 커밋(HEAD)을 비교한다",
+        "git commit -m은 스테이징된 변경만으로 고유한 SHA-1/256 커밋 해시(스냅샷)를 로컬 저장소에 기록한다",
+        "하나의 커밋에는 하나의 논리적 작업 단위만 담는 원자적 커밋 원칙을 지켜야 리뷰와 되돌리기가 안전하다",
+        "git log --oneline --graph --all 옵션으로 커밋 히스토리와 해시 요약을 간결하게 탐색할 수 있다"
+      ],
+      "core": "Git에서 파일은 추적되지 않는 Untracked, 마지막 커밋과 동일한 Unmodified, 수정됐으나 스테이징 전인 Modified, 다음 커밋 대상으로 등록된 Staged 4가지 상태를 오간다. git status로 상태를 점검한 뒤 git add를 실행하면 변경분이 Staging Area에 올라가며, 이후 같은 파일을 다시 수정하면 Staged와 Modified 상태가 동시에 표시된다. 차이점을 비교할 때 옵션 없는 git diff는 워킹 디렉터리와 스테이징 영역을 비교하므로, 스테이징된 변경을 보려면 반드시 git diff --staged 옵션을 써야 한다. git commit을 실행하면 스테이징 영역의 스냅샷만 고유한 커밋 해시와 함께 영구 기록되고, 서로 다른 목적의 수정을 분리하는 원자적 커밋을 유지해야 변경 이력 추적이 명확해진다.",
+      "flow": "1단계: [파일 생성/수정(Untracked/Modified)] → 2단계: [git status·git diff로 변경 점검] → 3단계: [git add로 Staging Area 등록(Staged)] → 4단계: [git diff --staged로 최종 검토] → 5단계: [git commit으로 원자적 스냅샷 기록·git log 확인]",
+      "formulas": "git add <파일> && git diff --staged   // Staging Area vs HEAD 비교\ngit commit -m \"메시지\" && git log --oneline -n 5   // 커밋 생성 후 최근 5개 해시·요약 확인",
+      "traps": [
+        "오답: git add로 파일을 스테이징한 뒤 파일을 또 수정하고 git commit을 치면 최신 수정본까지 함께 커밋된다 / 정답: git commit은 git add 실행 시점의 Staging Area 스냅샷만 기록하므로, 추가 수정분은 반드시 git add를 다시 실행해야 커밋에 포함된다",
+        "오답: git add 직후 git diff를 실행하면 방금 스테이징한 변경 내용이 모두 출력된다 / 정답: 옵션 없는 git diff는 워킹 디렉터리와 스테이징 영역의 차이만 보여주므로, 스테이징된 내용은 git diff --staged(또는 --cached)로 확인해야 한다",
+        "오답: git commit -a -m을 사용하면 새로 만든 Untracked 파일도 자동으로 함께 커밋된다 / 정답: -a 옵션은 이미 추적 중인(Tracked) Modified·Deleted 파일만 자동 스테이징하며 Untracked 새 파일은 포함하지 않는다",
+        "오답: 하루치 작업 여러 기능을 한 커밋에 크게 묶어야 히스토리가 깔끔하다 / 정답: 기능·버그 수정·리팩터링을 한 커밋에 섞으면 문제 발생 시 부분 되돌리기가 불가능해지므로 하나의 논리적 변경만 담는 원자적 커밋을 지켜야 한다"
+      ],
+      "examples": [
+        {
+          "q": "app.js를 수정하고 git add app.js를 실행한 직후, git diff를 쳤을 때 아무 출력도 나오지 않았다. 이유는 무엇이며 스테이징된 변경을 보는 명령어는?",
+          "a": "워킹 디렉터리와 스테이징 영역이 동일해졌기 때문이며, git diff --staged(또는 git diff --cached)로 확인한다.",
+          "point": "git diff는 '아직 add되지 않은 변경', git diff --staged는 'add된 변경(vs HEAD)'을 비교한다."
+        },
+        {
+          "q": "새 파일 note.txt를 만들고 기존 README.md를 수정한 상태에서 git commit -am \"update\"를 실행하면 note.txt는 커밋되는가?",
+          "a": "커밋되지 않고 Untracked 상태로 남는다.",
+          "point": "-a 옵션은 이미 Git이 추적 중인 파일만 자동 스테이징한다."
+        },
+        {
+          "q": "최근 커밋 3개의 짧은 해시와 한 줄 제목만 빠르게 조회하는 명령어는?",
+          "a": "git log --oneline -n 3",
+          "point": "--oneline은 해시 앞부분과 제목만 출력해 이력 파악 속도를 높인다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "git add index.html 실행 후 index.html을 한 줄 더 수정했다. 이때 git status를 실행하면 index.html은 어떤 상태 조합으로 표시되는가?",
+          "a": "Staged(녹색, 커밋 예정)와 Modified(빨간색, 미스테이징) 두 상태가 동시에 표시된다.",
+          "trap": "Git은 파일 단위가 아니라 변경 시점의 스냅샷을 스테이징 영역에 보관한다."
+        },
+        {
+          "q": "오류 수정과 변수명 정리 작업을 별도 커밋으로 나누는 실천 원칙을 무엇이라 부르며, 그 장점은?",
+          "a": "원자적 커밋(Atomic Commit)이며, 코드 리뷰가 쉬워지고 오류 발생 시 해당 커밋만 독립적으로 되돌릴 수 있다.",
+          "trap": "서로 무관한 변경을 섞으면 특정 수정만 취소하거나 원인을 추적하기 어려워진다."
+        },
+        {
+          "q": "새로 만든 파일 new.css가 git commit 시 포함되지 않도록 막거나 포함시키려면 각각 어떤 상태여야 하는가?",
+          "a": "포함하지 않으려면 Untracked(미스테이징) 상태를 유지하고, 포함하려면 git add new.css로 Staged 상태로 전환한다.",
+          "trap": "git commit은 워킹 디렉터리 전체가 아니라 Staging Area 내용만 기록한다."
+        },
+        {
+          "q": "git commit 직후 생성된 커밋을 고유하게 식별하는 문자열을 무엇이라 하는가?",
+          "a": "커밋 해시(Commit Hash)다.",
+          "trap": "커밋 해시는 내용·작성자·시각·부모 커밋 등을 해시해 만든 고유 식별자이며 단순 순번이 아니다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": ".gitignore와 추적 해제·파일 관리",
+      "minGrade": "고1",
+      "strong": [
+        "gitignore 패턴",
+        "git rm cached",
+        "git clean",
+        "추적 파일 해제",
+        "git mv",
+        "예외 패턴",
+        "미리보기 옵션",
+        "민감 파일 제외"
+      ],
+      "combos": [
+        [
+          "gitignore",
+          "cached"
+        ],
+        [
+          "추적",
+          "해제"
+        ],
+        [
+          "clean",
+          "삭제"
+        ],
+        [
+          "gitignore",
+          "예외"
+        ]
+      ],
+      "keys": [
+        ".gitignore는 빌드 산출물, 의존성 폴더(node_modules/), 환경변수·비밀키(.env, *.pem) 등 Git이 추적하지 말아야 할 파일 패턴을 지정한다.",
+        "패턴 규칙에서 *는 단일 경로 내 임의 문자, /로 끝나면 디렉터리 전용, 선행 /는 저장소 루트 기준, **는 하위 디렉터리 전체, !는 이전 제외 규칙의 예외 허용을 뜻한다.",
+        ".gitignore는 아직 추적되지 않은(Untracked) 파일에만 적용되므로, 이미 커밋되어 추적 중인 파일은 뒤늦게 패턴을 추가해도 계속 추적된다.",
+        "로컬 파일은 지우지 않고 Git의 추적만 해제하려면 git rm --cached <파일>을 실행한 뒤 변경을 커밋한다.",
+        "git mv는 파일 이동이나 이름 변경을 수행하고 스테이징까지 한 번에 반영한다.",
+        "git clean -fdn의 -n(dry-run) 옵션은 실제 삭제 전에 어떤 미추적 파일·디렉터리가 지워질지 미리 확인해 사고를 예방한다."
+      ],
+      "core": "Git 저장소에는 소스 코드만 담고 빌드 결과물, 임시 로그, 그리고 .env나 개인키 같은 민감 정보는 절대 커밋하지 않도록 .gitignore 파일로 추적에서 제외해야 한다. .gitignore는 *, /, **, ! 같은 글롭 패턴으로 파일·디렉터리와 예외를 세밀하게 지정하며, 특히 ! 예외 규칙을 쓸 때는 부모 디렉터리 자체를 제외하지 않도록 주의해야 한다. 단 .gitignore는 아직 추적된 적 없는 파일에만 효과가 있으므로, 실수로 이미 커밋한 파일은 git rm --cached로 스테이징(인덱스)에서만 제거하고 로컬 파일은 유지한 채 새 커밋으로 반영한다. 파일 이름이나 위치를 바꿀 때는 git mv를 쓰면 이동과 스테이징이 동시에 처리되고, 추적되지 않는 찌꺼기 파일을 정리할 때는 반드시 git clean -fdn으로 삭제 대상을 먼저 미리보기한 뒤 -f 옵션으로 실행한다.",
+      "flow": "1단계: [패턴 정의] .gitignore에 산출물·.env·비밀키 패턴(*, /, **, !) 등록 → 2단계: [기존 추적 해제] 이미 추적 중인 파일은 git rm --cached로 인덱스에서만 제거 → 3단계: [이동·정리] git mv로 경로 변경, 미추적 파일 삭제 전 git clean -fdn 미리보기 → 4단계: [상태 확인] git status로 의도한 파일만 추적되는지 최종 점검",
+      "formulas": "git rm --cached .env && git commit -m \"chore: stop tracking .env\"\ngit clean -fdn   # 삭제 전 미리보기 확인 후 -f 실행",
+      "traps": [
+        "오답: 이미 커밋된 파일도 .gitignore에 이름만 적으면 즉시 추적이 중단된다. / 정답: .gitignore는 미추적 파일에만 적용되므로 git rm --cached <파일>로 인덱스에 등록된 추적을 직접 해제하고 커밋해야 한다.",
+        "오답: git rm --cached는 내 컴퓨터의 원본 파일까지 삭제한다. / 정답: --cached 옵션은 로컬 작업 디렉터리의 원본 파일은 남기고 Git 스테이징(추적 목록)에서만 제거한다.",
+        "오답: git clean -fd는 실행해도 언제든 git reset으로 되돌릴 수 있다. / 정답: 미추적 파일은 Git 이력에 없으므로 삭제되면 복구가 불가능하다. 반드시 -n(dry-run)으로 목록을 먼저 확인해야 한다.",
+        "오답: .env 파일은 비공개(Private) 저장소라면 그대로 커밋해 팀원과 공유해도 안전하다. / 정답: 비밀번호·API 키가 담긴 .env는 저장소 공개 여부와 무관하게 절대 커밋하지 말고 .gitignore에 등록해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "이미 커밋되어 추적 중인 config.local.json을 내 컴퓨터에는 남긴 채 Git 추적에서만 제외하는 명령어는?",
+          "a": "git rm --cached config.local.json",
+          "point": "--cached는 작업 디렉터리 파일을 보존하고 인덱스에서만 제거하므로 .gitignore 추가 후 커밋까지 마쳐야 추적이 완전히 풀린다."
+        },
+        {
+          "q": "미추적 파일과 미추적 디렉터리를 실제로 지우기 전에 삭제 대상 목록만 안전하게 미리 보는 명령어는?",
+          "a": "git clean -fdn",
+          "point": "-f는 강제 실행, -d는 디렉터리 포함, -n(--dry-run)은 실제 삭제 없이 대상만 출력하는 안전 옵션이다."
+        },
+        {
+          "q": ".gitignore에서 모든 .log 파일은 제외하되 important.log만 예외로 추적하려면 어떤 두 줄을 작성해야 하는가?",
+          "a": "*.log\n!important.log",
+          "point": "! 예외 규칙은 반드시 먼저 선언된 제외 규칙 아래 줄에 작성해야 정상 동작한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": ".gitignore에 *.env를 추가했는데도 이전에 커밋했던 .env 파일의 수정 내역이 계속 git status에 나타난다. 원인과 해결 절차를 쓰시오.",
+          "a": "이미 Git이 추적 중인 파일이기 때문이다. git rm --cached .env로 추적만 해제한 뒤 커밋해야 이후부터 .gitignore가 적용된다.",
+          "trap": "git rm .env(--cached 생략)를 실행하면 로컬의 .env 파일까지 삭제되므로 주의한다."
+        },
+        {
+          "q": "다음 .gitignore 패턴 중 저장소 루트 바로 아래의 build 디렉터리만 제외하고, src/build/는 제외하지 않는 패턴은? (build/, /build/, **/build/)",
+          "a": "/build/",
+          "trap": "맨 앞의 /는 저장소 루트 디렉터리에 고정함을 뜻하고, 뒤의 /는 디렉터리 전용임을 뜻한다."
+        },
+        {
+          "q": "다음 명령을 바로 실행했을 때의 위험성과 안전한 대체 명령어를 쓰시오.\ngit clean -fd",
+          "a": "Git이 추적하지 않는 파일과 폴더가 확인 없이 영구 삭제되어 복구할 수 없다. 먼저 git clean -fdn으로 삭제 대상을 확인한 뒤 실행해야 한다.",
+          "trap": "미추적 파일은 커밋 기록이 없어 git restore나 git reset으로 복원할 수 없다."
+        },
+        {
+          "q": "old.js 파일을 src/new.js로 옮기면서 Git에 변경 사실을 한 번에 스테이징하는 명령어를 쓰시오.",
+          "a": "git mv old.js src/new.js",
+          "trap": "git mv는 파일 이동과 git add(스테이징)를 동시에 처리하며, 최종 반영을 위해서는 이후 git commit이 필요하다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "Git 객체 모델과 HEAD의 이해",
+      "minGrade": "고1",
+      "strong": [
+        "Git 객체 모델",
+        "blob tree commit",
+        "HEAD 포인터",
+        "Detached HEAD",
+        "git cat-file",
+        "심볼릭 참조"
+      ],
+      "combos": [
+        [
+          "blob",
+          "tree"
+        ],
+        [
+          "Detached",
+          "HEAD"
+        ],
+        [
+          "HEAD",
+          "커밋"
+        ],
+        [
+          "tag",
+          "객체"
+        ]
+      ],
+      "keys": [
+        "4대 객체: blob·tree·commit·tag",
+        "blob은 파일 내용만 저장(이름 없음)",
+        "tree는 파일명·권한·하위 객체 연결",
+        "commit은 tree·부모 해시·메타데이터",
+        ".git/objects 해시 주소 저장소",
+        "HEAD → 브랜치 → 커밋(심볼릭 참조)",
+        "Detached HEAD 원인·브랜치 생성 복구"
+      ],
+      "core": "Git은 파일별 차이(diff) 목록이 아니라 내용의 해시값으로 식별하는 4대 객체(blob, tree, commit, tag)를 .git/objects 디렉터리에 저장하는 객체 데이터베이스다. blob은 파일의 내용만 저장하고 파일명은 저장하지 않으며, tree가 디렉터리 구조·파일명·권한·하위 blob/tree 해시를 묶어 스냅샷을 이룬다. commit 객체는 최상위 tree 해시, 부모 commit 해시, 작성자·시간·커밋 메시지를 기록하고, 주석 태그(tag) 객체는 특정 커밋에 고정된 이름과 설명을 붙인다. HEAD 포인터는 평소 ref: refs/heads/main처럼 현재 브랜치를 가리키는 심볼릭 참조이며, 브랜치는 다시 최신 커밋 해시를 가리킨다. 그런데 브랜치 이름이 아니라 커밋 해시나 태그로 직접 이동하면 HEAD가 브랜치를 거치지 않고 커밋을 직접 가리키는 Detached HEAD 상태가 되므로, 새 작업이 유실되지 않게 git switch -c <새브랜치명>으로 브랜치를 만들어 보관하거나 git switch main으로 복귀해야 한다.",
+      "flow": "1단계: 객체 연결 구조 파악 [commit → tree → blob] → 2단계: HEAD 정상 상태 확인 [HEAD → refs/heads/main → commit] → 3단계: 커밋 직접 체크아웃 [Detached HEAD 진입] → 4단계: 안전 복구 [git switch -c new-branch 또는 git switch main]",
+      "formulas": "정상 상태: .git/HEAD = \"ref: refs/heads/main\"  |  객체 확인: git cat-file -t <해시> / -p <해시>\nDetached HEAD 보존: git switch -c recovery-branch  (버리고 복귀: git switch main)",
+      "traps": [
+        "오답: Git의 blob 객체 안에는 파일의 내용과 파일 이름, 수정 시각이 모두 함께 저장된다. / 정답: blob은 순수 파일 내용만 저장하며, 파일 이름과 권한·폴더 구조는 tree 객체가, 작성자·시각은 commit 객체가 저장한다.",
+        "오답: Detached HEAD 상태는 저장소가 망가진 치명적 오류이므로 즉시 삭제 후 다시 clone해야 한다. / 정답: 브랜치를 거치지 않고 커밋을 직접 가리키는 정상 상태 중 하나이며, 새 커밋을 유지하려면 git switch -c <브랜치명>을 실행하면 안전하게 보존된다.",
+        "오답: 서로 다른 두 폴더에 완전히 똑같은 내용의 파일이 있으면 Git은 blob 객체를 2개 따로 저장한다. / 정답: Git은 파일 내용의 해시값으로 객체를 식별하므로 내용이 같으면 이름·위치가 달라도 blob 객체 1개를 공유한다.",
+        "오답: git cat-file은 Git 커밋 메시지만 출력하고 blob이나 tree 내부는 볼 수 없다. / 정답: git cat-file -t로 객체 타입을, -p로 blob·tree·commit·tag 모든 객체의 내용을 확인할 수 있다."
+      ],
+      "examples": [
+        {
+          "q": "특정 해시 abc1234의 Git 객체 종류(타입)와 내부 내용을 확인하는 두 명령을 쓰시오.",
+          "a": "git cat-file -t abc1234 (타입 확인), git cat-file -p abc1234 (내용 출력)",
+          "point": "cat-file의 -t는 type, -p는 pretty-print를 뜻한다."
+        },
+        {
+          "q": "과거 커밋 해시 9f3c2ab로 git switch --detach 9f3c2ab 이동 후 새 커밋을 만들었다. 이 커밋을 잃어버리지 않게 새 브랜치 fix-old에 연결하는 명령을 쓰시오.",
+          "a": "git switch -c fix-old",
+          "point": "Detached HEAD 상태에서 새 브랜치를 생성하면 현재 커밋을 가리키는 브랜치 포인터가 생겨 안전하게 보존된다."
+        },
+        {
+          "q": "a/hello.txt와 b/hello.txt가 파일 내용이 한 글자도 다르지 않을 때 .git/objects에 생성되는 blob 객체 수는 몇 개인가?",
+          "a": "1개다(두 tree 객체가 같은 blob 해시를 가리킨다).",
+          "point": "blob은 경로·파일명을 제외하고 내용 해시로만 저장되기 때문에 자동 중복 제거가 이뤄진다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Git의 4대 객체 이름과, 파일 이름·권한 정보를 저장하는 객체 이름을 각각 쓰시오.",
+          "a": "4대 객체는 blob, tree, commit, tag이며, 파일 이름·권한 정보는 tree 객체가 저장한다.",
+          "trap": "파일 이름을 blob 객체가 저장한다고 오답하지 않도록 주의한다."
+        },
+        {
+          "q": "평소 main 브랜치에서 작업할 때 .git/HEAD 파일에 들어 있는 참조 형태와, Detached HEAD 상태일 때 들어 있는 값의 차이를 쓰시오.",
+          "a": "평소에는 'ref: refs/heads/main' 같은 심볼릭 참조가 들어 있고, Detached HEAD에서는 커밋 해시 문자열이 직접 들어 있다.",
+          "trap": "HEAD가 평소에도 커밋 해시를 직접 저장하고 있다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "Detached HEAD 상태에서 실수로 새 커밋을 하나 만든 뒤 그대로 git switch main을 실행하면 어떤 위험이 있으며, 사전에 실행할 안전 명령은?",
+          "a": "새 커밋을 가리키는 브랜치가 없어져 일반 로그에서 접근하기 어려워지므로, 먼저 git switch -c <새브랜치명>으로 브랜치를 만들어야 한다.",
+          "trap": "Detached HEAD의 커밋이 자동으로 main에 합쳐진다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "파일 내용은 같고 파일명만 copy.txt로 복사해 커밋했을 때 새로 생성되는 blob 객체는 몇 개인가?",
+          "a": "0개다(기존 blob 해시를 재사용하고 tree 객체만 갱신된다).",
+          "trap": "파일명이 다르니 새 blob 객체가 1개 생긴다고 오답하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "작업 되돌리기: restore·reset·revert",
+      "minGrade": "고1",
+      "strong": [
+        "git restore",
+        "git reset soft hard",
+        "git revert",
+        "soft mixed hard",
+        "공유 브랜치 되돌리기"
+      ],
+      "combos": [
+        [
+          "reset",
+          "revert"
+        ],
+        [
+          "soft",
+          "hard"
+        ],
+        [
+          "restore",
+          "staged"
+        ]
+      ],
+      "keys": [
+        "git restore <파일>은 Working Directory의 수정 내용을 버리고, git restore --staged <파일>은 작업 파일은 유지한 채 Staging Area에서만 내린다.",
+        "git reset은 HEAD 포인터를 과거 커밋으로 옮기며 히스토리를 다시 쓰므로, 아직 push하지 않은 로컬 커밋 정리에만 사용해야 한다.",
+        "git reset --soft는 변경 사항을 Staged 상태로 남기고, --mixed(기본값)는 Unstaged 상태로 남기며, --hard는 작업 디렉터리 변경까지 모두 삭제한다.",
+        "git revert <커밋>은 과거 커밋을 지우지 않고 반대 변경을 담은 새 커밋을 추가하므로 이미 원격에 공유된 브랜치에서 안전하다.",
+        "reset --hard로 지운 커밋은 git reflog로 복구할 수 있지만, 한 번도 add·commit하지 않은 작업 파일 수정 내용은 복구하기 어렵다.",
+        "병합 커밋을 revert할 때는 기준 부모를 지정하는 -m 1 옵션을 함께 써야 한다."
+      ],
+      "core": "Git에서 작업을 되돌릴 때는 변경 사항이 어느 영역에 있는지와 이미 원격에 push했는지 여부에 따라 restore, reset, revert 중 하나를 선택한다. 커밋 전 단계라면 git restore로 작업 파일 수정을 취소하고, 실수로 add한 파일은 git restore --staged로 작업 내용을 지킨 채 스테이징만 해제한다. 아직 로컬에만 있는 커밋을 정리할 때는 git reset을 쓰며, --soft는 Staged 유지, --mixed는 Unstaged 유지, --hard는 작업 디렉터리까지 전부 초기화한다는 3단계 차이를 정확히 구분해야 한다. 반면 이미 팀과 공유 중인 원격 브랜치의 커밋을 되돌릴 때 reset으로 히스토리를 지우면 협업 충돌이 발생한다. 따라서 공유 브랜치에서는 기존 커밋 기록을 그대로 보존하면서 반대 효과를 내는 새 커밋을 생성하는 git revert를 반드시 사용한다.",
+      "flow": "1단계: 되돌릴 대상 위치 확인 [미커밋 작업 파일 vs 로컬 커밋 vs 원격 공유 커밋] → 2단계: 미커밋 취소 [restore(작업 삭제) / restore --staged(언스테이징)] → 3단계: 로컬 커밋 이동 [reset --soft(Staged) | --mixed(Unstaged) | --hard(전부 삭제)] → 4단계: 공유 브랜치 취소 [revert <해시> → 새 취소 커밋 생성] → 5단계: 상태 검증 [git status · git log --oneline]",
+      "formulas": "reset 3종 영역 변화: --soft(HEAD만) | --mixed(HEAD+Staging) | --hard(HEAD+Staging+Working Dir)\n공유 브랜치 안전 복구: git revert <커밋해시>   (병합 커밋 취소 시: git revert -m 1 <해시>)",
+      "traps": [
+        "오답: 이미 팀원들이 내려받은 원격 main 브랜치의 잘못된 커밋을 없애려면 git reset --hard 후 강제 푸시(git push --force)하면 된다. → 정답: 공유 브랜치의 히스토리를 지우면 팀원 저장소와 심각한 충돌이 나므로 반드시 git revert로 새 취소 커밋을 만들어 push해야 한다.",
+        "오답: git restore --staged app.js를 실행하면 app.js 파일 안에 작성한 코드 수정 내용도 함께 사라진다. → 정답: --staged 옵션은 Staging Area에서만 내릴 뿐(Unstage), Working Directory의 파일 수정 내용은 그대로 보존한다.",
+        "오답: git reset HEAD~1(옵션 생략)은 --hard와 똑같이 작업 디렉터리 코드까지 모두 지운다. → 정답: 옵션을 생략하면 기본값 --mixed로 동작하므로 커밋과 스테이징만 해제되고 파일 수정 내용은 Working Directory에 남아 있다.",
+        "오답: git revert는 해당 커밋을 로그에서 완전히 삭제해 처음부터 없었던 것처럼 만든다. → 정답: revert는 기존 커밋 기록을 그대로 남기고 그 변경을 상쇄하는 새로운 커밋을 맨 위에 추가한다."
+      ],
+      "examples": [
+        {
+          "q": "직전 커밋 메시지에 오타가 있거나 빠뜨린 파일이 있어, 방금 만든 커밋 1개를 취소하되 수정한 내용은 다시 커밋하기 좋게 Staged 상태로 그대로 남기려는 명령은?",
+          "a": "git reset --soft HEAD~1",
+          "point": "--soft는 HEAD만 이전 커밋으로 옮기고 Staging Area와 Working Directory의 변경 내용을 모두 그대로 보존한다."
+        },
+        {
+          "q": "실수로 main 브랜치에 이미 push해 버린 커밋 abc1234의 기능을 팀 협업 히스토리를 깨뜨리지 않고 취소하려면 어떤 명령을 실행해야 하는가?",
+          "a": "git revert abc1234",
+          "point": "이미 공유된 커밋은 reset이 아니라 반대 변경을 담은 새 커밋을 생성하는 revert로 되돌려야 안전하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "git add . 를 실행해 .env 파일까지 Staging Area에 올라갔을 때, 로컬의 .env 파일 자체는 지우지 않고 스테이징에서만 내리는 현대 Git 명령을 작성하시오.",
+          "a": "git restore --staged .env",
+          "trap": "--staged를 빼고 git restore .env를 실행하면 Working Directory의 .env 변경 내용까지 되돌아가므로 주의한다."
+        },
+        {
+          "q": "git reset --soft, --mixed, --hard 중 커밋 취소 후 변경 사항이 'Working Directory에 Modified(Unstaged) 상태'로 남는 옵션은?",
+          "a": "--mixed (옵션 생략 시 기본값)",
+          "trap": "Staged 상태로 남는 것은 --soft이며, --hard는 Working Directory 변경까지 모두 삭제한다."
+        },
+        {
+          "q": "로컬에서 방금 커밋 1개를 git reset --hard HEAD~1로 날렸을 때와, 커밋 없이 수정만 하던 파일을 git restore file.txt로 날렸을 때 복구 가능성 차이는?",
+          "a": "커밋했던 내용은 git reflog로 해시를 찾아 복구 가능하지만, 한 번도 add/commit하지 않은 file.txt 수정분은 Git 객체로 저장되지 않아 복구가 어렵다.",
+          "trap": "git reset --hard는 reflog로 되살릴 수 있어도 미추적/미스테이지 수정분은 보호되지 않는다."
+        },
+        {
+          "q": "병합(Merge) 커밋 m123456을 git revert m123456으로만 실행했을 때 발생하는 오류와 올바른 옵션은?",
+          "a": "병합 커밋은 부모가 2개라 어떤 쪽을 기준으로 되돌릴지 알 수 없다는 오류가 발생하며, git revert -m 1 m123456처럼 -m 옵션을 지정해야 한다.",
+          "trap": "일반 커밋과 달리 병합 커밋을 revert할 때는 -m(mainline) 부모 번호가 필수다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "브랜치 생성·전환과 관리",
+      "minGrade": "고1",
+      "strong": [
+        "git branch",
+        "git switch",
+        "브랜치 포인터",
+        "브랜치 HEAD 이동",
+        "git checkout 차이",
+        "브랜치 삭제"
+      ],
+      "combos": [
+        [
+          "switch",
+          "checkout"
+        ],
+        [
+          "branch",
+          "-d"
+        ],
+        [
+          "branch",
+          "-D"
+        ],
+        [
+          "브랜치",
+          "전환"
+        ]
+      ],
+      "keys": [
+        "Git 브랜치는 소스 파일 전체의 복사본이 아니라 특정 커밋 해시를 가리키는 41바이트짜리 경량 포인터다.",
+        "현재 작업 중인 브랜치는 HEAD 포인터가 브랜치 이름을 가리키는 간접 참조 상태로 추적한다.",
+        "Git 2.23 이후에는 브랜치 생성과 전환 목적이 분명한 git switch 및 git switch -c 사용이 권장된다.",
+        "기본 브랜치 이름은 현대 표준인 main을 기준으로 사용하며, 작업별로 짧은 수명의 기능 브랜치를 분리한다.",
+        "병합이 완료된 로컬 브랜치는 git branch -d로 안전하게 삭제하고, 미병합 브랜치는 내용을 확인한 뒤에만 -D를 쓴다.",
+        "브랜치 전환 전에 커밋하지 않은 변경 사항이 대상 브랜치와 충돌하면 전환이 거부되므로 커밋이나 stash로 정리한다."
+      ],
+      "core": "Git의 브랜치는 프로젝트 파일을 통째로 복사하는 무거운 작업이 아니라 특정 커밋을 가리키는 가벼운 포인터를 하나 추가하는 동작이다. 그래서 브랜치를 수시로 만들고 전환해도 디스크 용량이나 실행 속도 부담이 거의 없으며, 여러 기능과 버그 수정을 독립적으로 병렬 진행할 수 있다. 현재 어떤 브랜치 위에서 작업하는지는 HEAD 포인터가 가리키는 대상을 보면 알 수 있고, 새 커밋을 생성하면 현재 브랜치 포인터가 새 커밋으로 함께 이동한다. Git 2.23부터는 브랜치 전환과 파일 복원이 섞여 있던 구 git checkout의 역할을 분리해 브랜치 전환 전용 명령인 git switch를 표준처럼 사용한다. 기본 브랜치는 현대 관행에 맞춰 main을 기준으로 관리하며, 역할이 끝난 브랜치는 병합 여부를 검사하는 -d 옵션으로 깔끔하게 정리한다.",
+      "flow": "1단계: [현재 위치 확인] git branch로 main과 HEAD(*) 위치 확인 → 2단계: [브랜치 생성·전환] git switch -c feature/login으로 새 포인터 생성 및 이동 → 3단계: [독립 커밋] 기능 변경 후 커밋해 feature/login 포인터만 전진 → 4단계: [복귀·정리] main으로 전환 후 병합 완료된 브랜치를 git branch -d로 삭제",
+      "formulas": "git switch -c <브랜치명>  # 새 브랜치 생성과 동시에 전환\ngit branch -d <브랜치명>   # 병합 완료된 로컬 브랜치 안전 삭제",
+      "traps": [
+        "오답: 새 브랜치를 만들면 저장소의 모든 파일이 별도 폴더에 복제된다. / 정답: 브랜치는 특정 커밋을 가리키는 경량 포인터일 뿐이며 파일을 통째로 복사하지 않는다.",
+        "오답: git branch feature/ui를 실행하면 즉시 feature/ui 브랜치로 작업 위치가 바뀐다. / 정답: git branch만 실행하면 포인터만 생성되므로 이동하려면 git switch feature/ui를 실행하거나 처음부터 git switch -c를 써야 한다.",
+        "오답: 미병합 브랜치가 안 지워질 때는 아무 확인 없이 git branch -D로 강제 삭제하면 된다. / 정답: -D는 병합되지 않은 커밋 참조를 잃을 수 있으므로 보존이 필요한 변경 사항이 없는지 먼저 확인한 뒤 사용해야 한다.",
+        "오답: 현대 Git에서도 기본 브랜치 이름은 반드시 master로 고정해 써야 한다. / 정답: 현대 Git과 호스팅 플랫폼 표준은 main을 기본 브랜치로 사용하며 기존 저장소 호환이 필요한 경우에만 master 명칭을 다룬다."
+      ],
+      "examples": [
+        {
+          "q": "main 브랜치의 최신 커밋에서 로그인 기능 작업용 브랜치 feature/login을 만들고 바로 이동하려면 어떤 명령어를 써야 하나요?",
+          "a": "git switch -c feature/login을 실행합니다.",
+          "point": "브랜치 생성과 전환을 한 번에 처리하는 현대 표준 명령(switch -c) 활용"
+        },
+        {
+          "q": "git branch -d feature/login 실행 시 'not fully merged' 오류로 삭제가 거부되었습니다. 무엇을 의미하나요?",
+          "a": "feature/login에만 있고 현재 기준 브랜치(예: main)에 아직 병합되지 않은 커밋이 남아 있다는 안전 경고입니다. 병합을 먼저 진행하거나, 폐기가 확실할 때만 -D를 사용합니다.",
+          "point": "-d 옵션의 병합 여부 검사 기능과 -D 강제 삭제의 안전성 차이"
+        },
+        {
+          "q": "git checkout과 비교할 때 git switch를 우선 권장하는 이유는 무엇인가요?",
+          "a": "checkout은 브랜치 전환과 작업 트리 파일 복원 기능을 모두 담당해 실수 위험이 크지만, switch는 브랜치 전환 전용 명령으로 의도가 명확하고 오동작을 줄여 줍니다.",
+          "point": "Git 2.23에서 분리된 switch(브랜치)와 restore(파일)의 역할 구분"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 현재 브랜치 목록과 체크아웃된 브랜치(*)를 확인하고, 로컬에 병합된 브랜치를 안전하게 삭제하는 조합으로 옳은 것은? ① git branch / git branch -d ② git branch / git branch -D ③ git status / git switch -d ④ git log / git rm -d",
+          "a": "① git branch / git branch -d. git branch는 목록과 HEAD가 가리키는 현재 브랜치(*)를 보여 주며, -d 옵션은 병합 여부를 검사해 안전하게 삭제합니다.",
+          "trap": "-D는 병합되지 않은 브랜치도 경고 없이 강제 삭제하므로 안전 삭제 옵션(-d)과 혼동하기 쉽습니다."
+        },
+        {
+          "q": "로컬에서 git switch -c feat/cart를 실행한 직후 git status가 'On branch feat/cart'라고 표시했습니다. 아직 새 커밋을 만들지 않았을 때 main과 feat/cart 포인터는 어디를 가리키나요?",
+          "a": "두 브랜치 포인터 모두 생성 시점의 동일한 커밋 해시를 가리킵니다. 이후 feat/cart에서 커밋해야 비로소 feat/cart 포인터만 새 커밋으로 이동합니다.",
+          "trap": "브랜치를 생성하면 곧바로 빈 커밋이 하나 자동 생성된다고 오해하기 쉽지만 포인터만 같은 커밋에 추가됩니다."
+        },
+        {
+          "q": "feat/profile 브랜치에서 파일을 수정하고 커밋하지 않은 상태로 main으로 git switch main을 실행했더니 전환이 중단되었습니다. 가장 안전한 해결 절차는 무엇인가요?",
+          "a": "작업 중인 변경 사항이 덮어쓰기되지 않도록 보호된 것이므로, 현재 브랜치에서 커밋하거나 git stash로 임시 저장한 뒤 main으로 전환합니다.",
+          "trap": "강제 옵션으로 변경 사항을 무시하고 전환하면 작성 중이던 작업 내용을 잃을 수 있습니다."
+        },
+        {
+          "q": "현재 HEAD가 main을 가리키고 있는 상태에서 git branch -d main을 실행하면 어떻게 되는지 설명하세요.",
+          "a": "현재 체크아웃된(HEAD가 가리키는) 브랜치는 삭제할 수 없으므로 오류와 함께 삭제가 거부됩니다. 삭제하려면 다른 브랜치로 먼저 전환해야 합니다.",
+          "trap": "git branch -d는 어떤 위치에서나 모든 브랜치를 지울 수 있다고 생각하기 쉽지만 현재 활성 브랜치는 삭제가 불가능합니다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "병합 전략: Fast-Forward와 3-Way Merge",
+      "minGrade": "고1",
+      "strong": [
+        "Fast Forward 병합",
+        "3 Way Merge",
+        "git merge no ff",
+        "squash merge",
+        "병합 커밋",
+        "공통 조상",
+        "ff-only"
+      ],
+      "combos": [
+        [
+          "Fast",
+          "Forward"
+        ],
+        [
+          "3-Way",
+          "병합"
+        ],
+        [
+          "squash",
+          "merge"
+        ],
+        [
+          "--no-ff",
+          "병합 커밋"
+        ]
+      ],
+      "keys": [
+        "Fast-Forward 병합은 기준 브랜치에 새 커밋이 없을 때 병합 커밋 없이 브랜치 포인터만 앞으로 이동시킨다.",
+        "3-Way Merge는 두 브랜치가 공통 조상에서 분기해 각각 새 커밋이 있을 때 세 지점을 비교해 부모가 2개인 병합 커밋을 생성한다.",
+        "git merge --no-ff는 Fast-Forward가 가능한 상황에서도 강제로 병합 커밋을 만들어 기능 브랜치 단위의 이력을 남긴다.",
+        "git merge --ff-only는 Fast-Forward가 불가능하면 병합 커밋을 만들지 않고 즉시 중단해 선형 이력을 유지한다.",
+        "git merge --squash는 대상 브랜치의 여러 커밋 변경분을 스테이징 영역에 하나로 모으며, 이후 별도 git commit을 실행해야 병합이 완료된다.",
+        "squash merge는 작업 커밋들이 깔끔하게 하나로 합쳐지지만 원본 브랜치와의 부모 연결(병합 커밋)이 남지 않는다.",
+        "팀 협업에서는 이력 가독성(선형 유지 vs 브랜치 경계 보존)에 맞춰 --ff-only, --no-ff, --squash 전략을 일관되게 선택한다."
+      ],
+      "core": "Git 병합은 현재 체크아웃된 브랜치(HEAD)에 다른 브랜치의 변경 사항을 통합하는 작업이며, 두 브랜치의 커밋 그래프 위치에 따라 Fast-Forward와 3-Way Merge로 나뉜다. 기준 브랜치(예: main)가 분기 시점 이후 움직이지 않았다면 Git은 별도의 병합 커밋을 만들지 않고 브랜치 포인터만 기능 브랜치 끝으로 옮기는 Fast-Forward를 수행한다. 반대로 양쪽 브랜치가 공통 조상 이후 각자 새 커밋을 쌓았다면 공통 조상·현재 브랜치 끝·대상 브랜치 끝의 세 스냅샷을 비교하는 3-Way Merge가 실행되어 부모가 2개인 병합 커밋이 생성된다. Fast-Forward가 가능한 상태에서도 기능 브랜치가 합쳐진 경계를 그래프에 남기고 싶다면 --no-ff 옵션을 사용해 의도적으로 병합 커밋을 만든다. 반대로 병합 커밋을 절대 만들고 싶지 않다면 --ff-only를 지정해 분기가 발생한 경우 병합을 실패시켜 먼저 최신화하도록 유도한다. 여러 작업 커밋을 단일 커밋으로 압축해 반영하고 싶을 때는 --squash를 쓰되, 이 옵션은 자동으로 커밋하지 않으므로 반드시 이어서 git commit을 실행해야 한다.",
+      "flow": "1단계: [현재 브랜치(HEAD)와 대상 브랜치의 공통 조상 확인] → 2단계: [기준 브랜치에 신규 커밋이 없으면 Fast-Forward 포인터 이동] → 3단계: [양쪽에 신규 커밋이 있으면 3-Way 비교 수행] → 4단계: [옵션 적용: --no-ff 병합 커밋 생성 / --ff-only 중단 / --squash 스테이징 압축] → 5단계: [최종 커밋 그래프 및 이력 검증]",
+      "formulas": "git merge --no-ff feature/login   |   git merge --ff-only feature/login\ngit merge --squash feature/login && git commit -m \"feat: 로그인 기능 추가\"",
+      "traps": [
+        "오답: git merge --squash feature/login을 실행하면 곧바로 압축된 새 커밋이 생성되고 병합이 끝난다. / 정답: --squash는 변경분을 스테이징 영역에 모아두기만 하고 커밋하지 않으므로 반드시 git commit을 추가로 실행해야 반영된다.",
+        "오답: Fast-Forward 병합을 수행하면 항상 부모가 2개인 병합 커밋이 생성된다. / 정답: Fast-Forward는 기준 브랜치 포인터만 앞으로 이동시키므로 새 병합 커밋이 생기지 않으며, 병합 커밋이 필요하면 --no-ff를 명시해야 한다.",
+        "오답: --ff-only 옵션을 쓰면 두 브랜치가 갈라졌을 때 자동으로 3-Way Merge를 수행한다. / 정답: --ff-only는 Fast-Forward가 불가능할 경우 병합 커밋을 만들지 않고 즉시 오류와 함께 중단한다.",
+        "오답: squash merge로 main에 반영한 뒤에도 git log --graph에 원본 기능 브랜치의 두 번째 부모 연결이 그대로 남는다. / 정답: squash merge는 일반 단일 커밋을 생성하므로 원본 기능 브랜치와의 병합 관계가 히스토리에 연결되지 않는다."
+      ],
+      "examples": [
+        {
+          "q": "main 브랜치가 커밋 C1에 머물러 있고 feature/ui가 C1→C2→C3로 진행된 상태에서 main에서 git merge feature/ui를 실행하면 어떤 병합이 일어나며 병합 커밋은 생기는가?",
+          "a": "Fast-Forward 병합이 일어나며 main 포인터만 C3로 이동해 새 병합 커밋은 생기지 않는다.",
+          "point": "기준 브랜치에 분기 이후 추가 커밋이 없으면 기본적으로 포인터만 이동한다."
+        },
+        {
+          "q": "위와 같은 상황에서 feature/ui 브랜치의 통합 경계를 병합 커밋으로 남기고 싶을 때 사용하는 명령어는?",
+          "a": "git merge --no-ff feature/ui",
+          "point": "--no-ff는 Fast-Forward 가능 여부와 관계없이 부모가 2개인 병합 커밋을 강제로 생성한다."
+        },
+        {
+          "q": "main(C1→C2)과 feature/api(C1→C3)가 공통 조상 C1에서 갈라졌을 때 main에서 git merge feature/api를 실행하면 어떤 방식이 동작하고 병합 커밋의 부모는 몇 개인가?",
+          "a": "3-Way Merge가 동작하며 병합 커밋의 부모는 2개(C2, C3)다.",
+          "point": "공통 조상·현재 끝·대상 끝의 세 스냅샷을 비교해 새 병합 커밋을 만든다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "main과 feature 브랜치가 공통 조상에서 분기해 양쪽 모두 새 커밋이 있을 때 main에서 git merge --ff-only feature를 실행하면 결과는?",
+          "a": "병합이 거부되고 오류가 발생하며 병합 커밋이 생성되지 않는다.",
+          "trap": "--ff-only는 3-Way Merge로 자동 전환하지 않고 Fast-Forward 불가능 시 즉시 중단한다."
+        },
+        {
+          "q": "feature 브랜치에 커밋 5개가 있을 때 main에서 git merge --squash feature만 실행한 직후 git log를 확인하면 커밋이 몇 개 늘어나는가?",
+          "a": "0개 늘어난다. 변경 사항만 스테이징 영역에 올라가며 git commit을 실행해야 1개 늘어난다.",
+          "trap": "--squash 옵션은 자동 커밋을 수행하지 않는다."
+        },
+        {
+          "q": "3-Way Merge에서 Git이 비교하는 세 지점의 커밋은 무엇인가?",
+          "a": "공통 조상 커밋, 현재 브랜치(HEAD) 끝 커밋, 병합 대상 브랜치 끝 커밋이다.",
+          "trap": "양쪽 최신 커밋 2개만 비교해서는 어느 쪽이 새로 수정되었는지 판별할 수 없어 반드시 공통 조상이 필요하다."
+        },
+        {
+          "q": "Fast-Forward가 가능한 상태에서 git merge --no-ff로 병합했을 때와 그냥 git merge로 병합했을 때의 커밋 그래프 차이는?",
+          "a": "--no-ff는 부모가 2개인 병합 커밋을 생성해 브랜치 경계를 남기고, 기본 병합은 포인터만 이동해 완전한 직선 이력이 된다.",
+          "trap": "둘 다 최종 파일 내용(스냅샷)은 같지만 히스토리 그래프의 구조와 병합 커밋 유무가 다르다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "충돌(Conflict) 원인과 해결 절차",
+      "minGrade": "고1",
+      "strong": [
+        "Git 충돌 해결",
+        "충돌 마커",
+        "merge abort",
+        "병합 충돌 기준",
+        "양쪽 변경 병합",
+        "modify delete 충돌",
+        "unmerged paths"
+      ],
+      "combos": [
+        [
+          "충돌",
+          "마커"
+        ],
+        [
+          "conflict",
+          "해결"
+        ],
+        [
+          "merge",
+          "abort"
+        ],
+        [
+          "ours",
+          "theirs"
+        ]
+      ],
+      "keys": [
+        "충돌(Conflict) 발생 원인: 두 브랜치가 공통 조상 커밋을 기준으로 같은 파일의 같은 줄을 서로 다르게 수정했거나, 한쪽은 수정하고 다른 쪽은 삭제했을 때 발생함",
+        "충돌 마커 3종: <<<<<<< HEAD(현재 브랜치 내용), =======(구분선), >>>>>>> <병합대상>(들어오는 브랜치 내용)",
+        "충돌 파일 확인: git status의 Unmerged paths 목록과 git diff로 충돌이 난 정확한 파일·줄 범위를 먼저 파악함",
+        "해결 완료 절차: 양쪽 변경 의도를 확인해 코드를 합친 뒤 마커 3줄을 모두 삭제하고, git add <파일>로 해결 표시 후 git commit으로 병합을 마무리함",
+        "병합 취소: 충돌 해결 중 이전 상태로 깨끗하게 되돌리려면 git merge --abort를 실행해 병합 시도를 중단함",
+        "일괄 선택 옵션 주의: git checkout --ours/--theirs는 파일 단위로 한쪽 변경을 통째로 버리므로, 의도 확인 없이 습관적으로 쓰지 않아야 함"
+      ],
+      "core": "Git 병합 충돌은 두 브랜치가 공통 조상 커밋으로부터 같은 파일의 같은 줄을 서로 다르게 고쳤거나, 한쪽은 파일을 수정하고 다른 쪽은 삭제해 자동으로 합칠 기준을 정할 수 없을 때 발생한다. 충돌이 나면 Git은 해당 파일 안에 현재 브랜치 내용을 감싸는 <<<<<<< HEAD, 구분선 =======, 들어오는 브랜치 내용을 표시하는 >>>>>>> <브랜치> 세 마커를 삽입하고 병합 커밋 생성을 잠시 멈춘다. 해결할 때는 git status로 unmerged paths를 확인하고, 양쪽 변경 의도를 모두 검토해 최종 코드를 정리한 뒤 충돌 마커 세 줄을 빠짐없이 삭제해야 한다. 수정이 끝나면 git add로 해결 완료를 알린 뒤 git commit으로 병합을 확정하며, 작업을 취소하고 병합 전 상태로 돌아가려면 git merge --abort를 사용한다.",
+      "flow": "1단계: [충돌 감지] git merge 실행 중 CONFLICT 발생 → [git status]로 Unmerged paths 파일 목록 확인 → 2단계: [마커 분석] <<<<<<< HEAD / ======= / >>>>>>> <브랜치> 구간에서 [양쪽 변경 의도] 대조 → 3단계: [코드 편집·정리] 최종 반영 코드 작성 후 [충돌 마커 3줄 완전 삭제] (취소 시 git merge --abort) → 4단계: [해결 확정] git add <파일>로 스테이징 → [git commit]으로 병합 커밋 완료",
+      "formulas": "충돌 해결 표준 절차: git status → 마커(<<<<<<<, =======, >>>>>>>) 제거 및 코드 병합 → git add <파일> → git commit\n병합 중단(원복): git merge --abort  // rebase 중이면 git rebase --abort",
+      "traps": [
+        "오답: 충돌 마커 <<<<<<<, =======, >>>>>>> 중 일부가 파일에 남아 있어도 git add만 하면 Git이 자동으로 제거해 준다. / 정답: Git은 마커를 단순 텍스트로 취급하므로 직접 모두 지우지 않으면 문법 오류가 그대로 커밋된다.",
+        "오답: 충돌이 나면 무조건 git checkout --theirs 또는 --ours로 한쪽 파일을 통째로 덮어쓰는 것이 가장 안전하다. / 정답: 파일 단위로 한쪽 변경을 모두 날리면 팀원의 작업이나 내 수정이 유실되므로, 반드시 양쪽 변경을 대조해 필요한 내용을 함께 반영해야 한다.",
+        "오답: 두 브랜치가 같은 파일의 서로 다른 줄을 수정해도 항상 충돌이 발생한다. / 정답: 서로 다른 영역의 수정은 Git의 3-Way Merge가 자동으로 합치며, 같은 줄이나 인접 줄·삭제 vs 수정처럼 겹칠 때만 충돌이 난다.",
+        "오답: git merge --abort는 이미 git commit으로 끝난 병합 커밋을 되돌릴 때 쓴다. / 정답: --abort는 아직 완료되지 않은 충돌 진행 상태에서만 취소할 수 있으며, 이미 완료된 병합 커밋은 git revert -m 1 등으로 취소해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "충돌 파일에 다음과 같이 표시되었다. 현재 체크아웃된 main 브랜치의 내용과 feature 브랜치의 내용은 각각 무엇인가?\n<<<<<<< HEAD\nconst port = 3000;\n=======\nconst port = 8080;\n>>>>>>> feature",
+          "a": "main(HEAD): const port = 3000; / feature: const port = 8080;",
+          "point": "<<<<<<< HEAD와 ======= 사이가 현재 브랜치(HEAD) 내용이고, =======와 >>>>>>> 사이가 병합 대상 브랜치 내용이다."
+        },
+        {
+          "q": "feature 브랜치를 main에 병합하다 충돌이 났고, 아직 git commit 전이다. 아예 병합 시도 전의 깨끗한 상태로 되돌리는 명령어는?",
+          "a": "git merge --abort",
+          "point": "충돌 해결을 중단하고 병합 시작 직전 상태로 안전하게 복귀한다."
+        },
+        {
+          "q": "충돌을 수정해 마커를 모두 지운 뒤 git commit만 실행했더니 병합 커밋이 만들어지지 않았다. 빠뜨린 단계는?",
+          "a": "git add <수정한 파일명>",
+          "point": "Git은 해당 파일이 git add로 스테이징되어야 충돌이 해결된 것으로 인식한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "main 브랜치에서는 app.js를 삭제했고, feature 브랜치에서는 app.js의 10번째 줄을 수정했다. 병합 시 어떤 유형의 충돌이 발생하는가?",
+          "a": "modify/delete 충돌 (한쪽 수정, 다른 쪽 삭제)",
+          "trap": "내용 마커가 아니라 파일 존재 여부에 대한 충돌이므로 git add(유지) 또는 git rm(삭제)으로 명확히 결정해야 한다."
+        },
+        {
+          "q": "충돌이 난 여러 파일 중 어떤 파일들이 아직 해결되지 않았는지 빠르게 확인하는 명령어는?",
+          "a": "git status (Unmerged paths 항목 확인) 또는 git diff --name-only --diff-filter=U",
+          "trap": "에디터 검색으로 마커를 놓칠 수 있으므로 Git이 추적하는 unmerged 상태를 직접 확인하는 것이 정확하다."
+        },
+        {
+          "q": "git rebase 진행 도중 충돌이 났을 때, merge처럼 git merge --abort를 실행하면 취소되는가?",
+          "a": "아니요. rebase 진행 중에는 git rebase --abort를 사용해야 한다.",
+          "trap": "진행 중인 작업 종류(merge vs rebase)에 맞는 --abort 명령을 써야 한다."
+        },
+        {
+          "q": "충돌 파일에서 내 코드(HEAD)와 상대 코드(feature)가 둘 다 필요한 상황일 때 올바른 해결 방법은?",
+          "a": "두 코드를 모두 남기도록 정리하고, <<<<<<< HEAD / ======= / >>>>>>> feature 마커 3줄을 삭제한 뒤 git add와 git commit을 실행한다.",
+          "trap": "둘 중 하나만 고르는 것이 아니라 양쪽 의도를 반영해 하나의 정상 코드로 통합할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "리베이스(rebase)와 커밋 히스토리 정리",
+      "minGrade": "고1",
+      "strong": [
+        "git rebase",
+        "대화형 리베이스",
+        "rebase squash fixup",
+        "리베이스 황금률",
+        "선형 히스토리",
+        "커밋 해시 변경"
+      ],
+      "combos": [
+        [
+          "rebase",
+          "merge"
+        ],
+        [
+          "rebase",
+          "-i"
+        ],
+        [
+          "공유",
+          "rebase"
+        ]
+      ],
+      "keys": [
+        "git rebase 커밋 재적용 원리",
+        "새 커밋 해시 생성(이력 재작성)",
+        "merge vs rebase 히스토리 형태",
+        "대화형 리베이스(git rebase -i)",
+        "pick·reword·squash·fixup·drop",
+        "리베이스 황금률(공유 브랜치 금지)",
+        "리베이스 충돌 처리·--continue/--abort"
+      ],
+      "core": "`git rebase`는 현재 브랜치의 커밋들을 대상 브랜치(예: `main`)의 최신 커밋 뒤로 차례대로 다시 적용하여 일직선의 선형 히스토리를 만드는 명령어입니다. 기존 브랜치 이력과 병합 커밋(2부모)을 남기는 `git merge`와 달리, 리베이스는 변경 사항(patch)을 새 베이스 위에 복사해 붙이므로 내용이 같아 보여도 전혀 새로운 커밋 해시(SHA)가 생성됩니다. `git rebase -i HEAD~3` 같은 대화형 리베이스를 사용하면 아직 공유하지 않은 로컬 커밋들을 합치거나 수정·재배열·삭제해 깔끔한 커밋 단위로 정리할 수 있습니다. 대화형 편집기에서는 주로 `pick`(유지), `reword`(메시지 수정), `squash`(이전 커밋과 합치고 메시지 편집), `fixup`(이전 커밋과 합치고 메시지 버림), `drop`(커밋 삭제) 명령어를 사용합니다. 이미 다른 팀원과 공유 중인 원격 브랜치(예: `main`)를 리베이스하면 기존 커밋 해시가 바뀌어 팀원들의 이력과 어긋나므로, 공유 브랜치에는 절대 리베이스하지 않는 것이 리베이스 황금률입니다. 리베이스 도중 충돌이 발생하면 충돌을 해결한 뒤 `git add`와 `git rebase --continue`로 이어 가거나, 처음 상태로 되돌리려면 `git rebase --abort`를 실행합니다.",
+      "flow": "1단계: 대상 브랜치 점검 [개인 작업 브랜치인가? (공유 main이면 중단)] → 2단계: 최신 베이스 반영 [git rebase main 또는 git rebase -i HEAD~N] → 3단계: 편집·충돌 처리 [squash/fixup 정리 · 충돌 시 add → --continue] → 4단계: 완료·안전 푸시 [새 해시 생성 확인 · 원격 반영 시 --force-with-lease]",
+      "formulas": "rebase 명령: git rebase <base>  |  git rebase -i HEAD~N  (pick · reword · squash · fixup · drop)\n충돌 제어: 해결 → git add <파일> → git rebase --continue  |  취소: git rebase --abort",
+      "traps": [
+        "오답: `git rebase`는 기존 커밋을 그대로 옮기므로 커밋 해시 값이 변하지 않는다. / 정답: 리베이스는 부모 커밋이 바뀌어 전혀 새로운 커밋 객체들을 다시 생성하므로 재적용된 모든 커밋의 해시(SHA)가 새로 부여된다.",
+        "오답: 팀원들이 함께 내려받아 작업 중인 `main` 브랜치도 이력을 깔끔하게 하려고 `git rebase`한 뒤 `git push --force`로 덮어쓰면 된다. / 정답: 리베이스 황금률에 따라 이미 공유된 브랜치의 이력을 재작성하면 팀원의 로컬 이력과 충돌·중복 커밋이 발생하므로 개인 작업 브랜치에서만 사용해야 한다.",
+        "오답: `squash`와 `fixup`은 둘 다 이전 커밋의 메시지와 현재 커밋의 메시지를 무조건 하나로 합쳐서 남긴다. / 정답: `squash`는 두 커밋의 메시지를 편집해 합칠 수 있지만, `fixup`은 현재 커밋의 메시지를 버리고 이전 커밋 메시지만 유지한다.",
+        "오답: 리베이스 도중 충돌을 해결한 뒤 `git commit`을 실행해 다음 단계로 넘어간다. / 정답: 리베이스 충돌 해결 후에는 새 커밋 명령이 아니라 `git add`로 스테이징한 뒤 `git rebase --continue`를 실행해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "개인 `feature` 브랜치의 최근 3개 커밋 중 뒤의 2개 오타 수정 커밋을 첫 번째 커밋에 합치면서 메시지는 첫 번째 것만 남기려면?",
+          "a": "`git rebase -i HEAD~3` 실행 후 첫 줄은 `pick`, 아래 두 줄은 `fixup`으로 바꾸고 저장한다.",
+          "point": "메시지 편집 없이 변경 내용만 앞 커밋에 깔끔하게 흡수할 때는 `squash`보다 `fixup`이 간결하다."
+        },
+        {
+          "q": "`git rebase main` 실행 도중 충돌이 나자 작업을 포기하고 리베이스 직전 상태로 완전히 되돌리고 싶다. 실행할 명령어는?",
+          "a": "`git rebase --abort`",
+          "point": "`--abort` 옵션은 중단된 리베이스를 취소하고 브랜치 포인터와 작업 트리를 리베이스 시작 전 상태로 복원한다."
+        },
+        {
+          "q": "이미 본인만 쓰는 원격 개인 브랜치(`origin/feature`)에 푸시한 커밋을 로컬에서 `rebase -i`로 정리한 뒤 다시 올릴 때 권장되는 푸시 옵션은?",
+          "a": "`git push --force-with-lease`",
+          "point": "해시가 바뀌어 일반 푸시는 거부되지만, 무조건 덮어쓰는 `--force` 대신 원격에 다른 커밋이 끼어들지 않았는지 검증하는 `--force-with-lease`를 써야 안전하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "`git merge main`과 `git rebase main`이 만드는 커밋 히스토리 구조와 커밋 해시 변화를 비교하시오.",
+          "a": "`merge`는 기존 커밋 해시를 유지한 채 두 부모를 가진 병합 커밋을 추가해 분기·합류 이력을 보존한다. 반면 `rebase`는 현재 브랜치의 커밋들을 `main` 끝으로 재적용해 선형 히스토리를 만들고 재적용된 커밋의 해시를 모두 새로 생성한다.",
+          "trap": "오답: `rebase`가 `merge`보다 항상 우월하므로 모든 브랜치에 `rebase`만 써야 한다. / 정답: 협업 이력 보존이 필요하거나 공유된 브랜치에는 `merge`가 안전하며, `rebase`는 공유 전 개인 브랜치 정리용으로 쓴다."
+        },
+        {
+          "q": "대화형 리베이스(`git rebase -i`)에서 `reword`와 `drop`은 각각 어떤 작업을 수행하는가?",
+          "a": "`reword`는 커밋 내용은 그대로 유지한 채 커밋 메시지만 수정하고, `drop`은 해당 커밋 자체를 히스토리에서 삭제한다.",
+          "trap": "오답: `reword`는 코드 변경 내용과 메시지를 모두 되돌린다. / 정답: `reword`는 메시지만 다시 작성하며, 커밋을 없애려면 `drop`을 사용한다."
+        },
+        {
+          "q": "`git rebase`로 여러 커밋이 재적용되는 도중 충돌이 났을 때, 왜 하나의 파일이 여러 번 충돌할 수 있는지 설명하시오.",
+          "a": "리베이스는 커밋을 한 번에 합쳐 처리하지 않고 커밋 하나하나를 대상 브랜치 위에 순서대로 다시 적용하기 때문에, 각 커밋 단계마다 같은 줄이 충돌할 수 있다.",
+          "trap": "오답: 리베이스는 항상 맨 마지막 커밋에서만 충돌이 한 번 발생한다. / 정답: 커밋 단위 순차 재적용 방식이므로 앞선 커밋부터 충돌을 해결하며 `--continue`로 끝까지 진행해야 한다."
+        },
+        {
+          "q": "이미 `origin/main`에 푸시되어 여러 팀원이 기반으로 삼고 있는 커밋을 잘못 작성했을 때, 리베이스 대신 어떤 명령어로 안전하게 되돌려야 하는가?",
+          "a": "`git revert <커밋해시>`를 사용해 기존 히스토리를 보존한 채 변경 내용을 취소하는 새 커밋을 생성한다.",
+          "trap": "오답: `git rebase -i`에서 해당 커밋을 `drop`한 뒤 강제 푸시한다. / 정답: 공유 브랜치의 커밋을 삭제·재작성하면 팀 전체 저장소가 꼬이므로 `revert`로 이력을 유지해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "stash·cherry-pick·tag·reflog",
+      "minGrade": "고1",
+      "strong": [
+        "git stash pop",
+        "git cherry pick",
+        "git tag 주석",
+        "git reflog 복구",
+        "stash apply 차이",
+        "경량 태그"
+      ],
+      "combos": [
+        [
+          "stash",
+          "pop"
+        ],
+        [
+          "cherry",
+          "pick"
+        ],
+        [
+          "reflog",
+          "복구"
+        ]
+      ],
+      "keys": [
+        "git stash push -m \"메시지\"는 아직 커밋하지 않은 수정·스테이징 변경사항을 임시 스택에 저장하고 작업 디렉터리를 깨끗한 상태로 되돌린다.",
+        "git stash apply는 임시 저장 항목을 복원하면서도 스택에 그대로 남기고, git stash pop은 복원과 동시에 충돌이 없을 때만 해당 항목을 스택에서 제거한다.",
+        "새로 만든 미추적(Untracked) 파일까지 임시 저장하려면 -u(--include-untracked) 옵션을 붙여 git stash push -u로 실행해야 한다.",
+        "git cherry-pick <커밋해시>는 다른 브랜치의 특정 커밋 하나(또는 범위)만 현재 브랜치에 새 커밋으로 복사·적용한다.",
+        "git tag는 특정 커밋에 고정 표시를 남기는 도구로, 단순 포인터인 경량(Lightweight) 태그와 작성자·날짜·메시지를 저장하는 주석(Annotated, -a -m) 태그로 나뉜다.",
+        "git reflog는 HEAD가 이동한 모든 로컬 이력(reset, rebase, 삭제된 브랜치 직전 상태 포함)을 기록하므로, 잃어버린 커밋을 찾아 새 브랜치나 reset으로 복구할 수 있다."
+      ],
+      "core": "브랜치 작업을 오가다 보면 임시 보관, 특정 커밋만 골라 담기, 릴리스 버전 표시, 실수로 날린 커밋 복구 같은 보조 도구가 필수다. git stash는 커밋하기 애매한 작업 중 변경분을 스택에 잠시 치워 두었다가 나중에 pop(복원+삭제)이나 apply(복원+유지)로 꺼내 쓰게 해 주며, 미추적 파일은 -u 옵션을 추가해야 포함된다. git cherry-pick은 브랜치 전체를 병합하지 않고 긴급 버그 수정 커밋 하나만 현재 브랜치에 가져올 때 유용하지만, 원본과 같은 내용을 새 커밋 해시로 복제하므로 남용하면 중복 커밋이 늘어난다. 릴리스 시점 표시에 쓰는 git tag는 git tag v1.0(경량)보다 메타데이터를 보존하는 git tag -a v1.0 -m \"메시지\"(주석 태그)가 권장되며, 원격에는 git push origin v1.0처럼 명시적으로 푸시해야 올라간다. 마지막으로 git reflog는 로컬 저장소에서 HEAD가 가리켰던 과거 커밋들을 추적하는 안전망으로, git reset --hard나 브랜치 삭제로 로그에서 사라진 커밋도 기본 보존 기간 안에 복구할 수 있다.",
+      "flow": "1단계: 작업 임시 보관 [git stash push -u -m \"메시지\" → stash@{0} 저장] → 2단계: 선택 커밋 적용 [git cherry-pick <해시> → 현재 브랜치에 새 커밋 생성] → 3단계: 버전 시점 고정 [git tag -a v1.0.0 -m \"릴리스\" → git push origin v1.0.0] → 4단계: 사고 시 이력 복구 [git reflog → 잃어버린 해시 확인 → git switch -c recover <해시>]",
+      "formulas": "임시 보관·복원: git stash push -u -m \"wip\"  →  git stash list  →  git stash pop (또는 apply stash@{0})\n선택 적용·복구: git cherry-pick <해시>  |  git reflog  →  git switch -c recover <이전해시>",
+      "traps": [
+        "오답: git stash push만 실행하면 새로 생성해 아직 git add하지 않은 Untracked 파일도 함께 임시 저장된다. / 정답: 기본 git stash는 추적(Tracked) 중인 파일만 저장하므로, 새 파일까지 포함하려면 반드시 -u(--include-untracked) 옵션을 붙여야 한다.",
+        "오답: git push origin main을 실행하면 로컬에서 만든 git tag도 원격 저장소에 자동으로 함께 업로드된다. / 정답: 태그는 일반 push에 포함되지 않으므로 git push origin v1.0.0(또는 --tags)으로 별도 푸시해야 원격에 반영된다.",
+        "오답: git reset --hard로 지워 버린 직전 커밋은 git log에 안 보이므로 영구히 복구할 수 없다. / 정답: 로컬 HEAD 이동 기록은 git reflog에 남아 있으므로, 해당 커밋 해시를 찾아 git switch -c recover <해시>나 git reset으로 즉시 되살릴 수 있다.",
+        "오답: git cherry-pick을 실행하면 원본 커밋이 다른 브랜치로 이동해 사라지며 해시도 완전히 같다. / 정답: cherry-pick은 원본 브랜치의 커밋을 유지한 채 현재 브랜치에 변경분만 복사해 새로운 커밋 해시를 생성한다."
+      ],
+      "examples": [
+        {
+          "q": "기능 작업 중 새 파일 draft.txt(미추적)와 수정된 app.js가 있을 때, 둘 다 임시 저장했다가 다른 브랜치에서 복귀 후 꺼내되 stash 목록에서 지우지 않으려면 어떤 명령을 쓰나요?",
+          "a": "1) git stash push -u -m \"wip\"\n2) (복귀 후) git stash apply\napply는 변경분을 복원하면서도 stash@{0} 항목을 목록에 유지합니다.",
+          "point": "pop은 복원 후 삭제(충돌 시 유지), apply는 복원 후 항상 유지한다."
+        },
+        {
+          "q": "hotfix 브랜치의 버그 수정 커밋 abc1234 하나만 main 브랜치에 반영하는 절차는?",
+          "a": "git switch main 실행 후 git cherry-pick abc1234를 실행합니다. main에 동일한 수정 내용을 담은 새 커밋이 추가됩니다.",
+          "point": "브랜치 전체 merge 없이 단일 커밋만 선택적으로 반영할 때 사용한다."
+        },
+        {
+          "q": "실수로 git reset --hard HEAD~2를 실행해 최근 커밋 2개가 git log에서 사라졌을 때 안전하게 되살리는 명령 흐름은?",
+          "a": "git reflog로 reset 직전의 커밋 해시(예: a1b2c3d)를 확인한 뒤, git switch -c recover a1b2c3d(또는 현재 브랜치에서 git reset --hard a1b2c3d)로 복구합니다.",
+          "point": "reflog는 로컬에만 존재하며 HEAD가 이동했던 과거 시점을 추적한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "git stash pop 실행 도중 파일 충돌(Conflict)이 발생했습니다. 이때 stash@{0} 항목은 스택에서 삭제되나요?",
+          "a": "삭제되지 않습니다. Git은 충돌로 인해 복원이 완전히 끝나지 않은 stash 항목을 보호하기 위해 스택에 그대로 남겨 두며, 충돌 해결 후 git stash drop으로 수동 삭제해야 합니다.",
+          "trap": "pop이 항상 무조건 스택 항목을 지운다고 오해하지 않아야 한다."
+        },
+        {
+          "q": "정식 릴리스 v2.1.0을 기록할 때 git tag v2.1.0보다 git tag -a v2.1.0 -m \"v2.1.0 릴리스\"를 권장하는 이유와 원격 업로드 명령은?",
+          "a": "-a 옵션으로 만드는 주석(Annotated) 태그는 작성자·날짜·메시지를 담은 독립 Git 객체로 저장되어 릴리스 이력 관리에 적합합니다. 원격 업로드는 git push origin v2.1.0입니다.",
+          "trap": "일반 git push만으로는 태그가 원격에 전송되지 않는다."
+        },
+        {
+          "q": "팀원 A가 자기 PC에서 삭제한 커밋 해시를 팀원 B의 PC에서 git reflog로 찾을 수 있나요?",
+          "a": "찾을 수 없습니다. reflog는 각 로컬 저장소의 .git 내부에만 기록되며 원격 저장소로 push·fetch되지 않기 때문입니다.",
+          "trap": "reflog는 로컬 복구용 안전망이지 팀 공유 로그가 아니다."
+        },
+        {
+          "q": "병합할 기능이 너무 커서 특정 단일 커밋 9f8e7d6만 먼저 운영 브랜치에 적용하려 합니다. git cherry-pick 실행 시 주의해야 할 점은?",
+          "a": "원본 커밋과 같은 변경이 새 커밋 해시로 복제되므로 추후 원본 브랜치 전체를 merge할 때 중복이나 충돌 가능성이 생길 수 있으며, 충돌 시 수정 후 git cherry-pick --continue(또는 취소 시 --abort)로 마무리해야 합니다.",
+          "trap": "cherry-pick은 커밋을 이동하는 것이 아니라 새 해시로 복사하는 명령이다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "원격 저장소 연결과 동기화",
+      "minGrade": "고1",
+      "strong": [
+        "git fetch pull",
+        "git push upstream",
+        "force with lease",
+        "원격 추적 브랜치",
+        "SSH 키 인증",
+        "git remote",
+        "PAT 토큰 인증"
+      ],
+      "combos": [
+        [
+          "fetch",
+          "pull"
+        ],
+        [
+          "force",
+          "lease"
+        ],
+        [
+          "remote",
+          "origin"
+        ]
+      ],
+      "keys": [
+        "git remote add origin <URL>로 원격 저장소를 연결하고, git remote -v로 읽기/쓰기(fetch/push) 주소를 확인한다.",
+        "git fetch는 원격의 최신 커밋을 내려받아 로컬의 원격 추적 브랜치(origin/main 등)만 갱신하며 현재 작업 브랜치는 바꾸지 않는다.",
+        "git pull은 git fetch와 병합(merge 또는 --rebase)을 한 번에 실행해 작업 브랜치를 즉시 갱신한다.",
+        "새 로컬 브랜치를 처음 올릴 때 git push -u origin <브랜치>를 쓰면 업스트림이 설정되어 이후 git push/pull만으로 동기화된다.",
+        "리베이스 등으로 이력이 바뀐 개인 브랜치를 강제 푸시할 때는 팀원 커밋 덮어쓰기를 막는 --force-with-lease를 사용한다.",
+        "원격 인증에는 SSH 키 또는 개인 액세스 토큰(PAT)을 사용하며, HTTPS 계정 비밀번호 평문 인증은 폐지되어 지원되지 않는다."
+      ],
+      "core": "원격 저장소는 팀원들과 커밋을 주고받는 중앙 허브로, git remote add로 주소를 등록하고 git remote -v로 fetch·push URL을 확인한다. 원격의 변경 사항을 안전하게 확인하려면 git fetch를 사용해 원격 추적 브랜치(예: origin/main)만 최신화한 뒤 git diff로 차이를 검토한다. 반면 git pull은 fetch 직후 현재 브랜치에 merge(또는 pull --rebase)까지 자동으로 수행하므로 의도치 않은 병합 커밋이나 충돌이 생길 수 있다. 로컬에서 만든 새 브랜치를 처음 원격에 올릴 때는 git push -u origin feat/login처럼 업스트림(-u)을 연결해 두면 이후 인자 없이 git push·git pull을 쓸 수 있다. 개인 작업 브랜치에서 이력을 재작성해 강제 푸시가 불가피할 때는 원격에 다른 사람의 새 커밋이 있으면 푸시를 거부하는 --force-with-lease를 반드시 선택해야 한다.",
+      "flow": "1단계: [원격 연결] git remote add origin <URL> → remote -v 확인 → 2단계: [변경 확인] [git fetch origin]으로 원격 추적 브랜치(origin/main)만 안전 갱신 → 3단계: [로컬 반영] 검토 후 [merge / pull --rebase]로 작업 브랜치 동기화 → 4단계: [원격 업로드] 첫 푸시는 [git push -u], 이력 수정 후 개인 브랜치는 [--force-with-lease] 사용",
+      "formulas": "안전한 동기화: git fetch origin && git diff main..origin/main\n첫 푸시·안전 강제 푸시: git push -u origin <branch>  |  git push --force-with-lease",
+      "traps": [
+        "오답: git fetch를 실행하면 현재 체크아웃된 작업 브랜치의 파일 내용도 즉시 최신화된다. / 정답: git fetch는 origin/main 같은 원격 추적 브랜치만 갱신하므로, 작업 브랜치에 반영하려면 merge나 rebase를 추가로 실행해야 한다.",
+        "오답: git push --force와 git push --force-with-lease는 완전히 동일하게 동작한다. / 정답: --force는 원격 커밋을 무조건 덮어쓰지만, --force-with-lease는 내가 마지막으로 fetch한 이후 원격에 다른 새 커밋이 올라와 있으면 푸시를 중단해 팀원 작업을 보호한다.",
+        "오답: 원격 HTTPS 저장소 푸시 시 계정 비밀번호를 그대로 입력하면 정상 인증된다. / 정답: 주요 호스팅 서비스에서 HTTPS 비밀번호 평문 인증은 폐지되었으므로 SSH 키 또는 PAT(Personal Access Token)를 사용해야 한다.",
+        "오답: 로컬에서 새 브랜치를 만든 뒤 git push만 입력해도 원격에 자동으로 새 브랜치가 생성된다. / 정답: 업스트림이 연결되지 않아 오류가 발생하므로 최초 1회는 git push -u origin <브랜치명>으로 추적 관계를 설정해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "팀원이 원격 main에 올린 변경 사항을 내 로컬 작업 파일은 건드리지 않고 먼저 내려받아 비교하려면 어떤 명령을 쓰는가?",
+          "a": "git fetch origin 실행 후 git log main..origin/main 또는 git diff main..origin/main으로 비교한다.",
+          "point": "fetch는 작업 디렉터리를 건드리지 않아 안전한 사전 검토가 가능하다."
+        },
+        {
+          "q": "개인 작업 브랜치(feat/auth)를 리베이스한 뒤 원격에 반영하려는데 팀원이 동시에 커밋을 올렸을 가능성도 있다. 어떤 옵션을 써야 하는가?",
+          "a": "git push --force-with-lease origin feat/auth이다. 원격 브랜치 상태가 마지막 fetch 시점과 다르면 푸시를 거부해 덮어쓰기를 막아 준다.",
+          "point": "공유 브랜치에서는 강제 푸시를 금지하고, 개인 브랜치에서도 항상 --force-with-lease를 쓴다."
+        },
+        {
+          "q": "git push -u origin feat/search를 한 번 실행한 뒤의 장점은 무엇인가?",
+          "a": "-u(--set-upstream)로 로컬 브랜치와 원격 브랜치가 연결되어 이후 해당 브랜치에서 git push, git pull만 입력해도 자동으로 origin/feat/search와 동기화된다.",
+          "point": "업스트림 설정으로 반복 명령을 줄이고 잘못된 원격 브랜치 푸시 실수를 방지한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "git fetch와 git pull의 가장 큰 동작 차이를 원격 추적 브랜치와 작업 브랜치 관점에서 설명하시오.",
+          "a": "git fetch는 원격 커밋을 받아 원격 추적 브랜치(origin/main 등)만 갱신하고, git pull은 fetch 이후 현재 작업 브랜치에 merge 또는 rebase까지 자동으로 수행한다.",
+          "trap": "오답: 둘 다 현재 작업 파일까지 동일하게 덮어쓴다고 응답 / 정답: 작업 브랜치 병합 여부에서 결정적인 차이가 있다."
+        },
+        {
+          "q": "내가 마지막으로 fetch한 뒤 동료가 원격 개인 협업 브랜치에 새 커밋을 올렸다. 이때 git push --force-with-lease를 실행하면 어떻게 되는가?",
+          "a": "원격 참조가 예상과 다르므로 푸시가 안전하게 거부(rejected)된다. 덕분에 동료의 커밋을 실수로 날리지 않고 먼저 fetch해 통합할 수 있다.",
+          "trap": "오답: 동료 커밋을 지우고 내 커밋으로 강제 덮어쓴다고 착각 / 정답: 무조건 덮어쓰는 것은 --force이며, --force-with-lease는 변경 감지 시 거부한다."
+        },
+        {
+          "q": "원격 저장소 연결 주소를 확인하고 기존 origin URL을 새 주소로 변경하는 명령 조합은?",
+          "a": "git remote -v로 현재 주소를 확인하고, git remote set-url origin <새_URL>로 주소를 변경한다.",
+          "trap": "오답: git remote add origin <새_URL>로 덮어쓰면 된다고 생각 / 정답: 이미 origin이 있으면 add는 'remote origin already exists' 오류가 나므로 set-url을 써야 한다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "Pull Request(PR)와 코드 리뷰 실무",
+      "minGrade": "고1",
+      "strong": [
+        "Pull Request",
+        "코드 리뷰 실무",
+        "Fork 모델",
+        "Branch Protection",
+        "Merge Queue",
+        "Shared Repo",
+        "Request Changes",
+        "원본 저장소 동기화"
+      ],
+      "combos": [
+        [
+          "PR",
+          "리뷰"
+        ],
+        [
+          "Fork",
+          "upstream"
+        ],
+        [
+          "브랜치",
+          "보호"
+        ],
+        [
+          "Merge",
+          "Queue"
+        ]
+      ],
+      "keys": [
+        "Shared Repo 모델은 같은 팀원이 단일 저장소에 브랜치를 푸시해 PR을 열고, Fork 모델은 외부 기여자가 복제한 저장소에서 PR을 보낸다.",
+        "Fork 모델에서는 내 원격 저장소를 origin, 원본 저장소를 upstream으로 등록해 주기적으로 동기화한다.",
+        "작은 단위의 원자적 PR과 명확한 변경 이유·테스트 결과·영향 범위 설명은 리뷰 속도와 정확도를 크게 높인다.",
+        "코드 리뷰의 대표 상태는 단순 의견(Comment), 승인(Approve), 병합 전 수정 요청(Request Changes) 3가지다.",
+        "PR에 충돌이 나면 로컬에서 최신 대상 브랜치를 fetch한 뒤 작업 브랜치를 병합·리베이스해 충돌을 해결하고 푸시한다.",
+        "Branch Protection 규칙으로 main 직접 푸시를 막고, 필수 리뷰 승인과 자동 CI 테스트 통과를 병합 조건으로 강제한다.",
+        "Merge Queue는 여러 PR이 동시에 병합될 때 최신 main 기준의 통합 테스트를 순차 검증해 메인 브랜치 깨짐을 예방한다."
+      ],
+      "core": "Pull Request(PR)는 작업 브랜치의 변경 사항을 기준 브랜치(main)에 병합하기 전 팀원에게 검토를 요청하는 협업 절차입니다. 같은 조직 내에서는 Shared Repo 모델로 직접 브랜치를 올려 PR을 열지만, 쓰기 권한이 없는 오픈소스 기여에서는 원본을 복제한 Fork 모델(origin = 내 Fork, upstream = 원본)을 사용합니다. 좋은 PR은 한 가지 목적에 집중해 변경 크기를 작게 유지하고, 무엇을 왜 바꿨는지와 검증 방법을 본문에 간결히 적어 리뷰어가 맥락을 즉시 파악할 수 있게 합니다. 리뷰어는 Comment·Approve·Request Changes로 피드백을 남기며, 수정 사항을 같은 작업 브랜치에 추가 커밋해 푸시하면 열린 PR에 자동으로 반영됩니다. 또한 Branch Protection으로 main 직접 푸시를 차단하고 필수 승인과 CI 통과를 강제하며, 대규모 팀에서는 Merge Queue를 도입해 여러 PR이 동시 병합되며 발생하는 시맨틱 충돌과 빌드 실패를 예방합니다.",
+      "flow": "1단계: [모델 선택·브랜치 준비] 팀 내부는 [Shared Repo], 외부 기여는 [Fork(origin) + upstream 등록] → 2단계: [작은 PR 생성] 목적·변경 요약·테스트 결과를 담아 [작업 브랜치 → main] PR 오픈 → 3단계: [리뷰·CI 검증] 자동 테스트 통과 확인 및 [Comment / Approve / Request Changes] 수행 → 4단계: [피드백·충돌 반영] 수정 커밋 또는 [upstream/origin 최신본 동기화] 후 작업 브랜치 재푸시 → 5단계: [보호 병합] [Branch Protection 조건 충족] 후 병합(대규모 시 [Merge Queue] 경유)",
+      "formulas": "Fork 모델 원격 규칙: origin = 내 계정의 Fork 저장소 (push 대상)   |   upstream = 원본 저장소 (fetch/동기화 대상)\nPR 안전 병합 조건: 필수 Approve 수 충족  AND  CI 테스트 통과  AND  충돌(Conflict) 0건",
+      "traps": [
+        "오답: Fork 모델에서 PR을 보낸 뒤 원본 저장소의 최신 커밋을 받으려면 git pull origin main만 실행하면 된다. / 정답: origin은 내 Fork 저장소이므로 원본 저장소를 upstream으로 등록한 뒤 git fetch upstream 및 병합·리베이스로 동기화해야 한다.",
+        "오답: PR을 열고 난 뒤 리뷰 피드백을 반영하려면 기존 PR을 닫고 반드시 새 PR을 다시 만들어야 한다. / 정답: PR은 브랜치 간 변경을 실시간으로 추적하므로 같은 작업 브랜치에 새 커밋을 푸시하면 기존 PR에 자동으로 업데이트된다.",
+        "오답: Request Changes를 받은 상태에서 다른 개발자가 main에 직접 git push를 하면 보호 규칙 없이도 안전하게 우회할 수 있다. / 정답: Branch Protection 규칙으로 main 직접 푸시와 필수 리뷰 우회를 차단해야 검증되지 않은 코드가 유입되지 않는다.",
+        "오답: 각 PR이 개별 CI 테스트를 통과했다면 여러 PR을 동시에 main에 병합해도 main 빌드는 절대 깨지지 않는다. / 정답: 두 PR이 서로 다른 파일을 수정해 텍스트 충돌이 없어도 논리적으로 충돌할 수 있으므로, Merge Queue로 최신 main 기준 통합 테스트를 다시 통과시켜야 한다.",
+        "오답: 한 번에 2,000줄이 넘는 여러 기능을 하나의 PR로 묶어 올리는 것이 리뷰어 시간을 가장 아낀다. / 정답: PR이 커질수록 결함을 놓칠 확률이 높고 리뷰가 지연되므로, 독립적으로 병합 가능한 작은 단위로 나누는 것이 표준 실무 원칙이다."
+      ],
+      "examples": [
+        {
+          "q": "Fork 모델로 오픈소스에 기여할 때, 원본 저장소(https://example.com/org/repo.git)를 upstream으로 등록하고 최신 main을 받아오는 명령어 순서는?",
+          "a": "1) git remote add upstream https://example.com/org/repo.git\n2) git fetch upstream\n3) git switch main && git merge --ff-only upstream/main",
+          "point": "내 Fork(origin)가 아닌 원본(upstream)에서 fetch한 뒤 로컬 main을 fast-forward로 최신화합니다."
+        },
+        {
+          "q": "PR #42에 대해 리뷰어가 Request Changes를 남겼고 CI도 실패했다. Branch Protection이 적용된 저장소에서 수정 후 PR을 다시 통과시키는 올바른 절차는?",
+          "a": "PR #42의 작업 브랜치에서 문제를 수정·커밋한 뒤 git push로 같은 브랜치에 반영하고, CI 재실행 통과 및 리뷰어 재승인(Approve)을 받는다.",
+          "point": "새 PR을 만들 필요 없이 동일 브랜치에 푸시하면 PR 커밋·CI·리뷰 스레드가 자동으로 갱신됩니다."
+        },
+        {
+          "q": "팀원 A와 B의 PR이 각각 개별 브랜치에서 CI를 통과했지만, A는 함수 매개변수 개수를 바꾸고 B는 기존 방식으로 그 함수를 호출했다. 이를 병합 직전에 걸러내는 장치는?",
+          "a": "Merge Queue",
+          "point": "Merge Queue는 A가 반영된 가상 병합 상태 위에 B를 올려 CI를 다시 실행하므로, 논리적 통합 실패를 main 반영 전에 차단합니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Fork 기반 협업 워크플로우에서 원격 이름 origin과 upstream이 각각 가리키는 저장소를 쓰시오.",
+          "a": "origin은 내 계정으로 복제한 Fork 저장소, upstream은 기여 대상이 되는 원본 저장소다.",
+          "trap": "push는 보통 origin에 하고, 최신 기준 커밋 동기화는 upstream에서 fetch합니다."
+        },
+        {
+          "q": "Branch Protection 규칙으로 main 브랜치에 설정하는 대표적인 보호 항목 3가지를 쓰시오.",
+          "a": "직접 푸시(및 force push) 금지, 최소 N명 이상의 코드 리뷰 Approve 필수, 자동 CI 상태 체크 통과 필수",
+          "trap": "리뷰·CI를 강제하지 않으면 긴급 수정 명목으로 검증 없는 코드가 main에 섞이기 쉽습니다."
+        },
+        {
+          "q": "코드 리뷰의 Comment, Approve, Request Changes 중 병합을 명시적으로 보류하고 수정 후 재검토를 요구하는 상태는 무엇인가?",
+          "a": "Request Changes",
+          "trap": "Comment는 단순 질문·제안만 남길 때 사용하며, Branch Protection의 승인 조건을 충족하지도 막지도 않는 중립 의견입니다."
+        },
+        {
+          "q": "PR 설명(Description)에 반드시 포함하면 좋은 핵심 정보 3가지를 쓰시오.",
+          "a": "변경 목적·이유(Why), 주요 변경 사항 요약(What), 테스트 방법 및 검증 결과(How tested)",
+          "trap": "코드 변경 내역(diff)만 봐서는 '왜 이렇게 바꿨는지' 알기 어려우므로, 배경과 검증 근거를 명확히 적어야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "브랜치 전략: Git Flow·GitHub Flow·Trunk-Based",
+      "minGrade": "고1",
+      "strong": [
+        "Git Flow 전략",
+        "GitHub Flow",
+        "Trunk Based Development",
+        "브랜치 전략 비교",
+        "피처 플래그",
+        "hotfix release"
+      ],
+      "combos": [
+        [
+          "Git Flow",
+          "develop"
+        ],
+        [
+          "GitHub",
+          "Flow"
+        ],
+        [
+          "Trunk",
+          "플래그"
+        ],
+        [
+          "hotfix",
+          "main"
+        ]
+      ],
+      "keys": [
+        "Git Flow 5종 브랜치(main·develop·feature·release·hotfix)",
+        "GitHub Flow: main + 단기 기능 브랜치 + PR",
+        "Trunk-Based: 짧은 수명 브랜치·수시 통합",
+        "피처 플래그로 미완성 기능 비활성 배포",
+        "hotfix는 main과 develop 양쪽 반영",
+        "CI/CD 성숙도·릴리스 주기에 따른 선택",
+        "단일 전략 만능주의 지양"
+      ],
+      "core": "브랜치 전략은 팀 규모, 릴리스 주기, 자동화 테스트·CI/CD 수준에 맞춰 코드 통합과 배포 흐름을 약속하는 규칙이며 모든 팀에 통하는 유일한 정답은 없다. Git Flow는 영구 브랜치(main, develop)와 보조 브랜치(feature, release, hotfix) 5종으로 역할을 엄격히 나눠 다중 버전·정기 릴리스 환경에 강하지만 관리 비용과 병합 충돌이 커지기 쉽다. GitHub Flow는 항상 배포 가능한 main 하나와 기능별 단기 브랜치·PR 리뷰만 사용해 구조가 단순하고 상시 배포(웹 서비스) 환경에 잘 맞는다. Trunk-Based Development는 모든 개발자가 하루 이내의 매우 짧은 브랜치로 main(트렁크)에 수시 통합하고, 미완성 기능은 피처 플래그(Feature Flag)로 숨긴 채 배포해 대규모 병합 충돌을 최소화한다. 어떤 전략이든 Git Flow에서 긴급 패치(hotfix)를 적용할 때는 운영용 main뿐 아니라 다음 버전을 준비하는 develop에도 반드시 함께 병합해야 같은 버그가 재발하지 않는다.",
+      "flow": "1단계: 릴리스·CI 조건 진단 [정기 버전 vs 상시 배포] → 2단계: 브랜치 전략 선택 [Git Flow / GitHub Flow / Trunk-Based] → 3단계: 기능 개발·검증 [PR·자동 테스트·피처 플래그] → 4단계: 병합·배포·동기화 [hotfix 시 main+develop 양쪽 반영]",
+      "formulas": "Git Flow: feature → develop → release → main (+ hotfix → main & develop)\nGitHub Flow: main ← PR ← feature | Trunk-Based: main ← 단기 통합 (+ Feature Flag)",
+      "traps": [
+        "오답: Trunk-Based Development는 가장 현대적이므로 모든 규모·규제 환경의 팀에 무조건 정답이다. / 정답: 자동화 테스트·CI/CD가 부족하면 main이 자주 깨질 수 있으므로, 정기 릴리스·다중 버전 유지가 필요한 팀에는 Git Flow나 혼합형이 더 적합할 수 있다.",
+        "오답: Git Flow에서 긴급 장애를 고친 hotfix 브랜치는 main에만 병합하고 끝내면 된다. / 정답: main에만 병합하면 다음 release 때 버그가 되살아나므로 develop(또는 진행 중인 release) 브랜치에도 반드시 함께 병합해야 한다.",
+        "오답: GitHub Flow에서는 상시 배포를 위해 develop 브랜치를 별도로 항상 유지해야 한다. / 정답: GitHub Flow의 핵심은 main 브랜치 하나를 항상 배포 가능 상태로 유지하고 기능 브랜치를 PR로 바로 병합·배포하는 단순함이다.",
+        "오답: 피처 플래그(Feature Flag)는 개발 중 코드 컴파일 오류를 자동으로 고쳐 주는 Git 기능이다. / 정답: 런타임 조건 분기로 미완성 기능을 사용자에게 비노출 상태로 배포할 수 있게 해 주는 애플리케이션 설계 기법이다."
+      ],
+      "examples": [
+        {
+          "q": "정기적인 v1.0, v2.0 다중 버전 패키지를 관리하고 별도 QA 릴리스 안정화 기간이 필요한 팀에 가장 어울리는 브랜치 전략과 그 핵심 브랜치 5종을 쓰시오.",
+          "a": "Git Flow이며, main·develop·feature·release·hotfix 5종을 사용한다.",
+          "point": "release 브랜치로 QA·버전 고정을 분리할 수 있어 정기 릴리스 환경에 유리하다."
+        },
+        {
+          "q": "소규모 웹 서비스 팀이 하루에도 여러 번 배포하고 자동 테스트 파이프라인이 갖춰져 있을 때 적합하며, 영구 브랜치가 1개뿐인 전략은?",
+          "a": "GitHub Flow다(항상 배포 가능한 main 1개 유지).",
+          "point": "불필요한 브랜치 계층을 줄여 PR 리뷰 후 빠르게 병합·배포한다."
+        },
+        {
+          "q": "Trunk-Based Development에서 2주짜리 큰 기능을 쪼개 매일 main에 병합하면서도 사용자에게 미완성 화면이 보이지 않게 하는 기법은?",
+          "a": "피처 플래그(Feature Flag, 기능 토글)다.",
+          "point": "코드 통합(Merge)과 기능 공개(Release) 시점을 분리해 장수 브랜치 충돌을 막는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Git Flow의 5가지 브랜치 중 긴급 운영 버그 수정을 위해 main에서 분기하고, 완료 후 반드시 병합해야 하는 두 브랜치를 쓰시오.",
+          "a": "hotfix 브랜치이며, main과 develop(진행 중인 release가 있으면 해당 브랜치 포함) 양쪽에 병합해야 한다.",
+          "trap": "hotfix를 main에만 병합하면 다음 릴리스에서 버그가 재발한다는 점을 놓치지 않도록 주의한다."
+        },
+        {
+          "q": "Git Flow, GitHub Flow, Trunk-Based Development 중 자동화 테스트·CI 성숙도가 가장 높게 요구되며 수시 통합을 강조하는 전략은?",
+          "a": "Trunk-Based Development",
+          "trap": "Git Flow가 가장 빠른 상시 배포 전략이라고 오답하지 않도록 주의한다."
+        },
+        {
+          "q": "피처 플래그(Feature Flag)를 쓰는 핵심 목적을 '코드 통합'과 '기능 공개' 관점에서 한 줄로 쓰시오.",
+          "a": "미완성 기능을 비활성 상태로 숨긴 채 코드를 먼저 main에 통합해, 통합 시점과 사용자 공개 시점을 분리하기 위해서다.",
+          "trap": "피처 플래그가 Git 브랜치 삭제 명령어라고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "GitHub Flow에서 영구적으로 유지되는 핵심 브랜치 수와, 기능 개발 완료 후 main에 합치는 표준 절차를 쓰시오.",
+          "a": "영구 브랜치는 main 1개이며, 단기 브랜치에서 작업 후 PR(Pull Request)을 열어 리뷰·CI 통과 뒤 main에 병합한다.",
+          "trap": "GitHub Flow에도 develop과 release 영구 브랜치가 필수라고 오답하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "이슈·커밋 컨벤션과 릴리스 관리",
+      "minGrade": "고1",
+      "strong": [
+        "Conventional Commits",
+        "Semantic Versioning",
+        "커밋 컨벤션",
+        "릴리스 노트",
+        "MAJOR MINOR PATCH"
+      ],
+      "combos": [
+        [
+          "feat",
+          "fix"
+        ],
+        [
+          "SemVer",
+          "버전"
+        ],
+        [
+          "BREAKING",
+          "MAJOR"
+        ]
+      ],
+      "keys": [
+        "Conventional Commits는 <type>[선택적 scope][!]: <설명> 형식으로 커밋의 의도를 사람과 도구 모두 쉽게 읽게 만든 표준 규약이다.",
+        "주요 타입은 feat(새 기능), fix(버그 수정), docs(문서), refactor(동작 변화 없는 코드 개선), test(테스트), chore(빌드·설정 잡무)다.",
+        "Semantic Versioning(SemVer)은 MAJOR.MINOR.PATCH 3자리로 구성되며, 호환 깨짐은 MAJOR, 하위 호환 기능 추가는 MINOR, 버그 수정은 PATCH를 올린다.",
+        "타입 뒤 느낌표(!)나 커밋 본문/푸터의 BREAKING CHANGE: 표기는 기존 API와의 하위 호환성이 깨지는 MAJOR 변경을 의미한다.",
+        "MAJOR나 MINOR 숫자가 올라가면 그보다 오른쪽에 있는 하위 자릿수는 반드시 0으로 초기화한다(예: 1.4.2 → 2.0.0).",
+        "표준화된 커밋 로그를 유지하면 Git 태그 기반의 CHANGELOG와 릴리스 노트를 도구로 자동 생성할 수 있다."
+      ],
+      "core": "팀 규모가 커질수록 커밋 메시지와 버전 번호에 일관된 규칙을 두어야 변경 이력 추적과 배포 자동화가 수월해진다. Conventional Commits는 feat, fix, docs, refactor 같은 접두어 타입과 선택적 범위(scope), 그리고 간결한 설명을 조합해 각 커밋의 성격을 명확히 표현한다. 이 규약은 Semantic Versioning(MAJOR.MINOR.PATCH)과 1:1로 맞물려 fix는 PATCH, feat는 MINOR, 그리고 타입 뒤 느낌표(!)나 푸터의 BREAKING CHANGE:는 MAJOR 버전 상승 신호가 된다. 하위 호환성이 유지되는지 여부에 따라 버전 숫자를 정확히 올리고 오른쪽 자릿수를 0으로 초기화하면, 라이브러리를 사용하는 쪽에서도 업그레이드 위험도를 즉시 판단할 수 있다. 결과적으로 잘 지켜진 커밋 컨벤션은 CHANGELOG와 릴리스 노트의 자동 생성 및 신뢰성 있는 배포 파이프라인의 기반이 된다.",
+      "flow": "1단계: 변경 성격 분류 [feat / fix / docs / refactor / chore] → 2단계: 커밋 메시지 작성 [<type>(<scope>)[!]: <요약>] → 3단계: 하위 호환성 점검 [파괴적 변경 시 ! 또는 BREAKING CHANGE:] → 4단계: SemVer 번호 계산 [MAJOR.MINOR.PATCH 갱신 및 우측 0 초기화] → 5단계: 태그 및 CHANGELOG 발행 [vX.Y.Z 릴리스 노트 자동화]",
+      "formulas": "Conventional Commits: <type>[optional scope][!]: <description>  (예: feat(auth)!: JWT 토큰 구조 변경)\nSemVer 매핑: BREAKING CHANGE → MAJOR+1.0.0  |  feat → MINOR+1.0  |  fix → PATCH+1",
+      "traps": [
+        "오답: 기존 버전 1.4.2에서 새로운 하위 호환 기능(feat)을 추가하면 새 버전은 1.5.2가 된다. → 정답: MINOR 숫자를 올릴 때는 그 오른쪽의 PATCH 자릿수를 반드시 0으로 초기화해야 하므로 1.5.0이 맞다.",
+        "오답: 내부 함수 이름만 정리하고 외부 동작이 바뀌지 않은 refactor 커밋도 반드시 MINOR 버전을 올려야 한다. → 정답: 외부에서 보는 기능 추가나 API 변화가 없는 refactor·docs·test 커밋은 원칙적으로 MINOR/MAJOR를 올리지 않는다.",
+        "오답: 기존 API 응답 필드명을 바꿔 호출 측 코드가 깨지는데도 새 기능 추가라며 feat:로만 표기하고 MINOR를 올린다. → 정답: 하위 호환성이 깨지는 변경은 반드시 feat!: 또는 BREAKING CHANGE: 푸터를 추가하고 MAJOR 버전을 올려야 한다.",
+        "오답: 초기 개발 중인 0.x.y 버전은 1.0.0과 동일하게 엄격한 하위 호환성이 보장된다. → 정답: SemVer 규약상 0.y.z는 초기 개발 단계로, 공개 API가 안정적이지 않아 언제든 변경될 수 있다."
+      ],
+      "examples": [
+        {
+          "q": "현재 버전이 2.3.5일 때 다음 커밋 3개가 차례로 반영된다면(각각 별도 릴리스 가정) 새 버전은 각각 무엇인가?\n1) fix(login): 공백 입력 시 오류 수정\n2) feat(search): 정렬 필터 추가\n3) feat(api)!: 응답 포맷 v2 전환",
+          "a": "1) 2.3.6, 2) 2.4.0, 3) 3.0.0",
+          "point": "fix는 PATCH 증가(2.3.6), feat는 MINOR 증가 및 PATCH=0(2.4.0), 느낌표(!)가 붙은 파괴적 변경은 MAJOR 증가 및 하위 0 초기화(3.0.0)다."
+        },
+        {
+          "q": "README 설치 안내 문구만 수정한 커밋에 가장 알맞은 Conventional Commits 타입과 메시지는?",
+          "a": "docs: README 설치 안내 수정",
+          "point": "문서만 수정한 경우 feat나 fix 대신 docs 타입을 사용한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "현재 버전 1.8.4에서 API 인증 헤더 형식을 변경해 기존 클라이언트가 동작하지 않게 되었다. 새 버전 번호와 권장 커밋 접두어를 쓰시오.",
+          "a": "새 버전: 2.0.0, 접두어: feat!: (또는 본문/푸터에 BREAKING CHANGE: 명시)",
+          "trap": "MINOR를 올린 1.9.0이나 우측을 초기화하지 않은 2.8.4는 모두 SemVer 위반이다."
+        },
+        {
+          "q": "다음 중 Conventional Commits 규칙에 따라 기능 변화 없이 코드 중복만 제거한 커밋에 적합한 타입은?\n① feat  ② fix  ③ refactor  ④ docs",
+          "a": "③ refactor",
+          "trap": "버그를 고친 것도 아니고 새 기능을 추가한 것도 아니므로 동작이 동일한 구조 개선은 refactor를 사용한다."
+        },
+        {
+          "q": "SemVer 버전 3.2.7에 하위 호환되는 버그 수정(fix) 1건만 반영해 배포할 때 다음 버전 번호는?",
+          "a": "3.2.8",
+          "trap": "PATCH는 단순 버그 수정에만 1씩 증가하며, MAJOR·MINOR 값은 그대로 유지된다."
+        },
+        {
+          "q": "Conventional Commits 규칙을 팀 전체가 일관되게 지킬 때 릴리스 자동화 측면에서 얻는 핵심 이점 2가지를 쓰시오.",
+          "a": "1) 다음 SemVer 버전 번호(MAJOR/MINOR/PATCH) 자동 판별, 2) CHANGELOG 및 릴리스 노트 자동 생성",
+          "trap": "단순히 보기 좋다는 미적 이유 외에 자동화 도구가 커밋 접두어를 파싱할 수 있다는 점이 핵심이다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "디버깅과 대규모 저장소 관리",
+      "minGrade": "고1",
+      "strong": [
+        "git blame",
+        "git bisect",
+        "Git Submodule",
+        "Git LFS",
+        "모노레포 개요",
+        "이진 탐색 디버깅",
+        "포인터 파일",
+        "git bisect reset"
+      ],
+      "combos": [
+        [
+          "bisect",
+          "버그"
+        ],
+        [
+          "blame",
+          "커밋"
+        ],
+        [
+          "LFS",
+          "대용량"
+        ],
+        [
+          "submodule",
+          "monorepo"
+        ]
+      ],
+      "keys": [
+        "git blame <파일>은 각 줄을 마지막으로 수정한 커밋 해시, 작성자, 수정 시각을 줄 단위로 추적한다(-L 시작,끝 옵션으로 범위 지정).",
+        "git bisect는 정상 커밋(good)과 버그 커밋(bad) 사이를 이진 탐색으로 절반씩 좁혀 문제를 처음 유발한 커밋을 O(log n) 단계 만에 찾는다.",
+        "git bisect 탐색을 마친 뒤에는 반드시 git bisect reset을 실행해 원래 작업하던 브랜치(HEAD)로 복귀해야 한다.",
+        "Git Submodule은 별도의 외부 저장소를 특정 커밋 해시에 고정해 하위 폴더로 연결하고, Monorepo는 여러 서비스·패키지를 단일 저장소에서 함께 관리한다.",
+        "Git LFS(Large File Storage)는 대용량 바이너리 파일(이미지·영상·모델 가중치 등) 본문을 별도 서버에 두고 Git에는 가벼운 텍스트 포인터 파일만 저장한다."
+      ],
+      "core": "코드베이스가 커질수록 버그가 시작된 지점을 찾고 저장소 용량을 관리하는 전용 도구가 중요해진다. 특정 줄이 언제·왜 바뀌었는지 궁금할 때는 git blame으로 마지막 수정 커밋과 작성자를 즉시 조회하고, 수많은 커밋 중 언제부터 버그가 생겼는지 모를 때는 git bisect의 이진 탐색으로 후보를 절반씩 줄여 원인 커밋을 빠르게 특정한다. 여러 프로젝트를 묶는 방식으로는 외부 저장소를 커밋 단위로 참조하는 Git Submodule과 하나의 저장소에 모든 코드를 통합하는 Monorepo 접근이 있으며 팀 구조와 배포 주기에 맞춰 선택한다. 이미지·동영상·압축 파일 같은 대용량 바이너리를 일반 Git에 직접 커밋하면 이력이 급격히 무거워지므로 Git LFS를 도입해 본문 대신 경량 포인터 파일만 버전 관리한다.",
+      "flow": "1단계: [라인 추적] git blame -L 10,30 파일로 수정 커밋 확인 → 2단계: [버그 커밋 탐색] git bisect start · bad · good으로 이진 탐색 실행 → 3단계: [복귀] 원인 커밋 특정 후 git bisect reset으로 원래 브랜치 복원 → 4단계: [대규모 구조화] Submodule vs Monorepo 선택 및 대용량 바이너리는 Git LFS 포인터로 관리",
+      "formulas": "git bisect start && git bisect bad HEAD && git bisect good v1.0\ngit bisect reset   # 탐색 종료 후 원래 브랜치로 복귀",
+      "traps": [
+        "오답: git bisect로 버그 커밋을 찾은 뒤에는 자동으로 원래 브랜치로 돌아온다. / 정답: bisect 종료 시 HEAD가 분리(Detached)된 상태에 머무르므로 반드시 git bisect reset을 실행해야 원래 브랜치로 복귀한다.",
+        "오답: Git LFS를 설치하기만 하면 이미 일반 Git으로 커밋된 대용량 파일이 자동으로 가벼워진다. / 정답: git lfs track 패턴 지정 이후의 새 커밋부터 포인터로 관리되며, 기존 대용량 이력은 별도 마이그레이션이 필요하다.",
+        "오답: git blame은 해당 줄이 처음 만들어진 최초 작성자만 보여준다. / 정답: 기본 git blame은 해당 줄을 가장 마지막으로 수정한 커밋과 작성자를 보여준다.",
+        "오답: Git Submodule은 원격 저장소의 최신 커밋을 자동으로 계속 따라간다. / 정답: Submodule은 연결 당시 기록된 특정 커밋 해시에 고정되므로 업데이트하려면 명시적으로 갱신·커밋해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "정상 작동하던 과거 커밋과 현재 버그 커밋 사이에 1,000개의 커밋이 있을 때, git bisect로 원인 커밋을 찾기까지 대략 몇 번의 점검이 필요한가?",
+          "a": "약 10번 (log₂1000 ≈ 9.97)",
+          "point": "git bisect는 매 단계 탐색 범위를 절반으로 줄이는 이진 탐색 방식이라 선형 확인보다 훨씬 빠르다."
+        },
+        {
+          "q": "app.py의 20번째 줄부터 40번째 줄까지만 마지막 수정 커밋과 작성자를 확인하는 git blame 명령어는?",
+          "a": "git blame -L 20,40 app.py",
+          "point": "-L 시작줄,끝줄 옵션으로 필요한 구간만 좁혀 빠르게 추적할 수 있다."
+        },
+        {
+          "q": "대용량 모델 파일(*.bin)을 Git 저장소가 무거워지지 않게 관리하도록 Git LFS 추적 대상으로 등록하는 명령어는?",
+          "a": "git lfs track \"*.bin\"",
+          "point": "등록 시 .gitattributes 파일에 LFS 규칙이 기록되며, 이 .gitattributes도 반드시 함께 커밋해야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 git bisect 절차를 마친 뒤 반드시 마지막에 실행해야 하는 명령어와 그 이유를 쓰시오.\ngit bisect start → git bisect bad → git bisect good v2.1 → (테스트 반복으로 원인 커밋 확인)",
+          "a": "git bisect reset (Detached HEAD 상태에서 벗어나 탐색 전 작업하던 원래 브랜치로 안전하게 복귀하기 때문)",
+          "trap": "reset을 실행하지 않고 새 작업을 커밋하면 브랜치가 없는 Detached HEAD에 커밋이 쌓이게 된다."
+        },
+        {
+          "q": "Git LFS를 사용할 때 일반 Git 저장소 내부(.git)에는 대용량 바이너리 대신 무엇이 저장되는가?",
+          "a": "실제 파일의 위치·해시·크기 정보만 담긴 가벼운 텍스트 포인터 파일",
+          "trap": "포인터 파일이 정상 동작하려면 git lfs track으로 수정된 .gitattributes 파일도 저장소에 커밋해야 한다."
+        },
+        {
+          "q": "별도 Git 저장소로 운영되는 공통 라이브러리(lib-auth)를 메인 프로젝트 하위 폴더에 특정 커밋 버전으로 고정해 포함하려 할 때 쓰는 Git 기능과, 모든 서비스를 한 저장소에 두는 대안 구조를 각각 쓰시오.",
+          "a": "Git Submodule / Monorepo",
+          "trap": "Submodule은 버전 고정과 독립 권한 관리에 유리하고, Monorepo는 통합 리팩터링과 의존성 동기화에 유리하다."
+        },
+        {
+          "q": "git blame 결과에서 리팩터링(들여쓰기·포맷팅 변경) 커밋만 출력되는 문제를 줄이기 위해 고려할 수 있는 옵션은?",
+          "a": "git blame -w <파일>",
+          "trap": "-w 옵션은 공백 문자만 바뀐 수정을 무시하고 실제 로직 변경 커밋을 추적할 때 유용하다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "가상머신(VM)과 컨테이너의 차이",
+      "minGrade": "고1",
+      "strong": [
+        "VM 컨테이너 차이",
+        "Linux Namespace",
+        "Cgroups 자원 제한",
+        "UnionFS OverlayFS",
+        "하이퍼바이저 비교",
+        "호스트 커널 공유",
+        "컨테이너 격리"
+      ],
+      "combos": [
+        [
+          "VM",
+          "컨테이너"
+        ],
+        [
+          "Namespace",
+          "격리"
+        ],
+        [
+          "Cgroups",
+          "제한"
+        ],
+        [
+          "OverlayFS",
+          "레이어"
+        ]
+      ],
+      "keys": [
+        "가상머신(VM)은 하이퍼바이저 위에서 게스트 OS와 독립 커널을 통째로 실행하므로 격리성은 높으나 무겁고 부팅이 느리다",
+        "Type 1 하이퍼바이저는 하드웨어 위에서 직접 실행(베어메탈)되고, Type 2는 호스트 OS 위에서 응용 프로그램처럼 동작한다",
+        "컨테이너는 호스트 OS 커널을 공유하면서 프로세스 단위로 격리 실행되므로 이미지 용량이 작고 수초 내에 기동한다",
+        "Linux Namespace는 PID·NET·MNT·IPC·UTS·USER 영역을 분리해 컨테이너가 독립된 환경처럼 보이게 만든다",
+        "Cgroups(Control Groups)는 컨테이너별 CPU·메모리·디스크 I/O 사용량의 상한을 제어해 한 프로세스의 자원 독점을 막는다",
+        "UnionFS(OverlayFS)는 여러 개의 읽기 전용 이미지 레이어 위에 얇은 쓰기 가능 레이어를 겹쳐 디스크 공간을 절약한다",
+        "커널을 공유하므로 커널 취약점 발생 시 VM보다 보안 경계가 얇다는 한계를 이해하고 추가 보안 설정을 병행해야 한다"
+      ],
+      "core": "가상머신(VM)은 하드웨어 또는 호스트 OS 위의 하이퍼바이저를 통해 각 VM마다 완전한 게스트 OS와 커널을 따로 구동하는 방식이다. 반면 컨테이너는 게스트 OS 없이 호스트 OS의 리눅스 커널을 공유하며, 애플리케이션과 그 의존 라이브러리만 묶어 격리된 프로세스로 실행하므로 훨씬 가볍고 빠르게 시작한다. 이러한 격리와 제한은 리눅스 커널의 3대 핵심 기술인 Namespace(시야 분리), Cgroups(자원 할당·제한), UnionFS/OverlayFS(계층형 파일시스템)가 담당한다. Namespace는 PID(프로세스)·NET(네트워크)·MNT(파일 마운트)·IPC·UTS(호스트명)·USER를 분리하며, Cgroups는 CPU와 메모리 한도를 강제한다. 단, 컨테이너는 호스트 커널을 공유하므로 하이퍼바이저 기반 VM과 완전히 동일한 수준의 하드웨어·커널 격리를 제공하지는 않는다.",
+      "flow": "1단계: [호스트 OS 커널 공유 기반 마련] → 2단계: [Namespace로 PID/NET/MNT/IPC/UTS/USER 격리] → 3단계: [Cgroups로 CPU·메모리 상한 제한] → 4단계: [OverlayFS로 이미지 레이어+쓰기 레이어 마운트] → 5단계: [경량 컨테이너 프로세스 기동]",
+      "formulas": "격리·제한 공식: Container = Linux Namespace(보이는 범위 격리) + Cgroups(쓸 수 있는 자원 제한) + OverlayFS(계층형 파일시스템)\n구조 비교: VM [HW → Hypervisor → Guest OS/Kernel → App]   vs   Container [HW → Host OS/Kernel → Container Engine → App]",
+      "traps": [
+        "오답: 컨테이너는 VM과 마찬가지로 각 컨테이너마다 독립된 리눅스 커널을 하나씩 부팅해 완전히 동일한 격리를 제공한다 / 정답: 컨테이너는 호스트 OS 커널을 공유하므로 게스트 OS가 필요 없어 빠르고 가볍지만, 커널 수준 격리 경계는 하이퍼바이저 기반 VM보다 얇다",
+        "오답: Linux Namespace가 컨테이너의 CPU와 메모리 사용량 상한을 직접 제한한다 / 정답: 보이는 환경(PID, 네트워크, 마운트 등)을 분리하는 것은 Namespace이고, CPU·메모리·I/O 자원 한도를 제어하는 것은 Cgroups다",
+        "오답: Type 1 하이퍼바이저는 항상 호스트 OS(Windows·Linux) 위에 설치하는 응용 프로그램 형태다 / 정답: 호스트 OS 위에 설치되는 것은 Type 2(Hosted) 하이퍼바이저이며, Type 1(Bare-metal)은 물리 하드웨어 위에서 직접 실행된다",
+        "오답: 컨테이너를 10개 띄우면 기반 이미지 용량도 정확히 10배로 복제되어 디스크를 차지한다 / 정답: UnionFS(OverlayFS)가 읽기 전용 기반 이미지 레이어를 공유하고 컨테이너마다 얇은 쓰기 가능 레이어만 추가하므로 디스크를 크게 절약한다"
+      ],
+      "examples": [
+        {
+          "q": "컨테이너 내부에서 ps 명령어를 실행했을 때 호스트의 다른 프로세스가 보이지 않고 자기 프로세스만 PID 1로 보이는 이유는 어떤 커널 기능 때문인가?",
+          "a": "Linux PID Namespace",
+          "point": "Namespace는 프로세스 ID·네트워크·호스트명 등 각 자원의 시야를 격리한다."
+        },
+        {
+          "q": "한 컨테이너가 메모리를 무한히 점유해 같은 호스트의 다른 컨테이너까지 멈추는 것을 막는 커널 기술은 무엇인가?",
+          "a": "Cgroups(Control Groups)",
+          "point": "Cgroups는 CPU, 메모리, 블록 I/O 등 자원 사용량의 상한을 제어한다."
+        },
+        {
+          "q": "동일한 Ubuntu 기반 이미지로 컨테이너 5개를 실행할 때 디스크 공간이 효율적으로 사용되는 원리는?",
+          "a": "UnionFS(OverlayFS)를 통해 읽기 전용 기반 이미지 레이어를 5개 컨테이너가 공유하고, 각 컨테이너는 변경분만 기록하는 얇은 쓰기 레이어를 올리기 때문이다.",
+          "point": "레이어 공유 덕분에 생성 속도가 빠르고 저장 공간이 절약된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Linux Namespace의 6가지 주요 격리 대상 중 네트워크 인터페이스·포트·라우팅 테이블을 분리하는 종류는?",
+          "a": "NET(Network) Namespace",
+          "trap": "PID(프로세스)·MNT(마운트)·UTS(호스트명)·IPC(프로세스 간 통신)·USER(사용자 ID)와 역할을 정확히 구분해야 한다."
+        },
+        {
+          "q": "VM과 컨테이너 중 부팅 시간과 메모리 오버헤드가 더 큰 쪽과 그 핵심 이유는?",
+          "a": "VM이다. 하이퍼바이저 위에서 독립된 게스트 OS와 커널을 매번 별도로 부팅하고 메모리에 적재해야 하기 때문이다.",
+          "trap": "컨테이너는 호스트 커널을 공유해 별도 OS 부팅 과정이 없다."
+        },
+        {
+          "q": "호스트 OS에 심각한 커널 보안 취약점이 발생했을 때 VM과 컨테이너 중 일반적으로 영향 범위가 더 큰 쪽은?",
+          "a": "컨테이너다.",
+          "trap": "모든 컨테이너가 호스트 OS 커널을 공유하므로 컨테이너가 VM과 완전히 동일한 커널 격리를 제공한다고 오해하면 안 된다."
+        },
+        {
+          "q": "호스트명(hostname)과 도메인 이름을 컨테이너별로 독립 분리하는 Linux Namespace는 무엇인가?",
+          "a": "UTS(UNIX Timesharing System) Namespace",
+          "trap": "네트워크 주소는 NET, 호스트명은 UTS가 담당한다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "Docker 아키텍처와 이미지·컨테이너 개념",
+      "minGrade": "고1",
+      "strong": [
+        "Docker 아키텍처",
+        "dockerd",
+        "containerd runc",
+        "이미지 레이어",
+        "Copy on Write",
+        "OCI 표준"
+      ],
+      "combos": [
+        [
+          "이미지",
+          "컨테이너"
+        ],
+        [
+          "레이어",
+          "CoW"
+        ],
+        [
+          "dockerd",
+          "containerd"
+        ]
+      ],
+      "keys": [
+        "Docker CLI → dockerd REST API",
+        "containerd 컨테이너 생명주기 관리",
+        "runc OCI 표준 저수준 런타임",
+        "Registry 이미지 저장·배포",
+        "불변(RO) 이미지 레이어 누적",
+        "컨테이너 쓰기(RW) 최상단 레이어",
+        "Copy-on-Write(CoW) 공유·복사 원리"
+      ],
+      "core": "Docker는 클라이언트-서버 구조로 동작하며 사용자가 입력한 `docker` CLI 명령은 REST API를 통해 백그라운드 데몬인 `dockerd`에 전달됩니다. `dockerd`는 직접 컨테이너를 실행하지 않고 이미지 전송·컨테이너 생명주기를 맡는 `containerd`에 위임하며, `containerd`는 다시 OCI(Open Container Initiative) 표준을 구현한 저수준 런타임 `runc`를 호출해 실제 컨테이너 프로세스를 띄웁니다. Registry는 컨테이너 이미지를 보관·공유하는 원격 저장소로, 로컬에 없는 이미지를 요청하면 `dockerd`가 Registry에서 내려받아 캐시합니다. Docker 이미지는 실행에 필요한 파일시스템 스냅샷을 읽기 전용(RO) 레이어 여러 장으로 쌓아 올린 불변 객체이므로, 같은 베이스 이미지를 쓰는 여러 컨테이너가 디스크 공간의 레이어를 공유할 수 있습니다. 이미지를 실행해 컨테이너를 만들면 기존 RO 이미지 레이어들 맨 위에 얇은 읽기·쓰기(RW) 컨테이너 레이어 한 장만 추가됩니다. 컨테이너 내부에서 기존 이미지 레이어의 파일을 수정하면 원본 RO 레이어는 건드리지 않고 해당 파일만 RW 레이어로 복사해 바꾸는 Copy-on-Write(CoW) 방식으로 동작합니다.",
+      "flow": "1단계: 명령 요청 [Docker CLI → dockerd (REST API)] → 2단계: 이미지 확보 [로컬 캐시 확인 | 없으면 Registry pull] → 3단계: 실행 위임 [dockerd → containerd → runc (OCI 표준)] → 4단계: 계층 결합 [불변 RO 이미지 레이어 + 얇은 RW 컨테이너 레이어] → 5단계: 파일 수정 [Copy-on-Write: 수정 대상만 RW 레이어로 복사]",
+      "formulas": "실행 계층: Docker CLI ──(REST API)──▶ dockerd ──▶ containerd ──▶ runc (OCI 런타임)\n파일시스템: 컨테이너 = [RO 이미지 레이어₁ + 레이어₂ + ...] + [최상단 RW 컨테이너 레이어] (CoW)",
+      "traps": [
+        "오답: `docker` CLI 명령어가 직접 Linux 커널을 호출해 컨테이너를 생성한다. / 정답: `docker` CLI는 요청만 전달하는 클라이언트이며 실제 처리는 `dockerd` → `containerd` → `runc` 계층을 거쳐 수행된다.",
+        "오답: 같은 이미지로 컨테이너 5개를 실행하면 이미지 파일시스템 전체가 디스크에 5배로 복사된다. / 정답: 하단 RO 이미지 레이어는 모든 컨테이너가 읽기 전용으로 공유하고, 컨테이너마다 얇은 RW 레이어 하나씩만 추가로 생성된다.",
+        "오답: 컨테이너 안에서 설정 파일을 수정하면 원본 이미지의 파일도 영구적으로 바뀐다. / 정답: Copy-on-Write(CoW) 원리에 따라 수정한 파일은 컨테이너 전용 RW 레이어에만 복사·변경되므로 원본 이미지는 그대로 유지되며 컨테이너를 삭제하면 변경 사항도 사라진다.",
+        "오답: 이미지와 컨테이너는 서로 같은 개념을 부르는 말이다. / 정답: 이미지는 파일시스템과 실행 메타데이터를 담은 불변의 정적 스냅샷이고, 컨테이너는 그 이미지 위에 RW 레이어를 얹어 실행 중인 독립 인스턴스다."
+      ],
+      "examples": [
+        {
+          "q": "Docker 엔진 구성 요소 중 컨테이너의 생성·시작·중지 같은 고수준 생명주기를 관리하고 `runc`를 호출하는 컴포넌트는?",
+          "a": "`containerd`이다.",
+          "point": "`dockerd`가 API·빌드·네트워크를 총괄하고 `containerd`가 컨테이너 생명주기 관리를, `runc`가 OCI 표준 저수준 실행을 담당한다."
+        },
+        {
+          "q": "500MB짜리 동일 이미지로 4개의 컨테이너를 띄워 각각 10MB씩 새 로그를 RW 레이어에 기록했다면 전체 디스크 사용량은 대략 얼마인가?",
+          "a": "약 `540MB`(공유 RO 이미지 `500MB` + 컨테이너별 RW 레이어 `10MB × 4`)이다.",
+          "point": "불변 RO 레이어를 공유하기 때문에 컨테이너 수를 늘려도 이미지 전체가 중복 복사되지 않는다."
+        },
+        {
+          "q": "OCI(Open Container Initiative) 표준 덕분에 Docker로 빌드한 컨테이너 이미지가 다른 호환 런타임에서도 실행될 수 있는 이유는?",
+          "a": "이미지 포맷(Image Spec)과 컨테이너 실행 인터페이스(Runtime Spec)가 공통 개방형 표준으로 정의되어 있기 때문이다.",
+          "point": "OCI 표준은 특정 벤더 종속을 줄이고 `containerd`·`runc` 같은 표준 컴포넌트 교체를 가능하게 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Docker CLI부터 실제 컨테이너 프로세스 생성까지 호출되는 4개 핵심 계층을 순서대로 쓰시오.",
+          "a": "`Docker CLI` → `dockerd` → `containerd` → `runc`",
+          "trap": "오답: `Docker CLI` → `runc` → `dockerd` 순서로 호출한다. / 정답: 사용자 명령은 데몬(`dockerd`)을 거쳐 컨테이너 관리자(`containerd`)와 저수준 런타임(`runc`) 순으로 위임된다."
+        },
+        {
+          "q": "컨테이너 내부에서 기존 RO 이미지 레이어에 들어 있던 100MB짜리 파일을 단 1바이트 수정했을 때 CoW(Copy-on-Write) 동작과 RW 레이어 증가분을 설명하시오.",
+          "a": "수정할 파일 전체(100MB)가 RW 레이어로 복사된 뒤 그 복사본의 1바이트가 수정되므로, RW 레이어 크기가 약 100MB만큼 증가한다.",
+          "trap": "오답: 수정된 1바이트만 RW 레이어에 저장되므로 용량이 거의 늘지 않는다. / 정답: 파일 단위 Copy-on-Write에서는 변경된 바이트가 아니라 해당 파일 전체가 상위 RW 레이어로 복사된다."
+        },
+        {
+          "q": "하나의 컨테이너를 삭제(`docker rm`)했을 때 컨테이너 RW 레이어의 데이터와 원본 이미지의 RO 레이어는 각각 어떻게 되는가?",
+          "a": "컨테이너 전용 RW 레이어의 변경·생성 파일은 함께 삭제되지만, 원본 이미지의 RO 레이어는 영향을 받지 않고 그대로 유지된다.",
+          "trap": "오답: 컨테이너를 지우면 원본 이미지 레이어까지 자동으로 함께 삭제된다. / 정답: 이미지는 불변 객체로 남아 있으므로 별도로 `docker rmi` 등을 실행해야 삭제된다."
+        },
+        {
+          "q": "원격 Docker Registry에 이미지를 저장·배포할 때 여러 이미지가 같은 베이스 레이어를 공유하면 어떤 이점이 있는가?",
+          "a": "이미 존재하는 레이어는 다시 내려받거나 업로드하지 않고 건너뛰므로 네트워크 전송량과 저장 공간을 크게 절약할 수 있다.",
+          "trap": "오답: 매번 모든 레이어를 합쳐 하나의 단일 파일로 전송한다. / 정답: 레이어는 해시 기반 콘텐츠 주소로 식별되어 중복 레이어 전송을 생략한다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "컨테이너 생명주기 명령어",
+      "minGrade": "고1",
+      "strong": [
+        "docker run exec",
+        "docker logs inspect",
+        "컨테이너 생명주기",
+        "docker ps stop rm",
+        "docker stats",
+        "detached 모드",
+        "SIGTERM SIGKILL"
+      ],
+      "combos": [
+        [
+          "run",
+          "exec"
+        ],
+        [
+          "stop",
+          "kill"
+        ],
+        [
+          "logs",
+          "-f"
+        ],
+        [
+          "ps",
+          "-a"
+        ]
+      ],
+      "keys": [
+        "docker run은 이미지로부터 새 컨테이너를 생성(create)하고 시작(start)까지 한 번에 수행하며, -d는 백그라운드(detached) 모드로 실행한다.",
+        "docker exec -it는 이미 실행 중인 컨테이너 내부에 추가 프로세스(예: /bin/sh 또는 bash)를 열어 접속할 때 사용한다.",
+        "docker stop은 SIGTERM을 먼저 보내 정상 종료를 기다린 뒤 타임아웃(기본 10초) 후 SIGKILL로 강제 종료하며, docker kill은 즉시 SIGKILL을 보낸다.",
+        "docker ps는 현재 실행 중인 컨테이너만 보여주고, docker ps -a는 중지·종료된 컨테이너까지 전체 목록을 조회한다.",
+        "docker logs -f는 컨테이너 표준출력·표준에러 로그를 실시간으로 추적하고, docker inspect는 네트워크·볼륨·설정 메타데이터를 JSON으로 반환한다.",
+        "docker stats는 실행 중인 컨테이너의 CPU, 메모리, 네트워크·디스크 I/O 사용량을 실시간으로 확인한다.",
+        "--rm 옵션을 주고 실행한 컨테이너는 종료되는 순간 자동 삭제되므로 일회성 작업이나 테스트에 유용하다."
+      ],
+      "core": "Docker 컨테이너는 이미지에서 생성(Created)된 뒤 실행(Running), 중지(Exited), 삭제(Removed)의 생명주기를 거친다. docker create는 컨테이너를 만들기만 하고 실행하지 않지만 docker run은 생성과 시작을 연속으로 처리하며, -d 옵션으로 백그라운드 실행하고 --rm 옵션으로 종료 즉시 자동 삭제할 수 있다. 이미 떠 있는 컨테이너 안에 들어가 디버깅해야 할 때는 새 컨테이너를 만드는 docker run 대신 docker exec -it 컨테이너명 /bin/sh를 실행한다. 종료 시에는 애플리케이션이 정리 작업을 수행할 수 있도록 SIGTERM을 보내는 docker stop을 우선 사용하고, 응답이 없을 때만 SIGKILL을 즉시 보내는 docker kill을 사용한다. 상태를 확인할 때 docker ps는 실행 중인 컨테이너만 출력하므로 종료된 컨테이너를 찾거나 정리할 때는 반드시 -a 옵션을 붙여야 한다. 로그 추적(docker logs -f), 상세 설정 조회(docker inspect), 실시간 자원 확인(docker stats)을 조합하면 컨테이너 장애 원인을 빠르게 파악할 수 있다.",
+      "flow": "1단계: [docker create / run -d --name 으로 생성·시작] → 2단계: [docker ps -a · logs -f · stats · inspect 로 상태 진단] → 3단계: [필요 시 docker exec -it 로 실행 중 컨테이너 접속] → 4단계: [docker stop(SIGTERM) 또는 kill(SIGKILL) 로 중지] → 5단계: [docker rm 으로 삭제 또는 --rm 자동 정리]",
+      "formulas": "docker run -d --name web --rm nginx   |   docker exec -it web /bin/sh\ndocker ps -a   |   docker logs -f web   |   docker stop web && docker rm web",
+      "traps": [
+        "오답: 실행 중인 컨테이너에 쉘로 접속할 때 docker run -it 컨테이너명 /bin/sh를 실행한다. / 정답: docker run은 항상 새 컨테이너를 생성하므로 기존 컨테이너에 들어가려면 반드시 docker exec -it 컨테이너명 /bin/sh를 써야 한다.",
+        "오답: docker ps에 보이지 않는 컨테이너는 이미 삭제되었다. / 정답: docker ps는 실행 중인 컨테이너만 표시하며 중지된 컨테이너는 docker ps -a로 확인해야 한다.",
+        "오답: docker stop과 docker kill은 똑같이 프로세스를 즉시 강제 종료한다. / 정답: docker stop은 SIGTERM으로 정상 종료 유예 시간(기본 10초)을 준 뒤 필요 시 SIGKILL을 보내고, docker kill은 즉시 SIGKILL을 보낸다.",
+        "오답: 실행 중인 컨테이너는 docker rm 컨테이너명 명령으로 바로 삭제할 수 있다. / 정답: 실행 중인 컨테이너는 먼저 docker stop으로 중지한 뒤 docker rm으로 삭제하거나, 강제 삭제 옵션 -f(docker rm -f)를 명시해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "app이라는 이름의 컨테이너를 백그라운드로 실행하고, 이후 내부에 /bin/sh로 접속하는 두 명령어는?",
+          "a": "docker run -d --name app myimage 와 docker exec -it app /bin/sh 이다.",
+          "point": "-d는 백그라운드 실행, exec -it는 실행 중인 컨테이너에 대화형 터미널을 연결한다."
+        },
+        {
+          "q": "실행이 끝난 뒤 자동으로 컨테이너가 삭제되도록 일회성으로 ubuntu 명령을 돌릴 때 추가하는 옵션은?",
+          "a": "--rm 옵션 (예: docker run --rm ubuntu echo hello)",
+          "point": "--rm은 컨테이너 종료 시 자동으로 파일 시스템을 정리해 Exited 컨테이너가 쌓이는 것을 막는다."
+        },
+        {
+          "q": "장애가 난 api 컨테이너의 실시간 로그와 IP 주소·환경변수 같은 상세 JSON 메타데이터를 각각 확인하는 명령어는?",
+          "a": "실시간 로그는 docker logs -f api, 상세 메타데이터는 docker inspect api 이다.",
+          "point": "logs -f는 표준출력/표준에러 스트림 추적, inspect는 컨테이너 구성 JSON 조회에 사용한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "docker stop --time 30 worker 명령이 실행될 때 컨테이너 내부 메인 프로세스가 받는 첫 번째 시그널과 최대 대기 시간은?",
+          "a": "첫 번째 시그널은 SIGTERM이며, 최대 30초 동안 대기한 뒤에도 종료되지 않으면 SIGKILL을 보낸다.",
+          "trap": "기본 대기 시간은 10초이며, --time(또는 -t) 옵션으로 정상 종료 유예 시간을 조정할 수 있다."
+        },
+        {
+          "q": "docker create --name db postgres 실행 직후 docker ps를 입력하면 db 컨테이너가 목록에 보이는가?",
+          "a": "보이지 않는다. docker ps -a를 실행해야 Created 상태로 표시된다.",
+          "trap": "create는 컨테이너를 생성만 하고 시작(start)하지 않으므로 기본 docker ps 출력에서 제외된다."
+        },
+        {
+          "q": "실행 중인 여러 컨테이너의 CPU 점유율과 메모리 사용량을 실시간으로 확인하는 명령어는?",
+          "a": "docker stats",
+          "trap": "docker inspect는 정적 설정 정보를 보여줄 뿐 실시간 자원 사용량은 stats로 확인한다."
+        },
+        {
+          "q": "docker run -d --rm --name test busybox sleep 60 실행 후 10초 뒤에 docker stop test를 호출하면 docker ps -a에 test가 남는가?",
+          "a": "남지 않는다. --rm 옵션 때문에 중지되는 즉시 자동 삭제된다.",
+          "trap": "중지(Exited) 상태로 남아 있을 것으로 예상해 다시 docker rm test를 호출하면 존재하지 않는다는 오류가 발생한다."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "포트 포워딩·환경변수·리소스 제한",
+      "minGrade": "고1",
+      "strong": [
+        "docker 포트 포워딩",
+        "docker env file",
+        "컨테이너 리소스 제한",
+        "restart 정책",
+        "OOMKill 137",
+        "SIGTERM 143",
+        "unless-stopped"
+      ],
+      "combos": [
+        [
+          "-p",
+          "포트"
+        ],
+        [
+          "137",
+          "OOM"
+        ],
+        [
+          "--memory",
+          "--cpus"
+        ],
+        [
+          "restart",
+          "unless-stopped"
+        ]
+      ],
+      "keys": [
+        "포트 포워딩(-p HOST:CONTAINER): 호스트의 특정 포트로 들어온 트래픽을 격리된 컨테이너 내부 포트로 전달함(-p 8080:80이면 호스트 8080 → 컨테이너 80)",
+        "환경변수 주입(-e KEY=VAL, --env-file): 설정 값을 이미지 외부 실행 시점에 주입해 동일 이미지를 여러 환경에서 재사용함(운영 시크릿은 이미지 하드코딩 금지)",
+        "리소스 제한(--memory, --cpus): 제한이 없으면 컨테이너가 호스트의 CPU·메모리를 무제한 점유하므로 --memory=512m --cpus=1.0 등으로 상한을 지정함",
+        "재시작 정책(--restart): no(기본, 재시작 안 함), on-failure[:n](비정상 종료 시), always(항상, 수동 중지 후 데몬 재시작 시에도 재기동), unless-stopped(수동 중지 유지)",
+        "종료 코드 0 / 137 / 143: 0은 정상 종료, 137(128+9)은 SIGKILL 또는 메모리 초과(OOMKill), 143(128+15)은 SIGTERM에 의한 정상 중단",
+        "종료 코드 확인: docker inspect <컨테이너> --format '{{.State.ExitCode}} {{.State.OOMKilled}}'로 OOM 여부를 즉시 판별함"
+      ],
+      "core": "Docker 컨테이너는 기본적으로 격리된 네트워크와 호스트 자원을 공유하므로 실행 시점에 포트 매핑, 환경변수, 자원 한도를 명시해 제어해야 한다. -p HOST:CONTAINER 옵션은 호스트 포트를 컨테이너 내부 서비스 포트로 연결하며, -e와 --env-file은 이미지에 비밀 값이나 환경별 설정을 박아 넣지 않고 외부에서 주입하게 해 준다. --memory와 --cpus로 자원 상한을 설정하지 않으면 한 컨테이너의 폭주가 호스트 전체 장애로 번질 수 있고, 메모리 한도를 넘기면 OOM Killer가 종료 코드 137(SIGKILL)로 프로세스를 강제 종료한다. 또한 --restart unless-stopped 같은 재시작 정책과 종료 코드(0 정상, 137 강제종료/OOM, 143 SIGTERM)를 함께 확인하면 운영 중 장애 원인을 빠르게 진단할 수 있다.",
+      "flow": "1단계: [포트 연결] docker run -p [HOST:CONTAINER]로 외부 접근 경로 개방 → 2단계: [설정 주입] -e 또는 [--env-file .env]로 환경별 변수 전달(이미지 하드코딩 금지) → 3단계: [자원·정책 설정] [--memory / --cpus] 상한 및 [--restart unless-stopped] 지정 → 4단계: [종료 진단] 비정상 종료 시 ExitCode([0 정상 / 137 OOMKill / 143 SIGTERM])와 inspect OOMKilled 확인",
+      "formulas": "실행 표준: docker run -d -p 8080:80 --env-file app.env --memory=512m --cpus=1.5 --restart unless-stopped <이미지>\n종료 코드 공식: 128 + 시그널 번호  (SIGKILL 9 → 137 [OOM/강제종료], SIGTERM 15 → 143)",
+      "traps": [
+        "오답: docker run -p 80:8080 nginx를 실행하면 호스트의 8080 포트로 접속할 수 있다. / 정답: 왼쪽이 호스트 포트, 오른쪽이 컨테이너 포트(-p HOST:CONTAINER)이므로 호스트의 80 포트가 컨테이너 8080으로 연결된다.",
+        "오답: Dockerfile의 ENV에 운영 DB 비밀번호를 적어 두면 컨테이너가 격리되어 있어 안전하다. / 정답: 이미지에 박힌 ENV 값은 docker inspect나 이미지 히스토리로 누구나 평문으로 볼 수 있으므로 반드시 런타임에 --env-file이나 시크릿 도구로 주입해야 한다.",
+        "오답: 컨테이너 종료 코드 137은 항상 애플리케이션 내부 버그 때문에 발생한다. / 정답: 137(128+9)은 SIGKILL 수신을 뜻하며, Docker에서는 --memory 한도 초과로 인한 OOMKill이 가장 흔한 원인이다.",
+        "오답: --restart always는 docker stop으로 수동 중지한 뒤 Docker 데몬을 재시작해도 계속 중지 상태를 유지한다. / 정답: 수동 중지 상태를 유지하는 정책은 unless-stopped이며, always는 데몬 재시작 시 수동 중지한 컨테이너까지 다시 켜진다."
+      ],
+      "examples": [
+        {
+          "q": "호스트 3000번 포트로 들어온 요청을 컨테이너 내부 8000번 포트로 넘기면서 메모리를 256MB로 제한해 백그라운드 실행하는 명령은?",
+          "a": "docker run -d -p 3000:8000 --memory=256m <이미지>",
+          "point": "-p는 HOST:CONTAINER 순서이며, --memory 옵션으로 Cgroups 메모리 상한을 건다."
+        },
+        {
+          "q": "docker ps -a에서 컨테이너 상태가 'Exited (137)'로 표시되었다. 가장 먼저 확인할 명령어와 의미는?",
+          "a": "docker inspect <컨테이너> --format '{{.State.OOMKilled}}' / 137은 SIGKILL(128+9) 종료로 OOMKill 여부를 먼저 점검한다.",
+          "point": "OOMKilled가 true면 --memory 제한이 부족했거나 메모리 누수가 있었다는 뜻이다."
+        },
+        {
+          "q": "docker stop으로 컨테이너를 정상적으로 멈췄을 때 나타날 수 있는 대표 종료 코드 0과 143의 차이는?",
+          "a": "0은 프로세스가 SIGTERM을 받아 스스로 정리하고 exit(0)으로 끝난 경우이고, 143(128+15)은 별도 종료 코드 반환 없이 SIGTERM으로 종료된 경우다.",
+          "point": "143은 SIGKILL(137)과 달리 정상 종료 시그널을 받았음을 의미한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "같은 호스트에서 두 개의 웹 컨테이너에 모두 -p 8080:80 옵션을 주어 동시에 실행하면 어떻게 되는가?",
+          "a": "두 번째 컨테이너는 'port is already allocated' 오류로 실행에 실패한다. 호스트 포트를 8081:80처럼 다르게 지정해야 한다.",
+          "trap": "컨테이너 내부 포트(80)는 각자 격리되어 겹쳐도 되지만, 호스트 포트(8080)는 중복 바인딩할 수 없다."
+        },
+        {
+          "q": "--cpus=1.5 옵션이 4코어 호스트에서 컨테이너에 부여하는 CPU 사용 상한은?",
+          "a": "최대 호스트의 1.5개 코어 분량(150% CPU)까지 사용할 수 있도록 제한한다.",
+          "trap": "특정 물리 코어 1.5개를 독점 예약하는 것이 아니라 사용 시간 비율 상한을 거는 것이다."
+        },
+        {
+          "q": "개발자가 docker stop my-app으로 의도적으로 중지한 뒤 서버를 재부팅했다. my-app이 자동으로 다시 켜지지 않게 하려면 어떤 restart 정책을 써야 하는가?",
+          "a": "--restart unless-stopped (또는 no)",
+          "trap": "always는 수동으로 멈춰 두어도 데몬 재시작 시 자동으로 다시 실행된다."
+        },
+        {
+          "q": "docker run -e PORT=4000 --env-file app.env에서 app.env에도 PORT=3000이 적혀 있다면 컨테이너 내부 PORT 값은 무엇인가?",
+          "a": "4000",
+          "trap": "동일 키가 충돌하면 명시적 -e 옵션이 --env-file 값보다 우선한다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "Docker 이미지 관리와 레지스트리",
+      "minGrade": "고1",
+      "strong": [
+        "docker image tag",
+        "docker pull push",
+        "docker system prune",
+        "Docker 레지스트리",
+        "불변 이미지 태그",
+        "docker rmi"
+      ],
+      "combos": [
+        [
+          "latest",
+          "태그"
+        ],
+        [
+          "prune",
+          "정리"
+        ],
+        [
+          "Hub",
+          "GHCR"
+        ]
+      ],
+      "keys": [
+        "Docker 이미지 이름은 [레지스트리주소/]네임스페이스/리포지토리:태그 형식을 따르며, 레지스트리 주소를 생략하면 기본적으로 Docker Hub(docker.io)를 가리킨다.",
+        "docker pull은 원격 레지스트리에서 이미지를 내려받고, docker push는 로컬 이미지를 원격 레지스트리에 올리며, 사전 인증(docker login)이 필요하다.",
+        "docker tag SRC TGT는 이미지를 새로 복제하는 것이 아니라 동일한 이미지 ID(레이어)에 새 이름·태그 별칭을 붙이는 명령이다.",
+        "latest 태그는 항상 최신 안정 버전을 뜻하는 것이 아니라 태그를 생략했을 때 붙는 기본값일 뿐이며, 운영 환경에서는 재현성과 롤백을 위해 SemVer(v1.2.3)나 커밋 SHA 같은 불변 태그를 사용해야 한다.",
+        "docker rmi(또는 docker image rm)는 태그나 이미지를 삭제하지만, 해당 이미지를 참조하는 중지·실행 컨테이너가 남아 있으면 삭제가 거부된다.",
+        "docker system prune은 중지된 컨테이너·미사용 네트워크·dangling 이미지를 한꺼번에 정리하며, -a 옵션을 붙이면 현재 컨테이너가 쓰지 않는 모든 이미지까지 삭제한다."
+      ],
+      "core": "컨테이너 이미지를 팀과 서버 간에 일관되게 배포하려면 Docker Hub, GHCR, AWS ECR 같은 컨테이너 레지스트리와 표준 태깅 규칙이 필요하다. 이미지 이름은 보통 레지스트리 도메인, 네임스페이스, 리포지토리, 태그 조합으로 식별하며, docker login 후 docker pull·push로 내려받기와 업로드를 수행한다. docker tag 명령은 디스크 공간을 늘리지 않고 기존 이미지 ID에 레지스트리 경로와 버전 태그를 추가해 push 대상을 지정할 때 쓴다. 운영 배포에서 latest 태그에만 의존하면 시점마다 서로 다른 빌드가 받아져 장애 원인을 추적하거나 이전 버전으로 롤백하기 어려워지므로, 버전(SemVer)이나 Git 커밋 SHA 같은 불변 태그(필요 시 다이제스트 @sha256:...)로 고정하는 것이 원칙이다. 로컬 디스크가 찼을 때는 docker rmi로 개별 이미지를 지우거나 docker system prune으로 찌꺼기 리소스를 정리하되, --volumes 옵션은 영구 데이터 볼륨까지 지우므로 실행 전 반드시 범위를 확인해야 한다.",
+      "flow": "1단계: 이미지 이름·불변 태그 부여 [docker tag app:local ghcr.io/org/app:1.2.0] → 2단계: 레지스트리 인증 및 업로드 [docker login → docker push] → 3단계: 대상 서버에서 다운로드·실행 [docker pull → docker run] → 4단계: 미사용 이미지·캐시 정리 [docker images → docker rmi 또는 docker system prune]",
+      "formulas": "이미지 전체 식별자: [REGISTRY/][NAMESPACE/]REPOSITORY:TAG  (예: ghcr.io/my-org/web:1.4.2 또는 web@sha256:...)\n별칭 태깅·업로드: docker tag web:local ghcr.io/my-org/web:1.4.2  &&  docker push ghcr.io/my-org/web:1.4.2",
+      "traps": [
+        "오답: docker image의 latest 태그는 레지스트리에서 자동으로 가장 높은 버전 번호(SemVer) 이미지를 가리킨다. / 정답: latest는 태그를 생략하거나 명시적으로 :latest를 붙여 푸시했을 때만 이동하는 단순 기본 태그 이름이므로, 실제 최신 버전과 다를 수 있다.",
+        "오답: docker tag A B를 실행하면 이미지 파일 전체가 B로 복제되어 디스크 사용량이 2배가 된다. / 정답: docker tag는 동일한 이미지 ID(레이어)를 가리키는 이름 포인터만 추가하므로 추가 디스크 용량을 거의 쓰지 않는다.",
+        "오답: docker system prune --volumes를 실행해도 Named Volume의 DB 데이터는 안전하게 보호된다. / 정답: --volumes 옵션을 추가하면 어떤 컨테이너에도 연결되지 않은 미사용 볼륨까지 영구 삭제되므로 운영 환경에서는 주의해야 한다.",
+        "오답: 실행 중인 컨테이너가 있는 상태에서 docker rmi <이미지>를 실행하면 컨테이너와 이미지가 한 번에 삭제된다. / 정답: 해당 이미지를 참조하는 컨테이너(중지 상태 포함)가 존재하면 삭제가 거부되므로, 먼저 컨테이너를 중지·삭제하거나 참조를 제거해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "로컬 이미지 api:dev를 GitHub Container Registry(ghcr.io/team/api)에 버전 1.0.3으로 올리는 명령 순서를 쓰세요.",
+          "a": "1) docker login ghcr.io\n2) docker tag api:dev ghcr.io/team/api:1.0.3\n3) docker push ghcr.io/team/api:1.0.3",
+          "point": "Docker Hub 외 레지스트리에 올릴 때는 도메인(ghcr.io 등)이 이미지 이름 맨 앞에 포함되어야 한다."
+        },
+        {
+          "q": "docker images 실행 결과 TAG가 <none>이고 REPOSITORY도 <none>인 dangling 이미지를 안전하게 정리하는 명령은?",
+          "a": "docker image prune 입니다. 태그가 떨어져 나간 미사용 중간·구버전 이미지만 골라 삭제하며, 현재 컨테이너가 쓰는 이미지나 Named Volume은 건드리지 않습니다.",
+          "point": "전체 삭제 범위가 큰 docker system prune -a --volumes 전에 좁은 범위 명령을 우선 사용한다."
+        },
+        {
+          "q": "운영 서버 배포 설정에서 app:latest 대신 app:a1b2c3d(커밋 SHA) 또는 app:v2.4.1@sha256:...을 쓰는 이유를 쓰세요.",
+          "a": "동일 태그가 새 빌드로 덮어씌워지지 않아 배포 시점마다 정확히 같은 이미지가 실행됨(재현성)이 보장되고, 장애 시 직전 태그로 즉시 롤백할 수 있기 때문입니다.",
+          "point": "다이제스트(@sha256:...)는 내용 자체가 바뀌면 해시가 달라지는 완전 불변 식별자다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "docker tag web:1.0 web:latest 실행 직후 docker images에서 두 항목의 IMAGE ID를 비교하면 어떤 결과가 나오나요?",
+          "a": "완전히 동일한 IMAGE ID가 표시됩니다. tag는 이미지 레이어를 복제하지 않고 같은 ID에 이름만 추가하기 때문입니다.",
+          "trap": "같은 IMAGE ID를 여러 태그가 참조할 때 docker rmi web:latest를 실행해도 태그만 제거되고 실제 레이어는 web:1.0이 유지되는 동안 남아 있다."
+        },
+        {
+          "q": "중지된(Exited) 컨테이너가 참조 중인 이미지를 docker rmi로 지우려 할 때 발생하는 상황과 해결 방법은?",
+          "a": "컨테이너가 이미지를 사용 중이라는 오류로 삭제가 거부됩니다. docker rm <컨테이너>로 해당 컨테이너를 먼저 삭제한 뒤 docker rmi를 실행해야 합니다.",
+          "trap": "실행 중인 컨테이너뿐 아니라 중지된(Exited) 컨테이너도 이미지를 붙잡고 있다."
+        },
+        {
+          "q": "docker system prune과 docker system prune -a의 핵심 차이를 설명하세요.",
+          "a": "기본 prune은 dangling(<none>) 이미지만 삭제하지만, -a(--all) 옵션은 태그가 붙어 있더라도 현재 어떤 컨테이너도 참조하지 않는 모든 로컬 이미지를 삭제합니다.",
+          "trap": "-a 실행 후에는 다음 docker run 때 필요한 이미지를 레지스트리에서 다시 pull해야 한다."
+        },
+        {
+          "q": "docker push myorg/backend:1.0.0 명령에서 레지스트리 주소를 적지 않으면 어느 레지스트리로 전송되나요?",
+          "a": "기본 레지스트리인 Docker Hub(docker.io)로 전송됩니다.",
+          "trap": "GHCR이나 AWS ECR 같은 사설·타사 레지스트리를 쓸 때는 반드시 전체 도메인을 앞에 붙여야 한다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "Dockerfile 핵심 명령어",
+      "minGrade": "고1",
+      "strong": [
+        "Dockerfile 명령어",
+        "COPY ADD 차이",
+        "ARG ENV 차이",
+        "WORKDIR EXPOSE",
+        "HEALTHCHECK"
+      ],
+      "combos": [
+        [
+          "COPY",
+          "ADD"
+        ],
+        [
+          "ARG",
+          "ENV"
+        ],
+        [
+          "EXPOSE",
+          "포트"
+        ],
+        [
+          "FROM",
+          "WORKDIR"
+        ]
+      ],
+      "keys": [
+        "Dockerfile은 FROM 지시어로 베이스 이미지를 지정해 새 이미지를 빌드하는 선언적 텍스트 명세서다.",
+        "WORKDIR은 이후 RUN·COPY·CMD 등이 실행될 기본 작업 디렉터리를 지정하며, 폴더가 없으면 자동으로 생성한다.",
+        "COPY는 로컬 빌드 컨텍스트 파일을 그대로 복사하고, ADD는 로컬 압축 파일 자동 해제와 원격 URL 다운로드 기능까지 포함한다.",
+        "ARG는 빌드 타임에만 유효한 변수이고, ENV는 빌드 시점과 컨테이너 실행 시점 모두 유지되는 환경변수다.",
+        "RUN은 이미지 빌드 도중 쉘 명령을 실행해 결과를 새 이미지 레이어로 커밋한다.",
+        "EXPOSE는 컨테이너가 수신 대기하는 포트를 문서화하는 메타데이터일 뿐, 실제 호스트 포트 게시에는 docker run -p 옵션이 필요하다.",
+        "HEALTHCHECK는 컨테이너 프로세스 생존 여부를 넘어 실제 애플리케이션 응답 정상 여부를 주기적으로 검사한다."
+      ],
+      "core": "Dockerfile은 베이스 이미지에서 출발해 애플리케이션 실행 환경을 재현 가능하게 조립하는 지시어 목록이다. 보통 FROM으로 시작해 WORKDIR로 작업 기준 경로를 잡고, COPY로 소스와 의존성을 옮긴 뒤 RUN으로 패키지 설치나 빌드를 수행한다. 파일 복사에는 동작이 단순하고 예측 가능한 COPY를 기본으로 쓰며, 로컬 tar 압축 해제가 꼭 필요한 경우에만 ADD를 선택한다. 변수는 적용 시점을 구분해야 하는데, ARG는 이미지 빌드 중에만 쓰이고 ENV는 실행 중인 컨테이너 내부에서도 그대로 남아 있으므로 비밀번호나 API 키 같은 시크릿을 ENV나 ARG에 평문으로 하드코딩하면 안 된다. EXPOSE는 사용 포트를 알려 주는 선언적 메타데이터이므로 실제 외부 연결을 열 때는 실행 시점에 -p 매핑을 지정하고, 서비스 준비 상태는 HEALTHCHECK로 점검한다.",
+      "flow": "1단계: [기반 설정] FROM으로 베이스 이미지 지정 후 WORKDIR로 작업 경로 고정 → 2단계: [변수·복사] 빌드용 ARG와 일반 설정용 ENV 정의, COPY로 소스 복사 → 3단계: [빌드 실행] RUN으로 의존성 설치 및 애플리케이션 빌드 레이어 생성 → 4단계: [메타데이터·점검] EXPOSE로 포트 문서화 및 HEALTHCHECK로 상태 검사 정의",
+      "formulas": "ARG APP_VERSION=1.0  # 빌드 타임 전용 변수(--build-arg로 재정의)\nENV NODE_ENV=production  # 빌드 및 런타임 환경변수(시크릿 저장 금지)",
+      "traps": [
+        "오답: Dockerfile에 EXPOSE 8080을 적으면 호스트의 8080 포트가 자동으로 외부에 열린다. / 정답: EXPOSE는 문서화용 메타데이터일 뿐이며, 호스트와 실제 연결하려면 컨테이너 실행 시 -p 8080:8080 같은 포트 매핑 옵션을 직접 지정해야 한다.",
+        "오답: COPY와 ADD는 완전히 같은 명령어이므로 원격 파일을 받을 때도 항상 ADD만 쓰면 안전하다. / 정답: 단순 파일 복사는 의도가 명확한 COPY가 권장되며, ADD는 로컬 tar 자동 해제 등 부가 동작이 있어 무심코 쓰면 원치 않는 압축 해제가 일어날 수 있다.",
+        "오답: ARG로 지정한 변수는 컨테이너가 실행된 뒤에도 런타임 환경변수로 항상 조회된다. / 정답: ARG는 빌드 타임에만 유효하므로 런타임에 필요한 일반 설정은 ENV로 선언해야 하며, 시크릿 값은 ARG·ENV 모두에 평문으로 넣지 않는다.",
+        "오답: WORKDIR 대신 RUN cd /app을 여러 번 호출해도 이후 COPY나 CMD의 기준 경로가 /app으로 유지된다. / 정답: 각 RUN은 독립된 레이어와 쉘에서 실행되므로 cd 상태가 다음 지시어로 이어지지 않아 반드시 WORKDIR을 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "빌드 시점에만 앱 버전 번호를 외부에서 주입하고, 컨테이너 실행 시에는 기본 환경이 production으로 유지되게 하려면 ARG와 ENV를 어떻게 나누어 써야 하나요?",
+          "a": "빌드 시점의 버전 값은 ARG APP_VER=1.0으로 선언해 docker build --build-arg APP_VER=2.0으로 전달하고, 런타임에도 유지해야 하는 일반 설정은 ENV APP_ENV=production으로 선언합니다.",
+          "point": "ARG(빌드 타임 전용)와 ENV(빌드+런타임 지속)의 생명주기 차이"
+        },
+        {
+          "q": "로컬의 app.tar.gz 압축 파일을 그대로 컨테이너 내부에 복사해 두고 싶을 때 COPY와 ADD 중 무엇을 써야 하나요?",
+          "a": "COPY app.tar.gz /app/을 사용해야 합니다. ADD를 쓰면 로컬 tar 압축 파일이 자동으로 풀려 원본 압축 파일 형태로 남지 않을 수 있습니다.",
+          "point": "단순 파일 복사 시 부가 동작(자동 압축 해제)이 없는 COPY 우선 원칙"
+        },
+        {
+          "q": "웹 서버 Dockerfile에 EXPOSE 3000을 작성해 빌드한 뒤 docker run -d my-web으로 실행했습니다. 호스트 브라우저에서 localhost:3000에 접속되지 않는 이유는 무엇인가요?",
+          "a": "EXPOSE는 컨테이너 내부 포트를 알리는 메타데이터일 뿐 실제 포트 게시를 수행하지 않기 때문입니다. docker run -d -p 3000:3000 my-web처럼 -p 옵션을 추가해야 합니다.",
+          "point": "EXPOSE 메타데이터 선언과 -p 실제 호스트 포트 포워딩의 구분"
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 Dockerfile에서 단순 파일 복사를 위해 권장되며, 로컬 압축 파일을 자동으로 해제하지 않는 지시어는? ① ADD ② COPY ③ EXPOSE ④ WORKDIR",
+          "a": "② COPY. COPY는 지정한 파일과 디렉터리를 빌드 컨텍스트에서 이미지로 그대로 복사하며, 로컬 tar 자동 해제나 원격 URL 다운로드 같은 부가 동작을 하지 않습니다.",
+          "trap": "ADD가 기능이 더 많아 상위 호환이라고 생각해 무조건 ADD를 쓰면 예기치 않은 압축 해제나 불필요한 레이어 문제가 발생할 수 있습니다."
+        },
+        {
+          "q": "다음 Dockerfile 조각이 있을 때, 컨테이너 실행 중 echo $BUILD_TAG를 실행하면 어떤 결과가 나오며 그 이유는 무엇인가요? (Dockerfile: FROM alpine:3.20 / ARG BUILD_TAG=v1.0 / ENV APP_MODE=prod)",
+          "a": "빈 문자열이 출력됩니다. ARG BUILD_TAG는 이미지 빌드 과정에서만 유효하며 컨테이너 런타임 환경변수에는 자동으로 남지 않기 때문입니다.",
+          "trap": "ARG와 ENV가 모두 이미지에 영구 저장되는 런타임 변수라고 혼동하기 쉽습니다."
+        },
+        {
+          "q": "한 Dockerfile 안에 RUN cd /srv/app을 적은 뒤 바로 다음 줄에 COPY package.json .을 작성했습니다. package.json은 어느 경로에 복사되나요?",
+          "a": "이전 WORKDIR(지정하지 않았다면 기본 루트 /)에 복사됩니다. RUN cd는 해당 RUN 명령이 끝나면 사라지므로 이후 지시어의 작업 경로를 바꾸려면 WORKDIR /srv/app을 써야 합니다.",
+          "trap": "리눅스 쉘 스크립트처럼 cd 명령이 Dockerfile 끝까지 유지된다고 착각하기 쉽습니다."
+        },
+        {
+          "q": "운영 DB 비밀번호를 Dockerfile의 ENV DB_PASS=secret123으로 하드코딩했을 때 생기는 보안 문제를 설명하고 올바른 대안을 제시하세요.",
+          "a": "ENV 값은 이미지 레이어와 docker inspect 결과에 평문으로 노출되어 이미지를 공유하거나 탈취당할 때 비밀번호가 그대로 유출됩니다. 민감한 값은 이미지에 넣지 않고 런타임에 환경변수 파일이나 시크릿 관리 도구를 통해 주입해야 합니다.",
+          "trap": "ARG에 넣으면 안전하다고 오해할 수 있지만 ARG 값도 이미지 빌드 히스토리에 남을 수 있으므로 시크릿 하드코딩은 ARG·ENV 모두 피해야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "CMD와 ENTRYPOINT의 차이와 조합",
+      "minGrade": "고1",
+      "strong": [
+        "CMD ENTRYPOINT 차이",
+        "Exec Shell 형식",
+        "PID 1 SIGTERM",
+        "ENTRYPOINT 인자",
+        "실행 명령 조합",
+        "오버라이드 규칙",
+        "기본 인자 CMD"
+      ],
+      "combos": [
+        [
+          "CMD",
+          "ENTRYPOINT"
+        ],
+        [
+          "Exec",
+          "Shell"
+        ],
+        [
+          "SIGTERM",
+          "PID"
+        ]
+      ],
+      "keys": [
+        "CMD는 컨테이너 시작 시 실행할 기본 명령(또는 ENTRYPOINT의 기본 인자)을 지정하며, docker run 뒤 인자로 쉽게 덮어써진다.",
+        "ENTRYPOINT는 컨테이너를 실행 파일처럼 동작하게 고정하는 명령이며, docker run 뒤 인자는 덮어쓰지 않고 뒤에 인자로 덧붙는다.",
+        "Exec 형식([\"app\", \"--port\", \"8080\"])은 쉘을 거치지 않고 앱을 직접 PID 1로 실행해 SIGTERM 등 종료 시그널을 정상 수신한다.",
+        "Shell 형식(app --port 8080)은 /bin/sh -c로 감싸 실행하므로 쉘이 PID 1이 되어 시그널이 앱에 전달되지 않아 종료 지연(10초 후 SIGKILL)을 유발한다.",
+        "ENTRYPOINT와 CMD를 모두 Exec 형식으로 조합하면 ENTRYPOINT가 실행 파일, CMD가 기본 인자 역할을 수행한다.",
+        "ENTRYPOINT 자체를 덮어쓰려면 docker run --entrypoint <새명령> <이미지> 옵션을 명시적으로 사용해야 한다."
+      ],
+      "core": "Dockerfile의 CMD와 ENTRYPOINT는 모두 컨테이너가 시작될 때 실행할 명령을 정의하지만 오버라이딩 동작이 다르다. CMD는 기본 명령을 제공하며 docker run <이미지> <명령>처럼 실행 인자를 주면 통째로 교체되지만, ENTRYPOINT는 실행 파일 자체를 고정해 뒤따르는 인자를 자신의 매개변수로 이어 받는다. 두 지시어를 함께 쓸 때는 둘 다 JSON 배열 형태의 Exec 형식으로 작성해 ENTRYPOINT에 고정 실행 파일, CMD에 기본 인자를 넣는 조합이 표준이다. Exec 형식은 중간 쉘(/bin/sh -c)을 띄우지 않아 애플리케이션이 직접 PID 1이 되므로 docker stop의 SIGTERM 시그널을 받아 안전하게 종료(Graceful Shutdown)된다. 반면 Shell 형식은 쉘 프로세스가 PID 1을 차지해 시그널을 무시하기 쉬우며, 결과적으로 10초 타임아웃 뒤 SIGKILL(종료 코드 137)로 강제 종료될 수 있다.",
+      "flow": "1단계: [형식 선택] 쉘 환경변수 치환이 꼭 필요한 경우가 아니라면 [Exec 형식 JSON 배열] 사용 → 2단계: [조합 설계] 고정 실행=[ENTRYPOINT], 기본 인자=[CMD] → 3단계: [실행·오버라이드] docker run <이미지> <인자> 시 CMD만 교체되고 ENTRYPOINT 뒤에 결합 → 4단계: [종료 처리] PID 1 앱이 [SIGTERM]을 직접 받아 정상 종료",
+      "formulas": "표준 조합(Exec): ENTRYPOINT [\"python3\", \"app.py\"]  +  CMD [\"--port\", \"8000\"]\n강제 변경: docker run --entrypoint /bin/sh my-image  (ENTRYPOINT 덮어쓰기)",
+      "traps": [
+        "오답: docker run my-image ls처럼 인자를 주면 ENTRYPOINT가 ls로 자동 덮어써진다. / 정답: 덮어써지는 것은 CMD뿐이며, ENTRYPOINT가 지정되어 있다면 ls는 ENTRYPOINT의 인자로 뒤에 덧붙여 실행된다.",
+        "오답: CMD \"python3 app.py\"처럼 큰따옴표로 감싸지 않은 Shell 형식으로 써도 SIGTERM이 앱에 그대로 전달된다. / 정답: Shell 형식은 /bin/sh -c가 PID 1이 되어 시그널 전달이 끊기므로 docker stop 시 10초 대기 후 SIGKILL(137)로 강제 종료될 수 있다.",
+        "오답: Dockerfile 안에 CMD 지시어를 3번 쓰면 3개 명령이 순서대로 모두 실행된다. / 정답: CMD와 ENTRYPOINT는 각각 마지막에 선언된 1개만 유효하므로 여러 작업은 별도 실행 스크립트로 묶거나 RUN에서 처리해야 한다.",
+        "오답: ENTRYPOINT와 CMD를 조합할 때 Exec 형식과 Shell 형식을 섞어 써도 CMD가 인자로 잘 전달된다. / 정답: ENTRYPOINT가 Shell 형식이면 CMD 인자가 완전히 무시되므로 반드시 둘 다 Exec(JSON 배열) 형식으로 작성해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "ENTRYPOINT [\"curl\"] 과 CMD [\"-s\", \"https://example.com\"]이 설정된 이미지로 docker run mycurl -I https://example.org를 실행하면 실제 실행되는 명령은?",
+          "a": "curl -I https://example.org이다. CMD의 기본 인자만 새 인자로 교체되어 ENTRYPOINT 뒤에 붙는다.",
+          "point": "ENTRYPOINT(고정 실행 파일) + CMD(기본 인자) 조합은 CLI 도구 이미지의 정석이다."
+        },
+        {
+          "q": "컨테이너에 docker stop을 보냈더니 매번 10초를 기다린 뒤에야 꺼지고 종료 코드가 137로 찍힌다. Dockerfile에서 먼저 점검할 부분은?",
+          "a": "CMD나 ENTRYPOINT가 Shell 형식(/bin/sh -c)으로 작성되어 있지 않은지 확인하고 Exec 형식([\"실행파일\", \"인자\"])으로 변경한다.",
+          "point": "Exec 형식을 써야 앱이 PID 1로 떠서 SIGTERM을 직접 수신해 즉시 정상 종료한다."
+        },
+        {
+          "q": "ENTRYPOINT [\"python3\", \"app.py\"]가 고정된 이미지로 디버깅용 쉘(/bin/sh)을 열고 싶을 때 사용하는 docker run 옵션은?",
+          "a": "docker run -it --entrypoint /bin/sh my-image 이다.",
+          "point": "ENTRYPOINT를 임시로 바꾸려면 반드시 --entrypoint 옵션을 사용해야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Dockerfile에 ENTRYPOINT [\"echo\", \"Hello\"]와 CMD [\"World\"]가 있다. docker run test-img Docker를 실행했을 때 출력 결과는?",
+          "a": "Hello Docker이다. 전달한 인자 Docker가 CMD(\"World\")를 대체해 ENTRYPOINT 뒤에 붙기 때문이다.",
+          "trap": "오답: Hello World Docker가 출력되거나 Docker가 ENTRYPOINT를 덮어쓴다고 착각 / 정답: 인자는 CMD만 교체하며 ENTRYPOINT는 그대로 유지된다."
+        },
+        {
+          "q": "Exec 형식([\"app\", \"--serve\"])이 Shell 형식(app --serve)보다 운영 환경에서 권장되는 핵심 이유는?",
+          "a": "중간 쉘(/bin/sh -c) 없이 앱이 직접 PID 1로 실행되어 SIGTERM 같은 운영체제 시그널을 정상 수신하고 깔끔하게 종료(Graceful Shutdown)할 수 있기 때문이다.",
+          "trap": "오답: Exec 형식이 항상 실행 속도가 10배 빠르기 때문이라고 응답 / 정답: 핵심 이유는 PID 1 직접 실행을 통한 시그널 전달 보장이다."
+        },
+        {
+          "q": "다음 중 Dockerfile에서 CMD가 의도대로 동작하도록 두 번 선언한 경우에 대한 설명으로 옳은 것은?",
+          "a": "CMD는 파일 내에서 마지막에 정의된 단 하나만 효력을 가지므로 앞선 CMD는 무시된다.",
+          "trap": "오답: 위에서 아래로 두 명령이 모두 실행된다고 생각 / 정답: 복수 CMD 선언 시 마지막 CMD만 최종 적용된다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "빌드 컨텍스트·.dockerignore와 레이어 캐시",
+      "minGrade": "고1",
+      "strong": [
+        "dockerignore",
+        "빌드 컨텍스트",
+        "레이어 캐시 최적화",
+        "RUN 체이닝",
+        "캐시 무효화",
+        "의존성 먼저 복사"
+      ],
+      "combos": [
+        [
+          "dockerignore",
+          "컨텍스트"
+        ],
+        [
+          "캐시",
+          "COPY"
+        ],
+        [
+          "레이어",
+          "크기"
+        ],
+        [
+          "apt-get",
+          "RUN"
+        ]
+      ],
+      "keys": [
+        "docker build . → 빌드 컨텍스트 전송",
+        ".dockerignore로 .git·node_modules·.env 제외",
+        "Dockerfile 각 명령어 = 읽기 전용 레이어",
+        "한 레이어 변경 시 이후 레이어 전부 캐시 무효화",
+        "의존성 명세(package.json·requirements.txt) 먼저 COPY",
+        "RUN 체이닝(&&) + 같은 RUN 내 캐시 삭제",
+        "변경 빈도 낮은 명령을 위쪽에 배치"
+      ],
+      "core": "docker build .를 실행하면 Docker CLI는 지정한 경로 전체를 빌드 컨텍스트로 묶어 데몬에 전송하므로, 불필요하거나 민감한 파일(.git, node_modules, .env, 빌드 산출물)은 .dockerignore로 반드시 제외해야 빌드 속도와 보안을 동시에 지킬 수 있다. Dockerfile의 FROM·COPY·RUN 같은 지시어는 위에서 아래로 각각 읽기 전용 레이어를 만들며, 어떤 레이어의 입력 파일이나 명령이 바뀌면 그 레이어와 아래의 모든 후속 레이어 캐시가 한꺼번에 무효화된다. 따라서 자주 바뀌는 전체 소스 코드를 먼저 COPY하지 말고, 변경이 드문 의존성 파일(package.json, requirements.txt 등)을 먼저 COPY하고 패키지를 설치한 뒤에 나머지 소스를 COPY해야 빌드 시간이 크게 줄어든다. 또한 앞 레이어에서 만든 임시 파일을 다음 RUN 레이어에서 지워도 앞 레이어 크기는 줄어들지 않으므로, apt-get update && apt-get install -y ... && rm -rf /var/lib/apt/lists/*처럼 하나의 RUN 안에서 &&로 체이닝해 설치와 캐시 정리를 한 번에 끝내야 한다.",
+      "flow": "1단계: .dockerignore 작성 [.git·node_modules·.env 제외] → 2단계: 변경 빈도 낮은 계층 배치 [의존성 명세 COPY → 설치 RUN] → 3단계: RUN 체이닝·캐시 정리 [&& rm -rf /var/lib/apt/lists/*] → 4단계: 자주 바뀌는 소스 COPY [COPY . . 최하단]",
+      "formulas": "캐시 최적화 순서: COPY package*.json ./ → RUN npm ci → COPY . .\nRUN 체이닝: RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*",
+      "traps": [
+        "오답: Dockerfile에서 COPY . .을 먼저 한 뒤 RUN npm install을 해도 소스 수정 시 npm install 캐시가 그대로 유지된다. / 정답: 소스 한 줄만 바뀌어도 COPY . . 레이어 캐시가 깨져 그 아래의 npm install까지 매번 다시 실행된다.",
+        "오답: RUN apt-get update와 RUN apt-get install -y curl을 두 줄로 분리해도 언제나 최신 패키지 설치와 캐시 효율이 보장된다. / 정답: 첫 줄 update 레이어만 캐시에 남아 오래된 인덱스로 install이 실패할 수 있으므로 반드시 같은 RUN 안에서 &&로 체이닝해야 한다.",
+        "오답: 앞선 RUN 레이어에서 받은 대용량 임시 파일을 다음 RUN rm -rf ... 명령으로 지우면 최종 이미지 용량이 줄어든다. / 정답: Docker 레이어는 누적 구조라 앞 레이어에 이미 기록된 데이터는 지워지지 않으므로, 다운로드·사용·삭제를 같은 RUN 안에 묶어야 한다.",
+        "오답: .gitignore에 .env와 node_modules가 적혀 있으면 Docker 빌드 컨텍스트에서도 자동으로 제외된다. / 정답: Docker 빌드는 .gitignore가 아니라 .dockerignore만 읽으므로 별도로 .dockerignore 파일을 작성해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "소스 파일 app.py를 한 글자 수정했을 때 매번 pip install이 다시 실행되지 않게 하는 Dockerfile 3줄 순서를 쓰시오.",
+          "a": "COPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .",
+          "point": "requirements.txt가 바뀌지 않는 한 설치 레이어 캐시가 재사용된다."
+        },
+        {
+          "q": "Docker 빌드 컨텍스트 크기 축소와 비밀키 유출 방지를 위해 .dockerignore에 반드시 넣어야 할 대표 항목 3가지를 쓰시오.",
+          "a": ".git, node_modules, .env",
+          "point": "버전관리 이력, 로컬 의존성 폴더, 환경변수 비밀 파일이 데몬이나 이미지로 넘어가지 않게 막는다."
+        },
+        {
+          "q": "Debian 기반 이미지에서 curl을 설치하면서 패키지 인덱스 캐시까지 이미지에 남기지 않는 한 줄 RUN 명령을 쓰시오.",
+          "a": "RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*",
+          "point": "update, install, 인덱스 삭제를 단일 RUN 레이어로 묶어 캐시 불일치와 용량 낭비를 동시에 방지한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "Dockerfile에서 COPY . . 다음에 RUN npm ci를 두었을 때, README.md 한 줄만 수정하고 다시 빌드하면 어떤 현상이 발생하는가?",
+          "a": "COPY . . 레이어의 캐시가 무효화되고, 그 아래에 있는 RUN npm ci도 캐시를 쓰지 못해 처음부터 다시 실행된다.",
+          "trap": "실제 코드가 바뀌지 않았으니 npm ci가 캐시될 것이라고 오답하지 않도록 주의한다."
+        },
+        {
+          "q": "RUN apt-get update와 RUN apt-get install -y ...를 반드시 하나의 RUN 명령으로 체이닝해야 하는 이유를 쓰시오.",
+          "a": "update가 별도 레이어로 캐시되면 이후 install 시 오래된 패키지 목록을 참조해 설치 오류가 발생할 수 있기 때문이다.",
+          "trap": "가독성을 위해 두 줄로 나누는 것이 무조건 모범 사례라고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": "첫 번째 RUN에서 200MB 임시 압축 파일을 생성하고, 두 번째 RUN에서 rm으로 삭제했다. 최종 이미지 크기는 200MB가 줄어드는가?",
+          "a": "줄어들지 않는다. 첫 번째 레이어에 이미 200MB가 영구 기록되어 있기 때문이다(반드시 같은 RUN 안에서 생성과 삭제를 함께 처리해야 한다).",
+          "trap": "다음 RUN의 rm이 이전 레이어 물리 용량을 되돌려 준다고 오인하지 않도록 주의한다."
+        },
+        {
+          "q": ".gitignore에 .env가 이미 적혀 있는데 .dockerignore를 따로 만들어야 하는 이유를 쓰시오.",
+          "a": "docker build는 .gitignore를 무시하고 .dockerignore만 참조하므로, .dockerignore가 없으면 .env가 빌드 컨텍스트에 포함되어 이미지에 복사될 수 있기 때문이다.",
+          "trap": "Docker와 Git이 제외 파일 규칙을 자동 공유한다고 오인하지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "멀티 스테이지 빌드와 경량 이미지",
+      "minGrade": "고1",
+      "strong": [
+        "멀티 스테이지 빌드",
+        "COPY from builder",
+        "alpine slim distroless",
+        "이미지 경량화",
+        "musl glibc",
+        "최종 런타임 스테이지",
+        "공격 표면 축소"
+      ],
+      "combos": [
+        [
+          "멀티",
+          "스테이지"
+        ],
+        [
+          "alpine",
+          "slim"
+        ],
+        [
+          "distroless",
+          "보안"
+        ],
+        [
+          "musl",
+          "glibc"
+        ]
+      ],
+      "keys": [
+        "멀티 스테이지 빌드는 하나의 Dockerfile에 FROM 지시어를 여러 개 두고 최종 스테이지 결과물만 남기는 기법이다",
+        "빌더 스테이지(AS builder)에서 컴파일러·패키지 도구로 산출물을 만들고, COPY --from=builder로 실행 파일만 복사한다",
+        "최종 이미지에서 소스 코드·컴파일러·개발 의존성이 빠지므로 이미지 크기가 줄고 보안 공격 표면도 축소된다",
+        "alpine은 musl libc 기반 초경량 이미지로 용량이 매우 작지만, glibc 전용 바이너리·C 확장 빌드 호환성 이슈에 주의해야 한다",
+        "slim은 Debian 기반에 표준 glibc를 유지하면서 불필요한 문서·도구만 제거해 호환성과 크기의 균형이 좋다",
+        "distroless는 쉘(/bin/sh)과 패키지 매니저까지 제거해 런타임 보안이 가장 뛰어나지만 직접 exec 디버깅이 어렵다",
+        "특정 스테이지만 테스트·빌드하고 싶을 때는 docker build --target builder 옵션을 사용할 수 있다"
+      ],
+      "core": "멀티 스테이지 빌드는 Dockerfile 하나에 여러 FROM 단계를 정의해, 빌드 전용 도구와 최종 실행 환경을 깔끔하게 분리하는 최적화 패턴이다. 앞 단계(AS builder)에서 컴파일러와 개발 의존성으로 바이너리나 번들을 생성한 뒤, 마지막 FROM 스테이지에서 COPY --from=builder 명령으로 필요한 산출물만 가져온다. 이렇게 하면 컴파일러, 소스 코드, 빌드 캐시가 최종 이미지에 포함되지 않아 다운로드 속도와 보안성이 동시에 향상된다. 경량 베이스 이미지 선택 시 alpine은 musl libc 기반으로 가장 가볍지만 glibc에 의존하는 C 확장 라이브러리와 호환성이나 빌드 속도 문제를 겪을 수 있다. 반면 slim은 glibc 호환성을 유지하면서 크기를 줄이며, distroless는 쉘과 패키지 매니저까지 없애 런타임 공격 표면을 최소화한다.",
+      "flow": "1단계: [FROM build-img AS builder로 빌드 환경 구성] → 2단계: [의존성 설치 및 앱 컴파일/번들] → 3단계: [FROM runtime-img로 최종 경량 스테이지 시작] → 4단계: [COPY --from=builder로 산출물만 복사] → 5단계: [최소 실행 파일·보안 강화 이미지 완성]",
+      "formulas": "FROM node:22-slim AS builder   →   RUN npm ci && npm run build\nFROM node:22-slim   →   COPY --from=builder /app/dist ./dist   // docker build --target builder",
+      "traps": [
+        "오답: alpine 이미지가 항상 모든 C 확장·네이티브 패키지 빌드에서 가장 빠르고 완벽하게 호환된다 / 정답: alpine은 musl libc를 사용하므로 glibc용 사전 빌드 바이너리(휠 등)가 맞지 않아 소스 컴파일이 발생하거나 런타임 호환 오류가 날 수 있으며, 이런 경우 slim이 더 안정적이다",
+        "오답: distroless 이미지도 장애 시 docker exec -it 컨테이너 /bin/sh로 접속해 apt나 apk로 디버깅 도구를 설치하면 된다 / 정답: distroless에는 쉘과 패키지 매니저가 아예 없어 /bin/sh 접속이 불가능하므로 별도 디버그 태그나 임시 디버그 컨테이너를 활용해야 한다",
+        "오답: 멀티 스테이지 빌드를 쓰면 앞선 builder 스테이지의 모든 레이어가 최종 이미지 크기에 그대로 합산된다 / 정답: 최종 이미지에는 마지막 FROM 스테이지와 COPY --from=builder로 복사해 온 산출물만 포함되므로 앞 단계의 빌드 도구는 용량에 포함되지 않는다",
+        "오답: COPY --from=builder는 빌드 컨텍스트(호스트)의 파일을 최종 이미지로 복사한다 / 정답: --from=builder는 호스트가 아니라 이름이 builder인 이전 빌드 스테이지(또는 지정된 외부 이미지)의 파일 시스템에서 산출물을 가져온다"
+      ],
+      "examples": [
+        {
+          "q": "빌더 스테이지(AS builder)에서 만든 /src/server 정적 바이너리를 최종 스테이지 /app/server로 복사하는 Dockerfile 지시어는?",
+          "a": "COPY --from=builder /src/server /app/server",
+          "point": "--from=옵션으로 이전 스테이지 이름 또는 번호(0부터 시작)를 지정한다."
+        },
+        {
+          "q": "alpine, slim, distroless 중 표준 glibc 호환성을 유지하면서 불필요한 패키지만 줄여 균형이 좋은 베이스 이미지는?",
+          "a": "slim(예: Debian slim)",
+          "point": "네이티브 C 확장 호환성 문제가 우려될 때 alpine보다 안전하다."
+        },
+        {
+          "q": "멀티 스테이지 Dockerfile에서 최종 이미지가 아니라 테스트·빌드 용도의 builder 스테이지까지만 빌드하는 명령어는?",
+          "a": "docker build --target builder -t app:builder .",
+          "point": "--target 옵션은 CI에서 테스트 전용 스테이지나 개발 스테이지만 선택 실행할 때 유용하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "최종 런타임 이미지에 distroless를 채택할 때 얻는 보안 장점과 운영상 주의점은 무엇인가?",
+          "a": "쉘(/bin/sh)과 패키지 매니저가 없어 공격 표면이 최소화되지만, docker exec로 쉘 접속해 직접 디버깅하기 어렵다.",
+          "trap": "필요한 실행 바이너리와 최소 라이브러리만 포함된다는 특징을 양면으로 이해해야 한다."
+        },
+        {
+          "q": "표준 C 라이브러리(libc) 차이 기준으로 alpine과 slim은 각각 어떤 libc를 사용하는가?",
+          "a": "alpine은 musl libc, slim(Debian 기반)은 glibc를 사용한다.",
+          "trap": "libc 차이 때문에 glibc 전용 사전 빌드 바이너리가 alpine에서 호환되지 않을 수 있다."
+        },
+        {
+          "q": "멀티 스테이지 빌드로 최종 이미지를 만들면 앞선 builder 스테이지에 들어있던 컴파일러가 최종 이미지에 남는가?",
+          "a": "남지 않는다. COPY --from으로 명시적으로 복사한 산출물만 최종 이미지에 포함된다.",
+          "trap": "단일 스테이지에서 RUN rm으로 파일을 지워도 이전 레이어에 용량이 남는 것과 대비된다."
+        },
+        {
+          "q": "멀티 스테이지 빌드에서 특정 스테이지를 이름으로 지정하고 싶을 때 FROM 구문에 추가하는 키워드는?",
+          "a": "AS(예: FROM golang:1.23 AS builder)",
+          "trap": "별칭을 붙이면 숫자 인덱스(--from=0)보다 스테이지 순서 변경에 강한 가독성 좋은 Dockerfile을 유지할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "BuildKit과 컨테이너 보안·비루트 실행",
+      "minGrade": "고1",
+      "strong": [
+        "Docker BuildKit",
+        "mount type secret",
+        "비루트 USER 실행",
+        "이미지 취약점 스캔",
+        "컨테이너 보안",
+        "mount type cache",
+        "read-only 루트",
+        "Trivy Docker Scout"
+      ],
+      "combos": [
+        [
+          "BuildKit",
+          "cache"
+        ],
+        [
+          "secret",
+          "mount"
+        ],
+        [
+          "USER",
+          "root"
+        ],
+        [
+          "read-only",
+          "tmpfs"
+        ]
+      ],
+      "keys": [
+        "BuildKit은 Docker의 최신 빌드 엔진으로, 병렬 스테이지 빌드와 RUN --mount 옵션을 지원해 빌드 속도와 보안을 크게 높인다.",
+        "RUN --mount=type=cache는 패키지 다운로드 캐시를 이미지 레이어에 남기지 않으면서 빌드 간 재사용해 속도를 개선한다.",
+        "RUN --mount=type=secret은 API 토큰·SSH 키 등 민감 값을 빌드 시점에만 일시 마운트해 최종 이미지 레이어나 히스토리에 남기지 않는다.",
+        "컨테이너는 기본값이 root이므로 Dockerfile에서 전용 비루트 계정을 만들고 USER 지시어로 전환해 최소 권한 원칙을 지켜야 한다.",
+        "런타임에 --read-only 옵션으로 루트 파일시스템을 읽기 전용으로 고정하고, 쓰기가 필요한 임시 경로만 --tmpfs나 볼륨으로 분리한다.",
+        "빌드·배포 전에 Trivy나 Docker Scout로 이미지 취약점 스캔을 수행해 OS 패키지·라이브러리의 알려진 CVE를 점검한다."
+      ],
+      "core": "Docker BuildKit은 기존 빌드 엔진보다 빠르고 안전하게 이미지를 만드는 표준 빌드 백엔드다. BuildKit의 RUN --mount=type=cache를 활용하면 패키지 매니저 캐시를 이미지 용량에 포함하지 않고도 재빌드 속도를 높일 수 있으며, RUN --mount=type=secret을 쓰면 빌드용 토큰을 ARG나 ENV에 하드코딩하지 않고 안전하게 주입할 수 있다. 런타임 보안의 기본은 최소 권한 원칙으로, 컨테이너 내부 프로세스를 기본 root 대신 Dockerfile의 USER 지시어로 지정한 비루트 계정으로 실행하는 것이다. 또한 --read-only로 컨테이너 루트 파일시스템을 읽기 전용으로 잠그면 악성 코드가 바이너리를 변조할 위험을 줄일 수 있으며, --privileged 같은 과도한 권한 부여는 절대 상시 적용하지 않아야 한다. 마지막으로 배포 전에는 Trivy나 Docker Scout로 이미지 취약점 스캔을 자동화해 알려진 보안 결함을 조기에 차단한다.",
+      "flow": "1단계: [BuildKit 빌드] --mount=type=cache로 속도 개선, --mount=type=secret으로 민감 정보 격리 → 2단계: [최소 권한] 전용 비루트 계정 생성 후 USER 지시어로 전환 → 3단계: [런타임 잠금] --read-only 루트 파일시스템 적용(임시 쓰기만 --tmpfs) → 4단계: [취약점 점검] Trivy · Docker Scout로 배포 전 이미지 CVE 스캔",
+      "formulas": "RUN --mount=type=secret,id=npm_token cat /run/secrets/npm_token\ndocker run --read-only --tmpfs /tmp my-app:1.0",
+      "traps": [
+        "오답: Dockerfile에서 ARG로 비밀키를 받아 쓰면 최종 이미지에는 흔적이 남지 않는다. / 정답: ARG·ENV 값은 docker history나 중간 레이어 메타데이터에 노출될 수 있으므로 BuildKit의 --mount=type=secret을 사용해야 한다.",
+        "오답: 컨테이너는 격리되어 있으므로 내부 프로세스를 root로 실행해도 안전하다. / 정답: 컨테이너 탈출 취약점이 발생하면 호스트 피해로 직결되므로 Dockerfile에 USER 비루트 계정을 반드시 지정해야 한다.",
+        "오답: 권한 오류가 나면 docker run --privileged 옵션을 상시 붙여 해결하는 것이 좋다. / 정답: --privileged는 호스트의 거의 모든 장치·커널 권한을 열어주는 극단적 설정이므로 상시 부여를 절대 금지한다.",
+        "오답: --mount=type=cache로 쌓은 캐시 파일은 최종 이미지 용량을 크게 늘린다. / 정답: 빌드 시점에만 호스트 캐시 영역으로 마운트되므로 최종 이미지 레이어에는 포함되지 않는다."
+      ],
+      "examples": [
+        {
+          "q": "프라이빗 패키지 저장소 토큰을 이미지 레이어나 docker history에 전혀 남기지 않고 빌드 중에만 읽는 BuildKit 지시어는?",
+          "a": "RUN --mount=type=secret,id=...",
+          "point": "docker build --secret id=...,src=... 로 전달하면 빌드 명령 실행 중에만 /run/secrets/<id>에 일시 마운트된다."
+        },
+        {
+          "q": "컨테이너의 루트 파일시스템을 변조할 수 없도록 읽기 전용으로 실행하면서 /tmp에만 임시 쓰기를 허용하는 docker run 옵션 조합은?",
+          "a": "--read-only --tmpfs /tmp",
+          "point": "불필요한 경로의 쓰기 권한을 차단하고 임시 파일만 메모리 기반 tmpfs로 격리한다."
+        },
+        {
+          "q": "Dockerfile 빌드 시 패키지 캐시를 이미지에 포함하지 않고 재빌드 속도만 높이는 BuildKit 마운트 타입은?",
+          "a": "--mount=type=cache",
+          "point": "type=cache는 레이어 외부의 빌드 캐시 디렉터리를 재사용한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 Dockerfile에서 보안상 심각한 문제점과 BuildKit 기반 개선 방향을 쓰시오.\nARG API_SECRET\nRUN echo \"token=$API_SECRET\" > /app/.token",
+          "a": "ARG와 파일 쓰기 때문에 비밀키가 이미지 레이어와 빌드 히스토리에 영구 노출된다. docker build --secret과 RUN --mount=type=secret을 사용해 빌드 시점에만 일시 마운트해야 한다.",
+          "trap": "이후 RUN rm /app/.token으로 지워도 이전 레이어에 기록된 비밀키는 그대로 남는다."
+        },
+        {
+          "q": "Dockerfile 마지막 단계에 USER 지시어를 지정하지 않으면 컨테이너 내부 프로세스는 어떤 계정 권한으로 실행되는가?",
+          "a": "root (UID 0)",
+          "trap": "최소 권한 원칙을 지키려면 전용 일반 사용자를 생성하고 USER <비루트계정>을 명시해야 한다."
+        },
+        {
+          "q": "컨테이너 이미지를 레지스트리에 푸시하기 전 OS 패키지·라이브러리의 알려진 CVE 취약점을 자동으로 검사하는 대표 도구 두 가지를 쓰시오.",
+          "a": "Trivy, Docker Scout",
+          "trap": "배포 이후가 아니라 빌드·CI 단계에서 스캔해 심각한 취약점이 있는 이미지 배포를 사전에 차단하는 것이 안전하다."
+        },
+        {
+          "q": "컨테이너 실행 중 장치 접근 오류가 발생했을 때 --privileged를 상시 부여하면 왜 위험한지 쓰시오.",
+          "a": "컨테이너 격리가 사실상 무력화되어 호스트 장치와 커널 기능에 광범위한 권한이 열리므로, 침해 시 호스트 전체 장악 위험이 커진다.",
+          "trap": "꼭 필요한 최소 권한(--cap-add 또는 특정 장치 --device)만 선별 부여해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "6.1",
+      "chapter": "6",
+      "title": "데이터 영속성: Volume·Bind Mount·tmpfs",
+      "minGrade": "고1",
+      "strong": [
+        "Docker Volume",
+        "Bind Mount 차이",
+        "tmpfs 마운트",
+        "데이터 영속성",
+        "볼륨 백업 복원"
+      ],
+      "combos": [
+        [
+          "Volume",
+          "Bind"
+        ],
+        [
+          "tmpfs",
+          "메모리"
+        ],
+        [
+          "DB",
+          "볼륨"
+        ]
+      ],
+      "keys": [
+        "컨테이너의 쓰기 가능 레이어는 docker rm으로 컨테이너를 삭제하면 함께 소멸되므로 영구 데이터는 반드시 외부 마운트에 저장해야 한다.",
+        "Named Volume은 Docker 엔진이 저장 위치와 생명주기를 직접 관리하는 방식이며 운영 환경의 DB 데이터 저장에 가장 권장된다.",
+        "Bind Mount는 호스트의 특정 파일·디렉터리 절대 경로를 컨테이너에 그대로 연결해 개발 중 소스 코드 실시간 반영에 적합하다.",
+        "tmpfs Mount는 디스크가 아닌 호스트 메모리(RAM)에만 데이터를 저장하므로 민감한 임시 파일에 유리하며 컨테이너 종료 시 사라진다.",
+        "최신 Docker에서는 -v보다 의미가 명확하고 오타를 줄여 주는 --mount type=volume|bind|tmpfs 문법 사용을 권장한다.",
+        "Named Volume은 docker rm으로 컨테이너를 지워도 유지되며, docker volume rm이나 docker compose down -v를 실행해야 삭제된다."
+      ],
+      "core": "Docker 컨테이너는 본질적으로 일회성이므로 내부 쓰기 레이어에 저장한 데이터베이스 파일이나 업로드 파일은 컨테이너 삭제와 동시에 사라진다. 이 문제를 해결하고 데이터를 영속적으로 보관하기 위해 Docker는 Volume, Bind Mount, tmpfs 세 가지 마운트 방식을 제공한다. Named Volume은 Docker가 관리 영역에 볼륨을 생성해 호스트 OS 구조에 덜 의존하고 백업·이관이 쉬워 운영 환경 DB 저장의 표준이다. Bind Mount는 호스트의 정확한 경로를 그대로 마운트해 로컬에서 수정한 코드를 컨테이너가 즉시 읽게 하는 개발 환경에 주로 쓰인다. tmpfs Mount는 디스크에 흔적을 남기지 않고 호스트 메모리에만 임시 데이터를 저장해 보안과 속도가 필요한 일시적 캐시 용도로 활용한다.",
+      "flow": "1단계: 데이터 성격 분류 [영구 운영 DB: Volume | 로컬 개발 코드: Bind Mount | 민감 임시 데이터: tmpfs] → 2단계: 마운트 옵션 지정 [--mount 또는 -v] → 3단계: 컨테이너 재성성 테스트 [docker rm 후 새 컨테이너에 동일 Volume 연결] → 4단계: 볼륨 백업 수행 [임시 컨테이너로 tar 압축 아카이빙] → 5단계: 불필요 볼륨 정리 [docker volume prune (데이터 손실 주의)]",
+      "formulas": "Named Volume: docker run --mount type=volume,src=pgdata,dst=/var/lib/postgresql/data postgres\nBind Mount: docker run --mount type=bind,src=\"$(pwd)\",dst=/app node:20",
+      "traps": [
+        "오답: DB 컨테이너를 실행한 뒤 별도 볼륨을 연결하지 않아도 docker restart나 docker rm 후 재실행하면 이전 DB 데이터가 그대로 남아 있다. → 정답: 컨테이너 내부 쓰기 레이어 데이터는 docker rm 시 영구 삭제되므로 반드시 Named Volume을 마운트해야 한다.",
+        "오답: -v /host/data:/app에서 /host/data 디렉터리가 호스트에 없으면 --mount type=bind와 똑같이 오류가 난다. → 정답: -v는 없는 호스트 경로를 빈 디렉터리로 자동 생성하지만, --mount type=bind는 오타를 방지하기 위해 경로가 없으면 즉시 에러를 반환한다.",
+        "오답: 컨테이너 내부에 이미 파일이 들어 있는 /app 경로에 빈 호스트 디렉터리를 Bind Mount하면 기존 파일과 호스트 파일이 자동으로 합쳐진다. → 정답: Bind Mount는 컨테이너의 기존 /app 내용을 호스트 디렉터리 내용(빈 상태 포함)으로 완전히 가려 버린다.",
+        "오답: tmpfs 마운트에 저장한 파일은 컨테이너를 중지했다가 다시 시작해도 디스크에 남아 있어 복원된다. → 정답: tmpfs는 메모리 전용 비영속 마운트이므로 컨테이너가 중지되거나 삭제되면 내용이 모두 소멸한다."
+      ],
+      "examples": [
+        {
+          "q": "운영 환경의 PostgreSQL 컨테이너를 새 이미지 버전으로 교체하면서도 기존 DB 데이터를 그대로 유지하려면 어떤 마운트 방식을 써야 하는가?",
+          "a": "Named Volume (예: --mount type=volume,src=pgdata,dst=/var/lib/postgresql/data)",
+          "point": "Named Volume은 컨테이너 생명주기와 분리되어 있으므로 기존 컨테이너를 삭제하고 새 버전 컨테이너에 같은 볼륨을 연결하면 데이터가 보존된다."
+        },
+        {
+          "q": "Named Volume pgdata의 내용을 현재 호스트 디렉터리의 backup.tar.gz 파일로 안전하게 백업하는 원리(명령 패턴)는?",
+          "a": "임시 컨테이너에 pgdata를 읽기 전용(ro)으로, 현재 호스트 폴더를 /backup으로 마운트한 뒤 tar -czf /backup/backup.tar.gz -C /data . 실행",
+          "point": "Docker가 관리하는 볼륨 내부 경로를 직접 건드리지 않고 임시 컨테이너로 아카이빙하는 것이 공식 권장 백업 방법이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 3가지 용도에 가장 적합한 Docker 마운트 방식(Named Volume / Bind Mount / tmpfs)을 각각 연결하시오.\n1) 운영 환경 MySQL 데이터\n2) 로컬에서 편집 중인 웹 소스 코드 실시간 반영\n3) 디스크에 기록하면 안 되는 일회성 인증 키 파일",
+          "a": "1) Named Volume, 2) Bind Mount, 3) tmpfs",
+          "trap": "개발 중 코드 수정 반영에 Named Volume을 쓰거나, 디스크에 남으면 안 되는 임시 파일에 Bind Mount를 쓰지 않도록 주의한다."
+        },
+        {
+          "q": "docker run -v myvol:/data app 과 docker run -v ./host:/data app 에서 myvol과 ./host는 각각 어떤 마운트 유형으로 생성되는가?",
+          "a": "myvol: Named Volume, ./host: Bind Mount",
+          "trap": "경로 구분자(/, ./)로 시작하지 않는 이름은 Named Volume으로, 절대/상대 경로는 Bind Mount로 해석된다."
+        },
+        {
+          "q": "컨테이너 내부 /etc/nginx에 설정 파일들이 이미 존재하는데, 빈 로컬 폴더 ./empty를 Bind Mount로 /etc/nginx에 연결하면 컨테이너 안에서 무엇이 보이는가?",
+          "a": "비어 있는 디렉터리 (기존 /etc/nginx 파일들이 가려져 보이지 않음)",
+          "trap": "새 Named Volume은 이미지의 기존 파일을 복사해 초기화하지만, Bind Mount는 호스트 폴더가 기존 내용을 그대로 덮어 가린다."
+        },
+        {
+          "q": "docker rm -f db_container 를 실행했을 때 해당 컨테이너에 연결했던 Named Volume pgdata도 함께 삭제되는가?",
+          "a": "삭제되지 않고 유지된다.",
+          "trap": "볼륨을 삭제하려면 별도로 docker volume rm pgdata(또는 Compose down -v)를 실행해야 하며, 실수로 지우면 DB 데이터가 영구 유실된다."
+        }
+      ]
+    },
+    {
+      "id": "6.2",
+      "chapter": "6",
+      "title": "Docker 네트워크 드라이버와 서비스 통신",
+      "minGrade": "고1",
+      "strong": [
+        "Docker 네트워크",
+        "bridge host none",
+        "사용자 정의 브리지",
+        "컨테이너 DNS 통신",
+        "docker network create",
+        "네트워크 격리",
+        "컨테이너 이름 해석",
+        "host 네트워크"
+      ],
+      "combos": [
+        [
+          "bridge",
+          "host"
+        ],
+        [
+          "네트워크",
+          "DNS"
+        ],
+        [
+          "컨테이너",
+          "통신"
+        ],
+        [
+          "network",
+          "create"
+        ]
+      ],
+      "keys": [
+        "단일 호스트에서 가장 널리 쓰이는 네트워크 드라이버는 bridge, host, none 세 가지다.",
+        "기본 bridge 네트워크에서는 컨테이너 간 이름(DNS) 해석이 지원되지 않아 IP 주소로만 통신해야 한다.",
+        "docker network create로 만든 사용자 정의 브리지(user-defined bridge)는 내장 DNS 서버를 제공해 컨테이너 이름으로 통신할 수 있다.",
+        "서로 다른 사용자 정의 브리지 네트워크에 연결된 컨테이너는 기본적으로 상호 통신이 격리된다.",
+        "host 드라이버는 컨테이너가 호스트의 네트워크 네임스페이스를 직접 공유하므로 포트 매핑(-p)이 필요 없고 무시된다.",
+        "none 드라이버는 루프백(lo) 외 모든 네트워크 인터페이스를 차단해 완전 격리가 필요한 배치·보안 작업에 쓰인다.",
+        "같은 브리지 네트워크 안에서 컨테이너끼리 통신할 때는 외부 게시 포트(-p 호스트 포트)가 아니라 컨테이너 내부 리스닝 포트로 접속한다."
+      ],
+      "core": "Docker 네트워크는 컨테이너끼리의 통신 경로와 격리 범위를 제어하는 핵심 기능입니다. 단일 호스트 환경의 기본 드라이버는 가상 브리지로 내부 사설망을 만드는 bridge, 호스트 네트워크 스택을 그대로 공유하는 host, 외부 연결을 완전히 끊는 none으로 나뉩니다. 특히 기본 bridge 네트워크는 컨테이너 이름 기반 DNS 해석을 제공하지 않고 재시작 시 IP가 바뀔 수 있어, 실무에서는 반드시 docker network create로 사용자 정의 브리지를 만들어 연결해야 합니다. 사용자 정의 브리지 안에서는 Docker 내장 DNS가 컨테이너 이름을 IP로 자동 변환해 주므로, 애플리케이션이 DB 컨테이너의 IP 대신 db 같은 이름으로 안정적으로 접속할 수 있습니다. 또한 서로 다른 브리지에 배치된 컨테이너는 기본 격리되며, 같은 네트워크 내부에서는 호스트 매핑 포트(-p)가 아닌 컨테이너가 실제로 열어 둔 내부 포트로 통신합니다.",
+      "flow": "1단계: [드라이버 선택] 일반 다중 컨테이너 [bridge], 호스트 스택 공유 [host], 완전 오프라인 [none] → 2단계: [사용자 정의 망 생성] [docker network create app-net] → 3단계: [컨테이너 연결] [docker run --network app-net --name db ...]로 내장 DNS 등록 → 4단계: [내부 포트 통신] 앱에서 [http://db:내부포트]처럼 컨테이너 이름·내부 포트로 접속 → 5단계: [상태·격리 진단] [docker network ls / inspect app-net]으로 연결 컨테이너·서브넷 확인",
+      "formulas": "사용자 정의 브리지 생성·연결: docker network create app-net  →  docker run --network app-net --name api ...\n내부 통신 규칙: 같은 네트워크 = 컨테이너이름:컨테이너내부포트   |   외부 호스트 접속 = localhost:호스트매핑포트(-p)",
+      "traps": [
+        "오답: 기본 bridge 네트워크에서도 컨테이너 이름(--name db)만으로 ping db나 DB 접속이 된다. / 정답: 기본 bridge는 컨테이너 이름 DNS 해석을 지원하지 않으므로, 반드시 docker network create로 만든 사용자 정의 브리지 네트워크에 함께 연결해야 한다.",
+        "오답: 같은 Docker 네트워크의 앱 컨테이너에서 DB 컨테이너에 -p 15432:5432로 연 호스트 포트 15432로 접속해야 한다. / 정답: 컨테이너 간 내부 통신은 -p 호스트 포트가 아니라 컨테이너 자체가 리스닝하는 내부 포트(db:5432)로 접속해야 한다.",
+        "오답: --network host로 실행할 때 -p 8080:80 옵션을 함께 주면 호스트의 8080 포트로 매핑된다. / 정답: host 드라이버는 호스트 네트워크 네임스페이스를 직접 공유하므로 -p 옵션은 적용되지 않고 무시되며 컨테이너 내부 포트(80)가 호스트에 그대로 열린다.",
+        "오답: --network none 컨테이너는 외부 인터넷만 차단되고 같은 호스트의 다른 컨테이너와는 통신된다. / 정답: none 드라이버는 루프백(lo) 외 네트워크 인터페이스가 아예 없어 호스트 및 다른 컨테이너와의 모든 네트워크 통신이 차단된다.",
+        "오답: 사용자 정의 브리지 app-net과 admin-net에 각각 속한 컨테이너는 같은 호스트에 있으므로 자동으로 통신된다. / 정답: 서로 다른 사용자 정의 브리지 네트워크는 기본 격리되며, 통신하려면 docker network connect로 양쪽 망에 연결하거나 같은 네트워크에 배치해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "사용자 정의 브리지 app-net에 DB 컨테이너(--name db, 내부 포트 5432, -p 15432:5432)와 API 컨테이너를 함께 실행했다. API 컨테이너의 DB 접속 주소는?",
+          "a": "db:5432",
+          "point": "사용자 정의 브리지 내장 DNS가 db를 DB 컨테이너 IP로 해석하며, 컨테이너 간 통신은 호스트 매핑 포트(15432)가 아닌 컨테이너 내부 포트(5432)를 사용합니다."
+        },
+        {
+          "q": "웹 서버 컨테이너를 --network host로 실행했고 내부에서 8080 포트를 리스닝한다. -p 9090:8080을 함께 적었다면 호스트에서 접속해야 할 포트는?",
+          "a": "8080 (host 모드에서는 -p 매핑이 무시됨)",
+          "point": "host 드라이버는 호스트 네트워크를 직접 공유하므로 컨테이너가 연 8080 포트가 호스트의 8080 포트로 곧바로 노출됩니다."
+        },
+        {
+          "q": "외부·내부 네트워크 접근을 모두 차단한 채 파일 변환 작업만 수행할 컨테이너에 지정할 네트워크 옵션은?",
+          "a": "--network none",
+          "point": "none 드라이버는 루프백 인터페이스만 남겨 완전히 격리된 실행 환경을 만듭니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "기본 bridge 네트워크와 사용자 정의 브리지(docker network create)의 가장 큰 기능적 차이점은 무엇인가?",
+          "a": "사용자 정의 브리지는 내장 DNS 서버를 제공해 컨테이너 이름으로 통신할 수 있지만, 기본 bridge는 IP 주소 통신만 가능하다.",
+          "trap": "컨테이너 재시작 시 IP가 바뀔 수 있으므로 실무에서는 항상 사용자 정의 브리지를 써야 합니다."
+        },
+        {
+          "q": "api 컨테이너를 실행 중에 이미 존재하는 backend-net 네트워크에 추가로 연결하는 명령어를 쓰시오.",
+          "a": "docker network connect backend-net api",
+          "trap": "하나의 컨테이너는 여러 사용자 정의 브리지 네트워크에 동시에 연결할 수 있습니다."
+        },
+        {
+          "q": "컨테이너가 속한 서브넷, 게이트웨이, 연결된 컨테이너 목록과 IP를 상세 JSON으로 확인하는 명령어는?",
+          "a": "docker network inspect <네트워크이름>",
+          "trap": "docker network ls는 네트워크 목록과 드라이버 종류만 간략히 보여 줍니다."
+        },
+        {
+          "q": "같은 브리지 네트워크에서 A(내부 포트 3000, -p 8000:3000)와 B가 통신할 때 B가 호출해야 할 주소와, 호스트 브라우저가 호출해야 할 주소를 각각 쓰시오.",
+          "a": "컨테이너 B: http://A:3000 / 호스트 브라우저: http://localhost:8000",
+          "trap": "컨테이너 간 내부 주소(컨테이너명:내부포트)와 호스트 외부 주소(localhost:호스트포트)를 혼동하면 연결 거부(connection refused)가 발생합니다."
+        }
+      ]
+    },
+    {
+      "id": "6.3",
+      "chapter": "6",
+      "title": "Docker Compose 기본 구조와 명령어",
+      "minGrade": "고1",
+      "strong": [
+        "Docker Compose",
+        "compose yaml",
+        "docker compose up",
+        "compose down volumes",
+        "compose logs exec",
+        "멀티 컨테이너 구성"
+      ],
+      "combos": [
+        [
+          "compose",
+          "yaml"
+        ],
+        [
+          "compose",
+          "up"
+        ],
+        [
+          "down",
+          "-v"
+        ]
+      ],
+      "keys": [
+        "compose.yaml v2 표준(version 생략)",
+        "최상위 services·volumes·networks",
+        "서비스 내 ports·volumes·environment",
+        "docker compose up -d (--build)",
+        "상태·로그·접속(ps·logs·exec)",
+        "docker compose down 정리 범위",
+        "down -v 볼륨 영구 삭제 경고"
+      ],
+      "core": "Docker Compose는 웹 서버·API·데이터베이스처럼 여러 컨테이너로 이루어진 애플리케이션을 하나의 YAML 파일로 선언해 일괄 실행·관리하는 도구입니다. Compose v2 표준 파일명은 `compose.yaml`이며, 더 이상 최상위 `version:` 키를 필수로 적지 않아도 됩니다(작성 시 무시되거나 경고 발생). 파일의 최상위에는 실행할 컨테이너 단위인 `services:`, 영속 저장소를 선언하는 `volumes:`, 격리 통신망인 `networks:` 블록을 배치하고, 각 서비스 아래에 `image`·`build`·`ports`·`volumes`·`environment` 같은 속성을 정의합니다. 모든 서비스는 기본적으로 프로젝트 전용 사용자 정의 브리지 네트워크에 함께 연결되므로 컨테이너 간에 IP 대신 서비스명으로 통신할 수 있습니다. `docker compose up -d`로 백그라운드에서 전체 스택을 띄우고, `ps`로 상태 확인, `logs -f <서비스>`로 실시간 로그 추적, `exec <서비스> sh`로 내부 명령 실행을 수행합니다. `docker compose down`은 컨테이너와 기본 네트워크를 중지·삭제하지만 Named Volume은 보존하므로, `-v`(`--volumes`) 옵션을 붙이면 선언된 볼륨 데이터까지 영구 삭제된다는 점에 각별히 주의해야 합니다.",
+      "flow": "1단계: compose.yaml 작성 [services · volumes · networks 선언 (version 생략)] → 2단계: 스택 기동 [docker compose up -d (--build)] → 3단계: 운영·진단 [ps 상태 · logs -f 로그 · exec 내부 접속] → 4단계: 종료·정리 [down (볼륨 보존) vs down -v (볼륨 영구 삭제 주의)]",
+      "formulas": "compose.yaml 최상위 키: services: (image/build · ports · volumes · environment)  |  volumes:  |  networks:\n기본 CLI (v2 공백 표기): docker compose up -d  ·  ps  ·  logs -f  ·  exec <svc> sh  ·  down [-v: 볼륨 삭제]",
+      "traps": [
+        "오답: 최신 `compose.yaml` 파일 맨 위에는 `version: '3.8'`을 반드시 써야 실행된다. / 정답: Compose v2 명세에서는 `version:` 필드가 더 이상 필요하지 않으며 생략하는 것이 표준이다.",
+        "오답: `docker compose down -v`는 컨테이너를 중지할 때 임시 캐시만 지우고 데이터베이스 볼륨은 안전하게 남긴다. / 정답: `-v` 옵션은 `compose.yaml`의 `volumes:`에 선언된 Named Volume과 익명 볼륨을 모두 영구 삭제하므로 운영 데이터 유실 위험이 매우 크다.",
+        "오답: `Dockerfile`을 수정한 뒤 `docker compose up -d`만 다시 실행하면 항상 새 코드가 반영된다. / 정답: 이미 같은 이름의 이미지가 로컬에 있으면 기존 이미지를 재사용하므로 `docker compose up -d --build`로 재빌드해야 변경 사항이 반영된다.",
+        "오답: Compose v2에서는 하이픈(`-`)을 붙인 구형 명령만 사용한다. / 정답: 현대 Docker Engine에 통합된 Compose v2 표준은 공백으로 구분하는 플러그인 명령인 `docker compose`이다."
+      ],
+      "examples": [
+        {
+          "q": "`compose.yaml`에 `web` 서비스와 `db` 서비스가 함께 정의되어 있을 때, `web` 컨테이너 안에서 `db` 컨테이너의 5432 포트에 접속하려면 어떤 호스트 주소를 써야 하는가?",
+          "a": "호스트 이름으로 서비스명 `db`(예: `db:5432`)를 사용한다.",
+          "point": "Compose는 자동으로 프로젝트 전용 사용자 정의 브리지 네트워크를 만들고 내장 DNS로 서비스명을 해당 컨테이너 IP로 해석해 준다."
+        },
+        {
+          "q": "컨테이너와 네트워크는 정리하되 `postgres_data` Named Volume에 저장된 DB 데이터는 유지한 채 스택을 내리는 명령어는?",
+          "a": "`docker compose down` (`-v` 옵션 제외)",
+          "point": "`-v`를 붙이지 않으면 Named Volume이 보존되어 다음 `docker compose up -d` 시 기존 데이터가 그대로 다시 연결된다."
+        },
+        {
+          "q": "`compose.yaml`에서 `api` 서비스의 실시간 로그 마지막 100줄만 계속 따라가며 확인하는 명령어는?",
+          "a": "`docker compose logs -f --tail 100 api`",
+          "point": "여러 서비스가 섞인 출력에서 특정 서비스명만 지정하면 장애 원인을 훨씬 빠르게 좁힐 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "`docker compose stop`과 `docker compose down`의 차이를 컨테이너·네트워크·볼륨 기준으로 비교하시오.",
+          "a": "`stop`은 실행 중인 컨테이너 프로세스만 중지하고 컨테이너와 네트워크·볼륨을 모두 유지한다. `down`은 컨테이너와 기본 생성 네트워크를 삭제하지만 Named Volume은 `-v` 옵션을 주지 않는 한 보존한다.",
+          "trap": "오답: `down`을 실행하면 Named Volume 데이터도 기본으로 함께 삭제된다. / 정답: 볼륨 삭제는 반드시 `-v` 옵션을 명시했을 때만 발생하며, 기본 `down`은 볼륨을 유지한다."
+        },
+        {
+          "q": "다음 `compose.yaml` 조각에서 `version:`을 제거한 뒤에도 `services:`와 `volumes:` 사이에 반드시 필요한 들여쓰기 관계와 `ports: [\"8080:80\"]`의 의미를 쓰시오.",
+          "a": "`services:`와 `volumes:`는 최상위 같은 수준에 두고, `web:` 등 서비스명은 `services:` 아래에 들여쓴다. `\"8080:80\"`은 호스트 `8080` 포트를 컨테이너 내부 `80` 포트로 연결한다.",
+          "trap": "오답: `\"8080:80\"`은 컨테이너 `8080` 포트를 호스트 `80` 포트로 연결한다. / 정답: 항상 `호스트포트:컨테이너포트` 순서다."
+        },
+        {
+          "q": "`db` 서비스에 운영 비밀번호를 넣을 때 `compose.yaml`에 평문으로 직접 적는 대신 안전하게 분리하는 일반적인 방법을 쓰시오.",
+          "a": "`.env` 파일(Git 추적 제외)이나 `--env-file`로 변수를 분리해 참조하거나, Compose `secrets:` 기능을 사용해 민감 정보를 파일 기반으로 마운트한다.",
+          "trap": "오답: `compose.yaml`의 `environment:`에 평문 비밀번호를 적어 원격 저장소에 함께 커밋한다. / 정답: 민감한 인증 정보는 절대 저장소에 커밋하지 말고 `.gitignore` 처리된 환경 파일이나 시크릿으로 분리해야 한다."
+        },
+        {
+          "q": "`docker compose up -d --build`에서 `-d`와 `--build` 옵션이 각각 수행하는 역할을 쓰시오.",
+          "a": "`-d`는 detached 모드로 컨테이너를 백그라운드에서 실행해 터미널을 반환하고, `--build`는 기존 이미지가 있더라도 컨테이너 기동 전에 `Dockerfile`을 다시 빌드한다.",
+          "trap": "오답: `-d`는 컨테이너 삭제(delete), `--build`는 볼륨 초기화 옵션이다. / 정답: `-d`는 백그라운드 실행, `--build`는 이미지 강제 재빌드 옵션이다."
+        }
+      ]
+    },
+    {
+      "id": "6.4",
+      "chapter": "6",
+      "title": "Compose 의존성·헬스체크·환경 분리",
+      "minGrade": "고1",
+      "strong": [
+        "depends on healthy",
+        "Compose healthcheck",
+        "Compose profiles",
+        "override yaml",
+        "환경별 Compose",
+        "service_healthy",
+        "start_period"
+      ],
+      "combos": [
+        [
+          "depends_on",
+          "healthy"
+        ],
+        [
+          "Compose",
+          "profile"
+        ],
+        [
+          "개발",
+          "운영"
+        ],
+        [
+          "override",
+          "yaml"
+        ]
+      ],
+      "keys": [
+        "depends_on을 서비스 목록으로만 적으면 컨테이너 시작 순서만 보장하며, DB나 캐시가 요청을 받을 준비(ready)가 되었는지는 보장하지 않는다.",
+        "depends_on에서 condition: service_healthy를 지정하고 의존 대상 서비스에 healthcheck를 정의해야 정상 준비 완료 후 다음 서비스가 시작된다.",
+        "healthcheck는 test(점검 명령), interval(주기), timeout(제한 시간), retries(실패 허용 횟수), start_period(초기 기동 유예)로 구성된다.",
+        "condition: service_completed_successfully는 마이그레이션 같은 일회성 작업 컨테이너가 종료 코드 0으로 끝난 뒤 앱을 기동할 때 사용한다.",
+        "profiles 속성이 지정된 서비스는 --profile 옵션으로 명시적으로 활성화할 때만 docker compose up에 포함된다.",
+        "compose.override.yaml은 별도 -f 옵션 없이도 compose.yaml 위에 자동 병합되므로 개발용 포트·볼륨 설정을 분리하는 데 쓰인다.",
+        "운영 환경에서는 -f compose.yaml -f compose.prod.yaml처럼 파일을 명시적으로 지정해 개발용 override 파일이 섞이지 않도록 한다."
+      ],
+      "core": "Docker Compose에서 여러 서비스를 함께 띄울 때 기본 depends_on은 컨테이너 프로세스가 생성·시작된 순서만 맞출 뿐, 내부 DB가 초기화를 마치고 연결을 수락할 수 있는지까지는 확인하지 못한다. 애플리케이션이 준비되지 않은 DB에 접속해 실패하는 문제를 막으려면 대상 서비스에 healthcheck를 정의하고 의존 서비스에서 depends_on의 condition: service_healthy 조건을 연결해야 한다. healthcheck 블록에는 점검 명령(test)과 주기(interval), 제한 시간(timeout), 연속 실패 횟수(retries), 초기 유예 시간(start_period)을 지정해 오탐을 줄인다. 디버거·시드 스크립트처럼 특정 상황에만 띄울 서비스에는 profiles를 부여해 평소 기동 대상에서 제외하고 필요할 때만 --profile로 켠다. 환경별 설정은 compose.yaml에 공통 정의를 두고 로컬 개발 시 자동 병합되는 compose.override.yaml과 운영용 -f compose.prod.yaml로 깔끔하게 분리한다.",
+      "flow": "1단계: [공통 서비스 구조를 compose.yaml에 정의] → 2단계: [DB·의존 서비스에 healthcheck(test/interval/timeout/retries) 설정] → 3단계: [앱 서비스에 depends_on + condition: service_healthy 연결] → 4단계: [선택적 서비스는 profiles로 분리] → 5단계: [개발(override 자동 병합) vs 운영(-f 명시) 환경별 실행]",
+      "formulas": "depends_on: { db: { condition: service_healthy } }\nhealthcheck: { test: [\"CMD-SHELL\", \"pg_isready -U app\"], interval: 10s, timeout: 5s, retries: 5 }",
+      "traps": [
+        "오답: app 서비스에 depends_on: [db]만 적으면 DB가 쿼리를 받을 준비가 끝난 뒤에 app이 시작된다. / 정답: 단순 depends_on은 컨테이너 시작 순서만 보장하므로, DB에 healthcheck를 두고 condition: service_healthy를 명시해야 준비 완료 후 app이 기동된다.",
+        "오답: 운영 서버에서도 docker compose up -d만 실행하면 compose.prod.yaml이 자동으로 적용된다. / 정답: 자동 병합되는 파일은 compose.override.yaml뿐이며, 운영 환경에서는 반드시 docker compose -f compose.yaml -f compose.prod.yaml up -d처럼 파일을 명시해야 한다.",
+        "오답: profiles: [\"debug\"]가 붙은 서비스도 일반 docker compose up -d 실행 시 함께 시작된다. / 정답: profiles가 지정된 서비스는 --profile debug 옵션을 명시하거나 COMPOSE_PROFILES 환경변수로 지정해야만 실행된다.",
+        "오답: healthcheck의 start_period 동안 점검 명령이 실패해도 retries 실패 횟수에 그대로 누적된다. / 정답: start_period는 초기 기동 유예 기간이므로 이 시간 안의 실패는 최대 재시도 횟수에 포함되지 않는다."
+      ],
+      "examples": [
+        {
+          "q": "DB 마이그레이션 서비스(migrate)가 종료 코드 0으로 완전히 끝난 뒤에만 web 서비스를 실행하도록 depends_on에 지정할 condition 값은?",
+          "a": "service_completed_successfully",
+          "point": "지속 실행 서비스는 service_healthy, 일회성 초기화·마이그레이션 컨테이너는 service_completed_successfully를 사용한다."
+        },
+        {
+          "q": "compose.yaml과 개발용 compose.override.yaml이 같은 폴더에 있을 때 운영 환경용 compose.prod.yaml만 덮어써서 실행하는 명령어는?",
+          "a": "docker compose -f compose.yaml -f compose.prod.yaml up -d",
+          "point": "-f 옵션을 하나 이상 명시하면 compose.override.yaml은 자동 병합되지 않는다."
+        },
+        {
+          "q": "compose.yaml에 profiles: [\"tools\"]가 붙은 pgadmin 서비스까지 포함해 전체를 기동하는 명령어는?",
+          "a": "docker compose --profile tools up -d",
+          "point": "특정 프로필을 --profile로 활성화해야 해당 서비스가 기동 대상에 포함된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "db 서비스에 healthcheck를 정의하지 않은 상태에서 app 서비스가 depends_on: { db: { condition: service_healthy } }를 사용하면 어떻게 되는가?",
+          "a": "Compose가 오류를 내며 실행을 중단한다(또는 정상 판정을 영원히 통과하지 못한다).",
+          "trap": "condition: service_healthy는 대상 서비스에 유효한 healthcheck 정의가 반드시 함께 있어야 한다."
+        },
+        {
+          "q": "healthcheck 설정에서 interval: 10s, timeout: 3s, retries: 3일 때 서비스가 unhealthy 상태로 전환되려면 어떻게 되어야 하는가?",
+          "a": "start_period 이후 헬스체크가 연속 3회 실패(또는 3초 타임아웃 초과)해야 unhealthy 상태가 된다.",
+          "trap": "단 한 번의 일시적 실패만으로 즉시 unhealthy가 되지 않고 retries 횟수만큼 연속 실패해야 전환된다."
+        },
+        {
+          "q": "같은 디렉터리에 compose.yaml과 compose.override.yaml이 있을 때 아무 옵션 없이 docker compose up -d를 실행하면 어떤 파일들이 적용되는가?",
+          "a": "compose.yaml을 기준으로 compose.override.yaml이 자동으로 병합되어 적용된다.",
+          "trap": "개발 전용 포트 개방이나 바인드 마운트가 운영에 섞이지 않도록 운영에서는 반드시 -f 옵션으로 파일을 명시해야 한다."
+        },
+        {
+          "q": "depends_on의 세 가지 주요 condition 값 중 컨테이너가 단순히 실행(running) 상태이기만 하면 통과하는 값은?",
+          "a": "service_started",
+          "trap": "service_started는 프로세스 시작만 확인하므로 DB 초기화 완료가 필요한 경우에는 service_healthy를 사용해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "6.5",
+      "chapter": "6",
+      "title": "Git + Docker 기반 CI/CD 기초",
+      "minGrade": "고1",
+      "strong": [
+        "Git Docker CI CD",
+        "불변 인프라",
+        "이미지 태깅 배포",
+        "자동 빌드 파이프라인",
+        "배포 롤백",
+        "커밋 SHA 태그",
+        "BuildKit 캐시"
+      ],
+      "combos": [
+        [
+          "CI/CD",
+          "Docker"
+        ],
+        [
+          "SHA",
+          "태그"
+        ],
+        [
+          "파이프라인",
+          "빌드"
+        ],
+        [
+          "불변",
+          "롤백"
+        ]
+      ],
+      "keys": [
+        "CI(지속적 통합): Git push나 PR 이벤트가 발생하면 코드 린트·단위 테스트·Docker 이미지 빌드를 자동으로 검증하는 단계",
+        "CD(지속적 전달·배포): 검증된 불변 Docker 이미지를 레지스트리에 푸시하고 스테이징·운영 서버에 동일 아티팩트로 배포하는 단계",
+        "불변 인프라(Immutable Infrastructure): 실행 중인 서버나 컨테이너 내부를 직접 고치지 않고, 새 버전 이미지를 빌드해 통째로 교체 배포하는 원칙",
+        "커밋 SHA 태깅: latest 같은 가변 태그 대신 Git 커밋 SHA(예: app:a1b2c3d)나 SemVer 태그로 이미지 버전을 유일하게 식별함",
+        "빠른 롤백: 장애가 나면 코드를 다시 빌드하지 않고, 레지스트리에 남아 있는 이전 커밋 SHA 이미지 태그로 컨테이너를 즉시 교체함",
+        "빌드 보안·효율: CI 환경에서는 BuildKit 레이어 캐시로 빌드 속도를 높이고, 레지스트리 토큰 등 시크릿은 CI 시크릿 저장소에서 주입함"
+      ],
+      "core": "Git과 Docker를 결합한 CI/CD 파이프라인은 코드 변경이 저장소에 반영될 때마다 자동 테스트, 이미지 빌드, 레지스트리 푸시, 서버 배포까지를 일관되게 자동화한다. CI 단계에서는 PR이나 브랜치 푸시를 계기로 테스트를 통과한 코드만 Docker BuildKit으로 패키징하며, CD 단계에서는 이 이미지를 운영 서버에 그대로 전달해 환경 차이로 인한 오류를 줄인다. 핵심 원칙은 실행 중인 컨테이너를 수정하지 않고 새 이미지로 교체하는 불변 인프라이며, latest 대신 Git 커밋 SHA나 버전 태그를 붙여야 어떤 코드가 배포되었는지 정확히 추적할 수 있다. 배포 후 문제가 발생해도 이전 SHA 태그 이미지를 다시 기동하면 재빌드 대기 없이 빠르게 롤백할 수 있다.",
+      "flow": "1단계: [코드 트리거] Git push / PR 생성 → [자동 린트·테스트(CI)] 통과 검증 → 2단계: [이미지 빌드] Docker BuildKit 빌드 + [커밋 SHA 태깅(app:<sha>)] → 3단계: [레지스트리 푸시] 검증된 불변 이미지를 원격 레지스트리에 저장 → 4단계: [배포·롤백] 서버가 해당 SHA 이미지 pull 후 [컨테이너 교체] (장애 시 이전 SHA로 즉시 복귀)",
+      "formulas": "이미지 태그 규칙: <레지스트리>/<앱명>:<커밋_SHA>  (예: registry.example.com/api:a1b2c3d, latest 단독 의존 지양)\nCI/CD 흐름: Git Push/PR → Test(CI) → BuildKit Build & SHA Tag → Registry Push → Deploy / Rollback(CD)",
+      "traps": [
+        "오답: 운영 배포에서 이미지 태그를 latest 하나로만 고정하면 항상 최신 버전이 안전하게 관리되고 롤백도 쉽다. / 정답: latest는 덮어씌워지는 가변 태그라 어떤 커밋이 실행 중인지 알 수 없고 이전 이미지로 되돌릴 수도 없으므로, 반드시 커밋 SHA나 SemVer 같은 불변 태그를 사용해야 한다.",
+        "오답: 운영 컨테이너에 버그가 생기면 docker exec으로 접속해 소스 파일을 직접 수정하는 것이 불변 인프라에 맞다. / 정답: 컨테이너 내부를 직접 수정하면 이미지와 실행 상태가 어긋나 재배포 시 변경이 사라진다. 반드시 코드를 고쳐 새 이미지를 빌드·교체해야 한다.",
+        "오답: CI/CD 파이프라인에서 Dockerfile 안에 레지스트리 비밀번호나 운영 API 키를 ENV로 적어 두면 편리하고 안전하다. / 정답: 이미지에 평문 시크릿이 영구 기록되므로 CI의 시크릿 저장소나 런타임 환경변수로만 주입해야 한다.",
+        "오답: 롤백은 반드시 예전 Git 커밋을 찾아 처음부터 다시 Docker 이미지를 빌드해야 가능하다. / 정답: 레지스트리에 이전 커밋 SHA 태그 이미지가 보존되어 있으므로 재빌드 없이 해당 태그로 pull·교체하면 즉시 롤백된다."
+      ],
+      "examples": [
+        {
+          "q": "운영 서버에 api:a1b2c3d 이미지를 배포한 직후 결제 오류가 발생했다. 직전 정상 버전이 api:9f8e7d6일 때 가장 빠르고 안전한 복구 절차는?",
+          "a": "레지스트리에 저장된 이전 불변 이미지 api:9f8e7d6으로 컨테이너를 즉시 교체(재배포)한다.",
+          "point": "불변 이미지와 커밋 SHA 태깅 덕분에 재빌드 대기 없이 검증된 이전 상태로 곧바로 복귀할 수 있다."
+        },
+        {
+          "q": "Git PR이 열렸을 때 자동화해야 하는 CI 단계와 main 병합 후 수행하는 CD 단계의 핵심 작업을 각각 2가지씩 구분하라.",
+          "a": "CI: 린트·단위 테스트, Docker 이미지 빌드 검증 / CD: 커밋 SHA 태깅 후 레지스트리 푸시, 대상 서버 배포",
+          "point": "테스트가 실패한 코드가 운영 레지스트리나 서버로 흘러 들어가지 않도록 단계를 분리한다."
+        },
+        {
+          "q": "CI 파이프라인이 Git 커밋과 배포된 Docker 이미지를 1:1로 추적할 수 있게 하는 가장 대표적인 태깅 값은?",
+          "a": "Git 커밋 SHA (예: 짧은 7자리 해시 또는 전체 해시)",
+          "point": "버전 번호만으로는 중간 핫픽스를 놓칠 수 있지만 커밋 SHA는 저장소 시점을 유일하게 식별한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "개발·스테이징·운영 환경마다 Docker 이미지를 따로 빌드할 때 생기는 문제와 권장 대안은?",
+          "a": "환경마다 다른 결과물이 만들어져 검증 신뢰성이 떨어지므로, 한 번 빌드한 동일 불변 이미지를 각 환경에 설정값만 주입해 배포한다.",
+          "trap": "'한 번 빌드, 어디서나 실행(Build Once, Deploy Anywhere)' 원칙이 핵심이다."
+        },
+        {
+          "q": "CI 서버에서 매번 처음부터 Docker 빌드를 실행해 속도가 느리다. BuildKit에서 의존성 설치 시간을 줄이는 대표 기능은?",
+          "a": "BuildKit 캐시 마운트(--mount=type=cache) 및 레지스트리 빌드 캐시 활용",
+          "trap": "컨테이너 실행 캐시와 달리 빌드 시점 캐시를 유지해야 반복 CI 빌드가 빨라진다."
+        },
+        {
+          "q": "자동 테스트가 실패한 상태에서 배포 단계(CD)가 실행되는 것을 막기 위한 파이프라인 설계 원칙은?",
+          "a": "테스트 단계를 빌드·푸시·배포 단계의 선행 필수 조건(needs/의존성 게이트)으로 연결해 실패 시 즉시 파이프라인을 중단한다.",
+          "trap": "테스트와 배포를 병렬로만 두면 결함 이미지가 운영에 반영될 수 있다."
+        },
+        {
+          "q": "레지스트리에 app:latest만 푸시하고 새 배포를 덮어썼다가 장애가 났을 때 롤백이 어려운 이유는?",
+          "a": "이전 버전의 태그 참조가 덮어쓰여져 어느 이미지 다이제스트가 직전 정상 버전인지 즉시 가리키고 복구하기 어렵기 때문이다.",
+          "trap": "반드시 latest와 별도로 불변 태그(커밋 SHA·SemVer)를 함께 푸시해야 한다."
+        }
+      ]
+    }
+  ]
+}

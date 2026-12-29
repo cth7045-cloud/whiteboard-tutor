@@ -1,0 +1,2632 @@
+{
+  "id": "note-eng-daily-travel-speaking",
+  "order": 4098,
+  "title": "일상·해외여행 실전 영어 회화",
+  "subtitle": "일상 스몰토크 · 공항/기내/입국 · 숙소/교통 · 식당/쇼핑 · 관광/생활 · 응급/병원/문제 해결",
+  "category": "실전 영어 · 회화",
+  "levelLabel": "어학 · CEFR A2~B2 실전 회화 기준",
+  "level": "high",
+  "subject": "english",
+  "minGrade": "고1",
+  "description": "6개 장 · 30개 절. 일상 대화와 해외여행(공항·입국·숙소·교통·식당·쇼핑·관광·병원·분실) 전 상황의 실전 패턴·뉘앙스·응대 표현 전 범위.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 일상 대화 기본기와 자연스러운 반응"
+    },
+    {
+      "id": "2",
+      "title": "제2장 공항·기내·입국·세관 실전 영어"
+    },
+    {
+      "id": "3",
+      "title": "제3장 숙소·교통·렌터카·길 묻기"
+    },
+    {
+      "id": "4",
+      "title": "제4장 식당·카페·쇼핑·결제·환불"
+    },
+    {
+      "id": "5",
+      "title": "제5장 관광·액티비티·생활·약속"
+    },
+    {
+      "id": "6",
+      "title": "제6장 응급상황·병원·분실·문제 해결"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "인사·안부·자기소개와 스몰토크",
+      "minGrade": "고1",
+      "strong": [
+        "영어 스몰토크",
+        "영어 인사 표현",
+        "자기소개 영어",
+        "안부 묻기",
+        "자연스러운 인사",
+        "안부 답변 표현",
+        "초면 인사",
+        "스몰토크 주제"
+      ],
+      "combos": [
+        [
+          "스몰토크",
+          "영어"
+        ],
+        [
+          "안부",
+          "답변"
+        ],
+        [
+          "초면",
+          "인사"
+        ],
+        [
+          "자기소개",
+          "스몰토크"
+        ],
+        [
+          "날씨",
+          "주말"
+        ]
+      ],
+      "keys": [
+        "초면에는 'Nice to meet you.'와 이름·간단한 배경을, 이미 아는 사이에는 'How's it going?' 같은 친근한 인사를 구분해 쓴다.",
+        "교과서식 'I'm fine, thank you. And you?' 대신 'Pretty good, thanks. How about you?'나 'Can't complain!'으로 자연스럽게 답한다.",
+        "친근한 안부 인사인 'What's up?'이나 'How's it going?'은 실제 고민을 털어놓기보다 '별일 없어', '잘 지내' 수준으로 가볍게 받아 넘기는 것이 일반적이다.",
+        "자기소개는 이름 → 사는 곳/여행 목적이나 관심사 → 상대에게 건네는 가벼운 질문 순서로 2~3문장 안에 짧게 마친다.",
+        "스몰토크는 사생활·나이·수입 같은 민감한 주제를 피하고 날씨, 주말 계획, 여행 경험, 가벼운 칭찬처럼 부담 없는 화제로 시작한다.",
+        "칭찬을 들었을 때는 겸손히 부정하기보다 'Thanks, I really appreciate it.'처럼 기분 좋게 받고 상대에게 대화를 돌려준다."
+      ],
+      "core": "영어권의 첫인사와 스몰토크는 깊은 정보를 나누는 자리가 아니라 서로의 경계심을 풀고 편안한 분위기를 만드는 가벼운 시작이다. 처음 만나는 사람에게는 'Nice to meet you.'로 인사하며 이름과 간단한 소개를 건네고, 이미 아는 사람에게는 'How's it going?'이나 'Good to see you!'처럼 친근하게 안부를 묻는다. 이때 기계적인 'I'm fine, thank you.'만 반복하면 어색하게 들리므로 'Pretty good, thanks. How about you?'처럼 자연스럽게 답하고 바로 되묻는 리듬이 중요하다. 자기소개는 길게 늘어놓기보다 이름과 온 목적·관심사 한 줄만 덧붙인 뒤 상대에게 질문을 넘기면 대화가 부드럽게 이어진다. 또한 날씨, 방금 지난 주말, 여행지, 음식, 가벼운 옷차림 칭찬은 누구에게나 안전하고 효과적인 스몰토크 주제다. 반면 나이·연봉·결혼 여부 같은 개인적인 질문은 실례로 느껴질 수 있으므로 첫 만남에서는 피하는 것이 좋다.",
+      "flow": "1단계: [관계 구분] 초면[Nice to meet you] vs 지인[How's it going? / What's up?] → 2단계: [자연스러운 응답] 상태 한마디[Pretty good / Not bad] + 감사[thanks] → 3단계: [되묻기 연결] How about you? / How's your day going? → 4단계: [자기소개·스몰토크 확장] 이름·목적 1~2문장 + 안전한 화제[날씨·주말·여행·칭찬] → 5단계: [마무리] 민감 질문 회피 및 자연스러운 전환",
+      "formulas": "안부 응답 공식: [간단한 상태(Pretty good / Not bad / Doing well)] + [thanks] + [되묻기(How about you?)]\n자기소개 3박자: [이름(I'm ...)] + [한 줄 정보(거주·목적·취미)] + [가벼운 질문(How about you? / Where are you from?)]",
+      "traps": [
+        "오답: 안부 인사 'How are you?'에 매번 교과서처럼 'I'm fine, thank you. And you?'라고 딱딱하게 답한다. / 정답: 'Pretty good, thanks. How about you?'나 'Doing well, thank you!'처럼 자연스러운 구어체로 받아 준다.",
+        "오답: 가벼운 인사 'What's up?'이나 'How's it going?'을 듣고 실제로 겪은 병이나 개인 고민을 길게 설명하거나 'Yes, I'm going.'이라고 답한다. / 정답: 'Not much, you?'나 'Going well, thanks!'처럼 가볍고 긍정적인 짧은 표현으로 응대한다.",
+        "오답: 처음 만난 사람에게 'How old are you?'나 'Are you married?' 같은 개인 신상 질문으로 스몰토크를 시작한다. / 정답: 날씨, 주말 계획, 여행 경험, 가벼운 칭찬처럼 누구에게나 부담 없는 화제로 대화를 연다.",
+        "오답: 'Nice to meet you.'가 맞는데도 구식 교과서 표현인 'How do you do?'를 아무 상황에서나 습관적으로 사용한다. / 정답: 현대 일상 회화에서는 초면에 'Nice to meet you.'나 'Pleased to meet you.'를 쓰는 것이 훨씬 자연스럽다."
+      ],
+      "examples": [
+        {
+          "q": "카페 바리스타가 웃으며 'Hi! How's your day going?'이라고 물었을 때 자연스러운 답변은?",
+          "a": "Pretty good, thanks! How's yours?",
+          "point": "가벼운 일상 안부는 짧게 상태를 말하고 고마움을 전한 뒤 상대에게 바로 되묻는 것이 기본 리듬이다."
+        },
+        {
+          "q": "여행지 투어 모임에서 처음 만난 외국인에게 부담 없이 건네는 2~3문장 자기소개는?",
+          "a": "Hi, I'm Jisu. I'm visiting from Korea for a week. It's my first time here—nice to meet you!",
+          "point": "이름, 출발지·여행 기간, 첫 방문 같은 가벼운 정보만 담으면 상대가 후속 질문을 던지기 쉬워진다."
+        },
+        {
+          "q": "상대가 'I love your jacket!'이라고 칭찬했을 때 가장 자연스러운 영어 반응은?",
+          "a": "Thanks! I really appreciate it. I actually got it on sale.",
+          "point": "칭찬을 겸손하게 거절하기보다 고맙게 받고 짧은 부연 한마디를 붙이면 대화가 매끄럽게 이어진다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 초면에 나누는 자연스러운 인사와 자기소개 조합으로 가장 알맞은 것은? ① How do you do? How old are you? ② Hi, I'm Mina. Nice to meet you! ③ I'm fine, thank you. And you? ④ Yes, I am fine. Go ahead.",
+          "a": "② Hi, I'm Mina. Nice to meet you!",
+          "trap": "①은 구식 표현과 무례한 나이 질문이 섞였고, ③과 ④는 초면 인사보다 안부 답변에 가까운 표현이다."
+        },
+        {
+          "q": "친구처럼 아는 사이에서 'What's up?'이라는 인사를 들었을 때 가장 자연스러운 응답은? ① I'm looking at the sky. ② Not much! How about you? ③ Fine, thank you. ④ Yes, it's up.",
+          "a": "② Not much! How about you?",
+          "trap": "What's up?은 '무슨 일 있어?/어떻게 지내?'라는 가벼운 인사말이므로 문자 그대로 해석해 답하면 어색하다."
+        },
+        {
+          "q": "다음 중 해외여행 스몰토크 주제로 가장 적절하고 안전한 것은? ① 상대의 월급 수준 ② 오늘 날씨와 가 본 추천 장소 ③ 결혼 여부와 자녀 계획 ④ 지지하는 정치 정당",
+          "a": "② 오늘 날씨와 가 본 추천 장소",
+          "trap": "소득·사생활·정치 주제는 첫 만남에서 불편함을 주기 쉬워 안전한 화제(날씨·여행·주말·칭찬)로 시작해야 한다."
+        },
+        {
+          "q": "호텔 로비에서 스몰토크를 시작하려 할 때 가장 자연스러운 첫마디는? ① Tell me your job now. ② Lovely weather today, isn't it? ③ How much did you pay for your room? ④ Why are you traveling alone?",
+          "a": "② Lovely weather today, isn't it?",
+          "trap": "직업·숙박비·혼자 온 이유를 캐묻는 말보다 누구나 가볍게 공감할 수 있는 날씨 이야기가 훨씬 부담 없다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "공손한 요청·부탁·허락 표현",
+      "minGrade": "고1",
+      "strong": [
+        "공손한 요청 영어",
+        "Would you mind",
+        "허락 요청 표현",
+        "부탁 표현",
+        "Could you",
+        "완곡한 요청",
+        "격식 단계",
+        "수락 응답"
+      ],
+      "combos": [
+        [
+          "Would you mind",
+          "답변"
+        ],
+        [
+          "공손한",
+          "부탁"
+        ],
+        [
+          "허락",
+          "거절"
+        ],
+        [
+          "Could you",
+          "요청"
+        ],
+        [
+          "wondering",
+          "if"
+        ]
+      ],
+      "keys": [
+        "영어 요청 표현은 상대와의 거리와 부담 크기에 따라 Can you → Could you → Would you mind -ing? → I was wondering if ~ 순서로 격식이 높아진다.",
+        "친한 친구 사이는 'Can you ~?'나 'Can I ~?'로 가볍게 말하지만, 낯선 여행지 직원이나 어른에게는 'Could you ~?'와 please를 함께 붙이는 것이 기본 매너다.",
+        "Would you mind + -ing? 는 '제가 ~를 부탁해도 꺼리지 않으실까요?'라는 뜻이므로, 부탁을 들어줄 때는 'Yes'가 아니라 'No, not at all.'이나 'Of course not.'이라고 답한다.",
+        "I was wondering if I could ~ / if you could ~ 는 가장 완곡한 표현으로, 좌석 변경·일정 조정·환불처럼 상대에게 부담이 큰 부탁에 효과적이다.",
+        "허락을 구할 때는 'May I ~?'나 'Do you mind if I ~?'를 쓰며, 상대가 허락할 때는 'Sure, go ahead.' 또는 'Not at all, please do.'라고 답한다.",
+        "Give me ~ 나 I want ~ 같은 직설적 명령형 대신 'Can I get ~?' 또는 'Could I have ~?'로 바꾸어 말해야 오해나 불쾌감을 피할 수 있다."
+      ],
+      "core": "일상 대화와 해외여행에서는 무엇을 요청하느냐보다 얼마나 공손하게 꺼내느냐가 상대방의 협조도를 크게 바꾼다. 영어 요청 표현에는 분명한 격식 사다리가 있어, 가장 편한 사이에는 Can you를, 모르는 사람이나 서비스 직원에게는 Could you를, 조금 더 정중한 부탁에는 Would you mind -ing를 쓴다. 만약 좌석을 바꾸거나 체크아웃 시간을 늦추는 것처럼 상대에게 부담을 주는 요청이라면 I was wondering if ~를 써서 완곡하게 말을 꺼내는 것이 자연스럽다. 특히 한국어 화자가 가장 자주 실수하는 구간이 Would you mind나 Do you mind에 대한 답변이다. mind가 '꺼리다'라는 뜻이므로 부탁을 수락할 때는 오히려 'Not at all(전혀 안 꺼려요)'이나 'No problem'으로 답해야 한다. 반대로 식당이나 매장에서 Give me나 I want를 그대로 쓰면 무례한 명령처럼 들릴 수 있으므로, 항상 Could I have나 Can I get으로 부드럽게 요청하는 습관을 들이는 것이 핵심이다.",
+      "flow": "1단계: 상황·부담도 판단 [친한 사이 vs 직원/낯선 이 vs 큰 부탁] → 2단계: 격식 단계 선택 [Can → Could → Would you mind → I was wondering if] → 3단계: 문장 꼬리 예의 추가 [please · if possible] → 4단계: mind 응답 반전 체크 [수락 = Not at all / Of course not] → 5단계: 허락 확인 마무리 [Go ahead · Thank you so much]",
+      "formulas": "격식 상승 = Can you < Could you < Would you mind -ing < I was wondering if\nWould you mind ~? → 수락: No, not at all / Of course not (Yes = 거절 뉘앙스)",
+      "traps": [
+        "오답: 'Would you mind taking a photo for us?'라는 부탁을 기꺼이 들어줄 때 'Yes, sure.'나 'Yes, I do.'라고 답한다. / 정답: mind가 '꺼리다'라는 뜻이므로 수락할 때는 'No, not at all.'이나 'Of course not. Go ahead.'처럼 부정어로 답한다.",
+        "오답: 식당이나 호텔에서 'Give me a menu.' 또는 'I want a room.'처럼 직설적으로 요구한다. / 정답: 명령처럼 들려 무례할 수 있으므로 'Could I have a menu, please?'나 'I'd like to check in, please.'로 바꾸어 말한다.",
+        "오답: 'Would you mind' 뒤에 동사원형을 써서 'Would you mind help me?'라고 말한다. / 정답: 상대에게 행동을 부탁할 때는 동명사(-ing)를 써서 'Would you mind helping me?'라고 해야 한다.",
+        "오답: 'Do you mind if I sit here?'에 앉아도 된다는 뜻으로 'Yes, please.'라고만 말한다. / 정답: 'No, not at all. Go right ahead.'로 답해야 앉는 것을 꺼리지 않는다는 의미가 정확히 전달된다."
+      ],
+      "examples": [
+        {
+          "q": "길에서 낯선 여행객이나 현지인에게 정중하게 사진 촬영을 부탁할 때 자연스러운 표현은?",
+          "a": "'Excuse me, would you mind taking a picture of us, please?' 또는 'Could you take a quick photo for us?'",
+          "point": "먼저 Excuse me로 주의를 끈 뒤 Would you mind -ing나 Could you를 쓰면 훨씬 호의적인 반응을 얻기 쉽다."
+        },
+        {
+          "q": "호텔 프런트 직원에게 레이트 체크아웃처럼 다소 부담이 되는 부탁을 가장 완곡하게 건네려면?",
+          "a": "'I was wondering if I could check out an hour later today.'",
+          "point": "I was wondering if는 직접적인 명령 느낌을 완전히 지워 주는 최고 수준의 완곡 요청 패턴이다."
+        },
+        {
+          "q": "카페에서 옆 사람이 'Do you mind if I charge my phone here?'라고 물었을 때 기꺼이 허락하는 답변은?",
+          "a": "'Not at all! Go right ahead.' (또는 'No, I don't mind at all.')",
+          "point": "한국어식 '네, 쓰세요'가 아니라 '전혀 꺼리지 않아요'라는 부정형 수락 표현을 써야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 네 가지 요청 표현 중 가장 정중하고 부담을 덜 주는 완곡한 표현은? ① Give me the salt. ② Can you pass the salt? ③ Could you pass the salt? ④ I was wondering if you could pass the salt.",
+          "a": "④ I was wondering if you could pass the salt.",
+          "trap": "요청의 격식 단계(Can → Could → Would you mind → I was wondering if)를 모르면 큰 부탁을 너무 직설적으로 하게 된다."
+        },
+        {
+          "q": "'Would you mind ____ the window?'에서 빈칸에 들어갈 올바른 동사 형태는? (open / opening / to open)",
+          "a": "opening (동명사 -ing)",
+          "trap": "Could you 뒤 동사원형 습관 때문에 Would you mind 뒤에도 원형을 쓰는 오류가 잦다."
+        },
+        {
+          "q": "상대가 'Do you mind if I open the door?'라고 물었는데 '전혀 괜찮으니 여세요'라는 뜻으로 가장 정확한 답변은?",
+          "a": "No, not at all. Go ahead.",
+          "trap": "수락 의도로 'Yes, I do.'라고 답하면 '네, 문 여는 것이 싫습니다'라는 반대 뜻으로 전달된다."
+        },
+        {
+          "q": "해외 카페에서 'Give me an iced coffee.' 대신 현지 직원에게 자연스럽고 공손하게 주문하는 문장은?",
+          "a": "'Can I get an iced coffee, please?' 또는 'Could I have an iced coffee, please?'",
+          "trap": "우리말 '아이스 커피 주세요'를 직역해 Give me로 말하면 무례한 명령조로 들릴 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "감사·사과·거절·양해 표현",
+      "minGrade": "고1",
+      "strong": [
+        "감사 사과 영어",
+        "완곡한 거절",
+        "No problem",
+        "감사 응답",
+        "사과 표현",
+        "I appreciate"
+      ],
+      "combos": [
+        [
+          "거절",
+          "완곡"
+        ],
+        [
+          "감사",
+          "대답"
+        ],
+        [
+          "사과",
+          "양해"
+        ]
+      ],
+      "keys": [
+        "감사할 때는 'Thank you'만 반복하지 말고 상황 크기에 따라 'Thanks a lot', 'I really appreciate it', 'Thank you so much for your help'로 자연스럽게 변주한다.",
+        "감사에 대한 원어민 일상 응답은 'You're welcome'보다 'No problem', 'Anytime', 'Of course', 'My pleasure(격식)'가 훨씬 자주 쓰인다.",
+        "사과 표현은 가벼운 실수(My bad, Sorry about that)와 정중한 사과(I'm really sorry, I apologize for the inconvenience)로 강도를 구분해 사용한다.",
+        "상대의 제안을 거절할 때는 직설적인 'No' 대신 '감사/호의 표시 → 완곡한 거절 + 짧은 이유 → 대안(maybe next time)' 순서가 예의 바르다.",
+        "늦었거나 양해를 구할 때는 'Thank you for waiting'이나 'Sorry for the wait'처럼 사과 뒤에 상대의 배려에 감사하는 표현을 붙이면 인상이 부드러워진다."
+      ],
+      "core": "일상과 여행에서 관계를 매끄럽게 만드는 핵심 기술은 감사·사과·거절의 강도를 상황에 맞게 조절하는 것이다. 고마움을 전할 때 'I really appreciate it' 한 마디면 단순한 'Thanks'보다 진심이 훨씬 잘 전해지고, 이에 답할 때도 'No problem'이나 'Anytime'을 쓰면 자연스럽고 친근하다. 사과 역시 부딪혔을 때의 가벼운 'My bad'부터 서비스 지연이나 실수에 대한 'I'm terribly sorry for the delay'까지 수위를 나눠야 과하거나 가벼워 보이지 않는다. 특히 초대를 거절하거나 음식을 사양할 때 'No, I don't want to'처럼 직설적으로 말하면 무례하게 들릴 수 있으므로, 'I'd love to, but...'이나 'I'll pass this time, thanks.' 같은 쿠션 표현을 먼저 깔아 주는 것이 원어민다운 매너다.",
+      "flow": "1단계: 상황 강도 판별 [가벼운 일상 vs 정중한 상황] → 2단계: 감사·응답 매칭 [I appreciate it ↔ No problem / My pleasure] → 3단계: 사과 선택 [My bad · Sorry about that · I apologize] → 4단계: 완곡 거절 3단 [호의: I'd love to → 이유: but... → 대안: maybe next time] → 5단계: 양해 마무리 [Thanks for your patience]",
+      "formulas": "감사↔응답: I really appreciate it. ↔ No problem. / Anytime. / My pleasure.\n완곡한 거절: I'd love to, but [짧은 이유]. Maybe next time! / I'll pass, thanks.",
+      "traps": [
+        "오답: 친구가 저녁 식사를 권했을 때 'No, I don't want to go.'라고 직설적으로 거절한다. / 정답: 무례하거나 차갑게 들릴 수 있으므로 'I'd love to, but I'm tied up tonight. Maybe next time!'처럼 완곡하게 돌려 말한다.",
+        "오답: 가벼운 실수(길을 살짝 막음)에 'I deeply apologize for my mistake.'처럼 지나치게 무거운 사과를 한다. / 정답: 일상적인 작은 실수는 'Sorry about that!'이나 'My bad!'처럼 가볍고 자연스럽게 표현한다.",
+        "오답: 직원이 친절하게 도와준 뒤 'Thank you!'라고 들었을 때 아무 대답 없이 고개만 끄덕이거나 'Don't mind'라고 말한다. / 정답: 'Don't mind'는 상대가 신경 쓰지 말라는 다른 뜻이므로 'No problem', 'Anytime', 'My pleasure'로 답해야 한다.",
+        "오답: 약속에 조금 늦어 상대가 기다렸는데 'Sorry, I'm late.'만 딱 잘라 말한다. / 정답: 'Thank you for waiting!'이나 'Sorry to keep you waiting!'을 덧붙여 상대의 양해에 감사를 표한다."
+      ],
+      "examples": [
+        {
+          "q": "[상황] 해외에서 만난 친구가 'Do you want to grab a drink after the tour?'라고 제안했지만 피곤해서 쉬고 싶을 때 가장 자연스러운 거절은?",
+          "a": "I'd love to, but I'm really tired today. Maybe tomorrow!",
+          "point": "호의 표현(I'd love to)으로 상대를 존중한 뒤 짧은 이유(tired)와 다음 기회 제안(Maybe tomorrow)으로 부드럽게 마무리했다."
+        },
+        {
+          "q": "[상황] 길에서 부딪힌 낯선 사람에게 정중하게 양해를 구하고, 상대가 도와주었을 때 감사와 응답을 주고받는 짧은 대화는?",
+          "a": "A: Oh, excuse me! I'm so sorry about that. / B: No worries, you're fine! / A: Thanks, I really appreciate it.",
+          "point": "가벼운 충돌에는 'I'm so sorry about that'과 'No worries'가 자연스러운 짝으로 쓰인다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[감사 응답] 카페 직원이 'Thank you so much for your patience!'라고 했을 때 자연스러운 답변 2가지는?",
+          "a": "No problem! / Of course! (또는 Anytime!, You're all good!)",
+          "trap": "Thank you에 'Don't mind'로 답하는 콩글리시 실수를 피해야 한다."
+        },
+        {
+          "q": "[거절 표현] 추가 디저트 제안을 정중하고 가볍게 사양하고 싶을 때 적절한 짧은 영어 표현은?",
+          "a": "I'm good, thanks. / I'll pass, thank you. / Maybe next time, thanks.",
+          "trap": "'No, stop it.'이나 'I hate sweets.'처럼 직설적·부정적으로 답하면 분위기가 딱딱해진다."
+        },
+        {
+          "q": "[강도 구분] 다음 사과 표현을 가벼운 표현부터 격식 있는 표현 순서로 배열하세요.\n(a) I apologize for the inconvenience. (b) My bad! (c) I'm really sorry about that.",
+          "a": "(b) My bad! → (c) I'm really sorry about that. → (a) I apologize for the inconvenience.",
+          "trap": "가벼운 실수에는 (b)/(c), 매장·비즈니스·공식 상황의 불편 사과에는 (a)가 적절하다."
+        },
+        {
+          "q": "[표현 완성] 상대방이 기다려 준 것에 대한 감사와 양해를 한 문장으로 자연스럽게 표현하세요.",
+          "a": "Thank you so much for waiting. I really appreciate your patience.",
+          "trap": "늦었을 때 사과만 반복하기보다 기다려 준 배려에 감사를 표하는 표현을 섞는 것이 훨씬 세련된 영어 매너다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "맞장구·감정 공감·대화 이어가기",
+      "minGrade": "고1",
+      "strong": [
+        "영어 리액션",
+        "맞장구 표현",
+        "감정 공감 영어",
+        "대화 이어가기",
+        "꼬리 질문",
+        "되묻기 표현",
+        "대화 호응 패턴"
+      ],
+      "combos": [
+        [
+          "리액션",
+          "영어"
+        ],
+        [
+          "공감",
+          "응답"
+        ],
+        [
+          "대화",
+          "유지"
+        ],
+        [
+          "꼬리",
+          "질문"
+        ]
+      ],
+      "keys": [
+        "긍정 리액션 That sounds great",
+        "놀람·감탄 No way / Seriously",
+        "안타까움 That's a shame",
+        "입장 이해 I see what you mean",
+        "짧은 되묻기 How about you",
+        "꼬리 질문으로 대화 확장",
+        "단답 종료 방지 2박자"
+      ],
+      "core": "일상 영어 대화에서는 내 생각을 길게 말하는 것만큼 상대의 말에 즉각 호응하고 감정을 맞춰 주는 맞장구와 리액션이 분위기를 좌우합니다. 상대가 좋은 소식을 전하면 'That sounds great'이나 'Good for you', 놀라운 이야기를 하면 'No way' 또는 'Are you serious'로 반응하고, 아쉬운 일을 겪었다면 'That's a shame'이나 'I'm sorry to hear that'으로 공감을 표현합니다. 상대 의견에 완전히 동의하지 않더라도 'I see where you're coming from'처럼 먼저 상대의 입장을 인정해 주면 대화가 부드럽게 이어집니다. 무엇보다 'Yes'나 'Good' 같은 한 단어로 대답하면 대화가 뚝 끊기므로 [감정 리액션 + 짧은 꼬리 질문·되묻기(How about you / What happened next)]의 2박자로 자연스럽게 공을 넘겨야 합니다. 목소리 톤을 상황에 맞게 살짝 올리거나 낮추는 억양 변화까지 더하면 짧은 문장만으로도 훨씬 친근하고 자연스러운 대화 흐름을 만들 수 있습니다.",
+      "flow": "1단계: [감정·상황 캐치] 상대 말이 기쁨·놀람·아쉬움·의견 중 무엇인지 파악 → 2단계: [즉각 리액션] 상황에 맞는 짧은 감탄·공감 표현 1문장 발화 → 3단계: [짧은 덧붙임] 내 비슷한 생각이나 간단한 반응 1문장 추가 → 4단계: [꼬리 질문·되묻기] How about you? / How did that go?로 대화 바통 넘기기",
+      "formulas": "리액션 2박자: [감정 리액션: That sounds amazing / That's too bad] + [꼬리 질문: How was it? / What happened next?]\n의견 공감: I see where you're coming from. [내 생각 덧붙임], right? / What do you think?",
+      "traps": [
+        "오답: 상대가 주말 여행 이야기를 신나게 들려주는데 Good. 또는 Yes. 한 단어로만 답해 대화를 어색하게 끊는 경우 / 정답: That sounds awesome! What was your favorite part?처럼 리액션과 꼬리 질문을 붙여 대화를 이어 간다.",
+        "오답: 친구가 지갑을 잃어버렸다는 나쁜 소식을 전했는데 습관적으로 Really? Nice. 같은 긍정 리액션이나 I'm sorry를 가볍게 쓰며 끝내는 경우 / 정답: Oh no, that's awful! / That's a shame. Were you able to cancel your cards?처럼 상황에 맞는 공감과 걱정 질문을 건넨다.",
+        "오답: 놀람을 표현할 때 억양 없이 평탄하게 No way.라고 말해 무관심하거나 비꼬는 것처럼 들리게 하는 경우 / 정답: 놀람·반가움 표현은 목소리 톤을 살짝 올려 진심이 담긴 억양으로 전달한다.",
+        "오답: 상대의 질문에만 매번 답하고 되묻지 않아 일방적인 인터뷰 분위기가 되는 경우 / 정답: 답변 끝에 How about you? 또는 Do you usually do that too?를 붙여 자연스럽게 대화 균형을 맞춘다."
+      ],
+      "examples": [
+        {
+          "q": "A: 'I finally got tickets to the jazz festival this weekend!' — 자연스러운 B의 2박자 응답은?",
+          "a": "No way, good for you! Who are you going with?",
+          "point": "기쁜 놀람 리액션(No way, good for you!)으로 감정을 먼저 받아 주고, 동행을 묻는 꼬리 질문으로 대화를 자연스럽게 확장했다."
+        },
+        {
+          "q": "A: 'My flight got delayed by three hours because of heavy fog.' — 진심 어린 공감 응답은?",
+          "a": "Oh no, that's such a shame. Are you doing okay waiting at the gate?",
+          "point": "불편한 상황에는 That's a shame / That's awful로 공감한 뒤 현재 상태를 묻는 짧은 질문으로 배려를 표현했다."
+        },
+        {
+          "q": "A: 'I feel like working from home makes it harder to separate work and rest.' — 부드러운 입장 공감과 이어 가기는?",
+          "a": "I see where you're coming from. It's easy to keep checking emails at night. Do you usually set a strict cutoff time?",
+          "point": "상대 관점을 인정하는 I see where you're coming from으로 부드럽게 호응한 뒤 경험을 보태고 질문으로 연결했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "상대가 아쉽거나 속상한 일을 말했을 때 가장 자연스러운 영어 공감 표현은? (① Good for you! ② That's a shame. ③ Lucky you! ④ Sounds fun!)",
+          "a": "② That's a shame. (또는 Oh no, I'm sorry to hear that.)",
+          "trap": "①·③·④는 모두 기쁘거나 부러운 상황에 쓰는 긍정 리액션이라 분위기와 정반대가 된다."
+        },
+        {
+          "q": "상대 말에 단답('Nice.')으로 끝내지 않고 대화를 이어 가는 '2박자 공식'의 구성은?",
+          "a": "상황에 맞는 감정 리액션 1문장 + 꼬리 질문(또는 How about you? 되묻기) 1문장",
+          "trap": "감탄사만 던지고 침묵하면 상대가 대화를 혼자 이끌어야 해 어색한 정적이 생긴다."
+        },
+        {
+          "q": "상대 의견에 100% 동의하지는 않지만 존중하며 대화를 부드럽게 유지할 때 쓰기 좋은 표현은?",
+          "a": "I see where you're coming from. (네가 어떤 점에서 그렇게 말하는지 이해해.)",
+          "trap": "You're wrong.이나 That makes no sense.처럼 직설적으로 부정하면 일상 대화 분위기가 딱딱해진다."
+        },
+        {
+          "q": "상대가 'I tried a new Thai restaurant yesterday, and it was amazing.'라고 말했을 때 가장 자연스러운 꼬리 질문은?",
+          "a": "Really? That sounds great! What did you order there? / Where is it located?",
+          "trap": "단순히 Yes, I like Thai food.로만 닫으면 상대가 공유하고 싶었던 식당 이야기가 이어지지 못한다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "다시 물어보기·속도 조절·철자 확인",
+      "minGrade": "고1",
+      "strong": [
+        "다시 물어보기",
+        "천천히 말해주세요",
+        "철자 확인 영어",
+        "didn't catch",
+        "영어 재질문"
+      ],
+      "combos": [
+        [
+          "다시",
+          "말해"
+        ],
+        [
+          "철자",
+          "스펠링"
+        ],
+        [
+          "천천히",
+          "영어"
+        ],
+        [
+          "단어",
+          "뜻"
+        ]
+      ],
+      "keys": [
+        "상대 말을 놓쳤을 때는 짧은 'What?' 대신 'Sorry, could you say that again?'이나 'Sorry, I didn't catch that.'을 사용한다.",
+        "속도가 너무 빠를 때는 'Could you speak a little more slowly, please?'처럼 공손하게 조절을 요청한다.",
+        "모르는 단어가 들리면 'What does ~ mean?' 또는 'Could you put that another way?'로 쉬운 설명을 부탁한다.",
+        "이름·주소·이메일·예약 코드를 받아 적을 때는 'How do you spell that?'으로 철자를 확인한다.",
+        "철자 중 b/v, f/p, m/n처럼 헷갈리는 알파벳은 'B as in boy', 'F as in Frank'처럼 예시 단어를 붙여 되묻는다.",
+        "중요한 숫자나 시간은 'So that's 7:15, right?'처럼 복창해 오해를 바로잡는다."
+      ],
+      "core": "실제 해외여행이나 일상 대화에서 원어민 말을 한 번에 못 알아듣는 일은 지극히 자연스럽다. 이때 당황해서 아는 척 고개를 끄덕이거나 무례하게 들릴 수 있는 짧은 반문을 내뱉기보다 정중하게 다시 묻고 속도를 조절하는 표현을 익혀 두면 대화가 훨씬 편해진다. 못 들었을 때는 didn't catch that이나 repeat that 표현이 가장 무난하고 말이 너무 빠를 때는 a little more slowly를 덧붙이면 상대도 친절하게 속도를 늦춰 준다. 이름·주소·이메일처럼 정확해야 하는 정보는 스펠링을 직접 확인하고 헷갈리는 알파벳은 예시 단어를 붙여 되물으면 실수를 확실히 막을 수 있다. 마지막으로 들은 시간·가격·탑승구 같은 핵심 정보를 한 번 짧게 복창하면 오해 없이 안전하게 소통을 마칠 수 있다.",
+      "flow": "1단계: 못 들은 원인 파악([소리 놓침 / 속도 빠름 / 단어 모름 / 철자 불명]) → 2단계: 정중한 신호([Sorry / Excuse me]) → 3단계: 맞춤 요청([repeat / more slowly / spell that]) → 4단계: 핵심 정보 복창([So that's ~, right?]) → 5단계: 감사 인사([Got it, thank you!])",
+      "formulas": "재질문·속도 공식 = [Sorry,] + [Could you say that again / speak a little more slowly, please?]\n정확성 확인 공식 = [How do you spell that?] + [예시 단어: B as in boy] + [복창 확인: Just to make sure, ~?]",
+      "traps": [
+        "오답: 직원이 안내할 때 못 알아들었다고 짧은 'What?'이나 'Huh?'를 그대로 되묻는다. / 정답: 낯선 사람에게는 따지는 듯 무례하게 들릴 수 있으므로 'Sorry, could you say that again?'이나 'Pardon me?'로 부드럽게 묻는다.",
+        "오답: 상대의 영어 설명을 못 이해했는데도 민망해서 'Yes, yes' 하며 고개만 끄덕이고 넘어간다. / 정답: 나중에 시간·게이트·결제 금액을 놓칠 수 있으므로 'Sorry, I didn't quite get that. Could you explain that again?'으로 바로 확인한다.",
+        "오답: 'Can you say slowly?'처럼 부사 비교급이나 정중한 조동사를 빼고 직설적으로 말한다. / 정답: 'Could you speak a little more slowly, please?'처럼 완곡하고 자연스러운 구어체로 요청한다.",
+        "오답: 헷갈리는 알파벳을 듣고도 대충 받아 적어 예약 이메일이나 주소를 잘못 입력한다. / 정답: 'Was that M as in Mary or N as in Nancy?'처럼 예시 단어를 붙여 철자를 정확히 확인한다."
+      ],
+      "examples": [
+        {
+          "q": "카페 직원의 말이 너무 빨라 주문 확인 질문을 놓쳤을 때 가장 자연스러운 표현은?",
+          "a": "Sorry, I didn't catch that. Could you say that a little more slowly?",
+          "point": "didn't catch that은 '놓쳤다/못 들었다'는 가장 자연스러운 일상 표현이며, a little more slowly로 속도 조절을 부탁한다."
+        },
+        {
+          "q": "호텔 직원이 와이파이 비밀번호나 자기 이름을 알려줬는데 철자가 헷갈릴 때 묻는 표현은?",
+          "a": "Sorry, how do you spell that? Is that a B as in boy or a V as in victory?",
+          "point": "b/v, p/f, m/n처럼 혼동하기 쉬운 글자는 'as in + 쉬운 단어'로 확인하면 오타가 없다."
+        },
+        {
+          "q": "예약 시간을 듣고 정확히 이해했는지 확인하며 마무리하는 자연스러운 문장은?",
+          "a": "Just to make sure, our reservation is at 6:30, right? Got it, thanks!",
+          "point": "Just to make sure로 핵심 숫자만 한 번 복창해 주면 오해를 즉시 예방할 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "상대방이 모르는 관용어를 써서 이해가 안 갈 때 'What?' 대신 쓸 수 있는 정중한 질문은?",
+          "a": "Sorry, what does that mean? (또는 Could you put that another way?)",
+          "trap": "소리가 안 들린 것이 아니라 뜻을 모를 때는 repeat보다 mean/another way를 쓰는 편이 훨씬 정확하다."
+        },
+        {
+          "q": "상대방이 말해 준 철자 'N'과 'M'을 정확히 구분해 확인하고 싶을 때 어떻게 질문하면 좋은가?",
+          "a": "Was that N as in Nancy or M as in Mary?",
+          "trap": "알파벳만 반복해 물으면 여전히 비슷하게 들리므로 누구나 아는 예시 단어를 붙여 구분한다."
+        },
+        {
+          "q": "일상 대화에서 'Sorry, I didn't catch your name.'은 무슨 뜻인가?",
+          "a": "죄송한데, 성함을 잘 못 들었습니다(다시 말씀해 주시겠어요?).",
+          "trap": "catch를 '잡다'로 직역하지 말고 '귀로 듣다/알아듣다'로 자연스럽게 이해한다."
+        },
+        {
+          "q": "'Speak slowly.'라고 말하면 상대가 어떻게 받아들일 수 있으며, 어떻게 바꾸는 것이 좋은가?",
+          "a": "명령형처럼 딱딱하고 무례하게 들릴 수 있으므로 'Could you speak a little more slowly, please?'로 바꾼다.",
+          "trap": "해외여행에서는 직설 명령문보다 Could you ~, please? 형태가 훨씬 친절한 응대를 이끌어 낸다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "출국 체크인·좌석·수하물 영어",
+      "minGrade": "고1",
+      "strong": [
+        "공항 체크인 영어",
+        "좌석 요청 영어",
+        "위탁 수하물",
+        "기내 수하물",
+        "초과 수하물",
+        "창가 통로",
+        "경유 수하물"
+      ],
+      "combos": [
+        [
+          "체크인",
+          "좌석"
+        ],
+        [
+          "수하물",
+          "초과"
+        ],
+        [
+          "연결",
+          "경유"
+        ]
+      ],
+      "keys": [
+        "공항 체크인 카운터에서는 여권과 목적지를 먼저 제시하고, 좌석 선호(window/aisle/exit row)를 공손한 요청(Could I have~?)으로 말한다.",
+        "화물칸에 부치는 위탁 수하물은 checked bag(s), 기내에 직접 들고 타는 휴대 수하물은 carry-on bag으로 정확히 구분한다.",
+        "무게나 개수가 기준을 넘겼을 때는 overweight/excess baggage라고 하며, 물건을 덜어내거나 추가 요금을 확인하는 표현을 함께 익힌다.",
+        "경유편이 있을 때는 최종 목적지까지 짐이 자동 연결되는지(checked through to my final destination) 반드시 확인해야 한다.",
+        "직설적인 'Give me a window seat.' 대신 'Could I get a window seat, please?'처럼 정중한 의문문을 사용한다."
+      ],
+      "core": "해외여행의 첫 관문인 공항 체크인 카운터에서는 여권 제시, 수하물 부치기, 좌석 선택, 경유 연결 확인이 짧은 흐름으로 이어진다. 좌석을 요청할 때는 창가(window seat), 통로(aisle seat), 비상구(exit row) 표현을 알고 'Could I have~?'처럼 공손하게 말하는 것이 자연스럽다. 짐을 부칠 때는 화물칸으로 보내는 위탁 수하물(checked bag)과 기내에 들고 타는 휴대 수하물(carry-on)을 구별해야 직원의 질문을 오해 없이 알아들을 수 있다. 만약 무게를 초과(overweight)했다면 추가 요금을 묻거나 기내 가방으로 옮길 시간을 정중하게 요청하면 된다. 특히 경유(layover) 일정이 있을 때는 수하물이 최종 목적지까지 바로 연결되는지(checked all the way through) 확인해 두어야 환승 공항에서 짐을 놓치지 않는다.",
+      "flow": "1단계: [인사·여권 제시] 체크인 목적지와 여권 전달 → 2단계: [좌석 요청] window / aisle / exit row 선호 전달 → 3단계: [수하물 확인] checked bag(위탁) vs carry-on(기내) 개수·무게 안내 → 4단계: [초과 대응] overweight 시 물건 이동 또는 추가 요금 문의 → 5단계: [경유 확인] 최종 목적지까지 수하물 직통 연결 여부·탑승구 점검",
+      "formulas": "좌석 요청 = Could I have a [window / aisle / exit row] seat, please?\n경유 수하물 확인 = Will my bags be checked all the way through to [최종 목적지]?",
+      "traps": [
+        "오답: 직설적으로 \"Give me a window seat.\"라고 말하면 짧고 명확해서 가장 좋다. / 정답: 공항 카운터에서는 명령형 대신 \"Could I have a window seat, please?\"처럼 정중한 요청형을 써야 무례하지 않다.",
+        "오답: 기내에 들고 타는 가방과 화물칸에 부치는 가방을 모두 \"hand bag\"이라고 부른다. / 정답: 부치는 짐은 checked bag, 기내 반입 짐은 carry-on bag(또는 cabin bag)으로 구분해야 오해가 생기지 않는다.",
+        "오답: 경유편이 있으면 무조건 환승 공항에서 짐을 다시 찾아 부쳐야 한다고 생각하거나 확인하지 않고 지나간다. / 정답: 항공사·노선마다 다르므로 \"Will my bag be checked through to London?\"처럼 직접 확인해야 안전하다.",
+        "오답: \"aisle\"을 철자 그대로 '아이스슬'처럼 발음한다. / 정답: 's'는 묵음이므로 '아일'(/aɪl/)로 발음해야 직원이 통로 좌석 요청을 바로 이해한다."
+      ],
+      "examples": [
+        {
+          "q": "체크인 카운터에서 창가 좌석을 정중하게 요청하고, 가방 1개를 위탁하며 1개는 기내에 들고 탄다고 말하고 싶다.",
+          "a": "I'd like to check in for my flight to Tokyo, please. Could I have a window seat if available? I have one checked bag and one carry-on.",
+          "point": "목적지 안내 → 정중한 좌석 요청(if available) → checked bag과 carry-on 구분이 자연스럽게 이어진다."
+        },
+        {
+          "q": "위탁 수하물이 기준 무게를 2kg 초과했다고 들었을 때, 기내 가방으로 물건을 옮겨도 되는지 정중하게 묻는 표현은?",
+          "a": "Oh, it's slightly overweight? Could I step aside for a moment and move a few things to my carry-on bag?",
+          "point": "당황하지 않고 'step aside for a moment'와 'move a few things'로 현실적인 대처 시간을 요청한다."
+        },
+        {
+          "q": "환승 공항을 거쳐 최종 목적지로 갈 때 수하물 연결 여부와 탑승구 번호를 확인하는 표현은?",
+          "a": "Will my luggage be checked all the way through to Paris, or do I need to pick it up during the layover?",
+          "point": "직통 연결(checked all the way through)과 환승 중 수령(pick it up)을 둘 다 질문해 확실한 답을 얻는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "공항 체크인에서 '화물칸에 부치는 짐'과 '기내에 직접 들고 타는 짐'을 뜻하는 영어 표현을 각각 쓰시오.",
+          "a": "위탁 수하물은 checked bag(s)(또는 checked luggage), 기내 수하물은 carry-on bag(또는 cabin bag)이다.",
+          "trap": "둘 다 luggage나 hand bag으로 뭉뚱그려 말하면 직원의 질문과 어긋나기 쉽다."
+        },
+        {
+          "q": "다음 중 공항 직원에게 통로 좌석을 요청하는 가장 자연스럽고 공손한 표현을 고르시오. (A) Give me an aisle seat. / (B) Could I possibly get an aisle seat, please?",
+          "a": "(B)다. Could I ~, please? 형태를 써야 정중하며, aisle은 's'가 묵음이라 '아일'로 발음한다.",
+          "trap": "직설적인 명령형(Give me)은 무례하게 들릴 수 있고, aisle을 철자대로 발음하면 의사소통이 어긋난다."
+        },
+        {
+          "q": "경유 일정이 있을 때, 수하물이 최종 목적지(London)까지 자동으로 연결되는지 묻는 핵심 문장을 완성하시오. \"Will my bags be ____ all the way ____ to London?\"",
+          "a": "checked / through (\"Will my bags be checked all the way through to London?\")",
+          "trap": "connected나 sent 같은 일반 동사만 떠올려 관용 표현인 'checked all the way through'를 놓치기 쉽다."
+        },
+        {
+          "q": "직원이 \"Your bag is overweight by three kilos.\"라고 안내했을 때, 추가 요금을 지불하는 대신 무게를 줄이기 위해 가장 먼저 해 볼 수 있는 정중한 영어 요청을 쓰시오.",
+          "a": "\"Could I move a few items to my carry-on bag?\" 또는 \"Let me rearrange my bags for a minute, please.\"",
+          "trap": "무조건 'How much is it?'만 떠올리거나 당황해서 말을 잇지 못하는 상황을 피해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "보안검색대·면세점·지연/결항 대응",
+      "minGrade": "고1",
+      "strong": [
+        "보안검색대 영어",
+        "항공편 결항",
+        "항공편 지연",
+        "대체 항공편",
+        "탑승구 변경",
+        "rebook 요청"
+      ],
+      "combos": [
+        [
+          "지연",
+          "결항"
+        ],
+        [
+          "보안검색",
+          "영어"
+        ],
+        [
+          "대체",
+          "항공편"
+        ]
+      ],
+      "keys": [
+        "보안검색대 안내 표현(take out your laptop, empty your pockets, take off your belt/shoes)",
+        "액체류·전자기기 질문 대응(Do I need to take out my liquids / tablet?)",
+        "탑승구 변경(gate change) 및 최종 탑승 안내(final boarding call) 듣기",
+        "항공편 지연(delayed)·결항(canceled) 시 가장 먼저 대체 항공편 재예약(rebook) 요청",
+        "환승편 놓침 우려 시 연결편 확인(Will I make my connecting flight?)",
+        "장시간 지연·결항에 따른 식사 바우처(meal voucher)·호텔 숙박 지원 여부 문의",
+        "국가·공항별 액체 반입 규정이나 면세 한도는 차이가 있으므로 현장 안내를 우선 확인"
+      ],
+      "core": "공항 출국장에서 보안검색대를 통과할 때는 노트북·태블릿 분리, 주머니 비우기, 벨트·외투·신발 탈의 같은 지시어를 빠르게 알아듣고 필요한 경우 짧게 되묻는 것이 핵심이다. 면세점에서는 계산 전 기내 반입 가능 여부나 밀봉 포장 필요 여부를 물어두면 환승 공항 검색대에서 문제를 줄일 수 있다. 탑승 전에는 전광판과 안내 방송으로 탑승구 변경(gate change)과 지연(delayed)·결항(canceled) 여부를 수시로 확인해야 한다. 만약 비행기가 지연되거나 결항되면 항공사 카운터나 고객센터에 줄을 서서 곧바로 다음 대체 항공편(next available flight) 재예약과 연결편 탑승 가능 여부부터 요청한다. 대기 시간이 길어질 경우에는 식사 바우처나 숙박 지원 대상인지 정중하게 문의하되, 구체적인 보상 기준과 보안 규정은 항공사·국가마다 다르므로 현장 규정을 확인해 대응한다.",
+      "flow": "1단계: [보안검색] 노트북·액체류·외투/벨트 분리 지시 확인 및 질문 → 2단계: [탑승구 점검] 전광판에서 gate change·delayed·canceled 확인 → 3단계: [재예약 요청] 결항·지연 시 대체 항공편(rebook)과 연결편 확인 → 4단계: [지원 문의] 식사·호텔 바우처 및 수하물 처리 여부 확인",
+      "formulas": "대체편 요청 = My flight was canceled/delayed. Could you rebook me on the next available flight?\n지원 문의 = Am I eligible for a meal voucher or hotel accommodation due to the delay?",
+      "traps": [
+        "오답: 보안검색대에서 액체류·노트북을 가방에 둔 채 직원에게 무작정 OK?라고만 묻는다. / 정답: Should I take out my laptop and liquids, or leave them in my bag?처럼 구체적으로 물어보면 오해 없이 빠르게 통과한다.",
+        "오답: 모든 공항의 보안검색 액체 반입 용량이나 면세 한도가 똑같다고 단정하고 설명 없이 구매한다. / 정답: 공항과 국가마다 규정이 다를 수 있으므로 If I buy this here, can I carry it onto my connecting flight?처럼 환승 기준까지 확인한다.",
+        "오답: 항공편이 결항되었을 때 카운터에서 I want another airplane처럼 직설적이고 어색하게 말한다. / 정답: Could you please rebook me on the next available flight?처럼 rebook과 정중한 요청 패턴을 사용한다.",
+        "오답: 지연으로 환승을 놓칠 것 같은데 도착 시간만 묻고 수하물과 연결편 확인을 빼먹는다. / 정답: Will I still make my connecting flight, and will my checked bag be transferred automatically?까지 함께 확인한다."
+      ],
+      "examples": [
+        {
+          "q": "보안검색대에서 노트북과 벨트를 벗어야 하는지 정중하게 묻는 표현은?",
+          "a": "Excuse me, do I need to take my laptop out of my bag and take off my belt?",
+          "point": "take out(꺼내다)과 take off(벗다)를 정확히 구분해 현장 지시를 혼동 없이 확인할 수 있다."
+        },
+        {
+          "q": "항공편 결항 시 항공사 직원에게 대체 항공편과 식사 바우처를 요청하는 대화는?",
+          "a": "My flight to London was canceled. Could you put me on the next available flight? Also, is a meal voucher available while I wait?",
+          "point": "put me on the next available flight와 is a meal voucher available을 붙여 한 번에 핵심 요청을 끝냈다."
+        },
+        {
+          "q": "면세점 직원에서 환승 시 액체류 반입 가능 여부를 확인하는 표현은?",
+          "a": "I have a connecting flight later. Can you seal this in a tamper-evident bag so I can take it through security?",
+          "point": "환승 사실을 먼저 밝히고 보안 밀봉 봉투(tamper-evident bag) 요청으로 압수 위험을 줄였다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 동사 오류를 바르게 고치시오: \"Do I need to take out my shoes and take off my laptop?\"",
+          "a": "두 구동사의 자리를 바꿔 \"Do I need to take off my shoes and take out my laptop?\"로 써야 한다.",
+          "trap": "몸에서 벗는 것(신발·벨트·외투)은 take off, 가방 안에서 꺼내는 것(노트북·액체)은 take out이다."
+        },
+        {
+          "q": "지연으로 다음 연결편을 놓칠까 걱정될 때 항공사 직원에게 물을 가장 적절한 문장을 작성하시오.",
+          "a": "\"Since this flight is delayed, will I be able to make my connecting flight? If not, could you rebook me on the next available one?\"",
+          "trap": "단순히 늦는지 여부만 묻고 대체편(rebook) 대안 확인을 빠뜨리면 대처가 늦어진다."
+        },
+        {
+          "q": "항공편이 지연되었을 때 숙박 지원 가능 여부를 정중히 묻는 표현으로 가장 자연스러운 것을 고르시오: (A) Give me a free hotel now. / (B) Is hotel accommodation provided for an overnight delay like this?",
+          "a": "(B)가 정답이다. 항공사·국가마다 지원 규정이 다르므로 가능 여부를 묻는 정중한 의문문이 적절하다.",
+          "trap": "명령형(Give me)을 쓰거나 보상을 무조건 당연시하면 현장 소통이 경직된다."
+        },
+        {
+          "q": "보안검색대에서 직원이 \"Please empty your pockets and step through the scanner.\"라고 했을 때 해야 할 행동 2가지는?",
+          "a": "① 주머니 안의 소지품(동전·휴대폰·열쇠 등)을 모두 꺼내 바구니에 넣고, ② 안내에 따라 검색대(스캐너) 안으로 걸어 들어간다.",
+          "trap": "empty를 '비우다'가 아닌 다른 뜻으로 오인해 휴대폰을 주머니에 둔 채 통과하면 재검색을 받는다."
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "기내 서비스·기내 요청·불편 신고",
+      "minGrade": "고1",
+      "strong": [
+        "기내 영어 표현",
+        "기내식 주문",
+        "등받이 양해",
+        "담요 요청",
+        "기내 음료"
+      ],
+      "combos": [
+        [
+          "기내",
+          "요청"
+        ],
+        [
+          "등받이",
+          "영어"
+        ],
+        [
+          "기내식",
+          "선택"
+        ]
+      ],
+      "keys": [
+        "기내식과 음료는 'I'll have the chicken, please.' 또는 'Could I get some water with ice?'처럼 공손한 표현을 쓰면 자연스럽고 정중하게 전달된다.",
+        "담요(blanket), 베개(pillow), 이어폰(headphones), 멀미약(motion sickness medicine) 등 기내 물품은 'Could I have a/an ~, please?'로 요청한다.",
+        "좌석 등받이를 젖힐 때는 뒷사람에게 'Would you mind if I recline my seat?'라고 양해를 구하고, 식사 시간에는 다시 세우는 것이 기본 매너다.",
+        "기내에서 화장실을 찾거나 이동할 때는 'Excuse me, may I get through?'라고 말하고, 벨트 사인이 켜졌을 때는 자리에 앉아 안전벨트를 매야 한다.",
+        "좌석 화면·조명·등받이 고장이나 기내 온도 조절이 필요할 때는 'Excuse me, my screen isn't working.'이나 'It's a bit chilly in here.'처럼 사실 기반으로 정중히 알린다.",
+        "승무원이 'Chicken or pasta?'처럼 선택 질문을 할 때는 'Yes'라고 답하지 말고 원하는 메뉴 하나를 고른 뒤 'please'를 덧붙여 답한다."
+      ],
+      "core": "장거리·단거리 해외여행에서 비행기 안은 승무원과 옆 승객에게 짧은 영어 요청을 가장 자주 쓰게 되는 공간이다. 기내식과 음료 서비스 시간에는 'I'll have ~' 또는 'Could I get ~, please?'를 기본 틀로 잡고 얼음 유무(with ice / no ice), 탄산 여부(sparkling / still water), 커피 추가 옵션(black / with cream)을 간단히 덧붙이면 원하는 대로 받을 수 있다. 기내가 쌀쌀할 때는 'Could I have an extra blanket, please?'처럼 정중하게 요청하고, 이어폰이나 생수, 입국신고서용 펜이 필요할 때도 같은 문장 틀을 그대로 활용하면 된다. 뒷자리 승객을 위해 등받이를 젖히기 전에는 'Is it okay if I recline my seat?'나 'Would you mind if I recline my seat?'로 먼저 묻는 것이 좋으며, 식사 시간이 되면 세워 달라는 요청('Could you put your seat upright for meal service?')을 자연스럽게 알아들어야 한다. 또한 개인 모니터가 멈추거나 독서등이 켜지지 않을 때, 좌석 위 에어컨이 너무 찰 때는 당황하지 말고 문제를 짧고 명확한 사실 문장으로 전달해 승무원의 도움을 받으면 편안한 비행을 이어갈 수 있다.",
+      "flow": "1단계: [주의 끌기] Excuse me.로 승무원 또는 옆 승객의 시선 확보 → 2단계: [목적별 요청 틀 선택] 기내식·음료(I'll have / Could I get) · 물품(Could I have) · 등받이(Would you mind if I recline) → 3단계: [세부 조건·문제 추가] no ice / extra blanket / screen isn't working / a bit chilly → 4단계: [감사 마무리] Thank you so much.로 정중하게 종료",
+      "formulas": "요청·주문: Could I have [물품/음료], please?  |  I'll have the [메뉴], please.\n등받이 양해: Would you mind if I recline my seat? (상대가 'No, go ahead.'라고 하면 괜찮다는 뜻!)",
+      "traps": [
+        "오답: 기내에서 물이나 담요를 요청할 때 'Give me water.' 또는 'I want blanket.'처럼 명령형·단정형으로 말함 / 정답: 'Could I have some water, please?' 또는 'Could I get a blanket, please?'처럼 공손한 요청 표현을 써야 한다.",
+        "오답: 'Would you mind if I recline my seat?'라는 양해 질문에 허락하는 뜻으로 'Yes, please.'라고 답함 / 정답: 'Would you mind ~?'는 '꺼리시나요?'라는 질문이므로 괜찮다는 허락은 'No, not at all.' 또는 'No, go ahead.'로 답해야 한다.",
+        "오답: 승무원의 'Chicken or pasta?' 선택 질문에 'Yes, please.'라고 답함 / 정답: 둘 중 하나를 고르는 질문이므로 'Chicken, please.' 또는 'I'll have the pasta, please.'처럼 메뉴 이름을 직접 말해야 한다.",
+        "오답: 비행기 안에서 'seat'를 'sit'(동사)으로, 'blanket' 대신 어색한 단어로 말하거나 기내 모니터 고장을 말없이 참음 / 정답: 'My screen isn't working.'이나 'Could you take a look at my seat?'처럼 짧고 분명한 문장으로 승무원에게 알리면 좌석 점검이나 재부팅 도움을 받을 수 있다."
+      ],
+      "examples": [
+        {
+          "q": "승무원이 'Would you like chicken or pasta? And anything to drink?'라고 물었을 때 자연스럽게 주문하는 표현은?",
+          "a": "I'll have the pasta, please. And could I get some orange juice with no ice?",
+          "point": "메뉴 선택(I'll have ~)과 음료 요청(Could I get ~, with no ice)을 한 흐름으로 공손하게 연결했다."
+        },
+        {
+          "q": "기내가 추워서 여분의 담요를 요청하고, 좌석 위 개인 모니터가 작동하지 않는다고 승무원에게 말하려면?",
+          "a": "Excuse me, it's a bit chilly in here. Could I have an extra blanket, please? Also, my screen isn't working.",
+          "point": "간단한 이유(a bit chilly)와 공손한 물품 요청, 그리고 사실 기반 고장 신고(isn't working)를 자연스럽게 결합했다."
+        },
+        {
+          "q": "뒷좌석 승객에게 등받이를 젖혀도 될지 양해를 구할 때와 식사 후 옆자리 승객에게 잠시 지나가겠다고 말할 때의 표현은?",
+          "a": "등받이 양해: Would you mind if I recline my seat? / 이동 양해: Excuse me, may I get through?",
+          "point": "기내 매너에 맞는 두 가지 핵심 양해 표현이다. 상대가 'No, go ahead.'라고 하면 편하게 젖혀도 된다는 뜻이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "기내에서 물 한 잔을 요청하는 가장 정중하고 자연스러운 영어 표현은? ① Give me water now. ② I want water. ③ Could I have some water, please? ④ Bring water fast.",
+          "a": "③",
+          "trap": "Give me~나 I want~ 같은 직설적·명령형 표현은 무례하게 들리므로 Could I have/get ~, please?를 써야 한다."
+        },
+        {
+          "q": "옆 승객이나 앞 승객이 'Would you mind if I recline my seat?'라고 물었을 때, 괜찮다는 뜻으로 가장 자연스러운 대답은? ① Yes, go ahead. ② Not at all. Please go ahead. ③ Yes, I don't care. ④ Of course, I mind.",
+          "a": "②",
+          "trap": "mind는 '꺼리다'라는 뜻이므로 괜찮다는 허락은 Yes가 아니라 No / Not at all로 답해야 오해가 생기지 않는다."
+        },
+        {
+          "q": "승무원이 'Could you put your seat upright for meal service?'라고 안내할 때 요청하는 행동은? ① 등받이를 더 뒤로 젖히기 ② 식사 서비스를 위해 등받이를 똑바로 세우기 ③ 화장실로 이동하기 ④ 기내 방송 끄기",
+          "a": "②",
+          "trap": "upright(똑바로 세운)와 recline(뒤로 젖힌)의 방향을 반대로 이해하면 기내 식사 시간 매너와 어긋난다."
+        },
+        {
+          "q": "기내에서 개인 모니터가 켜지지 않을 때 승무원에게 가장 적절하게 알리는 문장은? ① My screen isn't working. Could you help me? ② My movie is angry. ③ Turn off the airplane. ④ Give me another plane.",
+          "a": "①",
+          "trap": "감정적이거나 모호한 표현 대신 'isn't working'처럼 사실에 기반한 간단한 문장으로 고장 상태를 알려야 한다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "입국심사 핵심 Q&A",
+      "minGrade": "고1",
+      "strong": [
+        "입국심사 영어",
+        "방문 목적 영어",
+        "체류 기간 답변",
+        "귀국 항공권",
+        "입국심사 질문",
+        "숙소 주소 답변",
+        "동행인 표현",
+        "여행 경비 답변"
+      ],
+      "combos": [
+        [
+          "입국심사",
+          "목적"
+        ],
+        [
+          "입국심사",
+          "기간"
+        ],
+        [
+          "입국",
+          "질문"
+        ]
+      ],
+      "keys": [
+        "입국심사에서는 긴 설명보다 질문의 핵심만 짧고 정확하게 답하는 것이 오해를 줄인다",
+        "방문 목적 질문(What's the purpose of your visit?)에는 sightseeing, vacation, business, attending a conference 등 명확한 단어로 답한다",
+        "체류 기간은 'For five days.' 또는 'Until May 12th.'처럼 정확한 일수나 출국 날짜로 제시한다",
+        "숙소 주소·귀국 항공권·여행 일정은 심사관이 바로 확인할 수 있도록 오프라인 사본이나 출력본을 준비해 'Here is my hotel confirmation / return ticket.'로 건넨다",
+        "관광 입국인데 'work'나 'job'처럼 취업을 암시할 수 있는 단어를 무심코 쓰면 추가 심사(secondary inspection)로 이어질 수 있으므로 'business meetings'나 'conference'로 구분한다",
+        "질문을 잘 못 들었을 때는 당황해 아무 말이나 하지 말고 'Sorry, could you repeat that?'으로 정중하게 다시 확인한다"
+      ],
+      "core": "해외여행 입국심사(Immigration)는 여행객의 방문 목적과 체류 계획이 일관되고 명확한지 확인하는 절차이므로 짧고 사실적인 답변이 가장 유리하다. 가장 자주 나오는 질문은 방문 목적(What's the purpose of your visit?), 체류 기간(How long are you staying?), 숙소 위치(Where are you staying?), 동행인(Are you traveling alone?), 귀국편(Do you have a return ticket?), 직업(What do you do for a living?) 여섯 가지다. 질문마다 군더더기 사족을 붙이기보다 'For sightseeing.', 'For seven days.', 'At the Harbor Hotel downtown.'처럼 핵심 정보만 간결하게 말하면 심사 흐름이 매끄러워진다. 관광 목적일 때 'I'm just checking things out'이나 'I might stay longer'처럼 모호한 답변, 혹은 출장 시 'to work'처럼 현지 취업을 오해할 수 있는 단어는 피하는 것이 안전하다. 대신 숙소 바우처와 귀국 항공권 e-티켓을 손에 준비해 질문에 따라 보여 주면 언어 부담을 크게 줄일 수 있다. 심사관의 발음이 빠르거나 잘 들리지 않을 때는 억지로 추측해 'Yes'라고 답하지 말고 다시 물어 정확한 질문에 응답해야 한다.",
+      "flow": "1단계: [서류 준비] 여권·귀국 항공권·숙소 주소(오프라인 사본) 손에 지참 → 2단계: [목적·기간 응답] sightseeing/business + 정확한 일수(For N days) → 3단계: [숙소·동행·직업] 숙소명·혼자/일행 여부·직업 짧게 답변 → 4단계: [증빙 제시] 요구 시 'Here is my return ticket.' / 'I'm staying here.' → 5단계: [재질문 안전장치] 못 들으면 'Could you repeat that, please?'",
+      "formulas": "목적: [For sightseeing / For vacation / For business meetings.]  |  기간: [For + 숫자 + days/weeks. / Until + 날짜.]\n숙소·귀국편: [I'm staying at (호텔명).]  |  [Here is my return ticket / hotel confirmation.]",
+      "traps": [
+        "오답: 'What's the purpose of your visit?'에 'I'm here to work.'(단순 출장·학회 방문인데 취업으로 오해 유발) / 정답: 'I'm here for business meetings.' 또는 'I'm attending a conference.'",
+        "오답: 'How long are you staying?'에 'Maybe around two weeks, or longer if I like it.'(체류 계획 불분명) / 정답: 'For ten days. I leave on June 15th.'(확정 일수와 출국일 명시)",
+        "오답: 질문을 못 알아들었는데 'Yes.'라고 아무렇게나 답변 / 정답: 'Sorry, I didn't catch that. Could you repeat that, please?'",
+        "오답: 'Are you traveling alone?'에 'No, just my friend.'처럼 어색하게 답하거나 불필요한 긴 사연 설명 / 정답: 'No, I'm traveling with a friend.' 또는 'Yes, I'm traveling alone.'"
+      ],
+      "examples": [
+        {
+          "q": "심사관: 'What's the purpose of your visit?' (5박 6일 자유여행)",
+          "a": "I'm here for sightseeing. (또는 Vacation.)",
+          "point": "목적 질문에는 관광·휴가(sightseeing/vacation)인지 출장(business meetings)인지 한눈에 드러나는 짧은 표현을 쓴다."
+        },
+        {
+          "q": "심사관: 'Where are you staying, and do you have a return ticket?'",
+          "a": "I'm staying at the Central Inn downtown. Yes, I'm flying back on the 20th. Here is my confirmation.",
+          "point": "숙소 이름·귀국 날짜를 간결하게 말하고 확인서를 바로 제시하면 추가 질문이 줄어든다."
+        },
+        {
+          "q": "심사관: 'What do you do for a living, and how are you funding your trip?'",
+          "a": "I'm an office worker(또는 software engineer / university student). I'm paying with my savings and credit cards.",
+          "point": "직업은 직종 단어로 짧게 말하고, 경비는 저축·신용카드 등 사실에 맞게 간결히 답한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "단순 학회 참석 및 거래처 미팅을 위해 입국할 때 'What is the purpose of your visit?'에 가장 적절한 답변은?",
+          "a": "I'm here for a conference and business meetings.",
+          "trap": "무심코 'I'm here to work.'라고 말해 현지 취업·노동 목적으로 오해를 사는 표현"
+        },
+        {
+          "q": "'How long are you planning to stay?'에 귀국일이 10월 8일이고 총 6일간 머무를 때 가장 명확한 답변을 작성하시오.",
+          "a": "For six days. I leave on October 8th.",
+          "trap": "'About a week, maybe more.'처럼 체류 기간이 불확실하게 들리는 모호한 표현"
+        },
+        {
+          "q": "심사관의 질문이 너무 빨라 놓쳤을 때 가장 정중하고 안전한 대응 표현을 작성하시오.",
+          "a": "Sorry, I didn't catch that. Could you repeat that more slowly, please?",
+          "trap": "못 들은 채 'Yes.'로 답하거나 무례하게 'What?'이라고 되묻는 오류"
+        },
+        {
+          "q": "'Are you traveling alone?'에 가족 2명과 함께 여행 왔을 때 자연스러운 답변을 작성하시오.",
+          "a": "No, I'm traveling with my family.",
+          "trap": "부정 질문으로 오해해 Yes/No를 반대로 말하거나 동행인 정보를 누락하는 실수"
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "수하물 분실·파손 신고와 세관",
+      "minGrade": "고1",
+      "strong": [
+        "수하물 분실 영어",
+        "세관 신고 영어",
+        "nothing to declare",
+        "수하물 파손",
+        "배달 주소 전달",
+        "면세 한도 문의"
+      ],
+      "combos": [
+        [
+          "수하물",
+          "분실"
+        ],
+        [
+          "세관",
+          "신고"
+        ],
+        [
+          "파손",
+          "신고"
+        ]
+      ],
+      "keys": [
+        "수하물 분실 신고(baggage claim / lost luggage)",
+        "가방 특징 묘사(색상·크기·재질·바퀴 수)",
+        "수하물 파손 확인(cracked / broken wheel / missing zipper)",
+        "PIR(사고 보고서) 접수번호·숙소 배달 주소 전달",
+        "세관 통로 선택(Nothing to declare vs Goods to declare)",
+        "면세 한도·신고 품목 정중한 문의"
+      ],
+      "core": "입국 후 수하물이 나오지 않거나 파손되었을 때는 당황하지 않고 즉시 수취 구역 내 항공사 분실물 창구(Baggage Service Office)로 가서 사실을 알리고 사고 보고서(PIR, Property Irregularity Report)를 작성해야 한다. 직원은 수하물 영수증 스티커(baggage tag)를 확인한 뒤 가방의 색상·크기·재질과 파손 부위를 묻기 때문에 짧은 형용사로 정확히 묘사하는 표현을 익혀 두는 것이 유리하다. 분실된 짐을 숙소로 배송받으려면 체크인한 호텔 이름·주소·객실 번호·연락처를 정확히 전달하고, 접수 참조 번호(reference number)와 보상 절차 안내를 꼭 챙겨야 한다. 마지막 관문인 세관(Customs)에서는 신고 대상 물품이 없을 때 녹색 통로(Nothing to declare), 면세 한도를 넘는 주류·담배·고가 물품이나 제한 식품이 있을 때는 빨간색 통로(Goods to declare)로 이동한다. 면세 기준과 반입 제한은 국가마다 다르므로 애매할 때는 숨기지 말고 'Should I declare this?'라고 먼저 확인하는 것이 가장 안전하다.",
+      "flow": "1단계: [창구 신고] Baggage Service에서 tag 제시 + 분실/파손 사실 전달 → 2단계: [외관 묘사] 색상·크기·재질·파손 위치 설명 → 3단계: [배송·접수 확인] PIR 번호 확보 + 호텔 주소·연락처 기입 → 4단계: [세관 통과] 신고 유무에 따라 Nothing to declare / Goods to declare 선택",
+      "formulas": "신고 핵심: [My bag didn't arrive / My suitcase is damaged.] + [It's a large black hard-shell case.] + [Here is my baggage tag.]\n세관 핵심: 신고 없음 = I have nothing to declare. | 확인 필요 = Do I need to declare this item?",
+      "traps": [
+        "오답: 수하물 파손을 발견하고도 호텔에 도착한 뒤 다음 날 신고하려 한다 / 정답: 공항을 빠져나가기 전에 수하물 수취 구역 내 항공사 창구에서 파손 사실을 즉시 신고하고 사고 보고서(PIR)를 받아야 한다",
+        "오답: 가방이 안 보이자 직원에게 'My carrier was lost.'처럼 콩글리시(carrier)로 말한다 / 정답: 여행용 가방은 'suitcase', 'luggage', 'bag' 또는 'checked bag'이라고 표현해야 자연스럽게 통한다",
+        "오답: 신고할 식품이나 한도 초과 물품이 애매한데도 무조건 'Nothing to declare'라고 답하고 통과한다 / 정답: 국가별 규정이 다르므로 의심되는 물품은 먼저 보여 주며 'Do I need to declare this?'라고 묻는 것이 벌금·압수를 피하는 길이다",
+        "오답: 분실 수하물을 받을 때 호텔 이름만 대충 말하고 접수 번호를 챙기지 않는다 / 정답: 정확한 호텔 도로명 주소, 체크아웃 날짜, 연락 가능한 전화번호를 적고 추후 추적용 reference number를 반드시 받아 둔다"
+      ],
+      "examples": [
+        {
+          "q": "[수하물 분실] 직원: May I see your baggage tag? / 여행객: ___ (가방이 나오지 않았고, 큰 남색 하드케이스라고 설명하며 호텔로 보내 줄 수 있는지 묻기)",
+          "a": "Here you go. My bag didn't arrive on the carousel. It's a large navy blue hard-shell suitcase. Could you deliver it to my hotel once you find it?",
+          "point": "영수증 제시(Here you go) → 상태 보고(didn't arrive) → 외관 묘사(large navy blue hard-shell) → 배송 요청 순으로 자연스럽게 이어진다."
+        },
+        {
+          "q": "[수하물 파손] 캐리어 바퀴가 부러졌을 때 직원에게 정중하게 신고하기",
+          "a": "Excuse me, my suitcase came out damaged. One of the wheels is broken, and the handle is bent. Could I file a damage report?",
+          "point": "damaged(파손된), wheel is broken(바퀴 파손), handle is bent(손잡이 휨), file a damage report(파손 신고서 작성)가 실전 핵심 조합이다."
+        },
+        {
+          "q": "[세관 확인] 세관원: Do you have anything to declare? / 여행객: 선물용 초콜릿과 기념품만 있고 제한 물품은 없을 때",
+          "a": "Nothing to declare. I just have some personal items, clothes, and a few boxes of packaged chocolate as gifts.",
+          "point": "신고할 것이 없으면 짧고 명확하게 'Nothing to declare.'라고 답하고 필요 시 개인 물품·포장 선물 정도만 덧붙인다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[표현 교정] 'My carrier didn't come out, so I want to get money.'라는 표현이 어색한 이유와 자연스러운 대체 문장은?",
+          "a": "carrier는 영어권에서 주로 통신사나 항공사를 뜻하며 여행 가방은 suitcase/checked bag을 쓴다. 'My checked bag didn't arrive. Could you help me file a lost baggage report?'로 바꾼다.",
+          "trap": "콩글리시 carrier를 그대로 쓰면 항공사·운송업체가 사라졌다는 엉뚱한 뜻으로 전달될 수 있다."
+        },
+        {
+          "q": "[배송 정보] 분실 수하물을 숙소로 배달받기로 했을 때, 항공사 직원에게 꼭 물어봐야 할 2가지 핵심 정보는?",
+          "a": "추적용 접수 번호(What is my reference number?)와 예상 도착 시각·연락 방법(When do you expect it to arrive, and will you call me?)을 확인한다.",
+          "trap": "주소만 넘기고 reference number를 받지 않으면 나중에 분실 수하물 조회와 보험 청구에 어려움을 겪는다."
+        },
+        {
+          "q": "[세관 질문] 가져온 간식이나 의약품이 반입 가능한지 확신이 없을 때 세관원에게 가장 안전하게 묻는 표현은?",
+          "a": "I'm not sure if this needs to be declared. Could you check if I'm allowed to bring this in?",
+          "trap": "모르는 물품을 몰래 통과시키려다 적발되는 것보다 먼저 보여 주고 확인받는 것이 훨씬 안전하다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "호텔 예약 확인·체크인·업그레이드",
+      "minGrade": "고1",
+      "strong": [
+        "호텔 체크인 영어",
+        "얼리 체크인",
+        "호텔 보증금",
+        "조식 포함 문의",
+        "객실 업그레이드",
+        "예약 확인"
+      ],
+      "combos": [
+        [
+          "체크인",
+          "보증금"
+        ],
+        [
+          "호텔",
+          "예약"
+        ],
+        [
+          "업그레이드",
+          "문의"
+        ]
+      ],
+      "keys": [
+        "체크인할 때는 'Hi, I'd like to check in. I have a reservation under the name of [이름].' 패턴이 가장 자연스럽고 표준적이다.",
+        "프런트에서 여권과 함께 요구하는 credit card for incidentals / deposit은 실제 영구 결제가 아니라 미니바·파손 등을 대비한 임시 승인(authorization hold)으로, 퇴실 후 문제가 없으면 취소·환불된다.",
+        "정식 체크인 시간 전 도착 시 'Is early check-in available?'로 가능 여부와 추가 요금(additional fee)을 함께 확인하고, 불가하면 'Can I leave my luggage here?'로 짐을 맡긴다.",
+        "객실이 정해지면 조식 포함 여부 및 시간(Is breakfast included?), 와이파이 비밀번호, 엘리베이터 위치, 체크아웃 시간을 한 번에 확인하면 편리하다.",
+        "전망이 좋은 방·조용한 고층 방·업그레이드를 원할 때는 'Is it possible to get a room on a higher floor?'처럼 정중한 질문형으로 문의하고 무료인지 유료인지 먼저 체크한다."
+      ],
+      "core": "해외 숙소 체크인은 '예약 확인 → 신분증·보증금 카드 제시 → 시설·조식 안내 확인 → 객실 요청'의 예측 가능한 순서로 흘러간다. 프런트에서 'under the name of'로 예약자 이름을 밝히고 여권을 건네면, 직원은 보통 부대비용 보증금(deposit 또는 authorization hold)을 위해 신용카드를 요청한다. 이는 실제로 청구되는 금액이 아니라 퇴실 후 일정 기간 내 해제되는 임시 보류 금액이므로 당황할 필요 없이 언제 해제되는지 가볍게 확인하면 된다. 또한 체크인 시간보다 일찍 도착했을 때 얼리 체크인 가능 여부와 추가 요금을 묻고, 어렵다면 짐 보관(luggage storage)을 부탁하는 표현을 익혀 두면 여행 첫날부터 훨씬 여유롭다. 조식 시간·와이파이·체크아웃 시간까지 체크인 순간에 묶어 물어보면 방에 올라간 뒤 다시 전화할 번거로움을 줄일 수 있다.",
+      "flow": "1단계: 체크인·예약 확인 [I have a reservation under the name of ~] → 2단계: 여권·보증금 카드 [deposit / authorization hold 확인] → 3단계: 시간·조건 질문 [early check-in? / Is breakfast included?] → 4단계: 희망 객실 문의 [higher floor / upgrade 가능·요금 여부] → 5단계: 핵심 정보 수령 [Wi-Fi · 엘리베이터 · check-out time]",
+      "formulas": "예약 확인: I'd like to check in. I have a reservation under the name of [이름].\n보증금·업그레이드: Is this deposit refundable upon check-out? / Is a complimentary upgrade available?",
+      "traps": [
+        "오답: 프런트에서 보증금(deposit/hold) 카드를 요청할 때 숙박비를 이중 결제하는 줄 알고 거부하거나 당황한다. / 정답: deposit/authorization hold는 미니바·파손 대비 임시 승인일 뿐 영구 결제가 아니며, 'When will the hold be released?'로 해제 시점을 확인하면 된다.",
+        "오답: 얼리 체크인 가능 여부만 묻고 추가 요금을 확인하지 않은 채 방을 받아 체크아웃 때 예상치 못한 청구서를 본다. / 정답: 'Is there an additional charge for early check-in?'으로 무료 여부를 먼저 확인해야 한다.",
+        "오답: 'Can I upgrade my room?'만 묻고 유료/무료 조건을 확인하지 않는다. / 정답: 'Are there any complimentary upgrades available, or how much would it cost?'처럼 비용 조건을 반드시 함께 묻는다.",
+        "오답: 조식이 당연히 포함됐다고 생각해 확인 없이 다음 날 식당을 이용한다. / 정답: 체크인 시 'Is breakfast included in my booking, and what time is it served?'로 포함 여부와 시간을 동시에 확인한다."
+      ],
+      "examples": [
+        {
+          "q": "[상황] 체크인 시 직원이 신용카드를 요청하며 보증금을 안내한다. 직원의 질문에 자연스럽게 응대하고 해제 시점을 묻는 대사는?\n직원: May I have a credit card for the incidental deposit?",
+          "a": "Sure, here you go. Just to confirm, is this an authorization hold, and when will it be released after check-out?",
+          "point": "보증금이 임시 승인(authorization hold)임을 확인하고 체크아웃 후 언제 풀리는지 정중하고 명확하게 물어보는 모범 표현이다."
+        },
+        {
+          "q": "[상황] 정식 체크인보다 2시간 일찍 도착했다. 얼리 체크인이 가능한지 묻고, 안 되면 짐을 맡기는 표현은?",
+          "a": "Hi, I'm a bit early. Is early check-in available? If not, could I leave my luggage here until 3:00?",
+          "point": "가능 여부 확인(Is ~ available?)과 대안 요청(could I leave my luggage?)을 한 호흡에 자연스럽게 연결했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[예약 확인] '김민수 이름으로 2박 예약했습니다.'를 자연스러운 체크인 영어 문장으로 완성하세요.",
+          "a": "I have a reservation under the name of Minsu Kim for two nights.",
+          "trap": "예약자 이름을 말할 때는 'under the name of' 전치사구를 그대로 익혀 쓰면 가장 자연스럽다."
+        },
+        {
+          "q": "[객실 요청] 소음을 피하고 싶어 조용한 고층 방을 요청할 때 쓸 수 있는 정중한 영어 문장은?",
+          "a": "If possible, could I have a quiet room on a higher floor, away from the elevator?",
+          "trap": "'Give me a quiet room.' 같은 직설적 명령 대신 'If possible, could I have ~?'처럼 부드러운 요청 표현을 쓴다."
+        },
+        {
+          "q": "[시설 질문] 체크인 직후 조식 포함 여부, 와이파이 비밀번호, 체크아웃 시간을 한꺼번에 묻는 질문 3개를 만드세요.",
+          "a": "1) Is breakfast included, and what time does it start? 2) What is the Wi-Fi password? 3) What time is check-out?",
+          "trap": "질문을 묶어 확인해 두면 방에서 다시 프런트에 문의할 번거로움을 줄일 수 있다."
+        },
+        {
+          "q": "[용어 구별] 호텔 체크인 영수증에 표시된 'authorization hold'와 'final charge'의 차이를 한 줄로 설명하세요.",
+          "a": "authorization hold는 보증금 임시 승인(추후 해제)이고, final charge는 실제 최종 청구 금액이다.",
+          "trap": "임시 승인을 영구 이중 결제로 오해해 체크아웃 전부터 과하게 항의하지 않도록 두 개념을 구별해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "객실 시설 문제·요청·레이트 체크아웃",
+      "minGrade": "고1",
+      "strong": [
+        "호텔 객실 요청",
+        "시설 고장 영어",
+        "레이트 체크아웃",
+        "하우스키핑",
+        "와이파이 비밀번호",
+        "수건 추가 요청",
+        "객실 소음 불만",
+        "키카드 재발급"
+      ],
+      "combos": [
+        [
+          "객실",
+          "고장"
+        ],
+        [
+          "레이트",
+          "체크아웃"
+        ],
+        [
+          "수건",
+          "추가"
+        ],
+        [
+          "키카드",
+          "재발급"
+        ]
+      ],
+      "keys": [
+        "프런트 데스크나 객실 전화로 물품을 요청할 때는 'Could I get some extra...?' 또는 'Would it be possible to send up...?'처럼 공손한 표현을 사용합니다.",
+        "시설 고장을 신고할 때는 감정적인 표현 대신 'isn't working properly', 'there's no hot water', 'is leaking', 'keeps disconnecting'처럼 증상을 사실 그대로 전달합니다.",
+        "객실 청소 요청은 'Could you have someone make up my room?'이라고 하며, 방해 금지는 'Do Not Disturb', 수건만 교체는 'just fresh towels, please'로 구분합니다.",
+        "키카드가 작동하지 않을 때는 'My key card isn't working' 또는 'I'm locked out of my room'으로 상황을 바로 알리고 재발급을 요청합니다.",
+        "소음이 심할 때는 직접 항의하지 말고 프런트에 'It's quite noisy next door. Could we possibly switch rooms?'처럼 객실 변경이나 조치를 정중하게 요청합니다.",
+        "레이트 체크아웃은 가능 여부와 추가 요금 여부를 반드시 함께 확인합니다('Is a late checkout available? Is there an extra fee?')."
+      ],
+      "core": "해외 호텔 숙박 중 발생하는 요청과 고장 신고는 핵심 증상과 원하는 조치를 짧고 정중하게 묶어 말하면 훨씬 빠르게 해결됩니다. 수건·베개·어메니티가 부족할 때는 'extra + 명사' 구조로 바로 요청하고, 객실 청소를 원할 때는 'make up the room'이라는 호텔 표준 표현을 사용합니다. 에어컨·온수·와이파이·TV 고장은 어려운 기계 용어 없이도 'doesn't work', 'no hot water', 'too noisy'만으로 충분히 전달됩니다. 또한 레이트 체크아웃은 호텔 객실 상황에 따라 무료 또는 유료로 운영되므로 요청할 때 추가 요금과 확정 시각을 한 번에 묻는 것이 안전합니다. 불만 상황에서도 화를 내기보다 차분한 사실 전달과 정중한 요청('Could someone take a look?')을 유지하면 원활한 교체나 업그레이드 협조를 얻기 쉽습니다.",
+      "flow": "1단계: [호실·인사] Hi, this is Room 402. → 2단계: [사실·요청 전달] [물품: Could I get extra...] / [고장: There's an issue with...] / [체크아웃: Is late checkout possible?] → 3단계: [조치·비용 확인] 도착 예정 시간·추가 요금 유무·새 객실 변경 가능 여부 확인 후 감사 마무리",
+      "formulas": "물품·청소 요청: Could I get some extra [towels / pillows]? / Could you make up my room?\n고장·체크아웃: [Item] isn't working properly. / Is a late checkout available, and is there a fee?",
+      "traps": [
+        "오답: 직설적으로 'Give me more towels right now.'라고 명령조로 요청함 / 정답: 'Could I have some extra towels sent up to Room 508, please?'처럼 공손한 요청 표현을 써야 합니다.",
+        "오답: 온수가 안 나온다고 말하면서 'Hot water is died' 같은 어색한 직역을 사용함 / 정답: 'There's no hot water in my shower' 또는 'The water won't get hot'이라고 표현해야 자연스럽습니다.",
+        "오답: 체크아웃 당일 오전 아무 때나 'I'll check out at 2 P.M.'이라고 일방적으로 통보함 / 정답: 반드시 사전에 'Would a late checkout until 2 P.M. be possible? Is there an extra charge?'로 허가와 비용을 확인해야 합니다.",
+        "오답: 객실 청소를 부탁할 때 'Please fix my room'처럼 고장 수리 표현을 씀 / 정답: 청소는 'make up my room' 또는 'housekeeping service', 시설 수리는 'fix / take a look at'으로 구분해야 합니다.",
+        "오답: 키카드 인식이 안 될 때 'My key is broken'이라고만 말하고 호실 확인을 빠뜨림 / 정답: 'My key card stopped working. Could you reprogram it for Room 312?'처럼 증상과 재설정 요청을 함께 말해야 합니다."
+      ],
+      "examples": [
+        {
+          "q": "Q. 프런트에 전화해서 704호로 수건 2장과 여분 베개 1개를 요청하세요.",
+          "a": "Hi, this is Room 704. Could I please get two extra towels and an extra pillow sent up?",
+          "point": "호실을 먼저 밝히고 'extra + 물품'과 'sent up'을 조합해 객실 서비스 요청을 정확히 전달했습니다."
+        },
+        {
+          "q": "Q. 에어컨이 시원해지지 않고 소리가 너무 크다고 정중하게 고장 신고를 하세요.",
+          "a": "Excuse me, the air conditioner in my room isn't cooling properly and it's making a loud noise. Could someone come take a look?",
+          "point": "증상(isn't cooling properly, loud noise)을 사실 기반으로 전달한 뒤 조치(come take a look)를 정중히 요청했습니다."
+        },
+        {
+          "q": "Q. 오후 1시까지 레이트 체크아웃이 가능한지와 추가 요금 여부를 함께 문의하세요.",
+          "a": "Would it be possible to have a late checkout until 1:00 P.M. tomorrow? Also, is there any extra charge for that?",
+          "point": "가능 여부와 비용을 한 번에 확인하면 체크아웃 시 예상치 못한 추가 결제를 막을 수 있습니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[쉬움] Q. 와이파이 연결이 자꾸 끊기고 비밀번호를 다시 확인하고 싶을 때 자연스러운 질문은?",
+          "a": "Could you confirm the Wi-Fi password? The connection keeps dropping in my room.",
+          "trap": "끊긴다는 표현으로 'keeps dropping' 또는 'keeps disconnecting'을 쓰면 바로 이해됩니다."
+        },
+        {
+          "q": "[표준] Q. 다음 표현 중 호텔 '객실 청소(하우스키핑)' 요청으로 가장 알맞은 것은? ① Please repair my room. ② Could you make up my room? ③ Please move my room.",
+          "a": "② Could you make up my room?",
+          "trap": "repair는 수리, move는 객실 이동이므로 청소 요청은 make up the room으로 표현해야 합니다."
+        },
+        {
+          "q": "[표준] Q. 옆방 소음 때문에 잠을 자기 어려울 때 화내지 않고 객실 변경을 요청하는 문장을 작성하세요.",
+          "a": "I'm sorry to bother you, but it's quite noisy next door. Would it be possible to move to a quieter room?",
+          "trap": "감정적 항의 대신 사실(quite noisy)과 구체적 해결책(move to a quieter room)을 제시하면 협조를 얻기 쉽습니다."
+        },
+        {
+          "q": "[함정] Q. 화장실 세면대 물이 새는 상황에서 어색한 표현 'My sink is crying'을 고치고, 임시 수리가 어렵다면 어떤 대안을 요청할 수 있는지 쓰세요.",
+          "a": "The sink in my bathroom is leaking. If it can't be fixed right away, could we switch to another room?",
+          "trap": "누수 표현은 'be leaking'이며, 즉각 수리가 안 될 경우를 대비해 객실 교체 대안까지 붙여 두면 실전에서 유용합니다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "호텔 체크아웃·짐 보관·결제 확인",
+      "minGrade": "고1",
+      "strong": [
+        "호텔 체크아웃 영어",
+        "짐 보관 영어",
+        "영수증 요청",
+        "미니바 요금",
+        "이중 결제 확인",
+        "추가 요금 확인",
+        "공항 셔틀 요청",
+        "택시 호출"
+      ],
+      "combos": [
+        [
+          "체크아웃",
+          "짐 보관"
+        ],
+        [
+          "요금",
+          "이의"
+        ],
+        [
+          "영수증",
+          "영어"
+        ],
+        [
+          "미니바",
+          "확인"
+        ],
+        [
+          "셔틀",
+          "택시"
+        ]
+      ],
+      "keys": [
+        "호텔 체크아웃은 'I'd like to check out, please.'로 시작하며 객실 번호와 키카드를 함께 건넨다.",
+        "최종 청구서·영수증을 확인할 때는 'Could I get a copy of the receipt/invoice?'라고 요청하고, 이메일 발송도 'Could you email it to me?'로 부탁한다.",
+        "미니바·도시세·주차비 등 예상치 못한 추가 요금이 보이면 공격적으로 따지지 말고 'Could you explain this charge?'나 'I didn't use the minibar.'처럼 사실 기반으로 확인한다.",
+        "체크아웃 후 비행기 시간 전까지 짐을 맡기려면 'Could I leave my luggage here until 5 P.M.?'이라고 묻고, 반드시 보관증(claim ticket/tag)을 챙긴다.",
+        "체크인 시 걸어 둔 보증금(deposit)은 실제 결제가 아니라 가승인(authorization hold)이므로 며칠 뒤 자동 해제되는지 시점을 확인해 둔다.",
+        "이동 수단이 필요하면 'Could you call a taxi for me?' 또는 'What time does the airport shuttle leave?'로 출발 시각과 요금을 미리 점검한다."
+      ],
+      "core": "호텔 체크아웃은 짧은 몇 마디로 끝나 보이지만 결제 오류 방지와 편안한 이동을 위해 꼭 챙겨야 할 표현이 모여 있다. 프런트 데스크에서 키카드를 반납하며 체크아웃 의사를 밝힌 뒤에는 반드시 영수증 사본이나 이메일 영수증을 요청해 이중 결제나 엉뚱한 추가 요금이 없는지 확인해야 한다. 미니바를 사용하지 않았는데 요금이 붙어 있다면 'There seems to be a mistake on my bill.'처럼 부드럽지만 분명하게 사실을 알리면 원만하게 정정할 수 있다. 또한 체크인 때 잡았던 보증금(deposit)의 취소·해제 기간을 물어 두면 귀국 후 카드 명세서를 볼 때 당황하지 않는다. 체크아웃 뒤 오후 일정이 남아 있다면 짐 보관 가능 여부와 마감 시간을 확인하고 보관 태그를 받아 두는 것이 안전하다. 마지막으로 공항 셔틀 시간이나 택시 호출을 부탁하면 여행 마무리가 훨씬 수월해진다.",
+      "flow": "1단계: 체크아웃 인사 [I'd like to check out · 객실 번호/키카드] → 2단계: 영수증·명세 확인 [receipt 요청 · 추가/미니바 요금 점검] → 3단계: 오류 정정 요청 [There seems to be a mistake · deposit 해제] → 4단계: 짐 보관 조율 [leave my luggage + 보관증 수령] → 5단계: 이동 수단 확보 [택시 호출·공항 셔틀 시각 확인]",
+      "formulas": "요금 확인 = Could you explain this charge? / I didn't use the minibar.\n짐 보관 = Could I leave my luggage here until [시간]? (claim tag 필수 수령)",
+      "traps": [
+        "오답: 추가 요금을 발견하고 감정적으로 'You cheated me!'처럼 공격적인 표현을 사용한다. / 정답: 'There seems to be a mistake on my bill. Could you double-check this charge?'처럼 차분하고 사실 기반으로 정정을 요청한다.",
+        "오답: 체크인 시 카드로 묶인 보증금(deposit)이 체크아웃 영수증과 겹쳐 보여 무조건 이중 결제로 단정한다. / 정답: deposit은 가승인 보류(authorization hold)인 경우가 많으므로 'When will the hold be released?'로 해제 시점을 확인한다.",
+        "오답: 영수증을 받지 않고 바로 호텔을 떠나 나중에 누락·오청구 여부를 확인할 방법이 없어진다. / 정답: 체크아웃할 때 'Could I get a printed receipt (or email copy)?'로 내역서를 반드시 확보한다.",
+        "오답: 짐 보관 시 'Can I put my bag here?'만 묻고 언제까지 찾을 수 있는지와 보관증을 챙기지 않는다. / 정답: 수령 예정 시각(until 6 P.M.)을 분명히 말하고 짐 태그(claim ticket)를 받아 분실·혼선을 막는다."
+      ],
+      "examples": [
+        {
+          "q": "프런트에서 체크아웃을 하면서 미니바 요금이 잘못 청구된 것을 부드럽게 알리는 표현은?",
+          "a": "'I'd like to check out of Room 412. Wait, there seems to be a mistake on my bill. I didn't use anything from the minibar.'",
+          "point": "'There seems to be a mistake'는 상대를 자극하지 않으면서 즉시 재확인을 끌어내는 만능 표현이다."
+        },
+        {
+          "q": "체크아웃 후 저녁 비행기까지 시내를 둘러보기 위해 짐 보관을 요청하는 표현은?",
+          "a": "'Could I leave my luggage here until about 5 P.M.? Is there an extra fee for storage?'",
+          "point": "보관 마감 시각과 무료/유료 여부까지 한 번에 물어보면 오해를 줄일 수 있다."
+        },
+        {
+          "q": "공항으로 가는 택시 호출과 소요 시간을 함께 묻는 자연스러운 표현은?",
+          "a": "'Could you call a taxi to the airport for me? About how long does it take to get there?'",
+          "point": "호출 요청과 소요 시간 확인을 묶어 말하면 출발 타이밍을 여유 있게 잡을 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "호텔 체크아웃 영수증에 'minibar' 비용이 잘못 찍혀 있을 때 가장 적절하고 정중한 확인 문장은? ① You are wrong! ② Could you explain this charge? I didn't use the minibar. ③ Give back my money now. ④ I never stay here again.",
+          "a": "② Could you explain this charge? I didn't use the minibar.",
+          "trap": "공격적인 항의보다 사실(didn't use)과 설명 요청(explain this charge)을 결합하는 것이 훨씬 빠르고 효과적이다."
+        },
+        {
+          "q": "체크아웃 후 캐리어를 잠시 맡기고 싶을 때 쓰는 가장 자연스러운 핵심 동사구는?",
+          "a": "leave my luggage (또는 store my luggage)",
+          "trap": "단순히 give my bag이라고 하면 짐을 버리거나 전달하는 것처럼 어색하게 들릴 수 있다."
+        },
+        {
+          "q": "체크인 때 카드로 잡힌 보증금(deposit)이 언제 풀리는지 프런트에 영어로 어떻게 물어보면 좋은가?",
+          "a": "'When will the deposit (authorization hold) be released?'",
+          "trap": "보증금을 영구 결제(final charge)로 오해하지 말고 해제(release) 시점을 정확히 확인해야 한다."
+        },
+        {
+          "q": "공항 셔틀버스가 몇 시에 출발하는지 묻고 예약을 확인하는 자연스러운 문장은?",
+          "a": "'What time does the next airport shuttle leave, and do I need to reserve a seat?'",
+          "trap": "시간만 확인하고 사전 예약 필요 여부를 놓치면 정원 초과로 셔틀을 놓칠 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "대중교통·택시·차량호출(Uber)",
+      "minGrade": "고1",
+      "strong": [
+        "대중교통 영어",
+        "택시 영어 표현",
+        "편도 왕복",
+        "환승 문의",
+        "차량호출 픽업",
+        "Uber 영어",
+        "교통카드 충전",
+        "택시 결제 영어"
+      ],
+      "combos": [
+        [
+          "택시",
+          "영어"
+        ],
+        [
+          "편도",
+          "왕복"
+        ],
+        [
+          "지하철",
+          "환승"
+        ],
+        [
+          "교통카드",
+          "충전"
+        ],
+        [
+          "픽업",
+          "위치"
+        ]
+      ],
+      "keys": [
+        "대중교통 티켓을 살 때는 편도(one-way/single)와 왕복(round-trip/return)을 먼저 구분하고, 필요 시 교통카드 충전(top up/reload)을 요청한다.",
+        "방향과 정류장은 'Does this bus/train go to ~?', 'Where do I transfer?', 'How many stops left?' 세 패턴이면 대부분 해결된다.",
+        "택시를 탈 때는 목적지 전달(Take me to ~, please / Could you drop me off at ~?), 예상 요금·소요 시간 확인, 카드 결제 가능 여부(Do you take credit cards?)를 미리 확인한다.",
+        "트렁크가 필요하면 'Could you open the trunk, please?'라고 요청하고, 내릴 때는 미터기·영수증(receipt)을 챙긴다.",
+        "차량호출(Uber 등)에서는 픽업 구역(pickup spot) 확인, 번호판·이름 대조('Are you waiting for ~?'), 탑승 후 도착지 재확인이 핵심이다.",
+        "도시별 요금과 노선 번호는 수시로 바뀌므로 안내판·앱의 최신 정보와 기사님 안내를 함께 확인하는 것이 안전하다."
+      ],
+      "core": "해외에서 대중교통과 택시, 차량호출 앱을 막힘없이 이용하려면 목적지·방향·결제·하차 네 가지만 짧고 분명하게 말할 줄 알면 된다. 버스나 지하철에서는 표를 살 때 편도(one-way)인지 왕복(round-trip)인지 밝히고, 충전이 필요할 때는 'top up'이나 'reload'를 써서 교통카드를 채운다. 탑승 전에는 이 노선이 목적지로 가는지와 어디서 환승(transfer)해야 하는지를 물어보면 엉뚱한 방향에 타는 실수를 줄일 수 있다. 택시에서는 주소를 화면으로 보여 주며 정중히 목적지를 알리고, 출발 전에 카드 결제 가능 여부와 대략적인 소요 시간·요금을 확인해 두면 오해를 예방할 수 있다. 차량호출(Uber 등)을 쓸 때는 정확한 픽업 위치(pickup spot)를 맞추고, 탑승 전 차량 번호와 기사·승객 이름을 서로 확인하는 습관이 중요하다. 이처럼 상황에 맞는 핵심 질문 몇 줄만 익혀 두면 도시가 달라져도 이동이 훨씬 편안해진다.",
+      "flow": "1단계: [수단 선택] 대중교통[티켓·충전·환승] vs 택시[목적지·결제·트렁크] vs 차량호출[픽업·본인 확인] → 2단계: [목적지 전달] Does this go to ~? / Take me to ~, please. → 3단계: [노선·요금 확인] Where do I transfer? / Do you take cards? → 4단계: [탑승·하차 마무리] Could you drop me off here? / Could I get a receipt?",
+      "formulas": "대중교통 핵심: [one-way / round-trip ticket] · [top up / reload my card] · [Where do I transfer for ~?]\n택시·차량호출 핵심: [Could you drop me off at ~?] · [Do you take credit cards?] · [Are you waiting for (이름)?]",
+      "traps": [
+        "오답: 택시에서 정중함을 놓치고 'Go to the station.'처럼 명령형으로만 말한다. / 정답: 'Could you take me to the station, please?' 또는 'Central Station, please.'처럼 공손하게 요청한다.",
+        "오답: 교통카드 충전을 영어로 'charge my card'라고 말해 신용카드 결제와 헷갈리게 한다. / 정답: 교통카드 잔액 충전은 'top up my card'나 'reload my card'로 표현하는 것이 자연스럽다.",
+        "오답: 하차 위치를 말할 때 목적지에 그냥 내린다고 'Stop!'만 외친다. / 정답: 'You can drop me off right here, please.' 또는 'Could you pull over up ahead?'처럼 안전하고 정중하게 말한다.",
+        "오답: 차량호출 차량을 보자마자 확인 없이 탑승해 'Is this my car?'만 묻는다. / 정답: 번호판과 함께 'Hi, are you waiting for [이름]?'이라고 물어 정확한 차량인지 교차 확인한다."
+      ],
+      "examples": [
+        {
+          "q": "지하철 역무원에게 공항으로 가는 편도 표 한 장과 환승 여부를 함께 묻는 자연스러운 표현은?",
+          "a": "One one-way ticket to the airport, please. Do I need to transfer?",
+          "point": "편도(one-way)와 목적지, 환승(transfer) 질문 두 줄을 붙이면 이동에 필요한 핵심 정보를 한 번에 얻을 수 있다."
+        },
+        {
+          "q": "택시에 타기 전 카드 결제 가능 여부와 캐리어를 트렁크에 실어 달라고 정중히 부탁하는 표현은?",
+          "a": "Hi, do you take credit cards? And could you open the trunk, please?",
+          "point": "일부 택시는 현금만 받기도 하므로 탑승 직후 결제 수단을 먼저 확인하고, 짐 요청은 'Could you ~, please?'로 말한다."
+        },
+        {
+          "q": "차량호출 앱 기사님께 '정문 앞 건너편에서 기다리고 있어요'라고 픽업 위치를 알려 주는 메시지는?",
+          "a": "I'm waiting right across from the main entrance.",
+          "point": "추상적인 '여기' 대신 출입문·건너편 같은 명확한 지형물(main entrance, across from)을 적어 주면 빠르게 만날 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "역 매표소에서 '왕복 표 한 장 주세요'라고 말할 때 가장 자연스러운 영어 표현은? ① One round-trip ticket, please. ② One double ticket, please. ③ One come-back ticket, please. ④ One return-go ticket, please.",
+          "a": "① One round-trip ticket, please.",
+          "trap": "왕복 표는 미국식 'round-trip ticket'(영국식 'return ticket')을 쓰며 double·come-back 같은 직역 표현은 어색하다."
+        },
+        {
+          "q": "교통카드에 잔액을 채우고 싶을 때 가장 자연스러운 요청은? ① Please charge my transit card. ② Could I top up my transit card? ③ Please make my card full money. ④ Give me card money.",
+          "a": "② Could I top up my transit card?",
+          "trap": "'charge'는 요금을 청구하다/결제하다로 들리기 쉬워, 교통카드 충전에는 'top up' 또는 'reload'를 쓴다."
+        },
+        {
+          "q": "택시에서 내릴 때 영수증과 안전한 정차를 정중히 요청하는 표현으로 가장 알맞은 것은? ① Stop now and paper! ② You can drop me off right here. Could I get a receipt, please? ③ Give me bill now. ④ Exit here, please.",
+          "a": "② You can drop me off right here. Could I get a receipt, please?",
+          "trap": "내려 달라는 말은 'drop me off', 영수증은 'receipt'를 쓰며 명령조를 피하고 정중한 어투를 유지해야 한다."
+        },
+        {
+          "q": "이 버스가 시내 중심가로 가는지 확인하는 가장 자연스러운 질문은? ① Is this bus going city? ② Does this bus go downtown? ③ Where bus go downtown? ④ Can I ride downtown?",
+          "a": "② Does this bus go downtown?",
+          "trap": "특정 교통수단이 목적지로 가는지 물을 때는 'Does this bus/train go (to) ~?' 패턴을 쓰며, downtown 앞에는 전치사 to를 붙이지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "렌터카·주유소·길 묻기·방향 설명",
+      "minGrade": "고1",
+      "strong": [
+        "렌터카 영어",
+        "주유소 영어",
+        "길 묻기 영어",
+        "방향 설명",
+        "full coverage",
+        "도보 거리",
+        "주유 방식 문의"
+      ],
+      "combos": [
+        [
+          "렌터카",
+          "보험"
+        ],
+        [
+          "길 묻기",
+          "블록"
+        ],
+        [
+          "주유",
+          "가득"
+        ],
+        [
+          "도보",
+          "거리"
+        ]
+      ],
+      "keys": [
+        "렌터카 예약·픽업 확인",
+        "면책 보험 full coverage·CDW",
+        "주유 규정 full to full",
+        "유종 확인 regular·unleaded",
+        "반납 시간·위치 확인",
+        "길 묻기 How do I get to",
+        "블록·좌우회전·랜드마크"
+      ],
+      "core": "해외에서 렌터카를 픽업할 때는 예약자 이름과 면허를 보여 준 뒤 면책 보험 범위(full coverage / CDW), 추가 운전자 요금, 주유 방식(full to full), 그리고 차량 반납 위치와 시간을 반드시 확인해야 예상치 못한 추가 요금을 막을 수 있습니다. 특히 주유소에서는 휘발유(regular / unleaded)와 경유(diesel)를 정확히 구별하고 'Fill it up, please'처럼 가득 채우는 표현이나 금액 기준('30 dollars on pump 4')을 말할 수 있어야 합니다. 반납 전에는 외관 스크래치나 연료 게이지가 출발 때와 같은지 함께 확인해 두는 습관이 안전합니다. 도보나 운전 중 길을 물을 때는 'Excuse me, how do I get to...?'로 정중하게 시작한 뒤 직진(go straight), 블록 수(for two blocks), 좌·우회전(turn left/right at the corner), 랜드마크 기준(right next to / across from)을 조합해 안내를 듣고 이해합니다. 상대가 방향을 빠르게 설명하면 'So about a 10-minute walk?'처럼 도보 거리나 핵심 회전 지점을 한 번만 되짚어 확인하면 길을 헤맬 걱정이 크게 줄어듭니다.",
+      "flow": "1단계: [렌터카 픽업] 예약 확인 → 보험(full coverage/CDW) → 주유 규정(full to full)·유종 확인 → 2단계: [주유소 이용] 펌프 번호·유종(regular/diesel)·가득/금액 요청 → 3단계: [길 묻기 시작] Excuse me, how do I get to [목적지]? 정중 문의 → 4단계: [방향·거리 재확인] 블록 수·회전 방향·도보 시간 되짚고 감사 인사",
+      "formulas": "렌터카·주유: Does this include [full coverage]? / [Fill it up / $30 of regular] on pump [번호], please.\n길 묻기·확인: Excuse me, how do I get to [장소]? / Is it within walking distance?",
+      "traps": [
+        "오답: 렌터카 카운터에서 full to full을 무시하거나 유종을 확인하지 않아 반납 시 높은 주유 대행 수수료를 내거나 잘못된 연료를 넣는 경우 / 정답: 출발 전 'Should I return it full?'과 'Does it take regular or diesel?' 두 질문을 반드시 확인한다.",
+        "오답: 길을 물을 때 Excuse me 없이 'Where is the station?'처럼 툭 던져 무례하게 들리게 하는 경우 / 정답: 'Excuse me, how do I get to the train station?'처럼 부드러운 시작 표현을 붙여 묻는다.",
+        "오답: full coverage를 모든 사고와 도난이 무조건 0원으로 처리되는 절대 보험으로 단정하는 경우 / 정답: 'What is the deductible?' 또는 'Does this cover tires and windshields?'처럼 자기부담금과 제외 항목을 함께 묻는다.",
+        "오답: 'Go straight two blocks and turn right.'을 듣고 막연히 걸어가다 교차로를 지나치는 경우 / 정답: 'So turn right at the second traffic light, right next to the bank?'처럼 랜드마크와 신호등 기준으로 한 번 되짚는다."
+      ],
+      "examples": [
+        {
+          "q": "렌터카 픽업 카운터에서 보험 포함 여부, 유종, 반납 주유 조건을 한 번에 확인하는 자연스러운 질문은?",
+          "a": "Does my reservation already include full coverage? Also, does the car take regular unleaded gas, and should I return it with a full tank?",
+          "point": "렌터카 추가 비용과 오주유를 막는 핵심 3질문(보험·유종·full to full 반납)을 정중하고 간결하게 묶었다."
+        },
+        {
+          "q": "주유소 직원에게 4번 주유기에 일반 휘발유 30달러어치만 선결제 요청하는 표현은?",
+          "a": "Hi, can I get 30 dollars of regular on pump number 4, please?",
+          "point": "미국·해외 주유소 선결제 카운터에서 가장 흔히 쓰는 [금액 + 유종 + on pump 번호] 공식이다."
+        },
+        {
+          "q": "길 안내 요청: 'Excuse me, how do I get to the art museum from here?' — 방향과 도보 거리를 함께 알려 주는 자연스러운 답변은?",
+          "a": "Go straight down this street for three blocks, then turn left at the intersection. You'll see the museum right across from the post office. It's about a 10-minute walk.",
+          "point": "블록 수(three blocks) → 회전 지점(at the intersection) → 랜드마크(across from the post office) → 소요 시간(10-minute walk) 순서로 명확히 안내했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "렌터카 계약에서 'full to full' 주유 방식의 정확한 뜻은?",
+          "a": "연료가 가득 찬 상태로 차량을 인수하고, 반납할 때도 가득 채워서 돌려주는 방식이다.",
+          "trap": "반납 전 주유를 깜빡하면 렌터카 회사의 시중보다 훨씬 비싼 주유 대행 요금과 수수료가 부과된다."
+        },
+        {
+          "q": "주유소에서 '가득 넣어 주세요'라고 말할 때 가장 자연스러운 영어 표현은?",
+          "a": "Fill it up, please.",
+          "trap": "Put full oil, please.처럼 직역하면 부자연스럽고, oil은 식용유·엔진오일을 뜻하므로 연료는 gas(미국)나 petrol(영국)로 구별해야 한다."
+        },
+        {
+          "q": "'여기에서 걸어갈 수 있는 거리인가요?'를 영어로 정중하게 묻는 표현은?",
+          "a": "Is it within walking distance? (또는 How long does it take to walk there?)",
+          "trap": "Can I go by foot only?처럼 어색하게 직역하기보다 원어민 관용구인 within walking distance를 쓰는 편이 훨씬 자연스럽다."
+        },
+        {
+          "q": "렌터카 보험(CDW/full coverage) 가입 시 본인 부담금을 확인하기 위해 덧붙이면 좋은 질문은?",
+          "a": "Is there any deductible, and does it cover glass and tires?",
+          "trap": "보험 이름만 믿고 자기부담금(deductible)이나 유리·타이어 제외 조항을 확인하지 않으면 사고 시 예상 밖 비용이 발생할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "식당 예약·웨이팅·좌석·알레르기",
+      "minGrade": "고1",
+      "strong": [
+        "식당 예약 영어",
+        "웨이팅 영어",
+        "좌석 요청",
+        "메뉴 추천",
+        "알레르기 영어",
+        "table for two",
+        "식단 제한"
+      ],
+      "combos": [
+        [
+          "식당",
+          "예약"
+        ],
+        [
+          "식당",
+          "알레르기"
+        ],
+        [
+          "대기",
+          "시간"
+        ]
+      ],
+      "keys": [
+        "식당 예약 시 인원은 'a table for [숫자]', 날짜·시간은 'at [시간] on [요일]' 패턴으로 간결하게 전달한다.",
+        "현장 방문 시 예약이 없으면 'Do you have a table for ~?'와 함께 대기 시간(How long is the wait?)을 바로 확인한다.",
+        "좌석 선호는 창가(by the window), 야외(outside/on the patio), 부스(a booth) 등을 'if possible / if available'과 함께 정중하게 요청한다.",
+        "메뉴 선택 전 직원 추천을 물을 때는 'What do you recommend?' 또는 'What's popular here?'를 사용한다.",
+        "알레르기·비건·글루텐프리 등 식단 제한은 주문 전 미리 분명히 알리고, 특정 재료 포함 여부(Does this contain ~?)를 반드시 확인한다."
+      ],
+      "core": "해외 식당에서 자리에 앉기까지의 과정은 예약 확인, 웨이팅 문의, 좌석 요청, 메뉴 추천 및 알레르기 안내로 이어진다. 전화나 현장 예약에서는 'I'd like to make a reservation for two at 7 PM.'처럼 인원과 시간을 먼저 말하면 가장 정확하게 전달된다. 예약 없이 방문했을 때는 대기 시간(How long is the wait?)과 이름 올리기(put our name on the list)를 확인하고, 가능하면 창가나 야외 좌석을 정중하게 요청할 수 있다. 자리에 앉아 메뉴를 볼 때는 직원에게 추천 메뉴를 물으며 선택 범위를 좁히는 것이 실전적이다. 특히 견과류·갑각류 알레르기나 비건·글루텐프리 같은 식단 제한이 있다면 주문 전에 'I'm allergic to ~.' 또는 'Does this dish contain ~?'라고 명확히 확인해 안전하게 식사해야 한다.",
+      "flow": "1단계: [예약·인원 전달] under the name of / a table for [숫자] 안내 → 2단계: [웨이팅 확인] 대기 시간 문의 및 대기자 명단 등록 → 3단계: [좌석 요청] window / patio / booth 선호 정중히 요청 → 4단계: [메뉴 추천] What do you recommend? 로 인기 메뉴 확인 → 5단계: [알레르기·식단 고지] allergic to / vegan / gluten-free 여부 사전 체크",
+      "formulas": "예약/방문 = I'd like a table for [인원] (at [시간], under [이름]).\n식단 확인 = I'm allergic to [재료]. Does this dish contain any [재료]?",
+      "traps": [
+        "오답: 인원 두 명을 말할 때 \"We want a seat of two.\"처럼 부자연스러운 직역을 쓴다. / 정답: 식당에서는 \"a table for two\" 또는 \"a party of two\"라고 말해야 원어민이 즉시 알아듣는다.",
+        "오답: 알레르기 정보를 \"I don't like peanuts.\"라고만 가볍게 말해 둔다. / 정답: 단순 취향(don't like)과 건강 안전 문제(allergic to)는 주방 대응이 완전히 다르므로 반드시 \"I have a peanut allergy.\" 또는 \"I'm allergic to peanuts.\"라고 말해야 한다.",
+        "오답: 웨이팅 시간을 물을 때 \"When do we eat?\"처럼 직설적으로 묻는다. / 정답: 대기 시간은 \"How long is the wait?\" 또는 \"How long will it be for a table for two?\"가 자연스럽고 공손하다.",
+        "오답: 창가 좌석을 요구하며 \"Give us the window table.\"이라고 명령형으로 말한다. / 정답: 빈 좌석 사정에 따라 달라지므로 \"Could we sit by the window, if possible?\"처럼 여지를 두고 요청해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "예약 없이 두 명이 저녁 식당에 도착해 대기 시간과 야외 좌석 가능 여부를 묻고 싶다.",
+          "a": "Hi, do you have a table for two? How long is the wait? Also, if possible, we'd love to sit outside.",
+          "point": "인원(a table for two) → 대기 시간(How long is the wait?) → 정중한 좌석 선호(if possible, sit outside) 순서가 깔끔하다."
+        },
+        {
+          "q": "전화로 내일 저녁 7시에 네 명 이름으로 예약을 잡고 싶다.",
+          "a": "Hello, I'd like to make a reservation for four tomorrow at 7 PM, under the name Minji.",
+          "point": "인원·날짜·시간·예약자 이름을 한 문장으로 명확하게 전달해 확인 과정을 줄인다."
+        },
+        {
+          "q": "직원에게 인기 메뉴 추천을 부탁하면서 갑각류 알레르기를 미리 알리고 싶다.",
+          "a": "What do you recommend here? Just to let you know, I'm allergic to shellfish. Does this pasta contain any?",
+          "point": "추천 요청 → 알레르기 명시(allergic to shellfish) → 메뉴 재료 확인(contain any)으로 안전과 실용성을 모두 챙겼다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "식당 호스트에게 '두 명 자리 있을까요?'와 '대기 시간이 얼마나 되나요?'를 자연스러운 영어로 각각 쓰시오.",
+          "a": "\"Do you have a table for two?\" / \"How long is the wait?\"",
+          "trap": "a seat of two나 When do we eat?처럼 한국어를 그대로 직역하면 어색하거나 무례하게 들리기 쉽다."
+        },
+        {
+          "q": "다음 두 표현 중 견과류 알레르기가 있을 때 반드시 써야 하는 문장은? (A) I don't like nuts. / (B) I'm allergic to nuts.",
+          "a": "(B) I'm allergic to nuts.",
+          "trap": "호불호(don't like)로 말하면 교차오염이나 소량 첨가 여부를 주방에서 엄격히 확인하지 않을 위험이 있다."
+        },
+        {
+          "q": "예약자 이름 'Kim'으로 3명 예약을 확인하려 할 때 빈칸에 알맞은 전치사는? \"I have a reservation for three ____ the name Kim.\"",
+          "a": "under (\"under the name Kim\")",
+          "trap": "by나 with를 쓰기 쉽지만, 예약 명단 확인에서는 'under the name (of)'가 고정 관용 표현이다."
+        },
+        {
+          "q": "식당에서 창가 좌석을 공손하게 요청하기 위해 문장 끝에 붙이기 좋은 완곡 표현을 쓰시오. \"Could we sit by the window, ____ ____?\"",
+          "a": "if possible (또는 if available)",
+          "trap": "좌석 배정 가능 여부를 배제하고 단정적으로 요구하면 부담스럽거나 무례하게 들린다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "음식 주문·커스텀·컴플레인",
+      "minGrade": "고1",
+      "strong": [
+        "음식 주문 영어",
+        "스테이크 굽기",
+        "on the side",
+        "주문 오류",
+        "재료 빼기",
+        "음식 교체 요청",
+        "음식 지연 문의",
+        "사이드 선택"
+      ],
+      "combos": [
+        [
+          "주문",
+          "따로"
+        ],
+        [
+          "스테이크",
+          "굽기"
+        ],
+        [
+          "음식",
+          "오류"
+        ]
+      ],
+      "keys": [
+        "음식 주문은 'Give me...' 같은 명령형 대신 'I'll have...', 'Can I get...', 'Could I order...' 같은 부드러운 표현을 사용한다",
+        "스테이크 굽기(How would you like your steak?)는 rare, medium-rare, medium, medium-well, well-done 5단계로 답한다",
+        "소스나 드레싱을 따로 받고 싶을 때는 'with the dressing/sauce on the side'를 문장 끝에 붙인다",
+        "특정 재료 제외는 'no + 재료' 또는 'without + 재료', 추가는 'with extra + 재료'로 간결하게 요청한다",
+        "음식이 오래 걸리거나 다른 메뉴가 나왔을 때는 화내지 않고 사실만 먼저 알려 정중하게 확인·교체를 요청한다",
+        "식은 음식이나 덜 익은 요리는 'Excuse me, this is a bit cold / undercooked. Could you possibly reheat/replace it?'처럼 부드럽게 말한다"
+      ],
+      "core": "해외 식당에서 자연스럽게 주문하고 내 취향대로 조절하려면 정중한 시작 패턴과 핵심 커스텀 어구를 익혀 두는 것이 좋다. 주문을 시작할 때는 'Give me a burger.'처럼 직설적인 명령형보다 'I'll have the grilled salmon, please.'나 'Can I get the pasta?'가 훨씬 공손하고 원어민스럽다. 스테이크처럼 조리 옵션을 묻는 메뉴는 medium-rare나 medium처럼 원하는 굽기 단계를 바로 답하고, 감자튀김이나 샐러드 같은 사이드 선택에도 'I'll go with the fries.'로 이어 가면 매끄럽다. 드레싱이나 소스를 따로 받고 싶을 때는 'on the side'를 쓰고, 양파나 고수를 빼 달라고 할 때는 'without onions'나 'no cilantro, please'라고 말하면 정확히 전달된다. 음식이 지나치게 늦거나 주문과 다른 메뉴가 나왔을 때도 감정적으로 따지기보다 'Excuse me, we ordered the chicken salad, not the Caesar salad.'처럼 사실을 먼저 짚어야 직원이 빠르게 해결해 준다. 음식이 식었거나 굽기가 잘못됐을 때도 'Could you please replace this?'나 'Would you mind bringing a fresh one?'처럼 해결책을 부드럽게 요청하는 것이 실전에서 가장 효과적이다.",
+      "flow": "1단계: [정중한 주문] I'll have / Can I get + 메뉴명, please → 2단계: [굽기·사이드] 스테이크 굽기·사이드 메뉴 선택 → 3단계: [커스텀 추가] on the side(따로) / no·without(빼기) / extra(추가) → 4단계: [오류·지연 확인] Excuse me + 사실 전달(different order / still waiting) → 5단계: [해결 요청] Could you check / replace / reheat it?",
+      "formulas": "주문·커스텀: [I'll have / Can I get + 메뉴 + without (재료) / with sauce on the side, please.]\n오류·교체: [Excuse me, I think there's a mistake — I ordered (A). Could you please replace/check it?]",
+      "traps": [
+        "오답: Give me a steak and water. (명령형처럼 무례하게 들림) / 정답: Can I get a steak and a glass of water, please? (또는 I'll have the steak, please.)",
+        "오답: '소스 따로 주세요'를 'Give me sauce separately.'처럼 어색하게 직역 / 정답: 'Could I get the dressing/sauce on the side, please?'",
+        "오답: 주문이 잘못 나왔을 때 'You brought the wrong food! Fix it!'처럼 공격적으로 항의 / 정답: 'Excuse me, I actually ordered the veggie burger. Could you switch it for me?'",
+        "오답: 고기를 빼 달라는 말을 'No beef' 없이 애매하게 말하거나 재료 알레르기 여부를 누락 / 정답: 기호 제외는 'no/without onions', 심각한 알레르기는 'I'm allergic to nuts. Could you leave them out?'로 명확히 전달"
+      ],
+      "examples": [
+        {
+          "q": "직원: 'How would you like your steak, and what would you like for your side?'",
+          "a": "Medium-rare, please. And I'll have the mashed potatoes on the side.",
+          "point": "굽기 단계를 짧게 답하고, 사이드 메뉴도 'I'll have...' 패턴으로 이어서 자연스럽게 주문한다."
+        },
+        {
+          "q": "샐러드 주문 시 드레싱은 따로 받고 양파는 빼고 싶을 때 어떻게 말할까?",
+          "a": "Can I get the garden salad without onions and with the dressing on the side, please?",
+          "point": "재료 제외(without)와 소스 별도 요청(on the side)을 한 문장에 깔끔하게 묶어 전달한다."
+        },
+        {
+          "q": "주문한 지 30분이 넘었는데 음식이 아직 나오지 않았을 때 정중하게 확인하는 표현은?",
+          "a": "Excuse me, we ordered about thirty minutes ago. Could you please check on our food?",
+          "point": "불평보다 경과 시간을 사실대로 말하고 'check on our food'로 부드럽게 확인을 요청한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 직설적인 주문을 정중한 식당 회화 표현으로 고치시오: 'Give me the chicken pasta without cheese.'",
+          "a": "Could I get the chicken pasta without cheese, please? (또는 I'll have the chicken pasta with no cheese, please.)",
+          "trap": "'Give me...' 명령형을 그대로 사용해 무례한 인상을 주는 오류"
+        },
+        {
+          "q": "스테이크 굽기를 '겉은 잘 익고 속은 붉은기가 거의 없이 연한 분홍빛'으로 원할 때 고를 단계는?",
+          "a": "Medium-well",
+          "trap": "medium-rare(속이 선홍빛·따뜻함)와 medium-well(붉은기 거의 없음)을 혼동하는 오류"
+        },
+        {
+          "q": "스테이크와 함께 나온 감자튀김 소스를 따로 받고 싶을 때 빈칸에 들어갈 표현은? 'Could I get the gravy _____?'",
+          "a": "on the side",
+          "trap": "소스 별도 제공 관용구(on the side) 대신 부자연스러운 직역 표현을 쓰는 실수"
+        },
+        {
+          "q": "주문이 잘못 나왔을 때 직원이 바로 도와주고 싶게 만드는 정중한 교체 요청 문장을 작성하시오(주문한 메뉴: mushroom soup, 나온 메뉴: tomato soup).",
+          "a": "Excuse me, I think there's been a mix-up. I ordered the mushroom soup, not the tomato soup. Could you please replace it?",
+          "trap": "상대를 비난하는 직설적 항의로 대화를 경직시키는 오류"
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "계산·분할 결제·팁·포장(To go)",
+      "minGrade": "고1",
+      "strong": [
+        "계산 요청 영어",
+        "더치페이 영어",
+        "split the bill",
+        "팁 문화 영어",
+        "포장 영어",
+        "to-go box"
+      ],
+      "combos": [
+        [
+          "계산",
+          "분할"
+        ],
+        [
+          "팁",
+          "포함"
+        ],
+        [
+          "포장",
+          "to go"
+        ]
+      ],
+      "keys": [
+        "식당에서 계산서를 요청할 때는 미국에서는 'Could we have the check, please?', 영국·호주 등에서는 'bill'을 흔히 쓰며 두 표현 모두 자연스럽게 통한다.",
+        "여러 명이 나눠 결제할 때는 'Can we split the bill?' 또는 각자 먹은 것만 따로 계산하려면 'Could we get separate checks, please?'라고 말한다.",
+        "계산서를 받으면 먼저 'service charge'나 'gratuity included'가 적혀 있는지 확인해 팁을 이중으로 지불하지 않도록 한다.",
+        "팁 관행은 국가와 지역에 따라 크게 다르므로(북미의 높은 팁 문화, 유럽·호주·아시아의 서비스료 포함 또는 자율 팁 등) 전 세계를 단일 비율로 단정하지 않고 현지 기준을 확인한다.",
+        "남은 음식을 포장하고 싶을 때는 콩글리시인 'take out'만 말하기보다 'Could I get a to-go box, please?' 또는 'Can I get this wrapped up to go?'라고 요청한다.",
+        "영수증이 필요할 때는 'Could I get a receipt, please?', 거스름돈이 괜찮을 때는 'Keep the change.'로 간단하고 자연스럽게 마무리한다."
+      ],
+      "core": "해외 식당에서 식사를 마친 뒤의 계산과 포장은 몇 가지 핵심 패턴만 익혀 두면 어디서든 실수 없이 처리할 수 있다. 먼저 직원의 시선을 맞추고 'Excuse me, could we have the check(bill), please?'라고 요청한 뒤, 일행과 똑같이 나눌 때는 'Could we split the bill evenly?', 각자 주문한 메뉴별로 따로 낼 때는 'Could we get separate checks?'로 구분해 말하면 정확하다. 계산서가 나오면 바로 카드를 건네기 전에 'tip', 'gratuity', 'service charge' 항목이 이미 포함되어 있는지 꼭 확인해야 하며, 팁 문화와 비율은 국가·도시·매장마다 다르므로 방문 지역의 관행을 따르는 것이 안전하다. 음식이 남았을 때는 'Could I get a to-go box, please?'나 'Could you box this up for me?'처럼 자연스러운 표현을 사용하면 직원이 포장 용기를 챙겨 준다. 마지막으로 카드로 결제할 때는 'Can I pay by card?'라고 확인하고, 거스름돈을 남겨 줄 때는 'Keep the change.'로 깔끔하게 마무리하면 된다.",
+      "flow": "1단계: [계산서 요청] Excuse me, could we have the check(bill), please? → 2단계: [결제 방식·포장 요청] 분할(split the bill / separate checks) · 남은 음식(to-go box) → 3단계: [영수증 확인] gratuity / service charge 포함 여부 확인 + 현지 팁 기준 체크 → 4단계: [결제·마무리] pay by card / Keep the change. / Thank you, everything was great.",
+      "formulas": "계산·분할: Could we have the check(bill)?  |  split the bill (균등 분할) vs separate checks (메뉴별 분리)\n포장·팁 확인: Could I get a to-go box, please?  |  Is gratuity/service charge already included?",
+      "traps": [
+        "오답: 영수증에 'gratuity included'나 'service charge'가 이미 포함되어 있는데도 모르고 팁을 또 추가함 / 정답: 계산서 하단 항목을 먼저 확인하고, 헷갈리면 'Is the tip already included?'라고 직원에게 물어본다.",
+        "오답: 전 세계 어느 나라 식당에서나 무조건 20% 팁을 내야 한다고 단정함 / 정답: 팁 비율과 관행은 국가·지역마다 크게 다르므로(북미·유럽·아시아 등 차이) 방문하는 곳의 현지 문화를 확인해야 한다.",
+        "오답: 똑같이 나누는 것과 각자 먹은 대로 계산하는 것을 구분하지 않고 모호하게 말함 / 정답: 균등 분할은 'split the bill evenly', 각자 메뉴별 계산은 'separate checks'로 명확히 구분해 요청한다.",
+        "오답: 남은 음식을 포장해 달라고 하면서 'Give me take out box.'처럼 어색하고 직설적인 표현을 씀 / 정답: 'Could I get a to-go box, please?' 또는 'Could you pack this to go?'가 자연스럽고 정중한 표현이다."
+      ],
+      "examples": [
+        {
+          "q": "친구 3명과 식사 후 계산서를 요청하며, 똑같이 나눠 결제하고 싶다고 말하려면?",
+          "a": "Excuse me, could we have the check, please? We'd like to split the bill three ways.",
+          "point": "계산서 요청과 인원수 기반 균등 분할(split the bill three ways)을 한 번에 명확히 전달했다."
+        },
+        {
+          "q": "영수증을 보니 'Service charge'라는 항목이 보인다. 팁이 이미 포함된 것인지 확인하고, 남은 피자도 포장해 달라고 요청하려면?",
+          "a": "Excuse me, is the tip already included in this bill? Also, could I get a to-go box for the rest of this pizza, please?",
+          "point": "팁 중복 지불을 막는 확인 질문과 자연스러운 포장 요청(to-go box)을 공손하게 연결했다."
+        },
+        {
+          "q": "각자 먹은 메뉴별로 따로 계산하고 싶고, 현금이 아니라 카드로 결제 가능한지 물어보려면?",
+          "a": "Could we get separate checks, please? And do you take credit cards?",
+          "point": "메뉴별 분리 계산(separate checks)과 카드 결제 가능 여부(do you take credit cards?)를 간결하게 확인했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "식당에서 각자 먹은 음식 값만 따로 계산하고 싶을 때 가장 정확한 표현은? ① Could we get separate checks, please? ② Give me money now. ③ Can I pack the table? ④ Keep the change.",
+          "a": "①",
+          "trap": "separate checks(메뉴별 분리 계산)와 split the bill evenly(균등 분할)를 구분하고, 무례하거나 문맥에 맞지 않는 표현을 제외해야 한다."
+        },
+        {
+          "q": "영수증에 'Gratuity included'라는 문구가 적혀 있을 때의 올바른 이해는? ① 무료 음료 쿠폰이 제공된다 ② 서비스료(팁)가 이미 계산서에 포함되어 있다 ③ 카드로 결제할 수 없다 ④ 포장이 금지된 메뉴다",
+          "a": "②",
+          "trap": "gratuity는 팁·봉사료를 뜻하므로 이미 포함된 금액을 확인하지 않으면 팁을 이중으로 지불할 수 있다."
+        },
+        {
+          "q": "남은 음식을 포장하고 싶을 때 원어민이 가장 자연스럽게 쓰는 표현은? ① Give me plastic. ② Could I get a to-go box, please? ③ Take out my chair. ④ Split the box, please.",
+          "a": "②",
+          "trap": "명령형 표현이나 콩글리시 대신 'to-go box'를 넣어 공손하게 요청하는 것이 자연스럽다."
+        },
+        {
+          "q": "해외여행 팁 문화에 대한 설명으로 가장 알맞은 것은? ① 전 세계 모든 나라에서 무조건 20% 팁이 의무다 ② 팁 관행과 비율은 국가·지역마다 다르므로 계산서의 서비스료 포함 여부와 현지 기준을 확인해야 한다 ③ 영수증은 확인하지 않고 카드를 먼저 낸다 ④ 아시아와 유럽의 모든 식당은 팁을 내지 않으면 불법이다",
+          "a": "②",
+          "trap": "단일 비율을 전 세계 공통 규칙처럼 단정하지 말고, 나라별 관행과 영수증 내 서비스료 포함 여부를 함께 확인해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "카페 주문(사이즈·원두·우유·얼음)",
+      "minGrade": "고1",
+      "strong": [
+        "카페 영어 주문",
+        "for here to go",
+        "우유 대체",
+        "얼음 조절 영어",
+        "디카페인",
+        "시럽 펌프"
+      ],
+      "combos": [
+        [
+          "카페",
+          "얼음"
+        ],
+        [
+          "매장",
+          "포장"
+        ],
+        [
+          "우유",
+          "오트"
+        ],
+        [
+          "시럽",
+          "펌프"
+        ]
+      ],
+      "keys": [
+        "카페에서 매장에서 마실지 포장할지 물을 때는 'For here or to go?'로 묻고, 한국어식 'take out' 대신 'to go'를 사용한다.",
+        "주문은 'Can I get a [사이즈] [온도] [음료명], please?' 어순으로 말하면 한 문장에 깔끔하게 전달된다.",
+        "우유 대체 요청은 'with oat milk / soy milk / almond milk' 또는 'substitute oat milk, please'로 표현한다.",
+        "디카페인은 decaf, 얼음 적게는 light ice / less ice, 얼음 없이는 no ice로 조절한다.",
+        "당도 조절은 half sweet / less sweet 또는 'just one pump of vanilla syrup'처럼 시럽 펌프 수로 지정한다.",
+        "주문 뒤 컵에 적을 이름('Can I get a name for the order?')을 물으면 스펠링이 쉬운 이름을 대거나 철자를 알려 주고, 화장실 코드도 함께 물을 수 있다."
+      ],
+      "core": "해외 카페 주문은 기본 어순 하나만 익혀 두면 사이즈, 온도, 원두, 우유, 얼음, 시럽까지 원하는 대로 조합할 수 있다. 가장 먼저 Can I get이나 I'll have 뒤에 사이즈와 아이스·핫 여부, 음료 이름을 붙여 한 문장으로 말한다. 그다음 디카페인 변경, 오트·두유·아몬드 우유 대체, 덜 달게 해 달라는 시럽 펌프 조절, 얼음 양 조절을 뒤에 차례로 덧붙이면 된다. 직원이 매장 이용인지 포장인지 물으면 take out 대신 to go나 for here로 답하는 것이 자연스럽다. 주문 끝에 이름을 묻거나 화장실 비밀번호가 필요한 경우에도 짧은 확인 질문만 알면 현지 카페를 편하게 이용할 수 있다.",
+      "flow": "1단계: 주문 시작([Can I get / I'll have]) → 2단계: 기본 조합([사이즈 → 온도 → 음료명]) → 3단계: 커스텀 옵션 추가([디카페인·우유 대체·시럽 펌프·얼음 양]) → 4단계: 매장·포장 확인([for here vs to go]) → 5단계: 부가 문의([이름 확인·와이파이·화장실 코드])",
+      "formulas": "카페 주문 공식 = [Can I get a] + [사이즈] + [iced / hot] + [음료명] + [with oat milk / light ice / half sweet], please?\n매장·포장 공식 = [For here, please(매장)] / [To go, please(포장)] (단, 'take out' 대신 'to go' 우선)",
+      "traps": [
+        "오답: 카페 직원이 'For here or to go?'라고 물었을 때 한국식 표현인 'Take out, please.'만 반복한다. / 정답: 커피·음료 포장에는 'To go, please.'를 쓰는 것이 영어권 카페에서 가장 자연스럽다.",
+        "오답: 'Give me an iced americano.'처럼 직설 명령형으로 주문한다. / 정답: 'Can I get an iced Americano, please?'나 'I'll have an iced Americano.'처럼 부드러운 주문 표현을 사용한다.",
+        "오답: 'Americano iced medium.'처럼 한국어 순서로 옵션을 뒤에 나열한다. / 정답: 'a medium iced Americano'처럼 [사이즈 → 온도 → 음료명] 순서로 명사 앞에 배치한다.",
+        "오답: 아이스 음료를 주문하며 'no cold'나 'little ice'라고 말해 의미가 모호해진다. / 정답: 얼음을 적게 원할 때는 'light ice' 또는 'less ice', 완전히 빼고 싶을 때는 'no ice'라고 분명히 말한다."
+      ],
+      "examples": [
+        {
+          "q": "미디엄 사이즈 아이스 바닐라 라떼를 오트 밀크로 바꾸고 얼음은 적게 주문하는 자연스러운 한 문장은?",
+          "a": "Can I get a medium iced vanilla latte with oat milk and light ice, please?",
+          "point": "[사이즈 → 온도 → 음료명] 뒤에 with 옵션(oat milk, light ice)을 자연스럽게 이어 붙인다."
+        },
+        {
+          "q": "시럽을 절반만 넣어 덜 달게 마시고 싶을 때 쓸 수 있는 표현 2가지는?",
+          "a": "half sweet (또는 just one pump of syrup / less syrup)",
+          "point": "당도 퍼센트 대신 half sweet이나 시럽 펌프 수로 요청하면 훨씬 잘 통한다."
+        },
+        {
+          "q": "카페 영수증이나 카운터에서 화장실 비밀번호와 와이파이 정보를 정중하게 묻는 표현은?",
+          "a": "Excuse me, what's the code for the restroom? And is there Wi-Fi here?",
+          "point": "화장실 비밀번호는 password보다 code(restroom code)라는 표현을 매우 자주 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "카페에서 '디카페인으로 변경해 주세요'를 자연스러운 영어로 말하면?",
+          "a": "Could you make that decaf, please? (또는 a decaf iced latte)",
+          "trap": "decaffeine처럼 발음하거나 긴 단어를 쓰기보다 일상 구어 축약형 decaf를 사용한다."
+        },
+        {
+          "q": "'For here or to go?'라는 질문은 무엇을 묻는 것이며, 포장해서 나갈 때 알맞은 대답은?",
+          "a": "매장에서 마실지 포장할지 묻는 질문이며, 포장할 때는 'To go, please.'라고 답한다.",
+          "trap": "take out보다 카페에서는 to go가 압도적으로 자연스럽게 쓰인다."
+        },
+        {
+          "q": "영어 카페 주문에서 'a large hot oat milk latte'와 'a hot latte large oat milk' 중 자연스러운 어순은?",
+          "a": "a large hot oat milk latte",
+          "trap": "영어에서는 사이즈·온도·우유 종류 같은 수식어가 핵심 음료명(latte) 앞에 순서대로 온다."
+        },
+        {
+          "q": "직원이 주문 후 'Can I get a name for the order?'라고 물었을 때 올바른 대응은?",
+          "a": "컵에 불러 줄 이름을 말하고(예: It's Minji.), 철자가 어려우면 간단히 스펠링이나 부르기 쉬운 영문 별칭을 알려 준다.",
+          "trap": "주문 번호만 기다리다 내 음료가 호명되는 것을 놓치지 않도록 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "쇼핑·사이즈·피팅·면세·교환/환불",
+      "minGrade": "고1",
+      "strong": [
+        "쇼핑 영어 표현",
+        "피팅룸 영어",
+        "텍스 리펀드",
+        "교환 환불 영어",
+        "just looking",
+        "새 상품 재고"
+      ],
+      "combos": [
+        [
+          "교환",
+          "환불"
+        ],
+        [
+          "사이즈",
+          "피팅"
+        ],
+        [
+          "면세",
+          "리펀드"
+        ]
+      ],
+      "keys": [
+        "직원 응대에 부담 없이 답하는 표현(I'm just looking, thank you. / I'll let you know if I need help.)",
+        "다른 사이즈·색상·새 상품 재고 문의(Do you have this in a medium / in black / in the back?)",
+        "피팅룸 이용 요청 및 착용감 표현(Where are the fitting rooms? / It's a bit tight / loose.)",
+        "할인·프로모션·최종 결제 금액 확인(Is this on sale? / Does the price include tax?)",
+        "결제 시 면세 서류(tax refund form) 요청과 여권 제시 안내 확인",
+        "교환(exchange)과 환불(refund) 요청 시 영수증 지참 및 사유 설명(defect, wrong size)",
+        "매장별·국가별 반품·교환 기한과 조건(final sale 여부)이 다르므로 결제 전 미리 확인"
+      ],
+      "core": "해외 매장 쇼핑은 둘러보기부터 피팅, 결제, 면세(Tax Refund), 교환·환불까지 짧은 실전 패턴으로 자연스럽게 이어진다. 직원이 도와줄지 물어올 때 아직 결정 전이라면 I'm just looking, thank you.로 정중히 응대하고, 마음에 드는 옷의 사이즈나 새 상품 재고를 찾을 때는 Do you have this in a larger size? 또는 Do you have a new one in the back?처럼 구체적으로 요청한다. 입어 보고 싶을 때는 fitting room(또는 changing room) 위치를 묻고 착용감이 맞지 않으면 a bit tight, too loose, one size up/down으로 빠르게 소통한다. 계산 단계에서는 세금 포함 여부와 할인 적용을 확인하고, 외국인 면세 조건에 해당한다면 여권을 준비해 Tax Refund 서류를 요청한다. 교환·환불은 영수증을 챙겨 사유를 먼저 설명하되, 반품 가능 기간과 환불 조건은 매장·국가마다 다르므로 결제 전 What's your return policy?로 미리 확인해 두면 안전하다.",
+      "flow": "1단계: [탐색·재고] just looking 응대 → 사이즈·색상·새 상품 문의 → 2단계: [피팅] fitting room 이동 → 착용감(tight/loose)·사이즈 교체 → 3단계: [결제·면세] 할인·세금 확인 → Tax Refund 서류 요청 → 4단계: [사후 처리] 영수증 지참 후 교환(exchange)·환불(refund) 및 반품 규정 확인",
+      "formulas": "재고·피팅 = Do you have this in [사이즈/색상]? / Where are the fitting rooms?\n면세·환불 = Can I get a tax refund form? / Could I exchange this or get a refund? Here's the receipt.",
+      "traps": [
+        "오답: 직원이 Can I help you find anything?라고 물었을 때 No!만 단답으로 말해 무뚝뚝한 인상을 준다. / 정답: No, thanks. I'm just looking around for now.처럼 부드럽고 정중한 쿠션 표현을 덧붙인다.",
+        "오답: 전 세계 어느 매장이든 30일 이내 무조건 전액 환불된다고 단정하고 영수증을 바로 버린다. / 정답: 매장마다 반품 기한과 조건(final sale, store credit 등)이 다르므로 What's your return policy?로 미리 확인하고 영수증을 보관한다.",
+        "오답: 한 치수 큰 사이즈를 달라고 할 때 Give me big one처럼 불명확하고 명령조로 말한다. / 정답: Could I try this one size up, please?처럼 정확한 비교 표현(one size up/down)과 정중한 요청을 쓴다.",
+        "오답: 새 상품(재고)을 요청할 때 Do you have a fresh one?처럼 음식에 쓰는 표현을 옷에 그대로 쓴다. / 정답: 의류·공산품은 Do you have a brand-new one in stock? 또는 one in the back?이 자연스럽다."
+      ],
+      "examples": [
+        {
+          "q": "마음에 드는 재킷의 더 큰 사이즈와 새 상품 재고를 함께 묻는 표현은?",
+          "a": "Excuse me, do you have this jacket in a large? And if you do, could I get a new one from the back?",
+          "point": "사이즈 문의(in a large)와 새 상품 재고 요청(a new one from the back)을 한 흐름으로 자연스럽게 연결했다."
+        },
+        {
+          "q": "결제 전 할인 여부와 면세 서류를 한 번에 확인하는 예시는?",
+          "a": "Is this item on sale today? Also, I'm a tourist—can I get a tax refund form with this purchase?",
+          "point": "할인 확인(on sale)과 관광객 신분을 밝힌 면세 요청(tax refund form)을 간결하게 전달했다."
+        },
+        {
+          "q": "결함이 있는 제품을 영수증과 함께 정중히 교환·환불 요청하는 표현은?",
+          "a": "Hi, I bought this yesterday, and I just noticed the zipper is broken. Here's my receipt. Could I exchange it for a new one or get a refund?",
+          "point": "구매 시점과 결함 사실을 객관적으로 알린 뒤 영수증을 제시하고 대안(교환/환불)을 깔끔하게 요청했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "피팅룸에서 입어 본 바지가 약간 클 때 '한 치수 작은 걸로 입어 볼 수 있을까요?'를 자연스러운 영어로 쓰시오.",
+          "a": "\"It's a bit loose. Could I try this one size down, please?\"",
+          "trap": "한 치수 크게는 one size up, 한 치수 작게는 one size down을 쓰며 직설적 명령(Give me small)은 피한다."
+        },
+        {
+          "q": "다음 문장의 어색한 어휘를 고치시오: \"Do you have a fresh shirt in medium?\"",
+          "a": "fresh를 new 또는 brand-new로 바꿔 \"Do you have a new shirt in medium?\"으로 쓴다.",
+          "trap": "fresh는 주로 음식·공기의 신선함에 쓰이며 옷이나 제품 재고에는 new/unopened/brand-new가 자연스럽다."
+        },
+        {
+          "q": "결제 전 환불 가능 여부를 확인하려는 표현으로 가장 적절한 것을 고르시오: (A) All stores refund within 30 days, right? / (B) What is your return and exchange policy for sale items?",
+          "a": "(B)가 정답이다. 세일 상품은 교환·환불이 불가한(final sale) 경우도 많으므로 매장 정책을 직접 묻는 것이 정확하다.",
+          "trap": "반품 기한과 조건을 모든 매장 공통으로 단정하면 추후 환불 거부 시 곤란해진다."
+        },
+        {
+          "q": "매장 직원이 다가왔을 때 부담 없이 혼자 둘러보고 싶다는 정중한 답변을 작성하시오.",
+          "a": "\"I'm just looking right now, thank you. I'll let you know if I need any help.\"",
+          "trap": "단답형 No나 침묵은 상대에게 무례하거나 불친절한 인상을 줄 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "관광지 티켓·입장·사진 부탁",
+      "minGrade": "고1",
+      "strong": [
+        "관광지 영어",
+        "티켓 예매 영어",
+        "사진 부탁 영어",
+        "오디오 가이드",
+        "마감 시간 문의",
+        "재입장 여부"
+      ],
+      "combos": [
+        [
+          "사진",
+          "부탁"
+        ],
+        [
+          "티켓",
+          "학생"
+        ],
+        [
+          "입장",
+          "마감"
+        ]
+      ],
+      "keys": [
+        "매표소에서는 인원과 종류(adult, student, senior)를 묶어 'Two adult tickets, please.' 또는 'Is there a student discount?'로 바로 문의한다.",
+        "입장 전 마지막 입장 시간(last entry)과 폐장 시간(closing time), 그리고 재입장 가능 여부(Can we re-enter?)를 함께 확인하면 동선이 꼬이지 않는다.",
+        "박물관·미술관에서는 'Do you have an audio guide in Korean?'으로 언어 지원 여부를 묻고, 큰 가방은 'Where are the lockers / coat check?'로 보관 장소를 찾는다.",
+        "다른 여행객에게 사진을 부탁할 때는 'Excuse me, would you mind taking a photo of us?'가 가장 공손하며, 가로·세로 구도(landscape/portrait)나 배경 포함을 덧붙일 수 있다.",
+        "사진을 받은 뒤에는 'Thank you so much! Would you like me to take one for you?'라고 답례를 제안하면 자연스럽고 기분 좋은 여행 대화가 완성된다."
+      ],
+      "core": "박물관·전망대·테마파크 같은 해외 관광지에서는 티켓 구매부터 편의시설 확인, 사진 부탁까지 짧고 실용적인 질문 몇 개로 대부분의 상황을 해결할 수 있다. 매표소에서는 성인·학생·어린이 인원과 할인 여부를 확인하고, 특히 '폐장 시간'이 아닌 '마지막 입장 시간(last entry)'과 '재입장(re-entry) 가능 여부'를 꼭 짚어 두어야 한다. 내부에서는 한국어 오디오 가이드 유무와 큰 백팩을 맡길 물품보관함(lockers)이나 짐 보관소(coat check) 위치를 물어보면 관람이 훨씬 편안해진다. 랜드마크 앞에서 사진을 부탁할 때는 정중한 요청 표현 뒤에 '배경이 다 나오게', '몇 장 찍어 주세요' 같은 간단한 구도 요청을 덧붙이고, 마무리로 상대에게도 찍어 줄지 물어보면 매너 있는 여행객의 대화가 완성된다.",
+      "flow": "1단계: 티켓·할인 구매 [adult / student discount / timed entry] → 2단계: 시간·규정 확인 [last entry · closing time · re-entry] → 3단계: 편의시설 문의 [audio guide · lockers / restrooms] → 4단계: 사진 부탁 [Would you mind taking a photo? + 구도] → 5단계: 감사·답례 [Would you like me to take one for you?]",
+      "formulas": "티켓·규정: Two adult tickets, please. / What time is the last entry? / Is re-entry allowed?\n사진 부탁: Excuse me, would you mind taking a photo of us? Could you get the building in the background?",
+      "traps": [
+        "오답: 폐장 시간(6 P.M.)만 확인하고 오후 5시 30분에 도착했다가 입장을 거절당한다. / 정답: 많은 박물관·전망대는 폐장 30~60분 전에 입장을 마감하므로 반드시 'What time is the last entry?'를 따로 물어봐야 한다.",
+        "오답: 'Would you mind taking a photo?'에 상대가 흔쾌히 'Not at all!'이라고 했는데 거절인 줄 알고 돌아선다. / 정답: 'mind(꺼리다)'에 대한 'Not at all'은 '전혀 안 꺼려요 = 당연히 찍어 드릴게요'라는 긍정 승낙이다.",
+        "오답: 'Can you take my picture?'라고만 부탁해 찍는 사람이 배경 없이 얼굴만 크게 찍어 준다. / 정답: 'Could you capture the tower behind us?' 또는 'Could you take it horizontally(landscape)?'처럼 원하는 구도를 짧게 알려 주면 된다.",
+        "오답: 사진 촬영이 가능한지 확인하지 않고 플래시(flash)나 삼각대를 사용해 제지받는다. / 정답: 입장 시 'Are photos allowed inside?'나 'No flash, right?'로 규정을 가볍게 확인해 두는 것이 안전하다."
+      ],
+      "examples": [
+        {
+          "q": "[상황] 미술관 매표소에서 학생 할인 여부, 한국어 오디오 가이드, 재입장 가능 여부를 차례로 묻는 자연스러운 대사는?",
+          "a": "Hi, do you offer a student discount? Also, do you have an audio guide in Korean? And one last thing—can we re-enter with the same ticket if we leave for lunch?",
+          "point": "할인→오디오 가이드→재입장 여부를 짧고 공손한 의문문 3개로 깔끔하게 묶어 한 번에 확인했다."
+        },
+        {
+          "q": "[상황] 타워 앞에서 일행 사진을 부탁하면서 가로 구도로 몇 장 찍어 달라고 요청하고, 상대가 도와준 뒤 답례하는 대화는?",
+          "a": "A: Excuse me, would you mind taking a quick photo of us? Maybe two or three shots in landscape mode, with the tower in the background? / B: Not at all! / A: Thank you so much! Would you like me to take one for you?",
+          "point": "'landscape mode'(가로), 'with the tower in the background'(배경 포함)를 덧붙이고 감사 후 상호 답례 질문까지 챙겼다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[시간 질문] '마지막 입장 시간이 언제이고, 오늘 몇 시에 문을 닫나요?'를 영어로 자연스럽게 질문하세요.",
+          "a": "What time is the last entry, and what time do you close today?",
+          "trap": "closing time(폐장)과 last entry(입장 마감)는 보통 다르므로 두 시간을 분리해 묻는 것이 정확하다."
+        },
+        {
+          "q": "[보관 문의] 박물관 안내 직원에게 큰 배낭을 맡길 수 있는 물품보관함이나 보관소 위치를 묻는 문장은?",
+          "a": "Excuse me, where can I find the lockers or coat check to store my backpack?",
+          "trap": "전시관 내부 반입 금지 가방이 많으므로 'lockers / coat check' 용어를 알아 두면 바로 해결된다."
+        },
+        {
+          "q": "[응답 해석] 'Would you mind taking a photo?'에 상대가 'Of course not! Go ahead.'라고 답했을 때 뜻은?",
+          "a": "'물론 꺼리지 않아요, 찍어 드릴게요!'라는 적극적인 승낙이다.",
+          "trap": "'not'이 들어 있다고 거절로 오해하지 않도록 주의한다."
+        },
+        {
+          "q": "[촬영 구도] 세로로 찍어 달라고 부탁하거나, 버튼만 누르면 된다고 가볍게 안내하는 짧은 영어 표현 2개는?",
+          "a": "세로 구도: Could you hold the phone vertically (in portrait mode)? / 버튼 안내: Just press the white button here.",
+          "trap": "landscape(가로)와 portrait(세로) 두 단어만 기억해도 사진 부탁 성공률이 크게 올라간다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "투어 예약·집합·일정 변경·취소",
+      "minGrade": "고1",
+      "strong": [
+        "투어 예약 영어",
+        "집합 장소 영어",
+        "일정 변경 취소",
+        "meeting point",
+        "날씨 취소 환불",
+        "포함 사항 확인"
+      ],
+      "combos": [
+        [
+          "투어",
+          "집합"
+        ],
+        [
+          "투어",
+          "취소"
+        ],
+        [
+          "포함",
+          "불포함"
+        ]
+      ],
+      "keys": [
+        "투어 포함·불포함 사항 확인(Does this include ~?)",
+        "집합 장소·시간 확인(meeting point / check-in time)",
+        "호텔 픽업·드롭오프 여부 문의",
+        "무료 취소 기한(free cancellation policy) 확인",
+        "기상 악화 시 연기·전액 환불(full refund) 문의",
+        "투어 종료 후 감사 인사 및 가이드 팁 확인"
+      ],
+      "core": "해외여행 현지 투어는 예약 단계에서 포함 사항(입장료·점심·교통비·픽업)과 불포함 사항을 미리 확인해야 현장에서 추가 비용으로 당황하지 않는다. 결제 후에는 바우처의 집합 장소(meeting point)와 최소 몇 분 전까지 도착해야 하는지 확인하고, 가이드를 쉽게 찾을 수 있는 표지(깃발·우산·유니폼 등)를 물어두는 것이 안전하다. 일정이 바뀔 수 있으므로 무료 취소 마감 기한(free cancellation deadline)과 날짜 변경(reschedule) 가능 여부를 예약 전에 반드시 점검한다. 야외 투어·크루즈·헬기 투어는 비나 강풍으로 취소될 수 있으므로 'What happens if it rains?'처럼 기상 악화 시 연기 또는 전액 환불 규정을 먼저 확인해 둔다. 투어가 끝난 뒤에는 간단한 감사 표현과 함께 현지 문화에 맞는 팁·리뷰 의사를 전하면 기분 좋게 일정을 마무리할 수 있다.",
+      "flow": "1단계: [포함 사항 확인] 입장료·식사·픽업 포함 여부 질문 → 2단계: [집합 정보 확정] meeting point·도착 시각·가이드 표지 확인 → 3단계: [변경·취소 조건 점검] 무료 취소 기한·날씨 취소 시 환불/연기 확인 → 4단계: [종료 인사] 감사 표현 + 필요 시 후기·팁 마무리",
+      "formulas": "포함·집합: [Does the price include admission/lunch?] | [Where is the exact meeting point, and how early should we arrive?]\n변경·취소: [What is the cancellation policy if it rains?] | [Could I reschedule my tour for tomorrow instead?]",
+      "traps": [
+        "오답: 투어 가격만 보고 입장료·점심·호텔 픽업이 모두 포함된 줄로 짐작해 예약한다 / 정답: 'Are entrance fees and lunch included in the price?'로 포함·불포함 항목을 사전 확인한다",
+        "오답: 'Can I cancel anytime?'이라고 막연히 물어 무료 취소 기한을 놓친다 / 정답: 'When is the deadline for a free cancellation?'처럼 정확한 기준 시각(24시간 전·48시간 전 등)을 확인한다",
+        "오답: 집합 장소를 지도 핀만 보고 대충 가서 비슷한 이름의 입구 앞에서 기다린다 / 정답: 구체적 랜드마크와 가이드 식별 표지('What will the guide be holding or wearing?')까지 함께 물어 둔다",
+        "오답: 기상 악화로 투어가 취소되었을 때 무조건 현금을 돌려받으려다 바우처만 받는다 / 정답: 예약 전에 'If the tour is canceled due to weather, do I get a full refund or only store credit?'로 환불 방식을 명확히 확인한다"
+      ],
+      "examples": [
+        {
+          "q": "[예약 확인] 가이드 투어 가격에 입장료와 점심 식사가 포함되어 있는지 묻고 싶을 때",
+          "a": "Excuse me, does this tour price include admission fees and lunch, or do we pay for those separately?",
+          "point": "include(포함하다)와 pay separately(별도 결제)를 나란히 쓰면 답변이 명확하게 돌아온다."
+        },
+        {
+          "q": "[집합 문의] 정확한 집합 장소와 몇 분 전에 도착해야 하는지, 가이드를 어떻게 찾는지 묻기",
+          "a": "Could you confirm the exact meeting point and what time we should arrive? Also, how will we recognize our guide?",
+          "point": "meeting point, arrival time, recognize our guide 3종을 한 번에 묶어 물으면 실전 지각·미아 위험을 크게 줄인다."
+        },
+        {
+          "q": "[일정 변경/취소] 개인 사정으로 투어 날짜를 하루 미룰 수 있는지, 안 되면 환불되는지 정중하게 묻기",
+          "a": "Something came up, so I won't be able to join tomorrow's tour. Is it possible to reschedule it for Friday, or am I still eligible for a full refund?",
+          "point": "reschedule(일정 변경), eligible for a full refund(전액 환불 대상)는 여행 예약 변경의 핵심 표현이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[표현 교정] 'If it rains, do you give me money back?'보다 정중하고 명확한 투어 환불 문의 문장은?",
+          "a": "If the tour is canceled due to bad weather, will I receive a full refund or can I rebook for another day?",
+          "trap": "직역 표현('give me money back')보다 receive a full refund / rebook for another day가 훨씬 자연스럽다."
+        },
+        {
+          "q": "[지각 대응] 교통체증 때문에 집합 시간에 10분 정도 늦을 것 같을 때, 투어 운영사에 보내는 짧은 메시지 표현은?",
+          "a": "Hi, I'm booked on the 10 A.M. tour under the name Minji Kim. I'm stuck in traffic and will be about 10 minutes late. Could you let me know if the group can wait or where I can catch up?",
+          "trap": "늦는다는 말만 하지 말고 예약자 이름, 지연 예상 시간, 합류 방법(catch up) 질문을 함께 적어야 바로 해결된다."
+        },
+        {
+          "q": "[종료 인사] 투어가 매우 만족스러웠을 때 가이드에게 건네는 자연스러운 마무리 인사는?",
+          "a": "Thank you so much for such a wonderful tour! I learned a lot today, and I'll be sure to leave you a great review.",
+          "trap": "과한 칭찬이나 어색한 문어체 대신 구체적 감사 + 리뷰 의사를 짧게 전하는 것이 가장 자연스럽다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "현지 생활(유심/eSIM·은행·우체국·미용실)",
+      "minGrade": "고1",
+      "strong": [
+        "유심 eSIM 영어",
+        "환전 영어 표현",
+        "우체국 영어",
+        "미용실 영어",
+        "코인런드리",
+        "데이터 개통",
+        "ATM 오류 영어",
+        "세탁소 표현"
+      ],
+      "combos": [
+        [
+          "환전",
+          "잔돈"
+        ],
+        [
+          "유심",
+          "데이터"
+        ],
+        [
+          "우체국",
+          "엽서"
+        ],
+        [
+          "미용실",
+          "길이"
+        ],
+        [
+          "ATM",
+          "오류"
+        ]
+      ],
+      "keys": [
+        "통신사·공항 유심 매대에서는 'I'd like to buy a prepaid SIM card / eSIM.'으로 시작하고 데이터 용량·사용 기간·개통 여부(activate)를 함께 확인한다.",
+        "은행·환전소에서는 'Could I exchange ~ into ~?'와 잔돈 요청 'Could I get that in smaller bills?' 표현이 가장 자주 쓰인다.",
+        "ATM에서 카드가 나오지 않거나 현금만 안 나올 때는 당황하지 말고 기기 번호와 시각을 적은 뒤 'The ATM didn't give me my cash / swallowed my card.'라고 알린다.",
+        "우체국에서는 'I'd like to send this postcard/package to Korea.'와 함께 일반/항공편(standard/airmail), 배송 소요 기간(how long does it take?), 추적 번호(tracking number)를 묻는다.",
+        "미용실에서는 'Just a trim, please.(끝만 다듬어 주세요)'와 길이 요청('Take about two centimeters off.'), 스타일 유지('Keep the same style.')가 유용하다.",
+        "코인런드리·세탁소에서는 'Where can I get change for the machine?'과 건조기/세제 구매, 픽업 시점(When will it be ready?) 표현을 챙긴다."
+      ],
+      "core": "장기 여행이나 현지 체류에서는 관광지보다 통신사·은행·우체국·미용실 같은 생활 서비스 창구에서 짧은 실무 영어가 꼭 필요하다. 유심이나 eSIM을 살 때는 단순 가격뿐 아니라 내 휴대전화가 언락(unlocked) 상태인지, 데이터 전용인지 통화 포함인지, 직원이 바로 개통(activate)해 줄 수 있는지 확인해야 한다. 은행이나 환전소에서는 큰 지폐만 받으면 카페나 버스에서 불편하므로 smaller bills(작은 단위 지폐)를 함께 부탁하는 것이 실용적이다. 우체국에서 소포나 엽서를 보낼 때는 무게에 따른 요금 차이와 항공편 여부, 배송 기간과 tracking number를 물어 두면 분실 걱정을 줄일 수 있다. 미용실에서는 'cut it short'처럼 막연하게 말하면 예상보다 훨씬 짧아질 수 있으므로 trim이나 구체적 길이를 짚어 주는 편이 안전하다. 코인런드리에서는 동전 교환기와 세제(detergent) 판매 위치를 먼저 물어보면 기계 사용 오류를 쉽게 피할 수 있다.",
+      "flow": "1단계: 서비스 창구 요청 [SIM/eSIM · 환전 · 우편 · 컷 · 세탁] → 2단계: 세부 조건 확인 [데이터/기간 · 작은 지폐 · 항공/추적 · 길이] → 3단계: 오류·추가 문의 [activate 지원 · ATM 미출금 · 동전/세제] → 4단계: 비용·소요 시간 확인 [how much · how long] → 5단계: 영수증·픽업 정보 수령 [tracking number · 수령 시각]",
+      "formulas": "유심·우체국 = I'd like to buy a prepaid SIM(데이터/기간) · send this to Korea(추적/소요)\n환전·미용실 = Could I get smaller bills?(잔돈) · Just a trim, please.(끝만 다듬기)",
+      "traps": [
+        "오답: 유심 매대에서 가격만 보고 'One SIM card, please.'라고 샀다가 개통이 안 되거나 데이터 용량이 부족해 곤란해진다. / 정답: 'Could you help me activate it?'과 'How much data is included, and for how many days?'를 함께 확인한다.",
+        "오답: 환전 시 아무 요청 없이 큰 지폐 뭉치만 받아 버스·작은 가게에서 거스름돈 문제가 생긴다. / 정답: 'Could I have some smaller bills, please?' 한 마디로 소액권을 섞어 받는다.",
+        "오답: 미용실에서 'Make it shorter.'라고만 말해 생각보다 지나치게 짧게 잘린다. / 정답: 'Just a trim, please.'나 'Please take off about two centimeters.'처럼 구체적 기준과 손짓을 함께 전달한다.",
+        "오답: 우체국에서 'Send this to Korea.'라고만 말하고 일반/항공편 차이나 추적 번호를 놓친다. / 정답: 'How long will it take by airmail, and does it include a tracking number?'로 배송 방식과 추적을 먼저 점검한다."
+      ],
+      "examples": [
+        {
+          "q": "공항 통신사 매대에서 7일용 eSIM 구매와 개통 도움을 함께 요청하는 표현은?",
+          "a": "'I'd like to get a prepaid eSIM for seven days with unlimited data. Could you help me activate it right here?'",
+          "point": "사용 기간·데이터 용량·현장 개통(activate) 지원을 한 문장 쌍으로 묶어 확인한다."
+        },
+        {
+          "q": "환전소에서 200달러를 현지 통화로 바꾸며 소액권을 섞어 달라고 부탁하는 표현은?",
+          "a": "'Could I exchange two hundred dollars into euros, please? If possible, I'd like some smaller bills.'",
+          "point": "환전 통화 요청 뒤 'If possible, smaller bills'를 붙이면 여행 초반 잔돈 확보가 쉽다."
+        },
+        {
+          "q": "코인런드리에서 기계에 넣을 동전과 세제 위치를 직원에게 묻는 표현은?",
+          "a": "'Excuse me, where can I change bills into coins, and do you sell laundry detergent here?'",
+          "point": "동전 교환(change bills into coins)과 세제(detergent) 두 가지 핵심을 한 번에 묻는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "우체국에서 한국으로 엽서나 소포를 보낼 때 배송 현황을 조회할 수 있는 '운송장/추적 번호'를 가리키는 영어 표현은?",
+          "a": "tracking number",
+          "trap": "receipt(영수증)만 요청하고 tracking number 포함 여부를 확인하지 않으면 분실 시 위치 조회가 어렵다."
+        },
+        {
+          "q": "미용실에서 머리를 많이 자르지 않고 끝만 살짝 다듬어 달라고 할 때 가장 알맞은 표현은? ① Shave it all off. ② Just a trim, please. ③ Cut it very short. ④ Change the color.",
+          "a": "② Just a trim, please.",
+          "trap": "trim 대신 cut short라고만 하면 의도보다 훨씬 짧아질 수 있다."
+        },
+        {
+          "q": "환전할 때 큰 지폐 대신 작은 단위 지폐로 섞어 달라는 가장 자연스러운 표현은?",
+          "a": "'Could I get that in smaller bills, please?'",
+          "trap": "단순히 small money라고 직역하기보다 지폐 단위를 뜻하는 smaller bills를 쓰는 것이 자연스럽다."
+        },
+        {
+          "q": "ATM에서 계좌 잔액은 빠진 것 같은데 현금이 나오지 않았을 때 은행 직원에게 알리는 정확한 핵심 문장은?",
+          "a": "'The ATM didn't dispense (give me) my cash.'",
+          "trap": "당황해 'Machine broken!'이라고만 말하면 어떤 오류인지 전달이 늦어지므로 현금 미출금·기기 번호·시각을 함께 알린다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "의견 제시·선호·약속 잡기·시간 조율",
+      "minGrade": "고1",
+      "strong": [
+        "약속 잡기 영어",
+        "시간 조율 영어",
+        "의견 제시 영어",
+        "선호 표현",
+        "rain check",
+        "일정 미루기",
+        "동의 반대 표현",
+        "일정 앞당기기"
+      ],
+      "combos": [
+        [
+          "약속",
+          "미루"
+        ],
+        [
+          "시간",
+          "조율"
+        ],
+        [
+          "의견",
+          "동의"
+        ],
+        [
+          "rain",
+          "check"
+        ]
+      ],
+      "keys": [
+        "일상에서 의견을 말할 때는 'I think...'만 반복하지 말고 'Personally,', 'To be honest,', 'In my opinion,', 'It seems to me that...' 등으로 부드럽게 엽니다.",
+        "선호를 표현할 때 'I prefer A to B'(명사/동명사)와 'I'd rather + 동사원형 + than + 동사원형'의 문법 형태를 구분해 사용합니다.",
+        "가볍게 약속을 잡을 때는 'Are you free this Friday?', 'Do you want to grab coffee sometime?', 'How does 6 P.M. sound?'처럼 부담 없는 질문형을 씁니다.",
+        "시간을 조율할 때는 'move it up / bump it up'(앞당기다)과 'push it back'(미루다)을 정확히 구분해야 오해가 생기지 않습니다.",
+        "약속이 안 될 때는 무조건 'No'라고 끊지 말고 'I'd love to, but I have plans. Can I take a rain check?'처럼 다음 기회에 보자는 대안을 붙입니다.",
+        "상대 의견에 반대할 때는 'You're wrong' 대신 'I see what you mean, but...' 또는 'I'm not so sure about that'으로 쿠션을 넣어 말합니다."
+      ],
+      "core": "일상 대화와 여행 동행자와의 소통에서 의견·선호·약속 조율은 분위기를 좌우하는 핵심 표현들입니다. 의견이나 선호를 말할 때는 직설적인 단정보다 자신의 관점임을 드러내는 완충 표현을 앞에 두면 훨씬 자연스럽고 배려 있는 어조가 됩니다. 특히 'I'd rather stay in than go out'처럼 선호를 비교할 때는 동사원형과 than의 짝을 맞추어 깔끔하게 전달해야 합니다. 약속을 잡거나 바꿀 때는 상대가 거절이나 수정을 제안해도 부담이 없도록 구체적인 대안 시각을 함께 제시하는 것이 일상 회화의 기본 예의입니다. 아울러 'take a rain check'(다음으로 미루다)나 'push it back'(시간을 뒤로 늦추다) 같은 자주 쓰이는 관용 표현을 익혀 두면 현지 친구나 동료와의 일정 조율이 훨씬 매끄러워집니다.",
+      "flow": "1단계: [관점·선호 제시] [In my view / I'd rather...]로 내 생각·취향 표현 → 2단계: [약속 제안] [Are you free...? / How about...?]로 시간·장소 제시 → 3단계: [조율·대안 확정] 일정 변경 시 [push back(미루기) / move up(앞당기기) / rain check(다음 기회)]로 자연스럽게 합의",
+      "formulas": "선호 비교: I prefer A to B (명사/-ing)  |  I'd rather V1 than V2 (동사원형)\n일정 조율: move it up(앞당기다) vs push it back(미루다) / take a rain check(다음에 보기)",
+      "traps": [
+        "오답: 약속에 못 갈 때 'No, I am busy.'라고 딱딱하게 끊어 말함 / 정답: 'I'd love to, but I'm tied up tonight. Can I take a rain check?'처럼 아쉬움과 다음 제안을 함께 붙여야 자연스럽습니다.",
+        "오답: 'I prefer coffee than tea'처럼 prefer 뒤에 than을 씀 / 정답: prefer는 'to'(I prefer coffee to tea)와 짝을 이루고, 'than'은 'I'd rather'와 함께 써야 합니다.",
+        "오답: 'push it back'을 더 이른 시간으로 앞당기는 뜻으로 반대로 이해함 / 정답: push back은 시간을 뒤로 늦추는 것(미루기), move up / bump up은 더 이른 시간으로 앞당기는 것입니다.",
+        "오답: 상대 의견에 동의하지 않을 때 'No, you are wrong.'이라고 직설적으로 반박함 / 정답: 'I see your point, but I feel a bit differently.'처럼 완곡한 쿠션 표현을 먼저 써야 합니다.",
+        "오답: 'How about to meet at 6?'처럼 How about 뒤에 to부정사를 씀 / 정답: about은 전치사이므로 명사나 동명사('How about meeting at 6?')를 써야 합니다."
+      ],
+      "examples": [
+        {
+          "q": "Q. 여행 중 저녁 메뉴로 해산물보다 파스타를 더 선호한다고 자연스럽게 말해 보세요.",
+          "a": "Personally, I'd rather have pasta than seafood tonight. (또는 I prefer pasta to seafood.)",
+          "point": "would rather는 동사원형+than, prefer는 명사+to 구조를 정확히 지켰습니다."
+        },
+        {
+          "q": "Q. 금요일 오후 2시 약속을 오후 4시로 미루자고 정중하게 제안하세요.",
+          "a": "Hey, something came up on Friday. Could we push it back from 2:00 to 4:00?",
+          "point": "push back(미루다)과 기존·변경 시각(from 2:00 to 4:00)을 명확히 제시했습니다."
+        },
+        {
+          "q": "Q. 친구가 저녁을 먹자고 제안했지만 이미 선약이 있어 다음 주로 미루고 싶을 때 어떻게 말하나요?",
+          "a": "That sounds great, but I already have plans tonight. Can I take a rain check? How about next Tuesday?",
+          "point": "거절 전에 긍정적 반응(That sounds great)을 두고, rain check와 구체적 대안(next Tuesday)을 바로 연결했습니다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[쉬움] Q. 다음 두 표현 중 문법적으로 올바른 것을 고르세요: ① I prefer walking than driving. ② I prefer walking to driving.",
+          "a": "② I prefer walking to driving.",
+          "trap": "prefer A to B가 표준 짝이므로 than을 쓰면 문법 오류가 됩니다."
+        },
+        {
+          "q": "[표준] Q. 친구와 토요일 1시에 만나기로 했다가 11시로 앞당기고 싶을 때 알맞은 표현은? (push back / move up)",
+          "a": "move up — Could we move it up to 11 A.M.?",
+          "trap": "push back은 미루기(뒤로 늦추기), move up은 앞당기기(더 이른 시간)입니다."
+        },
+        {
+          "q": "[표준] Q. 상대의 제안(Going to a crowded market)에 부드럽게 반대하며 공원 산책을 제안해 보세요.",
+          "a": "I see where you're coming from, but it might be really crowded today. How about walking in the park instead?",
+          "trap": "직설적 거절(No, I hate crowds) 대신 공감 쿠션과 대안 제안(How about + -ing)을 묶어야 대화가 부드럽습니다."
+        },
+        {
+          "q": "[함정] Q. 다음 문장의 어색한 표현과 문법 오류 2가지를 찾아 고치세요: How about to grab coffee tomorrow? If you can't, I'm okay, just say no.",
+          "a": "How about grabbing coffee tomorrow? If you're busy, we can take a rain check.",
+          "trap": "How about 뒤는 동명사(-ing)여야 하며, 부담 없는 일상 제안에서는 take a rain check 같은 자연스러운 표현을 써야 합니다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "소셜·취미·문화 이야기·작별 인사",
+      "minGrade": "고1",
+      "strong": [
+        "작별 인사 영어",
+        "연락처 교환 영어",
+        "취미 대화 영어",
+        "Keep in touch",
+        "문화 차이 대화",
+        "여행 경험 공유",
+        "모임 마무리 인사",
+        "SNS 교환 영어"
+      ],
+      "combos": [
+        [
+          "연락처",
+          "교환"
+        ],
+        [
+          "작별",
+          "인사"
+        ],
+        [
+          "취미",
+          "여행"
+        ],
+        [
+          "문화",
+          "차이"
+        ],
+        [
+          "Keep in",
+          "touch"
+        ]
+      ],
+      "keys": [
+        "취미를 말할 때는 'My hobby is ~'라는 교과서 문장보다 'I'm really into ~'나 'I enjoy ~ in my free time.'처럼 자연스럽게 표현한다.",
+        "여행 경험을 나눌 때는 'Have you ever been to ~?'로 가볍게 묻고, 느낌 한마디와 추천 이유를 붙여 대화를 이어 간다.",
+        "문화 차이를 물을 때는 평가하거나 단정하기보다 'How do people usually ~ here?'처럼 열린 호기심 어조를 쓴다.",
+        "연락처나 SNS를 교환할 때는 'Are you on Instagram?'이나 'Let's swap numbers.'처럼 부담 없이 제안한다.",
+        "파티·모임에서 자리를 뜰 때는 말없이 사라지거나 'Bye.'만 하지 말고 짧은 이유 + 긍정적 소감 + 마무리 인사로 닫는다.",
+        "작별할 때는 'It was great catching up!'(오랜만), 'It was really nice meeting you.'(초면), 'Keep in touch!'(연락하고 지내자)를 상황에 맞게 고른다."
+      ],
+      "core": "일상 모임이나 여행지에서 만난 사람과 편하게 친해지려면 거창한 어휘보다 취미·여행 경험·문화 이야기에 대한 열린 태도와 깔끔한 마무리가 중요하다. 취미를 물을 때는 'What do you like to do for fun?'이라고 부드럽게 시작하고, 답할 때는 'I'm really into photography.'처럼 관심의 강도를 살리면 생동감이 살아난다. 서로 다른 문화를 접할 때도 '왜 이러냐'는 투의 질문 대신 'Is it common to ~ here?'처럼 존중과 호기심이 담긴 표현을 쓰면 대화가 깊어진다. 대화가 잘 통했다면 자리를 떠나기 전에 'Are you on Instagram?'이나 'Can I get your number?'로 가볍게 연락처를 주고받을 수 있다. 마지막 작별 인사는 처음 본 사이인지 오랜만에 만난 사이인지에 따라 'It was lovely meeting you.'와 'It was great catching up!'을 구분하고, 'Keep in touch!'나 'Safe travels!' 같은 따뜻한 한마디로 닫으면 좋은 인상이 오래 남는다.",
+      "flow": "1단계: [관심사 열기] 취미·여행[What do you do for fun? / Have you been to ~?] → 2단계: [문화 호기심 공유] 열린 질문[How do people usually ~ here?] → 3단계: [연락처 제안] 부담 없는 연결[Are you on ~? / Let's stay in touch] → 4단계: [이탈 신호·소감] I should get going / It was great catching up → 5단계: [작별 마무리] Keep in touch! / Safe travels!",
+      "formulas": "취미·경험: [I'm really into + 명사/V-ing] · [I love + V-ing + in my free time] · [Have you ever been to ~?]\n연결·작별: [Are you on Instagram? / Let's keep in touch!] · [I should get going, but it was great meeting/catching up with you.]",
+      "traps": [
+        "오답: 어른이나 처음 만난 친구에게 취미를 말하며 'My hobby is watching movies.'처럼 어색한 직역 문장만 반복한다. / 정답: 'I'm really into movies.'나 'I love watching movies in my free time.'처럼 자연스러운 구어체 표현을 쓴다.",
+        "오답: 문화 차이를 발견하고 'Why is your culture so weird?'처럼 평가하거나 단정적으로 묻는다. / 정답: 'That's interesting! How do people usually do it here?'처럼 존중과 호기심을 담은 열린 질문을 사용한다.",
+        "오답: 모임에서 먼저 일어나야 할 때 이유 없이 'Bye.' 한마디만 남기고 바로 떠난다. / 정답: 'I should get going, it's getting late. It was really nice meeting you—keep in touch!'처럼 부드럽게 마무리한다.",
+        "오답: 연락처를 묻는 자리에서 'Give me your phone number.'처럼 명령조로 말한다. / 정답: 'Can I get your number?' 또는 'Are you on Instagram? Let's stay in touch.'처럼 상대가 편하게 선택할 수 있게 제안한다."
+      ],
+      "examples": [
+        {
+          "q": "주말 취미를 묻는 'What do you like to do for fun?'에 등산과 사진 찍기를 좋아한다고 자연스럽게 답하면?",
+          "a": "I'm really into hiking and taking photos on weekends. How about you?",
+          "point": "'My hobby is ~' 대신 'I'm really into ~'를 쓰고 상대에게 되물으면 자연스러운 티키타카가 만들어진다."
+        },
+        {
+          "q": "여행지에서 알게 된 현지 친구에게 현지 문화를 예의 바르게 물어보는 표현은?",
+          "a": "I noticed everyone takes off their shoes inside—is that common across the whole country?",
+          "point": "관찰한 사실을 먼저 부드럽게 말하고 맞는지 확인하는 어조를 쓰면 존중감이 전해진다."
+        },
+        {
+          "q": "오랜만에 만난 친구와 저녁 식사를 마치고 헤어질 때 건네는 따뜻한 작별 인사는?",
+          "a": "It was so great catching up tonight! Let's keep in touch and do this again soon.",
+          "point": "처음 만난 사이는 'nice meeting you', 아는 사이와 밀린 이야기를 나눈 뒤에는 'great catching up'이 정확하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 원어민 일상 회화에서 취미를 표현하기에 가장 자연스러운 문장은? ① My hobby is to do shopping. ② I'm really into cooking Italian food these days. ③ Hobby is soccer. ④ I have hobby reading.",
+          "a": "② I'm really into cooking Italian food these days.",
+          "trap": "교과서식 'My hobby is ~'보다 'I'm really into ~' 또는 'I enjoy ~ in my free time'이 실제 대화에서 훨씬 자연스럽다."
+        },
+        {
+          "q": "파티에서 새로 사귄 사람과 헤어지며 SNS를 자연스럽게 교환하는 표현으로 가장 알맞은 것은? ① Give me your account now. ② Tell me your ID immediately. ③ Are you on Instagram? I'd love to stay in touch. ④ You must add me today.",
+          "a": "③ Are you on Instagram? I'd love to stay in touch.",
+          "trap": "명령형은 부담을 주므로 'Are you on ~?'이나 'Can I get your ~?'처럼 부드러운 질문 형태로 제안해야 한다."
+        },
+        {
+          "q": "오랜만에 만난 친구와 대화를 마치고 헤어질 때 가장 자연스러운 표현은? ① It was nice meeting you for the first time. ② It was great catching up! Keep in touch. ③ Good night forever. ④ Bye, I go.",
+          "a": "② It was great catching up! Keep in touch.",
+          "trap": "'nice meeting you'는 초면에만 쓰며, 아는 친구와 오랜만에 안부를 나눈 뒤에는 'catching up'이 알맞다."
+        },
+        {
+          "q": "다른 나라의 식사 예절이 신기할 때 가장 정중하게 묻는 표현은? ① Why do you eat so strangely? ② Your custom makes no sense. ③ I'm curious—how do people usually share dishes here? ④ Don't eat like that.",
+          "a": "③ I'm curious—how do people usually share dishes here?",
+          "trap": "문화 차이를 부정적으로 평가하는 표현은 무례하게 들리므로 'I'm curious—'나 'Is it common to ~?'로 질문한다."
+        }
+      ]
+    },
+    {
+      "id": "6.1",
+      "chapter": "6",
+      "title": "병원 예약·증상 설명(통증·발열·기간)",
+      "minGrade": "고1",
+      "strong": [
+        "병원 영어 표현",
+        "증상 설명 영어",
+        "통증 표현",
+        "알레르기 진료",
+        "복용약 설명",
+        "응급실 영어",
+        "증상 지속 기간"
+      ],
+      "combos": [
+        [
+          "병원",
+          "증상"
+        ],
+        [
+          "통증",
+          "기간"
+        ],
+        [
+          "열",
+          "두통"
+        ]
+      ],
+      "keys": [
+        "이 절은 의학적 진단·처방 조언이 아니라, 해외 병원·응급실에서 자신의 증상을 정확히 전달하기 위한 영어 의사소통 표현만 다룬다.",
+        "증상은 'I have a [증상]' (열·기침·두통 등) 또는 'My [부위] hurts.' 패턴으로 가장 짧고 명확하게 말한다.",
+        "통증의 양상은 sharp(날카롭게 찌르는), dull(둔한), throbbing(욱신거리는) 형용사를 붙여 구체화한다.",
+        "언제부터 아팠는지 기간을 말할 때는 시점 앞에는 since(since yesterday), 기간 앞에는 for(for two days)를 구분해 현재완료(have had)와 연결한다.",
+        "안전한 진료를 위해 약물·음식 알레르기 여부(I'm allergic to~)와 현재 복용 중인 약(I'm currently taking~)을 반드시 함께 전달한다."
+      ],
+      "core": "해외에서 갑자기 몸이 아파 병원이나 응급실을 방문할 때는 복잡한 문장보다 증상·부위·양상·기간을 정확하게 전달하는 표현이 우선이다. 가장 기본적인 틀은 'I have a fever/cough/stomachache.'와 'My [신체 부위] hurts.'이며, 통증 느낌을 보태고 싶다면 sharp(찌르는 듯한), dull(둔한), throbbing(욱신거리는) 같은 형용사를 사용한다. 증상이 언제 시작되었는지 알릴 때는 어제 같은 구체 시점에 since를, 이틀 동안 같은 기간에 for를 써서 현재완료형과 결합해야 정확하다. 아울러 진료 안전을 위해 현재 복용 중인 약과 알레르기 여부를 짧고 분명하게 알려 주는 습관이 필수적이다. 참고로 본 카드의 표현은 순수 의사소통 안내이며, 실제 의학적 진단이나 처방 판단은 반드시 현지 의료진에게 받아야 한다.",
+      "flow": "1단계: [예약·접수] 진료 예약 또는 응급실 방문 목적 전달 → 2단계: [핵심 증상] I have a ~ / My ~ hurts. 로 부위·증상 명시 → 3단계: [통증 양상] sharp / dull / throbbing 으로 느낌 구체화 → 4단계: [지속 기간] since + 시작 시점 / for + 기간 전달 → 5단계: [안전 정보] 복용 중인 약·알레르기 여부 고지",
+      "formulas": "증상·기간 = I've had [증상] since [시점] / for [기간].  (예: I've had a fever since yesterday.)\n통증·안전 정보 = It's a [sharp / dull / throbbing] pain. / I'm allergic to [성분].",
+      "traps": [
+        "오답: \"I have a pain in yesterday.\"처럼 증상 지속 기간을 전치사 in과 단순 현재로 표현한다. / 정답: 특정 시점부터 지금까지 계속된 증상은 \"I've had a pain since yesterday.\"처럼 현재완료와 since로 말해야 한다.",
+        "오답: '배가 아프다'나 '열이 난다'를 \"I am fever.\"나 \"My stomach is sick.\"처럼 직역한다. / 정답: \"I have a fever.\", \"I have a stomachache.\" 또는 \"My stomach hurts.\"가 자연스러운 영어 표현이다.",
+        "오답: 약물 알레르기가 있는데도 의료진이 물을 때까지 말하지 않고 넘어간다. / 정답: 진료·처방 전 먼저 \"I'm allergic to penicillin.\" 또는 \"I'm currently taking ~.\"라고 분명히 알리는 것이 안전하다.",
+        "오답: 영어 표현을 배웠다고 스스로 병명을 단정하거나 상대의 복용량을 임의로 지시한다. / 정답: 병원 영어는 증상을 전달하는 소통 도구일 뿐이므로 진단과 처방은 반드시 현지 의사·약사의 안내를 따라야 한다."
+      ],
+      "examples": [
+        {
+          "q": "진료소에 전화해 오늘 중 예약이 가능한지 묻고, 어제부터 열과 기침이 있다고 알리고 싶다.",
+          "a": "Hi, I'd like to make an appointment to see a doctor today. I've had a fever and a cough since yesterday.",
+          "point": "예약 요청(make an appointment)과 현재완료+since 시점 표현(have had ~ since yesterday)으로 핵심을 간결하게 전달했다."
+        },
+        {
+          "q": "오른쪽 아래 배에 날카롭게 찌르는 통증이 이틀째 이어지고 있다고 설명하고 싶다.",
+          "a": "I've had a sharp pain in my lower right stomach for two days. It gets worse when I move.",
+          "point": "통증 양상(sharp pain) + 부위(lower right stomach) + 기간(for two days) + 악화 조건(when I move)이 체계적으로 담긴다."
+        },
+        {
+          "q": "진료 전 현재 복용 중인 약과 특정 항생제 알레르기를 알리고 싶다.",
+          "a": "Just so you know, I'm currently taking allergy medicine, and I'm allergic to penicillin.",
+          "point": "안전 진료에 필요한 두 가지 핵심 정보(taking ~, allergic to ~)를 한 문장으로 명확히 고지한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 빈칸에 since와 for 중 알맞은 전치사를 각각 쓰시오. \"I've had a bad headache ____ last night, and I couldn't sleep ____ five hours.\"",
+          "a": "since / for",
+          "trap": "시작 시점(last night)에는 since, 시간의 길이(five hours)에는 for를 써야 하는데 둘을 혼동하기 쉽다."
+        },
+        {
+          "q": "영어에서 통증의 양상을 묘사하는 세 단어 sharp, dull, throbbing의 뜻을 각각 연결하시오.",
+          "a": "sharp(날카롭게 찌르는), dull(둔하고 묵직한), throbbing(욱신욱신 뛰는)",
+          "trap": "모든 통증을 pain만으로 말하면 의료진이 증상의 성격을 빠르게 파악하기 어렵다."
+        },
+        {
+          "q": "다음 중 '열이 있고 머리가 아파요'를 가장 자연스럽게 표현한 문장을 고르시오. (A) I am fever and my head is sick. / (B) I have a fever and a bad headache.",
+          "a": "(B) I have a fever and a bad headache.",
+          "trap": "명사 증상 앞에 be동사를 붙이거나 sick을 신체 부위 통증에 직역해 부자연스러운 문장을 만들기 쉽다."
+        },
+        {
+          "q": "진료 시 안전을 위해 증상 설명 직후 의료진에게 반드시 덧붙여야 할 두 가지 정보와 기본 영어 문장 틀을 쓰시오.",
+          "a": "알레르기 여부(\"I'm allergic to ~.\")와 현재 복용 중인 약(\"I'm currently taking ~.\")이다.",
+          "trap": "증상만 말하고 복용약·알레르기 정보를 빼놓으면 처방 과정에서 위험한 상황이 생길 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "6.2",
+      "chapter": "6",
+      "title": "약국·일반의약품·여행자 보험 서류",
+      "minGrade": "고1",
+      "strong": [
+        "약국 영어 표현",
+        "처방전 일반약",
+        "OTC 약국",
+        "복용법 질문",
+        "보험 서류 요청",
+        "일반의약품 요청",
+        "졸림 여부 문의"
+      ],
+      "combos": [
+        [
+          "약국",
+          "처방전"
+        ],
+        [
+          "약",
+          "복용"
+        ],
+        [
+          "보험",
+          "영수증"
+        ],
+        [
+          "일반약",
+          "처방전"
+        ]
+      ],
+      "keys": [
+        "처방전 prescription",
+        "일반약 over-the-counter",
+        "증상별 약 요청 표현",
+        "복용 횟수·식사 전후 문의",
+        "졸림 유발 non-drowsy",
+        "약물 알레르기 사전 고지",
+        "보험용 영수증·진단서"
+      ],
+      "core": "해외 약국(pharmacy / drugstore / chemist)에서 약을 구매할 때는 의사 처방전이 필요한 전문의약품(prescription medication)과 처방전 없이 살 수 있는 일반의약품(over-the-counter, OTC)을 먼저 구별해 물어야 합니다. 진통제(pain reliever), 감기약(cold medicine), 소화제(medicine for an upset stomach), 밴드(bandages / plasters)처럼 증상과 필요한 품목을 밝힌 뒤, 처방전 없이 살 수 있는지('Do I need a prescription for this?')를 확인합니다. 약을 건네받을 때는 반드시 복용 횟수와 식사 전후 여부('How often should I take this?'), 졸림 유발 여부('Will this make me drowsy?'), 그리고 평소 겪는 약물 알레르기를 약사와 확인하는 표현을 익혀 두는 것이 안전합니다. 귀국 후 여행자 보험을 청구하려면 결제 시 상세 영수증(itemized receipt)과 병원·약국의 확인 서류(medical certificate / prescription copy)가 필요하므로 자리를 떠나기 전에 영어로 미리 요청해야 합니다. 이 절의 표현은 의사소통을 돕기 위한 영어 문장 패턴이며, 실제 복용량과 사용 여부는 반드시 현지 약사나 의사의 안내에 따라 확인해야 합니다.",
+      "flow": "1단계: [증상·품목 전달] I'm looking for something for [증상] 또는 처방전 제시 → 2단계: [처방전·알레르기 확인] Do I need a prescription? + 알레르기·복용 중인 약 고지 → 3단계: [복용법·졸림 질문] How often? / Before or after meals? / Non-drowsy? 확인 → 4단계: [보험 서류 요청] 결제 전 itemized receipt 및 보험 청구용 서류 발급 요청",
+      "formulas": "구매·처방 확인: Do you have anything over-the-counter for [증상]? / Do I need a prescription for this?\n복용·보험 요청: Will this make me drowsy? / Could I get an itemized receipt for my travel insurance?",
+      "traps": [
+        "오답: 해외 약국에서 일반 영수증(간단한 카드 전표)만 챙겨 와서 약품명과 내역이 없어 여행자 보험 청구에 실패하는 경우 / 정답: 결제할 때 'Could I get an itemized receipt for my travel insurance?'라고 요청해 항목이 적힌 영수증을 받아 둔다.",
+        "오답: 여행 중 낮에 관광을 해야 하는데 졸림 유발 여부를 묻지 않고 감기약이나 알레르기약을 복용해 하루 종일 졸음이 쏟아지는 경우 / 정답: 'Does this cause drowsiness?' 또는 'Do you have a non-drowsy option?'이라고 먼저 물어본다.",
+        "오답: 약국에서 증상만 말하고 평소 앓는 알레르기나 이미 복용 중인 약을 알리지 않는 경우 / 정답: 'I'm allergic to...' 또는 'I'm currently taking...' 문장으로 반드시 먼저 알려 약사와 확인한다.",
+        "오답: '약국'을 말할 때 drug이라는 단어만 보고 오해하거나 항상 미국식 drugstore만 고집해 영국·호주 등에서 헷갈리는 경우 / 정답: pharmacy는 영미권 전역에서 통하고, 영국·호주 등에서는 chemist도 흔히 쓰인다는 점을 함께 알아 둔다."
+      ],
+      "examples": [
+        {
+          "q": "두통이 있을 때 처방전 없이 살 수 있는 일반 진통제와 복용 간격을 약사에게 묻는 표현은?",
+          "a": "Excuse me, do you have an over-the-counter pain reliever for a headache? Also, how often should I take it, and should I take it with food?",
+          "point": "일반약(over-the-counter) 여부, 복용 주기(how often), 식사 동반 여부(with food)를 한 번에 명확히 확인했다."
+        },
+        {
+          "q": "낮에 일정이 있어 졸리지 않는 알레르기약을 요청하고 알레르기 병력을 전달하는 표현은?",
+          "a": "I'm looking for something for seasonal allergies. Do you have a non-drowsy option? Just so you know, I'm allergic to aspirin.",
+          "point": "증상 전달 → non-drowsy 요청 → 기존 약물 알레르기 고지까지 안전한 의사소통 순서를 완벽히 갖췄다."
+        },
+        {
+          "q": "결제할 때 여행자 보험 청구에 쓸 상세 영수증을 요청하는 자연스러운 표현은?",
+          "a": "Could I please get an itemized receipt with the name of the medicine? I need it for my travel insurance claim.",
+          "point": "itemized receipt(항목별 상세 영수증)와 사용 목적(travel insurance claim)을 분명히 밝혀 누락을 방지했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "해외 약국에서 '처방전 없이 살 수 있는 일반의약품'을 가리키는 영어 표현은?",
+          "a": "over-the-counter (줄여서 OTC) medicine",
+          "trap": "prescription은 의사 처방이 필요한 전문의약품을 뜻하므로 두 표현을 거꾸로 쓰면 원하는 약을 찾기 어렵다."
+        },
+        {
+          "q": "'이 약을 먹으면 졸린가요?'를 영어로 가장 자연스럽게 묻는 표현은?",
+          "a": "Will this make me drowsy? (또는 Does this cause drowsiness?)",
+          "trap": "Is this sleepy?처럼 주어를 사람 감정에 쓰는 형용사로 직역하면 어색하다."
+        },
+        {
+          "q": "여행자 보험 청구를 위해 결제할 때 일반 카드 전표 대신 요청해야 하는 영수증은?",
+          "a": "itemized receipt (구매한 약·진료 항목과 금액이 상세히 적힌 영수증)",
+          "trap": "총액만 찍힌 간단 영수증만 챙기면 보험사에서 세부 내역 증빙이 부족하다고 보완을 요구할 수 있다."
+        },
+        {
+          "q": "처방전이 필요한 약인지 묻고 싶을 때 가장 정확하고 정중한 질문은?",
+          "a": "Do I need a prescription for this?",
+          "trap": "Do I need a doctor paper?처럼 어색하게 돌려 말하기보다 핵심 단어 prescription을 바로 쓰는 것이 명확하다."
+        }
+      ]
+    },
+    {
+      "id": "6.3",
+      "chapter": "6",
+      "title": "여권·지갑·휴대폰 분실·도난 신고",
+      "minGrade": "고1",
+      "strong": [
+        "분실 신고 영어",
+        "도난 신고 영어",
+        "police report",
+        "여권 분실",
+        "카드 정지 요청",
+        "긴급 도움 영어"
+      ],
+      "combos": [
+        [
+          "여권",
+          "분실"
+        ],
+        [
+          "경찰",
+          "신고"
+        ],
+        [
+          "지갑",
+          "도난"
+        ]
+      ],
+      "keys": [
+        "긴급 상황에서 주변에 도움을 구할 때는 'Help! Someone stole my bag!' 또는 'Please call the police / an ambulance!'처럼 짧고 명확하게 외친다.",
+        "국가별 긴급전화 번호는 서로 다르므로(북미 911, 유럽 112, 영국 999 등), 도착 전 해당 국가의 긴급 번호와 대한민국 대사관/영사관 연락처를 미리 확인해 둔다.",
+        "경찰서에서는 단순 분실(lost)인지 도난(stolen)인지 분명히 구분해 말하고, 여행자 보험 청구·임시 여권 발급에 필요한 경찰 리포트(police report) 사본을 반드시 요청한다.",
+        "카드·휴대폰이 사라졌을 때는 카드사에 'Please block/freeze my credit card immediately'로 즉시 정지를 요청하고, 마지막 사용 내역을 확인한다.",
+        "여권 분실 시 가까운 대사관·영사관에 연락해 'I lost my passport. How can I get an emergency travel document?'로 임시 여권·여행증명서 절차를 문의한다."
+      ],
+      "core": "해외에서 여권·지갑·휴대폰을 잃어버리거나 도난당하면 당황해서 문장이 길어지기 쉬우므로, 핵심 동사와 필수 서류 이름을 짧게 꺼내는 연습이 필요하다. 현장에서 즉각적인 도움이 필요할 때는 'Call the police!'처럼 핵심만 짧게 요청하고, 가까운 경찰서로 이동해 잃어버린 물건과 시간·장소를 육하원칙으로 간단히 정리해 알린다. 이때 내가 실수로 둔 분실(lost)인지 누군가 가져간 도난(stolen)인지 정확히 구분하고, 추후 보험 청구와 대사관 업무에 쓰일 'police report(경찰 신고 확인서)' 사본을 챙기는 것이 핵심이다. 지갑을 도난당했다면 카드 정지 요청을 최우선으로 처리하고, 여권까지 없다면 대사관에 연락해 임시 여권 발급에 필요한 서류와 방문 예약을 확인하면 침착하게 상황을 수습할 수 있다.",
+      "flow": "1단계: 긴급 도움·안전 확보 [Help! / Please call the police] → 2단계: 유형 구분 [분실(lost) vs 도난(stolen) + 시간·장소] → 3단계: 카드 정지·보안 [freeze/block my card · 기기 잠금] → 4단계: 경찰 리포트 발급 [I need a police report for insurance] → 5단계: 대사관 연락 [emergency passport / travel document]",
+      "formulas": "도난·분실 신고: I lost my [물건] / My [물건] was stolen near [장소] around [시간].\n서류·정지 요청: Could I get a copy of the police report? / Please freeze my credit card right away.",
+      "traps": [
+        "오답: 해외 어느 나라에서나 긴급전화 번호가 911 하나뿐이라고 단정한다. / 정답: 북미는 911, 유럽 대다수 국가는 112, 영국은 999 등 국가별로 다르므로 방문국 번호를 사전에 확인해야 한다.",
+        "오답: 지갑을 소매치기당했는데도 'I lost my wallet.'이라고만 신고한다. / 정답: 단순 분실(lost)과 도난(stolen)은 보험 처리 기준과 경찰 조사 절차가 달라질 수 있으므로 'My wallet was stolen.'이라고 정확히 말한다.",
+        "오답: 구두 신고만 마치고 서류 없이 경찰서를 나온다. / 정답: 여행자 보험 청구 및 대사관 확인을 위해 반드시 'Could I have a copy of the police report?'로 확인서를 받아 두어야 한다.",
+        "오답: 여권을 잃어버린 직후 현지 공항으로 바로 가서 비행기를 타려 한다. / 정답: 먼저 경찰 신고 후 대사관·영사관에 연락해 임시 여권(emergency passport / travel document) 발급 절차를 문의해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "[상황] 지하철역에서 가방을 소매치기당해 경찰서에 신고하고, 보험용 확인서까지 요청하는 대사는?",
+          "a": "I'd like to report a theft. My bag was stolen near Central Station around 2:00 P.M. My passport and wallet were inside. Could I get a copy of the police report for my travel insurance?",
+          "point": "유형(theft/stolen) → 장소·시간 → 품목 → 경찰 리포트 요청 순서로 핵심 정보를 빠짐없이 전달했다."
+        },
+        {
+          "q": "[상황] 카드사 고객센터에 전화해 도난당한 신용카드를 즉시 정지해 달라고 요청하는 표현은?",
+          "a": "My wallet was just stolen, so please freeze my credit card immediately and check if there are any recent transactions.",
+          "point": "카드 정지(freeze/block)와 부정 사용 확인(recent transactions)을 한 문장으로 명확하게 요청했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[표현 구분] 실수로 택시에 휴대폰을 두고 내린 상황(분실)과 누가 주머니에서 빼 간 상황(도난)을 각각 영어로 표현하세요.",
+          "a": "분실: I left my phone in a taxi. / I lost my phone. | 도난: My phone was stolen.",
+          "trap": "lost와 stolen을 혼용하면 신고 기록과 보험 처리 과정이 꼬일 수 있으므로 정확히 구분해 쓴다."
+        },
+        {
+          "q": "[대사관 문의] 여권을 잃어버려 대한민국 대사관에 임시 여권 발급 절차를 묻는 영어 질문은?",
+          "a": "I lost my passport while traveling. What documents do I need to get an emergency travel document (or temporary passport)?",
+          "trap": "먼저 경찰 신고(police report)와 여권 사본·신분증 준비 여부를 함께 확인하면 방문 횟수를 줄일 수 있다."
+        },
+        {
+          "q": "[도난 품목 설명] 검은색 가죽 지갑 안에 신용카드 2장과 신분증이 들어 있었다고 경찰에게 간단히 설명하세요.",
+          "a": "It's a black leather wallet with two credit cards and my ID inside.",
+          "trap": "긴 문장을 쓰기보다 '색상 + 재질 + 물건 + 내용물' 순서의 짧은 명사구로 설명해야 정확하게 기록된다."
+        },
+        {
+          "q": "[서류 요청] 경찰이 신고를 접수한 뒤 확인서를 요청하는 가장 자연스러운 정중한 질문은?",
+          "a": "Could I please get a copy of the police report (or report number) for my insurance claim?",
+          "trap": "당장 종이 사본 발급이 어렵다면 사건 접수 번호(report number)와 담당 경찰서 연락처라도 반드시 받아 두어야 한다."
+        }
+      ]
+    },
+    {
+      "id": "6.4",
+      "chapter": "6",
+      "title": "예약 착오·이중 결제·정중한 항의",
+      "minGrade": "고1",
+      "strong": [
+        "정중한 항의 영어",
+        "이중 결제 영어",
+        "예약 착오 해결",
+        "charged twice",
+        "매니저 연결",
+        "환불 요청",
+        "요금 면제 요청",
+        "확인 번호 제시"
+      ],
+      "combos": [
+        [
+          "이중",
+          "결제"
+        ],
+        [
+          "항의",
+          "정중"
+        ],
+        [
+          "예약",
+          "누락"
+        ]
+      ],
+      "keys": [
+        "문제를 제기할 때는 'You messed up!' 같은 비난 대신 'There seems to be a mistake with...'처럼 사실 중심으로 부드럽게 시작한다",
+        "이중 결제는 'I was charged twice for...' 또는 'It looks like there's a duplicate charge.'로 정확히 지칭한다",
+        "예약이 누락되었거나 조건이 다를 때는 예약 확인 이메일과 번호(confirmation number)를 먼저 제시해 증빙한다",
+        "현장 직원으로 해결이 안 될 때는 감정적으로 언성을 높이지 않고 'Could I please speak to a manager?'로 상급자 연결을 요청한다",
+        "원하는 해결책은 'Could you waive this fee?'(면제), 'Could you refund the extra charge?'(환불), 'Could you move us to the room we booked?'(변경)처럼 구체적으로 제안한다",
+        "처리 완료 후에는 영수증이나 취소 확인 이메일(written confirmation / receipt)을 반드시 받아 카드 내역과 대조한다"
+      ],
+      "core": "해외여행 중 예약 누락, 객실 조건 불일치, 이중 결제 같은 문제가 생겼을 때는 감정을 앞세우기보다 사실·증빙·해결책 순서로 정중하게 말하는 편이 훨씬 빨리 해결된다. 문제의 문을 열 때는 'There seems to be a mistake with my bill.'이나 'I think there's been a mix-up with our reservation.'처럼 상대를 직접 공격하지 않는 완충 표현을 쓴다. 카드 명세서에 같은 금액이 두 번 찍혔을 때는 'I was charged twice.' 또는 'There's a duplicate charge on my card.'라고 말하고 영수증과 결제 내역 화면을 나란히 보여 준다. 예약 누락 시에는 예약 확인서(confirmation email)와 예약 번호를 제시해 날짜·인원·객실 타입 차이를 객관적으로 확인한다. 만약 담당 직원이 권한 밖이라며 난감해하면 침착하게 'I understand. Could I please speak to the manager on duty?'라고 상급자 연결을 요청해 해결 권한이 있는 사람과 조율한다. 마지막에는 환불이나 요금 면제(waive the fee) 처리가 반영된 영수증 또는 확인 메일을 받아 두어야 귀국 후 분쟁을 예방할 수 있다.",
+      "flow": "1단계: [사실 기반 시작] There seems to be a mistake / mix-up → 2단계: [증빙 제시] confirmation number·영수증·카드 승인 내역 보여 주기 → 3단계: [구체적 해결 제안] refund / waive the fee / switch room 요청 → 4단계: [권한 한계 시 에스컬레이션] Could I speak to a manager? → 5단계: [서면 확인] 취소·환불 receipt / email 받아 마무리",
+      "formulas": "문제 제기: [There seems to be a mistake with (항목). / I was charged twice for (항목).]\n해결 요청: [Could you please refund the extra charge / waive this fee / let me speak to a manager?]",
+      "traps": [
+        "오답: You stole my money! Fix it right now! (모욕적·공격적 표현으로 협조 차단) / 정답: Excuse me, there seems to be a mistake on my receipt. I was charged twice for this item. Could you please check it?",
+        "오답: 이중 결제를 'I paid two times error.'처럼 어색하게 직역 / 정답: 'I was charged twice.' 또는 'There is a duplicate charge on my statement.'",
+        "오답: 환불·취소 약속만 구두로 듣고 아무 증빙 없이 자리를 떠남 / 정답: 'Could I get a receipt or an email confirmation for the refund, please?'로 서면 확인 확보",
+        "오답: 직원이 처리 권한이 없다고 할 때 계속 같은 말만 반복하며 언성을 높임 / 정답: 'I understand it's out of your hands. Could I please speak to a manager?'"
+      ],
+      "examples": [
+        {
+          "q": "호텔 체크아웃 영수증에 미니바 요금이 잘못 청구됐을 때 정중하게 이의를 제기하는 표현은?",
+          "a": "Excuse me, there seems to be a mistake on the bill. I didn't use anything from the minibar. Could you please take that charge off?",
+          "point": "사실(미니바 미사용)을 먼저 말하고 'take that charge off' 또는 'waive this fee'로 구체적 조치를 요청한다."
+        },
+        {
+          "q": "식당이나 상점에서 같은 금액이 카드에서 두 번 결제됐을 때 어떻게 설명하고 해결을 요청할까?",
+          "a": "Hi, it looks like I was charged twice for my purchase. Here are both notifications. Could you please refund the duplicate charge?",
+          "point": "charged twice / duplicate charge로 핵심을 짚고 승인 알림 두 건을 함께 보여 주면 확인이 빠르다."
+        },
+        {
+          "q": "예약한 오션뷰 객실 대신 시티뷰를 배정받았을 때 확인 번호를 보여 주며 정중히 요청하는 말은?",
+          "a": "I'm sorry to bother you, but I booked an ocean-view room under this confirmation number. Could you please check if we can switch to the room we reserved?",
+          "point": "부드러운 도입부와 예약 번호 증빙을 결합해 직원이 즉시 시스템에서 대조할 수 있게 돕는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 공격적인 컴플레인을 정중하고 효과적인 항의 문장으로 바꾸시오: 'Your system is terrible! You didn't even save my reservation!'",
+          "a": "Excuse me, there seems to be a mix-up with my reservation. I have my confirmation email right here — could you please check it for me?",
+          "trap": "감정적 비난으로 직원과 대립 구도를 만들어 해결을 늦추는 오류"
+        },
+        {
+          "q": "카드 승인 내역에 같은 금액이 두 번 청구되었음을 알리는 가장 자연스러운 영어 표현은?",
+          "a": "I was charged twice. (또는 There seems to be a duplicate charge on my card.)",
+          "trap": "'twice money error'처럼 문법과 관용이 어긋난 직역 표현을 쓰는 실수"
+        },
+        {
+          "q": "부당하게 붙은 취소 수수료나 추가 요금을 '면제해 달라'고 요청할 때 빈칸에 들어갈 동사는? 'Could you please _____ this fee?'",
+          "a": "waive",
+          "trap": "'skip this fee'나 'forget this fee'처럼 공식 응대 어감이 약한 단어를 쓰는 오류"
+        },
+        {
+          "q": "구두로 '환불 처리하겠습니다'라는 답변을 들었을 때 귀국 후 분쟁을 막기 위해 마지막에 꼭 요청해야 할 문장은?",
+          "a": "Could I get a written confirmation or a refund receipt by email, please?",
+          "trap": "환불 영수증이나 확인 이메일을 받지 않고 구두 약속만 믿고 떠나는 실수"
+        }
+      ]
+    },
+    {
+      "id": "6.5",
+      "chapter": "6",
+      "title": "연음·억양 핵심과 콩글리시 바로잡기",
+      "minGrade": "고1",
+      "strong": [
+        "콩글리시 교정",
+        "영어 연음 축약",
+        "원어민 대체 표현",
+        "영어 억양",
+        "실전 발음 팁",
+        "to go take out"
+      ],
+      "combos": [
+        [
+          "콩글리시",
+          "영어"
+        ],
+        [
+          "연음",
+          "축약"
+        ],
+        [
+          "발음",
+          "억양"
+        ]
+      ],
+      "keys": [
+        "일상과 여행 현장에서 원어민의 말이 빠르게 들리는 가장 큰 이유는 단어 끝 자음과 다음 단어 첫 모음이 이어지는 연음(linking)과 축약(going to→gonna, want to→wanna) 때문이다.",
+        "Could you, Would you, Did you는 일상 대화에서 구개음화가 일어나 각각 '쿠주', '우주', '디주'처럼 부드럽게 붙어 들린다.",
+        "같은 문장이라도 끝 억양을 낮게 떨어뜨리면 무뚝뚝하게 들릴 수 있고, 부드럽게 올리거나 리듬을 살리면 훨씬 공손하고 친근한 요청이 된다.",
+        "self-camera는 selfie, handphone은 cell phone(또는 phone), take out(식당·카페 포장 주문 시)은 to go처럼 한국식 표현을 원어민 표준 표현으로 바꿔야 오해가 없다.",
+        "one-shot은 'bottoms up'이나 'chug', eye-shopping은 'window shopping', skinship은 'physical affection'으로 바꿔 말해야 자연스럽게 통한다.",
+        "격식이 필요한 입국심사·호텔·병원에서는 gonna/wanna 축약 대신 going to, want to를 또렷하게 발음하는 것이 전달력과 예의 면에서 안전하다."
+      ],
+      "core": "일상과 해외여행에서 영어가 잘 안 들리거나 내가 한 말이 통하지 않는 대표적인 원인은 낯선 연음·축약 리듬과 한국식 영어(콩글리시) 습관이다. 원어민은 'Pick it up'을 한 단어씩 끊어 말하지 않고 '피키럽'처럼 부드럽게 연결하며, 'Could you'나 'Did you'도 각각 '쿠주', '디주'에 가깝게 줄여 말한다. 또한 부탁이나 질문을 할 때 끝 억양을 무겁게 내리면 따지듯 들릴 수 있으므로 'Excuse me?', 'Could I get ~, please?'처럼 끝부분을 부드럽게 처리해 공손한 뉘앙스를 살리는 것이 좋다. 한편 일상에서 익숙하게 쓰는 self-camera(→ selfie), handphone(→ cell phone / phone), take out(→ to go), eye-shopping(→ window shopping), one-shot(→ bottoms up) 같은 콩글리시는 그대로 말하면 현지인이 전혀 다른 뜻으로 오해하거나 알아듣지 못한다. 따라서 잘 들리는 핵심 연음 패턴은 귀로 익히되, 내가 말할 때는 공손한 억양과 검증된 원어민 대체 표현을 선택해 쓰는 연습이 가장 효과적이다.",
+      "flow": "1단계: [청취 리듬 적응] 자음+모음 연음 · gonna/wanna 축약 · Could you(쿠주)/Did you(디주) 연결 인식 → 2단계: [상황별 격식 구분] 친근한 대화(축약 가능) vs 공식 창구·호텔·병원(going to · want to 또렷) → 3단계: [콩글리시 치환] self-camera→selfie · handphone→cell phone · 포장 take out→to go → 4단계: [공손 억양 적용] 질문·요청 끝 톤을 부드럽게 유지해 전달력 완성",
+      "formulas": "대표 축약·연음: going to → gonna | want to → wanna | Could you → '쿠주' | Did you → '디주'\n콩글리시 교체: self-camera → selfie | handphone → cell phone | 포장 take out → to go | eye-shopping → window shopping",
+      "traps": [
+        "오답: 카페나 식당에서 포장 주문을 하며 'Take out, please.'라고만 말함 / 정답: 북미 등 일상 주문에서는 'To go, please.' 또는 'Can I get this to go?'가 훨씬 자연스럽게 통한다.",
+        "오답: 현지인에게 사진을 부탁하거나 대화하며 'self-camera'나 'handphone'을 그대로 사용함 / 정답: 각각 'selfie'와 'cell phone(또는 phone)'으로 바꿔 말해야 즉시 알아듣는다.",
+        "오답: 'Could you ~?'의 연음('쿠주')을 모르는 단어로 오해해 상대의 질문을 놓침 / 정답: d+y, t+y 조합은 일상 회화에서 '주/추' 소리로 이어지므로 구문 통째로 소리를 익혀 두어야 한다.",
+        "오답: 매장 구경을 'eye-shopping', 건배하며 단숨에 마시는 것을 'one-shot'이라고 말함 / 정답: 구경은 'window shopping', 한 번에 마시기는 'bottoms up'이나 'chug'으로 바꿔야 오해가 없다."
+      ],
+      "examples": [
+        {
+          "q": "카페 직원이 'Is that for here or to go?'라고 물었을 때, 한국식 표현 대신 가장 자연스러운 포장 답변은?",
+          "a": "To go, please.",
+          "point": "take out 대신 직원의 표현에 맞춰 'to go'로 짧고 자연스럽게 답하는 것이 실전 표준이다."
+        },
+        {
+          "q": "여행 중 친구와 휴대전화로 함께 찍는 사진을 말하거나, 길에서 휴대전화를 잃어버렸다고 말할 때 바른 표현은?",
+          "a": "Let's take a selfie. / I lost my cell phone(phone).",
+          "point": "self-camera는 selfie, handphone은 cell phone 또는 phone으로 교체해야 원어민이 바로 이해한다."
+        },
+        {
+          "q": "현지인이 빠르게 'Did you check the gate? Could you hold this for a sec?'라고 말했을 때 연음을 복원하면?",
+          "a": "'디주' = Did you / '쿠주' = Could you / '포러 섹' = for a sec(잠깐만)",
+          "point": "연음과 축약 덩어리를 알고 있으면 빠른 일상 대화 속에서도 핵심 요청을 놓치지 않고 즉시 반응할 수 있다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 원어민이 일상에서 자연스럽게 쓰는 대체 표현으로 올바르게 짝지어진 것은? ① self-camera → selfie ② handphone → eye-phone ③ eye-shopping → look-buy ④ one-shot → one-hit",
+          "a": "①",
+          "trap": "한국어식 조어(handphone, eye-shopping, one-shot)를 그대로 옮기면 의사소통에 혼선이 생기므로 selfie, cell phone, window shopping, bottoms up으로 바꿔야 한다."
+        },
+        {
+          "q": "원어민이 'Would you mind waiting a second?'를 빠르게 말할 때 앞부분 'Would you'가 가장 가깝게 들리는 소리는? ① 우드 유(끊어 읽음) ② 우주 ③ 위드 ④ 워즈",
+          "a": "②",
+          "trap": "d와 y가 만나는 연음(구개음화) 현상을 모르면 '우주'처럼 들리는 익숙한 표현을 낯선 단어로 오해해 놓친다."
+        },
+        {
+          "q": "해외여행 중 입국심사·병원·호텔 등 격식 있는 자리에서 가장 적절한 발화 태도는? ① 무조건 gonna, wanna를 최대한 빠르게 줄여 말한다 ② going to, want to를 또렷하고 차분한 억양으로 말한다 ③ 단어 하나만 퉁명스럽게 내리꽂듯 말한다 ④ 한국식 줄임말 영어만 골라 사용한다",
+          "a": "②",
+          "trap": "축약과 연음은 주로 청취와 친근한 대화에 어울리며, 공식 창구에서는 명확한 발음과 공손한 억양이 오해를 줄여 준다."
+        },
+        {
+          "q": "가게에 들어가서 살 생각 없이 가볍게 구경만 하고 싶을 때 콩글리시 'eye-shopping' 대신 쓸 올바른 표현은? ① I'm just window shopping. ② I'm just one-shot. ③ I'm just handphone. ④ I'm just take out.",
+          "a": "①",
+          "trap": "eye-shopping은 한국식 표현이므로 'window shopping' 또는 'just looking'을 사용해야 자연스럽다."
+        }
+      ]
+    }
+  ]
+}

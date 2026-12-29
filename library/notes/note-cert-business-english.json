@@ -1,0 +1,2597 @@
+{
+  "id": "note-cert-business-english",
+  "order": 4099,
+  "title": "비즈니스 영어(이메일·회의·발표·협상·면접)",
+  "subtitle": "비즈니스 이메일 · 회의/화상회의 · 프레젠테이션 · 협상/전화/메신저 · 영문 이력서/면접",
+  "category": "스피킹·유학·실전영어",
+  "levelLabel": "어학·실무 · 고1 이상",
+  "level": "high",
+  "subject": "english",
+  "minGrade": "고1",
+  "description": "5개 장 · 30개 절. 이메일·회의·발표·협상·전화/메신저·영문 이력서/면접 실무 핵심 표현 전 범위 반영.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 비즈니스 이메일 작성 실무"
+    },
+    {
+      "id": "2",
+      "title": "제2장 비즈니스 회의 영어"
+    },
+    {
+      "id": "3",
+      "title": "제3장 프레젠테이션(발표) 영어"
+    },
+    {
+      "id": "4",
+      "title": "제4장 비즈니스 협상·전화·메신저 영어"
+    },
+    {
+      "id": "5",
+      "title": "제5장 영문 이력서·커버레터·면접 영어"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "비즈니스 이메일 구조·호칭·맺음말과 톤",
+      "minGrade": "고1",
+      "strong": [
+        "비즈니스 이메일",
+        "이메일 제목",
+        "이메일 호칭",
+        "이메일 맺음말",
+        "CC BCC",
+        "격식 톤"
+      ],
+      "combos": [
+        [
+          "이메일",
+          "호칭"
+        ],
+        [
+          "이메일",
+          "맺음말"
+        ],
+        [
+          "격식",
+          "비격식"
+        ]
+      ],
+      "keys": [
+        "제목(Subject Line)은 수신자가 열기 전 목적과 기한을 파악할 수 있도록 구체적으로 작성",
+        "호칭은 관계에 맞춰 격식(Dear Mr./Ms. + 성)과 반격식(Hi/Hello + 이름) 구분",
+        "본문은 서론(목적 1문장) → 본론(핵심 정보·불릿) → 결론(CTA 행동 요청·기한) 3단 구성",
+        "맺음말은 호칭 격식에 대응(Dear Mr. Kim ↔ Sincerely / Best regards, Hi Mina ↔ Best / Thanks)",
+        "CC(참조)는 공유가 필요한 이해관계자, BCC(숨은참조)는 대량 발송 시 개인정보 보호용",
+        "모호한 직역투나 지나친 명령조 대신 완곡하고 명확한 비즈니스 톤 유지",
+        "Reply All(전체 회신)은 모든 수신자의 확인이 실제로 필요할 때만 제한적으로 사용"
+      ],
+      "core": "비즈니스 이메일은 첫눈에 목적과 요청 사항이 파악되도록 제목, 호칭, 본문, 맺음말을 일관된 격식(Tone)으로 설계하는 실무 문서다. 제목(Subject Line)은 Question이나 Hello 같은 막연한 단어 대신 [목적] 주제 + 기한 형식으로 구체화해야 수신자의 처리 우선순위가 높아진다. 호칭은 처음 연락하는 외부 고객·임원에게는 Dear Mr./Ms. + 성(Last name)으로 격식을 갖추고, 협업 중인 동료나 한두 번 메일을 주고받은 상대에게는 Hi/Hello + 이름(First name)의 반격식 톤을 쓴다. 본문은 작성 목적을 여는 첫 문장, 핵심 사실을 간결히 정리한 본론, 그리고 수신자가 취해야 할 행동(CTA: Call to Action)과 기한을 밝히는 결론으로 마무리한다. 또한 CC는 상황 공유가 필요한 참조 대상, BCC는 대량 공지 시 다른 수신자의 이메일 주소를 숨길 때 사용하며, 맺음말 역시 호칭의 격식 수준에 맞춰 Sincerely, Best regards, Best 등을 짝지어 통일한다.",
+      "flow": "1단계: [제목] 핵심 목적·주제·기한 명시 → 2단계: [수신자·호칭] To/CC/BCC 점검 + 격식/반격식 호칭 선택 → 3단계: [본문 3단] 목적(1문장) → 핵심 내용(불릿) → 요청·기한(CTA) → 4단계: [맺음말·서명] 호칭 격식에 맞는 클로징(Best regards / Sincerely)과 직함 서명",
+      "formulas": "제목 공식 = [Action/Category] 핵심 주제 + (마감일/프로젝트명)\n격식 매칭 = Dear Mr./Ms. [성] ↔ Sincerely, / Best regards,  |  Hi [이름] ↔ Best, / Thanks,",
+      "traps": [
+        "오답: 제목을 Urgent! 또는 Question처럼 모호하게 써서 수신자가 메일 내용을 예측하지 못한다. / 정답: [Request] Q3 Budget Review by Friday처럼 목적과 기한이 드러나는 구체적 제목을 작성한다.",
+        "오답: 처음 연락하는 외부 임원에게 Hey Sam, 또는 Hi Mr. Kim,처럼 격식이 어긋난 호칭을 섞어 쓴다. / 정답: 초면·외부 격식 상황은 Dear Mr. Kim,으로 시작하고, 이름을 부를 수 있는 관계가 된 뒤 Hi Sam,으로 전환한다.",
+        "오답: 외부 고객 다수에게 뉴스레터나 공지를 보내면서 모든 이메일 주소를 To나 CC에 노출한다. / 정답: 서로 주소를 알 필요가 없는 대량 발송에는 BCC(숨은참조)를 사용해 개인정보를 보호한다.",
+        "오답: 요청 사항을 본문 끝에 흐릿하게 적거나 ASAP send it처럼 명령조로 요구한다. / 정답: Could you please share the updated file by 5 PM this Thursday?처럼 구체적 기한과 정중한 요청형(CTA)을 제시한다."
+      ],
+      "examples": [
+        {
+          "q": "처음 연락하는 외부 파트너에게 제안서 검토를 요청하는 이메일의 제목·호칭·맺음말은?",
+          "a": "Subject: [Proposal] Partnership Plan for Q4 Launch / Salutation: Dear Ms. Carter, / Closing: Best regards, [Name], Title",
+          "point": "목적 태그와 구체적 주제, 격식 호칭(Dear Ms. + 성), 표준 비즈니스 맺음말(Best regards)의 격식을 일관되게 맞췄다."
+        },
+        {
+          "q": "같은 팀 동료에게 보낼 반격식 업무 이메일의 본문 3단 구조 예시는?",
+          "a": "Hi Jordan, I'm writing to share the draft schedule for next week's workshop. Please check the session times in the summary below. Could you confirm your slot by tomorrow at 3 PM? Best, Mina",
+          "point": "목적 1문장 → 핵심 안내 → 기한이 있는 CTA(confirm your slot by...) → 반격식 맺음말(Best)까지 간결하게 완성했다."
+        },
+        {
+          "q": "Dear Sir or Madam으로 시작해야 할 때 가장 정확한 맺음말은?",
+          "a": "Yours faithfully, (또는 미국식 일반 격식 비즈니스에서는 Sincerely, 사용 가능).",
+          "point": "상대 이름을 모를 때의 격식 호칭과 맺음말 짝을 정확히 지켰다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 이메일 제목을 실무 기준에 맞게 구체화하시오: \"Subject: Meeting\"",
+          "a": "\"Subject: [Scheduling] Project Kickoff Meeting – Next Tuesday, 2 PM\"처럼 목적·안건·일정 단서를 포함해 바꾼다.",
+          "trap": "단어 하나짜리 모호한 제목은 수신자의 메일함에서 누락되거나 우선순위가 밀린다."
+        },
+        {
+          "q": "호칭과 맺음말의 격식이 어울리지 않는 쌍을 찾아 고치시오: (A) Dear Mr. Park, ... Sincerely, / (B) Hi Jessica, ... Yours faithfully,",
+          "a": "(B)가 어긋난다. 반격식 호칭(Hi Jessica,)에는 Best, 또는 Thanks,로 맞추고, Yours faithfully,는 상대 이름을 모르는 격식 호칭(Dear Sir or Madam,)에 사용한다.",
+          "trap": "캐주얼한 도입과 지나치게 딱딱한 맺음말을 섞으면 글의 톤 일관성이 깨진다."
+        },
+        {
+          "q": "외부 고객 50명에게 시스템 점검 안내 메일을 보낼 때 CC와 BCC 중 무엇을 써야 하는가?",
+          "a": "BCC(숨은참조)를 사용해야 한다. 수신자끼리 서로의 이메일 주소를 볼 수 없도록 개인정보를 보호하기 위해서다.",
+          "trap": "CC에 대량 수신자를 넣으면 타인의 연락처가 그대로 노출되는 보안·에티켓 문제가 발생한다."
+        },
+        {
+          "q": "다음 직설적 요청 문장을 정중한 비즈니스 CTA 문장으로 고치시오: \"Send me the report ASAP.\"",
+          "a": "\"Could you please send me the updated report by the end of the day this Friday?\"",
+          "trap": "명령형과 모호한 ASAP 남발은 상대에게 무례하고 압박감을 주는 톤으로 전달된다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "정보 요청·문의·확인 이메일",
+      "minGrade": "고1",
+      "strong": [
+        "문의 이메일",
+        "확인 요청",
+        "정보 요청",
+        "inquire about",
+        "clarify"
+      ],
+      "combos": [
+        [
+          "이메일",
+          "문의"
+        ],
+        [
+          "확인",
+          "회신"
+        ],
+        [
+          "요청",
+          "정중"
+        ],
+        [
+          "명확화",
+          "clarify"
+        ]
+      ],
+      "keys": [
+        "정보 요청·문의 이메일은 첫 문장에서 바로 목적(I am writing to inquire about ~ / I'm reaching out to check on ~)을 명확히 밝힌다.",
+        "격식(외부 고객·초면)은 'Could you please provide ~?', 반격식(사내 동료·기존 파트너)은 'Could you share ~?'처럼 톤을 맞춘다.",
+        "모호한 내용의 재확인은 'Could you clarify whether ~?' 또는 'Just to confirm, ~' 구문을 쓴다.",
+        "질문이 2개 이상일 때는 긴 줄글 대신 번호 목록이나 불릿으로 나누어야 누락 없는 회신을 받을 수 있다.",
+        "마무리에서는 답변 기한을 부담 없이 안내하고('by EOD Wednesday', 'at your earliest convenience'), 감사로 닫는다.",
+        "지나치게 재촉하는 'ASAP' 대신 구체적 시점과 이유를 함께 제시하면 협조율이 크게 높아진다."
+      ],
+      "core": "비즈니스 정보 요청·문의·확인 이메일의 핵심은 상대방이 한눈에 파악하고 즉시 답할 수 있도록 질문과 기한을 구조화하는 것이다. 서론에서는 불필요한 배경 설명을 줄이고 inquire about이나 reaching out to check on 표현으로 문의 목적을 한 문장에 제시한다. 본론에서는 요청할 항목이 여러 개일 경우 번호나 불릿으로 구분해 각 질문이 명확히 드러나게 쓰고, 이미 들은 내용을 점검할 때는 clarify나 confirm을 사용해 오해를 줄인다. 특히 어조는 상대와의 거리에 맞춰 외부·초면에게는 정중한 Could you please 구문을, 익숙한 동료에게는 간결하고 부드러운 구문을 선택해야 한다. 끝맺음에서는 회신이 필요한 이유와 희망 시점을 차분하게 덧붙여 자연스럽게 행동으로 이어지게 한다.",
+      "flow": "1단계: 명확한 제목 작성([Inquiry / Confirmation Required: 주제]) → 2단계: 문의 목적 1줄 제시([I am writing to inquire about ~]) → 3단계: 질문 구조화([불릿·번호로 2~3개 분리]) → 4단계: 확인 포인트 정리([Could you clarify / Please confirm]) → 5단계: [희망 회신 기한 + 감사] 클로징",
+      "formulas": "문의 이메일 뼈대 = [목적: I am writing to inquire about ~] + [세부 질문 불릿] + [마감: if possible, by 날짜]\n확인 요청 뼈대 = [Just to confirm / Could you clarify whether ~?] + [감사: I appreciate your prompt reply.]",
+      "traps": [
+        "오답: 'Send me the updated price list ASAP.'처럼 명령형과 급한 약어를 그대로 써서 무례하게 들린다. / 정답: 'Could you please share the updated price list by Friday noon?'처럼 정중한 요청과 구체적 기한을 함께 쓴다.",
+        "오답: 서로 다른 질문 4개를 한 문단에 쉼표로만 길게 이어 적어 상대가 일부 질문에 답하지 않는다. / 정답: 질문 항목별로 줄바꿈과 번호·불릿을 나눠 상대가 한 항목도 빠뜨리지 않고 회신하게 만든다.",
+        "오답: 'I want to ask about the quote.'처럼 직역투로 무겁거나 투박하게 서론을 연다. / 정답: 격식 메일에서는 'I am writing to inquire about the quote.', 반격식 메일에서는 'I'm reaching out regarding the quote.'로 자연스럽게 연다.",
+        "오답: 회신 마감일 없이 'Please reply whenever.'라고만 적어 업무 일정이 한없이 밀린다. / 정답: 'Would it be possible to hear back by EOD Thursday?'처럼 부담을 낮추면서도 명확한 시점을 제시한다."
+      ],
+      "examples": [
+        {
+          "q": "외부 공급업체에 견적서 세부 조건을 문의하는 격식 있는 오프닝 문장은?",
+          "a": "I am writing to inquire about the pricing details and lead time for your latest product line.",
+          "point": "inquire about은 외부 비즈니스 문의의 대표 격식 표현이며, 궁금한 두 항목(가격·납기)을 바로 명시한다."
+        },
+        {
+          "q": "이전 이메일의 조건이 맞는지 재확인하며 모호한 부분을 짚는 정중한 문장은?",
+          "a": "Could you clarify whether shipping costs are included in the quoted amount?",
+          "point": "clarify whether ~는 단정하거나 추궁하지 않으면서 정확히 확인하는 세련된 비즈니스 구문이다."
+        },
+        {
+          "q": "협업 팀에 파일 확인 회신을 기분 좋게 요청하며 닫는 마무리 문장은?",
+          "a": "Please confirm if the revised figures look accurate. If possible, a quick reply by Thursday noon would be greatly appreciated.",
+          "point": "Please confirm if로 행동을 명확히 하고, If possible과 조건형 would로 부담을 줄였다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "'Give me more details about the proposal.'을 외부 파트너에게 보낼 정중한 문의 문장으로 바꾸면?",
+          "a": "Could you please provide more details regarding the proposal?",
+          "trap": "직설 명령문(Give me)은 비즈니스 이메일에서 무례하게 들리므로 Could you please provide로 완화해야 한다."
+        },
+        {
+          "q": "문의할 내용이 3가지(단가, 최소 주문량, 배송 일정)일 때 이메일 본문에서 가장 좋은 배치 방식은?",
+          "a": "짧은 도입 1문장 뒤에 3개 질문을 불릿이나 번호 목록으로 나누어 배치한다.",
+          "trap": "한 문단에 몰아 쓰면 상대가 질문을 놓쳐 추가 왕복 메일이 발생하기 쉽다."
+        },
+        {
+          "q": "비즈니스 메일에서 'Just to confirm, our launch date is still May 20, correct?'가 주는 실무적 장점은?",
+          "a": "상대에게 '예/아니오'로 즉시 확인받고 일정 착오를 사전에 차단할 수 있다.",
+          "trap": "모호하게 'Is the schedule okay?'라고만 물으면 서로 다른 날짜를 떠올릴 위험이 남는다."
+        },
+        {
+          "q": "격식 있는 외부 문의 메일의 마무리로 'Reply fast!' 대신 쓸 수 있는 가장 자연스러운 표현은?",
+          "a": "I look forward to your prompt reply. (또는 Thank you in advance for your quick confirmation.)",
+          "trap": "명령형 재촉은 신뢰와 호감을 떨어뜨리므로 감사·기대 표현으로 부드럽게 회신을 유도한다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "일정 조율·회의 초대·변경·취소 이메일",
+      "minGrade": "고1",
+      "strong": [
+        "일정 조율",
+        "회의 초대",
+        "일정 변경",
+        "reschedule",
+        "타임존 표기",
+        "회의 취소 이메일"
+      ],
+      "combos": [
+        [
+          "일정",
+          "조율"
+        ],
+        [
+          "미팅",
+          "변경"
+        ],
+        [
+          "타임존",
+          "표기"
+        ]
+      ],
+      "keys": [
+        "구체적 시간 후보 2~3개 제시(Would ~ work for you?)",
+        "글로벌 협업 시 타임존 병기(KST/EST/UTC·서머타임 주의)",
+        "회의 목적·소요 시간·참석 링크/장소 요약",
+        "일정 변경(reschedule) 사과 + 대안 슬롯 즉시 제안",
+        "일정 취소 시 간결한 사유·양해·향후 재조율 안내",
+        "최종 확정 후 회신 요약(Just to confirm...)"
+      ],
+      "core": "비즈니스 일정 조율 이메일은 왕복 횟수를 줄이는 것이 핵심이므로 'When are you free?'처럼 막연히 묻기보다 구체적인 후보 시간 2~3개와 소요 시간을 먼저 제안해야 한다. 해외 파트너와 협업할 때는 반드시 날짜·요일과 함께 표준 시간대(KST, EST/EDT, PST/PDT, UTC 등)를 병기해야 오해를 막을 수 있다. 회의 초대 메일에는 제목에 회의 주제와 날짜를 담고, 본문에 목적(agenda), 예상 시간, 장소 또는 화상 링크를 한눈에 보이게 정리한다. 불가피하게 일정을 변경(reschedule)하거나 취소할 때는 먼저 짧은 사과와 양해를 전한 뒤, 상대가 바로 고를 수 있는 대체 시간대를 제시하는 것이 실무 예절이다. 일정이 최종 확정되면 짧은 확인 메일로 날짜·시각·타임존을 다시 한 번 고정해 노쇼나 혼선을 예방한다.",
+      "flow": "1단계: [제목·목적 명시] 주제·날짜·소요 시간 한 줄 요약 → 2단계: [후보 시간 제안] 타임존 포함 2~3개 슬롯 제시 → 3단계: [변경/취소 대응] 사과 + 사유 + 대체 슬롯/후속 계획 → 4단계: [확정 회신] 최종 일시·링크 재확인 마무리",
+      "formulas": "일정 제안: [Would (Day), (Date) at (Time) (Timezone) work for you? If not, please let me know what suits you best.]\n변경·취소: [Unfortunately, something urgent came up. Could we reschedule for (New Slot)?] + [I apologize for the inconvenience.]",
+      "traps": [
+        "오답: 'Can we meet next week? When are you free?'처럼 시간 후보 없이 열어 둔다 / 정답: 상대의 답변 부담을 줄이기 위해 'Would Tuesday at 2:00 PM KST or Wednesday at 10:00 AM KST work for you?'처럼 2~3개 슬롯을 제안한다",
+        "오답: 해외 담당자에게 타임존 없이 'Let's meet at 3 PM tomorrow.'라고만 쓴다 / 정답: '3:00 PM KST (1:00 AM EST)'처럼 최소한 본인 기준 타임존과 가능하면 상대 시간대까지 병기한다",
+        "오답: 회의 변경 메일에서 'I need to cancel our meeting.'만 보내고 끝낸다 / 정답: 사과와 함께 'Could we move our meeting to Thursday at 4:00 PM KST instead?'처럼 대체 일정을 즉시 제시한다",
+        "오답: 서머타임(DST)이 적용되는 기간에도 미국 동부를 무심코 EST로 고정 표기한다 / 정답: 표준시(EST/PST)와 일광절약시간(EDT/PDT)을 구분해 쓰거나 ET(Eastern Time)처럼 혼선이 적은 표기를 활용한다"
+      ],
+      "examples": [
+        {
+          "q": "[최초 일정 제안] 해외 마케팅팀과 30분짜리 프로젝트 킥오프 회의를 잡으려고 할 때",
+          "a": "Subject: Scheduling a 30-min Q3 Campaign Kickoff Meeting\nHi Alex,\nI hope your week is going well. I'd like to schedule a 30-minute kickoff call to align on the Q3 campaign timeline. Would either of the following times work for you?\n- Tuesday, May 12, at 9:00 AM KST (Monday, 8:00 PM EDT)\n- Thursday, May 14, at 10:00 AM KST (Wednesday, 9:00 PM EDT)\nPlease let me know which option works best, or feel free to suggest another time.\nBest regards,\nJiwon",
+          "point": "제목에 소요 시간·주제를 넣고, 본문에 두 나라 타임존을 병기한 후보 2개와 유연한 대안 요청 문구를 깔끔하게 배치했다."
+        },
+        {
+          "q": "[일정 변경 요청] 긴급 고객 대응으로 인해 오늘 오후 2시 미팅을 내일 같은 시간으로 미뤄야 할 때",
+          "a": "Subject: Request to Reschedule: Today's 2:00 PM Sync\nHi Maya,\nI apologize for the short notice, but an urgent client issue has come up this afternoon. Could we reschedule our 2:00 PM KST sync to tomorrow (Wednesday) at 2:00 PM KST instead? If that doesn't work for you, I'm also available Thursday morning between 9:00 AM and 11:30 AM KST.\nThank you for your understanding.\nBest,\nJiwon",
+          "point": "사과(short notice) → 간결한 사유 → 1순위 대체 슬롯 → 추가 가능 시간대 순으로 상대의 번거로움을 최소화했다."
+        },
+        {
+          "q": "[확정 확인] 상대가 화요일 오전 10시를 선택했을 때 보내는 짧은 확정 메일",
+          "a": "Hi Alex,\nGreat—Tuesday, May 12, at 10:00 AM KST works perfectly for me. I'll send over a calendar invite with the video link shortly. Looking forward to speaking with you then.\nBest regards,\nJiwon",
+          "point": "확정 날짜·요일·시각·타임존을 그대로 반복하고 초대장 발송 예고를 붙여 누락을 방지한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[표현 교정] 'I'm busy tomorrow, so we can't meet. Tell me another day.'를 비즈니스 톤으로 다듬으세요.",
+          "a": "Unfortunately, I have a conflict tomorrow and won't be able to make our meeting. Could we move it to Friday at 3:00 PM KST instead?",
+          "trap": "'I'm busy'나 'Tell me'는 직설적이고 무례하게 들리므로 'have a conflict'와 대안 시간 제안으로 완화해야 한다."
+        },
+        {
+          "q": "[취소 vs 변경] 당장 새 날짜를 잡을 수 없는 상황에서 회의를 취소해야 할 때 적절한 맺음 문장은?",
+          "a": "I apologize for the inconvenience. I'll reach back out early next week once my schedule is finalized to find a new time that works for you.",
+          "trap": "재조율 계획 없이 'Meeting canceled.'만 보내면 업무 협조 의지가 없어 보인다."
+        },
+        {
+          "q": "[타임존 점검] 글로벌 메일에서 'Let's meet on 05/04 at 2 PM.' 표기가 특히 위험한 이유 2가지는?",
+          "a": "1) 05/04가 미국식(5월 4일)인지 유럽식(4월 5일)인지 혼동된다. 2) 타임존(KST/EST 등)이 빠져 있어 양측이 서로 다른 시간에 접속하게 된다.",
+          "trap": "날짜는 'May 4'처럼 월 이름을 영문으로 풀어 쓰고 타임존을 반드시 병기해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "요청·협조·리마인드·독촉 이메일",
+      "minGrade": "고1",
+      "strong": [
+        "리마인드 이메일",
+        "독촉 이메일",
+        "gentle reminder",
+        "following up",
+        "마감 안내",
+        "업무 협조 요청",
+        "EOD 기한"
+      ],
+      "combos": [
+        [
+          "리마인드",
+          "메일"
+        ],
+        [
+          "회신",
+          "독촉"
+        ],
+        [
+          "마감",
+          "EOD"
+        ]
+      ],
+      "keys": [
+        "비즈니스 업무 요청은 명령형 대신 'Would you be able to ~?' 또는 'Could you please ~?'처럼 상대 부담을 낮춘 완곡한 어조로 작성한다.",
+        "회신이 지연될 때는 상대를 탓하는 표현 대신 'Just a gentle reminder ~' 또는 'I'm following up on ~'으로 정중하게 주의를 환기한다.",
+        "요청 사항과 마감 기한은 모호한 'ASAP'만 쓰지 말고 'by EOD Friday(금요일 업무 종료 전)'처럼 구체적인 날짜·시점(필요 시 타임존)으로 명시한다.",
+        "리마인드 메일에는 기존 메일의 핵심 맥락이나 첨부·링크를 한 줄로 다시 요약해 상대가 바로 조치할 수 있게 돕는다.",
+        "2차·3차 독촉이 길어지더라도 감정적인 비난을 피하고, 지연 시 프로젝트 일정에 미치는 영향과 지원 필요 여부를 차분히 공유한다."
+      ],
+      "core": "업무 협조를 요청하거나 답변이 늦은 건을 재촉하는 이메일에서는 명확성과 예의를 동시에 잡는 톤 조절이 핵심이다. 처음 요청을 보낼 때는 직설적인 요구 대신 'Would you be able to send ~?'처럼 정중한 의문문을 사용하고, 필요한 산출물과 마감 시점(예: by EOD Friday)을 한눈에 보이게 적어야 한다. 기한이 다가오거나 회신이 없을 때는 상대의 바쁜 일정을 배려하는 완충 표현('Just a gentle reminder', 'I'm following up on my previous email')으로 부드럽게 꺼내는 것이 글로벌 실무 표준이다. 이때 상대가 이전 스레드를 다시 뒤지지 않아도 되도록 핵심 요청 내용을 한 문장으로 요약하고, 혹시 막히는 부분이 있으면 도와주겠다고 덧붙이면 협조율이 크게 높아진다. 마감 임박이나 2차 리마인드에서도 감정적인 재촉보다 '일정 준수를 위해 오늘 중 확인이 필요하다'처럼 사실과 영향 중심으로 전달해야 프로페셔널한 관계를 유지할 수 있다.",
+      "flow": "1단계: [인사·맥락 연결] I'm following up on [안건]으로 기존 스레드 환기 → 2단계: [정중한 리마인드] Just a gentle reminder 로 부담 완화 → 3단계: [핵심 요청 재요약] 필요한 파일·승인·답변 1줄 명시 → 4단계: [구체 마감 제시] by EOD [요일/날짜] (타임존 병기) → 5단계: [지원·감사 마무리] Please let me know if you need anything.",
+      "formulas": "업무 요청 = Would you be able to [동사원형] by EOD [요일]?\n리마인드 = Just a gentle reminder / I'm following up on [안건] — could you share an update by [시점]?",
+      "traps": [
+        "오답: \"You didn't reply to my email. Send it today!\"처럼 상대를 추궁하고 명령형으로 독촉한다. / 정답: \"Just a gentle reminder regarding my email below. Could you share an update by EOD today?\"처럼 사실과 요청 중심으로 완화해야 한다.",
+        "오답: 마감 기한을 늘 \"Please send it ASAP.\"처럼 모호하게만 적어 보낸다. / 정답: 상대와 나의 'ASAP' 기준이 다르므로 \"by EOD Friday (KST)\"처럼 구체적인 날짜와 시점을 함께 적는 것이 안전하다.",
+        "오답: 리마인드 메일에 \"Please check my previous email.\"만 달랑 써서 보낸다. / 정답: 상대의 시간을 아끼기 위해 요청 내용과 마감 기한을 한 줄로 다시 요약해 넣어야 빠른 회신을 받을 수 있다.",
+        "오답: 업무 협조를 요청하면서 \"I want you to review this file.\"이라고 직설적으로 적는다. / 정답: \"Would you be able to review this file?\" 또는 \"I'd appreciate it if you could review this file.\"로 정중함을 유지해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "협업 부서 담당자에게 금요일 업무 종료 전까지 검토 의견을 보내 달라고 처음 요청하는 이메일 문장이다.",
+          "a": "Hi Alex, Would you be able to review the draft report and share your feedback by EOD Friday? Please let me know if you have any questions.",
+          "point": "완곡한 요청(Would you be able to) + 구체적 산출물(feedback) + 명확한 마감(by EOD Friday)이 깔끔하게 정리되어 있다."
+        },
+        {
+          "q": "이틀 전 보낸 견적서 확인 메일에 답이 없어 1차 리마인드를 보내려고 한다.",
+          "a": "Hi Sarah, Just a gentle reminder—I'm following up on the revised quote I sent on Tuesday. Could you confirm if everything looks good by tomorrow afternoon?",
+          "point": "gentle reminder와 following up으로 톤을 부드럽게 유지하면서도 확인 사항과 새 마감 시점을 분명히 밝혔다."
+        },
+        {
+          "q": "마감이 임박해 일정에 영향을 줄 수 있음을 차분히 알리며 협조를 재요청하는 문장이다.",
+          "a": "Hi David, We're finalizing the deck today, so your input by 4 PM would really help us stay on schedule. Let me know if you need any support from my side.",
+          "point": "비난 대신 일정 영향(stay on schedule)과 지원 의사(if you need any support)를 함께 제시해 협력적인 분위기를 지킨다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 무례한 독촉 문장을 글로벌 비즈니스 표준에 맞는 정중한 리마인드 문장으로 고치시오. \"Why haven't you replied yet? Send me the file now.\"",
+          "a": "\"Just a gentle reminder regarding the file I requested. Could you please share an update by EOD today?\"",
+          "trap": "상대의 무응답을 직접 탓하거나 명령형(Send me)을 쓰면 협업 관계가 쉽게 상한다."
+        },
+        {
+          "q": "비즈니스 이메일에서 마감 기한으로 'ASAP' 대신 구체적인 시점을 적을 때 자주 쓰이는 약어 'EOD'의 뜻과 활용 예시를 쓰시오.",
+          "a": "EOD는 End of Day(그날 업무 종료 시점)를 뜻하며, \"by EOD Friday (KST)\"처럼 요일·날짜(필요 시 타임존)와 함께 쓴다.",
+          "trap": "ASAP만 반복하면 수신자가 긴급도를 오해하거나 우선순위를 뒤로 미루기 쉽다."
+        },
+        {
+          "q": "다음 두 업무 요청 문장 중 원어민 실무 톤으로 더 적절한 것을 고르시오. (A) I want you to approve this request by Monday. / (B) Would you be able to approve this request by EOD Monday?",
+          "a": "(B)다. Would you be able to ~? 와 구체 마감 시점(by EOD Monday)을 써서 정중함과 명확성을 모두 충족한다.",
+          "trap": "I want you to ~는 상급자가 지시하는 듯한 강한 어조라 수평적·대외적 협업 메일에는 부적절하다."
+        },
+        {
+          "q": "리마인드 메일을 보낼 때 '이전 메일을 확인해 주세요' 한 줄만 보내지 않고 반드시 덧붙여야 할 핵심 요소 두 가지는 무엇인가?",
+          "a": "①요청 사항의 1줄 재요약(필요 파일·승인 내용 등)과 ②구체적인 회신 마감 시점(및 지원 가능 여부)이다.",
+          "trap": "상대가 이전 메일 스레드를 처음부터 다시 찾게 만들면 회신이 더욱 지연된다."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "사과·지연 통보·오류 정정·불만 대응",
+      "minGrade": "고1",
+      "strong": [
+        "사과 이메일",
+        "지연 통보",
+        "오류 정정",
+        "클레임 대응",
+        "inconvenience",
+        "재발 방지",
+        "책임 인정",
+        "불만 완화"
+      ],
+      "combos": [
+        [
+          "사과",
+          "지연"
+        ],
+        [
+          "정정",
+          "메일"
+        ],
+        [
+          "클레임",
+          "응대"
+        ],
+        [
+          "오류",
+          "수정"
+        ],
+        [
+          "불편",
+          "보상"
+        ]
+      ],
+      "keys": [
+        "비즈니스 사과 이메일은 변명이나 책임 전가 대신 ①진심 어린 사과 ②사실 기반의 간결한 원인 ③구체적 해결책·일정 ④재발 방지 약속의 4단계로 구성한다.",
+        "격식 있는 사과에는 'I apologize for the delay.'나 'We sincerely regret the inconvenience.'를 쓰고, 가벼운 내부 오류 정정에는 'Sorry for the confusion.'을 쓴다.",
+        "지연 통보 시에는 단순히 늦었다고만 하지 말고 새로운 확정 완료 시점(by Thursday, April 10 at 5 P.M. KST)을 반드시 함께 제시한다.",
+        "이미 보낸 첨부 파일·수치·날짜가 틀렸을 때는 제목에 [Corrected] 또는 [Updated]를 붙여 정정 메일임을 한눈에 드러낸다.",
+        "고객 불만·클레임 대응에서는 'You must have misunderstood' 같은 방어적 말투를 피하고, 상대의 불편을 공감한 뒤(I completely understand your frustration) 즉시 조치안을 안내한다.",
+        "사과 후에는 'Thank you for your patience and understanding.'으로 마무리해 신뢰를 회복하고 긍정적 관계를 유지한다."
+      ],
+      "core": "실무에서 실수나 일정 지연은 피하기 어렵지만, 이를 어떻게 이메일로 알리고 수습하느냐가 브랜드와 개인의 신뢰도를 결정한다. 좋은 사과 이메일은 감정을 앞세운 긴 변명이 아니라 간결한 책임 인정, 사실에 근거한 원인 설명, 즉시 실행할 해결책과 새 마감일, 재발 방지 조치로 이어지는 4단계 구조를 따른다. 특히 납품이나 회신이 늦어질 때는 상대가 다음 일정을 다시 잡을 수 있도록 반드시 변경된 확정 일시와 타임존을 적어야 한다. 이전 메일의 숫자나 첨부 파일 오류를 바로잡을 때는 제목 앞에 [Correction]이나 [Updated] 표기를 넣어 혼선을 차단하고, 수정된 부분을 명확히 지목한다. 고객 클레임을 응대할 때는 상대의 실수를 지적하는 방어적 표현을 버리고 불편에 공감하는 완충 문장부터 꺼내 긴장을 낮춘다. 끝으로 기다려 준 점에 감사하는 마무리 문장을 붙이면 위기 상황에서도 전문적인 인상을 남길 수 있다.",
+      "flow": "1단계: 제목 표기 [[Updated] / [Correction] / 지연 안내] → 2단계: 즉각 사과 [apologize for the delay/inconvenience] → 3단계: 사실 원인 요약 [변명 배제 · 1~2문장] → 4단계: 해결책·새 일정 [수정 파일·확정 마감일 제시] → 5단계: 재발 방지·감사 [Thank you for your patience]",
+      "formulas": "사과 4단계 = 사과(apologize) → 원인(간결 사실) → 해결책·새 기한 → 재발 방지\n오류 정정 제목 = [Correction] / [Updated] + 원래 제목 (변경 항목 본문 명시)",
+      "traps": [
+        "오답: 'We had a delay because the vendor messed up.'처럼 책임을 외부나 타 부서에 떠넘기는 변명 위주로 작성한다. / 정답: 원인은 중립적·간결하게 요약하고 'We apologize for the delay and will deliver the updated file by 3 P.M. tomorrow.'처럼 해결책에 집중한다.",
+        "오답: 오류 정정 메일을 보내면서 'Sorry, my mistake. Please see the new file.'처럼 어디가 바뀌었는지 설명하지 않는다. / 정답: 제목에 [Updated]를 붙이고 본문에 'Please note that the unit price in row 4 has been corrected from $120 to $105.'처럼 수정 내역을 정확히 적는다.",
+        "오답: 불만을 제기한 고객에게 'You actually missed our notice.'라며 방어적이거나 비난조로 답장한다. / 정답: 'I understand your frustration and apologize for any confusion.'으로 먼저 공감한 뒤 구체적 보완 조치를 제시한다.",
+        "오답: 지연 통보 메일에서 'I will send it to you soon.'처럼 모호한 시점만 적어 상대의 재문의를 유발한다. / 정답: 'I will share the finalized report by Thursday at 5 P.M. KST.'처럼 구체적인 날짜·시간을 명시한다."
+      ],
+      "examples": [
+        {
+          "q": "보고서 제출이 하루 늦어질 때 거래처 담당자에게 보내는 깔끔한 사과·지연 통보 문장은?",
+          "a": "'I apologize for the delay in sending the Q2 report. Due to a final data verification, I will send it to you by tomorrow, May 15, at 2:00 P.M. KST. Thank you for your patience.'",
+          "point": "사과→간결한 사유→새 확정 일시→감사 마무리의 4단계가 군더더기 없이 들어 있다."
+        },
+        {
+          "q": "잘못된 금액이 적힌 견적서를 다시 보낼 때 제목과 첫 문장을 어떻게 구성하면 좋은가?",
+          "a": "제목: '[Correction] Revised Quotation – Project Alpha' / 첫 문장: 'Please disregard the previous quotation. I apologize for the error and have attached the corrected version with the updated total amount.'",
+          "point": "'Please disregard the previous ~'를 쓰면 이전 파일을 폐기하라는 지시가 명확히 전달된다."
+        },
+        {
+          "q": "배송 지연에 화가 난 고객의 클레임을 완화하며 해결책을 제안하는 첫 단락은?",
+          "a": "'Thank you for bringing this to our attention. I sincerely apologize for the inconvenience caused by the shipping delay, and we have upgraded your order to express delivery at no extra charge.'",
+          "point": "불편 공감과 즉각적인 보상·해결안을 첫 단락에 배치해 고객의 불안을 빠르게 낮춘다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "이미 보낸 잘못된 첨부 파일을 무시해 달라고 정중하게 요청할 때 가장 적절한 비즈니스 표현은? ① Throw away that file. ② Please disregard the previous email/attachment. ③ Don't open my mistake. ④ Forget what I sent.",
+          "a": "② Please disregard the previous email/attachment.",
+          "trap": "직설적인 throw away나 forget 대신 공식 비즈니스 정정 표현인 disregard를 써야 전문성이 유지된다."
+        },
+        {
+          "q": "비즈니스 사과 이메일에서 'soon'이나 'as soon as possible' 대신 반드시 포함해야 하는 핵심 요소는?",
+          "a": "구체적인 새 완료 날짜·시각(및 글로벌 협업 시 타임존)",
+          "trap": "모호한 시점만 남기면 상대가 후속 일정을 조정할 수 없어 추가 독촉 메일을 유발한다."
+        },
+        {
+          "q": "불만 제기 고객에게 'You misunderstood our policy.'라고 답하는 것이 부적절한 이유는?",
+          "a": "상대에게 책임을 돌리는 방어적·비난조로 들려 갈등을 악화시키기 때문이다(대안: 'I apologize for the confusion regarding our policy.').",
+          "trap": "사실관계가 맞더라도 표현이 공격적이면 고객 신뢰가 크게 손상된다."
+        },
+        {
+          "q": "비즈니스 사과·오류 정정 이메일의 마지막을 긍정적으로 닫는 대표 감사 문장 1개는?",
+          "a": "'Thank you for your patience and understanding.'",
+          "trap": "계속 미안하다는 말만 반복해 끝맺기보다 상대의 이해에 감사하며 마무리하는 것이 전문적이다."
+        }
+      ]
+    },
+    {
+      "id": "1.6",
+      "chapter": "1",
+      "title": "보고·진행 공유·제안·첨부 안내 이메일",
+      "minGrade": "고1",
+      "strong": [
+        "보고 이메일",
+        "진행 공유",
+        "첨부 안내",
+        "제안 이메일",
+        "Please find attached",
+        "상태 업데이트",
+        "첨부파일 누락 방지",
+        "제안 요약"
+      ],
+      "combos": [
+        [
+          "첨부",
+          "파일"
+        ],
+        [
+          "진행",
+          "공유"
+        ],
+        [
+          "제안",
+          "메일"
+        ]
+      ],
+      "keys": [
+        "진행 공유 이메일은 'Quick update on...' 또는 'Here is the status of...'로 첫 문장에 핵심 요지를 바로 밝힌다.",
+        "첨부 안내에는 'Please find attached...' (격식) 또는 'I have attached...' (현대 실무)를 목적어와 함께 쓴다.",
+        "보고 본문은 완료 사항(Completed), 진행 중(In progress), 다음 단계·리스크(Next steps/Blockers) 3단으로 구조화한다.",
+        "제안 이메일은 상대가 얻을 기대 효과(benefit)를 먼저 제시하고, 검토 요청·회신 기한(CTA)으로 마무리한다.",
+        "첨부파일을 언급하기 전에 실제 파일명·버전·용량과 첨부 여부를 마지막으로 점검해 누락 사고를 막는다."
+      ],
+      "core": "업무 보고와 진행 공유 이메일은 바쁜 수신자가 10초 안에 현재 상태와 의사결정 필요 여부를 파악하도록 설계해야 한다. 첫 문장에서 배경 설명을 줄이고 'Here is a quick update on the Q3 launch.'처럼 결론과 범위를 먼저 제시한다. 본문은 이미 끝낸 일, 현재 진행 중인 항목, 지연이나 도움이 필요한 이슈(Blockers)를 짧은 불릿으로 나누어 가독성을 높인다. 자료를 함께 보낼 때는 격식체 'Please find attached...'나 간결한 현대 실무체 'I've attached the updated report.'를 쓰고, 파일이 어떤 내용인지 한 줄로 요약해 주면 수신자의 수고를 크게 줄일 수 있다. 새로운 안건을 제안할 때는 내 요구보다 상대 팀의 이점을 먼저 보여준 뒤 다음 회의나 피드백 마감일을 명확한 행동 요청(CTA)으로 연결한다. 발송 직전에는 'attached'라는 단어를 썼는데 실제 파일을 빠뜨리지 않았는지 반드시 재확인해 신뢰도를 지킨다.",
+      "flow": "1단계: [제목·한 줄 요약] 프로젝트명과 상태([Status Update]/[Proposal]) 명시 → 2단계: [3단 핵심 보고] 완료·진행·이슈(Blockers) 불릿 정리 → 3단계: [첨부·제안 안내] I have attached + 파일 핵심 내용 + 기대 효과 요약 → 4단계: [CTA·첨부 점검] 검토 기한 요청 및 실제 파일 첨부 여부 최종 확인",
+      "formulas": "첨부 안내 = I have attached [파일명/자료] for your review. (격식: Please find attached...)\n진행 공유 = Completed(완료) → In progress(진행 중) → Blockers / Next steps(이슈·다음 조치)",
+      "traps": [
+        "오답: 'Attached is file. Look at it.'처럼 무뚝뚝하고 불완전한 문장으로 첨부를 알린다. / 정답: 'I have attached the revised budget sheet for your review by Friday.'처럼 파일 내용과 요청 목적을 분명히 적는다.",
+        "오답: 업무 보고 이메일을 시간순 일기처럼 길게 이어 써서 핵심 이슈가 맨 아래에 묻힌다. / 정답: 첫 문장에 전체 상태(On track / At risk)를 먼저 밝히고 완료·진행·이슈를 불릿으로 분리한다.",
+        "오답: 'Please find the attached file here.'라고 쓰고 실제 파일 첨부를 잊은 채 발송한다. / 정답: 본문에 attach 계열 표현을 썼다면 발송 버튼 전 파일명과 버전을 한 번 더 대조한다.",
+        "오답: 제안 이메일에서 'We want to do X.'처럼 우리 팀 입장만 강조한다. / 정답: 'This proposal will reduce turnaround time by 15%.'처럼 수신자 측 기대 효과를 먼저 제시한다."
+      ],
+      "examples": [
+        {
+          "q": "주간 프로젝트 진행 공유 이메일의 첫 문장과 3단 불릿 구성을 영문으로 작성하라.",
+          "a": "Here is a quick update on the website redesign project (Status: On track).\n- Completed: Finalized homepage wireframes.\n- In progress: QA testing for the checkout flow.\n- Next step: Confirm launch date by Thursday EOD.",
+          "point": "첫 문장에서 프로젝트명과 상태(On track)를 바로 보여주고 불릿 3개로 파악 속도를 높인다."
+        },
+        {
+          "q": "견적서 PDF를 첨부해 고객에게 보내는 정중하고 자연스러운 실무 문장을 작성하라.",
+          "a": "I have attached the updated quotation (PDF) reflecting the revised quantities for your review. Please let me know if you have any questions.",
+          "point": "I have attached 뒤에 정확한 자료명과 반영 사항을 덧붙여 수신자가 열기 전에 내용을 알게 한다."
+        },
+        {
+          "q": "신규 자동화 툴 도입 제안 이메일의 마무리(CTA) 문장을 영문으로 작성하라.",
+          "a": "If this approach aligns with your team's goals, would you be open to a 20-minute walkthrough next Wednesday?",
+          "point": "부담을 낮추면서 구체적인 소요 시간(20-minute)과 날짜(next Wednesday)를 제안해 회신율을 높인다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 비즈니스 이메일에서 첨부파일을 안내하는 가장 자연스럽고 전문적인 표현은? ① See attached thing. ② I have attached the Q2 sales summary for your review. ③ I sent file inside, check now. ④ Look down for my document.",
+          "a": "②",
+          "trap": "너무 짧거나 명령조인 표현(①, ③, ④) 대신 'I have attached + 자료명 + for your review'가 표준 실무 톤이다."
+        },
+        {
+          "q": "진행 공유 이메일에서 지연 가능성이 있는 이슈(Blocker)를 보고할 때 가장 적절한 구성은? ① 이슈를 숨기고 완료된 일만 길게 적는다. ② 맨 첫 단락에 전체 상태(At risk)를 밝히고 원인과 필요한 지원을 간결히 적는다. ③ 관련 없는 배경 이야기를 10줄 이상 쓴다. ④ 첨부파일에만 넣어두고 본문에는 아무 말도 쓰지 않는다.",
+          "a": "②",
+          "trap": "실무 보고는 리스크 조기 공유가 핵심이므로 상태(At risk), 원인, 요청 사항을 본문 앞쪽에 명확히 드러내야 한다."
+        },
+        {
+          "q": "다음 중 제안 이메일에서 수신자의 동의를 끌어내는 데 가장 효과적인 문장은? ① We really need you to approve this today. ② Please approve because our boss asked. ③ Implementing this workflow can save the team about 4 hours each week. ④ This is just something we made quickly.",
+          "a": "③",
+          "trap": "내부 사정이나 압박(①, ②)보다 상대 팀이 얻을 구체적 효과(주 4시간 절감)를 제시하는 것이 설득력이 높다."
+        },
+        {
+          "q": "다음 중 'Please find attached...' 표현의 격식 수준과 쓰임으로 옳은 것은? ① 친한 친구 메신저용 은어다. ② 외부 고객·임원 등 격식 있는 비즈니스 이메일에 적합하다. ③ 파일 없이 일정만 물어볼 때 쓴다. ④ 거절 이메일 전용 표현이다.",
+          "a": "②",
+          "trap": "'Please find attached...'는 전통적이고 격식 있는 첨부 안내 표현이며, 내부 팀에서는 'I have attached...'로 간결하게 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "1.7",
+      "chapter": "1",
+      "title": "업무 거절·인사이동·부재중 자동응답(OOO)",
+      "minGrade": "고1",
+      "strong": [
+        "거절 이메일",
+        "부재중 자동응답",
+        "OOO 메일",
+        "퇴사 인사",
+        "거절 후 대안 제시",
+        "완곡한 거절",
+        "인사이동 안내",
+        "대체 담당자 지정"
+      ],
+      "combos": [
+        [
+          "부재중",
+          "자동응답"
+        ],
+        [
+          "정중",
+          "거절"
+        ],
+        [
+          "인사",
+          "이직"
+        ]
+      ],
+      "keys": [
+        "부드러운 업무 거절 이메일은 '감사·공감 → 명확한 불가 사유 → 대안/추후 기회 제시' 3단 구조를 따른다.",
+        "'No, I can't' 같은 직설적 거절 대신 'Unfortunately, I won't be able to...'처럼 완곡하고 단호한 톤을 유지한다.",
+        "부재중 자동응답(OOO)에는 부재 기간, 복귀 날짜, 메일 확인 가능 여부, 긴급 시 대체 담당자 연락처를 반드시 담는다.",
+        "인사이동·퇴사 인사 이메일은 감사 인사, 마지막 근무일, 인수인계 담당자 소개, 향후 연락 수단 순으로 정리한다.",
+        "거절 후에도 'Perhaps we can revisit this next quarter.'처럼 여지를 남기면 장기 비즈니스 관계를 보존할 수 있다."
+      ],
+      "core": "업무 거절, 인사이동, 부재중 자동응답(Out of Office, OOO)은 상대방에게 아쉬운 소식을 전하면서도 신뢰와 관계를 지켜야 하는 민감한 이메일 유형이다. 거절할 때는 첫 문장에서 제안이나 요청에 감사를 표한 뒤, 'Unfortunately, due to current capacity...'처럼 간결하고 객관적인 사유를 대고, 가능하다면 일정 조정이나 다른 담당자 연결 같은 대안을 덧붙인다. 너무 모호하게 얼버무리면 상대가 헛된 기대를 하게 되므로 톤은 부드럽되 결론은 분명해야 한다. Out of Office(OOO) 자동응답은 불필요한 장식 없이 부재 시작일·복귀일, 회신 지연 안내, 긴급 용무용 대체 담당자(이름·이메일)를 한눈에 보이게 적는다. 퇴사나 부서 이동을 알릴 때는 그동안의 협업에 감사하고, 마지막 근무일과 후임 담당자 연락처를 정확히 넘겨 업무 공백이 생기지 않도록 마무리한다.",
+      "flow": "1단계: [상황 판별] 업무 거절 / 인사이동·퇴사 / OOO 자동응답 선택 → 2단계: [완충·감사] 제안·협업에 대한 감사 또는 부재 사실 간결히 안내 → 3단계: [핵심 정보 전달] 거절 사유·대안 / 마지막 근무일·후임 / 복귀일·대체 담당자 명시 → 4단계: [관계 유지 마무리] 추후 협업 여지 및 개인 연락처·인사말로 정리",
+      "formulas": "거절 공식 = [감사 표현] + [Unfortunately, 불가 사유] + [대안 또는 추후 기회]\nOOO 공식 = [부재 기간 + 복귀일] + [회신 지연 안내] + [긴급 시 대체 담당자 이름·이메일]",
+      "traps": [
+        "오답: 'Sorry, we can't do that. Too busy.'처럼 지나치게 직설적이고 성의 없는 거절을 보낸다. / 정답: 'Thank you for reaching out. Unfortunately, our team is at full capacity this month, so we won't be able to take this on. Could we revisit it next quarter?'처럼 감사·사유·대안을 갖춘다.",
+        "오답: OOO 자동응답에 'I am out.' 한 줄만 적어 복귀일과 대체 연락처를 비워 둔다. / 정답: 정확한 복귀 날짜(returning on Monday, May 12)와 긴급 문의용 대체 담당자 이메일을 반드시 넣는다.",
+        "오답: 거절이 미안해서 'Maybe I'll try to check later.'라고 모호하게 답한다. / 정답: 상대가 일정을 잘못 잡지 않도록 'I won't be able to join this project.'처럼 정중하지만 명확하게 선을 긋는다.",
+        "오답: 퇴사 인사 이메일에 회사 내부 갈등이나 불만을 암시하는 표현을 적는다. / 정답: 감사 인사와 긍정적인 마무리, 그리고 원활한 업무 인계를 위한 후임 담당자 정보에 집중한다."
+      ],
+      "examples": [
+        {
+          "q": "일정이 겹쳐 외부 협업 제안을 정중하게 거절하고 대안을 제시하는 2~3문장을 작성하라.",
+          "a": "Thank you for thinking of us for this collaboration. Unfortunately, due to prior commitments, we won't be able to participate this quarter. If the timeline is flexible, we would be happy to reconnect in Q3.",
+          "point": "감사 → 불가 사유(prior commitments) → 대안(Q3 재논의)의 3단 구조로 관계를 유지한다."
+        },
+        {
+          "q": "긴급 문의 담당자가 포함된 표준 Out of Office(OOO) 자동응답을 작성하라.",
+          "a": "Thank you for your email. I am out of the office from Monday, June 2 through Friday, June 6 and will have limited access to email. For urgent matters, please contact Alex Kim at alex.kim@company.com. I will respond upon my return on June 9.",
+          "point": "부재 기간, 메일 접근 제한, 대체 담당자, 복귀 날짜의 4대 필수 요소를 누락 없이 담았다."
+        },
+        {
+          "q": "부서 이동을 알리며 후임 담당자를 연결하는 감사 이메일 핵심 문장을 작성하라.",
+          "a": "As I transition to a new role next week, my last day on this team will be Friday. Going forward, please direct any ongoing inquiries to Mina Park (mina.park@company.com), who will be taking over this account.",
+          "point": "마지막 근무일과 후임자 정보를 명확히 안내해 상대의 업무 혼선을 막는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 비즈니스 거절 이메일의 톤으로 가장 적절한 것은? ① No, that's impossible. ② Don't ask us again this month. ③ Thank you for your proposal. Unfortunately, it doesn't fit our current priorities, though we'd be glad to stay in touch. ④ We hate this timeline, so we pass.",
+          "a": "③",
+          "trap": "감정적이거나 직설적인 거부(①, ②, ④) 대신 감사, 완곡하고 분명한 거절, 추후 여지를 결합한 ③이 표준 실무 표현이다."
+        },
+        {
+          "q": "다음 중 Out of Office(OOO) 자동응답에 반드시 들어가야 할 정보가 아닌 것은? ① 부재 기간 및 복귀 날짜 ② 긴급 시 대체 담당자 연락처 ③ 메일 회신 지연 안내 ④ 휴가 중 방문할 개인 숙소 주소",
+          "a": "④",
+          "trap": "OOO에는 업무 공백을 막기 위한 기간, 복귀일, 대체 담당자만 넣고 개인 사생활 정보는 적지 않는다."
+        },
+        {
+          "q": "퇴사 인사 이메일에서 가장 우선적으로 챙겨야 할 실무 요소는? ① 동료들의 단점 나열 ② 후임 담당자 안내 및 마지막 근무일 공유 ③ 향후 월급 불만 토로 ④ 연락처 완전 삭제 선언",
+          "a": "②",
+          "trap": "퇴사·이동 이메일은 협업에 대한 감사와 원활한 업무 인수인계 정보 전달이 목적이다."
+        },
+        {
+          "q": "업무 거절 이메일에서 상대의 헛된 기대를 막기 위해 지켜야 할 원칙은? ① 무조건 '아마 가능할 것'이라고 답한다. ② 정중한 어조를 쓰되 거절 결론 자체는 명확하게 표현한다. ③ 회신을 아예 하지 않고 방치한다. ④ 핑계만 길게 쓰고 결론을 생략한다.",
+          "a": "②",
+          "trap": "무응답이나 모호한 표현은 상대의 일정 계획을 방해하므로 부드럽지만 분명한 결론이 필수다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "회의 시작·아젠다 공유·스몰토크",
+      "minGrade": "고1",
+      "strong": [
+        "회의 시작",
+        "아젠다 공유",
+        "스몰토크",
+        "회의 영어",
+        "get started",
+        "회의록 담당"
+      ],
+      "combos": [
+        [
+          "회의",
+          "아젠다"
+        ],
+        [
+          "회의",
+          "오프닝"
+        ],
+        [
+          "스몰",
+          "토크"
+        ]
+      ],
+      "keys": [
+        "비즈니스 회의 오프닝은 '짧은 스몰토크(아이스브레이킹) → 개회 선언 → 목적·아젠다 공유 → 역할(회의록·시간 관리) 지정' 순서가 표준이다.",
+        "스몰토크는 주말·날씨·출장·가벼운 최근 프로젝트 안부처럼 부담 없는 주제로 1~2분 안에 마무리하고 자연스럽게 본론으로 넘어간다.",
+        "개회 표현은 격식에 따라 'Let's get started.'(일반), 'Thank you everyone for joining today. Shall we begin?'(정중), 'I think we have everyone, so let's dive in.'(사내)을 구분해 쓴다.",
+        "회의 목적과 안건을 미리 못 박으면(The main goal today is to... / Today's agenda covers three items) 화제 이탈과 시간 지연을 크게 줄일 수 있다.",
+        "회의 시작 직후 회의록 담당자(taking minutes/notes)와 예정 종료 시각을 합의해 두면 회의 마지막 액션 아이템 정리가 훨씬 매끄러워진다."
+      ],
+      "core": "글로벌 비즈니스 회의의 첫 3분은 참석자들의 긴장을 풀고 회의의 방향과 시간 경계를 명확히 설정하는 결정적 구간이다. 초반 1분 남짓은 가벼운 스몰토크로 연결감을 만들되, 정작 본론이 늦어지지 않도록 'Let's get started.'나 'Shall we get underway?' 같은 신호 문장으로 매끄럽게 개회해야 한다. 곧바로 참석 감사와 함께 오늘의 목표(goal)와 핵심 안건(agenda) 2~3가지를 순서대로 짚어 주면 모든 참석자가 같은 맥락에서 논의를 시작할 수 있다. 이어서 결석자 공유, 예정 종료 시각, 그리고 누가 회의록(minutes)을 기록할지 미리 정해 두면 회의 중반의 혼선을 예방할 수 있다. 짧고 명확한 오프닝 프레임만 익혀 두면 대면 회의와 화상 회의 모두 주도감 있게 이끌 수 있다.",
+      "flow": "1단계: 스몰토크 [날씨 · 주말 · 출장 안부 1분] → 2단계: 개회 선언 [Let's get started / Shall we begin?] → 3단계: 목적·안건 공유 [goal 1줄 + agenda 2~3항목] → 4단계: 역할·시간 확인 [meeting minutes 담당 · 종료 시각] → 5단계: 첫 안건 전환 [First on the agenda is ~]",
+      "formulas": "개회·목적: Thanks for joining today. Let's get started. The main goal is to [목적].\n안건·역할: Today's agenda covers [안건 1, 2, 3]. [이름], would you mind taking notes today?",
+      "traps": [
+        "오답: 회의 시작 인사 없이 곧바로 'Okay, tell me the sales numbers.'처럼 본론 숫자를 요구한다. → 정답: 참석에 대한 짧은 감사와 오늘의 목적·안건을 1~2문장으로 먼저 공유해야 분위기가 부드럽고 논의가 정렬된다.",
+        "오답: 스몰토크가 5~10분 가까이 길어져 정작 핵심 안건에 들어갈 시간을 갉아먹는다. → 정답: 가벼운 안부 1~2회 후 'Since we're all here, let's jump into today's agenda.'로 적시에 본론으로 전환해야 한다.",
+        "오답: 'Who wrote the last note?'처럼 직설적으로 묻거나 끝난 뒤에야 회의록 담당자를 찾는다. → 정답: 회의 초반에 '[이름], could you take minutes today?'로 미리 지정하고 마무리 요약으로 연결한다.",
+        "오답: 사내 캐주얼 미팅에서 'I hereby declare this meeting officially open.' 같은 지나치게 딱딱한 의회식 표현을 사용한다. → 정답: 일반 실무 회의에서는 'Let's get started.'나 'Let's kick things off.'가 훨씬 자연스럽다."
+      ],
+      "examples": [
+        {
+          "q": "[상황] 주간 팀 회의 오프닝에서 참석 감사, 오늘의 안건 2가지(Q3 일정, 예산 검토), 회의록 담당자 지정을 한 호흡에 진행하는 대사는?",
+          "a": "Good morning, everyone. Thanks for making time today. Let's get started. Today's agenda covers two main items: first, reviewing the Q3 launch timeline, and second, finalizing the marketing budget. Mina, would you mind taking notes today? Great—let's kick things off with the timeline.",
+          "point": "인사→개회→안건 예고→회의록 지정→첫 안건 전환의 5단계가 군더더기 없이 간결하게 이어졌다."
+        },
+        {
+          "q": "[상황] 외부 클라이언트와의 짧은 스몰토크 후 자연스럽게 본론 회의로 전환하는 멘트는?",
+          "a": "It sounds like you had a busy trip! Well, we have everyone here now, and I want to be mindful of your time—so let's dive into today's agenda.",
+          "point": "'be mindful of your time'(상대 시간을 존중한다)을 쿠션으로 쓰면 스몰토크를 끊어도 전혀 무례하지 않고 프로페셔널하게 들린다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[톤 교정] 'Start the meeting now. We talk about budget.'처럼 직설적이고 어색한 개회 문장을 실무 비즈니스 톤으로 고치세요.",
+          "a": "Let's get started. Our main focus today is to review the budget.",
+          "trap": "명령형(Start ~) 대신 'Let's ~'나 'Shall we ~?' 청유형을 쓰고 회의 목적을 명료하게 제시해야 한다."
+        },
+        {
+          "q": "[아젠다 공유] 안건 3개(프로젝트 현황, 지연 원인, 다음 주 일정)를 순서대로 소개하는 자연스러운 영어 문장을 만드세요.",
+          "a": "Today's agenda covers three items: first, a quick project update; second, the main causes of the delay; and finally, next week's schedule.",
+          "trap": "항목을 먼저 숫자로 못 박으면(three items) 청중이 전체 회의 길이를 예측하기 쉬워 집중도가 높아진다."
+        },
+        {
+          "q": "[회의록 지정] 동료에게 오늘 회의록 작성을 정중하게 부탁하는 영어 질문 2가지는?",
+          "a": "Would you mind taking minutes today? / Could you help capture the action items for today's meeting?",
+          "trap": "'You write the notes.' 같은 지시형 대신 완곡한 요청형을 사용한다."
+        },
+        {
+          "q": "[시간 경계 안내] 30분짜리 회의 초반에 정시에 끝내겠다는 의도를 자연스럽게 알리는 표현은?",
+          "a": "We have 30 minutes scheduled, so let's aim to wrap up by 2:30 P.M.",
+          "trap": "시작 시점에 종료 시각(wrap up by ~)을 공유하면 중간에 화제가 샐 때 부드럽게 제동 걸기가 쉬워진다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "의견 제시·동의·정중한 반대",
+      "minGrade": "고1",
+      "strong": [
+        "의견 제시",
+        "정중한 반대",
+        "부분 동의",
+        "완화 표현",
+        "Hedging",
+        "비즈니스 회의 반대",
+        "의견 완충",
+        "대안 제시"
+      ],
+      "combos": [
+        [
+          "의견",
+          "동의"
+        ],
+        [
+          "정중",
+          "반대"
+        ],
+        [
+          "완화",
+          "비즈니스"
+        ]
+      ],
+      "keys": [
+        "비즈니스 회의에서 의견을 낼 때는 단정적 'I think' 반복 대신 'From my perspective...', 'It seems to me that...', 'In my view...'로 전문적인 어조를 유지한다",
+        "전면 동의는 'I completely agree.', 'That makes a lot of sense.'로, 부분 동의 후 이견 제시는 'I see your point, however...'로 구분한다",
+        "정중한 반대는 상대 의견에 대한 인정(Acknowledge) → 완화어(Hedging) → 우려/근거 → 대안 제시 순서로 구성한다",
+        "'You're wrong.'이나 'I totally disagree.' 같은 직설적 표현은 관계를 경직시키므로 'I'm afraid I see it a bit differently.'처럼 완충한다",
+        "could, might, somewhat, slightly, a bit, potentially 같은 완화어(Hedging)를 활용해 주장 강도를 비즈니스 상황에 맞게 조절한다",
+        "반대만 남기고 끝내지 않고 'What if we try...?', 'Would it make sense to...?'로 실행 가능한 대안을 이어 붙인다"
+      ],
+      "core": "글로벌 비즈니스 회의에서 의견을 제시하고 반대 의견을 전할 때는 논리의 정확성만큼 협업 관계를 지키는 어조(Tone)가 중요하다. 의견을 꺼낼 때는 'From my perspective...', 'Based on our data, I'd say...', 'My take on this is...'처럼 근거와 관점을 함께 드러내면 설득력이 높아진다. 상대의 제안에 동의할 때는 강한 동의(I couldn't agree more)와 부분 동의(That's a fair point, though we should also consider...)를 구분해 논의의 방향을 분명히 한다. 이견이 있을 때는 'You're wrong.'이나 'That won't work.'처럼 직설적으로 자르지 말고, 먼저 상대의 기여를 인정한 뒤 완화어(Hedging)를 써서 정중하게 반대 의사를 밝히는 것이 핵심이다. 특히 'I'm afraid I have a different view on this.'나 'I'm not entirely sure if that fits our timeline.' 같은 표현은 사실에 기반한 우려를 부드럽게 전달한다. 마지막으로 반대 뒤에 'Instead, how about...' 같은 대안을 붙이면 회의가 소모적인 논쟁이 아니라 문제 해결 중심으로 흐른다.",
+      "flow": "1단계: [관점 제시] From my perspective / In my view로 의견 열기 → 2단계: [상대 인정] I see your point / That's a fair point → 3단계: [완화어 삽입] I'm afraid / slightly / might / not entirely sure → 4단계: [우려·근거 설명] 일정·예산·리스크 등 객관적 이유 제시 → 5단계: [대안 제안] What if we...? / Could we consider...?",
+      "formulas": "정중한 반대: [I see your point, + however/but + I'm afraid (완화된 우려) + What if we (대안)?]\n완화어(Hedging): [might / could / seem to / somewhat / not entirely sure / slightly]",
+      "traps": [
+        "오답: You're completely wrong. That idea will fail. (직설적 공격으로 협업 분위기 훼손) / 정답: I see where you're coming from, but I'm a bit concerned about the timeline. Could we test a smaller pilot first?",
+        "오답: I totally disagree with your plan. (완화어 없는 전면 부정) / 정답: I'm afraid I see this a little differently. From our budget standpoint, we might need to explore another option.",
+        "오답: 'I agree, but...'처럼 형식적 인정 뒤 곧바로 'your numbers are wrong'으로 비난 / 정답: 'Good point about customer growth. At the same time, it might be worth double-checking the cost forecast.'",
+        "오답: 반대 의견만 말하고 끝내 논의를 교착시킴 / 정답: 우려 사유와 함께 'How about pushing the launch back by one week to verify QA?'처럼 구체적 대안을 함께 제안"
+      ],
+      "examples": [
+        {
+          "q": "동료가 '출시일을 2주 앞당기자'고 제안했을 때 품질 우려로 정중하게 반대하고 대안을 제시하는 표현은?",
+          "a": "I appreciate the ambition to launch earlier; however, I'm afraid moving it up two weeks could put our QA process at risk. Could we aim for one week earlier after reviewing the test results?",
+          "point": "상대 의도를 인정(appreciate)하고 완화어(I'm afraid, could)로 리스크를 짚은 뒤 현실적인 대안(one week earlier)을 제시한다."
+        },
+        {
+          "q": "제안의 방향에는 동의하지만 예산 조정이 필요하다고 부분 동의할 때 가장 자연스러운 문장은?",
+          "a": "That's a strong point overall. I completely agree on the target audience, though we might need to trim the ad spend slightly to stay within budget.",
+          "point": "동의하는 영역을 명확히 하고 'though + might + slightly'로 조정 필요한 부분만 부드럽게 분리한다."
+        },
+        {
+          "q": "데이터를 근거로 신중하게 의견을 제시하는 표현은?",
+          "a": "From my perspective, prioritizing mobile onboarding seems to make the most sense given last quarter's retention numbers.",
+          "point": "From my perspective와 seems to로 과도한 단정을 피하면서 데이터 근거(last quarter's retention numbers)로 전문성을 확보한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 직설적인 반대 표현을 글로벌 회의에 어울리는 정중한 비즈니스 표현으로 고치시오: 'No, that budget is too expensive and won't work.'",
+          "a": "I understand the value of that approach, but I'm afraid the current budget is slightly above what we can approve. Could we explore a more cost-effective option?",
+          "trap": "'No'와 'won't work' 같은 단정적 부정 표현으로 상대를 방어적으로 만드는 오류"
+        },
+        {
+          "q": "부분 동의(상대 논점은 인정하되 추가 고려 사항 제기)를 시작할 때 가장 자연스러운 연결은?",
+          "a": "That's a fair point, however we should also consider...",
+          "trap": "전면 동의 표현(I couldn't agree more)을 쓴 직후 모순되게 정반대 주장을 붙이는 오류"
+        },
+        {
+          "q": "다음 문장에서 완화어(Hedging)를 넣어 어조를 더 부드럽게 수정하시오: 'This strategy will fail in the European market.'",
+          "a": "This strategy might face some challenges in the European market. (또는 seems somewhat risky for...)",
+          "trap": "미래 결과를 단정하는 'will fail'을 그대로 써 과도하게 공격적으로 들리게 하는 실수"
+        },
+        {
+          "q": "정중한 반대 3단계(인정 → 완화된 반대 → 대안) 흐름에서 마지막 단계에 가장 적절한 문장은?",
+          "a": "What if we start with a small pilot group and review the feedback next month?",
+          "trap": "문제점만 지적하고 대안 제안 없이 대화를 닫아 회의를 지연시키는 오류"
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "질문·재확인·정중한 끼어들기",
+      "minGrade": "고1",
+      "strong": [
+        "발언 끼어들기",
+        "재확인 표현",
+        "elaborate",
+        "clarification",
+        "jump in",
+        "명료화 요청",
+        "요약 확인",
+        "정중한 개입"
+      ],
+      "combos": [
+        [
+          "회의",
+          "끼어들기"
+        ],
+        [
+          "재확인",
+          "질문"
+        ],
+        [
+          "요약",
+          "확인"
+        ],
+        [
+          "명료화",
+          "요청"
+        ],
+        [
+          "발언",
+          "개입"
+        ]
+      ],
+      "keys": [
+        "회의 중 추가 설명이 필요할 때는 직설적으로 묻기보다 'Could you elaborate on ~?'이나 'Could you walk us through ~?'처럼 부드럽게 요청한다.",
+        "상대의 의도를 놓치거나 오해를 막으려면 'Just to clarify, do you mean ~?'이나 'So what you're saying is ~, right?'로 요약 확인한다.",
+        "다른 사람의 발언에 끼어들 때는 'Sorry to jump in, but ~' 또는 'If I may add something here, ~'로 먼저 양해를 구한 뒤 핵심만 짧게 덧붙인다.",
+        "핵심만 확인하고 싶을 때는 문장 전체를 되풀이하지 말고 숫자·마감일·담당자 같은 결정 요소만 집어 'Just to make sure we're on the same page ~'로 점검한다.",
+        "질문이나 개입 직후에는 짧게 이유를 밝히면('to keep us on schedule', 'before we move on') 공격적으로 들리지 않고 협업적인 인상을 준다.",
+        "일상 친구 사이의 슬랭('Hold up!', 'Huh?') 대신 격식과 존중을 유지하는 비즈니스 완화 표현을 일관되게 사용한다."
+      ],
+      "core": "글로벌 비즈니스 회의에서는 의견을 말하는 것만큼이나 정확히 묻고, 내용을 확인하고, 흐름을 해치지 않으면서 발언에 참여하는 기술이 중요하다. 상대의 설명이 추상적이거나 근거가 부족할 때는 'Could you elaborate on that point?'나 'Could you give us a quick example?'처럼 구체화를 유도하는 명료화 요청이 효과적이다. 서로 다른 해석으로 나중에 업무가 엇갈리는 것을 막으려면 'So what you're saying is ~, correct?'처럼 핵심을 내 말로 요약해 재확인하는 습관이 필수적이다. 발언이 길어지거나 중요한 사실을 바로 보완해야 할 때는 말을 자르기보다 'Sorry to jump in, could I add a quick point?'나 'If I may chime in briefly,'로 먼저 양해를 구한 뒤 본론에 들어가야 한다. 이때 개입 이유를 한 마디 덧붙이고 곧바로 핵심을 말하면 존중과 설득력을 동시에 지킬 수 있다. 마지막으로 재확인과 개입이 끝난 뒤에는 'Thanks for clarifying.'이나 'Please go ahead.'로 발언권을 자연스럽게 돌려주면 회의 분위기가 매끄럽게 유지된다.",
+      "flow": "1단계: [상황 판별] 설명 부족[명료화] vs 오해 우려[요약 재확인] vs 즉시 보완[정중한 끼어들기] → 2단계: [양해·완화 도입] Sorry to jump in / Just to clarify → 3단계: [핵심 질문·보완] Could you elaborate on ~? / What you're saying is ~ → 4단계: [마무리·발언권 반환] Thanks for clarifying / Please go ahead",
+      "formulas": "명료화·재확인: [Could you elaborate on ~?] · [Just to clarify, do you mean ~?] · [So what you're saying is ~, right?]\n정중한 끼어들기: [Sorry to jump in, but may I add ~?] · [Before we move on, could I quickly mention ~?]",
+      "traps": [
+        "오답: 회의 중 설명을 다시 듣고 싶을 때 'Wait, what? Say it again.'이나 'I don't get it.'처럼 친구 사이 구어체로 말한다. / 정답: 'Sorry, could you elaborate on that point?' 또는 'Could you clarify what you meant by ~?'로 정중하고 구체적으로 요청한다.",
+        "오답: 다른 팀원의 말이 길어질 때 무턱대고 끊으며 'Stop talking, listen to me.'라고 개입한다. / 정답: 'Sorry to jump in, if I may add a quick point before we move on ~.'처럼 먼저 양해를 구하고 짧게 덧붙인다.",
+        "오답: 상대의 말을 잘못 이해할 위험이 있는데도 'Okay, got it.'으로 넘어가 나중에 실행 오류를 낸다. / 정답: 'Just to make sure we're on the same page, are we launching on Friday?'처럼 핵심 조건을 요약해 재확인한다.",
+        "오답: 추가 정보를 요청하며 'Explain your numbers.'처럼 명령조로 말한다. / 정답: 'Could you walk us through how those figures were calculated?'처럼 협업적이고 완곡한 질문 형태로 묻는다."
+      ],
+      "examples": [
+        {
+          "q": "동료가 예산 절감 방안을 짧게만 언급해 구체적 실행 방법이 궁금할 때 던지는 질문은?",
+          "a": "Could you elaborate on how that approach would reduce our monthly costs?",
+          "point": "'elaborate on'은 단순 재질문이 아니라 근거와 세부 내용을 더 펼쳐 달라고 요청하는 핵심 비즈니스 표현이다."
+        },
+        {
+          "q": "논의된 마감일을 회의가 끝나기 전에 팀 전체와 정확히 맞춰 보고 싶을 때 쓰는 재확인 표현은?",
+          "a": "Just to make sure we're on the same page, the final draft is due this Thursday at 5 PM, right?",
+          "point": "추상적 확인 대신 마감일·시각처럼 오해가 생기기 쉬운 구체 조건을 함께 담아 요약 확인한다."
+        },
+        {
+          "q": "발표자가 다음 안건으로 넘어가기 직전, 중요한 데이터를 10초만 보완하려고 끼어들 때의 자연스러운 말은?",
+          "a": "Sorry to jump in before we move on—may I quickly add one figure from last quarter's report?",
+          "point": "양해(Sorry to jump in) + 타이밍 이유(before we move on) + 짧은 분량 약속(quickly add one figure) 3요소가 정중함을 높인다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 회의에서 발언에 가장 정중하고 전문적으로 끼어드는 표현은? ① Shut up for a second. ② Hold up, wait! ③ Sorry to jump in, if I may add a quick point here. ④ Listen to me instead.",
+          "a": "③ Sorry to jump in, if I may add a quick point here.",
+          "trap": "①·④는 무례한 명령조이고 ②는 친구 대화에서 쓰는 비격식 표현이므로 비즈니스 회의에 부적합하다."
+        },
+        {
+          "q": "상대의 발언 의도를 정확히 이해했는지 요약 확인하는 문장으로 가장 자연스러운 것은? ① What you're saying is we should delay the launch by two weeks, correct? ② You talk weird, explain again. ③ No, that's wrong. ④ Okay, whatever you say.",
+          "a": "① What you're saying is we should delay the launch by two weeks, correct?",
+          "trap": "요약 확인은 상대 주장을 내 말로 간결히 정리한 뒤 동의 여부를 부드럽게 묻는 구조여야 오해를 줄일 수 있다."
+        },
+        {
+          "q": "동료에게 방금 말한 지표의 산출 방식을 더 자세히 설명해 달라고 요청할 때 가장 적절한 동사구는? ① argue about ② elaborate on ③ cut off ④ hang up",
+          "a": "② elaborate on",
+          "trap": "argue about(다투다), cut off(말을 자르다), hang up(전화를 끊다)은 부적절하며 'elaborate on'(상세히 설명하다)이 맞다."
+        },
+        {
+          "q": "질문에 대한 답변을 들은 뒤 회의 흐름을 부드럽게 돌려줄 때 가장 자연스러운 마무리 표현은? ① That's finally clear. ② Thanks for clarifying—please go ahead. ③ Stop talking now. ④ Huh, okay.",
+          "a": "② Thanks for clarifying—please go ahead.",
+          "trap": "재확인이나 질문이 끝나면 감사를 전하고 발언권을 반환해야 회의가 끊기지 않고 매끄럽게 이어진다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "회의 진행 관리와 시간 통제",
+      "minGrade": "고1",
+      "strong": [
+        "회의 진행",
+        "시간 관리",
+        "화제 복귀",
+        "back on track",
+        "table this"
+      ],
+      "combos": [
+        [
+          "회의",
+          "진행"
+        ],
+        [
+          "화제",
+          "복귀"
+        ],
+        [
+          "발언권",
+          "넘기"
+        ]
+      ],
+      "keys": [
+        "비즈니스 회의가 길어지거나 논점에서 벗어날 때는 상대의 기분을 상하게 하지 않으면서 본래 아젠다로 부드럽게 되돌리는 표현이 필수적이다.",
+        "화제 복귀의 대표 표현은 'Let's get back on track.' 또는 'Let's circle back to our main agenda.'이며, 먼저 방금 나온 의견을 짧게 인정한 뒤 전환하면 훨씬 전문적으로 들린다.",
+        "지금 바로 결정하기 어렵거나 시간이 부족한 부차 주제는 파킹 랏(Parking Lot)으로 보류하며 'Let's table this for now.'나 'Let's park this and revisit it offline.'이라고 제안한다.",
+        "미국식 영어에서 'table a topic'은 주로 '논의를 보류하다'라는 뜻이지만, 영국식에서는 '안건을 공식 상정하다'로 쓰일 수 있으므로 다국적 회의에서는 'put this on hold'나 'park this'로 명확히 하는 것이 안전하다.",
+        "남은 시간을 알릴 때는 'I'm mindful of the time.'이나 'We have about ten minutes left, so let's move on to the next item.'처럼 완곡하게 속도 조절을 요청한다.",
+        "다른 참석자에게 발언권을 넘길 때는 'Let me hand it over to Minho for the budget update.'처럼 다음 발표자와 다룰 주제를 함께 명시하면 회의 흐름이 매끄럽다."
+      ],
+      "core": "효과적인 비즈니스 회의 진행자는 단순히 말을 많이 하는 사람이 아니라 제한된 시간 안에 모든 아젠다를 균형 있게 다루며 의사결정으로 이끄는 사람이다. 논의가 곁길로 샐 때는 'Stop talking about that.'처럼 무뚝뚝하게 끊지 말고, 'That's an important point, and to stay on schedule, let's get back on track.'처럼 존중과 복귀를 함께 묶어 말해야 한다. 당장 결론 내기 어려운 세부 이슈나 특정 부서만의 논의는 'Let's park this for now and follow up offline.'(파킹 랏 기법)으로 분리해 회의의 속도를 지킨다. 이때 'table'이라는 동사는 미국과 영국에서 정반대로 오해될 여지가 있으므로 글로벌 팀에서는 'park'나 'put on hold' 같은 명확한 표현을 덧붙이는 편이 안전하다. 마지막으로 시간이 촉박할 때는 남은 분량을 알려 주며 다음 안건으로 넘기고, 'I'll pass the floor to...'처럼 이름과 주제를 함께 언급해 자연스럽게 발언권을 이어 주면 깔끔한 회의 운영이 가능하다.",
+      "flow": "1단계: [시간·흐름 점검] I'm mindful of the time. We have [N] minutes left. → 2단계: [화제 이탈·보류 처리] 공감 1줄 + Let's get back on track / Let's park this for now(offline) → 3단계: [다음 안건 이동] Moving on to our next agenda item, ... → 4단계: [발언권 전환] Let me hand it over to [이름] to share [주제].",
+      "formulas": "화제 복귀: [공감] That's a great point, + [복귀] let's get back on track / circle back to [아젠다].\n보류·전환: Let's park this for now (and revisit offline).  |  Let me hand it over to [이름] for [주제].",
+      "traps": [
+        "오답: 화제에서 벗어난 동료에게 'Stop going off-topic.'이나 'That's irrelevant.'라고 직설적으로 제지함 / 정답: 'Good point, though I'm mindful of the time, so let's get back on track.'처럼 상대를 존중하며 부드럽게 복귀시켜야 한다.",
+        "오답: 영국·다국적 팀원이 섞인 회의에서 'Let's table this.'라고만 말해 모두 '보류'로 이해할 것이라 단정함 / 정답: 미국식은 '보류', 영국식은 '안건 상정'으로 해석될 수 있으므로 'Let's park this for now' 또는 'put this on hold'로 명확히 표현한다.",
+        "오답: 발언권을 넘기면서 아무 맥락 없이 'Your turn.'이라고 짧게 말함 / 정답: 'I'd like to hand it over to [이름] for the marketing update.'처럼 담당자와 다음 주제를 함께 안내해야 전문적이다.",
+        "오답: 시간이 부족한데도 미루고 싶은 안건을 아무 후속 약속 없이 그냥 잘라 버림 / 정답: 'Let's park this and follow up via e-mail after the meeting.'처럼 후속 처리 방식을 함께 제시한다."
+      ],
+      "examples": [
+        {
+          "q": "회의 중 두 팀원이 다음 분기 예산과 무관한 디자인 세부 논의로 길어지고 있다. 기분을 상하게 하지 않으면서 본래 안건으로 되돌리려면?",
+          "a": "I appreciate both perspectives, and it's definitely worth discussing. However, to stay on schedule, let's park the design details for now and get back on track with the Q3 budget.",
+          "point": "먼저 양측 의견을 인정한 뒤 'park ... for now'로 부차 주제를 분리하고 'get back on track'으로 본 안건에 복귀했다."
+        },
+        {
+          "q": "회의 종료가 10분 남았을 때 마지막 안건으로 넘어가며 담당자 Sarah에게 발언권을 넘기는 표현은?",
+          "a": "I'm mindful of the time—we have about ten minutes left. Let's move on to the final item, and I'll hand it over to Sarah to walk us through the launch timeline.",
+          "point": "남은 시간을 완곡하게 알린 뒤 다음 안건 전환과 발표자·주제 연결(hand it over to Sarah to ~)을 자연스럽게 수행했다."
+        },
+        {
+          "q": "글로벌 화상회의에서 영국인 참석자들과 함께 부차 논의를 다음 회의로 미루려고 한다. 오해 없는 표현은?",
+          "a": "Since we're running short on time, let's put this topic on hold and revisit it in next week's meeting.",
+          "point": "미국/영국 간 뜻이 엇갈릴 수 있는 'table' 대신 'put on hold'와 'revisit it'을 써서 오해를 차단했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "비즈니스 회의에서 화제가 벗어났을 때 가장 정중하고 전문적인 복귀 표현은? ① Shut up and focus. ② That's completely useless. ③ Good point, let's get back on track so we can cover the rest of the agenda. ④ We don't care about that right now.",
+          "a": "③",
+          "trap": "직설적이고 무례한 제지는 팀 분위기를 해치므로, 짧은 인정 후 시간 관리와 함께 본 안건으로 복귀시키는 표현을 써야 한다."
+        },
+        {
+          "q": "글로벌 다국적 회의에서 'table a topic' 사용 시 주의해야 할 점으로 가장 알맞은 것은? ① 항상 '안건을 즉시 삭제한다'는 뜻이다 ② 미국식에서는 '보류하다', 영국식에서는 '안건으로 상정하다'로 쓰여 오해가 생길 수 있다 ③ 이메일에서만 쓰고 회의에서는 절대 금지된 단어다 ④ 발표를 끝내겠다는 감사 인사다",
+          "a": "②",
+          "trap": "미국·영국 간 의미가 정반대일 수 있으므로 다국적 회의에서는 park, put on hold, defer 같은 중립적이고 명확한 표현을 권장한다."
+        },
+        {
+          "q": "회의에서 다음 발표자에게 발언권을 넘길 때 가장 자연스럽고 완성도 높은 문장은? ① Speak now. ② Your turn. ③ Now I'd like to hand it over to David for the sales report. ④ Stop listening to me.",
+          "a": "③",
+          "trap": "상대 이름과 발표할 주제를 함께 명시해 전환해야 참석자들이 흐름을 놓치지 않는다."
+        },
+        {
+          "q": "시간이 부족해 특정 안건을 뒤로 미룰 때 가장 적절한 마무리 방식은? ① 아무 말 없이 화면을 끈다 ② 'Let's park this for now and follow up offline after the meeting.'처럼 보류와 후속 계획을 함께 말한다 ③ 회의를 무단으로 중단한다 ④ 다른 사람에게 책임을 떠넘긴다",
+          "a": "②",
+          "trap": "안건을 단순히 끊고 넘어가는 것이 아니라 '언제·어떻게 다시 다룰지(offline / next meeting / e-mail)' 후속 경로를 명시해야 실행력이 유지된다."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "화상회의(Zoom·Teams) 특화 표현",
+      "minGrade": "고1",
+      "strong": [
+        "화상회의 영어",
+        "화면 공유",
+        "음소거 표현",
+        "You're on mute",
+        "연결 지연",
+        "채팅창 활용",
+        "오디오 점검 표현"
+      ],
+      "combos": [
+        [
+          "화상",
+          "음소거"
+        ],
+        [
+          "화면",
+          "공유"
+        ],
+        [
+          "연결",
+          "끊김"
+        ],
+        [
+          "오디오",
+          "지연"
+        ]
+      ],
+      "keys": [
+        "접속 직후 음성·화면 점검",
+        "음소거 알림 You're on mute",
+        "화면 공유 시작·종료",
+        "오디오 끊김·지연 대처",
+        "재입장 안내 rejoin",
+        "채팅창 링크·질문 공유",
+        "하울링·마이크 에코 요청"
+      ],
+      "core": "글로벌 화상회의(Zoom·Teams)에서는 안건 논의에 들어가기 전에 오디오와 화면 상태를 짧고 정중하게 점검해 회의 지연을 줄여야 합니다. 접속 직후에는 'Can everyone hear me clearly?'로 음성 전달을 확인하고, 상대가 음소거 상태로 말할 때는 직설적인 지적 대신 'Sorry, I think you're on mute.'처럼 부드럽게 알려 줍니다. 자료를 띄울 때는 'Let me share my screen.'과 'Can everyone see my screen?'을 세트로 쓰고, 공유를 마칠 때는 'I'll stop sharing now.'로 전환을 알립니다. 네트워크 지연으로 상대 음성이 끊길 때는 'You're breaking up a bit.'이나 'Your screen is frozen.'으로 상황을 정확히 전한 뒤, 비디오 끄기나 채팅창 활용 또는 재접속(rejoin)을 제안합니다. 발언 중인 사람을 방해하지 않고 링크나 질문을 남길 때는 'I'll drop the link in the chat.' 같은 채팅창 안내 표현을 적극 활용하면 회의 흐름이 훨씬 매끄럽게 유지됩니다.",
+      "flow": "1단계: [접속·점검] Can you hear me? / Can everyone see me? 오디오·비디오 확인 → 2단계: [음소거·화면 공유] You're on mute 안내 / Let me share my screen으로 자료 공유 → 3단계: [지연·끊김 대처] You're breaking up / Your screen is frozen 전달 후 비디오 오프·재입장 제안 → 4단계: [채팅·종료] drop the link in the chat으로 자료 공유 후 stop sharing으로 마무리",
+      "formulas": "음소거·화면: Sorry, I think you're on mute. / Let me share my screen—can everyone see it?\n연결 문제·채팅: You're breaking up a bit; could you repeat that? / I'll drop the link in the chat.",
+      "traps": [
+        "오답: 상대가 마이크를 끄고 말할 때 'Turn on your mic!'처럼 명령조로 말해 무례하게 들리게 하는 경우 / 정답: 'Sorry to interrupt, I think you're still on mute.'처럼 완곡하고 배려 있는 표현으로 안내한다.",
+        "오답: 상대 음성이 끊길 때 원인을 모호하게 'I can't understand you.'라고만 해 상대의 영어 실력을 지적하는 것처럼 오해받는 경우 / 정답: 'You're breaking up a bit—my connection might be unstable. Could you say that again?'처럼 기술적 연결 문제임을 분명히 한다.",
+        "오답: 화면 공유를 시작한 뒤 아무 말 없이 바로 발표를 이어 가 참석자들이 다른 화면을 보는지 모르는 경우 / 정답: 'Can everyone see my screen?'으로 확인을 받은 뒤 본론을 시작하고, 끝나면 'I'll stop sharing now.'로 정리한다.",
+        "오답: 마이크 울림(하울링)이나 잡음이 심할 때 누구의 소음인지 지목하며 짜증 섞인 표현을 쓰는 경우 / 정답: 'There's a slight echo—if you're not speaking, could you please mute your mic?'처럼 전체를 향한 중립적 요청으로 해결한다."
+      ],
+      "examples": [
+        {
+          "q": "화상회의 시작 직후 음성 확인과 화면 공유 안내를 한 번에 자연스럽게 하는 표현은?",
+          "a": "Hi everyone, can you hear me okay? Great. Let me share my screen so we can walk through today's agenda together. Can everyone see the slides?",
+          "point": "음성 점검 → 화면 공유 예고 → 슬라이드 표시 확인의 3단계를 깔끔하고 친근한 비즈니스 톤으로 연결했다."
+        },
+        {
+          "q": "상대방의 목소리가 뚝뚝 끊기고 화면이 멈췄을 때 정중하게 상황을 알리고 대안을 제안하는 표현은?",
+          "a": "Sorry, Alex, you're breaking up a bit and your screen is frozen. Could you try turning off your camera for a moment or dropping your point in the chat?",
+          "point": "연결 이상 증상(breaking up, frozen)을 정확히 묘사하고 비디오 끄기·채팅 입력이라는 현실적 대안을 곧바로 제시했다."
+        },
+        {
+          "q": "회의 중 발언을 끊지 않고 참고 문서 링크를 공유하며 확인을 요청할 때 쓰는 표현은?",
+          "a": "I'll drop the link to the updated report in the chat so everyone can take a look after the call.",
+          "point": "비대면 회의에서 자주 쓰이는 'drop ~ in the chat' 구문으로 간결하게 자료 위치를 안내했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "화상회의에서 상대가 마이크가 꺼진 상태로 말하고 있을 때 가장 자연스럽고 정중한 영어 알림 표현은?",
+          "a": "Sorry, I think you're on mute.",
+          "trap": "Open your mic!나 You muted!는 문법적으로 어색하거나 명령조로 들려 비즈니스 예절에 어긋난다."
+        },
+        {
+          "q": "상대방의 음성이 네트워크 문제로 뚝뚝 끊길 때 사용하는 원어민 실무 표현은?",
+          "a": "You're breaking up (a bit). / Your audio is cutting out.",
+          "trap": "Your English is hard to hear.처럼 말하면 언어 능력 문제로 오해할 수 있으므로 반드시 통신 상태 표현을 써야 한다."
+        },
+        {
+          "q": "화면 공유를 마칠 때 참석자들에게 자연스럽게 화면 전환을 알리는 짧은 표현은?",
+          "a": "I'll stop sharing my screen now.",
+          "trap": "아무 예고 없이 공유를 끄면 다음 발표자나 참석자의 화면 흐름이 갑자기 끊긴다."
+        },
+        {
+          "q": "연결 상태가 나빠 잠깐 나갔다가 다시 들어오겠다고 알릴 때 가장 적절한 문장은?",
+          "a": "I'm having some connection issues, so I'm going to leave and rejoin in a second.",
+          "trap": "아무 말 없이 퇴장하면 회의가 끝난 줄 알거나 연결 장애로 오해해 진행이 멈추므로 rejoin 예고를 먼저 남긴다."
+        }
+      ]
+    },
+    {
+      "id": "2.6",
+      "chapter": "2",
+      "title": "액션 아이템 할당과 회의 마무리·회의록",
+      "minGrade": "고1",
+      "strong": [
+        "액션 아이템",
+        "회의 마무리",
+        "회의록 영어",
+        "Meeting Minutes",
+        "takeaways",
+        "담당자 지정",
+        "마감일 합의",
+        "후속 회의 예고"
+      ],
+      "combos": [
+        [
+          "액션",
+          "아이템"
+        ],
+        [
+          "회의록",
+          "요약"
+        ],
+        [
+          "회의",
+          "마무리"
+        ]
+      ],
+      "keys": [
+        "회의 마무리 단계에서는 'Just to recap our key takeaways...'로 결정 사항을 2~3줄로 먼저 압축 확인한다.",
+        "모든 액션 아이템(Action Items)에는 반드시 '누가(Owner) + 무엇을(Task) + 언제까지(Due date)' 3요소가 짝지어진다.",
+        "책임자가 모호한 'Someone should...'를 피하고 이름을 직접 호명해 합의를 얻는다.",
+        "회의록(Meeting Minutes)은 발언 전체 받아쓰기가 아니라 참석자, 핵심 결정(Decisions), 액션 아이템, 다음 일정 중심으로 정리한다.",
+        "회의 종료 후 가능한 한 당일(또는 24시간 내) 서면 요약 메일을 공유해 인식 차이를 예방한다."
+      ],
+      "core": "아무리 좋은 논의를 해도 실행 담당자와 마감일이 정해지지 않으면 회의는 말로만 끝난다. 회의 종료 3~5분 전에는 'To wrap up, let's review the key takeaways and next steps.'로 핵심 결정 사항을 간결히 요약해 참석자 모두의 동의를 재확인한다. 이어서 액션 아이템을 할당할 때는 'Alex, could you share the revised quote by Wednesday EOD?'처럼 담당자, 구체적 과업, 마감일 세 가지를 정확히 묶어 말한다. 'We should fix this soon.' 같은 두루뭉술한 문장은 책임 공백을 만들므로 반드시 기한과 이름을 특정해야 한다. 다음 회의 일정까지 예고한 뒤 회의록(Meeting Minutes)으로 핵심 결정, 액션 아이템 목록, 미결 안건(Open items)을 깔끔하게 정리해 당일 안에 발송하면 회의의 실행력이 크게 높아진다.",
+      "flow": "1단계: [결정 요약] To wrap up / Just to recap으로 핵심 결론 확인 → 2단계: [액션 아이템 배정] Owner(담당자) + Task(과업) + Due date(마감일) 확정 → 3단계: [다음 일정 예고] 다음 회의 날짜·점검 항목 합의 → 4단계: [회의록 공유] 당일 내 Decisions·Action Items·Open Items 서면 발송",
+      "formulas": "Action Item 공식 = [담당자(Owner)] + [동사+과업(Task)] + [마감 기한(by + 날짜/EOD)]\n회의 마무리 = To wrap up, we agreed on [결정 사항]. Next meeting is set for [일시].",
+      "traps": [
+        "오답: 'Someone needs to update the slide deck sometime next week.'처럼 담당자와 날짜를 모호하게 남긴다. / 정답: 'Daniel will update the slide deck and share the link by Tuesday at 3 PM.'처럼 이름과 마감 시점을 확정한다.",
+        "오답: 회의록에 참석자의 모든 말과 농담까지 대화록처럼 길게 받아 적는다. / 정답: Decisions(결정), Action Items(실행 과제), Open Items(미결 사항) 중심으로 1쪽 이내로 요약한다.",
+        "오답: 종료 직전 시간 없다고 인사만 하고 서면 요약 없이 회의를 끝낸다. / 정답: 종료 3분 전에 구두 요약하고 당일 중으로 간단한 회의록 메일을 보내 후속 누락을 막는다.",
+        "오답: 이미 정해진 결정 사항을 'I think maybe we decided...'처럼 불확실하게 적는다. / 정답: 확정 사항은 'Agreed:', 검토 중인 사항은 'Pending:'으로 상태를 명확히 구분한다."
+      ],
+      "examples": [
+        {
+          "q": "회의를 마무리하며 핵심 결정과 액션 아이템 담당자를 지정하는 구두 멘트를 작성하라.",
+          "a": "To wrap up, we've agreed to launch the pilot on June 15. As for action items, Sarah will finalize the test checklist by this Friday, and Kevin will confirm server readiness by next Tuesday.",
+          "point": "결정 사항(agreed to)과 담당자별 기한(by Friday, by next Tuesday)을 한 번에 묶어 혼선을 없앤다."
+        },
+        {
+          "q": "서면 회의록(Meeting Minutes)에 들어갈 Action Items 항목 2줄을 영문으로 작성하라.",
+          "a": "- [Owner: Mina] Send updated vendor list to the team — Due: May 20 (EOD)\n- [Owner: Chris] Schedule follow-up budget review — Due: May 22",
+          "point": "Owner, Task, Due date를 일관된 포맷으로 적어 누구든 한눈에 진행을 추적할 수 있다."
+        },
+        {
+          "q": "다음 회의를 예고하며 참석자에게 감사를 전하는 클로징 문장을 작성하라.",
+          "a": "Our next check-in is scheduled for next Wednesday at 10 AM KST. Thanks everyone for your time and input today.",
+          "point": "타임존(KST)까지 포함한 다음 일시와 감사 인사로 깔끔하게 회의를 마친다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 실행력이 가장 높은 액션 아이템(Action Item) 표현은? ① We should look into the pricing soon. ② Someone will handle the client email later. ③ Jenny will send the revised pricing sheet to the client by Thursday EOD. ④ Let's try to fix it sometime this month.",
+          "a": "③",
+          "trap": "담당자(Jenny), 과업(send the revised pricing sheet), 기한(by Thursday EOD)이 모두 명시되어야 실행 누락이 없다."
+        },
+        {
+          "q": "서면 회의록(Meeting Minutes) 작성 원칙으로 가장 적절한 것은? ① 참석자 발언을 한 글자도 빠짐없이 녹취록처럼 쓴다. ② 결정 사항, 액션 아이템, 다음 회의 일정을 중심으로 간결히 요약한다. ③ 개인적인 감상평을 길게 덧붙인다. ④ 마감일 없이 할 일만 나열한다.",
+          "a": "②",
+          "trap": "회의록은 빠른 검토와 실행 추적을 위한 문서이므로 핵심 결정·과업·기한·미결 사항만 구조화해 담는다."
+        },
+        {
+          "q": "회의를 마무리하며 핵심 내용을 다시 정리할 때 가장 자연스러운 표현은? ① Shut up, meeting is over. ② Just to recap our key takeaways, we agreed on... ③ Anyway, forget what we said. ④ Let's start from the very beginning again.",
+          "a": "②",
+          "trap": "'Just to recap our key takeaways...' 또는 'To wrap up...'은 비즈니스 회의 클로징의 대표 표현이다."
+        },
+        {
+          "q": "회의 종료 후 회의록을 공유하는 최적의 시점과 목적은? ① 한 달 뒤 다음 회의 직전에 공유해 깜짝 놀라게 한다. ② 당일(또는 24시간 내) 공유해 참석자 간 인식 차이를 없애고 즉시 실행을 돕는다. ③ 공유하지 않고 혼자 보관한다. ④ 분기 말에 몰아서 보낸다.",
+          "a": "②",
+          "trap": "기억이 선명한 당일 중 공유해야 담당자 착오나 마감 누락을 즉시 교정할 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "발표 오프닝과 구조 안내",
+      "minGrade": "고1",
+      "strong": [
+        "발표 오프닝",
+        "프레젠테이션 영어",
+        "목차 안내",
+        "발표 도입",
+        "청중 집중",
+        "질문 타이밍"
+      ],
+      "combos": [
+        [
+          "발표",
+          "오프닝"
+        ],
+        [
+          "목차",
+          "안내"
+        ],
+        [
+          "질문",
+          "타이밍"
+        ]
+      ],
+      "keys": [
+        "첫 인사·자기소개는 소속과 역할을 1~2문장으로 간결하게 전달",
+        "발표 시작 직후 핵심 훅(Hook: 질문·수치·문제 제기)으로 청중 집중 유도",
+        "주제와 발표 목표를 한 문장으로 명확히 선언(The purpose of today's presentation is to...)",
+        "목차와 예상 소요 시간 예고(I've divided my talk into three parts... / It will take about 10 minutes.)",
+        "질의응답(Q&A) 타이밍과 자료 공유 여부를 도입부에서 미리 안내",
+        "발표 흐름을 알리는 안내가 끝나면 자연스럽게 첫 본론으로 연결(Let's start with...)"
+      ],
+      "core": "영문 프레젠테이션의 오프닝은 첫 1~2분 안에 청중의 관심을 붙잡고 발표 전체의 로드맵을 보여 주는 구간이다. 먼저 Thank you for joining today와 함께 이름·직무를 짧게 밝힌 뒤, 발표와 직결된 질문·핵심 수치·현장 문제 같은 훅(Hook)으로 청중이 귀를 기울이게 만든다. 이어서 오늘 다룰 주제와 목적을 한 문장으로 선언해야 청중이 기대하는 결론의 방향을 놓치지 않는다. 그다음 I've divided my presentation into three parts처럼 목차 구조와 예상 발표 시간을 미리 알려 주면 정보 흡수 속도가 훨씬 높아진다. 마지막으로 질문은 발표 끝에 받겠다는 안내와 슬라이드 공유 여부를 덧붙인 뒤 Let's kick things off with our first point로 첫 본론을 열면 매끄러운 비즈니스 발표 도입이 완성된다.",
+      "flow": "1단계: [인사·소개] 청중 감사 + 이름·직무 1~2문장 → 2단계: [훅(Hook)] 질문·핵심 수치·문제 상황으로 집중 확보 → 3단계: [목적·목차] 발표 목표 + 3파트 구조·소요 시간 예고 → 4단계: [질문 안내·진입] Q&A 타이밍 공지 후 첫 본론 시작",
+      "formulas": "목적+목차 = Today, I'd like to talk about [주제]. I've divided my talk into [N] main parts.\nQ&A 안내 = Please feel free to hold your questions until the end / ask questions as we go.",
+      "traps": [
+        "오답: 도입부에서 개인적인 변명(I'm very nervous, my English isn't good)을 늘어놓으며 시작한다. / 정답: 불필요한 사과나 변명 없이 Thank you all for being here. Today, I'll share...처럼 간결하고 자신감 있는 인사로 연다.",
+        "오답: 목차와 목표 설명 없이 곧장 세부 데이터 슬라이드부터 읽기 시작한다. / 정답: 발표 목적 1문장과 2~3개 핵심 파트 구성을 먼저 예고해 청중이 큰 그림을 잡도록 돕는다.",
+        "오답: 질문 타이밍을 전혀 알리지 않아 발표 중간에 흐름이 끊기거나 끝부분 운영이 어수선해진다. / 정답: There will be time for Q&A at the end of the session, so please hold your questions until then.처럼 미리 규칙을 공유한다.",
+        "오답: Slide 1에 적힌 문장을 한 글자도 바꾸지 않고 기계적으로 낭독한다. / 정답: 구어 안내 표현(First, I'll walk you through... / Then, we'll look at...)으로 요약해 시선과 목소리를 청중에게 맞춘다."
+      ],
+      "examples": [
+        {
+          "q": "발표 시작 직후 청중의 주의를 끄는 비즈니스 훅(Hook)과 목적 선언 예시는?",
+          "a": "Have you ever wondered why nearly half of first-time customers leave before checking out? Today, I'd like to walk you through three ways we can fix that drop-off.",
+          "point": "공감형 질문으로 훅을 던진 뒤 해결책 3가지라는 명확한 발표 목표를 즉시 제시했다."
+        },
+        {
+          "q": "3파트 목차와 예상 소요 시간을 간결하게 안내하는 표현은?",
+          "a": "I've divided my presentation into three parts. First, I'll cover the current market trend. Second, I'll share our Q3 results. Finally, we'll look at next year's roadmap. This should take about ten minutes.",
+          "point": "First–Second–Finally의 명확한 순서 연결어와 소요 시간(about ten minutes)을 함께 제시했다."
+        },
+        {
+          "q": "발표 오프닝을 마치고 첫 번째 본론으로 자연스럽게 넘어가는 문장은?",
+          "a": "I'll be happy to take your questions at the end, and I'll share these slides afterward. Now, let's get started with our first point.",
+          "point": "Q&A 타이밍, 자료 공유 여부, 첫 본론 진입 연결어를 2문장으로 깔끔하게 묶었다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 발표 오프닝의 감점 요소를 찾고 개선하시오: \"Hello everyone. Sorry, I didn't prepare enough and my slides are a bit messy. Let's start.\"",
+          "a": "신뢰도를 깎는 변명을 제거하고 \"Good morning, everyone. Thank you for making time today. I'm going to walk you through our key updates for this quarter, which will take about five minutes.\"처럼 긍정적 도입으로 바꾼다.",
+          "trap": "시작부터 준비 부족이나 긴장을 사과하면 청중의 집중도와 발표 신뢰가 급격히 떨어진다."
+        },
+        {
+          "q": "질문을 발표가 끝난 뒤에 받고 싶을 때 자연스럽게 안내하는 영문 한 문장을 작성하시오.",
+          "a": "\"If you have any questions, I'd be happy to answer them during the Q&A session at the end.\"",
+          "trap": "Don't interrupt me! 같은 직설적 금지는 무례하게 들리므로 완곡한 안내 표현을 쓴다."
+        },
+        {
+          "q": "발표 목차(3파트)를 예고하는 가장 명확한 연결어 조합을 고르시오: (A) First / Second / Finally (B) Maybe / Anyway / Somehow",
+          "a": "(A) First / Second / Finally가 정답이다. 청중이 발표의 진행 단계를 쉽게 추적할 수 있게 돕는 표준 구조 신호다.",
+          "trap": "비격식 추임새로 목차를 흐리면 발표의 전문성과 논리성이 떨어져 보인다."
+        },
+        {
+          "q": "도입부에서 주제·목표와 질문 안내가 끝난 뒤 첫 본론으로 넘어가는 전환 문장을 쓰시오.",
+          "a": "\"So, without further ado, let's jump right into our first topic: current customer feedback.\"",
+          "trap": "전환 멘트 없이 갑자기 다음 내용으로 건너뛰면 청중이 도입과 본론의 경계를 놓친다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "시각 자료(차트·그래프·표)와 수치 표현",
+      "minGrade": "고1",
+      "strong": [
+        "그래프 설명",
+        "차트 표현",
+        "수치 증감",
+        "fluctuate",
+        "level off",
+        "시각자료 안내"
+      ],
+      "combos": [
+        [
+          "그래프",
+          "증감"
+        ],
+        [
+          "차트",
+          "수치"
+        ],
+        [
+          "rise",
+          "by"
+        ]
+      ],
+      "keys": [
+        "슬라이드·차트 시선 유도(As shown on this slide)",
+        "상승·하락·정체·변동 핵심 동사(rise/soar/drop/plummet/level off/fluctuate)",
+        "속도·폭 부사(sharply, steadily, slightly, dramatically)",
+        "전치사 by(변화 폭) vs to(최종 도달값) vs at(고정값)",
+        "수치 근사 표현(roughly, approximately, just under/over)",
+        "단순 낭독 대신 핵심 시사점(takeaway) 한 줄 제시"
+      ],
+      "core": "비즈니스 발표에서 차트나 표를 설명할 때는 숫자를 처음부터 끝까지 그대로 읽기보다 청중의 시선을 핵심 지점으로 유도하고 그 수치가 뜻하는 시사점을 전달해야 한다. 먼저 'As you can see on this chart'로 자료의 주제와 축을 짧게 짚어 준 뒤, 상승(rise, soar, climb), 하락(decline, plummet), 정체(level off, plateau), 변동(fluctuate) 동사와 부사(steadily, sharply, slightly)로 추세를 설명한다. 수치를 붙일 때는 증가·감소 폭을 뜻하는 'by'와 최종 도달 수치를 뜻하는 'to'를 정확히 구분해야 보고서 오류를 막을 수 있다. 반올림하거나 대략적인 값을 말할 때는 'roughly', 'approximately', 'just under/over'를 사용하면 자연스럽고 설득력이 높아진다. 마지막에는 'This suggests that...'이나 'The key takeaway here is...'로 다음 의사결정이나 전략 방향과 연결해 마무리한다.",
+      "flow": "1단계: [시선 유도] 슬라이드 주제·기간·단위 안내 → 2단계: [전체 추세 요약] 상승·하락·정체·변동 큰 흐름 1문장 → 3단계: [핵심 수치 강조] by(변화 폭) vs to(도달값) 정확히 구분 → 4단계: [원인·시사점 연결] 'What this means for us is...' 한 줄 결론",
+      "formulas": "전치사 공식: rose BY 15% (15%만큼 증가 폭) | rose TO $12M (1,200만 달러로 도달) | stood AT 40% (40% 수준 유지)\n설명 구조: [As shown here (주제)] → [핵심 변화 동사+부사+수치] → [The takeaway is (시사점)]",
+      "traps": [
+        "오답: 'Sales increased to 20%'를 '20%만큼 늘었다'는 뜻으로 사용한다 / 정답: 변화 폭은 'by'(increased by 20%), 최종 도달 수치는 'to'(increased to 20%)로 써야 의미가 정확하다",
+        "오답: 차트 상의 모든 분기별·월별 숫자를 빠짐없이 읊으며 슬라이드를 그대로 읽는다 / 정답: 최고점·최저점·전환점 등 핵심 포인트 2~3개만 집어 주고 그 원인과 비즈니스 의미를 설명한다",
+        "오답: 안정적 정체 구간에 'fluctuated'를 쓰거나 심한 등락 구간에 'leveled off'를 쓴다 / 정답: 오르내림 반복은 'fluctuate', 변화 없이 평평해진 상태는 'level off' 또는 'remain stable'로 구분한다",
+        "오답: 급격히 증가할 때 'rose up sharply'처럼 불필요한 부사 up을 중복 사용한다 / 정답: rise·increase·surge 자체가 상승 의미를 담고 있으므로 'rose sharply'로 간결하게 쓴다"
+      ],
+      "examples": [
+        {
+          "q": "[매출 그래프 설명] Q1 매출이 100만 달러에서 Q2에 125만 달러로 25% 늘었고, Q3에는 변동 없이 유지되었을 때 발표 멘트",
+          "a": "As you can see on this slide, revenue climbed sharply by 25% in Q2, reaching $1.25 million, before leveling off in Q3. The key takeaway is that our new pricing strategy drove immediate growth.",
+          "point": "변화 폭(by 25%)과 도달값(reaching $1.25 million), 정체(leveling off), 시사점(takeaway)까지 한 흐름으로 완성했다."
+        },
+        {
+          "q": "[비용 절감 차트 설명] 운영 비용이 80만 달러에서 64만 달러로 20% 줄어든 상황을 간결하게 보고하기",
+          "a": "If we look at the right-hand chart, operating costs dropped by 20%, falling from $800K to $640K over the past six months. This gives us extra room to invest in R&D.",
+          "point": "from A to B(시작→끝)와 by 20%(감소 폭)를 나란히 제시해 청중이 수치를 즉시 이해하도록 돕는다."
+        },
+        {
+          "q": "[변동성 데이터 설명] 월간 이탈률이 2.1%에서 4.5% 사이를 오르내린 구간 묘사하기",
+          "a": "Over the first half of the year, our monthly churn rate fluctuated between 2.1% and 4.5%, roughly averaging just over 3%.",
+          "point": "fluctuate between A and B와 근사 표현(roughly / just over)으로 복잡한 데이터를 한눈에 정리했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[전치사 구분] 작년 점유율이 18%였고 올해 23%가 되었을 때, 다음 두 문장의 빈칸에 들어갈 전치사는? 'Our market share rose ___ 5 percentage points, bringing it ___ 23%.'",
+          "a": "by / to (rose by 5 percentage points, bringing it to 23%.)",
+          "trap": "증가 폭(5%p)에는 by, 최종 도달값(23%)에는 to를 써야 한다."
+        },
+        {
+          "q": "[표현 교정] 'The profit went up up very fast in May and then stayed same.'을 비즈니스 발표 영어로 자연스럽게 바꾸세요.",
+          "a": "Profit surged in May and then leveled off (or remained stable).",
+          "trap": "'went up', 'very fast', 'stayed same' 같은 단조로운 표현을 surged, leveled off로 업그레이드해야 전문성이 살아난다."
+        },
+        {
+          "q": "[슬라이드 전환] 청중의 시선을 표의 오른쪽 아래 합계 열로 집중시키려 할 때 적절한 구두 안내 표현은?",
+          "a": "I'd like to draw your attention to the total column in the bottom-right corner of the table.",
+          "trap": "'Look at there'처럼 막연하게 가리키면 원격·대형 회의장 청중이 해당 수치를 놓치기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "논리 전환·강조·예시(Signposting)",
+      "minGrade": "고1",
+      "strong": [
+        "Signposting",
+        "발표 전환",
+        "강조 표현",
+        "예시 제시",
+        "moving on",
+        "이전 슬라이드 참조",
+        "인과 연결"
+      ],
+      "combos": [
+        [
+          "발표",
+          "전환"
+        ],
+        [
+          "다음",
+          "슬라이드"
+        ],
+        [
+          "핵심",
+          "강조"
+        ]
+      ],
+      "keys": [
+        "Signposting은 청중이 지금 발표의 어느 지점을 듣고 있는지 방향을 알려 주는 이정표 표현이다.",
+        "주제 전환 시 'Next,'만 단조롭게 반복하지 말고 'Moving on to ~', 'Turning now to ~', 'That brings us to ~'를 섞어 사용한다.",
+        "핵심 메시지는 'What matters most is ~', 'The key takeaway here is ~'처럼 문장 머리에 강조 틀을 두어 즉시 집중시킨다.",
+        "예시를 제시할 때는 'To illustrate this point,', 'A good example of this is ~'로 추상적인 설명을 구체화한다.",
+        "앞선 내용으로 되돌아갈 때는 'Going back to ~', 'As I mentioned earlier,'로 맥락을 매끄럽게 연결한다."
+      ],
+      "core": "비즈니스 프레젠테이션에서 청중의 집중력을 유지하려면 슬라이드 간 논리 흐름을 음성으로 안내하는 Signposting 표현이 필수적이다. 다음 주제로 넘어갈 때는 'Moving on to the next point'나 'That brings us to our budget plan'처럼 이전 단계를 자연스럽게 닫고 새 주제를 여는 연결어를 사용한다. 가장 중요한 결론이나 수치를 부각할 때는 'What matters most is ~' 또는 'I'd like to highlight that ~' 같은 강조 구문을 배치해 청중이 핵심을 놓치지 않게 한다. 또한 추상적인 전략을 설명한 뒤에는 'To illustrate this point'나 'For instance'로 구체적인 사례를 붙이고, 인과관계는 'As a result', 'Therefore'로 명확히 묶는다. 필요하면 'As I mentioned earlier'로 앞 내용을 다시 호출해 발표 전체가 하나의 짜임새 있는 이야기로 들리도록 완성한다.",
+      "flow": "1단계: [이전 내용 정리] That covers [이전 주제]로 깔끔한 마감 → 2단계: [주제 전환] Moving on to [다음 주제]로 방향 예고 → 3단계: [핵심 강조] What matters most is / The key takeaway is 로 초점 고정 → 4단계: [예시·인과] To illustrate this / As a result 로 설득력 보강 → 5단계: [맥락 연결] As I mentioned earlier 로 전체 흐름 통합",
+      "formulas": "주제 전환 = Moving on to [새 주제] / Turning now to [새 주제] / That brings us to [새 주제].\n강조·예시 = What matters most is [핵심]. / To illustrate this point, let's look at [사례].",
+      "traps": [
+        "오답: 슬라이드를 넘길 때마다 \"Next, next, next...\"만 반복하며 바로 본론을 읽는다. / 정답: \"Moving on to our Q3 results...\", \"That brings us to the timeline.\"처럼 청중이 흐름을 따라오도록 Signposting 표현을 다양화해야 한다.",
+        "오답: 모든 문장을 똑같은 톤으로 말하고 \"This is important.\" 한 줄만 덧붙인다. / 정답: \"What matters most here is ~\", \"The key takeaway is ~\"처럼 구조적 강조 구문과 짧은 쉼(pause)을 함께 써야 핵심이 선명해진다.",
+        "오답: 앞선 데이터를 다시 언급하면서 \"Look back at that earlier thing.\"처럼 모호하게 가리킨다. / 정답: \"Going back to our revenue goal, as I mentioned earlier...\"처럼 대상과 맥락을 분명히 연결해야 혼동이 없다.",
+        "오답: 예시를 들지 않고 인과관계 없이 결론만 나열해 발표가 딱딱하게 끊긴다. / 정답: 추상적 주장 뒤에 \"To illustrate this point, ~\"와 \"As a result, ~\"를 붙여 청중의 이해를 이끌어야 한다."
+      ],
+      "examples": [
+        {
+          "q": "시장 분석 섹션을 마치고 실행 전략 섹션으로 자연스럽게 넘어가려 한다.",
+          "a": "That covers the market analysis. Moving on to our execution strategy, let's look at three priorities for next quarter.",
+          "point": "이전 주제 마감(That covers) → 전환(Moving on to) → 다음 범위 예고(three priorities)로 흐름이 매끄럽다."
+        },
+        {
+          "q": "청중에게 이번 발표에서 가장 기억해야 할 핵심 포인트를 강하게 강조하고 싶다.",
+          "a": "What matters most here is customer retention. Even a small drop in churn drives a major gain in recurring revenue.",
+          "point": "강조 구문(What matters most here is)으로 핵심 키워드를 먼저 꽂고 바로 이유를 연결했다."
+        },
+        {
+          "q": "앞에서 소개한 신규 온보딩 절차의 효과를 구체적인 사례와 함께 설명하고 싶다.",
+          "a": "To illustrate this point, our regional team cut onboarding time from two weeks to five days. As I mentioned earlier, this freed up hours for client support.",
+          "point": "예시 도입(To illustrate this point)과 이전 내용 재호출(As I mentioned earlier)이 자연스럽게 맞물린다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 주제 전환(Signposting)으로 가장 자연스럽고 격식 있는 표현을 고르시오. (A) Next thing now. / (B) Moving on to our next agenda item, let's review the budget.",
+          "a": "(B)다. Moving on to ~ 는 청중에게 새 주제 시작을 부드럽고 전문적으로 알리는 표준 전환 표현이다.",
+          "trap": "너무 짧은 단어(Next)나 비격식적 표현만 반복하면 발표 구조가 단조롭고 준비 부족처럼 들린다."
+        },
+        {
+          "q": "빈칸에 핵심 강조 구문을 완성하시오. \"____ ____ most is keeping the launch date realistic.\"",
+          "a": "What matters (\"What matters most is keeping the launch date realistic.\")",
+          "trap": "직설적으로 important만 반복하기보다 'What matters most is ~' 같은 강조 틀을 익혀 두면 설득력이 높아진다."
+        },
+        {
+          "q": "추상적인 전략 설명 뒤에 구체적 사례를 연결할 때와, 앞서 언급한 내용을 다시 호출할 때 각각 쓰기 좋은 영어 표현을 1개씩 쓰시오.",
+          "a": "예시 제시: \"To illustrate this point,\"(또는 \"For instance,\") / 이전 내용 참조: \"As I mentioned earlier,\"(또는 \"Going back to ~,\")",
+          "trap": "표현을 연결하지 않고 문장을 끊어 말하면 청중이 사례와 앞선 주장의 관계를 놓치기 쉽다."
+        },
+        {
+          "q": "발표 중 인과관계를 명확히 이어 주는 연결어로 알맞지 않은 것을 고르시오. (A) As a result / (B) Therefore / (C) Moving on to",
+          "a": "(C) Moving on to다. 이는 인과관계 연결어가 아니라 다음 주제로 넘어가는 전환 표현이다.",
+          "trap": "전환 표현과 인과 연결어의 기능을 섞어 쓰면 발표의 논리 흐름이 어색해진다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "발표 결론·요약·클로징",
+      "minGrade": "고1",
+      "strong": [
+        "발표 결론",
+        "발표 마무리",
+        "To recap",
+        "Call to Action",
+        "발표 요약",
+        "클로징 표현",
+        "연락처 공유",
+        "질의응답 전환"
+      ],
+      "combos": [
+        [
+          "발표",
+          "결론"
+        ],
+        [
+          "마무리",
+          "감사"
+        ],
+        [
+          "요약",
+          "핵심"
+        ],
+        [
+          "recap",
+          "요약"
+        ],
+        [
+          "action",
+          "제안"
+        ]
+      ],
+      "keys": [
+        "비즈니스 발표의 결론은 ①종료 신호(To wrap up / To conclude) ②핵심 요점 2~3줄 요약(To recap) ③Call to Action(구체적 결정·행동 요청) ④감사 인사·연락처·Q&A 전환의 4단계로 구성한다.",
+        "발표 내용을 처음부터 다시 길게 설명하지 않고, 청중이 회의실 밖으로 가져가야 할 핵심 메시지(key takeaways)만 짧고 선명하게 압축한다.",
+        "Call to Action(CTA)은 'What do we need next?'에 답하는 단계로, 승인 요청·시범 운영·후속 미팅 일정처럼 청자가 취할 구체적 행동을 명시한다.",
+        "종료 직전에는 'If you have any questions after today, please feel free to reach out to me at ~'처럼 이메일·연락처 안내를 덧붙여 후속 소통을 연다.",
+        "감사 인사는 단순 'Thank you, bye.' 대신 'Thank you for your time and attention.'으로 격식 있게 닫고, 곧바로 Q&A 세션으로 부드럽게 넘긴다.",
+        "결론 단계에서는 새로운 데이터나 논쟁적인 주제를 갑자기 꺼내지 말고, 본론에서 이미 검증한 근거만 재확인해 신뢰감을 지킨다."
+      ],
+      "core": "청중이 발표에서 가장 오래 기억하는 구간은 도입부와 마지막 결론이므로, 클로징을 성급하게 끝내면 본론의 설득력이 반감된다. 먼저 'That brings me to the end of my presentation.'이나 'To wrap up' 같은 신호어로 마무리 구간이 시작됐음을 알린다. 이어서 'To recap our key takeaways'로 본론의 핵심 요점 두세 가지를 한 줄씩 압축해 청중의 기억을 정리한다. 다음으로 비즈니스 발표의 핵심인 Call to Action을 분명히 제시해 예산 승인, 일정 확정, 파일럿 테스트 참여 등 청중이 바로 실행할 다음 단계를 제안한다. 만약 이 시점에 새로운 통계나 다루지 않은 이슈를 꺼내면 논리가 흐트러지므로 주의해야 한다. 마지막으로 경청에 대한 감사 인사와 이메일·자료 공유 안내를 전하고, 자연스럽게 Q&A로 넘어가면 완성도 높은 비즈니스 발표가 마무리된다.",
+      "flow": "1단계: 종료 신호 [To wrap up / To conclude] → 2단계: 핵심 요약 [To recap · key takeaways 2~3개] → 3단계: Call to Action [승인·검토·다음 일정 구체 제안] → 4단계: 감사·연락처 안내 [Thank you for your time · 자료/이메일] → 5단계: Q&A 전환 [open the floor to questions]",
+      "formulas": "결론 4단계 = 종료 신호(To wrap up) → 요약(To recap) → Call to Action → 감사·Q&A\nCTA 패턴 = We ask for your approval on [안건] by [날짜] / Let's schedule a follow-up.",
+      "traps": [
+        "오답: 시간이 부족하다고 본론 마지막 슬라이드를 끝내자마자 'That's it. Thank you.'로 발표를 뚝 끊는다. / 정답: 30초만 남아도 핵심 요약 한 줄과 감사 인사, Q&A 전환 문장으로 최소한의 클로징 구조를 갖춘다.",
+        "오답: 결론 요약 단계에서 본론의 세부 그래프 수치를 처음부터 끝까지 다시 낭독한다. / 정답: 'To recap, there are three main takeaways.'처럼 결론과 임팩트 위주의 2~3개 핵심 문장만 간결히 정리한다.",
+        "오답: 비즈니스 발표를 'Hope you enjoyed it.'로만 끝내고 다음 실행 요청(Call to Action)을 빠뜨린다. / 정답: 승인 요청·일정 제안·자료 검토 등 청중이 취해야 할 구체적 행동(next step)을 분명히 남긴다.",
+        "오답: 마무리 직전에 본론에서 언급하지 않은 새로운 문제나 통계를 갑자기 덧붙여 청중을 혼란스럽게 한다. / 정답: 결론에서는 이미 증명한 내용만 재확인하고, 새 정보는 Q&A나 별도 부록 자료에서 다룬다."
+      ],
+      "examples": [
+        {
+          "q": "본론의 3가지 핵심 성과를 요약하고 마무리하는 깔끔한 'To recap' 문장은?",
+          "a": "'To recap today's key takeaways: first, our costs dropped by 12%; second, delivery speed improved; and third, customer satisfaction reached a record high.'",
+          "point": "숫자·성과를 병렬 구조로 짧게 묶으면 청중이 핵심을 즉시 기억한다."
+        },
+        {
+          "q": "발표 끝에 경영진의 승인이나 후속 미팅을 요청하는 Call to Action 예시는?",
+          "a": "'Based on these results, I'd like to ask for your approval to launch the pilot program next month. Please share your feedback by Friday so we can finalize the schedule.'",
+          "point": "무엇을(approval/feedback), 언제까지(by Friday) 해 주길 바라는지 명확히 담는다."
+        },
+        {
+          "q": "감사 인사와 Q&A 전환, 연락처 안내를 한 호흡에 자연스럽게 잇는 클로징 예시는?",
+          "a": "'Thank you very much for your time and attention. My email is on the screen if you'd like the slide deck. Now, I'd be happy to take any questions.'",
+          "point": "감사→자료/연락처→질의응답 순서로 마무리하면 전문적이고 여유로운 인상을 준다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 비즈니스 발표의 결론 단계에서 피해야 할 행동은? ① 핵심 요점 2~3줄 요약 ② 구체적 Call to Action 제시 ③ 본론에 없던 새로운 논쟁 데이터 추가 ④ 감사 인사 및 Q&A 전환",
+          "a": "③ 본론에 없던 새로운 논쟁 데이터 추가",
+          "trap": "결론에서 새 정보를 꺼내면 흐름이 깨지고 설득력이 오히려 떨어지므로 본론에서 검증한 핵심만 압축해야 한다."
+        },
+        {
+          "q": "청중이 발표 후 바로 실행해야 할 결정·행동 요청을 가리키는 비즈니스 발표 핵심 용어는?",
+          "a": "Call to Action (CTA)",
+          "trap": "요약만 하고 CTA를 누락하면 발표가 단순 보고로 끝나 의사결정을 이끌어 내지 못한다."
+        },
+        {
+          "q": "발표 마무리에서 본론의 핵심을 다시 짚을 때 쓰는 대표 신호 표현 2가지는?",
+          "a": "To recap, / To summarize, (또는 In summary, / Key takeaways)",
+          "trap": "신호어 없이 곧장 반복하면 청중이 새로운 주제가 시작된 것으로 오해할 수 있다."
+        },
+        {
+          "q": "발표가 끝난 직후 질의응답(Q&A) 세션을 자연스럽게 여는 격식 있는 영어 문장 1개는?",
+          "a": "'Now, I'd be happy to take any questions.' (또는 'I'd like to open the floor to questions.')",
+          "trap": "'Any questions?' 한 마디만 던지면 다소 무뚝뚝하게 들릴 수 있으므로 정중한 전환 표현을 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "Q&A 세션 운영과 난감한 질문 대처",
+      "minGrade": "고1",
+      "strong": [
+        "Q&A 영어",
+        "질의응답 표현",
+        "get back to you",
+        "범위 밖 질문",
+        "질문 대처",
+        "발표 질의응답"
+      ],
+      "combos": [
+        [
+          "질의응답",
+          "모르"
+        ],
+        [
+          "질문",
+          "재진술"
+        ],
+        [
+          "추후",
+          "회신"
+        ]
+      ],
+      "keys": [
+        "Q&A 세션의 기본 4단계는 '질문 감사(Thank you for asking) → 질문 재진술·확인 → 핵심 답변(또는 추후 회신 약속) → 충족 확인(Does that answer your question?)' 순서다.",
+        "청중 전체가 질문을 놓쳤거나 말할 시간을 벌어야 할 때는 'Just to make sure everyone heard, the question is about...'으로 자연스럽게 반복·요약한다.",
+        "정확한 수치나 세부 사항을 모를 때는 추측해 답하지 말고 'I don't have the exact figure with me right now, so I'll check and get back to you by email.'로 정직하게 유보한다.",
+        "발표 주제 밖의 질문이나 너무 긴 질문에는 'That's an interesting point, though it's slightly outside today's scope. Let's take that offline after the session.'으로 부드럽게 분리한다.",
+        "공격적이거나 까다로운 질문에도 감정을 드러내지 않고 'I appreciate your concern'으로 먼저 수용한 뒤 데이터·사실 중심으로 차분하게 응답한다."
+      ],
+      "core": "프레젠테이션의 신뢰도는 발표 본문보다 예측 불가능한 Q&A 세션을 얼마나 침착하고 구조적으로 운영하느냐에서 완성된다. 질문을 받자마자 서둘러 대답하기보다 짧은 감사와 함께 질문을 한 줄로 재진술해 주면, 다른 청중과 맥락을 공유할 수 있을 뿐 아니라 생각할 시간 몇 초도 자연스럽게 확보된다. 모르는 수치나 미확정 사항을 억지로 둘러대면 신뢰가 크게 떨어지므로, 정확한 담당자나 마감 기한을 붙여 추후 회신(get back to you)을 약속하는 편이 훨씬 프로페셔널하다. 또한 발표 범위를 벗어난 질문이나 개인적 불만은 현장에서 길게 끌지 말고 'take it offline(세션 후 별도 논의)'으로 정중히 넘겨 나머지 청중의 시간을 보호해야 한다. 이 네 가지 응대 패턴만 손에 익혀 두면 까다로운 Q&A도 여유롭게 주도할 수 있다.",
+      "flow": "1단계: 질문 감사 [That's a great question / Thank you for asking] → 2단계: 재진술·확인 [Just to clarify / repeat your question] → 3단계: 유형별 대응 [즉답 / 모름→get back to you / 범위 밖→take offline] → 4단계: 이해 확인 [Does that answer your question?] → 5단계: 다음 질문 전환 [Are there any other questions?]",
+      "formulas": "모르는 질문: I don't have the exact [항목] on hand right now, but I'll confirm and get back to you by [시점].\n범위 밖 질문: That's slightly outside today's scope, so I'd be happy to discuss it offline right after the meeting.",
+      "traps": [
+        "오답: 모르는 수치를 질문받았을 때 당황해서 'I don't know.'라고만 끊거나 대충 추측 숫자를 말한다. → 정답: 'I don't have the exact figure right now, so I'll check with our finance team and get back to you tomorrow.'처럼 확인 경로와 시점을 제시한다.",
+        "오답: 공격적인 질문에 'You're completely wrong.'처럼 방어적이고 직설적으로 맞선다. → 정답: 'I understand your concern. Here is how we're currently addressing that...'처럼 감정을 가라앉히고 사실과 대책으로 전환한다.",
+        "오답: 발표 범위 밖의 질문에 끌려가서 5분 이상 엉뚱한 논쟁을 이어 간다. → 정답: 'Let's take that offline after the presentation so we stay on schedule.'으로 정중하게 분리한다.",
+        "오답: 질문을 잘 못 들었는데 대충 짐작해서 동문서답을 시작한다. → 정답: 'Sorry, could you clarify the second part of your question?'으로 재확인을 요청하는 편이 훨씬 정확하다."
+      ],
+      "examples": [
+        {
+          "q": "[상황] 해외 임원이 예상치 못한 국가별 반품률을 물었지만 현재 정확한 수치를 기억하지 못할 때 프로페셔널한 답변은?",
+          "a": "Thank you for bringing that up. I don't have the exact country-by-country return rates in front of me right now, but I'll pull the latest data and follow up with you by the end of the day.",
+          "point": "모름을 솔직히 인정하면서도 데이터 출처(latest data)와 회신 시점(end of the day)을 못 박아 신뢰도를 유지했다."
+        },
+        {
+          "q": "[상황] 질문자가 2027년 신규 사업 계획까지 길게 물어보며 현재 분기 실적 발표 범위를 벗어날 때의 대처 멘트는?",
+          "a": "That's a very important topic. Since today's session focuses on Q2 results, it's slightly outside our scope—but I'd be glad to take that offline with you right after we wrap up.",
+          "point": "질문의 가치를 인정한 뒤('important topic') 발표 범위와 시간 관리 이유를 들어 부드럽게 별도 논의를 제안했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[톤 교정] 'I don't know that. Ask someone else.'를 정중한 비즈니스 Q&A 표현으로 고치세요.",
+          "a": "I'm not the best person to answer that in detail, so I'll loop in our product lead and get back to you shortly.",
+          "trap": "책임 회피처럼 들리지 않도록 연결해 줄 담당자(loop in)와 회신 약속을 함께 담아야 한다."
+        },
+        {
+          "q": "[질문 재진술] 청중이 뒤쪽에서 작게 질문했을 때 전체에게 들리게 요약해 주는 자연스러운 시작 표현은?",
+          "a": "Just to repeat the question for everyone, you're asking whether we plan to expand to Europe next year—is that right?",
+          "trap": "재진술 후 'is that right?'으로 질문자 의도까지 확인하면 동문서답을 완벽히 막을 수 있다."
+        },
+        {
+          "q": "[이해 확인] 답변을 마친 뒤 질문이 해소되었는지 정중하게 확인하고 다음 질문으로 넘기는 2문장은?",
+          "a": "Does that answer your question? Great—let's take one more question before we wrap up.",
+          "trap": "남은 시간과 질문 개수를 예고하면 Q&A 세션을 깔끔하게 마무리할 수 있다."
+        },
+        {
+          "q": "[불명확 질문] 질문 의도가 모호해 바로 답하기 어려울 때 정중히 구체화를 요청하는 표현은?",
+          "a": "Could you clarify whether you're referring to the launch budget or the ongoing maintenance cost?",
+          "trap": "가능한 해석 두 가지를 보기로 좁혀 되물으면 상대가 즉시 핵심을 정리해 준다."
+        }
+      ]
+    },
+    {
+      "id": "3.6",
+      "chapter": "3",
+      "title": "비대면 웨비나·실수 대처·청중 참여",
+      "minGrade": "고1",
+      "strong": [
+        "웨비나 영어",
+        "말실수 대처",
+        "청중 참여",
+        "rephrase",
+        "발표 실수",
+        "채팅 유도",
+        "슬라이드 오류 복구",
+        "시간 단축 전환"
+      ],
+      "combos": [
+        [
+          "말실수",
+          "수정"
+        ],
+        [
+          "웨비나",
+          "채팅"
+        ],
+        [
+          "발표",
+          "오류"
+        ]
+      ],
+      "keys": [
+        "비대면 웨비나에서는 'Please type your answer in the chat.'이나 'Let's run a quick poll.'처럼 즉각적인 참여를 유도한다.",
+        "말실수를 했을 때는 당황해 길게 사과하지 않고 'Let me rephrase that.' 또는 'Sorry, I meant...'로 매끄럽게 고친다.",
+        "화면이나 슬라이드가 멈추면 'Pardon the brief glitch.'로 짧게 양해를 구하고 핵심 내용을 구두로 이어간다.",
+        "남은 시간이 부족할 때는 'In the interest of time, I'll briefly summarize...'로 핵심 요점만 압축해 마무리한다.",
+        "청중 반응을 확인하는 질문('Give us a quick thumbs up if you can see this.')을 중간중간 배치하면 집중도가 유지된다."
+      ],
+      "core": "비대면 웨비나와 라이브 발표는 청중의 표정이 잘 보이지 않고 기술적 변수나 말실수가 생기기 쉬워, 침착한 복구 표현과 참여 유도가 핵심이다. 중간중간 'Drop a quick yes in the chat'이나 간단한 투표(poll)를 넣어 일방적 낭독을 대화형 세션으로 바꾼다. 말실수나 숫자 오독이 나왔을 때는 'Sorry, I'm so nervous!' 같은 과도한 변명 대신 'Let me rephrase that.' 또는 'To clarify, the figure is 12%, not 20%.'처럼 담백하게 정정하면 전문성이 유지된다. 슬라이드 전환 오류나 연결 지연이 생기면 짧게 'Pardon the technical glitch.'라고 알리고 흐름이 끊기지 않게 핵심 포인트를 말로 먼저 설명한다. 시간이 예상보다 부족해지면 'In the interest of time...'이라는 표준 전환어로 세부 사례를 건너뛰고 결론과 핵심 메시지에 집중한다.",
+      "flow": "1단계: [참여 유도] 채팅 입력·간단한 투표(poll)로 청중 집중도 확보 → 2단계: [오류·실수 감지] 말실수·수치 오독·슬라이드 멈춤 즉시 파악 → 3단계: [짧은 복구] Let me rephrase / Pardon the glitch로 담백하게 정정 → 4단계: [시간 조정 마무리] In the interest of time으로 핵심 결론 압축 전달",
+      "formulas": "말실수 교정 = Let me rephrase that. / To clarify, I meant [정확한 내용].\n시간 단축 전환 = In the interest of time, let's jump ahead to the key takeaway.",
+      "traps": [
+        "오답: 말실수 후 'I'm so sorry, my English is terrible and I messed up.'라며 길게 자책한다. / 정답: 'Let me rephrase that more clearly.'처럼 짧고 프로페셔널하게 교정하고 다음 문장으로 바로 넘어간다.",
+        "오답: 슬라이드가 안 넘어갈 때 아무 말 없이 침묵한 채 1분간 화면만 누른다. / 정답: 'Pardon the brief glitch—let me walk you through the main point while we reload.'로 청중 불안을 줄인다.",
+        "오답: 시간이 다 됐는데도 세부 슬라이드를 끝까지 다 읽다가 종료 시간을 크게 넘긴다. / 정답: 'In the interest of time, I'll highlight just the top two takeaways.'로 제시간에 깔끔히 마친다.",
+        "오답: 웨비나 내내 채팅·질문 안내 없이 혼자 30분 이상 쉬지 않고 말한다. / 정답: 구간마다 'Please share your thoughts in the chat.' 같은 짧은 참여 프롬프트를 넣어 흐름을 환기한다."
+      ],
+      "examples": [
+        {
+          "q": "발표 중 숫자를 잘못 말했을 때 당황하지 않고 정정하는 한 문장을 작성하라.",
+          "a": "Sorry, let me correct that figure—revenue grew by 14%, not 40%.",
+          "point": "변명 없이 짧은 정정(correct that figure)과 정확한 수치 대조(14%, not 40%)로 신뢰를 바로 회복한다."
+        },
+        {
+          "q": "비대면 웨비나 청중에게 채팅 참여와 간단한 투표를 유도하는 멘트를 작성하라.",
+          "a": "Before we move on, I'd love to hear from you. Please type your biggest challenge in the chat, or respond to the quick poll on your screen.",
+          "point": "부담 없는 채팅·투표 지시로 온라인 청중의 주의를 다시 발표 화면으로 끌어온다."
+        },
+        {
+          "q": "남은 발표 시간이 3분뿐일 때 세부 슬라이드를 건너뛰고 결론으로 바로 가는 전환 표현을 작성하라.",
+          "a": "In the interest of time, I'll skip the detailed appendix and jump straight to our key recommendations.",
+          "point": "'In the interest of time'은 시간을 존중하는 비즈니스 발표의 표준 전환어다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "발표 중 표현을 더 명확하게 고쳐 말하고 싶을 때 가장 자연스러운 복구 표현은? ① My brain is broken today. ② Let me rephrase that to make it clearer. ③ Forget everything I just talked about. ④ I don't know what I'm saying.",
+          "a": "②",
+          "trap": "자책이나 농담성 부정(①, ③, ④)은 신뢰를 떨어뜨리므로 'Let me rephrase that.'으로 침착하게 재진술한다."
+        },
+        {
+          "q": "웨비나 도중 화면 오류가 생겼을 때 가장 적절한 대처는? ① 침묵하며 말없이 기다린다. ② 발표를 즉시 종료한다. ③ 'Pardon the glitch'라고 알린 뒤 구두로 핵심 요점을 이어 설명한다. ④ 청중 탓을 하며 장비 이야기를 5분간 한다.",
+          "a": "③",
+          "trap": "짧은 양해와 구두 설명 병행이 청중 이탈을 막고 가장 안정적인 진행을 보여준다."
+        },
+        {
+          "q": "발표 시간이 촉박할 때 세부 내용을 생략하고 결론으로 이동하는 표준 표현은? ① Because I talked too slow... ② In the interest of time, let's move to the summary. ③ You guys can read it later, bye. ④ Nobody cares about this part anyway.",
+          "a": "②",
+          "trap": "'In the interest of time'은 청중의 시간을 배려하며 발표 흐름을 매끄럽게 압축하는 핵심 표현이다."
+        },
+        {
+          "q": "비대면 웨비나에서 청중의 집중도를 높이기 위한 방법으로 가장 효과적인 것은? ① 40분 내내 질문 없이 스크립트만 읽는다. ② 슬라이드마다 글자를 가득 채워 둔다. ③ 구간별로 채팅 응답이나 간단한 투표(poll)를 유도한다. ④ 참여 안내를 전혀 하지 않는다.",
+          "a": "③",
+          "trap": "온라인 환경은 집중력이 쉽게 떨어지므로 주기적인 채팅·투표 참여 유도가 필수적이다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "협상 준비·오프닝과 입장 제시",
+      "minGrade": "고1",
+      "strong": [
+        "비즈니스 협상",
+        "협상 오프닝",
+        "BATNA",
+        "ZOPA",
+        "입장 제시",
+        "라포 형성",
+        "우선순위 설정",
+        "협상 하한선"
+      ],
+      "combos": [
+        [
+          "협상",
+          "오프닝"
+        ],
+        [
+          "우선순위",
+          "제시"
+        ],
+        [
+          "신뢰",
+          "협상"
+        ]
+      ],
+      "keys": [
+        "협상 전에는 이상적 목표(Target), 수용 가능한 하한선(Walk-away point), 그리고 합의 무산 시 최선의 대안(BATNA)을 먼저 확정한다",
+        "ZOPA(합의 가능 영역)는 양측의 수용 가능 범위가 겹치는 구간으로, 이 구간 안에서만 상호 윈윈 합의가 성립한다",
+        "협상 오프닝에서는 곧바로 가격을 꺼내지 않고 라포 형성(Rapport)과 공동 목표 확인으로 신뢰 분위기를 먼저 만든다",
+        "초기 입장을 말할 때는 요구(demand)보다 우선순위와 배경(Our main priority is..., We're aiming to...)을 차분하게 공유한다",
+        "상대의 관심사(interests)와 표면적 입장(position)을 구분해 묻고('What matters most to your team?') 양측이 교환할 카드를 찾는다",
+        "협상 도중에도 상대에게 BATNA나 내부 하한선 숫자를 그대로 노출하지 않고 조건의 우선순위 중심으로 대화한다"
+      ],
+      "core": "성공적인 비즈니스 협상은 테이블에 앉아 말하기 전의 준비 단계에서 절반 이상 결정된다. 핵심 준비 지표인 BATNA(Best Alternative to a Negotiated Agreement)는 협상이 결렬됐을 때 선택할 수 있는 최선의 대안이며, BATNA가 탄탄할수록 불리한 조건을 억지로 받아들이지 않을 수 있다. ZOPA(Zone of Possible Agreement)는 매도자·매수자나 파트너 양측이 수용할 수 있는 조건 범위가 겹치는 합의 가능 영역을 뜻한다. 협상을 열 때는 곧장 'Give us a 20% discount'처럼 요구부터 던지기보다, 짧은 라포 형성(Rapport)과 공통 목적 확인('We're excited to explore a partnership that works for both sides.')으로 분위기를 부드럽게 연다. 초기 입장을 설명할 때는 'Our main priority is...'나 'From our side, the key concern is...'처럼 무엇이 가장 중요한지와 이유를 명확히 제시하고 상대의 우선순위도 함께 확인한다. 하한선과 BATNA는 내부 의사결정 기준으로만 유지하고, 상대에게는 가치·일정·품질 등 함께 조율 가능한 관심사(interests) 중심으로 대화를 여는 것이 실무 원칙이다.",
+      "flow": "1단계: [사전 준비] 목표·하한선·BATNA 설정 및 ZOPA 추정 → 2단계: [라포 형성] 감사·공동 목표 확인으로 오프닝 열기 → 3단계: [초기 입장 제시] Our main priority is...로 우선순위·배경 공유 → 4단계: [상대 탐색] What matters most to you?로 숨은 관심사 파악 → 5단계: [조건 구조화] 가격 외 납기·범위·기간 등 교환 가능 항목 정렬",
+      "formulas": "BATNA / ZOPA: [BATNA = 결렬 시 최선 대안]  |  [ZOPA = 양측 수용 범위가 겹치는 구간]\n입장 제시: [Our main priority is (핵심 가치). / What is most important on your end?]",
+      "traps": [
+        "오답: 협상 오프닝 직후 'Our absolute lowest price is $8,000, and we have no other vendors.'처럼 하한선과 약한 BATNA를 노출 / 정답: 'We're looking for a sustainable structure that works for both teams. Our top priority is reliable delivery alongside competitive pricing.'",
+        "오답: 첫 인사 없이 곧바로 'You need to lower your fee by 20%.'처럼 일방적 요구로 시작 / 정답: 'Thank you for meeting today. Before diving into numbers, let's align on the key goals for this quarter.'",
+        "오답: BATNA를 '상대를 설득하는 핵심 제안서'로 오해 / 정답: BATNA는 합의가 무산됐을 때 실행할 '내부의 최선 대안'으로, 협상력을 가늠하는 기준선이다",
+        "오답: 상대의 표면 숫자(position)만 보고 협상을 중단 / 정답: 'Could you share what matters most behind that timeline?'처럼 배경 관심사(interest)를 물어 ZOPA를 탐색한다"
+      ],
+      "examples": [
+        {
+          "q": "공급업체와의 첫 협상 미팅을 신뢰감 있게 여는 오프닝 문장은?",
+          "a": "Thanks for making the time today. We've been really impressed with your work so far, and we're hoping to find an arrangement that benefits both teams long-term.",
+          "point": "감사와 긍정적 라포로 시작하고 상호 이익(benefits both teams)을 강조해 방어적 태도를 낮춘다."
+        },
+        {
+          "q": "예산보다 납기와 안정성이 더 중요하다는 초기 입장을 비즈니스 톤으로 제시하면?",
+          "a": "Our main priority for this launch is meeting the Q3 deadline without compromising quality, while keeping costs within a reasonable range.",
+          "point": "단순 요구가 아니라 우선순위 순서(납기·품질 → 비용)를 분명히 밝혀 교환 여지를 연다."
+        },
+        {
+          "q": "상대방의 숨은 우선순위(interests)를 정중하게 파악하는 질문은?",
+          "a": "To help us build the right proposal, what matters most to your team on this project — timeline, flexibility, or upfront cost?",
+          "point": "선택지를 곁들여 물으면 상대가 핵심 관심사를 쉽게 공유해 ZOPA를 찾기 쉬워진다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "협상이 결렬되었을 때 내가 선택할 수 있는 '최선의 대안'을 가리키는 협상 용어는?",
+          "a": "BATNA (Best Alternative to a Negotiated Agreement)",
+          "trap": "합의 가능 영역을 뜻하는 ZOPA와 개념을 뒤바꿔 답하는 오류"
+        },
+        {
+          "q": "판매자의 최소 수용가가 90만 원이고 구매자의 최대 지불 의사가 110만 원일 때, ZOPA는 얼마 구간인가?",
+          "a": "90만 원 ~ 110만 원 구간",
+          "trap": "두 숫자가 겹치는 영역을 보지 않고 평균값 하나만 ZOPA라고 단정하는 실수"
+        },
+        {
+          "q": "다음 오프닝 문장에서 협상력을 떨어뜨리는 치명적 실수는? 'We must close this deal with you today because nobody else can supply this.'",
+          "a": "상대에게 대안이 없다는 사실(약한 BATNA)을 협상 시작부터 노출해 주도권을 잃은 점",
+          "trap": "솔직함이 곧 신뢰라고 오해해 내부 하한선·대안 부재를 그대로 드러내는 오류"
+        },
+        {
+          "q": "협상 초기에 상대의 입장과 배경 관심사를 확인하기 위한 자연스러운 영어 질문을 작성하시오.",
+          "a": "Before we discuss exact figures, could you share what your top priorities are for this agreement?",
+          "trap": "라포 형성이나 우선순위 확인 없이 곧바로 가격 숫자만 요구하는 오류"
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "조건 제안·양보·교환(Give & Take)",
+      "minGrade": "고1",
+      "strong": [
+        "조건부 제안",
+        "양보 표현",
+        "교환 협상",
+        "협상 영어",
+        "willing to",
+        "Provided that",
+        "대안 묶음 제안"
+      ],
+      "combos": [
+        [
+          "양보",
+          "조건"
+        ],
+        [
+          "If",
+          "we can"
+        ],
+        [
+          "대안",
+          "협상"
+        ],
+        [
+          "조건",
+          "교환"
+        ],
+        [
+          "Provided",
+          "that"
+        ]
+      ],
+      "keys": [
+        "조건절(If / Provided that / As long as)로 먼저 요구 사항을 걸고, 주절에서 양보할 내용을 제시해 일방적 양보를 방지한다",
+        "would be willing to / could consider 같은 완곡한 조동사를 써서 확정 약속 전 여지를 남긴다",
+        "단일 항목만 주고받지 않고 가격·납기·결제 조건·물량을 묶은 패키지(Package Deal) 대안을 2개 이상 제시한다",
+        "상대 제안을 즉시 거절하기보다 가치 인정 후 조건부 맞교환으로 협상 테이블을 유지한다",
+        "가치 있는 양보는 먼저 내주지 않고 상대의 구체적 실행 조건이 확정될 때 교환(Give & Take)한다",
+        "in exchange for / in return for를 활용해 내가 포기하는 것과 얻는 것을 명확한 1:1 구조로 연결한다"
+      ],
+      "core": "비즈니스 협상에서 조건 제안과 교환(Give & Take)은 일방적인 손해를 막고 양측이 납득할 만한 합의점을 찾는 핵심 기술입니다. 원하는 바를 먼저 조건으로 걸고 상대가 이를 수용하면 우리도 상응하는 가치를 양보하는 조건부 문장 구조를 사용해야 합니다. 이때 직설적인 약속 대신 would be willing to나 could look into 같은 완화 표현을 쓰면 협상 여지를 지키면서 협력적인 톤을 유지할 수 있습니다. 또한 가격 하나만 놓고 대립하기보다 납기, 최소 주문 수량, 결제 주기, 유지보수 범위를 묶어 여러 개의 대안 패키지를 제시하면 합리적인 선택을 유도하기 쉽습니다. 마지막으로 상대가 무리한 요구를 해오더라도 곧바로 거절하지 말고, 어떤 조건이 충족되면 검토할 수 있는지 역제안해 대화를 이어 가는 것이 실무 표준입니다.",
+      "flow": "1단계: [가치 인정] 상대 입장 공감 → 2단계: [조건 설정] If/Provided that으로 요구 선제시 → 3단계: [양보 교환] willing to로 상응 가치 제안 → 4단계: [대안 묶음] 패키지 옵션(A안/B안) 비교 → 5단계: [역제안 합의] 조건 충족 시 최종 확정",
+      "formulas": "If you can [상대 조건], we would be willing to [우리 양보].\nProvided that [필수 전제], we could offer [양보 항목] in return for [교환 대상].",
+      "traps": [
+        "오답: We will give you a 10% discount if you order next time. (막연한 미래 약속으로 일방적 선양보 위험) / 정답: Provided that you confirm an order of 500 units by Friday, we would be willing to offer a 10% discount.",
+        "오답: No, we cannot lower the price at all. (대안을 닫아 버리는 직설적 거절) / 정답: We have limited room on the unit price, though we could revisit it if we agree on a two-year contract.",
+        "오답: We need faster delivery, and we also want a lower price. (교환 가치 없이 일방적 요구만 나열) / 정답: If you can expedite delivery by one week, we are prepared to accept your standard pricing.",
+        "오답: Okay, we'll do that for free right away. (조건 확인 없는 즉각적 무상 양보) / 정답: We could include that service at no extra charge in exchange for an upfront deposit of 30%."
+      ],
+      "examples": [
+        {
+          "q": "공급업체가 납기를 2주 앞당겨 주면 결제 주기를 60일에서 30일로 단축하겠다고 조건부 제안하는 영문 표현은?",
+          "a": "If you can move the delivery date up by two weeks, we would be willing to shorten our payment terms from 60 days to 30 days.",
+          "point": "If절에 우리가 원하는 핵심 조건(납기 단축)을 두고 주절에 상응하는 양보(결제 주기 단축)를 배치해 균형 잡힌 교환 구조를 만든다."
+        },
+        {
+          "q": "단가 할인 요청에 대해 무조건 거절하지 않고 물량과 계약 기간을 묶은 대안 패키지(A안·B안)를 제시하는 표현은?",
+          "a": "We can offer two options: Option A keeps the current unit price with our standard 30-day delivery, while Option B provides a 7% discount provided that you commit to an annual volume of 2,000 units.",
+          "point": "두 가지 패키지를 나란히 제시하면 상대가 스스로 조건을 비교하며 협상에 참여하게 된다."
+        },
+        {
+          "q": "일방적으로 추가 기능을 무료 제공해 달라는 요청을 정중히 조건부 교환으로 돌리는 표현은?",
+          "a": "We would be happy to include the onboarding workshop at no extra cost, as long as we finalize the signed agreement by the end of this month.",
+          "point": "as long as로 명확한 실행 조건과 시점을 걸어 무상 양보가 당연시되는 것을 방지한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 무례하고 일방적인 협상 문장을 조건부 양보 표현으로 고치세요: 'Give us a discount now, and maybe we'll buy more later.'",
+          "a": "If you can offer a 5% discount on this batch, we would be willing to commit to a second order of equal volume in Q2.",
+          "trap": "maybe 같은 모호한 표현은 상대 신뢰를 떨어뜨리므로 구체적 조건(수량·시기)과 교환 구조를 명시해야 한다."
+        },
+        {
+          "q": "상대가 'Can you waive the setup fee?'라고 요구했을 때, 조건 없이 수락하지 않으면서 긍정적 여지를 남기는 답변을 작성하세요.",
+          "a": "We could consider waiving the setup fee in exchange for a 12-month subscription agreement.",
+          "trap": "질문을 받자마자 무조건 Yes 또는 No로 끊기보다 could consider와 in exchange for로 교환 조건을 먼저 제시해야 한다."
+        },
+        {
+          "q": "협상에서 단일 가격만 고집하지 않기 위해 'Provided that'을 사용해 유지보수 범위와 가격을 맞교환하는 문장을 한 줄로 작성하세요.",
+          "a": "Provided that we narrow the scope to weekday support, we can lower the annual maintenance fee by 10%.",
+          "trap": "Provided that절에는 반드시 우리가 받아야 할 전제 조건이 들어가야 하며, 양보 결과는 주절에 둔다."
+        },
+        {
+          "q": "상대의 무리한 납기 요구를 즉시 거절하지 않고, 추가 비용 부담이나 단계별 납품이라는 대안으로 전환하는 영어 문장은?",
+          "a": "Meeting the full deadline on such short notice is tough, so we could ship half the order on time if you are open to receiving the remaining balance two weeks later.",
+          "trap": "불가능하다는 사실만 단정하고 끝내면 교착 상태에 빠지므로 부분 실행 가능한 대안을 반드시 함께 제시한다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "가격·납기 조율과 교착 상태 돌파",
+      "minGrade": "고1",
+      "strong": [
+        "가격 협상",
+        "납기 조율",
+        "예산 초과",
+        "교착 돌파",
+        "MOQ",
+        "최소 주문 수량",
+        "가격 이견 조율"
+      ],
+      "combos": [
+        [
+          "가격",
+          "할인"
+        ],
+        [
+          "납기",
+          "일정"
+        ],
+        [
+          "예산",
+          "협상"
+        ],
+        [
+          "MOQ",
+          "조율"
+        ]
+      ],
+      "keys": [
+        "완곡한 예산 초과 표현",
+        "할인·물량 연계 제안",
+        "납기 일정·분할 납품",
+        "MOQ 최소 주문 수량 조정",
+        "휴식·유보로 감정 냉각",
+        "공통 관심사로 관점 전환",
+        "다른 변수로 패키지 재구성"
+      ],
+      "core": "비즈니스 협상에서 가격과 납기, 최소 주문 수량(MOQ)은 양측의 이해관계가 가장 날카롭게 부딪히는 영역이므로 직설적인 거절 대신 완곡하고 근거 있는 조율 표현이 필수입니다. 상대 견적이 높을 때는 'That's too expensive.' 대신 'That's slightly above our target budget.'으로 톤을 낮추고, 즉시 깎아 달라고 요구하기보다 장기 계약이나 주문 물량 확대와 묶어 할인 여지를 탐색합니다. 납기가 촉박할 때는 전체 일정만 다투기보다 단계별 분할 납품(partial delivery)이나 일부 사양 조정을 제안해 현실적인 절충안을 찾고, MOQ 부담은 시험 주문(trial order)으로 문턱을 낮추는 방식을 씁니다. 대화가 같은 지점을 맴도는 교착 상태(deadlock)에 빠지면 잠시 휴식을 제안하거나('Why don't we take a quick break?'), 논의를 잠시 보류하고 다른 조건부터 합의해 흐름을 되살립니다. 핵심은 가격 하나에만 매달리지 않고 납기·결제 조건·수량·유지보수 같은 보조 변수를 함께 움직여 양측 모두 수용할 수 있는 균형점을 만드는 것입니다.",
+      "flow": "1단계: [완곡한 이견 표시] slightly above our budget / tight timeline으로 감정 충돌 차단 → 2단계: [변수 교환·조율] 단가↔물량, 납기↔분할 납품, MOQ↔시험 주문 연결 제안 → 3단계: [교착 상태 감지 시] 짧은 휴식(take a break) 또는 논점 보류·전환으로 분위기 환기 → 4단계: [패키지 대안 확인] 공통 목표 재확인 후 현실적 절충안 합의 유도",
+      "formulas": "가격·MOQ 조율: That's slightly above our budget. Could we adjust the [price / MOQ] if we [commit to a longer term]?\n교착 돌파: Why don't we pause on this item for a moment and come back to it after reviewing [다른 조건]?",
+      "traps": [
+        "오답: 견적을 보고 'Your price is way too high.' 또는 'Cut it by 20%.'처럼 직설적이고 공격적으로 말해 협상 분위기를 망치는 경우 / 정답: 'That's slightly above our current budget. Is there any flexibility if we increase the volume?'처럼 근거와 유연성을 담아 묻는다.",
+        "오답: 가격 이견으로 교착 상태에 빠졌을 때 같은 주장과 숫자만 반복하며 언성을 높이는 경우 / 정답: 'Let's step back and look at the bigger picture.' 또는 잠시 휴식을 제안해 감정을 식힌 뒤 납기·수량 같은 다른 변수로 관점을 전환한다.",
+        "오답: 납기가 빠듯한데 가능 여부 확인 없이 무조건 'We need it all by Friday.'만 고집하는 경우 / 정답: 'If full delivery isn't possible by Friday, could we arrange a partial shipment first?'처럼 실행 가능한 분할 대안을 제안한다.",
+        "오답: 신규 거래에서 MOQ가 부담스러운데 거래 자체를 바로 포기하거나 일방적 면제를 요구하는 경우 / 정답: 'For our initial launch, could we start with a smaller trial order and review the standard MOQ next quarter?'처럼 단계적 제안을 건넨다."
+      ],
+      "examples": [
+        {
+          "q": "공급업체가 제시한 단가가 예산보다 높을 때, 장기 계약 가능성을 열어 두며 정중하게 가격 조율을 요청하는 표현은?",
+          "a": "Thank you for the proposal. Honestly, that figure is slightly above our target budget for this quarter. If we commit to a 12-month contract, would there be any room to lower the unit price?",
+          "point": "감사 → 완곡한 예산 초과 표현(slightly above our target budget) → 12개월 계약 조건과 연계한 단가 조정 문의로 품격 있는 협상을 이끌었다."
+        },
+        {
+          "q": "납기 일정에 이견이 생겨 협상이 멈추었을 때 분할 납품을 대안으로 제시하며 교착을 푸는 표현은?",
+          "a": "It looks like we're a bit stuck on the delivery date. To keep our launch on schedule, how about shipping half of the order next week and the rest by the end of the month?",
+          "point": "교착 상태 인정(stuck on) → 공통 목표(launch on schedule) 환기 → 분할 납품이라는 구체적 절충안을 제시했다."
+        },
+        {
+          "q": "초기 최소 주문 수량(MOQ)이 너무 클 때 시험 주문을 정중하게 제안하는 표현은?",
+          "a": "We're really interested in your product, though the standard MOQ is a bit high for our first test run. Would you consider a smaller trial order so we can verify market demand first?",
+          "point": "긍정적 관심 유지 → MOQ 부담을 부드럽게 전달 → 시장 검증 목적의 trial order를 대안으로 제시했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "협상에서 상대 견적이 예산보다 비쌀 때 'It's too expensive.'보다 훨씬 전문적이고 완곡한 비즈니스 표현은?",
+          "a": "That's slightly above our target budget. / That's a bit higher than what we had budgeted.",
+          "trap": "직설적인 too expensive는 상대의 가격 책정을 무시하는 뉘앙스를 주어 방어적인 태도를 유발한다."
+        },
+        {
+          "q": "가격 협상 중 대화가 같은 주장만 맴도는 교착 상태(deadlock)에 빠졌을 때 가장 효과적인 돌파 전략은?",
+          "a": "잠시 휴식(short break)을 제안하거나 해당 항목을 잠시 보류하고 납기·수량·결제 조건 등 다른 변수로 논점을 전환한다.",
+          "trap": "같은 숫자만 계속 반복하면 감정만 상하고 결국 협상 자체가 결렬되기 쉽다."
+        },
+        {
+          "q": "비즈니스 거래에서 약어 'MOQ'가 뜻하는 정확한 의미는?",
+          "a": "Minimum Order Quantity (최소 주문 수량)",
+          "trap": "최대 주문 수량이나 월간 할당량으로 오해하면 수량·단가 협상에서 잘못된 조건을 제시하게 된다."
+        },
+        {
+          "q": "전체 물량을 요청한 납기일까지 한 번에 맞추기 어려울 때 양측이 타협할 수 있는 실무 대안은?",
+          "a": "분할 납품(partial delivery / partial shipment)을 통해 급한 물량 먼저 보내고 나머지는 후속 일정으로 나눈다.",
+          "trap": "전체 취소나 무리한 일정 강행만 고집하면 공급 안정성과 신뢰 관계를 모두 잃을 수 있다."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "합의 확정·마무리와 협상 거절",
+      "minGrade": "고1",
+      "strong": [
+        "합의 확정",
+        "협상 마무리",
+        "협상 거절",
+        "서면 확인",
+        "agreed on",
+        "관계 유지 거절",
+        "최종 조건 요약",
+        "후속 이메일 예고"
+      ],
+      "combos": [
+        [
+          "합의",
+          "문서"
+        ],
+        [
+          "협상",
+          "거절"
+        ],
+        [
+          "최종",
+          "조건"
+        ],
+        [
+          "서면",
+          "확인"
+        ],
+        [
+          "agreed",
+          "on"
+        ]
+      ],
+      "keys": [
+        "협상에서 구두 합의가 이루어지면 자리를 뜨기 전에 'Let's summarize what we've agreed on.'으로 가격·수량·일정 등 핵심 조건을 빠짐없이 되짚는다.",
+        "말로 끝내면 해석 차이가 남기 쉬우므로 'I'll follow up with a summary email by tomorrow.'처럼 서면 확인 일정과 담당자를 함께 예고한다.",
+        "상대 제안을 받아들이기 어렵더라도 'No, we won't do that.' 같은 단정적 거절 대신 감사 → 불가 사유 요약 → 여지 남기기 순서로 관계를 지킨다.",
+        "관계 유지형 거절의 대표 표현은 'We'll have to pass for now.', 'We're not able to move forward under those terms.' 등 부드럽고 명확한 문구다.",
+        "완전히 문을 닫지 않으려면 'Please keep us in mind for future opportunities.'나 'Let's revisit this next quarter.'로 향후 협력 가능성을 남긴다.",
+        "협상 마무리 시에는 상대의 시간과 유연한 태도에 감사를 전하고 다음 단계(next steps)를 한 문장으로 확정해 긍정적인 인상을 남긴다."
+      ],
+      "core": "성공적인 비즈니스 협상은 조건을 주고받는 순간보다 마지막에 합의를 정확히 확정하고 깔끔하게 매듭짓는 단계에서 완성된다. 구두로 뜻이 모였다면 곧바로 헤어진 뒤 오해가 생기지 않도록 'Let's quickly recap what we've agreed on.'으로 핵심 조건을 다시 확인해야 한다. 이어서 'I'll send over a written summary for your review by EOD.'처럼 문서화 시점과 다음 단계를 예고하면 실행력이 크게 높아진다. 반대로 조건이 맞지 않아 거절해야 할 때는 감정을 섞거나 문을 거칠게 닫지 말고, 상대의 제안에 먼저 감사를 전한 뒤 'We'll have to pass for now.'처럼 분명하지만 정중하게 결론을 알리는 것이 중요하다. 이때 'Let's stay in touch for future projects.'처럼 여지를 남겨 두면 향후 조건이 달라졌을 때 다시 협상할 수 있는 신뢰 자산이 유지된다.",
+      "flow": "1단계: [결과 판별] 합의 성사[조건 요약] vs 합의 불발[관계 유지 거절] → 2단계: [합의 시] 구두 재확인[Let's summarize what we've agreed on] → 3단계: [합의 시] 서면 예고[follow up in writing + 기한] → 4단계: [거절 시] 감사 → 명확한 불가[pass for now] → 향후 여지[revisit later] → 5단계: [마무리] 감사 및 다음 단계 확정",
+      "formulas": "합의 마무리: [Let's recap what we've agreed on.] → [I'll follow up with a written summary by (기한).]\n관계 유지 거절: [Thank you for the proposal.] + [We'll have to pass for now / can't move forward on those terms.] + [Let's keep in touch for future opportunities.]",
+      "traps": [
+        "오답: 구두 합의만 하고 'Great, deal! Bye.'로 끝내 나중에 가격·납기 해석 차이를 만든다. / 정답: 'Just to recap what we've agreed on—the price, quantity, and delivery date—I'll follow up in writing today.'처럼 핵심 조건을 요약하고 서면 확인을 예고한다.",
+        "오답: 협상을 거절하며 'No, your offer is terrible.'이나 'We don't want to work with you.'처럼 관계를 깨는 직설 표현을 쓴다. / 정답: 'We appreciate your time and offer, but we'll have to pass for now. Hopefully we can collaborate in the future.'처럼 정중하고 명확하게 거절한다.",
+        "오답: 거절 의사를 너무 흐릿하게만 말해('Maybe someday, I'm not sure.') 상대에게 헛된 기대를 남긴다. / 정답: 'We're not able to move forward under these terms at this time.'처럼 현재 결정은 분명히 밝히되 톤만 부드럽게 유지한다.",
+        "오답: 최종 확인 단계에서 서면 후속 기한을 빼고 'Someone will email you later.'라고 모호하게 마무리한다. / 정답: 'I'll send you the written summary by Friday afternoon for your confirmation.'처럼 담당자와 기한을 구체적으로 제시한다."
+      ],
+      "examples": [
+        {
+          "q": "단가와 납기 합의가 끝난 직후 핵심 조건을 되짚으며 서면 확인을 예고하는 가장 자연스러운 멘트는?",
+          "a": "Let's summarize what we've agreed on today: unit price, order volume, and delivery timeline. I'll send a written summary by end of day for your review.",
+          "point": "구두 요약으로 오해를 즉시 걸러 내고, 후속 이메일 기한(by end of day)까지 못 박아 신뢰도를 높인다."
+        },
+        {
+          "q": "예산이 맞지 않아 제안을 거절하되 향후 협력 가능성은 열어 두고 싶을 때의 마무리 표현은?",
+          "a": "Thank you for putting this proposal together. Unfortunately, we'll have to pass for now due to budget constraints, but please keep us in mind for future projects.",
+          "point": "감사 → 명확한 거절('have to pass for now') → 향후 여지('future projects') 3단 구조가 비즈니스 매너의 정석이다."
+        },
+        {
+          "q": "추가 검토가 필요해 당장 최종 합의를 보류하면서도 상대에게 다음 일정을 명확히 안내하는 표현은?",
+          "a": "We're aligned on most points. Let's pause here so our team can review the final terms, and I'll get back to you by Wednesday.",
+          "point": "이미 합의된 부분을 먼저 확인해 긍정적 흐름을 지키고, 정확한 회신 날짜를 약속한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 구두 합의를 마무리하고 서면 확인을 예고하는 가장 적절한 표현은? ① Deal done, bye! ② Let's summarize what we've agreed on, and I'll follow up with a written summary tomorrow. ③ Maybe we agreed, maybe not. ④ Send me stuff later.",
+          "a": "② Let's summarize what we've agreed on, and I'll follow up with a written summary tomorrow.",
+          "trap": "협상 직후 구두 요약과 서면 확인 시점을 함께 제시하지 않으면 이후 실행 단계에서 조건 혼선이 생기기 쉽다."
+        },
+        {
+          "q": "상대의 제안을 정중하지만 분명하게 거절하면서 관계를 유지하는 표현으로 가장 알맞은 것은? ① No way, never! ② Your terms are ridiculous. ③ Thank you for your time, but we'll have to pass for now. ④ I guess we might maybe do it someday.",
+          "a": "③ Thank you for your time, but we'll have to pass for now.",
+          "trap": "①·②는 공격적이고 ④는 거절 의사가 모호해 상대의 시간을 낭비하게 만드는 부적절한 표현이다."
+        },
+        {
+          "q": "협상 결렬 후 향후 다시 논의할 여지를 부드럽게 남기는 표현은? ① Don't call us again. ② Let's revisit this next quarter if circumstances change. ③ This is completely over forever. ④ Forget we ever met.",
+          "a": "② Let's revisit this next quarter if circumstances change.",
+          "trap": "'revisit this'(추후 다시 검토하다)와 'keep us in mind'는 관계를 손상시키지 않고 미래 기회를 남기는 대표 표현이다."
+        },
+        {
+          "q": "합의 사항 확인 시 상대와 최종 조건이 일치하는지 묻는 가장 전문적인 질문은? ① Does that sound okay? Uh, yeah? ② Does this summary accurately reflect what we agreed on? ③ You fine with whatever? ④ No objections, right?",
+          "a": "② Does this summary accurately reflect what we agreed on?",
+          "trap": "단순 'okay?'보다 요약 내용이 합의와 정확히 일치하는지('accurately reflect') 묻는 편이 훨씬 명확하고 전문적이다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "비즈니스 전화 응대 영어",
+      "minGrade": "고1",
+      "strong": [
+        "비즈니스 전화",
+        "전화 연결",
+        "메시지 남기기",
+        "철자 확인",
+        "put you through"
+      ],
+      "combos": [
+        [
+          "전화",
+          "보류"
+        ],
+        [
+          "전화",
+          "메모"
+        ],
+        [
+          "통화",
+          "재확인"
+        ]
+      ],
+      "keys": [
+        "비즈니스 전화는 표정이나 화면이 보이지 않으므로 첫인사(회사명·부서·이름)와 통화 목적을 간결하고 또렷하게 밝히는 것이 기본 예절이다.",
+        "전화를 걸 때는 'I am' 대신 'This is [이름] calling from [회사].'를 쓰며, 상대가 본인인지 확인할 때는 'Am I speaking with [이름]?'을 사용한다.",
+        "담당자를 연결할 때는 'I'll put you through to Ms. Park now.' 또는 'Hold the line, please.'처럼 안내하고, 대기 요청은 'Could you hold on for a moment, please?'로 정중히 말한다.",
+        "담당자가 부재중일 때는 'She is unavailable at the moment.'(또는 'on another line')라고 알린 뒤 'Would you like to leave a message?'로 자연스럽게 메모를 제안한다.",
+        "영문 이름·이메일·주문번호처럼 오기 위험이 큰 정보는 'B as in Bravo, P as in Papa' 같은 포네틱(NATO) 알파벳이나 숫자를 한 자리씩 끊어 다시 읽어 확인한다.",
+        "통화를 마칠 때는 전달받은 연락처·메시지·후속 조치를 한 번 더 복창(read-back)하고 감사 인사를 건넨 뒤 상대보다 성급히 끊지 않도록 마무리한다."
+      ],
+      "core": "얼굴을 보지 않고 목소리만으로 진행하는 비즈니스 전화는 첫 10초의 명확한 신원 확인과 공손한 전환 표현이 신뢰도를 좌우한다. 전화를 받을 때는 'Thank you for calling [회사명], this is [이름] speaking. How may I help you?'로 시작하고, 걸 때는 자신의 이름과 소속, 통화 용건을 한 문장으로 바로 알려 주어야 한다. 담당자에게 연결해야 할 때는 'One moment, please. I'll put you through.'라고 말하며 잠시 보류를 요청하고, 자리에 없다면 'Would you like to leave a message, or would you prefer to call back later?'처럼 선택지를 제시한다. 전화선 너머로 이름이 헷갈리거나 b/p, m/n, f/s 같은 유사 발음이 섞일 때는 'Could you spell that for me?'라고 물어본 뒤 'M as in Mike, N as in November'처럼 대표 단어로 대조해 확인하는 습관이 안전하다. 마지막으로 전화번호와 핵심 용건을 짧게 되짚어 읽어 준 뒤 감사 인사로 마무리하면 누락 없는 실무 통화가 완성된다.",
+      "flow": "1단계: [인사·신원 확인] 회사명·이름 안내 (This is [이름] calling from [회사].) → 2단계: [용건·연결/보류] Could I speak to ~? / Hold on, please. I'll put you through. → 3단계: [부재 시 메모·재확인] unavailable → leave a message → 철자(NATO) · 전화번호 복창 확인 → 4단계: [종료 인사] Thank you for your call. Have a great day.",
+      "formulas": "연결·보류: One moment, please. I'll put you through to [담당자].  |  Could you hold on for a moment?\n철자·번호 확인: Could you spell that? ('B as in Bravo')  |  Let me read that back to you to confirm.",
+      "traps": [
+        "오답: 전화를 걸거나 받으며 자신을 소개할 때 'I am Minho.'라고 직접 말함 / 정답: 영어 전화 표현에서는 'This is Minho speaking.' 또는 'This is Minho calling from [회사].'가 자연스럽다.",
+        "오답: 담당자 연결이나 확인을 위해 대기시킬 때 'Wait a minute.'라고 명령형으로 말함 / 정답: 'Could you hold on for a moment, please?' 또는 'Hold the line, please.'처럼 정중한 보류 표현을 써야 한다.",
+        "오답: b와 p, m과 n처럼 전화상으로 헷갈리는 알파벳을 대충 받아 적고 그냥 통화를 끝냄 / 정답: 'B as in Bravo, P as in Papa'처럼 예시 단어로 철자를 대조하고 전화번호는 다시 읽어(read-back) 확인한다.",
+        "오답: 담당자가 자리에 없을 때 'She is not here. Call later.'처럼 무뚝뚝하게 끊음 / 정답: 'I'm afraid she's unavailable right now. Would you like to leave a message?'처럼 완곡한 표현과 대안을 함께 안내한다."
+      ],
+      "examples": [
+        {
+          "q": "외부 거래처 담당자(Mr. Kim)에게 전화를 걸어 소속을 밝히고 연결을 요청하려면?",
+          "a": "Hello, this is Jiwon calling from Hana Solutions. May I speak with Mr. Kim regarding next week's shipment?",
+          "point": "전화 신원 소개(This is ~ calling from ~)와 용건(regarding ~)을 한 문장으로 간결하게 묶었다."
+        },
+        {
+          "q": "수신자가 부재중이어서 메모를 남겨 달라고 제안하고, 상대의 이메일 철자와 전화번호를 재확인하려면?",
+          "a": "I'm afraid Ms. Lee is in a meeting right now. Would you like to leave a message? ... Could you spell your last name for me? So that's B as in Bravo, A, N, G, and your number is 010-5555-0192. Let me make sure she gets this right away.",
+          "point": "완곡한 부재 안내, 메시지 제안, 포네틱 알파벳 대조, 번호 복창 확인까지 실무 흐름을 모두 갖췄다."
+        },
+        {
+          "q": "고객의 문의를 담당 부서로 연결하기 전 잠시 보류를 요청하려면?",
+          "a": "Certainly. Could you hold on for just a moment while I put you through to our billing department?",
+          "point": "정중한 보류 요청(hold on for just a moment)과 연결 안내(put you through to ~)를 매끄럽게 연결했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "비즈니스 전화에서 자기소개를 할 때 가장 자연스럽고 올바른 표현은? ① I am Jisu. ② Here is Jisu. ③ This is Jisu calling from Green Tech. ④ My phone is Jisu.",
+          "a": "③",
+          "trap": "전화 통화에서는 'I am ~'보다 'This is ~ (speaking / calling from ~)'를 사용하는 것이 표준 비즈니스 관용 표현이다."
+        },
+        {
+          "q": "담당자 연결을 위해 잠시 기다려 달라고 말할 때 가장 정중한 표현은? ① Don't move. ② Wait. ③ Could you hold on for a moment while I put you through? ④ Stop talking and hold.",
+          "a": "③",
+          "trap": "명령형(Wait) 대신 보류와 연결 안내를 함께 담은 'hold on'과 'put you through'를 써야 예의 바르다."
+        },
+        {
+          "q": "전화 통화 중 상대의 이름이나 이메일 철자가 b인지 p인지 헷갈릴 때 가장 안전한 확인 방법은? ① 대충 감으로 적고 전화를 끊는다 ② 'Did you say B as in Bravo, or P as in Papa?'처럼 대표 단어로 확인한다 ③ 아무 말 없이 통화를 보류한다 ④ 나중에 문자 오기를 무조건 기다린다",
+          "a": "②",
+          "trap": "음질 저하로 유사 자음이 혼동되기 쉬우므로 NATO 포네틱 알파벳 등 대표 단어로 재확인(read-back)해야 한다."
+        },
+        {
+          "q": "찾는 담당자가 다른 회의 중이어서 전화를 받을 수 없을 때 가장 적절한 응대는? ① She's gone. Bye. ② Call again whenever. ③ I'm afraid she's unavailable at the moment. Would you like to leave a message? ④ Why are you calling now?",
+          "a": "③",
+          "trap": "무뚝뚝한 통보 대신 완곡한 부재 안내('unavailable at the moment')와 메시지 제안('Would you like to leave a message?')을 짝지어 말해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "4.6",
+      "chapter": "4",
+      "title": "업무 메신저(Slack·Teams)와 비즈니스 약어",
+      "minGrade": "고1",
+      "strong": [
+        "비즈니스 약어",
+        "업무 메신저",
+        "Slack 영어",
+        "ASAP FYI",
+        "EOD TBD",
+        "ETA",
+        "메신저 스레드 예절",
+        "WFM COB"
+      ],
+      "combos": [
+        [
+          "EOD",
+          "COB"
+        ],
+        [
+          "FYI",
+          "ASAP"
+        ],
+        [
+          "TBD",
+          "ETA"
+        ]
+      ],
+      "keys": [
+        "업무 메신저에서는 'Hi'만 보내고 기다리지 말고, 인사와 요청·기한을 한 메시지에 묶어 보내 상대의 집중을 방해하지 않는다.",
+        "채널의 주제와 관련된 후속 논의는 반드시 스레드(Thread) 댓글로 달아 공용 채널의 혼잡을 막는다.",
+        "EOD(오늘 업무 종료 전), COB(영업 마감 전), ETA(도착·완료 예상 시각), TBD(추후 확정)는 일정 소통의 기본 약어다.",
+        "FYI(참고용 공유), ASAP(가능한 한 빨리), N/A(해당 없음), WFM(괜찮음·동의), OOO(부재중)는 상태 전달 속도를 높인다.",
+        "외부 고객이나 격식 있는 공식 문서에서는 약어를 남발하지 말고 풀어서(by the end of the day 등) 정확히 적는다."
+      ],
+      "core": "업무 메신저(Slack·Teams)는 이메일보다 빠르고 간결한 실시간 협업 공간이지만, 예절 없이 사용하면 알림 피로와 오해를 부른다. 가장 중요한 원칙은 'Hello'만 보내고 상대 답을 기다리지 않는 것이며, 용건·맥락·희망 기한을 첫 메시지에 간결하게 담아 한 번에 전달한다. 긴 논의나 질문은 스레드(Thread)로 모아 채널 전체 흐름을 깔끔하게 유지하고, 간단한 확인은 이모지 리액션(눈 모양, 체크 표시 등)으로 대신해 알림을 줄인다. 실무에서 자주 쓰이는 EOD(End of Day), COB(Close of Business), ETA(Estimated Time of Arrival), TBD(To Be Determined), FYI(For Your Information), ASAP(As Soon As Possible), N/A(Not Applicable), WFM(Works For Me)의 정확한 뜻을 알면 짧은 메시지도 오해 없이 즉시 처리할 수 있다. 단, ASAP는 남발하면 무례한 독촉처럼 들릴 수 있으므로 가능한 경우 구체적 기한(by 4 PM)으로 바꾸고, 외부 고객 대상 공식 소통에서는 약어 대신 풀어 쓰는 것이 안전하다.",
+      "flow": "1단계: [채널·형식 선택] 급한 단문(메신저) vs 공식 기록(이메일) 구분 → 2단계: [원샷 메시지 작성] 인사 + 핵심 용건 + 희망 기한을 1개 메시지에 결합 → 3단계: [약어 적정 활용] 내부 빠른 공유(FYI/EOD/ETA/TBD) vs 외부 풀어쓰기 → 4단계: [스레드·리액션 정리] 후속 답변은 Thread로, 단순 확인은 반응 표시로 마무리",
+      "formulas": "일정 약어: EOD(오늘 중 마감) · COB(영업 종료 시) · ETA(예상 완료 시각) · TBD(미정/추후 확정)\n공유·상태: FYI(참고용) · ASAP(가능한 한 빨리) · WFM(동의/괜찮음) · N/A(해당 없음) · OOO(부재중)",
+      "traps": [
+        "오답: 메신저로 'Hi!'만 보내고 상대가 'Yes?'라고 답할 때까지 핵심 질문을 쓰지 않는다. / 정답: 'Hi Mina, could you share the Q2 link by 3 PM?'처럼 용건과 기한을 한 번에 보낸다.",
+        "오답: 급하지 않은 업무에도 매번 'ASAP'를 붙여 상대를 재촉한다. / 정답: 'ASAP' 대신 'by Thursday EOD'처럼 실제 필요한 구체적 기한을 제시한다.",
+        "오답: ETA(예상 완료/도착 시각)와 TBD(추후 확정)의 의미를 반대로 써서 일정 혼선을 빚는다. / 정답: ETA는 '언제 도착·완료될지' 예상 시각, TBD는 '아직 정해지지 않음'을 뜻한다.",
+        "오답: 처음 연락하는 외부 고객 이메일에 'FYI, TBD, WFM, N/A' 같은 내부 약어를 잔뜩 섞어 쓴다. / 정답: 외부·격식 문서에서는 'For your reference', 'to be confirmed'처럼 풀어서 명확히 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "다음 업무 메신저 문장을 자연스럽게 해석하라: 'FYI, the launch deck is ready. ETA for the final PDF is 4 PM KST. Date for client review is still TBD.'",
+          "a": "참고로 발표 자료 초안은 준비됐습니다. 최종 PDF 예상 완료 시각은 한국 시간 오후 4시이며, 고객 검토 날짜는 아직 미정입니다.",
+          "point": "FYI(참고), ETA(예상 완료 시각), TBD(미정)의 세 가지 핵심 일정 약어를 정확히 읽는 예시이다."
+        },
+        {
+          "q": "'Hi!'만 보낸 비효율적 메신저 시작을 '원샷 메시지'로 고쳐라. (상황: 디자인 피드백 요청, 마감 오늘 오후 5시)",
+          "a": "Hi Alex — could you take a quick look at the updated banner and share feedback by 5 PM (EOD) today? Link is in the thread.",
+          "point": "인사, 요청 내용, 기한(5 PM/EOD), 참고 위치(thread)를 한 번에 담아 왕복 대화를 줄인다."
+        },
+        {
+          "q": "제안된 회의 시간(목요일 오후 2시)에 동의한다는 짧은 메신저 답장을 비즈니스 약어로 작성하라.",
+          "a": "Thursday at 2 PM WFM! I'll send the calendar invite.",
+          "point": "WFM(Works For Me)는 내부 팀 메신저에서 제안된 일정이나 방식에 동의할 때 쓰는 간결한 표현이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 비즈니스 약어와 의미가 올바르게 짝지어진 것은? ① TBD — 오늘 마감 전 ② ETA — 예상 도착/완료 시각 ③ FYI — 가능한 한 빨리 ④ WFM — 해당 없음",
+          "a": "②",
+          "trap": "TBD는 추후 확정(To Be Determined), FYI는 참고용(For Your Information), WFM은 동의/괜찮음(Works For Me)이다."
+        },
+        {
+          "q": "업무 메신저(Slack·Teams) 에티켓으로 가장 적절한 것은? ① 'Hi' 한 단어만 먼저 보내 상대가 답하길 기다린다. ② 모든 후속 답변을 새 채널 메시지로 계속 도배한다. ③ 인사와 핵심 요청, 희망 기한을 한 메시지에 담아 보내고 세부 논의는 스레드(Thread)로 모은다. ④ 매 요청마다 'ASAP'를 붙여 긴장감을 높인다.",
+          "a": "③",
+          "trap": "원샷 메시지와 스레드 정리는 비동기 협업에서 상대의 집중력을 지키는 핵심 예절이다."
+        },
+        {
+          "q": "다음 중 '오늘 영업 마감 전까지'라는 뜻으로 가장 정확한 약어는? ① OOO ② N/A ③ COB ④ FYI",
+          "a": "③",
+          "trap": "COB(Close of Business)는 오늘 영업시간 종료 전까지를 뜻하며, EOD(End of Day)와 함께 일정 기한 표현으로 널리 쓰인다."
+        },
+        {
+          "q": "외부 신규 고객에게 보내는 첫 공식 이메일에 비즈니스 약어를 사용하는 태도로 가장 적절한 것은? ① 최대한 많은 약어를 넣어 친근감을 표시한다. ② 약어 대신 풀어서 명확하게 작성해 오해를 예방한다. ③ EOD, TBD, WFM만으로 본문을 채운다. ④ 메신저 은어를 섞어 짧게 쓴다.",
+          "a": "②",
+          "trap": "약어는 내부 팀 간 빠른 소통에 적합하며, 외부 공식 문서에서는 풀어 쓰는 것이 전문적이고 안전하다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "영문 이력서(Resume) 작성 원칙",
+      "minGrade": "고1",
+      "strong": [
+        "영문 이력서",
+        "Resume",
+        "액션 동사",
+        "이력서 KPI 수치화",
+        "경력 기술",
+        "역순 경력 배치",
+        "이력서 금지 정보",
+        "주어 생략 문체"
+      ],
+      "combos": [
+        [
+          "이력서",
+          "동사"
+        ],
+        [
+          "영문",
+          "성과"
+        ],
+        [
+          "Resume",
+          "형식"
+        ],
+        [
+          "경력",
+          "수치"
+        ]
+      ],
+      "keys": [
+        "영문 이력서(Resume)는 가장 최근 경력부터 거꾸로 배치하는 역순(Reverse-Chronological) 형식을 기본으로 한다.",
+        "신입·경력 초중반은 1쪽, 경력이 풍부한 실무자는 최대 2쪽 분량으로 간결하게 압축한다.",
+        "모든 불릿 문장은 주어(I, My)를 생략하고 강한 액션 동사(Spearheaded, Streamlined, Achieved 등)로 시작한다.",
+        "현재 재직 중인 업무는 현재시제, 종료된 이전 경력은 과거시제 동사로 시제를 일관되게 맞춘다.",
+        "막연한 업무 나열 대신 '동사 + 수행 내용 + 수치화된 성과(%, $, 시간, 인원)' 구조로 임팩트를 증명한다.",
+        "글로벌 채용 기준상 사진, 생년월일, 성별, 결혼 여부, 주민번호 등 개인 신상 금지 정보는 넣지 않는다."
+      ],
+      "core": "영문 이력서(Resume)는 채용 담당자가 짧은 시간 안에 지원자의 직무 적합성과 성과를 파악할 수 있도록 설계된 실무 요약 문서다. 가장 먼저 최신 경력과 학력을 맨 위에 놓는 역순(Reverse-Chronological) 배치를 사용하고, 불필요한 장식을 덜어내 신입은 1쪽, 경력자는 최대 2쪽 안에 핵심만 담는다. 문장에서는 I나 My 같은 주어를 과감히 생략하고 Spearheaded(주도했다), Streamlined(효율화했다), Reduced(절감했다), Achieved(달성했다) 같은 강한 액션 동사로 시작해야 전문적이고 능동적인 인상을 준다. 이때 현재 담당 업무는 현재형으로, 이미 마친 업무는 과거형으로 시제를 구분해 적어야 문법 완성도와 정확성이 살아난다. 단순한 역할 설명('Responsible for ~')을 피하고 구체적인 수치(매출 증가율, 비용 절감액, 단축 시간 등)와 결과 지표(KPI)를 연결하면 같은 업무도 훨씬 설득력 있게 전달된다. 또한 영미권 및 글로벌 표준에서는 차별 방지를 위해 얼굴 사진, 생년월일, 나이, 성별, 결혼 여부 같은 개인 신상 정보를 철저히 제외하고 이메일, 전화번호, 거주 도시(City, Country), 포트폴리오·프로필 링크만 깔끔하게 기재한다.",
+      "flow": "1단계: [형식·분량 확정] 역순 배치 + 1~2쪽 이내 간결한 레이아웃 설계 → 2단계: [금지 정보 제거] 사진·생년월일·성별·결혼 여부 삭제 후 필수 연락처만 유지 → 3단계: [액션 동사 작성] 주어(I) 생략 + 현재/과거 시제 구분해 불릿 시작 → 4단계: [성과 수치화] 업무 행동에 %, 금액, 시간 단축 등 측정 가능한 KPI 결합",
+      "formulas": "불릿 공식 = [강한 액션 동사] + [구체적 업무·도구] + [수치화된 성과(%, $, 시간, 인원)]\n시제 기준 = 현재 진행 업무(현재시제: Lead, Manage) | 종료된 이전 경력(과거시제: Spearheaded, Reduced)",
+      "traps": [
+        "오답: 'I was responsible for managing a sales team and making reports.'처럼 주어 I와 약한 표현(responsible for)을 반복한다. / 정답: 'Managed a 5-member sales team and delivered weekly revenue reports, lifting quarterly sales by 18%.'처럼 주어를 빼고 강한 액션 동사와 성과로 쓴다.",
+        "오답: 글로벌 기업용 Resume 상단에 증명사진, 생년월일, 성별, 결혼 여부를 기재한다. / 정답: 차별 방지 기준에 어긋나므로 신상 정보는 삭제하고 이름·전화번호·이메일·도시명 등 직무 연락처만 남긴다.",
+        "오답: 'Improved customer satisfaction a lot and worked very hard.'처럼 주관적이고 모호한 형용사·부사로 마무리한다. / 정답: 'Increased customer satisfaction score from 4.1 to 4.7 out of 5.0 within 6 months.'처럼 검증 가능한 숫자로 증명한다.",
+        "오답: 이전 직장 경력을 적으면서 'Manage budgets and lead weekly meetings.'처럼 현재시제와 과거시제를 뒤섞어 쓴다. / 정답: 종료된 경력은 모두 과거시제(Managed, Led)로 통일하고, 현재 직무만 현재시제로 작성한다.",
+        "오답: 가장 오래된 첫 직장부터 시간순으로 나열해 최근 핵심 경력이 맨 아래로 밀린다. / 정답: 채용 담당자가 최신 역량을 즉시 보도록 가장 최근 경력을 맨 위에 두는 역순 배치를 사용한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 약한 경력 문장을 액션 동사와 수치화된 성과가 살아 있는 Resume 불릿으로 고쳐라: 'I helped my team make the monthly report process faster.'",
+          "a": "Streamlined the monthly reporting workflow by automating data checks, reducing preparation time by 40% (from 10 hours to 6 hours).",
+          "point": "주어 I와 막연한 helped를 빼고 Streamlined로 시작했으며, 구체적 방법(자동화)과 시간 절감 수치(40%)를 결합했다."
+        },
+        {
+          "q": "현재 재직 중인 마케팅 담당자와 이전 직장에서 완료한 프로젝트의 동사 시제를 구분해 각각 1문장씩 작성하라.",
+          "a": "현재: Manage paid search campaigns with a monthly budget of $15,000, maintaining a 3.2x return on ad spend. / 이전: Launched a referral program that acquired 1,200 new users in Q3.",
+          "point": "현재 직무는 현재시제(Manage), 완료된 이전 직무는 과거시제(Launched)로 시제를 정확히 맞춘다."
+        },
+        {
+          "q": "Resume 상단 Contact 섹션에 넣어도 되는 정보와 제외해야 할 정보를 구분하라: [Name, Photo, Email, Date of Birth, Phone, Marital Status, City/Country]",
+          "a": "포함: Name, Email, Phone, City/Country / 제외: Photo, Date of Birth, Marital Status",
+          "point": "글로벌 영문 이력서에서는 연락과 기본 위치 파악에 필요한 정보만 남기고, 채용 편향을 유발할 수 있는 신상 정보는 배제한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 영문 이력서(Resume)의 경력 기술 문장으로 가장 완성도가 높은 것은? ① I was in charge of customer support and answered many emails. ② Worked very hard to improve team communication every day. ③ Redesigned the onboarding guide, cutting new-hire ramp-up time by 25%. ④ My responsibility is to help managers with scheduling meetings.",
+          "a": "③",
+          "trap": "주어 I/My 사용(①, ④)과 수치 없는 추상 표현(②)은 탈락 위험이 크며, 강한 액션 동사 + 구체적 행동 + 수치 성과(25%) 조합이 가장 우수하다."
+        },
+        {
+          "q": "다음 중 글로벌 표준 영문 이력서(Resume)에 포함하지 말아야 할 항목으로만 묶인 것은? ① Email, Phone ② Photo, Date of Birth ③ City, Country ④ Portfolio URL, Skills",
+          "a": "②",
+          "trap": "영미권·글로벌 채용에서는 차별 방지를 위해 사진, 생년월일, 성별, 결혼 여부 같은 개인 신상 정보를 제외한다."
+        },
+        {
+          "q": "2022년에 종료된 이전 직장의 경력 불릿으로 시제가 가장 올바른 것은? ① Spearhead the product launch across three regions. ② Spearheaded the product launch across three regions, generating $200K in Q1 revenue. ③ Am spearheading the product launch for the past team. ④ I will spearhead the previous product launch.",
+          "a": "②",
+          "trap": "종료된 과거 경력은 반드시 과거시제 액션 동사(Spearheaded)로 작성해야 시제 일관성을 유지할 수 있다."
+        },
+        {
+          "q": "다음 중 영문 이력서(Resume)의 기본 배치 원칙으로 옳은 것은? ① 가장 오래된 경력부터 맨 위에 쓴다. ② 경력이 2년 미만이어도 최소 4쪽 이상 길게 작성한다. ③ 가장 최근 경력을 맨 위에 배치하는 역순 구조를 사용한다. ④ 모든 문장을 완전한 1인칭 주어(I)로 시작한다.",
+          "a": "③",
+          "trap": "채용 담당자는 최신 경력을 우선 검토하므로 역순(Reverse-Chronological) 배치와 1~2쪽 압축, 주어 생략 문체가 기본 원칙이다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "영문 커버레터와 지원 이메일",
+      "minGrade": "고1",
+      "strong": [
+        "커버레터",
+        "Cover Letter",
+        "지원 이메일",
+        "링크드인",
+        "영문 자기소개서",
+        "직무 적합성"
+      ],
+      "combos": [
+        [
+          "커버레터",
+          "구조"
+        ],
+        [
+          "지원",
+          "첨부"
+        ],
+        [
+          "링크드인",
+          "요약"
+        ]
+      ],
+      "keys": [
+        "커버레터 3단 구조(Opening·Body·Closing)",
+        "이력서 복붙 대신 JD 키워드 기반 핵심 성과 연결",
+        "분량 1페이지 이내(250~400단어 권장)",
+        "지원 이메일 제목: [Job Title] Application - [Full Name]",
+        "첨부 파일명 규칙(Firstname_Lastname_Resume.pdf)",
+        "링크드인 Headline(직무+전문분야+가치)·About 요약"
+      ],
+      "core": "영문 커버레터(Cover Letter)는 이력서(Resume)의 경력을 그대로 옮겨 적는 문서가 아니라 '왜 이 회사·직무에 내가 가장 적합한가'를 스토리와 수치로 연결해 설득하는 1페이지 이내 편지다. 가장 효과적인 구성은 Opening(지원 포지션·발견 경로·핵심 강점 1줄) → Body(채용공고 JD 핵심 요구와 내 대표 성과 1~2개 매칭) → Closing(기여 의지·면접 기회 요청·감사)의 3단 구조다. 이메일로 직접 지원할 때는 제목에 직무명과 이름을 명확히 적고, 본문은 커버레터 핵심을 3~4문장으로 압축한 뒤 PDF 형식의 이력서와 커버레터를 첨부한다. 링크드인(LinkedIn) 프로필 역시 Headline에 단순 직함뿐 아니라 핵심 역량을 함께 담고, About 섹션에서 1인칭 시점으로 경력 요약과 강점을 간결히 정리해 두면 채용 담당자의 검색 노출이 높아진다.",
+      "flow": "1단계: [JD 분석] 핵심 요구 역량 2~3개 추출 → 2단계: [3단 작성] Opening(지원 동기) → Body(성과·적합성 수치) → Closing(면접 제안) → 3단계: [지원 이메일·첨부] 명확한 제목 + PDF 파일명 정리 → 4단계: [링크드인 정렬] Headline·About 핵심 키워드 통일",
+      "formulas": "지원 제목: [Application for (Job Title) – (Your Name)] | 첨부 파일명: [(First)_(Last)_Resume.pdf]\n커버레터: [Hook(지원 직무·핵심 강점)] + [1~2 Quantified Matches(수치 성과)] + [CTA(면접 기대·감사)]",
+      "traps": [
+        "오답: 호칭을 매번 무성의하게 'To Whom It May Concern,'으로 고정하고 모든 회사에 같은 템플릿을 보낸다 / 정답: 담당자 이름이 있으면 'Dear Ms. Park,'로, 모르면 'Dear Hiring Manager,'로 적고 회사·직무 맞춤형 내용을 넣는다",
+        "오답: 커버레터 본문에 이력서의 모든 경력을 연도순으로 다시 나열해 2페이지로 늘린다 / 정답: JD 요구 사항과 가장 잘 맞는 대표 성과 1~2개만 골라 250~400단어(1페이지 이내)로 간결하게 설득한다",
+        "오답: 지원 이메일에 'Hi, here is my resume.'만 적고 PDF가 아닌 수정 가능한 Word 파일(resume_final_v3.docx)을 첨부한다 / 정답: 서식 깨짐 방지를 위해 PDF로 변환하고 'First_Last_Resume.pdf'처럼 깔끔한 파일명으로 첨부한다",
+        "오답: 링크드인 Headline에 단순히 'Student'나 'Job Seeker'만 적어 둔다 / 정답: 'Marketing Specialist | Performance Ads & Data Analytics'처럼 직무와 핵심 전문 분야 키워드를 조합해 적는다"
+      ],
+      "examples": [
+        {
+          "q": "[커버레터 Opening] Product Analyst 포지션에 지원하며 3년 경력과 SQL/데이터 기반 성과 강점을 첫 문단에 담기",
+          "a": "Dear Hiring Manager,\nI am excited to apply for the Product Analyst position at BrightData. With three years of experience turning user behavior data into measurable retention gains, I am eager to help your product team make faster, evidence-based decisions.",
+          "point": "지원 직무·회사명·연차·핵심 기여 가치를 두 문장으로 선명하게 제시했다."
+        },
+        {
+          "q": "[지원 이메일 본문] 이력서와 커버레터를 첨부해 채용 담당자에게 직접 발송하는 간결한 메일",
+          "a": "Subject: UX Designer Application – Minsoo Kim\nDear Ms. Lee,\nPlease find attached my resume and cover letter for the UX Designer role advertised on your careers page. Over the past four years, I have led redesign projects that improved mobile checkout conversion by 18%. I would welcome the opportunity to discuss how my background aligns with your team's goals.\nBest regards,\nMinsoo Kim",
+          "point": "제목 규칙, 첨부 안내(Please find attached), 수치화된 핵심 성과(18%), 정중한 면접 기회 요청(CTA)이 모두 들어갔다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[표현 교정] 'I want to work at your company because your company is very famous and I want to learn a lot.'이 감점되는 이유와 개선 문장은?",
+          "a": "'회사가 유명해서 배우고 싶다'는 지원자 이익 중심 표현이다. 'I am drawn to your team's recent expansion into renewable energy solutions, and I can contribute my two years of supply-chain optimization experience.'처럼 기여 중심으로 바꿔야 한다.",
+          "trap": "커버레터는 회사가 내게 줄 혜택이 아니라 내가 회사에 줄 가치를 먼저 보여 주는 문서다."
+        },
+        {
+          "q": "[첨부 실수 점검] 영문 지원 이메일 발송 직전 최종 체크해야 할 3가지 필수 항목은?",
+          "a": "1) 수신인·회사명에 다른 회사명이 섞이지 않았는지 확인 2) 첨부 파일이 실제로 붙었고 PDF 형식인지 확인 3) 제목에 직무명과 본인 영문 성명이 들어갔는지 확인한다.",
+          "trap": "복사·붙여넣기 중 이전 회사 이름을 남기는 실수는 즉시 서류 탈락 사유가 된다."
+        },
+        {
+          "q": "[링크드인 요약] 링크드인 About 섹션을 작성할 때 3인칭('Minsoo is a...')보다 권장되는 시점과 이유는?",
+          "a": "1인칭('I help teams...', 'Over the past five years, I have...')이 권장된다. 링크드인은 직접 소통하는 네트워킹 플랫폼이므로 1인칭이 더 진정성 있고 읽기 자연스럽다.",
+          "trap": "딱딱한 보도자료식 3인칭은 차갑고 거리감 있게 느껴지기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "면접 오프닝·자기소개와 지원 동기",
+      "minGrade": "고1",
+      "strong": [
+        "영어 면접",
+        "영문 자기소개",
+        "지원 동기",
+        "Tell me about yourself",
+        "면접 오프닝",
+        "현재 과거 미래"
+      ],
+      "combos": [
+        [
+          "자기소개",
+          "면접"
+        ],
+        [
+          "지원",
+          "이유"
+        ],
+        [
+          "1분",
+          "소개"
+        ]
+      ],
+      "keys": [
+        "Tell me about yourself는 현재 → 과거 → 미래 3단 구조로 60~90초 내 압축 전달",
+        "개인사·취미 나열을 배제하고 지원 직무와 직접 연결되는 경력·역량·성과만 선별",
+        "과거(Past) 파트에는 수치화된 성과 1~2개를 넣어 신뢰도와 설득력 확보",
+        "미래(Future) 파트에서 '왜 이 회사·이 포지션인가'로 자연스럽게 다리 연결",
+        "Why this company? 질문에는 기업 리서치(최근 프로젝트·제품·핵심 가치)를 구체적으로 반영",
+        "외워 읽는 듯한 어조를 피하고 자연스러운 호흡과 또렷한 억양으로 대화하듯 응답"
+      ],
+      "core": "영어 면접의 첫 질문인 Tell me about yourself는 면접관이 지원자의 직무 적합성을 판단하고 후속 질문의 방향을 잡는 결정적 60~90초다. 가장 안정적인 답변 구조는 현재(Present: 지금 맡은 역할과 강점) → 과거(Past: 직무 관련 경험과 구체적 성과) → 미래(Future: 이 회사에서 기여할 목표)의 3단계 흐름이다. 이 과정에서 출생지나 가족 관계, 일상 취미를 길게 나열하기보다 채용 공고의 핵심 요구 역량과 겹치는 경험만 골라 요약해야 집중력이 유지된다. 이어지는 Why this company? 또는 Why this role? 질문에서는 I want to grow처럼 어느 회사에나 쓸 수 있는 추상적 답변을 피하고, 기업의 최근 사업·제품·미션 중 구체적 포인트를 내 강점과 짝지어 설명한다. 마지막으로 자기소개 끝을 That's why I'm really excited about this opportunity.로 닫으면 지원 동기와 자연스럽게 맞물려 설득력 있는 면접 오프닝이 완성된다.",
+      "flow": "1단계: [현재(Present)] 현재 직무·전공과 핵심 강점 1~2문장 → 2단계: [과거(Past)] 관련 프로젝트·수치 성과 1~2개 제시 → 3단계: [기업 연결] 리서치한 기업 가치·사업 포인트 매칭 → 4단계: [미래(Future)] 해당 포지션에서 기여할 목표로 마무리",
+      "formulas": "Tell me about yourself = [Present: 현재 역할/강점] → [Past: 관련 경험/성과] → [Future: 지원 이유/기여]\nWhy this company = [기업의 구체적 강점/프로젝트] + [내 역량과의 접점] + [기여 목표]",
+      "traps": [
+        "오답: Tell me about yourself에 어릴 적 이야기, 가족 소개, 주말 취미만 길게 늘어놓는다. / 정답: 직무와 관련된 현재 역할·과거 성과·미래 기여만 추려 60~90초 안에 핵심 중심으로 답변한다.",
+        "오답: 지원 동기에 I've heard your company is big and I want to learn a lot.처럼 추상적인 이유를 말한다. / 정답: 최근 출시한 제품이나 핵심 사업 전략을 구체적으로 언급하며 내 경험으로 어떤 가치를 더할지 제시한다.",
+        "오답: 이력서의 모든 경력 항목을 연도순으로 3~4분 동안 그대로 낭독한다. / 정답: 지원 포지션과 가장 맞닿는 대표 경험 1~2개만 골라 수치 성과로 간결하게 요약한다.",
+        "오답: 현재나 미래 이야기 없이 과거 일화로만 끝내어 왜 이 회사에 지원했는지 흐려진다. / 정답: 끝부분을 That's why I'm excited to apply my skills to this role.처럼 미래 연결 문장으로 마무리한다."
+      ],
+      "examples": [
+        {
+          "q": "마케팅 직무 영어 면접에서 Tell me about yourself의 현재-과거-미래 답변 예시는?",
+          "a": "Currently, I work as a digital marketer focused on social campaigns. Previously, I led a product launch project that boosted click-through rates by 25%. Now, I'm excited to bring that data-driven approach to your global marketing team.",
+          "point": "현재 역할(Currently) → 과거 수치 성과(boosted by 25%) → 미래 기여(Now, I'm excited to...)가 3문장으로 또렷하게 연결됐다."
+        },
+        {
+          "q": "기업 리서치를 반영한 Why this company? 답변 예시는?",
+          "a": "I've been following your recent shift toward eco-friendly packaging. Given my background in supply chain coordination, I'd love to help streamline vendor workflows for that initiative.",
+          "point": "기업의 구체적 행보(eco-friendly packaging)와 본인의 직무 강점(supply chain coordination)을 정확히 맞물렸다."
+        },
+        {
+          "q": "면접 오프닝 인사에서 프로페셔널한 첫인상을 남기는 표현은?",
+          "a": "Thank you so much for having me today. I'm really excited to learn more about this role and share how I can contribute to the team.",
+          "point": "감사 인사와 기여 의지를 간결하고 긍정적인 비즈니스 톤으로 전달했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 영문 자기소개에서 불필요한 요소를 제거하고 개선하시오: \"I was born in Seoul, I like watching movies on weekends, and I have one younger brother. I studied business.\"",
+          "a": "직무와 무관한 개인사를 모두 빼고 \"I recently graduated with a degree in business, where I led a campus project analyzing retail trends. Now, I'm eager to apply those analytical skills to this analyst role.\"처럼 직무·역량 중심으로 바꾼다.",
+          "trap": "영어 면접 자기소개는 일상 취미 소개가 아니라 직무 적합성 요약이다."
+        },
+        {
+          "q": "Tell me about yourself의 권장 답변 구조 순서와 적정 길이를 쓰시오.",
+          "a": "현재(Present) → 과거(Past) → 미래(Future) 순서이며, 길이는 약 60~90초가 가장 적절하다.",
+          "trap": "3분 이상 장황하게 말하면 면접관의 집중이 떨어지고 핵심 성과가 묻힌다."
+        },
+        {
+          "q": "지원 동기(Why this role?) 답변으로 더 설득력 있는 선택지를 고르시오: (A) I just need a stable job near my home. / (B) Your focus on customer retention aligns well with my three years of experience reducing churn.",
+          "a": "(B)가 정답이다. 기업이 중시하는 목표(customer retention)와 본인 경력(reducing churn)을 직접 연결했다.",
+          "trap": "개인 편의(집 가까움, 안정성)만 강조하면 조직 기여 의지가 보이지 않는다."
+        },
+        {
+          "q": "과거(Past) 파트에서 신뢰도를 높이기 위해 반드시 곁들이면 좋은 요소 1가지와 영문 예시 표현을 쓰시오.",
+          "a": "구체적인 수치 성과다. 예: \"increased monthly sales by 15%\" / \"reduced response time from 24 hours to 6 hours\".",
+          "trap": "I worked very hard 같은 추상적 표현만으로는 역량을 검증하기 어렵다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "행동기반 면접(STAR 기법) 답변",
+      "minGrade": "고1",
+      "strong": [
+        "STAR 기법",
+        "행동기반 면접",
+        "면접 답변 구조",
+        "협업 사례",
+        "실패 극복",
+        "Action 비중",
+        "성과 수치화"
+      ],
+      "combos": [
+        [
+          "STAR",
+          "면접"
+        ],
+        [
+          "상황",
+          "결과"
+        ],
+        [
+          "행동",
+          "질문"
+        ]
+      ],
+      "keys": [
+        "행동기반 면접(Behavioral Interview)은 'Tell me about a time when ~' 형태로 과거 실제 행동을 통해 미래 업무 역량을 검증한다.",
+        "STAR 기법은 Situation(배경 상황) → Task(맡은 과제) → Action(본인의 구체 행동) → Result(수치화된 결과·교훈) 4단계 구조다.",
+        "답변에서 가장 큰 비중을 두어야 할 구간은 배경 설명(S/T)이 아니라 본인이 직접 취한 행동(Action)이며, 팀 이야기('We') 대신 본인 역할('I')을 분명히 말한다.",
+        "Result 단계에서는 단순히 '잘 끝났다'로 맺지 않고 시간 단축, 만족도 상승, 재발 방지 같은 구체적 성과나 배운 점을 덧붙인다.",
+        "리더십, 협업 갈등, 실패 극복, 우선순위 충돌 4가지 대표 질문에 맞는 경험 카드를 미리 준비하면 다양한 변형 질문에 유연하게 대응할 수 있다."
+      ],
+      "core": "글로벌 기업의 행동기반 면접은 'Tell me about a time when ~' 같은 질문을 통해 지원자가 과거에 어떤 행동을 선택했는지 확인한다. 이때 이야기를 두서없이 늘어놓지 않도록 Situation(상황), Task(과제), Action(행동), Result(결과) 순서로 구조화하는 것이 STAR 기법의 핵심이다. 실전에서는 상황(S)과 과제(T)를 짧고 선명하게 압축하고, 지원자 본인이 주도적으로 내린 판단과 실행(Action)에 전체 답변의 절반 이상을 배분해야 한다. 또한 'We did it'처럼 팀 전체의 노력으로만 서술하면 개인 기여도가 보이지 않으므로 반드시 'I' 주어로 자신의 역할을 구체화해야 한다. 마지막 Result 단계에서는 가능한 범위의 수치 성과나 이후 업무 방식에 반영한 교훈까지 정리해야 설득력이 완성된다.",
+      "flow": "1단계: [S — Situation] 언제·어디서 발생한 핵심 배경 1~2문장 → 2단계: [T — Task] 본인이 해결해야 했던 구체 목표·과제 → 3단계: [A — Action] 'I' 주어로 직접 실행한 행동 2~3가지(가장 큰 비중) → 4단계: [R — Result] 수치 성과·피드백 및 재발 방지 교훈 → 5단계: [마무리 연결] 직무 역량과 연결해 간결히 종료",
+      "formulas": "STAR 구조 = S(배경 15%) → T(과제 15%) → A(본인 행동 50%) → R(결과·교훈 20%)\n핵심 전환 원칙 = 'We' 나열 지양 → 'I' 주어 + 구체 액션 동사 + 수치화된 Result",
+      "traps": [
+        "오답: 배경 상황(Situation)을 1분 넘게 길게 설명하고 정작 본인이 한 행동과 결과는 한 문장으로 끝낸다. / 정답: S와 T는 핵심만 짧게 압축하고, 면접관이 가장 궁금해하는 본인의 구체적 행동(Action)에 절반 이상을 할애해야 한다.",
+        "오답: 협업 사례 질문에서 \"We solved the problem together.\"처럼 계속 'We'만 사용한다. / 정답: 팀 맥락을 언급하더라도 본인의 기여를 평가받으려면 \"I coordinated ~\", \"I proposed ~\"처럼 'I' 주어로 역할을 분리해 말해야 한다.",
+        "오답: 실패 경험을 묻는 질문에 \"I've never really failed.\"라고 답하거나 실패를 동료 탓으로 돌린다. / 정답: 솔직하게 작은 실수나 지연을 인정하되, 원인을 분석해 빠르게 복구한 Action과 이후 같은 문제를 막은 Result·교훈을 강조해야 한다.",
+        "오답: 결과(Result)를 \"So everything went well.\"처럼 모호하게 마무리한다. / 정답: \"We cut turnaround time by 20%\" 또는 \"The client renewed the contract\"처럼 검증 가능한 변화나 학습점을 제시해야 설득력이 높다."
+      ],
+      "examples": [
+        {
+          "q": "질문: \"Tell me about a time when you worked under a tight deadline with conflicting priorities.\"",
+          "a": "[S] During a product launch last quarter, two high-priority client requests landed on the same week. [T] I needed to deliver both without compromising quality or missing Friday's deadline. [A] I first mapped out task dependencies, confirmed the most urgent scope with both stakeholders, and delegated testing steps to a teammate while I handled client updates. [R] As a result, we delivered both updates on time with zero critical bugs, and the client praised our clear communication.",
+          "point": "S/T를 간결하게 처리하고 Action에서 우선순위 조율·위임·소통을 'I' 주어로 구체화한 뒤 Result로 깔끔히 닫았다."
+        },
+        {
+          "q": "질문: \"Tell me about a time when you made a mistake at work and how you handled it.\"",
+          "a": "[S] I once sent a weekly metrics sheet with an outdated formula to our marketing lead. [T] I had to correct the error quickly and rebuild trust. [A] Within ten minutes of noticing it, I sent a corrected file, flagged the exact cells that changed, and created a quick verification checklist before future sends. [R] The team used the accurate data for the campaign decision, and we haven't had a formula error since.",
+          "point": "책임 회피 없이 빠른 정정(Action)과 재발 방지 장치(verification checklist, Result)로 성숙한 업무 태도를 보여 주었다."
+        },
+        {
+          "q": "질문: \"Tell me about a time when you had a disagreement with a teammate.\"",
+          "a": "[S] A teammate and I disagreed on whether to launch a feature early or run another round of QA. [T] We had to reach a decision that protected both our timeline and user trust. [A] I listened to their deadline concern, shared data on past rollback costs, and proposed a phased release to a small test group first. [R] We hit our launch date safely, caught two minor issues early, and rolled out smoothly to all users the following week.",
+          "point": "감정 대립 대신 경청·데이터 공유·절충안(phased release)을 Action으로 보여 주고 양쪽 목표를 모두 달성한 결과를 제시했다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "행동기반 면접 답변 기법인 STAR의 네 단계를 순서대로 쓰고, 그중 가장 큰 비중을 두어야 할 단계를 고르시오.",
+          "a": "Situation(상황) → Task(과제) → Action(행동) → Result(결과)이며, 가장 큰 비중을 두어야 할 단계는 Action(본인의 구체적 행동)이다.",
+          "trap": "배경 설명(Situation)을 장황하게 늘어놓다가 Action과 Result가 빈약해지는 실수를 흔히 한다."
+        },
+        {
+          "q": "협업 사례를 설명할 때 \"We\"만 반복해서 쓰면 안 되고 \"I\" 주어로 전환해야 하는 이유는 무엇인가?",
+          "a": "면접관은 팀 전체가 아니라 지원자 개인이 맡은 역할, 판단, 기여도를 평가하기 때문이다.",
+          "trap": "겸손하게 보이려고 팀 이야기만 하면 정작 본인이 실제로 무엇을 했는지 전혀 드러나지 않는다."
+        },
+        {
+          "q": "다음 중 실패 경험을 묻는 면접 질문(\"Tell me about a time you failed.\")에 대한 답변 전략으로 가장 적절한 것을 고르시오. (A) 실패한 적이 없다고 단정한다. / (B) 실제 실수를 짧게 인정하고 복구 행동(Action)과 재발 방지 교훈(Result)에 집중한다.",
+          "a": "(B)다. 문제 해결 태도와 학습 능력을 검증하는 질문이므로 솔직한 인정 뒤 Action과 Result를 중심으로 구성해야 한다.",
+          "trap": "완벽한 지원자처럼 보이려고 실패가 없다고 답하거나 타인에게 책임을 전가하면 신뢰도가 크게 떨어진다."
+        },
+        {
+          "q": "다음 모호한 Result 문장을 더 설득력 있게 보강할 방향을 쓰시오. \"Everything went well and the team was happy.\"",
+          "a": "단순 감상 대신 구체적 수치 변화(시간 단축·오류 감소·매출/만족도 개선)나 이후 도입된 재발 방지 프로세스·교훈을 명시한다.",
+          "trap": "추상적인 칭찬이나 '잘 끝났다'로 맺으면 성과의 크기와 신뢰성이 전달되지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "강점/약점·처우 협상·역질문과 감사 이메일",
+      "minGrade": "고1",
+      "strong": [
+        "면접 강점 약점",
+        "연봉 협상",
+        "면접 역질문",
+        "면접 감사 이메일",
+        "갈등 해결",
+        "처우 협상"
+      ],
+      "combos": [
+        [
+          "약점",
+          "개선"
+        ],
+        [
+          "연봉",
+          "기대"
+        ],
+        [
+          "면접",
+          "감사메일"
+        ]
+      ],
+      "keys": [
+        "강점 답변은 형용사 나열이 아니라 '핵심 강점 1개 + 업무 사례·수치 근거 + 지원 직무 기여' 구조로 말해야 설득력이 생긴다.",
+        "약점 답변은 직무 치명적 결함이나 위장된 강점(I work too hard)을 피하고, '실제 부족했던 점 + 현재 실행 중인 구체적 개선 노력 + 변화 결과' 순서로 답한다.",
+        "연봉 기대치 질문에는 단일 숫자를 먼저 못 박기보다 시장 기준과 경력을 근거로 유연한 범위(range)를 제시하거나 회사의 예산 범위를 정중히 확인한다.",
+        "면접 마지막 역질문(Do you have any questions for us?)은 복리후생·연봉만 묻지 말고 '입사 후 첫 90일 기대 성과', '팀의 현재 과제', '성공 기준'처럼 직무 몰입도가 드러나는 질문을 2개 준비한다.",
+        "면접 종료 후 24시간 이내에 짧은 감사 이메일(Thank-you email)을 보내 면접에서 나눈 구체적 대화 한 줄을 언급하며 지원 의사를 재확인한다."
+      ],
+      "core": "영문 면접의 후반부는 지원자의 자기 객관화 수준과 협업 태도, 그리고 실제 입사 의지를 검증하는 핵심 구간이다. 강점은 직무와 맞닿은 역량을 짧은 사례와 함께 증명하고, 약점은 지나치게 진부한 '완벽주의자' 표현 대신 실제 개선 중인 습관과 성과를 솔직하고 건설적으로 풀어내야 신뢰를 얻는다. 처우·연봉 기대치 질문에서는 급하게 최저선을 드러내지 말고 시장 가치와 직무 범위를 근거로 유연하게 범위를 제시하는 것이 유리하다. 마지막 역질문 기회는 내가 회사를 고르는 자리이기도 하므로 팀의 목표와 평가 기준을 묻는 수준 높은 질문을 건네고, 면접이 끝난 뒤 24시간 안에 구체적 키워드를 담은 감사 이메일로 깔끔하게 마무리하면 강한 인상을 남길 수 있다.",
+      "flow": "1단계: 강점·약점 구조화 [강점+사례 / 실제 약점+개선 노력+변화] → 2단계: 연봉·처우 조율 [시장 기준 범위(range) · 유연한 태도] → 3단계: 역질문 2개 제시 [첫 90일 목표 · 팀의 우선 과제] → 4단계: 24시간 내 감사 이메일 [면접 감사 + 대화 키워드 1줄 + 열정 재확인] → 5단계: 다음 단계 안내 [look forward to next steps]",
+      "formulas": "약점 공식: Historically, I struggled with [약점]. To improve, I started [구체적 노력], and now [개선 결과].\n연봉 범위: Based on my experience and market research, I'm looking for a range between [하한] and [상한], though I'm open to discussing the full package.",
+      "traps": [
+        "오답: 약점을 물을 때 'I'm a perfectionist'나 'I work too hard.'처럼 꾸며낸 강점을 말한다. → 정답: 면접관은 이런 답변을 진정성 부족으로 보므로 실제 업무상 약점 하나와 이를 극복 중인 구체적 행동(체크리스트·사전 점검 등)을 제시해야 한다.",
+        "오답: 역질문 시간에 'No, everything is clear. I have no questions.'라고 답변을 끝낸다. → 정답: 질문이 전혀 없으면 관심 부족으로 비칠 수 있으므로 직무 기대 성과나 팀 협업 방식에 관한 질문 2개를 반드시 준비한다.",
+        "오답: 연봉 기대치를 물을 때 근거 없이 단일 금액을 단정적으로 요구한다. → 정답: 'market research'와 경력을 근거로 유연한 범위를 제시하고 전체 보상 패키지(total compensation)를 함께 고려하겠다는 열린 태도를 보인다.",
+        "오답: 면접 감사 이메일을 복사·붙여넣기한 듯한 빈 문구('Thank you for your time.')만 보내거나 일주일 뒤에 보낸다. → 정답: 24시간 이내에 면접 중 인상 깊었던 논의 주제 한 줄을 넣어 진정성과 기억에 남는 인상을 완성한다."
+      ],
+      "examples": [
+        {
+          "q": "[상황] 면접관이 'What is your biggest weakness?'라고 물었을 때 진정성과 개선 의지가 드러나는 모범 답변은?",
+          "a": "In the past, I sometimes hesitated to delegate tasks because I wanted to double-check every detail myself. To improve, I started using shared checklists and clear handoff guidelines with my team. That has helped me focus on higher-priority work while keeping our projects on schedule.",
+          "point": "위임 어려움이라는 실제 약점을 솔직히 밝힌 뒤 공유 체크리스트라는 구체적 개선 행동과 긍정적 결과까지 완결했다."
+        },
+        {
+          "q": "[상황] 면접 다음 날 오전에 보내는 짧은 영문 감사 이메일(Thank-you email)의 핵심 본문은?",
+          "a": "Subject: Thank you — Product Marketing Manager Interview\n\nDear Ms. Lee,\n\nThank you for taking the time to speak with me yesterday about the Product Marketing Manager role. I especially enjoyed discussing your upcoming launch in Southeast Asia, and our conversation reinforced my excitement about contributing to your team. Please let me know if I can share any additional information. I look forward to hearing about the next steps.\n\nBest regards,\nMinsu Kim",
+          "point": "24시간 내 발송, 명확한 제목, 면접 대화의 구체적 언급(Southeast Asia launch), 간결한 맺음말을 모두 갖췄다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "[역질문 설계] 면접관에게 직무 기대치와 팀 문화를 확인할 수 있는 수준 높은 영문 역질문 2가지를 작성하세요.",
+          "a": "1) What would success look like for this role in the first 90 days?\n2) What is the biggest challenge the team is currently trying to solve?",
+          "trap": "첫 면접에서 휴가 일수나 야근 빈도만 묻지 말고 직무 성과와 팀 과제 중심 질문으로 몰입도를 보여 주어야 한다."
+        },
+        {
+          "q": "[톤 교정] 'I want $80,000 and I won't take less.'처럼 경직된 연봉 답변을 유연한 협상 톤으로 고치세요.",
+          "a": "Based on my background and current market data, I'm targeting a range around $75,000 to $85,000, though I'm open to discussing the overall compensation package.",
+          "trap": "최후통첩식 표현 대신 데이터 기반 범위(range)와 총 보상(overall package)에 대한 열린 태도를 유지한다."
+        },
+        {
+          "q": "[강점 증명] 'I am good at communication.'이라는 막연한 주장을 직무 근거와 수치로 보강해 2문장으로 만드세요.",
+          "a": "One of my key strengths is cross-functional communication. In my last role, I ran weekly alignment syncs between design and engineering, which cut project rework by 20%.",
+          "trap": "추상적 성격 형용사만 말하면 차별화가 되지 않으므로 구체적 행동과 결과 수치를 붙여 증명해야 한다."
+        },
+        {
+          "q": "[갈등 해결 마무리] 동료와 의견 충돌이 있었을 때 감정 대신 문제 해결에 집중했음을 보여 주는 핵심 1문장은?",
+          "a": "I listened to their concerns first, aligned on our shared project goal, and we agreed on a compromise that met the deadline.",
+          "trap": "상대 탓으로 돌리지 않고 경청 → 공동 목표 정렬 → 합의 도출의 성숙한 태도를 드러내야 한다."
+        }
+      ]
+    }
+  ]
+}
