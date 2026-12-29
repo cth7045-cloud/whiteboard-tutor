@@ -144,7 +144,7 @@
   }
   const countCmds = msgs => eachCmd(() => {}, msgs);
   const pageAtCmd = n => { if (onBook()) return NOW; const k = pagesOf(lesson).findIndex(p => p.upto != null && n < p.upto); return k < 0 ? NOW : k; };
-  const DEFINES = new Set(['problem', 'write', 'latex', 'figure', 'svg', 'graph', 'graph3d', 'table', 'passage', 'diagram', 'cloze', 'codeboard', 'ledger', 'langboard', 'econ', 'piano']);
+  const DEFINES = new Set(['problem', 'write', 'latex', 'figure', 'svg', 'graph', 'graph3d', 'table', 'passage', 'diagram', 'cloze', 'codeboard', 'excelboard', 'ledger', 'langboard', 'econ', 'piano']);
   // 그 쪽의 카드 id → 처음 그릴 때 받은 명령 + adds: 나중에(다른 쪽에 가서도) 덧그린 명령
   function cmdMap(k = at) {
     const ps = pagesOf(lesson), m = new Map(), p = k === NOW ? null : ps[k], again = new Set();
@@ -156,7 +156,7 @@
         const o = JSON.parse(ln), id = String(o?.id ?? '');
         if (!id) return;
         if (DEFINES.has(o.cmd)) { if (n < hi) m.set(id, { ...o, adds: [] }); else again.add(id); }
-        else if (/^(graph_add|graph3d_add|mark|view3d|passage_mark|diagram_step|cloze_reveal|code_step|ledger_add|econ_shift)$/.test(o.cmd) && !again.has(id)) m.get(id)?.adds.push(o);
+        else if (/^(graph_add|graph3d_add|mark|view3d|passage_mark|diagram_step|cloze_reveal|code_step|excel_step|ledger_add|econ_shift)$/.test(o.cmd) && !again.has(id)) m.get(id)?.adds.push(o);
       } catch {}
     });
     return m;

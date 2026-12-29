@@ -10,8 +10,8 @@
 (function (root) {
   'use strict';
 
-  const CMDS = new Set(['passage', 'diagram', 'cloze', 'codeboard', 'ledger', 'langboard', 'econ', 'piano']);
-  const UPDATES = new Set(['passage_mark', 'diagram_step', 'cloze_reveal', 'code_step', 'ledger_add', 'econ_shift']);
+  const CMDS = new Set(['passage', 'diagram', 'cloze', 'codeboard', 'excelboard', 'ledger', 'langboard', 'econ', 'piano']);
+  const UPDATES = new Set(['passage_mark', 'diagram_step', 'cloze_reveal', 'code_step', 'excel_step', 'ledger_add', 'econ_shift']);
   const NS = 'http://www.w3.org/2000/svg';
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -1681,6 +1681,7 @@
       case 'diagram': return renderDiagram(c);
       case 'cloze': return renderCloze(c);
       case 'codeboard': return renderCodeboard(c);
+      case 'excelboard': return root.ExcelKit?.render(c) ?? null;
       case 'ledger': return renderLedger(c);
       case 'langboard': return renderLangboard(c);
       case 'econ': return renderEcon(c);
@@ -1689,7 +1690,7 @@
     }
   }
 
-  function update(itemEl, c) {
+  function update(itemEl, c, instant = false) {
     const card = itemEl?.querySelector?.('.sk-card') || (itemEl?.classList?.contains('sk-card') ? itemEl : null);
     if (!card) return false;
     switch (c?.cmd) {
@@ -1697,6 +1698,7 @@
       case 'diagram_step': updateDiagram(card, c); return true;
       case 'cloze_reveal': updateCloze(card, c); return true;
       case 'code_step': updateCodeboard(card, c); return true;
+      case 'excel_step': return root.ExcelKit?.update(card, c, instant) ?? false;
       case 'ledger_add': updateLedger(card, c); return true;
       case 'econ_shift': updateEcon(card, c); return true;
       default: return false;
@@ -1709,6 +1711,7 @@
       const cmd = card.dataset.skCmd;
       if (cmd === 'cloze') bindCloze(card);
       else if (cmd === 'codeboard') bindCodeboard(card);
+      else if (cmd === 'excelboard') root.ExcelKit?.hydrate(card);
       else if (cmd === 'langboard') bindLangboard(card);
       else if (cmd === 'econ') bindEcon(card);
       else if (cmd === 'piano') bindPiano(card);
@@ -1717,6 +1720,10 @@
 
   function findSpot(itemEl, part) {
     if (!itemEl || part == null || part === '') return null;
+    if (itemEl.querySelector('.sk-excelboard') && root.ExcelKit?.findSpot) {
+      const xr = root.ExcelKit.findSpot(itemEl, part);
+      if (xr) return xr;
+    }
     const raw = String(part).trim();
     if (!raw) return null;
     const flat = raw.replace(/\s+/g, '').toLowerCase();

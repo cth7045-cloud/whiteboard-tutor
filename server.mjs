@@ -136,10 +136,16 @@ Whiteboard-First Drawing Rule (NO separate UI card widgets for reading, history,
 - NEVER emit raw HTML tags like <ruby>...</ruby> in write/problem/say text — write furigana plainly as 漢字(ひらがな) instead!
 - NEVER wrap plain English sentences in $...$ LaTeX math (spaces disappear!). Put English sentences directly as plain text.
 - NEVER put placeholder labels like "Placeholder" or "A ──── B" in svg drawings.
-Interactive Exceptions (use ONLY these two interactive tools when teaching coding/Excel or music instruments):
-{"cmd":"codeboard","id":"cb1","col":"main","lang":"python|c|sql|excel|js","title":"...","code":["int a[3] = {10, 20, 30};","int *p = a;","p++;"],"line":2,"vars":{"i":0,"sum":10},"memory":[{"addr":100,"label":"a[0]","val":"10","bytes":4,"ptr":"p","active":true},{"addr":104,"label":"a[1]","val":"20","bytes":4}],"index":{"label":"s","values":["P","y","t","h","o","n"],"active":[0,-1]},"excel":{"cols":["사번","이름","급여"],"rows":[["A01","김철수","420"]],"keyCol":1,"retCol":3,"matchRow":1,"formula":"=VLOOKUP(F2,$A$2:$C$5,3,0)"},"output":["20"]}
+Interactive Exceptions (use ONLY these three interactive tools when teaching coding, Excel/컴활 practicals, or music instruments):
+{"cmd":"codeboard","id":"cb1","col":"main","lang":"python|c|sql|js","title":"...","code":["int a[3] = {10, 20, 30};","int *p = a;","p++;"],"line":2,"vars":{"i":0,"sum":10},"memory":[{"addr":100,"label":"a[0]","val":"10","bytes":4,"ptr":"p","active":true},{"addr":104,"label":"a[1]","val":"20","bytes":4}],"index":{"label":"s","values":["P","y","t","h","o","n"],"active":[0,-1]},"output":["20"]}
 {"cmd":"code_step","id":"cb1","line":3,"note":"p++는 4바이트 이동 (100→104)","memory":[{"addr":100,"label":"a[0]","val":"10","bytes":4},{"addr":104,"label":"a[1]","val":"20","bytes":4,"ptr":"p","active":true}]}
   Split code/state tracing board (line numbers are 1-indexed!). Advance live with code_step so the highlighted line and index/memory panels match the exact line explained!
+{"cmd":"excelboard","id":"xl1","col":"main","workbook":"컴활1급_계산작업.xlsx - Excel","sheetName":"계산작업","cols":["사번","부서","이름","기본급","조회결과"],"rows":[["A01","영업","김철수",3200000,""],["A02","개발","이영희",4100000,""],["A03","영업","박민수",3600000,""]],"select":"E2","ribbon":{"tab":"수식","click":"함수 삽입"},"note":"E2 셀에 VLOOKUP 수식 입력"}
+{"cmd":"excel_step","id":"xl1","select":"E2","set":{"E2":"=VLOOKUP(A2,$A$2:$D$4,4,0)"},"note":"참조 범위($A$2:$D$4) F4 절대참조 고정"}
+{"cmd":"excel_step","id":"xl1","fill":{"from":"E2","to":"E4"},"note":"채우기 핸들로 E4까지 드래그 — $A$2:$D$4는 고정, A2만 A3·A4로 이동!"}
+  Authentic Korean MS Excel 2021 practical simulator with REAL live formula calculation (VLOOKUP/HLOOKUP/INDEX/MATCH/XLOOKUP, SUMIFS/COUNTIFS/AVERAGEIFS, DSUM~DMIN, RANK, LEFT/MID/RIGHT/TEXT/DATE, CSE array formulas '{=SUM(($B$2:$B$4="영업")*($D$2:$D$4))}')! ALWAYS use excelboard + excel_step (in "col":"main") when teaching 컴활 1·2급 실기 or Excel formulas/filters/conditional formatting/pivots/subtotals/macros!
+  - Put REAL Excel formulas starting with '=' (or '{=...}' for CSE arrays) inside "set" — the sheet evaluates every cell LIVE, draws authentic colored dashed boxes over referenced ranges, and shifts relative vs $ absolute refs automatically on fill:{"from":"E2","to":"E6"}!
+  - Show real Korean Excel 2021 UI interactions step-by-step via ribbon:{"tab":"데이터","click":"고급"}, dialog:{"kind":"advanced_filter|cond_format|subtotal|goal_seek|format_cells|validation|macro|vba", ...}, pivot:{"fields":[...],"rows":[...],"cols":[...],"values":["합계 : 기본급"]}, highlights:[{"range":"A2:E2","bg":"#fef08a","color":"#b91c1c","bold":true}], multi-sheet sheets:[{name:"기본작업-1",...},{name:"계산작업",...}], and practice:{"cell":"E2","expected":3200000} for live student self-check!
 {"cmd":"piano","id":"pn1","col":"main","title":"C Major 코드 (1·3·5)","startOctave":4,"highlight":["C4","E4","G4"],"fingers":{"C4":"1","E4":"3","G4":"5"},"halfSteps":true,"chordName":"C Major (장3화음)","intervals":["도-미: 장3도 (반음 4칸)","미-솔: 단3도 (반음 3칸)","도-솔: 완전5도 (반음 7칸)"]}
   Playable 2-octave keyboard with real sound (click any key + Chord/Arpeggio buttons!), natural half-step markers (미-파, 시-도), and 5-finger badges! Double-check interval note pairs (e.g. C Major: C-E is major 3rd / 4 semitones, E-G is minor 3rd / 3 semitones; C Minor: C-Eb is minor 3rd / 3 semitones).
 {"cmd":"point","id":"t1","part":"..."}                   the same chalk pointing as its own line (fields as in speak's "point"). Prefer "point" inside the speak, because there it follows your words.
@@ -500,7 +506,7 @@ function lectureNote(contents, mode, resume = false) {
 
 // ── 빠진 그림 뒤에서 다시 받기 (2026-12-25): 그림으로 가르쳐야 할 답에 그림이 하나도 없으면, 앞부분이 재생되는 동안 그림 한 토막만 한 번 더 받아 보낸다.
 // 답은 20초 안팎이면 다 오는데 재생은 몇 분이라, 학생이 더 기다리지 않는다. 화면은 받은 토막을 다음 말 앞에 끼워 넣는다 (index.html의 'late')
-const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg', 'diagram', 'econ', 'piano', 'codeboard']);
+const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg', 'diagram', 'econ', 'piano', 'codeboard', 'excelboard']);
 // 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
 const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
   || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
@@ -508,7 +514,7 @@ const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각�
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
 function pictureMissing(contents, cmds, beats, mode, subjectId = 'math') {
-  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg|diagram|econ|piano|codeboard)"/.test(p.text ?? '')))) return false;
+  if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg|diagram|econ|piano|codeboard|excelboard)"/.test(p.text ?? '')))) return false;
   const speaks = cmds.filter(c => c.cmd === 'speak').map(c => String(c.text ?? ''));
   if (SHOWN.test(speaks.join(' ')) || beats.some(b => /그림\s*[:：](?!\s*없)/.test(JSON.stringify(b)))) return true;   // 있지도 않은 그림을 말했거나, 그리겠다고 적어 놓고 안 그렸다
   if (mode !== 'lecture' || contents.some(m => m?.role === 'model')) return false;
@@ -843,6 +849,8 @@ function boardLine(c) {
     case 'cloze': return `칠판${id} 빈칸퀴즈: ${cut1(c.title || [].concat(c.items ?? []).join(' / '), 240)}`;
     case 'codeboard': return `칠판${id} 코드판(${c.lang ?? 'code'}): ${cut1(c.title || [].concat(c.code ?? []).join(' ; '), 240)}`;
     case 'code_step': return `칠판${id} 코드추적(줄 ${c.line ?? ''}): ${cut1(c.note || JSON.stringify(c.vars ?? ''), 160)}`;
+    case 'excelboard': return `칠판${id} 엑셀실무판(${c.sheetName ?? c.sheets?.[0]?.name ?? 'Sheet1'}): ${cut1(c.workbook || c.title || JSON.stringify(c.cols ?? ''), 220)}`;
+    case 'excel_step': return `칠판${id} 엑셀단계(${c.select ?? c.fill?.from ?? ''}): ${cut1(c.note || JSON.stringify(c.set ?? c.dialog ?? ''), 180)}`;
     case 'ledger': case 'ledger_add': return `칠판${id} 회계장부(${c.kind ?? 'journal'}): ${cut1(c.title || JSON.stringify({ d: c.debit, c: c.credit }), 220)}`;
     case 'langboard': return `칠판${id} 외국어카드(${c.lang ?? ''}): ${cut1(c.title || [].concat(c.pairs ?? c.items ?? []).map(x => x?.text || x?.ruby).join(' / '), 220)}`;
     case 'econ': case 'econ_shift': return `칠판${id} 경제그래프: ${cut1(c.title || `ΔD=${c.dd ?? 0}, ΔS=${c.ds ?? 0}`, 140)}`;
@@ -2627,10 +2635,11 @@ if (process.argv.includes('--selftest')) {
     && !pictureMissing(askd('윤동주 서시 설명해줘'), Array.from({ length: 12 }, () => ({ cmd: 'speak', text: '설명' })), [], 'lecture', 'korean')
     && isQuantitativeSubject('math') && !isQuantitativeSubject('history');
   if (!subjectOk) console.log('subject fail');
-  const stage2Ok = PICTURES.has('diagram') && PICTURES.has('econ') && PICTURES.has('piano') && PICTURES.has('codeboard')
-    && SYSTEM.includes('"cmd":"codeboard"') && SYSTEM.includes('"cmd":"piano"')
+  const stage2Ok = PICTURES.has('diagram') && PICTURES.has('econ') && PICTURES.has('piano') && PICTURES.has('codeboard') && PICTURES.has('excelboard')
+    && SYSTEM.includes('"cmd":"codeboard"') && SYSTEM.includes('"cmd":"excelboard"') && SYSTEM.includes('"cmd":"piano"')
     && !SYSTEM.includes('"cmd":"passage"') && !SYSTEM.includes('"cmd":"cloze"') && !SYSTEM.includes('"cmd":"ledger"') && !SYSTEM.includes('"cmd":"langboard"')
     && boardLine({ cmd: 'ledger', id: 'lg1', title: '상품 매입', debit: [{ acct: '상품', amt: 1000 }] }).includes('회계장부')
+    && boardLine({ cmd: 'excelboard', id: 'xl1', sheetName: '계산작업', cols: ['사번', '급여'] }).includes('엑셀실무판')
     && boardLine({ cmd: 'piano', id: 'pn1', chordName: 'C Major' }).includes('C Major')
     && !pictureMissing(askd('경제 수요 곡선 이동 설명해줘'), [{ cmd: 'econ', id: 'ec1' }, { cmd: 'speak', text: '그래프를 보면 수요곡선이 이동해요' }], [], 'lecture', 'social');
   if (!stage2Ok) console.log('stage2 fail');
@@ -2878,7 +2887,7 @@ http.createServer(async (req, res) => {
       const wall = board(lang), bones = frame(mode === 'lecture' ? 'lecture' : 'tutor', lang), lastAsk = Array.isArray(contents) ? contents.at(-1)?.parts ?? [] : [], asksKo = lastAsk.some(p => p.inlineData || (p.text !== CONTINUE_TEXT && /[가-힣]/.test(p.text ?? '')));
       for (const m of Array.isArray(contents) ? contents : []) if (m?.role === 'model') for (const l of (m.parts ?? []).flatMap(p => String(p.text ?? '').split('\n'))) { try { const c = JSON.parse(l); wall.add(c); bones.seed(c); } catch { } }
       // 개념 2부에서 AI가 1부 id(t1, e1 등)를 실수로 다시 쓰면 겹치지 않게 새 id로 옮기고, 뒤의 참조도 같이 옮긴다
-      const prevIds = new Set(wall.items.keys()), idMap = new Map(), CREATE = /^(?:write|latex|figure|graph|graph3d|svg|table|problem|passage|diagram|cloze|codeboard|ledger|langboard|econ|piano)$/;
+      const prevIds = new Set(wall.items.keys()), idMap = new Map(), CREATE = /^(?:write|latex|figure|graph|graph3d|svg|table|problem|passage|diagram|cloze|codeboard|excelboard|ledger|langboard|econ|piano)$/;
       const dedupeId = c => {
         if (cStage !== 2) return;
         if (CREATE.test(c.cmd) && c.id && prevIds.has(c.id)) {
@@ -3074,7 +3083,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|stagekit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|voicekit|botkit|langkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|excelkit|stagekit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|voicekit|botkit|langkit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(localize(pathname.slice(1), await readFile(new URL('.' + pathname, import.meta.url), 'utf8'), pathname === '/langkit.js' ? 'ko' : lang));
     }

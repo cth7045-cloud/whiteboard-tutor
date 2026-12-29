@@ -1355,6 +1355,507 @@
     opacity: .85;
     letter-spacing: -.01em;
   }
+
+  /* ── 한국어 Microsoft Excel 2021 실무 시뮬레이터 (excelkit.js) ── */
+  #boardPane .sk-card.xl-win {
+    padding: 0;
+    max-width: 820px;
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #b5b5b5;
+    background: #ffffff;
+    color: #201f1e;
+    font-family: "Malgun Gothic", "맑은 고딕", "Segoe UI", system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .24), 0 2px 6px rgba(0, 0, 0, .12);
+    overflow: hidden;
+    user-select: none;
+  }
+  .xl-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    padding: 0 8px 0 10px;
+    background: #217346;
+    color: #ffffff;
+    font-size: 11.5px;
+  }
+  .xl-qat { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .xl-autosave { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; opacity: .92; }
+  .xl-toggle { display: inline-block; width: 24px; height: 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.7); position: relative; }
+  .xl-toggle::before { content: ""; position: absolute; left: 2px; top: 1.5px; width: 7px; height: 7px; border-radius: 50%; background: #ffffff; }
+  .xl-qat-ic { opacity: .88; font-size: 12px; }
+  .xl-tb-name { font-weight: 600; font-size: 12px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px; }
+  .xl-win-btns { display: flex; align-items: center; gap: 12px; font-size: 11px; opacity: .9; }
+  /* 리본 탭 */
+  .xl-tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 1px;
+    padding: 2px 8px 0;
+    background: #217346;
+    font-size: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .xl-tabs::-webkit-scrollbar { display: none; }
+  .xl-tab {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, .93);
+    padding: 5px 10px 6px;
+    border-radius: 4px 4px 0 0;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .12s;
+  }
+  .xl-tab:hover { background: rgba(255, 255, 255, .14); }
+  .xl-tab.xl-tab-file { background: #185c37; font-weight: 600; cursor: default; margin-right: 2px; }
+  .xl-tab.on {
+    background: #f3f2f1;
+    color: #217346;
+    font-weight: 700;
+    position: relative;
+  }
+  .xl-tab.on::after {
+    content: "";
+    position: absolute;
+    left: 10px; right: 10px; bottom: 0;
+    height: 2px;
+    background: #217346;
+  }
+  /* 리본 도구 바 */
+  .xl-ribbon {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 5px 8px 3px;
+    background: #f3f2f1;
+    border-bottom: 1px solid #d4d4d4;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .xl-rgrp {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0 7px 0 5px;
+    border-right: 1px solid #d9d9d9;
+    flex: none;
+  }
+  .xl-rgrp:last-child { border-right: none; }
+  .xl-rgrp-items { display: flex; align-items: center; gap: 3px; min-height: 36px; }
+  .xl-rgrp-name { text-align: center; font-size: 9.5px; color: #605e5c; margin-top: 2px; letter-spacing: -.02em; }
+  .xl-rbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 6px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    color: #201f1e;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .xl-rbtn.is-big { flex-direction: column; gap: 1px; padding: 3px 7px; }
+  .xl-rbtn.is-big .xl-rico { font-size: 14px; line-height: 1.1; }
+  .xl-rbtn.is-big .xl-rlbl { font-size: 10.5px; }
+  .xl-rcombo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 5px;
+    background: #ffffff;
+    border: 1px solid #c8c6c4;
+    border-radius: 2px;
+    font-size: 11px;
+    color: #201f1e;
+    gap: 4px;
+  }
+  .xl-rcombo i { font-style: normal; color: #605e5c; font-size: 10px; }
+  .xl-rbtn.is-click, .xl-rcombo.is-click {
+    background: #dff6dd;
+    border-color: #217346;
+    color: #104c2c;
+    font-weight: 700;
+    box-shadow: 0 0 0 2px rgba(33, 115, 70, .28);
+    animation: xlPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes xlPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(33, 115, 70, .28); }
+    50% { box-shadow: 0 0 0 5px rgba(234, 88, 12, .38); border-color: #ea580c; }
+  }
+  /* 이름 상자 & fx 수식 입력줄 */
+  .xl-fxbar {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    background: #ffffff;
+    border-bottom: 1px solid #d4d4d4;
+    font-size: 12px;
+  }
+  .xl-namebox {
+    width: 78px;
+    flex: none;
+    text-align: center;
+    font-weight: 600;
+    color: #201f1e;
+    border-right: 1px solid #d4d4d4;
+    height: 100%;
+    line-height: 27px;
+    padding: 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xl-fx-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    color: #797775;
+    border-right: 1px solid #d4d4d4;
+    height: 100%;
+    flex: none;
+    font-size: 12px;
+  }
+  .xl-fx-sym { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; color: #201f1e; font-size: 13px; }
+  .xl-fx-wrap {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .xl-fx-overlay, .xl-fx-input {
+    position: absolute;
+    inset: 0;
+    padding: 0 8px;
+    font-family: "Consolas", "Malgun Gothic", monospace;
+    font-size: 12.5px;
+    line-height: 27px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .xl-fx-overlay { pointer-events: none; color: #201f1e; }
+  .xl-fx-ref { font-weight: 700; border-radius: 2px; padding: 0 1px; }
+  .xl-fx-input {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: #201f1e;
+    width: 100%;
+  }
+  .xl-fx-input:focus { background: rgba(255, 255, 255, .96); color: #201f1e; }
+  .xl-fx-input:focus ~ .xl-fx-overlay { opacity: 0; }
+  /* 워크시트 영역 */
+  .xl-work {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    background: #ffffff;
+    min-height: 196px;
+  }
+  .xl-grid-scroll {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: auto;
+    max-height: 360px;
+  }
+  .xl-grid-wrap { display: inline-block; min-width: 100%; }
+  .xl-grid {
+    border-collapse: collapse;
+    table-layout: auto;
+    width: 100%;
+    font-size: 12.5px;
+  }
+  .xl-grid th, .xl-grid td {
+    border: 1px solid #e1e1e1;
+    height: 24px;
+    padding: 2px 7px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    position: relative;
+  }
+  .xl-corner {
+    width: 34px;
+    min-width: 34px;
+    background: #f3f2f1;
+    border-color: #d4d4d4 !important;
+    padding: 0 !important;
+  }
+  .xl-tri {
+    position: absolute;
+    right: 3px; bottom: 3px;
+    width: 0; height: 0;
+    border-left: 9px solid transparent;
+    border-bottom: 9px solid #bfbfbf;
+  }
+  .xl-col-h, .xl-row-h {
+    background: #f3f2f1;
+    color: #323130;
+    font-weight: 500;
+    text-align: center;
+    border-color: #d4d4d4 !important;
+    font-size: 11.5px;
+  }
+  .xl-col-h { min-width: 68px; height: 22px !important; }
+  .xl-row-h { width: 34px; min-width: 34px; padding: 2px 4px !important; }
+  .xl-col-h.is-sel { background: #e1dfdd; color: #217346; font-weight: 700; box-shadow: inset 0 -2px 0 #217346; }
+  .xl-row-h.is-sel { background: #e1dfdd; color: #217346; font-weight: 700; box-shadow: inset -2px 0 0 #217346; }
+  .xl-cell {
+    background: #ffffff;
+    color: #201f1e;
+    text-align: left;
+    cursor: cell;
+    min-width: 68px;
+  }
+  .xl-cell.is-hdr {
+    background: #eaf1ea;
+    font-weight: 700;
+    text-align: center;
+    color: #163e27;
+    border-bottom: 1.5px solid #9ab8a6;
+  }
+  .xl-cell.is-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .xl-cell.is-err { text-align: center; color: #b91c1c !important; font-weight: 700; background: #fef2f2 !important; }
+  .xl-cell.is-in-sel:not(.is-active) { background: rgba(33, 115, 70, .09); }
+  .xl-cell.sel-t { box-shadow: inset 0 2px 0 #217346; }
+  .xl-cell.sel-b { box-shadow: inset 0 -2px 0 #217346; }
+  .xl-cell.sel-l { box-shadow: inset 2px 0 0 #217346; }
+  .xl-cell.sel-r { box-shadow: inset -2px 0 0 #217346; }
+  .xl-cell.is-active {
+    outline: 2px solid #217346;
+    outline-offset: -2px;
+    z-index: 2;
+  }
+  /* 수식 참조 컬러 점선 테두리 */
+  .xl-cell.is-ref::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--ref-c, #0070c0) 11%, transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .xl-cell.ref-t::before { border-top: 2px dashed var(--ref-c, #0070c0); }
+  .xl-cell.ref-b::before { border-bottom: 2px dashed var(--ref-c, #0070c0); }
+  .xl-cell.ref-l::before { border-left: 2px dashed var(--ref-c, #0070c0); }
+  .xl-cell.ref-r::before { border-right: 2px dashed var(--ref-c, #0070c0); }
+  /* 채우기 핸들 ■ & 자동 채우기 애니메이션 */
+  .xl-handle {
+    position: absolute;
+    right: -3.5px;
+    bottom: -3.5px;
+    width: 6.5px;
+    height: 6.5px;
+    background: #217346;
+    border: 1px solid #ffffff;
+    z-index: 4;
+    cursor: crosshair;
+  }
+  .xl-handle.is-dragging {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 3px rgba(33, 115, 70, .35);
+  }
+  .xl-cell.is-fill-anim {
+    animation: xlFillPop .42s ease-out both;
+  }
+  @keyframes xlFillPop {
+    0% { background: rgba(33, 115, 70, .28); color: transparent; }
+    100% { background: rgba(33, 115, 70, .09); color: inherit; }
+  }
+  /* 우측 도킹 피벗 테이블 필드 작업창 */
+  .xl-pivot-pane {
+    width: 196px;
+    flex: none;
+    background: #f3f2f1;
+    border-left: 1px solid #c8c6c4;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .xl-pv-hd { font-weight: 700; font-size: 12px; color: #217346; border-bottom: 1px solid #d4d4d4; padding-bottom: 4px; }
+  .xl-pv-fields {
+    background: #ffffff;
+    border: 1px solid #c8c6c4;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 92px;
+    overflow-y: auto;
+  }
+  .xl-pv-fi { display: flex; align-items: center; gap: 5px; color: #323130; }
+  .xl-pv-fi.on { font-weight: 700; color: #104c2c; }
+  .xl-pv-quads { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .xl-pv-q { background: #ffffff; border: 1px solid #c8c6c4; border-radius: 2px; padding: 4px; min-height: 46px; }
+  .xl-pv-qt { font-size: 10px; font-weight: 700; color: #605e5c; margin-bottom: 3px; }
+  .xl-pv-qb { display: flex; flex-wrap: wrap; gap: 3px; }
+  .xl-pv-chip {
+    display: inline-block;
+    padding: 1px 5px;
+    background: #dff6dd;
+    border: 1px solid #217346;
+    border-radius: 2px;
+    color: #104c2c;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  /* 한국어 MS Excel 2021 실기 모달 대화상자 */
+  .xl-dlg {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    width: min(310px, calc(100% - 24px));
+    background: #f3f2f1;
+    border: 1px solid #8a8886;
+    border-radius: 6px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .26);
+    z-index: 8;
+    font-size: 11.5px;
+    color: #201f1e;
+    overflow: hidden;
+  }
+  .xl-dlg-vba { width: min(380px, calc(100% - 24px)); background: #ffffff; }
+  .xl-dlg-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 9px;
+    background: #ffffff;
+    border-bottom: 1px solid #d4d4d4;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+  .xl-dlg-x { cursor: pointer; font-size: 14px; color: #605e5c; padding: 0 3px; }
+  .xl-dlg-x:hover { color: #c00000; }
+  .xl-dlg-body { padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .xl-dlg-grp { border: 1px solid #d4d4d4; border-radius: 3px; padding: 6px 8px; background: #faf9f8; display: flex; flex-direction: column; gap: 3px; }
+  .xl-dlg-grpt { font-weight: 700; font-size: 11px; color: #323130; margin-bottom: 2px; }
+  .xl-dlg-row { display: flex; align-items: center; gap: 6px; }
+  .xl-dlg-lbl { width: 88px; flex: none; font-size: 11px; color: #323130; }
+  .xl-dlg-inp {
+    flex: 1 1 0;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #8a8886;
+    border-radius: 2px;
+    padding: 3px 6px;
+    font-family: "Consolas", "Malgun Gothic", monospace;
+    font-size: 11.5px;
+    color: #201f1e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xl-dlg-row.is-hi .xl-dlg-inp, .xl-dlg-inp.is-formula { border-color: #217346; background: #f3fbf5; font-weight: 700; }
+  .xl-dlg-sub { font-size: 11px; font-weight: 600; color: #323130; }
+  .xl-dlg-list { background: #ffffff; border: 1px solid #c8c6c4; padding: 3px; display: flex; flex-direction: column; gap: 2px; }
+  .xl-dlg-li { padding: 2px 5px; font-size: 11px; border-radius: 2px; }
+  .xl-dlg-li.on { background: #0078d4; color: #ffffff; font-weight: 600; }
+  .xl-dlg-chk { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .xl-chk-box {
+    display: inline-grid; place-items: center;
+    width: 13px; height: 13px;
+    border: 1px solid #605e5c;
+    border-radius: 2px;
+    background: #ffffff;
+    font-size: 10px;
+    line-height: 1;
+    color: #ffffff;
+  }
+  .xl-chk-box.on { background: #0078d4; border-color: #0078d4; }
+  .xl-rad-dot {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid #605e5c;
+    background: #ffffff;
+    position: relative;
+  }
+  .xl-rad-dot.on { border-color: #0078d4; }
+  .xl-rad-dot.on::after { content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: #0078d4; }
+  .xl-dlg-prev { display: flex; align-items: center; gap: 6px; }
+  .xl-dlg-swatch { flex: 1; text-align: center; padding: 3px 6px; border: 1px solid #c8c6c4; background: #ffffff; font-size: 11.5px; }
+  .xl-dlg-mini-btn { padding: 2px 8px; border: 1px solid #8a8886; background: #e1dfdd; border-radius: 2px; font-size: 11px; }
+  .xl-dlg-tabs { display: flex; gap: 2px; border-bottom: 1px solid #c8c6c4; margin-bottom: 2px; }
+  .xl-dlg-tab { padding: 3px 7px; font-size: 11px; background: #e1dfdd; border: 1px solid #c8c6c4; border-bottom: none; border-radius: 3px 3px 0 0; }
+  .xl-dlg-tab.on { background: #ffffff; font-weight: 700; color: #217346; }
+  .xl-vba-code { margin: 0; padding: 8px; background: #ffffff; font-family: "Consolas", monospace; font-size: 11.5px; line-height: 1.45; color: #111827; overflow-x: auto; }
+  .xl-vba-kw { color: #0000ff; font-weight: 700; }
+  .xl-dlg-foot { display: flex; justify-content: flex-end; gap: 6px; padding: 6px 10px 8px; border-top: 1px solid #e1dfdd; }
+  .xl-dlg-btn { padding: 3px 16px; border: 1px solid #8a8886; border-radius: 3px; background: #ffffff; cursor: pointer; font-size: 11.5px; }
+  .xl-dlg-btn.is-ok { border-color: #0078d4; box-shadow: inset 0 0 0 1px #0078d4; font-weight: 600; }
+  /* 하단 시트 탭 & 상태 표시줄 */
+  .xl-sheetbar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 8px;
+    height: 26px;
+    background: #e6e6e6;
+    border-top: 1px solid #d4d4d4;
+    font-size: 11.5px;
+    overflow-x: auto;
+  }
+  .xl-sh-arrows { color: #605e5c; font-size: 9px; margin-right: 6px; letter-spacing: 2px; flex: none; }
+  .xl-shtab {
+    border: none;
+    border-right: 1px solid #cccccc;
+    background: transparent;
+    color: #484644;
+    padding: 4px 12px;
+    height: 100%;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .xl-shtab.on {
+    background: #ffffff;
+    color: #217346;
+    font-weight: 700;
+    box-shadow: inset 0 -2.5px 0 #217346;
+  }
+  .xl-sh-plus { width: 20px; height: 20px; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid #a19f9d; color: #323130; margin-left: 6px; font-size: 13px; flex: none; }
+  .xl-prac-bar { margin-left: auto; display: flex; gap: 5px; }
+  .xl-prac-btn { border: 1px solid #217346; background: #217346; color: #ffffff; border-radius: 4px; padding: 1px 8px; font: 600 11px/1.5 inherit; cursor: pointer; }
+  .xl-prac-btn.is-sub { background: #ffffff; color: #323130; border-color: #a19f9d; }
+  .xl-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 24px;
+    padding: 3px 10px;
+    background: #217346;
+    color: #ffffff;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .xl-st-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .xl-st-mode { font-weight: 700; white-space: nowrap; }
+  .xl-st-note { opacity: .94; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 380px; }
+  .xl-st-right { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .xl-st-agg { opacity: .95; font-variant-numeric: tabular-nums; }
+  .xl-step-nav { display: inline-flex; align-items: center; gap: 4px; background: rgba(0, 0, 0, .18); padding: 1px 6px; border-radius: 99px; }
+  .xl-step-btn { border: none; background: transparent; color: #ffffff; cursor: pointer; font-size: 10px; padding: 1px 4px; }
+  .xl-step-btn:disabled { opacity: .35; cursor: default; }
+  .xl-step-cnt { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .xl-st-zoom { opacity: .88; font-size: 10.5px; }
+  @media (max-width: 640px) {
+    .xl-autosave, .xl-win-btns, .xl-st-zoom { display: none; }
+    .xl-pivot-pane { width: 150px; }
+    .xl-dlg { position: static; width: 100%; border-radius: 0; border-left: none; border-right: none; }
+    .xl-work { flex-direction: column; }
+  }
   /* 설정: 칠판 배경 미리보기 격자 */
   .bg-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 6px; }
   @media (max-width: 560px) { .bg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -2706,6 +3207,7 @@
 <script src="/ink.js"></script>
 <script src="/workbook.js"></script>
 <script src="/boardkit.js"></script>
+<script src="/excelkit.js"></script>
 <script src="/stagekit.js"></script>
 <script src="/figscan.js"></script>
 <script src="/figkit.js"></script>
@@ -4696,7 +5198,7 @@ function cmdsForTutorBox(box) {
 }
 
 // 앞 답을 다시 재생할 때: 그 답이 쓴 글씨·표·그림·동그라미를 감춰 두고, 차례가 오면 제자리에 다시 쓰는 함수를 준다. 뒤에 배운 것은 그대로 둔다
-const REWRITE = /^(write|latex|figure|svg|graph|table|passage|diagram|cloze|codeboard|ledger|langboard|econ|piano)$/;
+const REWRITE = /^(write|latex|figure|svg|graph|table|passage|diagram|cloze|codeboard|excelboard|ledger|langboard|econ|piano)$/;
 function rewinder(seq, cmd0) {
   const over = (p, r) => { const b = p.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2; return x > r.left && x < r.right && y > r.top && y < r.bottom; };
   const entries = [];

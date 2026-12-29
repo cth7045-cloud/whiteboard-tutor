@@ -3,7 +3,7 @@
 // 식·점 이름은 어느 나라 말에서나 같고, 낱말로 찾는 것만 언어(lang)마다 다르다 (langkit.js)
 import LK from './langkit.js';
 const { default: Rh } = await import('./rhythm.js');
-const PIC = /^(?:figure|graph|graph3d|svg|diagram|econ|piano)$/, STAGE = /^(?:passage|diagram|cloze|codeboard|ledger|langboard|econ|piano)$/, MATH = /\$\$?([^$]+)\$\$?/g, BIN = /^[+\-=<>≤≥*/]$/;
+const PIC = /^(?:figure|graph|graph3d|svg|diagram|econ|piano|excelboard)$/, STAGE = /^(?:passage|diagram|cloze|codeboard|excelboard|ledger|langboard|econ|piano)$/, MATH = /\$\$?([^$]+)\$\$?/g, BIN = /^[+\-=<>≤≥*/]$/;
 const plain = h => String(h ?? '').replace(/<br\s*\/?>|<\/(?:p|li|div|h\d)>/gi, ' \n ').replace(/<\/?[a-z][^<>]*>/gi, '').replace(/&nbsp;/g, ' ');
 const boxless = t => String(t ?? '').replace(/\\boxed\s*\{([\s\S]*)\}/, '$1');
 // 식 조각 A가 식 src 안에 하나의 덩어리로 있는가 (35 속의 5, 2x² 속의 2x, 2x+1 속의 x+1은 아니다)
@@ -38,7 +38,7 @@ export function board(lang = 'ko') {
     add(c) {
       if (c.cmd === 'clear') { page++; return; }
       const old = items.get(c.id);
-      if (/^(?:mark|graph_add|graph3d_add|view3d|passage_mark|diagram_step|cloze_reveal|code_step|ledger_add|econ_shift)$/.test(c.cmd)) {
+      if (/^(?:mark|graph_add|graph3d_add|view3d|passage_mark|diagram_step|cloze_reveal|code_step|excel_step|ledger_add|econ_shift)$/.test(c.cmd)) {
         if (!old) return;
         for (const k of Object.keys(c.points ?? {})) if (/^[A-Z]'?$/.test(k)) old.names.add(k);
         for (const p of [c.points ?? []].flat()) if (p?.label) old.labels.push(p);
