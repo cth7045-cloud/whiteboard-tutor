@@ -1,0 +1,3009 @@
+{
+  "id": "note-cert-gov-eng-1",
+  "order": 4110,
+  "title": "공무원 영어 ① 문법·어휘·생활영어",
+  "subtitle": "문장 구조·동사·준동사·연결어 문법 · 필수 어휘·구동사 · 실용 생활영어 전 단원",
+  "category": "공무원 영어",
+  "levelLabel": "자격증 · 공무원",
+  "level": "high",
+  "subject": "english",
+  "minGrade": "고1",
+  "description": "5개 장 · 32개 절. 인사혁신처 2025~2026 출제기조 전환을 반영한 공무원 영어 문법·어휘·생활영어 전 범위.",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "제1장 문장 구조와 동사 핵심 문법"
+    },
+    {
+      "id": "2",
+      "title": "제2장 준동사와 품사·수식어 문법"
+    },
+    {
+      "id": "3",
+      "title": "제3장 연결어·특수 구문과 어법 실전"
+    },
+    {
+      "id": "4",
+      "title": "제4장 공무원 필수 어휘와 숙어·구동사"
+    },
+    {
+      "id": "5",
+      "title": "제5장 생활영어와 실무·대화 표현"
+    }
+  ],
+  "cards": [
+    {
+      "id": "1.1",
+      "chapter": "1",
+      "title": "문장 5형식과 동사 분류",
+      "minGrade": "고1",
+      "strong": [
+        "문장 5형식",
+        "불완전자동사",
+        "수여동사",
+        "감각동사",
+        "목적격보어",
+        "동사 분류",
+        "주격보어",
+        "완전자동사"
+      ],
+      "combos": [
+        [
+          "5",
+          "형식"
+        ],
+        [
+          "보어",
+          "형용사"
+        ],
+        [
+          "4",
+          "3형식"
+        ],
+        [
+          "explain",
+          "4형식"
+        ],
+        [
+          "감각동사",
+          "형용사"
+        ]
+      ],
+      "keys": [
+        "문장의 필수 성분 4가지: 주어(S), 동사(V), 목적어(O), 보어(C)이며, 부사·전치사구 같은 수식어(M)는 형식 판별에서 제외한다.",
+        "1형식(S + V): 목적어·보어 없이 주어와 완전자동사만으로 문장이 성립하며, 뒤에 전치사구·부사 등 수식어가 올 수 있다(예: exist, arrive, happen, occur).",
+        "2형식(S + V + C): 불완전자동사 뒤에 주어를 보충하는 주격보어(명사 또는 형용사)가 오며, 부사는 보어가 될 수 없다(예: 상태유지 keep/remain/stay, 상태변화 become/get/turn, 감각 look/sound/smell/taste/feel).",
+        "감각동사 주의: 2형식 감각동사(look, sound, smell, taste, feel) 뒤에는 바로 형용사가 오며, 명사를 붙일 때는 반드시 '감각동사 + like + 명사' 형태를 쓴다.",
+        "3형식(S + V + O): 완전타동사 뒤에 목적어(명사·대명사·to부정사·동명사·명사절)가 하나 온다. 4형식처럼 보이지만 3형식으로만 쓰는 동사(explain, say, suggest, introduce, announce, propose)는 '동사 + 목적어 + to 사람'으로 쓴다.",
+        "4형식(S + V + IO + DO): 수여동사 뒤에 간접목적어(사람)와 직접목적어(사물)가 연달아 온다. 3형식으로 바꿀 때 전치사는 to(give, send, show, tell, teach, lend), for(buy, make, cook, get, find), of(ask, inquire)를 쓴다.",
+        "5형식(S + V + O + OC): 불완전타동사 뒤에 목적어와 목적격보어가 온다. 목적격보어는 동사에 따라 형용사·명사(make, keep, find, consider), to부정사(allow, ask, encourage, advise, cause), 동사원형(사역 make/have/let · 지각 see/hear/feel), 현재분사/과거분사가 온다.",
+        "2형식 vs 5형식 보어 품사 원칙: 주격보어(C)와 목적격보어(OC) 자리에는 명사 또는 형용사(준동사 포함)가 오며, 부사(-ly)는 절대 올 수 없다."
+      ],
+      "core": "영어 문장은 수식어를 제외하고 주어(S)·동사(V)·목적어(O)·보어(C)의 결합에 따라 1형식부터 5형식까지 분류되며, 문장의 형식은 결국 동사의 종류가 결정한다. 완전자동사가 쓰인 1형식은 목적어·보어 없이 성립하고, 불완전자동사가 쓰인 2형식은 주어를 설명하는 명사나 형용사 주격보어가 반드시 필요하다. 특히 2형식 감각동사(look, sound, smell, taste, feel) 뒤에는 부사가 아니라 형용사가 와야 하며, 명사를 연결할 때는 전치사 like를 동반해야 한다. 3형식은 하나의 목적어를 취하는 구조이고, 4형식은 수여동사가 간접목적어와 직접목적어를 취하는 구조로서 3형식으로 전환할 때 동사에 따라 to·for·of 전치사를 선택한다. 이때 explain, say, suggest, introduce 등은 4형식으로 쓸 수 없는 대표적인 3형식 동사이므로 'explain me the rule'처럼 쓰면 오답이다. 5형식은 목적어와 목적격보어가 주술 관계를 이루는 구조로, 보어 자리에 부사를 넣거나 사역·지각동사 뒤 목적격보어 형태를 잘못 고르는 오류를 가장 먼저 점검해야 한다.",
+      "flow": "1단계: [수식어(M) 제거] 전치사구·부사 제거 후 핵심 골격(S·V·O·C)만 남기기 → 2단계: [동사 뒤 성분 판별] 없음 → 1형식 │ 보어(형용사/명사) → 2형식(감각동사+형용사) │ 목적어 1개 → 3형식 → 3단계: [명사 2개 관계 판별] IO≠DO(사람에게 사물을) → 4형식(3형식 전환: to/for/of) │ O=OC(주술 관계) → 5형식 → 4단계: [오답 소거] 보어 자리 부사 제거 · explain/say 4형식 오용 제거 · 5형식 OC 형태(to V vs 원형 vs p.p.) 검증",
+      "formulas": "4형식 → 3형식 전환 전치사 = to(give·send·show·tell) │ for(buy·make·cook·find) │ of(ask·inquire)\n4형식 불가 3형식 전용 = explain / say / suggest / introduce / announce + 목적어 + to + 사람",
+      "traps": [
+        "오답: 'The soup tastes deliciously'처럼 감각동사 뒤에는 동사를 꾸미는 부사를 써야 한다. → 정답: 감각동사는 2형식 불완전자동사이므로 부사가 아닌 형용사 주격보어('tastes delicious')를 써야 한다.",
+        "오답: 'She explained me the procedure'는 give와 마찬가지로 4형식 문장이다. → 정답: explain, say, suggest, introduce는 4형식으로 쓸 수 없는 3형식 동사이므로 'She explained the procedure to me'로 써야 한다.",
+        "오답: 'We found the report accurately'에서 accurately는 동사 found를 꾸미므로 올바른 5형식 문장이다. → 정답: 목적어(the report)의 상태를 보충하는 5형식 목적격보어 자리이므로 부사가 아닌 형용사('accurate')를 써야 한다.",
+        "오답: 4형식 문장 'He bought me a book'을 3형식으로 바꾸면 전치사 to를 써서 'He bought a book to me'가 된다. → 정답: buy, make, cook, get, find는 3형식 전환 시 전치사 for를 쓰므로 'He bought a book for me'가 맞다.",
+        "오답: 'He sounds a good teacher'처럼 감각동사 뒤에 명사를 바로 붙여 2형식으로 쓸 수 있다. → 정답: 감각동사 뒤에 명사 보어를 연결할 때는 반드시 전치사 like를 넣어 'He sounds like a good teacher'로 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 형식을 판별하고, 밑줄 친 'quietly'가 맞는지 고치시오. 'Please keep the meeting room quietly during the presentation.'",
+          "a": "5형식(keep + O + OC)이며, 'quietly'를 형용사 'quiet'로 고쳐야 한다.",
+          "point": "부사구 'during the presentation'을 수식어로 제거하면 목적어(the meeting room)를 설명하는 목적격보어 자리이므로 형용사가 온다."
+        },
+        {
+          "q": "다음 문장의 어법 오류를 찾아 바르게 수정하시오. 'The manager announced us the new policy yesterday.'",
+          "a": "'The manager announced the new policy to us yesterday.'",
+          "point": "announce는 explain, say, suggest, introduce와 함께 4형식으로 쓸 수 없는 대표적인 3형식 전용 동사이다."
+        },
+        {
+          "q": "다음 4형식 문장을 3형식으로 전환할 때 알맞은 전치사를 쓰시오. (가) She sent me the document. (나) He made me a cup of coffee. (다) May I ask you a favor?",
+          "a": "(가) to, (나) for, (다) of",
+          "point": "send는 to, make는 for, ask는 of를 써서 각각 'sent the document to me', 'made a cup of coffee for me', 'ask a favor of you'로 전환한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① This idea sounds very reasonably. ② She suggested me a better plan. ③ The committee considered the proposal effective. ④ He bought a ticket to his sister.",
+          "a": "③ The committee considered the proposal effective.",
+          "trap": "① sounds + 형용사(reasonable), ② suggested a better plan to me(4형식 불가), ④ bought a ticket for his sister(전치사 for)."
+        },
+        {
+          "q": "다음 중 4형식(S + V + IO + DO)으로 사용할 수 없는 동사만을 고른 것은? ① give, show ② buy, make ③ explain, introduce ④ tell, teach",
+          "a": "③ explain, introduce",
+          "trap": "explain, introduce, say, suggest, announce, propose는 반드시 '동사 + 사물 + to + 사람'의 3형식으로 쓴다."
+        },
+        {
+          "q": "2형식 감각동사 뒤에 (가) 형용사가 올 때와 (나) 명사가 올 때의 구조적 차이를 각각 쓰시오.",
+          "a": "(가) '감각동사 + 형용사'로 바로 연결하고, (나) '감각동사 + like + 명사'처럼 전치사 like를 동반한다.",
+          "trap": "감각동사 뒤에 부사를 넣거나 전치사 like 없이 명사를 바로 붙이는 오류가 자주 출제된다."
+        },
+        {
+          "q": "다음 두 문장의 형식을 각각 구분하시오. (A) He gave the clerk his ID card. (B) The news made the clerk nervous.",
+          "a": "(A) 4형식(S + V + IO + DO), (B) 5형식(S + V + O + OC)",
+          "trap": "(A)는 간접목적어와 직접목적어가 서로 다른 대상(IO≠DO)이고, (B)는 목적어와 목적격보어가 주술 관계(O=OC: 직원이 긴장한 상태)이다."
+        }
+      ]
+    },
+    {
+      "id": "1.2",
+      "chapter": "1",
+      "title": "주어·동사 수일치",
+      "minGrade": "고1",
+      "strong": [
+        "주어 동사 수일치",
+        "수일치",
+        "a number of",
+        "the number of",
+        "부분 표현",
+        "도치 수일치"
+      ],
+      "combos": [
+        [
+          "주어",
+          "동사"
+        ],
+        [
+          "number",
+          "of"
+        ],
+        [
+          "each",
+          "단수"
+        ],
+        [
+          "상관접속사",
+          "수일치"
+        ]
+      ],
+      "keys": [
+        "주어와 동사 사이에 전치사구·분사구·관계사절 같은 긴 수식어구가 끼어들면, 수식어구를 괄호로 묶어 덜어 낸 뒤 핵심 주어에 동사 수를 맞춘다.",
+        "each, every, either, neither와 동명사구·to부정사구·명사절(that절, what절 등) 주어는 원칙적으로 단수 취급하여 단수 동사를 쓴다.",
+        "a number of + 복수명사는 '많은 ~들'이라는 뜻으로 복수 동사를 쓰고, the number of + 복수명사는 '~의 수'가 핵심 주어이므로 단수 동사를 쓴다.",
+        "most, all, some, half, 분수, 퍼센트 + of + 명사 같은 부분·수량 표현은 of 뒤 명사의 단·복수에 동사 수를 일치시킨다.",
+        "상관접속사 구문(not only A but also B, either A or B, neither A nor B, not A but B)은 동사와 가까운 B에 수일치시키고, both A and B는 복수 동사를 쓴다.",
+        "There/Here 유도부사 구문과 장소 부사구·부정어 도치 구문에서는 동사 뒤에 오는 실제 주어의 단·복수를 확인해 동사 수를 맞춘다.",
+        "관계대명사절 안의 동사는 관계대명사의 선행사에 수일치시킨다(one of the + 복수명사 + 관계사 + 복수동사, the only one of the + 복수명사 + 관계사 + 단수동사)."
+      ],
+      "core": "주어·동사 수일치는 문장에서 진짜 핵심 주어를 찾아 단수면 단수 동사, 복수면 복수 동사를 짝짓는 가장 기본적이고 빈출도가 높은 어법 영역이다. 긴 문장에서는 주어와 동사 사이에 전치사구, 분사구, 관계사절이 길게 끼어들기 때문에 반드시 수식어구를 괄호로 묶어 제거한 뒤 핵심 명사 하나만 남겨 확인해야 한다. 수량·부분 표현에서는 'a number of(복수)'와 'the number of(단수)'를 구별하고, 'most/some/분수 of + 명사'는 of 뒤 명사의 수에 동사를 맞춘다. 또한 each·every와 구·절 주어(동명사구, to부정사구, 명사절)는 단수 취급하며, 'either A or B', 'not only A but also B' 같은 상관접속사 주어는 B에 수일치시킨다. 도치 구문이나 there 구문에서는 동사 앞에 오는 부사나 전치사구를 주어로 착각하지 말고 반드시 동사 뒤에 놓인 실제 주어의 수를 확인해야 한다.",
+      "flow": "1단계: [수식어구 제거] → 전치사구·분사구·관계사절 괄호 처리 → 핵심 주어 확정 | 2단계: [특수 주어 판별] → [each/every/구·절 주어 = 단수] │ [a number of = 복수 vs the number of = 단수] | 3단계: [부분·상관접속사 적용] → [부분 표현 of + 명사 → 명사에 일치] │ [either/neither/not only A but also B → B에 일치] | 4단계: [도치 구문 확인] → There/Here/장소 부사구 + 동사 + 실제 주어(뒤 명사에 일치)",
+      "formulas": "a number of + 복수명사 + 복수동사 | the number of + 복수명사 + 단수동사\n부분 표현(most/some/분수) of + 명사 → 명사에 수일치 | 상관접속사(A or B, not only A but also B) → B에 수일치",
+      "traps": [
+        "오답: 'The list of applicants are ready.'처럼 동사 바로 앞에 복수명사 applicants가 있으면 복수 동사를 써야 한다. → 정답: 전치사구(of applicants)를 제거하면 핵심 주어는 단수 명사 The list이므로 단수 동사 is가 맞다.",
+        "오답: 'the number of + 복수명사'는 뒤에 복수명사가 오므로 복수 동사를 쓴다. → 정답: 핵심 주어가 'the number(수)'이므로 단수 동사를 써야 한다(a number of만 복수 동사).",
+        "오답: 'each of the students'는 복수 명사 students가 있으므로 복수 동사를 쓴다. → 정답: each가 핵심 주어이므로 반드시 단수 동사를 써야 한다.",
+        "오답: 'Neither the manager nor the employees was notified.'처럼 두 주어를 연결하는 상관접속사는 앞의 A에 수일치시킨다. → 정답: neither A nor B 구문은 B(the employees)에 수일치시키므로 복수 동사 were가 맞다.",
+        "오답: 'There is several reasons for the delay.'처럼 There로 시작하면 무조건 단수 동사 is를 쓴다. → 정답: There는 유도부사이므로 동사 뒤의 실제 주어(several reasons)에 맞춰 복수 동사 are를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The number of participants in the workshop (has / have) doubled since last year.",
+          "a": "has",
+          "point": "'the number of + 복수명사'의 핵심 주어는 'the number'이므로 단수 동사 has를 쓴다."
+        },
+        {
+          "q": "Reading books about history (is / are) very helpful for understanding society.",
+          "a": "is",
+          "point": "동명사구 주어(Reading books about history)는 단수 취급하므로 단수 동사 is가 맞다."
+        },
+        {
+          "q": "Not only the staff members but also the director (was / were) satisfied with the result.",
+          "a": "was",
+          "point": "'not only A but also B'는 B(the director)에 수일치시키므로 단수 동사 was를 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 동사를 고르시오: 'A number of urgent complaints about the service (was / were) received yesterday.'",
+          "a": "were",
+          "trap": "'the number of(단수)'와 혼동하거나 전치사구 속 단수명사(service)에 잘못 일치시키기 쉽다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오: 'Every employee in the regional offices are required to attend the safety training.'",
+          "a": "are → is",
+          "trap": "전치사구(in the regional offices) 안의 복수명사 offices가 동사 바로 앞에 있어 복수 동사 are를 무심코 쓰기 쉽다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 동사를 고르시오: 'Two-thirds of the budget (has / have) already been spent.'",
+          "a": "has",
+          "trap": "분수 표현의 분자가 복수(two)라고 해서 무조건 복수 동사를 고르면 안 되며, of 뒤 명사(the budget: 단수)에 일치시켜야 한다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 동사를 고르시오: 'Behind the building (stand / stands) three tall pine trees.'",
+          "a": "stand",
+          "trap": "장소 부사구(Behind the building) 도치 구문에서는 단수명사 building이 아니라 동사 뒤의 실제 주어(three tall pine trees)에 수일치시켜야 한다."
+        }
+      ]
+    },
+    {
+      "id": "1.3",
+      "chapter": "1",
+      "title": "시제와 완료형",
+      "minGrade": "고1",
+      "strong": [
+        "동사 시제",
+        "현재완료",
+        "과거완료",
+        "미래완료",
+        "시제 일치",
+        "시간 조건 부사절",
+        "진행형 불가",
+        "역사적 사실"
+      ],
+      "combos": [
+        [
+          "현재완료",
+          "과거"
+        ],
+        [
+          "부사절",
+          "미래"
+        ],
+        [
+          "ago",
+          "완료"
+        ],
+        [
+          "by",
+          "미래완료"
+        ],
+        [
+          "since",
+          "현재완료"
+        ]
+      ],
+      "keys": [
+        "현재완료(have/has + p.p.): 과거에 시작되어 현재까지 영향을 미치거나 이어지는 동작·상태(계속·경험·완료·결과) — since+과거시점, for+기간, already, yet 등과 결합",
+        "현재완료와 함께 쓸 수 없는 명백한 과거 부사어: yesterday, last night, ~ ago, in + 과거연도(in 2020), when 의문문 등은 반드시 단순과거시제와 써야 함",
+        "과거완료(had + p.p.): 과거의 특정 기준 시점보다 더 먼저 일어난 일(대과거)이나 과거 시점까지의 계속·경험·완료를 표현",
+        "미래완료(will have + p.p.): 'by + 미래시점'이나 'by the time + S + 현재동사'와 함께 미래의 특정 시점에 완료·계속될 동작을 나타냄",
+        "시간·조건 부사절의 미래 대체: when, while, before, after, until, as soon as, if, unless가 이끄는 부사절에서는 미래 의미라도 현재시제를 사용(will 불가)",
+        "명사절 주의: if(~인지 아닌지), when(언제)이 목적어·주어 등 명사절을 이끌 때는 미래 의미에 그대로 will을 사용해야 함",
+        "진행형 불가 동사(상태동사): know, believe, understand, love, hate, resemble, belong to, consist of, own 등 감정·인지·소유·상태 동사는 원칙적으로 진행형 불가",
+        "시제 일치와 예외: 주절이 과거이면 종속절도 과거/과거완료로 일치시키되, 불변의 진리·일반적 사실·현재 습관은 현재시제, 역사적 사실은 항상 단순과거시제를 유지함"
+      ],
+      "core": "영어 동사 시제는 사건이 일어난 시점을 명확히 드러내므로 문장 속 시간 부사어 단서와 주절·종속절의 선후 관계를 함께 확인해야 한다. 현재완료(have/has p.p.)는 과거와 현재를 연결하는 시제이므로 since나 for 같은 기간 표현과 어울리지만, yesterday, ago, in 2020처럼 현재와 단절된 명백한 과거 시점 부사어와는 함께 쓸 수 없다. 과거의 한 기준점보다 앞선 사건은 과거완료(had p.p.)로, 'by + 미래시점'까지 이어지거나 끝나는 사건은 미래완료(will have p.p.)로 구분해 표현한다. 특히 when, before, as soon as, if, unless 등이 이끄는 시간·조건의 부사절에서는 미래의 일이라도 will을 쓰지 않고 현재시제로 미래를 대신한다. 다만 동일한 접속사 when이나 if라도 '언제·~인지 아닌지'라는 뜻의 명사절을 이끌 때는 미래시제 will을 그대로 써야 한다. 한편 주절이 과거일 때 종속절의 시제를 일치시키는 것이 원칙이지만, 불변의 진리·과학적 사실은 항상 현재시제로, 역사적 사실은 주절의 시제와 무관하게 항상 단순과거시제로 쓴다.",
+      "flow": "1단계: [시간 부사어 단서 스캔] yesterday/ago/in 2020 → 단순과거 | since/for → 현재완료 | by + 미래 → 미래완료\n2단계: [과거 사건 선후 판별] 기준 과거보다 먼저 일어난 일 → 과거완료(had p.p.)\n3단계: [if/when 절 기능 판별] 시간·조건 부사절 → 현재시제(will 불가) | 명사절(~인지/언제) → 미래시제 will 허용\n4단계: [시제 일치 예외·상태동사 점검] 불변의 진리(현재) · 역사적 사실(항상 과거) | 상태동사(know/resemble 등) 진행형 불가",
+      "formulas": "현재완료(have p.p.) + {yesterday, ago, in 2020} = X → 단순과거 O\n시간·조건 부사절 = 현재시제(미래 대체, will X) ≠ 명사절(if/when) = 미래시제 will O",
+      "traps": [
+        "오답: 'I have met him three years ago.'처럼 ago와 현재완료(have p.p.)를 함께 써도 자연스럽다. → 정답: ago, yesterday, last week, in 2020 같은 명백한 과거 시점 부사는 현재완료와 결합할 수 없으므로 단순과거(met)로 고쳐야 한다.",
+        "오답: if나 when이 들어간 모든 종속절에서는 미래를 뜻하더라도 will을 빼고 현재시제를 써야 한다. → 정답: 시간·조건의 부사절에서만 will을 생략해 현재시제를 쓰며, 'I don't know if/when he will come.'처럼 명사절을 이끌 때는 will을 반드시 써야 한다.",
+        "오답: 주절 동사가 과거(said, learned)이면 종속절의 역사적 사실도 시제 일치 원칙에 따라 반드시 과거완료(had p.p.)로 써야 한다. → 정답: 역사적 사실(예: Korea became independent in 1945)은 주절의 시제와 관계없이 항상 단순과거시제로 쓴다.",
+        "오답: 'I am knowing the answer'나 'This book is consisting of five chapters'처럼 현재 상태를 강조하기 위해 상태동사에 진행형을 쓸 수 있다. → 정답: know, believe, resemble, belong to, consist of 등 인지·소유·상태 동사는 원칙적으로 진행형으로 쓸 수 없다.",
+        "오답: 'By the time she will arrive, the meeting will have started.'처럼 by the time 절에도 미래시제 will을 써야 한다. → 정답: by the time은 시간 부사절 접속사구이므로 'by the time she arrives'처럼 현재시제로 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "[OX] She has finished the quarterly report two hours ago.",
+          "a": "X",
+          "point": "two hours ago는 명백한 과거 시점 부사구이므로 현재완료(has finished)가 아니라 단순과거(finished)를 써야 한다."
+        },
+        {
+          "q": "[OX] Please let me know when the new policy will take effect.",
+          "a": "O",
+          "point": "여기서 when절은 동사 know의 목적어 역할을 하는 명사절('언제 ~할지')이므로 미래시제 will을 정상적으로 사용한다."
+        },
+        {
+          "q": "[OX] Our teacher told us that the Korean War broke out in 1950.",
+          "a": "O",
+          "point": "한국전쟁 발발은 역사적 사실이므로 주절이 과거(told)여도 과거완료(had broken out)가 아니라 단순과거(broke out)를 유지한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 시제 쓰임이 어법상 옳지 않은 것은? ① When he arrives tomorrow, we will start the briefing. ② I have lived in Sejong since 2021. ③ By next Friday, they will have completed the renovation. ④ My colleague has submitted the form yesterday afternoon.",
+          "a": "④ My colleague has submitted the form yesterday afternoon.",
+          "trap": "명백한 과거 부사구 yesterday afternoon은 현재완료와 함께 쓸 수 없으므로 단순과거 submitted로 고쳐야 한다."
+        },
+        {
+          "q": "다음 두 문장의 빈칸에 알맞은 동사 형태(comes / will come)를 각각 고르고 이유를 쓰시오. (1) If he ( ) tomorrow, we will discuss the budget. (2) I am not sure if he ( ) to the meeting tomorrow.",
+          "a": "(1) comes — 조건 부사절이므로 현재시제로 미래를 대신한다. (2) will come — '~인지 아닌지'를 뜻하는 명사절이므로 미래시제 will을 쓴다.",
+          "trap": "접속사 if가 이끄는 절이 조건 부사절인지(~라면) 명사절인지(~인지 아닌지) 먼저 판별해야 한다."
+        },
+        {
+          "q": "주절의 시제가 과거일 때 종속절 시제 일치의 예외 2가지(불변의 진리, 역사적 사실)가 각각 어떤 시제로 고정되는지 쓰시오.",
+          "a": "불변의 진리·과학적 사실: 항상 현재시제 / 역사적 사실: 항상 단순과거시제",
+          "trap": "역사적 사실을 대과거로 착각해 had p.p.로 고치는 실수를 주의해야 한다."
+        },
+        {
+          "q": "다음 중 진행형으로 쓸 수 없는 상태동사만으로 묶인 것을 고르시오. ① run, eat, study ② know, resemble, consist of ③ write, build, speak ④ read, listen, drive",
+          "a": "② know, resemble, consist of",
+          "trap": "동작동사와 달리 인지·소유·상태를 나타내는 동사는 원칙적으로 be + V-ing 진행형을 취하지 못한다."
+        }
+      ]
+    },
+    {
+      "id": "1.4",
+      "chapter": "1",
+      "title": "수동태와 태 변환",
+      "minGrade": "고1",
+      "strong": [
+        "수동태",
+        "능동태",
+        "자동사 수동태 불가",
+        "태 변환",
+        "5형식 수동태",
+        "감정동사",
+        "4형식 수동태",
+        "관용 수동태"
+      ],
+      "combos": [
+        [
+          "수동태",
+          "불가"
+        ],
+        [
+          "목적어",
+          "수동"
+        ],
+        [
+          "made",
+          "to"
+        ],
+        [
+          "by",
+          "전치사"
+        ]
+      ],
+      "keys": [
+        "능동 vs 수동 판별 2기준: ① 주어와 동사의 의미 관계(행위 주체=능동 / 대상=수동) ② 3형식 타동사 뒤 목적어 유무(명사 목적어 있음 → 능동 / 목적어 없음·전치사·부사·접속사 바로 옴 → 수동)",
+        "수동태 불가 자동사(최빈출): happen, occur, take place(일어나다), appear, disappear(나타나다/사라지다), consist of(~로 구성되다), remain(남다), belong to(~에 속하다), result in/from",
+        "상태·소유 타동사의 수동태 불가: resemble(~를 닮다), have(가지다), fit/suit(어울리다), lack(부족하다) 등도 원칙적으로 수동태를 쓰지 않음",
+        "4형식 수동태(give, send, tell, offer 등): 간접목적어(사람)와 직접목적어(사물) 모두 주어 가능 → 사람 주어 시 뒤에 직접목적어(명사)가 남으므로 목적어가 있어도 수동태 가능함에 주의",
+        "5형식 수동태(사역·지각동사): 능동태에서 동사원형(원형부정사)이던 목적격보어가 수동태로 바뀔 때는 반드시 'to + 동사원형'으로 부활(be made to V, be seen to V; 단, see/hear는 V-ing도 가능)",
+        "감정동사의 태(surprise, excite, bore, satisfy, disappoint): 감정을 느끼는 대상(주로 사람) → 수동(p.p.: satisfied, bored) | 감정을 유발하는 원인(주로 사물) → 능동(V-ing: surprising, boring)",
+        "by 이외 전치사 관용 수동태: be pleased with, be satisfied with, be interested in, be composed of, be filled with, be covered with, be known to(~에게 알려지다) / for(~로 유명하다) / as(~로서 알려지다)"
+      ],
+      "core": "능동태와 수동태는 주어와 동사의 의미 관계 및 타동사 뒤 목적어 유무로 판별한다. 일반적으로 3형식 타동사 뒤에 목적어가 남아 있으면 능동태, 목적어가 없으면 수동태(be p.p.)를 쓰지만, happen, occur, appear, consist of, remain 같은 자동사는 애초에 목적어가 없으므로 절대로 수동태로 쓸 수 없다. 또한 4형식 수여동사는 수동태로 바뀌어도 뒤에 직접목적어 명사가 남을 수 있고, 5형식 사역동사(make)와 지각동사는 수동태가 될 때 생략되었던 to가 다시 살아나 'be made to V' 형태를 취한다. 감정동사는 감정을 느끼면 과거분사(p.p.), 감정을 유발하면 현재분사(V-ing)로 쓰며, be interested in, be satisfied with처럼 by가 아닌 고정 전치사를 동반하는 관용 수동태 표현도 함께 익혀야 한다.",
+      "flow": "1단계: 자동사·상태동사 확인 → [happen·occur·appear·consist of·remain·resemble? → 수동태 불가, 능동 고정]\n2단계: 목적어 유무·형식 판별 → [3형식: 목적어 O → 능동 / 목적어 X → 수동] | [4형식 수동: 뒤에 직접목적어 남음] | [5형식 사역/지각 수동: be made/seen to V]\n3단계: 감정·관용 수동 점검 → [사람=느낌(p.p.) / 사물=유발(V-ing)] + [by 이외 전치사(with·in·of·to·for·as)]",
+      "formulas": "태 판별 = [자동사(occur·happen·consist of 등) → 무조건 능동] | [3형식 타동사: 목적어 O → 능동 / X → be p.p.]\n5형식 수동태 변환 = make/see + O + V(원형) → S + be made/seen + to V (to부정사 부활)",
+      "traps": [
+        "착각: 'The accident was occurred yesterday'처럼 '발생되다'는 한국어 해석이 자연스러우므로 수동태를 쓴다. → 실제 정답/이유: 아니다. occur, happen, take place, appear, consist of 등은 자동사이므로 한국어 해석과 무관하게 절대로 수동태로 쓸 수 없다('The accident occurred yesterday').",
+        "착각: 5형식 사역동사 make가 수동태가 되어도 능동태처럼 뒤에 동사원형을 그대로 둔다('He was made clean the room'). → 실제 정답/이유: 아니다. 5형식 사역·지각동사는 수동태로 변환될 때 생략되었던 'to'가 살아나야 하므로 'He was made to clean the room'이 맞다.",
+        "착각: 'be p.p.' 뒤에는 어떠한 경우에도 명사 목적어가 올 수 없다. → 실제 정답/이유: 아니다. 4형식 수여동사(give, offer, award 등)가 간접목적어를 주어로 해 수동태가 되면 뒤에 직접목적어(명사)가 남는다(예: She was offered a new position).",
+        "착각: 'The team is consisted of five members'는 '~로 구성되다'라는 수동 의미이므로 맞는 표현이다. → 실제 정답/이유: 아니다. 'consist of'는 자동사구로 수동태가 불가능하다. 능동형 'consists of'로 쓰거나 타동사구 수동태인 'is composed of / is made up of'로 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "'The report (was submitted / submitted) to the committee before the deadline.'에서 알맞은 동사 형태를 고르라.",
+          "a": "'was submitted'이다.",
+          "point": "타동사 submit 뒤에 명사 목적어가 없고 전치사구(to the committee)가 이어지며, 주어(The report)가 제출되는 대상이므로 수동태가 맞다."
+        },
+        {
+          "q": "'The manager made the interns review the draft.'를 수동태 문장으로 바꾸라.",
+          "a": "'The interns were made to review the draft (by the manager).'이다.",
+          "point": "사역동사 make의 5형식 문장이 수동태로 바뀔 때는 원형부정사(review) 앞에 'to'가 반드시 부활한다."
+        },
+        {
+          "q": "'The committee (consists / is consisted) of seven experts.'에서 올바른 표현을 고르라.",
+          "a": "'consists'이다.",
+          "point": "'consist of'는 자동사구이므로 수동태로 쓸 수 없다. 수동태로 표현하려면 'is composed of'나 'is made up of'를 써야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳지 않은 문장은? (① The problem was occurred during the system update. ② The new policy was approved by the director. ③ She was given an opportunity to lead the team. ④ The interns were made to attend the orientation.)",
+          "a": "①",
+          "trap": "occur는 자동사이므로 수동태 'was occurred'는 무조건 오답이다. 'occurred'로 고쳐야 한다."
+        },
+        {
+          "q": "빈칸에 들어갈 말로 가장 적절한 것은? 'The applicant was ________ to wait in the lobby for twenty minutes.' (① tell ② telling ③ told ④ to tell)",
+          "a": "③",
+          "trap": "5형식 동사 tell의 수동태 'be told to V' 구조이므로 과거분사 'told'가 들어간다."
+        },
+        {
+          "q": "다음 중 수동태 관용표현과 전치사의 연결이 바르지 않은 것은? (① be satisfied — with ② be interested — in ③ be composed — of ④ be known — about (~로서 알려지다))",
+          "a": "④",
+          "trap": "'~로서 알려지다'는 'be known as'이다(be known to: ~에게 / be known for: ~로 유명하다)."
+        }
+      ]
+    },
+    {
+      "id": "1.5",
+      "chapter": "1",
+      "title": "조동사와 법",
+      "minGrade": "고1",
+      "strong": [
+        "조동사",
+        "조동사 have pp",
+        "당위성",
+        "should 생략",
+        "used to",
+        "과거 추측",
+        "과거의 후회",
+        "요구 제안 동사"
+      ],
+      "combos": [
+        [
+          "must",
+          "have"
+        ],
+        [
+          "should",
+          "생략"
+        ],
+        [
+          "제안",
+          "원형"
+        ],
+        [
+          "cannot",
+          "have"
+        ],
+        [
+          "used",
+          "to"
+        ]
+      ],
+      "keys": [
+        "조동사 + 동사원형 기본 원칙; must not(금지) vs do not have to(불필요)",
+        "used to + 동사원형(과거 습관·상태) vs be used to + 명사/V-ing(~에 익숙하다) vs be used to + 동사원형(~하는 데 사용되다)",
+        "과거 추측: must have p.p.(~였음에 틀림없다) / may·might have p.p.(~였을지도 모른다) / cannot have p.p.(~였을 리 없다)",
+        "과거 후회·유감: should have p.p.(~했어야 했는데 안 함) / should not have p.p.(~하지 말았어야 했는데 함) / need not have p.p.(~할 필요 없었는데 함)",
+        "당위성 구문: 주장·요구·제안·명령 동사(insist, demand, suggest, recommend, request, order, urge) + that + S + (should) + 동사원형",
+        "이성적·당위적 판단 형용사(important, essential, necessary, imperative, vital) + that + S + (should) + 동사원형",
+        "예외 주의: suggest(~을 암시하다)나 insist(~사실을 주장하다)가 '사실 진술'일 때는 시제·수일치를 따르는 직설법 동사 사용"
+      ],
+      "core": "조동사는 본동사 앞에 놓여 의무·허가·가능·추측의 의미를 더하며 항상 뒤에 동사원형을 취한다. 특히 부정의 의미에서 'must not(~해서는 안 된다: 금지)'과 'don't have to(~할 필요가 없다: 불필요)', 그리고 'used to + 동사원형(과거 습관·상태)'과 'be used to + V-ing(~에 익숙하다)', 'be used to + 동사원형(~하는 데 사용되다)'의 형태·의미 구별이 최빈출이다. 과거 사실에 대한 추측이나 유감을 나타낼 때는 '조동사 + have p.p.' 형태를 쓰는데, must have p.p.(강한 긍정 추측)와 cannot have p.p.(강한 부정 추측)는 추측이고, should have p.p.(했어야 했는데 못함)는 후회·유감이므로 과거 의무('해야 했다' = had to)와 혼동하면 안 된다. 법(mood) 영역에서는 명령법·가정법 외에 주장·요구·제안·명령 동사(insist, suggest, demand, recommend, require, order)나 필수·중요 형용사(necessary, essential, important, imperative)가 이끄는 that절이 '~해야 한다'는 당위성을 나타낼 때 '(should) + 동사원형'을 쓴다. 다만 suggest가 '암시하다·시사하다'이거나 insist가 과거에 벌어진 사실 자체를 강변하는 경우에는 당위성이 없으므로, 주절의 시제와 주어의 수에 맞춘 일반 직설법 동사를 써야 한다.",
+      "flow": "1단계: [유형 판별] 일반 조동사(must/used to) / 조동사 + have p.p.(과거 추측·후회) / 당위성 that절((should) + V) 구분 → 2단계: [시간·의미 확인] 현재 의무/금지 vs 과거 추측(must/cannot have p.p.) vs 과거 후회(should have p.p.) → 3단계: [used to 구별] 앞에 be동사 유무 → 뒤가 V-ing(익숙)인지 동사원형(과거 습관/수동 목적)인지 확인 → 4단계: [당위성 검증] that절을 '~해야 한다'로 해석해 자연스러우면 동사원형 / '사실이었다'면 시제·수일치 직설법 선택",
+      "formulas": "조동사 + have p.p. = must(~였음에 틀림없다) | cannot(~였을 리 없다) | should(~했어야 했는데 안 함) | may(~였을지도 모른다)\n당위성 that절 = [요구·제안·명령 동사 / necessary·essential] + that + S + (should) + 동사원형 (단순 사실·암시는 직설법)",
+      "traps": [
+        "오답: 'must have p.p.'는 '과거에 ~해야 했다'라는 과거의 의무를 뜻한다. / 정답: 과거 의무는 'had to + 동사원형'이며, 'must have p.p.'는 '~였음에 틀림없다'라는 과거에 대한 강한 긍정 추측이다.",
+        "오답: 'suggest'와 'insist' 뒤의 that절에는 해석과 무관하게 무조건 동사원형을 쓴다. / 정답: '~해야 한다'는 당위성이 있을 때만 (should) + 동사원형을 쓰며, '~임을 시사하다/사실을 주장하다'일 때는 시제·수일치 직설법을 써야 한다.",
+        "오답: 'He is used to wake up early.'는 '그는 일찍 일어나는 데 익숙하다'는 뜻이다. / 정답: '~에 익숙하다'에서 to는 전치사이므로 'be used to + V-ing(waking)'로 써야 한다.",
+        "오답: 'You must not attend the meeting.'은 '너는 회의에 참석할 필요가 없다'는 뜻이다. / 정답: 'must not'은 강한 금지(~해서는 안 된다)이고, 불필요는 'don't have to / needn't'를 써야 한다.",
+        "오답: 'must have p.p.'의 반대 추측 표현은 'must not have p.p.'이다. / 정답: '~였을 리 없다'라는 과거의 강한 부정 추측은 'cannot(couldn't) have p.p.'로 표현한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문맥에 알맞은 것을 고르시오: 'The road is completely wet this morning. It (must have rained / should have rained) last night.'",
+          "a": "must have rained.",
+          "point": "젖은 도로라는 현재 단서를 근거로 '어젯밤 비가 왔음에 틀림없다'는 과거 추측이므로 must have p.p.가 맞다."
+        },
+        {
+          "q": "다음 두 문장의 빈칸에 알맞은 be동사 형태를 각각 고르시오: ① The witness insisted that he (be / was) at home when the fire started. ② The committee recommended that the plan (be / is) revised immediately.",
+          "a": "① was, ② be.",
+          "point": "①은 과거 사실('불이 났을 때 집에 있었다')을 주장하므로 직설법 was, ②는 당위성('즉시 수정되어야 한다')이므로 (should) be."
+        },
+        {
+          "q": "'She (used to / is used to) living alone in the city.'와 'There (used to / is used to) be a bookstore here.'의 정답을 각각 고르시오.",
+          "a": "앞은 is used to, 뒤는 used to.",
+          "point": "뒤가 동명사(living)면 'be used to(~에 익숙하다)', 뒤가 동사원형(be)이고 과거 상태면 'used to(~하곤 했다)'이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장의 오류를 고치시오: 'I forgot to submit the report yesterday. I must have submitted it before the deadline.'",
+          "a": "must have submitted → should have submitted.",
+          "trap": "마감 전에 제출하지 못한 것에 대한 과거 후회·유감이므로 강한 추측(must have p.p.)이 아니라 should have p.p.를 써야 한다."
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① It is essential that every applicant submits the form on time. ② It is essential that every applicant submit the form on time.",
+          "a": "② It is essential that every applicant submit the form on time.",
+          "trap": "이성적 판단 형용사 essential 뒤 that절은 당위성 구문이므로 단수 주어(every applicant)라도 (should) + 동사원형(submit)을 쓴다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 조동사 표현은? 'He is so honest that he (          ) lied to us.' (그가 우리에게 거짓말했을 리 없다.)",
+          "a": "cannot have (또는 couldn't have).",
+          "trap": "'~였을 리 없다'는 과거의 강한 부정 추측은 must not have가 아니라 cannot have p.p.를 사용한다."
+        },
+        {
+          "q": "'The survey results suggest that the policy (work / works) effectively.'에서 정답과 근거는?",
+          "a": "works. '제안하다'가 아니라 '시사하다·보여주다'라는 사실 진술이므로 당위성이 없어 3인칭 단수 직설법 works를 쓴다.",
+          "trap": "suggest만 보고 기계적으로 동사원형 work를 고르는 함정을 피하려면 반드시 주어가 사람인지 사물(연구·조사 결과)인지와 의미를 확인해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "1.6",
+      "chapter": "1",
+      "title": "가정법",
+      "minGrade": "고1",
+      "strong": [
+        "가정법",
+        "가정법 과거",
+        "가정법 과거완료",
+        "혼합가정법",
+        "if 생략 도치",
+        "I wish 가정법",
+        "as if 가정법",
+        "without 가정법"
+      ],
+      "combos": [
+        [
+          "가정법",
+          "도치"
+        ],
+        [
+          "if",
+          "생략"
+        ],
+        [
+          "had",
+          "pp"
+        ],
+        [
+          "without",
+          "가정법"
+        ],
+        [
+          "혼합",
+          "가정법"
+        ]
+      ],
+      "keys": [
+        "가정법 과거(현재 사실의 반대): If + S + 과거동사(be동사는 원칙적으로 were), S + 조동사 과거형(would/could/might) + 동사원형",
+        "가정법 과거완료(과거 사실의 반대): If + S + had p.p., S + 조동사 과거형(would/could/might) + have p.p.",
+        "혼합가정법(과거 조건 + 현재 결과): If + S + had p.p. (과거 부사구), S + 조동사 과거형 + 동사원형 (now/today 등 현재 부사구 단서 필수)",
+        "가정법 미래(should / were to): 실현 가능성이 낮은 미래 가정(If + S + should + V, 주절: 조동사 현재·과거 + V 또는 명령문 / If + S + were to + V, 주절: 조동사 과거 + V)",
+        "if 생략 도치 구문: if를 생략하면 주어와 조동사·were·had가 도치됨 → Were + S ~, Had + S + p.p. ~, Should + S + V ~ (일반동사 과거형은 if 생략 도치 불가)",
+        "I wish / as if(as though) 가정법: 주절 시제와 '같은 시점'이면 과거동사(were/V-ed), 주절 시제보다 '앞선 시점'이면 had p.p.를 사용함",
+        "if 대체 표현(without / but for / otherwise): 'If it were not for ~'(과거) = 'Were it not for ~' = 'Without/But for ~' │ 'If it had not been for ~'(과거완료) = 'Had it not been for ~' = 'Without/But for ~'"
+      ],
+      "core": "가정법은 사실과 반대되거나 실현 가능성이 희박한 상황을 표현하며, 실제 사건의 시점보다 동사 시제를 한 단계씩 과거로 물려 쓰는 것이 핵심 원리다. 현재 사실의 반대는 가정법 과거(If S + 과거동사, S + would/could/might + 동사원형)로, 과거 사실의 반대는 가정법 과거완료(If S + had p.p., S + would/could/might + have p.p.)로 나타낸다. 만약 과거의 조건이 현재의 결과에 영향을 미친다면 혼합가정법(If S + had p.p., S + would + 동사원형 + now/today)을 써야 한다. 조건절에서 if를 생략하면 Were/Had/Should가 주어 앞으로 나가는 도치 구문이 만들어지며, 특히 일반동사 과거형만 있는 절에서는 if를 생략해 도치할 수 없다. I wish와 as if 절에서는 주절 시점과 같을 때 과거동사를, 주절보다 앞선 시점일 때 had p.p.를 사용한다. 또한 without, but for, otherwise는 문맥의 주절 동사 형태(would V vs would have p.p.)를 보고 가정법 과거와 과거완료 중 어떤 의미를 대신하는지 판별한다.",
+      "flow": "1단계: [조건·결과 시점 확인] 현재 반대 = 가정법 과거(과거동사 / would V) │ 과거 반대 = 가정법 과거완료(had p.p. / would have p.p.) │ 과거 조건 + 현재 결과(now/today) = 혼합가정법(had p.p. / would V) → 2단계: [특수 가정법 점검] I wish / as if → 주절과 동일 시점(과거동사) vs 앞선 시점(had p.p.) → 3단계: [if 생략 도치 판별] Were + S ~ │ Had + S + p.p. ~ │ Should + S + V ~ (일반동사 과거 도치 X) → 4단계: [대체 표현 변환] Without / But for ~ = If it were not for(과거) / If it had not been for(과거완료)",
+      "formulas": "가정법 과거: If + S + 과거(were), S + would/could/might + V │ 과거완료: If + S + had p.p., S + would/could/might + have p.p.\n혼합가정법: If + S + had p.p., S + would + V (+ now/today) │ 도치: Were / Had / Should + S ~",
+      "traps": [
+        "오답: 가정법 과거는 이름이 '과거'이므로 과거 사실의 반대를 나타내며, 'If I had been'을 써야 한다. → 정답: 가정법 과거(If S + 과거동사)는 '현재 사실의 반대'를 나타내고, 과거 사실의 반대는 '가정법 과거완료(If S + had p.p.)'다.",
+        "오답: 혼합가정법 문장 끝에 'now'나 'today'가 있어도 조건절이 had p.p.이면 주절에도 무조건 'would have p.p.'를 써야 한다. → 정답: 과거 조건이 현재 결과로 이어지는 혼합가정법이므로 주절에는 '조동사 과거 + 동사원형'을 써야 한다.",
+        "오답: 'If he lived here, he would help us'에서 if를 생략하면 'Did he live here, ...'로 도치할 수 있다. → 정답: if 생략 도치는 were, had, should가 있을 때만 가능하며, 일반동사 과거형 단독 절은 if 생략 도치가 불가능하다.",
+        "오답: 'He talks as if he had seen the accident yesterday'에서 주절이 현재(talks)이므로 종속절도 과거동사(saw)만 써야 한다. → 정답: as if 절의 사건이 주절 시점(현재)보다 앞선 과거(yesterday)이므로 'had p.p.'가 맞다.",
+        "오답: 'Without your help, I would have failed'에서 Without을 'If it were not for'로 바꿀 수 있다. → 정답: 주절이 'would have p.p.'(가정법 과거완료)이므로 Without은 'If it had not been for(또는 Had it not been for)'로 바꾸어야 한다."
+      ],
+      "examples": [
+        {
+          "q": "[OX] 'If I had taken your advice yesterday, I would not be in trouble now.'는 어법상 올바른 문장이다.",
+          "a": "O",
+          "point": "과거 조건(yesterday → had taken)과 현재 결과(now → would not be)가 결합된 정확한 혼합가정법이다."
+        },
+        {
+          "q": "[OX] 'Had he studied harder, he would pass the exam last year.'는 어법상 올바른 문장이다.",
+          "a": "X",
+          "point": "과거 시점(last year)의 결과이므로 주절을 'would have passed'로 고쳐야 한다."
+        },
+        {
+          "q": "다음 문장을 if가 생략된 도치 구문으로 바꾸시오: 'If I had known the truth, I would have told you.'",
+          "a": "Had I known the truth, I would have told you.",
+          "point": "if를 생략하면 조동사 Had가 주어 I 앞으로 이동하는 도치가 일어난다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 가장 옳지 않은 문장은? ① If she were here now, she would know what to do. ② Had it not been for your support, we would have failed. ③ If he took the early train yesterday, he would be in Busan now. ④ I wish I had applied for the scholarship last month.",
+          "a": "③ If he took the early train yesterday, he would be in Busan now.",
+          "trap": "조건절에 과거 시점 부사(yesterday)가 있으므로 가정법 과거(took)가 아니라 혼합가정법 조건절인 'had taken'으로 고쳐야 한다."
+        },
+        {
+          "q": "다음 빈칸에 들어갈 가장 알맞은 것은? '____ the flight been delayed, we would have missed the connecting train.' ① If ② Were ③ Had ④ Should",
+          "a": "③ Had",
+          "trap": "뒤에 'been delayed'(p.p.)와 주절 'would have missed'가 이어지므로 'If the flight had been delayed'의 if 생략 도치형인 Had가 정답이다."
+        },
+        {
+          "q": "'But for water, no living thing could survive on Earth.'에서 'But for'를 ① 일반 if절과 ② if 생략 도치절로 각각 바꾸어 쓰시오.",
+          "a": "① If it were not for ② Were it not for",
+          "trap": "주절이 'could survive'(가정법 과거)이므로 'had not been for'가 아니라 'were not for' 형태를 써야 한다."
+        },
+        {
+          "q": "I wish / as if 가정법에서 종속절 동사로 ① 과거동사(were/V-ed)를 쓰는 경우와 ② 과거완료(had p.p.)를 쓰는 경우의 시점 차이를 2문장 이내로 설명하시오.",
+          "a": "종속절의 사건이 주절 동사와 같은 시점의 사실에 반대될 때는 과거동사(were/V-ed)를 쓴다. 반면 종속절의 사건이 주절 동사보다 한 단계 앞선 시점의 사실에 반대될 때는 과거완료(had p.p.)를 쓴다.",
+          "trap": "주절의 시제가 과거인지 현재인지 보지 않고 무조건 '현재=과거동사'로만 외워 틀리기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "1.7",
+      "chapter": "1",
+      "title": "자동사·타동사 혼동 및 필수 전치사 구문",
+      "minGrade": "고1",
+      "strong": [
+        "자동사 타동사",
+        "혼동 동사",
+        "lie lay",
+        "rise raise",
+        "전치사 불필요 타동사",
+        "완전타동사"
+      ],
+      "combos": [
+        [
+          "discuss",
+          "about"
+        ],
+        [
+          "lie",
+          "lay"
+        ],
+        [
+          "rise",
+          "raise"
+        ]
+      ],
+      "keys": [
+        "자동사(목적어 불가·수동태 불가)와 타동사(목적어 필수·수동태 가능)의 기본 구분",
+        "lie(눕다·있다: lie-lay-lain) vs lay(놓다·낳다: lay-laid-laid) 및 lie(거짓말하다: lie-lied-lied)",
+        "rise(오르다: rise-rose-risen) vs raise(올리다·기르다: raise-raised-raised) / sit vs seat / fall vs fell",
+        "전치사를 쓰면 틀리는 완전타동사: discuss, marry, enter(장소), reach, approach, mention, attend, resemble",
+        "전치사가 필수인 자동사: listen to, apologize to, graduate from, complain about, object to, insist on",
+        "자동사+전치사 결합형은 의미상 목적어를 받을 때 반드시 해당 전치사를 유지해야 함"
+      ],
+      "core": "영어 동사는 목적어를 직접 취하지 못하는 자동사와 목적어가 반드시 필요한 타동사로 나뉘며, 공무원 어법에서는 둘의 형태와 전치사 유무를 혼동시키는 문제가 자주 출제된다. 대표적인 형태 혼동 쌍으로 자동사 lie(눕다·놓여 있다: lie-lay-lain)와 타동사 lay(놓다·알을 낳다: lay-laid-laid)가 있으며, 거짓말하다는 lie-lied-lied로 규칙 변화한다. 또한 rise(오르다·뜨다: rise-rose-risen)는 목적어 없이 쓰이는 자동사이고, raise(올리다·모금하다·기르다: raise-raised-raised)는 목적어가 필요한 타동사이므로 뒤의 명사 유무와 수동태 가능 여부로 판별한다. 한국어 해석 때문에 전치사를 잘못 끼워 넣기 쉬운 완전타동사로는 discuss(about 금지), marry(with 금지), enter(장소 진입 시 into 금지), reach(to 금지), approach(to 금지), mention(about 금지), attend(at/to 금지), resemble(with 금지) 등이 있다. 반대로 listen to, apologize to, graduate from, complain about, object to, insist on 같은 자동사는 전치사 없이 목적어를 바로 붙이면 비문이 된다. 따라서 동사의 밑줄 문제를 풀 때는 먼저 뒤따르는 명사가 직접 목적어인지 확인하고, 자동사라면 수동태 불가 원칙과 필수 전치사 짝을 함께 점검해야 한다.",
+      "flow": "1단계: [뒤 성분 확인] 동사 바로 뒤에 명사(목적어)가 있는지, 전치사가 있는지 확인 → 2단계: [자/타동사 판별] lie/lay·rise/raise 등 혼동 쌍은 목적어 유무와 수동태 가능 여부로 구분 → 3단계: [전치사 과잉·누락 점검] discuss·marry·enter 등 완전타동사의 불필요한 전치사 삭제, listen to·graduate from 등 자동사의 필수 전치사 확인 → 4단계: [시제·활용형 검증] lie-lay-lain, lay-laid-laid, rise-rose-risen 등 과거형·과거분사 철자 최종 확인",
+      "formulas": "자동사(목적어 X, 수동태 X): lie-lay-lain(눕다) / rise-rose-risen(오르다) / listen to, apologize to, graduate from\n타동사(목적어 O, 전치사 X): lay-laid-laid(놓다) / raise-raised-raised(올리다) / discuss, marry, enter, reach, approach, mention, attend, resemble",
+      "traps": [
+        "오답: 'We discussed about the budget plan.'처럼 해석에 이끌려 discuss 뒤에 about을 붙인다. → 정답: discuss는 완전타동사이므로 'discussed the budget plan'으로 써야 하며 about을 삭제한다.",
+        "오답: 'The prices were raised'와 'The sun was risen'을 둘 다 올바른 수동태로 본다. → 정답: rise는 자동사라 수동태가 불가능하므로 'The sun rose'가 맞고, 타동사 raise만 'The prices were raised'가 가능하다.",
+        "오답: lay를 '눕다'의 현재형으로 써서 'He lay on the sofa every night.'라고 판단한다. → 정답: 현재형 '눕다'는 lie이며 lay는 lie의 과거형이거나 타동사 '놓다'의 현재형이다.",
+        "오답: 'He entered into the room'과 'He entered into a contract'를 모두 틀리다고 판단한다. → 정답: 장소에 들어가다는 enter the room(into X)이지만, 계약·논의 등을 시작하다는 enter into a contract(into O)로 쓰인다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 알맞은 동사 형태를 고르라: 'The book was (lying / laying) on the table when I arrived.'",
+          "a": "lying.",
+          "point": "뒤에 직접 목적어 명사가 없고 '책이 놓여 있다'는 자동사 의미이므로 lie(눕다·있다)의 현재분사 lying을 써야 한다."
+        },
+        {
+          "q": "다음 문장의 어법 오류를 찾아 수정하라: 'She married with a doctor and attended to the ceremony.'",
+          "a": "'married with' → 'married', 'attended to' → 'attended'.",
+          "point": "marry(~와 결혼하다)와 attend(행사·회의에 참석하다)는 모두 전치사 없이 목적어를 바로 받는 완전타동사다."
+        },
+        {
+          "q": "빈칸에 알맞은 전치사를 넣거나 X 표시하라: 'They finally reached ( ) the station and apologized ( ) the staff for the delay.'",
+          "a": "reach 뒤는 X(불필요), apologize 뒤는 to.",
+          "point": "reach는 완전타동사라 전치사 to가 필요 없고, apologize는 자동사라 대상 앞에 전치사 to가 필수다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은? (ㄱ: The committee will discuss about the proposal. / ㄴ: The sun raised at six this morning. / ㄷ: She laid the keys on the desk.)",
+          "a": "ㄷ.",
+          "trap": "ㄱ은 완전타동사 discuss 뒤 불필요한 about이 붙었고, ㄴ은 목적어가 없는데 타동사 raise를 쓴 오답이다. ㄷ은 목적어(the keys)가 있으므로 타동사 lay의 과거형 laid가 옳다."
+        },
+        {
+          "q": "'He has ( ) in bed all day because of a fever.'의 빈칸에 들어갈 알맞은 형태는? (ㄱ: lied / ㄴ: lain / ㄷ: laid)",
+          "a": "ㄴ(lain).",
+          "trap": "거짓말하다의 과거분사 lied나 타동사 lay의 과거분사 laid를 고르기 쉬운 함정. '침대에 누워 있다'는 자동사 lie-lay-lain의 과거분사 lain이다."
+        },
+        {
+          "q": "다음 중 전치사 사용이 올바르지 않은 것은? (ㄱ: She graduated from a national university. / ㄴ: He resembles with his father. / ㄷ: The customers complained about the delay.)",
+          "a": "ㄴ.",
+          "trap": "resemble(~을 닮다)은 완전타동사이므로 with 없이 'resembles his father'로 써야 한다. graduate from과 complain about은 필수 전치사 짝이다."
+        },
+        {
+          "q": "'The city council plans to (rise / raise) funds for the new library.'와 'Temperatures are expected to (rise / raise) tomorrow.'의 알맞은 짝은?",
+          "a": "raise / rise.",
+          "trap": "첫 문장은 목적어(funds)가 있는 타동사 자리이므로 raise, 둘째 문장은 목적어 없는 자동사 자리이므로 rise를 선택해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "2.1",
+      "chapter": "2",
+      "title": "to부정사",
+      "minGrade": "고1",
+      "strong": [
+        "to부정사",
+        "의미상 주어",
+        "완료부정사",
+        "가주어",
+        "가목적어",
+        "수동부정사",
+        "명사적 용법",
+        "형용사적 용법"
+      ],
+      "combos": [
+        [
+          "to",
+          "부정사"
+        ],
+        [
+          "it",
+          "가목적어"
+        ],
+        [
+          "for",
+          "of"
+        ],
+        [
+          "to",
+          "have"
+        ],
+        [
+          "to",
+          "be"
+        ]
+      ],
+      "keys": [
+        "명사적 용법: 문장에서 주어·목적어·보어 역할 수행, 주어 자리가 길면 가주어 it을 쓰고 진주어 to부정사를 뒤로 보낸다.",
+        "형용사적 용법: 명사 뒤에서 수식하며, 수식받는 명사가 부정사 속 동사의 전치사 목적어이면 전치사를 반드시 남긴다.",
+        "부사적 용법: 목적(~하기 위해), 감정의 원인(~해서), 결과(자라서 ~되다), 판단의 근거(~하다니), 형용사·부사 수식으로 쓰인다.",
+        "의미상 주어: 일반적인 경우 for + 목적격을 쓰며, 앞의 형용사가 사람의 성격·태도(kind, wise, careless 등)를 나타내면 of + 목적격을 쓴다.",
+        "단순 vs 완료부정사: 주절 동사와 같거나 미래 시점이면 단순(to + V), 주절 동사보다 앞선 과거 시점이면 완료(to have p.p.)를 쓴다.",
+        "능동 vs 수동부정사: 의미상 주어가 동작의 주체이면 to + V, 동작의 대상이면 to be p.p.(완료 수동은 to have been p.p.)를 쓴다.",
+        "가목적어 it 구문: make·find·consider·think·believe 뒤에 to부정사 목적어가 오면 반드시 가목적어 it을 두고 [동사 + it + 형/명 + to V] 어순을 취한다.",
+        "부정사 부정형: not 또는 never를 반드시 to 바로 앞(not to V, never to have p.p.)에 배치한다."
+      ],
+      "core": "to부정사는 동사원형 앞에 to를 붙여 문장에서 명사·형용사·부사 역할을 수행하는 준동사이며, 동사의 성질을 유지하므로 목적어·보어·수식어와 자체적인 시제·태·의미상 주어를 가질 수 있다. 명사적 용법은 주어·목적어·보어 자리에 쓰이며, 주어나 목적어 자리에 긴 to부정사가 올 때는 가주어 it 또는 가목적어 it을 배치하고 진주어·진목적어를 문장 뒤로 이동시킨다. 형용사적 용법은 명사를 뒤에서 수식하는데, 수식받는 명사를 부정사 동사 뒤에 넣어보아 자동사와 전치사가 필요하면(a chair to sit on, a pen to write with) 전치사를 절대 누락하지 않는다. 의미상 주어는 보통 for + 목적격을 쓰지만, 앞선 형용사가 kind·polite·generous·careless처럼 사람의 성품이나 태도를 평가하면 of + 목적격을 사용한다. 시제는 주절 동사와 기준을 비교해 같거나 이후이면 단순부정사(to V), 주절보다 앞선 시점이면 완료부정사(to have p.p.)를 쓰며, 태는 의미상 주어와의 능동·수동 관계에 따라 to V와 to be p.p.를 구분한다. 실전 문법 문제에서는 가목적어 it의 누락, 주절보다 앞선 시점에 단순부정사 오용, 형용사적 용법 끝의 전치사 누락, 의미상 주어 for/of 혼동이 핵심 출제 포인트이다.",
+      "flow": "1단계: 문장 내 역할 확인 → 주어·목적어·보어(명사적), 명사 뒤 수식(형용사적), 동사·형용사·절 수식(부사적) 판별\n2단계: 가주어·가목적어 점검 → make·find·consider + it + 형/명 + to V 어순 및 it 누락 여부 확인\n3단계: 의미상 주어 확인 → 사람의 성격·태도 형용사면 of + 목적격, 그 외 일반 상황이면 for + 목적격 적용\n4단계: 시제·태 판별 → 주절보다 앞선 시점이면 to have p.p., 수동 관계면 to be p.p.(또는 to have been p.p.) 선택\n5단계: 형용사적 용법 전치사·부정형 확인 → 수식 명사를 동사 뒤로 옮겨 전치사 필요 여부 및 not to V 위치 최종 점검",
+      "formulas": "가목적어: make/find/consider/think + it + 형용사/명사 + (for/of + 목적격) + to V\n시제·태: 단순(to V / to be p.p.) · 완료(to have p.p. / to have been p.p.) | 부정: not/never + to V",
+      "traps": [
+        "오답: I found important to submit the report on time. (가목적어 it 누락) → 정답: I found it important to submit the report on time. (5형식 동사 find 뒤 to부정사 목적어는 가목적어 it 필수)",
+        "오답: He seems to finish the task yesterday. (yesterday로 주절 현재보다 앞선 시점인데 단순부정사 사용) → 정답: He seems to have finished the task yesterday. (주절보다 이전 시점은 완료부정사 to have p.p.)",
+        "오답: It was careless for him to leave the file unlocked. (사람의 성품·태도 형용사에 for 사용) → 정답: It was careless of him to leave the file unlocked. (careless, kind, wise 등 뒤는 of + 목적격)",
+        "오답: I need a quiet room to work. (수식받는 명사를 동사 뒤에 넣으면 work in a quiet room이므로 전치사 누락) → 정답: I need a quiet room to work in. (자동사 뒤 전치사 in 필수)",
+        "오답: The manager told us to not disclose the draft. (부정어 not을 to 뒤에 배치) → 정답: The manager told us not to disclose the draft. (to부정사 부정은 not + to V)"
+      ],
+      "examples": [
+        {
+          "q": "The new policy makes (possible / it possible) for residents to apply online.",
+          "a": "it possible",
+          "point": "make 뒤 진목적어 to apply online이 길게 이어지므로 가목적어 it과 목적격보어 possible을 배치한 5형식 구조다."
+        },
+        {
+          "q": "She is believed (to work / to have worked) at this department five years ago.",
+          "a": "to have worked",
+          "point": "주절 동사 is believed(현재)보다 five years ago(과거)가 앞선 시점이므로 완료부정사 to have worked가 옳다."
+        },
+        {
+          "q": "Please provide me with a pen (to write / to write with) on the application form.",
+          "a": "to write with",
+          "point": "수식받는 명사 a pen을 동사 뒤로 옮기면 write with a pen이 성립하므로 형용사적 용법 끝에 전치사 with를 반드시 남겨야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오. The supervisor considered necessary for all staff to attend the safety briefing.",
+          "a": "necessary → it necessary",
+          "trap": "considered 뒤에 진목적어 to attend가 있을 때 가목적어 it을 빠뜨리기 쉽다. 반드시 considered it necessary 어순으로 써야 한다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 표현을 고르시오. It was very thoughtful (for / of) you to send the updated schedule in advance.",
+          "a": "of",
+          "trap": "의미상 주어로 무조건 for만 떠올리는 것이 대표 오답이다. thoughtful은 사람의 성품·태도를 평가하는 형용사이므로 of를 쓴다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 형태를 고르시오. The missing document is reported (to find / to be found / to have been found) inside the cabinet last week.",
+          "a": "to have been found",
+          "trap": "last week만 보고 완료능동(to have found)을 고르면 문서가 '발견하는' 주체가 되어 틀린다. 시제(완료)와 태(수동)를 모두 반영해야 한다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오. The committee decided to not postpone the scheduled hearing.",
+          "a": "to not postpone → not to postpone",
+          "trap": "동사원형을 바로 부정하는 감각으로 to 뒤에 not을 붙이면 오답이다. to부정사의 부정형은 not/never가 to 바로 앞에 온다."
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "chapter": "2",
+      "title": "동명사와 부정사 목적어 구별",
+      "minGrade": "고1",
+      "strong": [
+        "동명사",
+        "동명사 관용표현",
+        "look forward to",
+        "목적어 구별",
+        "stop ing",
+        "부정사 목적어",
+        "전치사 to 동명사",
+        "의미 차이 동사"
+      ],
+      "combos": [
+        [
+          "전치사",
+          "동명사"
+        ],
+        [
+          "stop",
+          "ing"
+        ],
+        [
+          "to",
+          "ing"
+        ],
+        [
+          "remember",
+          "forget"
+        ],
+        [
+          "used",
+          "to"
+        ],
+        [
+          "object",
+          "to"
+        ]
+      ],
+      "keys": [
+        "동명사(V-ing)만 목적어로 취하는 동사는 대체로 과거·진행·반복·회피·중단 뉘앙스를 가지며 enjoy, finish, mind, avoid, suggest, admit, postpone, deny, give up, consider가 대표적임",
+        "to부정사(to V)만 목적어로 취하는 동사는 미래·희망·계획·결정·약속·거절 뉘앙스를 가지며 want, hope, wish, decide, plan, promise, refuse, manage, agree, expect가 대표적임",
+        "remember·forget·regret은 뒤에 to V가 오면 '미래에 ~할 것', V-ing가 오면 '과거에 ~한 것'을 의미함",
+        "try to V는 '~하려고 애쓰다(노력)', try V-ing는 '시험 삼아 ~해 보다'로 구별되며, stop to V는 '~하기 위해 멈추다(부사적 목적)', stop V-ing는 '~하던 것을 멈추다(목적어)'임",
+        "전치사 to가 포함된 핵심 표현(look forward to, object to, be used to, devote A to, contribute to, be committed to, lead to) 뒤에는 동사원형이 아닌 동명사(V-ing) 또는 명사가 와야 함",
+        "used to + 동사원형('과거에 ~하곤 했다'), be used to + V-ing('~하는 데 익숙하다'), be used to + 동사원형('~하는 데 사용되다')의 3단 구별이 공무원 어법의 최빈출 포인트임"
+      ],
+      "core": "타동사의 목적어 자리에 동사 성질의 말이 올 때는 동사의 의미와 뉘앙스에 따라 동명사(V-ing)와 to부정사(to V)를 정확히 구별해야 한다. enjoy, finish, avoid, suggest, admit, postpone, give up처럼 진행·과거·회피·제안 성격을 띤 동사는 동명사만 목적어로 취하고, want, decide, plan, promise, refuse, manage처럼 미래의 의지·계획을 나타내는 동사는 to부정사만 목적어로 취한다. 반면 remember, forget, regret, try, stop은 두 형태를 모두 취할 수 있으나 시점(미래 vs 과거)이나 의미가 완전히 달라지므로 문맥 단서(tomorrow, already 등)를 반드시 확인해야 한다. 특히 공무원 시험에서는 look forward to, object to, devote A to, be committed to처럼 'to'가 전치사로 쓰인 표현 뒤에 동사원형을 넣어 놓는 함정이 자주 출제된다. 따라서 'to'를 보았을 때 부정사 표지인지 전치사인지 먼저 판별하고, 주어와의 관계가 수동이면 being p.p.나 to be p.p.까지 확인해야 한다.",
+      "flow": "1단계: 앞 동사·표현 분류 → [목적어 고정 여부 확인] → V-ing 전용(enjoy/avoid/suggest) vs to V 전용(decide/refuse/manage) 즉시 적용 → 2단계: 의미 차이 동사 대조 → [시점·뉘앙스 점검] → remember/forget/regret(미래 to V vs 과거 V-ing), stop/try 의미 구별 → 3단계: 전치사 to 검증 → [원형 함정 차단] → look forward to / object to / be used to 뒤 V-ing 확정",
+      "formulas": "미래·의지(to V) vs 과거·회피·진행(V-ing) | remember/forget/regret + to V(미래) vs V-ing(과거)\n전치사 to(look forward to, object to, devote A to, be used to) + 명사 / V-ing (동사원형 불가)",
+      "traps": [
+        "오개념: look forward to 뒤에 to가 있으므로 당연히 동사원형(look forward to meet)을 쓴다고 착각한다. → 정답: 여기서 to는 전치사이므로 반드시 동명사(look forward to meeting)를 써야 한다.",
+        "오개념: stop to smoke와 stop smoking을 모두 '담배 피우는 것을 멈추다'로 같게 해석한다. → 정답: stop smoking은 '흡연을 중단하다(목적어)', stop to smoke는 '담배를 피우기 위해 하던 일을 멈추다(부사적 목적)'이다.",
+        "오개념: suggest나 consider 뒤에 to부정사(suggest to go, consider to buy)를 목적어로 결합한다. → 정답: suggest, consider, avoid, postpone은 동명사만 목적어로 취하므로 suggesting/considering + V-ing 형태가 맞다.",
+        "오개념: be used to 뒤에 항상 동명사만 온다고 단정해 수동 구문까지 오류로 처리한다. → 정답: 사람 주어의 '익숙하다'는 be used to V-ing이나, 사물 주어의 '~하는 데 사용되다'는 be used to + 동사원형이 옳다.",
+        "오개념: remember to V를 이미 끝난 과거 행동에 적용한다. → 정답: 이미 한 일을 기억하는 것은 remember V-ing이며, 아직 하지 않은 일을 잊지 말고 할 것은 remember to V이다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오. 'We look forward to (hear / hearing) from you regarding the revised schedule.'",
+          "a": "hearing",
+          "point": "look forward to의 to는 전치사이므로 뒤에 동명사 hearing이 와야 한다."
+        },
+        {
+          "q": "다음 두 문장의 의미 차이를 구별하시오. (가) Please remember to lock the office door before you leave. / (나) I remember locking the office door last night.",
+          "a": "(가) 떠나기 전에 문을 잠글 것(미래 할 일)을 기억해라. / (나) 어젯밤에 문을 잠갔던 것(과거 한 일)을 기억한다.",
+          "point": "remember + to V는 미래의 의무·할 일, remember + V-ing는 이미 완료한 과거 경험을 가리킨다."
+        },
+        {
+          "q": "어법상 틀린 부분을 찾아 바르게 고치시오. 'The committee decided postponing the public hearing until next month.'",
+          "a": "postponing → to postpone",
+          "point": "decide는 미래의 결정을 나타내어 to부정사만 목적어로 취하므로 decided to postpone이 옳다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장 중 어법상 가장 적절한 것은? ① He avoided to answer the sensitive question during the briefing. ② The agency is committed to improve public transportation access. ③ She managed to submit the final report ahead of the deadline. ④ Do you mind to open the window for a moment?",
+          "a": "③ She managed to submit the final report ahead of the deadline.",
+          "trap": "avoid·mind 뒤 동명사(answering/opening) 및 be committed to 뒤 동명사(improving) 필수 규칙을 놓치는 함정"
+        },
+        {
+          "q": "빈칸에 들어갈 말로 가장 적절한 것은? 'After working three hours straight, the inspector stopped ______ a short break.' ① take ② taking ③ to take ④ taken",
+          "a": "③ to take",
+          "trap": "'잠시 휴식을 취하기 위해 하던 일을 멈추다'라는 목적 의미인데 '멈추다=V-ing'만 외워 ② taking을 고르는 함정"
+        },
+        {
+          "q": "다음 밑줄 친 부분 중 어법상 옳지 않은 것은? 'The new software is used to (a)analyze large data sets, and the staff quickly got used to (b)using it, though some objected to (c)change the existing workflow and tried (d)to adapt.'",
+          "a": "(c) change → changing",
+          "trap": "(a) 사물 주어 수동 'be used to + 동사원형(analyze)'은 옳고, (c) 'object to'의 to가 전치사여서 동명사 changing이 와야 하는데 (a)와 혼동하는 함정"
+        },
+        {
+          "q": "빈칸에 들어갈 표현이 바르게 짝지어진 것은? 'I regret ______ you that your application was rejected, and I also regret ______ my documents so late.' ① informing – submitting ② to inform – submitting ③ to inform – to submit ④ informing – to submit",
+          "a": "② to inform – submitting",
+          "trap": "앞 빈칸은 지금 막 전하는 유감(regret to inform ~: ~하게 되어 유감이다), 뒤 빈칸은 과거 행동에 대한 후회(regret V-ing)임을 구별하지 못하는 함정"
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "chapter": "2",
+      "title": "분사와 분사구문",
+      "minGrade": "고1",
+      "strong": [
+        "현재분사",
+        "과거분사",
+        "분사구문",
+        "독립분사구문",
+        "감정분사",
+        "with 분사",
+        "완료분사구문",
+        "현수분사"
+      ],
+      "combos": [
+        [
+          "현재분사",
+          "과거분사"
+        ],
+        [
+          "with",
+          "분사"
+        ],
+        [
+          "주어",
+          "분사구문"
+        ],
+        [
+          "감정",
+          "분사"
+        ],
+        [
+          "having",
+          "pp"
+        ]
+      ],
+      "keys": [
+        "분사의 기본 기능과 태: 분사는 동사에서 파생된 형용사적 준동사이며, 수식 대상(명사 또는 주어/목적어)과 능동·진행 관계이면 현재분사(V-ing), 수동·완료 관계이면 과거분사(p.p.)를 쓴다.",
+        "타동사·자동사 분사 구별: 뒤에 목적어가 남아 있으면 대부분 현재분사(V-ing), 목적어가 없으면 과거분사(p.p.)를 고르는 것이 원칙이다(단, arrive·fall·develop 등 자동사는 수동태가 불가능하므로 완료 의미의 과거분사만 주의).",
+        "감정동사 분사: 감정을 유발하는 사물·상황이면 현재분사(interesting, disappointing, surprising), 감정을 느끼는 사람이면 과거분사(interested, disappointed, surprised)를 쓴다.",
+        "분사구문 만들기 3단계: ① 부사절 접속사 생략(의미 명확화 위해 남길 수 있음) → ② 부사절 주어가 주절 주어와 같으면 생략 → ③ 동사를 V-ing로 변경(Being·Having been은 생략 가능).",
+        "분사구문의 부정형과 완료형: 부정은 분사 바로 앞에 not/never를 두며('Not knowing~'), 부사절 시제가 주절보다 한 시제 앞서면 완료분사구문('Having p.p.~')을 쓴다.",
+        "독립분사구문과 현수분사 오류 방지: 부사절 주어가 주절 주어와 다르면 반드시 분사 앞에 의미상 주어를 남겨야 하며(예: 'Weather permitting, ~'), 주절 주어와 분사의 의미 주어가 어긋나면 현수분사 비문이 된다.",
+        "비인칭 독립분사구문: 주절 주어와 무관하게 관용적으로 쓰는 표현이다(generally speaking, strictly speaking, judging from, considering, frankly speaking).",
+        "부대상황 with 구문: 'with + 목적어 + 분사'에서 목적어가 동작을 직접 하면 V-ing(eyes shining), 당하거나 상태이면 p.p.(arms folded, eyes closed)를 쓴다."
+      ],
+      "core": "분사는 동사가 형용사 역할을 하는 준동사로, 현재분사(V-ing)는 능동·진행을 나타내고 과거분사(p.p.)는 수동·완료를 나타낸다. 명사를 앞뒤에서 수식하거나 보어로 쓰일 때, 의미상 주어와 분사의 능동·수동 관계 및 목적어 유무를 함께 점검해야 정확한 형태를 고를 수 있다. 특히 감정을 나타내는 동사(interest, bore, excite, disappoint 등)는 감정을 일으키는 대상에 V-ing, 감정을 느끼는 대상에 p.p.를 쓴다는 원칙이 자주 출제된다. 분사구문은 부사절의 접속사와 동일한 주어를 생략하고 동사를 V-ing 형태로 압축한 구문으로, 수동이면 '(Being) p.p.', 시제가 주절보다 앞서면 'Having p.p.' 형태를 취한다. 부사절 주어와 주절 주어가 다를 때 주어를 생략하면 의미상 주어가 충돌하는 현수분사 오류가 발생하므로, 반드시 독립분사구문 형태로 주어를 남겨야 한다. 또한 'with + 목적어 + 분사' 부대상황 구문에서도 목적어와 분사의 능동·수동 관계를 기준으로 V-ing와 p.p.를 구분한다.",
+      "flow": "1단계: [분사 수식 관계 판별] 수식 명사/주절 주어 ↔ 분사 → 능동·진행(목적어 O) = V-ing / 수동·완료(목적어 X) = p.p. → 2단계: [감정분사 확인] 감정 유발(사물/상황) = V-ing │ 감정 경험(사람) = p.p. → 3단계: [분사구문 검증] 주절 주어 동일 확인(다르면 주어 남김 = 독립분사구문) → 시제 앞섬(Having p.p.) · 부정(Not + V-ing) → 4단계: [with 부대상황] with + O + (O가 하면 V-ing / O가 당하면 p.p.)",
+      "formulas": "분사 태 판별 = 의미상 주어 능동·진행 = V-ing │ 수동·완료 = p.p. │ 감정동사: 유발(V-ing) vs 느낌(p.p.)\n분사구문 = (접속사) + (다른 주어) + (Not) + V-ing / (Being) p.p. / Having p.p., S + V",
+      "traps": [
+        "오답: 'The lecture was very bored'처럼 주어와 관계없이 분사 자리에 -ed 형태를 쓰면 항상 수동이 된다. → 정답: 강의(사물)가 지루함이라는 감정을 유발하므로 현재분사 'boring'이 맞고, 감정을 느낀 사람이 주어일 때만 'bored'를 쓴다.",
+        "오답: 'Walking down the street, the accident happened'는 주어가 생략된 올바른 분사구문이다. → 정답: 주절 주어(the accident)는 길을 걸을 수 없는 현수분사 오류이므로, 부사절 주어를 살려 'While I was walking~' 등으로 고쳐야 한다.",
+        "오답: 'He sat with his arms folding'에서 arm은 동작과 연결되므로 현재분사 folding이 맞다. → 정답: 팔(his arms)은 사람에 의해 '접혀진' 수동 상태이므로 과거분사 'folded'를 써야 한다.",
+        "오답: 'Knowing not what to do, she called me'처럼 분사구문의 부정어 not은 분사 뒤에 둔다. → 정답: 준동사(분사·부정사·동명사)의 부정어는 반드시 바로 앞에 놓아야 하므로 'Not knowing what to do'가 맞다.",
+        "오답: 'Finished his report, he went home'에서 타동사 finish가 이미 끝난 일이므로 과거분사 Finished가 맞다. → 정답: 주절 주어(he)가 보고서(his report, 목적어)를 직접 끝낸 능동·선행 시제이므로 완료분사구문 'Having finished his report'가 맞다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 빈칸에 알맞은 분사를 고르시오. 'The committee reviewed the proposal (submit) by the finance team.'",
+          "a": "submitted",
+          "point": "제안서(the proposal)는 재무팀에 의해 '제출된' 수동 관계이고 뒤에 목적어도 없으므로 과거분사 submitted가 맞다."
+        },
+        {
+          "q": "다음 문장의 어법 오류를 찾아 바르게 고치시오. 'Seeing from the top of the hill, the city looks magnificent.'",
+          "a": "'Seen from the top of the hill, the city looks magnificent.'",
+          "point": "주절 주어인 'the city'는 스스로 보는 주체가 아니라 '보여지는' 수동 대상이므로 (Being) seen이 맞다."
+        },
+        {
+          "q": "부대상황 구문 'with + 목적어 + 분사'의 빈칸을 채우시오. 'She stood there with her eyes (close).'",
+          "a": "closed",
+          "point": "눈(her eyes)은 감겨 있는 수동·완료 상태이므로 과거분사 closed를 쓴다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳지 않은 문장은? ① The result was quite disappointing. ② Hearing the news, she burst into tears. ③ The report writing in English was very clear. ④ Weather permitting, the outdoor event will be held tomorrow.",
+          "a": "③ The report writing in English was very clear.",
+          "trap": "보고서(the report)는 영어로 '쓰여진' 수동 관계이므로 현재분사 writing이 아니라 과거분사 written이 와야 한다."
+        },
+        {
+          "q": "다음 두 문장을 하나의 분사구문으로 바꿀 때 옳은 형태를 쓰시오. 'Because I had not received the email, I missed the deadline.'",
+          "a": "Not having received the email, I missed the deadline.",
+          "trap": "부사절이 주절보다 한 시제 앞선 과거완료이므로 'Having p.p.'를 쓰고, 부정어 'Not'은 분사구문 맨 앞에 배치한다."
+        },
+        {
+          "q": "다음 빈칸에 들어갈 분사를 각각 고르시오. (가) Many applicants were (confuse) by the new guideline. (나) The new guideline was (confuse) to many applicants.",
+          "a": "(가) confused, (나) confusing",
+          "trap": "감정을 느끼는 사람(applicants)은 p.p., 혼란을 유발하는 사물(guideline)은 V-ing를 사용한다."
+        },
+        {
+          "q": "독립분사구문과 현수분사 오류의 차이를 설명하시오.",
+          "a": "독립분사구문은 부사절 주어가 주절 주어와 다를 때 분사 앞에 의미상 주어를 남겨 올바르게 쓴 구문이고, 현수분사는 주어가 다른데도 이를 생략해 주절 주어와 분사의 의미 관계가 어긋난 비문이다.",
+          "trap": "분사구문의 주어가 주절 주어와 다르면 절대 생략해서는 안 된다."
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "chapter": "2",
+      "title": "명사·관사·대명사",
+      "minGrade": "고1",
+      "strong": [
+        "불가산 명사",
+        "수량형용사",
+        "부정대명사",
+        "관사 용법",
+        "재귀대명사",
+        "few little",
+        "지시대명사",
+        "가산 명사"
+      ],
+      "combos": [
+        [
+          "few",
+          "little"
+        ],
+        [
+          "another",
+          "other"
+        ],
+        [
+          "정보",
+          "불가산"
+        ],
+        [
+          "that",
+          "those"
+        ]
+      ],
+      "keys": [
+        "핵심 불가산 명사(복수형 -s, 부정관사 a/an 결합 불가): advice, information, furniture, equipment, luggage, baggage, news, evidence, progress, traffic, weather (수량 표시 시 a piece of 사용)",
+        "수량형용사 구별: 가산 복수명사 앞(many, a few[약간 있음], few[거의 없음]) vs 불가산 단수명사 앞(much, a little[약간 있음], little[거의 없음])",
+        "관사 핵심(부정관사·정관사·무관사): 처음 언급·막연한 하나(a/an), 재언급·특정 대상·최상급·서수·유일물·악기(the), 식사·운동경기·학문·교통수단(by+명사)·본래 목적 건물(무관사)",
+        "부정대명사 짝 공식: 둘 중 하나/나머지(one / the other), 셋 중(one / another / the other), 불특정 다수 중 일부/다른 일부(some / others), 특정 전체 중 일부/나머지 전부(some / the others)",
+        "비교 구문 지시대명사 that / those: 앞 명사의 반복을 피할 때 단수 명사는 that of, 복수 명사는 those of로 받음(예: The climate of Korea is milder than that of Canada)",
+        "재귀대명사(-self/-selves): 재귀 용법(주어=목적어 일치, 생략 불가: hurt oneself) vs 강조 용법(주어·목적어·문미 강조, 생략 가능)",
+        "대명사 수·격 일치: 선행사/지칭 명사가 단수면 it/its, 복수면 they/their로 반드시 일치시킴"
+      ],
+      "core": "명사는 셀 수 있는 가산명사와 셀 수 없는 불가산명사로 나뉘며, advice, information, furniture, equipment, luggage, news 같은 대표 불가산명사는 부정관사(a/an)나 복수형(-s)을 붙이지 않는다. 수량형용사도 명사의 가산성에 따라 가산 복수명사에는 many·(a) few를, 불가산 명사에는 much·(a) little을 쓰며, 'a'가 없으면 부정의 의미(거의 없는)가 된다. 관사는 특정 여부와 관용 규칙에 따라 a/an, the, 무관사를 구분해 사용한다. 부정대명사(one, another, the other, others, the others)는 전체 범위가 특정되었는지(the 유무)와 단수·복수 여부로 선택하며, 비교 구문에서 앞 명사를 받을 때는 단수 that, 복수 those를 쓴다. 재귀대명사는 주어와 목적어가 같을 때 반드시 사용하는 재귀 용법과 문장 성분 강조를 위해 생략 가능한 강조 용법으로 구별한다.",
+      "flow": "1단계: 명사 가산성 판별 → [불가산(advice·information·equipment·furniture·luggage): a/an·-s 불가, much/(a) little] vs [가산: many/(a) few]\n2단계: 관사·부정대명사 확인 → [정관사 the: 특정·유일·최상급 / 무관사: 식사·운동·by+교통] | [범위 한정 O: the other(s) / X: another·others]\n3단계: 대명사 일치·재귀 점검 → [비교 명사 반복: 단수 that / 복수 those] + [주어=목적어: -self/-selves]",
+      "formulas": "수량형용사 = 가산 복수[many · a few(긍정) · few(부정)] | 불가산[much · a little(긍정) · little(부정)]\n부정대명사 = 2개[one / the other] | 3개[one / another / the other] | 다수[some / others(불특정) · the others(나머지 전부)]",
+      "traps": [
+        "착각: 'information'과 'advice'는 셀 수 있는 정보나 조언이 여러 개일 때 'informations, advices'로 쓴다. → 실제 정답/이유: 아니다. information, advice, equipment, furniture, luggage, news는 대표 불가산명사이므로 복수형 -s나 부정관사 a/an을 절대 붙일 수 없다(a piece of advice로 표현).",
+        "착각: 'few'와 'a few', 'little'과 'a little'은 관사 'a'의 유무만 다를 뿐 뜻은 같다. → 실제 정답/이유: 아니다. 'a few / a little'은 '약간 있는(긍정)'을 뜻하지만, 'a'가 없는 'few / little'은 '거의 없는(부정)'을 뜻한다.",
+        "착각: 둘 중 하나를 'one'이라 할 때 나머지 하나를 'another'라고 한다. → 실제 정답/이유: 아니다. 정해진 둘 중 나머지 하나는 특정되므로 'the other'를 써야 한다. 'another'는 불특정한 또 다른 하나를 가리킬 때 쓴다.",
+        "착각: 비교 구문 'The rules of this agency are stricter than ________ of that agency.'에서 앞이 복수(rules)여도 'that'을 쓴다. → 실제 정답/이유: 아니다. 받는 명사(rules)가 복수이므로 지시대명사도 복수형 'those'('those of that agency')로 일치시켜야 한다."
+      ],
+      "examples": [
+        {
+          "q": "'The office bought new (equipments / equipment) last month.'에서 올바른 명사 형태를 고르라.",
+          "a": "'equipment'이다.",
+          "point": "equipment(장비)는 불가산명사이므로 복수형 -s를 붙이지 않으며 단수 취급한다."
+        },
+        {
+          "q": "'I have two pens. One is black, and (another / the other) is blue.'에서 알맞은 대명사를 고르라.",
+          "a": "'the other'이다.",
+          "point": "총 2개 중 하나(one)를 고르면 나머지 하나는 정해져 있으므로 정관사가 붙은 'the other'를 쓴다."
+        },
+        {
+          "q": "'The population of Seoul is larger than (that / those) of Busan.'에서 알맞은 지시대명사를 고르라.",
+          "a": "'that'이다.",
+          "point": "비교 대상 명사가 단수(The population)이므로 'that'으로 받는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳지 않은 문장은? (① Thank you for giving me useful advice. ② We received several important informations today. ③ The new furniture fits the conference room well. ④ Please leave your luggage near the reception desk.)",
+          "a": "②",
+          "trap": "information은 불가산명사이므로 복수형 'informations'나 가산 수량어 'several'과 함께 쓸 수 없다."
+        },
+        {
+          "q": "빈칸에 들어갈 말로 가장 적절한 것은? 'There is very ________ time left before the deadline, so we must hurry.' (① few ② a few ③ little ④ a little)",
+          "a": "③",
+          "trap": "불가산명사 'time' 앞이므로 few계열은 탈락하며, 문맥상 '시간이 거의 없다(서둘러야 한다)'는 부정 의미이므로 'little'이 정답이다."
+        },
+        {
+          "q": "다음 중 부정대명사의 쓰임이 옳은 것은? (① She has two sisters; one lives in Seoul and another lives in Busan. ② Some people prefer coffee, while the other prefer tea. ③ Of the three applicants, one withdrew, another declined, and the other accepted the offer. ④ The salaries of senior officers are higher than that of junior officers.)",
+          "a": "③",
+          "trap": "3명 중 'one — another — the other' 구조가 정확하다. ①은 the other, ②는 others, ④는 복수 salaries를 받으므로 those가 맞다."
+        }
+      ]
+    },
+    {
+      "id": "2.5",
+      "chapter": "2",
+      "title": "형용사와 부사",
+      "minGrade": "고1",
+      "strong": [
+        "형용사 부사",
+        "서술 전용 형용사",
+        "혼동 부사",
+        "enough 어순",
+        "friendly 형용사",
+        "한정 전용 형용사"
+      ],
+      "combos": [
+        [
+          "hard",
+          "hardly"
+        ],
+        [
+          "late",
+          "lately"
+        ],
+        [
+          "enough",
+          "위치"
+        ],
+        [
+          "명사",
+          "ly"
+        ]
+      ],
+      "keys": [
+        "형용사는 명사를 수식하거나 주어·목적어를 설명하는 보어(2형식·5형식) 자리에 쓰이고, 부사는 동사·형용사·다른 부사·문장 전체를 수식하며 보어 자리에는 올 수 없다.",
+        "a-로 시작하는 서술 전용 형용사(alike, alive, asleep, afraid, aware)는 보어 자리에서만 쓰이고 명사 앞에서 직접 수식할 수 없다.",
+        "한정 전용 형용사(only, main, mere)는 명사 앞에서 수식하는 자리에서만 쓰이며 보어 자리에는 쓸 수 없다.",
+        "'명사 + -ly' 형태인 friendly, lovely, costly, timely, likely 등은 부사가 아니라 형용사이다.",
+        "형용사와 부사 형태가 같지만 -ly가 붙으면 뜻이 전혀 달라지는 혼동 부사: hard(열심히/단단한) vs hardly(거의 ~않다), late(늦게) vs lately(최근에), near(가까이) vs nearly(거의), high(높이) vs highly(매우/높이 평가하여), close(가까이) vs closely(면밀히).",
+        "enough는 명사를 수식할 때 명사 앞에(enough time), 형용사·부사를 수식할 때 형용사·부사 뒤에(warm enough, fast enough) 위치한다."
+      ],
+      "core": "형용사와 부사 구별은 문장 내 자리와 수식 대상을 정확히 확인하는 것에서 출발한다. 형용사는 명사 수식과 주격·목적격 보어 자리를 담당하고, 부사는 동사·형용사·부사·문장 전체를 수식할 뿐 보어 자리에는 들어갈 수 없다. 특히 alike·alive·asleep·afraid·aware 같은 서술 전용 형용사는 명사 앞에 쓰지 못하며, 반대로 only·main·mere 같은 한정 전용 형용사는 보어 자리에서 쓸 수 없다. 또한 friendly·lovely·costly·timely처럼 -ly로 끝나지만 '명사 + -ly'에서 온 형용사와, -ly가 붙어 뜻이 완전히 바뀌는 혼동 부사(hard/hardly, late/lately, near/nearly, high/highly, close/closely)는 시험의 단골 함정이다. 마지막으로 enough는 명사 앞(enough + 명사)과 형용사·부사 뒤(형용사/부사 + enough)의 어순 규칙을 반드시 지켜야 한다.",
+      "flow": "1단계: [자리·수식 대상 확인] → 명사 수식·보어(형용사) vs 동사·형용사·부사·문장 수식(부사) | 2단계: [특수 형용사 제약] → [서술 전용: alike·alive·asleep·afraid·aware(보어만)] │ [한정 전용: only·main·mere(명사 앞만)] | 3단계: [-ly 형태 함정 점검] → [명사+-ly = 형용사(friendly·costly·timely)] vs [혼동 부사(hard/hardly · late/lately · close/closely)] | 4단계: [enough 어순] → enough + 명사 │ 형용사/부사 + enough",
+      "formulas": "어순 공식: enough + 명사 | 형용사 / 부사 + enough\n혼동 부사: hard(열심히) vs hardly(거의~않다) | late(늦게) vs lately(최근에) | close(가까이) vs closely(면밀히)",
+      "traps": [
+        "오답: friendly, costly, timely는 모두 -ly로 끝나므로 부사 자리에서 동사를 수식할 수 있다. → 정답: '명사 + -ly' 형태는 형용사이며, 부사로 쓰려면 'in a friendly way'처럼 전치사구로 바꾸어야 한다.",
+        "오답: 'The movie was very asleep.'나 'an asleep child'처럼 asleep은 명사 앞에서 명사를 직접 수식한다. → 정답: asleep, alive, alike, afraid, aware는 서술 전용 형용사이므로 명사 앞이 아닌 보어 자리에서만 쓸 수 있다.",
+        "오답: 'She is enough old to drive.'처럼 enough는 형용사 앞에 두어야 한다. → 정답: enough는 명사 앞(enough money)에 두고, 형용사·부사 뒤(old enough)에 두어야 한다.",
+        "오답: 'He worked hardly to pass the exam.'은 그가 시험에 합격하려고 열심히 일했다는 뜻이다. → 정답: hardly는 '거의 ~않다'라는 부정 부사이므로 '열심히 일했다'는 의미에는 hard를 써야 한다.",
+        "오답: 감각동사(feel, look, smell, sound, taste)와 상태동사(remain, stay) 뒤에는 동작을 꾸미듯 부사를 써야 한다. → 정답: 2형식 불완전자동사의 주격보어 자리이므로 형용사를 써야 한다."
+      ],
+      "examples": [
+        {
+          "q": "The committee examined the budget proposal (close / closely) before approval.",
+          "a": "closely",
+          "point": "'면밀히, 주의 깊게'라는 의미의 부사는 closely이며, close는 '가까이(거리)'를 뜻한다."
+        },
+        {
+          "q": "We do not have (enough time / time enough) to finish the report, but the plan is (enough clear / clear enough).",
+          "a": "enough time / clear enough",
+          "point": "enough는 명사 앞(enough time), 형용사 뒤(clear enough)에 놓는다."
+        },
+        {
+          "q": "The new regulation is (high / highly) recommended by safety experts.",
+          "a": "highly",
+          "point": "'매우, 높이(추상적 정도)'는 highly이고, 물리적 높이는 high이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오: 'The museum is home to an alike painting by a famous artist.'",
+          "a": "alike → similar (서술 전용 형용사 alike는 명사 앞에서 직접 수식할 수 없음)",
+          "trap": "alike, alive, asleep, afraid, aware는 보어 자리에서만 쓰는 서술 전용 형용사이다."
+        },
+        {
+          "q": "다음 괄호 안에서 알맞은 단어를 고르시오: 'Have you seen any good updates (late / lately)?'",
+          "a": "lately",
+          "trap": "'늦게'는 late, '최근에'는 lately이므로 현재완료 문맥에는 lately가 맞다."
+        },
+        {
+          "q": "다음 중 -ly로 끝나지만 품사가 '형용사'인 단어를 모두 고르시오. (friendly, quickly, timely, costly, easily)",
+          "a": "friendly, timely, costly",
+          "trap": "형용사+-ly(quickly, easily)는 부사이지만 명사+-ly(friendly, timely, costly)는 형용사이다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 어순을 고르시오: 'The room is (warm enough / enough warm) for the meeting.'",
+          "a": "warm enough",
+          "trap": "enough를 형용사 앞에 붙이는 한국어식 어순 오류에 주의한다."
+        }
+      ]
+    },
+    {
+      "id": "2.6",
+      "chapter": "2",
+      "title": "비교 구문",
+      "minGrade": "고1",
+      "strong": [
+        "비교 구문",
+        "원급 비교",
+        "배수사",
+        "비교급 강조",
+        "라틴 비교급",
+        "더 비교급",
+        "비교 대상 병치",
+        "최상급 표현"
+      ],
+      "combos": [
+        [
+          "비교급",
+          "강조"
+        ],
+        [
+          "superior",
+          "to"
+        ],
+        [
+          "very",
+          "비교급"
+        ],
+        [
+          "as",
+          "원급"
+        ],
+        [
+          "the",
+          "비교급"
+        ]
+      ],
+      "keys": [
+        "원급(as + 형용사/부사 원급 + as) · 비교급(-er/more + than) · 최상급(the -est/most + in/of)",
+        "배수사 어순: 배수사(twice, three times 등) + as + 원급 + as (또는 배수사 + 비교급 + than / 배수사 + the + 명사 + of)",
+        "the + 비교급 + S + V, the + 비교급 + S + V (~할수록 더 ~하다) — 어순과 앞뒤 'the' 유지",
+        "비교급 강조부사: much, even, still, far, a lot (원급 수식 부사 very는 비교급 수식 불가)",
+        "라틴 비교급(superior, inferior, senior, junior, prior, prefer A to B): than이 아니라 전치사 'to' 사용",
+        "비교 대상 병치: 단수 명사는 that, 복수 명사는 those로 받아 앞뒤 비교 대상을 문법적으로 일치",
+        "이중 비교급·이중 최상급 금지(more better ×, most easiest ×) 및 최상급 의미 전환(비교급 + than any other + 단수명사)"
+      ],
+      "core": "비교 구문은 둘 이상의 대상 사이에서 정도를 견주는 표현으로, 원급(as + 원급 + as), 비교급(-er/more ~ than), 최상급(the -est/most)의 기본 짝을 지키는 것이 출발점이다. 배수사가 결합할 때는 반드시 '배수사 + as + 원급 + as' 어순(예: twice as large as)을 유지해야 하며, 'the + 비교급 ~, the + 비교급 ~' 구문은 두 절 모두 앞에 the와 비교급을 놓아 비례 관계를 나타낸다. 비교급의 정도를 강조할 때는 much, even, still, far, a lot만 쓸 수 있고 very는 쓸 수 없으며, superior·inferior·senior·junior·prior·prefer처럼 라틴어에서 유래한 비교 표현 뒤에는 than 대신 전치사 to를 써야 한다. 또한 공무원 어법에서는 비교 대상의 문법적 대칭(병치)이 자주 출제되는데, 예컨대 '한국의 인구는 일본보다 많다'가 아니라 '일본의 그것(that)보다 많다'처럼 단수는 that, 복수는 those로 받아 대상을 정확히 맞춰야 한다. 마지막으로 '비교급 + than any other + 단수명사'나 '부정주어 + as 원급 as / 비교급 than'처럼 형태는 원급·비교급이지만 의미는 최상급이 되는 전환 구문과, more better 같은 이중 비교 오류까지 한꺼번에 점검해야 한다.",
+      "flow": "1단계: [짝·형태 확인] as~as(원급) / -er·more~than(비교급) / the -est·most(최상급) / 이중 비교·최상급 여부 점검 → 2단계: [특수 규칙 점검] 배수사 어순(배수 + as 원급 as) · 라틴 비교급(+ to) · 'the 비교급, the 비교급' 확인 → 3단계: [강조부사 검증] 비교급 앞 very(×) → much/even/still/far/a lot(○) 확인 → 4단계: [비교 대상 병치] 앞뒤 비교 대상의 수·품사 대칭(단수 that / 복수 those) 확인",
+      "formulas": "배수사 = 배수(twice/three times) + as + 원급 + as  |  강조부사 = much / even / still / far / a lot + 비교급 (very ×)\n라틴 비교급 = superior / inferior / senior / junior / prior / prefer + to (than ×)  |  병치 = 단수 that / 복수 those",
+      "traps": [
+        "오답: 'This model is very faster than the previous one.'처럼 very로 비교급을 강조한다. / 정답: very는 원급만 수식할 수 있으며, 비교급 앞에는 much, even, still, far, a lot을 써야 한다.",
+        "오답: 'This material is superior than the standard one.'처럼 라틴 비교급 뒤에 than을 쓴다. / 정답: superior, inferior, senior, junior, prior, prefer 뒤에는 than이 아니라 전치사 to를 쓴다.",
+        "오답: 'The new bridge is as twice long as the old one.'처럼 as 뒤에 배수사를 놓는다. / 정답: 배수사는 항상 as 앞('twice as long as')에 위치해야 한다.",
+        "오답: 'The climate of Seoul is colder than Busan.'처럼 도시의 기후와 도시 자체를 비교한다. / 정답: 비교 대상을 맞추기 위해 'than that of Busan'(단수 기후 = that)으로 써야 한다.",
+        "오답: 'The more you read, more you learn.'처럼 뒤 절의 the를 생략한다. / 정답: 비례 구문은 앞뒤 모두 'the + 비교급' 형태('The more you read, the more you learn.')를 유지해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오: 'The cost of living in Seoul is much higher than Tokyo.'",
+          "a": "Tokyo → that of Tokyo.",
+          "point": "비교 대상은 도시 자체가 아니라 '물가(the cost)'이므로 단수 지시대명사 that을 사용해 대칭을 맞춘다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 전치사를 고르시오: 'I prefer working independently (than / to) working in a large team.'",
+          "a": "to.",
+          "point": "prefer는 'prefer A to B' 구문으로 동명사 A와 B를 병치하며, 전치사 to를 취한다."
+        },
+        {
+          "q": "'The population of City A is three times larger than that of City B.'를 원급 비교 구문으로 바꾸시오.",
+          "a": "The population of City A is three times as large as that of City B.",
+          "point": "배수사 뒤는 '배수사 + as + 원급 + as' 또는 '배수사 + 비교급 + than' 형태로 전환할 수 있으며, 원급 as~as 사이에는 비교급(larger)을 쓰지 않는다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 틀린 문장은? ① This task is far more complex than I expected. ② She is very smarter than her peers. ③ The earlier you start, the sooner you will finish. ④ This room is twice as wide as that one.",
+          "a": "② She is very smarter than her peers. → very를 much/even/still/far/a lot 중 하나로 고쳐야 한다.",
+          "trap": "very는 원급(very smart)만 꾸밀 수 있고 비교급(smarter)은 절대 수식하지 못한다."
+        },
+        {
+          "q": "다음 문장의 오류를 고치시오: 'The rules of this game are simpler than the old game.'",
+          "a": "the old game → those of the old game.",
+          "trap": "비교 대상인 'rules'가 복수명사이므로 단수 that이 아니라 복수 지시대명사 those로 받아야 한다."
+        },
+        {
+          "q": "'He is taller than any other boy in his class.'를 최상급 구문으로 바꾸고, 'boy'가 단수인 이유를 설명하시오.",
+          "a": "He is the tallest boy in his class. '비교급 + than any other + 단수명사'가 정형 어순이기 때문이다.",
+          "trap": "'any other' 뒤에 복수명사(boys)를 쓰지 않도록 주의한다."
+        },
+        {
+          "q": "다음 문장에서 어법상 알맞은 단어를 고르시오: 'Please submit your report prior (than / to) Friday noon.'",
+          "a": "to.",
+          "trap": "'prior to(~보다 앞서/이전에)'는 라틴 비교급에서 유래한 고정 전치사 표현으로 than을 쓸 수 없다."
+        }
+      ]
+    },
+    {
+      "id": "2.7",
+      "chapter": "2",
+      "title": "전치사와 전치사구",
+      "minGrade": "고1",
+      "strong": [
+        "전치사",
+        "전치사구",
+        "by until",
+        "for during",
+        "despite",
+        "because of",
+        "between among",
+        "전치사 접속사 구별"
+      ],
+      "combos": [
+        [
+          "for",
+          "during"
+        ],
+        [
+          "by",
+          "until"
+        ],
+        [
+          "전치사",
+          "접속사"
+        ],
+        [
+          "despite",
+          "although"
+        ],
+        [
+          "through",
+          "across"
+        ]
+      ],
+      "keys": [
+        "시간 전치사 at / on / in: 구체적 시각·정오·자정(at 9 a.m., at noon) / 특정 날짜·요일(on Monday, on May 5) / 월·계절·연도·세기(in July, in 2026)",
+        "기한·지속 구별 by vs until: by는 마감 시점('~까지 완료', 예: submit by Friday), until은 동작·상태의 계속('~까지 내내', 예: stay until Friday)",
+        "기간 구별 for vs during vs while: for 뒤에는 구체적 숫자 기간(for 3 hours), during 뒤에는 특정 명사 기간(during the meeting), while은 접속사로 절(S+V)이 이어짐",
+        "장소·방향 전치사: at(한 지점) / on(표면 접촉) / in(내부 공간) / between(둘 사이) vs among(셋 이상 사이) / through(입체 통과) vs across(평면 가로지름)",
+        "이유 전치사구 vs 접속사: because of, due to, owing to, thanks to 뒤에는 명사(구) / because, since, as 뒤에는 주어+동사 절",
+        "양보 전치사(구) vs 접속사: despite, in spite of 뒤에는 명사(구) (※ despite of 불가!) / although, though, even though 뒤에는 주어+동사 절",
+        "조건·제외 전치사구: without / but for + 명사구('~이 없다면/없었더라면') / except(for) / apart from / in case of + 명사구 vs in case + S+V",
+        "빈칸 즉시 판별 원칙: 해석이 비슷할 때 반드시 빈칸 뒤가 명사(구)/동명사(전치사 자리)인지, 주어+동사 절(접속사 자리)인지 먼저 확인"
+      ],
+      "core": "전치사는 명사나 대명사, 동명사 앞에 놓여 시간·장소·방향·이유·양보 등의 관계를 나타내는 품사로, 문장에서 절(주어+동사)을 이끄는 접속사와 반드시 구별해야 한다. 시간 표현에서는 구체적 시각에 at, 요일과 날짜에 on, 월·연도·계절에 in을 쓰며, 마감 시점('~까지 완료')은 by, 상태의 계속('~까지 내내')은 until로 구분한다. 또한 기간을 나타낼 때 for 뒤에는 숫자 기간, during 뒤에는 특정 명사 기간이 오고 while 뒤에는 주어와 동사가 이어진 절이 와야 한다. 장소·방향에서는 둘 사이의 between과 셋 이상의 among, 내부를 통과하는 through와 표면을 건너는 across를 상황에 맞게 선택한다. 이유의 because of·due to와 양보의 despite·in spite of는 전치사(구)여서 뒤에 명사(구)가 와야 하고, 같은 뜻의 because와 although 뒤에는 절이 온다. 특히 despite는 단독으로 전치사이므로 뒤에 of를 덧붙인 'despite of'는 대표적인 어법 오답이다.",
+      "flow": "1단계: [뒤 구조 확인] 빈칸 뒤 명사(구)·동명사 → 전치사 | 주어+동사 절 → 접속사\n2단계: [시간 전치사 대조] at(시각) < on(날짜·요일) < in(월·년·계절) | 마감(by) vs 계속(until) | 숫자 기간(for) vs 특정 기간(during)\n3단계: [장소·방향 구별] between(둘) vs among(셋 이상) | through(입체 통과) vs across(평면 횡단)\n4단계: [이유·양보 짝 맞추기] because of/due to/despite(명사구, despite of X) ↔ because/although(절)",
+      "formulas": "전치사(구) + 명사(구)/동명사 [because of, due to, despite, during] ≠ 접속사 + S + V [because, although, while]\nby = 마감 완료 시점 | until = 동작 계속 | for + 숫자 기간 | during + 특정 명사 기간",
+      "traps": [
+        "오답: 'Despite of the heavy rain, the event was held.'처럼 despite 뒤에 of를 붙여 써도 맞다. → 정답: in spite of에는 of가 들어가지만, despite는 단독으로 전치사이므로 'despite of'는 틀린 표현이다.",
+        "오답: 'I worked on the project during three hours.'처럼 구체적 숫자 기간 앞에 during을 써야 한다. → 정답: 숫자 기간 앞에는 for를 쓰고(for three hours), 특정 사건이나 명사 기간 앞에 during을 쓴다(during the summer).",
+        "오답: 'Please submit the application until 5 p.m. today.'처럼 제출 마감 기한에 until을 써야 한다. → 정답: 일정 시점까지 어떤 행위를 완료해야 하는 마감 기한에는 by를 쓰고(by 5 p.m.), 그때까지 상태가 계속됨을 나타낼 때 until을 쓴다.",
+        "오답: 'Because of it rained heavily, we canceled the trip.'처럼 주어+동사 절 앞에 because of를 쓸 수 있다. → 정답: because of는 전치사구이므로 뒤에 명사(구)가 와야 하며, 주어+동사 절 앞에는 접속사 because를 써야 한다.",
+        "오답: 'During he was away, I handled his inquiries.'처럼 주어+동사 절 앞에 during을 써야 한다. → 정답: during은 전치사이므로 명사구(during his absence)를 취하고, 주어+동사 절 앞에는 접속사 while을 쓴다."
+      ],
+      "examples": [
+        {
+          "q": "[OX] All applicants must submit the required documents by next Monday.",
+          "a": "O",
+          "point": "서류 제출은 다음 주 월요일까지 완료해야 하는 마감 시점이므로 until이 아니라 by가 적절하다."
+        },
+        {
+          "q": "[OX] Despite of several technical issues, the system launched on schedule.",
+          "a": "X",
+          "point": "despite 뒤에는 of를 쓰지 않는다. Despite several technical issues 또는 In spite of ~로 써야 한다."
+        },
+        {
+          "q": "[OX] She stayed in the office until 8 p.m. to finish the report.",
+          "a": "O",
+          "point": "사무실에 머무르는 상태가 오후 8시까지 계속 이어졌으므로 until이 정확하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 전치사·접속사 쓰임이 어법상 옳지 않은 것은? ① Because of the delay, the meeting started late. ② Despite the cold weather, many citizens attended. ③ Please remain in your seats until the announcement ends. ④ During I was reading the manual, the phone rang.",
+          "a": "④ During I was reading the manual, the phone rang.",
+          "trap": "빈칸 뒤에 주어+동사 절(I was reading)이 오므로 전치사 during이 아니라 접속사 while을 써야 한다."
+        },
+        {
+          "q": "다음 빈칸에 들어갈 알맞은 전치사를 (by / until) 중에서 고르시오. (1) The office will remain closed ( ) Friday. (2) You must turn in the budget report ( ) Friday.",
+          "a": "(1) until (2) by",
+          "trap": "상태의 지속(닫혀 있음 유지)은 until, 행위의 완료 마감(보고서 제출)은 by를 선택한다."
+        },
+        {
+          "q": "다음 각 빈칸에 들어갈 알맞은 말을 (for / during / while) 중에서 고르시오. (1) ( ) two weeks (2) ( ) the winter vacation (3) ( ) he stayed abroad",
+          "a": "(1) for (2) during (3) while",
+          "trap": "숫자 기간(for), 특정 명사 기간(during), 주어+동사 절(while)의 3가지 구조를 정확히 구별해야 한다."
+        },
+        {
+          "q": "다음 중 'in spite of'와 문법적으로 완전히 같은 전치사 표현을 고르고, 흔히 쓰이는 틀린 형태 1가지를 쓰시오.",
+          "a": "같은 표현: despite / 틀린 형태: despite of",
+          "trap": "in spite of의 of에 이끌려 despite 뒤에도 of를 붙이는 오류를 반드시 피해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "3.1",
+      "chapter": "3",
+      "title": "등위접속사·상관접속사와 병렬 구조",
+      "minGrade": "고1",
+      "strong": [
+        "등위접속사",
+        "상관접속사",
+        "병렬 구조",
+        "not only but also",
+        "either or",
+        "neither nor",
+        "both and",
+        "병렬 일치"
+      ],
+      "combos": [
+        [
+          "병렬",
+          "구조"
+        ],
+        [
+          "not",
+          "only"
+        ],
+        [
+          "both",
+          "and"
+        ],
+        [
+          "either",
+          "or"
+        ],
+        [
+          "neither",
+          "nor"
+        ]
+      ],
+      "keys": [
+        "등위접속사 7종(FANBOYS): for(이유), and(추가), nor(부정 추가·문두 시 도치), but(대조), or(선택), yet(역접), so(결과) — 문법적으로 동등한 단어나 구·절을 연결함",
+        "핵심 상관접속사 짝: both A and B(A와 B 둘 다), either A or B(A 또는 B), neither A nor B(A도 B도 아닌), not only A but (also) B(= B as well as A), not A but B(A가 아니라 B)",
+        "상관접속사 주어·동사 수일치: both A and B는 항상 복수 동사 취급 │ either A or B, neither A nor B, not only A but also B, not A but B는 동사에 가까운 B에 수일치 │ B as well as A는 앞의 B에 수일치",
+        "병렬 구조 일치 원칙: 등위·상관접속사로 연결된 A와 B는 품사(명사↔명사, 형용사↔형용사, 부사↔부사), 준동사 형태(to V↔to V, V-ing↔V-ing, p.p.↔p.p.), 동사의 시제·태, 절 구조(that절↔that절)가 모두 일치해야 함",
+        "to부정사 병렬 시 반복 생략: 'to V1, (to) V2, and (to) V3'처럼 뒤의 to는 생략 가능하나, V2 자리에 V-ing나 과거형을 섞으면 오답임",
+        "상관접속사 짝 파괴 오답: either ~ nor(×), neither ~ or(×), both ~ or(×), not only ~ and(×)처럼 정해진 짝을 어긋나게 섞어 출제함",
+        "명령문 + and / or 구문: '명령문, and ~'(~해라, 그러면 ~할 것이다) │ '명령문, or ~'(~해라, 그렇지 않으면 ~할 것이다)"
+      ],
+      "core": "등위접속사(for, and, nor, but, or, yet, so)와 상관접속사(both A and B, either A or B, neither A nor B, not only A but also B, not A but B)는 문법적으로 동등한 요소 A와 B를 연결한다. 연결되는 두 요소는 반드시 같은 품사, 같은 준동사 형태, 같은 시제나 태, 같은 절 구조를 유지하는 병렬 구조를 이루어야 한다. 긴 문장에서는 A와 B 사이에 긴 수식어구가 끼어들어 짝을 놓치기 쉬우므로, 접속사 바로 뒤의 B 형태를 먼저 확인한 뒤 문장 앞에서 대응하는 A를 찾아 대조해야 한다. 상관접속사가 주어 자리에 쓰이면 both A and B는 항상 복수 동사를 받지만, either A or B, neither A nor B, not only A but also B, not A but B는 동사에 가까운 B에 수를 일치시킨다. 또한 'B as well as A'는 해석상 A뿐 아니라 B도라는 뜻이므로 앞의 B에 동사 수를 맞추어야 하며, neither ~ or나 either ~ nor처럼 짝을 섞는 오류를 즉시 걸러내야 한다. 부정 등위접속사 nor가 절의 문두에 오면 'nor + 조동사/be/do + 주어'의 도치 어순을 취한다는 점도 함께 점검한다.",
+      "flow": "1단계: [접속사·짝 확인] 등위(and/but/or/nor/yet/so/for) │ 상관 짝 검증(both-and, either-or, neither-nor, not only-but also, not-but) → 2단계: [병렬 대상 매칭] 접속사 직후 B의 형태 확인(명사/형용사/to V/V-ing/p.p./절) → 앞쪽의 동일 기능 A와 1:1 대조 → 3단계: [주어 수일치 점검] both A and B = 복수 │ either/neither/not only/not ~ B = B에 일치 │ B as well as A = B에 일치 → 4단계: [특수 구문 확인] 명령문 + and(그러면) / or(그렇지 않으면) │ nor + 조동사/be/do + 주어",
+      "formulas": "병렬 일치 = A와 B의 품사 · 준동사(to V / V-ing / p.p.) · 시제 · 태 · 절 구조 1:1 동일\n수일치: both A and B = 복수 │ either A or B · neither A nor B · not only A but also B · B as well as A → B에 일치",
+      "traps": [
+        "오답: 'Neither the manager nor the employees was satisfied'처럼 neither ~ nor가 주어면 무조건 단수 동사를 써야 한다. → 정답: neither A nor B가 주어일 때는 동사에 가까운 B(the employees, 복수)에 수를 일치시켜 'were'를 써야 한다.",
+        "오답: 'The supervisor not only reviewed the report and revised the budget'은 상관접속사 짝이 자연스럽다. → 정답: not only의 정확한 짝은 'but (also)'이므로 'but also revised'로 고쳐야 한다.",
+        "오답: 'She enjoys swimming, hiking, and to read novels'처럼 동명사와 to부정사를 섞어도 모두 목적어이므로 병렬이 성립한다. → 정답: 같은 목적어 역할이라도 형태를 통일해 'swimming, hiking, and reading'으로 맞추어야 한다.",
+        "오답: 'The policy aims to reduce costs, improving efficiency, and save time'처럼 중간에 V-ing를 넣어도 상관없다. → 정답: 'to reduce, (to) improve, and (to) save'처럼 모두 원형부정사(to V) 형태로 병렬 일치시켜야 한다.",
+        "오답: 'Both the director as well as the staff were invited'처럼 both와 as well as를 섞어 써도 된다. → 정답: both의 짝은 반드시 'and'이며, 'as well as'를 쓰면 both를 빼고 앞 주어에 수일치를 맞춰야 한다."
+      ],
+      "examples": [
+        {
+          "q": "[OX] 'Either the documents or the application form need to be submitted by Friday.'는 어법상 올바른 문장이다.",
+          "a": "X",
+          "point": "either A or B 구문에서는 동사에 가까운 B(the application form, 단수)에 수를 일치시켜 'needs'로 고쳐야 한다."
+        },
+        {
+          "q": "[OX] 'To succeed in public service requires not only strong knowledge but also sincere integrity.'는 올바른 병렬 구조다.",
+          "a": "O",
+          "point": "not only 뒤 명사구(strong knowledge)와 but also 뒤 명사구(sincere integrity)가 정확히 병렬 일치한다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 고치시오: 'The committee decided to review the budget, evaluate the risks, and canceling the project.'",
+          "a": "canceling → cancel",
+          "point": "to review, (to) evaluate와 병렬을 이루어야 하므로 동명사 canceling이 아니라 동사원형 cancel이 맞다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 가장 옳은 문장은? ① Neither he nor I are responsible for the error. ② She is interested in painting, reading, and to travel abroad. ③ Both the team leader and the members were praised for the result. ④ Either you stay here nor you come with us.",
+          "a": "③ Both the team leader and the members were praised for the result.",
+          "trap": "①은 I에 맞춰 am, ②는 traveling, ④는 either의 짝인 or로 고쳐야 한다."
+        },
+        {
+          "q": "다음 빈칸에 들어갈 가장 알맞은 것은? 'Not only the main office ____ the regional branches were affected by the system outage.' ① and ② or ③ but also ④ nor",
+          "a": "③ but also",
+          "trap": "Not only A but (also) B의 정확한 상관접속사 짝을 확인해야 하며, 가까운 B(branches)에 맞춰 were가 쓰였다."
+        },
+        {
+          "q": "다음 두 문장에서 동사 수일치의 기준이 되는 명사(구)와 올바른 be동사(is/are)를 각각 쓰시오. ① 'The manager, as well as the interns, (is/are) attending the meeting.' ② 'Not only the interns but also the manager (is/are) attending the meeting.'",
+          "a": "① The manager → is ② the manager → is",
+          "trap": "'B as well as A'는 앞의 B에, 'not only A but also B'는 동사에 가까운 B에 수를 일치시킨다."
+        },
+        {
+          "q": "긴 문장에서 등위접속사로 연결된 병렬 구조의 오류를 빠르게 찾는 절차를 2문장 이내로 설명하시오.",
+          "a": "먼저 등위·상관접속사 바로 뒤에 놓인 요소(B)의 품사·준동사 형태·시제·태를 확인한다. 그다음 문장 앞부분에서 같은 문법적 역할을 하는 대응 요소(A)를 찾아 형태가 정확히 일치하는지 1:1로 대조한다.",
+          "trap": "문장 전체의 해석에만 의존하면 A와 B 사이에 낀 긴 수식어구 때문에 형태 불일치를 놓치기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "chapter": "3",
+      "title": "명사절 접속사와 간접의문문",
+      "minGrade": "고1",
+      "strong": [
+        "명사절 접속사",
+        "간접의문문",
+        "whether if",
+        "what that 구별",
+        "의문사 문두 이동"
+      ],
+      "combos": [
+        [
+          "whether",
+          "if"
+        ],
+        [
+          "that",
+          "what"
+        ],
+        [
+          "간접의문문",
+          "어순"
+        ]
+      ],
+      "keys": [
+        "명사절의 역할: 문장 안에서 주어·목적어·보어·전치사의 목적어 자리에 오는 절",
+        "that(뒤에 완전한 절, '~라는 것') vs what(선행사 포함, 뒤에 불완전한 절, '~하는 것')",
+        "whether vs if('~인지 아닌지'): 주어 자리·보어 자리·전치사 뒤·or not 바로 앞에서는 if 불가(whether만 가능)",
+        "간접의문문 기본 어순: 의문사 + 주어 + 동사 (평서문 어순, 일반동사 do/does/did 조동사 삭제)",
+        "think·believe·suppose·guess·imagine류 동사가 주절이면 간접의문문의 의문사가 문두로 이동",
+        "의문사 없는 간접의문문은 whether/if + 주어 + 동사 어순으로 연결"
+      ],
+      "core": "명사절은 문장 안에서 주어, 목적어, 보어, 전치사의 목적어 역할을 수행하며 that, whether/if, what, 의문사절 등이 이끈다. 공무원 어법에서 가장 빈번히 묻는 포인트는 명사절 접속사 that과 관계대명사 what의 구분인데, that 뒤에는 주어·목적어·보어가 빠짐없는 완전한 절이 오고 what 뒤에는 주어나 목적어가 빠진 불완전한 절이 온다. '~인지 아닌지'를 뜻하는 whether와 if는 타동사의 목적어 자리에서는 둘 다 쓸 수 있지만, 주어 자리, 보어 자리, 전치사 바로 뒤, 그리고 바로 뒤에 or not이 붙는 자리에서는 whether만 허용되고 if는 쓸 수 없다. 의문문이 다른 문장의 명사절로 들어가는 간접의문문은 반드시 '의문사 + 주어 + 동사'의 평서문 어순을 지켜야 한다. 이때 주절 동사가 think, believe, suppose, guess, imagine처럼 사고·추측을 나타낼 때는 의문사를 문장 맨 앞으로 이동시켜야 어법에 맞는다. 또한 의문사가 없는 예·아니오 의문문이 간접의문문으로 바뀔 때는 whether나 if를 앞에 붙여 'whether/if + 주어 + 동사' 순서로 연결한다.",
+      "flow": "1단계: [문장 내 자리 확인] 빈칸이 명사절(주어·목적어·보어·전치사 뒤)인지 파악 → 2단계: [뒷절 완전성 검사] 완전한 절이면 that/whether/if, 불완전한 절이면 what 선택 → 3단계: [whether/if 제약 점검] 주어·보어·전치사 뒤·or not 직후에는 if를 배제하고 whether 확정 → 4단계: [간접의문문 어순 교정] '의문사 + 주어 + 동사' 적용 및 think류 동사의 의문사 문두 이동 여부 확인",
+      "formulas": "that vs what: [완전한 절] → that / [불완전한 절(주어·목적어·보어 결손)] → what | whether 전용 자리: 주어·보어·전치사 뒤·whether or not\n간접의문문 어순: 의문사 + 주어 + 동사 (주절이 think/believe/suppose/guess/imagine일 때: 의문사 + do you think + 주어 + 동사)",
+      "traps": [
+        "오답: 'If he will come or not is uncertain.'처럼 주어 자리에 명사절 if를 사용한다. → 정답: 주어·보어·전치사 뒤·or not 바로 앞에서는 if가 불가능하므로 'Whether he will come or not is uncertain.'으로 써야 한다.",
+        "오답: 'I know what he is honest.'처럼 완전한 절 앞에 what을 쓴다. → 정답: 'he is honest'는 빠진 성분이 없는 완전한 절이므로 what이 아니라 접속사 that이 와야 한다.",
+        "오답: 'Do you know where does he live?'처럼 간접의문문에 직접의문문 도치 어순을 남긴다. → 정답: 'Do you know where he lives?'처럼 의문사+주어+동사의 평서문 어순으로 고쳐야 한다.",
+        "오답: 'Do you think who broke the window?'처럼 think류 동사의 간접의문문에서 의문사를 중간에 둔다. → 정답: 'Who do you think broke the window?'처럼 의문사를 문두로 이동시켜야 한다."
+      ],
+      "examples": [
+        {
+          "q": "빈칸에 that과 what 중 알맞은 것을 고르라: 'The survey shows ( ) matters most to applicants is clear instructions.'",
+          "a": "what.",
+          "point": "show의 목적절 내부에서 주어(matters most 앞)가 빠져 있어 불완전한 절이므로 선행사를 포함한 what이 와야 한다."
+        },
+        {
+          "q": "두 문장을 한 문장으로 합치라: 'Do you believe?' + 'When will the meeting start?'",
+          "a": "When do you believe the meeting will start?",
+          "point": "주절 동사가 believe이므로 의문사 When이 문장 맨 앞으로 이동하고, 뒤는 'the meeting will start'의 평서문 어순을 따른다."
+        },
+        {
+          "q": "빈칸에 whether와 if 중 가능한 것을 모두 고르라: 'It depends on ( ) the budget is approved.'",
+          "a": "whether만 가능.",
+          "point": "전치사(on)의 목적어 자리에는 명사절 접속사 if를 쓸 수 없으므로 whether만 정답이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은? (ㄱ: I am not sure if or not he received the email. / ㄴ: Whether the plan will succeed depends on our effort. / ㄷ: She told me what the office was closed.)",
+          "a": "ㄴ.",
+          "trap": "ㄱ은 'if or not'이 불가하고, ㄷ은 완전한 절(the office was closed) 앞에 what을 쓴 오답이다. ㄴ은 주어 자리에 whether절이 쓰인 정문이다."
+        },
+        {
+          "q": "'Could you tell me ( )?'의 빈칸에 들어갈 어순으로 올바른 것은? (ㄱ: what time does the train leave / ㄴ: what time the train leaves / ㄷ: what time did the train leave)",
+          "a": "ㄴ(what time the train leaves).",
+          "trap": "간접의문문에서는 조동사 does/did를 빼고 주어+동사의 평서문 어순을 지켜야 한다."
+        },
+        {
+          "q": "다음 중 빈칸에 들어갈 말이 나머지와 다른 하나는? (ㄱ: He forgot ( ) she had told him. / ㄴ: I doubt ( ) the news is true. / ㄷ: She understands ( ) we need more time.)",
+          "a": "ㄱ(what).",
+          "trap": "ㄱ은 'she had told him'에서 직접목적어가 빠진 불완전한 절이므로 what이 오고, ㄴ은 whether/if, ㄷ은 완전한 절을 이끄는 that이 와야 한다."
+        },
+        {
+          "q": "어법상 어색한 문장을 찾아 바르게 고치라: 'Do you guess why did she resign yesterday?'",
+          "a": "'Why do you guess she resigned yesterday?'로 수정한다.",
+          "trap": "guess는 think류 동사이므로 의문사 why를 문두로 빼야 하며, did를 없애고 평서문 어순(she resigned)으로 바꿔야 한다."
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "chapter": "3",
+      "title": "부사절 접속사",
+      "minGrade": "고1",
+      "strong": [
+        "부사절 접속사",
+        "so that",
+        "such that",
+        "although",
+        "unless",
+        "조건 접속사",
+        "양보 접속사",
+        "시간 부사절"
+      ],
+      "combos": [
+        [
+          "so",
+          "such"
+        ],
+        [
+          "although",
+          "but"
+        ],
+        [
+          "unless",
+          "not"
+        ],
+        [
+          "while",
+          "during"
+        ],
+        [
+          "because",
+          "of"
+        ]
+      ],
+      "keys": [
+        "부사절 접속사 역할: 완전한 절(S + V)을 이끌어 주절의 시간·조건·이유·양보·목적·결과 의미를 보충한다.",
+        "시간 접속사: when, while(~하는 동안), since(~한 이래로), as soon as(~하자마자), once(일단 ~하면)가 쓰이며, 시간·조건 부사절에서는 현재시제가 미래를 대신한다.",
+        "조건 접속사: if, unless(만약 ~하지 않으면), as long as(~하는 한), provided (that)/providing (that)(~라는 조건으로)가 쓰인다.",
+        "이유 접속사: because, since, as, now that(~이므로)은 절을 이끌며, 명사구를 이끄는 전치사구 because of, due to, owing to와 구별한다.",
+        "양보 접속사: although, though, even though(사실 양보), even if(가정 양보), while(~인 반면)이 쓰이며, 명사구를 이끄는 전치사 despite, in spite of와 구별한다.",
+        "접속사 중복 금지: although/though 절과 but을 같은 문장에 함께 쓰지 않으며, because 절과 so도 중복 사용하지 않는다.",
+        "목적·결과 구문: so that + S + can/may/will(목적: ~하기 위해), so + 형용사/부사 + that(결과: 너무 ~해서), such + (a/an) + 형용사 + 명사 + that(결과) 어순을 지킨다.",
+        "이중부정 금지: unless는 이미 부정(if ~ not) 의미를 포함하므로 unless 절 안에 not을 또 넣지 않는다."
+      ],
+      "core": "부사절 접속사는 반드시 주어와 동사를 갖춘 완전한 절을 이끌어 주절과 시간·조건·이유·양보·목적·결과의 논리적 관계를 연결한다. 실전 문법에서 가장 먼저 확인할 것은 빈칸 뒤의 문법 구조로, 주어·동사 절이 오면 접속사(because, although, while), 명사나 명사구만 오면 전치사(because of, despite, during)를 선택해야 한다. 영어는 절과 절을 연결하는 접속사를 한 번만 쓰므로 although나 though로 시작한 문장 주절에 but을 덧붙이거나 because 절 뒤에 so를 중복 쓰면 비문이 된다. 조건 접속사 unless는 if ~ not과 같은 부정 의미를 내포하므로 절 안에 not을 중복 사용하면 의미가 반대로 뒤집히며, 시간·조건 부사절에서는 미래의 일이라도 will 대신 현재시제를 사용한다. 결과를 나타내는 so ~ that과 such ~ that 구문은 핵심 품사로 구별하는데, so 뒤에는 형용사나 부사가 바로 오고(예외: so + 형용사 + a/an + 단수명사), such 뒤에는 (a/an) + 형용사 + 명사구가 온다. 따라서 부사절 접속사 문제는 빈칸 뒤 절/명사구 판별, 의미 논리 일치, 이중부정 및 접속사 중복 배제, so/such 어순 검증의 네 단계로 풀어야 정확도가 높아진다.",
+      "flow": "1단계: 뒤 구조 확인 → 빈칸 뒤에 완전한 절(S + V)이 있으면 접속사, 명사구만 있으면 전치사 선택\n2단계: 논리 관계 판별 → 시간·조건·이유·양보·목적·결과 중 주절과 호응하는 의미 접속사 결정\n3단계: 중복·이중부정 제거 → although~but, because~so 중복 및 unless~not 이중부정 여부 점검\n4단계: 시제·어순 확인 → 시간·조건 부사절 현재시제 적용 여부 및 so+형/부 vs such+(a/an)+형+명 어순 최종 확인",
+      "formulas": "구조 구별: 접속사(because / although / while) + S + V  vs  전치사(because of / despite / during) + 명사구\n결과 구문: so + 형/부 + that + S + V  vs  such + (a/an) + 형 + 명 + that + S + V  (주의: unless = if ~ not)",
+      "traps": [
+        "오답: Although the budget was tight, but the project proceeded. (although와 but 중복 사용) → 정답: Although the budget was tight, the project proceeded. (종속접속사와 등위접속사 중 하나만 사용)",
+        "오답: Unless you do not submit the form, your application will be canceled. (unless 안에 not 중복으로 이중부정) → 정답: Unless you submit the form, your application will be canceled. (unless 자체가 '만약 ~하지 않으면')",
+        "오답: It was so a complex procedure that many applicants gave up. (a + 형용사 + 명사 앞에 so 사용) → 정답: It was such a complex procedure that many applicants gave up. (명사구 수식은 such + a/an + 형 + 명, 또는 so complex a procedure)",
+        "오답: During the committee reviewed the draft, several errors were found. (S + V 절 앞에 전치사 during 사용) → 정답: While the committee reviewed the draft, several errors were found. (절 앞에는 접속사 while)",
+        "오답: We postponed the outdoor event because the heavy rain. (명사구 앞에 접속사 because 사용) → 정답: We postponed the outdoor event because of the heavy rain. (명사구 앞에는 전치사구 because of)"
+      ],
+      "examples": [
+        {
+          "q": "(While / During) I was waiting at the counter, I noticed a notice on the wall.",
+          "a": "While",
+          "point": "빈칸 뒤에 I was waiting이라는 주어·동사 절이 이어지므로 전치사 During이 아닌 접속사 While을 선택한다."
+        },
+        {
+          "q": "The guideline was (so / such) clear that every employee understood it immediately.",
+          "a": "so",
+          "point": "빈칸 바로 뒤에 명사 없이 형용사 clear만 왔으므로 so + 형용사 + that 구문이 성립한다."
+        },
+        {
+          "q": "You cannot enter the restricted area (if / unless) you carry a valid pass.",
+          "a": "unless",
+          "point": "유효한 출입증을 소지하지 않으면 들어갈 수 없다는 조건 의미이므로 if ~ not을 뜻하는 unless가 적절하다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오. Though the notice was posted early, but few citizens attended the hearing.",
+          "a": "but 삭제 (Though ~ early, few citizens ~)",
+          "trap": "한국어 해석 '비록 ~지만, 그러나'에 끌려 Though와 but을 동시에 두면 영어 문법상 접속사 중복 오류다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 표현을 고르시오. It was (so / such) an urgent request that the division responded within an hour.",
+          "a": "such",
+          "trap": "urgent만 보고 so를 고르기 쉽지만 뒤에 관사 an과 명사 request가 이어지므로 such + a/an + 형용사 + 명사 어순이다."
+        },
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오. Unless the weather will improve by noon, the ceremony will be moved indoors.",
+          "a": "will improve → improves",
+          "trap": "주절의 미래시제(will be moved)에 맞춰 부사절에도 will을 쓰면 오답이다. 조건 부사절에서는 현재시제가 미래를 대신한다."
+        },
+        {
+          "q": "다음 문장의 괄호 안에서 알맞은 표현을 고르시오. (Although / Despite) the new system has several advantages, training is still required.",
+          "a": "Although",
+          "trap": "양보 의미만 보고 Despite를 고르면 뒤따르는 완전한 절(the new system has ~)과 구조가 맞지 않아 틀린다."
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "chapter": "3",
+      "title": "관계대명사와 관계부사",
+      "minGrade": "고1",
+      "strong": [
+        "관계대명사",
+        "관계부사",
+        "계속적 용법",
+        "전치사 관계대명사",
+        "소유격 whose",
+        "복합관계사",
+        "선행사 what",
+        "완전 불완전 절"
+      ],
+      "combos": [
+        [
+          "관계대명사",
+          "관계부사"
+        ],
+        [
+          "계속적",
+          "that"
+        ],
+        [
+          "전치사",
+          "which"
+        ],
+        [
+          "the way",
+          "how"
+        ],
+        [
+          "whose",
+          "명사"
+        ],
+        [
+          "what",
+          "선행사"
+        ]
+      ],
+      "keys": [
+        "주격·목적격 관계대명사(who, whom, which, that) 뒤에는 주어 또는 목적어가 빠진 불완전한 절이 오며, 동사의 수는 선행사에 일치시킴",
+        "소유격 관계대명사 whose는 뒤 명사와 결합해 '~의 명사'를 이루며, 뒤 문장 구조는 소유격이 수식한 명사 덕분에 완전해 보임",
+        "선행사를 포함한 관계대명사 what은 앞에 명사 선행사가 없어야 하고 뒤에는 불완전한 절이 오며, 문장 전체에서 명사절로 기능함",
+        "관계부사(when, where, why, how)와 '전치사 + 관계대명사(in which, on which, for which)' 뒤에는 주어·목적어가 모두 갖춰진 완전한 절이 옴",
+        "관계사의 계속적 용법(콤마 뒤) 및 '전치사 + 관계대명사' 자리에는 that과 what을 절대 쓸 수 없음",
+        "방법의 관계부사 how는 선행사 the way와 나란히 쓸 수 없어 둘 중 하나만 써야 하며, 복합관계부사 however는 'however + 형/부 + S + V' 어순을 취함"
+      ],
+      "core": "관계대명사와 관계부사는 두 문장을 연결하면서 앞의 선행사를 수식하는 형용사절(what·복합관계사는 명사절/부사절)을 이끄는 핵심 문법이다. 실전 어법에서는 먼저 선행사 유무를 확인해 선행사가 없으면 what이나 명사절 접속사 that을 후보로 두고, 선행사가 있으면 뒷절의 완전·불완전 여부를 판별한다. 주어·목적어·전치사 목적어가 비어 있으면 관계대명사(who, which, that)를, 문장 필수 성분이 모두 갖춰져 있으면 관계부사(when, where, why, how)나 '전치사 + 관계대명사'를 선택한다. 이때 소유격 whose는 뒤에 무관사 명사가 바로 이어져 뒷절이 완전해 보이므로 선행사와 뒤 명사를 '~의' 관계로 해석해 검증해야 한다. 또한 콤마 뒤 계속적 용법과 전치사 바로 뒤에는 that과 what이 올 수 없으며, 'the way how'는 중복 오류이므로 in which나 that으로 바꾸거나 둘 중 하나만 남겨야 한다.",
+      "flow": "1단계: 선행사 유무 확인 → [앞 명사 존재 점검] → 없음(what / 접속사 that) vs 있음(관계사 후보) 분리 → 2단계: 뒷절 완전성 검증 → [S·O·C·전치사 목적어 점검] → 불완전(관계대명사 who/which/that) vs 완전(관계부사 / 전치사+which/whom / 소유격 whose) → 3단계: 금기 규칙 필터링 → [콤마·전치사·중복 체크] → ', that' · '전치사+that' · 'the way how' 즉시 오답 제거",
+      "formulas": "불완전 절: 선행사(O) + who/which/that | 선행사(X) + what\n완전 절: 선행사(O) + 관계부사(when/where/why) / 전치사+which·whom / whose+명사 (콤마·전치사 뒤 that/what 불가)",
+      "traps": [
+        "오개념: 선행사가 시간(time)이나 장소(place)면 뒷절 구조를 보지 않고 무조건 when이나 where를 고른다. → 정답: 뒷절에서 주어·목적어가 빠져 있으면(예: the place which I visited) 관계부사가 아니라 관계대명사 which/that이 맞다.",
+        "오개념: 계속적 용법의 콤마(,) 뒤나 전치사(in/for/at) 바로 뒤에 관계대명사 that을 허용한다. → 정답: English 규범상 콤마 뒤 계속적 용법과 전치사 바로 뒤에는 that과 what을 쓸 수 없으므로 which나 whom으로 바꿔야 한다.",
+        "오개념: 소유격 whose 뒤가 완전해 보인다는 이유로 whose를 지우고 which나 where로 고친다. → 정답: whose + 명사가 한 덩어리로 주어·목적어를 채우므로 선행사와 뒤 명사가 소유 관계('선행사의 명사')이면 whose가 옳다.",
+        "오개념: 'the way how + S + V'를 자연스러운 표준 표현으로 인정한다. → 정답: 선행사 the way와 관계부사 how는 함께 쓸 수 없으므로 the way (that / in which) 또는 how 중 하나만 써야 한다.",
+        "오개념: what을 선행사 뒤에 붙여 'the thing what I need'처럼 사용한다. → 정답: what 자체가 'the thing which'를 포함하므로 앞에 명사 선행사가 오면 틀린다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 괄호 안에서 어법상 알맞은 것을 고르시오. 'The policy (which / in which) the ministry announced yesterday will take effect next week.'",
+          "a": "which",
+          "point": "타동사 announced의 목적어가 빠져 있는 불완전한 절이므로 전치사+관계대명사(in which)가 아니라 목적격 관계대명사 which가 필요하다."
+        },
+        {
+          "q": "다음 문장의 틀린 부분을 찾아 바르게 고치시오. 'The conference room, that was renovated last winter, can hold 120 people.'",
+          "a": "that → which",
+          "point": "콤마 뒤 계속적 용법에는 관계대명사 that을 쓸 수 없으므로 사물 선행사(The conference room)를 받는 which로 고쳐야 한다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 관계사를 고르시오. 'She submitted a proposal ______ budget exceeded the annual limit.'",
+          "a": "whose",
+          "point": "앞 선행사(a proposal)와 뒤 명사(budget)가 '그 제안서의 예산'이라는 소유 관계를 이루며, budget이 주어 역할을 해 뒤 절 구조가 완전하므로 소유격 whose가 옳다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장 중 어법상 가장 적절한 것은? ① I still remember the exact date which the new ordinance passed. ② This is the reason in which he withdrew his application. ③ Please tell me the way how you solved the scheduling conflict. ④ The document to which the director referred is attached below.",
+          "a": "④ The document to which the director referred is attached below.",
+          "trap": "refer to의 전치사 to가 관계대명사 앞으로 이동해 뒤 절(the director referred)이 완전해진 구조를 놓치고 ①·②·③(전치사 누락/오용·the way how 중복)을 고르는 함정"
+        },
+        {
+          "q": "다음 빈칸 (A)와 (B)에 들어갈 말로 가장 적절한 것은? 'The committee accepted (A)______ the task force proposed, creating a framework (B)______ all departments can share real-time data.' ① that – which ② what – in which ③ which – where ④ what – that",
+          "a": "② what – in which",
+          "trap": "(A)는 선행사가 없고 proposed의 목적어가 비어 있어 what, (B)는 앞 명사 a framework를 수식하면서 뒷절(all departments can share real-time data)이 완전하므로 in which(또는 where)가 와야 한다."
+        },
+        {
+          "q": "다음 밑줄 친 부분 중 어법상 옳지 않은 것은? 'The applicant (a)who meets the minimum requirements will be invited to an interview, (b)which lasts about twenty minutes, in (c)that evaluators assess (d)whatever skills are needed.'",
+          "a": "(c) that → which",
+          "trap": "전치사 in 바로 뒤에는 관계대명사 that을 쓸 수 없으며, (a) 주격 who·(b) 계속적 which·(d) 복합관계형용사 whatever는 모두 올바른 쓰임이다."
+        },
+        {
+          "q": "다음 문장을 어법에 맞게 완성할 때 빈칸에 들어갈 말은? '______ difficult the task may seem, we must complete the audit on time.' ① Whatever ② Whichever ③ However ④ Whenever",
+          "a": "③ However",
+          "trap": "빈칸 바로 뒤에 형용사 difficult가 오고 '아무리 ~하더라도'라는 양보의 의미를 이루므로 복합관계부사 However + 형용사/부사 + S + V 어순을 골라야 한다."
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "chapter": "3",
+      "title": "일치·도치·강조·생략 구문",
+      "minGrade": "고1",
+      "strong": [
+        "부정어 도치",
+        "장소부사구 도치",
+        "강조구문",
+        "대동사",
+        "It is that 강조",
+        "생략 구문",
+        "Only 도치",
+        "So neither 도치"
+      ],
+      "combos": [
+        [
+          "부정어",
+          "도치"
+        ],
+        [
+          "강조",
+          "가주어"
+        ],
+        [
+          "대동사",
+          "do"
+        ],
+        [
+          "only",
+          "도치"
+        ],
+        [
+          "장소",
+          "부사구"
+        ]
+      ],
+      "keys": [
+        "부정어·준부정어 문두 도치: never, seldom, rarely, hardly, scarcely, little, no sooner, not only, only+부사구/절이 문두에 오면 의문문 어순으로 도치한다(be동사/조동사 + S ~, 일반동사는 do/does/did + S + 동사원형).",
+        "Only + 부사절 문두 도치 주의: 'Only after/when/if + 부사절, 주절' 형태에서는 부사절 내부가 아니라 뒤따르는 '주절'을 도치한다(예: Only after he arrived did the meeting begin).",
+        "장소·방향 부사구 도치: 전치사구(on the desk, in the room)나 부사(here, there)가 문두에 오면 '부사구 + 완전자동사 + 명사 주어' 어순으로 도치하며, 주어가 대명사면 도치하지 않는다(Here it is / There he goes).",
+        "So / Neither / Nor 도치: 앞 문장에 대한 긍정 동의는 'So + 동사 + 주어', 부정 동의는 'Neither/Nor + 동사 + 주어'로 쓰며, 앞 문장 동사 종류에 맞춰 be/조동사/do를 선택한다.",
+        "It is ~ that 강조구문 vs 가주어-진주어 구별: 'It is'와 'that'을 지웠을 때 남은 요소만으로 완전한 문장이 되면 강조구문이고, 불완전하거나 형용사가 남아 연결되지 않으면 가주어-진주어 구문이다.",
+        "동사 강조와 대동사: 일반동사 앞 'do/does/did + 동사원형'으로 동사를 강조하며, 앞선 동사구를 대신 받는 대동사는 일반동사이면 do/does/did, be동사이면 be, 조동사이면 해당 조동사를 쓴다.",
+        "부사절 주어+be동사 생략: 시간·조건·양보 부사절(when, while, if, though, unless)에서 주어가 주절 주어와 같고 동사가 be동사이면 '주어 + be동사'를 함께 생략할 수 있다(예: When asked ~).",
+        "도치 구문의 수일치: 도치된 문장에서도 동사의 단수·복수는 문두의 부사구가 아니라 동사 뒤에 놓인 '진짜 주어'에 맞춘다(예: On the table lie three reports)."
+      ],
+      "core": "도치, 강조, 대동사, 생략은 문장의 초점을 분명히 하거나 중복을 줄이는 핵심 특수 구문이다. never, seldom, rarely, hardly, little 같은 부정어나 only+부사구/절이 문두에 오면 의문문 어순으로 도치되며, 일반동사가 쓰인 경우 반드시 do·does·did를 꺼내 주어 앞에 배치해야 한다. 반면 장소·방향 부사구가 문두에 올 때는 '부사구 + 완전자동사 + 명사 주어'로 도치하되, 주어가 대명사이면 도치하지 않고 동사 수는 뒤의 명사 주어에 일치시킨다. 'It is ~ that' 구문은 It is와 that을 제거해도 나머지 단어들로 완전한 문장이 성립하면 강조구문이고, 그렇지 않으면 가주어-진주어 구문으로 구별한다. 또한 앞 동사구를 대신하는 대동사는 선행 동사가 일반동사인지 be동사·조동사인지를 확인해 do/does/did와 be/조동사를 정확히 맞추어야 한다. 마지막으로 when, while, if, though 등 부사절에서는 주절과 주어가 같을 때 '주어 + be동사'가 생략되어 분사나 형용사만 남는 구조가 자주 출제된다.",
+      "flow": "1단계: [문두 요소 확인] 부정어·only+부사구/절 → 조동사/be/do + S + V (only+부사절은 주절 도치) │ 장소·방향 부사구 → V + 명사 주어(대명사 도치 X) → 2단계: [It is ~ that 판별] It is·that 제거 → 완전한 문장 = 강조구문 / 불완전 = 가주어-진주어 → 3단계: [대동사 일치] 선행 동사 = 일반동사 → do/does/did │ be동사 → be │ 조동사 → 동일 조동사 → 4단계: [생략 복원] 부사절 접속사 + 분사/형용사 → 주절 동일 '주어 + be동사' 복원해 태·의미 검증",
+      "formulas": "부정어/only 문두 = 조동사/be/do + S + V │ 장소부사구 문두 = 부사구 + 완전자동사 + 명사 S (대명사 도치 X)\nIt is ~ that 판별 = 'It is' + 'that' 삭제 → 문장 성립 O(강조) / 문장 성립 X(가주어-진주어)",
+      "traps": [
+        "오답: 'Never I have seen such a clear report'처럼 부정어가 문두에 와도 조동사 위치는 그대로 둔다. → 정답: 부정어 문두 도치에서는 의문문 어순을 따라 조동사가 주어 앞으로 이동해 'Never have I seen~'이 되어야 한다.",
+        "오답: 'Only when the contract is signed the work will start'처럼 부사절만 쓰고 주절은 평서문 어순으로 둔다. → 정답: 'Only + 부사절'이 문두에 오면 뒤따르는 주절을 도치해야 하므로 'will the work start'가 맞다.",
+        "오답: 'On the desk lies two signed documents'에서 앞의 전치사구 On the desk(단수 명사)에 동사를 맞춘다. → 정답: 장소부사구 도치의 진짜 주어는 동사 뒤 명사구(two signed documents, 복수)이므로 복수동사 'lie'가 맞다.",
+        "오답: 'Here comes he'처럼 장소부사구 문두 도치에서는 대명사 주어도 동사 뒤로 보낸다. → 정답: 주어가 대명사일 때는 도치하지 않으므로 'Here he comes'가 올바른 어순이다.",
+        "오답: 'She works harder than he is'처럼 앞 문장 일반동사 works를 be동사 is로 대신 받는다. → 정답: 선행 동사 works가 일반동사이므로 대동사도 'does'를 써서 'than he does'로 받아야 한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 문장의 어법 오류를 고치시오. 'Rarely the committee approves a project without a budget review.'",
+          "a": "'Rarely does the committee approve a project without a budget review.'",
+          "point": "부정어 Rarely가 문두에 왔고 본동사가 일반동사(approves, 3인칭 단수)이므로 does + 주어 + 동사원형으로 도치한다."
+        },
+        {
+          "q": "다음 두 문장 중 강조구문과 가주어-진주어 구문을 각각 판별하시오. (가) It was the manager that revised the draft. (나) It was essential that the manager revise the draft.",
+          "a": "(가) 강조구문, (나) 가주어-진주어 구문",
+          "point": "'It was'와 'that'을 지웠을 때 (가)는 'The manager revised the draft'로 완전한 문장이 되지만, (나)는 'essential'이 남아 문장이 성립하지 않는다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 대동사를 고르시오. 'My colleague did not attend the briefing, and neither (did / was) I.'",
+          "a": "did",
+          "point": "앞 문장 동사가 일반동사 부정형(did not attend)이므로 부정 동의 도치에서도 did를 사용한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 어법상 옳은 문장은? ① Little did he know about the change. ② Only after did the bell ring the students left. ③ Inside the envelope was three certificates. ④ She speaks English more fluently than I am.",
+          "a": "① Little did he know about the change.",
+          "trap": "② 주절을 도치(Only after the bell rang did the students leave), ③ 복수 주어 three certificates에 맞춰 were, ④ 일반동사 speaks에 맞춰 대동사 do."
+        },
+        {
+          "q": "다음 두 문장을 각각 올바른 어순으로 고치시오. (가) Never he forgets to back up the files. (나) There goes the bus → 주어를 it으로 바꾼 경우",
+          "a": "(가) Never does he forget to back up the files. (나) There it goes.",
+          "trap": "부정어 도치 시 일반동사 do/does/did 누락 주의, 장소부사구 문두 시 대명사 주어 도치 금지."
+        },
+        {
+          "q": "'It is ~ that' 구문에서 강조구문인지 가주어-진주어 구문인지 3초 만에 판별하는 방법을 한 문장으로 쓰시오.",
+          "a": "문장에서 'It is'와 'that'을 제거했을 때 남은 단어들만으로 완전한 문장이 성립하면 강조구문, 성립하지 않으면 가주어-진주어 구문이다.",
+          "trap": "강조구문에서는 명사·부사·부사구/절이 강조되며 형용사 단독은 보통 가주어 구문의 보어로 쓰인다."
+        },
+        {
+          "q": "다음 문장의 빈칸에 알맞은 분사를 고르고 생략된 요소를 복원하시오. 'When (ask) about the deadline, the director smiled.'",
+          "a": "asked (생략된 요소: he/she was)",
+          "trap": "주절 주어(the director)는 질문하는 주체가 아니라 질문받는 수동 대상이므로 과거분사 asked가 와야 한다."
+        }
+      ]
+    },
+    {
+      "id": "3.6",
+      "chapter": "3",
+      "title": "공무원 어법 실전 오답 패턴과 밑줄 판별",
+      "minGrade": "고1",
+      "strong": [
+        "어법 실전",
+        "밑줄 어법",
+        "어법 오답 패턴",
+        "동사 개수",
+        "어법 판별",
+        "핵심 어법",
+        "병렬 일치",
+        "완전 불완전"
+      ],
+      "combos": [
+        [
+          "어법",
+          "판별"
+        ],
+        [
+          "밑줄",
+          "오류"
+        ],
+        [
+          "동사",
+          "자리"
+        ],
+        [
+          "접속사",
+          "동사"
+        ]
+      ],
+      "keys": [
+        "1순위 구조 검증(동사 개수 = 접속사/관계사 개수 + 1): 본동사 자리에 준동사(to V, V-ing, p.p.)를 넣거나, 반대로 접속사 없이 본동사를 2개 쓰는 오류를 최우선 탐색",
+        "수일치·시제·태(동사 3대 점검): 수식어구(전치사구·관계사절) 제거 후 핵심 주어와 단/복수 일치 확인 → 명백한 과거 시점(ago, yesterday)과 현재완료 배제 → 자동사 수동태 불가·타동사 목적어 유무 점검",
+        "관계사 vs 접속사(뒷절 완전성): 명사절 that·관계부사·전치사+관계대명사 뒤는 완전한 절 | what·주격/목적격 관계대명사 뒤는 불완전한 절(계속적 용법 콤마 뒤 that 불가)",
+        "병렬 구조와 비교 구문: 등위접속사(and, but, or) 및 상관접속사 앞뒤의 품사·준동사 형태·태 일치 확인 | very+비교급 금지, 비교 대상의 수·격 병치(that/those)",
+        "형용사 vs 부사 및 전치사 vs 접속사: 2형식 감각/상태유지동사·5형식 목적격보어 자리는 형용사(부사 금지) | 빈칸 뒤 명사구면 전치사(despite, because of), 주어+동사 절이면 접속사(although, because)",
+        "자/타동사 혼동·불필요한 전치사: discuss about, marry with, enter into(장소), approach to 등 완전타동사 뒤 잉여 전치사 및 lie/lay, rise/raise 혼동 확인",
+        "실용 지문(이메일·안내문) 어법 접근법: 전체 줄거리 해석에 매몰되지 말고 밑줄 앞뒤 5단어 이내의 품사·절 구조·동사 수·시점 단서를 먼저 점검"
+      ],
+      "core": "공무원 어법 실전에서는 문장을 처음부터 끝까지 감으로 해석하기보다, 빈출 오답 패턴을 기준으로 구조를 먼저 검증하는 것이 훨씬 빠르고 정확하다. 가장 먼저 확인할 것은 한 문장 안의 '동사 개수 = 접속사·관계사 개수 + 1' 원칙으로, 본동사 자리에 준동사를 넣거나 접속사 없이 본동사를 두 번 쓰는 오류가 최빈출이다. 동사에 밑줄이 그어져 있으면 수식어를 걷어내고 주어와의 수일치, 시점 부사와의 시제 일치, 자동사·목적어 유무에 따른 능동/수동 순서로 점검한다. 연결어 밑줄에서는 뒷절의 완전·불완전 여부와 전치사·접속사 뒤의 구조(명사구 vs 절)를 따지고, 등위접속사 뒤에서는 앞뒤 형태가 맞는지 병렬 구조를 확인한다. 최근 이메일이나 안내문 형식의 실용 지문 어법에서도 결국 수일치·태·준동사·관계사·형용사/부사·전치사·자/타동사 혼동이라는 핵심 체크리스트가 반복 출제된다.",
+      "flow": "1단계: 절·동사 개수 스캔 → [동사 수 = 접속사·관계사 수 + 1 → 본동사 자리 vs 준동사 자리 판별]\n2단계: 동사·연결어 집중 점검 → [동사: 수일치 → 시제 → 능동/수동] | [연결어: 뒷절 완전/불완전 · 명사구(전치사) vs 절(접속사)]\n3단계: 수식·병렬·타동사 마무리 → [보어=형용사(부사 X) · and/but 병렬 일치 · discuss about 등 잉여 전치사 제거]",
+      "formulas": "절 구조 검증 공식 = 본동사 개수 = 접속사(·관계사) 개수 + 1 (위반 시 준동사 또는 접속사 오류)\n밑줄 3초 점검 순서 = [동사 자리 유무 → 수일치 → 시제 → 능동/수동 → 뒷절 완전성 → 병렬·품사·전치사]",
+      "traps": [
+        "착각: 밑줄 친 단어 주변의 한국어 해석이 자연스러우면 어법상으로도 옳은 문장이다. → 실제 정답/이유: 아니다. 'Despite he was tired', 'The event was occurred', 'discuss about the issue'처럼 한국어 번역은 자연스러워도 품사·자/타동사·전치사 규칙을 어긴 오답이 자주 출제된다.",
+        "착각: 문장 안에 동사처럼 보이는 단어(과거분사 p.p., V-ing)가 있으면 모두 본동사로 세면 된다. → 실제 정답/이유: 아니다. 접속사 없이 명사를 수식하는 분사(p.p., V-ing)나 to부정사는 준동사이므로 본동사 개수에서 제외하고 따로 계산해야 한다.",
+        "착각: 긴 주어와 동사 사이에 복수 명사가 들어간 전치사구가 있으면 동사를 가까운 복수 명사에 맞춘다. → 실제 정답/이유: 아니다. 수일치는 항상 전치사구·분사구·관계사절을 괄호로 묶어 버린 뒤 문장의 진짜 핵 주어에 맞춰야 한다.",
+        "착각: 안내문·이메일 실용 지문 어법은 일상 회화체이므로 기본 문법 규칙(수일치·병렬·시제)이 느슨하게 출제된다. → 실제 정답/이유: 아니다. 지문 배경만 이메일·공지문으로 바뀌었을 뿐, 출제 포인트는 10대 핵심 문법(수일치·태·준동사·관계사·전치사·병렬) 그대로이다."
+      ],
+      "examples": [
+        {
+          "q": "'The policy (announced / was announced) by the ministry yesterday requiring immediate compliance.'에서 어법상 잘못된 부분을 찾아 고치라.",
+          "a": "'requiring'을 본동사 'requires'로 고쳐야 한다(앞의 'was announced'는 'announced' 과거분사 수식어로 해석하거나 접속사 추가 필요).",
+          "point": "문장 전체에 접속사가 없는데 'requiring'이 준동사로 남아 있으면 본동사가 없는 비문이 된다. 반드시 '동사 수 = 접속사 수 + 1'을 확인해야 한다."
+        },
+        {
+          "q": "'Despite the budget was reduced, the staff completed the project.'에서 어법상 틀린 단어를 고치라.",
+          "a": "'Despite'(전치사)를 'Although / Though'(접속사)로 고쳐야 한다.",
+          "point": "빈칸 뒤에 주어+동사 절(the budget was reduced)이 왔으므로 전치사가 아니라 접속사가 필요하다."
+        },
+        {
+          "q": "'Please feel free to contact us if you need to discuss about the revised schedule.'에서 불필요한 단어를 찾으라.",
+          "a": "'about'을 삭제해야 한다.",
+          "point": "discuss는 목적어를 바로 취하는 완전타동사이므로 뒤에 전치사 about을 쓰면 틀린다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 이메일 발췌문에서 어법상 옳지 않은 것은? 'The revised guidelines, which ①was distributed yesterday, clearly explain ②how to submit ③your application and ④upload supporting documents.'",
+          "a": "①",
+          "trap": "관계대명사 which의 선행사가 복수명사 'The revised guidelines'이므로 'was distributed'가 아니라 'were distributed'가 되어야 한다."
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장은? (① The committee discussed about the proposal for two hours. ② She remained calmly despite the unexpected delay. ③ Anyone wishing to attend must submit the form by Friday. ④ This manual explains what the software can be operated.)",
+          "a": "③",
+          "trap": "① discuss about(잉여 전치사), ② remained+부사(형용사 calm 필요), ④ 뒷절 완전하므로 what→how가 되어야 한다."
+        },
+        {
+          "q": "실전 밑줄 어법 점검 시 가장 먼저 적용해야 할 원칙으로 적절한 것은? (① 단어의 어원부터 분석해 추론한다. ② 한 문장 안의 본동사 개수와 접속사·관계사 개수의 짝을 맞춘다. ③ 모든 수식어구를 포함한 가장 가까운 명사에 동사를 수일치시킨다. ④ 해석상 자연스러우면 전치사와 접속사를 구분하지 않아도 된다.)",
+          "a": "②",
+          "trap": "구조 오류(동사 자리 유무)를 1순위로 잡아야 긴 문장의 준동사·관계사 함정에 빠지지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "chapter": "4",
+      "title": "접두사·접미사·어근 기반 어휘 확장",
+      "minGrade": "고1",
+      "strong": [
+        "접두사",
+        "접미사",
+        "어근",
+        "어휘 확장",
+        "부정 접두사",
+        "품사 접미사"
+      ],
+      "combos": [
+        [
+          "접두사",
+          "어근"
+        ],
+        [
+          "접미사",
+          "품사"
+        ],
+        [
+          "invaluable",
+          "가치"
+        ],
+        [
+          "inflammable",
+          "가연성"
+        ]
+      ],
+      "keys": [
+        "영단어는 의미의 방향·부정을 조절하는 접두사, 핵심 뜻을 담는 어근, 품사를 결정하는 접미사로 분해해 추론할 수 있다.",
+        "대표 부정 접두사는 un-, in-/im-/il-/ir-(부정), dis-(반대·분리), mis-(잘못)이다.",
+        "방향·위치 접두사: pre-(미리·이전), post-(이후), sub-(아래), super-(초월·위), trans-(가로질러·변화), inter-(사이·상호).",
+        "품사 결정 접미사: 명사(-tion, -ment, -ness, -ity), 형용사(-ive, -able, -ous, -al), 동사(-ize, -ify, -ate), 부사(-ly).",
+        "빈출 어근: tract(끌다), spect(보다), port(운반하다), duct(이끌다), dict(말하다), press(누르다), scrib(쓰다), vert(돌리다).",
+        "in-이 항상 부정은 아니다: invaluable(값을 매길 수 없을 만큼 매우 귀중한), inflammable(불이 잘 붙는·가연성의)은 긍정·강조 의미로 쓰인다."
+      ],
+      "core": "접두사·접미사·어근 분석은 처음 보는 어휘를 무작정 암기하지 않고 구조를 분해해 뜻을 추론하는 핵심 도구다. 접두사는 단어의 앞부분에서 부정(un-, in-, dis-, mis-)이나 방향·시간(pre-, post-, sub-, trans-, inter-)의 의미를 결정하고, 어근은 tract(끌다)·spect(보다)·port(운반하다)·dict(말하다)처럼 단어의 중심 개념을 담당한다. 접미사는 -tion·-ment(명사), -ive·-able(형용사), -ize·-ify(동사)처럼 문장 안에서 단어의 품사 자리를 확정해 준다. 다만 모든 in-이 부정 의미를 갖는 것은 아니며, invaluable(매우 귀중한)이나 inflammable(가연성의)처럼 부정처럼 보이지만 강한 긍정이나 원래 뜻을 강조하는 예외 어휘를 반드시 구별해야 한다. 또한 de-처럼 아래·제거·강조 등 문맥에 따라 의미가 달라지는 접두사도 예문과 함께 확인하는 것이 안전하다.",
+      "flow": "1단계: [단어 3분해] → 접두사(방향·부정) + 어근(핵심 의미) + 접미사(품사) | 2단계: [예외 접두사 점검] → in- 부정 예외(invaluable = 매우 귀중한, inflammable = 가연성의) | 3단계: [품사 확정] → 명사(-tion/-ment) · 형용사(-ive/-able) · 동사(-ize/-ify) | 4단계: [문맥 결합 검증] → 분해해 추론한 뜻이 문장 내 논리 흐름과 맞는지 최종 확인",
+      "formulas": "어휘 분해: 접두사(방향·부정) + 어근(핵심 뜻) + 접미사(품사 결정)\n주의 예외: invaluable = 값을 매길 수 없는(매우 귀중한) | inflammable = 가연성의 (부정 아님)",
+      "traps": [
+        "오답: 'invaluable'은 접두사 in-이 붙었으므로 '가치가 없는(무가치한)'이라는 뜻이다. → 정답: 값을 매길 수 없을 만큼 '매우 귀중한'이라는 뜻이며, 무가치한은 'valueless'이다.",
+        "오답: 'inflammable'은 '불이 붙지 않는(불연성의)'이라는 뜻이다. → 정답: 'inflame(불붙다)'에서 온 단어로 '가연성의(불이 잘 붙는)'라는 뜻이며, 불연성은 'nonflammable'이다.",
+        "오답: 접두사 de-는 모든 단어에서 언제나 '반대·제거'의 한 가지 뜻으로만 쓰인다. → 정답: de-는 감소·하락(decrease), 분리(depart), 제거(defrost) 등 단어에 따라 의미가 다르게 작용한다.",
+        "오답: 어근의 뜻만 알면 접미사가 달라도 문장 속 품사와 쓰임은 서로 같다. → 정답: 접미사가 명사(-tion)·형용사(-ive)·동사(-ize) 등 품사를 결정하므로 문법 자리에 맞는 접미사 형태를 확인해야 한다."
+      ],
+      "examples": [
+        {
+          "q": "어근 'port(운반하다)'와 접두사 'trans-(가로질러)', 'ex-(밖으로)', 'im-(안으로)'를 결합해 transport, export, import의 뜻을 추론하시오.",
+          "a": "transport(수송하다), export(수출하다), import(수입하다)이다.",
+          "point": "같은 어근에 접두사만 바꾸면 여러 단어의 의미를 체계적으로 확장할 수 있다."
+        },
+        {
+          "q": "다음 문장에서 밑줄 친 invaluable의 알맞은 뜻은? 'Her advice was invaluable to our team.'",
+          "a": "매우 귀중한(값을 매길 수 없는)",
+          "point": "in-을 무조건 부정으로 해석하지 않도록 주의해야 하는 대표 예외 어휘다."
+        },
+        {
+          "q": "어근 'spect(보다)'에 접두사 'in-(안으로)', 're-(다시)'를 결합한 inspect와 respect의 의미를 구별하시오.",
+          "a": "inspect는 '안쪽까지 들여다보다 → 점검·검사하다', respect는 '다시 돌아보다 → 존경하다'이다.",
+          "point": "접두사의 공간·시간 의미가 어근과 결합해 추상적 의미로 확장된다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 접두사 in-이 '부정(not)'의 뜻으로 쓰이지 않은 단어는? ① incomplete ② incorrect ③ inflammable ④ invisible",
+          "a": "③ inflammable",
+          "trap": "inflammable은 불연성이 아니라 가연성(불이 잘 붙는)의 뜻이다."
+        },
+        {
+          "q": "어근 'dict(말하다)'와 접두사 'pre-(미리)', 'contra-(반대)'가 결합한 predict와 contradict의 뜻을 각각 쓰시오.",
+          "a": "predict는 '예측하다', contradict는 '모순되다·반박하다'이다.",
+          "trap": "pre-(미리)와 contra-(반대)의 방향성을 정확히 연결해야 한다."
+        },
+        {
+          "q": "다음 접미사 중 주로 '형용사'를 만드는 접미사로만 묶인 것은? ① -tion, -ment ② -ive, -able ③ -ize, -ify ④ -ness, -ity",
+          "a": "② -ive, -able",
+          "trap": "-tion/-ment/-ness/-ity는 명사 접미사, -ize/-ify는 동사 접미사이다."
+        },
+        {
+          "q": "빈칸에 들어갈 어휘의 알맞은 뜻을 쓰시오: 'Keep this chemical away from fire because it is inflammable.'",
+          "a": "가연성의(불이 잘 붙는)",
+          "trap": "'불연성의'로 반대로 해석하면 문맥('불에서 멀리 두라')과 정면으로 모순된다."
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "chapter": "4",
+      "title": "다의어와 문맥상 어휘 추론",
+      "minGrade": "고1",
+      "strong": [
+        "다의어",
+        "문맥 어휘",
+        "어휘 추론",
+        "address 의미",
+        "account 의미",
+        "issue 의미",
+        "charge 의미",
+        "콜로케이션"
+      ],
+      "combos": [
+        [
+          "다의어",
+          "문맥"
+        ],
+        [
+          "address",
+          "처리"
+        ],
+        [
+          "charge",
+          "책임"
+        ],
+        [
+          "account",
+          "설명"
+        ],
+        [
+          "subject",
+          "대상"
+        ]
+      ],
+      "keys": [
+        "address: 명사(주소·연설) / 동사(문제를 처리·다루다, 청중에게 연설하다, 호칭하다)",
+        "subject: 명사(주제·과목·피실험자) / 형용사(be subject to ~의 영향을 받다·대상이다) / 동사(겪게 하다)",
+        "issue: 명사(쟁점·발행호) / 동사(증명서·허가·명령을 발급·발행하다)",
+        "charge: 명사(요금·책임·혐의) / 동사(청구하다·충전하다·기소하다·돌진하다)",
+        "account: 명사(계좌·계정·설명·보고) / 동사(account for ~을 설명하다, 비율을 차지하다)",
+        "run: 운영하다·출마하다·실행하다·유효하다 / draft: 초안·작성하다·징집하다",
+        "file: 서류철·(신청·소송·항의를) 공식 제출·접수하다 / term: 기간·임기·용어·조건(terms)"
+      ],
+      "core": "다의어는 하나의 철자가 품사와 문맥에 따라 서로 다른 여러 뜻을 지니는 어휘로, 실용·행정·업무 지문이 늘어난 최신 출제 기조에서는 중학교 수준의 대표 뜻 1개만 고정해 대입하면 문장을 정반대로 오독하기 쉽다. 따라서 밑줄 친 다의어를 만났을 때는 먼저 단어의 품사 자리(명사·동사·형용사)를 판별하고, 바로 앞뒤에 결합한 목적어나 전치사(콜로케이션)를 확인해 의미를 좁혀야 한다. 예를 들어 address 뒤에 문제·우려(concern/problem)가 오면 '주소'가 아니라 '처리하다·다루다'가 되고, account 뒤에 for와 수치·이유가 이어지면 '계좌'가 아니라 '차지하다·설명하다'로 뜻이 확정된다. 또한 issue(발급하다), file(신청·항의를 공식 제출하다), draft(초안을 작성하다), subject to(~의 대상이다·영향을 받다)처럼 행정·민원·이메일 문맥에서 반복되는 고정 의미 쌍을 묶어 두면 낯선 문장에서도 뜻이 흔들리지 않는다. 마지막으로 문맥 속 대조·인과 접속어(but, therefore, because)가 요구하는 긍정·부정 방향까지 점검해야 최종 오답을 확실히 걸러낼 수 있다.",
+      "flow": "1단계: [품사 확정] 밑줄 어휘의 문장 내 자리 확인(동사·명사·형용사) → 2단계: [콜로케이션 확인] 결합 목적어·전치사 확인(address + concern / account + for / be subject + to / file + a complaint) → 3단계: [논리 방향 대조] 접속어(but/therefore) 및 앞뒤 문맥의 긍정·부정 뉘앙스 점검 → 4단계: [뜻 대체 검증] 추론한 동의어를 원문에 넣어 자연스럽게 호응하는지 최종 확인",
+      "formulas": "다의어 뜻 확정 = [품사 자리] + [앞뒤 결합어(목적어·전치사)] + [접속어 논리 방향]\n핵심 전환 예시: address + issue(다루다) | issue + permit(발급하다) | account for + %(차지하다) | be subject to(대상이다)",
+      "traps": [
+        "오답: 'The agency will address the safety issue immediately.'에서 address를 '주소를 적다'로 해석한다. / 정답: 목적어가 safety issue(안전 문제)이므로 '처리하다·해결에 나서다(handle/deal with)'로 해석해야 한다.",
+        "오답: 'Online sales account for 40% of total revenue.'에서 account for를 '설명하다'로만 고정 해석한다. / 정답: 뒤에 비율(40%)이 왔으므로 '~의 비율을 차지하다(make up/constitute)'가 맞다.",
+        "오답: 'All fees are subject to change without notice.'에서 subject를 '과목'이나 '주제'로 읽는다. / 정답: 'be subject to + 명사'는 '~을 받기 쉽다·~의 대상이 될 수 있다'는 뜻이므로 '변경될 수 있다'로 해석한다.",
+        "오답: 'Please file a formal request by Friday.'에서 file을 '정리하다'나 '파일로 저장하다'로만 해석한다. / 정답: 행정·업무 문맥에서 file + request/complaint는 '공식 제출·접수하다(submit)'라는 뜻이다.",
+        "오답: 'She will run for city council next year.'에서 run을 '달리다'로 직역한다. / 정답: 전치사 for와 선거·직책이 결합하면 '출마하다'이며, 목적어로 회사·부서가 오면 '운영하다(manage)'를 뜻한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 두 문장에서 밑줄 친 'issue'의 뜻을 각각 구분하시오: ① The office will issue a new certificate next week. ② Budget allocation remains a sensitive issue.",
+          "a": "① (동사) 발급하다·발행하다, ② (명사) 쟁점·문제.",
+          "point": "조동사 will 뒤 타동사 자리와 목적어 certificate(증명서)가 결합하면 '발급하다', 형용사 sensitive 뒤 명사 자리면 '쟁점'이다."
+        },
+        {
+          "q": "다음 문맥에서 밑줄 친 'charge'와 가장 가까운 뜻은? 'Mr. Kim is in charge of supervising the new interns.'",
+          "a": "책임·담당(responsible for).",
+          "point": "'be in charge of ~'는 '~을 책임지다·담당하다'를 뜻하는 최빈출 행정·업무 연어다."
+        },
+        {
+          "q": "'The contract terms will remain valid for a two-year term.'에서 앞뒤의 'terms'와 'term'의 뜻을 각각 쓰시오.",
+          "a": "앞의 terms는 '조건(조항)', 뒤의 term은 '기간'.",
+          "point": "복수형 terms는 계약·이용의 '조건/조항', 단수형 a ~ term은 '기간/임기' 또는 '전문 용어'를 뜻한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 밑줄 친 'address'의 문맥상 의미가 나머지 셋과 다른 것은? ① We must address the complaint right away. ② The mayor will address the audience tomorrow. ③ Steps were taken to address the shortage. ④ The team addressed every technical error.",
+          "a": "② The mayor will address the audience tomorrow. ('청중에게 연설하다' / ①·③·④는 모두 '문제·부족·오류를 처리하다·다루다'이다.)",
+          "trap": "address 뒤에 '사람·청중'이 오면 '연설하다·말을 걸다', 뒤에 '문제·오류·불만'이 오면 '처리하다·해결하다'로 구분한다."
+        },
+        {
+          "q": "다음 문장에서 'account for'의 알맞은 뜻은? 'Heavy rain may account for the sudden delay in delivery.'",
+          "a": "설명하다·원인이 되다(explain / be the reason for).",
+          "trap": "뒤에 수치·비율이 오면 '차지하다', 뒤에 결과·사건(delay)이 오고 주어가 원인(heavy rain)이면 '원인이 되다·설명하다'로 읽어야 한다."
+        },
+        {
+          "q": "'The committee decided to draft a revised guideline before the meeting.'에서 draft의 뜻으로 가장 적절한 것은? ① 징집하다 ② 초안을 작성하다 ③ 통풍시키다",
+          "a": "② 초안을 작성하다.",
+          "trap": "뒤에 문서·지침·계약서(guideline/proposal)가 오면 '초안을 쓰다', 명사 draft는 '초안·외풍·징집'으로 문맥상 갈린다."
+        },
+        {
+          "q": "'All imported goods are subject to customs inspection.'을 가장 정확하게 해석한 것은?",
+          "a": "모든 수입 물품은 세관 검사의 대상이다(세관 검사를 받아야 한다).",
+          "trap": "be subject to를 '~에 종속되다'로만 기계적 직역하지 말고, 공공·행정 문맥에서 '~을 받아야 한다·~의 대상이다'로 자연스럽게 파악한다."
+        }
+      ]
+    },
+    {
+      "id": "4.3",
+      "chapter": "4",
+      "title": "동의어·반의어 핵심 어휘군",
+      "minGrade": "고1",
+      "strong": [
+        "동의어",
+        "반의어",
+        "필수 어휘",
+        "행정 어휘",
+        "비즈니스 어휘",
+        "빈출 동의어",
+        "comply with",
+        "mandatory"
+      ],
+      "combos": [
+        [
+          "동의어",
+          "반의어"
+        ],
+        [
+          "comply",
+          "with"
+        ],
+        [
+          "postpone",
+          "delay"
+        ],
+        [
+          "mandatory",
+          "optional"
+        ],
+        [
+          "eligible",
+          "qualified"
+        ]
+      ],
+      "keys": [
+        "준수하다: comply with = abide by = observe = adhere to (주의: observe/follow는 타동사, comply with/abide by/adhere to는 전치사 동반) ↔ violate(위반하다)",
+        "통보·알리다: notify = inform (주의: notify/inform A of B 어순, tell과 달리 사람 목적어 뒤에 바로 that절 또는 of 명사)",
+        "수정·개정하다: revise = amend = modify (법령·규정·문서 개정) ↔ maintain(유지하다)",
+        "제출하다: submit = turn in = hand in ↔ withdraw(철회하다)",
+        "연기하다: delay = postpone = put off = defer (반대: move up/advance 앞당기다, 취소는 cancel/call off와 구별)",
+        "확인·검증하다: verify = confirm = validate (사실·자격·예약 확인) ↔ dispute/deny(부인하다)",
+        "자격·긴급: eligible = qualified(자격이 있는) ↔ ineligible / urgent = pressing(긴급한) ↔ trivial(사소한)",
+        "의무·실현가능: mandatory = compulsory = obligatory(의무적인) ↔ optional/voluntary(선택적인) / feasible = viable(실현 가능한) ↔ unfeasible/impractical"
+      ],
+      "core": "2025년 이후 현장 직무·실용영어 중심으로 개편된 공무원 영어에서는 활용도 높은 행정·비즈니스 핵심 어휘의 동의어·반의어 관계를 묻는 문항이 자주 출제된다. 먼저 '준수하다'는 comply with, abide by, adhere to, observe로 묶어 익히되, 자동사처럼 전치사가 필요한 동사와 타동사 observe를 구별하고 반의어 violate와 함께 대비해야 한다. 서류·규정 관련 어휘로는 notify·inform(통지하다), revise·amend(수정·개정하다), submit·turn in(제출하다), verify·confirm(확인하다)이 빈출되며, 일정 변경에서는 연기(delay·postpone·put off)를 취소(cancel·call off)나 앞당김(move up)과 혼동하지 않아야 한다. 형용사군에서는 자격 요건을 뜻하는 eligible·qualified, 긴급성을 뜻하는 urgent·pressing, 의무성을 뜻하는 mandatory·compulsory, 실행 가능성을 뜻하는 feasible·viable이 자주 대체된다. 반의어는 반드시 mandatory↔optional(선택적인), eligible↔ineligible(자격 미달인), approve↔reject(거절하다)처럼 문맥상 반대 축으로 연결해 기억하는 것이 효율적이다. 특히 동의어를 고를 때는 뜻만 비슷한 것이 아니라 품사와 결합 전치사까지 문장 구조에 자연스럽게 들어맞는지 반드시 확인해야 한다.",
+      "flow": "1단계: [밑줄 어휘 품사·전치사 확인] 동사/형용사/명사 + 뒤에 붙는 전치사(예: comply with, notify A of B) → 2단계: [핵심 동의어군 매칭] 준수(comply with=observe) · 통지(notify=inform) · 개정(revise=amend) · 제출(submit=turn in) · 연기(delay=postpone) → 3단계: [형용사 동의어↔반의어 대비] mandatory↔optional | eligible↔ineligible | urgent↔trivial | feasible↔impractical → 4단계: [문맥 대입 최종 검증] 선택지를 빈칸에 넣어 의미뿐 아니라 전치사·어순 오류 여부까지 확인",
+      "formulas": "comply with = abide by = adhere to = observe (↔ violate) | mandatory = compulsory (↔ optional)\ndelay = postpone = put off (연기) ≠ cancel = call off (취소) ≠ move up (앞당김)",
+      "traps": [
+        "오답: 'comply'는 'observe'와 동의어이므로 'comply the regulations'처럼 전치사 with 없이 타동사로 써도 맞다. → 정답: observe는 타동사지만 comply는 자동사이므로 반드시 전치사 with와 함께 'comply with the regulations'로 써야 한다.",
+        "오답: 'postpone the meeting'과 'cancel the meeting'은 모두 일정 변경이므로 같은 의미로 바꿔 쓸 수 있다. → 정답: postpone(delay, put off)은 일정을 미루는 '연기하다'이고, cancel(call off)은 아예 없던 일로 하는 '취소하다'이므로 의미가 다르다.",
+        "오답: 'mandatory'의 반의어는 'urgent'나 'compulsory'다. → 정답: compulsory는 mandatory(의무적인)의 동의어이며, 반의어는 optional 또는 voluntary(선택적인·자발적인)다.",
+        "오답: 'feasible'은 '위험한'이나 '취약한'을 뜻하는 부정적 형용사다. → 정답: feasible(viable)은 계획·방안이 '실현 가능한, 실행 가능한'이라는 뜻의 긍정적 형용사다.",
+        "오답: 'notify'와 'inform' 뒤에는 'notify about the change to us'처럼 전치사 to와 about을 붙여 쓴다. → 정답: notify와 inform은 '사람 목적어 + of + 내용' 또는 '사람 목적어 + that절' 구조로 쓴다(notify us of the change)."
+      ],
+      "examples": [
+        {
+          "q": "[OX] All staff members must comply with the updated safety guidelines.에서 comply with는 abide by로 바꿔 쓸 수 있다.",
+          "a": "O",
+          "point": "comply with와 abide by는 모두 '~을 준수하다'라는 뜻이며 동일한 목적어 구조를 취한다."
+        },
+        {
+          "q": "[OX] Because of the storm, the outdoor ceremony was postponed until next week.에서 postponed는 canceled와 의미가 같다.",
+          "a": "X",
+          "point": "postponed는 다음 주로 미룬 '연기'이고, canceled는 행사 자체를 없애는 '취소'이므로 대체할 수 없다."
+        },
+        {
+          "q": "[OX] Attendance at the safety briefing is mandatory for all new hires.에서 mandatory의 반의어는 optional이다.",
+          "a": "O",
+          "point": "mandatory(compulsory: 의무적인)의 반의어는 optional(선택적인)이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 밑줄 친 단어와 문맥상 가장 가까운 동의어를 고르시오. 'The committee reviewed the proposal and confirmed it is feasible within the current budget.' ① mandatory ② viable ③ urgent ④ optional",
+          "a": "② viable",
+          "trap": "feasible(실현 가능한)과 동의어인 viable을 골라야 하며, mandatory(의무적인)·urgent(긴급한)·optional(선택적인)과 혼동하지 말아야 한다."
+        },
+        {
+          "q": "다음 빈출 행정 어휘에 해당하는 ① 대표 동의어 1개와 ② 반의어 1개를 각각 쓰시오. (1) comply with (2) mandatory",
+          "a": "(1) 동의어: abide by (또는 observe, adhere to) / 반의어: violate (2) 동의어: compulsory (또는 obligatory) / 반의어: optional (또는 voluntary)",
+          "trap": "동의어와 반의어를 거꾸로 쓰거나 전치사(with) 호응을 놓치지 않도록 주의해야 한다."
+        },
+        {
+          "q": "다음 3개 동사(postpone, cancel, move up)의 일정 변경 방향 차이를 각각 한국어로 구별해 쓰시오.",
+          "a": "postpone: (일정을 뒤로) 연기하다 / cancel: 취소하다 / move up: (일정을 앞으로) 앞당기다",
+          "trap": "실무 이메일·안내문 문항에서 일정의 연기·취소·앞당김을 혼동하는 오답을 피해야 한다."
+        },
+        {
+          "q": "다음 두 문장 중 어법상 옳은 것을 고르고 틀린 문장을 올바르게 고치시오. (A) Please notify us of any changes to your schedule. (B) Please comply the revised regulations immediately.",
+          "a": "옳은 문장: (A) / 수정: (B) Please comply with the revised regulations immediately.",
+          "trap": "동의어라도 품사와 전치사 결합(comply with vs observe)이 다름을 반드시 점검해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "4.4",
+      "chapter": "4",
+      "title": "혼동 어휘 (철자·발음 유사 쌍)",
+      "minGrade": "고1",
+      "strong": [
+        "혼동 어휘",
+        "철자 유사",
+        "affect effect",
+        "adapt adopt",
+        "economic economical",
+        "considerable considerate"
+      ],
+      "combos": [
+        [
+          "affect",
+          "effect"
+        ],
+        [
+          "adapt",
+          "adopt"
+        ],
+        [
+          "sensible",
+          "sensitive"
+        ]
+      ],
+      "keys": [
+        "affect(동사: 영향을 미치다) vs effect(명사: 효과·영향 / 동사: 초래하다·실현하다)",
+        "adapt(적응하다·각색하다) vs adopt(채택하다·입양하다)",
+        "economic(경제의·경제학의) vs economical(경제적인·절약하는)",
+        "considerable(상당한·적지 않은) vs considerate(사려 깊은·배려하는)",
+        "sensible(분별 있는·합리적인) vs sensitive(민감한·예민한)",
+        "compliment(칭찬) vs complement(보완) / principal(교장·주요한) vs principle(원리·원칙) / ensure·insure·assure"
+      ],
+      "core": "혼동 어휘 문제는 철자나 발음이 한두 글자만 다른 단어 쌍을 문맥 속에 섞어 출제하며, 품사와 파생 어미(-ic/-ical, -able/-ate, -ible/-ive)의 차이를 정확히 구별해야 한다. 대표적으로 affect는 '영향을 미치다'라는 동사로 주로 쓰이는 반면 effect는 '결과·효과'라는 명사가 기본이며, 동사로 쓰이면 '초래하다·실현하다'를 뜻한다. 모음 하나가 다른 adapt(적응하다)와 adopt(채택하다·입양하다), compliment(칭찬하다)와 complement(보완하다), principal(주요한·교장)과 principle(원칙·원리), stationary(정지한)와 stationery(문구류)도 시험의 단골 쌍이다. 파생 형용사에서는 economic(경제와 관련된)과 economical(비용을 아끼는·경제적인), considerable(양이 상당한)과 considerate(타인을 배려하는), sensible(합리적이고 분별 있는)과 sensitive(외부 자극에 민감한)를 반드시 대비해 두어야 한다. 또한 ensure(보장하다·확실히 하다), insure(보험에 들다), assure(사람에게 확신시키다)처럼 목적어 성격과 용법이 다른 세 단어도 문맥상 결합 대상으로 판별한다. 따라서 문제를 풀 때는 대충 비슷한 뜻으로 읽지 말고 빈칸의 품사 자리와 앞뒤 명사의 성격(사람·사물·비용·양)을 확인해 정확한 철자를 골라야 한다.",
+      "flow": "1단계: [품사 자리 확인] 빈칸이 동사·명사·형용사 중 무엇인지 먼저 판별(예: affect vs effect) → 2단계: [핵심 철자 단서 대조] a/o(adapt/adopt), i/e(compliment/complement), -ary/-ery(stationary/stationery) 확인 → 3단계: [파생 어미 의미 구분] -ic/-ical(분야/성질), -able/-ate(양/성품), -ible/-ive(판단/반응) 대입 → 4단계: [목적어·문맥 검증] ensure/insure/assure 등 결합 대상과 자연스러운 의미 호응 점검",
+      "formulas": "빈출 1글자 구분: adapt(a: 적응) vs adopt(o: 채택) | compliment(i: 칭찬) vs complement(e: 보완) | stationary(a: 정지) vs stationery(e: 문구)\n파생 형용사 구분: economic(경제의) vs economical(절약하는) | considerable(상당한) vs considerate(배려하는) | sensible(합리적) vs sensitive(민감한)",
+      "traps": [
+        "오답: 'The new policy will effect the budget.'처럼 '영향을 미치다' 자리에 effect를 쓴다. → 정답: '~에 영향을 미치다'는 동사 affect가 맞으며, 'have an effect on'처럼 명사 자리에는 effect를 쓴다.",
+        "오답: 'He adopted quickly to the new office.'처럼 적응 의미에 adopt를 고른다. → 정답: '적응하다(adapt to)'는 adapt이고, '채택하다·입양하다'는 adopt(목적어 바로 동반)다.",
+        "오답: 'She is very sensible to cold weather.'처럼 민감하다 의미에 sensible을 쓴다. → 정답: 자극·비판·날씨에 민감한 것은 sensitive이며, sensible은 분별력 있고 합리적인 성격을 뜻한다.",
+        "오답: 'The school will enforce the principle of the building.'처럼 '원칙'과 '교장·주요한'의 철자를 섞는다. → 정답: 원칙·원리는 principle(끝이 -le), 교장·주요한·원금은 principal(끝이 -al)이다."
+      ],
+      "examples": [
+        {
+          "q": "문맥에 맞는 단어를 고르라: 'The committee decided to (adapt / adopt) the revised guideline, and employees had to (adapt / adopt) to the new system.'",
+          "a": "adopt / adapt.",
+          "point": "개정 지침을 '채택하다'는 adopt, 새 시스템에 '적응하다(adapt to)'는 adapt가 정확하다."
+        },
+        {
+          "q": "빈칸에 알맞은 형용사를 고르라: 'Buying in bulk is more (economic / economical), though it requires a (considerable / considerate) amount of storage space.'",
+          "a": "economical / considerable.",
+          "point": "비용을 절약하는 것은 economical, 저장 공간의 양이 상당한 것은 considerable이다."
+        },
+        {
+          "q": "다음 중 어휘 쓰임이 올바른 쪽을 고르라: 'Please (ensure / insure) that all doors are locked, and this jacket will (compliment / complement) your suit.'",
+          "a": "ensure / complement.",
+          "point": "잠금 상태를 '확실히 하다'는 ensure(that절 동반), 정장과 '조화롭게 보완하다'는 complement다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "빈칸에 알맞은 어휘 짝은? 'The tax cut had a positive ( ) on small businesses and did not negatively ( ) public services.' (ㄱ: effect / affect, ㄴ: affect / effect)",
+          "a": "ㄱ(effect / affect).",
+          "trap": "첫 빈칸은 관사 a와 형용사 positive 뒤의 명사 자리이므로 effect, 둘째 빈칸은 조동사 did not 뒤의 동사 자리이므로 affect다."
+        },
+        {
+          "q": "'Our manager is very ( ) to the staff and always makes ( ) decisions during emergencies.'에 들어갈 알맞은 어휘 짝은? (ㄱ: considerate / sensible, ㄴ: considerable / sensitive)",
+          "a": "ㄱ(considerate / sensible).",
+          "trap": "직원에게 사려 깊은 것은 considerate, 비상시 합리적인 결정을 내리는 것은 sensible이다. considerable(상당한)과 sensitive(민감한)로 뒤바꾸지 않도록 주의한다."
+        },
+        {
+          "q": "다음 중 철자·의미 연결이 잘못된 것은? (ㄱ: stationery — 문구류 / ㄴ: principal — 원리·원칙 / ㄷ: assure — (사람에게) 확신시키다)",
+          "a": "ㄴ.",
+          "trap": "원리·원칙은 principle(-le)이고, principal(-al)은 '주요한·교장·원금'을 뜻한다."
+        },
+        {
+          "q": "'Don't (loose / lose) your ID badge, and check if the equipment is (stationary / stationery) before testing.'의 알맞은 짝은?",
+          "a": "lose / stationary.",
+          "trap": "동사 '잃어버리다'는 lose(loose는 형용사 '느슨한'), 장비가 '고정된·정지한'은 stationary(stationery는 '문구류')다."
+        }
+      ]
+    },
+    {
+      "id": "4.5",
+      "chapter": "4",
+      "title": "빈출 구동사 (동사+부사/전치사)",
+      "minGrade": "고1",
+      "strong": [
+        "구동사",
+        "동사 숙어",
+        "put off",
+        "turn down",
+        "call off",
+        "look into",
+        "carry out",
+        "come up with"
+      ],
+      "combos": [
+        [
+          "구동사",
+          "대명사"
+        ],
+        [
+          "call",
+          "off"
+        ],
+        [
+          "put",
+          "up"
+        ],
+        [
+          "turn",
+          "down"
+        ],
+        [
+          "look",
+          "into"
+        ]
+      ],
+      "keys": [
+        "구동사: 기본 동사에 부사 또는 전치사가 결합하여 원래 뜻과 다른 새로운 관용적 의미를 만드는 동사 숙어이다.",
+        "타동사+부사(분리 가능): 명사 목적어는 동사·부사 사이나 뒤에 모두 올 수 있지만, 대명사 목적어(it, them 등)는 반드시 사이에 위치한다(put it off ○ / put off it ✕).",
+        "동사+전치사 및 3어 구동사(분리 불가): 전치사의 목적어 자리이므로 명사·대명사 모두 반드시 전체 표현 뒤에 온다(look into it ○, put up with it ○).",
+        "take 계열: take off(이륙하다·벗다·성공하다), take over(인수하다·넘겨받다), take up(차지하다·새로 시작하다), take out(꺼내다·데리고 나가다).",
+        "put·turn 계열: put off(연기하다), put up with(참다), put aside(제쳐두다·저축하다), put out(불을 끄다·출판하다) / turn down(거절하다·소리를 줄이다), turn out(판명되다·생산하다), turn up(나타나다·소리를 키우다), turn in(제출하다·자러 가다).",
+        "get·call 계열: get over(극복하다·회복하다), get through(통과하다·연락이 닿다), get along with(잘 지내다), get rid of(제거하다) / call off(취소하다), call for(요구하다), call on(방문하다·요청하다).",
+        "look 계열: look into(조사하다), look after(돌보다), look up to(존경하다), look forward to(고대하다 — 뒤의 to는 전치사이므로 동명사 -ing 결합).",
+        "기타 필수 구동사: carry out(수행하다·실행하다), carry on(계속하다), come up with(떠올리다·고안하다), come across(우연히 마주치다), figure out(이해하다·해결하다), break down(고장 나다·분해하다·무너지다)."
+      ],
+      "core": "구동사는 기본 동사에 부사나 전치사가 결합해 단일 단어로는 예측하기 어려운 새로운 관용적 의미를 형성하는 표현으로, 공무원 영어 어휘·문법 문항의 단골 출제 영역이다. 어법 판별의 핵심은 동사와 결합한 불변화사가 부사인지 전치사인지를 가려 목적어의 어순을 결정하는 것이다. 타동사+부사형 구동사(put off, turn down, call off, figure out 등)는 일반 명사 목적어가 중간과 뒤 어디에 와도 되지만, it이나 them 같은 대명사 목적어는 반드시 동사와 부사 사이에 놓아야 한다. 반면 동사+전치사형(look into, look after, get over)과 동사+부사+전치사 형태의 3어 구동사(put up with, look forward to, come up with, get along with, get rid of)는 전치사 뒤가 목적어 자리이므로 명사와 대명사 모두 표현 전체의 끝에 두어야 한다. 의미 추론에서는 put off(연기하다)와 call off(취소하다), turn down(거절하다)과 turn out(판명되다), take over(인수하다)와 take up(시작하다·차지하다)처럼 전치사·부사 한 글자 차이로 뜻이 완전히 달라지는 쌍을 문맥에 맞춰 정확히 구별해야 한다. 또한 look forward to와 같은 전치사 to 포함 구동사 뒤에는 동사원형이 아닌 명사나 동명사(-ing)가 온다는 점까지 함께 묶어 정리하면 어휘와 어법 문제를 동시에 대비할 수 있다.",
+      "flow": "1단계: 결합 형태 확인 → [동사 + 부사] vs [동사 + 전치사 / 동사 + 부사 + 전치사] 구별 → 2단계: 목적어 품사 판별 → [일반 명사: 동사+부사형은 중간·뒤 모두 가능] vs [대명사(it/them): 동사+부사형은 반드시 중간 삽입, 전치사형·3어 구동사는 반드시 끝 위치] → 3단계: 문맥 의미 매칭 → [연기(put off) vs 취소(call off), 거절(turn down) vs 판명(turn out), 조사(look into) vs 돌봄(look after)] → 4단계: 준동사 결합 점검 → [look forward to + V-ing 여부 확인]",
+      "formulas": "분리 가능(동사+부사): V + 명사 + Adv = V + Adv + 명사 / V + 대명사(it·them) + Adv (V + Adv + 대명사 ✕)\n분리 불가(동사+전치사 / 3어 구동사): V + (Adv) + Prep + 명사·대명사·V-ing (look forward to + V-ing ○)",
+      "traps": [
+        "[오답] The committee decided to put off it until next Monday. → [정답] The committee decided to put it off until next Monday. (put off는 타동사+부사형 구동사이므로 대명사 목적어 it은 반드시 동사와 부사 사이에 놓는다.)",
+        "[오답] The agency promised to look it into immediately. → [정답] The agency promised to look into it immediately. (look into에서 into는 전치사이므로 분리할 수 없으며, 대명사 목적어 it은 into 뒤에 와야 한다.)",
+        "[오답] We look forward to meet the new director next week. → [정답] We look forward to meeting the new director next week. (look forward to의 to는 부정사가 아니라 전치사이므로 동명사 -ing를 쓴다.)",
+        "[오답] Due to the heavy storm, the meeting was put off(=취소되었다). → [정답] Due to the heavy storm, the meeting was called off(=취소되었다). (put off는 '연기하다/미루다', call off는 '취소하다'로 의미가 다르다.)",
+        "[오답] She finally came across a brilliant solution(=해결책을 고안해냈다). → [정답] She finally came up with a brilliant solution(=해결책을 고안해냈다). (come across는 '우연히 발견하다/마주치다', come up with는 '떠올리다/고안하다'이다.)"
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 들어갈 가장 적절한 구동사는? \"Because the forecast predicted a severe typhoon, the organizers had to ________ the outdoor festival until next month.\"",
+          "a": "put off",
+          "point": "until next month(다음 달까지)라는 문맥이 '완전 취소(call off)'가 아니라 '일정 연기'를 나타내므로 put off(=postpone)가 정답이다."
+        },
+        {
+          "q": "다음 중 어법상 옳은 문장을 고르시오. ① The noise was loud, so I turned down it. ② The noise was loud, so I turned it down. ③ I can't put up it with anymore.",
+          "a": "② The noise was loud, so I turned it down.",
+          "point": "turn down은 분리 가능 구동사이므로 대명사 it을 가운데 둔 ②가 맞고, put up with는 3어 구동사이므로 put up with it으로 써야 한다."
+        },
+        {
+          "q": "다음 문장의 밑줄 친 표현과 뜻이 가장 가까운 것은? \"Inspectors were sent to look into the cause of the power outage.\"",
+          "a": "investigate (조사하다)",
+          "point": "look into는 '조사하다(investigate)'를 뜻하며, look after(돌보다), look up to(존경하다), look forward to(고대하다)와 구별해야 한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장에서 어법상 틀린 부분을 찾아 바르게 고치시오. \"The new regulation requires too much paperwork, so we should get it rid of as soon as possible.\"",
+          "a": "get it rid of → get rid of it",
+          "trap": "get rid of는 '제거하다'라는 뜻의 분리 불가 3어 구동사이므로 대명사 목적어 it을 rid 앞에 끼워 넣을 수 없다."
+        },
+        {
+          "q": "다음 빈칸 (A), (B)에 들어갈 구동사를 각각 쓰시오. \"After the negotiations (A)________(결렬되다/무너지다), the mayor had to (B)________(거절하다) the developer's final proposal.\"",
+          "a": "(A) broke down (B) turn down",
+          "trap": "break down은 기계 고장뿐 아니라 협상·관계의 결렬에도 쓰이며, turn down(거절하다)을 turn out(판명되다)이나 turn up(나타나다)과 혼동하지 않도록 주의한다."
+        },
+        {
+          "q": "다음 빈칸에 들어갈 알맞은 표현을 쓰시오. \"The task force successfully ________(수행하다) the safety audit and ________(고안하다) a practical prevention plan.\"",
+          "a": "carried out / came up with",
+          "trap": "carry on(계속하다)과 carry out(수행하다·실행하다), come across(우연히 마주치다)와 come up with(고안하다·떠올리다)의 의미를 정확히 구분해야 한다."
+        },
+        {
+          "q": "다음 빈칸에 들어갈 알맞은 구동사를 쓰시오. \"It took her several months to ________(극복하다) the injury, and she still ________(존경하다) her coach for supporting her.\"",
+          "a": "get over / looks up to",
+          "trap": "get through(통과하다·연락이 닿다)와 get over(회복하다·극복하다), look up to(존경하다)와 look down on(무시하다)을 반대·유사 형태로 헷갈리기 쉽다."
+        }
+      ]
+    },
+    {
+      "id": "4.6",
+      "chapter": "4",
+      "title": "필수 관용표현과 연어 (Collocation)",
+      "minGrade": "고1",
+      "strong": [
+        "연어",
+        "콜로케이션",
+        "관용표현",
+        "전치사 짝표현",
+        "in advance",
+        "on behalf of",
+        "meet the deadline",
+        "subject to"
+      ],
+      "combos": [
+        [
+          "meet",
+          "deadline"
+        ],
+        [
+          "in",
+          "advance"
+        ],
+        [
+          "전치사",
+          "짝"
+        ],
+        [
+          "make",
+          "reservation"
+        ],
+        [
+          "on behalf",
+          "of"
+        ],
+        [
+          "prior",
+          "to"
+        ]
+      ],
+      "keys": [
+        "연어(Collocation)는 원어민이 관습적으로 함께 묶어 쓰는 자연스러운 단어 짝으로, 한국어 직역 대신 고정된 동사·명사·전치사 조합 그대로 익혀야 함",
+        "핵심 업무 동사+명사 연어는 make(make a reservation/decision/effort/mistake), reach(reach an agreement/conclusion), meet(meet the deadline/requirements), take(take responsibility/action/measures)가 대표적임",
+        "고빈도 전치사구 관용표현으로는 in advance(사전에), on behalf of(~을 대신하여), in charge of(~을 담당하는), at your earliest convenience(가능한 한 빨리), in accordance with(~에 따라)가 있음",
+        "prior to(~이전에)와 subject to(~의 대상이 되는, ~에 따라 변경될 수 있는)의 to는 전치사이므로 뒤에 명사 또는 동명사(V-ing)가 와야 함",
+        "comply with(준수하다), be eligible for(~의 자격이 있다), be responsible for(~을 책임지다), refrain from(~을 삼가다) 같은 고정 전치사 짝표현은 전치사 교체 함정으로 자주 출제됨",
+        "실용 이메일·안내문 지문에서는 한 단어의 뜻만 보면 모호하지만 연어 전체를 덩어리로 읽으면 요청·마감·조건·책임 주체가 즉시 파악됨"
+      ],
+      "core": "연어(Collocation)와 필수 관용표현은 실무 이메일, 공공기관 안내문, 업무 대화에서 특정 동사·형용사·명사·전치사가 덩어리처럼 결합해 쓰이는 고정 표현이다. 한국어로는 모두 '하다'로 번역되는 말도 영어에서는 do가 아니라 make(make a reservation, make a decision)나 take(take responsibility, take action)처럼 짝이 정해져 있으므로 직역을 피해야 한다. 또한 reach an agreement(합의에 이르다), meet the deadline(마감을 지키다)처럼 의미상 어울리는 동사 짝과 in advance, on behalf of, in charge of, at your earliest convenience 같은 행정·비즈니스 관용구를 통째로 익혀 두어야 한다. 특히 subject to(~에 따라 달라질 수 있는, ~을 받아야 하는)와 prior to(~에 앞서)는 뒤따르는 to가 전치사이므로 동명사나 명사가 이어지며, comply with나 refrain from처럼 정해진 전치사를 바꾸어 오답을 만드는 함정에 주의해야 한다.",
+      "flow": "1단계: 중심 명사·형용사 확인 → [고정 동사 짝 매칭] → reservation/decision(make) · agreement(reach) · deadline(meet) · responsibility(take) → 2단계: 전치사구 덩어리 판별 → [의미·전치사 고정 확인] → in advance(사전에) · on behalf of(대신해) · in charge of(담당) · prior to(이전에) → 3단계: 문법·형태 검산 → [전치사 to 뒤 명사/V-ing 점검] → subject to + 명사 · refrain from + V-ing 확인",
+      "formulas": "동사 짝: make a reservation/decision | reach an agreement | meet the deadline/requirements | take action/responsibility\n전치사 짝: prior to / subject to + 명사·V-ing | comply with | refrain from | in advance | on behalf of | in charge of",
+      "traps": [
+        "오개념: 한국어 직역에 따라 do a reservation, do a decision, pass the deadline을 맞는 연어로 쓴다. → 정답: 각각 make a reservation, make a decision, meet the deadline이 자연스러운 고정 연어이다.",
+        "오개념: in behalf of와 on behalf of를 구분하지 않고 전치사를 아무거나 쓰거나 in charge with로 쓴다. → 정답: '~을 대신하여'는 on behalf of, '~을 담당하는'은 in charge of로 전치사가 고정되어 있다.",
+        "오개념: prior to나 subject to 뒤의 to를 부정사로 보고 동사원형(prior to submit, subject to change가 아니라 일반 동사)을 억지로 끼운다. → 정답: prior to와 subject to의 to는 전치사이므로 명사(subject to approval, prior to departure) 또는 동명사가 와야 한다.",
+        "오개념: '규정을 준수하다'에서 comply 뒤 전치사를 to나 for로 바꾼다. → 정답: comply with, abide by, adhere to처럼 동사별로 요구하는 고정 전치사 짝을 정확히 구분해야 한다.",
+        "오개념: 'at your earliest convenience'를 '가장 편한 장소에서'로 오독한다. → 정답: 이는 비즈니스 이메일에서 '가능한 한 빨리(회신·처리해 달라)'라는 정중한 시간 요청 관용표현이다."
+      ],
+      "examples": [
+        {
+          "q": "다음 빈칸에 알맞은 동사를 고르시오. 'To ______ the strict deadline, all divisions must submit their drafts by Friday.' (do / meet / take / pass)",
+          "a": "meet",
+          "point": "마감 기한을 지키다는 고정 연어 meet the deadline을 사용한다."
+        },
+        {
+          "q": "다음 문장의 밑줄 친 표현을 의미가 통하는 한 덩어리로 해석하시오. 'All schedules are subject to change without prior notice.'",
+          "a": "모든 일정은 사전 통보 없이 변경될 수 있습니다.",
+          "point": "subject to change(~에 따라 변경될 수 있는)와 without prior notice(사전 통보 없이)는 안내문 최빈출 연어이다."
+        },
+        {
+          "q": "다음 빈칸에 알맞은 전치사를 고르시오. 'I am writing ______ behalf ______ the director to confirm the appointment.'",
+          "a": "on, of",
+          "point": "'~을 대표하여/대신하여'는 on behalf of로 고정된 3단어 전치사구 관용표현이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 문장 중 연어(Collocation) 또는 전치사 짝표현이 어색한 것은? ① Please make a reservation at least three days in advance. ② After long talks, both parties finally reached an agreement. ③ All applicants must comply to the updated safety guidelines. ④ The manager in charge of training will respond shortly.",
+          "a": "③ All applicants must comply to the updated safety guidelines.",
+          "trap": "comply는 전치사 with와 짝을 이루어야 하며(comply with), adhere to나 stick to의 전치사 to와 혼동하게 만드는 함정"
+        },
+        {
+          "q": "다음 빈칸에 들어갈 말로 가장 적절한 것은? 'Visitors are kindly asked to refrain ______ taking photos inside the exhibition hall.' ① of ② from ③ with ④ at",
+          "a": "② from",
+          "trap": "'~하는 것을 삼가다'는 refrain from V-ing로 고정되어 있으며, avoid나 prohibit와 전치사를 혼동시키는 함정"
+        },
+        {
+          "q": "이메일 문장 'Please review the attached contract and send us your feedback at your earliest convenience.'에서 밑줄 친 표현의 의미로 가장 적절한 것은? ① 가능한 한 가장 빨리 ② 귀하의 예산 범위 안에서 ③ 사전 승인 없이 즉시 ④ 담당자를 대신하여",
+          "a": "① 가능한 한 가장 빨리",
+          "trap": "convenience라는 단어의 기본 뜻('편의')에만 매달려 정중한 기한 요청 관용구임을 놓치는 함정"
+        },
+        {
+          "q": "빈칸 (A)와 (B)에 들어갈 알맞은 말끼리 짝지어진 것은? 'The committee decided to (A)______ immediate action (B)______ to the public hearing.' ① take – prior ② make – advance ③ do – subject ④ reach – behalf",
+          "a": "① take – prior",
+          "trap": "'조치를 취하다'는 take action, '~에 앞서'는 prior to이므로 동사·전치사 고정 짝을 동시에 판별해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "5.1",
+      "chapter": "5",
+      "title": "일상 대화와 사교·감정 표현",
+      "minGrade": "고1",
+      "strong": [
+        "일상 대화",
+        "생활영어",
+        "감사 사과 응답",
+        "Do you mind",
+        "정중한 거절",
+        "사교 표현",
+        "How do you do",
+        "부분 동의"
+      ],
+      "combos": [
+        [
+          "Do",
+          "mind"
+        ],
+        [
+          "Not",
+          "at"
+        ],
+        [
+          "동의",
+          "거절"
+        ],
+        [
+          "감사",
+          "응답"
+        ],
+        [
+          "사과",
+          "응답"
+        ]
+      ],
+      "keys": [
+        "첫 만남 정중 인사 How do you do?에는 똑같이 How do you do?로 맞받아친다",
+        "안부 인사 How have you been?은 지난 기간 근황을 묻는 표현이므로 I've been good 등으로 답한다",
+        "감사 표현에는 Don't mention it, My pleasure, You're welcome, Anytime 등으로 화답한다",
+        "사과 표현에는 No worries, Think nothing of it, Never mind, Don't worry about it으로 응답한다",
+        "Do you mind ~?는 꺼리냐는 부정 취지 질문이므로 허락은 Not at all·Of course not, 거절은 Yes I do로 답한다",
+        "제안 Why don't we + 동사원형?과 How about + 명사/V-ing?의 형태와 수락·완곡 거절 표현을 짝지어 기억한다",
+        "부분 동의는 I see your point, but...처럼 먼저 인정한 뒤 양보·반박을 이어가며 완곡하게 의사를 밝힌다"
+      ],
+      "core": "일상 사교 대화 문항은 화자의 의도와 질문의 극성(긍정·부정)에 맞는 자연스러운 맞장구·응답 방향을 고르는 영역이다. 인사·안부는 처음 만난 사이(How do you do? → How do you do?)와 오랜만에 만난 사이(How have you been? → Pretty good, thanks.)를 구분해야 한다. 감사와 사과의 응답은 표현이 서로 겹치지 않도록 감사(My pleasure, Don't mention it)와 사과(No worries, Think nothing of it, Never mind) 짝을 정확히 익혀야 한다. 특히 Do you mind + V-ing?나 Would you mind if I + 과거동사?는 '꺼리시나요?'라는 뜻이므로 허락·승낙할 때 부정어(No, not at all / Go ahead)를 쓰고 거절할 때 긍정어(Yes, I'm afraid I do)로 답해야 한다. 제안·권유(Why don't we + V / How about + V-ing / Shall we + V)에 대한 수락·정중한 거절과 상대 감정에 대한 칭찬·격려·위로 표현 역시 상대방의 감정 상태(기쁨·긴장·실망)에 맞추어 응답한다. 동의·부분 동의·정중한 거절에서는 단정적 부정 대신 I'd love to, but... 또는 I see what you mean, however... 같은 완곡 표현을 선택해야 문맥상 자연스럽다.",
+      "flow": "1단계: [상황 파악] 인사·감사·사과·허락·제안·감정 공유 중 대화 기능 분류 → 2단계: [화자 관계·시점 확인] 초면/구면, 격식/비격식, 기쁨/긴장/실망 상태 판별 → 3단계: [질문 극성 점검] Do you mind~?처럼 긍정·부정 응답이 뒤집히는 질문 여부 체크 → 4단계: [응답 짝 대조] 감사↔My pleasure, 사과↔Never mind, 허락↔Not at all 매칭 → 5단계: [최종 검증] 완곡한 거절·부분 동의 어조와 뒤 문장 논리 연결 확인",
+      "formulas": "Do you mind + V-ing / Would you mind if I + 과거동사? → 허락: No, not at all / Of course not (거절: Yes, I do)\n제안·권유: Why don't we + 동사원형? = Shall we + 동사원형? = How about + V-ing/명사?",
+      "traps": [
+        "오답: Do you mind opening the window?에 창문을 열어도 된다는 뜻으로 'Yes, please.' 선택 → 정답: 'No, not at all.' 또는 'Of course not.' (mind는 '꺼리다'이므로 No가 허락)",
+        "오답: 초면 인사 How do you do?에 건강·기분 상태를 묻는 줄 알고 'I'm fine, thank you.' 선택 → 정답: 동일하게 'How do you do?'로 응답하는 것이 정석",
+        "오답: Thank you so much for your help.에 사과 응답인 'Never mind.'나 'It doesn't matter.' 선택 → 정답: 'My pleasure.' 또는 'Don't mention it.'으로 감사 화답",
+        "오답: 상대가 I failed the driving test.라고 위로가 필요한 상황인데 'Good for you!' 선택 → 정답: 'I'm sorry to hear that. Better luck next time.'처럼 공감·위로 표현 사용",
+        "오답: 제안 거절 시 'No, I hate going.'처럼 직설적으로 거부한 선지를 정답으로 선택 → 정답: 'I'd love to, but I have another appointment.' 같은 정중한 거절 표현 사용"
+      ],
+      "examples": [
+        {
+          "q": "A: Would you mind if I used your phone for a minute? / B: ______________",
+          "a": "Not at all. Go right ahead.",
+          "point": "Would you mind if I + 과거동사?는 정중한 허락 요청이므로 괜찮다는 뜻은 No / Not at all / Of course not으로 답하고 뒤에 Go ahead 등을 붙인다."
+        },
+        {
+          "q": "A: Thank you for driving me to the station. / B: ______________",
+          "a": "Don't mention it. It was on my way.",
+          "point": "감사 표현의 화답으로 Don't mention it, My pleasure, You're welcome이 자연스럽고, 사과 응답(Never mind, No worries)과 혼동하지 않는다."
+        },
+        {
+          "q": "A: Why don't we grab some lunch after the meeting? / B: ______________",
+          "a": "I'd love to, but I have a dentist appointment at noon.",
+          "point": "Why don't we + 동사원형?은 제안 표현으로, 거절할 때는 먼저 호의를 표현(I'd love to)한 뒤 이유를 덧붙이는 완곡 거절이 자연스럽다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 대화의 빈칸에 가장 적절한 응답을 고르세요.\nA: Do you mind turning down the music a little?\nB: ______________ I didn't realize it was that loud.",
+          "a": "Not at all. Let me turn it down right away.",
+          "trap": "뒷문장에 미안해하며 바로 줄이겠다고 했으므로, 'Yes, go ahead.' 같은 긍정 오답 대신 부정형 허락 표현(Not at all / No, not at all)을 골라야 한다."
+        },
+        {
+          "q": "다음 대화의 빈칸에 가장 적절한 응답을 고르세요.\nA: I'm really sorry I kept you waiting so long.\nB: ______________ I just arrived a few minutes ago.",
+          "a": "Think nothing of it.",
+          "trap": "사과에 대한 화답(Think nothing of it / No worries / Never mind)을 써야 하며, 감사 응답(My pleasure / Anytime)을 넣으면 어색하다."
+        },
+        {
+          "q": "다음 대화 중 어색한 것을 찾고 바르게 고치세요.\nA: Nice to meet you. How do you do?\nB: I'm doing great. What about you?",
+          "a": "B의 응답을 'How do you do? Nice to meet you, too.'로 고친다.",
+          "trap": "How do you do?는 초면의 격식 있는 첫인사로, 근황 질문(How are you?)과 달리 같은 표현으로 맞인사하는 것이 원칙이다."
+        },
+        {
+          "q": "다음 대화의 빈칸에 가장 적절한 응답을 고르세요.\nA: I think we should finish the project by Friday.\nB: ______________ Actually, we still need more time for testing.",
+          "a": "I see your point, but I'm not sure we can make it.",
+          "trap": "뒷문장이 시간 부족으로 반대 의견을 제시하므로 무조건적 동의(You can say that again / Couldn't agree more)가 아니라 부분 동의 후 완곡한 반대 표현이 필요하다."
+        }
+      ]
+    },
+    {
+      "id": "5.2",
+      "chapter": "5",
+      "title": "공공기관·민원·안내 상황 대화",
+      "minGrade": "고1",
+      "strong": [
+        "민원 대화",
+        "공공기관 영어",
+        "안내 표현",
+        "예약 변경 취소",
+        "전화 응대",
+        "fill out",
+        "담당자 연결",
+        "서류 발급"
+      ],
+      "combos": [
+        [
+          "예약",
+          "변경"
+        ],
+        [
+          "불편",
+          "사과"
+        ],
+        [
+          "민원",
+          "영어"
+        ],
+        [
+          "hold",
+          "line"
+        ],
+        [
+          "valid",
+          "ID"
+        ]
+      ],
+      "keys": [
+        "민원 접수와 서류 발급: 'fill out a form'(서식 작성), 'submit required documents'(필수 서류 제출), 'issue a certificate'(증명서 발급), 'a valid ID'(유효한 신분증)는 민원 창구 최빈출 표현이다.",
+        "전화 응대와 담당자 연결: 'Please hold the line'(잠시만 기다려 주세요), 'I'll put you through / transfer you to ~'(~로 연결해 드릴게요), 'Who's calling, please?'(누구신지 여쭤봐도 될까요?)를 구별한다.",
+        "통화 연결 불가 시 응대: 'The line is busy'(통화 중입니다), 'He's stepped out / on another call'(자리 비움/다른 통화 중), 'Would you like to leave a message?'(메시지 남기시겠습니까?)로 이어진다.",
+        "예약·변경·취소·환불 구별: 'make a reservation'(예약), 'reschedule / change a booking'(일정 변경), 'cancel a reservation'(취소), 'issue a refund / be eligible for a refund'(환불 가능 여부)를 혼동하지 않는다.",
+        "불편 사과와 양해 요청: 'I'm sorry for the inconvenience'(불편을 드려 죄송합니다), 'Thank you for your patience'(기다려 주셔서 감사합니다), 'I'll look into it right away'(바로 확인해 보겠습니다)가 표준 응대다.",
+        "시설 이용·길 안내: 'Go straight two blocks and turn left', 'take the elevator to the 3rd floor', 'it's down the hall on your right', 'business hours / closed on weekends' 등 위치·운영시간 표현을 정확히 연결한다.",
+        "번호표·대기 안내: 'Please take a number and wait until your number is called'(번호표를 뽑고 대기), 'Counter 4 is right next to the entrance'(4번 창구는 입구 바로 옆)를 파악한다.",
+        "긍부정 질문 응답 방향: 'Isn't there a fee for this?'나 'Don't you have a valid ID?' 같은 부정 의문문에서도 실제 사실이 있으면 'Yes, there is / Yes, I do', 없으면 'No, there isn't / No, I don't'로 답한다."
+      ],
+      "core": "공공기관·민원·안내 상황 대화는 실용영어 출제기조에서 가장 비중이 높은 핵심 영역이다. 민원 창구에서는 신청서 작성(fill out a form), 유효한 신분증 제시(valid ID), 증명서 발급(issue a certificate)과 함께 대기·창구 안내 표현이 반복적으로 등장한다. 전화 응대에서는 잠시 대기를 요청하는 'hold the line', 담당자에게 연결하는 'put you through / transfer you to', 부재 시 메시지를 남기는 표현의 흐름을 정확히 구분해야 한다. 예약 관련 대화에서는 일정을 옮기는 변경(reschedule)과 완전히 없애는 취소(cancel), 그리고 환불 가능 여부(eligible for a refund)를 혼동하지 않는 것이 중요하다. 민원인의 불만이나 대기 지연에 응대할 때는 'sorry for the inconvenience', 'thank you for your patience', 'look into it right away' 같은 완곡하고 책임감 있는 표현이 알맞다. 특히 영어 부정 의문문에 답할 때는 한국어와 달리 실제 사실의 긍·부정에 맞춰 Yes/No를 결정해야 오답을 피할 수 있다.",
+      "flow": "1단계: [상황 식별] 창구 민원(서류·신분증) | 콜센터 전화(연결·대기·메모) | 예약(생성·변경·취소·환불) | 시설·길 안내 → 2단계: [화자 역할 확인] 직원(안내·사과·확인) vs 민원인(요청·문의·불만) → 3단계: [핵심 표현 매칭] 연결(transfer/put through) · 변경(reschedule) vs 취소(cancel) · 불편 사과(sorry for the inconvenience) → 4단계: [응답 방향 검증] 부정 의문문(Yes=사실 있음 / No=사실 없음) · 직전 질문의 시간/장소/수수료 일치 확인",
+      "formulas": "전화 연결 = put you through / transfer you to ~ │ 잠시 대기 = hold the line │ 확인 = look into it\n예약 구분 = make(예약) vs reschedule(변경) vs cancel(취소) │ 부정 의문문 = 사실 있으면 Yes, 없으면 No",
+      "traps": [
+        "오답: 'reschedule an appointment'는 예약을 완전히 취소한다는 뜻이다. → 정답: 'reschedule'은 날짜나 시간을 '변경·재조정'한다는 뜻이고, 완전 취소는 'cancel'이다.",
+        "오답: 'Don't you have a valid ID?'라는 질문에 신분증이 없다는 뜻으로 'Yes, I don't'라고 답한다. → 정답: 영어 부정 의문문은 질문의 형태가 아니라 사실 여부에 따라 답하므로 신분증이 없으면 'No, I don't'가 맞다.",
+        "오답: 'Please hold the line'은 전화를 끊으라는 안내 표현이다. → 정답: 전화를 끊지 말고 '잠시만 기다려 달라'는 뜻이며, 끊다는 'hang up'이다.",
+        "오답: 민원인이 처리 지연을 항의할 때 'That's not my problem'이나 'Wait forever'가 아니라 'I'm sorry for the inconvenience'를 쓰면서도, 'Thank you for your patience'는 불평을 부추기는 무례한 표현이다. → 정답: 'Thank you for your patience'는 기다려 준 민원인에게 감사와 양해를 구하는 매우 정중한 표준 응대 표현이다.",
+        "오답: 서류를 작성하라고 할 때는 항상 'fill up a form'을 써야 한다. → 정답: 빈칸을 채워 서식을 작성하다는 'fill out(또는 fill in) a form'이며, 'fill up'은 용기나 연료를 가득 채우다는 뜻이다."
+      ],
+      "examples": [
+        {
+          "q": "다음 전화 대화의 빈칸에 가장 알맞은 표현을 쓰시오. A: Could I speak to Ms. Park in the Permit Division? B: Certainly. Please ________, and I'll transfer you to her extension.",
+          "a": "hold the line",
+          "point": "내선 번호로 연결해 주는 동안 전화를 끊지 말고 잠시 대기하라는 표현이다."
+        },
+        {
+          "q": "다음 민원 창구 대화의 빈칸에 알맞은 답을 고르시오. A: Excuse me, don't I need a valid ID to pick up the certificate? B: ________. Please show your passport or driver's license.",
+          "a": "Yes, you do.",
+          "point": "부정 의문문이더라도 실제로 신분증이 '필요함(긍정 사실)'이므로 Yes, you do로 답해야 한다."
+        },
+        {
+          "q": "다음 안내 대화에서 밑줄 친 표현과 바꿀 수 있는 가장 적절한 말은? 'I'd like to move my appointment from Tuesday to Thursday.'",
+          "a": "reschedule my appointment",
+          "point": "날짜를 화요일에서 목요일로 옮기는 것은 취소가 아니라 일정 변경(reschedule)이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 공공기관 전화 응대 상황에서 '담당자에게 연결해 드리겠습니다'라는 뜻으로 가장 적절한 것은? ① Please hang up the line. ② I'll put you through to the officer in charge. ③ You should fill up the application form. ④ Your reservation has been canceled.",
+          "a": "② I'll put you through to the officer in charge.",
+          "trap": "hang up(전화를 끊다), fill up(가득 채우다 → 서식 작성은 fill out), cancel(취소하다)."
+        },
+        {
+          "q": "다음 대화의 빈칸에 들어갈 응답으로 가장 자연스러운 것은? A: I've been waiting for over 30 minutes to get my document issued. B: ________. I'll check the status right away.",
+          "a": "I'm sorry for the inconvenience / Thank you for your patience.",
+          "trap": "민원인의 대기 불만에는 먼저 사과·양해 표현과 함께 즉각 확인하겠다는 응대가 와야 한다."
+        },
+        {
+          "q": "다음 두 표현의 의미 차이를 쓰시오. (가) fill out a form (나) cancel vs reschedule a reservation",
+          "a": "(가) 'fill out a form'은 신청서·서식을 작성한다는 뜻이다. (나) 'cancel'은 예약을 완전히 취소함, 'reschedule'은 날짜·시간을 변경·재조정함을 뜻한다.",
+          "trap": "'fill up'(가득 채우다)과 'fill out'(서식 작성)을 혼동하거나 취소와 변경을 같은 뜻으로 처리하는 함정에 주의한다."
+        },
+        {
+          "q": "민원인이 'Isn't the registration fee refundable?'이라고 물었고, 실제로 환불이 불가능한 상황이라면 직원이 답할 첫 문장을 영어로 쓰시오.",
+          "a": "No, it isn't. (I'm afraid the fee is non-refundable.)",
+          "trap": "한국어식 '네, 환불이 안 됩니다'를 직역해 'Yes, it isn't'로 답하는 대표 오답을 피해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "5.3",
+      "chapter": "5",
+      "title": "직장·업무 회의·협업 대화",
+      "minGrade": "고1",
+      "strong": [
+        "업무 대화",
+        "직장 영어",
+        "회의 표현",
+        "일정 조율",
+        "keep me posted",
+        "reschedule"
+      ],
+      "combos": [
+        [
+          "push",
+          "back"
+        ],
+        [
+          "move",
+          "up"
+        ],
+        [
+          "일정",
+          "조율"
+        ],
+        [
+          "same",
+          "page"
+        ]
+      ],
+      "keys": [
+        "일정 조율 핵심 표현: reschedule(일정을 다시 잡다), push back(일정을 뒤로 미루다·연기하다), move up(일정을 앞당기다), pencil in(잠정적으로 일정에 잡아 두다).",
+        "진행 상황 공유·확인 표현: keep me posted(계속 진행 상황을 알려 줘), touch base(간단히 연락해 상황을 확인하다), on the same page(서로 같은 이해를 공유하다).",
+        "마감 연장 요청 표현: 'Would it be possible to extend the deadline?' 또는 'Could we push back the due date by two days?'처럼 완곡하게 요청한다.",
+        "회의에서 의견을 제시하거나 반박할 때는 직접 부정 대신 'I see your point, but...' 또는 'I appreciate your suggestion; however, ...' 같은 완곡 표현을 사용한다.",
+        "역할 분담·업무 요청 표현: 'Can you take care of...?', 'I'll handle...', 'Let's follow up on this next Monday.'",
+        "관용적 업무 표현은 단어 그대로 직역하지 않고 실제 회의·협업 문맥에서의 기능(연기·앞당김·공유·마감 연장)으로 파악해야 한다."
+      ],
+      "core": "직장·업무 회의와 협업 대화에서는 일정 조율, 진행 상황 공유, 마감 연장, 완곡한 의견 제시의 4가지 핵심 기능을 익히는 것이 중요하다. 일정을 조정할 때 'push back'은 뒤로 미루는 연기이고, 'move up'은 예정보다 앞당기는 뜻이므로 방향을 정반대로 혼동하지 않아야 하며, 'pencil in'은 확정 전 잠정 예약을 뜻한다. 협업 중에는 'keep me posted(진행 상황 계속 알려 줘)', 'touch base(잠깐 연락해 조율하자)', 'on the same page(서로 같은 생각을 공유하고 있음)' 같은 실무 관용구가 자주 등장한다. 회의에서 상대 의견에 반대할 때는 직설적으로 부정하기보다 'I see your point, but...'처럼 상대 의견을 일단 인정한 뒤 대안을 제시하는 완곡 표현이 자연스럽다. 모든 빈칸 응답 문제는 직역이 아니라 앞뒤 화자의 요청과 업무 상황에 정확히 호응하는 기능을 기준으로 고른다.",
+      "flow": "1단계: [업무 상황 판별] → 일정 조율 / 진행 공유 / 마감 연장 / 의견 반박 | 2단계: [일정 방향 구분] → [push back = 연기(뒤로)] vs [move up = 앞당김(앞으로)] │ [pencil in = 잠정 기록] | 3단계: [협업 관용구 해석] → keep me posted(계속 공유) · touch base(짧게 연락) · on the same page(이해 일치) | 4단계: [완곡 응답 선택] → 'I see your point, but...'로 정중한 이견·대안 제시",
+      "formulas": "일정 조율: push back = 연기(→ 미래) | move up = 앞당김(← 현재) | pencil in = 잠정 예약\n협업 핵심: keep me posted(진행 공유) | touch base(간단 연락) | on the same page(이해 일치)",
+      "traps": [
+        "오답: 'Let's push back the meeting to Friday.'는 회의를 예정보다 앞당기자는 뜻이다. → 정답: 'push back'은 일정을 뒤로 미룬다(연기한다)는 뜻이고, 앞당긴다는 뜻은 'move up'이다.",
+        "오답: 'on the same page'는 서류나 책의 같은 쪽수를 함께 보고 있다는 직역 의미로만 쓰인다. → 정답: 업무 대화에서 모두가 같은 상황이나 기준을 이해하고 있다는 비유적 관용구이다.",
+        "오답: 'touch base'는 야구 경기 중 베이스를 실제로 밟는다는 의미로 직장 회의에서 쓰인다. → 정답: 업무 진행 상황을 확인하기 위해 간단히 연락하거나 짧게 의논한다는 뜻이다.",
+        "오답: 'pencil in'은 연필을 사용해 영구적으로 변경 불가능한 계약을 확정한다는 뜻이다. → 정답: 확정되기 전에 임시·잠정적으로 일정에 적어 둔다는 뜻이다."
+      ],
+      "examples": [
+        {
+          "q": "A: Could we move up our review meeting from Thursday to Tuesday? B: Sure, let me update the calendar. 'move up'의 의미는?",
+          "a": "일정을 앞당기다(목요일 → 화요일)",
+          "point": "move up(앞당김)과 push back(연기)을 반대로 해석하지 않도록 날짜 변화를 함께 확인한다."
+        },
+        {
+          "q": "A: I'll submit the revised draft after lunch. B: Thanks. Please (          ) if anything changes.",
+          "a": "keep me posted",
+          "point": "변경 사항이나 진행 상황을 계속 알려 달라는 업무상 대표 표현이다."
+        },
+        {
+          "q": "회의에서 상대방의 예산안에 반대하면서도 정중하게 대안을 꺼낼 때 적절한 첫 문장은?",
+          "a": "I see your point, but we may need to consider a lower-cost option.",
+          "point": "직설적 거절 대신 'I see your point, but...'으로 완곡하게 반박한다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 대화의 밑줄 친 표현과 의미가 가장 가까운 것은? 'We had to push back the launch date by one week.' ① cancel ② move up ③ postpone ④ confirm",
+          "a": "③ postpone",
+          "trap": "push back을 앞당김(move up)이나 취소(cancel)로 오해하기 쉽다."
+        },
+        {
+          "q": "업무 대화에서 'Are we all on the same page?'가 의미하는 바를 한 문장으로 쓰시오.",
+          "a": "우리 모두 같은 내용을 이해하고 의견·방향이 일치합니까?",
+          "trap": "문서의 쪽수를 맞춘다는 문자 그대로의 직역 오답을 피해야 한다."
+        },
+        {
+          "q": "확정 전 잠정적으로 금요일 오후 2시에 회의를 잡아 두겠다고 할 때 쓰기 알맞은 표현은? ① pencil in ② call off ③ rule out ④ turn down",
+          "a": "① pencil in",
+          "trap": "call off(취소하다), turn down(거절하다)과 혼동하지 않도록 주의한다."
+        },
+        {
+          "q": "상사에게 '보고서 마감일을 이틀만 연장해 주실 수 있을까요?'라고 정중하게 요청하는 영어 문장을 쓰시오.",
+          "a": "Could we push back the deadline by two days? (또는 Would it be possible to extend the deadline by two days?)",
+          "trap": "직설적 명령이나 무례한 표현 대신 Could/Would it be possible 같은 완곡 요청 구문을 쓴다."
+        }
+      ]
+    },
+    {
+      "id": "5.4",
+      "chapter": "5",
+      "title": "이메일·메모·공지 실용 표현",
+      "minGrade": "고1",
+      "strong": [
+        "이메일 영어",
+        "공지 표현",
+        "실용영어",
+        "Please find attached",
+        "until further notice",
+        "메모 표현",
+        "effective immediately",
+        "업무 서신"
+      ],
+      "combos": [
+        [
+          "이메일",
+          "첨부"
+        ],
+        [
+          "effective",
+          "날짜"
+        ],
+        [
+          "further",
+          "notice"
+        ],
+        [
+          "격식",
+          "맺음말"
+        ]
+      ],
+      "keys": [
+        "공식 이메일 기본 구조: 제목(Subject) → 격식 호칭(Dear Mr./Ms. 성, To Whom It May Concern) → 목적 제시(I am writing to inform/inquire about...) → 본론(첨부·요청) → 맺음말(Sincerely, Best regards)",
+        "첨부 파일 안내 표현: 'Please find attached [파일명].' / 'I have attached [파일명] for your review.' / 'Enclosed is [서류명].' (우편·동봉 시 enclosed 활용)",
+        "정중한 업무 요청·회신 표현: 'Would you be able to + V ~?' / 'Could you please clarify ~?' / 'I look forward to hearing from you.' / 'at your earliest convenience(가능한 한 빠른 시일 내에)'",
+        "사내 메모·공지문 핵심 효력 표현: 'effective immediately(즉시 시행)', 'effective [날짜](해당 날짜부터 시행)', 'until further notice(추후 공지가 있을 때까지)'",
+        "공식 안내·유의 표현: 'Please be advised that + 절(~임을 알려드립니다)', 'Please note that + 절(~에 유의하십시오)', 'subject to change without prior notice(사전 통지 없이 변경될 수 있음)'",
+        "격식 vs 비격식 톤 구별: 공식 민원·기관 이메일(Dear / Sincerely / I would appreciate it if...) vs 동료 간 비격식 메시지(Hi / Cheers / Thanks a lot)",
+        "수신·참조·마감 실용 표현: CC(참조), BCC(숨은 참조), FYI(참고용), 'by close of business(당일 업무 종료 시까지)', 'no later than [날짜](늦어도 ~까지)'"
+      ],
+      "core": "공무원 실용영어에서는 공식 이메일, 사내 메모, 대민 공지문에서 반복적으로 쓰이는 정형 표현과 격식(톤) 구별이 핵심이다. 공식 이메일은 제목과 격식 호칭(Dear)으로 시작해 'I am writing to ~'로 목적을 분명히 밝히고, 첨부 파일은 'Please find attached ~'나 'I have attached ~'로 안내한다. 상대에게 요청할 때는 'Would you be able to ~?'처럼 완곡한 표현을 쓰고, 회신 기한은 'at your earliest convenience'나 'no later than'으로 제시한 뒤 'Sincerely' 또는 'Best regards'로 마무리한다. 사내 메모와 공지문에서는 시행 시점을 알리는 'effective immediately / effective + 날짜', 종료 미정을 뜻하는 'until further notice', 안내 문두의 'Please be advised that ~'이 자주 출제된다. 따라서 문장의 뜻뿐 아니라 공식·비공식 어조와 'effective' 뒤의 날짜·즉시 표현, 'until further notice'의 정확한 의미를 구별해야 오답을 피할 수 있다.",
+      "flow": "1단계: 문서 성격·톤 확인 → [공식 이메일(Dear / Sincerely) vs 사내 메모·공지(Please be advised that / FYI)]\n2단계: 목적·첨부·요청 매칭 → [목적: I am writing to ~] → [첨부: Please find attached ~] → [요청: Would you be able to ~?]\n3단계: 공지 효력·기한 점검 → [effective immediately(즉시 시행) · effective+날짜(~부터 시행) · until further notice(추후 공지 시까지)]",
+      "formulas": "공식 이메일 4요소 = Dear [호칭] → I am writing to [목적] → Please find attached [첨부] → Best regards/Sincerely\n공지·메모 핵심 = effective [시점](~부터 시행) | until further notice(추후 공지 시까지) | no later than [날짜](늦어도 ~까지)",
+      "traps": [
+        "착각: 공지문의 'until further notice'는 '이미 모든 공지가 종료되어 더 이상 알릴 내용이 없다'는 뜻이다. → 실제 정답/이유: 아니다. 'until further notice'는 '추후 별도의 공지가 있을 때까지(현재 상태 유지)'를 뜻한다.",
+        "착각: 이메일 본문에서 'effective July 1'은 '7월 1일에 효력이 끝난다'는 의미이다. → 실제 정답/이유: 아니다. 'effective + 날짜'는 '해당 날짜부터 시행(발효)된다'는 시작 시점 표현이다.",
+        "착각: 공식 기관에 보내는 민원·협조 이메일을 'Hey buddy,'로 시작하고 'Later,'로 맺어도 실용영어에서는 자연스럽다. → 실제 정답/이유: 아니다. 공식 이메일에서는 'Dear Mr./Ms. 성,'이나 'To Whom It May Concern,'으로 시작하고 'Sincerely,' 또는 'Best regards,'로 맺어야 격식에 맞다.",
+        "착각: 'Please find attached the revised report'에서 'find'는 잃어버린 보고서를 찾아 달라는 요청이다. → 실제 정답/이유: 아니다. 'Please find attached + 명사'는 '첨부된 ~을 확인해 주시기 바랍니다'라는 대표적인 비즈니스·행정 이메일 관용구이다."
+      ],
+      "examples": [
+        {
+          "q": "'(________) the updated schedule for next week's workshop.'에서 이메일 첨부 안내로 가장 적절한 표현을 고르라.",
+          "a": "'Please find attached'이다.",
+          "point": "이메일에서 첨부 파일을 안내할 때 'Please find attached + 파일명'을 관용적으로 사용한다."
+        },
+        {
+          "q": "안내문 'The north parking lot will be closed ________ due to maintenance work.'에 '추후 공지가 있을 때까지'라는 뜻으로 알맞은 표현은?",
+          "a": "'until further notice'이다.",
+          "point": "재개 시점이 아직 확정되지 않아 별도 안내 전까지 폐쇄가 유지됨을 알리는 대표 공지 표현이다."
+        },
+        {
+          "q": "'All applications must be submitted ________ May 15.'에서 '늦어도 5월 15일까지'를 뜻하는 표현은?",
+          "a": "'no later than'이다.",
+          "point": "마감 기한을 못 박는 공문서·이메일 필수 표현이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "공식 공지문 빈칸에 들어갈 말로 가장 적절한 것은? 'Please be advised that the new security policy is ________ immediately.' (① affective ② effective ③ until ④ subject)",
+          "a": "②",
+          "trap": "'effective immediately'는 '즉시 시행되는'이라는 관용 표현이다. affective(감정적인)와 철자를 혼동하지 않아야 한다."
+        },
+        {
+          "q": "다음 이메일 표현 중 공식적인 업무 서신에 어울리지 않는 것은? (① I am writing to request an extension for the report. ② Please find attached the signed agreement. ③ Hey guys, check this file whenever and hit me back! ④ I look forward to hearing from you at your earliest convenience.)",
+          "a": "③",
+          "trap": "격식 있는 공무·업무 이메일에서는 비격식 구어 표현(Hey guys, hit me back)이 부적절하다."
+        },
+        {
+          "q": "공지문 문장 'Office hours are subject to change without prior notice.'의 정확한 의미는? (① 운영 시간은 사전 공지 없이 변경될 수 있다. ② 운영 시간은 변경하려면 반드시 1주일 전에 공지해야 한다. ③ 운영 시간은 추후 공지가 있을 때까지 전면 중단된다. ④ 운영 시간 변경은 별도 승인이 필요 없다.)",
+          "a": "①",
+          "trap": "'be subject to + 명사'는 '~의 대상이 되다 / ~할 수 있다', 'without prior notice'는 '사전 통지 없이'를 뜻한다."
+        }
+      ]
+    },
+    {
+      "id": "5.5",
+      "chapter": "5",
+      "title": "생활영어 빈출 관용구·속담·구어 표현",
+      "minGrade": "고1",
+      "strong": [
+        "생활영어 관용구",
+        "구어 표현",
+        "속담",
+        "call it a day",
+        "under the weather",
+        "rain check"
+      ],
+      "combos": [
+        [
+          "관용구",
+          "직역"
+        ],
+        [
+          "rain",
+          "check"
+        ],
+        [
+          "break",
+          "leg"
+        ]
+      ],
+      "keys": [
+        "업무·일상 빈출 관용구: call it a day(오늘 일을 마치다), take a rain check(다음 기회로 미루다), piece of cake(식은 죽 먹기)",
+        "상태·응원 관용구: under the weather(몸이 안 좋은), break a leg(행운을 빌어), on the fence(결정을 못 내린)",
+        "빈도·비용 관용구: once in a blue moon(아주 드물게), cost an arm and a leg(매우 비싸다)",
+        "소통 태도 관용구: beat around the bush(빙빙 돌려 말하다), hit the nail on the head(정곡을 찌르다)",
+        "직역 금지 원칙: 개별 단어의 문자적 뜻이 아니라 대화 전체의 감정·상황·응답 방향을 기준으로 추론",
+        "대표 속담 짝짓기: Actions speak louder than words(말보다 행동), Better late than never(안 하는 것보다 늦더라도 하는 게 낫다)"
+      ],
+      "core": "생활영어 관용구와 구어 표현은 개별 단어를 그대로 직역하면 원래 뜻과 전혀 달라지므로, 대화의 상황과 감정 흐름 속에서 비유적 의미를 파악해야 한다. 일상과 직무 대화에서 가장 자주 등장하는 표현으로는 call it a day(오늘 일과를 끝내다), under the weather(몸 상태가 좋지 않다), break a leg(공연이나 시험을 앞두고 행운을 빈다), take a rain check(아쉽지만 이번 제안은 다음으로 미루다)가 있다. 또한 piece of cake는 매우 쉬운 일, once in a blue moon은 아주 드문 일, cost an arm and a leg는 터무니없이 비싼 비용, on the fence는 아직 어느 쪽도 결정하지 못한 상태를 뜻한다. 의사소통 방식과 관련된 표현인 beat around the bush(핵심을 피하고 빙빙 돌려 말하다)와 hit the nail on the head(핵심과 정곡을 정확히 짚다)는 상반된 뉘앙스로 자주 비교된다. 속담 역시 문자적 의미가 아닌 교훈적 대응 관계를 익혀 두어야 하며, 예를 들어 Actions speak louder than words는 말보다 실천의 중요성을, Don't judge a book by its cover는 겉모습만으로 판단하지 말라는 뜻을 전달한다. 시험에서는 단어 하나를 그대로 옮긴 직역 오답 선지가 자주 배치되므로, 앞뒤 화자의 반응(감사·사과·위로·격려)과 자연스럽게 이어지는지 반드시 대조해야 한다.",
+      "flow": "1단계: [관용구 식별] 직역했을 때 문맥상 어색하거나 비유적인 어구 표시 → 2단계: [화자 상황·감정 분석] 앞뒤 턴에서 축하·위로·거절·완료·비용 부담 중 어떤 맥락인지 파악 → 3단계: [직역 선지 소거] leg, rain, weather, bush 등 원단어를 그대로 옮긴 오답 제거 → 4단계: [대체 표현 확정] 같은 기능과 태도를 가진 표준 영어 표현이나 알맞은 응답 연결",
+      "formulas": "직역 금지 핵심: under the weather = 몸이 안 좋은 / break a leg = 행운을 빌어 / take a rain check = 다음으로 미루다 / call it a day = 일을 마치다\n빈출 대비 쌍: beat around the bush(돌려 말하다) ↔ hit the nail on the head(정곡을 찌르다)",
+      "traps": [
+        "오답: 'Break a leg!'를 상대의 부상을 바라는 무례한 말로 직역한다. → 정답: 무대·발표·시험 직전에 '행운을 빈다(Good luck!)'라고 격려하는 대표적인 관용구다.",
+        "오답: 'I'll take a rain check.'를 비가 올 때 우산이나 영수증을 챙긴다는 뜻으로 해석한다. → 정답: 이번 초대나 제안에 당장은 못 가지만 '다음 기회로 미루겠다'는 정중한 유보·거절 표현이다.",
+        "오답: 'He is feeling under the weather.'를 야외 날씨를 걱정하는 말로 오독한다. → 정답: 컨디션이 저조하거나 몸이 약간 아프다는 의미(feeling slightly ill)다.",
+        "오답: 'once in a blue moon'을 '달빛이 파란 밤마다, 자주'라고 잘못 이해한다. → 정답: 보름달이 한 달에 두 번 뜨는 드문 현상에서 유래해 '아주 드물게(very rarely)'를 뜻한다."
+      ],
+      "examples": [
+        {
+          "q": "A: 'We have finished reviewing all the files. Let's call it a day.'의 밑줄 친 표현이 뜻하는 바로 가장 알맞은 것은?",
+          "a": "오늘의 작업(업무)을 이만 마치다(stop working for the day).",
+          "point": "모든 파일 검토가 끝났다는 앞 문맥과 연결해 퇴근·작업 종료를 제안하는 표현임을 확인한다."
+        },
+        {
+          "q": "A: 'I'm sorry I can't join you for lunch today. Can I take a rain check?'에서 화자 A의 의도는?",
+          "a": "오늘 점심 약속은 사정이 있어 다음 기회로 미루고 싶다는 정중한 거절·유보 의도.",
+          "point": "rain check를 문자 그대로 해석하지 않고 앞의 사과·불참 문맥에 맞춰 해석한다."
+        },
+        {
+          "q": "A: 'Stop beating around the bush and tell me what really happened.'에서 화자가 상대에게 요구하는 태도는?",
+          "a": "핵심을 피해서 빙빙 돌려 말하지 말고 솔직하고 직접적으로 핵심을 말하라는 것.",
+          "point": "beat around the bush는 정곡을 찌르는 hit the nail on the head와 반대되는 말하기 태도다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 중 대화의 응답으로 가장 자연스러운 것은? A: 'I have my final presentation in ten minutes!' / B: ( )",
+          "a": "Break a leg!",
+          "trap": "'다리가 부러져라'로 직역해 오답으로 걸러 내기 쉬운 함정. 발표·시험 전 격려 표현으로 'Good luck!'과 같다."
+        },
+        {
+          "q": "'The new laptop cost an arm and a leg.'와 의미가 가장 가까운 것은? (ㄱ: It was very expensive. / ㄴ: It was very light. / ㄷ: It was very easy to fix.)",
+          "a": "ㄱ.",
+          "trap": "신체 부위(arm, leg)를 언급했다고 해서 건강·무게와 연결하면 오답이다. 매우 큰 비용이 들었다는 뜻이다."
+        },
+        {
+          "q": "'I'm still on the fence about accepting the transfer offer.'에서 화자의 현재 상태는?",
+          "a": "전근 제안을 수락할지 말지 아직 결정하지 못하고 망설이는 상태.",
+          "trap": "울타리 위에 물리적으로 있다는 직역 오답을 피하고, 찬반·선택 사이에서 미결정 상태임을 파악해야 한다."
+        },
+        {
+          "q": "'You really hit the nail on the head with that budget analysis.'가 의미하는 바는?",
+          "a": "예산 분석에서 문제의 핵심(정곡)을 정확히 짚어냈다.",
+          "trap": "망치질·실제 수리와 연결한 직역 선지를 배제하고, 칭찬·동의의 문맥임을 확인한다."
+        }
+      ]
+    },
+    {
+      "id": "5.6",
+      "chapter": "5",
+      "title": "대화 흐름 완성 및 문맥 추론",
+      "minGrade": "고1",
+      "strong": [
+        "대화 흐름",
+        "대화 완성",
+        "어색한 대화",
+        "문맥 추론",
+        "화자 의도",
+        "생활영어 실전",
+        "응답 방향",
+        "실용 대화"
+      ],
+      "combos": [
+        [
+          "대화",
+          "어색한"
+        ],
+        [
+          "빈칸",
+          "응답"
+        ],
+        [
+          "화자",
+          "의도"
+        ],
+        [
+          "역할",
+          "전환"
+        ],
+        [
+          "질문",
+          "시제"
+        ]
+      ],
+      "keys": [
+        "대화 완성 4대 점검 축: ① 질문 의도(정보·허락·제안·요청) ② 시제(과거/현재/미래) ③ 주체(I/you/he/직원/민원인) ④ 긍·부정 방향",
+        "빈칸이 중간에 있으면 반드시 앞 발화(원인·질문)와 뒤 발화(결과·감사·거절·후속 조치)를 함께 연결",
+        "어색한 대화 찾기: 키워드만 반복해 겉보기엔 자연스러워 보여도, 의문사·시제·인칭·수락/거절이 어긋난 선지를 색출",
+        "부정 의문문·Do you mind ~? 응답: 의미 기준으로 판단(허락 = Not at all / No, go ahead; 거절 = Yes, I'm afraid ~)",
+        "역할 전환 함정 방지: 고객(민원인)과 직원(담당자) 중 누가 질문·요청·안내를 하는지 발화마다 주체 표기",
+        "완곡한 거절 신호: I'd love to, but... / I'm afraid... / Unfortunately... 뒤에는 변명이나 대안 제안이 이어짐",
+        "실용 안내문+대화 연계: 운영시간·수수료·준비서류·마감일 같은 사실 정보를 먼저 뽑아 대화 응답과 1:1 대조"
+      ],
+      "core": "대화 흐름 완성과 어색한 대화 고르기 문항은 단순한 관용구 암기가 아니라 2~4턴의 짧은 발화 속에서 논리적 연결성을 검증하는 실전 문맥 추론이다. 빈칸이 대화 끝에 있으면 직전 발화의 질문 의도(정보 확인·허락·요청·제안)를 확인하면 되지만, 빈칸이 중간에 놓이면 반드시 바로 뒤 발화(예: 감사·사과·후속 조치·안도)까지 함께 읽어 앞뒤가 동시에 호응하는 응답만 남겨야 한다. 특히 오답 선지는 앞 문장에 나온 단어(키워드)를 그대로 되풀이해 겉보기엔 그럴듯하게 보이지만, 시제가 어긋나거나(과거 질문에 미래 답변) 인칭·역할(직원 vs 민원인)이 뒤바뀌거나 수락/거절 방향이 반대인 경우가 많다. 또한 'Do you mind if ~?'처럼 긍·부정 방향이 한국어와 반대로 작동하는 허락 요청 질문은 '괜찮다(허락)'면 Not at all / Of course not으로 답해야 함을 놓치지 말아야 한다. 안내문·공지사항이 대화와 함께 제시될 때는 먼저 시간·장소·수수료·예약 조건 등 핵심 사실을 추출한 뒤, 각 응답이 그 조건과 모순되지 않는지 1:1로 대조해 정답을 확정한다.",
+      "flow": "1단계: [역할·상황 파악] 두 화자의 관계(직원↔민원인, 상사↔부하, 친구) 및 핵심 목적 확인 → 2단계: [앞뒤 단서 연결] 빈칸 앞 질문 의도(정보/허락/제안) + 빈칸 뒤 반응(감사/사과/추가 요청/대안) 결합 → 3단계: [4대 일치 검증] 의도 · 시제 · 주체(I/you) · 긍/부정 방향 점검 → 4단계: [키워드 함정 소거] 단어만 반복되고 논리가 끊긴 선지 제거 후 최종 응답 선택",
+      "formulas": "빈칸 응답 확정 = [화자 역할] + [앞 발화 의도] + [뒤 발화 반응] (4대 일치: 의도 · 시제 · 주체 · 긍/부정)\n허락 요청 응답 = Do you mind ~? → 허락(Not at all / No, go ahead) | 거절(I'm afraid ~ / Sorry, I do)",
+      "traps": [
+        "오답: 질문 속 핵심 단어가 그대로 반복되는 선지가 항상 가장 자연스러운 응답이다. / 정답: 키워드만 반복하고 시제·의문사·수락/거절 방향을 어긋나게 만든 대표적 오답 함정이므로 반드시 논리적 연결을 확인해야 한다.",
+        "오답: 'Do you mind opening the window?'에 창문을 열어도 된다는 뜻으로 'Yes, please.'라고 답한다. / 정답: mind는 '꺼리다'라는 뜻이므로 허락할 때는 'Not at all.' 또는 'No, go ahead.'라고 부정으로 답해야 한다.",
+        "오답: 빈칸이 중간에 있을 때 직전 발화만 보고 곧바로 자연스러운 대답을 고른다. / 정답: 직전 발화에 어울리는 선지가 2개 이상 있을 수 있으므로, 반드시 빈칸 바로 뒤 발화(반응·결론)까지 확인해 유일한 정답을 좁혀야 한다.",
+        "오답: 'How long did it take?'에 'It takes about 20 minutes to get there.'처럼 현재 일반 사실로 대답해도 언제나 맞다. / 정답: 과거 경험을 물은 의문문('did it take')에는 과거 시제('It took ~')로 대응해야 한다.",
+        "오답: 고객이 'Can I get a refund?'라고 물었을 때 'I'd like to return this item.'처럼 요청 주체를 뒤바꾼 선지를 고른다. / 정답: 발화 순서마다 직원과 고객의 역할을 표시해 누가 물었고 누가 답해야 하는지 주체 일치를 확인한다."
+      ],
+      "examples": [
+        {
+          "q": "다음 대화의 빈칸에 알맞은 응답은? A: Do you mind if I take this seat? / B: (          ) Please go ahead.",
+          "a": "Not at all. (또는 No, not at all. / Of course not.)",
+          "point": "뒤 발화 'Please go ahead(어서 앉으세요)'가 허락의 반응이므로, '꺼리다(mind)'를 부정하는 응답(Not at all)이 와야 한다."
+        },
+        {
+          "q": "다음 대화의 빈칸에 알맞은 응답은? A: I'm afraid I can't attend the 3 p.m. workshop. / B: (          ) / A: That would be great. Thank you.",
+          "a": "Would you like me to send you the recording afterward? (또는 Let's reschedule it for tomorrow.)",
+          "point": "앞 발화가 불참(거절/양해), 뒤 발화가 'That would be great. Thank you.'(감사·수락)이므로 중간에는 대안 제안이 들어가야 한다."
+        },
+        {
+          "q": "다음 대화 중 어색한 응답을 찾아 이유를 설명하시오: A: When did you submit the application? / B: I will submit it tomorrow morning.",
+          "a": "B의 응답이 어색하다. A는 과거 시제(When did you ~?)로 이미 제출한 시점을 물었는데, B는 미래 계획(I will ~)으로 답했기 때문이다.",
+          "point": "시제 불일치(과거 질문 vs 미래 답변)는 어색한 대화 고르기의 최빈출 오답 유형이다."
+        }
+      ],
+      "problems": [
+        {
+          "q": "다음 대화에서 빈칸에 들어갈 말로 가장 적절한 것은? A: Excuse me, the copy machine seems to be jammed. / B: (          ) / A: Oh, I'll use the one on the third floor then.",
+          "a": "Sorry, it's out of order right now. (또는 A technician is fixing it at the moment.)",
+          "trap": "뒤 발화에서 '그럼 3층에 있는 것을 쓸게요'라고 말했으므로, '문제를 지금 바로 해결해 드렸다'가 아니라 '현재 사용 불가' 안내가 들어가야 한다."
+        },
+        {
+          "q": "다음 중 어색한 대화는? ① A: How often do you check your email? / B: Every morning before work. ② A: Would you care for some coffee? / B: No, thanks. I just had one. ③ A: Where is the nearest subway station? / B: It takes about ten minutes by bus. ④ A: Thanks for your help with the report. / B: My pleasure.",
+          "a": "③. 위치(Where)를 물었는데 위치 안내가 아니라 소요 시간(takes ten minutes)으로만 답해 질문 의도와 어긋난다.",
+          "trap": "지하철역과 관련된 말이라 자연스러워 보여도 의문사(Where vs How long) 불일치를 정확히 잡아내야 한다."
+        },
+        {
+          "q": "민원인이 안내 데스크 직원에게 'Could you tell me when the library closes today?'라고 물었을 때, 직원의 응답으로 가장 알맞은 것은? (안내문: Mon–Fri 09:00–20:00, Sat–Sun 09:00–17:00 / 오늘: 토요일)",
+          "a": "We close at 5 p.m. today. (또는 It's open until 5 p.m. on Saturdays.)",
+          "trap": "평일 마감 시각(8 p.m.)을 그대로 읽지 않도록 '오늘=토요일' 조건과 안내문의 주말 시각을 정확히 대조한다."
+        },
+        {
+          "q": "대화 중 'A: Could you double-check the budget figures before noon? / B: Sure, I'll get right on it.'에서 B의 태도는?",
+          "a": "즉각적인 수락과 적극적 이행 의사('바로 확인하겠습니다').",
+          "trap": "'get on it'을 문자 그대로 어딘가에 올라타는 것으로 오독하지 않도록 업무 문맥의 관용적 의미('착수하다')로 파악한다."
+        }
+      ]
+    }
+  ]
+}

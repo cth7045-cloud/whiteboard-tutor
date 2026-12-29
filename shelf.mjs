@@ -259,6 +259,19 @@ export function createShelf(initialBooks = []) {
             else if (gRank >= 12 && book.level === 'univ') score += 3;
             else if (gRank < 0 && queryLevel && book.level === queryLevel) score += 3;
             if (gRank >= 0 && cRank === gRank) score += 2;
+            // 질문에 시험명·교재명 핵심어(공무원·공인중개사·전기기사·세법·물권법 등)가 직접 들어 있으면 해당 책에 강한 가산점
+            const bNorm = norm(book.title || '');
+            const CERT_TAGS = ['공인중개사', '공무원', '전기기사', '산업안전기사', '전산회계', '전산세무', '재경관리사', '투자자산운용사', '한능검', '한국사능력검정', '토익', '컴활', '컴퓨터활용능력', '정보처리기사', 'sqld', 'adsp', '빅데이터분석기사', '운전면허', '부동산 세법', '민법총칙', '물권법', '계약법', '민사특별법', '부동산등기법', '지적법', '행정법', '헌법', '행정학'];
+            let certHit = false;
+            for (const tag of CERT_TAGS) {
+              if (hasTerm(qNorm, qCompact, tag) && hasTerm(bNorm, compact(bNorm), tag)) {
+                score += 10;
+                certHit = true;
+              }
+            }
+            if (!certHit && (book.level === 'elem' || book.level === 'mid') && /공인중개사|공무원|전기기사|산업안전기사|전산회계|전산세무|재경관리사|한능검|토익|컴활|정보처리기사|sqld|adsp|빅데이터분석기사/i.test(qNorm)) {
+              score -= 8;
+            }
           }
 
           const ownLevelBook = (gRank >= 0 && gRank < 6 && book.level === 'elem') || (gRank >= 6 && gRank < 9 && book.level === 'mid');
