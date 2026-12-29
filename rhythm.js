@@ -759,11 +759,16 @@
     return m.map(([p, t]) => [p / hand, t]);
   }
   class Band {
-    constructor(my) { this.my = my; this.talk = null; this.text = ''; this.started = this.done = this.pen = Promise.resolve(); this.penning = false; this.penEnd = 0; this.saidAt = this.penAt = lessonNow(); this.pts = []; this.wrote = []; this.rest = 0; this.fit = 1; this.asks = []; this.soon = []; this.held = []; this.loose = null; now = this; }
+    constructor(my) { this.my = my; this.talk = null; this.text = ''; this.started = this.done = this.pen = Promise.resolve(); this.penning = false; this.writingId = null; this.penEnd = 0; this.saidAt = this.penAt = lessonNow(); this.pts = []; this.wrote = []; this.rest = 0; this.fit = 1; this.asks = []; this.soon = []; this.held = []; this.loose = null; now = this; }
     // 앞말이 끝나고, 손도 멈추고, 숨까지 고른 뒤. next: 이어서 할 말, later: 그 말에 딸린 명령들. 거의 다 썼으면 강사처럼 마저 쓰면서 말을 잇는다
     async breathe(next, later) {
       this.soon = later ?? []; for (const h of this.held.splice(0)) await this.draw(h); await this.done; for (const p of this.pts) p.late = true;
-      const all = Promise.all([...this.pts.map(p => p.job), this.pen]); await (next?.text ? Promise.race([all, this.nearly(next, later)]) : all); if (!isMine(this.my) || !this.text) return;
+      const all = Promise.all([...this.pts.map(p => p.job), this.pen]);
+      const targetsWriting = Boolean(this.writingId && (
+        [].concat(next?.point ?? []).some(p => p?.id === this.writingId)
+        || (later ?? []).some(c => (c.cmd === 'mark' || c.cmd === 'point') && c.id === this.writingId)
+      ));
+      await (next?.text && !targetsWriting ? Promise.race([all, this.nearly(next, later)]) : all); if (!isMine(this.my) || !this.text) return;
       await wait(Math.max(this.saidAt + breathMs(this.text, this.wrote), this.penning ? 0 : this.penAt + 280) - lessonNow(), this.my);
     }
     async nearly({ text, point }, later = []) {
@@ -891,8 +896,8 @@
           await until(T, s0, this.my); if (!isMine(this.my)) return;
           this.fit = clamp((V * .985 - T.pos() * V - this.rest * .7) / Math.max(1, need), FAST, 1.3);
         } else this.fit = T?.done && !own ? .85 : 1;
-        Hand.unwash(); this.penning = true; if (pen) this.loose = () => false; this.penEnd = lessonNow() + need * this.fit;
-        try { await (put ? put() : draw(c)); } catch (e) { console.warn('draw failed', c, e); } finally { this.fit = 1; this.penning = false; this.loose = this.due = null; }
+        Hand.unwash(); this.penning = true; this.writingId = pen && c.id ? c.id : null; if (pen) this.loose = () => false; this.penEnd = lessonNow() + need * this.fit;
+        try { await (put ? put() : draw(c)); } catch (e) { console.warn('draw failed', c, e); } finally { this.fit = 1; this.penning = false; this.writingId = null; this.loose = this.due = null; }
         for (const ask of this.asks.splice(0)) await ask();            // 쓰는 동안 틈이 없어 못 짚은 것 (너무 지난 말이면 짚지 않는다)
         this.penAt = lessonNow(); this.wrote.push(c); Hand.rest();
       });

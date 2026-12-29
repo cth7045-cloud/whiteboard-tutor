@@ -49,7 +49,7 @@
   }
 
   // ── 2. 표시의 모양을 하나로: { k: 종류, p: 낱말, n: 몇 번째, c: 색, t: 메모, say }
-  const KIND = { under: 'under', underline: 'under', line: 'under', circle: 'circle', ring: 'circle', box: 'box', highlight: 'hl', glow: 'hl', hl: 'hl', ok: 'ok', no: 'no', pick: 'pick', note: 'note' };
+  const KIND = { under: 'under', underline: 'under', line: 'under', circle: 'circle', ring: 'circle', box: 'box', highlight: 'hl', glow: 'hl', hl: 'hl', strike: 'strike', cross: 'strike', ok: 'ok', no: 'no', pick: 'pick', note: 'note' };
   function norm(m) {
     if (!m || typeof m !== 'object') return null;
     const key = Object.keys(KIND).find(k => typeof m[k] === 'string' || typeof m[k] === 'number'); if (!key) return null;
@@ -112,6 +112,7 @@
   function shape(m, rows) {
     const a = rows[0], s = Math.max(11, Math.min(a.h, 26));
     if (m.k === 'hl') return rows.map(r => ({ d: `M${f1(r.x)} ${f1(r.y + r.h / 2)}h${f1(r.w)}`, w: r.h * .86, hl: true }));
+    if (m.k === 'strike') return rows.map(r => ({ d: `M${f1(r.x - 2)} ${f1(r.y + r.h * .56)}L${f1(r.x + r.w + 2)} ${f1(r.y + r.h * .44)}`, w: 2.3 }));
     if (m.k === 'ok') return [{ d: oval({ x: a.x + a.w / 2 - s / 2, y: a.y + a.h / 2 - s / 2, w: s, h: s }), w: 2.6 }];
     if (m.k === 'no') { const x = a.x + a.w / 2, y = a.y + a.h / 2, r = s * .62; return [{ d: `M${f1(x - r)} ${f1(y - r)}L${f1(x + r)} ${f1(y + r)}`, w: 2.6 }, { d: `M${f1(x + r)} ${f1(y - r)}L${f1(x - r)} ${f1(y + r)}`, w: 2.6 }]; }
     if (m.k === 'pick') { const x = a.x + a.w / 2, y = a.y + a.h / 2; return [{ d: `M${f1(x - s * .55)} ${f1(y - s * .1)}L${f1(x - s * .05)} ${f1(y + s * .55)}L${f1(x + s * 1.15)} ${f1(y - s * .95)}`, w: 3.2 }]; }
