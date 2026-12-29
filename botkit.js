@@ -67,6 +67,14 @@
     /* 칠판 */ .pencil.alone .helper{display:none} .pencil.aim:not(.alone) .bob{transition:none} .helper{transition:opacity .25s} .helper.thin{opacity:.42} .helper .limb{fill:#e8eff5;stroke:#14294d;stroke-linejoin:round} .helper :is(.float,.head,.tassel,.ar){animation:none} body.bot-talk .helper .grin{opacity:0} body.bot-talk .helper .say{opacity:1;animation:rb-say .9s ease-in-out infinite}
     .rb .dots{display:none} .pencil.think .dots{display:inline} .rb .dots circle{fill:var(--c2);stroke:none;opacity:.35;animation:rb-dot 1.2s ease-in-out infinite} .dots circle:nth-child(2){animation-delay:.2s!important} .dots circle:nth-child(3){animation-delay:.4s!important} @keyframes rb-dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-34px)}}
     .pencil.smile .arc{transform:none;opacity:1} .pencil.smile .oval{transform:scaleY(.1);opacity:0}
+    /* 홈 화면 움직이는 로봇 마스코트 */
+    .hero-bot{display:inline-block;width:88px;height:108px;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;filter:drop-shadow(0 10px 18px rgba(16,30,92,.18));transition:transform .22s ease}
+    .hero-bot:hover{transform:scale(1.06)}
+    .hero-bot:active{transform:scale(.96)}
+    :root[data-theme=dark] .hero-bot{filter:drop-shadow(0 0 24px rgba(130,175,255,.22)) drop-shadow(0 10px 20px rgba(0,0,0,.45))}
+    :root[data-theme=dark] .hero-bot .rb{--c1:#8ba4cb;--c2:#728cb5;--ln:#19325c;--sh:#eef4fa;--dim:#c9d8e6}
+    :root[data-theme=dark] .hero-bot .rb .shade{fill:#8ab4f8;opacity:.22}
+    body:not(.fresh) .hero-bot *{animation-play-state:paused}
     @media (prefers-reduced-motion:reduce){.rb *{animation:none!important;transition:none!important}}
 ` }));
 
@@ -228,7 +236,40 @@
   }
   function mood(name, ms) { timed = name; clearTimeout(timer); timer = setTimeout(() => { timed = ''; face(); }, ms); face(); }
   function talk(on) { talking = on; doc.body.classList.toggle('bot-talk', on); face(); }
-  const bind = () => { const L = log(); if (L) { new MutationObserver(face).observe(L, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); face(); } };
+  function mountHero() {
+    const slot = doc.querySelector('#hello .mark');
+    if (!slot || slot.querySelector('.hero-bot')) return;
+    slot.innerHTML = `<svg class="hero-bot live wave" viewBox="-20 40 1260 1590" role="img" aria-label="드로터 AI 튜터 로봇"><g class="rb">${chat}</g></svg>`;
+    const svg = slot.firstElementChild;
+    let ht = 0, flip = false;
+    const setHero = (state, ms = 0) => {
+      clearTimeout(ht);
+      svg.setAttribute('class', 'hero-bot live ' + state);
+      if (ms > 0) ht = setTimeout(() => {
+        const msg = doc.getElementById('msg');
+        svg.setAttribute('class', 'hero-bot live ' + (msg?.value?.trim() ? 'think' : 'idle'));
+      }, ms);
+    };
+    // 첫 인사 후 자연스럽게 대기 모션으로 전환
+    setHero('wave', 2600);
+    // 클릭하면 손 흔들기 ↔ 신나게 점프 번갈아 반응
+    svg.onclick = () => { flip = !flip; setHero(flip ? 'cheer' : 'wave', 2400); };
+    // 질문 입력을 시작하면 호기심 있게 생각하는 표정으로 반응
+    const msg = doc.getElementById('msg');
+    if (msg) {
+      msg.addEventListener('input', () => {
+        if (!doc.body.classList.contains('fresh')) return;
+        const hasText = !!msg.value.trim();
+        if (hasText && !svg.classList.contains('think')) setHero('think');
+        else if (!hasText && svg.classList.contains('think')) setHero('idle');
+      });
+    }
+    // 새 수업 화면으로 돌아올 때마다 다시 반갑게 인사
+    new MutationObserver(() => {
+      if (doc.body.classList.contains('fresh')) setHero('wave', 2400);
+    }).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
+  }
+  const bind = () => { mountHero(); const L = log(); if (L) { new MutationObserver(face).observe(L, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); face(); } };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', bind); else bind();
   return { ...pure, helper, mood, talk };
 });

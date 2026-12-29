@@ -1690,7 +1690,7 @@
     }
   }
 
-  function update(itemEl, c, instant = false) {
+  function update(itemEl, c, instant = false, opts = null) {
     const card = itemEl?.querySelector?.('.sk-card') || (itemEl?.classList?.contains('sk-card') ? itemEl : null);
     if (!card) return false;
     switch (c?.cmd) {
@@ -1698,7 +1698,7 @@
       case 'diagram_step': updateDiagram(card, c); return true;
       case 'cloze_reveal': updateCloze(card, c); return true;
       case 'code_step': updateCodeboard(card, c); return true;
-      case 'excel_step': return root.ExcelKit?.update(card, c, instant) ?? false;
+      case 'excel_step': return root.ExcelKit?.update(card, c, instant, opts) ?? false;
       case 'ledger_add': updateLedger(card, c); return true;
       case 'econ_shift': updateEcon(card, c); return true;
       default: return false;

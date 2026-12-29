@@ -1358,6 +1358,7 @@
 
   /* ── 한국어 Microsoft Excel 2021 (Fluent UI) 실무 시뮬레이터 (excelkit.js) ── */
   #boardPane .sk-card.xl-win {
+    position: relative;
     padding: 0;
     max-width: 960px;
     width: 100%;
@@ -1861,6 +1862,141 @@
   .xl-zm-knob { position: absolute; top: -4px; width: 3px; height: 10px; background: #323130; border-radius: 1px; transform: translateX(-50%); }
   .xl-zm-pct { min-width: 32px; text-align: right; }
 
+  /* 8) 컴퓨터 유즈(Computer Use) 실시간 AI 마우스·키보드 조작 레이어 */
+  .xl-cu-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    overflow: hidden;
+  }
+  .xl-cu-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 2px;
+    opacity: 0;
+    transform: translate3d(24px, 24px, 0);
+    transition: transform .36s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .34));
+  }
+  .xl-cu-cursor.is-on { opacity: 1; }
+  .xl-cu-cursor.is-down .xl-cu-ptr { transform: scale(.86) translate(1px, 1px); }
+  .xl-cu-ptr { transition: transform .09s ease; transform-origin: 2px 2px; display: block; }
+  .xl-cu-cross { display: none; transform: translate(-9px, -9px); }
+  .xl-cu-cursor.is-cross .xl-cu-ptr { display: none; }
+  .xl-cu-cursor.is-cross .xl-cu-cross { display: block; }
+  .xl-cu-tag {
+    margin-top: 14px;
+    margin-left: -4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #107c41;
+    color: #ffffff;
+    font: 700 9.5px/1.45 "Malgun Gothic", system-ui, sans-serif;
+    letter-spacing: .03em;
+    box-shadow: 0 2px 6px rgba(16, 124, 65, .38);
+    white-space: nowrap;
+  }
+  .xl-cu-ripple {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -12px;
+    border-radius: 50%;
+    border: 2.2px solid #107c41;
+    background: rgba(16, 124, 65, .18);
+    animation: xlCuRipple .44s cubic-bezier(.16, 1, .3, 1) forwards;
+  }
+  @keyframes xlCuRipple {
+    0% { transform: scale(.25); opacity: .95; }
+    100% { transform: scale(2.15); opacity: 0; }
+  }
+  .xl-cu-hud {
+    position: absolute;
+    top: 38px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px 4px 9px;
+    border-radius: 999px;
+    background: rgba(20, 24, 28, .86);
+    color: #f8fafc;
+    font: 600 11px/1.35 "Malgun Gothic", system-ui, sans-serif;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: opacity .18s ease, transform .18s ease;
+    max-width: min(320px, calc(100% - 20px));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xl-cu-hud.is-on { opacity: 1; transform: translateY(0); }
+  .xl-cu-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, .28);
+    flex: none;
+    animation: xlCuPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes xlCuPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .55; transform: scale(.86); }
+  }
+  .xl-cu-keycap {
+    position: absolute;
+    right: 12px;
+    bottom: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(24, 28, 34, .90);
+    border: 1px solid rgba(255, 255, 255, .16);
+    color: #f8fafc;
+    font: 650 11.5px/1.3 "Malgun Gothic", system-ui, sans-serif;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+    opacity: 0;
+    transform: translateY(6px) scale(.96);
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .xl-cu-keycap.is-on { opacity: 1; transform: translateY(0) scale(1); }
+  .xl-cu-keycap kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #f8fafc;
+    color: #181c22;
+    font: 800 10.5px/1.4 ui-monospace, Consolas, monospace;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .3);
+  }
+  .xl-cu-hit {
+    outline: 2px solid #107c41 !important;
+    outline-offset: -1px;
+    background: rgba(16, 124, 65, .14) !important;
+  }
+  .xl-cu-replay {
+    border: 1px solid rgba(16, 124, 65, .36);
+    background: rgba(16, 124, 65, .09);
+    color: #107c41;
+    border-radius: 99px;
+    padding: 1px 8px;
+    font: 700 10.5px/1.45 inherit;
+    cursor: pointer;
+    transition: background .14s;
+  }
+  .xl-cu-replay:hover { background: rgba(16, 124, 65, .18); }
+
   @media (max-width: 640px) {
     .xl-autosave, .xl-tb-search, .xl-win-btns, .xl-hscroll, .xl-st-views, .xl-st-zoom { display: none; }
     .xl-pivot-pane { width: 150px; }
@@ -1920,6 +2056,8 @@
   #repTime { flex: none; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 76px; text-align: right; }
   #capBar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; display: grid; grid-template-columns: 1fr minmax(0, 32em) 1fr; align-items: center; gap: 4px 14px;
             min-height: 56px; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 17px; }
+  #capBar:has(.pmenu:not([hidden])) { z-index: 14; }
+  body.replaying #capBar #speedMenu { bottom: calc(100% + var(--repH, 46px) + 10px); }
   #capLine { position: relative; grid-column: 2; min-width: 0; height: 44px; display: grid; place-items: center; overflow: hidden; white-space: nowrap; font-weight: 550; line-height: 1.3; letter-spacing: -0.015em; }
   #capTxt { display: inline-block; color: var(--text); }
   #capTxt.wait { color: var(--muted); font-weight: 450; }
@@ -2595,8 +2733,8 @@
   @media (prefers-reduced-motion: reduce) { .w-line .ic { animation: none; } }
 
   /* 첫 화면 */
-  #hello .mark { display: inline-block; width: 60px; height: 60px; margin-bottom: 14px; border-radius: 15px; box-shadow: 0 6px 18px #1f2b4d38; }
-  #hello .mark img { display: block; width: 100%; height: 100%; }
+  #hello .mark { display: inline-flex; align-items: center; justify-content: center; width: auto; height: auto; margin-bottom: 6px; border-radius: 0; box-shadow: none; background: transparent; }
+  #hello .mark img { display: block; width: 60px; height: 60px; border-radius: 15px; }
   #hello h1 { font: 700 30px/1.3 "Pretendard Variable", Pretendard, system-ui, sans-serif; letter-spacing: -0.035em; margin-bottom: 8px; }
   #hello p { font-size: 14.5px; }
   .fresh-seg { border-radius: 11px; padding: 3px; background: var(--bubble); border-color: transparent; }
@@ -5362,6 +5500,13 @@ function openRepBar(st) {
 }
 
 // 빠른 탐색용: 판서 명령을 모션 없이 즉시 칠판에 놓는다 (0.03초 안에 어느 시점이든 복원)
+function isEmptyExcelCmd(c) {
+  if (!c || c.cmd !== 'excelboard') return false;
+  const hasRows = Array.isArray(c.rows) && c.rows.some(r => Array.isArray(r) && r.some(v => v !== '' && v != null));
+  const hasSheets = Array.isArray(c.sheets) && c.sheets.some(s => Array.isArray(s?.rows) && s.rows.some(r => Array.isArray(r) && r.some(v => v !== '' && v != null)));
+  const hasCells = c.cells && typeof c.cells === 'object' && Object.keys(c.cells).length > 0;
+  return !hasRows && !hasSheets && !hasCells;
+}
 function placeItemInstant(el, c) {
   if (BookBoard.on) return BookBoard.place(el, c, true);
   el.style.order = document.querySelectorAll('#main > .item, #side > .item').length + 1;
@@ -5383,7 +5528,7 @@ async function drawInstant(c) {
     return;
   }
   if (window.StageKit?.UPDATES.has(c.cmd)) {
-    const on = BoardPages.item(c.id);
+    const on = BoardPages.item(c.id) || (c.cmd === 'excel_step' ? $('#board .sk-excelboard')?.closest('.item') : null);
     if (on && $('#board').contains(on)) StageKit.update(on, c, true);
     return;
   }
@@ -5511,6 +5656,15 @@ async function drawInstant(c) {
     el.classList.add('bk-table-item'); el.append(BoardKit.renderTable(c, n => window.renderMathInElement?.(n, { delimiters: MATH, throwOnError: false })));
     if (c.caption) el.append(capOf(c));
   } else if (window.StageKit?.CMDS.has(c.cmd)) {
+    if (c.cmd === 'excelboard' && isEmptyExcelCmd(c)) {
+      const existing = $('#board .sk-excelboard')?.closest('.item');
+      if (existing) {
+        if (c.select || c.set || c.fill || c.note || c.practice || c.ribbon || c.dialog) {
+          StageKit.update(existing, { ...c, cmd: 'excel_step' }, true);
+        }
+        return;
+      }
+    }
     const card = StageKit.render(c); if (!card) return;
     el.classList.add('sk-item'); el.append(card);
     if (c.caption) el.append(capOf(c));
@@ -6135,11 +6289,11 @@ async function draw(c) {
   if (c.cmd === 'view3d' || c.cmd === 'graph3d_add') return drawView3D(c);
   if (c.cmd === 'mark') return drawMark(c);
   if (window.StageKit?.UPDATES.has(c.cmd)) {
-    const on = BoardPages.item(c.id);
+    const on = BoardPages.item(c.id) || (c.cmd === 'excel_step' ? $('#board .sk-excelboard')?.closest('.item') : null);
     if (on) {
-      StageKit.update(on, c, false);
-      resizeBoardInk();
       on.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      await StageKit.update(on, c, false, { pace: pace(), alive: () => myGen === gen });
+      resizeBoardInk();
     }
     return;
   }
@@ -6232,6 +6386,16 @@ async function draw(c) {
     await BoardKit.animateTable(el.querySelector('table'), { pace: Rhythm.paceFor, visit: penVisit, alive: () => my === gen });
     return;
   } else if (window.StageKit?.CMDS.has(c.cmd)) {
+    if (c.cmd === 'excelboard' && isEmptyExcelCmd(c)) {
+      const existing = $('#board .sk-excelboard')?.closest('.item');
+      if (existing) {
+        existing.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (c.select || c.set || c.fill || c.note || c.practice || c.ribbon || c.dialog) {
+          await StageKit.update(existing, { ...c, cmd: 'excel_step' }, false, { pace: pace(), alive: () => myGen === gen });
+        }
+        return;
+      }
+    }
     const card = StageKit.render(c); if (!card) return;
     el.classList.add('sk-item'); el.append(card);
     if (c.caption) el.append(capOf(c));
@@ -6768,7 +6932,12 @@ function openSpeed(b) {
   const m = $('#speedMenu'), host = b.closest('#capBar, #f');
   if (m.parentElement !== host) { closeMenus(); host.append(m); }
   toggleMenu(b, m);
-  if (!m.hidden) m.style.left = `${Math.max(0, Math.min(b.offsetLeft + b.offsetWidth - m.offsetWidth + 40, host.clientWidth - m.offsetWidth - (host.id === 'capBar' ? 8 : 0)))}px`;
+  if (!m.hidden) {
+    const rep = host.id === 'capBar' ? $('#repBar') : null;
+    const repH = rep && !rep.hidden ? (rep.offsetHeight || 46) : 0;
+    m.style.bottom = repH ? `calc(100% + ${repH + 10}px)` : '';
+    m.style.left = `${Math.max(8, Math.min(b.offsetLeft + b.offsetWidth - m.offsetWidth + 40, host.clientWidth - m.offsetWidth - 8))}px`;
+  }
 }
 $('#speedBtn').onclick = () => openSpeed($('#speedBtn'));
 $('#speedMenu').onclick = e => {

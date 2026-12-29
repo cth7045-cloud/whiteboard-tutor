@@ -1864,7 +1864,8 @@
       const bPrev = h('button', 'xl-step-btn', '◀'); bPrev.type = 'button'; bPrev.dataset.xlStep = '-1'; bPrev.disabled = data.curStep <= 0;
       const bNext = h('button', 'xl-step-btn', '▶'); bNext.type = 'button'; bNext.dataset.xlStep = '1'; bNext.disabled = data.curStep >= data.steps.length - 1;
       nav.append(bPrev, h('span', 'xl-step-cnt', `${data.curStep + 1} / ${data.steps.length}`), bNext);
-      rightSt.append(nav);
+      const bPlay = h('button', 'xl-cu-replay', '▶ AI 시연'); bPlay.type = 'button'; bPlay.title = 'AI 마우스·키보드 조작 다시 보기';
+      rightSt.append(nav, bPlay);
     }
     const views = h('div', 'xl-st-views',
       `<button type="button" class="xl-st-vbtn${rt.viewMode === 'normal' ? ' on' : ''}" title="기본" data-xl-view="normal">${IC.viewNorm}</button>` +
@@ -2035,6 +2036,7 @@
 
     // ── 마우스 다운: 셀 선택 · 드래그 범위 선택 · 채우기 핸들 드래그 · 수식 참조 클릭 삽입 ──
     card.addEventListener('mousedown', e => {
+      if (card._xlCuActive && !e.target.closest('.xl-cu-replay, .xl-step-btn')) stopComputerUse(card, true);
       const ctx = ensureLive();
       if (!ctx) return;
       const { rt, sh } = ctx;
@@ -2265,6 +2267,7 @@
 
     // ── 키보드 이벤트: 셀 탐색 · 직접 입력 · F2 · F4($) · CSE · Ctrl+C/V/Z/Y/B/I/U · 전역 단축키 차단 ──
     card.addEventListener('keydown', e => {
+      if (card._xlCuActive) stopComputerUse(card, true);
       // 엑셀 안에서 누르는 키는 드로터의 전역 단축키(배속 X/C/Z, 쪽 넘김 ←/→, 다시 듣기 Space, 필기 Ctrl+Z)로 절대 새지 않게 차단
       e.stopPropagation();
 
@@ -2495,12 +2498,24 @@
       if (!ctx) return;
       const { data, rt, wb, sh } = ctx;
 
+      const replayBtn = e.target.closest('.xl-cu-replay');
+      if (replayBtn) {
+        const targetIdx = data.curStep > 0 ? data.curStep : Math.min(data.steps.length - 1, 1);
+        runComputerUseStep(card, data, Math.max(0, targetIdx - 1), targetIdx, { pace: 1 });
+        return;
+      }
       const stepBtn = e.target.closest('.xl-step-btn');
       if (stepBtn) {
         const d = Number(stepBtn.dataset.xlStep || 0);
+        const nextIdx = Math.max(0, Math.min(data.steps.length - 1, data.curStep + d));
         delete data._liveWb;
-        paintExcel(card, data, data.curStep + d, d > 0);
-        saveState(card, data);
+        if (d > 0 && nextIdx > data.curStep) {
+          runComputerUseStep(card, data, data.curStep, nextIdx, { pace: 1 });
+        } else {
+          stopComputerUse(card, false);
+          paintExcel(card, data, nextIdx, false);
+          saveState(card, data);
+        }
         return;
       }
       const tabBtn = e.target.closest('.xl-tab[data-xl-tab]');
@@ -2683,6 +2698,383 @@
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 9.5. 컴퓨터 유즈(Computer Use) 실시간 AI 마우스·키보드 시연 엔진
+  // ═══════════════════════════════════════════════════════════════════════════
+  const CU_PTR_SVG = '<svg class="xl-cu-ptr" width="18" height="22" viewBox="0 0 18 22"><path d="M2 1.5L15.5 11.8L9.6 12.6L12.4 19.2L9.7 20.4L6.9 13.7L2.6 17.5Z" fill="#181c22" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const CU_CROSS_SVG = '<svg class="xl-cu-cross" width="18" height="18" viewBox="0 0 18 18"><path d="M9 2V16M2 9H16" stroke="#ffffff" stroke-width="4" stroke-linecap="square"/><path d="M9 2V16M2 9H16" stroke="#111111" stroke-width="2" stroke-linecap="square"/></svg>';
+
+  function ensureCuLayer(card) {
+    let layer = card.querySelector(':scope > .xl-cu-layer');
+    if (!layer) {
+      layer = h('div', 'xl-cu-layer');
+      layer.innerHTML =
+        `<div class="xl-cu-cursor">${CU_PTR_SVG}${CU_CROSS_SVG}<span class="xl-cu-tag">AI</span></div>` +
+        `<div class="xl-cu-hud"><span class="xl-cu-dot"></span><span class="xl-cu-hud-txt">AI 조작 중</span></div>` +
+        `<div class="xl-cu-keycap"></div>`;
+      card.append(layer);
+    }
+    return {
+      layer,
+      cursor: layer.querySelector('.xl-cu-cursor'),
+      hud: layer.querySelector('.xl-cu-hud'),
+      hudTxt: layer.querySelector('.xl-cu-hud-txt'),
+      keycap: layer.querySelector('.xl-cu-keycap'),
+    };
+  }
+
+  function stopComputerUse(card, snapToTarget = false) {
+    card._xlCuGen = (card._xlCuGen || 0) + 1;
+    card._xlCuActive = false;
+    const layer = card.querySelector(':scope > .xl-cu-layer');
+    if (layer) {
+      layer.querySelector('.xl-cu-cursor')?.classList.remove('is-on', 'is-down', 'is-cross');
+      layer.querySelector('.xl-cu-hud')?.classList.remove('is-on');
+      layer.querySelector('.xl-cu-keycap')?.classList.remove('is-on');
+    }
+    card.querySelectorAll('.xl-cu-hit').forEach(n => n.classList.remove('xl-cu-hit'));
+    if (snapToTarget && card._xlCuTarget) {
+      const { data, nextIdx } = card._xlCuTarget;
+      card._xlCuTarget = null;
+      delete data._liveWb;
+      paintExcel(card, data, nextIdx, false);
+      saveState(card, data);
+    }
+  }
+
+  async function runComputerUseStep(card, data, prevIdx, nextIdx, opts = {}) {
+    const gen = (card._xlCuGen || 0) + 1;
+    card._xlCuGen = gen;
+    card._xlCuActive = true;
+    card._xlCuTarget = { data, nextIdx };
+
+    const paceMul = Math.max(0.45, Math.min(2.2, Number(opts?.pace) || 1));
+    const alive = () => card.isConnected && card._xlCuGen === gen && (opts?.alive ? opts.alive() : true);
+    const wait = ms => new Promise(res => setTimeout(res, Math.max(16, Math.round(ms * paceMul))));
+    const raf = () => new Promise(res => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(res) : setTimeout(res, 16)));
+
+    // 1) 직전 단계 화면부터 출발해 AI가 실제로 조작하는 과정을 보여줌
+    if (data.curStep !== prevIdx || !card._xlRt) {
+      delete data._liveWb;
+      paintExcel(card, data, prevIdx, false);
+    }
+    await raf();
+    if (!alive()) return;
+
+    const step = data.steps[nextIdx] || {};
+    let ui = ensureCuLayer(card);
+    const setHud = msg => {
+      ui = ensureCuLayer(card);
+      ui.hudTxt.textContent = msg;
+      ui.hud.classList.add('is-on');
+    };
+    const showKey = (keysHtml, desc) => {
+      ui = ensureCuLayer(card);
+      ui.keycap.innerHTML = `${keysHtml}<span>${esc(desc)}</span>`;
+      ui.keycap.classList.add('is-on');
+      clearTimeout(card._xlCuKeyTimer);
+      card._xlCuKeyTimer = setTimeout(() => ui.keycap?.classList.remove('is-on'), Math.round(1050 * paceMul));
+    };
+    const relPoint = (el, ax = 0.5, ay = 0.5) => {
+      if (!el) return null;
+      const cr = card.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      if (!cr.width || !er.width) return null;
+      return {
+        x: Math.max(8, Math.min(cr.width - 14, er.left - cr.left + er.width * ax)),
+        y: Math.max(8, Math.min(cr.height - 14, er.top - cr.top + er.height * ay)),
+      };
+    };
+    const moveTo = async (pt, dur = 360, cross = false) => {
+      if (!pt || !alive()) return;
+      ui = ensureCuLayer(card);
+      ui.cursor.classList.toggle('is-cross', cross);
+      ui.cursor.style.transitionDuration = `${Math.max(90, Math.round(dur * paceMul))}ms`;
+      ui.cursor.classList.add('is-on');
+      await raf();
+      ui.cursor.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
+      card._xlCuPos = pt;
+      await wait(dur + 40);
+    };
+    const clickAt = async (pt, el = null) => {
+      if (!pt || !alive()) return;
+      ui = ensureCuLayer(card);
+      ui.cursor.classList.add('is-down');
+      if (el) el.classList.add('xl-cu-hit');
+      const rip = h('div', 'xl-cu-ripple');
+      rip.style.left = `${pt.x.toFixed(1)}px`;
+      rip.style.top = `${pt.y.toFixed(1)}px`;
+      ui.layer.append(rip);
+      setTimeout(() => rip.remove(), 480);
+      await wait(135);
+      ui.cursor.classList.remove('is-down');
+      if (el) setTimeout(() => el.classList.remove('xl-cu-hit'), 260);
+      await wait(90);
+    };
+
+    // 시작 커서 위치 초기화
+    const initPt = card._xlCuPos || { x: Math.max(60, card.clientWidth * 0.72), y: 84 };
+    ui.cursor.style.transitionDuration = '0ms';
+    ui.cursor.style.transform = `translate3d(${initPt.x}px, ${initPt.y}px, 0)`;
+    ui.cursor.classList.add('is-on');
+
+    const getCtx = () => {
+      const rt = card._xlRt;
+      if (!rt) return null;
+      return { rt, wb: rt.wb, sh: rt.wb.sheets[rt.wb.activeSheet] || rt.wb.sheets[0] };
+    };
+
+    // ── A. 시트 탭 전환 시연 ──
+    if (step.sheet !== undefined && step.sheet !== null) {
+      const ctx = getCtx();
+      if (ctx) {
+        const idx = typeof step.sheet === 'number'
+          ? step.sheet
+          : ctx.wb.sheets.findIndex(s => s.name === step.sheet);
+        if (idx >= 0 && idx !== ctx.wb.activeSheet) {
+          const shBtn = card.querySelector(`.xl-shtab[data-xl-sheet="${idx}"]`);
+          const pt = relPoint(shBtn);
+          if (pt) {
+            setHud(`AI 조작 중 · '${ctx.wb.sheets[idx].name}' 시트 클릭`);
+            await moveTo(pt, 360);
+            if (!alive()) return;
+            await clickAt(pt, shBtn);
+            ctx.wb.activeSheet = idx;
+            data._liveWb = ctx.wb;
+            paintExcel(card, data, prevIdx, false);
+            await raf();
+            if (!alive()) return;
+          }
+        }
+      }
+    }
+
+    // ── B. 리본 탭 전환 & 버튼 클릭 시연 ──
+    if (step.ribbon) {
+      const ctx = getCtx();
+      if (ctx && step.ribbon.tab && ctx.wb.ribbon?.tab !== step.ribbon.tab) {
+        const tabBtn = card.querySelector(`.xl-tab[data-xl-tab="${CSS.escape(step.ribbon.tab)}"]`);
+        const pt = relPoint(tabBtn);
+        if (pt) {
+          setHud(`AI 조작 중 · [${step.ribbon.tab}] 리본 탭 클릭`);
+          await moveTo(pt, 340);
+          if (!alive()) return;
+          await clickAt(pt, tabBtn);
+          ctx.wb.ribbon = { tab: step.ribbon.tab, click: step.ribbon.click || '' };
+          data._liveWb = ctx.wb;
+          paintExcel(card, data, prevIdx, false);
+          await raf();
+          if (!alive()) return;
+        }
+      }
+      if (step.ribbon.click) {
+        const needle = String(step.ribbon.click).trim();
+        const btns = [...card.querySelectorAll('.xl-ribbon [data-xl-cmd], .xl-ribbon button')];
+        const hitBtn = btns.find(b => b.dataset.xlCmd === needle || (b.textContent || '').replace(/\s+/g, '').includes(needle.replace(/\s+/g, '')));
+        const pt = relPoint(hitBtn);
+        if (pt) {
+          setHud(`AI 조작 중 · '${needle}' 메뉴 클릭`);
+          await moveTo(pt, 320);
+          if (!alive()) return;
+          await clickAt(pt, hitBtn);
+        }
+      }
+    }
+
+    // ── C. 셀 선택 & 실시간 글자별 수식/값 타이핑 시연 ──
+    const setEntries = step.set && typeof step.set === 'object' ? Object.entries(step.set) : [];
+    for (const [rawAddr, rawVal] of setEntries) {
+      if (!alive()) return;
+      const ref = parseRef(rawAddr);
+      const ctx = getCtx();
+      if (!ref || !ctx) continue;
+      const cellEl = card.querySelector(`.xl-cell[data-addr="${ref.addr}"]`);
+      const pt = relPoint(cellEl, 0.55, 0.55);
+      setHud(`AI 조작 중 · ${ref.addr} 셀 클릭`);
+      if (pt) {
+        await moveTo(pt, 340);
+        if (!alive()) return;
+        await clickAt(pt, cellEl);
+      }
+      ctx.rt.sel = { r1: ref.row, c1: ref.col, r2: ref.row, c2: ref.col, ar: ref.row, ac: ref.col };
+      syncSelectionUi(card);
+
+      const isObj = rawVal && typeof rawVal === 'object';
+      const textToType = String(isObj ? (rawVal.f ?? rawVal.v ?? '') : (rawVal ?? ''));
+      const isFormula = textToType.trim().startsWith('=') || textToType.trim().startsWith('{=');
+      const isArray = textToType.trim().startsWith('{=');
+      const editor = card.querySelector('.xl-cell-editor');
+      const fxInput = card.querySelector('.xl-fx-input');
+      const fxOverlay = card.querySelector('.xl-fx-overlay');
+      const modeEl = card.querySelector('.xl-st-mode');
+
+      if (editor && textToType.length) {
+        ctx.rt.editing = true;
+        ctx.rt.editKind = 'enter';
+        editor.classList.add('is-editing');
+        editor.value = '';
+        if (fxInput) fxInput.value = '';
+        if (fxOverlay) fxOverlay.innerHTML = '';
+        if (modeEl) modeEl.textContent = '입력';
+        setHud(isFormula ? `AI 조작 중 · ${ref.addr} 수식 입력 중` : `AI 조작 중 · ${ref.addr} 값 입력 중`);
+
+        // 긴 수식도 답답하지 않게 한 글자당 24~42ms로 탄력 조절
+        const charMs = Math.max(22, Math.min(44, Math.round(1150 / Math.max(10, textToType.length))));
+        let showedF4 = false;
+        const displayStr = isArray ? textToType.slice(1, -1) : textToType;
+        for (let i = 1; i <= displayStr.length; i++) {
+          if (!alive()) return;
+          const partial = displayStr.slice(0, i);
+          editor.value = partial;
+          if (fxInput) fxInput.value = partial;
+          if (fxOverlay) fxOverlay.innerHTML = colorizedFormulaHtml(partial);
+          positionOverlays(card);
+          if (isFormula && !showedF4 && displayStr[i - 1] === '$') {
+            showedF4 = true;
+            showKey('<kbd>F4</kbd>', '절대참조($) 고정');
+          }
+          await wait(charMs);
+        }
+        await wait(160);
+        if (!alive()) return;
+        if (isArray) showKey('<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>', '배열수식 확정');
+        else if (isFormula) showKey('<kbd>Enter</kbd>', '수식 계산 확정');
+        await wait(140);
+        if (!alive()) return;
+        ctx.rt.editing = false;
+        editor.classList.remove('is-editing');
+      }
+
+      // 셀 반영 및 실시간 계산
+      if (isObj) {
+        ctx.sh.cells[ref.addr] = { ...(ctx.sh.cells[ref.addr] || {}), ...rawVal };
+      } else {
+        const s = String(rawVal ?? '');
+        ctx.sh.cells[ref.addr] = {
+          ...(ctx.sh.cells[ref.addr] || {}),
+          ...(s.trim().startsWith('=') || s.trim().startsWith('{=') ? { f: s.trim(), v: undefined } : { v: rawVal, f: undefined }),
+        };
+      }
+      refreshGridCells(card, false);
+      syncSelectionUi(card);
+      await wait(160);
+    }
+
+    // ── D. 범위 선택 드래그 시연 (set에 없던 별도 select 또는 다중 범위) ──
+    if (step.select) {
+      const rg = parseRange(step.select);
+      const ctx = getCtx();
+      const alreadySet = setEntries.length === 1 && rg && rg.r1 === rg.r2 && rg.c1 === rg.c2 && parseRef(setEntries[0][0])?.addr === `${idxToCol(rg.c1)}${rg.r1 + 1}`;
+      if (rg && ctx && !alreadySet) {
+        const startEl = card.querySelector(`.xl-cell[data-addr="${idxToCol(rg.c1)}${rg.r1 + 1}"]`);
+        const endEl = card.querySelector(`.xl-cell[data-addr="${idxToCol(rg.c2)}${rg.r2 + 1}"]`);
+        const p1 = relPoint(startEl, 0.5, 0.5);
+        const p2 = relPoint(endEl, 0.5, 0.5);
+        if (p1) {
+          const isMulti = rg.r1 !== rg.r2 || rg.c1 !== rg.c2;
+          setHud(isMulti ? `AI 조작 중 · ${step.select} 범위 드래그 선택` : `AI 조작 중 · ${step.select} 셀 선택`);
+          await moveTo(p1, 320);
+          if (!alive()) return;
+          if (isMulti && p2) {
+            ui.cursor.classList.add('is-down');
+            ctx.rt.sel = { r1: rg.r1, c1: rg.c1, r2: rg.r1, c2: rg.c1, ar: rg.r1, ac: rg.c1 };
+            syncSelectionUi(card);
+            await moveTo(p2, 420);
+            if (!alive()) return;
+            ctx.rt.sel = { r1: rg.r1, c1: rg.c1, r2: rg.r2, c2: rg.c2, ar: rg.r1, ac: rg.c1 };
+            syncSelectionUi(card);
+            ui.cursor.classList.remove('is-down');
+            await wait(120);
+          } else {
+            await clickAt(p1, startEl);
+            ctx.rt.sel = { r1: rg.r1, c1: rg.c1, r2: rg.r2, c2: rg.c2, ar: rg.r1, ac: rg.c1 };
+            syncSelectionUi(card);
+          }
+        }
+      }
+    }
+
+    // ── E. 채우기 핸들(+) 실시간 드래그 자동 채우기 시연 ──
+    if (step.fill && step.fill.from && step.fill.to) {
+      const fA = parseRef(step.fill.from), fB = parseRef(step.fill.to);
+      const ctx = getCtx();
+      if (fA && fB && ctx) {
+        ctx.rt.sel = { r1: fA.row, c1: fA.col, r2: fA.row, c2: fA.col, ar: fA.row, ac: fA.col };
+        syncSelectionUi(card);
+        await raf();
+        const handleEl = card.querySelector('.xl-handle');
+        const hPt = relPoint(handleEl, 0.5, 0.5);
+        const toEl = card.querySelector(`.xl-cell[data-addr="${fB.addr}"]`);
+        const toPt = relPoint(toEl, 0.92, 0.92);
+        if (hPt && toPt) {
+          setHud(`AI 조작 중 · 채우기 핸들 드래그 (${fA.addr} → ${fB.addr})`);
+          await moveTo(hPt, 340, true);
+          if (!alive()) return;
+          ui.cursor.classList.add('is-down');
+          ctx.rt.draggingFill = true;
+          const stepsCnt = Math.max(1, Math.abs(fB.row - fA.row) + Math.abs(fB.col - fA.col));
+          const dr = Math.sign(fB.row - fA.row), dc = Math.sign(fB.col - fA.col);
+          for (let s = 1; s <= stepsCnt; s++) {
+            if (!alive()) return;
+            const curR = fA.row + dr * Math.min(s, Math.abs(fB.row - fA.row));
+            const curC = fA.col + dc * Math.min(s, Math.abs(fB.col - fA.col));
+            const stepEl = card.querySelector(`.xl-cell[data-addr="${idxToCol(curC)}${curR + 1}"]`);
+            const sPt = relPoint(stepEl, 0.92, 0.92);
+            ctx.rt.fillDragTarget = {
+              r1: Math.min(fA.row, curR), c1: Math.min(fA.col, curC),
+              r2: Math.max(fA.row, curR), c2: Math.max(fA.col, curC),
+            };
+            positionOverlays(card);
+            if (sPt) await moveTo(sPt, 190, true);
+          }
+          ctx.rt.draggingFill = false;
+          ctx.rt.fillDragTarget = null;
+          ui.cursor.classList.remove('is-down', 'is-cross');
+          applyAutoFill(ctx.sh, fA.addr, fB.addr);
+          ctx.wb.lastFill = { from: fA.addr, to: fB.addr };
+          ctx.rt.sel = {
+            r1: Math.min(fA.row, fB.row), c1: Math.min(fA.col, fB.col),
+            r2: Math.max(fA.row, fB.row), c2: Math.max(fA.col, fB.col),
+            ar: fA.row, ac: fA.col,
+          };
+          refreshGridCells(card, true);
+          syncSelectionUi(card);
+          await wait(240);
+        }
+      }
+    }
+
+    if (!alive()) return;
+
+    // ── F. 최종 단계 확정(대화상자·피벗·노트 포함) ──
+    delete data._liveWb;
+    paintExcel(card, data, nextIdx, false);
+    saveState(card, data);
+
+    // 대화상자가 열렸다면 확인 버튼 쪽으로 커서를 한 번 자연스럽게 안내
+    if (step.dialog) {
+      await raf();
+      const okBtn = card.querySelector('.xl-dlg-btn.is-primary, .xl-dlg-btn');
+      const pt = relPoint(okBtn);
+      if (pt) {
+        setHud('AI 조작 중 · 대화상자 설정 확인');
+        await moveTo(pt, 320);
+        if (!alive()) return;
+        await wait(180);
+      }
+    }
+
+    // 마무리: HUD와 커서를 부드럽게 정리해 학생이 바로 이어서 실습할 수 있게 함
+    card._xlCuActive = false;
+    card._xlCuTarget = null;
+    ui = ensureCuLayer(card);
+    ui.hud.classList.remove('is-on');
+    await wait(260);
+    if (card._xlCuGen === gen) {
+      ui.cursor.classList.remove('is-on', 'is-down', 'is-cross');
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 10. 공개 API (StageKit에서 호출)
   // ═══════════════════════════════════════════════════════════════════════════
   function render(c) {
@@ -2721,9 +3113,10 @@
     return card;
   }
 
-  function update(card, c, instant = false) {
+  function update(card, c, instant = false, opts = null) {
     const data = loadState(card);
     if (!data) return false;
+    const prevIdx = Math.max(0, data.curStep || 0);
     delete data._liveWb;
     data.steps.push({
       sheet: c.sheet,
@@ -2736,9 +3129,15 @@
       pivot: c.pivot,
       note: c.note,
     });
-    paintExcel(card, data, data.steps.length - 1, !instant && !!c.fill);
+    const nextIdx = data.steps.length - 1;
+    if (instant || typeof document === 'undefined') {
+      stopComputerUse(card, false);
+      paintExcel(card, data, nextIdx, false);
+      saveState(card, data);
+      return true;
+    }
     saveState(card, data);
-    return true;
+    return runComputerUseStep(card, data, prevIdx, nextIdx, opts || {});
   }
 
   function hydrate(card) {
@@ -2769,7 +3168,7 @@
     return null;
   }
 
-  const api = { evalFormula, recalcWorkbook, parseRef, parseRange, shiftFormula, cycleAbsRef, extractRefs, formatNum, render, update, hydrate, findSpot };
+  const api = { evalFormula, recalcWorkbook, parseRef, parseRange, shiftFormula, cycleAbsRef, extractRefs, formatNum, render, update, hydrate, findSpot, runComputerUseStep, stopComputerUse };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.ExcelKit = api;
 })(typeof self !== 'undefined' ? self : globalThis);

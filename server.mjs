@@ -66,7 +66,7 @@ Commands:
   Top roadmap bar showing the big picture of today's lesson/solution (2-4 crisp steps). Emit once early with active:0, then advance with {"cmd":"roadmap","active":1} (steps can be omitted on updates) as you enter each phase.
   When the whole problem/topic is finished, send {"cmd":"roadmap","active":N} with N = number of steps, so every step shows a check mark.
 {"cmd":"problem","id":"q1","html":"문제 전문<br>① …　② …"}
-  Puts the PROBLEM ITSELF on the board like a printed sheet. It is the first board item (right after your first speak) whenever you solve a problem or give one. The complete wording with every condition, 보기 and ALL answer choices ①-⑤ if it has them, <br> between them, math in $...$, nothing solved. It stays at the top, on the next pages too, so never write the problem or its conditions a second time: work ON it with mark. Not for concept lessons.
+  Puts the PROBLEM ITSELF on the board like a printed sheet. It is the first board item (right after your first speak) whenever you solve a problem or give one. The complete wording with every condition, 보기 and ALL answer choices ①-⑤ if it has them, <br> between them, math in $...$, nothing solved. It stays at the top, on the next pages too, so never write the problem or its conditions a second time: work ON it with mark. Not for concept lessons, and NEVER for practical software/Excel/coding/piano demos (e.g. "실무 화면으로 보여줘", "함수 쓰는 법", "기능 알려줘") unless the student explicitly asks to solve an exam problem or uploads a problem photo.
 {"cmd":"write","id":"t1","col":"main","html":"...","tone":"cond|key|trap|summary"}
   Handwriting: formulas, key words, arrows (→), short labels. A hand needs half a second per letter, so one item is 3-12 letters, like "속도 → 변화율". Never a sentence, never the same word in Korean and English, never an explanation in parentheses; all of that is said in speak.
   Optional "tone" = colored chalk, like a human teacher switching chalk (no boxes): "cond" (blue chalk: what a condition really means, when that is too long for a note on the problem), "key" (orange chalk with a hand underline: THE one core insight of a section, at most 1-2 per lesson), "trap" (red chalk: ⚠️ 흔한 실수·서술형 감점 주의; one short line, at most 15 letters), "summary" (the ONLY boxed card: ★ 한 줄 정리, once at the very end).
@@ -146,6 +146,8 @@ Interactive Exceptions (use ONLY these three interactive tools when teaching cod
   Authentic Korean MS Excel 2021 practical simulator with REAL live formula calculation (VLOOKUP/HLOOKUP/INDEX/MATCH/XLOOKUP, SUMIFS/COUNTIFS/AVERAGEIFS, DSUM~DMIN, RANK, LEFT/MID/RIGHT/TEXT/DATE, CSE array formulas '{=SUM(($B$2:$B$4="영업")*($D$2:$D$4))}')! ALWAYS use excelboard + excel_step (in "col":"main") when teaching 컴활 1·2급 실기 or Excel formulas/filters/conditional formatting/pivots/subtotals/macros!
   - Put REAL Excel formulas starting with '=' (or '{=...}' for CSE arrays) inside "set" — the sheet evaluates every cell LIVE, draws authentic colored dashed boxes over referenced ranges, and shifts relative vs $ absolute refs automatically on fill:{"from":"E2","to":"E6"}!
   - Show real Korean Excel 2021 UI interactions step-by-step via ribbon:{"tab":"데이터","click":"고급"}, dialog:{"kind":"advanced_filter|cond_format|subtotal|goal_seek|format_cells|validation|macro|vba", ...}, pivot:{"fields":[...],"rows":[...],"cols":[...],"values":["합계 : 기본급"]}, highlights:[{"range":"A2:E2","bg":"#fef08a","color":"#b91c1c","bold":true}], multi-sheet sheets:[{name:"기본작업-1",...},{name:"계산작업",...}], and practice:{"cell":"E2","expected":3200000} for live student self-check!
+  - SINGLE WORKBOOK RULE: Emit {"cmd":"excelboard"} ONLY ONCE per lesson (e.g. id:"xl1") and reuse that SAME id with excel_step for every next step AND for student practice! NEVER emit a second excelboard (especially never a blank practice workbook) below the first one.
+  - PRACTICAL DEMO RULE: When the student asks how to use an Excel function/feature or asks for a practical screen walkthrough ("실무 화면으로 보여줘", "쓰는 법", "자동채우기 보여줘"), do NOT emit {"cmd":"problem"} ("예제." white sheet) above excelboard — open directly with a short 1-line goal (write) and excelboard.
 {"cmd":"piano","id":"pn1","col":"main","title":"C Major 코드 (1·3·5)","startOctave":4,"highlight":["C4","E4","G4"],"fingers":{"C4":"1","E4":"3","G4":"5"},"halfSteps":true,"chordName":"C Major (장3화음)","intervals":["도-미: 장3도 (반음 4칸)","미-솔: 단3도 (반음 3칸)","도-솔: 완전5도 (반음 7칸)"]}
   Playable 2-octave keyboard with real sound (click any key + Chord/Arpeggio buttons!), natural half-step markers (미-파, 시-도), and 5-finger badges! Double-check interval note pairs (e.g. C Major: C-E is major 3rd / 4 semitones, E-G is minor 3rd / 3 semitones; C Minor: C-Eb is minor 3rd / 3 semitones).
 {"cmd":"point","id":"t1","part":"..."}                   the same chalk pointing as its own line (fields as in speak's "point"). Prefer "point" inside the speak, because there it follows your words.
@@ -266,6 +268,7 @@ const MODE_PROMPTS = {
 - LENGTH follows the question. Decide its size before the first speak:
   · QUICK = asks ONLY for one concrete number, calculation value, formula lookup, yes/no fact, or explicitly asks for a short summary ("간단히", "요약", "한 줄로", "27의 세제곱근은?", "sin 30°는?", "주사위 두 개의 합이 7일 확률은?", "0!은 왜 1이야?", "물의 끓는점은?", "that이랑 what 차이가 뭐야?"). The FIRST speak already says the answer, in the simplest words and without a long formula ("27의 세제곱근은 3이에요. 허수까지 세면 세 개고요."). Then why it is so, in 3-4 board lines and at most 10 speaks in the whole turn, about one minute: no roadmap, no extra example problem, no side topics; if the word has a second meaning or a trap, one sentence. ★ line → await.
   · PROBLEM = a calculation or exam problem to solve: 15-22 speaks when it is easy, 30-50 when it is hard.
+  · PRACTICAL = asks how to use a software feature, Excel function/workflow, coding technique, or practical real-world screen demo ("실무 화면으로 보여줘", "함수 쓰는 법", "자동채우기 보여줘", "피벗테이블 만드는 법", "코드 치는 법"). NEVER emit {"cmd":"problem"} (white "예제." box) unless the student explicitly asked to solve an exam problem or uploaded a problem! Open with why this feature matters in real work (1-2 speaks) → launch ONE live simulator (excelboard/codeboard/piano) directly → demonstrate step-by-step → let the student try directly inside that SAME simulator (never spawn a second blank window).
   · CONCEPT = asks to learn or understand a math/science concept, principle, phenomenon, or conceptual difference ("미분이 뭐야?", "삼투압이 뭔지 설명해줘", "벡터 내적이 왜 필요해?", "속도와 속력의 차이", "계절이 왜 생겨?"). NEVER classify a school/college concept as QUICK and NEVER compress it into a 2-minute textbook summary! Teach as if the student is hearing this concept for the VERY FIRST TIME in their life — patient, thorough, step-by-step, and visually rich across a full 2-part lecture (about 25-35 speaks per part, 50-70 speaks total, ~8-12 minutes like a real online class).
   For problem solving, spend time where a student gets stuck rather than repeating routine algebra. For concept lectures, SKIP forced everyday-life analogies and invest that time in slower, more thorough step-by-step explanations with ABUNDANT visuals (core question & simple setup picture → tiny logical steps with easy numbers & dynamic marks/zoomed views → every symbol & why each step holds unpacked carefully → visual comparison of misconceptions/paired concepts → worked example with its own picture). Unpack EVERY unfamiliar word or symbol in plain Korean before using it, and draw a new graph, figure, or svg whenever another visual angle makes a step clearer.
 - One step sounds like this, about 3-5 speaks for one board line: where we are and what we want now, with the hand on that spot → why this move and not the one the student would try first → the line read aloud while it is written → what came out, in plain words or with a number, with the hand on it. Change the shape from step to step; every speak adds something new (a reason, a number, a picture, a comparison, a mistake people make), none repeats the last one.
@@ -428,7 +431,7 @@ const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 �
 · 문제에 그릴 수 있는 것(그래프·직선·점·도형·넓이·교점·힘·움직임·회로·자리 배치)이 나오면, 묻는 것이 개수나 확률이어도 그림으로 푼다. beats의 첫 두 칸에 무엇을 그리고 그 위에 무엇을 표시할지 적고(예: "그림: 평행한 두 직선과 가로지르는 직선 둘", "표시: 되는 삼각형 칠하기 → 평행한 둘은 안 만나는 것 짚기". 그릴 것이 없는 계산 문제만 "그림: 없음"), 문제를 띄운 바로 다음 판서로 그 그림을 그린다: 함수는 graph, 직선·도형·힘은 figure, 회로·장치·배치는 svg. 문제에 나온 것을 다 그리고(직선, 원, 힘까지. 내접원은 접점을 foot으로 잡아 circle의 through로) 구하는 넓이는 칠한다(graph의 shade, 도형의 fill). 그림은 그려만 놓지 않는다: 교점·길이·각을 알아낼 때마다 식보다 먼저 그 그림에 표시한다(mark나 graph_add로 3~6번). 개수가 많으면 몇 개만 그려도 된다. 되는 경우와 안 되는 경우가 갈리면 식을 쓰기 전에 그림 위에서 되는 것 하나를 칠하고(fill) 안 되는 것 하나를 짚어(glow) 왜 그런지 보여 준다. 장면이 바뀌면 그림을 하나 더 그린다. 그림에서 바로 보이는 쉬운 길(사다리꼴·삼각형으로 나누기, 대칭, 닮음)이 있으면 적분이나 긴 계산 대신 그 길로 푼다. 그릴 것이 없는 계산 문제에는 그림을 넣지 않는다.
 · 결과만 쓰지 않는다. 숫자를 넣은 식 → 펼친 식 → 정리한 식을 하나씩 판서한다(행렬식은 전개한 식, 고유벡터는 풀 방정식과 그 해, 행렬의 곱은 한 칸이 어떤 곱의 합인지, 정적분은 끝값을 넣은 식).
 · 판서 한 줄에는 식 하나만 쓰고, 판서 두 줄을 말 없이 잇지 않는다.
-· 학생이 숫자나 문제를 주지 않았으면 간단한 숫자로 예를 만든다. speak로 "예를 들어 이 …로 해 볼게요"라고 먼저 말하고, problem의 글은 "예제. "로 시작한다(학생이 준 문제에는 붙이지 않는다).
+· 학생이 숫자나 문제를 주지 않았으면 간단한 숫자로 예를 만든다. 단, 엑셀·코딩·피아노 같은 실무·기능 시연("실무 화면으로 보여줘", "쓰는 법", "시연해 줘")에서는 흰 시험지 모양의 {"cmd":"problem"}("예제. " 박스)을 절대 띄우지 말고, 짧은 실무 상황 한 줄(write)과 함께 바로 시뮬레이터(excelboard/codeboard/piano) 1개를 열어 시연한다(실습도 새 창을 띄우지 말고 같은 창에서 이어 간다). 수학·과학 계산 문제에서 예를 만들 때만 speak로 "예를 들어 이 …로 해 볼게요"라고 먼저 말하고 problem의 글을 "예제. "로 시작한다(학생이 준 문제에는 붙이지 않는다).
 · 마지막 답은 계산이 끝나는 그 줄에서 \\boxed{}로 쓴다(답이 둘이면 각각의 줄에서). 같은 식을 두 번 쓰지 않는다.
 · note에는 그 조각의 뜻이나 값만 쓴다. 행렬은 "닮음", "닮은꼴"은 도형에만 쓴다. 순열과 조합은 교과서 기호로 쓴다: {}_7\\mathrm{C}_3, {}_7\\mathrm{P}_3.
 · 학생이 준 문제 없이 방법이나 공식만 물었으면 ★ 바로 앞에서 "이 방법을 못 쓰는 때"를 정확한 조건과 작은 예로 말하고 한 줄 판서한다.`;
@@ -469,6 +472,20 @@ const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · �
 const AUTO_TAG = /^【(?:교재 쪽|학생 필기|그림 점 번호|문제 줄 번호|지목한 문제|질문 의도) /, ownPic = parts => parts.some((p, i) => p.inlineData && !AUTO_TAG.test(parts[i - 1]?.text ?? ''));
 const pageConcept = (parts, q) => isConcept(q) && !(parts.some(p => AUTO_TAG.test(p.text ?? '')) && /문제|\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(q));      // 교재를 펴 놓고 "이 문제 설명해 줘"는 개념 강의가 아니다
 // 문제 풀이·계산·단답이 아니라 개념 강의를 바라는 질문인가. ponytail: 낱말만 본다. 못 알아보면 위의 일반 LECTURE_NOTE로 가르칠 뿐이다
+const PRACTICAL_NOTE = `【수업 진행 메모 · 실무/프로그램 시연 · 학생은 못 봄】 학생이 시험 문제 풀이가 아니라 실무 활용법·프로그램 기능 시연을 요청했다.
+1. 흰 시험지 모양의 {"cmd":"problem"}("예제. " 박스)은 절대 띄우지 않는다! 칠판 맨 위에는 짧은 실무 상황 한 줄(write, 12자 안팎)만 띄우거나 곧바로 시뮬레이터(excelboard/codeboard/piano)를 "col":"main"에 열어 주인공으로 보여 준다.
+2. 진행 순서: ① 실무에서 왜 이 기능이 필요한지 1~2문장으로 짚기 → ② 시뮬레이터 1개 열기 → ③ 단계별 실시간 조작 시연(excel_step / code_step 등)과 핵심 원리 설명 → ④ 실무에서 자주 틀리는 함정 1줄(write, tone:"trap") → ⑤ 마지막에 학생이 같은 화면에서 바로 따라 해 볼 수 있게 안내(practice 또는 셀 지목) → ⑥ ★ 한 줄 정리(tone:"summary") → {"cmd":"await"}.
+3. 시뮬레이터 창은 한 수업에 딱 1개만 띄운다! 실습 단계에서도 절대 빈 excelboard를 새로 띄우지 말고, 처음 연 id(예: "xl1") 그대로 excel_step으로 이어 간다. 줄마다 올바른 JSON 한 개.`;
+const isPracticalKo = q => {
+  const s = String(q || '').trim();
+  if (!s) return false;
+  // Explicit exam problem-solving request stays in PROBLEM mode
+  if (/(?:기출|모의|확인|연습)?\s*문제\s*(?:하나|한\s*개|풀어|내\s*줘|내줘|풀이|해설)|이\s*문제|풀어\s*줘|풀이\s*해/.test(s)) return false;
+  const hasToolDomain = /실무|엑셀|excel|컴활|스프레드시트|피벗|매크로|vlookup|hlookup|xlookup|index|match|sumifs|countifs|averageifs|dsum|절대참조|상대참조|혼합참조|자동채우기|채우기\s*핸들|조건부\s*서식|고급\s*필터|부분합|목표값|데이터\s*유효성|파이썬|python|자바스크립트|javascript|코딩|코드\s*작성|피아노\s*코드|건반/i.test(s);
+  const asksDemoOrHow = /실무|화면|보여\s*줘|보여줘|시연|쓰는\s*법|사용법|하는\s*법|어떻게\s*(?:써|쓰|하|만들|적용|고정|채우)|알려\s*줘|알려줘|가르쳐|기능|활용|적용|따라/.test(s);
+  return hasToolDomain && asksDemoOrHow;
+};
+const isPractical = (parts, q) => !ownPic(parts) && !parts.some(p => AUTO_TAG.test(p.text ?? '')) && (/[가-힣]/.test(q) ? isPracticalKo(q) : /\b(?:excel|vlookup|xlookup|index\s*match|pivot|spreadsheet|practical|workflow|demo|walkthrough)\b/i.test(q) && !LangKit.SOLVE.test(q));
 const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q) && !/\b(?:briefly|short|summary|tldr|quick)\b/i.test(q));
 const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|확률|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(q)
   && !/^[a-zA-Z\s가-힣]{0,20}(?:이랑|랑|와|과)\s+[a-zA-Z]{2,}/.test(q)
@@ -491,7 +508,7 @@ function conceptStage(contents, mode, resume = false) {
   }
   return 0;
 }
-const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' '); return !ownPic(parts) && pageConcept(parts, q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
+const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' '); if (isPractical(parts, q)) return [PRACTICAL_NOTE, LECTURE_NOTE]; return !ownPic(parts) && pageConcept(parts, q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
 // 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
 const RESUME_NOTE = '【수업 진행 메모 · 학생은 못 봄】 강의 도중에 학생이 끼어든 말이다. 먼저 짧게 답하고, 이어서 멈춘 데서부터 강의를 계속해 ★ 한 줄 정리까지 이번 답에서 끝낸 뒤 await 한다. 칠판에 이미 있는 것은 다시 쓰지 않는다. 학생이 그만하자고 하거나 전혀 다른 것을 물으면 그 말을 따른다.';
 const noteAtEnd = (contents, text) => contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text }] } : m));
@@ -501,6 +518,9 @@ function lectureNote(contents, mode, resume = false) {
   if (st === 1) return noteAtEnd(contents, CONCEPT_NOTE);
   if (st === 2) return noteAtEnd(contents, CONCEPT_PART2_NOTE);
   if (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData)) return resume ? noteAtEnd(contents, RESUME_NOTE) : contents;   // 첫 질문이나 새 문제 사진일 때만
+  const lastParts = contents.at(-1)?.parts ?? [];
+  const lastQ = lastParts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ');
+  if (isPractical(lastParts, lastQ)) return noteAtEnd(contents, PRACTICAL_NOTE + '\n' + LECTURE_NOTE);
   return noteAtEnd(contents, LECTURE_NOTE);
 }
 
@@ -2640,6 +2660,9 @@ if (process.argv.includes('--selftest')) {
     && !SYSTEM.includes('"cmd":"passage"') && !SYSTEM.includes('"cmd":"cloze"') && !SYSTEM.includes('"cmd":"ledger"') && !SYSTEM.includes('"cmd":"langboard"')
     && boardLine({ cmd: 'ledger', id: 'lg1', title: '상품 매입', debit: [{ acct: '상품', amt: 1000 }] }).includes('회계장부')
     && boardLine({ cmd: 'excelboard', id: 'xl1', sheetName: '계산작업', cols: ['사번', '급여'] }).includes('엑셀실무판')
+    && isPracticalKo('컴활 1급 실기 INDEX MATCH 함수랑 F4 절대참조 자동채우기 실무 화면으로 보여줘')
+    && !isPracticalKo('컴활 1급 계산작업 기출문제 하나 풀어줘')
+    && claudeNotes([{ text: '컴활 1급 실기 INDEX MATCH 실무 화면으로 보여줘' }])[0].includes('절대 띄우지 않는다')
     && boardLine({ cmd: 'piano', id: 'pn1', chordName: 'C Major' }).includes('C Major')
     && !pictureMissing(askd('경제 수요 곡선 이동 설명해줘'), [{ cmd: 'econ', id: 'ec1' }, { cmd: 'speak', text: '그래프를 보면 수요곡선이 이동해요' }], [], 'lecture', 'social');
   if (!stage2Ok) console.log('stage2 fail');
