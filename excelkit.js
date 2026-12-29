@@ -2776,12 +2776,19 @@
     };
     const relPoint = (el, ax = 0.5, ay = 0.5) => {
       if (!el) return null;
-      const cr = card.getBoundingClientRect();
+      const layer = ensureCuLayer(card).layer;
+      const cr = layer.getBoundingClientRect();
       const er = el.getBoundingClientRect();
-      if (!cr.width || !er.width) return null;
+      const lw = layer.clientWidth || card.clientWidth || card.offsetWidth;
+      const lh = layer.clientHeight || card.clientHeight || card.offsetHeight;
+      if (!cr.width || !cr.height || !er.width || !lw || !lh) return null;
+      const sx = cr.width / lw;
+      const sy = cr.height / lh;
+      const lx = (er.left - cr.left + er.width * ax) / sx;
+      const ly = (er.top - cr.top + er.height * ay) / sy;
       return {
-        x: Math.max(8, Math.min(cr.width - 14, er.left - cr.left + er.width * ax)),
-        y: Math.max(8, Math.min(cr.height - 14, er.top - cr.top + er.height * ay)),
+        x: Math.max(8, Math.min(lw - 14, lx)),
+        y: Math.max(8, Math.min(lh - 14, ly)),
       };
     };
     const moveTo = async (pt, dur = 360, cross = false) => {
