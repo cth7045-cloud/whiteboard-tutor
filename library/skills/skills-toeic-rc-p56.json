@@ -1,0 +1,335 @@
+{
+  "id": "skills-toeic-rc-p56",
+  "exam": "toeic",
+  "subject": "english",
+  "title": "토익 RC Part 5·6 고속 3초 컷",
+  "skills": [
+    {
+      "id": "toeic-p56-01",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "빈칸 앞뒤 품사 슬롯(명·형·부·동) 3초 확정",
+      "triggers": [
+        "품사 자리",
+        "토익 품사",
+        "형용사 부사",
+        "명사 자리",
+        "접미사",
+        "파트5 품사"
+      ],
+      "keys": [
+        "토익 RC",
+        "파트5",
+        "빈칸 앞뒤",
+        "해석 차단"
+      ],
+      "cue": "보기 4개가 같은 어근에 접미사(-tion, -tive, -tively, -te)만 다른 품사 선택 문제일 때",
+      "tool": "해석을 멈추고 관사·소유격·전치사 뒤 명사, be·감각동사 뒤 형용사, be·조동사와 분사·형용사 사이 부사, 형용사·동사·문장 수식 부사 슬롯으로 3초 확정한다",
+      "steps": "1) 보기 4개가 같은 어근의 품사 변형임을 확인하고 해석을 즉시 중단한다 → 2) 빈칸 앞뒤 1~2단어(관사, 소유격, 전치사, be동사, 쉼표, 명사)만 스캔해 품사 슬롯을 확정한다 → 3) -ly 형용사(costly, timely, friendly)와 -al 명사(proposal, arrival, renewal) 접미사 함정을 걸러내고 정답을 고른다",
+      "avoid": "-ly로 끝난다고 무조건 부사로 단정하거나(costly, likely, timely는 형용사), 명사+명사 복합명사 자리를 형용사로만 채우려 하면 오답이다."
+    },
+    {
+      "id": "toeic-p56-02",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "동사 vs 준동사(to-V · V-ing · p.p.) 절 개수 계산",
+      "triggers": [
+        "동사 자리",
+        "준동사",
+        "정동사",
+        "동사 개수",
+        "접속사 개수"
+      ],
+      "keys": [
+        "토익 RC",
+        "문장 구조",
+        "동사 수일치",
+        "명령문 예외"
+      ],
+      "cue": "보기에 동사 원형, 단수형(-s), 과거형(-ed), to-V, V-ing가 섞여 있어 빈칸이 진짜 동사인지 수식어인지 골라야 할 때",
+      "tool": "문장 전체 정동사 수 = (접속사·관계사 수) + 1 — 이미 정동사가 충분하면 준동사, 부족하면 정동사 보기를 선택",
+      "steps": "1) 문장 끝 마침표까지 스캔하며 접속사·관계사(that, which, because, although 등) 개수를 확인 → 2) 현재 존재하는 정동사 개수를 세어 (접속사 + 1)과 비교 → 3) 주어 없이 빈칸으로 문장이 시작되고 접속사가 없으면 명령문(동사 원형) 우선 확인",
+      "avoid": "명사를 뒤에서 꾸미는 과거분사(-ed, 예: the report submitted yesterday)를 정동사로 잘못 세거나, 명령문(동사 원형)이 정답인데 V-ing를 고르면 오답"
+    },
+    {
+      "id": "toeic-p56-03",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "자동사 vs 타동사 & 능동·수동태 3초 컷",
+      "triggers": [
+        "능동태 수동태",
+        "수동태 예외",
+        "자동사 타동사",
+        "목적어 유무",
+        "4형식 수동태",
+        "be p.p."
+      ],
+      "keys": [
+        "토익 RC",
+        "Part 5",
+        "태 판별",
+        "5형식 수동태"
+      ],
+      "cue": "보기에 능동형(V / has V-ed)과 수동형(be p.p. / has been p.p.)이 함께 나와 태를 판별해야 할 때 적용한다.",
+      "tool": "빈칸 바로 뒤에 명사(목적어)가 있으면 능동, 없으면 수동이 원칙이나, 자동사(occur, happen, arrive, remain, consist of)는 항상 능동이며 4형식(give, offer, award, notify)·5형식(ask, advise, require + to-V) 수동태는 뒤에도 목적어·보어가 남는다.",
+      "steps": "1단계: 해당 동사가 토익 최빈출 자동사인지 먼저 확인하고, 자동사라면 수동태 보기를 즉시 소거한다. 2단계: 빈칸 바로 뒤에 명사 목적어가 있는지 스캔해 있으면 능동, 없으면 수동으로 1차 분류한다. 3단계: 4형식 수동태(be given + 직접목적어), 5형식 수동태(be required + to-V), 감정분사(be pleased/excited) 예외에 해당하는지 마지막으로 검산한다.",
+      "avoid": "was occurred, is consisted of 같은 자동사 수동태 보기를 고르거나, The winner was awarded a prize처럼 4형식 수동태 뒤에 명사가 남아 있다는 이유만으로 능동태로 바꾸면 오답이다."
+    },
+    {
+      "id": "toeic-p56-04",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "수일치 함정(전치사구·분사구·관계절 소거)",
+      "triggers": [
+        "수일치",
+        "주어 동사 일치",
+        "단수 동사",
+        "복수 동사",
+        "전치사구 묶기"
+      ],
+      "keys": [
+        "토익 RC",
+        "부분 표현",
+        "동명사 주어",
+        "도치 구문"
+      ],
+      "cue": "주어와 동사 사이가 길고, 동사 바로 앞에 복수·단수 명사가 놓여 있어 단수(is/has/-s)와 복수(are/have/V)를 선택해야 할 때",
+      "tool": "주어와 동사 사이의 전치사구·분사구·관계절을 모두 괄호로 묶어 지우고 진짜 핵심 주어 1단어에만 동사를 맞춘다(동명사·to-V·명사절 주어는 단수)",
+      "steps": "1) 첫 번째 전치사(of, in, for, with, from)부터 동사 직전까지 괄호로 묶어 삭제한다 → 2) 진짜 주어의 단·복수를 확인한다(each·every+단수명사=단수, a number of+복수명사=복수, the number of+복수명사=단수) → 3) all·most·some·percent of + [명사] 같은 부분 표현만 of 뒤 명사에 수일치한다",
+      "avoid": "동사 바로 앞 명사에 무심코 수일치하거나, the number of employees(단수)와 a number of employees(복수)의 수일치를 반대로 맞추면 오답이다"
+    },
+    {
+      "id": "toeic-p56-05",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "대명사 격(주·목·소·소대·재귀) 빈칸 판별",
+      "triggers": [
+        "주격 목적격",
+        "재귀 대명사",
+        "소유격",
+        "소유대명사",
+        "인칭대명사",
+        "Part5 대명사"
+      ],
+      "keys": [
+        "토익 RC",
+        "by oneself",
+        "지시대명사",
+        "those who",
+        "대명사 수일치"
+      ],
+      "cue": "보기에 he, him, his, himself처럼 동일 인칭·대상의 격 변화 형태가 나열되어 빈칸에 알맞은 대명사를 골라야 할 때",
+      "tool": "주어 자리는 주격, 타동사·전치사 뒤(명사 없음)는 목적격, 명사 앞은 소유격, 명사 없이 혼자 쓰이면 소유대명사, 주어와 대상이 같거나 강조·전치사 관용 자리면 재귀대명사로 즉시 확정한다.",
+      "steps": "1) 빈칸 바로 뒤에 수식받는 명사가 이어지면 소유격(his, their, its 등)을 우선 확정하고, 동명사 앞 의미상 주어도 소유격 우선 여부를 점검한다. → 2) 빈칸에 들어갈 대상이 문장 주어와 동일하면 재귀대명사(-self, -selves)를 고르고, by oneself(혼자서)·for oneself(스스로)·in itself(그 자체로) 같은 관용 표현을 확인한다. → 3) 지시대명사 those who + 복수동사, 앞 명사 단·복수 수일치(it vs them, that vs those)까지 교차 확인한다.",
+      "avoid": "between you and me처럼 전치사 뒤에 주격을 넣거나, a friend of mine처럼 소유대명사 자리에 목적격 me를 고르면 오답이다. 또한 재귀대명사는 주어와 목적어가 서로 다른 대상일 때는 쓸 수 없으므로 반드시 주어와 동일 대상인지 확인한다."
+    },
+    {
+      "id": "toeic-p56-06",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "전치사 vs 접속사 vs 접속부사 3단 분기",
+      "triggers": [
+        "전치사 접속사",
+        "접속부사",
+        "despite although",
+        "during while",
+        "because of",
+        "therefore"
+      ],
+      "keys": [
+        "토익 RC",
+        "Part 5",
+        "문장 부호",
+        "세미콜론"
+      ],
+      "cue": "보기에 뜻은 같지만 품사가 다른 because / because of / therefore, although / despite / however, while / during이 함께 나올 때",
+      "tool": "뒤에 주어+동사(절)가 오면 접속사, 뒤에 명사/동명사(구)가 오면 전치사, 앞뒤 절을 문장부호(마침표·세미콜론)로 끊고 쓰이면 접속부사다.",
+      "steps": "1) 빈칸 뒤부터 쉼표·마침표까지 정동사가 있는지 1초 스캔 → 2) 정동사가 없으면 전치사(despite, during, because of, due to, regarding), 정동사가 있으면 접속사(although, while, because, since, once) 선택 → 3) 문장 맨 앞이나 세미콜론(;) 뒤에서 두 독립절을 연결하면 접속부사(however, therefore, nevertheless, meanwhile) 확정",
+      "avoid": "in addition(부사)과 in addition to(전치사), prior to(전치사)와 before(전치사·접속사 겸용)를 혼동하거나, 쉼표 하나로 두 절을 잇는 자리에 접속부사(however)를 넣으면 오답이다."
+    },
+    {
+      "id": "toeic-p56-07",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "시제 신호어(by/since/until · 시간/조건 부사절) 3초 매칭",
+      "triggers": [
+        "시제 신호어",
+        "미래완료",
+        "현재완료",
+        "시간 조건 부사절",
+        "by the time"
+      ],
+      "keys": [
+        "토익 RC",
+        "since for",
+        "will 금지",
+        "과거완료"
+      ],
+      "cue": "보기에 같은 동사의 시제(submits / submitted / will submit / has submitted / will have submitted)만 다르게 나올 때",
+      "tool": "by + 미래=will have p.p., since + 과거=have p.p., 시간·조건 부사절(when, as soon as, before, if, unless) 안에서는 will 대신 현재시제를 쓴다.",
+      "steps": "1) 문장 끝·앞의 시간 부사구(yesterday, next Friday, since 2020, by next week, over the past 3 years)에 밑줄 → 2) by(완료 시점)와 until(지속 마감)을 구별해 완료형 vs 단순/진행형 결정 → 3) 시간·조건 부사절 안이면 미래 뜻이어도 will 보기를 즉시 소거",
+      "avoid": "명사절(I wonder when he will arrive)의 when을 시간 부사절로 착각해 will을 지우거나, since 절이 있는데 주절에 단순과거를 고르면 오답."
+    },
+    {
+      "id": "toeic-p56-08",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "분사(V-ing vs p.p.) 명사 수식·분사구문 3초 판별",
+      "triggers": [
+        "현재분사 과거분사",
+        "분사구문",
+        "감정 분사",
+        "명사 수식",
+        "V-ing p.p."
+      ],
+      "keys": [
+        "토익 RC",
+        "능동 수동",
+        "자동사 분사",
+        "후치 수식"
+      ],
+      "cue": "명사 앞/뒤 빈칸이나 콤마 앞 분사구문 자리에 V-ing와 p.p.가 동시에 보기에 있을 때",
+      "tool": "명사 뒤 수식·분사구문은 목적어 유무(있으면 V-ing, 없으면 p.p.), 감정동사는 사람=p.p.·사물/원인=V-ing, 고정 분사(revised·enclosed·attached·detailed·experienced·remaining·rising·existing) 짝 확인",
+      "steps": "1) 분사 빈칸이 명사 앞·뒤인지 콤마 절(분사구문)인지 위치 확인 → 2) 명사 뒤 수식·분사구문이면 뒤쪽 목적어 유무로 능동·수동 1초 판정 → 3) 자동사(remaining, existing, rising, lasting)는 수동 p.p. 불가로 V-ing 고정 확인",
+      "avoid": "enclosed documents(동봉된 서류)처럼 명사 앞 수식을 무조건 V-ing로 넣거나, an experienced manager(경험 많은 관리자)에 experiencing을 고르면 오답"
+    },
+    {
+      "id": "toeic-p56-09",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "관계대명사·명사절 접속사(who/whose/which/what/that) 판별",
+      "triggers": [
+        "관계대명사",
+        "복합관계대명사",
+        "명사절 접속사",
+        "선행사 유무",
+        "불완전한 절"
+      ],
+      "keys": [
+        "토익 RC",
+        "who whom whose",
+        "what that",
+        "관계부사"
+      ],
+      "cue": "보기에 who, whom, whose, which, what, that, where가 함께 제시되어 빈칸에 알맞은 연결어를 골라야 할 때 적용한다.",
+      "tool": "선행사 유무와 뒤 절의 완전성을 2단으로 점검한다. 선행사 있고 불완전하면 who·which, 소유+명사면 whose, 선행사 없고 불완전하면 what, 완전하면 that 또는 관계부사(where·when)를 선택한다.",
+      "steps": "1) 빈칸 바로 앞이 꾸밈을 받는 명사(선행사)인지 동사·전치사인지 먼저 확인한다. → 2) 빈칸 뒤 절에서 주어·목적어·전치사 목적어 중 빠진 성분(불완전성)이 있는지 점검한다. → 3) 콤마(,) 뒤 계속적 용법과 전치사 바로 뒤에는 that·what이 올 수 없다는 규칙으로 오답 보기를 즉시 소거한다.",
+      "avoid": "The manager _____ office is on the 3rd floor처럼 빈칸 뒤에 명사(office)가 이어져 완전해 보이는 소유격 자리를 주격 who로 고르면 오답이며, 정답은 whose다."
+    },
+    {
+      "id": "toeic-p56-10",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "비교급·최상급 강조 & 상관접속사 짝 맞추기",
+      "triggers": [
+        "비교급 강조",
+        "상관접속사",
+        "as as 원급",
+        "최상급",
+        "not only but also"
+      ],
+      "keys": [
+        "토익 RC",
+        "than",
+        "much even far",
+        "both either neither"
+      ],
+      "cue": "than, as ~ as, the -est, both, either, neither, not only가 문장에 보일 때",
+      "tool": "짝 고정 공식 — both A and B, either A or B, neither A nor B, not only A but also B, 비교급 강조는 much/even/far/still/a lot/significantly만 가능(very 절대 금지).",
+      "steps": "1) 문장 내 and / or / nor / than / as 짝 신호어에 동그라미 치기 → 2) 앞쪽 빈칸을 짝에 맞춰 즉시 결정(very가 비교급 앞에 있으면 1초 소거) → 3) as [원급 형용사/부사] as는 사이 품사를 as ~ as를 지운 뒤 남은 문장으로 판정",
+      "avoid": "비교급 앞에 very를 넣거나, as ~ as 사이에 비교급(as better as)·부적절 품사를 넣으면 오답."
+    },
+    {
+      "id": "toeic-p56-11",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "고정 연어(Collocation)·전치사 짝 표현 3초 매칭",
+      "triggers": [
+        "고정 연어",
+        "전치사 호응",
+        "빈출 숙어",
+        "어휘 문제",
+        "collocation"
+      ],
+      "keys": [
+        "토익 RC",
+        "파트5 어휘",
+        "동사 전치사",
+        "형용사 전치사"
+      ],
+      "cue": "빈칸 뒤에 특정 전치사(with, for, to, from, in, on)가 고정되어 있거나 비즈니스 관용 짝표현(meet a deadline, conduct a survey)을 물을 때",
+      "tool": "comply with, eligible for, be subject to, in accordance with, adhere to, refrain from, be committed to -ing처럼 빈칸 뒤 전치사만으로 동사·형용사를 3초 확정한다",
+      "steps": "1) 어휘 보기 4개를 해석하지 말고 먼저 빈칸 바로 뒤 전치사와 결합할 수 없는 보기부터 소거한다 → 2) 명사 목적어와의 자연스러운 동사 연어(meet a deadline, address an issue, refund a fee)를 대조한다 → 3) 의미가 비슷한 유의어(tell/say/speak, raise/rise)는 뒤 문장 구조(자동사 vs 타동사)로 최종 판별한다",
+      "avoid": "look forward to, be committed to, be dedicated to의 to를 to부정사로 착각해 뒤에 동사원형을 고르면 오답이다(전치사 to이므로 반드시 명사나 동명사가 와야 한다)."
+    },
+    {
+      "id": "toeic-p56-12",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "가산·불가산 명사 및 수량 형용사 호응",
+      "triggers": [
+        "가산 명사",
+        "불가산 명사",
+        "수량 형용사",
+        "many much",
+        "few little"
+      ],
+      "keys": [
+        "토익 RC",
+        "토익 함정명사",
+        "every each",
+        "another other"
+      ],
+      "cue": "보기에 many / much, few / little, every / several, another / other가 나오거나 명사의 단수/복수 형태를 골라야 할 때",
+      "tool": "토익 단골 불가산 명사(information, equipment, luggage, baggage, advice, furniture, access, news, 집합명사 staff)는 부정관사 a/an과 복수 -s가 불가하며 much/little/an amount of와만 결합",
+      "steps": "1) 빈칸 뒤 명사가 단수 가산인지 복수(-s)인지 불가산인지 1초 확인 → 2) 단수 가산=each/every/another, 복수 가산=many/few/several/a number of/other, 불가산=much/little/an amount of 매칭 → 3) all/most/some/more는 복수·불가산 둘 다 가능함을 체크",
+      "avoid": "equipments, informations, advices처럼 불가산 명사에 -s가 붙은 오답을 고르거나, another 뒤에 복수 명사를 붙이면 오답"
+    },
+    {
+      "id": "toeic-p56-13",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "Part 6 문장 삽입(지시어·대명사·연결어) 앞뒤 결속 점검",
+      "triggers": [
+        "Part 6 문장 삽입",
+        "문장 고르기",
+        "지시어 단서",
+        "대명사 연결",
+        "문맥 결속"
+      ],
+      "keys": [
+        "토익 RC",
+        "Part 6",
+        "앞뒤 문장",
+        "시제 일치"
+      ],
+      "cue": "Part 6 지문에서 보기 4개가 모두 완전한 문장으로 제시되어 흐름상 가장 알맞은 한 문장을 빈칸에 넣어야 할 때",
+      "tool": "빈칸 앞 1문장과 뒤 1문장의 대명사(it·they·this·these), 반복 키워드(재진술), 시제·시점 전환 3가지 고리를 물리적으로 연결한다",
+      "steps": "1) 보기 문장 안의 This+명사, They, However, Otherwise, Please+V 같은 지시·연결 단서에 밑줄을 긋는다 → 2) 빈칸 직전 문장과의 단·복수 수일치, 직후 문장이 받아 쓰는 지시 대상(It·Such 등)의 존재 여부를 검증한다 → 3) 지문 전체의 글 유형(이메일 사과·안내·광고·기사)과 어조가 어긋나는 문장을 소거한다",
+      "avoid": "지문의 전체 주제와 비슷하다는 이유만으로 직후 문장의 대명사(they, such changes 등)가 가리킬 명사가 없는 문장을 빈칸에 넣으면 오답이다"
+    },
+    {
+      "id": "toeic-p56-14",
+      "exam": "toeic",
+      "subject": "english",
+      "title": "Part 6 문맥 접속부사 논리 방향 판별",
+      "triggers": [
+        "Part 6 접속부사",
+        "논리 연결어",
+        "순접 역접",
+        "However Therefore",
+        "Instead Moreover"
+      ],
+      "keys": [
+        "토익 RC",
+        "Part 6",
+        "인과 관계",
+        "대조 예시"
+      ],
+      "cue": "Part 6 문두 빈칸 뒤에 쉼표(,)가 있고 However, Therefore, Moreover, For example, Instead, Otherwise 등 접속부사 4개가 보기에 나올 때",
+      "tool": "앞 문장과 뒤 문장의 방향 부호(+/−)를 먼저 찍어 같은 방향(추가·인과·예시) vs 반대 방향(역접·대안·경고) 2갈래로 1차 소거",
+      "steps": "1) 빈칸 앞 문장 요약과 뒤 문장 요약을 나란히 비교 → 2) 순접(추가 Moreover, 인과 Therefore, 예시 For instance, 재진술 In other words) vs 역접·대안(However, Nevertheless, Instead, Otherwise) 방향 결정 → 3) Instead(앞 부정·불가 → 대안)와 Otherwise(앞 권유·의무 → 위반 시 불이익) 조건 차이 최종 확인",
+      "avoid": "앞 문장에 부정·거절·변경 맥락이 없는데 Instead를 고르거나, Otherwise(그렇지 않으면) 자리에 Therefore(그러므로)를 넣으면 오답"
+    }
+  ]
+}

@@ -398,8 +398,8 @@ export function detectExam(query = '', explicit = '') {
   const s = String(query || '');
   if (!s) return '';
   if (/편입|대학\s*수학|공학\s*수학|선형대수|미적분학|해석학|다변수|푸비니|라그랑주/i.test(s)) return 'transfer';
-  if (/토익|TOEIC|파트\s*[1-7]|part\s*[1-7]|텝스|TEPS/i.test(s)) return 'toeic';
-  if (/한능검|한국사능력검정|전산회계|전산세무|공인중개사|공무원|운전면허|산업안전|정보처리기사|컴활|자격증|행정법|민법\s*제/i.test(s)) return 'cert';
+  if (/토익|TOEIC|파트\s*[1-7]|part\s*[1-7]|텝스|TEPS|토플|TOEFL|아이엘츠|IELTS|오픽|OPIc|JLPT|HSK/i.test(s)) return 'toeic';
+  if (/한능검|한국사능력검정|전산회계|전산세무|재경관리사|투자자산운용사|공인중개사|공무원|운전면허|산업안전|전기기사|전기산업기사|정보처리기사|정처기|컴활|SQLD|ADsP|빅데이터분석기사|자격증|행정법|민법\s*제/i.test(s)) return 'cert';
   if (/내신|서술형|중간고사|기말고사|수행평가|학교\s*시험/i.test(s)) return 'school';
   if (/수능|평가원|모의고사|모평|학평|킬러|준킬러|실전\s*개념|비율\s*관계|차함수/i.test(s)) return 'csat';
   return '';
@@ -440,7 +440,7 @@ export function createSkillBook(initialPacks = []) {
     const hits = [];
     for (const sk of skills) {
       if (exam && sk.exam !== 'all' && sk.exam !== exam) continue;
-      if (subject && sk.subject !== 'all' && sk.subject !== subject) continue;
+      if (subject && sk.subject !== 'all' && sk.subject !== subject && !(exam === 'cert' && sk.exam === 'cert')) continue;
       let score = 0, trigHits = 0;
       for (const t of sk.triggers) {
         if (hasTerm(qNorm, qCompact, t)) { score += 6; trigHits++; }
@@ -451,6 +451,7 @@ export function createSkillBook(initialPacks = []) {
       if (hasTerm(qNorm, qCompact, sk.title)) score += 6;
       if (score < 4) continue;
       if (exam && sk.exam === exam) score += 3;
+      if (subject && sk.subject === subject) score += 2;
       hits.push({ sk, score, trigHits });
     }
     hits.sort((a, b) => b.score - a.score || b.trigHits - a.trigHits);
@@ -484,7 +485,7 @@ export function createSkillBook(initialPacks = []) {
 }
 
 // ── 학습 로드맵 · 교육과정 · 시험 준비 상담 카드(library/roadmaps/*.json) ──
-const COUNSELING_RE = /(어떻게\s*(공부|준비|시작|잡|짜)|공부\s*(방법|법|순서|계획|전략|루틴|팁)|학습\s*(방법|순서|계획|전략|로드맵|상담)|준비\s*(방법|과정|순서|기간|전략)|커리큘럼|로드맵|합격\s*(전략|로드맵|비법|기준|기간)|독학|비전공자|노베이스|단기\s*(합격|완성|준비)|동차|시간\s*배분|회독|어디부터\s*(시작|공부|봐)|뭐부터\s*(시작|공부|봐)|무엇부터\s*(시작|공부|봐)|먼저\s*공부|과목\s*(선택|추천|조합)|선택\s*과목|(?:뭐|뭘|무엇을?|어떤\s*과목)\s*(?:고를|골라|선택)|몇\s*(?:개월|달|주)\s*(?:걸|안|만|준비|공부)|선행\s*(학습|해야|할까|기준|순서)|고교학점제|2022\s*개정|교육과정\s*(변화|구조|정리|안내|설명)|시험\s*(구조|과목|일정|구성|준비)|과락|공부\s*상담|입시\s*상담|진도\s*(상담|계획|추천))/i;
+const COUNSELING_RE = /(어떻게\s*(공부|준비|시작|잡|짜)|공부\s*(방법|법|순서|계획|전략|루틴|팁)|학습\s*(방법|순서|계획|전략|로드맵|상담)|준비\s*(방법|과정|순서|기간|전략)|커리큘럼|로드맵|합격\s*(전략|로드맵|비법|기준|기간)|독학|비전공자|노베이스|단기\s*(합격|완성|준비)|동차|시간\s*배분|회독|(?:어디|뭐|무엇)부터\s*(?:시작|공부|봐|해야|어떤)|(?:어떤|무슨)\s*순서로\s*(?:공부|준비|시작|배워)|먼저\s*공부|과목\s*(선택|추천|조합)|선택\s*과목|(?:뭐|뭘|무엇을?|어떤\s*과목)\s*(?:고를|골라|선택)|몇\s*(?:개월|달|주)\s*(?:걸|안|만|준비|공부)|선행\s*(학습|해야|할까|기준|순서)|고교학점제|2022\s*개정|교육과정\s*(변화|구조|정리|안내|설명)|시험\s*(구조|과목|일정|구성|준비)|과락|공부\s*상담|입시\s*상담|진도\s*(상담|계획|추천))/i;
 
 export function detectCounseling(query = '') {
   const s = String(query || '').trim();

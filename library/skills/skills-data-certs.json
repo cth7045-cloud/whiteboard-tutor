@@ -1,0 +1,392 @@
+{
+  "id": "skills-data-certs",
+  "exam": "cert",
+  "subject": "it_coding",
+  "title": "SQLD·ADsP·빅데이터분석기사 실전개념 스킬북",
+  "skills": [
+    {
+      "id": "cert-data-s01",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "NULL 연산 3종 함정(집계·산술·NOT IN) 1초 차단",
+      "triggers": [
+        "NULL 연산",
+        "NOT IN",
+        "COUNT 함수",
+        "COALESCE",
+        "NVL"
+      ],
+      "keys": [
+        "SQLD",
+        "오라클",
+        "집계함수",
+        "공집합",
+        "UNKNOWN"
+      ],
+      "cue": "SQL 쿼리 결과 값이나 행(Row) 개수를 묻는 문제에 NULL 값이 데이터나 서브쿼리에 섞여 있을 때",
+      "tool": "① 산술/비교(+ - = !=)에 NULL → 결과 NULL(UNKNOWN) · ② COUNT(컬럼)·SUM·AVG는 NULL 제외(COUNT(*)만 포함) · ③ NOT IN (서브쿼리)에 NULL 1개라도 → 결과 0건!",
+      "steps": "1) 테이블 데이터·서브쿼리 결과에 NULL 존재 여부 동그라미 → 2) AVG(col) 분모는 NULL 제외 행 수로 계산 → 3) NOT IN이면 서브쿼리에 NULL이 있는지 확인 후 있으면 즉시 0건!",
+      "avoid": "SUM(COL1 + COL2)(행 단위 산술에서 한쪽 NULL이면 그 행 NULL)와 SUM(COL1) + SUM(COL2)(각각 집계 후 더함)의 결과는 다르다!"
+    },
+    {
+      "id": "cert-data-s02",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "SQL 논리적 실행 순서 & 별칭(Alias)·HAVING 함정 컷",
+      "triggers": [
+        "SQL 실행 순서",
+        "HAVING",
+        "ORDER BY",
+        "컬럼 별칭",
+        "GROUP BY"
+      ],
+      "keys": [
+        "SQLD",
+        "FROM WHERE",
+        "SELECT",
+        "집계함수",
+        "문법 오류"
+      ],
+      "cue": "다음 중 에러가 발생하는 SQL을 고르거나 WHERE에 별칭·집계함수, GROUP BY에 없는 컬럼이 SELECT에 나올 때",
+      "tool": "실행 순서: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY이며, SELECT 별칭은 ORDER BY에서만 쓸 수 있고 집계함수는 WHERE에 직접 쓸 수 없다",
+      "steps": "1) WHERE 절에 SUM/AVG/COUNT나 SELECT 별칭이 있는지 스캔한다(있으면 문법 오류) → 2) GROUP BY가 있을 때 SELECT에 집계되지 않은 일반 컬럼이 섞였는지 체크한다 → 3) ORDER BY의 NULL 정렬(Oracle=큰 값, SQL Server=작은 값)을 확인한다",
+      "avoid": "HAVING에는 GROUP BY 컬럼과 집계함수만 올 수 있으며 WHERE에는 집계함수를 직접 쓸 수 없다(단, 서브쿼리 안의 집계 결과 비교는 가능)"
+    },
+    {
+      "id": "cert-data-s03",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "JOIN 결과 행(Row) 수 산출 & ON vs WHERE 위치 함정",
+      "triggers": [
+        "JOIN 행수",
+        "LEFT OUTER JOIN",
+        "FULL OUTER",
+        "ON절 WHERE절",
+        "카티션곱"
+      ],
+      "keys": [
+        "SQLD",
+        "INNER JOIN",
+        "CROSS JOIN",
+        "중복키",
+        "NULL행"
+      ],
+      "cue": "두 테이블의 조인 결과 행 수나 LEFT OUTER JOIN에서 필터 조건이 ON에 있을 때 vs WHERE에 있을 때의 차이를 물을 때",
+      "tool": "키 중복 시 행 수 = 왼쪽 키 개수 × 오른쪽 키 개수! LEFT JOIN에서 오른쪽 테이블 조건을 ON에 쓰면 왼쪽 NULL 행 유지, WHERE에 쓰면 INNER JOIN과 동일하게 축소!",
+      "steps": "1) 양쪽 테이블 조인 키값별 빈도(예: 1→2행, 2→1행) 적기 → 2) 매칭되는 키별 곱을 합산(INNER), 왼쪽 미매칭 행 추가(LEFT) → 3) ON vs WHERE 필터 위치로 최종 행 탈락 여부 확인!",
+      "avoid": "LEFT OUTER JOIN에서 WHERE B.col = 'X'를 걸면 매칭 안 돼 B.col이 NULL인 행까지 걸러져 사실상 INNER JOIN 결과가 된다!"
+    },
+    {
+      "id": "cert-data-s04",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "윈도우 함수(순위 3종 & ROWS vs RANGE) 1초 판별기",
+      "triggers": [
+        "윈도우 함수",
+        "RANK",
+        "DENSE_RANK",
+        "ROW_NUMBER",
+        "ROWS RANGE"
+      ],
+      "keys": [
+        "SQLD",
+        "OVER절",
+        "PARTITION BY",
+        "누적합",
+        "동점 처리"
+      ],
+      "cue": "OVER (PARTITION BY ... ORDER BY ...) 구문에서 동점자 순위 번호나 누적합(ROWS vs RANGE) 결과를 물을 때",
+      "tool": "동점(10,10,20): RANK = 1,1,3 · DENSE_RANK = 1,1,2 · ROW_NUMBER = 1,2,3! · ROWS = 물리 행 기준 / RANGE = 같은 값(논리 묶음) 동시 합산!",
+      "steps": "1) PARTITION BY로 그룹 쪼개기 → 2) ORDER BY 정렬 후 동점자 표시 → 3) 순위 함수 이름 확인(RANK 건너뜀 / DENSE 안 건너뜀) 및 ROWS·RANGE 기본값 체크",
+      "avoid": "ORDER BY만 쓰고 윈도우 프레임을 생략하면 기본값은 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW이므로, 동점자가 있으면 한꺼번에 누적합이 더해진다!"
+    },
+    {
+      "id": "cert-data-s05",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "정규화(1NF·2NF·3NF·BCNF) 이상현상·결정자 즉시 분기",
+      "triggers": [
+        "정규화",
+        "제2정규형",
+        "제3정규형",
+        "BCNF",
+        "함수 종속성"
+      ],
+      "keys": [
+        "SQLD",
+        "데이터 모델링",
+        "부분 함수 종속",
+        "이행적 종속",
+        "후보키"
+      ],
+      "cue": "함수 종속성 다이어그램이나 테이블 스키마를 주고 \"현재 몇 정규형인지\" 또는 \"위반한 정규화 단계\"를 물을 때",
+      "tool": "1NF = 원자값 · 2NF = 부분 함수 종속 제거(복합키 일부가 결정) · 3NF = 이행적 종속 제거(비키→비키) · BCNF = 모든 결정자가 후보키!",
+      "steps": "1) 기본키가 단일 컬럼이면 2NF는 자동 통과(바로 3NF 검사!) → 2) 기본키가 아닌 일반 속성끼리 A → B 관계면 3NF 위반 → 3) 일반 속성이 복합키의 일부를 결정하면 BCNF 위반!",
+      "avoid": "반정규화(역정규화)가 무조건 나쁜 것은 아니며, 성능 향상을 위해 조회가 빈번할 때 중복을 의도적으로 허용하는 기법이다(단, 데이터 무결성 주의)."
+    },
+    {
+      "id": "cert-data-s06",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "CHAR/VARCHAR 비교 & 계층형 질의(CONNECT BY) 판별",
+      "triggers": [
+        "CHAR VARCHAR",
+        "계층형 질의",
+        "START WITH",
+        "CONNECT BY",
+        "PRIOR"
+      ],
+      "keys": [
+        "SQLD",
+        "공백 패딩",
+        "순방향 전개",
+        "역방향 전개",
+        "오라클 문법"
+      ],
+      "cue": "CHAR vs VARCHAR2 문자열 비교(=) 결과나 PRIOR 자식 = 부모 순방향/역방향 계층형 질의 결과를 물을 때",
+      "tool": "CHAR vs CHAR = 끝 공백 무시(길이 맞춰 비교) · VARCHAR 끼리 = 공백도 문자로 취급! · PRIOR 부모 = 자식 → 순방향(부모→자식 하향 전개)!",
+      "steps": "1) 양쪽 컬럼 데이터 타입(CHAR/VARCHAR2) 비교 → 2) 계층형 질의에서 PRIOR가 붙은 쪽을 '직전 행(이미 읽은 행)'으로 치환해 읽기 → 3) WHERE 조건은 전개 후 필터링, CONNECT BY 조건은 전개 중 제외!",
+      "avoid": "Oracle에서 VARCHAR2 컬럼과 CHAR 리터럴 비교 시 공백 처리가 헷갈리기 쉬우며, SQL Server의 VARCHAR는 끝 공백을 무시할 수 있다!"
+    },
+    {
+      "id": "cert-data-a01",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "DIKW 피라미드 & 정형·반정형·비정형 데이터 3초 분류",
+      "triggers": [
+        "DIKW",
+        "정형 데이터",
+        "반정형 데이터",
+        "비정형 데이터",
+        "데이터 유형"
+      ],
+      "keys": [
+        "ADsP",
+        "빅데이터분석기사",
+        "JSON XML",
+        "RDBMS",
+        "스키마"
+      ],
+      "cue": "사례(기온 숫자, JSON/XML 로그, 웹 크롤링 HTML, 영상/음성, SNS 텍스트)를 주고 유형이나 DIKW 단계를 물을 때",
+      "tool": "정형 = 행·열 고정(RDB/CSV/엑셀) · 반정형 = 스키마 메타데이터 포함(JSON/XML/HTML/로그) · 비정형 = 구조 없음(영상/음성/이미지/자유 텍스트)",
+      "steps": "1) 파일·데이터가 표(행×열)로 딱 고정됐는지 확인(O→정형) → 2) 태그·키값으로 구조를 설명하는지 확인(O→반정형) → 3) DIKW는 단순 수치(D) → 가공/비교(I) → 패턴/규칙(K) → 창의 적용(W)",
+      "avoid": "HTML·XML·JSON·웹 로그를 자유 텍스트처럼 보여서 '비정형'으로 고르면 오답이며, 모두 반정형 데이터다."
+    },
+    {
+      "id": "cert-data-a02",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "측정 척도(명목·서열·등간·비율) 가능 통계량 4칸 매트릭스",
+      "triggers": [
+        "명목 척도",
+        "서열 척도",
+        "등간 척도",
+        "비율 척도",
+        "절대 영점"
+      ],
+      "keys": [
+        "ADsP",
+        "통계 기초",
+        "평균 분산",
+        "최빈값",
+        "중앙값"
+      ],
+      "cue": "설문 문항·변수(성별, 학점 등급, 섭씨 온도, 몸무게, 소득)를 주고 가능한 연산·척도를 물을 때",
+      "tool": "명목(분류·최빈값) ⊂ 서열(순위·중앙값) ⊂ 등간(간격·덧셈/뺄셈·평균·섭씨온도) ⊂ 비율(절대영점·곱셈/나눗셈·나이/키/소득)",
+      "steps": "1) 숫자 간 크기 순서가 의미 있는지 확인 → 2) 차이(간격)가 동일한지 확인(학점 등급·리커트 주의) → 3) '0'이 진짜 '없음'을 뜻하는지(절대영점)로 등간(온도 °C/°F) vs 비율(길이/시간/무게/K온도) 분리",
+      "avoid": "섭씨 온도 20°C는 10°C의 2배가 아니다(임의 영점 → 등간척도). 반대로 절대온도(켈빈 K)는 0K가 열에너지 0이므로 비율척도다."
+    },
+    {
+      "id": "cert-data-a03",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "가설검정(p-value vs α) & 제1종/제2종 오류 판별기",
+      "triggers": [
+        "유의확률",
+        "p-value",
+        "귀무가설",
+        "제1종 오류",
+        "제2종 오류"
+      ],
+      "keys": [
+        "ADsP",
+        "빅데이터분석기사",
+        "유의수준",
+        "기각역",
+        "검정력"
+      ],
+      "cue": "p-value가 0.03일 때 유의수준 0.05에서 결론을 묻거나, 참인 귀무가설을 기각하는 오류를 고르는 유형",
+      "tool": "$p < \\alpha$이면 귀무가설($H_0$)을 기각(대립가설 채택)하며, 제1종 오류($\\alpha$)는 참인 $H_0$를 기각(오탐), 제2종 오류($\\beta$)는 거짓인 $H_0$를 채택(미탐)하는 오류다",
+      "steps": "1) 문제의 p-value와 유의수준 $\\alpha$(보통 0.05 또는 0.01) 크기를 비교한다 → 2) p-value가 작으면 귀무가설을 기각하고 통계적으로 유의하다고 판정한다 → 3) 제1·2종 오류는 2×2 표를 그려 실제 $H_0$ 참/거짓 기준으로 매칭한다",
+      "avoid": "$p \\ge \\alpha$일 때 귀무가설이 참임을 증명했다고 고르면 오답이며, 귀무가설을 기각할 근거가 부족하다(기각하지 못한다)가 정확한 표현이다"
+    },
+    {
+      "id": "cert-data-a04",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "상관·회귀분석(R²·F검정·t검정·VIF) 결과표 해독 컷",
+      "triggers": [
+        "회귀분석 결과표",
+        "결정계수",
+        "F검정",
+        "t검정",
+        "다중공선성"
+      ],
+      "keys": [
+        "ADsP",
+        "빅데이터분석기사",
+        "수정된 R제곱",
+        "VIF",
+        "더빈-왓슨"
+      ],
+      "cue": "R/Python 회귀 결과 요약표가 주어지고 모형 유의성, 변수 유의성, 설명력, 다중공선성 여부를 물을 때",
+      "tool": "① 모형 전체 유의성 = F검정 p값 · ② 개별 변수 유의성 = t검정 p값 · ③ 다중회귀 설명력 = 수정된 R² · ④ 다중공선성 = VIF ≥ 10!",
+      "steps": "1) F-statistic p값 < 0.05로 모형 자체 유의성 체크 → 2) 각 회귀계수(Coef)의 t·p값으로 탈락 변수 식별 → 3) 잔차 독립성은 더빈-왓슨 ≈ 2인지 확인!",
+      "avoid": "변수를 의미 없이 추가해도 일반 결정계수($R^2$)는 절대 줄지 않으므로, 다중회귀 모형 비교 시에는 반드시 수정된 결정계수(Adjusted $R^2$)를 본다!"
+    },
+    {
+      "id": "cert-data-a05",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "연관규칙(지지도·신뢰도·향상도 Lift) 손계산 10초 컷",
+      "triggers": [
+        "연관규칙",
+        "지지도",
+        "신뢰도",
+        "향상도",
+        "Apriori"
+      ],
+      "keys": [
+        "ADsP",
+        "빅데이터분석기사",
+        "장바구니 분석",
+        "Lift",
+        "교집합"
+      ],
+      "cue": "거래(트랜잭션) 5~10건 목록을 주고 A → B 규칙의 지지도·신뢰도·향상도 수치를 구하라는 계산 문제",
+      "tool": "지지도 = P(A∩B) · 신뢰도 = P(A∩B) / P(A) · 향상도 = 신뢰도 / P(B) = P(A∩B) / {P(A)·P(B)}",
+      "steps": "1) 전체 거래 수 N, A 포함 수, B 포함 수, A·B 동시 포함 수 4개만 적기 → 2) 공식 순서대로 분수 대입 → 3) Lift > 1(양의 상관·추천 유의), = 1(독립), < 1(음의 상관) 판별",
+      "avoid": "A→B와 B→A는 지지도와 향상도(Lift)가 같지만, 신뢰도는 P(B|A) ≠ P(A|B)로 기준 사건(분모)에 따라 서로 다르다! 또한 지지도만 높고 향상도가 1 이하인 규칙(우연한 동시 구매)은 유의한 연관규칙으로 채택하지 않는다."
+    },
+    {
+      "id": "cert-data-b01",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "결측치·이상치(1.5×IQR) & 스케일링 데이터 누수 차단",
+      "triggers": [
+        "이상치 판별",
+        "IQR",
+        "결측치 처리",
+        "정규화 표준화",
+        "데이터 누수"
+      ],
+      "keys": [
+        "빅데이터분석기사",
+        "전처리",
+        "사분위수",
+        "Min-Max",
+        "Z-score"
+      ],
+      "cue": "전처리에서 이상치 경계값 계산이나 train/test 세트 분할 후 스케일링·결측 대체 시점을 묻는 문제",
+      "tool": "이상치 범위 = [Q1 − 1.5×IQR, Q3 + 1.5×IQR] (IQR = Q3−Q1)! · 스케일링/결측 대체의 fit()은 오직 train에만, test는 transform()만!",
+      "steps": "1) 데이터 오름차순 정렬 후 Q1(25%), Q3(75%) 산출 → 2) IQR에 1.5를 곱해 상·하한 바깥 값 카운트 → 3) 실기/필기 코드에서 test에 fit_transform()이 있으면 즉시 데이터 누수 오류!",
+      "avoid": "트리 기반 모델(랜덤포레스트·XGBoost·LightGBM)은 스케일링에 민감하지 않지만, 거리/경사 기반(KNN·SVM·회귀·신경망)은 스케일링 필수!"
+    },
+    {
+      "id": "cert-data-b02",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "혼동행렬(TP·FP·FN·TN) → 5대 평가지표 즉시 산출",
+      "triggers": [
+        "혼동행렬",
+        "정밀도",
+        "재현율",
+        "F1 스코어",
+        "ROC-AUC"
+      ],
+      "keys": [
+        "빅데이터분석기사",
+        "ADsP",
+        "정확도",
+        "민감도",
+        "특이도"
+      ],
+      "cue": "2×2 혼동행렬 숫자가 주어지고 정확도·정밀도·재현율·특이도·F1·불균형 데이터 적합 지표를 물을 때",
+      "tool": "정확도=(TP+TN)/전체 · 정밀도=TP/(TP+FP)(예측 P 기준) · 재현율(민감도)=TP/(TP+FN)(실제 P 기준) · F1 = 2·P·R/(P+R)!",
+      "steps": "1) 행=실제, 열=예측(또는 문제 표기 기준!) 라벨을 먼저 확인 → 2) 암 진단·사기 탐지처럼 실제 양성을 놓치면 큰일=재현율, 스팸 차단처럼 정상 오탐 금지=정밀도 → 3) 불균형 데이터는 정확도 대신 F1·AUC 선택!",
+      "avoid": "문제마다 혼동행렬의 행·열(실제 vs 예측) 위치가 뒤바뀌어 출제되는 경우가 많으므로 습관적으로 분모를 외우지 말고 반드시 라벨을 읽고 계산"
+    },
+    {
+      "id": "cert-data-b03",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "비지도학습(K-Means·계층적 군집·PCA) 판별기",
+      "triggers": [
+        "K-Means",
+        "군집분석",
+        "실루엣 계수",
+        "PCA",
+        "주성분 분석"
+      ],
+      "keys": [
+        "빅데이터분석기사",
+        "ADsP",
+        "엘보우 기법",
+        "덴드로그램",
+        "차원 축소"
+      ],
+      "cue": "군집 개수 K 결정 지표, 이상치 민감도, PCA(설명분산비율) 개념을 비교하는 문항",
+      "tool": "K-Means = 구형 군집·초기값/이상치 민감(엘보우·실루엣으로 K 선택) · 계층적 = 덴드로그램(K 사전 지정 불필요) · PCA = 분산 최대 축 정사영(전처리 스케일링 필수!)",
+      "steps": "1) 정답 레이블(Y) 유무로 지도/비지도 분리 → 2) 군집 평가 지표(실루엣 −1~1, 1에 가까울수록 우수) 확인 → 3) PCA는 표준화(Z-score) 후 공분산/상관행렬 고유값 순서로 주성분 선택!",
+      "avoid": "PCA는 기존 변수의 선형결합으로 새 축을 만드는 차원 축소(특성 추출)이므로, 원래 변수 자체의 의미 해석력이 떨어지고 단위 큰 변수에 쏠리므로 스케일링 필수!"
+    },
+    {
+      "id": "cert-data-b04",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "앙상블(배깅·부스팅·스태킹) 편향-분산 트레이드오프 컷",
+      "triggers": [
+        "앙상블",
+        "배깅",
+        "부스팅",
+        "스태킹",
+        "편향 분산"
+      ],
+      "keys": [
+        "빅데이터분석기사",
+        "랜덤포레스트",
+        "XGBoost",
+        "과대적합",
+        "과소적합"
+      ],
+      "cue": "배깅(랜덤포레스트) vs 부스팅(AdaBoost/GBM/XGB/LGBM)의 병렬·직렬 학습과 분산·편향 감소 효과를 물을 때",
+      "tool": "배깅 = 병렬·독립·부트스트랩·분산(과대적합) 감소 · 부스팅 = 직렬·오답 가중·편향(과소적합) 감소 · 스태킹 = 하위 예측값을 메타모델 입력으로 재학습!",
+      "steps": "1) '병렬'·'투표/평균'·'과대적합 완화' → 배깅(랜덤포레스트) → 2) '순차(직렬)'·'잔차/오답 집중'·'과소적합 완화' → 부스팅 → 3) 학습데이터 오차는 낮은데 검증 오차가 높으면 과대적합!",
+      "avoid": "랜덤포레스트는 일반 배깅과 달리 각 분할 시 특성(feature)도 일부 무작위 선택하여 트리 간 상관성을 줄인다! 부스팅은 하이퍼파라미터 과도 시 과대적합 위험."
+    },
+    {
+      "id": "cert-data-b05",
+      "exam": "cert",
+      "subject": "it_coding",
+      "title": "빅데이터 실기(Python 제1~3유형) 제출·감점 방지 체크",
+      "triggers": [
+        "빅데이터 실기",
+        "작업형 1유형",
+        "작업형 2유형",
+        "작업형 3유형",
+        "제출 파일"
+      ],
+      "keys": [
+        "빅데이터분석기사",
+        "pandas",
+        "sklearn",
+        "predict_proba",
+        "to_csv"
+      ],
+      "cue": "실기 시험에서 코드 로직은 맞았지만 컬럼명·인덱스·확률/클래스 형식을 잘못 내 0점 처리되는 것을 막을 때",
+      "tool": "작업형 2유형 제출 3원칙: ① index=False 필수 ② 요구 지표가 ROC-AUC면 predict_proba()[:,1](확률), F1/Accuracy면 predict()(클래스) ③ 컬럼명·행 수 test와 1:1 대조",
+      "steps": "1) 전처리(결측/범주형 get_dummies·OrdinalEncoder) 후 train/test 컬럼 수 일치 확인 → 2) 제출 파일 df.to_csv('result.csv', index=False) 저장 → 3) 저장한 파일을 pd.read_csv()로 다시 읽어 head(), shape, isna().sum() 검증",
+      "avoid": "ROC-AUC 평가 문제에 predict()(0/1 정수)를 제출하면 점수가 폭락하고, to_csv에서 index=False를 빠뜨리면 열 개수가 안 맞아 채점 오류가 발생한다."
+    }
+  ]
+}
