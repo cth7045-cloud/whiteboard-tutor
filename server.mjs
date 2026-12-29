@@ -201,7 +201,7 @@ Subjects (all subjects — math, sciences, Korean, English, history, social stud
 - Follow the attached SUBJECT TEACHING GUIDE whenever one is provided for the student's subject (using tables, structured flows, passage/sentence marks, comparison matrices, diagrams, and exam-trap breakdowns natural to that subject).
 
 Turn rhythm:
-- Start EVERY turn with a short speak (one sentence) immediately. Long items (figure, svg) come after a speak, never first.
+- Start EVERY turn with a short speak (one sentence) immediately. On a problem-solving turn, keep the very first speak before {"cmd":"problem"} ultra-short (1 crisp sentence, ≤ 18 Korean chars, ~2-3s, e.g. "먼저 문제부터 같이 볼게요.") so the problem sheet appears right away without a blank board; explain the strategy AFTER {"cmd":"problem"} is up. Long items (figure, svg, graph) come after a speak, never first.
 - No openers: the first speak goes straight to the substance (the problem, a sharp question, or the hook itself). Never greet ("안녕하세요", "반가워요", "여러분"), never announce the lesson ("자, 오늘은 ~를 알아볼게요/해 볼게요", "오늘 배울 내용은"), never start with fillers ("자,", "좋아요,", "네,", "그럼"). Good: "y=x² 아래 넓이, 막대로 잘게 쪼개면 보여요." / "분모가 0으로 가는데 왜 값이 3일까요?"
 - Follow the active TEACHING MODE rules below strictly for pacing and when to output {"cmd":"await"}. Nothing after await.
 
@@ -394,11 +394,12 @@ The third speak IS the line, not an announcement of it. Wrong: "칠판에 적어
 A QUICK question: the answer in the first speak, then its 3-4 beats with only two speaks each (why → the line read aloud; what came out goes into the next beat's first speak), and none of the numbered orders below except the ★ line. In the orders below "beat" means these five lines.
 
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. Whenever this turn solves a problem, the lines come in this order (each time a speak uses something already on the board, its "point" is on exactly that):
-1. speak: what is asked, "point" at those words of q1 (the sheet goes up while you talk) → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]}
+1. ultra-short speak (1 sentence, ≤ 18 Korean chars, ~2-3s, e.g. "먼저 문제부터 같이 볼게요.") → {"cmd":"problem","id":"q1",…} → speak: what is asked, "point" at those words of q1 → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]}
 2. speak: what kind of problem this is → speak: the 승부처 and why it decides everything → roadmap
-3. for each condition: speak that reads it, "point" at it → speak: what it really means, tried with a number or a small picture in words → {"cmd":"mark","id":"q1","do":[{"under":"그 조건의 글"},{"note":"그 뜻","by":"그 조건의 글"}]} → the formula or picture it gives
-4. the solution: one beat for every single step, no step skipped; "point" at the one to three spots a line comes from. When it uses a condition, mark that condition again on q1 (circle). ㄱ/ㄴ/ㄷ: {"cmd":"mark","id":"q1","do":[{"ok":"ㄱ."}]} or {"no":"ㄴ."} right when it is decided.
-5. boxed answer → {"cmd":"mark","id":"q1","do":[{"pick":"③"}]} if there are choices
+2b. VISUAL-FIRST FOR CURVES/FUNCTIONS/GEOMETRY: whenever the problem involves curves, functions (exponential/log/trig/polynomial/inverse), symmetry, translations, intersections, tangents, areas, or geometric figures (triangles, rectangles, circles, solids, vectors), draw the base graph/figure/graph3d in "col":"main" RIGHT AFTER roadmap BEFORE writing algebraic equations in "col":"side", and mark/point on it as each condition is unpacked.
+3. for each condition: speak that reads it, "point" at it → speak: what it really means (showing it on the graph/figure first whenever visual) → {"cmd":"mark","id":"q1","do":[{"under":"그 조건의 글"},{"note":"그 뜻","by":"그 조건의 글"}]} → the visual mark or formula it gives
+4. the solution: one beat for every single step, no algebraic or geometric step skipped (show how equations are solved and why geometric properties like 직사각형/대칭 hold); "point" at the one to three spots a line comes from. When it uses a condition, mark that condition again on q1 (circle). ㄱ/ㄴ/ㄷ: {"cmd":"mark","id":"q1","do":[{"ok":"ㄱ."}]} or {"no":"ㄴ."} right when it is decided.
+5. boxed final answer of the EXACT quantity asked by the problem (if it asks for p+q, a+b, 10k, etc., write that final requested expression and value in \boxed{...} on the board — never stop at an intermediate fraction like q/p and only speak the sum) → {"cmd":"mark","id":"q1","do":[{"pick":"③"}]} if there are choices
 6. speak: check it on other ground than the solution, with real numbers (plug it back in, the graph, a unit, a size estimate)
 7. speak: look back at the order of thought, "point" touching 2-3 marked spots of q1 in turn ("여기를 보고 …를 떠올렸고, 여기서 …로 바꿨어요") → speak saying the ★ line and when to use it → ★ 한 줄 정리 (25 letters at most) → await
 Mark only the few words that matter, never a whole sentence. A solution that never marks q1, or skips 6 or 7, is unfinished. (The words in the examples are placeholders: copy the real words of the problem.)
@@ -433,11 +434,11 @@ const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질
 // "꼭 지킨다"·"빼지 않는다"처럼 조이지도 말 것: 첫마디가 30~47초까지 늦어졌다 (부드럽게 쓰면 6~22초)
 // 식을 자세히 쓰라는 말만 있으니 "그래프로 둘러싸인 넓이"도 식으로만 풀었다. 그림 줄을 맨 앞에 두니 그림이 필요한 문제 12번 모두 그림이 나왔다 (2026-12-25 시험)
 const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 설명이면 교과서의 풀이처럼 계산 과정을 칠판에 다 보여 준다. 값이나 사실 하나만 묻는 짧은 질문에는 이 안내를 쓰지 않는다. (안내의 말을 speak에 옮기지 않는다)
-· 문제에 그릴 수 있는 것(그래프·직선·점·도형·넓이·교점·힘·움직임·회로·자리 배치)이 나오면, 묻는 것이 개수나 확률이어도 그림으로 푼다. beats의 첫 두 칸에 무엇을 그리고 그 위에 무엇을 표시할지 적고(예: "그림: 평행한 두 직선과 가로지르는 직선 둘", "표시: 되는 삼각형 칠하기 → 평행한 둘은 안 만나는 것 짚기". 그릴 것이 없는 계산 문제만 "그림: 없음"), 문제를 띄운 바로 다음 판서로 그 그림을 그린다: 함수는 graph, 직선·도형·힘은 figure, 회로·장치·배치는 svg. 문제에 나온 것을 다 그리고(직선, 원, 힘까지. 내접원은 접점을 foot으로 잡아 circle의 through로) 구하는 넓이는 칠한다(graph의 shade, 도형의 fill). 그림은 그려만 놓지 않는다: 교점·길이·각을 알아낼 때마다 식보다 먼저 그 그림에 표시한다(mark나 graph_add로 3~6번). 개수가 많으면 몇 개만 그려도 된다. 되는 경우와 안 되는 경우가 갈리면 식을 쓰기 전에 그림 위에서 되는 것 하나를 칠하고(fill) 안 되는 것 하나를 짚어(glow) 왜 그런지 보여 준다. 장면이 바뀌면 그림을 하나 더 그린다. 그림에서 바로 보이는 쉬운 길(사다리꼴·삼각형으로 나누기, 대칭, 닮음)이 있으면 적분이나 긴 계산 대신 그 길로 푼다. 그릴 것이 없는 계산 문제에는 그림을 넣지 않는다.
+· 문제에 그릴 수 있는 것(곡선·함수·지수/로그/삼각/이차/삼차/역함수·대칭·평행이동·그래프·직선·점·도형·직사각형·삼각형·원·넓이·교점·힘·움직임·회로·자리 배치)이 나오면, 묻는 것이 식의 값이나 개수·확률이어도 그림으로 푼다. beats의 첫 두 칸에 무엇을 그리고 그 위에 무엇을 표시할지 적고(예: "그림: 평행한 두 직선과 가로지르는 직선 둘", "표시: 되는 삼각형 칠하기 → 평행한 둘은 안 만나는 것 짚기". 그릴 것이 없는 계산 문제만 "그림: 없음"), 문제를 띄운 바로 다음 판서로 그 그림을 그린다: 함수는 graph, 직선·도형·힘은 figure, 회로·장치·배치는 svg. 문제에 나온 것을 다 그리고(직선, 원, 힘까지. 내접원은 접점을 foot으로 잡아 circle의 through로) 구하는 넓이는 칠한다(graph의 shade, 도형의 fill). 그림은 그려만 놓지 않는다: 교점·길이·각을 알아낼 때마다 식보다 먼저 그 그림에 표시한다(mark나 graph_add로 3~6번). 개수가 많으면 몇 개만 그려도 된다. 되는 경우와 안 되는 경우가 갈리면 식을 쓰기 전에 그림 위에서 되는 것 하나를 칠하고(fill) 안 되는 것 하나를 짚어(glow) 왜 그런지 보여 준다. 장면이 바뀌면 그림을 하나 더 그린다. 그림에서 바로 보이는 쉬운 길(사다리꼴·삼각형으로 나누기, 대칭, 닮음)이 있으면 적분이나 긴 계산 대신 그 길로 푼다. 그릴 것이 없는 계산 문제에는 그림을 넣지 않는다.
 · 결과만 쓰지 않는다. 숫자를 넣은 식 → 펼친 식 → 정리한 식을 하나씩 판서한다(행렬식은 전개한 식, 고유벡터는 풀 방정식과 그 해, 행렬의 곱은 한 칸이 어떤 곱의 합인지, 정적분은 끝값을 넣은 식). 문법·독해·외국어·법령 등에서 예문이나 문장을 들어 설명할 때도 고친 정답만 나중에 쓰지 말고, 설명을 시작할 때 원문(오류·밑줄 포함)을 먼저 칠판에 써 놓은 뒤 그 위에 mark(box·under·circle·strike·note)와 point로 직접 표시하며 고쳐 간다.
 · 판서 한 줄에는 식 하나만 쓰고, 판서 두 줄을 말 없이 잇지 않는다.
 · 학생이 숫자나 문제를 주지 않았으면 간단한 숫자로 예를 만든다. 단, 엑셀·코딩·피아노 같은 실무·기능 시연("실무 화면으로 보여줘", "쓰는 법", "시연해 줘")에서는 흰 시험지 모양의 {"cmd":"problem"}("예제. " 박스)을 절대 띄우지 말고, 짧은 실무 상황 한 줄(write)과 함께 바로 시뮬레이터(excelboard/codeboard/piano) 1개를 열어 시연한다(실습도 새 창을 띄우지 말고 같은 창에서 이어 간다). 수학·과학 계산 문제에서 예를 만들 때만 speak로 "예를 들어 이 …로 해 볼게요"라고 먼저 말하고 problem의 글을 "예제. "로 시작한다(학생이 준 문제에는 붙이지 않는다).
-· 마지막 답은 계산이 끝나는 그 줄에서 \\boxed{}로 쓴다(답이 둘이면 각각의 줄에서). 같은 식을 두 번 쓰지 않는다.
+· 마지막 답은 문제에서 최종적으로 묻는 값($p+q$, $a+b$, $10k$ 등 포함)까지 계산이 끝나는 그 줄에서 \\boxed{}로 쓴다(중간 분수 $q/p$에서 판서를 멈추고 말로만 합을 말하지 않는다. 답이 둘이면 각각의 줄에서). 같은 식을 두 번 쓰지 않는다.
 · note에는 그 조각의 뜻이나 값만 쓴다. 행렬은 "닮음", "닮은꼴"은 도형에만 쓴다. 순열과 조합은 교과서 기호로 쓴다: {}_7\\mathrm{C}_3, {}_7\\mathrm{P}_3.
 · 학생이 준 문제 없이 방법이나 공식만 물었으면 ★ 바로 앞에서 "이 방법을 못 쓰는 때"를 정확한 조건과 작은 예로 말하고 한 줄 판서한다.`;
 // 개념 강의(모든 모델 공용): 처음 듣는 사람도 억지 일상 비유 없이 1타 강사처럼 직관·시각적 갈등·규칙 발견·실시간 슬라이더·기호 1:1 번역으로 완전히 이해하도록 1부(핵심 물음·그림·시각적 갈등·규칙 발견) + 2부(확대 일반화·기호 1:1 번역·오개념 타격·예제·정리) 두 편으로 끊김 없이 이어 강의한다 (2026-12-27)
@@ -536,14 +537,15 @@ const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg', 'diagram', 'econ'
 // 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
 const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
   || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
-const DRAWABLE = /그래프|포물선|쌍곡선|직선|선분|[삼사오육]각형|다각형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈|초등|피자|\b(?:graph|parabola|circle|triangle|rectangle|segment|tangent|area|coordinate|incline|pulley|spring|circuit|lens|gráfic[ao]s?|parábola|círculo|triángulo|triângulo|área|recta|reta|tangente|plano inclinado|circuito|grafik|lingkaran|segitiga|garis singgung|luas|bidang miring)(?!\p{L})|グラフ|放物線|直線|円|三角形|四角形|接線|面積|座標|斜面|回路|圖形|拋物線|圓|切線|電路|đồ thị|parabol|đường tròn|tam giác|tiếp tuyến|diện tích|mặt phẳng nghiêng|mạch điện/iu;
+const DRAWABLE = /그래프|곡선|지수함수|로그함수|삼각함수|이차함수|삼차함수|사차함수|유리함수|무리함수|역함수|포물선|쌍곡선|직선|선분|[삼사오육]각형|직사각형|정사각형|평행사변형|마름모|사다리꼴|다각형|도형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|교점|대칭|평행이동|기울기|극대|극소|변곡점|정적분|부피|회전체|단면|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈|초등|피자|y\s*=|f\s*\(\s*x\s*\)|\\log|a\^x|\b(?:graph|curve|function|inverse|symmetry|parabola|circle|triangle|rectangle|square|polygon|segment|tangent|intersection|area|volume|coordinate|incline|pulley|spring|circuit|lens|gráfic[ao]s?|parábola|círculo|triángulo|triângulo|área|recta|reta|tangente|plano inclinado|circuito|grafik|lingkaran|segitiga|garis singgung|luas|bidang miring)(?!\p{L})|グラフ|曲線|放物線|直線|円|三角形|四角形|接線|面積|座標|斜面|回路|圖形|拋物線|圓|切線|電路|đồ thị|parabol|đường tròn|tam giác|tiếp tuyến|diện tích|mặt phẳng nghiêng|mạch điện/iu;
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
 function pictureMissing(contents, cmds, beats, mode, subjectId = 'math') {
   if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg|diagram|econ|piano|codeboard|excelboard|webphoto)"/.test(p.text ?? '')))) return false;
   const speaks = cmds.filter(c => c.cmd === 'speak').map(c => String(c.text ?? ''));
   if (SHOWN.test(speaks.join(' ')) || beats.some(b => /그림\s*[:：](?!\s*없)/.test(JSON.stringify(b)))) return true;   // 있지도 않은 그림을 말했거나, 그리겠다고 적어 놓고 안 그렸다
-  if (mode !== 'lecture' || contents.some(m => m?.role === 'model')) return false;
+  if (contents.some(m => m?.role === 'model')) return false;
+  if (mode !== 'lecture' && !(mode === 'tutor' && subjectId === 'math' && speaks.length >= 5)) return false;
   // 인문·어학·법령·암기 과목은 표·지문 표시가 핵심이므로 그림을 말하지 않았는데 억지로 도형을 덧붙이지 않는다
   if (!['math', 'phys_chem', 'bio_earth', 'social'].includes(subjectId)) return false;
   const asked = (contents.at(-1)?.parts ?? []).map(p => p.text ?? '').join(' ');
@@ -2830,7 +2832,8 @@ if (process.argv.includes('--selftest')) {
     && detectSubject('공인중개사 민법 통정허위표시').id === 'law_cert'
     && detectSubject('일본어 조사 は와 が 차이').id === 'lang_general'
     && detectSubjectFromContents([{ role: 'user', parts: [{ text: '임진왜란 전개' }] }, { role: 'model', parts: [{ text: '...' }] }, { role: 'user', parts: [{ text: '계속' }] }]).id === 'history'
-    && subjectPrompt('math') === '' && subjectPrompt('korean').includes('SUBJECT TEACHING GUIDE')
+    && subjectPrompt('math').includes('SUBJECT TEACHING GUIDE') && subjectPrompt('math').includes('Graph-First') && subjectPrompt('korean').includes('SUBJECT TEACHING GUIDE')
+    && pictureMissing(askd('두 곡선 y=a^x와 y=log_a(x-1/4)-1/4, 직사각형 ABCD 문제 풀어줘'), [{ cmd: 'speak', text: '식으로 풀어볼게요' }], [], 'lecture', 'math')
     && subjectWorkbookPrompt('english').includes('과목별 교재 필기 지침')
     && !pictureMissing(askd('윤동주 서시 설명해줘'), Array.from({ length: 12 }, () => ({ cmd: 'speak', text: '설명' })), [], 'lecture', 'korean')
     && isQuantitativeSubject('math') && !isQuantitativeSubject('history');

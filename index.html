@@ -486,6 +486,9 @@
   .item.prob { font: 400 clamp(15px, 4.2cqi, 19px)/2.1 "Nanum Myeongjo", "Noto Serif KR", AppleMyungjo, Batang, serif; color: #1c1f26; background: #fff; padding: 8px 30px 16px 16px; border-radius: 4px; box-shadow: 0 1px 4px #0000001f; align-self: stretch; }
   .item.prob .katex { font-size: 1.04em; }
   .pb-photo { display: block; width: min(100%, var(--w, 100%), max(var(--w, 100%) * .74, var(--ar, 1) * 46vh)); height: auto; margin: 6px 0 8px; overflow: visible; }
+  /* 잘라 올린 문제 사진은 사진 크기에 딱 맞게 감싸서 오른쪽 빈 흰 여백이 생기지 않게 한다 */
+  .item.prob:has(> .pb-photo):not(.on-print) { align-self: flex-start; width: fit-content; max-width: 100%; padding: 6px; }
+  .item.prob:has(> .pb-photo):not(.on-print) > .pb-photo { width: min(100%, 88cqi, var(--w, 88cqi)); max-height: 70vh; margin: 0; }
   .pb-ch { display: inline-block; margin-right: 1.6em; }
   .pb-photo text { fill: transparent; white-space: pre; }
   /* 위에 고정된 문제: 아래 필기·#ann(2)보다 위, 펜으로 쓸 때는 펜 판(4) 아래 · 감상/조작 중(.idle)에는 3D 그림(5)보다 위(6)에 떠서 겹치지 않게 */
@@ -4103,11 +4106,31 @@ function askTopic(t) {
   const s = t.replace(/\s*(?:(?:초등학생|중학생|고등학생|아이|누구)들?(?:도|이|나)?\s*)?(?:알기|이해하기|알아듣기)\s*쉽게/g, '').trim();
   return /^(\S.{0,24}\S)(?:(?<![넓높길깊차])이|가|은|는)\s*(?:뭔지|무엇인지)(?:\s*(?:좀|자세히|쉽게|간단히))*\s*(?:설명|알려|가르쳐|말)해?\s*\S*$/.exec(s)?.[1] ?? s;
 }
-const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', n: 'ⁿ', '-': '⁻' };
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', n: 'ⁿ', '-': '⁻', '+': '⁺' };
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', n: 'ₙ', a: 'ₐ', x: 'ₓ', '-': '₋', '+': '₊' };
+function cleanTitleTex(s) {
+  let out = String(s ?? '');
+  out = out.replace(/\\(?:text|mathrm|mathbf|operatorname|boxed)\{([^{}]*)\}/g, '$1');
+  out = out.replace(/\\(?:left|right|big|Big|bigg|Bigg)\b/g, '');
+  for (let i = 0; i < 3; i++) {
+    out = out.replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, a, b) => `${a.trim()}/${b.trim()}`);
+  }
+  out = out.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)').replace(/\\sqrt\b/g, '√');
+  out = out.replace(/\\(pi|infty|to|rightarrow|leftarrow|Rightarrow|cdot|times|div|pm|mp|le|leq|ge|geq|ne|neq|approx|theta|alpha|beta|gamma|Delta|Sigma|sum|int|log|ln|sin|cos|tan|lim)(?![A-Za-z])/g, (_, w) => ({
+    pi: 'π', infty: '∞', to: '→', rightarrow: '→', leftarrow: '←', Rightarrow: '⇒',
+    cdot: '·', times: '×', div: '÷', pm: '±', mp: '∓',
+    le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈',
+    theta: 'θ', alpha: 'α', beta: 'β', gamma: 'γ', Delta: 'Δ', Sigma: 'Σ', sum: '∑', int: '∫',
+    log: 'log', ln: 'ln', sin: 'sin', cos: 'cos', tan: 'tan', lim: 'lim',
+  })[w] ?? w);
+  out = out.replace(/\^\{(-?[0-9n+]+)\}|\^(-?[0-9n]+)/g, (_, a, b) => [...(a ?? b)].map(c => SUP[c] ?? c).join(''));
+  out = out.replace(/_\{([0-9nax+-]+)\}|_([0-9nax])/g, (_, a, b) => [...(a ?? b)].map(c => SUB[c] ?? c).join(''));
+  out = out.replace(/\\[,;:! ]/g, ' ').replace(/\\q?quad\b/g, ' ');
+  return out.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+}
 function niceTitle(t) {
   let s = askTopic(String(t ?? '').replace(/\s*#[\w-]+/g, '').replace(/\$/g, '').replace(/\s+/g, ' ').trim());
-  s = s.replace(/\^\{?(-?[0-9n]+)\}?/g, (m, e) => [...e].map(c => SUP[c] ?? c).join(''));
-  s = s.replace(/\\(sqrt|pi|infty|to|cdot|times)\b/g, (m, w) => ({ sqrt: '√', pi: 'π', infty: '∞', to: '→', cdot: '·', times: '×' })[w]);
+  s = cleanTitleTex(s);
   const raw = s;
   const NOUN = { 구해: ' 구하기', 풀어: ' 풀기', 그려: ' 그리기', 정리해: ' 정리' };
   s = s.replace(/\s*(같이|좀|자세히|차근차근)?\s*(구해|풀어|설명해|알려|가르쳐|그려|정리해)\s*(보고\s*싶어요?|주세요|줘요?|줄래요?|주실래요?|볼래요?)\s*[.!?~]*$/, (m, a, v) => NOUN[v] ?? '');
