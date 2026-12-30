@@ -92,7 +92,7 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 - **자동 프로그램 막기** (12-31, `pageguard.mjs`): AI·목소리 요청은 사이트 화면에서 사람이 쓰는 것만. 새 AI·목소리 주소는 `watched`와 화면의 `WATCHED`에 더할 것. 멈춘 것은 서버 기록 '자동 사용으로 보여 멈춤'
 - **수업 저장** (12-31, `savekit.js`): 저장은 `save()`·`alter()`로만(표시 `rev`가 같을 때만 덮어씀, 다르면 합치고, 서로 다른 질문을 더했으면 `fork`로 따로). 받은 답은 다 들려주기 전에도 남기고(`Got`, `lesson.got`) 다시 열면 AI를 안 부르고 이어 들음(`takeGot`→`redraw`). 화면을 떠날 때는 `stop(true)`
 - **저장 한도** (12-31, 수파베이스): 수업 하나 32MB, 회원마다 수업 100MB·2,000개(`lesson_limits`), 교재 300MB(`room_for_books`). 기억장·별명·학년·소개는 계정마다 따로(`enterOwn`)
-- **계정 삭제** (12-30): 설정 → 계정·데이터. 서버 `deleteAccount`가 교재 → 수업 → 로그인 계정 차례로 지우고, 안 되면 멈춤. 주인 계정은 거절. 로그인 계정까지 지우려면 렌더에 `SUPABASE_SERVICE_ROLE_KEY` 필요(없으면 이메일 안내)
+- **계정 삭제** (12-30): 설정 → 계정·데이터. 서버 `deleteAccount`가 교재 → 수업 → 로그인 계정 차례로 지우고, 안 되면 멈춤. 주인 계정은 거절. 로그인 계정 지우기와 비용 기록은 렌더의 `SUPABASE_SERVICE_ROLE_KEY`로 함(빼면 멈춤)
 - **그래프는 실제 비율** (12-31 사용자 결정, `normSpec`): x·y 한 칸이 같고 판 높이도 맞춤. 단위가 다른 축, 너무 치솟거나 납작하면 따로
 
 - **도서관** (12-26): 사이드바 `도서관`(`#openLib`→`#libDlg`)에서 실제 책 표지(`/library/covers/*`)를 정면 전시. **41권 · 1,150개 단원** + **토익 원어민 음원 1,533개**(`library/audio/toeic-audio.json`) 탑재. PDF·MP3 원본은 비공개 GCS 버킷(`whiteboard-tutor-books`)에서 `gcs.mjs`로 스트리밍. 일반 질문 자동 매칭은 검수 완료된 `transfer-calc1.json`(23단원)만 적용(`catalogOnly` 책은 `pin` 전용으로 오매칭 차단).
