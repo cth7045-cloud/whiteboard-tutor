@@ -431,6 +431,7 @@ SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a sh
 };
 // 강의형 첫 질문 뒤에 붙이는 한마디. 작은 모델은 긴 지시문보다 맨 끝의 이 말을 훨씬 잘 따른다 (수업이 1분짜리 요약으로 끝나던 문제)
 const QUICK_NOTE = '【수업 진행 메모 · 짧은 단답/요약 · 학생은 못 봄】 단답·공식 조회·짧은 요약 질문이다. 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 바로 말하고, 핵심 이유를 판서 2~4줄·speak 총 10개 이내로 1분 안에 깔끔하게 끝낸다(수업 지도·추가 예제·2부 분할 없음. 모양·구조가 있는 내용이면 짧은 그림 1개 포함). 마지막에 ★ 한 줄 정리(tone:"summary") → {"cmd":"await"}로 마무리한다. 줄마다 올바른 JSON 한 개.';
+const COUNSELING_NOTE = '【수업 진행 메모 · 학습 로드맵/상담 · 학생은 못 봄】 교육과정·시험 준비·공부 순서 상담 질문이다. 2부 분할(chapter)이나 문제 풀이 박스(problem)를 쓰지 말고, 첨부된 로드맵 카드를 바탕으로 상단 roadmap 막대 → 핵심 표(table)·짧은 판서(write)·주의 함정(tone:"trap") → ★ 한 줄 처방(tone:"summary") → 맞춤 정보 확인 질문 → {"cmd":"await"}로 한 번에 깔끔하게 끝낸다. 줄마다 올바른 JSON 한 개.';
 const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 숫자 값·단답 사실·공식 하나만 묻거나 "간단히/요약/한 줄로"라고 한 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음. 모양·구조·움직임이 있는 내용이면 첫 판서는 그림이다). 그 밖의 문제 풀이나 개념 설명이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). 예문·문장·지문·보기·표현을 예로 들어 설명할 때는("예를 들어 … 같은 문장이 있다고 해 봐요") 절대로 말로만 설명하지 말고, 분석하기 전에 그 원문(틀린 부분·밑줄 ① 포함 그대로)을 먼저 칠판에 써 놓은 뒤(write 또는 problem), 다음 speak들에서 그 문장 위에 직접 mark(box/under/circle/strike/note)와 point로 짚으며 한 조각씩 풀고 마지막에 고친 답을 보여 준다. 영어 단어·문장(of, have 등)은 절대 $…$로 감싸지 않는다. 이미 칠판에 있는 값·조건·식은 칠판에 적힌 글자 그대로 부른다(그러면 칠판이 알아서 짚는다). "여기", "이 둘", 그래프나 그림의 한 부분, 표의 한 칸처럼 말만으로는 어디인지 모르는 것은 point로 바로 그것을 짚는다(say = 그것을 부르는 말 속 낱말 그대로, part = 칠판에 있는 그 글자나 자리). 줄마다 올바른 JSON 한 개.';
 // Claude에게만 위 메모 앞에 하나 더 붙인다: Haiku는 계산 결과만 말하고 넘어가거나, 스스로 만든 예를 학생의 문제처럼 냈다 (2026-12-24 시험)
 // "속으로 생각하지 말라"·"생각을 적어라" 같은 말은 넣지 말 것: 답을 통째로 거절당한다(reasoning_extraction)
@@ -508,15 +509,16 @@ const isQuick = q => (/[가-힣]/.test(q) ? isQuickKo(q) : /\b(?:briefly|short|s
 // Haiku 5.5 통합 질문 분류 + 수업 설계기 (유형·과목·분량·시각화·교재검색어·핵심흐름·함정 일괄 설계 · 캐시 + 5초 타임아웃 + 코드 폴백)
 const LESSON_PLAN_SYSTEM = `You are the lesson designer for an interactive AI whiteboard tutor.
 Analyze the student's first message and output ONLY one compact JSON object (no markdown, no prose):
-{"intent":"CONCEPT|PROBLEM|QUICK|PRACTICAL","subject":"math|phys_chem|bio_earth|korean|english|history|social|it_coding|accounting|law_cert|lang_general","parts":1|2,"visual":"graph|figure|graph3d|svg|diagram|econ|excelboard|codeboard|piano|webphoto|none","keywords":["교과서키워드1","키워드2"],"plan":"핵심 설명 순서 1줄(60자 이내)","trap":"흔한 오개념이나 칠판 실수 1줄(50자 이내, 없으면 빈 문자열)"}
+{"intent":"CONCEPT|PROBLEM|QUICK|PRACTICAL","subject":"math|phys_chem|bio_earth|korean|english|history|social|it_coding|accounting|law_cert|lang_general","parts":1|2,"visual":"graph|figure|graph3d|svg|table|excelboard|codeboard|piano|webphoto|none","keywords":["교과서키워드1","키워드2"],"plan":"핵심 설명 순서 1줄(60자 이내)","trap":"흔한 오개념이나 칠판 실수 1줄(50자 이내, 없으면 빈 문자열)"}
 Rules:
 - intent: CONCEPT (understand principle/meaning/why/intuition/difference), PROBLEM (solve equation/integral/proof/calculation/numbered exercise), QUICK (single value, formula lookup, yes/no, or explicit 1-line/short summary), PRACTICAL (live Excel/coding/piano software screen demo).
 - parts: 2 ONLY for deep CONCEPT lessons needing visual intuition + formalization/example; 1 for narrow concepts, PROBLEM, QUICK, PRACTICAL.
-- visual: pick the best whiteboard visual (graph for 2D functions/calculus, figure for geometry/vectors/physics forces, graph3d for 3D solids, econ for supply-demand curves, excelboard/codeboard/piano for practical demos, webphoto for history/biology/geography real photos, diagram/svg for processes, none if text/equations suffice).
+- visual: pick the best whiteboard visual (graph for 2D functions/calculus and economics supply-demand curves with sliders, figure for geometry/vectors/physics forces, graph3d for 3D solids, svg for flowcharts/timelines/circuits/T-accounts/processes, table for comparisons/sign charts/journals, excelboard/codeboard/piano for practical demos, webphoto for history/biology/geography real photos, none if text/equations suffice).
 - keywords: 1-4 clean Korean textbook/curriculum terms for library search.
 - plan & trap: crisp, concrete, in Korean.`;
 const VALID_INTENTS = new Set(['CONCEPT', 'PROBLEM', 'QUICK', 'PRACTICAL']);
-const VALID_VISUALS = new Set(['graph', 'figure', 'graph3d', 'svg', 'diagram', 'econ', 'excelboard', 'codeboard', 'piano', 'webphoto', 'none']);
+const VISUAL_ALIAS = { econ: 'graph', diagram: 'svg' };
+const VALID_VISUALS = new Set(['graph', 'figure', 'graph3d', 'svg', 'table', 'excelboard', 'codeboard', 'piano', 'webphoto', 'none']);
 const intentCache = new Map();
 function parseLessonPlan(raw) {
   if (!raw || typeof raw !== 'string') return null;
@@ -532,7 +534,9 @@ function parseLessonPlan(raw) {
     if (!intent) return null;
     const subject = typeof o.subject === 'string' && SUBJECTS[o.subject] ? o.subject : null;
     const parts = intent === 'CONCEPT' ? (o.parts === 1 ? 1 : 2) : 1;
-    const visual = typeof o.visual === 'string' && VALID_VISUALS.has(o.visual.toLowerCase()) ? o.visual.toLowerCase() : null;
+    const rawVisual = typeof o.visual === 'string' ? o.visual.toLowerCase().trim() : '';
+    const mappedVisual = VISUAL_ALIAS[rawVisual] || rawVisual;
+    const visual = VALID_VISUALS.has(mappedVisual) ? mappedVisual : null;
     const keywords = Array.isArray(o.keywords) ? o.keywords.map(k => String(k || '').trim()).filter(Boolean).slice(0, 4) : [];
     const plan = typeof o.plan === 'string' ? o.plan.trim().slice(0, 120) : '';
     const trap = typeof o.trap === 'string' ? o.trap.trim().slice(0, 100) : '';
@@ -542,7 +546,7 @@ function parseLessonPlan(raw) {
   }
 }
 function lessonDesignNote(plan) {
-  if (!plan || typeof plan !== 'object') return '';
+  if (!plan || typeof plan !== 'object' || plan.intent === 'COUNSELING') return '';
   const bits = [];
   if (plan.visual && plan.visual !== 'none') bits.push(`추천 시각화: ${plan.visual}`);
   else if (plan.visual === 'none') bits.push('시각화: 불필요(식·글 중심)');
@@ -625,7 +629,7 @@ function conceptStage(contents, mode, resume = false, intent = null) {
     if (!text || /^【고른 부분/.test(text) || text.startsWith('방금 배운 내용으로') || text.startsWith('내가 칠판에 펜으로')) return 0;
     const kind = typeof intent === 'object' && intent ? intent.intent : intent;
     if (kind === 'CONCEPT') return (typeof intent === 'object' && intent?.parts === 1) ? 0 : 1;
-    if (kind === 'PROBLEM' || kind === 'QUICK' || kind === 'PRACTICAL') return 0;
+    if (kind === 'PROBLEM' || kind === 'QUICK' || kind === 'PRACTICAL' || kind === 'COUNSELING') return 0;
     return pageConcept(parts, text) ? 1 : 0;
   }
   if (text === CONTINUE_TEXT) {
@@ -637,6 +641,7 @@ function conceptStage(contents, mode, resume = false, intent = null) {
 }
 const claudeNotes = (parts, intent = null) => {
   const kind = typeof intent === 'object' && intent ? intent.intent : intent;
+  if (kind === 'COUNSELING') return [COUNSELING_NOTE];
   if (kind === 'PRACTICAL') return [PRACTICAL_NOTE, LECTURE_NOTE];
   if (kind === 'QUICK') return [QUICK_NOTE];
   if (kind === 'PROBLEM') return [CLAUDE_NOTE, LECTURE_NOTE];
@@ -658,6 +663,7 @@ function lectureNote(contents, mode, resume = false, intent = null) {
   const lastParts = contents.at(-1)?.parts ?? [];
   const lastQ = lastParts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ');
   const kind = typeof intent === 'object' && intent ? intent.intent : intent;
+  if (kind === 'COUNSELING') return noteAtEnd(contents, COUNSELING_NOTE);
   if (kind === 'QUICK' || (kind == null && !ownPic(lastParts) && isQuick(lastQ))) return noteAtEnd(contents, QUICK_NOTE);
   if (kind === 'PRACTICAL' || (kind == null && isPractical(lastParts, lastQ))) return noteAtEnd(contents, PRACTICAL_NOTE + '\n' + LECTURE_NOTE);
   return noteAtEnd(contents, LECTURE_NOTE);
@@ -2619,11 +2625,19 @@ if (process.argv.includes('--selftest')) {
     && (() => {
       const p1 = parseLessonPlan('```json\n{"intent":"CONCEPT","subject":"social","parts":2,"visual":"econ","keywords":["수요탄력성","미분"],"plan":"수요곡선 기울기에서 탄력성으로 연결","trap":"기울기와 탄력성 혼동 금지"}\n```');
       const p2 = parseLessonPlan('{"intent":"CONCEPT","subject":"math","parts":1,"visual":"none","keywords":["0으로 나누기"],"plan":"곱셈 역연산 모순 설명","trap":""}');
-      return p1?.intent === 'CONCEPT' && p1.subject === 'social' && p1.visual === 'econ' && p1.keywords.length === 2
-        && lessonDesignNote(p1).includes('추천 시각화: econ') && lessonDesignNote(p1).includes('주의할 오개념·함정: 기울기와 탄력성 혼동 금지')
+      const p3 = parseLessonPlan('{"intent":"CONCEPT","subject":"history","parts":1,"visual":"diagram","keywords":["갑오개혁"],"plan":"전개 흐름 정리","trap":""}');
+      const pCounsel = { intent: 'COUNSELING', subject: null, parts: 1, visual: 'none', keywords: [], plan: '', trap: '' };
+      return p1?.intent === 'CONCEPT' && p1.subject === 'social' && p1.visual === 'graph' && p1.keywords.length === 2
+        && p3?.visual === 'svg'
+        && lessonDesignNote(p1).includes('추천 시각화: graph') && lessonDesignNote(p1).includes('주의할 오개념·함정: 기울기와 탄력성 혼동 금지')
+        && lessonDesignNote(pCounsel) === ''
         && conceptStage([{ role: 'user', parts: [{ text: '수요 탄력성 미분' }] }], 'lecture', false, p1) === 1
         && conceptStage([{ role: 'user', parts: [{ text: '0으로 왜 못 나눠?' }] }], 'lecture', false, p2) === 0
-        && pictureMissing([{ role: 'user', parts: [{ text: '수요 탄력성' }] }], [{ cmd: 'speak', text: '설명할게요' }], [], 'lecture', 'social', 'econ') === true
+        && conceptStage([{ role: 'user', parts: [{ text: '컴활 1급 어디부터 어떤 순서로 공부하면 좋을까요?' }] }], 'lecture', false, pCounsel) === 0
+        && lectureNote([{ role: 'user', parts: [{ text: '컴활 1급 어디부터 어떤 순서로 공부하면 좋을까요?' }] }], 'lecture', false, pCounsel).at(-1).parts.at(-1).text === COUNSELING_NOTE
+        && claudeNotes([{ text: '컴활 1급 공부 순서 알려줘' }, { text: LECTURE_NOTE }], pCounsel).join() === COUNSELING_NOTE
+        && pictureMissing([{ role: 'user', parts: [{ text: '수요 탄력성' }] }], [{ cmd: 'speak', text: '설명할게요' }], [], 'lecture', 'social', p1.visual) === true
+        && pictureMissing([{ role: 'user', parts: [{ text: '컴활 1급 공부 순서' }] }], [{ cmd: 'speak', text: '상담해 드릴게요' }], [], 'lecture', 'it_coding', pCounsel.visual) === false
         && pictureMissing([{ role: 'user', parts: [{ text: '삼각형 넓이' }] }], [{ cmd: 'speak', text: '설명할게요' }], [], 'lecture', 'math', 'none') === false;
     })();
   const conceptRuleOk = !/일상 속 친숙한|1부 비유|3~5개|2개 이상/.test(CONCEPT_NOTE + CONCEPT_PART2_NOTE) && CONCEPT_NOTE.includes('억지 일상 비유') && CONCEPT_NOTE.includes('상황에 맞게') && CONCEPT_PART2_NOTE.includes('그림 개수에 제한을 두지 말고') && !PLANNER.includes('everyday analogy');
@@ -3250,12 +3264,14 @@ http.createServer(async (req, res) => {
       const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
       const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
-      const turnPlan = seam ? null : await planLessonWithHaiku(sent, mode, !!resume, ac.signal, { subject, req });
+      const baseShelfQ = shelfQueryOf(contents);
+      const isCounseling = !shelfPin && !book && detectCounseling(baseShelfQ);
+      const turnPlan = seam ? null
+        : isCounseling ? { intent: 'COUNSELING', subject: null, parts: 1, visual: 'none', keywords: [], plan: '', trap: '' }
+        : await planLessonWithHaiku(sent, mode, !!resume, ac.signal, { subject, req });
       const subj = (!subject && turnPlan?.subject && SUBJECTS[turnPlan.subject]) ? SUBJECTS[turnPlan.subject] : detectSubjectFromContents(contents, { subject });
       const subjGuide = subjectPrompt(subj.id);
-      const baseShelfQ = shelfQueryOf(contents);
       const shelfQ = turnPlan?.keywords?.length ? `${baseShelfQ} ${turnPlan.keywords.join(' ')}`.trim() : baseShelfQ;
-      const isCounseling = !shelfPin && !book && detectCounseling(baseShelfQ);
       const roadmapRef = isCounseling ? roadmapPrompt(shelfQ, { grade, exam, subject: subj.id, force: true }) : '';
       const shelfRef = isCounseling ? '' : shelfPrompt(shelfQ, { grade, scope, pin: shelfPin });
       const skillRef = isCounseling ? '' : skillPrompt(shelfQ, { exam, subject: subj.id, style });
