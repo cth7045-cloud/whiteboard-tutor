@@ -283,6 +283,17 @@
     const spots = sampleEnvs.flatMap(se => [].concat(c.points || []).filter(Boolean).map(p => [evalVal(p.x, se), evalVal(p.y, se)])
       .concat([].concat(c.lines || []).flatMap(l => (Array.isArray(l?.from) && Array.isArray(l?.to) ? [[evalVal(l.from[0], se), evalVal(l.from[1], se)], [evalVal(l.to[0], se), evalVal(l.to[1], se)]] : []))));
     [x0, x1] = wide(x0, x1, spots.map(p => p[0])); [y0, y1] = wide(y0, y1, spots.map(p => p[1]));
+    // 가로·세로 눈금 비율(1:1 등방성) 보정: y=x가 45°로, 반원이 동그랗게 보이도록 좁은 축을 넓힌다. equal:true(항상) / equal:false(끄기).
+    // 모양이 중요한 그림(y=x, 원)은 크게 넓혀도 맞추고, 나머지는 원래 눈금이 비슷할 때만 맞춘다: 많이 넓히면 사인 곡선이 납작해지고 두 근의 이름표가 겹친다.
+    const xSpan = x1 - x0, ySpan = y1 - y0, k = ((W - PAD.l - PAD.r) / xSpan) / ((H - PAD.t - PAD.b) / ySpan), ratio = Math.max(k, 1 / k);   // k > 1: x축이 더 늘어나 있음
+    const plain = fns.map(g => latexToPlain(g.f).replace(/\s+/g, ''));
+    const most = c.equal === true ? Infinity : plain.some(f => /^[-+]?x$/.test(f)) ? 4.5 : plain.some(f => /^[-+]?sqrt\([\d.^]+-(x|\(x[-+][\d.]+\))\^2\)$/.test(f)) ? 3.2 : 1.6;
+    if (c.equal !== false && ratio > 1.001 && ratio <= most) {
+      if (k > 1) {      // 0에서 시작하는 그래프(시간·길이)는 왼쪽 음수 쪽이 아니라 오른쪽으로만 넓힌다
+        const more = xSpan * (k - 1), left = x0 >= 0 ? 0 : x1 <= 0 ? more : more / 2;
+        x0 -= left; x1 += more - left;
+      } else { const more = ySpan * (1 / k - 1) / 2; y0 -= more; y1 += more; }
+    }
     return { fns, comp, x0, x1, y0, y1 };
   }
 
@@ -2340,5 +2351,5 @@
     for (const w of root.querySelectorAll?.('.bk-3d-wrap') || []) w._ctrl3d?.redraw?.();
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, renderGraph, addLayer, animateGraph, mountControls, attachSliders, slideGraph, locateGraph, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, normSpec, renderGraph, addLayer, animateGraph, mountControls, attachSliders, slideGraph, locateGraph, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();

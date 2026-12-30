@@ -51,6 +51,14 @@ await Promise.all([
     const area = K.build(F, { fill: { f: '2x', from: 0, to: 2 } })?.find(o => o.em === 'fill');
     return [[K.line(F, '(1,2)-(1,1.3)'), [[1, 2], [1, 1.3]]], [K.line(F, '[1,0] to [0.1,0]'), [[1, 0], [0.1, 0]]], [K.point(F, '$(1/2, −3)$'), [.5, -3]], [K.line(F, '(2,3)에서'), null], [area && [area.q[0], area.q[80], area.q.at(-1)], [[26, 274], [126, 74], [26, 274]]]].filter(([a, b]) => j(a) !== j(b)).map(([a, b]) => `${j(a)} (바라는 것: ${j(b)})`).join('\n');
   }),
+  guard('그래프 눈금 비율 (boardkit.js)', async () => {
+    // y=x는 45°, 반원은 동그랗게. 나머지는 많이 넓혀야 하면 그대로 두고, 0에서 시작하는 축은 음수 쪽으로 넓히지 않는다
+    const w = {}; new Function('window', await text('boardkit.js'))(w);
+    const at = c => { const s = w.BoardKit.normSpec(c); return [s.x0, s.x1, s.y0, s.y1, (356 / (s.x1 - s.x0)) / (258 / (s.y1 - s.y0))].map(v => +v.toFixed(2)).join(); };
+    return [[{ fns: ['ln(x)', 'y=x'], x: [-3, 4], y: [-9, 9] }, '-11.92,12.92,-9,9,1'], [{ fns: ['\\sqrt{4-x^2}'], x: [-3, 3] }, '-3,3,-0.92,3.42,1'], [{ fns: ['x^2-5x+6'], x: [0, 5], y: [-1, 6] }, '0,5,-1,6,1.93'],
+      [{ fns: ['1.2x'], x: [0, 10], y: [0, 10] }, '0,13.8,0,10,1'], [{ fns: ['sin(x)'], x: [-6.28, 6.28], y: [-1.5, 1.5] }, '-6.28,6.28,-1.5,1.5,0.33'], [{ fns: ['x'], x: [0, 4], y: [0, 4], equal: false }, '0,4,0,4,1.38']]
+      .filter(([c, want]) => at(c) !== want).map(([c, want]) => `${JSON.stringify(c.fns)} → ${at(c)} (바른 답: ${want})`).join('\n');
+  }),
   guard('다른 나라 말 (lang/*.json)', async () => {
     const { inspectLang } = await import('./lang.mjs'), r = inspectLang(), miss = new Set(Object.values(r.missing).flat());
     if (miss.size) console.log(`· 번역이 없는 글이 ${miss.size}개 있어요. 다른 언어 화면에 한국어로 나와요 → node dev/lang.mjs`);

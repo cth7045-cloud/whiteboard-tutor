@@ -3448,6 +3448,7 @@
       <div class="set-row" id="adminSec" hidden><span>API 사용량과 비용<small>관리자에게만 보여요</small></span><a class="btn-link" id="adminLink" href="/admin" target="_blank" rel="noopener">기록 보기</a></div>
       <div class="set-row"><span>모든 수업 내보내기<small>파일 하나로 받아 보관해요</small></span><button type="button" class="ghost" id="export">내보내기</button></div>
       <div class="set-row"><span>모든 수업 지우기<small>지우면 되돌릴 수 없어요</small></span><button type="button" class="ghost set-danger" id="wipe">모두 지우기</button></div>
+      <div class="set-row" id="acctDeleteRow" hidden><span>계정 삭제 (회원 탈퇴)<small>모든 수업·교재·기억장과 계정을 지워요. 되돌릴 수 없어요</small></span><button type="button" class="ghost set-danger" id="acctDelete">계정 삭제</button></div>
     </section>
     <section role="tabpanel" id="set-keys" aria-labelledby="setT-keys" hidden>
       <div class="set-row"><span>새 수업</span><span class="set-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></span></div>
@@ -3665,7 +3666,7 @@ const boardHtml = id => $(id).innerHTML.replace(/ fk-wait\b/g, '').replace(/ hre
 const snapshot = () => ({ main: boardHtml('#main'), side: boardHtml('#side'), ann: $('#ann').innerHTML, roadmap: $('#roadmap').innerHTML, roadmapHidden: $('#roadmap').hidden,
   pid: lesson?.pid ?? 1, ...(BoardPages.pinned() != null ? { sideTop: BoardPages.pinned() } : {}), ...BookBoard.tag() });   // pid: 몇째 쪽인지 (되돌릴 때 그 쪽으로)
 function setBoard(s) {
-  $('#main').innerHTML = s?.main ?? ''; $('#side').innerHTML = s?.side ?? ''; $('#ann').innerHTML = s?.ann ?? '';
+  $('#main').innerHTML = cleanSnap(s?.main); $('#side').innerHTML = cleanSnap(s?.side); $('#ann').innerHTML = cleanSnap(s?.ann, true);
   BoardPages.unpack($('#board'));      // 접어 둔 식을 편다 (교재 쪽마다 간직한 판서)
   window.FigKit?.heal($('#board'));
   applyRoadmapSnap(s);
@@ -3676,7 +3677,7 @@ function setBoard(s) {
 }
 function applyRoadmapSnap(s) {
   const rm = $('#roadmap');
-  rm.innerHTML = s?.roadmap ?? '';
+  rm.innerHTML = cleanSnap(s?.roadmap);
   rm.hidden = s?.roadmapHidden ?? !rm.innerHTML.trim();
 }
 
@@ -4016,7 +4017,15 @@ const cloud = {
 };
 const store = () => (me ? cloud : local);
 let hydratingBoard = false;
-async function save(l = lesson, { touch = false } = {}) {
+let quitting = false;            // 계정을 지우는 중: 이때 저장하면 지운 수업이 되살아난다
+const savings = new Set();       // 아직 안 끝난 저장
+async function save(l, opt) {
+  if (quitting) return;
+  const p = saveNow(l, opt);
+  savings.add(p);
+  try { await p; } finally { savings.delete(p); }
+}
+async function saveNow(l = lesson, { touch = false } = {}) {
   const isCur = l === lesson, st = store();   // 저장소는 지금 것으로 고정 (저장 도중 로그인·로그아웃해도 섞이지 않게)
   if (!l.history.length && !(isCur && wbCtrl?.hasSource())) return;   // 빈 수업은 저장 안 함 (교재만 펼쳐 필기한 수업은 저장)
   // ponytail: 칠판은 HTML 그대로 저장. 창 크기가 바뀌면 동그라미 위치가 조금 어긋날 수 있다
@@ -6413,6 +6422,22 @@ function clean(html) {
   }
   return body.innerHTML;
 }
+// 저장된 칠판 스냅샷 복원용 정화: KaTeX·SVG·data-*는 유지하되 스크립트·인라인 이벤트·위험 URL은 제거한다
+const BAD_SNAP_TAGS = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'BASE', 'FORM', 'FOREIGNOBJECT']);
+// (<body>를 붙여 읽는다: 안 붙이면 맨 앞의 <style>이 head로 빠져 사라진다. svg: 동그라미 판(#ann)처럼 svg 속 내용일 때)
+function cleanSnap(html, svg = false) {
+  if (!html) return '';
+  const { body } = new DOMParser().parseFromString(`<body>${svg ? `<svg>${html}</svg>` : html}`, 'text/html'), box = svg ? body.firstElementChild : body;
+  for (const e of [...box.querySelectorAll('*')]) {
+    if (BAD_SNAP_TAGS.has(e.tagName.toUpperCase())) { e.remove(); continue; }
+    for (const a of [...e.attributes]) {
+      const n = a.name.toLowerCase(), v = a.value.trim();
+      if (n.startsWith('on') || n === 'srcdoc') e.removeAttribute(a.name);
+      else if ((n === 'href' || n === 'src' || n === 'xlink:href') && /^(?:javascript|vbscript|data:\s*text\/html)/i.test(v)) e.removeAttribute(a.name);
+    }
+  }
+  return box.innerHTML;
+}
 
 const COLORS = { yellow: '#fde68a', green: '#bbf7d0', pink: '#fbcfe8', blue: '#bfdbfe' };
 const MATH = [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }];
@@ -6887,7 +6912,7 @@ async function prepPhotos(l, i) {
 async function photoFor(key, l = lesson) {
   const [name, span] = String(key).split(':'), f = l.figs?.[name]; if (!f || (f.lines && !span)) return null;
   const id = `${l.id}:${key}:${f.i}`, on = g => (f.s ? { book: f.book, at: [g.x / f.s[0], g.y / f.s[1], g.w / f.s[0], g.h / f.s[1]] } : {});      // 교재 쪽에서 온 것이면 인쇄된 자리 (0~1)
-  if (photoCache.has(id)) return photoCache.get(id);
+  if (photoCache.has(id)) { const hit = photoCache.get(id); photoCache.delete(id); photoCache.set(id, hit); return hit; }   // 방금 쓴 그림을 맨 뒤로 (오래 안 쓴 것부터 버린다)
   const p = (async () => {
     const part = l.history[f.i]?.parts?.[f.j]; if (!part?.inlineData) return null;
     if (span) {   // 사진 속 글줄 a~b만 (key: "t1:3-9")
@@ -6908,6 +6933,12 @@ async function photoFor(key, l = lesson) {
     const blob = await new Promise(r => off.toBlob(r, 'image/png'));
     return { key, url: URL.createObjectURL(blob), w: f.w, h: f.h, dots: f.dots.map(([n, x, y]) => ({ n, x, y })), ink, ...on(f) };
   })().catch(e => (console.warn('문제 그림을 못 꺼냈어요', e), null));
+  if (photoCache.size >= 60) {
+    const [old, was] = photoCache.entries().next().value;
+    photoCache.delete(old);
+    // 1분 뒤에도 화면에 걸려 있으면 주소를 살려 둔다 (칠판·인쇄에서 그림이 깨지지 않게)
+    was.then(v => v && setTimeout(() => { if (![...document.querySelectorAll('image[data-photo]')].some(n => n.getAttribute('href') === v.url)) URL.revokeObjectURL(v.url); }, 60_000));
+  }
   photoCache.set(id, p);
   const r = await p; if (!r) photoCache.delete(id);
   return r;
@@ -9834,6 +9865,32 @@ $('#acctLogout').onclick = async () => {
   interrupt(); flush(); await save();          // 로그아웃하기 전에 지금 수업을 계정에 저장
   await sb.auth.signOut();
 };
+$('#acctDelete').onclick = async () => {
+  if (!sb || !me) return;
+  if (!confirm('계정을 삭제하면 모든 수업·교재·기억장과 이 기기에 저장된 수업이 영구 삭제되며 되돌릴 수 없어요. 정말 삭제할까요?')) return;
+  const btn = $('#acctDelete'); btn.disabled = true;
+  try {
+    interrupt(); flush();
+    quitting = true; clearTimeout(memCloudTimer); clearTimeout(wbSaveT);
+    await Promise.race([Promise.allSettled([...savings]), sleep(20_000)]);
+    if (savings.size) throw new Error('수업을 저장하는 중이에요. 잠시 뒤 다시 눌러 주세요.');
+    // 계정 쪽은 서버가 차례로 지운다. 다 지웠다는 답을 받은 뒤에만 이 기기 것도 지운다
+    const r = await fetch('/api/account/delete', { method: 'POST' }), j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || '계정을 삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+    show(blank());
+    await Promise.allSettled([local.clear(), local.clearBooks()]);
+    mem = { on: true, items: [], recent: [], updated: 0 }; localStorage.removeItem(MEM_KEY); renderMemory();
+    setPref('nickname', ''); setPref('grade', '');
+    $('#settings').close();
+    if ((await sb.auth.signOut()).error) await sb.auth.signOut({ scope: 'local' });
+    alert(j.deletedAuth
+      ? '계정과 모든 수업·교재 기록을 삭제했어요.'
+      : '모든 수업·교재·기억장을 삭제하고 로그아웃했어요. 로그인 계정(이메일)은 아직 남아 있어요. 다음 화면에 있는 이메일로 요청해 주시면 지워 드려요.');
+    if (!j.deletedAuth) location.href = '/privacy#delete';
+  } catch (e) {
+    alert(e?.message || '계정 삭제 중 오류가 발생했어요.');
+  } finally { quitting = false; btn.disabled = false; }
+};
 // 계정이 바뀌면(로그인·로그아웃) 그 계정의 수업 목록으로 바꿔 끼운다
 async function onAccount(user) {
   if ((user?.id ?? null) === (me?.id ?? null)) return;
@@ -9867,7 +9924,7 @@ async function moveLocalLessons() {
 async function fillAccount() {
   $('#acctWho').textContent = me ? me.email : '로그인 안 함';
   $('#dataHint').textContent = me ? '로그인한 어느 기기에서나 수업이 이어져요' : '수업은 이 브라우저 안에만 저장돼요';
-  $('#acctLogin').hidden = !sb || !!me; $('#acctLogout').hidden = !me;
+  $('#acctLogin').hidden = !sb || !!me; $('#acctLogout').hidden = !me; $('#acctDeleteRow').hidden = !me;
   $('#inviteBox').hidden = true;   // 누구나 회원가입 가능하도록 개방됨
 }
 $('#inviteEmail').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('#inviteAdd').click(); };

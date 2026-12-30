@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createHash, createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
-import { recordCall, turnSituation, usageReport, todayUsageCounts, canonicalUsageModel, tokensOf } from './usage-log.mjs';
+import { recordCall, turnSituation, usageReport, todayUsageCounts, canonicalUsageModel, tokensOf, bearerOf } from './usage-log.mjs';
 import { costUsd, BILLING, KRW_PER_USD } from './api-prices.mjs';
 import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } from './calc.mjs';
@@ -269,7 +269,7 @@ Commands:
   - VISUAL PROOF & AXIS LABELS: When dashed guides drop to key x-values like a and b, label a and b on the x-axis (e.g. points on y=0 or labeled lines), and when explaining a height/value difference like F(b)−F(a), draw the vertical segment {"from":[b,Fa],"to":[b,Fb],"label":"F(b)−F(a)"} so the difference is visible at a glance. When explaining how two functions relate (e.g. y=f(x) shaded area vs y=F(x) height difference, or f(x) vs f'(x)), draw BOTH functions visually (two clear graphs or paired views) rather than only one.
   - "rects": [{"f":"x^2","from":0,"to":1,"n":4,"rule":"right","label":"R_4"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). PROGRESSIVE RULE: on a concept intro graph, NEVER draw rects inside the very first graph while still asking how to find the curved area! Draw ONLY the clean curve + shaded area first, and THEN add rects (together with optional "sliders" & "readout") via graph_add at the exact speak where you introduce rectangles!
   - "sliders" (optional, 1-3 interactive parameters, allowed in BOTH graph AND graph_add): [{"name":"h","min":0.05,"max":2,"step":0.05,"value":1,"label":"간격 h"}] lets the student drag a slider or press play to explore live! Any parameter name can be used inside fns ("a*(x-p)^2+q"), through ([[1,1],["1+h","(1+h)^2"]]), tangent ("at":"a"), points ({"x":"1+h","y":"(1+h)^2"}), lines, shade (from/to), rects (n/from/to), and inside labels/readout using {expr} (e.g. "readout":"기울기 = {2+h}", "label":"B({1+h}, {(1+h)^2})"). Use sliders whenever dragging a parameter makes a changing concept click visually (secant→tangent, Riemann n, translations/amplitude/period, moving intersection).
-  - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically).
+  - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically). x and y get the same scale automatically when y=x or a half-circle is drawn, or when the two scales are already close (so y=x is 45°); "equal":true forces it, "equal":false turns it off.
   Always draw a graph when a lesson involves a function's shape: 증가·감소, 극값, 그래프 개형, 교점, 넓이, 접선, 최대·최소.
   A problem about things you can draw (직선, 점, 도형, 힘, 회로, 길, 자리 배치) gets its picture right after the problem even when it only asks for a count or a probability: draw a few of them, and before counting show on the picture one case that works (fill) and one that does not (glow).
 {"cmd":"graph_add","id":"g1","fns":[{"tangent":"x^3-3x^2+2","at":1,"label":"접선","color":"green","dash":true}],"points":[{"x":1,"y":0,"label":"(1, 0)"}]}
@@ -2321,12 +2321,23 @@ function shelfQueryOf(contents) {
   return users.length === 1 ? users[0] : `${users[0]} ${users.at(-1)}`;
 }
 
-async function readBody(req) {
-  const chunks = [];
-  for await (const c of req) chunks.push(c);
+const MAX_BODY_BYTES = 32 * 1024 * 1024;   // AI가 한 번에 받는 크기(32MB)와 같게. 폰 사진은 원본 그대로 와서 25MB로는 넉 장에서 막혔다
+async function readBody(req, maxBytes = MAX_BODY_BYTES) {
+  let chunks = [], total = 0;
+  for await (const c of req) {
+    total += c.length;
+    if (total <= maxBytes) { chunks.push(c); continue; }
+    chunks = [];                             // 넘친 요청은 간직하지 않고 흘려보내기만 한다. 도중에 끊으면 화면이 까닭 대신 '연결 끊김'을 받는다
+    if (total > maxBytes * 4) break;         // 끝없이 보내는 것은 끊는다
+  }
+  if (total > maxBytes) throw Object.assign(new Error('보낸 사진이나 글이 너무 커요. 사진을 줄이거나 새 수업에서 다시 물어봐 주세요.'), { status: 413 });
   return Buffer.concat(chunks).toString();
 }
-const readJson = async req => (req.json = JSON.parse(await readBody(req)));
+const readJson = async (req, maxBytes = MAX_BODY_BYTES) => {
+  const raw = await readBody(req, maxBytes);
+  try { return (req.json = JSON.parse(raw)); }
+  catch { throw Object.assign(new Error('잘못된 JSON 요청이에요.'), { status: 400 }); }
+};
 
 // ── 접속 코드: 서버가 와이파이에 열려 있어서, 카페 같은 공용 와이파이에서 남이 내 Gemini 키로 쓰지 못하게 막는다.
 // 이 컴퓨터(localhost)는 그냥 통과. 태블릿 등 다른 기기는 처음 한 번 6자리 코드를 넣으면 1년간 기억한다.
@@ -2406,13 +2417,47 @@ async function isAdmin(req) {
   owners.set(t, { owner, until: Date.now() + 5 * 60_000 });
   return owner;
 }
+// ── 계정 삭제(회원 탈퇴): 교재 파일 → 수업 → 로그인 계정 차례로 지운다. 하나라도 안 지워지면 멈추고 오류를 낸다 (지웠다고 잘못 말하지 않게. 다시 누르면 이어서 지운다).
+// 로그인 계정까지 지우려면 렌더 환경 변수 SUPABASE_SERVICE_ROLE_KEY가 있어야 한다. 없으면 별명·학년·기억장만 비우고 deletedAuth: false로 알린다.
+async function deleteAccount(token, { cloud = CLOUD, ask = fetch, serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim() } = {}) {
+  const no = (status, error) => ({ status, ok: false, error });
+  if (!cloud || !token) return no(401, '로그인이 필요해요.');
+  const call = async (path, method = 'GET', body, key = '') => {
+    const r = await ask(cloud.url + path, { method, headers: { apikey: key || cloud.key, authorization: `Bearer ${key || token}`, 'content-type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) });
+    if (!r.ok) throw Object.assign(new Error(`수파베이스 ${method} ${path.split('?')[0].slice(0, 40)} ${r.status}`), { status: r.status });
+    return r.text().then(x => (x ? JSON.parse(x) : null));
+  };
+  let u;
+  try { u = await call('/auth/v1/user'); } catch (e) { if (e.status) return no(401, '로그인 확인에 실패했어요. 다시 로그인한 뒤 눌러 주세요.'); throw e; }
+  if (!u?.id) return no(401, '계정 정보를 찾을 수 없어요.');
+  // 주인은 '맨 처음 가입한 계정'으로 정해진다. 주인 계정이 지워지면 그다음 사람이 관리자가 되므로 여기서는 막는다
+  if (await call('/rest/v1/rpc/is_owner', 'POST', {}) === true) return no(403, '사이트 주인 계정은 여기서 지울 수 없어요. 지우면 다른 사람이 관리자가 돼요.');
+  const list = prefix => call('/storage/v1/object/list/books', 'POST', { prefix, limit: 1000, offset: 0 });
+  for (let top; (top = await list(u.id))?.length;) {
+    let gone = 0;
+    for (const d of top) {
+      const at = `${u.id}/${d.name}`, names = d.id ? [at] : ((await list(at)) ?? []).map(f => `${at}/${f.name}`);
+      if (names.length) gone += (await call('/storage/v1/object/books', 'DELETE', { prefixes: names }))?.length ?? 0;
+    }
+    if (!gone) throw new Error('교재 파일이 지워지지 않음');
+  }
+  await call(`/rest/v1/lessons?user_id=eq.${encodeURIComponent(u.id)}`, 'DELETE');
+  const deletedAuth = Boolean(serviceKey) && await call(`/auth/v1/admin/users/${encodeURIComponent(u.id)}`, 'DELETE', null, serviceKey).then(() => true, e => (console.log('로그인 계정 삭제 실패:', e.message), false));
+  const mine = Object.keys(u.user_metadata ?? {}).filter(k => k.startsWith('tutor_'));
+  if (!deletedAuth && mine.length) await call('/auth/v1/user', 'PUT', { data: Object.fromEntries(mine.map(k => [k, null])) });
+  return { ok: true, deletedAuth };
+}
 // ── AI 시험 입구(/ai): AI 도우미가 비밀번호 없이 사이트를 직접 써 보는 문. 늘 열려 있지만 열쇠가 있어야 한다 (사용자가 정함, 2026-12-24).
 // 열쇠는 주인 컴퓨터의 홈 폴더 .whiteboard-tutor/ai-key.txt에만 있다. 아래 값은 열쇠의 지문(SHA-256)이라, 공개돼도 열쇠를 알아낼 수 없다.
-// 열쇠가 새면 새로 만들어 지문을 바꾼다. 정식으로 열 때는 지문을 ''로 비우면 입구가 닫힌다.
+// 열쇠가 새면 새로 만들어 지문을 바꾼다. 정식으로 열 때는 렌더 환경 변수 TUTOR_DISABLE_AI_DOOR=1로 입구를 닫는다.
 // 횟수·모델 제한은 없다(사용자가 정함). 계정, 저장된 수업, 목소리, 관리자 화면은 못 쓴다
-const AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], aiDoor = { print: 'b7883ae60997b97e17b0499284e5a4b5f2ca6c58c439806cd143ff6fa194a8c2' };
+const AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], aiDoor = {
+  print: process.env.TUTOR_DISABLE_AI_DOOR === '1'
+    ? ''
+    : (process.env.TUTOR_AI_DOOR_PRINT ?? 'b7883ae60997b97e17b0499284e5a4b5f2ca6c58c439806cd143ff6fa194a8c2'),
+};
 const fromAi = req => Boolean(req.headers['x-tutor-ai']);
-const aiKeyOk = req => createHash('sha256').update(String(req.headers['x-tutor-ai'])).digest('hex') === aiDoor.print;
+const aiKeyOk = req => Boolean(aiDoor.print) && createHash('sha256').update(String(req.headers['x-tutor-ai'])).digest('hex') === aiDoor.print;
 const aiMay = req => aiKeyOk(req) && req.method === 'POST' && AI_PATHS.includes(req.url) && Number(req.headers['content-length']) <= 20e6;
 
 // ─── 일반 웹 이미지 검색 + 출처 남기기 (webphoto) ─────────────────────────────
@@ -2601,7 +2646,7 @@ async function gate(req, res, lang = 'ko') {
   const ip = clientIp(req), f = fails.get(ip) ?? { n: 0, until: 0 };
   const page = (msg, status = 200) => res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).end(LOGIN(msg, lang));
   if (req.method === 'POST' && req.url === '/login') {
-    const code = (new URLSearchParams(await readBody(req)).get('code') || '').trim();
+    const code = (new URLSearchParams(await readBody(req, 16 * 1024)).get('code') || '').trim();
     if (f.until > Date.now()) return page(T`여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 해 주세요.`, 429), false;
     if (same(code, ACCESS_CODE)) {
       fails.delete(ip);
@@ -2610,6 +2655,7 @@ async function gate(req, res, lang = 'ko') {
       return false;
     }
     if (++f.n >= 5) Object.assign(f, { n: 0, until: Date.now() + 15 * 60_000 });
+    if (fails.size > 2000) fails.clear();
     fails.set(ip, f);
     await new Promise(ok => setTimeout(ok, 1000));
     return page(T`코드가 달라요. 다시 확인해 주세요.`, 401), false;
@@ -3017,6 +3063,24 @@ if (process.argv.includes('--selftest')) {
   aiDoor.print = ''; const closed = await gate(ai('/api/turn'), no); aiDoor.print = realPrint;
   const doorOk = !shut && doorIn.join() === 'true,false,false,false,false,false,false' && !closed;
   if (!doorOk) console.log('ai door fail', { shut, doorIn, closed });
+  // 계정 삭제(가짜 수파베이스): 수업이 안 지워지면 지웠다고 하지 않고 로그인 계정도 그대로 둠, 주인 계정은 거절, 폴더 1000개 넘는 교재도 끝까지, 키가 없으면 별명·기억장만 비움
+  const quit = async ({ fail = '', owner = false, key = '', dirs = 3 } = {}) => {
+    const files = new Set(Array.from({ length: dirs }, (_, i) => `u1/${i}/0`)), did = [];
+    const ask = async (url, { method, body, headers }) => {
+      const path = url.slice(9), q = body ? JSON.parse(body) : {}, say = v => ({ ok: true, status: 200, text: async () => (v === undefined ? '' : JSON.stringify(v)) });
+      if (fail && `${method} ${path}`.startsWith(fail)) return { ok: false, status: 500 };
+      if (method === 'GET') return say({ id: 'u1', user_metadata: { tutor_memory: 1, full_name: '가' } });
+      if (path.includes('is_owner')) return say(owner);
+      if (path.includes('/list/')) return say(q.prefix === 'u1' ? [...new Set([...files].map(f => f.split('/')[1]))].slice(0, q.limit).map(name => ({ name, id: null })) : [...files].filter(f => f.startsWith(q.prefix + '/')).map(f => ({ name: f.split('/')[2], id: 'f' })));
+      if (path.includes('/storage/')) return say(q.prefixes.filter(f => files.delete(f)));
+      did.push(path.includes('/lessons?user_id=eq.u1') ? '수업' : path.includes('/admin/users/u1') && headers.apikey === 'k' ? '계정' : JSON.stringify(q)); return say();
+    };
+    const out = await deleteAccount('t', { cloud: { url: 'https://x', key: 'p' }, ask, serviceKey: key }).catch(e => ({ error: e.message }));
+    return [out.ok === true, out.deletedAuth ?? '-', files.size, did.join('+')].join();
+  };
+  const quits = [await quit(), await quit({ key: 'k', dirs: 1203 }), await quit({ key: 'k', fail: 'DELETE /rest' }), await quit({ key: 'k', fail: 'DELETE /storage' }), await quit({ key: 'k', fail: 'DELETE /auth' }), await quit({ key: 'k', owner: true }), await quit({ key: 'k', fail: 'POST /rest' })];
+  const quitOk = quits.join(' ') === 'true,false,0,수업+{"data":{"tutor_memory":null}} true,true,0,수업+계정 false,-,0, false,-,3, true,false,0,수업+{"data":{"tutor_memory":null}} false,-,3, false,-,3,';
+  if (!quitOk) console.log('account delete fail', quits);
   if (!probOk) console.log('problem board fail', JSON.stringify({ pW, pL }));
   if (!rhythmOk) console.log('rhythm fail', JSON.stringify({ rA: rA.map(a => a.f), rP, rB, tail: rBig.tail, pts }));
   // 자막(bigboard.js): 식은 쪼개지 않고, 문장 끝에서 줄을 바꾸고, 한 줄 길이를 넘지 않는다. 칠판은 폭과 높이에 맞춰 1~1.35배
@@ -3308,7 +3372,7 @@ if (process.argv.includes('--selftest')) {
     && qtTok?.input === 120 && qtTok?.output === 300
     && qtCacheOk;
   if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayKoOnly, qtPayEn, qtPayPt, qtPayStrict, qtCost, qtTok, qtCacheOk);
-  const ok = qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && quitOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -3372,6 +3436,10 @@ http.createServer(async (req, res) => {
   const sec = () => ((Date.now() - t0) / 1000).toFixed(1);
   res.on('close', () => ac.abort());                    // 학생이 끊으면 Gemini 호출도 중단
   try {
+    res.setHeader('x-content-type-options', 'nosniff');
+    res.setHeader('x-frame-options', 'SAMEORIGIN');
+    res.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
+    res.setHeader('permissions-policy', 'camera=(self), microphone=(self), geolocation=()');
     const pathname = new URL(req.url, 'http://localhost').pathname;
     lang = langOf(req, !isLocal(req)); T = teller(lang);
     if (req.method === 'GET' && (pathname === '/' || pathname === '/ai') && /[?&]lang=/.test(req.url)) res.setHeader('set-cookie', `tutor_lang=${lang}; Max-Age=31536000; Path=/; SameSite=Lax`);
@@ -3468,7 +3536,7 @@ http.createServer(async (req, res) => {
     // 서버 AI 강사 음성 합성 (LRU 20MB 캐시 · 동시 요청 중복 제거 · 관리자 사용량 기록)
     if (req.method === 'POST' && pathname === '/api/tts') {
       try {
-        const body = await readJson(req);
+        const body = await readJson(req, 64 * 1024);
         const out = await synthesizeQwenTts({ text: body?.text, voice: body?.voice, lang: body?.lang || lang, style: body?.style || 'calm', instructions: body?.instructions, signal: ac.signal });
         if (!out.cached) {
           recordCall({ kind: '목소리', situation: 'Qwen-Audio-3.1-TTS', model: QWEN_TTS_MODEL, usage: out.usage || { promptTokenCount: out.chars, candidatesTokenCount: 0 }, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0, keyTier: 'paid' });
@@ -3751,7 +3819,7 @@ http.createServer(async (req, res) => {
         logUsage('빠진 그림', r.model, li.usage, lateTier);
         if (li.usage) recordCall({ kind: sit.kind, situation: '빠진 그림 받기', model: li.modelVersion || r.model, usage: li.usage, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - tLate, keyTier: lateTier });
       }
-      writeFile(new URL('./last-turn.txt', import.meta.url), raws).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
+      if (isLocal(req) || process.env.TUTOR_DEV) writeFile(new URL('./last-turn.txt', import.meta.url), raws).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) {
         if (!info.error) console.log(`빈 턴: 종료 ${info.finishReason ?? '없음'}, 앞부분 ${(info.raw ?? '').slice(0, 200) || '(빈 응답)'}`);
         res.write(JSON.stringify({ cmd: 'error', text: info.error ?? T.err`설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.` }) + '\n');
@@ -3784,7 +3852,7 @@ http.createServer(async (req, res) => {
       }
       console.log(`풀이 계획 완료: ${sec()}초, ${info.raw.length}자`);
       logUsage('계획', r.model, info.usage, r.keyTier);
-      writeFile(new URL('./last-plan.txt', import.meta.url), info.raw).catch(() => {});
+      if (isLocal(req) || process.env.TUTOR_DEV) writeFile(new URL('./last-plan.txt', import.meta.url), info.raw).catch(() => {});
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end(info.raw);
     }
@@ -3819,6 +3887,13 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && (pathname === '/privacy' || pathname === '/terms')) {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' });
       return res.end(await readFile(new URL(`.${pathname}.html`, import.meta.url)));
+    }
+    // 앱 내 계정 삭제(회원 탈퇴)
+    if (req.method === 'POST' && pathname === '/api/account/delete') {
+      const t = bearerOf(req), out = await deleteAccount(t).catch(e => (console.log('계정 삭제 실패:', String(e.message).slice(0, 160)), { status: 502, ok: false, error: '아직 다 지우지 못했어요. 잠시 뒤 다시 눌러 주세요.' }));
+      if (out.ok) { tokens.delete(t); owners.delete(t); }
+      res.writeHead(out.status ?? 200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(JSON.stringify(out));
     }
     if (req.method === 'GET' && pathname === '/api/admin/check') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -3924,7 +3999,8 @@ http.createServer(async (req, res) => {
   } catch (e) {
     if (e.name === 'AbortError') return;
     if (res.lines) return failLine(res, String(e.message));
-    if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+    const st = Number(e?.status) >= 400 && Number(e?.status) < 600 ? Number(e.status) : 500;
+    if (!res.headersSent) res.writeHead(st, { 'content-type': 'text/plain; charset=utf-8' });
     res.end(String(e.message));
   }
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
