@@ -13,11 +13,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/tutor-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/tutor-180.png">
 <title>드로터</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.MendKit?.install()"></script>   <!-- mendkit.js: 틀린 식도 그 자리만 고쳐 그리게 감싼다 -->
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>   <!-- 화학식 \ce{...}, 단위 \pu{...} (과학 과목 대비) -->
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<!-- 바깥에서 받는 프로그램은 버전을 못 박고 integrity(파일 지문)를 적는다: 한 글자라도 바뀐 파일은 브라우저가 안 쓴다. 버전을 올리면 지문도 새로 적을 것 (dev/README.md) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>   <!-- mendkit.js: 틀린 식도 그 자리만 고쳐 그리게 감싼다 -->
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js" integrity="sha384-ifpG+NlgMq0kvOSGqGQxW1mJKpjjMDmZdpKGq3tbvD3WPhyshCEEYClriK/wRVU0" crossorigin="anonymous"></script>   <!-- 화학식 \ce{...}, 단위 \pu{...} (과학 과목 대비) -->
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -3403,12 +3404,12 @@
       <label class="set-row"><span>설명할 때 칠판 크게 보기<small>설명하는 동안 칠판을 키우고, 말은 자막으로 보여 줘요</small></span><input type="checkbox" role="switch" id="bigOn"></label>
       <label class="set-row"><span>수업 중 자막 보기<small>설명하는 동안 칠판 아래에 자막을 보여 줘요</small></span><input type="checkbox" role="switch" id="captionOn"></label>
       <div class="set-row" id="installRow" hidden><span>앱으로 설치<small>주소창 없이 전체 화면으로 써요</small></span><button type="button" class="ghost" id="installAppBtn">설치</button></div>
-      <div class="set-row set-tall" id="lanSec" hidden><span>태블릿에서 쓰기<small>같은 와이파이의 태블릿에서 이 주소를 열고, 처음 한 번 접속 코드를 넣으세요</small></span>
+      <div class="set-row set-tall" id="lanSec" hidden><span>태블릿에서 쓰기<small>같은 와이파이의 태블릿에서 이 주소를 열고 로그인하세요 (접속 코드가 보이면 처음 한 번 넣으세요)</small></span>
         <dl class="keys" id="lanInfo"></dl></div>
     </section>
     <section role="tabpanel" id="set-lesson" aria-labelledby="setT-lesson" hidden>
       <label class="set-row set-tall"><span>맞춤 지시<small>튜터가 알았으면 하는 것을 적어 두면 모든 수업에 적용돼요</small></span>
-        <textarea id="profile" rows="3" placeholder="예: 수학을 어려워해요. 그림으로 천천히 설명해 주세요."></textarea></label>
+        <textarea id="profile" rows="3" maxlength="400" placeholder="예: 수학을 어려워해요. 그림으로 천천히 설명해 주세요."></textarea></label>
       <label class="set-row"><span>학습 기억장<small>수업 중 파악한 내 취향·약점·배운 주제를 기억해 다음 수업에 반영해요</small></span>
         <input type="checkbox" role="switch" id="memoryOn"></label>
       <div id="memoryBox">
@@ -3607,7 +3608,7 @@
 </dialog>
 
 <script src="/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="/langkit.js"></script>
 <script src="/mendkit.js"></script>
 <script src="/ink.js"></script>
@@ -3905,6 +3906,8 @@ const must = ({ data, error }) => { if (error) throw error; return data; };
 const bookDir = id => `${me.id}/${id}`;
 const BOOK_CHUNK = 8 * 1024 * 1024;          // 수파베이스 무료 단일 파일 제한(50MB) 회피: 8MB씩 자동 분할 업로드
 const BOOK_CLOUD_MAX = 200 * 1024 * 1024;    // 200MB 초과 초대용량 교재는 이 기기(IndexedDB)에만 저장해 클라우드 용량 보호
+const BOOK_TOTAL_MAX = 300 * 1024 * 1024;    // 한 계정의 교재를 모두 더해 300MB까지. 저장소에도 같은 제한이 있다 (수파베이스 room_for_books)
+const booksFull = e => /row-level security|room_for_books/i.test(String(e?.message || e || ''));   // 자기 칸에 못 올리는 까닭은 자리가 없을 때뿐
 let toastTimer = 0;
 function showToast(msg, ms = 4800) {
   const el = $('#toast');
@@ -3981,6 +3984,8 @@ const cloud = {
     }
     try {
       await cloud.delBook(id, false);
+      const used = arr.length ? +(await sb.rpc('books_used')).data || 0 : 0;      // 못 물어보면 0으로 보고 올려 본다 (저장소가 한 번 더 막는다)
+      if (used + totalSize > BOOK_TOTAL_MAX) throw new Error('room_for_books');
       for (const [i, f] of arr.entries()) {
         const mime = f.type || 'application/octet-stream';
         if (f.size <= BOOK_CHUNK) {
@@ -4000,7 +4005,7 @@ const cloud = {
       await cloud.delBook(id, false).catch(() => {});
       if (localOk) {
         console.warn('클라우드 교재 업로드 건너뜀(이 기기에 저장됨):', err);
-        return { localOnly: true, reason: 'cloud_err', err };
+        return { localOnly: true, reason: booksFull(err) ? 'full' : 'cloud_err', err };
       }
       throw err;
     }
@@ -4051,7 +4056,8 @@ async function saveNow(l = lesson, { touch = false } = {}) {
   list();
   if (needBook) {
     const r = await (bookFiles ? st.putBook(l.id, bookFiles) : st.delBook(l.id)).catch(e => (warnSave('교재 저장 실패', e), null));
-    if (r?.localOnly) showToast('용량이 큰 교재는 이 기기에 안전하게 저장했어요. 필기와 수업 내용은 계정에도 동기화돼요.');
+    if (r?.localOnly) showToast({ full: '교재 저장 공간 300MB가 다 차서 이 교재는 이 기기에만 저장했어요. 안 쓰는 교재를 지우면 자리가 생겨요.',
+      cloud_err: '교재를 계정에 올리지 못해서 이 기기에만 저장했어요. 필기와 수업 내용은 계정에도 저장돼요.' }[r.reason] ?? '용량이 큰 교재는 이 기기에 안전하게 저장했어요. 필기와 수업 내용은 계정에도 동기화돼요.', 7000);
   }
 }
 // 저장이 안 되면 콘솔만이 아니라 화면에도 한 번 알린다 (계정 저장은 인터넷이 끊기면 실패할 수 있어서)
@@ -4059,8 +4065,11 @@ let warnedAt = 0;
 function warnSave(what, e) {
   console.warn(what, e);
   const raw = String(e?.message || e || '');
-  const friendly = /maximum allowed size|payload too large|413/i.test(raw)
-    ? '파일 용량이 커서 클라우드에 못 올렸어요.'
+  const friendly = /lesson_too_big/.test(raw) ? '수업 하나에 담긴 사진이 너무 커요(32MB까지). 새 수업에서 이어서 해 주세요.'
+    : /lesson_full/.test(raw) ? '수업 저장 공간 100MB가 다 찼어요. 안 쓰는 수업을 지우면 다시 저장돼요.'
+    : /lesson_count/.test(raw) ? '수업은 2,000개까지 저장돼요. 안 쓰는 수업을 지우면 다시 저장돼요.'
+    : booksFull(e) ? '교재 저장 공간 300MB가 다 찼어요. 안 쓰는 교재를 지우면 자리가 생겨요.'
+    : /maximum allowed size|payload too large|413/i.test(raw) ? '파일 용량이 커서 클라우드에 못 올렸어요.'
     : raw.slice(0, 120);
   if (Date.now() - warnedAt > 60_000) { warnedAt = Date.now(); showToast(`${what}: ${friendly}`, 6000); }
 }
@@ -8293,20 +8302,7 @@ function syncProfileToCloud({ nickname, grade, onboarded } = {}) {
   if (nickname !== undefined) data.tutor_nickname = nickname;
   if (grade !== undefined) data.tutor_grade = grade;
   if (onboarded !== undefined) data.tutor_onboarded = Boolean(onboarded);
-  if (Object.keys(data).length) sb.auth.updateUser({ data }).catch(e => console.warn('프로필 동기화 실패', e));
-}
-function applyProfileFromAccount(user) {
-  const md = user?.user_metadata || {};
-  if (md.tutor_nickname) setPref('nickname', String(md.tutor_nickname).trim().slice(0, 20));
-  else if (!prefs.nickname) {
-    const fallback = defaultNickOf(user);
-    if (fallback) setPref('nickname', fallback);
-  }
-  if (typeof md.tutor_grade === 'string' && md.tutor_grade) {
-    setPref('grade', md.tutor_grade);
-    if ($('#grade')) $('#grade').value = md.tutor_grade;
-  }
-  renderAcctCard();
+  if (Object.keys(data).length) sendOwn(data, 0);
 }
 function renderAcctCard() {
   const nick = (prefs.nickname || defaultNickOf(me) || '게스트').trim();
@@ -8376,6 +8372,7 @@ if ($('#acctMenuAuth')) $('#acctMenuAuth').onclick = async () => {
   closeAcctMenu();
   if (me && sb) {
     interrupt(); flush(); await save();
+    await Promise.race([pushOwn(), sleep(4000)]);
     await sb.auth.signOut();
   } else {
     openAuth();
@@ -8589,30 +8586,98 @@ async function fillLan() {
   const r = await fetch('/api/lan').catch(() => null);
   if (!r?.ok) return;
   const { urls, code } = await r.json();
-  $('#lanInfo').replaceChildren(h('dt', '', '주소'), h('dd', '', urls.join('  ·  ') || '와이파이 연결을 확인해 주세요'), h('dt', '', '접속 코드'), h('dd', '', code));
+  $('#lanInfo').replaceChildren(h('dt', '', '주소'), h('dd', '', urls.join('  ·  ') || '와이파이 연결을 확인해 주세요'), ...(code ? [h('dt', '', '접속 코드'), h('dd', '', code)] : []));
   $('#lanSec').hidden = false;
 }
 $('#profile').value = prefs.profile;
-$('#profile').oninput = e => setPref('profile', e.target.value);
+$('#profile').oninput = e => { setPref('profile', e.target.value); sendOwn({ tutor_profile: e.target.value }, 1500); };
 
 // ── 학생별 학습 기억장: 수업 중 파악한 취향·약점·배운 개념과 최근 공부 주제를 저장하고 로그인 시 계정과 동기화
-const MEM_KEY = 'tutor_memory_v1';
+// 한 기기를 여럿이 써도 섞이지 않게: 로그인하면 그 계정의 칸(MEM_KEY:계정)만 쓰고, 로그아웃하면 이 기기에서 지운다 (계정에 저장돼 있어 다시 로그인하면 돌아온다).
+// 별명·학년·내 소개도 같다. 로그인하지 않고 쓰는 사람의 것은 MEM_KEY 칸에 따로 있다. localStorage.tutor_who: 지금 이 기기에 펼쳐 둔 것의 주인(계정)
+const MEM_KEY = 'tutor_memory_v1', PROFILE_MAX = 400;   // 내 소개는 계정에 400자까지 저장 (로그인 표시에 함께 실려 다녀서 길면 안 된다)
 const MEM_LABEL = { style: '취향', weak: '약점', done: '배운 개념', note: '메모' };
-let mem = (() => {
-  try {
-    const d = JSON.parse(localStorage.getItem(MEM_KEY) || 'null');
-    if (d && typeof d === 'object') return { on: d.on !== false, items: Array.isArray(d.items) ? d.items.slice(0, 20) : [], recent: Array.isArray(d.recent) ? d.recent.slice(0, 6) : [], updated: +d.updated || 0 };
-  } catch {}
-  return { on: true, items: [], recent: [], updated: 0 };
-})();
-let memCloudTimer = 0;
+const memKey = (id = me?.id) => (id ? `${MEM_KEY}:${id}` : MEM_KEY), ownKey = id => `tutor_own:${id}`;
+const readKept = k => { try { const d = JSON.parse(localStorage.getItem(k) || 'null'); return d && typeof d === 'object' ? d : null; } catch { return null; } };
+const keep = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} };
+const asMemory = d => ({ on: d?.on !== false, items: Array.isArray(d?.items) ? d.items.slice(0, 20) : [], recent: Array.isArray(d?.recent) ? d.recent.slice(0, 6) : [], updated: +d?.updated || 0 });
+let mem = asMemory(readKept(MEM_KEY));
+let memCloudTimer = 0, unsent = {};       // unsent: 아직 계정에 못 보낸 것 { tutor_memory, tutor_profile, … }. 창이 닫혀도 다음에 이어 보내게 ownKey 칸에도 적어 둔다
+function sendOwn(data, wait = 700) {
+  if (!me || !sb || quitting) return;
+  Object.assign(unsent, data);
+  keep(ownKey(me.id), unsent);
+  clearTimeout(memCloudTimer);
+  memCloudTimer = setTimeout(pushOwn, wait);
+}
+async function pushOwn() {
+  clearTimeout(memCloudTimer);
+  const id = me?.id, sent = { ...unsent }, keys = Object.keys(sent);
+  if (!id || !sb || quitting || !keys.length) return;
+  const data = { ...sent, ...(sent.tutor_profile && { tutor_profile: sent.tutor_profile.slice(0, PROFILE_MAX) }) };
+  const { error } = await sb.auth.updateUser({ data }).catch(error => ({ error }));
+  if (error) return console.warn('계정에 저장하지 못함 (다음에 다시 보냄)', error);
+  if (me?.id !== id) return;
+  for (const k of keys) if (unsent[k] === sent[k]) delete unsent[k];
+  keep(ownKey(id), Object.keys(unsent).length ? unsent : null);
+}
 function saveMemory(pushCloud = true) {
   mem.updated = Date.now();
-  try { localStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch {}
-  if (pushCloud && me && sb) {
-    clearTimeout(memCloudTimer);
-    memCloudTimer = setTimeout(() => { sb.auth.updateUser({ data: { tutor_memory: mem } }).catch(e => console.warn('기억장 동기화 실패', e)); }, 700);
-  }
+  keep(memKey(), mem);
+  if (pushCloud) sendOwn({ tutor_memory: { ...mem } });
+}
+function showOwn(own) {
+  for (const k of ['nickname', 'grade', 'profile']) setPref(k, String(own?.[k] ?? ''));
+  $('#grade').value = prefs.grade; $('#profile').value = prefs.profile;
+  renderMemory(); renderAcctCard();
+}
+// 로그아웃한 뒤: 그 계정의 것을 이 기기에서 지우고, 로그인하기 전에 쓰던 것을 되돌린다. 계정에 못 보낸 것만 그 계정 칸에 남겨 두고 다음 로그인 때 보낸다
+function leaveOwn(id) {
+  clearTimeout(memCloudTimer);
+  unsent = {};
+  if (prefs.profile.length > PROFILE_MAX) keep(ownKey(id), { ...readKept(ownKey(id)), tutor_profile: prefs.profile });   // 예전에 길게 적은 소개는 잘리지 않게
+  keep(memKey(id), null);
+  localStorage.removeItem('tutor_who');
+  const before = readKept('tutor_guest');
+  keep('tutor_guest', null);
+  mem = asMemory(readKept(MEM_KEY));
+  showOwn(before);
+}
+// 로그인한 뒤, 그리고 로그인된 채로 화면을 열 때: 그 계정의 것을 펼친다. legacy: 계정마다 나누기 전부터 로그인돼 있던 기기 (펼쳐진 것이 이 계정 것)
+function enterOwn(user, legacy = false) {
+  const who = localStorage.tutor_who, md = user.user_metadata ?? {};
+  if (who && who !== user.id) leaveOwn(who);
+  const stay = legacy || who === user.id, late = readKept(ownKey(user.id)) ?? {}, had = { nickname: prefs.nickname, grade: prefs.grade, profile: prefs.profile };
+  if (!stay) keep('tutor_guest', had);
+  const newest = [readKept(memKey(user.id)), md.tutor_memory].filter(x => x && typeof x === 'object').sort((a, b) => (+b.updated || 0) - (+a.updated || 0))[0];
+  mem = joinMemory(newest, late.tutor_memory, legacy ? mem : null);
+  const own = {
+    nickname: String((late.tutor_nickname ?? md.tutor_nickname) || (stay && had.nickname) || defaultNickOf(user)).trim().slice(0, 20),
+    grade: String((late.tutor_grade ?? md.tutor_grade) || (stay && had.grade) || ''),
+    profile: String(late.tutor_profile ?? (stay && had.profile.startsWith(md.tutor_profile ?? '') ? had.profile : md.tutor_profile) ?? ''),
+  };
+  keep(memKey(user.id), mem);
+  if (legacy) keep(MEM_KEY, null);
+  localStorage.tutor_who = user.id;
+  // 계정에 아직 없는 것만 올린다
+  const send = { ...late };
+  if ((mem.items.length || mem.recent.length) && !sameMemory(mem, md.tutor_memory)) send.tutor_memory = { ...mem };
+  if (own.profile && md.tutor_profile === undefined) send.tutor_profile = own.profile;
+  if (own.grade && !md.tutor_grade) send.tutor_grade = own.grade;
+  if (stay && had.nickname && !md.tutor_nickname && had.nickname !== defaultNickOf(user)) send.tutor_nickname = had.nickname;
+  if (Object.keys(send).length) sendOwn(send, 1500);
+  showOwn(own);
+}
+// 로그인하기 전에 이 기기에 쌓인 것이 있으면 누구 것인지 모르므로 물어보고 옮긴다 (계정마다 한 번. 내용은 보여 주지 않음)
+function askGuestMemory(user) {
+  const g = asMemory(readKept(MEM_KEY)), key = 'memAsked:' + user.id, before = readKept('tutor_guest') ?? {}, n = g.items.length;
+  if ((!n && !before.profile) || localStorage[key]) return;
+  localStorage[key] = '1';
+  if (!confirm(n ? `로그인하기 전에 이 기기에 저장된 학습 기억이 ${n}개 있어요. 내 것이면 계정으로 옮길까요?` : '로그인하기 전에 이 기기에 적어 둔 내 소개가 있어요. 내 것이면 계정으로 옮길까요?')) return;
+  mem = joinMemory(mem, g); keep(MEM_KEY, null); saveMemory(true);
+  if (before.profile && !prefs.profile) { sendOwn({ tutor_profile: before.profile }); showOwn({ ...prefs, profile: before.profile }); }
+  keep('tutor_guest', { ...before, profile: '' });
+  renderMemory();
 }
 function memoryPayload() {
   if (!mem.on || (!mem.items.length && !mem.recent.length)) return null;
@@ -8643,12 +8708,12 @@ function noteRecentTopic(title) {
   mem.recent = [{ title: t, at: Date.now() }, ...mem.recent.filter(r => r.title !== t)].slice(0, 6);
   saveMemory(true);
 }
-function mergeMemoryFromAccount(user) {
-  const remote = user?.user_metadata?.tutor_memory;
-  if (!remote || typeof remote !== 'object') { if (mem.items.length || mem.recent.length) saveMemory(true); return; }
+const memSet = m => JSON.stringify([m?.on !== false, (m?.items ?? []).map(x => x.text), (m?.recent ?? []).map(x => x.title)]);
+const sameMemory = (a, b) => Boolean(b) && memSet(a) === memSet(b);
+// 여러 곳에 있는 기억을 새것부터 하나로 모은다 (같은 말은 한 번만)
+function joinMemory(...from) {
   const norm = s => String(s || '').replace(/[\s,.?!~]/g, '').toLowerCase();
-  const seen = new Set(), merged = [];
-  const primary = (+remote.updated || 0) >= (+mem.updated || 0) ? [remote, mem] : [mem, remote];
+  const seen = new Set(), merged = [], primary = from.filter(x => x && typeof x === 'object').sort((a, b) => (+b.updated || 0) - (+a.updated || 0));
   for (const src of primary) for (const it of Array.isArray(src.items) ? src.items : []) {
     const k = norm(it?.text);
     if (!k || seen.has(k)) continue;
@@ -8661,9 +8726,7 @@ function mergeMemoryFromAccount(user) {
     rSeen.add(r.title); rec.push({ title: String(r.title).slice(0, 40), at: +r.at || Date.now() });
     if (rec.length >= 6) break;
   }
-  mem = { on: primary[0].on !== false, items: merged, recent: rec, updated: Math.max(+remote.updated || 0, +mem.updated || 0) };
-  try { localStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch {}
-  renderMemory();
+  return { on: primary[0]?.on !== false, items: merged, recent: rec, updated: Math.max(0, ...primary.map(x => +x.updated || 0)) };
 }
 function renderMemory() {
   const on = $('#memoryOn'), box = $('#memoryBox'), ul = $('#memoryList'), rec = $('#memoryRecent');
@@ -8956,7 +9019,8 @@ async function getLibPdfDoc(book) {
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
   const url = `/api/library/pdf?id=${encodeURIComponent(book.id)}&v=${encodeURIComponent(book.version || 1)}`;
-  const opt = { url, httpHeaders: await authHeaders(), disableAutoFetch: true, disableStream: false };
+  // isEvalSupported: false → PDF 안의 글꼴 정보가 프로그램으로 돌지 못하게 한다 (getDocument를 부르는 모든 곳에 넣을 것. dev/check.mjs가 본다)
+  const opt = { isEvalSupported: false, url, httpHeaders: await authHeaders(), disableAutoFetch: true, disableStream: false };
   const p = window.pdfjsLib.getDocument(opt).promise.catch(() => window.pdfjsLib.getDocument({ ...opt, disableWorker: true }).promise);
   libState.pdfDocs.set(book.id, p);
   try { return await p; } catch (e) { libState.pdfDocs.delete(book.id); throw e; }
@@ -9816,7 +9880,7 @@ window.fetch = async (url, opt = {}) => {
 };
 function openAuth(msg = '') {
   $('#authMsg').textContent = msg; $('#authMsg').classList.remove('err');
-  $('#authLocal').hidden = !window.TUTOR_OPEN;    // 이 컴퓨터(또는 접속 코드)에서만 로그인 없이 쓸 수 있다
+  $('#authLocal').hidden = !window.TUTOR_OPEN;    // 이 컴퓨터에서만 로그인 없이 쓸 수 있다
   if (!$('#authDlg').open) $('#authDlg').showModal();
   $('#authEmail').focus();
 }
@@ -9863,6 +9927,7 @@ $('#acctLogin').onclick = () => { $('#settings').close(); openAuth(); };
 $('#acctLogout').onclick = async () => {
   $('#settings').close();
   interrupt(); flush(); await save();          // 로그아웃하기 전에 지금 수업을 계정에 저장
+  await Promise.race([pushOwn(), sleep(4000)]);   // 기억장·소개도 마저 보낸다
   await sb.auth.signOut();
 };
 $('#acctDelete').onclick = async () => {
@@ -9879,8 +9944,8 @@ $('#acctDelete').onclick = async () => {
     if (!r.ok || !j.ok) throw new Error(j.error || '계정을 삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
     show(blank());
     await Promise.allSettled([local.clear(), local.clearBooks()]);
-    mem = { on: true, items: [], recent: [], updated: 0 }; localStorage.removeItem(MEM_KEY); renderMemory();
-    setPref('nickname', ''); setPref('grade', '');
+    for (const k of [memKey(), ownKey(me.id), MEM_KEY, 'tutor_guest']) keep(k, null);
+    unsent = {}; mem = asMemory(null); showOwn(null);
     $('#settings').close();
     if ((await sb.auth.signOut()).error) await sb.auth.signOut({ scope: 'local' });
     alert(j.deletedAuth
@@ -9896,14 +9961,17 @@ async function onAccount(user) {
   if ((user?.id ?? null) === (me?.id ?? null)) return;
   interrupt(); flush();
   if (user) await save();                     // 로그인 직전에 하던 수업은 이 기기에 저장 (로그아웃 땐 미리 저장해 둠)
+  const was = me;
   me = user;
   if (me && $('#authDlg').open) { $('#authGoogle').disabled = false; $('#authDlg').close(); }
-  if (me) { mergeMemoryFromAccount(me); applyProfileFromAccount(me); }
+  if (was) leaveOwn(was.id);
+  if (me) enterOwn(me);
   renderAcctCard();
   show(blank());
   navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
   fillAdmin();
-  if (!me) return window.TUTOR_OPEN || openAuth('로그아웃했어요.');
+  if (!me) { list(); return window.TUTOR_OPEN || openAuth('로그아웃했어요.'); }   // 앞사람의 수업 목록이 화면에 남지 않게 목록부터 새로
+  askGuestMemory(me);
   await moveLocalLessons();
   list();
   maybeOpenOnboard(me);
@@ -9941,11 +10009,14 @@ async function initAuth() {
   const rawHash = location.hash, rawSearch = location.search;
   const oauthErr = new URLSearchParams(rawSearch).get('error_description') || new URLSearchParams(rawHash.replace(/^#/, '')).get('error_description');
   me = (await sb.auth.getSession()).data.session?.user ?? null;
+  const justIn = /[#&]access_token=|[?&]code=/.test(rawSearch + rawHash), who = localStorage.tutor_who;   // justIn: 구글 로그인이나 확인 메일에서 막 돌아옴
+  if (me) enterOwn(me, !who && !justIn);
+  else if (who) leaveOwn(who);                // 다른 곳에서 로그아웃됐거나 로그인이 끝난 기기
   if (/[#&](?:access_token|refresh_token|error)=|[?&](?:code|error)=/.test(rawSearch + rawHash)) {
     try { history.replaceState(history.state, '', location.pathname); } catch {}
   }
   sb.auth.onAuthStateChange((_, s) => setTimeout(() => onAccount(s?.user ?? null)));   // 바로 부르면 수파베이스 안에서 멈출 수 있어 한 박자 뒤에
-  if (me) { applyProfileFromAccount(me); list(); fillAdmin(); moveLocalLessons(); maybeOpenOnboard(me); }
+  if (me) { list(); fillAdmin(); askGuestMemory(me); moveLocalLessons(); maybeOpenOnboard(me); }
   else if (oauthErr) { openAuth('구글 로그인이 완료되지 않았어요. 다시 시도해 주세요.'); $('#authMsg').classList.add('err'); }
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
   else maybeOpenOnboard(null);

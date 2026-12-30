@@ -580,5 +580,7 @@
     return '';
   }
 
+  // KaTeX를 다 읽으면 바로 감싼다 (index.html에 onload를 적지 않는 까닭: 화면 보호 머리말이 태그에 적은 프로그램을 막는다)
+  root.document?.querySelector?.('script[src*="/katex.min.js"]')?.addEventListener?.('load', () => install());
   root.MendKit = { tiny, rich: writeRich, MACROS, install, rebox, once, mend, pre, balance, mendText, topSplit, readable, fixDollars, wrapBare, splitMath, text, html, svg, wide };
 })(typeof window !== 'undefined' ? window : globalThis);

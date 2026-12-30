@@ -65,3 +65,11 @@ node bigboard.cjs "배속"      # 이름에 '배속'이 든 시험만
 | `workbook-exam.png` | 시험지 모양 두 단: 3번 이차함수의 f(5), 4번 ㄱㄴㄷ | 8 (③) / ㄱ, ㄷ (④) | 문제 위 손풀이 순서, 좁은 단의 빈자리 쓰기 |
 
 어려운 문제는 한국교육과정평가원이 공개한 2027학년도 수능 수학(홀수형)으로 견줬다: 공통 21번 135, 공통 22번 98, 미적분 29번 12, 미적분 30번 75, 확률과 통계 30번 15, 기하 30번 223. 문제 그림은 저작권이 있어 저장소에 넣지 않는다.
+
+## 5. 바깥 프로그램의 버전 올리기
+
+`index.html`과 `admin.html`이 `cdn.jsdelivr.net`에서 받는 프로그램(KaTeX, pdf.js, 수파베이스)은 버전과 파일 지문(`integrity`)을 함께 적는다. 버전만 바꾸면 브라우저가 그 파일을 쓰지 않는다. npm에서 받은 같은 파일로 새 지문을 만들어 함께 바꾼다.
+
+```
+node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.createHash('sha384').update(f.readFileSync(process.argv[1])).digest('base64'))" 받은파일.js
+```

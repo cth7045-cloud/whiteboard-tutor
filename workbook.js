@@ -963,9 +963,9 @@
       const buf = await file.arrayBuffer();
       let doc;
       try {
-        doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+        doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
       } catch (_) {
-        doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), disableWorker: true }).promise;
+        doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableWorker: true }).promise;
       }
       this.pdfDoc = doc;
       this.pdfTotal = doc.numPages || 1;
@@ -1017,7 +1017,7 @@
       this.inkEngine?.pages.clear();
       this.clearAiOverlays(true);
 
-      const srcOpt = { url, httpHeaders: meta.headers || {}, disableAutoFetch: true, disableStream: false };
+      const srcOpt = { isEvalSupported: false, url, httpHeaders: meta.headers || {}, disableAutoFetch: true, disableStream: false };
       let doc;
       try {
         doc = await window.pdfjsLib.getDocument(srcOpt).promise;
@@ -4477,9 +4477,9 @@
       let doc = null;
       try {
         try {
-          doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+          doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
         } catch (_) {
-          doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), disableWorker: true }).promise;
+          doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableWorker: true }).promise;
         }
         const total = doc.numPages || 1;
         const page = await doc.getPage(1);

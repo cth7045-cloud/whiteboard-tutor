@@ -7,6 +7,7 @@ import re
 from typing import Any
 
 import sympy as sp
+from backend.expr_guard import FUNCTIONS, check_expr
 from sympy.parsing.sympy_parser import (
     convert_xor,
     implicit_multiplication_application,
@@ -65,21 +66,33 @@ SAFE_LOCALS: dict[str, Any] = {
 }
 
 
+# 식을 읽는 동안 쓸 수 있는 이름은 이것뿐이다 (SymPy가 스스로 붙이는 이름 + 수학 함수). 파이썬 기본 함수는 없다
+SAFE_GLOBALS: dict[str, Any] = {
+    "__builtins__": {},
+    "Integer": sp.Integer,
+    "Float": sp.Float,
+    "Rational": sp.Rational,
+    "Symbol": sp.Symbol,
+    "Function": sp.Function,
+    "factorial": sp.factorial,
+    "factorial2": sp.factorial2,
+    "max": sp.Max,
+    "min": sp.Min,
+    **{name: getattr(sp, name) for name in FUNCTIONS if hasattr(sp, name)},
+}
+
+
 def _sanitize_expr_text(expr: str) -> str:
     text = (expr or "").strip()
-    if len(text) > 300:
-        raise ValueError("Expression too long")
-    if re.search(r"__|import|lambda|eval|exec|open|os\.|sys\.|subprocess", text, re.IGNORECASE):
-        raise ValueError("Disallowed token in expression")
     # Clean common LaTeX-ish leftovers just in case
-    text = text.replace("\\cdot", "*").replace("\\times", "*").replace("÷", "/")
+    text = text.replace("\\cdot", "*").replace("\\times", "*").replace("÷", "/").replace("×", "*").replace("−", "-")
     text = text.replace("π", "pi").replace("θ", "theta")
-    return text
+    return check_expr(text, SAFE_LOCALS)
 
 
 def _safe_parse(expr: str) -> sp.Expr:
     cleaned = _sanitize_expr_text(expr)
-    return parse_expr(cleaned, local_dict=SAFE_LOCALS, transformations=SAFE_TRANSFORMS, evaluate=True)
+    return parse_expr(cleaned, local_dict=dict(SAFE_LOCALS), global_dict=dict(SAFE_GLOBALS), transformations=SAFE_TRANSFORMS, evaluate=True)
 
 
 def verify_equivalence(lhs: str, rhs: str) -> dict[str, Any]:

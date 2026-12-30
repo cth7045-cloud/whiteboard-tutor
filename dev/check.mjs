@@ -61,10 +61,59 @@ await Promise.all([
       [{ fns: ['x'], x: [0, 4], y: [0, 4], equal: false }, '0,4,0,4,300,1.38'], [{ fns: ['sin(x)'], x: [0, 60], y: [-1, 1], equal: true }, '0,60,-13.48,13.48,202,1']]
       .filter(([c, want]) => at(c) !== want).map(([c, want]) => `${JSON.stringify(c.fns)} → ${at(c)} (바른 답: ${want})`).join('\n');
   }),
+  guard('한 기기를 여럿이 쓸 때 (기억장·별명·학년·소개)', async () => {
+    // 가짜 기기에서 로그인·로그아웃을 되풀이해, 앞사람 것이 다음 사람에게 보이거나 섞이지 않고 자기 것은 돌아오는지 본다
+    const h = await text('index.html'), cut = (from, to) => h.slice(h.indexOf(from), h.indexOf(to));
+    const code = cut('const MEM_KEY =', 'function memoryPayload() {') + cut('const memSet =', 'function renderMemory() {') + cut('function defaultNickOf(', 'function syncProfileToCloud(');
+    const open = (kept, cloud, { net = true, yes = false } = {}) => {           // 화면을 한 번 여는 것. kept: 이 기기에 남은 것, cloud: 계정마다 저장된 것
+      const localStorage = new Proxy(kept, { get: (o, k) => ({ getItem: k => o[k] ?? null, setItem: (k, v) => { o[k] = String(v); }, removeItem: k => { delete o[k]; } })[k] ?? o[k], set: (o, k, v) => { o[k] = String(v); return true; } });
+      const at = {}, asked = [], env = { localStorage, quitting: false, console: { warn() {} }, setTimeout: () => 0, clearTimeout() {}, $: s => (at[s] ??= {}), renderAcctCard() {}, renderMemory() {},
+        prefs: { nickname: '', grade: '', profile: '', ...JSON.parse(kept.prefs ?? '{}') }, confirm: t => { asked.push(t); return yes; } };
+      env.setPref = (k, v) => { env.prefs[k] = v; localStorage.setItem('prefs', JSON.stringify(env.prefs)); };
+      env.sb = { auth: { updateUser: async ({ data }) => { if (!net) return { error: new Error('끊김') }; Object.assign(cloud[env.api.who()], structuredClone(data)); return {}; } } };
+      env.api = new Function(...Object.keys(env), `let me = null; ${code}
+        return { who: () => me.id, user: u => { me = u; }, enterOwn, leaveOwn, askGuestMemory, pushOwn, saveMemory, sendOwn, add: t => { mem.items.unshift({ id: t, kind: 'weak', text: t, at: 1 }); saveMemory(true); }, drop: t => { mem.items = mem.items.filter(x => x.text !== t); saveMemory(true); }, mem: () => mem.items.map(x => x.text).join() };`)(...Object.values(env));
+      const user = id => ({ id, email: id + '@x', user_metadata: structuredClone(cloud[id]) }), a = env.api;
+      return { ...a, prefs: env.prefs, asked, start: (id, legacy) => { a.user(user(id)); a.enterOwn(user(id), legacy); a.askGuestMemory(user(id)); }, out: async id => { await a.pushOwn(); a.user(null); a.leaveOwn(id); }, now: () => [a.mem(), env.prefs.nickname, env.prefs.grade, env.prefs.profile].join('|') };
+    };
+    const out = [], is = (name, got, want) => { if (got !== want) out.push(`${name}: ${got} (바른 답: ${want})`); };
+    // 나누기 전부터 로그인돼 있던 기기: 기기에만 있던 것도 하나도 안 잃고 계정으로
+    const old = { items: [{ id: '1', kind: 'weak', text: '부호 실수' }], recent: [], updated: 5 }, kept = { tutor_memory_v1: JSON.stringify(old), prefs: JSON.stringify({ nickname: '가', grade: '고1', profile: '천천히' }) }, cloud = { A: { tutor_memory: { items: [{ id: '2', kind: 'style', text: '그림 위주' }], updated: 3 } }, B: {} };
+    let p = open(kept, cloud); p.start('A', true);
+    is('예전 기기', p.now(), '부호 실수,그림 위주|가|고1|천천히'); is('예전 기기에서 묻지 않음', p.asked.length, 0);
+    await p.out('A');
+    is('로그아웃 뒤', p.now(), '|||'); is('기기에 남은 A 것', Object.keys(kept).filter(k => /memory|own|who|guest/.test(k)).join(), ''); is('A 계정', `${cloud.A.tutor_memory.items.length} ${cloud.A.tutor_nickname} ${cloud.A.tutor_grade} ${cloud.A.tutor_profile}`, '2 가 고1 천천히');
+    p.start('B'); is('B가 로그인', p.now(), '|B||'); p.add('분수'); await p.out('B'); is('B 계정', cloud.B.tutor_memory.items.map(x => x.text).join(), '분수');
+    p.start('A'); is('A가 다시 로그인', p.now(), '부호 실수,그림 위주|가|고1|천천히');
+    p.drop('부호 실수'); await p.pushOwn(); p = open(kept, cloud); p.start('A'); is('지운 것은 다시 안 생김', p.mem(), '그림 위주');
+    // 인터넷이 끊긴 채 로그아웃: 다음 사람에게는 안 보이고, 다시 로그인하면 올라감
+    const off = open(kept, cloud, { net: false }); off.start('A'); off.add('벡터'); await off.out('A'); off.start('B'); is('끊긴 뒤 B', off.mem(), '분수'); await off.out('B');
+    p = open(kept, cloud); p.start('A'); is('끊긴 뒤 A', p.mem(), '벡터,그림 위주'); await p.pushOwn(); is('끊긴 것도 올라감', cloud.A.tutor_memory.items.length, 2);
+    // 다른 곳에서 로그아웃된 채 열린 기기
+    p = open(kept, cloud); p.leaveOwn('A'); is('로그인이 끝난 기기', p.now(), '|||');
+    // 로그인 전에 쌓인 것은 물어보고, 아니라고 하면 섞지 않음
+    const lab = { tutor_memory_v1: JSON.stringify(old), prefs: JSON.stringify({ nickname: '손님' }) };
+    p = open(lab, { C: {} }); p.start('C'); is('남의 것일 수 있을 때', p.asked.length + p.now(), '1|C||'); await p.out('C'); is('쓰던 것이 돌아옴', p.now(), '부호 실수|손님||');
+    p = open(lab, { D: {} }, { yes: true }); p.start('D'); is('내 것이라고 하면', p.mem(), '부호 실수');
+    return out.join('\n');
+  }),
   guard('다른 나라 말 (lang/*.json)', async () => {
     const { inspectLang } = await import('./lang.mjs'), r = inspectLang(), miss = new Set(Object.values(r.missing).flat());
     if (miss.size) console.log(`· 번역이 없는 글이 ${miss.size}개 있어요. 다른 언어 화면에 한국어로 나와요 → node dev/lang.mjs`);
     return r.bad.join('\n');
+  }),
+  guard('요청 주소는 한곳에서만 읽음 (server.mjs pathOf)', async () => {
+    // 로그인 검사와 기능 찾기가 다른 글자를 보면 검사를 거치지 않는 길이 생긴다
+    return (await text('server.mjs')).split('\n').flatMap((l, i) => (/req\.url\s*(?:===|\.startsWith)|AI_PATHS\.includes\(req\.url/.test(l) ? [`server.mjs ${i + 1}줄: req.url 대신 pathname을 쓸 것`] : [])).join('\n');
+  }),
+  guard('PDF와 바깥 프로그램', async () => {
+    const out = [];
+    for (const f of ['index.html', 'workbook.js']) for (const [, arg] of (await text(f)).matchAll(/pdfjsLib\.getDocument\(([^)]*\)?[^)]*)\)/g)) if (!/isEvalSupported: false|\bopt\b|srcOpt/.test(arg)) out.push(`${f}: getDocument에 isEvalSupported: false가 없음`);
+    for (const f of ['index.html', 'workbook.js']) for (const m of (await text(f)).matchAll(/const (?:opt|srcOpt) = \{[^\n]*httpHeaders[^\n]*/g)) if (!m[0].includes('isEvalSupported: false')) out.push(`${f}: PDF 설정에 isEvalSupported: false가 없음`);
+    for (const f of ['index.html', 'admin.html']) for (const [tag] of (await text(f)).matchAll(/<script\b[^>]*src="https:[^>]*>|<link\b[^>]*href="https:\/\/cdn\.jsdelivr\.net\/npm\/[^>]*>/g)) if (!/integrity="sha384-/.test(tag) || !/@\d+\.\d+\.\d+\//.test(tag)) out.push(`${f}: 버전이나 파일 지문(integrity)이 없음: ${tag.slice(0, 90)}`);
+    const inline = (await text('index.html')).split('\n').findIndex(l => /<\w[^>]*\son(?:load|click|error|input|change)="/.test(l));
+    if (inline >= 0) out.push(`index.html ${inline + 1}줄: 태그에 바로 적은 프로그램(on…=)은 화면 보호 머리말에 막힘`);
+    return out.join('\n');
   }),
   guard('자바스크립트 문법', async () => {
     const js = files.filter(f => /\.(mjs|cjs|js)$/.test(f)), r = await Promise.all(js.map(async f => [f, await run(process.execPath, ['--check', f])]));

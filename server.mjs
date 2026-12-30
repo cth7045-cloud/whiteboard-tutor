@@ -8,9 +8,9 @@ import { exec, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { createHash, createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
-import { recordCall, turnSituation, usageReport, todayUsageCounts, canonicalUsageModel, tokensOf, bearerOf } from './usage-log.mjs';
+import { recordCall, turnSituation, usageReport, todayUsageCounts, canonicalUsageModel, tokensOf, bearerOf, usageWriter } from './usage-log.mjs';
 import { costUsd, BILLING, KRW_PER_USD } from './api-prices.mjs';
 import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } from './calc.mjs';
@@ -765,7 +765,7 @@ async function planLessonWithHaiku(contents, mode, resume = false, signal = null
   const hasBook = parts.some(p => AUTO_TAG.test(p.text ?? ''));
   const fast = fastLessonPlan(parts, text, subject);
   if (fast) {
-    console.log(`수업 설계 (즉시 0ms): ${fast.intent}/${fast.subject || '-'}/${fast.visual || '-'}/${fast.parts}부 ← "${text.slice(0, 35)}"`);
+    console.log(`수업 설계 (즉시 0ms): ${fast.intent}/${fast.subject || '-'}/${fast.visual || '-'}/${fast.parts}부`);
     return fast;
   }
   const cacheKey = `${hasBook ? 'B:' : ''}${subject || ''}:${text}`;
@@ -808,12 +808,12 @@ async function planLessonWithHaiku(contents, mode, resume = false, signal = null
     const raw = (j?.content ?? []).map(c => c?.text ?? '').join(' ').trim();
     const parsed = parseLessonPlan(raw);
     if (!parsed) {
-      console.warn(`수업 설계 폴백 (${ms}ms): JSON 파싱 실패 "${raw.slice(0, 80)}"`);
+      console.warn(`수업 설계 폴백 (${ms}ms): JSON 파싱 실패 (${raw.length}자)`);
       return null;
     }
     if (intentCache.size >= 500) intentCache.delete(intentCache.keys().next().value);
     intentCache.set(cacheKey, parsed);
-    console.log(`수업 설계 (Haiku 5.5, ${ms}ms): ${parsed.intent}/${parsed.subject || '-'}/${parsed.visual || '-'}/${parsed.parts}부 ← "${text.slice(0, 35)}"`);
+    console.log(`수업 설계 (Haiku 5.5, ${ms}ms): ${parsed.intent}/${parsed.subject || '-'}/${parsed.visual || '-'}/${parsed.parts}부`);
     return parsed;
   } catch (e) {
     console.warn(`수업 설계 폴백 (${Date.now() - tPlan}ms): ${e?.name === 'AbortError' ? '시간 초과' : e?.message || e}`);
@@ -1557,6 +1557,8 @@ async function freeLimitHit(r, model) {
   console.log(`${model} 무료 키 ${is429 ? (isDay ? '일일 한도 도달' : '1분 한도 도달') : `응답 ${r.status}`} → 다음 모델/유료 키로 자동 전환`);
 }
 
+// 그래프 일꾼에게는 파이썬이 도는 데 필요한 것만 준다 (서버의 키는 넘기지 않는다)
+const bareEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(?:PATH|HOME|LANG|LC_\w+|TZ|TMP|TEMP|TMPDIR|SYSTEMROOT|WINDIR|USERPROFILE|APPDATA|LOCALAPPDATA|VIRTUAL_ENV|LD_LIBRARY_PATH)$/i.test(k)));
 let pyWorker = null, pySeq = 1;
 const pyPending = new Map();
 
@@ -1567,7 +1569,7 @@ function ensurePyWorker() {
   const ready = new Promise((ok, no) => { resolveReady = ok; rejectReady = no; });
   const proc = spawn(PY_EXE, [join(__dirname, 'graph_worker.py')], {
     cwd: __dirname,
-    env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
+    env: { ...bareEnv(), PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   const state = { proc, ready };
@@ -1595,7 +1597,8 @@ async function pyCall(payload, timeoutMs = 25000) {
   const st = await ensurePyWorker();
   const id = pySeq++;
   return new Promise((ok, no) => {
-    const t = setTimeout(() => { pyPending.delete(id); no(new Error('graph_worker timeout')); }, timeoutMs);
+    // 시간이 넘으면 일꾼을 끈다: 안 끝나는 계산이 다음 사람의 그래프를 막지 않게. 다음 부름에서 새로 켜진다
+    const t = setTimeout(() => { pyPending.delete(id); no(new Error('graph_worker timeout')); st.proc.kill('SIGKILL'); if (pyWorker === st) pyWorker = null; }, timeoutMs);
     pyPending.set(id, { ok, no, t });
     st.proc.stdin.write(JSON.stringify({ ...payload, id }) + '\n');
   });
@@ -1726,7 +1729,7 @@ async function readJsonStream(body, tell) {
   const eat = line => {
     if (!line.startsWith('data:')) return;
     const ev = JSON.parse(line.slice(5));
-    if (ev.error) throw new Error(`AI 오류 ${ev.error.code || 500}: ${ev.error.message || ''}`);
+    if (ev.error) throw new Error(`AI 오류 ${ev.error.code || 500}: ${String(ev.error.message || '').slice(0, 120)}`);
     if (ev.usageMetadata) out.usageMetadata = ev.usageMetadata;
     if (ev.modelVersion) out.modelVersion = ev.modelVersion;
     for (const p of ev.candidates?.[0]?.content?.parts ?? []) if (!p.thought && p.text) text += p.text;
@@ -2321,6 +2324,8 @@ function shelfQueryOf(contents) {
   return users.length === 1 ? users[0] : `${users[0]} ${users.at(-1)}`;
 }
 
+// 학생에게 그대로 보여 줘도 되는 오류. 이것이 아닌 오류는 서버 기록에만 남기고 화면에는 정해 둔 말을 보낸다
+const sayable = (text, status = 500) => Object.assign(new Error(text), { status, say: true });
 const MAX_BODY_BYTES = 32 * 1024 * 1024;   // AI가 한 번에 받는 크기(32MB)와 같게. 폰 사진은 원본 그대로 와서 25MB로는 넉 장에서 막혔다
 async function readBody(req, maxBytes = MAX_BODY_BYTES) {
   let chunks = [], total = 0;
@@ -2330,13 +2335,13 @@ async function readBody(req, maxBytes = MAX_BODY_BYTES) {
     chunks = [];                             // 넘친 요청은 간직하지 않고 흘려보내기만 한다. 도중에 끊으면 화면이 까닭 대신 '연결 끊김'을 받는다
     if (total > maxBytes * 4) break;         // 끝없이 보내는 것은 끊는다
   }
-  if (total > maxBytes) throw Object.assign(new Error('보낸 사진이나 글이 너무 커요. 사진을 줄이거나 새 수업에서 다시 물어봐 주세요.'), { status: 413 });
+  if (total > maxBytes) throw sayable('보낸 사진이나 글이 너무 커요. 사진을 줄이거나 새 수업에서 다시 물어봐 주세요.', 413);
   return Buffer.concat(chunks).toString();
 }
 const readJson = async (req, maxBytes = MAX_BODY_BYTES) => {
   const raw = await readBody(req, maxBytes);
   try { return (req.json = JSON.parse(raw)); }
-  catch { throw Object.assign(new Error('잘못된 JSON 요청이에요.'), { status: 400 }); }
+  catch { throw sayable('잘못된 JSON 요청이에요.', 400); }
 };
 
 // ── 접속 코드: 서버가 와이파이에 열려 있어서, 카페 같은 공용 와이파이에서 남이 내 Gemini 키로 쓰지 못하게 막는다.
@@ -2356,8 +2361,11 @@ const isProxied = req => Boolean(
 );
 const isLocal = req => !isProxied(req) && isLocalHostHeader(req) && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 const clientIp = req => String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
-const same = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-const hasCode = req => (req.headers.cookie || '').split(/;\s*/).some(c => c.startsWith('tutor_code=') && same(c.slice(11), ACCESS_CODE));
+const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
+// 요청 주소를 읽는 곳은 여기 하나: 로그인 검사(gate)와 기능 찾기가 늘 같은 글자를 본다
+const pathOf = req => { try { return new URL(req.url, 'http://localhost').pathname; } catch { return ''; } };
+// 접속 코드는 계정이 없는 곳(시험 사이트)에서만 통한다. 계정이 있으면 로그인만 받는다
+const hasCode = req => !CLOUD && (req.headers.cookie || '').split(/;\s*/).some(c => c.startsWith('tutor_code=') && same(c.slice(11), ACCESS_CODE));
 const fails = new Map();   // 기기(IP)별 틀린 횟수: 5번 틀리면 15분 잠근다
 const lanUrls = () => Object.values(networkInterfaces()).flat()
   .filter(n => n?.family === 'IPv4' && !n.internal).map(n => `http://${n.address}:${PORT}`);
@@ -2379,17 +2387,18 @@ async function signedIn(req) {
   const t = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
   if (!CLOUD || !t) return false;
   const hit = tokens.get(t);
-  if (hit && hit.until > Date.now()) return true;
+  if (hit && hit.until > Date.now()) { req.uid = hit.uid; return true; }
   const r = await fetch(`${CLOUD.url}/auth/v1/user`, { headers: { apikey: CLOUD.key, authorization: `Bearer ${t}` } }).catch(() => null);
   if (!r?.ok) return false;
   const u = await r.json().catch(() => null);
   const ms = u?.created_at ? Date.parse(u.created_at) : 0;
   if (tokens.size > 500) tokens.clear();
-  tokens.set(t, { until: Date.now() + 5 * 60_000, createdAt: Number.isFinite(ms) ? ms : 0 });
+  tokens.set(t, { until: Date.now() + 5 * 60_000, createdAt: Number.isFinite(ms) ? ms : 0, uid: u?.id });
+  req.uid = u?.id;
   return true;
 }
 async function isPaidOnly(req) {
-  if (isLocal(req) || (!CLOUD && hasCode(req))) return false;
+  if (isLocal(req) || hasCode(req)) return false;
   const t = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
   if (!CLOUD || !t) return false;
   let hit = tokens.get(t);
@@ -2404,7 +2413,7 @@ const owners = new Map();   // 로그인 토큰 → { owner, until }
 // 관리자: 이 컴퓨터, 계정 없는 사이트(시험 사이트)의 접속 코드 사용자, 계정이 있는 사이트(라이브)에서는 주인 계정만
 // (라이브에서 접속 코드를 받은 사람이 학생일 수도 있으므로 코드만으로는 관리자가 아니다)
 async function isAdmin(req) {
-  if (isLocal(req) || (!CLOUD && hasCode(req))) return true;
+  if (isLocal(req) || hasCode(req)) return true;
   const t = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
   if (!CLOUD || !t) return false;
   const hit = owners.get(t);
@@ -2423,7 +2432,7 @@ async function deleteAccount(token, { cloud = CLOUD, ask = fetch, serviceKey = (
   const no = (status, error) => ({ status, ok: false, error });
   if (!cloud || !token) return no(401, '로그인이 필요해요.');
   const call = async (path, method = 'GET', body, key = '') => {
-    const r = await ask(cloud.url + path, { method, headers: { apikey: key || cloud.key, authorization: `Bearer ${key || token}`, 'content-type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) });
+    const r = await ask(cloud.url + path, { method, headers: { apikey: key || cloud.key, ...(key.startsWith('sb_') ? {} : { authorization: `Bearer ${key || token}` }), 'content-type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) });
     if (!r.ok) throw Object.assign(new Error(`수파베이스 ${method} ${path.split('?')[0].slice(0, 40)} ${r.status}`), { status: r.status });
     return r.text().then(x => (x ? JSON.parse(x) : null));
   };
@@ -2458,7 +2467,7 @@ const AI_PATHS = ['/api/turn', '/api/plan', '/api/workbook/ask'], aiDoor = {
 };
 const fromAi = req => Boolean(req.headers['x-tutor-ai']);
 const aiKeyOk = req => Boolean(aiDoor.print) && createHash('sha256').update(String(req.headers['x-tutor-ai'])).digest('hex') === aiDoor.print;
-const aiMay = req => aiKeyOk(req) && req.method === 'POST' && AI_PATHS.includes(req.url) && Number(req.headers['content-length']) <= 20e6;
+const aiMay = req => aiKeyOk(req) && req.method === 'POST' && AI_PATHS.includes(pathOf(req)) && Number(req.headers['content-length']) <= 20e6;
 
 // ─── 일반 웹 이미지 검색 + 출처 남기기 (webphoto) ─────────────────────────────
 // 우선순위: 1) SERPER_API_KEY (구글 웹 이미지) → 2) GOOGLE_CSE_KEY+CX → 3) BRAVE_SEARCH_API_KEY → 4) 위키백과/위키미디어 공용(무료 기본)
@@ -2634,18 +2643,18 @@ async function searchWebPhoto(query, queryEn = '', outerSignal = null) {
 
 // 들어와도 되면 true. 아니면 코드 입력 화면(또는 401)을 보내고 false
 async function gate(req, res, lang = 'ko') {
-  const T = teller(lang);
+  const T = teller(lang), path = pathOf(req);
   // 입구로 들어온 화면은 다른 권한(이 컴퓨터, 접속 코드, 로그인)이 있어도 입구에서 되는 것만 된다
   if (fromAi(req)) return aiMay(req) || (res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end('AI 시험 입구의 열쇠가 없거나 틀렸거나, 입구에서는 안 되는 일이에요.'), false);
   if (isLocal(req) || hasCode(req)) return true;
   // 계정을 쓰면: 화면 파일은 누구나 받고(로그인 창이 화면 안에 있다), 질문·목소리(/api)는 로그인해야 쓴다
   if (CLOUD) {
-    if (!req.url.startsWith('/api/') || await signedIn(req)) return true;
+    if (!path.startsWith('/api/') || await signedIn(req)) return true;
     return res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end(T.err`로그인이 필요해요. 페이지를 새로 고쳐 다시 로그인해 주세요.`), false;
   }
   const ip = clientIp(req), f = fails.get(ip) ?? { n: 0, until: 0 };
   const page = (msg, status = 200) => res.writeHead(status, { 'content-type': 'text/html; charset=utf-8' }).end(LOGIN(msg, lang));
-  if (req.method === 'POST' && req.url === '/login') {
+  if (req.method === 'POST' && path === '/login') {
     const code = (new URLSearchParams(await readBody(req, 16 * 1024)).get('code') || '').trim();
     if (f.until > Date.now()) return page(T`여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 해 주세요.`, 429), false;
     if (same(code, ACCESS_CODE)) {
@@ -2660,8 +2669,33 @@ async function gate(req, res, lang = 'ko') {
     await new Promise(ok => setTimeout(ok, 1000));
     return page(T`코드가 달라요. 다시 확인해 주세요.`, 401), false;
   }
-  if (req.url.startsWith('/api/')) return res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end(T.err`접속 코드가 필요해요. 페이지를 새로 고쳐 주세요.`), false;
+  if (path.startsWith('/api/')) return res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end(T.err`접속 코드가 필요해요. 페이지를 새로 고쳐 주세요.`), false;
   return page(''), false;
+}
+
+// ── 화면 보호 머리말(CSP): 이 사이트가 쓰는 곳에서 온 프로그램·그림·소리만 돌게 한다.
+// 바깥 창에 끼우기, 주소 바꿔치기, 플러그인은 바로 막고, 나머지는 먼저 '알리기만'(Report-Only) 한다. 걸리는 것이 없는 게 확인되면 RULES를 CSP_NOW로 옮긴다.
+const CDN = 'https://cdn.jsdelivr.net', CSP_NOW = "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+const cspRules = nonce => [`default-src 'self'`, `script-src 'self' 'nonce-${nonce}' ${CDN}/npm/katex@0.16.11/ ${CDN}/npm/pdfjs-dist@3.11.174/ ${CDN}/npm/@supabase/supabase-js@2.121.0/`,
+  `style-src 'self' 'unsafe-inline' ${CDN} https://fonts.googleapis.com`, `font-src 'self' data: ${CDN} https://fonts.gstatic.com`, `img-src 'self' data: blob: https:`, `media-src 'self' data: blob:`,
+  `connect-src 'self' data: blob: ${CDN}${CLOUD ? ` ${CLOUD.url} ${CLOUD.url.replace(/^http/, 'ws')}` : ''}`, `worker-src 'self' blob:`, `frame-src 'none'`, `manifest-src 'self'`, 'report-uri /csp-report'].join('; ');
+function sendPage(res, html, headers = {}) {
+  const nonce = randomBytes(16).toString('base64');
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': CSP_NOW, 'content-security-policy-report-only': cspRules(nonce), ...headers });
+  res.end(html.replace(/<script(?=>)/g, `<script nonce="${nonce}"`));
+}
+// 브라우저가 보내는 알림: 어느 규칙이 어느 사이트에서 걸렸는지만 한 번씩 적는다 (주소의 뒷부분과 화면 내용은 안 적음)
+const cspSeen = new Set();
+function noteCsp(raw) {
+  let r = {};
+  try { r = JSON.parse(raw)?.['csp-report'] ?? {}; } catch { return ''; }
+  const rule = String(r['effective-directive'] || r['violated-directive'] || '').split(' ')[0], from = String(r['blocked-uri'] || '');
+  let where = from;
+  try { const u = new URL(from); where = /^https?:$/.test(u.protocol) ? u.origin : u.protocol; } catch {}
+  const line = `${rule} ← ${where}`.replace(/[^\w\s:/.←-]/g, '').slice(0, 90);
+  if (!rule || cspSeen.has(line) || cspSeen.size >= 40) return '';
+  cspSeen.add(line);
+  return line;
 }
 
 const failLine = (res, text) => res.end(JSON.stringify({ cmd: 'error', text }) + '\n');
@@ -3063,6 +3097,13 @@ if (process.argv.includes('--selftest')) {
   aiDoor.print = ''; const closed = await gate(ai('/api/turn'), no); aiDoor.print = realPrint;
   const doorOk = !shut && doorIn.join() === 'true,false,false,false,false,false,false' && !closed;
   if (!doorOk) console.log('ai door fail', { shut, doorIn, closed });
+  // 로그인하지 않은 바깥 손님: 화면은 열리고, 수업·목소리·도서관은 로그인하라고 한다. 예전 접속 코드를 들고 와도 계정이 있는 곳에서는 같다
+  const guest = (url, method = 'GET', cookie = '') => ({ url, method, headers: { host: 'x', 'x-forwarded-for': '203.0.113.5', cookie }, socket: { remoteAddress: '10.0.0.1' } }), code = `tutor_code=${ACCESS_CODE}`;
+  const gated = []; for (const [u, m] of [['/', 'GET'], ['/privacy', 'GET'], ['/api/turn', 'POST'], ['/api/tts', 'POST'], ['/api/library', 'GET'], ['/api/library/pdf?id=a', 'GET'], ['/api/library/audio?id=a', 'GET']]) gated.push(await gate(guest(u, m), no), await gate(guest(u, m, code), no));
+  const guestOk = gated.join() === [true, true, true, true, ...Array(10).fill(false)].join() && isLocal({ headers: { host: 'localhost:8787' }, socket: { remoteAddress: '127.0.0.1' } }) && await gate({ url: '/api/tts', method: 'POST', headers: { host: 'localhost:8787' }, socket: { remoteAddress: '127.0.0.1' } }, no)
+    && noteCsp('{"csp-report":{"effective-directive":"img-src","blocked-uri":"https://a.example/p?q=1"}}') === 'img-src ← https://a.example' && !noteCsp('{"csp-report":{"effective-directive":"img-src","blocked-uri":"https://a.example/z"}}') && !noteCsp('글')
+    && !Object.keys(bareEnv()).some(k => /KEY|TOKEN|SECRET|CODE/i.test(k));
+  if (!guestOk) console.log('guest gate fail', gated.join());
   // 계정 삭제(가짜 수파베이스): 수업이 안 지워지면 지웠다고 하지 않고 로그인 계정도 그대로 둠, 주인 계정은 거절, 폴더 1000개 넘는 교재도 끝까지, 키가 없으면 별명·기억장만 비움
   const quit = async ({ fail = '', owner = false, key = '', dirs = 3 } = {}) => {
     const files = new Set(Array.from({ length: dirs }, (_, i) => `u1/${i}/0`)), did = [];
@@ -3372,7 +3413,7 @@ if (process.argv.includes('--selftest')) {
     && qtTok?.input === 120 && qtTok?.output === 300
     && qtCacheOk;
   if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayKoOnly, qtPayEn, qtPayPt, qtPayStrict, qtCost, qtTok, qtCacheOk);
-  const ok = qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && quitOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = guestOk && qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && quitOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -3440,7 +3481,7 @@ http.createServer(async (req, res) => {
     res.setHeader('x-frame-options', 'SAMEORIGIN');
     res.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
     res.setHeader('permissions-policy', 'camera=(self), microphone=(self), geolocation=()');
-    const pathname = new URL(req.url, 'http://localhost').pathname;
+    const pathname = pathOf(req);
     lang = langOf(req, !isLocal(req)); T = teller(lang);
     if (req.method === 'GET' && (pathname === '/' || pathname === '/ai') && /[?&]lang=/.test(req.url)) res.setHeader('set-cookie', `tutor_lang=${lang}; Max-Age=31536000; Path=/; SameSite=Lax`);
     // 깨어 있는지 확인용 (수파베이스가 10분마다 두드린다). 겸사겸사 수파베이스도 한 번 불러 쉬지 않게 한다
@@ -3450,6 +3491,11 @@ http.createServer(async (req, res) => {
         fetch(`${CLOUD.url}/rest/v1/lessons?select=id&limit=1`, { headers: { apikey: CLOUD.key } }).catch(() => {});
       }
       return res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
+    }
+    if (req.method === 'POST' && pathname === '/csp-report') {
+      const line = noteCsp(await readBody(req, 16 * 1024));
+      if (line) console.log(`화면 보호 머리말에 걸린 것(막지는 않음): ${line}`);
+      return res.writeHead(204).end();
     }
     // 전체화면 앱 설치(PWA)용 파일: 크롬·삼성 인터넷이 앱 설치 시 로그인 전에도 읽을 수 있어야 한다
     if (req.method === 'GET' && pathname === '/manifest.webmanifest') {
@@ -3481,7 +3527,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': ct, 'cache-control': 'public, max-age=604800' });
       return res.end(await readFile(p));
     }
-    // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터·접속 코드)
+    // 화면이 먼저 읽는 설정: 계정 서버 주소, 그리고 로그인 없이 써도 되는 자리인지 (이 컴퓨터, 계정 없는 시험 사이트의 접속 코드)
     if (req.method === 'GET' && pathname === '/config.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       const activeModel = autoBase()[0] || MODEL;
@@ -3490,8 +3536,7 @@ http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && pathname === '/ai') {
       // 화면만 준다. 열쇠는 주소의 # 뒤에 적어 오고(서버로 안 보내지는 자리), 질문을 보낼 때 화면이 머리말에 넣는다
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
-      return res.end(localize('index.html', await readFile(new URL('./index.html', import.meta.url), 'utf8'), lang).replace('src="/config.js"', 'src="/config.js?ai"'));
+      return sendPage(res, localize('index.html', await readFile(new URL('./index.html', import.meta.url), 'utf8'), lang).replace('src="/config.js"', 'src="/config.js?ai"'), { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
     }
     // 웹 검색 사진 프록시: 서버가 서명한(s) 검색 결과 이미지만 안전하게 중계해 핫링크 차단(403)을 방지한다
     if (req.method === 'GET' && pathname === '/img-proxy') {
@@ -3552,10 +3597,10 @@ http.createServer(async (req, res) => {
       }
     }
     // 태블릿 접속 주소·코드: 이 컴퓨터에서 연 화면에만 알려 준다
-    if (req.method === 'GET' && req.url === '/api/lan') {
+    if (req.method === 'GET' && pathname === '/api/lan') {
       if (!isLocal(req)) return res.writeHead(403).end();
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      return res.end(JSON.stringify({ urls: lanUrls(), code: ACCESS_CODE }));
+      return res.end(JSON.stringify({ urls: lanUrls(), code: CLOUD ? '' : ACCESS_CODE }));
     }
     // 사이트 도서관 목록 · 책 상세 (도서관 화면에서 책장·단원 카드를 보여 주고 바로 수업을 시작한다)
     if (req.method === 'GET' && pathname === '/api/library') {
@@ -3605,7 +3650,7 @@ http.createServer(async (req, res) => {
       return streamUpstreamRange(req, res, fwd, 'audio/mpeg');
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
-    if (req.method === 'POST' && req.url === '/api/turn') {
+    if (req.method === 'POST' && pathname === '/api/turn') {
       const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, voiceStyle, scope, grade, exam, shelfPin, book, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
@@ -3732,7 +3777,7 @@ http.createServer(async (req, res) => {
               if (!c.candidates?.length && (q || qEn)) {
                 const found = await searchWebPhoto(q, qEn, ac.signal).catch(() => ({ candidates: [], provider: '' }));
                 if (!found.candidates.length) {
-                  console.log(`웹 사진 검색 결과 없음: "${q || qEn}" → 생략`);
+                  console.log('웹 사진 검색 결과 없음 → 생략');
                   continue;
                 }
                 c.candidates = found.candidates;
@@ -3741,7 +3786,7 @@ http.createServer(async (req, res) => {
                 c.source = found.candidates[0].source;
                 c.sourceUrl = found.candidates[0].sourceUrl;
                 c.provider = found.provider;
-                console.log(`웹 사진 검색 완료(${found.provider}): "${q || qEn}" → ${found.candidates.length}장`);
+                console.log(`웹 사진 검색 완료(${found.provider}): ${found.candidates.length}장`);
               }
               if (!c.candidates?.length && !c.url) continue;
               webPhotos++;
@@ -3821,13 +3866,13 @@ http.createServer(async (req, res) => {
       }
       if (isLocal(req) || process.env.TUTOR_DEV) writeFile(new URL('./last-turn.txt', import.meta.url), raws).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) {
-        if (!info.error) console.log(`빈 턴: 종료 ${info.finishReason ?? '없음'}, 앞부분 ${(info.raw ?? '').slice(0, 200) || '(빈 응답)'}`);
-        res.write(JSON.stringify({ cmd: 'error', text: info.error ?? T.err`설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.` }) + '\n');
+        console.log(`빈 턴${info.error ? ` (${String(info.error).slice(0, 120)})` : ''}: 종료 ${info.finishReason ?? '없음'}, 받은 글 ${(info.raw ?? '').length}자`);
+        res.write(JSON.stringify({ cmd: 'error', text: T.err`설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.` }) + '\n');
       }
       return res.end();
     }
     // 교사용 노트(풀이 계획): 수업 시작 때 한 번, 튜터와 병렬로
-    if (req.method === 'POST' && req.url === '/api/plan') {
+    if (req.method === 'POST' && pathname === '/api/plan') {
       const { contents, profile, memory, model, mode, style, scope, grade, exam, shelfPin, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const modeHint = mode === 'lecture'
@@ -3857,8 +3902,7 @@ http.createServer(async (req, res) => {
       return res.end(info.raw);
     }
     if (req.method === 'GET' && pathname === '/') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(localize('index.html', await readFile(new URL('./index.html', import.meta.url), 'utf8'), lang));
+      return sendPage(res, localize('index.html', await readFile(new URL('./index.html', import.meta.url), 'utf8'), lang));
     }
     if (req.method === 'GET' && pathname === '/ink.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
@@ -3881,8 +3925,7 @@ http.createServer(async (req, res) => {
     }
     // 관리자용 API 비용 기록 화면 (학생 화면에는 링크가 안 보인다. 데이터는 아래 /api/admin/usage가 관리자에게만 준다)
     if (req.method === 'GET' && pathname === '/admin') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(await readFile(new URL('./admin.html', import.meta.url)));
+      return sendPage(res, await readFile(new URL('./admin.html', import.meta.url), 'utf8'));
     }
     if (req.method === 'GET' && (pathname === '/privacy' || pathname === '/terms')) {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' });
@@ -3916,7 +3959,7 @@ http.createServer(async (req, res) => {
         models: [{ id: 'ai-tutor', label: 'AI 선생님', paidOnlyModel: true, today: totalToday, freeToday: 0, paidToday: totalToday, totalToday, dailyLimit: 0, rpmUsed: 0, rpmLimit: 0, restingUntil: 0, remainingSec: 0 }],
       }));
     }
-    if (req.method === 'POST' && req.url === '/api/workbook/ask') {
+    if (req.method === 'POST' && pathname === '/api/workbook/ask') {
       const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, auto_focus, page_pdf_map, focus_crop_b64, style, voiceStyle, scope, grade, exam, fig_b64, fig_desc, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
@@ -3974,9 +4017,9 @@ http.createServer(async (req, res) => {
       let parsed;
       try { parsed = JSON.parse(fixTexEscapes(rawText)); } catch {
         const m = /\{[\s\S]*\}/.exec(rawText);
-        if (!m) throw new Error(T`AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.`);
+        if (!m) throw sayable(T`AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.`, 502);
         try { parsed = JSON.parse(fixTexEscapes(m[0]).replace(/,(\s*[}\]])/g, '$1')); }   // 끝에 남은 쉼표는 지우고 읽는다
-        catch (e) { const p = +/position (\d+)/.exec(e.message)?.[1] || 0; console.warn('교재 답 모양이 깨짐:', JSON.stringify(m[0].slice(Math.max(0, p - 60), p + 40))); throw new Error(T`AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.`); }
+        catch { console.warn(`교재 답 모양이 깨짐: ${m[0].length}자`); throw sayable(T`AI가 답을 이상한 모양으로 보냈어요. 다시 보내 주세요.`, 502); }
       }
       const wrong = wrongInBook(parsed, mode);
       if (wrong) {                                              // 틀린 계산이 있으면 한 번만 다시 받는다. 못 받으면 처음 답 그대로
@@ -3998,14 +4041,17 @@ http.createServer(async (req, res) => {
     res.writeHead(404).end();
   } catch (e) {
     if (e.name === 'AbortError') return;
-    if (res.lines) return failLine(res, String(e.message));
+    if (!e?.say) console.error(`요청 처리 실패 (${req.method} ${pathOf(req).slice(0, 60)}):`, String(e?.message ?? e).slice(0, 200));
+    const text = e?.say ? e.message : T.err`잠깐 문제가 생겼어요. 조금 뒤에 다시 해 주세요.`;
+    if (res.lines || (res.headersSent && /ndjson/.test(String(res.getHeader('content-type'))))) return failLine(res, text);
+    if (res.headersSent) return res.end();                // 이미 보내던 파일은 여기서 끝낸다
     const st = Number(e?.status) >= 400 && Number(e?.status) < 600 ? Number(e.status) : 500;
-    if (!res.headersSent) res.writeHead(st, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end(String(e.message));
+    res.writeHead(st, { 'content-type': 'text/plain; charset=utf-8' }).end(text);
   }
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
   console.log(`http://localhost:${PORT}  (생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
-  console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · 접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에`);
+  console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · ${CLOUD ? '계정으로 로그인해서 쓰기' : '접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에'}`);
+  console.log(`비용 기록을 적는 방법: ${usageWriter}`);
   if (shelfInfo.books || shelfInfo.skills || shelfInfo.roadmaps) console.log(`참고 지식: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원 · 실전 스킬 ${shelfInfo.skills || 0}개${shelfInfo.roadmaps ? ` · 학습 로드맵 ${shelfInfo.roadmaps}개` : ''}`);
   checkModels();
   if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('graph_worker 예열 참고:', e.message));

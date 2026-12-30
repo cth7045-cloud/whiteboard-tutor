@@ -11,4 +11,6 @@ RUN chown node:node /app
 COPY --chown=node:node . .
 ENV TUTOR_PYTHON=/usr/bin/python3 PYTHONIOENCODING=utf-8
 USER node
+# 그래프 계산이 진짜 SymPy로 도는지 본다. 틀리면 여기서 멈추고 앞 버전이 그대로 돈다
+RUN python3 graph_worker.py --check
 CMD ["node", "server.mjs", "--no-open"]

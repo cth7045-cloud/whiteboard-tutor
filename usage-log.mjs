@@ -1,8 +1,8 @@
 // ── 상황별 API 사용 기록: 호출마다 "어떤 상황에서, 어느 모델로, 토큰을 얼마나" 썼는지 남긴다.
 // 남기는 것: 시각, 사이트 이름, 상황 이름, 모델, 수업 번호(시작 시각 숫자), 입력·캐시·출력·생각 토큰, 걸린 시간.
 // 남기지 않는 것: 학생 질문 내용, 그림, 수업 제목, API 키. (숫자와 상황 이름만)
-// 저장: 계정(수파베이스)을 쓰는 곳(라이브 사이트)에서는 로그인한 사람의 요청이 자기 계정 이름으로 api_usage 표에 남긴다
-//       (따로 비밀 키가 필요 없다. 표는 넣기만 되고, 읽기는 주인 계정만 된다). 그래서 서버를 다시 켜도 남는다.
+// 저장: 계정(수파베이스)을 쓰는 곳(라이브 사이트)에서는 로그인한 사람의 요청을 api_usage 표에 남긴다 (읽기는 주인 계정만). 그래서 서버를 다시 켜도 남는다.
+//       서버 열쇠(SUPABASE_SERVICE_ROLE_KEY)가 있으면 서버가 직접 적고 by_server 칸에 표시한다. 없으면 그 회원의 로그인 표시로 적는다.
 //       로그인 없이 들어온 요청(이 컴퓨터·접속 코드 시험 사이트)은 data/api-usage.jsonl 파일과 메모리에 남긴다.
 //       렌더 무료 서버의 파일은 다시 켜면 지워지므로, 시험 사이트 기록은 서버가 켜져 있는 동안만 남는다.
 // 기록은 답을 다 보낸 뒤 모아서 20초마다 한 번에 보내므로 수업 속도나 AI 호출 수에는 영향이 없다.
@@ -15,6 +15,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const FILE = join(__dirname, 'data', 'api-usage.jsonl');
 const CLOUD = process.env.TUTOR_NO_CLOUD ? null : JSON.parse(await readFile(join(__dirname, 'cloud-config.json'), 'utf8').catch(() => 'null'));
 export const SITE = (process.env.TUTOR_SITE || process.env.RENDER_SERVICE_NAME || 'pc').slice(0, 40);
+let serverKeyOk = true;   // 열쇠가 틀렸거나 표가 아직 준비되지 않았으면 false: 회원 로그인 표시로 돌아가 기록이 끊기지 않게
+const SERVER_KEY = CLOUD ? (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim() : '';
+export const usageWriter = !CLOUD ? '파일' : SERVER_KEY ? '서버 열쇠' : '회원 로그인 표시';
 const ON_RENDER = Boolean(process.env.RENDER || process.env.RENDER_SERVICE_NAME);
 
 const pending = [];      // 아직 수파베이스에 못 보낸 기록 ({ row, token, tries })
@@ -83,7 +86,7 @@ export function recordCall({ kind, situation, model, usage, lesson, ms, req, key
   if (recent.length > 5000) recent.splice(0, recent.length - 5000);
   todayCache.clear();
   if (token) {
-    pending.push({ row, token, tries: 0 });
+    pending.push({ row, token, uid: req?.uid || '', tries: 0 });
     if (pending.length > 5000) pending.splice(0, pending.length - 5000);
     if (pending.length >= 20) flush();
     else { clearTimeout(flushTimer); flushTimer = setTimeout(flush, 2000); flushTimer.unref?.(); }
@@ -92,6 +95,8 @@ export function recordCall({ kind, situation, model, usage, lesson, ms, req, key
   }
 }
 
+// 새 방식 열쇠(sb_secret_…)는 apikey 자리에만 넣는다. 옛 방식(긴 JWT)은 두 곳에 다 넣는다
+const serverAuth = () => ({ apikey: SERVER_KEY, ...(SERVER_KEY.startsWith('sb_') ? {} : { authorization: `Bearer ${SERVER_KEY}` }) });
 const toDb = r => ({ at: r.at, site: r.site, kind: r.kind, situation: r.situation, model: r.model, lesson: r.lesson,
   input_tokens: r.input, cached_tokens: r.cached, output_tokens: r.output, thought_tokens: r.thoughts, ms: r.ms });
 const fromDb = x => ({ at: x.at, site: x.site, kind: x.kind, situation: x.situation, model: x.model, lesson: x.lesson,
@@ -107,17 +112,21 @@ export async function flush() {
   inFlight = batch;
   flushing = (async () => {
     try {
-      const byToken = new Map();
-      for (const p of batch) (byToken.get(p.token) || byToken.set(p.token, []).get(p.token)).push(p);
-      for (const [token, items] of byToken) {
+      const groups = new Map();      // 서버 열쇠로 적을 것은 한 묶음, 나머지는 회원마다 한 묶음
+      for (const p of batch) { const k = SERVER_KEY && serverKeyOk && p.uid ? '' : p.token; (groups.get(k) || groups.set(k, []).get(k)).push(p); }
+      for (const [token, items] of groups) {
         try {
           const r = await fetch(`${CLOUD.url}/rest/v1/api_usage`, {
             method: 'POST',
-            headers: { apikey: CLOUD.key, authorization: `Bearer ${token}`, 'content-type': 'application/json', prefer: 'return=minimal' },
-            body: JSON.stringify(items.map(p => toDb(p.row))),
+            headers: { ...(token ? { apikey: CLOUD.key, authorization: `Bearer ${token}` } : serverAuth()), 'content-type': 'application/json', prefer: 'return=minimal' },
+            body: JSON.stringify(items.map(p => (token ? toDb(p.row) : { ...toDb(p.row), user_id: p.uid, by_server: true }))),
             signal: AbortSignal.timeout(8000),
           });
-          if (!r.ok) throw new Error(`수파베이스 ${r.status} ${(await r.text()).slice(0, 80)}`);
+          if (!r.ok) {
+            const why = `수파베이스 ${r.status} ${(await r.text()).slice(0, 80)}`;
+            if (!token && r.status >= 400 && r.status < 500) { serverKeyOk = false; for (const p of items) p.tries--; console.log('비용 기록: 서버 열쇠로 못 적어서 회원 로그인 표시로 적음'); }
+            throw new Error(why);
+          }
           lastError = '';
         } catch (e) {
           lastError = String(e.message || e).slice(0, 140);
