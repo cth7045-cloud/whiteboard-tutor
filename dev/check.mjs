@@ -88,7 +88,7 @@ await Promise.all([
     const code = cut('const MEM_KEY =', 'function memoryPayload() {') + cut('const memSet =', 'function renderMemory() {') + cut('function defaultNickOf(', 'function syncProfileToCloud(');
     const open = (kept, cloud, { net = true, yes = false } = {}) => {           // 화면을 한 번 여는 것. kept: 이 기기에 남은 것, cloud: 계정마다 저장된 것
       const localStorage = new Proxy(kept, { get: (o, k) => ({ getItem: k => o[k] ?? null, setItem: (k, v) => { o[k] = String(v); }, removeItem: k => { delete o[k]; } })[k] ?? o[k], set: (o, k, v) => { o[k] = String(v); return true; } });
-      const at = {}, asked = [], env = { localStorage, quitting: false, console: { warn() {} }, setTimeout: () => 0, clearTimeout() {}, $: s => (at[s] ??= {}), renderAcctCard() {}, renderMemory() {},
+      const at = {}, asked = [], env = { localStorage, quitting: false, TRIAL: '', console: { warn() {} }, setTimeout: () => 0, clearTimeout() {}, $: s => (at[s] ??= {}), renderAcctCard() {}, renderMemory() {},
         prefs: { nickname: '', grade: '', profile: '', ...JSON.parse(kept.prefs ?? '{}') }, confirm: t => { asked.push(t); return yes; } };
       env.setPref = (k, v) => { env.prefs[k] = v; localStorage.setItem('prefs', JSON.stringify(env.prefs)); };
       env.sb = { auth: { updateUser: async ({ data }) => { if (!net) return { error: new Error('끊김') }; Object.assign(cloud[env.api.who()], structuredClone(data)); return {}; } } };

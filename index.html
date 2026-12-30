@@ -3653,8 +3653,9 @@ if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle =
 if (!['auto', 'school', 'csat', 'transfer', 'toeic', 'cert'].includes(prefs.exam)) prefs.exam = 'auto';
 if (prefs.scope !== 'wide') prefs.scope = 'course';
 if (prefs.thinking !== 'high') prefs.thinking = 'medium';   // 없앤 '적게'를 골라 둔 기기는 '기본'으로 (2026-12-24)
-// 수업 방식 시험(twostep.mjs): 주소 끝에 ?way=two를 붙여 열면 그 탭에서만 새 방식으로 묻는다. 서버가 주인 계정인지 다시 보므로 학생에게는 아무 일도 없다
-{ const w = new URLSearchParams(location.search).get('way'); if (w === 'two') sessionStorage['tutor-way'] = w; else if (w) sessionStorage.removeItem('tutor-way'); }
+// 수업 방식 시험(twostep.mjs): 주소 끝에 ?way=two를 붙여 열면 그 탭은 시험 탭이 된다. 새 방식으로 묻고(?way=now는 지금 방식), 수업과 기억장을 계정에 남기지 않는다. ?way=off로 끈다.
+// 새 방식은 서버가 주인 계정인지 다시 보고 켜므로, 다른 사람이 열면 지금 방식 그대로다
+const TRIAL = (w => { if (w === 'two' || w === 'now') sessionStorage['tutor-way'] = w; else if (w) sessionStorage.removeItem('tutor-way'); return sessionStorage['tutor-way'] || ''; })(new URLSearchParams(location.search).get('way'));
 const setPref = (k, v) => { prefs[k] = v; localStorage.prefs = JSON.stringify(prefs); };
 if (!prefs.speed) prefs.speed = String(prefs.rate || 1);   // 예전 '말하기 속도'로 골라 둔 값을 배속으로 이어받는다
 Rhythm.setSpeed(prefs.speed, true);
@@ -4046,7 +4047,7 @@ const cloud = {
     for (const d of must(await sb.storage.from('books').list(me.id, { limit: 200 })) || []) await cloud.delBook(d.name, false);
   },
 };
-const store = () => (me ? cloud : local);
+const store = () => (me && !TRIAL ? cloud : local);
 // 같은 수업을 여러 창·기기에서 열어도 서로 덮어쓰지 않게 저장한다 (savekit.js)
 const saver = SaveKit.saver({ split: l => fork(l), behind: l => catchUp(l) });
 const loadLesson = async id => saver.know(await store().get(id));
@@ -5171,7 +5172,7 @@ function request(contents, resume = false, skip = undefined, seam = false, title
   const t = { cmds: [], at: 0, awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
   contents = [...BookBoard.slim(contents)];      // 교재 쪽 그림은 최근 것만 (bookboard.js)
-  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, voiceStyle: prefs.voiceStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, ...(BookBoard.on && { book: true }), ...(sessionStorage['tutor-way'] && { way: sessionStorage['tutor-way'] }), ...(lesson.shelfPin && { shelfPin: lesson.shelfPin }), ...(seam && { seam }), ...(title && { title }) };
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, voiceStyle: prefs.voiceStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, ...(BookBoard.on && { book: true }), ...(TRIAL && { way: TRIAL }), ...(lesson.shelfPin && { shelfPin: lesson.shelfPin }), ...(seam && { seam }), ...(title && { title }) };
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
@@ -5179,6 +5180,7 @@ function request(contents, resume = false, skip = undefined, seam = false, title
     if (c.cmd === 'meta') t.model = c.model;
     else if (c.cmd === 'end') {
       t.finish = c.finish ?? ''; t.all = true;
+      if (TRIAL && c.explain) { const d = h('details', 'trial-text'), b = h('div', '', c.explain); d.append(h('summary', '', '먼저 쓴 설명 글 보기'), b); b.style.whiteSpace = 'pre-wrap'; tutorBox().append(d); }
       if (c.usage) t.usageLogged = recordTurnLocalUsage(c.usage);
       t.ended(); t.onAll?.();
     }      // 답은 여기까지. 뒤에 'late'가 더 올 수 있지만 그것 때문에 수업을 붙잡아 두지 않는다
@@ -8869,7 +8871,7 @@ const asMemory = d => ({ on: d?.on !== false, items: Array.isArray(d?.items) ? d
 let mem = asMemory(readKept(MEM_KEY));
 let memCloudTimer = 0, unsent = {};       // unsent: 아직 계정에 못 보낸 것 { tutor_memory, tutor_profile, … }. 창이 닫혀도 다음에 이어 보내게 ownKey 칸에도 적어 둔다
 function sendOwn(data, wait = 700) {
-  if (!me || !sb || quitting) return;
+  if (!me || !sb || quitting || TRIAL) return;
   Object.assign(unsent, data);
   keep(ownKey(me.id), unsent);
   clearTimeout(memCloudTimer);
@@ -8952,7 +8954,7 @@ function memoryPayload() {
   };
 }
 function addMemory(kind, text, auto = false) {
-  if (auto && !mem.on) return false;
+  if (auto && (!mem.on || TRIAL)) return false;
   const clean = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
   if (clean.length < 2) return false;
   const k = ['style', 'weak', 'done', 'note'].includes(kind) ? kind : 'note';
@@ -8967,7 +8969,7 @@ function addMemory(kind, text, auto = false) {
   return true;
 }
 function noteRecentTopic(title) {
-  if (!mem.on) return;
+  if (!mem.on || TRIAL) return;
   const t = String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
   if (!t || t === '새 수업') return;
   mem.recent = [{ title: t, at: Date.now() }, ...mem.recent.filter(r => r.title !== t)].slice(0, 6);
@@ -10269,7 +10271,7 @@ async function onAccount(user) {
 // 로그인 전에 이 기기에 쌓인 수업을 계정으로 한 번 옮긴다 (원본은 이 기기에도 남겨 둔다)
 async function moveLocalLessons() {
   const key = 'moved:' + me.id;
-  if (localStorage[key]) return;
+  if (localStorage[key] || TRIAL) return;
   const ls = await local.all().catch(() => []);
   localStorage[key] = '1';
   if (!ls.length || !confirm(`이 기기에 저장된 수업 ${ls.length}개를 계정으로 옮길까요? (옮기면 다른 기기에서도 보여요)`)) return;
