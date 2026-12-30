@@ -19,6 +19,7 @@ import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePromp
 import { initShelf, shelfPrompt, skillPrompt, roadmapPrompt, detectExam, detectCounseling, createSkillBook, createRoadmapBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
 import { SUBJECTS, detectSubject, detectSubjectFromContents, subjectPrompt, subjectWorkbookPrompt, isQuantitativeSubject } from './subjects.mjs';
 import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
+import { pageGuard, fromScreen } from './pageguard.mjs';
 import LangKit from './langkit.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -2673,6 +2674,24 @@ async function gate(req, res, lang = 'ko') {
   return page(''), false;
 }
 
+// ── 자동 프로그램 막기 (pageguard.mjs): 로그인한 회원의 AI·목소리 요청만 본다. 이 컴퓨터, 접속 코드, AI 시험 입구(/ai)는 그대로 지나간다
+const guard = pageGuard(), OLD_PAGE_UNTIL = Date.parse('2027-01-01T03:00:00Z');      // 이때까지는 화면 표를 모르는 예전 화면(새로 고치지 않은 탭)도 받아 준다
+const watched = (req, path) => Boolean(CLOUD && req.uid && !fromAi(req) && req.method === 'POST' && (AI_PATHS.includes(path) || path === '/api/tts' || path === '/api/page'));
+const pageOf = req => req.headers['x-tutor-page'] ?? (Date.now() < OLD_PAGE_UNTIL ? undefined : '');
+const stopNoted = new Map();
+function stopReply(req, res, path, { stop, wait = 0 }, T) {
+  const sec = Math.max(1, Math.ceil(wait / 1000)), key = `${stop} ${String(req.uid).slice(0, 8)}`;
+  if (stop !== 'page' && !(Date.now() - stopNoted.get(key) < 60_000)) { if (stopNoted.size > 500) stopNoted.clear(); stopNoted.set(key, Date.now()); console.log(`자동 사용으로 보여 멈춤 (${stop}): 계정 ${String(req.uid).slice(0, 8)}`); }
+  const text = stop === 'outside' ? T.err`드로터 화면에서만 쓸 수 있어요. 사이트를 열고 다시 해 주세요.`
+    : stop === 'driver' ? T.err`자동으로 움직이는 브라우저에서는 수업을 할 수 없어요. 평소 쓰는 브라우저에서 열어 주세요.`
+    : stop === 'page' ? T.err`사이트가 새 버전으로 바뀌었어요. 화면을 새로 고친 뒤 다시 해 주세요.`
+    : stop === 'still' ? T.err`한동안 화면을 누르지 않아서 잠깐 멈췄어요. '다시 시도'를 누르면 바로 이어져요.`
+    : T.err`질문이 쉬지 않고 이어져서 잠깐 멈췄어요. ${sec}초 뒤에 '다시 시도'를 눌러 주세요.`;
+  req.resume();                                         // 보내던 사진을 끝까지 받아야 화면이 이 답을 읽는다
+  res.writeHead(stop === 'page' ? 409 : stop === 'outside' || stop === 'driver' ? 403 : 429, { 'content-type': path === '/api/tts' ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-tutor-stop': stop, ...(wait && { 'retry-after': String(sec) }) });
+  res.end(path === '/api/tts' ? JSON.stringify({ error: text }) : text);
+}
+
 // ── 화면 보호 머리말(CSP): 이 사이트가 쓰는 곳에서 온 프로그램·그림·소리만 돌게 한다.
 // 여기 적지 않은 곳에서 온 것은 브라우저가 막는다(2026-12-31부터). 새 바깥 주소를 쓰면 여기에도 더하고, 막힌 것은 서버 기록의 '화면 보호 규칙이 막은 것'에서 본다.
 const CDN = 'https://cdn.jsdelivr.net';
@@ -3578,12 +3597,28 @@ http.createServer(async (req, res) => {
       }
     }
     if (!(await gate(req, res, lang))) return;
+    const seen = watched(req, pathname);
+    if (seen && !fromScreen(req)) return stopReply(req, res, pathname, { stop: 'outside' }, T);
+    // 화면 표: 화면이 열려 처음 물을 때 하나씩 받는다
+    if (req.method === 'POST' && pathname === '/api/page') {
+      const got = seen ? guard.open(req.uid, { driver: (await readJson(req, 1024))?.driver === true }) : { id: '-' };
+      if (got.stop) return stopReply(req, res, pathname, got, T);
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(JSON.stringify(got));
+    }
+    if (seen && pathname !== '/api/tts') {
+      const hand = req.headers['x-tutor-hand'], turn = guard.ask(req.uid, pageOf(req), hand === undefined ? null : Number(hand) || 0);
+      if (turn.stop) return stopReply(req, res, pathname, turn, T);
+      res.on('close', turn.done);
+    }
     // 서버 AI 강사 음성 합성 (LRU 20MB 캐시 · 동시 요청 중복 제거 · 관리자 사용량 기록)
     if (req.method === 'POST' && pathname === '/api/tts') {
       try {
-        const body = await readJson(req, 64 * 1024);
+        const body = await readJson(req, 64 * 1024), piece = seen ? guard.voice(req.uid, pageOf(req), String(body?.text ?? '').length) : null;
+        if (piece?.stop) return stopReply(req, res, pathname, piece, T);
         const out = await synthesizeQwenTts({ text: body?.text, voice: body?.voice, lang: body?.lang || lang, style: body?.style || 'calm', instructions: body?.instructions, signal: ac.signal });
-        if (!out.cached) {
+        if (out.cached) piece?.back();
+        else {
           recordCall({ kind: '목소리', situation: 'Qwen-Audio-3.1-TTS', model: QWEN_TTS_MODEL, usage: out.usage || { promptTokenCount: out.chars, candidatesTokenCount: 0 }, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0, keyTier: 'paid' });
         }
         res.writeHead(200, { 'content-type': out.contentType, 'content-length': out.buf.length, 'cache-control': 'private, max-age=3600', 'x-tts-cached': out.cached ? '1' : '0' });
