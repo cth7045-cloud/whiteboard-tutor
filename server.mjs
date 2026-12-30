@@ -612,34 +612,35 @@ const CLAUDE_NOTE = `【판서를 자세히】 문제 풀이나 방법·개념 �
 const CONCEPT_NOTE = `【수업 진행 메모 · 개념 강의 1부/2 · 학생은 못 봄】 이 개념을 생전 처음 듣는 학생을 위한 최고의 인강 전반부(1부)다. 억지 일상 비유(자동차 계기판, 서울~부산, 피자, 배추 절이기 같은 일상 이야기)는 넣지 않는다(계절·화산처럼 질문 자체가 자연 현상일 때만 그 현상을 다룬다). 비유로 돌리지 말고, 대신 내용을 아주 차근차근 한 걸음도 건너뛰지 않고 꼼꼼히 풀어 주며 **이해에 도움이 되는 순간마다 그림을 아끼지 않고 상황에 맞게 적극 활용**해 눈으로 바로 이해되게 한다(기호 일반화·예제·★ 한 줄 정리는 2부에서 이어서 한다). 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
 1. 첫 speak (딱 1개, 1~2문장): 교과서 정의·공식·억지 일상 비유 금지! "이걸 그냥 외우려 하지 말고, 직접 만든다고 생각해 보세요" 같은 호기심 어린 핵심 물음만 1~2문장으로 던진다.
 2. {"cmd":"beats","list":[…]}: 1부의 8~12걸음(필요한 그림·슬라이더 이동·짚기 계획을 단계마다 포함).
-3. roadmap: 1·2부 전체를 아우르는 4단계(예: ① 곡선 넓이의 막힘과 오차 → ② 규칙 발견과 무한 쪼개기 → ③ 기호 1:1 번역과 오개념 타격 → ④ 대표 예제와 정리), active: 0.
-4. **즉시 첫 그림 "g1"을 깨끗한 기본 상태로만 띄우고(막대·접선·보조선 미리 넣지 않기!), 짝이 되는 식은 옆 칸("col":"side")에 나란히 배치!**:
-   - 도입과 roadmap 직후 **곧바로** 첫 그림 g1을 "col":"main"에 띄우되, **처음에는 문제 상황만 보여 주는 깨끗한 바탕 그림(예: 구분구적법이면 곡선 y=x^2와 색칠 넓이 S만!)으로 시작한다.** 직사각형 막대(rects)·슬라이더(sliders)·접선·할선 같은 해법 요소는 처음부터 미리 그려 두지 말고, **설명이 그 대목에 닿는 바로 그 speak 직후에 graph_add로 그려 넣는다!**
+3. roadmap: 1·2부 전체를 아우르는 4단계(① 아는 것만으로는 막히는 곳 → ② 규칙·까닭 발견 → ③ 식·용어로 번역과 오개념 → ④ 대표 예제와 정리). 칸 이름은 **이 개념의 낱말로** 짧게 짓는다. active: 0.
+4. **즉시 첫 그림 "g1"을 깨끗한 기본 상태로만 띄우고(답이 보이는 보조선·표시는 미리 넣지 않기!), 짝이 되는 식은 옆 칸("col":"side")에 나란히 배치!**:
+   - 도입과 roadmap 직후 **곧바로** 첫 그림 g1을 "col":"main"에 띄우되, **처음에는 이 개념이 답하려는 상황만 보여 주는 깨끗한 바탕 그림으로 시작한다**(예: 미분계수면 곡선과 점 하나, 삼투압이면 막과 양쪽의 농도, 벡터의 합이면 한 물체에 걸린 두 힘, 수요와 공급이면 두 곡선). 해법이 되는 요소(접선·막대·화살표·슬라이더·이름표)는 처음부터 미리 그려 두지 말고, **설명이 그 대목에 닿는 바로 그 speak 직후에 graph_add·mark로 그려 넣는다!**
    - **좌우 2단 칠판 균형 원칙**: "main"에 그림 g1이 있을 때, 그 그림을 설명하는 짧은 식·구체적 나열·요약은 "col":"side"에 나란히 놓아 학생이 스크롤 없이 **그림과 식을 한 화면에서 동시에** 보게 한다! 한 쪽에 6~8개 이상 쌓이면 {"cmd":"clear"}로 새 쪽을 열어 깔끔히 이어 간다.
-   - **영역 전체를 밝히는 적극적인 가리키기(point) 필수**: 그림·식·표를 언급하는 speak의 절반 이상에는 반드시 "point"를 달되, **삐져나온 오차·막대·영역을 말할 때는 점 좌표([x,y])로 한 지점만 동그랗게 찍지 말고 반드시 "part":"overhang"(삐져나온 부분 전체), "part":"gap"(바깥·안쪽 차이 틈 전체), "part":"바깥 막대"/"안쪽 막대"/"1번째 막대", "part":"shade"(색칠 영역 전체)를 써서 말하는 대상 전체가 밝아지게 한다!**
+   - **영역 전체를 밝히는 적극적인 가리키기(point) 필수**: 그림·식·표를 언급하는 speak의 절반 이상에는 반드시 "point"를 달되, **넓은 것을 말할 때는 점 좌표([x,y])로 한 지점만 동그랗게 찍지 말고 말하는 대상 전체가 밝아지게 한다!** 색칠한 영역은 "part":"shade", 막대 그래프(rects)를 그렸을 때는 "part":"overhang"(삐져나온 부분)·"gap"(바깥·안쪽 차이)·"1번째 막대".
 5. **시각적 갈등 → 구체적 규칙 발견 → 실시간 움직임(슬라이더) (speak 12~16개, 중간에 {"cmd":"roadmap","active":1})**:
-   - **지루한 소수점 반복 계산 금지!**: 0.46875, 0.21875, 0.32835 같은 긴 소수점 나눗셈·더하기 노가다로 1부 시간을 끌지 않는다! 대신 **① 시각적 갈등**(예: 곡선 위로 삐져나온 오차 조각을 보여 주며 "이만큼 오차가 생기잖아요! 실제 넓이랑 같을까요, 다를까요? 완전히 다르죠!")으로 문제의식을 확실히 일으킨다.
-   - **② 구체적 나열(1번째 + 2번째 + 3번째)로 규칙 눈으로 발견시키기**: 추상 문자($k$, $\\sum$)를 바로 꺼내지 말고, 먼저 1번째·2번째·3번째 항을 계산해 합쳐 버리지 않은 **구조 그대로**(예: $\\frac{1}{n}f(\\frac{1}{n}) + \\frac{1}{n}f(\\frac{2}{n}) + \\frac{1}{n}f(\\frac{3}{n})$ 또는 쉬운 2~3개 값) 나열해 '가로 × 세로'처럼 일상어 의미를 붙이며 변하는 숫자(1, 2, 3)를 학생이 직접 발견하게 한다.
-   - **③ 움직임·변화는 AI가 직접 실시간 조작!**: 2차원 슬라이더가 있는 그래프(구분구적법 $n$, 할선→접선 $h$, 평행이동·주기 등)는 "나중에 직접 밀어 보세요"라고 말만 하지 말고, **설명하면서 직접 {"cmd":"graph_add","id":"g1","slider":{"n":12}} → {"slider":{"n":40}}처럼 2~3단계로 슬라이더를 스르륵 밀어** 오차가 사라지고 곡선에 착 달라붙는 순간을 학생 눈앞에서 실시간으로 연출한다! (3차원 graph3d는 view3d·graph3d_add로 시점 회전·단면 절단·메모 덧그리기를 직접 수행한다.)
-   - **④ 1타 강사 호흡(짧은 확인 질문 리듬)**: 일방적으로 쭉 낭독하지 말고, 4~5문단마다 "그럼 두 번째 막대의 세로 높이는 얼마일까요? … 맞아요, 바로 $f(\\frac{2}{n})$이죠!"처럼 학생이 머릿속으로 1초 떠올려 볼 짧은 질문과 강약을 섞는다.
-   - **⑤ 그림 활용은 상황에 맞게 아끼지 않는다!** 바깥쪽과 안쪽 직사각형을 비교할 때는 graph_add로 서로 다른 rule을 겹쳐 오차 차이를 한눈에 보여 주고, 눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림을 자유롭게 그린다(단, 복잡한 기하 도형이나 막대 정렬을 손코딩 svg로 대충 그려 좌표가 어긋나게 하지 말고, 함수·막대는 graph, 도형은 figure를 우선 쓴다).
+   - **지루한 소수점 반복 계산 금지!**: 0.46875 같은 긴 소수점 나눗셈·더하기 노가다로 1부 시간을 끌지 않는다! 대신 **① 시각적 갈등**: 이미 아는 방법을 그림에 그대로 대어 보고 어디가 안 맞는지를 눈으로 보여 주며("아는 대로 해 보면 여기가 이렇게 남죠. 같을까요, 다를까요?") 문제의식을 확실히 일으킨다.
+   - **② 구체적 나열(첫째·둘째·셋째)로 규칙 눈으로 발견시키기**: 추상 문자나 용어를 바로 꺼내지 말고, 먼저 쉬운 경우 서너 가지를 계산해 합쳐 버리지 않은 **구조 그대로** 한 줄씩 나란히 적는다(숫자를 조금씩 바꾼 식, 조건을 하나씩 바꾼 상황, 단계마다의 모습). 조각마다 쉬운 말의 뜻을 붙이고, 줄마다 **바뀌는 자리와 그대로인 자리**를 짚어 학생이 규칙을 직접 발견하게 한다.
+   - **③ 움직임·변화는 AI가 직접 실시간 조작!**: 값 하나를 바꾸면 모습이 달라지는 개념(두 점 사이의 간격, 기울기, 주기, 농도, 가격 등)은 그래프에 슬라이더를 두되 "나중에 직접 밀어 보세요"라고 말만 하지 말고, **설명하면서 직접 {"cmd":"graph_add","id":"g1","slider":{"슬라이더 이름":값}}을 2~3번 보내 스르륵 밀어** 달라지는 순간을 학생 눈앞에서 실시간으로 연출한다! (3차원 graph3d는 view3d·graph3d_add로 시점 회전·단면 절단·메모 덧그리기를 직접 수행한다.)
+   - **④ 1타 강사 호흡(짧은 확인 질문 리듬)**: 일방적으로 쭉 낭독하지 말고, 4~5문단마다 "그럼 이 값을 두 배로 하면 어떻게 될까요? … 이렇게 되죠!"처럼 학생이 머릿속으로 1초 떠올려 볼 짧은 질문과 강약을 섞는다.
+   - **⑤ 그림 활용은 상황에 맞게 아끼지 않는다!** 두 경우를 비교할 때는 한 그림에 겹쳐 차이를 한눈에 보여 주고, 눈으로 보여 주면 훨씬 잘 이해되는 순간마다 새 그림을 자유롭게 그린다(함수는 graph, 도형·힘은 figure, 과정·장치·구조는 svg. 함수나 도형을 svg로 대충 그려 좌표가 어긋나게 하지 않는다).
    - ※ 1부에서는 여기까지만! 일반화 공식·기호 1:1 번역·예제(problem q1)·★ 한 줄 정리·await는 모두 2부로 넘긴다.
 6. 1부 마무리(speak 2개): 지금까지 그림과 움직임으로 확인한 핵심 원리를 한 줄로 되짚고, "이제 다음 쪽에서 이걸 수학 기호로 한 조각씩 번역하고, 꼭 짚어야 할 오해와 대표 예제까지 끝내 볼게요"라고 예고 → {"cmd":"clear"} → 마지막 줄은 {"cmd":"chapter","part":1,"total":2}만 적고 끝낸다.
 목표 분량: 1부 speak 18~24개(약 3.5~4.5분, 군더더기 없이 밀도 높게!). 그림 개수는 정해 두지 말고 이 개념을 가장 쉽게 이해시키는 만큼 자유롭게 그린다. 판서 바로 앞 speak에는 쓸 식·글을 소리 내어 읽고, 칠판 write에 괄호 영어 병기를 쓰지 않으며, 화면 자리("오른쪽·왼쪽·옆의·아래") 대신 "여기 이 그래프", "방금 쓴 이 식"처럼 부른다. 초등학생이면 공식 대신 말과 그림으로만 한다.`;
-const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 1부에서 그림·시각적 갈등·규칙 발견·실시간 변화로 원리를 잡았고 칠판이 새 쪽으로 넘어갔다. 1부를 되풀이하지 말고 후반부(2부)를 끝까지 완결해 마무리한다. 2부에서도 억지 일상 비유는 쓰지 않고 **이해에 도움이 되는 곳마다 그림을 상황에 맞게 아끼지 않고 활용**하며, 그림("col":"main")과 짝이 되는 식·표("col":"side")를 좌우 균형 있게 배치한다. 1부 id와 겹치지 않게 t20, e20, p2g1, p2v1, q1처럼 새 번호를 쓴다. 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
+const CONCEPT_PART2_NOTE = `【수업 진행 메모 · 개념 강의 2부/2 · 학생은 못 봄】 1부에서 그림·시각적 갈등·규칙 발견·실시간 변화로 원리를 잡았고 칠판이 새 쪽으로 넘어갔다. 1부를 되풀이하지 말고 후반부(2부)를 끝까지 완결해 마무리한다. 2부에서도 억지 일상 비유는 쓰지 않고 **이해에 도움이 되는 곳마다 그림을 상황에 맞게 아끼지 않고 활용**하며, 그림("col":"main")과 짝이 되는 식·표("col":"side")를 좌우 균형 있게 배치한다. **2부도 학생이 처음 물은 바로 그 개념의 수업이다**: 식·오해·예제를 모두 그 개념으로 고르고, 그다음 단원에서 배울 개념은 이름만 한 문장으로 알린다. 1부 id와 겹치지 않게 t20, e20, p2g1, p2v1, q1처럼 새 번호를 쓴다. 줄마다 올바른 JSON 한 개, 이 차례로 보낸다:
 1. 첫 speak로 1부에서 확인한 규칙을 이어받아 자연스럽게 2부를 시작 → {"cmd":"beats","list":[…]} (2부의 8~12걸음) → {"cmd":"roadmap","active":2}.
 2. **확대 일반화 + 기호 1:1 번역 (개념의 진짜 하이라이트!, speak 8~11개)**:
-   - 식이 있는 개념: 먼저 일반 항 1개만 크게 보여 주는 **확대 그림**(예: 구분구적법의 $k$번째 막대 1개 확대는 곡선 $y=x^2$와 1개 막대만 강조된 깔끔한 graph로 그리거나, figure를 쓸 때는 보조 꼭짓점 이름을 전부 밑줄 _a, _b, _p로 숨겨 쓸데없는 알파벳 D·Q·G·R·C가 겹치지 않게 한다!)을 "col":"main"에 띄우고, "col":"side"에 한 줄씩 식을 전개한다.
-   - **일상어 꼬리표 + 최종 연결 기호 1:1 번역 필수!**: 수식에 \\underbrace{\\frac{1}{n}}_{\\text{가로}}, \\underbrace{f(\\frac{k}{n})}_{\\text{세로}}처럼 쉬운 뜻 꼬리표를 달아 기호 공포증을 없앤다. 특히 구분구적법→정적분($\\lim_{n\\to\\infty}\\sum_{k=1}^n f(\\frac{k}{n})\\frac{1}{n} = \\int_0^1 f(x)\\,dx$), 평균변화율→미분계수처럼 **이 개념이 궁극적으로 연결되는 핵심 기호 번역**을 절대 빼먹지 말고, '뚝뚝 합(\\sum) → 촘촘한 합(\\int)', '\\frac{1}{n} → dx(가로)', '\\frac{k}{n} → x', 'f(\\frac{k}{n}) → f(x)(세로)'처럼 **각 조각을 1:1로 연결**하며 speak의 "point"에 "with"를 써서 대응되는 두 조각을 동시에 밝히고 짚어 준다!
+   - 식이 있는 개념: 1부에서 늘어놓은 경우 가운데 하나만 크게 보여 주는 **확대 그림**(곡선은 graph, 도형은 figure. figure의 보조 꼭짓점 이름은 밑줄 _a, _b로 숨긴다)을 "col":"main"에 띄우고, "col":"side"에 한 줄씩 식을 전개해 1부의 규칙을 문자로 바꾼다.
+   - 식이 없는 개념(현상·역사·문법·법령 등): 원인 → 과정 → 결과를 한 그림이나 표로 다시 짜고, 1부에서 쉬운 말로 부른 것마다 교과서 용어를 하나씩 붙인다.
+   - **일상어 꼬리표 + 기호 1:1 번역 필수!**: 식의 조각마다 \\underbrace{…}_{\\text{쉬운 뜻}} 꼬리표를 달아 기호 공포증을 없앤다(예: $y=\\underbrace{2}_{\\text{기울기}}x+\\underbrace{1}_{\\text{시작값}}$). 1부에서 말로 한 조각과 **이 개념의 정의·공식에 있는 기호**를 하나도 빠짐없이 1:1로 연결하며, speak의 "point"에 "with"를 써서 대응되는 두 조각을 동시에 밝히고 짚어 준다!
    - 도서관 책 단원(PINNED LIBRARY TEXTBOOK SECTION)이 함께 주어진 경우, 그 단원의 핵심 공식·풀이 전략·자주 틀리는 함정을 2부 안에서 빠짐없이 다룬다.
 3. **초보자 오개념 선제 타격 + 짝꿍 개념 시각 비교 (speak 5~7개)**:
-   - 처음 듣는 사람이 제일 먼저 착각하는 핵심 오해 1~2가지를 시원하게 깬다(예: 극한·구분구적법이면 **"극한값은 '거의 비슷한 값($\\approx$)'이 아니라 최종 도달하는 '정확한 목적지($=$)'다!"**, 감소 구간에서는 안쪽·바깥쪽이 뒤바뀐다 등).
+   - 처음 듣는 사람이 제일 먼저 착각하는 핵심 오해 1~2가지를 시원하게 깬다. 이 개념에서 정말 나오는 오해를 고르고, 왜 그렇게 보이는지 알아준 뒤 그림이나 쉬운 숫자 하나로 어디서 틀어지는지 보여 준다.
    - 비교가 필요하면 비교 표(table)나 비교 그림을 활용하고, 흔한 실수·함정 write(tone:"trap", col:"side") 1개를 짧게 남긴다.
 4. **대표 예제 + 조건 변형 확인 (speak 6~9개)**:
    - {"cmd":"clear"}로 새 쪽을 열고 {"cmd":"roadmap","active":3}.
    - "예제. "로 시작하는 대표 예제를 {"cmd":"problem","id":"q1",…}로 띄우고, 그릴 수 있는 내용이면 **예제 전용 그림**을 "col":"main"에, 풀이를 "col":"side"(또는 바로 아래)에 배치해 구하는 것에 빨간 밑줄·조건 메모를 달며 중간 계산 하나도 건너뛰지 않고 천천히 풀고 검산한다.
    - 풀이 뒤에는 숫자·조건을 살짝 바꾼 변형이나 반례 1개를 짧게 짚어 응용력을 확인한다("더 넓게 보기" 모드면 여기서 덧붙인다).
-5. **마무리 (speak 2개)**: 1부 핵심 물음 → 오차와 무한 쪼개기 → 기호 1:1 번역 → 예제를 한 흐름으로 묶고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → **반드시 마지막 줄 {"cmd":"await"}로 깔끔히 끝낸다!**
+5. **마무리 (speak 2개)**: 1부 핵심 물음 → 찾아낸 규칙 → 식·용어 → 예제를 한 흐름으로 묶고, ★ 한 줄 정리(언제 쓰는지 포함, 25자 안팎)를 소리 내어 말한 뒤 칠판에 적고(write, tone:"summary") → {"cmd":"roadmap","active":4} → **반드시 마지막 줄 {"cmd":"await"}로 깔끔히 끝낸다!**
 목표 분량: 2부 speak 20~26개(약 4~5분, 중간에 끊기지 않게 군더더기 없이 끝까지 완결!). 2부에서도 그림 개수에 제한을 두지 말고, 보면서 이해할 때 더 쉬운 순간마다 상황에 맞게 자유롭게 그린다. 2부에서는 {"cmd":"chapter"}를 쓰지 않는다.`;
 // 화면이 붙여 보낸 그림(교재 쪽, 번호 붙인 도움 그림)을 빼고, 학생이 직접 올린 사진이 있는가
 const AUTO_TAG = /^【(?:교재 쪽|학생 필기|그림 점 번호|문제 줄 번호|지목한 문제|질문 의도) /, ownPic = parts => parts.some((p, i) => p.inlineData && !AUTO_TAG.test(parts[i - 1]?.text ?? ''));
@@ -860,12 +861,33 @@ const claudeNotes = (parts, intent = null) => {
 };
 // 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
 const RESUME_NOTE = '【수업 진행 메모 · 학생은 못 봄】 강의 도중에 학생이 끼어든 말이다. 먼저 짧게 답하고, 이어서 멈춘 데서부터 강의를 계속해 ★ 한 줄 정리까지 이번 답에서 끝낸 뒤 await 한다. 칠판에 이미 있는 것은 다시 쓰지 않는다. 학생이 그만하자고 하거나 전혀 다른 것을 물으면 그 말을 따른다.';
+// 2부 메모 맨 끝에 이 수업의 주제를 적어 준다: 2부 요청의 학생 말은 "계속"뿐이라, 무엇을 가르치던 중인지가 멀리 있어서 다른 단원으로 샌 적이 있다 (12-31)
+function lessonTopic(contents) {
+  const q = (contents.find(m => m?.role === 'user')?.parts ?? []).map(p => p.text ?? '').filter(t => t && !t.startsWith('【')).join(' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  let steps = [];
+  for (const l of contents.filter(m => m?.role === 'model').flatMap(m => (m.parts ?? []).flatMap(p => String(p.text ?? '').split('\n')))) if (l.includes('"roadmap"')) { try { const c = JSON.parse(l); if (c.cmd === 'roadmap' && Array.isArray(c.steps ?? c.items)) steps = c.steps ?? c.items; } catch { } }
+  const names = steps.map(x => (typeof x === 'string' ? x : x?.label ?? x?.text ?? x?.title ?? '')).filter(Boolean).join(' → ').slice(0, 200);
+  return q ? `\n이 수업의 주제: "${q}"${names ? ` · 1부에서 알려 준 수업 지도: ${names}` : ''}. 2부의 식·오해·예제는 모두 이 주제의 것이다.` : '';
+}
+// 이어 묻는 차례(강의 뒤 질문, 1:1 과외의 대답, 골라서 질문)에 붙인다. AI가 생각 없이 바로 답을 쓰기 시작해서 학생의 틀린 말에 "맞아요"부터 했다 (12-31 점검).
+// 말을 꺼내기 전에 사실부터 한 줄(check) 적게 한다: 화면에는 안 보내고, 생각을 늘리는 것보다 첫말이 덜 늦는다
+const CHECK_NOTE = `【학생 말 확인 · 학생은 못 봄】 학생의 이번 말에 답·풀이·주장이 들어 있으면("…아닌가요?", "…잖아요", "그럼 …이겠네요", 불러 준 답) 첫 줄에 그것이 사실인지부터 적는다:
+{"cmd":"check","claim":"학생이 맞다고 본 것","fact":"칠판의 식·값에 넣어 본 결과, 또는 정확한 정의·원리·근거","ok":true 또는 false}
+fact를 먼저 구하고, claim이 그것과 똑같을 때만 ok는 true다(반만 맞으면 false). 학생이 자신 있게 말했거나 되물었다는 까닭으로 맞다고 하지 않는다.
+· ok가 true: 맞은 것을 분명히 말해 주고 이어 간다.
+· ok가 false: "네"·"맞아요"로 시작하지 않는다. 그렇게 보이는 까닭을 한마디로 알아주고, 어디서 갈리는지를 칠판의 그 자리를 짚어 보여 준다(강의형은 까닭까지 풀어 바로잡고, 1:1 과외는 답을 다 말하지 말고 다시 볼 곳을 짚어 묻는다).
+답도 주장도 없는 말(모르겠어요, 다시 설명해 주세요, 새 질문)이면 check 줄 없이 바로 시작한다.`;
+// 이어 묻는 차례인가: 앞에 선생님 답이 있고, 학생이 한 말이 있다 ("계속"은 화면이 보내는 말)
+const asksBack = contents => Array.isArray(contents) && contents.at(-1)?.role === 'user' && contents.some(m => m?.role === 'model')
+  && contents.at(-1).parts?.some(p => (p.text?.trim() && !p.text.startsWith('【')) || p.inlineData) && !contents.at(-1).parts.some(p => p.text === CONTINUE_TEXT);
+// 학생 말이 틀렸다고 확인해 놓고도 버릇처럼 맞장구로 시작하면 그 말만 뗀다 ("맞아요, 그렇게 보이죠." → "그렇게 보이죠.")
+const noYes = t => { const out = String(t ?? '').replace(/^\s*(?:(?:네|예|응|음|아|오)[,.!~\s]+)*(?:(?:정말|아주|딱|바로|거의)\s+)?(?:맞아요|맞습니다|맞았어요|맞죠|정답이에요|정답입니다|정확해요|정확합니다|그렇죠|그래요|그렇습니다)(?:[,.!~…]+\s*|\s*$)/, ''); return out === t ? t : out.replace(/^(?:그래서|그러니까|그리고)[,\s]+/, ''); };
 const noteAtEnd = (contents, text) => contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text }] } : m));
 function lectureNote(contents, mode, resume = false, intent = null) {
   if (mode !== 'lecture' || !Array.isArray(contents)) return contents;
   const st = conceptStage(contents, mode, resume, intent);
   if (st === 1) return noteAtEnd(contents, CONCEPT_NOTE);
-  if (st === 2) return noteAtEnd(contents, CONCEPT_PART2_NOTE);
+  if (st === 2) return noteAtEnd(contents, CONCEPT_PART2_NOTE + lessonTopic(contents));
   if (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData)) return resume ? noteAtEnd(contents, RESUME_NOTE) : contents;   // 첫 질문이나 새 문제 사진일 때만
   const lastParts = contents.at(-1)?.parts ?? [];
   const lastQ = lastParts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ');
@@ -881,7 +903,7 @@ function lectureNote(contents, mode, resume = false, intent = null) {
 const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg', 'diagram', 'econ', 'piano', 'codeboard', 'excelboard', 'webphoto']);
 // 허용된 판서·진행 명령만 통과시켜 모델이 지어낸 가짜 명령(예: trap_note_placeholder)을 걸러 낸다
 const VALID_CMDS = new Set([
-  'speak', 'beats', 'scope', 'remember', 'result', 'roadmap', 'clear', 'await', 'chapter', 'none',
+  'speak', 'beats', 'scope', 'check', 'remember', 'result', 'roadmap', 'clear', 'await', 'chapter', 'none',
   'problem', 'write', 'latex', 'figure', 'svg', 'svg_add', 'graph', 'graph_add', 'graph3d', 'graph3d_add', 'view3d', 'table',
   'point', 'highlight', 'strike', 'circle', 'mark',
   'passage', 'passage_mark', 'diagram', 'diagram_step', 'cloze', 'cloze_reveal',
@@ -1309,7 +1331,7 @@ const LEVELS = new Set([MODEL, CLAUDE, 'gemini-4-hydrogen', 'gemini-helium', 'ge
 const THINK_NOTE = `
 
 HIDDEN THINKING:
-- Before your first line, solve the problem completely in hidden thinking and check the answer in a second way. Always do this, even when the problem looks easy: once you start writing you cannot take a line back. (A plain concept question, or a short follow-up about something already solved, does not need it.)
+- Before your first line, solve the problem completely in hidden thinking and check the answer in a second way. Always do this, even when the problem looks easy: once you start writing you cannot take a line back. (A plain concept question does not need it. For a short follow-up about something already solved, only work out whether what the student just said is true.)
 - Keep hidden thinking to that. Do not draft your output there: no spoken sentences, no board lines, no JSON, no comparing of wordings or layouts. Compose those directly as you write them out.`;
 const systemFor = (model, system) => ({ parts: [{ text: LEVELS.has(model) ? system + THINK_NOTE : system }] });
 // 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
@@ -2938,7 +2960,7 @@ if (process.argv.includes('--selftest')) {
   const st2 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }, { role: 'model', parts: [{ text: '{"cmd":"speak","text":"x"}\n{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }, { text: rangeNote('en', 'course', 'standard') }] }], 'lecture', false);
   const st0 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'tutor', false);
   const cn1 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'lecture').at(-1).parts.at(-1).text === CONCEPT_NOTE;
-  const cn2 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }, { role: 'model', parts: [{ text: '{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }], 'lecture').at(-1).parts.at(-1).text === CONCEPT_PART2_NOTE;
+  const cn2 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }, { role: 'model', parts: [{ text: '{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }], 'lecture').at(-1).parts.at(-1).text === `${CONCEPT_PART2_NOTE}\n이 수업의 주제: "미분이 뭐야?". 2부의 식·오해·예제는 모두 이 주제의 것이다.`;
   const intentRouterOk = conceptStage([{ role: 'user', parts: [{ text: '삼차함수 비율관계가 도대체 감이 안 잡혀' }] }], 'lecture', false, 'CONCEPT') === 1 && lectureNote([{ role: 'user', parts: [{ text: '삼차함수 비율관계가 도대체 감이 안 잡혀' }] }], 'lecture', false, 'CONCEPT').at(-1).parts.at(-1).text === CONCEPT_NOTE && conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'lecture', false, 'QUICK') === 0 && lectureNote([{ role: 'user', parts: [{ text: 'sin 30°는 얼마야?' }] }], 'lecture', false, 'QUICK').at(-1).parts.at(-1).text === QUICK_NOTE && isConcept('로피탈 정리 써도 되는 조건이 자꾸 헷갈려') && isConcept('0으로 왜 못 나눠?') && isConcept('귀류법 쓰는 이유가 궁금해') && isConcept('조건부확률이 왜 그냥 교집합 확률이랑 달라?') && isConcept('sin이랑 cos 그래프 차이가 뭐야?') && lectureNote([{ role: 'user', parts: [{ text: '피타고라스 정리 한 줄로 요약해줘' }] }], 'lecture', false, null).at(-1).parts.at(-1).text === QUICK_NOTE && claudeNotes([{ text: '미분이 뭐야?' }, { text: LECTURE_NOTE }], 'PROBLEM').join() === [CLAUDE_NOTE, LECTURE_NOTE].join()
     && (() => {
       const p1 = parseLessonPlan('```json\n{"intent":"CONCEPT","subject":"social","parts":2,"visual":"econ","keywords":["수요탄력성","미분"],"plan":"수요곡선 기울기에서 탄력성으로 연결","trap":"기울기와 탄력성 혼동 금지"}\n```');
@@ -2973,7 +2995,14 @@ if (process.argv.includes('--selftest')) {
         && pictureMissing([{ role: 'user', parts: [{ text: '컴활 1급 공부 순서' }] }], [{ cmd: 'speak', text: '상담해 드릴게요' }], [], 'lecture', 'it_coding', pCounsel.visual) === false
         && pictureMissing([{ role: 'user', parts: [{ text: '삼각형 넓이' }] }], [{ cmd: 'speak', text: '설명할게요' }], [], 'lecture', 'math', 'none') === false;
     })();
-  const conceptRuleOk = !/일상 속 친숙한|1부 비유|3~5개|2개 이상/.test(CONCEPT_NOTE + CONCEPT_PART2_NOTE) && CONCEPT_NOTE.includes('억지 일상 비유') && CONCEPT_NOTE.includes('상황에 맞게') && CONCEPT_PART2_NOTE.includes('그림 개수에 제한을 두지 말고') && !PLANNER.includes('everyday analogy');
+  // 2부는 1부의 개념에 붙들고(안내글의 예시가 한 단원에 쏠리지 않게), 학생이 되물으면 맞는 말인지부터 본다
+  const hist2 = [{ role: 'user', parts: [{ text: '【배우는 범위 · 고2】' }, { text: '미분계수가 뭔지\n처음부터 알려줘' }] }, { role: 'model', parts: [{ text: '{"cmd":"roadmap","steps":["① 한 점의 기울기","② 간격 줄이기"],"active":0}\n{"cmd":"chapter","part":1,"total":2}' }] }];
+  const talk = (text, more = []) => [...hist2, { role: 'user', parts: [{ text }, ...more] }];
+  const topicOk = lessonTopic(hist2).includes('이 수업의 주제: "미분계수가 뭔지 처음부터 알려줘" · 1부에서 알려 준 수업 지도: ① 한 점의 기울기 → ② 간격 줄이기') && !/구분구적|정적분|무한 쪼개/.test(CONCEPT_NOTE + CONCEPT_PART2_NOTE)
+    && asksBack(talk('그럼 x=0에서도 0 아닌가요?')) && asksBack(talk('【고른 부분 · 칠판】 식 【질문】 이거 왜요?', [{ text: '왜요?' }])) && !asksBack(talk(CONTINUE_TEXT)) && !asksBack(talk('【배우는 범위】')) && !asksBack(hist2) && !asksBack([{ role: 'user', parts: [{ text: '0도 양수 아닌가요?' }] }])
+    && [['맞아요, 그렇게 보이죠.', '그렇게 보이죠.'], ['네, 정말 맞아요! 그런데 여기를 볼까요?', '그런데 여기를 볼까요?'], ['네, 맞아요.', ''], ['정답이에요. 그래서 3이에요.', '3이에요.'], ['맞아요라고 하기엔 아직 일러요.', '맞아요라고 하기엔 아직 일러요.'], ['맞는 부분도 있어요. 여기는요.', '맞는 부분도 있어요. 여기는요.'], ['네, 그렇게 볼 수도 있어요.', '네, 그렇게 볼 수도 있어요.']].every(([a, b]) => noYes(a) === b);
+  if (!topicOk) console.log('topic fail', lessonTopic(hist2));
+  const conceptRuleOk = topicOk && !/일상 속 친숙한|1부 비유|3~5개|2개 이상/.test(CONCEPT_NOTE + CONCEPT_PART2_NOTE) && CONCEPT_NOTE.includes('억지 일상 비유') && CONCEPT_NOTE.includes('상황에 맞게') && CONCEPT_PART2_NOTE.includes('그림 개수에 제한을 두지 말고') && !PLANNER.includes('everyday analogy');
   const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && st1 === 1 && st2 === 2 && st0 === 0 && cn1 && cn2 && intentRouterOk && conceptRuleOk && claudeNotes([{ text: teach[0] }, { text: scopeNote() }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
   await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '-1≤x≤4에서 y=-x²\n- 조건 -3' }] }] });
   const minusOk = cl.messages[0].content[0].text === '−1≤x≤4에서 y=-x²\n- 조건 -3';
@@ -3713,12 +3742,13 @@ http.createServer(async (req, res) => {
       const intentNote = bookIntentNote(sent, !!book);
       const designNote = seam ? '' : lessonDesignNote(turnPlan);
       const baseContents = seam ? noteAtEnd(sent, SEAM_NOTE.trim()) : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume, turnPlan);
+      const withCheck = !seam && asksBack(sent);
       const withDesign = designNote ? noteAtEnd(baseContents, designNote) : baseContents;
       const withIntent = intentNote ? noteAtEnd(withDesign, intentNote) : withDesign;
       const withTitle = title ? noteAtEnd(withIntent, titleNote(title).trim()) : withIntent;
       const styleNote = voiceStyleNote(voiceStyle);
       const withVoice = styleNote ? noteAtEnd(withTitle, styleNote) : withTitle;
-      const ask = { system, contents: tail(withVoice), thinking: level, signal: ac.signal, tell, paidOnly, intent: turnPlan };
+      const ask = { system, contents: tail(withCheck ? noteAtEnd(withVoice, CHECK_NOTE) : withVoice), thinking: level, signal: ac.signal, tell, paidOnly, intent: turnPlan };
       let r = await callGemini({ ...ask, prefer: CLAUDE, skip: undefined });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
@@ -3771,7 +3801,7 @@ http.createServer(async (req, res) => {
       const sit = turnSituation({ mode, contents, resume });   // 비용 기록용 상황 이름 (내용은 저장하지 않음)
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
       let fixing = false;                                        // 지금 받는 것이 틀린 줄을 고쳐 받는 답인가
-      let remembered = 0, webPhotos = 0;
+      let remembered = 0, webPhotos = 0, claimOff = false;
       const turnTotals = { calls: 0, freeCalls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, savedUsd: 0, byModel: {} };
       const addTurnUsage = (u, usedModel, keyTier) => {
         if (!u) return;
@@ -3798,6 +3828,8 @@ http.createServer(async (req, res) => {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
             if (!tidy(c) || c.cmd === 'none') continue;
             if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
+            if (c.cmd === 'check') { if (withCheck && !n) { claimOff = c.ok === false || c.ok === 'false'; console.log(`학생 말 확인: ${claimOff ? '틀림' : '맞음'}`); } continue; }   // 말을 꺼내기 전에 학생 말이 사실인지 스스로 적는 것 (내용은 적지 않는다)
+            if (claimOff && c.cmd === 'speak') { claimOff = false; if (ko) { c.text = noYes(c.text); if (!c.text.trim()) continue; } }
             if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
             if (c.cmd === 'remember') {
               const txt = String(c.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);

@@ -60,7 +60,7 @@
   const TEXSYM = { times: '*', cdot: '*', div: '/', le: '≤', leq: '≤', leqslant: '≤', ge: '≥', geq: '≥', geqslant: '≥', ne: '≠', neq: '≠', pm: '±', infty: '∞', int: '∫', sum: 'Σ', prod: 'Π', sqrt: '√', to: '→', rightarrow: '→', prime: "'",
     alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', omega: 'ω', varepsilon: 'ε', epsilon: 'ε', phi: 'φ', varphi: 'φ', rho: 'ρ', sigma: 'σ', approx: '≈', angle: '∠', lt: '<', gt: '>' };
   const FN = /^(?:sin|cos|tan|sec|csc|cot|log|ln|lim|exp|max|min)$/;
-  const WORD = { 더하기: '+', 더하면: '+', 플러스: '+', 빼기: '-', 빼면: '-', 마이너스: '-', 곱하기: '*', 곱하면: '*', 루트: '√', 제곱: '2', 세제곱: '3', 무한대: '∞', 파이: 'π', 시그마: 'Σ', 인테그랄: '∫', 사인: 'sin', 코사인: 'cos', 탄젠트: 'tan', 로그: 'log', 세타: 'θ' };
+  const WORD = { 이퀄: '=', 더하기: '+', 더하면: '+', 플러스: '+', 빼기: '-', 빼면: '-', 마이너스: '-', 곱하기: '*', 곱하면: '*', 루트: '√', 제곱: '2', 세제곱: '3', 무한대: '∞', 파이: 'π', 시그마: 'Σ', 인테그랄: '∫', 사인: 'sin', 코사인: 'cos', 탄젠트: 'tan', 로그: 'log', 세타: 'θ' };
   const CH = { '−': '-', '–': '-', '′': "'", '’': "'", '⋅': '*', '·': '*', '×': '*', '÷': '/', '⩽': '≤', '⩾': '≥', '°': '∘', '²': '2', '³': '3', '∑': 'Σ', 'ϵ': 'ε', 'ϕ': 'φ' };
   for (const c of '¹⁰ⁱ⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿˣᵏᵐᵗᵃᵇ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₔₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥ') { const n = c.normalize('NFKC'); CH[c] = CH[n] ?? n; }   // Aⁿ, CO₂: 칠판에는 보통 글자를 작게 쓴다 (MendKit.tiny)
   const flat = s => [...String(s ?? '')].map(c => CH[c] ?? c).join('').replace(/[\s$]/g, '');
@@ -140,16 +140,16 @@
   // 한국어: 화면 글의 글자마다 '읽는 말'의 어느 글자인지 바로 잇는다. 분수는 분모부터, 1≤x≤4는 x부터 읽어서 식 안에서는 차례가 다르다.
   // to[i]: 화면 글 i번째 글자의 읽는 말 자리, heard: 읽는 차례대로 들리는 기호 [{ k, i: 읽는 말 자리 }]. 못 이으면 null (그때는 timeline으로 어림)
   let names = null;
-  const nameRe = () => { names ??= { ...Object.fromEntries(Object.entries(typeof VAR_KO === 'undefined' ? {} : VAR_KO).map(([k, v]) => [v, k.toLowerCase()])), 제곱: '2', 세제곱: '3', 인버스: '-1', '더블 프라임': "''", 더하기: '+', 플러스: '+', 빼기: '-', 마이너스: '-', '플러스 마이너스': '±', 곱하기: '*', 나누기: '/', 루트: '√', 무한대: '∞', 이상: '≥', 이하: '≤', 프라임: "'", 사인: 'sin', 코사인: 'cos', 탄젠트: 'tan', 로그: 'log', 자연로그: 'ln', 극한: 'lim', 리미트: 'lim', 인테그랄: '∫', 시그마: 'σ', 델타: 'δ', 파이: 'π', 세타: 'θ', 알파: 'α', 베타: 'β', 감마: 'γ', 람다: 'λ', 엡실론: 'ε', 뮤: 'μ', 오메가: 'ω' }; return new RegExp(`${Object.keys(names).sort((a, b) => b.length - a.length).join('|')}|\\d+(?:\\.\\d+)?|[A-Za-z]|(?<=\\S)[는은](?=[ ,]|$)`, 'g'); };
+  const nameRe = () => { names ??= { ...Object.fromEntries(Object.entries(typeof VAR_KO === 'undefined' ? {} : VAR_KO).map(([k, v]) => [v, k.toLowerCase()])), 제곱: '2', 세제곱: '3', 인버스: '-1', '더블 프라임': "''", 더하기: '+', 플러스: '+', 빼기: '-', 마이너스: '-', '플러스 마이너스': '±', 이퀄: '=', 곱하기: '*', 나누기: '/', 센티미터: 'm', 밀리미터: 'm', 킬로미터: 'm', 루트: '√', 무한대: '∞', 이상: '≥', 이하: '≤', 프라임: "'", 사인: 'sin', 코사인: 'cos', 탄젠트: 'tan', 로그: 'log', 자연로그: 'ln', 극한: 'lim', 리미트: 'lim', 인테그랄: '∫', 시그마: 'σ', 델타: 'δ', 파이: 'π', 세타: 'θ', 알파: 'α', 베타: 'β', 감마: 'γ', 람다: 'λ', 엡실론: 'ε', 뮤: 'μ', 오메가: 'ω' }; return new RegExp(`${Object.keys(names).sort((a, b) => b.length - a.length).join('|')}|\\d+(?:\\.\\d+)?|[A-Za-z]|(?<=\\S)[는은](?=[ ,]|$)`, 'g'); };
   function link(text, spoken, speech) {
     const to = new Array(text.length + 1).fill(0), heard = [], RE = nameRe(); let at = 0, q = 0;
     const plain = (i, end) => {
-      const a = q; for (; i < end; i++) { const c = text[i]; let j = q; if (!/\s/.test(c)) while (j < q + 9 && !(spoken[j] === c && (j <= q + 1 || spoken[j + 1] === text[i + 1]))) j++; if (spoken[j] === c) { to[i] = j; q = j + 1; } else to[i] = q; }
+      const a = q; for (; i < end; i++) { const c = text[i]; let j = q; if (!/\s/.test(c)) while (j < q + 14 && !(spoken[j] === c && (j <= q + 1 || spoken[j + 1] === text[i + 1]))) j++; if (spoken[j] === c) { to[i] = j; q = j + 1; } else to[i] = q; }
       for (const t of toks(spoken.slice(a, q))) heard.push({ k: t.k, i: a + t.i });
     };
     for (const m of text.matchAll(MATH)) {
       plain(at, m.index); at = m.index + m[0].length;
-      const said = speech(m[0]); if (!said) { to.fill(q, m.index, at); continue; }
+      const j = /^[은는](?![가-힣])/.exec(text.slice(at))?.[0] ?? '', said = j ? speech(m[0] + j).replace(/[은는]$/, '') : speech(m[0]); if (!said) { to.fill(q, m.index, at); continue; }      // 뒤에 은/는이 오면 '='를 달리 읽으니 함께 읽혀 본다
       let n = said.length, p = -1; for (; n > 0; n -= n > 8 ? 3 : 1) { p = spoken.indexOf(said.slice(0, n), q); if (p >= 0 && p <= q + 6) break; } if (n <= 0) return null;
       let e = p; while (e - p < said.length && spoken[e] === said[e - p]) e++;
       const A = toks(m[0]), has = new Set(A.map(t => t.k)), W = A.filter(t => HAN.test(t.k)).map(t => t.k), B = [...spoken.slice(p, e).matchAll(W.length ? new RegExp(W.sort((a, b) => b.length - a.length).join('|') + '|' + RE.source, 'g') : RE)].map(t => { const k = names[t[0]] ?? (/^[는은]$/.test(t[0]) ? '=' : t[0]); return { k: has.has(k) || !has.has(k.toUpperCase()) ? k : k.toUpperCase(), i: p + t.index }; }).flatMap(t => (/^(?:-1|'')$/.test(t.k) ? [...t.k].map(k => ({ k, i: t.i })) : t));

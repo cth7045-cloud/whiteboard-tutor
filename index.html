@@ -5402,14 +5402,48 @@ const SIGN_KO = {
 };
 const SYM_KO = { π: 'pi', Π: 'pi', θ: 'theta', Θ: 'theta', α: 'alpha', β: 'beta', γ: 'gamma', Γ: 'gamma', δ: 'delta', Δ: 'delta', λ: 'lambda', Λ: 'lambda', ε: 'epsilon', ζ: 'zeta', η: 'eta', κ: 'kappa', μ: 'mu', ν: 'nu', ξ: 'xi', Ξ: 'xi', σ: 'sigma', Σ: 'sigma', τ: 'tau', ω: 'omega', Ω: 'omega', φ: 'phi', Φ: 'phi', χ: 'chi', ψ: 'psi', Ψ: 'psi', ρ: 'rho', '∞': 'infty', '∫': 'int', '∑': 'sum', '∂': 'partial', '∇': 'nabla', '≥': 'ge', '≤': 'le', '≠': 'ne', '≈': 'approx', '≡': 'equiv', '≅': 'cong', '∼': 'sim', '∽': 'sim', '∝': 'propto', '∀': 'forall', '∃': 'exists', '±': 'pm', '∓': 'mp', '×': 'times', '÷': 'div', '·': 'cdot', '⋅': 'cdot', '∠': 'angle', '△': 'triangle', '⊥': 'perp', '∥': 'parallel', '∩': 'cap', '∪': 'cup', '∈': 'in', '∉': 'notin', '⊂': 'subset', '⊆': 'subseteq', '⊃': 'supset', '⊇': 'supseteq', '∅': 'emptyset', '∴': 'therefore', '∵': 'because', '→': 'to', '⇒': 'Rightarrow', '⇔': 'iff', '⋯': 'dots', '…': 'dots' };
 // 이 말 바로 뒤의 -는 빼기가 아니라 마이너스
-const NEG_KO = /((?:^|\s)(?:분의|루트|부터|까지|곱하기|나누기|더하기|빼기|플러스|마이너스|인테그랄|시그마|로그|자연로그|사인|코사인|탄젠트|절댓값|벡터|행렬|에서|이상|이하|콤마|약|대)|의|이면,)\s*-\s*/g;
+const NEG_KO = /((?:^|\s)(?:괄호|중괄호|대괄호|안에|분의|루트|부터|까지|곱하기|나누기|더하기|빼기|플러스|마이너스|인테그랄|시그마|로그|자연로그|사인|코사인|탄젠트|절댓값|벡터|행렬|에서|이상|이하|콤마|약|대)|의|이면,)\s*-\s*/g;
+const areaKo = (u, n) => (n === '2' ? '제곱' : '세제곱') + { mm: '밀리미터', cm: '센티미터', km: '킬로미터', m: '미터' }[u];
 // 화학식: H+ → H 플러스, -> → 에서
 const chemKo = m => String(m).replace(/\\ce\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_, t) => t.replace(/<=+>|<-+>/g, ' \\rightleftharpoons ').replace(/-+>/g, ' \\longrightarrow ').replace(/\^?(?:\{\s*(\d*)([-+])\s*\}|(?<=[\w)\]])([-+])(?=\s|$|\)))/g, (_, n, k, k1) => ` ${n ?? ''} ${(k ?? k1) === '+' ? '플러스' : '마이너스'} `));
 // 받침 (0 = 없음, 8 = ㄹ). 숫자와 영어 대문자는 읽는 소리로
 const batchim = c => (c >= '가' && c <= '힣' ? (c.charCodeAt(0) - 0xac00) % 28 : { 0: 21, 1: 8, 3: 16, 6: 1, 7: 8, 8: 8, L: 8, R: 8, M: 16, N: 4 }[c] ?? 0);
 const JOSA = [['은', '는'], ['이', '가'], ['을', '를'], ['과', '와'], ['으로', '로'], ['이에요', '예요']];
 const josa = (word, j) => { const p = JOSA.find(q => q.includes(j)), b = batchim(word.trim().at(-1) ?? ''); return p ? p[b && !(b === 8 && p[1] === '로') ? 0 : 1] : j; };
-function mathExprToKorean(raw) {
+// ── 괄호를 말로 (2026-12-31). 그냥 지우면 2(x+1)과 2x+1이 똑같이 들린다
+// 2(x+1) → "2 괄호 엑스 더하기 1", (x+1)² → "괄호 엑스 더하기 1의 제곱", (x+1)(x−2) → "… 1 곱하기 괄호 …". 뒤에 셈이 이어지면 숨을 쉰다(‚)
+// 항이 하나뿐이거나(f(−1), sin(2x)) 헷갈릴 것이 없으면(식 한쪽이 통째로 괄호, 적분 속) '괄호'라고 하지 않는다
+const manyKo = t => { for (let was; was !== t;) t = (was = t).replace(/[\^_]\s*(?:\{[^{}]*\}|\\?\w+?|[-+])/g, ''); return /[^\s{(\[⦃,=‚]\s*(?:[-+]|\\(?:pm|mp)(?![a-zA-Z]))/.test(t.replace(/\\(?:cdot|times|div)\s*-/g, '*')); };
+const OPS_KO = /^\s*(?:[-+/]|\\(?:pm|mp|times|cdot|div)(?![a-zA-Z]))/, SIDE_KO = '=|<|>|,|\\\\(?:[gl]eq?|[gl]eqslant|neq?|approx|equiv|implies|Rightarrow|iff|quad|qquad)(?![a-zA-Z])';
+const SIDE_L = RegExp(`(?:^|${SIDE_KO}|갈 때)\\s*$`), SIDE_R = RegExp(`^\\s*(?:$|${SIDE_KO})`);
+function groupKo(s) {
+  s = s.replace(/\\\{/g, '⦃').replace(/\\\}/g, '⦄');
+  const st = [], end = new Map(), put = new Map(), add = (i, t) => put.set(i, (put.get(i) ?? '') + t);
+  for (let i = 0; i < s.length; i++) if ('([⦃'.includes(s[i])) st.push(i); else if (')]⦄'.includes(s[i]) && st.length) end.set(st.pop(), i);
+  for (const [a, b] of end) {
+    const t = s.slice(a + 1, b), pre = s.slice(0, a), post = s.slice(b + 1), near = post.trimStart(), many = manyKo(t);
+    if (/[,|:]|\\(?:cup|cap|mid|in|notin)(?![a-zA-Z])/.test(t.replace(/\{[^{}]*\}/g, '')) || (s[a] === '[' && /^[_^]/.test(near) && /_/.test(near.slice(0, 12)))) continue;      // 좌표·구간·집합·확률, [F(x)]₀¹
+    if (/[=<>]|\\(?:[gl]eq?|neq?)(?![a-zA-Z])/.test(t)) { if (/[\d}가-힣]\s*$/.test(pre) && !/[_^]\s*(?:\{[^{}]*\}|\w)\s*$/.test(pre)) add(a, '‚'); continue; }      // 극댓값 3 (x=-1)
+    const inInt = /\\(?:o?int|i+nt)\s*(?:[_^]\s*(?:\{[^{}]*\}|\\?\w+)\s*){0,2}$/.test(pre) && /^(?:d|\\mathrm\s*\{\s*d\s*\})\s*\\?[a-zA-Z]/.test(near), alone = SIDE_L.test(pre) && SIDE_R.test(post);
+    if (many && !inInt && !alone) add(a + 1, ` ${{ '[': '대괄호', '⦃': '중괄호' }[s[a]] ?? '괄호'} `);
+    const next = b + 1 + post.length - near.length, up = /^\^\s*(?:\{[^{}]*\}|\\?\w)\s*/.exec(near)?.[0].length ?? 0;
+    if (near[0] === '^') { add(b + 1, 'ⓞ'); if (up && end.has(next + up) && manyKo(s.slice(next + up + 1, end.get(next + up)))) add(next + up, ' \\cdot '); continue; }
+    if (inInt || (/\\(?:o?int|i+nt)/.test(pre) && /^(?:d|\\mathrm\s*\{\s*d\s*\})\s*\\?[a-zA-Z]/.test(near))) continue;
+    if (end.has(next)) { const u = s.slice(next + 1, end.get(next)); if (manyKo(u) || (/\d/.test(u) && /\d/.test(t))) add(b + 1, ' \\cdot '); }
+    else if (many && OPS_KO.test(post)) add(b + 1, '‚');
+    else if (many && /^(?:[A-Za-z0-9]|\\(?:[dt]?frac|sqrt|sin|cos|tan|ln|log|pi|vec|mathbf|boldsymbol)(?![a-zA-Z]))/.test(near)) add(b + 1, ' \\cdot ');
+  }
+  return [...put].sort((x, y) => y[0] - x[0]).reduce((o, [i, t]) => o.slice(0, i) + t + o.slice(i), s);
+}
+// 괄호 속 부등식: X \ge 2 → X가 2 이상, 1 \le X < 3 → X가 1 이상 3 미만
+function withinKo(t) {
+  const P = t.split(/(\\(?:geq?|leq?|geqslant|leqslant)(?![a-zA-Z])|[<>])/), ko = x => mathExprToKorean(x), w = (r, flip) => (/^\\/.test(r) ? ['이하', '이상'] : ['미만', '초과'])[+(/g|>/.test(r) !== flip)];
+  if (P.length === 3) { const a = ko(P[0]); return `${a}${josa(a, '가')} ${ko(P[2])} ${w(P[1], false)}`; }
+  if (P.length === 5) { const x = ko(P[2]); return `${x}${josa(x, '가')} ${ko(P[0])} ${w(P[1], true)} ${ko(P[4])} ${w(P[3], false)}`; }
+  return '';
+}
+// equal: '='를 읽는 말. 뒤에 '은·는'이 또 오면 이퀄로 ("와이는 2 엑스 더하기 1은 직선" → "와이 이퀄 2 엑스 더하기 1은 직선")
+function mathExprToKorean(raw, equal = '는') {
   let s = String(raw || '').trim();
   if (!s) return '';
   s = s.replace(/^\s*=\s*/, '');
@@ -5423,43 +5457,47 @@ function mathExprToKorean(raw) {
   // \frac14, \sqrt2처럼 중괄호 없이 적은 것: 그냥 두면 "14"로 읽었다
   s = s.replace(/(\\[dtc]?frac|\\binom|\\sqrt(?:\[[^\]]*\])?)(?:\s*(\d|\\(?!(?:[dtc]?frac|sqrt|text|mathrm)(?![a-zA-Z]))[a-zA-Z]+)|\s+([a-zA-Z]))/g, (_, c, a, b) => `${c}{${a ?? b}}`).replace(/(\\(?:[dtc]?frac|binom)\s*\{(?:[^{}]|\{[^{}]*\})*\})\s*(\w|\\[a-zA-Z]+)/g, '$1{$2}');
   s = s.replace(/(\d)\s*(?=\\[dt]?frac\s*\{\d+\}\s*\{\d+\})/g, (_, n) => `${n}${josa(n, '과')} `);      // 대분수: 1과 12분의 7
+  s = s.replace(/([A-Z])\s*\(([^()=]*?\\(?:[gl]eq?|[gl]eqslant)(?![a-zA-Z])[^()=]*|[^()=]*[<>][^()=]*)\)/g, (m, f, t) => { const w = withinKo(t); return w ? `${f} (${w})` : m; });      // P(X≥2) → P X가 2 이상
+  s = groupKo(s);
   s = s.replace(/(?:\{\}|(?<![\w})\]]))\s*_\s*\{?\s*(\w+)\s*\}?\s*(?:\\(?:mathrm|text|rm)\s*)?\{?\s*([CPH])\s*\}?\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, n, k, r, r1) => ` ${n} ${{ C: '씨', P: '피', H: '에이치' }[k]} ${r ?? r1} `);      // ₇C₃ → 7 씨 3
-  s = s.replace(/,?\s*\\q?quad(?![a-zA-Z])/g, ', ').replace(/\\(?:bar|overline)\s*\{\s*(\w)\s*\}/g, ' $1 바 ').replace(/\\(?:wide)?hat\s*\{\s*(\w)\s*\}/g, ' $1 햇 ').replace(/\\(?:boxed|underline|overline|bar|mathit|underbrace)(?=\s*\{)/g, '').replace(/\\(?:vec|overrightarrow)(?=\s*\{)/g, ' 벡터 ');
+  s = s.replace(/,?\s*\\q?quad(?![a-zA-Z])/g, ', ').replace(/\\(?:bar|overline)\s*\{\s*(\w)\s*\}/g, ' $1 바 ').replace(/\\(?:wide)?hat\s*\{\s*(\w)\s*\}/g, ' $1 햇 ').replace(/\\(?:boxed|underline|overline|bar|mathit|underbrace)(?=\s*\{)/g, '').replace(/\\(?:vec|overrightarrow)(?![a-zA-Z])/g, ' 벡터 ');
+  s = s.replace(/\\(?:text|mathrm|rm)\s*\{\s*(mm|cm|km|m)\s*\}\s*\^\s*(?:\{\s*([23])\s*\}|([23]))/g, (_, u, a, b) => ` ${areaKo(u, a ?? b)} `);      // cm³ → 세제곱센티미터
   s = s.replace(/(\d)[\s~]*\\(?:text|mathrm)\{\s*(m\/s|mol\/L|mol|[a-zA-Z])(\^\{?2\}?)?\s*\}/g, (all, n, u, sq) => (UNIT_KO[u] ? `${n} ${UNIT_KO[u]}${sq ? ' 제곱' : ''} ` : all));   // 3 m/s² → 3 미터 퍼 세크 제곱
   s = s.replace(/\^\{\s*\\circ\s*\}|\^\s*\\circ(?![a-zA-Z])|\\degree(?![a-zA-Z])|°/g, '도 ').replace(/\^\{\s*\\prime\s*\}|\^\s*\\prime(?![a-zA-Z])|′/g, "'").replace(/'''/g, ' 트리플 프라임 ').replace(/''/g, ' 더블 프라임 ').replace(/'/g, ' 프라임 ');
   s = s.replace(/\\(?:text|textbf|mathrm|mathbf|mathsf|mathcal|boldsymbol|operatorname)\s*\{([^{}]*)\}/g, ' $1 ');
-  s = s.replace(/\\dot\s*\{([^{}]+)\}/g, '$1 순환 ').replace(/\\lVert([\s\S]*?)\\rVert/g, ' 노름 $1 ').replace(/\\lvert([\s\S]*?)\\rvert/g, ' 절댓값 $1 ');
+  s = s.replace(/\\dot\s*\{([^{}]+)\}/g, '$1 순환 ').replace(/\\lVert([\s\S]*?)\\rVert/g, ' 노름 $1 ').replace(/\\lvert([\s\S]*?)\\rvert/g, '|$1|');
   s = s.replace(/\\mathbb\{R\}/g, ' 실수 ').replace(/\\mathbb\{Z\}/g, ' 정수 ').replace(/\\mathbb\{N\}/g, ' 자연수 ').replace(/\\mathbb\{Q\}/g, ' 유리수 ').replace(/\\mathbb\{C\}/g, ' 복소수 ');
   s = s.replace(/\^\s*(?:\{\s*(\d*)\s*([-+])\s*\}|([-+])(?!\s*[\w({\\]))/g, (_, n, k, k1) => ` ${n ?? ''} ${(k ?? k1) === '+' ? '플러스' : '마이너스'} `);      // Na⁺, 0⁺
   s = s.replace(/(?<![\\a-zA-Z])(arcsin|arccos|arctan|arcsec|arccsc|arccot|arsinh|arcosh|artanh|sinh|cosh|tanh|cosec|sin|cos|tan|sec|csc|cot|log|ln|lg|exp|lim|det|tr|rank|dim|ker|Re|Im|arg|gcd|lcm)(?![a-zA-Z])/g, '\\$1');
   s = s.replace(/(?<![a-zA-Z])([A-Z])\s*\^\s*(?:\{\s*T\s*\}|T(?![a-zA-Z])|\\top(?![a-zA-Z]))/g, '$1 트랜스포즈 ').replace(/((?<![a-zA-Z])[A-Zfgh]|\\(?:sinh|cosh|tanh|sin|cos|tan|sec|csc|cosec|cot))\s*\^\s*(?:\{\s*-\s*1\s*\}|-\s*1(?![0-9]))/g, '$1 인버스 ');
   s = s.replace(/\\lim\s*_\{((?:[^{}]|\{[^{}]*\})*?)\s*\\(?:to|rightarrow)\s*((?:[^{}]|\{[^{}]*\})*?)\}/g, (_, x, a) => ` 극한 ${x.trim()}‹가› ${a.trim()}‹로› 갈 때 `)
-       .replace(/\\(sum|o?int|prod)\s*_\s*(?:\{([^{}]*)\}|(\w))\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))/g, (_, k, a, a1, b, b1) => ` ${SIGN_KO[k]} ${a ?? a1} 부터 ${b ?? b1} 까지 `)
-       .replace(/\\(sum|o?int|prod)\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, k, b, b1, a, a1) => ` ${SIGN_KO[k]} ${a ?? a1} 부터 ${b ?? b1} 까지 `)
+       .replace(/\\(sum|o?int|prod)\s*_\s*(?:\{([^{}]*)\}|(\w|\\[a-zA-Z]+))\s*\^\s*(?:\{([^{}]*)\}|(\w|\\[a-zA-Z]+))/g, (_, k, a, a1, b, b1) => ` ${SIGN_KO[k]} ${a ?? a1} 부터 ${b ?? b1} 까지 `)
+       .replace(/\\(sum|o?int|prod)\s*\^\s*(?:\{([^{}]*)\}|(\w|\\[a-zA-Z]+))\s*_\s*(?:\{([^{}]*)\}|(\w|\\[a-zA-Z]+))/g, (_, k, b, b1, a, a1) => ` ${SIGN_KO[k]} ${a ?? a1} 부터 ${b ?? b1} 까지 `)
        .replace(/[\]|]\s*_\s*(?:\{([^{}]*)\}|(\w))\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))/g, (_, a, a1, b, b1) => `], ${a ?? a1} 부터 ${b ?? b1} 까지 `)      // [F(x)]₀¹
        .replace(/[\]|]\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, b, b1, a, a1) => `], ${a ?? a1} 부터 ${b ?? b1} 까지 `)
        .replace(/\\log\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, a, a1) => ` 로그 ${a ?? a1}의 `);
   // 안쪽 괄호부터 푼다: 분수 안의 루트·지수, 루트 안의 분수
   for (let i = 0, was; i < 8 && was !== s; i++) {
     was = s;
-    s = s.replace(/\\sqrt\[3\]\s*\{([^{}]+)\}/g, ' 세제곱근 $1 ')
+    s = s.replace(/\\sqrt\[3\]\s*\{([^{}]+)\}/g, (_, t) => ` 세제곱근 ${manyKo(t) ? '안에 ' : ''}${t} `)
        .replace(/\\sqrt\[([^{}\]]+)\]\s*\{([^{}]+)\}/g, ' $1 제곱근 $2 ')
-       .replace(/\\sqrt\s*\{([^{}]+)\}/g, ' 루트 $1 ')
-       .replace(/\\[dtc]?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, ' $2 분의 $1 ')
+       .replace(/\\sqrt\s*\{([^{}]+)\}/g, (m, t, i, all) => (manyKo(t) ? ` 루트 안에 ${t}${OPS_KO.test(all.slice(i + m.length)) ? '‚' : ''} ` : ` 루트 ${t} `))
+       // 분모나 분자에 항이 여럿이고 앞뒤로 셈이 이어지면, 어디까지가 분수인지 들리게 숨을 쉰다
+       .replace(/\\[dtc]?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, (m, t, u, i, all) => `${manyKo(u) && /[-+]\s*$/.test(all.slice(0, i)) ? '‚' : ''} ${u} 분의 ${t}${manyKo(t) && OPS_KO.test(all.slice(i + m.length)) ? '‚' : ''} `)
        .replace(/\\binom\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, ' $1 콤비네이션 $2 ')
        .replace(/_\s*(?:\{([^{}]+)\}|([A-Za-z0-9]))/g, (_, t, t1) => ` ${(t ?? t1).replace(/^\s*-/, '마이너스 ')} `)
        .replace(/\^\s*(?:\{([^{}]+)\}|([A-Za-z0-9]))/g, (_, t, t1) => ({ 2: ' 제곱 ', 3: ' 세제곱 ' })[(t ?? t1).trim()] ?? `의 ${t ?? t1} 제곱 `);
   }
   s = s.replace(/\\(?:implies|Rightarrow|Longrightarrow)(?![a-zA-Z])/g, '이면, ').replace(/\\([a-zA-Z]+)/g, (m, k) => { const w = SIGN_KO[k] ?? SIGN_KO[k.toLowerCase()]; return w ? ` ${w} ` : m; });
-  s = s.replace(/\\\|([^|]+?)\\\|/g, ' 노름 $1 ').replace(/\|([^|]+)\|/g, ' 절댓값 $1 ').replace(/\|/g, ' 바 ').replace(/([0-9A-Za-z)])\s*!/g, '$1 팩토리얼 ');
+  s = s.replace(/\\\|([^|]+?)\\\|/g, ' 노름 $1 ').replace(/\|([^|]+)\|/g, (m, t, i, all) => (manyKo(t) ? ` 절댓값 안에 ${t}${OPS_KO.test(all.slice(i + m.length)) ? '‚' : ''} ` : ` 절댓값 ${t} `)).replace(/\|/g, ' 바 ').replace(/([0-9A-Za-z)])\s*!/g, '$1 팩토리얼 ');
   s = s.replace(/(\d|\b[A-Za-z]{1,3})\s*:\s*(?=(\d|[A-Za-z]{1,3}\b))/g, (m, a, b) => (/\d/.test(a) === /\d/.test(b) ? `${a} 대 ` : m));      // 3:4 → 3 대 4
-  s = s.replace(/(\d)\s*\((?=[\d\s+\-.]+\))/g, '$1 곱하기 ').replace(NEG_KO, '$1 마이너스 ').replace(/([A-Za-z0-9가-힣\)\}\]])\s*-\s*/g, '$1 빼기 ').replace(/(^|[(\[{,=<>+\s])\s*-\s*/g, '$1 마이너스 ');
-  s = s.replace(/=/g, ' 는 ').replace(/\+/g, ' 더하기 ').replace(/\//g, ' 나누기 ')
+  s = s.replace(/(\d)\s*\((?=(?:\s*괄호)?[\d\s+\-.]+\))/g, '$1 곱하기 ').replace(NEG_KO, '$1 마이너스 ').replace(/([A-Za-z0-9가-힣\)\}\]‚])\s*-\s*/g, '$1 빼기 ').replace(/(^|[(\[{,=<>+\s])\s*-\s*/g, '$1 마이너스 ');
+  s = s.replace(/=/g, ` ${equal} `).replace(/\+/g, ' 더하기 ').replace(/\//g, ' 나누기 ')
        .replace(/>/g, ' 크다 ').replace(/</g, ' 작다 ')
        .replace(/\(([^(),]+),([^(),]+)\)/g, ' $1 콤마 $2 ').replace(/²/g, ' 제곱 ').replace(/³/g, ' 세제곱 ').replace(/√/g, ' 루트 ');
   s = s.replace(/(\d)([a-zA-Z])\b/g, '$1 $2').replace(/(?<![a-zA-Z])(?!(?:cm|mm|km|kg|mg|ml|mol|dB)(?![a-zA-Z]))[a-z]{2,3}(?![a-zA-Z])/g, w => ' ' + ({ max: '맥스', min: '민' }[w] ?? [...w].join(' ')));
   s = s.replace(/\\[a-zA-Z]+/g, ' ').replace(/\b([a-zA-Z])\b/g, (_, ch) => VAR_KO[ch] || ch);
-  return s.replace(/[\\{}()[\]$^_&~]/g, ' ').replace(/\s+/g, ' ').replace(/ (?=[,.]|이면,|부터|까지)/g, '').replace(/,(?:\s*,)+/g, ',').trim()
+  return s.replace(/[\\{}()[\]$^_&~⦃⦄]/g, ' ').replace(/\s*ⓞ\s*(?:의(?=\s))?\s*/g, '의 ').replace(/\s*‚\s*/g, ', ').replace(/^[,\s]+|[,\s]+$/g, '').replace(/\s+/g, ' ').replace(/ (?=[,.]|이면,|부터|까지)/g, '').replace(/,(?:\s*,)+/g, ',').trim()
     .replace(/(\S)\s*‹(.)›/g, (_, c, j) => c + josa(c, j))
     .replace(/(\S) 는(?= |$)/g, (_, c) => c + josa(c, '는'));   // "3 는 0" → "3은 0"
 }
@@ -5488,7 +5526,7 @@ function inequalityToKorean(m, end) {
   const ko = mathExprToKorean, two = re => { const P = String(m).split(re); return P.length === 2 && P.every(p => p.trim()) ? P.map(ko) : null; }, as = (w, j) => w + josa(w, j);
   const ne = !/[<>=]|\\[gl]eq?(?![a-zA-Z])/.test(m) && two(/\\neq?(?![a-zA-Z])|≠/); if (ne) return `${as(ne[0], '가')} ${as(ne[1], '이')} ${endKo(end, ['아니면', '아니고', '아니므로', '아니니까', '아닐 때', '아닌', '아니라는', '아니에요', '아니라는 식', '아니다'])}`;
   const go = !/[=:]|\\lim/.test(m) && ((end && !RegExp(`^\\s?(?:${PLACE_KO}|또는)$`).test(end)) || /^\s*[a-z](?:_\w)?\s*(?:\\|→)/.test(m)) && two(/\\(?:to|rightarrow)(?![a-zA-Z])|→/); if (go) return `${as(go[0], '가')} ${as(go[1], '로')} ${endKo(end, ['가면', '가고', '가므로', '가니까', '갈 때', '가는', '간다는', '가요', '가는 것', '갈 때'])}`;
-  const P = String(m).split(/(\\(?:geq?|leq?|geqslant|leqslant|gt|lt)(?![a-zA-Z])|[<>≥≤])/); if (P.length !== 3 && P.length !== 5) return null;
+  const P = String(m).split(/(\\(?:geq?|leq?|geqslant|leqslant|gt|lt)(?![a-zA-Z])|[<>≥≤])/); if ((P.length !== 3 && P.length !== 5) || P.some(p => (p.match(/\(/g) ?? []).length !== (p.match(/\)/g) ?? []).length)) return null;      // 괄호 안에만 있으면(P(X≥2)=0.3) 부등식이 아니다
   const up = r => /g|>|≥/.test(r), stem = r => (up(r) ? '크' : '작') + (/e|≥|≤/.test(r) ? '거나 같' : '');
   const last = r => { const t = stem(r); return endKo(end, t === '크' ? ['크면', '크고', '크므로', '크니까', '클 때', '큰', '크다는', '커요', '크다는 식', '크다'] : [`${t}으면`, `${t}고`, `${t}으므로`, `${t}으니까`, `${t}을 때`, `${t}은`, `${t}다는`, `${t}아요`, `${t}다는 식`, `${t}다`]); };
   if (P.some((p, i) => !(i % 2) && !p.trim())) return null;
@@ -5503,8 +5541,9 @@ function mathToKoreanSpeech(text) {
   if (!s) return '';
   if ((globalThis.LangKit?.now ?? 'ko') !== 'ko') return LangKit.speech(s);
   // $f(5)$의 → "에프 5의": 조사는 붙여야 자연스럽게 읽는다. 은·는, 이·가 따위는 읽는 소리의 받침에 맞춘다
-  const say = (_, a, b, c, d, end = '', next) => { const m = chemKo(a ?? b ?? c ?? d), q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m); return ` ${t}${q ? '' : end[1] === ' ' ? josa(t, end[0]) + end.slice(1) : josa(t, end)}${end || next ? '' : ' '}`; };     // end[1]이 빈칸: "이 돼"
+  const say = (_, a, b, c, d, end = '', next) => { const m = chemKo(a ?? b ?? c ?? d), q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m, /^[은는]$/.test(end) ? '이퀄' : '는'); return ` ${t}${q ? '' : end[1] === ' ' ? josa(t, end[0]) + end.slice(1) : josa(t, end)}${end || next ? '' : ' '}`; };     // end[1]이 빈칸: "이 돼"
   s = s.replace(/(\$이?라)(?= (?:하|할|한|해|했|두[고면자]|둘게|둘까|둔|놓|부르|부를|불러))/g, '$1고');
+  s = s.split(/(\$[^$]*\$)/).map(p => (p[0] === '$' ? p : p.replace(/(?<![\w'])([fgh]'{1,2}(?:\([a-z\d]\))?\s*=\s*[-−]?\d+(?:\.\d+)?)(?![\w.]*\d)/g, '$$$1$$'))).join('');      // $ 없이 적은 f'=0
   s = s.replace(ENDS_KO, say);
   // $ 바깥 평문에 적힌 삼각·로그·극한·미분 기호와 분수도 모든 TTS 모델이 일관되게 읽도록 한글로 변환 (영단어·날짜·log in 보존)
   const PLAIN_FN_KO = {
@@ -5515,7 +5554,9 @@ function mathToKoreanSpeech(text) {
     det: '행렬식', gcd: '최대공약수', lcm: '최소공배수', abs: '절댓값',
   };
   const SUB_NUM = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
-  s = s.replace(/[①-⑳](?:\s*번)?/g, c => `${c.codePointAt(0) - 0x245f}번`)
+  s = s.replace(/(?<=[\dπ]\s*)(mm|cm|km|m)([²³])/g, (_, u, n) => ` ${areaKo(u, n === '²' ? '2' : '3')}`).replace(/([²³])(으로|이에요|예요|[은는이가을를과와로])(?=[\s.,!?]|$)/g, (_, n, j) => `${n === '²' ? ' 제곱' : ' 세제곱'}${josa('제곱', j)}`)
+       .replace(/(제곱(?:밀리|센티|킬로)?미터)(으로|이에요|예요|[은는이가을를과와로])(?=[\s.,!?]|$)/g, (_, w, j) => w + josa(w, j))
+       .replace(/[①-⑳](?:\s*번)?/g, c => `${c.codePointAt(0) - 0x245f}번`)
        .replace(/(?<=\d)\s*%/g, ' 퍼센트').replace(/(?<=\d)\s*°/g, '도')
        .replace(/(?<![a-zA-Z])d²([a-zA-Z])\s*\/\s*d([a-zA-Z])²(?![a-zA-Z])/g, (_, a, b) => `디 ${VAR_KO[b] || b} 제곱 분의 디 제곱 ${VAR_KO[a] || a}`)
        .replace(/(?<![a-zA-Z])d([a-zA-Z])\s*\/\s*d([a-zA-Z])(?![a-zA-Z])/g, (_, a, b) => `디 ${VAR_KO[b] || b} 분의 디 ${VAR_KO[a] || a}`)
