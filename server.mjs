@@ -3810,11 +3810,14 @@ http.createServer(async (req, res) => {
       const subj = (!subject && turnPlan?.subject && SUBJECTS[turnPlan.subject]) ? SUBJECTS[turnPlan.subject] : detectSubjectFromContents(contents, { subject });
       const subjGuide = subjectPrompt(subj.id);
       const shelfQ = turnPlan?.keywords?.length ? `${baseShelfQ} ${turnPlan.keywords.join(' ')}`.trim() : baseShelfQ;
+      const personaRef = voiceStylePrompt(voiceStyle);
+      const buildSystem = () => {
       const roadmapRef = isCounseling ? roadmapPrompt(shelfQ, { grade, exam, subject: subj.id, force: true }) : '';
       const shelfRef = isCounseling ? '' : shelfPrompt(shelfQ, { grade, scope, pin: shelfPin });
       const skillRef = isCounseling ? '' : skillPrompt(shelfQ, { exam, subject: subj.id, style });
-      const personaRef = voiceStylePrompt(voiceStyle);
-      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + personaRef + roadmapRef + shelfRef + skillRef, lang);
+      return inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + personaRef + roadmapRef + shelfRef + skillRef, lang);
+      };
+      let system = two ? '' : buildSystem();                         // 두 단계는 자료를 안 쓰므로 찾느라 첫말을 늦추지 않는다
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const cStage = seam ? 0 : conceptStage(sent, mode, !!resume, turnPlan);
@@ -3857,7 +3860,7 @@ http.createServer(async (req, res) => {
           system: TwoStep.explainSystem({ scope, style, persona: personaRef }), question: TwoStep.explainAsk({ profile: String(profile ?? ''), grade: gradeName, memory: memoryPrompt(memory), before, said }),
           onUsage: ({ model, usage, ms }) => { logUsage('두 단계 · 설명 쓰기', model, usage, 'paid'); addTurnUsage(usage, model, 'paid'); recordCall({ kind: '강의', situation: '두 단계 · 설명 쓰기', model, usage, req, lesson: req.headers['x-tutor-lesson'], ms, keyTier: 'paid' }); } });
         hello = await two.hello();
-        if (hello === null) { if (ac.signal.aborted) return; two = null; }
+        if (hello === null) { if (ac.signal.aborted) return; two = null; ask.system = system = buildSystem(); }
       }
       let r = two ? { ok: true, model: CLAUDE, keyTier: 'paid' } : await callGemini({ ...ask, prefer: CLAUDE, skip: undefined });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
@@ -3923,6 +3926,7 @@ http.createServer(async (req, res) => {
         try {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
             if (!tidy(c) || c.cmd === 'none') continue;
+            if (two && c.cmd === 'speak' && sentCmds.every(x => x.cmd === 'speak') && TwoStep.again(hello, c.text)) continue;   // 이미 한 첫말
             if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
             if (c.cmd === 'check') { if (withCheck && !n) { claimOff = c.ok === false || c.ok === 'false'; console.log(`학생 말 확인: ${claimOff ? '틀림' : '맞음'}`); } continue; }   // 말을 꺼내기 전에 학생 말이 사실인지 스스로 적는 것 (내용은 적지 않는다)
             if (claimOff && c.cmd === 'speak') { claimOff = false; if (ko) { c.text = noYes(c.text); if (!c.text.trim()) continue; } }

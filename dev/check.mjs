@@ -64,6 +64,8 @@ await Promise.all([
     const c = T.chunks(o.rest, true); if (c.length !== 2 || !c[0].startsWith('[차례') || !c[1].endsWith('[정리: 한 줄]')) bad.push('토막 ' + j(c));
     if (T.chunks('\n아직 쓰는 중', false).length || T.chunks(o.rest.split('---')[0] + '---\n둘', false).length !== 1) bad.push('쓰는 중인 토막');
     if (T.pictures(t) !== 1 || /await"\}를 보낸다/.test(T.pourFirst('글', false)) || !/await"\}를 보낸다/.test(T.pourNext('글', true))) bad.push('안내글');
+    const hi = '고등수학은 다 아니까 바로 행렬로 들어갈게요. 기하는 필요할 때 채워요.';
+    if (!T.again(hi, hi) || !T.again(hi, '기하는 필요할 때 채워요') || T.again(hi, '연립방정식을 하나 볼게요.') || T.again('', '연립방정식을 하나 볼게요.') || T.again(hi, '자,')) bad.push('되풀이한 첫말');
     return bad.join(' / ');
   }),
   guard('그래프에 하는 표시 (figkit.js)', async () => {
