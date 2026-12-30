@@ -2674,14 +2674,14 @@ async function gate(req, res, lang = 'ko') {
 }
 
 // ── 화면 보호 머리말(CSP): 이 사이트가 쓰는 곳에서 온 프로그램·그림·소리만 돌게 한다.
-// 바깥 창에 끼우기, 주소 바꿔치기, 플러그인은 바로 막고, 나머지는 먼저 '알리기만'(Report-Only) 한다. 걸리는 것이 없는 게 확인되면 RULES를 CSP_NOW로 옮긴다.
-const CDN = 'https://cdn.jsdelivr.net', CSP_NOW = "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+// 여기 적지 않은 곳에서 온 것은 브라우저가 막는다(2026-12-31부터). 새 바깥 주소를 쓰면 여기에도 더하고, 막힌 것은 서버 기록의 '화면 보호 규칙이 막은 것'에서 본다.
+const CDN = 'https://cdn.jsdelivr.net';
 const cspRules = nonce => [`default-src 'self'`, `script-src 'self' 'nonce-${nonce}' ${CDN}/npm/katex@0.16.11/ ${CDN}/npm/pdfjs-dist@3.11.174/ ${CDN}/npm/@supabase/supabase-js@2.121.0/`,
   `style-src 'self' 'unsafe-inline' ${CDN} https://fonts.googleapis.com`, `font-src 'self' data: ${CDN} https://fonts.gstatic.com`, `img-src 'self' data: blob: https:`, `media-src 'self' data: blob:`,
-  `connect-src 'self' data: blob: ${CDN}${CLOUD ? ` ${CLOUD.url} ${CLOUD.url.replace(/^http/, 'ws')}` : ''}`, `worker-src 'self' blob:`, `frame-src 'none'`, `manifest-src 'self'`, 'report-uri /csp-report'].join('; ');
+  `connect-src 'self' data: blob: ${CDN}${CLOUD ? ` ${CLOUD.url} ${CLOUD.url.replace(/^http/, 'ws')}` : ''}`, `worker-src 'self' blob:`, `child-src 'self' blob:`, `frame-src 'none'`, `manifest-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`, 'report-uri /csp-report'].join('; ');
 function sendPage(res, html, headers = {}) {
   const nonce = randomBytes(16).toString('base64');
-  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': CSP_NOW, 'content-security-policy-report-only': cspRules(nonce), ...headers });
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': cspRules(nonce), ...headers });
   res.end(html.replace(/<script(?=>)/g, `<script nonce="${nonce}"`));
 }
 // 브라우저가 보내는 알림: 어느 규칙이 어느 사이트에서 걸렸는지만 한 번씩 적는다 (주소의 뒷부분과 화면 내용은 안 적음)
@@ -3494,7 +3494,7 @@ http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && pathname === '/csp-report') {
       const line = noteCsp(await readBody(req, 16 * 1024));
-      if (line) console.log(`화면 보호 머리말에 걸린 것(막지는 않음): ${line}`);
+      if (line) console.log(`화면 보호 규칙이 막은 것: ${line}`);
       return res.writeHead(204).end();
     }
     // 전체화면 앱 설치(PWA)용 파일: 크롬·삼성 인터넷이 앱 설치 시 로그인 전에도 읽을 수 있어야 한다

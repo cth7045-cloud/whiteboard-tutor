@@ -86,7 +86,7 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 
 ## 5. 지금 라이브 (2026-12-31)
 
-보안 보강까지. **되돌릴 곳: `f8e23a1`**(그 앞: `e099970`).
+화면 보호 규칙까지. **되돌릴 곳: `e4cf62b`**(그 앞: `f8e23a1`).
 
 - **보안** (12-31 보강): 주소는 `pathOf` 한곳에서만 읽고, `/api/*`는 로그인해야 씀(접속 코드는 계정 없는 시험 서버에서만). 바깥 프로그램은 버전과 지문(`integrity`) 고정. **새 바깥 주소를 쓰면 `cspRules`에도 더할 것.** PDF는 `isEvalSupported:false`. 그래프 식은 `expr_guard.py`의 이름만(렌더 빌드 때 `graph_worker.py --check`). 서버 기록에 질문 내용을 안 적음. 질문 크기 32MB, 저장된 칠판은 `cleanSnap`
 - **저장 한도** (12-31, 수파베이스): 수업 하나 32MB, 회원마다 수업 100MB·2,000개(`lesson_limits`), 교재 300MB(`room_for_books`). 기억장·별명·학년·소개는 계정마다 따로(`enterOwn`)

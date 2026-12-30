@@ -111,8 +111,13 @@ await Promise.all([
     for (const f of ['index.html', 'workbook.js']) for (const [, arg] of (await text(f)).matchAll(/pdfjsLib\.getDocument\(([^)]*\)?[^)]*)\)/g)) if (!/isEvalSupported: false|\bopt\b|srcOpt/.test(arg)) out.push(`${f}: getDocument에 isEvalSupported: false가 없음`);
     for (const f of ['index.html', 'workbook.js']) for (const m of (await text(f)).matchAll(/const (?:opt|srcOpt) = \{[^\n]*httpHeaders[^\n]*/g)) if (!m[0].includes('isEvalSupported: false')) out.push(`${f}: PDF 설정에 isEvalSupported: false가 없음`);
     for (const f of ['index.html', 'admin.html']) for (const [tag] of (await text(f)).matchAll(/<script\b[^>]*src="https:[^>]*>|<link\b[^>]*href="https:\/\/cdn\.jsdelivr\.net\/npm\/[^>]*>/g)) if (!/integrity="sha384-/.test(tag) || !/@\d+\.\d+\.\d+\//.test(tag)) out.push(`${f}: 버전이나 파일 지문(integrity)이 없음: ${tag.slice(0, 90)}`);
-    const inline = (await text('index.html')).split('\n').findIndex(l => /<\w[^>]*\son(?:load|click|error|input|change)="/.test(l));
-    if (inline >= 0) out.push(`index.html ${inline + 1}줄: 태그에 바로 적은 프로그램(on…=)은 화면 보호 머리말에 막힘`);
+    // 화면 보호 머리말(server.mjs cspRules)이 막는 것: 태그에 바로 적은 프로그램, 글자를 프로그램으로 돌리기, 규칙에 없는 바깥 주소
+    const rules = /const cspRules = [\s\S]*?join\('; '\)/.exec(await text('server.mjs'))[0].replaceAll('${CDN}', 'https://cdn.jsdelivr.net');
+    for (const f of files.filter(f => /^(?:index|admin)\.html$|^[\w-]+\.js$/.test(f) && f !== 'sw.js')) (await text(f)).split('\n').forEach((l, i) => {
+      if (/<\w[^>]*\son(?:load|click|error|input|change|submit|play|key\w+|mouse\w+|pointer\w+)=\\?["']/.test(l)) out.push(`${f} ${i + 1}줄: 태그에 바로 적은 프로그램(on…=)은 화면 보호 머리말에 막힘`);
+      if (/\beval\(|new Function\(|<iframe|createElement\(['"]iframe/.test(l)) out.push(`${f} ${i + 1}줄: eval·new Function·iframe은 화면 보호 머리말에 막힘`);
+      for (const [, u] of l.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="(https:\/\/[^"?]+)/g)) if (![...rules.matchAll(/https:\/\/[\w./@-]+/g)].some(([r]) => u.startsWith(r))) out.push(`${f} ${i + 1}줄: ${u}가 화면 보호 규칙(cspRules)에 없음`);
+    });
     return out.join('\n');
   }),
   guard('자바스크립트 문법', async () => {
