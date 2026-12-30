@@ -78,6 +78,6 @@ const POUR = `【수업 글을 칠판으로 옮기기 · 학생은 못 봄】 �
 4. 표시: [차례: …]는 첫 판서보다 먼저 roadmap으로 보내고, 다음 걸음으로 넘어갈 때 active를 넘긴다. [문제: …]는 problem 카드로 띄우고, 조건을 쓸 때 카드의 그 글자에 mark로 표시하고, 마지막 답은 \\boxed{}로 쓴다. [정리: …]는 소리 내어 말한 뒤 write(tone "summary")로 쓴다. 대괄호 표시와 ---는 말하거나 쓰지 않는다.
 5. 토막이 바뀔 때 칠판에 여덟 개쯤 쌓여 있으면 clear로 새 쪽을 연다.
 줄마다 올바른 JSON 한 개만 보낸다.`;
-const tailOf = last => (last ? '여기가 수업의 끝이다. 다 옮기면 마지막 줄에 {"cmd":"await"}를 보낸다.' : '뒤에 이어질 글이 더 있다. 이만큼만 옮기고 멈춘다. await는 보내지 않는다.');
+const tailOf = last => (last ? '여기가 수업의 끝이다. 다 옮기면 마지막 줄에 {"cmd":"await"}를 보낸다.' : '「끝」 다음 글은 아직 쓰이는 중이고 곧 이어서 준다. 위에 적힌 만큼만 옮기고 멈춘다. 글에 없는 결론, 정리, ★ 줄, 그림을 지어내지 않는다. await는 보내지 않는다.');
 export const pourFirst = (text, last, said = '') => `${POUR}\n\n${said ? `첫말은 이미 했다: ${JSON.stringify(said)} 되풀이하지 말고 그다음부터 한다.\n\n` : ''}「수업 글」\n${text}\n「끝」\n\n${tailOf(last)}`;
 export const pourNext = (text, last) => `【수업 글 이어서 · 학생은 못 봄】 방금 옮긴 데 바로 다음부터 같은 방법으로 옮긴다. 이미 있는 그림에는 그 id로 더하고, 새 id는 앞의 것과 겹치지 않게 한다.\n\n「수업 글」\n${text}\n「끝」\n\n${tailOf(last)}`;

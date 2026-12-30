@@ -3966,7 +3966,7 @@ http.createServer(async (req, res) => {
               }
               continue;                                          // 2부나 일반 수업에서는 chapter 명령을 무시해 2부에서 반드시 끝나게 한다
             }
-            if (c.cmd === 'await' && two && !two.last) continue;                               // 옮길 글이 더 남았다
+            if (two && !two.last && (c.cmd === 'await' || (c.cmd === 'write' && c.tone === 'summary'))) continue;   // 옮길 글이 더 남았다: 끝맺음을 미리 하지 않는다
             if (c.cmd === 'await' && cStage === 1 && chapterNext && !hasSummary) continue;   // 1부가 chapter 뒤에 실수로 await를 붙였으면 걷어 낸다
             dedupeId(c);
             const bad = redone < 2 && (leaked(c, lang, asksKo) ?? inspect(c));
