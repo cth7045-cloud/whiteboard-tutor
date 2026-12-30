@@ -97,6 +97,68 @@ await Promise.all([
     p = open(lab, { D: {} }, { yes: true }); p.start('D'); is('내 것이라고 하면', p.mem(), '부호 실수');
     return out.join('\n');
   }),
+  guard('같은 수업을 두 곳에서 열어도 아무것도 안 사라짐 (savekit.js)', async () => {
+    // 가짜 저장소 하나와 창 여럿. 창마다 질문을 더하고, 펜으로 쓰고 지우고, 이름을 바꾸며 뒤죽박죽 저장한다. 끝에 모든 질문과 안 지운 획이 어딘가에 남아 있어야 한다
+    const K = (await import('../savekit.js')).default, out = [], is = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) out.push(`${name}: ${JSON.stringify(got)} (바른 답: ${JSON.stringify(want)})`); };
+    const copy = v => JSON.parse(JSON.stringify(v)), wait = () => new Promise(r => setImmediate(r)), GO = '(이어서)';
+    const say = (role, text) => ({ role, parts: [{ text }] }), pen = (n, W = 800, H = 600) => ({ tool: 'pen', color: '#000', baseWidth: 2, points: Array.from({ length: 5 }, (_, i) => ({ x: (20 + n * 7 + i * 9) / W, y: (30 + n * 11 + i * i * 3) / H, p: .5 })), snapped: null });
+    const base = (o = {}) => ({ id: '1', title: '수업', history: [say('user', '가'), say('model', '나')], marks: {}, board: { main: '<p>나</p>', side: '' }, inkStrokes: [pen(0)], inkSize: [800, 600], updated: 1, ...o });
+    const world = (first, slow = () => 0) => {
+      const rows = new Map(first ? [[first.id, copy(first)]] : []); let ids = 100;
+      const st = { rows, get: async id => { for (let i = slow(); i > 0; i--) await wait(); return rows.has(id) ? copy(rows.get(id)) : undefined; },
+        put: async (l, rev) => { l = copy(l); for (let i = slow(); i > 0; i--) await wait(); const had = rows.get(l.id); if (rev === undefined ? had : !had || (had.rev ?? null) !== rev) return false; rows.set(l.id, l); return true; } };
+      const open = async (id = '1') => {            // 창 하나
+        const s = K.saver({ split: l => { l.id = String(++ids); delete l.rev; }, behind: () => {} }), l = s.know(await st.get(id)), w = { l, s, save: () => s.save(l, st) };
+        w.pull = async () => { await s.quiet(l); const k = s.at(l), rev = k.rev, t = await st.get(l.id); if (!t || s.busy(l) || k.rev !== rev || !s.stale(l, t.rev)) return; const m = K.merge(k.was, l, t); if (!m) return w.save(); for (const x of Object.keys(l)) delete l[x]; Object.assign(l, copy(m.lesson)); s.met(l, t); if (m.write) await w.save(); };
+        return w;
+      };
+      const all = () => [...rows.values()];
+      return { st, rows, open, all, asks: () => all().flatMap(l => l.history.map(m => m.parts[0].text)), inks: () => new Set(all().flatMap(l => [l.inkStrokes, ...(l.pages ?? []).map(p => p.ink)]).flat().filter(Boolean).map(K.strokeSig)) };
+    };
+    // 옛 창이 새 내용을 덮지 않는다: 펜 글씨만 더했으면 합치고, 화면에는 새 내용을 불러온다
+    let w = world(base()), a = await w.open(), b = await w.open();
+    a.l.history.push(say('user', '다'), say('model', '라')); a.l.board.main = '<p>나</p><p>라</p>'; await a.save();
+    b.l.inkStrokes.push(pen(3)); b.l.title = '새 이름'; b.l.named = true; await b.save();
+    is('합친 수업', [w.rows.size, w.rows.get('1').history.length, w.rows.get('1').inkStrokes.length, w.rows.get('1').title, w.rows.get('1').board.main], [1, 4, 2, '새 이름', '<p>나</p><p>라</p>']);
+    is('옛 화면', [b.l.history.length, b.s.at(b.l).behind], [2, true]); await b.pull(); is('불러온 뒤', [b.l.history.length, b.l.inkStrokes.length, b.s.at(b.l).behind], [4, 2, false]);
+    a.l.inkStrokes = []; await a.save(); is('지운 획은 돌아오지 않고, 남이 쓴 획은 남음', [...w.inks()], [K.strokeSig(pen(3))]);
+    // 두 곳에서 서로 다른 질문을 더하면 둘 다 남는다
+    w = world(base()); a = await w.open(); b = await w.open();
+    a.l.history.push(say('user', '에이')); b.l.history.push(say('user', '비')); await Promise.all([a.save(), b.save()]);
+    b.l.history.push(say('model', '비답')); a.l.history.push(say('model', '에이답')); await Promise.all([a.save(), b.save()]);
+    is('두 질문', [w.rows.size, ['에이', '에이답', '비', '비답'].every(t => w.asks().includes(t))], [2, true]);
+    // 한쪽이 멈춘 답은 끝까지 받은 답의 앞부분: 나누지 않고 긴 쪽으로
+    w = world(base({ history: [say('user', '가')] })); a = await w.open(); b = await w.open(); a.l.history.push(say('model', '하나\n둘\n셋')); await a.save(); b.l.history.push(say('model', '하나\n둘')); await b.save(); is('받다 만 답', [w.rows.size, w.rows.get('1').history[1].parts[0].text], [1, '하나\n둘\n셋']);
+    // 다른 곳에서 지운 수업: 새로 한 것이 없으면 되살리지 않고, 있으면 남긴다. 창 크기가 달라도 같은 획은 같은 획
+    w = world(base()); a = await w.open(); w.rows.clear(); await a.save(); is('지운 수업', w.rows.size, 0); a.l.history.push(say('user', '마')); await a.save(); is('지운 뒤 새로 물음', w.rows.size, 1);
+    const big = pen(5), small = pen(5); for (const p of small.points) { p.x *= 800 / 390; p.y *= 600 / 1234; } is('크기가 다른 획', K.strokeSig(big), K.strokeSig(small));
+    const mix = K.merge(K.view(base()), { ...base(), inkStrokes: [pen(0, 400, 600), pen(2, 400, 600)], inkSize: [400, 600] }, { ...base(), inkStrokes: [pen(0), pen(1)], rev: 'x' }).lesson; is('다른 폭에서 쓴 획의 자리', mix.inkStrokes.map(s => Math.round(s.points[0].x * mix.inkSize[0])), [20, 27, 34]);
+    const dot = pen(6); is('지문이 같은 점 둘', K.merge(K.view(base({ inkStrokes: [dot] })), base({ inkStrokes: [dot, dot] }), base({ inkStrokes: [dot], rev: 'x' })).lesson.inkStrokes.length, 2);
+    // 옛 방식으로 저장된 수업(표시 없음)은 그대로 두었다가, 저장할 때 표시가 붙는다
+    w = world(base()); a = await w.open(); is('여는 것만으로는 안 바뀜', w.rows.get('1').rev, undefined); a.l.inkStrokes.push(pen(9)); await a.save(); is('저장하면 표시가 붙음', !!w.rows.get('1').rev, true);
+    // 뒤죽박죽
+    let seed = 7; const rnd = n => (seed = (seed * 48271) % 2147483647) % n;
+    for (let round = 0; round < 60; round++) {
+      w = world(base({ pages: [{ pid: 1, main: '', side: '', ink: [pen(40)], inkSize: [800, 600] }], pid: 2 }), () => rnd(4)); const wins = [await w.open(), await w.open(), await w.open()], put = new Set(), cut = new Set(), jobs = []; let n = 50;
+      for (let k = 0; k < 40; k++) {
+        const x = wins[rnd(3)], what = rnd(9);
+        if (what < 2) { const q = `${round}-${k}`; x.l.history.push(say('user', q), say('model', '답 ' + q)); put.add(q).add('답 ' + q); }
+        else if (what < 5) { const s = pen(++n); (what === 4 && x.l.pages?.[0] ? x.l.pages[0].ink : x.l.inkStrokes).push(s); put.add(K.strokeSig(s)); }
+        else if (what === 5 && x.l.inkStrokes.length > 1) cut.add(K.strokeSig(x.l.inkStrokes.splice(rnd(x.l.inkStrokes.length), 1)[0]));
+        else if (what === 6) jobs.push(x.pull());
+        jobs.push(x.save()); if (rnd(2)) await wait();
+      }
+      await Promise.all(jobs); for (const x of wins) await x.save();
+      const have = new Set([...w.asks(), ...w.inks()]), lost = [...put].filter(v => !have.has(v) && !cut.has(v)); if (lost.length) { out.push(`${round}번째: ${lost.length}개가 사라짐 ${lost.slice(0, 3).join(' / ')}`); break; }
+    }
+    // 받은 답 이어 붙이기
+    const c = t => ({ cmd: 'speak', text: t }), ask = [say('user', '질문')], got = (parts, o = {}) => ({ i: 1, q: K.tag(ask[0]), p: 1, lec: true, parts, ...o }), full = { t: { cmd: 'write', id: 'q0' }, c: [c('하나'), c('둘')], at: 1, end: true, m: 'x' };
+    const r = K.best(ask, [null, got([full]), got([{ ...full, c: [c('하나')], end: false }])], GO); is('이어 붙임', [r.add.length, r.add[0].parts[0].text.split('\n').length, r.end, r.fresh.length, r.models], [1, 3, true, 1, { 1: 'x' }]);
+    is('이미 기록에 있음', K.best([...ask, r.add[0]], [got([full])], GO), null); is('다른 질문', K.best([say('user', '딴것')], [got([full])], GO), null); is('말이 없는 답', K.best(ask, [got([{ c: [{ cmd: 'write' }] }])], GO), null);
+    const two = [{ ...full, end: false, ch: true }, { c: [c('셋')], at: 0, end: false }]; is('2부까지', K.best(ask, [got(two)], GO).add.map(m => m.role), ['model', 'user', 'model']); is('1부는 이미 저장됨', K.best([...ask, r.add[0]], [got(two)], GO).add.map(m => m.parts[0].text), [GO, JSON.stringify(c('셋'))]);
+    is('그사이 다른 것을 물음', K.best([...ask, r.add[0], say('user', '새 질문')], [got(two)], GO), null);
+    return out.join('\n');
+  }),
   guard('다른 나라 말 (lang/*.json)', async () => {
     const { inspectLang } = await import('./lang.mjs'), r = inspectLang(), miss = new Set(Object.values(r.missing).flat());
     if (miss.size) console.log(`· 번역이 없는 글이 ${miss.size}개 있어요. 다른 언어 화면에 한국어로 나와요 → node dev/lang.mjs`);

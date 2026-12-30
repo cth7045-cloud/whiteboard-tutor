@@ -249,6 +249,19 @@
     window.ProbKit?.settle(stay);
   }
 
+  // 받아 둔 답을 한꺼번에 다시 그릴 때: turn과 똑같이 앞 쪽을 간직하되 움직임 없이 넘긴다. upto: 기록에서 이 쪽이 끝난 명령 번호. 쪽이 넘어갔으면 true
+  function turnKeep(upto) {
+    window.Rhythm?.Hand?.drop?.();
+    resizeBoardInk();
+    const eng = boardInkEngine, blank = !$('#board').querySelector('.item:not(.carried)') && !eng?.hasInk(liveKey()), stay = window.ProbKit?.carry() ?? null;
+    if (!blank) { keepLive(); lesson.pages.at(-1).upto = upto; }
+    wipe(stay);
+    if (!blank && eng) { eng.pages.delete(liveKey()); eng.setPage(liveKey()); }
+    window.ProbKit?.settle(stay);
+    resizeBoardInk(); sync();
+    return !blank;
+  }
+
   // ── 앞 쪽 펼쳐 보기
   function ensureView() {
     if (view) return view;
@@ -621,7 +634,7 @@
   }
 
   window.BoardPages = {
-    NOW, bind, newSheet, fill, turn, turnInstant, ready, item, stage, go, step, reset, flush, sync, rewind, revisit, mine, countCmds, pageAtCmd, cmdMap, pack, unpack, livePage, print, buildPrint, clearPrint,
+    NOW, bind, newSheet, fill, turn, turnInstant, turnKeep, rescaled, ready, item, stage, go, step, reset, flush, sync, rewind, revisit, mine, countCmds, pageAtCmd, cmdMap, pack, unpack, livePage, print, buildPrint, clearPrint,
     replayFrom, replayEnd, replayDone: () => !rp || rp.k === NOW,
     pinSide, showSide, inkMoved, setPin: v => setPin($('#side'), v), pinned: () => pinOf($('#side')),
     begin() { byHand = false; askPid = askNext; askNext = null; },          // 새 질문: 다시 선생님을 따라간다
