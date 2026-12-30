@@ -8370,13 +8370,13 @@ if ($('#onboardForm')) $('#onboardForm').onsubmit = e => {
 };
 renderAcctCard();
 if (!sb) setTimeout(() => maybeOpenOnboard(null), 120);
-// AI 강사 목소리 5종 (한국식 이름 + 시그니처 스타일 직결 · 선택 시 말투 자동 연동, 말투만 따로 변경도 가능)
+// AI 강사 목소리 5종 (한국식 이름 + 음색 캐릭터 설명 · 선택 시 시그니처 말투 자동 연동, 아래에서 말투만 따로 변경도 가능)
 const AI_VOICES = [
-  ['qwen:longanhuan_v3.1', '서연 쌤 · 유쾌한 예능 쌤', 'cheerful'],
-  ['qwen:longanlingxin_v3.1', '지우 쌤 · 열정 인강 쌤', 'bright'],
-  ['qwen:longanfengyue_v3.1', '하은 쌤 · 다정한 힐링 쌤', 'warm'],
-  ['qwen:qwen-audio-3.1-tts-flash-haneul_ko', '하늘 쌤 · 차분한 과외 쌤', 'calm'],
-  ['qwen:xunanchuan_v3.1', '민준 쌤 · 단호한 스파르타 쌤', 'strict'],
+  ['qwen:longanhuan_v3.1', '서연 쌤 · 밝고 따뜻한 여성 강사', 'cheerful'],
+  ['qwen:longanlingxin_v3.1', '지우 쌤 · 차분하고 또렷한 여성 강사', 'bright'],
+  ['qwen:longanfengyue_v3.1', '하은 쌤 · 부드럽고 친근한 여성 강사', 'warm'],
+  ['qwen:qwen-audio-3.1-tts-flash-haneul_ko', '하늘 쌤 · 한국어 전용 남성 강사', 'calm'],
+  ['qwen:xunanchuan_v3.1', '민준 쌤 · 차분하고 신뢰감 있는 남성 강사', 'strict'],
 ];
 const VOICE_SAMPLES = {
   calm: '안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?',
