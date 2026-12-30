@@ -10080,6 +10080,27 @@ if (window.TutorWorkbook) {
 // ── 계정(아이디 = 이메일): 로그인하면 수업이 계정에 저장돼 어느 기기에서나 이어진다
 // 서버에 묻는 요청(/api)에는 로그인 표시(토큰)를 붙인다. 렌더처럼 밖에 있는 서버는 이게 있어야 답한다.
 const rawFetch = window.fetch.bind(window);
+// 질문과 목소리 요청에는 '화면 표'와 사람이 누르거나 쓴 횟수도 붙인다: 프로그램이 계정으로 자동으로 돌리는 것을 서버가 가려내게 (pageguard.mjs)
+const WATCHED = /^\/api\/(?:turn|plan|workbook\/ask|tts)$/;
+let hands = 0, pageTag = '', pageTagAsk = null;
+for (const ev of ['pointerdown', 'touchstart', 'keydown', 'click', 'input', 'paste', 'drop']) addEventListener(ev, e => { if (e.isTrusted) hands++; }, { capture: true, passive: true });
+// 표를 받아 둔다. 못 받으면 서버의 답(까닭)을 그대로 돌려준다
+function openPageTag(authorization) {
+  return pageTagAsk ??= rawFetch('/api/page', { method: 'POST', headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify({ driver: navigator.webdriver === true }) })
+    .then(async r => { if (!r.ok) return r; pageTag = (await r.json()).id || ''; return null; }).finally(() => { pageTagAsk = null; });
+}
+async function askWatched(url, opt) {
+  const hand = url === '/api/tts' ? null : hands;
+  if (hand !== null) hands = 0;
+  for (let tries = 0; ; tries++) {
+    if (!pageTag) { const no = await openPageTag(opt.headers.authorization); if (no) return no.clone(); }
+    const tag = pageTag, r = await rawFetch(url, { ...opt, headers: { ...opt.headers, 'x-tutor-page': tag, ...(hand !== null && { 'x-tutor-hand': String(hand) }) } });
+    const stop = r.headers.get('x-tutor-stop'), wait = Number(r.headers.get('retry-after')) || 0;
+    if (tries < 2 && stop === 'page') { if (pageTag === tag) pageTag = ''; continue; }        // 서버가 새로 켜졌으면 표를 다시 받는다 (학생은 모른다)
+    if (tries < 2 && stop === 'slow' && wait <= 4) { await sleep(wait * 1000 + 200); if (opt.signal?.aborted) return r; continue; }
+    return r;
+  }
+}
 window.fetch = async (url, opt = {}) => {
   if (typeof url === 'string' && url.startsWith('/api/')) {
     const headers = { ...(opt.headers || {}) };
@@ -10091,6 +10112,7 @@ window.fetch = async (url, opt = {}) => {
       if (t) headers.authorization = `Bearer ${t}`;
     }
     opt = { ...opt, headers };
+    if (headers.authorization && WATCHED.test(url)) return askWatched(url, opt);
   }
   return rawFetch(url, opt);
 };
@@ -10114,6 +10136,7 @@ async function authGo(signup) {
     const m = error.message || '';
     return authSay(/not invited/i.test(m) ? '현재 초대 제한이 켜져 있어요. 잠시 후 다시 시도해 주세요.'
       : /rate limit|too many/i.test(m) ? '가입 요청이 잠시 몰렸어요. 몇 분 뒤에 다시 시도해 주세요.'
+      : /saving new user|throwaway/i.test(m) ? '이 이메일로는 가입할 수 없어요. 평소 쓰는 이메일이나 Google 계정으로 해 주세요.'
       : /invalid login/i.test(m) ? '이메일이나 비밀번호가 달라요.'
       : /not confirmed/i.test(m) ? '메일함의 확인 메일에서 링크를 먼저 눌러 주세요.'
       : /already registered/i.test(m) ? '이미 가입된 이메일이에요. 로그인을 눌러 주세요.'

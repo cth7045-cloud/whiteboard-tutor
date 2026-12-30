@@ -168,13 +168,44 @@ await Promise.all([
     // 로그인 검사와 기능 찾기가 다른 글자를 보면 검사를 거치지 않는 길이 생긴다
     return (await text('server.mjs')).split('\n').flatMap((l, i) => (/req\.url\s*(?:===|\.startsWith)|AI_PATHS\.includes\(req\.url/.test(l) ? [`server.mjs ${i + 1}줄: req.url 대신 pathname을 쓸 것`] : [])).join('\n');
   }),
+  guard('자동 프로그램만 막음 (pageguard.mjs)', async () => {
+    // 가짜 시계로 학생과 프로그램을 흉내 낸다. 학생은 한 번도 안 걸려야 하고, 프로그램은 걸려야 한다
+    const { pageGuard, fromScreen } = await import('../pageguard.mjs'), out = [];
+    let t = 0;
+    const fresh = () => (t = 0, pageGuard({ now: () => t })), hit = [], play = evs => { evs.sort((a, b) => a[0] - b[0]); for (const [at, f] of evs) { t = at; f(); } };
+    const pupil = (g, evs, { start = 0, hours = 2, gap, speed = 1, says = 6, more = [] }) => {         // gap초마다 묻고, 목소리를 speed배로 듣고, more: 자동으로 이어 받는 때
+      let id; evs.push([start, () => { id = g.open('a').id; if (!id) hit.push('화면'); }]);
+      for (let s = start + 1000; s < start + hours * 36e5; s += gap * 1000) {
+        for (const [d, hand] of [[0, 2], ...more.map(m => [m, 0])]) { let r; evs.push([s + d, () => { r = g.ask('a', id, hand); if (r.stop) hit.push(r.stop); }], [s + d + 9000, () => r.done?.()]); }
+        for (let v = 0; v < says; v++) evs.push([s + 6000 + v * 2500 / speed, () => { if (g.voice('a', id, 60).stop) hit.push('목소리'); }]);
+      }
+    };
+    const pupils = (name, list) => { const g = fresh(), evs = []; hit.length = 0; list.forEach(o => pupil(g, evs, o)); play(evs); if (hit.length) out.push(`학생이 걸림: ${name} (${[...new Set(hit)]} ${hit.length}번)`); };
+    pupils('1:1 과외에서 빨리 대답', [{ gap: 14, speed: 2, more: [10] }]);
+    pupils('강의를 연달아 듣고 건너뛰며 다시 듣기', [{ gap: 90, speed: 3, says: 100, more: [20_000, 50_100] }]);
+    pupils('한 계정을 여덟 명이 함께', [...Array(8)].map((_, i) => ({ start: i * 700, gap: 20 + i * 5, speed: 1 + i / 8, more: i % 2 ? [10] : [] })));
+    { const g = fresh(), id = g.open('a').id; for (let i = 0; i < 12; i++) { const r = g.ask('a', id, 1); if (r.stop) out.push('학생이 걸림: 끊고 다시 묻기'); t += 700; r.done?.(); t += 1600; } for (let i = 0; i < 30; i++) { t += 3000; if (g.open('a').stop) out.push('학생이 걸림: 새로 고침'); } }
+    const robot = (name, want, f) => { const got = f(fresh()); if (!want(got)) out.push(`프로그램이 안 걸림: ${name} (${got})`); };
+    robot('답이 끝나자마자 또 묻기', n => n < 40, g => { const id = g.open('a').id; let n = 0; for (; n < 500; n++) { const r = g.ask('a', id, 3); if (r.stop) break; t += 20_000; r.done(); t += 200; } return n; });
+    robot('한꺼번에 묻기', n => n < 10, g => { const id = g.open('a').id; return [...Array(200)].filter(() => !g.ask('a', id, 3).stop).length; });
+    robot('손을 안 대고 묻기', n => n < 40, g => { const id = g.open('a').id; let n = 0; for (; n < 500; n++) { const r = g.ask('a', id, 0); if (r.stop) return g.ask('a', id, 1).stop ? 999 : n; t += 20_000; r.done(); t += 5000; } return n; });
+    robot('남의 화면 표·모르는 표·자동 브라우저', n => n === 3, g => [g.ask('a', g.open('b').id, 1), g.ask('a', '없는 것', 1), g.ask('a', g.open('a', { driver: true }).id, 1)].filter(r => r.stop).length);
+    const from = h => fromScreen({ headers: { host: 'x.kr', 'user-agent': 'Mozilla/5.0 (Linux; Android 15; CUBOT) Chrome/143', ...h } });
+    if ([from({ 'sec-fetch-site': 'same-origin' }), from({ origin: 'https://x.kr' }), from({}), from({ origin: 'https://y.kr' }), from({ 'sec-fetch-site': 'cross-site', origin: 'https://x.kr' })].join() !== 'true,true,false,false,false') out.push('화면에서 온 요청을 잘못 가림');
+    return out.join('\n');
+  }),
   guard('PDF와 바깥 프로그램', async () => {
     const out = [];
     for (const f of ['index.html', 'workbook.js']) for (const [, arg] of (await text(f)).matchAll(/pdfjsLib\.getDocument\(([^)]*\)?[^)]*)\)/g)) if (!/isEvalSupported: false|\bopt\b|srcOpt/.test(arg)) out.push(`${f}: getDocument에 isEvalSupported: false가 없음`);
     for (const f of ['index.html', 'workbook.js']) for (const m of (await text(f)).matchAll(/const (?:opt|srcOpt) = \{[^\n]*httpHeaders[^\n]*/g)) if (!m[0].includes('isEvalSupported: false')) out.push(`${f}: PDF 설정에 isEvalSupported: false가 없음`);
     for (const f of ['index.html', 'admin.html']) for (const [tag] of (await text(f)).matchAll(/<script\b[^>]*src="https:[^>]*>|<link\b[^>]*href="https:\/\/cdn\.jsdelivr\.net\/npm\/[^>]*>/g)) if (!/integrity="sha384-/.test(tag) || !/@\d+\.\d+\.\d+\//.test(tag)) out.push(`${f}: 버전이나 파일 지문(integrity)이 없음: ${tag.slice(0, 90)}`);
-    const inline = (await text('index.html')).split('\n').findIndex(l => /<\w[^>]*\son(?:load|click|error|input|change)="/.test(l));
-    if (inline >= 0) out.push(`index.html ${inline + 1}줄: 태그에 바로 적은 프로그램(on…=)은 화면 보호 머리말에 막힘`);
+    // 화면 보호 머리말(server.mjs cspRules)이 막는 것: 태그에 바로 적은 프로그램, 글자를 프로그램으로 돌리기, 규칙에 없는 바깥 주소
+    const rules = /const cspRules = [\s\S]*?join\('; '\)/.exec(await text('server.mjs'))[0].replaceAll('${CDN}', 'https://cdn.jsdelivr.net');
+    for (const f of files.filter(f => /^(?:index|admin)\.html$|^[\w-]+\.js$/.test(f) && f !== 'sw.js')) (await text(f)).split('\n').forEach((l, i) => {
+      if (/<\w[^>]*\son(?:load|click|error|input|change|submit|play|key\w+|mouse\w+|pointer\w+)=\\?["']/.test(l)) out.push(`${f} ${i + 1}줄: 태그에 바로 적은 프로그램(on…=)은 화면 보호 머리말에 막힘`);
+      if (/\beval\(|new Function\(|<iframe|createElement\(['"]iframe/.test(l)) out.push(`${f} ${i + 1}줄: eval·new Function·iframe은 화면 보호 머리말에 막힘`);
+      for (const [, u] of l.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="(https:\/\/[^"?]+)/g)) if (![...rules.matchAll(/https:\/\/[\w./@-]+/g)].some(([r]) => u.startsWith(r))) out.push(`${f} ${i + 1}줄: ${u}가 화면 보호 규칙(cspRules)에 없음`);
+    });
     return out.join('\n');
   }),
   guard('자바스크립트 문법', async () => {
