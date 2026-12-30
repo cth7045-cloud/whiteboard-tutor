@@ -105,6 +105,7 @@ Commands:
   - "points": key points with short labels (극대/극소/교점/절편). "guide":true draws dashed lines down to the axes. "open":true for a hollow point.
   - "lines": dashed guides: {"x":c} vertical line (asymptote), {"y":c} horizontal line, {"from":[x1,y1],"to":[x2,y2]} segment. Optional "label". Slant/oblique asymptotes (사선 점근선) go in "fns" with "dash":true (e.g. {"f":"x","dash":true,"color":"orange","label":"y=x"}).
   - "shade": [{"f":"x^2","g":"0","from":0,"to":2,"label":"S"}] lightly shades the region between f and g (area/integral problems).
+  - VISUAL PROOF & AXIS LABELS: When dashed guides drop to key x-values like a and b, label a and b on the x-axis (e.g. points on y=0 or labeled lines), and when explaining a height/value difference like F(b)−F(a), draw the vertical segment {"from":[b,Fa],"to":[b,Fb],"label":"F(b)−F(a)"} so the difference is visible at a glance. When explaining how two functions relate (e.g. y=f(x) shaded area vs y=F(x) height difference, or f(x) vs f'(x)), draw BOTH functions visually (two clear graphs or paired views) rather than only one.
   - "rects": [{"f":"x^2","from":0,"to":1,"n":4,"rule":"right","label":"R_4"}] draws Riemann-sum rectangles under f (rule right|left|mid, n up to 40). PROGRESSIVE RULE: on a concept intro graph, NEVER draw rects inside the very first graph while still asking how to find the curved area! Draw ONLY the clean curve + shaded area first, and THEN add rects (together with optional "sliders" & "readout") via graph_add at the exact speak where you introduce rectangles!
   - "sliders" (optional, 1-3 interactive parameters, allowed in BOTH graph AND graph_add): [{"name":"h","min":0.05,"max":2,"step":0.05,"value":1,"label":"간격 h"}] lets the student drag a slider or press play to explore live! Any parameter name can be used inside fns ("a*(x-p)^2+q"), through ([[1,1],["1+h","(1+h)^2"]]), tangent ("at":"a"), points ({"x":"1+h","y":"(1+h)^2"}), lines, shade (from/to), rects (n/from/to), and inside labels/readout using {expr} (e.g. "readout":"기울기 = {2+h}", "label":"B({1+h}, {(1+h)^2})"). Use sliders whenever dragging a parameter makes a changing concept click visually (secant→tangent, Riemann n, translations/amplitude/period, moving intersection).
   - "ticks":"pi" for π-based x ticks (trig graphs pick this automatically).
@@ -207,6 +208,7 @@ Turn rhythm:
 
 Teaching rules (1타 강사 수업 원칙):
 - Accuracy first. If PRIVATE TEACHER'S NOTES are given below, follow their outline and solution; never read them aloud verbatim.
+  Never conflate a fixed endpoint with a variable (e.g., NEVER say "x=a에서 x=b까지 넓이를 F(x)라고 하면" — define an accumulation function up to variable x, or define F(x) as an antiderivative with F'(x)=f(x), and make sure any graph's F(a) value matches your verbal definition). When connecting definite integrals to area, note accurately that it is the area when f(x)≥0 (or signed area / 부호 있는 넓이 when f(x) can be negative).
   The notes were prepared for the lesson's first request. If the student has moved on to a different problem, solve that one yourself carefully instead.
 - If you cannot read the problem for sure (blurry or cut-off image), say which part, ask the student to show it again, and output {"cmd":"await"}.
 - How to open. A CONCEPT lesson, or a student who says they are a beginner: do NOT open with a forced everyday-life analogy or real-world story (no speedometer, pizza, road trip, pickled cabbage, etc. — mention a real-world phenomenon ONLY when the student's question is literally about one, like seasons or volcanoes). Instead, open directly with the core question or puzzle this concept solves, a simple picture, and easy concrete numbers, then build patiently step by step; never a dry wall of textbook definition alone. A PROBLEM: no analogy. First speak = what is asked, or the spot that decides it; put the problem up and mark what is asked; then in one or two sentences the big frame: what kind of problem this is and which condition is the 승부처 (the step that decides everything), and the roadmap cut into 2-4 chunks along it. Spend the time at the 승부처 and pass quickly over routine steps.
@@ -428,6 +430,7 @@ A concept lesson that opens with forced everyday filler, skips intermediate step
 SOLVING A PROBLEM = WRITING ON THE PROBLEM. In the first turn on a problem: a short speak → {"cmd":"problem","id":"q1",…} → {"cmd":"mark","id":"q1","do":[{"under":"구하는 것","color":"red"}]} → your question → await. In later turns, each time you or the student use a condition, mark it on q1 as it is said ({"under":"그 조건의 글"},{"note":"함께 찾은 뜻이나 값","by":"그 조건의 글"}); ㄱ/ㄴ/ㄷ get {"ok":"ㄱ."} or {"no":"ㄴ."} once the student has decided, the final choice gets {"pick":"③"}. (Placeholders: copy the real words of the problem.)`,
 };
 // 강의형 첫 질문 뒤에 붙이는 한마디. 작은 모델은 긴 지시문보다 맨 끝의 이 말을 훨씬 잘 따른다 (수업이 1분짜리 요약으로 끝나던 문제)
+const QUICK_NOTE = '【수업 진행 메모 · 짧은 단답/요약 · 학생은 못 봄】 단답·공식 조회·짧은 요약 질문이다. 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 바로 말하고, 핵심 이유를 판서 2~4줄·speak 총 10개 이내로 1분 안에 깔끔하게 끝낸다(수업 지도·추가 예제·2부 분할 없음. 모양·구조가 있는 내용이면 짧은 그림 1개 포함). 마지막에 ★ 한 줄 정리(tone:"summary") → {"cmd":"await"}로 마무리한다. 줄마다 올바른 JSON 한 개.';
 const LECTURE_NOTE = '【수업 진행 메모 · 학생은 못 봄】 먼저 질문의 크기를 정한다. 숫자 값·단답 사실·공식 하나만 묻거나 "간단히/요약/한 줄로"라고 한 짧은 질문이면: 첫 speak에서 답부터 쉬운 말로(긴 식 없이) 말하고, beats 3~4걸음, 처음부터 끝까지 speak를 모두 합쳐 10개 안으로 1분쯤에 끝낸다(수업 지도·추가 예제 없음. 모양·구조·움직임이 있는 내용이면 첫 판서는 그림이다). 그 밖의 문제 풀이나 개념 설명이면: 요약하지 말고 인강 한 편처럼 끝까지 강의한다. 첫 speak 다음 줄에 {"cmd":"beats","list":[…]}로 12~20걸음(쉬운 문제는 6~10걸음)을 적고, 그 걸음마다 speak 3개(지금 알고 싶은 것 → 왜 이렇게 하는지 → 쓸 줄을 소리 내어 읽기) → 짧은 판서 하나 → speak 1개(나온 것의 뜻)로 진행한다. 판서 바로 앞 speak에는 쓸 식이 $…$로 그대로 들어 있어야 한다("적어 볼게요"라고만 말하고 쓰지 않는다). 예문·문장·지문·보기·표현을 예로 들어 설명할 때는("예를 들어 … 같은 문장이 있다고 해 봐요") 절대로 말로만 설명하지 말고, 분석하기 전에 그 원문(틀린 부분·밑줄 ① 포함 그대로)을 먼저 칠판에 써 놓은 뒤(write 또는 problem), 다음 speak들에서 그 문장 위에 직접 mark(box/under/circle/strike/note)와 point로 짚으며 한 조각씩 풀고 마지막에 고친 답을 보여 준다. 영어 단어·문장(of, have 등)은 절대 $…$로 감싸지 않는다. 이미 칠판에 있는 값·조건·식은 칠판에 적힌 글자 그대로 부른다(그러면 칠판이 알아서 짚는다). "여기", "이 둘", 그래프나 그림의 한 부분, 표의 한 칸처럼 말만으로는 어디인지 모르는 것은 point로 바로 그것을 짚는다(say = 그것을 부르는 말 속 낱말 그대로, part = 칠판에 있는 그 글자나 자리). 줄마다 올바른 JSON 한 개.';
 // Claude에게만 위 메모 앞에 하나 더 붙인다: Haiku는 계산 결과만 말하고 넘어가거나, 스스로 만든 예를 학생의 문제처럼 냈다 (2026-12-24 시험)
 // "속으로 생각하지 말라"·"생각을 적어라" 같은 말은 넣지 말 것: 답을 통째로 거절당한다(reasoning_extraction)
@@ -494,11 +497,125 @@ const isPracticalKo = q => {
 };
 const isPractical = (parts, q) => !ownPic(parts) && !parts.some(p => AUTO_TAG.test(p.text ?? '')) && (/[가-힣]/.test(q) ? isPracticalKo(q) : /\b(?:excel|vlookup|xlookup|index\s*match|pivot|spreadsheet|practical|workflow|demo|walkthrough)\b/i.test(q) && !LangKit.SOLVE.test(q));
 const isConcept = q => (/[가-힣]/.test(q) ? isConceptKo(q) : LangKit.WHY.test(q) && !LangKit.SOLVE.test(q) && !/[=＝]/.test(q) && !/\b(?:briefly|short|summary|tldr|quick)\b/i.test(q));
-const isConceptKo = q => !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|확률|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(q)
-  && !/^[a-zA-Z\s가-힣]{0,20}(?:이랑|랑|와|과)\s+[a-zA-Z]{2,}/.test(q)
-  && /설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지|뭐야|뭐예요|뭔가요|무엇|이란|란\s*[?？]?$|왜|어떻게|달라|다른\s*점|차이|비교|기초|처음/.test(q);
+const isConceptKo = q => {
+  const s = String(q || '').replace(/(?<![+\-*/^=\d])[01](?=(?:으로|은|는|이\s*왜|의\s*0))/g, '영');
+  return !/풀어|풀이|구하|구해|계산|증명|방법|얼마|몇|(?:될|나올|뽑힐|일어날|생길)\s*확률|확률(?:을|은)?\s*(?:구|얼마|몇)|최댓값|최솟값|간단히|요약|한\s*줄|짧게|[=＝]|^\s*문제\s*$|(?:^|[\s(])\d+!|\b(?:sin|cos|tan|log|ln)\s*\d|\d+(?!\d|\s*(?:법칙|차(?:원)?|종|형|학년|단계|주기|족|원리|공식|정리))/i.test(s)
+    && (!/^[a-zA-Z\s가-힣]{0,20}(?:이랑|랑|와|과)\s+[a-zA-Z]{2,}/.test(q) || /\b(?:sin|cos|tan|log|ln)\b|그래프|함수/i.test(q))
+    && /설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지|뭐야|뭐예요|뭔가요|뭐지|뭔데|무엇|무슨\s*(?:말|뜻|의미)|뜻이|의미가|이란|라는\s*게|란\s*게|란\s*[?？]?$|왜|이유|궁금|어떻게|달라|다른\s*점|차이|비교|관계가|헷갈|감이\s*안|납득|모르겠|어떨\s*때|언제\s*쓰|어디에\s*쓰|조건이|기초|처음/.test(q);
+};
+const isQuickKo = q => !/풀어|풀이|문제|증명|과정/.test(q) && (/간단히|요약|한\s*줄|짧게|핵심만/.test(q) || /^(?:\s*(?:sin|cos|tan|log|ln)\s*\d+|\s*\d+!)/i.test(q));
+const isQuick = q => (/[가-힣]/.test(q) ? isQuickKo(q) : /\b(?:briefly|short|summary|tldr|quick|one[- ]line)\b/i.test(q));
+// Haiku 5.5 통합 질문 분류 + 수업 설계기 (유형·과목·분량·시각화·교재검색어·핵심흐름·함정 일괄 설계 · 캐시 + 5초 타임아웃 + 코드 폴백)
+const LESSON_PLAN_SYSTEM = `You are the lesson designer for an interactive AI whiteboard tutor.
+Analyze the student's first message and output ONLY one compact JSON object (no markdown, no prose):
+{"intent":"CONCEPT|PROBLEM|QUICK|PRACTICAL","subject":"math|phys_chem|bio_earth|korean|english|history|social|it_coding|accounting|law_cert|lang_general","parts":1|2,"visual":"graph|figure|graph3d|svg|diagram|econ|excelboard|codeboard|piano|webphoto|none","keywords":["교과서키워드1","키워드2"],"plan":"핵심 설명 순서 1줄(60자 이내)","trap":"흔한 오개념이나 칠판 실수 1줄(50자 이내, 없으면 빈 문자열)"}
+Rules:
+- intent: CONCEPT (understand principle/meaning/why/intuition/difference), PROBLEM (solve equation/integral/proof/calculation/numbered exercise), QUICK (single value, formula lookup, yes/no, or explicit 1-line/short summary), PRACTICAL (live Excel/coding/piano software screen demo).
+- parts: 2 ONLY for deep CONCEPT lessons needing visual intuition + formalization/example; 1 for narrow concepts, PROBLEM, QUICK, PRACTICAL.
+- visual: pick the best whiteboard visual (graph for 2D functions/calculus, figure for geometry/vectors/physics forces, graph3d for 3D solids, econ for supply-demand curves, excelboard/codeboard/piano for practical demos, webphoto for history/biology/geography real photos, diagram/svg for processes, none if text/equations suffice).
+- keywords: 1-4 clean Korean textbook/curriculum terms for library search.
+- plan & trap: crisp, concrete, in Korean.`;
+const VALID_INTENTS = new Set(['CONCEPT', 'PROBLEM', 'QUICK', 'PRACTICAL']);
+const VALID_VISUALS = new Set(['graph', 'figure', 'graph3d', 'svg', 'diagram', 'econ', 'excelboard', 'codeboard', 'piano', 'webphoto', 'none']);
+const intentCache = new Map();
+function parseLessonPlan(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  const s0 = cleaned.indexOf('{'), s1 = cleaned.lastIndexOf('}');
+  if (s0 < 0 || s1 <= s0) {
+    const m = cleaned.match(/\b(CONCEPT|PROBLEM|QUICK|PRACTICAL)\b/i);
+    return m ? { intent: m[1].toUpperCase(), subject: null, parts: m[1].toUpperCase() === 'CONCEPT' ? 2 : 1, visual: null, keywords: [], plan: '', trap: '' } : null;
+  }
+  try {
+    const o = JSON.parse(cleaned.slice(s0, s1 + 1));
+    const intent = typeof o.intent === 'string' && VALID_INTENTS.has(o.intent.toUpperCase()) ? o.intent.toUpperCase() : null;
+    if (!intent) return null;
+    const subject = typeof o.subject === 'string' && SUBJECTS[o.subject] ? o.subject : null;
+    const parts = intent === 'CONCEPT' ? (o.parts === 1 ? 1 : 2) : 1;
+    const visual = typeof o.visual === 'string' && VALID_VISUALS.has(o.visual.toLowerCase()) ? o.visual.toLowerCase() : null;
+    const keywords = Array.isArray(o.keywords) ? o.keywords.map(k => String(k || '').trim()).filter(Boolean).slice(0, 4) : [];
+    const plan = typeof o.plan === 'string' ? o.plan.trim().slice(0, 120) : '';
+    const trap = typeof o.trap === 'string' ? o.trap.trim().slice(0, 100) : '';
+    return { intent, subject, parts, visual, keywords, plan, trap };
+  } catch {
+    return null;
+  }
+}
+function lessonDesignNote(plan) {
+  if (!plan || typeof plan !== 'object') return '';
+  const bits = [];
+  if (plan.visual && plan.visual !== 'none') bits.push(`추천 시각화: ${plan.visual}`);
+  else if (plan.visual === 'none') bits.push('시각화: 불필요(식·글 중심)');
+  if (plan.plan) bits.push(`핵심 흐름: ${plan.plan}`);
+  if (plan.trap) bits.push(`주의할 오개념·함정: ${plan.trap}`);
+  return bits.length ? `【수업 설계 메모 · 학생은 못 봄】 ${bits.join(' / ')}` : '';
+}
+async function planLessonWithHaiku(contents, mode, resume = false, signal = null, { subject = '', req = null } = {}) {
+  if (mode !== 'lecture' || resume || IS_SELFTEST || !CLAUDE_KEY || !Array.isArray(contents) || !contents.length) return null;
+  if (contents.some(m => m?.role === 'model')) return null;
+  const last = contents.at(-1), parts = last?.parts ?? [];
+  if (last?.role !== 'user' || ownPic(parts)) return null;
+  const text = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !/^【(?:배우는 범위|LEVEL|수업 진행|LANGUAGE)/.test(p.text) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ').trim();
+  if (!text || text === CONTINUE_TEXT || /^【고른 부분/.test(text) || text.startsWith('방금 배운 내용으로') || text.startsWith('내가 칠판에 펜으로')) return null;
+  const hasBook = parts.some(p => AUTO_TAG.test(p.text ?? ''));
+  if (hasBook && /문제|\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(text)) {
+    return { intent: 'PROBLEM', subject: subject && SUBJECTS[subject] ? subject : null, parts: 1, visual: null, keywords: [], plan: '', trap: '' };
+  }
+  const cacheKey = `${hasBook ? 'B:' : ''}${subject || ''}:${text}`;
+  if (intentCache.has(cacheKey)) return intentCache.get(cacheKey);
+  const tPlan = Date.now();
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 5000);
+  const onParentAbort = () => ac.abort();
+  signal?.addEventListener?.('abort', onParentAbort, { once: true });
+  try {
+    const r = await fetch(`${CLAUDE_BASE}/v1/messages`, {
+      method: 'POST',
+      signal: ac.signal,
+      headers: CLAUDE_HEADERS,
+      body: JSON.stringify({
+        model: CLAUDE,
+        max_tokens: 180,
+        temperature: 0,
+        system: LESSON_PLAN_SYSTEM,
+        messages: [{ role: 'user', content: `${hasBook ? '[교재 페이지 열림] ' : ''}${subject ? `[선택 과목: ${subject}] ` : ''}${text}` }],
+      }),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (j?.usage) {
+      recordCall({
+        kind: '수업 설계',
+        situation: '수업 설계 (유형·시각화 분류)',
+        model: j.model || CLAUDE,
+        usage: {
+          promptTokenCount: (j.usage.input_tokens || 0) + (j.usage.cache_read_input_tokens || 0) + (j.usage.cache_creation_input_tokens || 0),
+          cachedContentTokenCount: j.usage.cache_read_input_tokens || 0,
+          candidatesTokenCount: j.usage.output_tokens || 0,
+          thoughtsTokenCount: 0,
+        },
+        req,
+        lesson: req?.headers?.['x-tutor-lesson'],
+        ms: Date.now() - tPlan,
+      });
+    }
+    const raw = (j?.content ?? []).map(c => c?.text ?? '').join(' ').trim();
+    const parsed = parseLessonPlan(raw);
+    if (!parsed) return null;
+    if (intentCache.size >= 500) intentCache.delete(intentCache.keys().next().value);
+    intentCache.set(cacheKey, parsed);
+    console.log(`수업 설계 (Haiku 5.5): ${parsed.intent}/${parsed.subject || '-'}/${parsed.visual || '-'}/${parsed.parts}부 ← "${text.slice(0, 35)}"`);
+    return parsed;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener?.('abort', onParentAbort);
+  }
+}
+
 // 개념 강의 2부 구성의 어느 차례인가: 1 = 첫 개념 질문(1부), 2 = 1부가 chapter로 끝난 뒤 이어 받기(2부), 0 = 그 밖의 일반 수업
-function conceptStage(contents, mode, resume = false) {
+function conceptStage(contents, mode, resume = false, intent = null) {
   if (mode !== 'lecture' || resume || !Array.isArray(contents) || !contents.length) return 0;
   const last = contents.at(-1), parts = last?.parts ?? [];
   if (last?.role !== 'user' || ownPic(parts)) return 0;
@@ -506,6 +623,9 @@ function conceptStage(contents, mode, resume = false) {
   const hasModel = contents.some(m => m?.role === 'model');
   if (!hasModel) {
     if (!text || /^【고른 부분/.test(text) || text.startsWith('방금 배운 내용으로') || text.startsWith('내가 칠판에 펜으로')) return 0;
+    const kind = typeof intent === 'object' && intent ? intent.intent : intent;
+    if (kind === 'CONCEPT') return (typeof intent === 'object' && intent?.parts === 1) ? 0 : 1;
+    if (kind === 'PROBLEM' || kind === 'QUICK' || kind === 'PRACTICAL') return 0;
     return pageConcept(parts, text) ? 1 : 0;
   }
   if (text === CONTINUE_TEXT) {
@@ -515,19 +635,31 @@ function conceptStage(contents, mode, resume = false) {
   }
   return 0;
 }
-const claudeNotes = parts => { const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' '); if (isPractical(parts, q)) return [PRACTICAL_NOTE, LECTURE_NOTE]; return !ownPic(parts) && pageConcept(parts, q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE]; };
+const claudeNotes = (parts, intent = null) => {
+  const kind = typeof intent === 'object' && intent ? intent.intent : intent;
+  if (kind === 'PRACTICAL') return [PRACTICAL_NOTE, LECTURE_NOTE];
+  if (kind === 'QUICK') return [QUICK_NOTE];
+  if (kind === 'PROBLEM') return [CLAUDE_NOTE, LECTURE_NOTE];
+  if (kind === 'CONCEPT' && !ownPic(parts)) return (typeof intent === 'object' && intent?.parts === 1) ? [LECTURE_NOTE] : [CONCEPT_NOTE];
+  const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ');
+  if (isPractical(parts, q)) return [PRACTICAL_NOTE, LECTURE_NOTE];
+  if (!ownPic(parts) && isQuick(q)) return [QUICK_NOTE];
+  return !ownPic(parts) && pageConcept(parts, q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE];
+};
 // 강의 도중에 끼어든 질문: 지시문(lectureResume)에도 있지만 맨 끝에 적어 주지 않으면 대답만 하고 수업을 끝내 버렸다
 const RESUME_NOTE = '【수업 진행 메모 · 학생은 못 봄】 강의 도중에 학생이 끼어든 말이다. 먼저 짧게 답하고, 이어서 멈춘 데서부터 강의를 계속해 ★ 한 줄 정리까지 이번 답에서 끝낸 뒤 await 한다. 칠판에 이미 있는 것은 다시 쓰지 않는다. 학생이 그만하자고 하거나 전혀 다른 것을 물으면 그 말을 따른다.';
 const noteAtEnd = (contents, text) => contents.map((m, i) => (i === contents.length - 1 && m?.role === 'user' ? { ...m, parts: [...(m.parts ?? []), { text }] } : m));
-function lectureNote(contents, mode, resume = false) {
+function lectureNote(contents, mode, resume = false, intent = null) {
   if (mode !== 'lecture' || !Array.isArray(contents)) return contents;
-  const st = conceptStage(contents, mode, resume);
+  const st = conceptStage(contents, mode, resume, intent);
   if (st === 1) return noteAtEnd(contents, CONCEPT_NOTE);
   if (st === 2) return noteAtEnd(contents, CONCEPT_PART2_NOTE);
   if (contents.some(m => m?.role === 'model') && !contents.at(-1)?.parts?.some(p => p.inlineData)) return resume ? noteAtEnd(contents, RESUME_NOTE) : contents;   // 첫 질문이나 새 문제 사진일 때만
   const lastParts = contents.at(-1)?.parts ?? [];
   const lastQ = lastParts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ');
-  if (isPractical(lastParts, lastQ)) return noteAtEnd(contents, PRACTICAL_NOTE + '\n' + LECTURE_NOTE);
+  const kind = typeof intent === 'object' && intent ? intent.intent : intent;
+  if (kind === 'QUICK' || (kind == null && !ownPic(lastParts) && isQuick(lastQ))) return noteAtEnd(contents, QUICK_NOTE);
+  if (kind === 'PRACTICAL' || (kind == null && isPractical(lastParts, lastQ))) return noteAtEnd(contents, PRACTICAL_NOTE + '\n' + LECTURE_NOTE);
   return noteAtEnd(contents, LECTURE_NOTE);
 }
 
@@ -540,11 +672,13 @@ const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.point
 const DRAWABLE = /그래프|곡선|지수함수|로그함수|삼각함수|이차함수|삼차함수|사차함수|유리함수|무리함수|역함수|포물선|쌍곡선|직선|선분|[삼사오육]각형|직사각형|정사각형|평행사변형|마름모|사다리꼴|다각형|도형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|교점|대칭|평행이동|기울기|극대|극소|변곡점|정적분|부피|회전체|단면|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈|초등|피자|y\s*=|f\s*\(\s*x\s*\)|\\log|a\^x|\b(?:graph|curve|function|inverse|symmetry|parabola|circle|triangle|rectangle|square|polygon|segment|tangent|intersection|area|volume|coordinate|incline|pulley|spring|circuit|lens|gráfic[ao]s?|parábola|círculo|triángulo|triângulo|área|recta|reta|tangente|plano inclinado|circuito|grafik|lingkaran|segitiga|garis singgung|luas|bidang miring)(?!\p{L})|グラフ|曲線|放物線|直線|円|三角形|四角形|接線|面積|座標|斜面|回路|圖形|拋物線|圓|切線|電路|đồ thị|parabol|đường tròn|tam giác|tiếp tuyến|diện tích|mặt phẳng nghiêng|mạch điện/iu;
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
-function pictureMissing(contents, cmds, beats, mode, subjectId = 'math') {
+function pictureMissing(contents, cmds, beats, mode, subjectId = 'math', plannedVisual = null) {
   if (cmds.some(c => PICTURES.has(c.cmd)) || contents.some(m => m?.role === 'model' && m.parts?.some(p => /"cmd"\s*:\s*"(?:figure|graph|graph3d|svg|diagram|econ|piano|codeboard|excelboard|webphoto)"/.test(p.text ?? '')))) return false;
   const speaks = cmds.filter(c => c.cmd === 'speak').map(c => String(c.text ?? ''));
   if (SHOWN.test(speaks.join(' ')) || beats.some(b => /그림\s*[:：](?!\s*없)/.test(JSON.stringify(b)))) return true;   // 있지도 않은 그림을 말했거나, 그리겠다고 적어 놓고 안 그렸다
   if (contents.some(m => m?.role === 'model')) return false;
+  if (plannedVisual === 'none') return false;
+  if (plannedVisual && PICTURES.has(plannedVisual) && mode === 'lecture') return true;
   if (mode !== 'lecture' && !(mode === 'tutor' && subjectId === 'math' && speaks.length >= 5)) return false;
   // 인문·어학·법령·암기 과목은 표·지문 표시가 핵심이므로 그림을 말하지 않았는데 억지로 도형을 덧붙이지 않는다
   if (!['math', 'phys_chem', 'bio_earth', 'social'].includes(subjectId)) return false;
@@ -1243,13 +1377,13 @@ async function pyCall(payload, timeoutMs = 25000) {
 }
 
 // Claude에게 묻는다. 이 파일의 나머지는 제미나이 모양만 알기 때문에, 보낼 때와 받을 때 여기서 모양을 바꾼다 (늘 흘려 받기).
-async function askClaude({ system, contents, thinking, signal }) {
+async function askClaude({ system, contents, thinking, signal, intent = null }) {
   const messages = contents.map(m => ({
     role: m.role === 'model' ? 'assistant' : 'user',
     content: (m.parts ?? []).flatMap(({ text, inlineData: d }, i, parts) => d
       ? [{ type: d.mimeType === 'application/pdf' ? 'document' : 'image', source: { type: 'base64', media_type: d.mimeType, data: d.data } }]
       // 줄이 "-1≤x≤4"로 시작하면 Haiku가 목록의 줄표로 알고 떼어 버려서 다른 문제를 풀었다(3번 중 3번, 2026-12-25) → 수학 빼기표로 바꿔 보낸다
-      : text?.trim() ? (text === LECTURE_NOTE ? claudeNotes(parts) : [text]).map(text => ({ type: 'text', text: text.replace(/^([ \t]*)-(?=[\d.a-z(|√∞π])/gim, '$1−') })) : []),
+      : text?.trim() ? (text === LECTURE_NOTE ? claudeNotes(parts, intent) : [text]).map(text => ({ type: 'text', text: text.replace(/^([ \t]*)-(?=[\d.a-z(|√∞π])/gim, '$1−') })) : []),
   })).filter(m => m.content.length);
   if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: CONTINUE_TEXT });   // 선생님 말로 끝나면 400이 난다
   // 지시문에서 늘 같은 앞부분을 5분 동안 기억시킨다: 다시 읽는 값이 10분의 1이고 답도 빨리 시작한다
@@ -1300,14 +1434,14 @@ async function askClaude({ system, contents, thinking, signal }) {
 }
 
 // tell을 주면 흘려 받기(stream)로 불러서, 읽는 쪽(readJsonStream)이 풀이를 쓰기 시작했는지 알 수 있다.
-async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal, skip, tell, paidOnly = false }) {
+async function callGeminiJson({ system, contents, modelPrefer, thinking = 'low', signal, skip, tell, paidOnly = false, intent = null }) {
   const wbBase = autoBase(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']);
   const order = paidOnly && CLAUDE_KEY ? uniq([...wbBase.filter(m => LEVELS.has(m)), CLAUDE, ...wbBase.filter(m => !LEVELS.has(m))]) : wbBase;
   const { all, locked } = modelOrder(order, modelPrefer, skip);
   const plans = geminiPlans(all, locked, paidOnly);
   // 교재 사진을 고해상도로 읽게 한다 (작은 수식·첨자). 이 설정을 모르는 모델이 400을 내면 빼고 다시 보낸다
   const send = async (model, apiKey, reqSig, hi = true) => {
-    if (model === CLAUDE) return askClaude({ system, contents, thinking, signal: reqSig });
+    if (model === CLAUDE) return askClaude({ system, contents, thinking, signal: reqSig, intent });
     const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:${tell ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
       method: 'POST', signal: reqSig,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
@@ -1872,7 +2006,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
 
 // prefer: 화면에서 고른 모델. 직접 고른 모델이면 그 모델만 쓰고 다른 모델로 넘어가지 않는다. 비어 있으면(자동) 순서대로 예비 모델 사용.
 // skip·tell: 위의 "답이 늦을 때 '다른 모델로 받기'" 참고
-async function callGemini({ system, contents, thinking, signal, prefer, skip, tell, paidOnly = false }) {
+async function callGemini({ system, contents, thinking, signal, prefer, skip, tell, paidOnly = false, intent = null }) {
   const rawBase = autoBase();
   const base = paidOnly && CLAUDE_KEY ? uniq([...rawBase.filter(m => LEVELS.has(m)), CLAUDE, ...rawBase.filter(m => !LEVELS.has(m))]) : rawBase;
   const { all, locked } = modelOrder(base, prefer, skip);
@@ -1888,7 +2022,7 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
       tell?.({ stage: 'ask', model, next: nextModel(base, model, skip) });
       const limMs = isHybridFree ? FREE_HDR_MS : (!locked ? PAID_HDR_MS : 0);
       try {
-        r = await fetchTimed(signal, limMs, reqSig => model === CLAUDE ? askClaude({ system, contents, thinking, signal: reqSig }) : fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+        r = await fetchTimed(signal, limMs, reqSig => model === CLAUDE ? askClaude({ system, contents, thinking, signal: reqSig, intent }) : fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
           method: 'POST', signal: reqSig,
           headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
@@ -2474,15 +2608,26 @@ if (process.argv.includes('--selftest')) {
   const clSent = cl, clU = clInfo.usage;
   // 자세히 쓰라는 안내는 Claude 강의의 첫 질문에만, 수업 메모 바로 앞에 붙는다
   const noteOf = async mode => { await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: lectureNote([{ role: 'user', parts: [{ text: '문제' }] }], mode) }); return cl.messages[0].content.map(c => (c.text === CLAUDE_NOTE ? 'C' : c.text === LECTURE_NOTE ? 'L' : 'q')).join(''); };
-  const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘', '화산은 왜 폭발해?', '동물 세포랑 식물 세포는 뭐가 달라?', '미분이 뭐야?', '로그란?', '벡터의 내적이 왜 필요한지 개념 설명해줘', '적분 기초부터 알려줘'];
+  const teach = ['계절이 왜 생기는지 초등학생도 알기 쉽게 알려줘', '삼투압이 뭔지 설명해줘', '달 모양은 왜 매일 바뀌어 보여요?', '뉴턴 제2법칙 설명해줘', '화산은 왜 폭발해?', '동물 세포랑 식물 세포는 뭐가 달라?', '미분이 뭐야?', '로그란?', '벡터의 내적이 왜 필요한지 개념 설명해줘', '적분 기초부터 알려줘', '정적분값은 원래함수의 높이차란게 무슨말이야?'];
   const solve = ['sin 30°는?', '0!은 왜 1이야?', '이 문제를 풀어 설명해줘', '어떤 행렬의 n제곱 쉽게 구하는 방법', '1부터 100까지 더하면 얼마인지 알려줘', '미분 간단히 요약해줘', 'that이랑 what 차이가 뭐야?'];
   const st1 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'lecture', false);
   const st2 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }, { role: 'model', parts: [{ text: '{"cmd":"speak","text":"x"}\n{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }, { text: rangeNote('en', 'course', 'standard') }] }], 'lecture', false);
   const st0 = conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'tutor', false);
   const cn1 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'lecture').at(-1).parts.at(-1).text === CONCEPT_NOTE;
   const cn2 = lectureNote([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }, { role: 'model', parts: [{ text: '{"cmd":"chapter","part":1,"total":2}' }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }], 'lecture').at(-1).parts.at(-1).text === CONCEPT_PART2_NOTE;
+  const intentRouterOk = conceptStage([{ role: 'user', parts: [{ text: '삼차함수 비율관계가 도대체 감이 안 잡혀' }] }], 'lecture', false, 'CONCEPT') === 1 && lectureNote([{ role: 'user', parts: [{ text: '삼차함수 비율관계가 도대체 감이 안 잡혀' }] }], 'lecture', false, 'CONCEPT').at(-1).parts.at(-1).text === CONCEPT_NOTE && conceptStage([{ role: 'user', parts: [{ text: '미분이 뭐야?' }] }], 'lecture', false, 'QUICK') === 0 && lectureNote([{ role: 'user', parts: [{ text: 'sin 30°는 얼마야?' }] }], 'lecture', false, 'QUICK').at(-1).parts.at(-1).text === QUICK_NOTE && isConcept('로피탈 정리 써도 되는 조건이 자꾸 헷갈려') && isConcept('0으로 왜 못 나눠?') && isConcept('귀류법 쓰는 이유가 궁금해') && isConcept('조건부확률이 왜 그냥 교집합 확률이랑 달라?') && isConcept('sin이랑 cos 그래프 차이가 뭐야?') && lectureNote([{ role: 'user', parts: [{ text: '피타고라스 정리 한 줄로 요약해줘' }] }], 'lecture', false, null).at(-1).parts.at(-1).text === QUICK_NOTE && claudeNotes([{ text: '미분이 뭐야?' }, { text: LECTURE_NOTE }], 'PROBLEM').join() === [CLAUDE_NOTE, LECTURE_NOTE].join()
+    && (() => {
+      const p1 = parseLessonPlan('```json\n{"intent":"CONCEPT","subject":"social","parts":2,"visual":"econ","keywords":["수요탄력성","미분"],"plan":"수요곡선 기울기에서 탄력성으로 연결","trap":"기울기와 탄력성 혼동 금지"}\n```');
+      const p2 = parseLessonPlan('{"intent":"CONCEPT","subject":"math","parts":1,"visual":"none","keywords":["0으로 나누기"],"plan":"곱셈 역연산 모순 설명","trap":""}');
+      return p1?.intent === 'CONCEPT' && p1.subject === 'social' && p1.visual === 'econ' && p1.keywords.length === 2
+        && lessonDesignNote(p1).includes('추천 시각화: econ') && lessonDesignNote(p1).includes('주의할 오개념·함정: 기울기와 탄력성 혼동 금지')
+        && conceptStage([{ role: 'user', parts: [{ text: '수요 탄력성 미분' }] }], 'lecture', false, p1) === 1
+        && conceptStage([{ role: 'user', parts: [{ text: '0으로 왜 못 나눠?' }] }], 'lecture', false, p2) === 0
+        && pictureMissing([{ role: 'user', parts: [{ text: '수요 탄력성' }] }], [{ cmd: 'speak', text: '설명할게요' }], [], 'lecture', 'social', 'econ') === true
+        && pictureMissing([{ role: 'user', parts: [{ text: '삼각형 넓이' }] }], [{ cmd: 'speak', text: '설명할게요' }], [], 'lecture', 'math', 'none') === false;
+    })();
   const conceptRuleOk = !/일상 속 친숙한|1부 비유|3~5개|2개 이상/.test(CONCEPT_NOTE + CONCEPT_PART2_NOTE) && CONCEPT_NOTE.includes('억지 일상 비유') && CONCEPT_NOTE.includes('상황에 맞게') && CONCEPT_PART2_NOTE.includes('그림 개수에 제한을 두지 말고') && !PLANNER.includes('everyday analogy');
-  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && st1 === 1 && st2 === 2 && st0 === 0 && cn1 && cn2 && conceptRuleOk && claudeNotes([{ text: teach[0] }, { text: scopeNote() }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
+  const noteOk = await noteOf('lecture') === 'qCL' && await noteOf('tutor') === 'q' && teach.every(isConcept) && !solve.some(isConcept) && st1 === 1 && st2 === 2 && st0 === 0 && cn1 && cn2 && intentRouterOk && conceptRuleOk && claudeNotes([{ text: teach[0] }, { text: scopeNote() }, { text: LECTURE_NOTE }]).join() === CONCEPT_NOTE;
   await callGemini({ system: '', thinking: 'medium', prefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '-1≤x≤4에서 y=-x²\n- 조건 -3' }] }] });
   const minusOk = cl.messages[0].content[0].text === '−1≤x≤4에서 y=-x²\n- 조건 -3';
   clAns = '{"title":"문제 1"}';
@@ -3102,26 +3247,30 @@ http.createServer(async (req, res) => {
       const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
-      const subj = detectSubjectFromContents(contents, { subject });
+      const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
+      const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
+      if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
+      const turnPlan = seam ? null : await planLessonWithHaiku(sent, mode, !!resume, ac.signal, { subject, req });
+      const subj = (!subject && turnPlan?.subject && SUBJECTS[turnPlan.subject]) ? SUBJECTS[turnPlan.subject] : detectSubjectFromContents(contents, { subject });
       const subjGuide = subjectPrompt(subj.id);
-      const shelfQ = shelfQueryOf(contents);
-      const isCounseling = !shelfPin && !book && detectCounseling(shelfQ);
+      const baseShelfQ = shelfQueryOf(contents);
+      const shelfQ = turnPlan?.keywords?.length ? `${baseShelfQ} ${turnPlan.keywords.join(' ')}`.trim() : baseShelfQ;
+      const isCounseling = !shelfPin && !book && detectCounseling(baseShelfQ);
       const roadmapRef = isCounseling ? roadmapPrompt(shelfQ, { grade, exam, subject: subj.id, force: true }) : '';
       const shelfRef = isCounseling ? '' : shelfPrompt(shelfQ, { grade, scope, pin: shelfPin });
       const skillRef = isCounseling ? '' : skillPrompt(shelfQ, { exam, subject: subj.id, style });
       const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + roadmapRef + shelfRef + skillRef, lang);
-      const sent = compactHistory(contents), tail = l => (ko ? l : noteAtEnd(l, tongueNote(lang)));     // tail: 맨 끝에 "이 언어로 가르친다"를 한 번 더
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
-      const { wait, skip, swapped, seam, title } = req.json, tell = waitLines(res, wait);
-      if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
-      const cStage = seam ? 0 : conceptStage(sent, mode, !!resume);
+      const cStage = seam ? 0 : conceptStage(sent, mode, !!resume, turnPlan);
       // titleNote와 SEAM_NOTE를 systemInstruction이 아닌 contents 끝에 붙여, 1부→2부·후속 턴에서 앞부분 캐시 할인이 깨지지 않게 유지한다
       const intentNote = bookIntentNote(sent, !!book);
-      const baseContents = seam ? noteAtEnd(sent, SEAM_NOTE.trim()) : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume);
-      const withIntent = intentNote ? noteAtEnd(baseContents, intentNote) : baseContents;
+      const designNote = seam ? '' : lessonDesignNote(turnPlan);
+      const baseContents = seam ? noteAtEnd(sent, SEAM_NOTE.trim()) : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume, turnPlan);
+      const withDesign = designNote ? noteAtEnd(baseContents, designNote) : baseContents;
+      const withIntent = intentNote ? noteAtEnd(withDesign, intentNote) : withDesign;
       const withTitle = title ? noteAtEnd(withIntent, titleNote(title).trim()) : withIntent;
-      const ask = { system, contents: tail(withTitle), thinking: level, signal: ac.signal, tell, paidOnly };
+      const ask = { system, contents: tail(withTitle), thinking: level, signal: ac.signal, tell, paidOnly, intent: turnPlan };
       let r = await callGemini({ ...ask, prefer: CLAUDE, skip: undefined });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
@@ -3277,7 +3426,7 @@ http.createServer(async (req, res) => {
         res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...publicTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), savedKrw: +(turnTotals.savedUsd * KRW_PER_USD).toFixed(2), billing: BILLING, hybrid: hasHybrid() } } : {}) }) + '\n');
       }
       // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
-      if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode, subj.id)) {
+      if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode, subj.id, turnPlan?.visual ?? null)) {
         const tLate = Date.now(), id = `late${contents.length}`, got = [], li = {};
         let why = '', lateTier = '';
         try {
