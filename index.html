@@ -4176,7 +4176,6 @@ function takeGot(l) {
 }
 async function redraw(l, r) {
   let ok; redrawing = { l, done: new Promise(f => { ok = f; }) };
-  let drawn = false;
   try {
     for (let n = 0; n < 80 && !window.katex; n++) await sleep(100);
     if (r.blind || (r.book && !(paneMode === 'wb' && await BookBoard.show(r.book)))) return;      // 교재를 못 펼쳤으면 글만. '이어서 듣기'가 교재를 펼치고 다시 쓴다
@@ -4199,12 +4198,11 @@ async function redraw(l, r) {
     for (const q of r.old?.slice(page + 1) ?? []) if (q.ink?.length) (l.pages ??= []).push({ ...q, pid: Math.max(l.pid ?? 1, ...l.pages.map(p => p.pid)) + 1, upto: null });      // 짝이 없는 쪽에 쓴 글씨도 남긴다
     if (l.pages?.length) l.pid = Math.max(l.pid ?? 1, ...l.pages.map(p => p.pid + 1));
     window.ProbKit?.sync(); BoardPages.sync(); refitBoard(0); resizeBoardInk();
-    drawn = true;
   } finally {
     redrawing = null; ok();
     if (l === lesson) {
       for (const c of r.fresh) if (c.cmd === 'remember') addMemory(c.kind, c.text, true);
-      save(l); offerListen(l, r, drawn);
+      save(l); offerListen(l, r);
     }
   }
 }
@@ -4213,7 +4211,7 @@ function offerListen(l, r) {
   const box = tutorEl, n = box?.querySelectorAll(':scope > p').length ?? 0, rest = !r.end;
   if (!n || busy || (!rest && r.p >= n - 1)) return;
   const s = h('div', 'status again'), row = h('div', 'w-two'), go = h('button', 'w-go', '이어서 듣기'), more = h('button', 'w-go', '뒷부분 받기');
-  s.append(h('p', '', rest ? '설명을 듣던 중에 창이 닫혔어요. 받은 데까지는 그대로 있고, 뒷부분은 아직 못 받았어요.' : '설명을 듣던 중에 창이 닫혔어요. 받은 설명은 그대로 있어요.'), row);
+  s.append(h('p', '', rest ? '설명을 듣던 중이었어요. 받은 데까지는 그대로 있고, 뒷부분은 아직 못 받았어요.' : '설명을 듣던 중이었어요. 받은 설명은 그대로 있어요.'), row);
   go.type = more.type = 'button';
   go.onclick = () => { unlockAudio(); replayTutor(box, box.querySelector('.replay'), Math.min(r.p, n - 1)); };
   more.onclick = () => run([{ text: CONTINUE }]);
