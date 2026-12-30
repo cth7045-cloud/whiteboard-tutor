@@ -36,17 +36,24 @@ const hasHybrid = () => Boolean(FREE_KEY && KEY && FREE_KEY !== KEY);
 const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
 // Claude (유료): 키가 있을 때만 모델 메뉴에 나오고, 직접 골랐을 때만 쓴다. 돈이 드니 자동 순서에는 넣지 않는다
 const CLAUDE = 'claude-haiku-5-5', CLAUDE_KEY = IS_SELFTEST ? 'test' : process.env.ANTHROPIC_API_KEY;
-// Qwen3-TTS-Instruct-Flash (Alibaba Cloud Model Studio 국제판 싱가포르 기본. 구형 폰 포함 모든 기기 무설치 고품질 TTS)
+// Qwen3-TTS-Instruct-Flash (Alibaba Cloud Model Studio 국제판 싱가포르 기본 · 전 기기 무설치 고품질 AI 강사 음성)
 const DASHSCOPE_KEY = IS_SELFTEST ? '' : (process.env.DASHSCOPE_API_KEY || '');
 const DASHSCOPE_TTS_URL = (process.env.DASHSCOPE_TTS_URL || 'https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation').trim();
 const QWEN_TTS_MODEL = (process.env.QWEN_TTS_MODEL || 'qwen3-tts-instruct-flash').trim();
 const QWEN_TTS_DEFAULT_VOICE = (process.env.QWEN_TTS_VOICE || 'Sohee').trim();
-const QWEN_TTS_INSTRUCTIONS = (process.env.QWEN_TTS_INSTRUCTIONS || 'A warm, calm, and clear Korean tutor explaining patiently at a steady pace.').trim();
-const QWEN_TTS_VOICES = new Set(['Sohee', 'Ethan', 'Cherry', 'Serena', 'Ryan', 'Aiden', 'Dylan', 'Eric', 'Vivian', 'Uncle_Fu', 'Ono_Anna']);
-const QWEN_TTS_LANGS = { ko: 'Korean', en: 'English', ja: 'Japanese', zh: 'Chinese', 'zh-TW': 'Chinese', es: 'Spanish', pt: 'Portuguese', de: 'German', fr: 'French', ru: 'Russian', it: 'Italian' };
+const QWEN_TTS_ENV_INSTRUCTIONS = (process.env.QWEN_TTS_INSTRUCTIONS || '').trim();
+const QWEN_TTS_VOICES = new Set(['Sohee', 'Serena', 'Ethan', 'Ryan', 'Cherry', 'Aiden', 'Dylan', 'Eric', 'Vivian', 'Uncle_Fu', 'Ono_Anna']);
+const QWEN_TTS_MALE = new Set(['Ethan', 'Ryan', 'Aiden', 'Dylan', 'Eric', 'Uncle_Fu']);
+const QWEN_TTS_LANGS = { ko: 'Korean', en: 'English', ja: 'Japanese', zh: 'Chinese', 'zh-TW': 'Chinese', es: 'Spanish', pt: 'Portuguese', 'pt-BR': 'Portuguese', de: 'German', fr: 'French', ru: 'Russian', it: 'Italian' };
+const QWEN_TTS_STYLES = {
+  calm: (langName, g) => `A warm, calm, and clear ${langName} ${g} tutor explaining patiently at a steady pace with crisp pronunciation of math and concepts.`,
+  bright: (langName, g) => `A bright, energetic, and engaging ${langName} ${g} star lecturer speaking clearly with lively emphasis on key ideas.`,
+  slow: (langName, g) => `A gentle, patient ${langName} ${g} tutor speaking slightly slowly with extra clear articulation for beginners.`,
+};
 const QWEN_TTS_CACHE_MAX_ITEMS = 50;
 const QWEN_TTS_CACHE_MAX_BYTES = 20 * 1024 * 1024;   // Render 512MB 메모리 보호: 최대 20MB / 50건 LRU 캐시
 const qwenTtsCache = new Map();
+const qwenTtsInflight = new Map();
 let qwenTtsCacheBytes = 0;
 function putQwenTtsCache(key, item) {
   if (qwenTtsCache.has(key)) {
@@ -63,22 +70,24 @@ function putQwenTtsCache(key, item) {
     qwenTtsCache.delete(oldest);
   }
 }
-function qwenTtsPayload({ text, voice, lang = 'ko', instructions = '' }) {
+function qwenTtsPayload({ text, voice, lang = 'ko', style = 'calm', instructions = '' }) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
   const v = QWEN_TTS_VOICES.has(voice) ? voice : QWEN_TTS_DEFAULT_VOICE;
   const language_type = QWEN_TTS_LANGS[lang] || 'Auto';
-  const male = v === 'Ethan' || v === 'Ryan' || v === 'Aiden' || v === 'Dylan' || v === 'Eric' || v === 'Uncle_Fu';
-  const defaultInst = male
-    ? QWEN_TTS_INSTRUCTIONS.replace(/\bfemale\b/i, 'male')
-    : QWEN_TTS_INSTRUCTIONS;
+  const gender = QWEN_TTS_MALE.has(v) ? 'male' : 'female';
+  const styleFn = QWEN_TTS_STYLES[style] || QWEN_TTS_STYLES.calm;
+  const langLabel = language_type === 'Auto' ? 'multilingual' : language_type;
+  const defaultInst = QWEN_TTS_ENV_INSTRUCTIONS
+    ? (gender === 'male' ? QWEN_TTS_ENV_INSTRUCTIONS.replace(/\bfemale\b/i, 'male') : QWEN_TTS_ENV_INSTRUCTIONS)
+    : styleFn(langLabel, gender);
   const inst = String(instructions || defaultInst).trim().slice(0, 300);
   const input = { text: clean, voice: v, language_type };
   if (/instruct/i.test(QWEN_TTS_MODEL) && inst) input.instructions = inst;
   return { model: QWEN_TTS_MODEL, input };
 }
-async function synthesizeQwenTts({ text, voice, lang = 'ko', instructions = '', signal }) {
+async function synthesizeQwenTts({ text, voice, lang = 'ko', style = 'calm', instructions = '', signal }) {
   if (!DASHSCOPE_KEY) throw Object.assign(new Error('음성 서비스가 아직 설정되지 않았어요.'), { status: 503, publicMsg: '음성 서비스가 아직 설정되지 않았어요.' });
-  const payload = qwenTtsPayload({ text, voice, lang, instructions });
+  const payload = qwenTtsPayload({ text, voice, lang, style, instructions });
   if (!payload.input.text) throw Object.assign(new Error('읽을 문장이 비어 있어요.'), { status: 400, publicMsg: '읽을 문장이 비어 있어요.' });
   const cacheKey = JSON.stringify(payload);
   if (qwenTtsCache.has(cacheKey)) {
@@ -86,46 +95,61 @@ async function synthesizeQwenTts({ text, voice, lang = 'ko', instructions = '', 
     qwenTtsCache.delete(cacheKey); qwenTtsCache.set(cacheKey, hit);
     return { ...hit, cached: true };
   }
-  const ac = new AbortController();
-  const onAbort = () => ac.abort();
-  signal?.addEventListener('abort', onAbort, { once: true });
-  const timer = setTimeout(() => ac.abort(), 20000);
-  try {
-    const r = await fetch(DASHSCOPE_TTS_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${DASHSCOPE_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: ac.signal,
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const rawMsg = j?.message || j?.error?.message || `HTTP ${r.status}`;
-      console.error(`TTS 합성 오류 (${r.status}):`, rawMsg);
-      throw Object.assign(new Error(rawMsg), { status: r.status >= 400 && r.status < 600 ? r.status : 502, publicMsg: '음성을 불러오지 못했어요.' });
-    }
-    const audioUrl = j?.output?.audio?.url;
-    const audioB64 = j?.output?.audio?.data;
-    let buf = null, contentType = 'audio/wav';
-    if (audioUrl) {
-      if (!/^https:\/\//i.test(audioUrl) || !isSafePublicUrl(audioUrl)) {
-        throw Object.assign(new Error('허용되지 않은 오디오 주소'), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
-      }
-      const ar = await fetch(audioUrl, { signal: ac.signal });
-      if (!ar.ok) throw Object.assign(new Error(`오디오 다운로드 실패 (${ar.status})`), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
-      contentType = (ar.headers.get('content-type') || 'audio/wav').split(';')[0].trim() || 'audio/wav';
-      buf = Buffer.from(await ar.arrayBuffer());
-    } else if (audioB64) {
-      buf = Buffer.from(audioB64, 'base64');
-    } else {
-      throw Object.assign(new Error('음성 오디오 응답이 비어 있어요.'), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
-    }
-    const item = { buf, contentType, chars: payload.input.text.length };
-    putQwenTtsCache(cacheKey, item);
-    return { ...item, cached: false };
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener('abort', onAbort);
+  if (qwenTtsInflight.has(cacheKey)) {
+    const item = await qwenTtsInflight.get(cacheKey);
+    return { ...item, cached: true };
   }
+  const job = (async () => {
+    const ac = new AbortController();
+    const onAbort = () => ac.abort();
+    signal?.addEventListener('abort', onAbort, { once: true });
+    const timer = setTimeout(() => ac.abort(), 22000);
+    try {
+      let r = null, j = {};
+      for (let attempt = 0; attempt < 2; attempt++) {
+        r = await fetch(DASHSCOPE_TTS_URL, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${DASHSCOPE_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: ac.signal,
+        });
+        j = await r.json().catch(() => ({}));
+        if (r.ok || ![429, 500, 502, 503, 504].includes(r.status) || attempt === 1) break;
+        await new Promise(ok => setTimeout(ok, 400));
+      }
+      if (!r.ok) {
+        const rawMsg = j?.message || j?.error?.message || `HTTP ${r.status}`;
+        console.error(`TTS 합성 오류 (${r.status}):`, rawMsg);
+        throw Object.assign(new Error(rawMsg), { status: r.status >= 400 && r.status < 600 ? r.status : 502, publicMsg: '음성을 불러오지 못했어요.' });
+      }
+      const audioUrl = j?.output?.audio?.url;
+      const audioB64 = j?.output?.audio?.data;
+      let buf = null, contentType = 'audio/wav';
+      if (audioUrl) {
+        if (!/^https:\/\//i.test(audioUrl) || !isSafePublicUrl(audioUrl)) {
+          throw Object.assign(new Error('허용되지 않은 오디오 주소'), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
+        }
+        const ar = await fetch(audioUrl, { signal: ac.signal });
+        if (!ar.ok) throw Object.assign(new Error(`오디오 다운로드 실패 (${ar.status})`), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
+        contentType = (ar.headers.get('content-type') || 'audio/wav').split(';')[0].trim() || 'audio/wav';
+        buf = Buffer.from(await ar.arrayBuffer());
+      } else if (audioB64) {
+        buf = Buffer.from(audioB64, 'base64');
+      } else {
+        throw Object.assign(new Error('음성 오디오 응답이 비어 있어요.'), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
+      }
+      const item = { buf, contentType, chars: payload.input.text.length };
+      putQwenTtsCache(cacheKey, item);
+      return item;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    }
+  })().finally(() => {
+    if (qwenTtsInflight.get(cacheKey) === job) qwenTtsInflight.delete(cacheKey);
+  });
+  qwenTtsInflight.set(cacheKey, job);
+  return { ...(await job), cached: false };
 }
 const CLAUDE_BASE = (process.env.ANTHROPIC_API_BASE || 'https://api.anthropic.com').replace(/\/+$/, '');   // 시험용 가짜 서버를 가리킬 때만 바꾼다
 const CLAUDE_HEADERS = { 'content-type': 'application/json', 'x-api-key': CLAUDE_KEY, 'anthropic-version': '2026-10-21' };
@@ -2910,9 +2934,6 @@ if (process.argv.includes('--selftest')) {
   const { default: Bo } = await import('./botkit.js'), see = [0, 0, 600, 500], full = [[100, 100, 400, 130]], stood = Bo.place(120, 100, 1, full, see), gone = Bo.park(200, 135, 1, full, see);
   const botOk = Bo.place(120, 100, 1, [], see).join() === '47,17' && Bo.hides(120 + stood[0], 100 + stood[1], 1, full) < Bo.hides(167, 117, 1, full) && Bo.park(200, 300, 1, full, see) === null && Bo.hides(...gone, 1, full) === 0;
   if (!botOk) console.log('robot fail', stood, gone);
-  // F1·M1이 읽을 글(voicekit.js): 숫자는 한글로, 세는 말은 "세 개"처럼
-  const { default: Vk } = await import('./voicekit.js'), voiceOk = Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%') === '에프 오의 값은 삼분의 일, 사번 세 개 두 배 스무 개 첫 번째 십오번 영점 오 만이천삼백사십오 십 퍼센트';
-  if (!voiceOk) console.log('voice fail', Vk.sayable('에프 5의 값은 3 분의 1, ④번 3개 2배 20개 1번째 15번 0.5 12,345 10%'));
   // 프로그램이 맡는 것: 틀린 등호·검산·옮겨 적기는 잡고 맞는 것과 모르는 모양은 넘어간다. 짚을 곳은 그대로 있는 글자만, 틀은 빠진 것만 채운다
   const eqBad = ['3\\times 4=13', '\\frac34+\\frac56=\\frac{8}{10}', 'f(x)=(x-1)(x-3)=x^2-4x-3', '{}_7\\mathrm{C}_3=21', '-1-4+3=-6'], eqGood = ['3\\times 4=12', 'x^2=2x+3', '1\\,\\text{h}=60\\,\\text{min}', '\\frac{19}{12}=1\\frac{7}{12}', '\\log 2=0.3', '(2+3i)(1-i)=5+i', '3\\times2=6\\text{cm}^2', '\\sin30^\\circ=\\frac12', 'A^2=(I+N)^2=I+2N', '\\sum_{k=1}^{3}k=7'];
   const ck = checker('-1≤x≤4에서 y=x^2-4x+3의 최솟값'), q1 = { cmd: 'problem', id: 'q1', html: '$-1\\le x\\le 4$에서 $y=x^2-4x+3$의 최솟값을 구하시오. ① $-1$ ② $0$ ③ $3$' }, bad13 = { cmd: 'latex', id: 'e1', tex: '3\\times 4=13' };
@@ -3136,20 +3157,29 @@ if (process.argv.includes('--selftest')) {
     && rmNoHit === '';
   if (!roadmapOk) console.log('roadmap fail');
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const qtPay = qwenTtsPayload({ text: '여기서 x의 제곱을 미분하면 2x가 됩니다.', voice: 'Sohee', lang: 'ko' });
-  const qtPayEn = qwenTtsPayload({ text: 'Take the derivative of x squared.', voice: 'Ethan', lang: 'en' });
+  const qtPay = qwenTtsPayload({ text: '여기서 x의 제곱을 미분하면 2x가 됩니다.', voice: 'Sohee', lang: 'ko', style: 'calm' });
+  const qtPayEn = qwenTtsPayload({ text: 'Take the derivative of x squared.', voice: 'Ethan', lang: 'en', style: 'bright' });
+  const qtPayPt = qwenTtsPayload({ text: 'Vamos resolver juntos.', voice: 'Serena', lang: 'pt-BR', style: 'slow' });
   const qtCost = costUsd({ model: 'qwen3-tts-instruct-flash', input: 10000, output: 0 });
   const qtTok = tokensOf({ promptTokenCount: 120, candidatesTokenCount: 0 });
+  putQwenTtsCache('k1', { buf: Buffer.alloc(1024), contentType: 'audio/wav', chars: 10 });
+  const qtCacheOk = qwenTtsCache.has('k1') && qwenTtsCacheBytes === 1024;
+  qwenTtsCache.clear(); qwenTtsCacheBytes = 0;
   const qwenTtsOk = qtPay.model === 'qwen3-tts-instruct-flash'
     && qtPay.input.voice === 'Sohee'
     && qtPay.input.language_type === 'Korean'
+    && qtPay.input.instructions.includes('Korean female')
     && qtPayEn.input.voice === 'Ethan'
     && qtPayEn.input.language_type === 'English'
-    && Boolean(qtPay.input.instructions)
+    && qtPayEn.input.instructions.includes('English male') && qtPayEn.input.instructions.includes('energetic')
+    && qtPayPt.input.voice === 'Serena'
+    && qtPayPt.input.language_type === 'Portuguese'
+    && qtPayPt.input.instructions.includes('Portuguese female') && qtPayPt.input.instructions.includes('slowly')
     && Math.abs(qtCost - 0.115) < 1e-6
-    && qtTok?.input === 120 && qtTok?.output === 0;
-  if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayEn, qtCost, qtTok);
-  const ok = qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && voiceOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+    && qtTok?.input === 120 && qtTok?.output === 0
+    && qtCacheOk;
+  if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayEn, qtPayPt, qtCost, qtTok, qtCacheOk);
+  const ok = qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -3306,11 +3336,11 @@ http.createServer(async (req, res) => {
       }
     }
     if (!(await gate(req, res, lang))) return;
-    // 서버 AI 강사 음성 합성 (LRU 20MB 캐시 · 관리자 사용량 기록)
+    // 서버 AI 강사 음성 합성 (LRU 20MB 캐시 · 동시 요청 중복 제거 · 관리자 사용량 기록)
     if (req.method === 'POST' && pathname === '/api/tts') {
       try {
         const body = await readJson(req);
-        const out = await synthesizeQwenTts({ text: body?.text, voice: body?.voice, lang: body?.lang || lang, instructions: body?.instructions, signal: ac.signal });
+        const out = await synthesizeQwenTts({ text: body?.text, voice: body?.voice, lang: body?.lang || lang, style: body?.style || 'calm', instructions: body?.instructions, signal: ac.signal });
         if (!out.cached) {
           recordCall({ kind: '목소리', situation: 'Qwen3-TTS', model: QWEN_TTS_MODEL, usage: { promptTokenCount: out.chars, candidatesTokenCount: 0 }, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0, keyTier: 'paid' });
         }
@@ -3635,7 +3665,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|excelkit|stagekit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|voicekit|botkit|langkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|excelkit|stagekit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|botkit|langkit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(localize(pathname.slice(1), await readFile(new URL('.' + pathname, import.meta.url), 'utf8'), pathname === '/langkit.js' ? 'ko' : lang));
     }

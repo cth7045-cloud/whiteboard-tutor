@@ -20,7 +20,7 @@ if (!git.ok) say(false, 'git으로 파일 목록 보기', git.out);
 
 await Promise.all([
   guard('식을 읽는 말', async () => {
-    const h = await text('index.html'), f = new Function('MendKit', h.slice(h.indexOf('const VAR_KO'), h.indexOf('// ── 이 기기에서 만드는 AI 목소리')) + '; return mathToKoreanSpeech;')({ text: t => t });
+    const h = await text('index.html'), f = new Function('MendKit', h.slice(h.indexOf('const VAR_KO'), h.indexOf('// ── AI 강사 목소리')) + '; return mathToKoreanSpeech;')({ text: t => t });
     return Object.entries({ '$\\frac{4}{\\sin 45^\\circ} = 2R$이에요.': '사인 45도 분의 4는 2 R이에요.', '$D > 0$이면 $\\frac{a}{2R}$이 돼요.': '디가 0보다 크면 2 R 분의 에이가 돼요.', '$2 < x \\le 5$이고 $R = 2, \\quad b = 1$.': '엑스가 2보다 크고 5보다 작거나 같고 R은 2, 비는 1.',
       '$\\sum_{k=1}^{n} a_k$': '시그마 케이는 1부터 엔까지 에이 케이', '$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$': '엑스는 2 에이 분의 마이너스 비 플러스 마이너스 루트 비 제곱 빼기 4 에이 씨',
       '$\\frac14$이에요.': '4 분의 1이에요.', '$\\frac{x^{2}}{3}$이 돼요.': '3 분의 엑스 제곱이 돼요.', '$\\frac{4}{3}$이 돼요.': '3 분의 4가 돼요.', '$3\\cdot10=30$이에요.': '3 곱하기 10은 30이에요.', '$4(-1)=-4$예요.': '4 곱하기 마이너스 1은 마이너스 4예요.', '${}_7\\mathrm{C}_3$이에요.': '7 씨 3이에요.', '$A^{-1}$이에요.': 'A 인버스예요.',
@@ -32,7 +32,8 @@ await Promise.all([
       '답은 −3이에요.': '답은 마이너스 3이에요.',
       '1:1 과외 · 주고받기와 3·4는 달라요.': '1:1 과외 · 주고받기와 3 곱하기 4는 달라요.',
       '$\\lim_{x \\to 0^{+}} f(x)$와 $\\int^{b}_{a} f(x)\\,dx$': '극한 엑스가 0 플러스로 갈 때 에프 엑스와 인테그랄 에이부터 비까지 에프 엑스 디 엑스',
-      '$\\triangle ABC \\sim \\triangle DEF$이고 $a \\equiv b$예요.': '삼각형 ABC 닮음 삼각형 DEF이고 에이 합동 비예요.' }).filter(([t, w]) => f(t) !== w).map(([t, w]) => `${t} → ${f(t)} (바라는 것: ${w})`).join('\n');
+      '$\\triangle ABC \\sim \\triangle DEF$이고 $a \\equiv b$예요.': '삼각형 ABC 닮음 삼각형 DEF이고 에이 합동 비예요.',
+      '①번 확률은 25%이고 각은 45°예요.': '1번 확률은 25 퍼센트이고 각은 45도예요.' }).filter(([t, w]) => f(t) !== w).map(([t, w]) => `${t} → ${f(t)} (바라는 것: ${w})`).join('\n');
   }),
   guard('그래프에 하는 표시 (figkit.js)', async () => {
     const K = (await import('../figkit.js')).default, F = K.newFrame({ kind: 'graph', a: [50, 26, -50, 274], range: [0, 6, 0, 5] }), j = v => JSON.stringify(v);

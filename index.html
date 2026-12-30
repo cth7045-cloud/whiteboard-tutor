@@ -3334,9 +3334,10 @@
       <label class="set-row"><span>소리 내어 읽기</span><input type="checkbox" role="switch" id="voiceOn"></label>
       <div class="set-row"><label for="voice">목소리</label>
         <span class="set-ctl"><select id="voice"></select><button type="button" class="ghost" id="previewVoice" title="선택한 목소리 미리 듣기">미리듣기</button></span></div>
+      <label class="set-row"><span>말투</span>
+        <select id="voiceStyle"><option value="calm">차분한 과외 선생님</option><option value="bright">활기찬 인강 강사</option><option value="slow">또박또박 천천히</option></select></label>
       <p class="hint" id="voiceState" role="status" hidden></p>
       <label class="set-row"><span>배속</span><select id="speed"></select></label>
-      <p class="hint">F1·M1은 AI가 만든 목소리예요. Supertonic 3 · <a href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE" target="_blank" rel="noopener">사용 조건</a></p>
     </section>
     <section role="tabpanel" id="set-account" aria-labelledby="setT-account" hidden>
       <div class="set-row"><span><span id="acctWho"></span><small id="dataHint"></small></span><button type="button" class="ghost" id="acctLogin">로그인</button><button type="button" class="ghost" id="acctLogout">로그아웃</button></div>
@@ -3488,17 +3489,14 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = {};
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: window.TUTOR_TTS ? 'qwen:Sohee' : 'device:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
-if (window.TUTOR_TTS) {
-  if (!/^qwen:(Sohee|Ethan)$/.test(prefs.voice) && !/^device:[FM]1$/.test(prefs.voice)) prefs.voice = /:M\d|Ethan/i.test(prefs.voice) ? 'qwen:Ethan' : 'qwen:Sohee';
-  if (/^device:[FM]1$/.test(prefs.voice) && !localStorage.qwenVoiceInit) {
-    prefs.voice = prefs.voice === 'device:M1' ? 'qwen:Ethan' : 'qwen:Sohee';
-    localStorage.qwenVoiceInit = '1';
-    localStorage.prefs = JSON.stringify(prefs);
-  }
-} else if (!/^device:[FM]1$/.test(prefs.voice)) {
-  prefs.voice = /:M\d|Ethan/i.test(prefs.voice) ? 'device:M1' : 'device:F1';
+const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'qwen:Sohee', voiceStyle: 'calm', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
+if (!/^qwen:(Sohee|Serena|Ethan|Ryan)$/.test(prefs.voice)) {
+  prefs.voice = /:M\d|Ethan|Ryan/i.test(prefs.voice) ? 'qwen:Ethan' : 'qwen:Sohee';
 }
+if (!['calm', 'bright', 'slow'].includes(prefs.voiceStyle)) prefs.voiceStyle = 'calm';
+// 예전 온디바이스 음성 캐시(200~400MB)가 남아 있으면 자동으로 비워 기기 용량을 돌려준다
+if (typeof caches !== 'undefined') caches.delete('voicekit-1').catch(() => {});
+try { localStorage.removeItem('voiceKit'); localStorage.removeItem('qwenVoiceInit'); } catch {}
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle = 'standard';
 if (!['auto', 'school', 'csat', 'transfer', 'toeic', 'cert'].includes(prefs.exam)) prefs.exam = 'auto';
@@ -4632,7 +4630,6 @@ function waitKind(parts, { lecture, hadModel, resume }) {
 // 서버에 묻고 한 줄씩 받는다. 기다리는 동안의 소식은 t.w에 적어 두고(안내 카드가 읽는다), 나머지 줄은 onLine으로 넘긴다.
 // t.swap(): 다음 모델로 바꿔 다시 묻기 · t.retry(): 같은 모델로 다시 묻기 (연결이 끊겼을 때)
 function askServer(t, url, bodyOf, onLine, skip = swapSkip()) {
-  VoiceKit.wake();
   const my = gen, w = t.w = { skip: [...skip], swaps: 0, again: '', from: Date.now() };
   const leave = how => {
     if (t.done || w.again) return false;
@@ -5124,7 +5121,9 @@ function mathToKoreanSpeech(text) {
   const say = (_, a, b, c, d, end = '', next) => { const m = chemKo(a ?? b ?? c ?? d), q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m); return ` ${t}${q ? '' : end[1] === ' ' ? josa(t, end[0]) + end.slice(1) : josa(t, end)}${end || next ? '' : ' '}`; };     // end[1]이 빈칸: "이 돼"
   s = s.replace(/(\$이?라)(?= (?:하|할|한|해|했|두[고면자]|둘게|둘까|둔|놓|부르|부를|불러))/g, '$1고');
   s = s.replace(ENDS_KO, say);
-  s = s.replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/⁴/g, ' 네제곱').replace(/⁵/g, ' 다섯제곱').replace(/⁻¹/g, ' 인버스').replace(/√/g, '루트 ')
+  s = s.replace(/[①-⑳](?:\s*번)?/g, c => `${c.codePointAt(0) - 0x245f}번`)
+       .replace(/(?<=\d)\s*%/g, ' 퍼센트').replace(/(?<=\d)\s*°/g, '도')
+       .replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/⁴/g, ' 네제곱').replace(/⁵/g, ' 다섯제곱').replace(/⁻¹/g, ' 인버스').replace(/√/g, '루트 ')
        .replace(/′′/g, ' 더블 프라임 ').replace(/′/g, ' 프라임 ')
        .replace(/([A-Za-z0-9\)\}\]])\s*−\s*/g, '$1 빼기 ').replace(/−\s*/g, ' 마이너스 ')
        .replace(/≥/g, ' 이상 ').replace(/≤/g, ' 이하 ').replace(/≠/g, ' 같지 않다 ').replace(/≈/g, ' 약 ').replace(/[≡≅]/g, ' 합동 ').replace(/∝/g, ' 비례 ')
@@ -5138,98 +5137,15 @@ function mathToKoreanSpeech(text) {
   return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').replace(/(행렬식|행렬|벡터) (?=\1 )/g, '').replace(/ (?=[.,!?:](?:\s|$))/g, '').trim();
 }
 
-// ── 이 기기에서 만드는 AI 목소리 F1·M1 (voicekit.js). 고르면 한 번 받아 두고(200MB, 반쪽짜리 숫자를 못 쓰는 칩은 398MB), 그다음부터는 횟수 제한 없이 쓴다.
-// 받는 중이거나, 못 쓰는 기기거나, 만들다 실패하면 오류를 던진다 → speechOf가 기기 목소리로 이어 읽는다
+// ── AI 강사 목소리 (서버 /api/tts · 무설치 전 기기 즉시 재생 · 미리 받기 취소 지원)
+const prefetchCtrls = new Set();
 const VoiceKit = (() => {
-  const jobs = new Map(), late = ms => new Promise((_, no) => setTimeout(() => no(new Error('늦음')), ms));
-  let w = null, ready = null, state = 'off', seq = 0, broke = 0;   // off → get(받는 중) → warm(준비) → on. 못 쓰면 no
-  const tell = t => { const el = $('#voiceState'); if (el) { el.textContent = t; el.hidden = !t; } };
-  const WHY = { nogpu: '이 기기에서는 F1·M1을 쓸 수 없어서 기본 목소리로 읽어요.', slow: '이 기기에서는 F1·M1을 만드는 속도가 느려서 기본 목소리로 읽어요.', missing: '이 기기에 받아 둔 목소리가 없어서 기본 목소리로 읽어요. 미리듣기를 누르면 받아요.' };
-  function clearJob(id) {
-    const j = jobs.get(id);
-    if (!j) return null;
-    clearTimeout(j.timer);
-    jobs.delete(id);
-    return j;
-  }
-  function end(st, why) {
-    w?.terminate(); w = ready = null; state = st;
-    for (const id of [...jobs.keys()]) clearJob(id)?.no(new Error(why));
-    if (st === 'no') tell(WHY[why] ?? `목소리를 준비하지 못해서 기본 목소리로 읽어요. 미리듣기를 누르면 다시 해 봐요. (${why})`);
-  }
-  // mayGet: 사용자가 직접 골랐을 때만 새로 받는다 (데이터 요금)
-  function start(mayGet) {
-    if (ready && !(mayGet && state === 'no')) return ready;
-    state = 'warm'; tell('목소리를 준비하는 중이에요.');
-    ready = new Promise((ok, no) => {
-      w = new Worker('/voicekit.js');
-      const fail = why => {
-        const perm = why === 'nogpu' || why === 'missing' || why === 'slow';
-        end(perm ? 'no' : 'off', why);
-        no(new Error(why));
-      };
-      w.onerror = e => fail(e.message || '오류');
-      w.onmessage = ({ data: m }) => {
-        if (m.get) { state = 'get'; tell(`목소리를 받는 중이에요. ${Math.round(m.get * 100)}% (모두 ${m.mb}MB, 와이파이 추천) 다 받을 때까지는 기본 목소리로 읽어요.`); }
-        else if (m.warm) { state = 'warm'; tell('목소리를 준비하는 중이에요.'); }
-        else if (m.fail) fail(m.fail);
-        else if (m.ready != null) {
-          const minK = localStorage.voiceKit ? 0.4 : 0.8;
-          if (m.ready < minK) return fail('slow');
-          state = 'on'; broke = 0; localStorage.voiceKit = '1'; navigator.storage?.persist?.().catch(() => {});
-          tell('F1·M1을 쓸 준비가 됐어요. 횟수 제한이 없어요.'); fillVoices(); ok();
-        } else if (m.start != null) {
-          // 워커가 이 문장을 실제로 만들기 시작한 순간부터 35초 제한을 잰다 (앞 문장 기다리다 미리 시간 초과되는 문제 방지)
-          const j = jobs.get(m.start);
-          if (j) {
-            clearTimeout(j.timer);
-            j.timer = setTimeout(() => { clearJob(m.start)?.no(new Error('늦음')); w?.postMessage({ cancel: m.start }); }, 35000);
-          }
-        } else if (m.canceled) {
-          clearJob(m.id)?.no(new Error('canceled'));
-        } else {
-          const j = clearJob(m.id);
-          if (m.err) {
-            j?.no(new Error(m.err));
-            const fatal = /device|webgpu|session|disposed|oom|memory|gpu|context/i.test(m.err);
-            if (fatal || ++broke >= 2) { broke = 0; end('off', m.err); }     // 영구 'no'로 잠그지 않고 워커를 깔끔히 다시 띄운다
-          } else {
-            broke = 0;
-            j?.ok(m.blob);
-          }
-        }
-      };
-      w.postMessage({ load: true, mayGet });
-    });
-    ready.catch(() => {});
-    return ready;
-  }
-  function make(text, voice, { priority = 1 } = {}) {
-    if (!LangKit.lang.vk) return Promise.reject(new Error('lang'));           // 이 언어를 못 읽는 목소리 → 기기 목소리로
-    if (state === 'get' || state === 'no') return Promise.reject(new Error(state));
-    const id = ++seq;
-    const p = (async () => {
-      await Promise.race([start(false), late(45000)]);
-      if (!w) throw new Error('worker');
-      return await new Promise((ok, no) => {
-        const timer = setTimeout(() => { clearJob(id)?.no(new Error('늦음')); w?.postMessage({ cancel: id }); }, 65000);
-        jobs.set(id, { ok, no, timer, priority });
-        w.postMessage({ id, voice, lang: LangKit.lang.vk, texts: splitSpeechChunks(text, 120), priority });
-      });
-    })();
-    p._vkId = id;
-    return p;
-  }
-  const bump = id => { if (id != null && w) w.postMessage({ bump: id }); };
-  const cancelPrefetch = () => { if (w) w.postMessage({ cancelLow: true }); };
-  // 지금 실제로 읽는 목소리. qwen:*은 서버 AI 강사(구형 폰 포함 전 기기 즉시 재생), device:*은 로컬 WebGPU
-  const now = () => {
-    if (String(prefs.voice || '').startsWith('qwen:')) return window.TUTOR_TTS ? prefs.voice : 'browser:';
-    return !LangKit.lang.vk || state === 'get' || state === 'no' ? 'browser:' : prefs.voice;
+  const cancelPrefetch = () => {
+    for (const c of [...prefetchCtrls]) { try { c.abort(); } catch {} }
+    prefetchCtrls.clear();
   };
-  // 오래 쉬면 첫 문장이 6초 넘게 걸릴 때가 있다 → 질문을 보낼 때 짧은 말로 미리 깨워 둔다 (로컬 WebGPU일 때만)
-  const wake = () => { if (String(prefs.voice || '').startsWith('device:') && state === 'on' && !prefs.mute) make('네.', prefs.voice.slice(7), { priority: 0 }).catch(() => {}); };
-  return { start, make, bump, cancelPrefetch, now, wake };
+  const now = () => (window.TUTOR_TTS ? `${prefs.voice}:${prefs.voiceStyle}` : 'browser:');
+  return { cancelPrefetch, now };
 })();
 
 // ── 만든 소리를 간직해 두고 쓴다
@@ -5245,31 +5161,26 @@ async function fetchTtsBlobUrl(text, { priority = 1 } = {}) {
   }
   if (ttsInflight.has(key)) {
     const inf = ttsInflight.get(key);
-    if (priority > 0 && inf.vkId != null) VoiceKit.bump(inf.vkId);
+    if (priority > 0 && inf.ctrl) { prefetchCtrls.delete(inf.ctrl); inf.ctrl = null; }   // 지금 말할 문장으로 승격 → 취소되지 않게 보호
     return inf.p;
   }
-  const isQwen = v.startsWith('qwen:');
-  if (priority === 0 && prefetching >= (isQwen ? 2 : 1)) return '';   // 서버 음성은 2개까지, 로컬 WebGPU는 1개씩 미리 받기
+  if (priority === 0 && prefetching >= 2) return '';   // 미리 받기는 최대 2개까지
   if (priority === 0) prefetching++;
-  const entry = { vkId: null, p: null };
+  const ctrl = priority === 0 ? new AbortController() : null;
+  if (ctrl) prefetchCtrls.add(ctrl);
+  const entry = { ctrl, p: null };
   const p = (async () => {
-    let blob;
-    if (isQwen) {
-      const r = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: clean, voice: v.slice(5), lang: LangKit.now || 'ko' }),
-      });
-      if (!r.ok) {
-        const errJ = await r.json().catch(() => ({}));
-        throw new Error(errJ.error || '음성을 불러오지 못했어요.');
-      }
-      blob = await r.blob();
-    } else {
-      const mp = VoiceKit.make(clean, v.slice(7), { priority });
-      entry.vkId = mp._vkId;
-      blob = await mp;
+    const r = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      signal: ctrl?.signal,
+      body: JSON.stringify({ text: clean, voice: prefs.voice.slice(5), style: prefs.voiceStyle, lang: LangKit.now || 'ko' }),
+    });
+    if (!r.ok) {
+      const errJ = await r.json().catch(() => ({}));
+      throw new Error(errJ.error || '음성을 불러오지 못했어요.');
     }
+    const blob = await r.blob();
     const url = URL.createObjectURL(blob);
     soundRests.set(url, await Promise.race([restsIn(blob).catch(() => null), sleep(800)]));
     if (ttsBlobCache.size >= 150) {
@@ -5281,7 +5192,11 @@ async function fetchTtsBlobUrl(text, { priority = 1 } = {}) {
     }
     ttsBlobCache.set(key, url);
     return url;
-  })().finally(() => {
+  })().catch(err => {
+    if (err?.name === 'AbortError' && priority === 0) return '';
+    throw err;
+  }).finally(() => {
+    if (ctrl) prefetchCtrls.delete(ctrl);
     if (ttsInflight.get(key) === entry) ttsInflight.delete(key);
     if (priority === 0) prefetching--;
   });
@@ -5467,7 +5382,7 @@ function speechOf(text, my) {
           audio.playbackRate = Rhythm.speed();
           const len = () => (Number.isFinite(audio.duration) && audio.duration > .2 ? audio.duration : T.ms1 / 1000);
           T.begin({ ms1: len() * 1000, src: () => audio.currentTime * 1000 / T.ms1 });
-          const q = soundRests.get(url); if (q) { Rhythm.learn(prefs.voice, T.W, q.off - q.on, 1); T.retime(q); }
+          const q = soundRests.get(url); if (q) { Rhythm.learn(VoiceKit.now(), T.W, q.off - q.on, 1); T.retime(q); }
           tell();
           await Promise.race([done, waitCancelable(40000 / Math.min(1, Rhythm.speed()), my)]);
           if (curAudio === audio) {
@@ -8111,26 +8026,28 @@ if ('serviceWorker' in navigator) {
 }
 function syncMute() { for (const u of $$('#muteBtn use, #capMute use')) u.setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
 function setMute(on) { setPref('mute', on); if (on) stopAudioOnly(); syncMute(); }   // 소리만 끈다: 하던 판서·필기는 읽을 만한 빠르기로 이어진다
-// AI 강사 목소리: 서버 AI 강사(기본 · 무설치 전 기기 즉시 재생) + 선택적 로컬 WebGPU(F1·M1)
+// AI 강사 목소리 (전 기기 무설치 서버 AI 음성 단일 체계)
+const AI_VOICES = [
+  ['qwen:Sohee', '소희 · 차분하고 따뜻한 여성 강사'],
+  ['qwen:Serena', '세레나 · 또렷하고 밝은 여성 강사'],
+  ['qwen:Ethan', '이든 · 차분하고 친근한 남성 강사'],
+  ['qwen:Ryan', '라이언 · 활기찬 남성 강사'],
+];
 function fillVoices() {
-  const canLocal = !!navigator.gpu && !!LangKit.lang.vk;
-  const opts = [];
-  if (window.TUTOR_TTS) {
-    opts.push(new Option('소희 · 차분한 여성 강사 (바로 재생)', 'qwen:Sohee'));
-    opts.push(new Option('이든 · 친근한 남성 강사 (바로 재생)', 'qwen:Ethan'));
-  }
-  if (canLocal || !window.TUTOR_TTS) {
-    for (const [v, t] of [['F1', 'F1 밝은 여성 (이 기기)'], ['M1', 'M1 친근한 남성 (이 기기)']]) {
-      opts.push(new Option(t + (!canLocal ? ' · 이 기기에서는 못 써요' : localStorage.voiceKit ? '' : ' · 처음 한 번 200~400MB 받기'), 'device:' + v));
-    }
-  }
+  const opts = AI_VOICES.map(([v, t]) => new Option(t, v));
   $('#voice').replaceChildren(...opts);
-  if (![...$('#voice').options].some(o => o.value === prefs.voice)) prefs.voice = opts[0]?.value || 'device:F1';
+  if (!AI_VOICES.some(([v]) => v === prefs.voice)) prefs.voice = 'qwen:Sohee';
   $('#voice').value = prefs.voice;
-  const isQwen = String(prefs.voice || '').startsWith('qwen:');
-  $('#previewVoice').disabled = isQwen ? !window.TUTOR_TTS : !canLocal;
+  if ($('#voiceStyle')) $('#voiceStyle').value = prefs.voiceStyle;
+  const ready = Boolean(window.TUTOR_TTS);
+  $('#previewVoice').disabled = !ready;
   const stEl = $('#voiceState');
-  if (stEl && isQwen && window.TUTOR_TTS) { stEl.textContent = '별도 설치 없이 구형 폰 포함 모든 기기에서 바로 재생되는 AI 목소리예요.'; stEl.hidden = false; }
+  if (stEl) {
+    stEl.textContent = ready
+      ? '별도 설치 없이 모든 기기에서 바로 재생되는 AI 강사 목소리예요.'
+      : '서버 음성 키를 연결하면 AI 강사 목소리가 자동으로 켜져요. 지금은 기기 기본 목소리로 읽어요.';
+    stEl.hidden = false;
+  }
 }
 $('#previewVoice').onclick = async () => {
   unlockAudio();
@@ -8139,26 +8056,19 @@ $('#previewVoice').onclick = async () => {
   btn.disabled = true; const was = btn.textContent; btn.textContent = '불러오는 중…';
   try {
     const sample = '안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?';
-    let url = '';
-    const isQwen = String(prefs.voice || '').startsWith('qwen:');
-    if (isQwen) {
-      url = await fetchTtsBlobUrl(sample, { priority: 1 });
-      if (!url) throw new Error('음성을 불러오지 못했어요.');
-    } else {
-      await VoiceKit.start(true);
-      url = URL.createObjectURL(await VoiceKit.make(sample, prefs.voice.slice(7)));
-    }
+    const url = await fetchTtsBlobUrl(sample, { priority: 1 });
+    if (!url) throw new Error('음성을 불러오지 못했어요.');
     const a = sharedAudio;
     a.volume = 1;
     a.src = url;
     a.playbackRate = Rhythm.speed(); a.preservesPitch = true;
     curAudio = a;
-    a.onended = () => { if (!isQwen) URL.revokeObjectURL(url); if (curAudio === a) curAudio = null; };
+    a.onended = () => { if (curAudio === a) curAudio = null; };
     await a.play();
   } catch (err) {
-    if (VoiceKit.now() !== 'browser:') alert('샘플 음성 재생 실패: ' + (err.message || err));     // 못 쓰는 까닭은 VoiceKit이 바로 밑에 적어 둔다
+    if (VoiceKit.now() !== 'browser:') alert('샘플 음성 재생 실패: ' + (err.message || err));
   } finally {
-    btn.disabled = false; btn.textContent = was;
+    btn.textContent = was; fillVoices();
   }
 };
 let usageTimer = 0, lastUsageData = null;
@@ -8415,13 +8325,8 @@ $('#voiceOn').onchange = e => setMute(!e.target.checked);
 $('#bigOn').checked = BigBoard.enabled();
 $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
-$('#voice').onchange = e => {
-  setPref('voice', e.target.value);
-  if (window.TUTOR_TTS) localStorage.qwenVoiceInit = '1';
-  fillVoices();
-  if (String(e.target.value || '').startsWith('device:')) VoiceKit.start(true).catch(() => {});
-};
-if (String(prefs.voice || '').startsWith('device:') && LangKit.lang.vk && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 로컬 목소리 선택 시에만 미리 준비
+$('#voice').onchange = e => { setPref('voice', e.target.value); fillVoices(); };
+if ($('#voiceStyle')) $('#voiceStyle').onchange = e => { setPref('voiceStyle', e.target.value); };
 // 풀이 스타일과 배우는 범위: 고르면 아래 설명이 바뀐다. 범위의 학년별 순서표와 규칙은 서버의 course.mjs
 for (const el of document.querySelectorAll('.lang-pick')) {   // 언어는 쿠키에 둔다: 서버가 화면을 내보낼 때부터 알아야 한다 (lang.mjs)
   el.append(...Object.entries(LangKit.LANGS).map(([k, l]) => new Option(l.name, k))); el.value = LangKit.now;
