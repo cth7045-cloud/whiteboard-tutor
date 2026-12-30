@@ -5032,6 +5032,7 @@ const josa = (word, j) => { const p = JOSA.find(q => q.includes(j)), b = batchim
 function mathExprToKorean(raw) {
   let s = String(raw || '').trim();
   if (!s) return '';
+  s = s.replace(/^\s*=\s*/, '');
   s = s.replace(/[−–]/g, '-').replace(/[^\x00-\x7f]/g, c => (SYM_KO[c] ? `\\${SYM_KO[c]} ` : c)).replace(/\\(?:left|right|displaystyle|limits|big|Big|bigg|Bigg)(?![a-zA-Z])|\\[,;:! ]/g, ' ').replace(/\\lt(?![a-zA-Z])/g, '<').replace(/\\gt(?![a-zA-Z])/g, '>').replace(/(?<=\d)\{,\}(?=\d)/g, '');
   // 행렬·연립방정식: 한 줄씩 읽는다 ("pmatrix 1 & 0 …"로 읽던 것, 2026-12-25)
   s = s.replace(/\\begin\s*\{(\w+)\*?\}(?:\s*\{[lcr|\s]*\})?([\s\S]*?)\\end\s*\{\1\*?\}/g, (_, env, body) => {
@@ -5123,8 +5124,12 @@ function mathToKoreanSpeech(text) {
   const say = (_, a, b, c, d, end = '', next) => { const m = chemKo(a ?? b ?? c ?? d), q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m); return ` ${t}${q ? '' : end[1] === ' ' ? josa(t, end[0]) + end.slice(1) : josa(t, end)}${end || next ? '' : ' '}`; };     // end[1]이 빈칸: "이 돼"
   s = s.replace(/(\$이?라)(?= (?:하|할|한|해|했|두[고면자]|둘게|둘까|둔|놓|부르|부를|불러))/g, '$1고');
   s = s.replace(ENDS_KO, say);
+  // $ 바깥 평문에 적힌 삼각·로그 함수와 분수(예: sin 30°, 1/2)도 자연스럽게 읽는다 (날짜 2026/03/31·1/2부·영단어 log in은 보존)
+  const PLAIN_FN_KO = { arcsin: '아크사인', arccos: '아크코사인', arctan: '아크탄젠트', sin: '사인', cos: '코사인', tan: '탄젠트', sec: '시컨트', csc: '코시컨트', cot: '코탄젠트', log: '로그', ln: '자연로그' };
   s = s.replace(/[①-⑳](?:\s*번)?/g, c => `${c.codePointAt(0) - 0x245f}번`)
        .replace(/(?<=\d)\s*%/g, ' 퍼센트').replace(/(?<=\d)\s*°/g, '도')
+       .replace(/(?<![a-zA-Z])(arcsin|arccos|arctan|sin|cos|tan|sec|csc|cot|log|ln)(?=[²³^]|\s*(?:[-−+]?\d|\(|[πθ]|(?:[a-zA-Z])(?![a-zA-Z])))/g, (_, fn) => `${PLAIN_FN_KO[fn]} `)
+       .replace(/(?<![a-zA-Z0-9/.:])([1-9]\d{0,2})\s*\/\s*([2-9]|[1-9]\d{1,2})(?![a-zA-Z0-9/.:]|부|분기|쪽|페이지|월|일|년|시|명|개|점)((?:으로|이에요|예요|[은는이가을를과와로])(?=[\s.,!?]|$))?/g, (_, num, den, j = '') => `${den}분의 ${num}${j ? josa(num, j) : ''}`)
        .replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/⁴/g, ' 네제곱').replace(/⁵/g, ' 다섯제곱').replace(/⁻¹/g, ' 인버스').replace(/√/g, '루트 ')
        .replace(/′′/g, ' 더블 프라임 ').replace(/′/g, ' 프라임 ')
        .replace(/([A-Za-z0-9\)\}\]])\s*−\s*/g, '$1 빼기 ').replace(/−\s*/g, ' 마이너스 ')

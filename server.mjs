@@ -76,6 +76,15 @@ const VOICE_STYLE_PROMPTS = {
   strict: '\n\nTEACHER SPEAKING PERSONA (단호한 스파르타 쌤): Deliver your spoken lines (speak) with sharp, focused, authoritative exam-coach discipline — zero fluff, direct callouts of traps and point deductions ("여기서 실수하면 바로 감점입니다", "이 조건 놓치면 끝이에요, 정확히 짚고 갑니다"), crisp and respectful throughout.',
 };
 const voiceStylePrompt = s => VOICE_STYLE_PROMPTS[s] || '';
+// 끝머리 말투 지시(contents 맨 끝에 붙여 system 길이에 묻히지 않고 실제 speak 대본에 캐릭터가 또렷하게 반영되게 한다 · 캐시 prefix는 유지)
+const VOICE_STYLE_NOTES = {
+  cheerful: '【말투 지시 · 유쾌한 예능 쌤(서연 쌤) · 학생은 못 봄】 설명 정확도·판서는 100% 그대로 지키되, speak 대본 전체에 밝고 유쾌한 예능 쌤 캐릭터를 확실히 살린다! 2~3개 speak마다 재치 있는 리액션·추임새·호응("오, 여기서 눈치채셨나요?", "자, 반전 포인트 갑니다!", "이거 알면 진짜 속이 뻥 뚫려요!", "함정이 딱 기다리고 있었는데 안 속으셨죠?")을 자연스럽게 섞어 웃음기 있고 통통 튀게 진행한다. 단, 첫 speak에 "안녕하세요" 같은 인사는 넣지 않고 바로 흥미로운 훅으로 시작한다.',
+  bright: '【말투 지시 · 열정 인강 쌤(지우 쌤) · 학생은 못 봄】 설명 정확도·판서는 100% 그대로 지키되, speak 대본 전체에 에너지 넘치는 스타 인강 쌤 톤을 확실히 살린다! 핵심 전환점마다 힘 있는 강조와 시원한 리듬("여기가 진짜 승부처예요!", "딱 이 한 줄로 끝냅니다!", "시험장에서 이 장면 꼭 떠올리셔야 해요!")을 2~3개 speak마다 확실히 꽂아 준다.',
+  warm: '【말투 지시 · 다정한 힐링 쌤(하은 쌤) · 학생은 못 봄】 설명 정확도·판서는 100% 그대로 지키되, speak 대본 전체에 포근하고 다정한 힐링 쌤 말투를 확실히 살린다! 어려운 대목 앞뒤로 따뜻한 안심·격려("처음 보면 막막한 게 너무 당연해요", "괜찮아요, 우리 천천히 한 걸음씩 같이 봐요", "여기까지 따라오신 것만 해도 정말 잘하신 거예요")를 자연스럽게 건넨다.',
+  slow: '【말투 지시 · 또박또박 천천히 · 학생은 못 봄】 각 speak를 평소보다 더 짧고 쉽게(1~2문장, 일상 한국어 위주, 중간 비약 절대 금지) 끊어 천천히 또박또박 설명한다.',
+  strict: '【말투 지시 · 단호한 스파르타 쌤(민준 쌤) · 학생은 못 봄】 설명 정확도·판서는 100% 그대로 지키되, 군더더기 없는 단호하고 직설적인 시험 코치 말투를 확실히 살린다! 함정·조건 누락을 날카롭게 짚는다("이 조건 빼먹으면 바로 감점입니다", "감이 아니라 근거로 잡으세요", "정확히 짚고 넘어갑니다").',
+};
+const voiceStyleNote = s => VOICE_STYLE_NOTES[s] || '';
 const QWEN_TTS_CACHE_MAX_ITEMS = 120;
 const QWEN_TTS_CACHE_MAX_BYTES = 20 * 1024 * 1024;   // Render 512MB 메모리 보호: 최대 20MB / 120건 MP3 LRU 캐시
 const qwenTtsCache = new Map();
@@ -270,6 +279,7 @@ Commands:
   - PROGRESSIVE BARS + SLIDER: introduce the clean curve first in graph, then add rects + sliders together in graph_add at the exact moment you mention splitting into rectangles!
   - LIVE 2D SLIDER SWEEP: whenever you place "sliders" on a 2D graph (like Riemann n, secant h, or amplitude a), NEVER just say "나중에 직접 밀어 보세요" and leave it frozen — sweep it yourself 2-3 times with {"cmd":"graph_add","id":"g1","slider":{"n":12}} → {"slider":{"n":40}} while talking so the student WATCHES the staircase/secant morph live!
   - OVERLAYING RECTS: graph_add with a different "rule" ("left" vs "right") keeps the previous bars dimmed and overlays the new ones so outer vs inner error is visible together (pass "caption" to update the caption cleanly!). Use "replace":true to wipe all previous bars. For other marks on the graph use mark on the graph's id.
+  - SHADING VIA graph_add: to shade an enclosed area on an existing graph, pass "shade":[{"f":"x-1","g":"x^2-4x+3","from":1,"to":4,"label":"S"}] — NEVER emit an empty graph_add like {"cmd":"graph_add","id":"g1","sliders":[]} without actual fns/points/lines/shade/rects/slider!
 {"cmd":"graph3d","id":"d3","col":"main","x":[0,2],"y":[0,3],"z":[0,6],"preset":"iso","surfaces":[{"f":"x*y","color":"blue","alpha":0.48,"label":"z=xy"}],"faces":[{"pts":[[0,0,0],[2,0,0],[2,3,0],[0,3,0]],"color":"green","alpha":0.2,"label":"R"}],"sliders":[{"name":"c","min":0.2,"max":1.8,"step":0.1,"value":1,"label":"x 고정 위치 c"}],"caption":"..."}
   An interactive 3D rotatable graph/solid the student can drag directly to spin in any direction (and double-click to reset)! Use graph3d whenever teaching 3D concepts or problems: multivariable surfaces z=f(x,y) (푸비니 정리·중적분·회전포물면·접평면·안장면), 3D solids & cross-sections (정육면체, 정사면체, 단면), 3D space vectors & cross products (공간벡터, 외적, 법선벡터), 3D curves (나선), or 3D physics fields/forces. Place hero 3D figures in "col":"main" so they appear LARGE; use "col":"side" only when the 3D figure is a small secondary reference beside a long derivation. Include only the arrays you need (surfaces, faces, edges, vectors, curves, points, slices, arrows, rings, notes, optional sliders/readout). Keep the initial graph3d clean (base solid/surface + region) and draw slices/arrows/rings/notes progressively step-by-step with graph3d_add or view3d while rotating! "preset": "iso" (default 3D) | "top" (xy top view) | "front" (xz profile) | "side" (yz profile).
 {"cmd":"view3d","id":"d3","preset":"top","spin":false}
@@ -656,22 +666,61 @@ const isConceptKo = q => {
     && (!/^[a-zA-Z\s가-힣]{0,20}(?:이랑|랑|와|과)\s+[a-zA-Z]{2,}/.test(q) || /\b(?:sin|cos|tan|log|ln)\b|그래프|함수/i.test(q))
     && /설명|알려|가르쳐|강의|이해|개념|원리|쉽게|뭔지|뭐야|뭐예요|뭔가요|뭐지|뭔데|무엇|무슨\s*(?:말|뜻|의미)|뜻이|의미가|이란|라는\s*게|란\s*게|란\s*[?？]?$|왜|이유|궁금|어떻게|달라|다른\s*점|차이|비교|관계가|헷갈|감이\s*안|납득|모르겠|어떨\s*때|언제\s*쓰|어디에\s*쓰|조건이|기초|처음/.test(q);
 };
-const isQuickKo = q => !/풀어|풀이|문제|증명|과정/.test(q) && (/간단히|요약|한\s*줄|짧게|핵심만/.test(q) || /^(?:\s*(?:sin|cos|tan|log|ln)\s*\d+|\s*\d+!)/i.test(q));
+const isQuickKo = q => !/풀어|풀이|문제|증명|과정/.test(q) && (/간단히|요약|한\s*줄|짧게|핵심만/.test(q) || (!/왜|이유|원리/.test(q) && /^(?:\s*(?:sin|cos|tan|log|ln)\s*\d+|\s*\d+!)/i.test(q)));
 const isQuick = q => (/[가-힣]/.test(q) ? isQuickKo(q) : /\b(?:briefly|short|summary|tldr|quick|one[- ]line)\b/i.test(q));
-// Haiku 5.5 통합 질문 분류 + 수업 설계기 (유형·과목·분량·시각화·교재검색어·핵심흐름·함정 일괄 설계 · 캐시 + 5초 타임아웃 + 코드 폴백)
-const LESSON_PLAN_SYSTEM = `You are the lesson designer for an interactive AI whiteboard tutor.
-Analyze the student's first message and output ONLY one compact JSON object (no markdown, no prose):
-{"intent":"CONCEPT|PROBLEM|QUICK|PRACTICAL","subject":"math|phys_chem|bio_earth|korean|english|history|social|it_coding|accounting|law_cert|lang_general","parts":1|2,"visual":"graph|figure|graph3d|svg|table|excelboard|codeboard|piano|webphoto|none","keywords":["교과서키워드1","키워드2"],"plan":"핵심 설명 순서 1줄(60자 이내)","trap":"흔한 오개념이나 칠판 실수 1줄(50자 이내, 없으면 빈 문자열)"}
+// Haiku 5.5 통합 질문 분류 + 수업 설계기 (명확한 단답·실무·계산 문제는 즉시 0ms 설계, 자연어·개념 질문만 thinking 끈 Haiku 5.5로 0.5~1초 설계 · 캐시 + 2.5초 타임아웃 + 코드 폴백)
+const LESSON_PLAN_SYSTEM = `Whiteboard tutor lesson planner. Output ONLY one minified JSON object (no markdown):
+{"intent":"CONCEPT|PROBLEM|QUICK|PRACTICAL","subject":"math|phys_chem|bio_earth|korean|english|history|social|it_coding|accounting|law_cert|lang_general","parts":1|2,"visual":"graph|figure|graph3d|svg|table|excelboard|codeboard|piano|webphoto|none","keywords":["핵심어1","핵심어2"],"plan":"설명순서(28자이내)","trap":"오개념(24자이내,없으면빈문자)"}
 Rules:
-- intent: CONCEPT (understand principle/meaning/why/intuition/difference), PROBLEM (solve equation/integral/proof/calculation/numbered exercise), QUICK (single value, formula lookup, yes/no, or explicit 1-line/short summary), PRACTICAL (live Excel/coding/piano software screen demo).
-- parts: 2 ONLY for deep CONCEPT lessons needing visual intuition + formalization/example; 1 for narrow concepts, PROBLEM, QUICK, PRACTICAL.
-- visual: pick the best whiteboard visual (graph for 2D functions/calculus and economics supply-demand curves with sliders, figure for geometry/vectors/physics forces, graph3d for 3D solids, svg for flowcharts/timelines/circuits/T-accounts/processes, table for comparisons/sign charts/journals, excelboard/codeboard/piano for practical demos, webphoto for history/biology/geography real photos, none if text/equations suffice).
-- keywords: 1-4 clean Korean textbook/curriculum terms for library search.
-- plan & trap: crisp, concrete, in Korean.`;
+- CONCEPT: principle/why/meaning/intuition; PROBLEM: solve/compute/prove/exercise; QUICK: single value/formula/short summary; PRACTICAL: live Excel/coding/piano demo.
+- parts: 2 ONLY for deep CONCEPT needing intuition+formalization; 1 for narrow/short concepts (e.g. why divide by 0), PROBLEM, QUICK, PRACTICAL.
+- visual: graph(2D functions/calculus/econ D-S), figure(geometry/vectors/forces), graph3d(3D), svg(flow/timeline/circuit/T-account), table(comparison/sign chart), excelboard/codeboard/piano(practical), webphoto(real photo), none(text/eq).
+- keywords: 1-2 short Korean textbook terms. Keep plan/trap ultra-brief in Korean.`;
 const VALID_INTENTS = new Set(['CONCEPT', 'PROBLEM', 'QUICK', 'PRACTICAL']);
 const VISUAL_ALIAS = { econ: 'graph', diagram: 'svg' };
 const VALID_VISUALS = new Set(['graph', 'figure', 'graph3d', 'svg', 'table', 'excelboard', 'codeboard', 'piano', 'webphoto', 'none']);
 const intentCache = new Map();
+function inferFastVisual(text) {
+  if (/3d|삼차원|공간|회전체|중적분|이중적분|곡면|정육면체|정사면체|구면|원기둥|원뿔|z\s*=/i.test(text)) return 'graph3d';
+  if (/함수|그래프|곡선|포물선|쌍곡선|타원|접선|극대|극소|변곡점|정적분|넓이|교점|y\s*=|f\s*\(\s*x\s*\)/i.test(text)) return 'graph';
+  if (/삼각형|사각형|정사각형|직사각형|평행사변형|마름모|사다리꼴|다각형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|선분|빗면|도르래|(?<!고유)벡터/i.test(text)) return 'figure';
+  return null;
+}
+function isFastProblem(text) {
+  if (!text || isConcept(text) || isQuick(text)) return false;
+  if (/왜|이유|무슨\s*(?:말|뜻|의미)|차이|개념|원리|헷갈|감이\s*안|납득/.test(text)) return false;
+  const hasSolve = /풀어|풀이|구해|구하|계산|증명|인수분해|미분해|적분해|전개해|최댓값|최솟값|극값|넓이(?:를|는|가)?\s*구|부피(?:를|는|가)?\s*구|확률(?:을|은|이)?\s*구/.test(text) || (!/[가-힣]/.test(text) && LangKit.SOLVE.test(text));
+  if (!hasSolve) return false;
+  return /[=＝]|x\^|\d+\s*[+\-*/^×÷]\s*\d+|\\(?:frac|int|sum|lim|sqrt)|[∫∑√]|\b(?:y\s*=|f\s*\(\s*x\s*\))|\d\s*번/i.test(text);
+}
+function fastLessonPlan(parts, text, subject = '') {
+  const validSubj = subject && SUBJECTS[subject] ? subject : null;
+  const hasBook = parts.some(p => AUTO_TAG.test(p.text ?? ''));
+  if (hasBook && /문제|\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(text)) {
+    return { intent: 'PROBLEM', subject: validSubj, parts: 1, visual: null, keywords: [], plan: '', trap: '' };
+  }
+  if (isQuick(text)) {
+    return { intent: 'QUICK', subject: validSubj || detectSubject(text).id, parts: 1, visual: 'none', keywords: [], plan: '', trap: '' };
+  }
+  if (isPractical(parts, text)) {
+    const vis = /엑셀|excel|컴활|스프레드시트|피벗|vlookup|hlookup|xlookup|index|match|sumifs|countifs|averageifs|dsum|절대참조|상대참조|혼합참조|자동채우기|채우기\s*핸들|조건부\s*서식|고급\s*필터|부분합|목표값|데이터\s*유효성|매크로/i.test(text) ? 'excelboard'
+      : /피아노|건반/.test(text) ? 'piano' : 'codeboard';
+    return { intent: 'PRACTICAL', subject: validSubj || detectSubject(text).id, parts: 1, visual: vis, keywords: [], plan: '', trap: '' };
+  }
+  if (isFastProblem(text)) {
+    return { intent: 'PROBLEM', subject: validSubj || detectSubject(text).id, parts: 1, visual: inferFastVisual(text), keywords: [], plan: '', trap: '' };
+  }
+  return null;
+}
+function lessonPlanBody(text, { hasBook = false, subject = '' } = {}) {
+  return {
+    model: CLAUDE,
+    max_tokens: 130,
+    thinking: { type: 'disabled' },
+    system: LESSON_PLAN_SYSTEM,
+    messages: [{ role: 'user', content: `${hasBook ? '[교재] ' : ''}${subject ? `[${subject}] ` : ''}${text}` }],
+  };
+}
 function parseLessonPlan(raw) {
   if (!raw || typeof raw !== 'string') return null;
   const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
@@ -714,14 +763,16 @@ async function planLessonWithHaiku(contents, mode, resume = false, signal = null
   const text = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !/^【(?:배우는 범위|LEVEL|수업 진행|LANGUAGE)/.test(p.text) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ').trim();
   if (!text || text === CONTINUE_TEXT || /^【고른 부분/.test(text) || text.startsWith('방금 배운 내용으로') || text.startsWith('내가 칠판에 펜으로')) return null;
   const hasBook = parts.some(p => AUTO_TAG.test(p.text ?? ''));
-  if (hasBook && /문제|\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(text)) {
-    return { intent: 'PROBLEM', subject: subject && SUBJECTS[subject] ? subject : null, parts: 1, visual: null, keywords: [], plan: '', trap: '' };
+  const fast = fastLessonPlan(parts, text, subject);
+  if (fast) {
+    console.log(`수업 설계 (즉시 0ms): ${fast.intent}/${fast.subject || '-'}/${fast.visual || '-'}/${fast.parts}부 ← "${text.slice(0, 35)}"`);
+    return fast;
   }
   const cacheKey = `${hasBook ? 'B:' : ''}${subject || ''}:${text}`;
   if (intentCache.has(cacheKey)) return intentCache.get(cacheKey);
   const tPlan = Date.now();
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 5000);
+  const timer = setTimeout(() => ac.abort(), 2500);
   const onParentAbort = () => ac.abort();
   signal?.addEventListener?.('abort', onParentAbort, { once: true });
   try {
@@ -729,16 +780,15 @@ async function planLessonWithHaiku(contents, mode, resume = false, signal = null
       method: 'POST',
       signal: ac.signal,
       headers: CLAUDE_HEADERS,
-      body: JSON.stringify({
-        model: CLAUDE,
-        max_tokens: 180,
-        temperature: 0,
-        system: LESSON_PLAN_SYSTEM,
-        messages: [{ role: 'user', content: `${hasBook ? '[교재 페이지 열림] ' : ''}${subject ? `[선택 과목: ${subject}] ` : ''}${text}` }],
-      }),
+      body: JSON.stringify(lessonPlanBody(text, { hasBook, subject })),
     });
-    if (!r.ok) return null;
+    if (!r.ok) {
+      const errTxt = await r.text().catch(() => '');
+      console.warn(`수업 설계 폴백 (${Date.now() - tPlan}ms): HTTP ${r.status} ${errTxt.slice(0, 120)}`);
+      return null;
+    }
     const j = await r.json();
+    const ms = Date.now() - tPlan;
     if (j?.usage) {
       recordCall({
         kind: '수업 설계',
@@ -752,17 +802,21 @@ async function planLessonWithHaiku(contents, mode, resume = false, signal = null
         },
         req,
         lesson: req?.headers?.['x-tutor-lesson'],
-        ms: Date.now() - tPlan,
+        ms,
       });
     }
     const raw = (j?.content ?? []).map(c => c?.text ?? '').join(' ').trim();
     const parsed = parseLessonPlan(raw);
-    if (!parsed) return null;
+    if (!parsed) {
+      console.warn(`수업 설계 폴백 (${ms}ms): JSON 파싱 실패 "${raw.slice(0, 80)}"`);
+      return null;
+    }
     if (intentCache.size >= 500) intentCache.delete(intentCache.keys().next().value);
     intentCache.set(cacheKey, parsed);
-    console.log(`수업 설계 (Haiku 5.5): ${parsed.intent}/${parsed.subject || '-'}/${parsed.visual || '-'}/${parsed.parts}부 ← "${text.slice(0, 35)}"`);
+    console.log(`수업 설계 (Haiku 5.5, ${ms}ms): ${parsed.intent}/${parsed.subject || '-'}/${parsed.visual || '-'}/${parsed.parts}부 ← "${text.slice(0, 35)}"`);
     return parsed;
-  } catch {
+  } catch (e) {
+    console.warn(`수업 설계 폴백 (${Date.now() - tPlan}ms): ${e?.name === 'AbortError' ? '시간 초과' : e?.message || e}`);
     return null;
   } finally {
     clearTimeout(timer);
@@ -824,9 +878,22 @@ function lectureNote(contents, mode, resume = false, intent = null) {
 // ── 빠진 그림 뒤에서 다시 받기 (2026-12-25): 그림으로 가르쳐야 할 답에 그림이 하나도 없으면, 앞부분이 재생되는 동안 그림 한 토막만 한 번 더 받아 보낸다.
 // 답은 20초 안팎이면 다 오는데 재생은 몇 분이라, 학생이 더 기다리지 않는다. 화면은 받은 토막을 다음 말 앞에 끼워 넣는다 (index.html의 'late')
 const PICTURES = new Set(['figure', 'graph', 'graph3d', 'svg', 'diagram', 'econ', 'piano', 'codeboard', 'excelboard', 'webphoto']);
-// 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프
+// 허용된 판서·진행 명령만 통과시켜 모델이 지어낸 가짜 명령(예: trap_note_placeholder)을 걸러 낸다
+const VALID_CMDS = new Set([
+  'speak', 'beats', 'scope', 'remember', 'result', 'roadmap', 'clear', 'await', 'chapter', 'none',
+  'problem', 'write', 'latex', 'figure', 'svg', 'svg_add', 'graph', 'graph_add', 'graph3d', 'graph3d_add', 'view3d', 'table',
+  'point', 'highlight', 'strike', 'circle', 'mark',
+  'passage', 'passage_mark', 'diagram', 'diagram_step', 'cloze', 'cloze_reveal',
+  'codeboard', 'code_step', 'excelboard', 'excel_step', 'ledger', 'ledger_add',
+  'langboard', 'econ', 'econ_shift', 'piano', 'webphoto',
+]);
+const hasNonEmpty = v => (Array.isArray(v) ? v.length > 0 : v && typeof v === 'object' ? Object.keys(v).length > 0 : Boolean(v));
+const emptyGraphAdd = c => (c.cmd === 'graph_add' && !['fns', 'points', 'lines', 'shade', 'rects', 'sliders', 'slider', 'replace', 'readout', 'caption'].some(k => hasNonEmpty(c[k])))
+  || (c.cmd === 'graph3d_add' && !['surfaces', 'faces', 'edges', 'vectors', 'curves', 'points', 'slices', 'arrows', 'rings', 'notes', 'sliders', 'slider', 'yaw', 'pitch', 'preset', 'spin', 'fresh', 'wipe', 'readout', 'caption'].some(k => hasNonEmpty(c[k])));
+// 점이 없거나 점 하나만 덩그러니 있는 도형, 눈금만 있는 그래프, 빈 graph_add/graph3d_add
 const emptyPicture = c => (c.cmd === 'figure' && !c.photo && Object.keys(c.points ?? {}).length < (c.draw?.length ? 1 : 2))
-  || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length));
+  || (c.cmd === 'graph' && Array.isArray(c.fns) && !Object.entries(c).some(([k, v]) => !['x', 'y'].includes(k) && typeof v === 'object' && v && Object.keys(v).length))
+  || emptyGraphAdd(c);
 const DRAWABLE = /그래프|곡선|지수함수|로그함수|삼각함수|이차함수|삼차함수|사차함수|유리함수|무리함수|역함수|포물선|쌍곡선|직선|선분|[삼사오육]각형|직사각형|정사각형|평행사변형|마름모|사다리꼴|다각형|도형|부채꼴|(?<![가-힣\d])원(?:[은을이의에과]|주)|타원|접선|접하는|교점|대칭|평행이동|기울기|극대|극소|변곡점|정적분|부피|회전체|단면|좌표평면|넓이|(?<!고유)벡터|빗면|도르래|용수철|회로|렌즈|초등|피자|y\s*=|f\s*\(\s*x\s*\)|\\log|a\^x|\b(?:graph|curve|function|inverse|symmetry|parabola|circle|triangle|rectangle|square|polygon|segment|tangent|intersection|area|volume|coordinate|incline|pulley|spring|circuit|lens|gráfic[ao]s?|parábola|círculo|triángulo|triângulo|área|recta|reta|tangente|plano inclinado|circuito|grafik|lingkaran|segitiga|garis singgung|luas|bidang miring)(?!\p{L})|グラフ|曲線|放物線|直線|円|三角形|四角形|接線|面積|座標|斜面|回路|圖形|拋物線|圓|切線|電路|đồ thị|parabol|đường tròn|tam giác|tiếp tuyến|diện tích|mặt phẳng nghiêng|mạch điện/iu;
 const SHOWN = /(?:그림|그래프)(?:에서|에 표시|[을를] 보면|[을를] 볼|(?:으)?로 (?:볼|보면)|[을를] (?:그려 볼게|그릴게))/;
 // ponytail: 낱말만 본다. 괜히 물었으면 AI가 none이라고 답하고 끝난다 (호출 한 번)
@@ -2779,8 +2846,23 @@ if (process.argv.includes('--selftest')) {
       const p2 = parseLessonPlan('{"intent":"CONCEPT","subject":"math","parts":1,"visual":"none","keywords":["0으로 나누기"],"plan":"곱셈 역연산 모순 설명","trap":""}');
       const p3 = parseLessonPlan('{"intent":"CONCEPT","subject":"history","parts":1,"visual":"diagram","keywords":["갑오개혁"],"plan":"전개 흐름 정리","trap":""}');
       const pCounsel = { intent: 'COUNSELING', subject: null, parts: 1, visual: 'none', keywords: [], plan: '', trap: '' };
+      const pFastQuick = fastLessonPlan([], 'sin 30°랑 cos 60° 값 한 줄로 간단히 요약해줘', '');
+      const pFastProb = fastLessonPlan([], '이차함수 y=x^2-4x+3과 직선 y=x-1로 둘러싸인 넓이를 구해줘', '');
+      const pFastPrac = fastLessonPlan([], '엑셀 VLOOKUP 실무 화면 보여줘', '');
+      const pFastConcept = fastLessonPlan([], '정적분값은 원래함수의 높이차란게 무슨말이야?', '');
+      const pFastZero = fastLessonPlan([], '0으로 왜 못 나눠?', '');
+      const pBody = lessonPlanBody('0으로 왜 못 나눠?', { subject: 'math' });
       return p1?.intent === 'CONCEPT' && p1.subject === 'social' && p1.visual === 'graph' && p1.keywords.length === 2
         && p3?.visual === 'svg'
+        && pFastQuick?.intent === 'QUICK' && pFastQuick.visual === 'none'
+        && pFastProb?.intent === 'PROBLEM' && pFastProb.visual === 'graph' && pFastProb.subject === 'math'
+        && pFastPrac?.intent === 'PRACTICAL' && pFastPrac.visual === 'excelboard'
+        && pFastConcept === null && pFastZero === null
+        && pBody.thinking?.type === 'disabled' && pBody.temperature === undefined && pBody.max_tokens <= 150
+        && emptyPicture({ cmd: 'graph_add', id: 'g1', sliders: [] }) === true
+        && emptyPicture({ cmd: 'graph_add', id: 'g1', shade: [{ f: 'x-1', g: 'x^2-4x+3', from: 1, to: 4 }] }) === false
+        && emptyPicture({ cmd: 'graph_add', id: 'g1', slider: { n: 40 } }) === false
+        && !VALID_CMDS.has('trap_note_placeholder') && VALID_CMDS.has('graph_add') && VALID_CMDS.has('excel_step')
         && lessonDesignNote(p1).includes('추천 시각화: graph') && lessonDesignNote(p1).includes('주의할 오개념·함정: 기울기와 탄력성 혼동 금지')
         && lessonDesignNote(pCounsel) === ''
         && conceptStage([{ role: 'user', parts: [{ text: '수요 탄력성 미분' }] }], 'lecture', false, p1) === 1
@@ -3221,6 +3303,7 @@ if (process.argv.includes('--selftest')) {
     && qtPayPt.input.rate === 0.90 && qtPayPt.input.instruction.includes('slowly')
     && qtPayStrict.input.pitch === 0.97 && qtPayStrict.input.instruction.includes('authoritative')
     && voiceStylePrompt('cheerful').includes('유쾌한 예능 쌤') && voiceStylePrompt('calm') === ''
+    && voiceStyleNote('cheerful').includes('서연 쌤') && voiceStyleNote('bright').includes('지우 쌤') && voiceStyleNote('warm').includes('하은 쌤') && voiceStyleNote('calm') === ''
     && Math.abs(qtCost - (0.023 + 0.374)) < 1e-6
     && qtTok?.input === 120 && qtTok?.output === 300
     && qtCacheOk;
@@ -3485,7 +3568,9 @@ http.createServer(async (req, res) => {
       const withDesign = designNote ? noteAtEnd(baseContents, designNote) : baseContents;
       const withIntent = intentNote ? noteAtEnd(withDesign, intentNote) : withDesign;
       const withTitle = title ? noteAtEnd(withIntent, titleNote(title).trim()) : withIntent;
-      const ask = { system, contents: tail(withTitle), thinking: level, signal: ac.signal, tell, paidOnly, intent: turnPlan };
+      const styleNote = voiceStyleNote(voiceStyle);
+      const withVoice = styleNote ? noteAtEnd(withTitle, styleNote) : withTitle;
+      const ask = { system, contents: tail(withVoice), thinking: level, signal: ac.signal, tell, paidOnly, intent: turnPlan };
       let r = await callGemini({ ...ask, prefer: CLAUDE, skip: undefined });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
@@ -3517,9 +3602,14 @@ http.createServer(async (req, res) => {
       const feed = batch => batch.forEach((x, i) => give(x, x.cmd === 'speak' ? batch.slice(i + 1).find(y => y.cmd === 'latex' || y.cmd === 'write' || PICTURES.has(y.cmd)) ?? null : null));
       const send = c => { const line = JSON.stringify(c); res.write(line + '\n'); done.push(line); sentCmds.push(c); if (c.cmd === 'await') awaited = true; if (c.cmd === 'chapter') chapterNext = true; if (c.cmd === 'write' && (c.tone === 'summary' || /^\s*★/.test(c.html ?? c.text ?? ''))) hasSummary = true; if (!n++) first = sec(); };
       const sentCmds = [], beats = [];
-      // 사진 속 점 번호를 말에서 걷어 내고, 빈 그림이면 버린다
+      // 사진 속 점 번호를 말에서 걷어 내고, 알 수 없는 명령이나 빈 그림이면 버린다
       const tidy = c => {
-        if (typeof c.cmd === 'string') c.cmd = c.cmd.trim();
+        if (!c || typeof c.cmd !== 'string') return false;
+        c.cmd = c.cmd.trim();
+        if (!VALID_CMDS.has(c.cmd)) {
+          console.warn(`알 수 없는 판서 명령 생략: ${c.cmd}`);
+          return false;
+        }
         for (const k of ['text', 'latex', 'label', 'title', 'html', 'note']) {
           if (typeof c[k] === 'string' && /<\/?(?:ruby|rt|rp)/i.test(c[k])) {
             c[k] = c[k].replace(/<\/?(?:ruby|rt|rp)[^>]*>/gi, '');
@@ -3558,7 +3648,7 @@ http.createServer(async (req, res) => {
         const tCall = Date.now();
         try {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
-            if (!tidy(c)) continue;
+            if (!tidy(c) || c.cmd === 'none') continue;
             if (c.cmd === 'scope') { if (process.env.TUTOR_DEV) console.log('배우는 범위', JSON.stringify(c)); continue; }   // AI가 과목을 정하고 시작하려고 스스로 적는 것
             if (c.cmd === 'beats') { beats.push(...[c.list ?? []].flat()); console.log(`수업 순서표: ${c.list?.length ?? 0}걸음`); continue; }   // AI가 수업을 길게 끌고 가려고 스스로 적는 것
             if (c.cmd === 'remember') {
@@ -3589,7 +3679,11 @@ http.createServer(async (req, res) => {
               webPhotos++;
             }
             if (c.cmd === 'chapter') {
-              if (cStage === 1 && !hasSummary && !chapterNext) { feed(rd.end()); send({ cmd: 'chapter', part: 1, total: 2 }); }
+              if (cStage === 1 && !hasSummary && !chapterNext) {
+                feed(rd.end());
+                send({ cmd: 'chapter', part: 1, total: 2 });
+                break;                                           // 1부는 chapter 직후 즉시 스트림을 종료해 2부·예제·await가 같은 턴에 섞이지 않게 한다
+              }
               continue;                                          // 2부나 일반 수업에서는 chapter 명령을 무시해 2부에서 반드시 끝나게 한다
             }
             if (c.cmd === 'await' && cStage === 1 && chapterNext && !hasSummary) continue;   // 1부가 chapter 뒤에 실수로 await를 붙였으면 걷어 낸다
@@ -3770,7 +3864,7 @@ http.createServer(async (req, res) => {
       const autoBlock = !focus ? autoFocusPrompt(auto_focus, Boolean(focus_crop_b64)) : '';
       const intentBlock = questionIntentPrompt(question, focus, auto_focus);
       const mapBlock = pagePdfMapPrompt(page_pdf_map);
-      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${mapBlock}${focusBlock}${autoBlock}${intentBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${ko ? scopeNote(scope, style, grade) : ''}`;
+      const promptText = `=== 교재 화면 정보 ===\n${page_label || '교재/문제집 화면'}\n${inkNote}\n\n${prevBlock}${histBlock}${mapBlock}${focusBlock}${autoBlock}${intentBlock}=== 학생의 질문/응답 ===\n${String(question || '').trim() || '표시한 부분이나 풀이 과정을 보고 알기 쉽게 설명해 주세요.'}\n\n${ko ? scopeNote(scope, style, grade) : ''}${voiceStyleNote(voiceStyle) ? '\n' + voiceStyleNote(voiceStyle) : ''}`;
       // 시험용 사이트(TUTOR_DEV)에서 키가 없을 때: 미리 써 둔 답(dev/replays/wb-이름.json)으로 교재 필기 화면만 시험
       if (!KEY && process.env.TUTOR_DEV) {
         const name = (/#(wb-[\w-]+)/.exec(String(question || '')) || [])[1] || 'wb-parabola';
