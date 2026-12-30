@@ -36,22 +36,36 @@ const hasHybrid = () => Boolean(FREE_KEY && KEY && FREE_KEY !== KEY);
 const GEMINI_BASE = (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
 // Claude (유료): 키가 있을 때만 모델 메뉴에 나오고, 직접 골랐을 때만 쓴다. 돈이 드니 자동 순서에는 넣지 않는다
 const CLAUDE = 'claude-haiku-5-5', CLAUDE_KEY = IS_SELFTEST ? 'test' : process.env.ANTHROPIC_API_KEY;
-// Qwen3-TTS-Instruct-Flash (Alibaba Cloud Model Studio 국제판 싱가포르 기본 · 전 기기 무설치 고품질 AI 강사 음성)
+// Qwen-Audio-3.1-TTS-Flash (Alibaba Cloud Model Studio 싱가포르 국제판 · 전 기기 무설치 고품질 MP3 AI 강사 음성)
 const DASHSCOPE_KEY = IS_SELFTEST ? '' : (process.env.DASHSCOPE_API_KEY || '');
-const DASHSCOPE_TTS_URL = (process.env.DASHSCOPE_TTS_URL || 'https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation').trim();
-const QWEN_TTS_MODEL = (process.env.QWEN_TTS_MODEL || 'qwen3-tts-instruct-flash').trim();
-const QWEN_TTS_DEFAULT_VOICE = (process.env.QWEN_TTS_VOICE || 'Sohee').trim();
+const DASHSCOPE_TTS_URL = (process.env.DASHSCOPE_TTS_URL || 'https://ws-5cwcp4gud8ozc1bp.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer').trim();
+const QWEN_TTS_MODEL = (process.env.QWEN_TTS_MODEL || 'qwen-audio-3.1-tts-flash').trim();
+const QWEN_TTS_DEFAULT_VOICE = (process.env.QWEN_TTS_VOICE || 'longanhuan_v3.1').trim();
 const QWEN_TTS_ENV_INSTRUCTIONS = (process.env.QWEN_TTS_INSTRUCTIONS || '').trim();
-const QWEN_TTS_VOICES = new Set(['Sohee', 'Serena', 'Ethan', 'Ryan', 'Cherry', 'Aiden', 'Dylan', 'Eric', 'Vivian', 'Uncle_Fu', 'Ono_Anna']);
-const QWEN_TTS_MALE = new Set(['Ethan', 'Ryan', 'Aiden', 'Dylan', 'Eric', 'Uncle_Fu']);
-const QWEN_TTS_LANGS = { ko: 'Korean', en: 'English', ja: 'Japanese', zh: 'Chinese', 'zh-TW': 'Chinese', es: 'Spanish', pt: 'Portuguese', 'pt-BR': 'Portuguese', de: 'German', fr: 'French', ru: 'Russian', it: 'Italian' };
-const QWEN_TTS_STYLES = {
-  calm: (langName, g) => `A warm, calm, and clear ${langName} ${g} tutor explaining patiently at a steady pace with crisp pronunciation of math and concepts.`,
-  bright: (langName, g) => `A bright, energetic, and engaging ${langName} ${g} star lecturer speaking clearly with lively emphasis on key ideas.`,
-  slow: (langName, g) => `A gentle, patient ${langName} ${g} tutor speaking slightly slowly with extra clear articulation for beginners.`,
+const QWEN_TTS_VOICES = new Set([
+  'qwen-audio-3.1-tts-flash-haneul_ko',   // 한국어 전용 남성 강사 (하늘)
+  'longanhuan_v3.1',                      // 다국어(한국어 포함) 여성 강사 (안환)
+  'longanlingxin_v3.1',                   // 다국어(한국어 포함) 여성 강사 (영심)
+  'longanfengyue_v3.1',                   // 다국어(한국어 포함) 여성 강사 (풍월)
+  'xunanchuan_v3.1',                      // 다국어(한국어 포함) 남성 강사 (남천)
+]);
+const QWEN_TTS_KO_ONLY = new Set(['qwen-audio-3.1-tts-flash-haneul_ko']);
+const QWEN_TTS_LEGACY_VOICE = {
+  Sohee: 'longanhuan_v3.1',
+  Serena: 'longanlingxin_v3.1',
+  Cherry: 'longanfengyue_v3.1',
+  Ethan: 'qwen-audio-3.1-tts-flash-haneul_ko',
+  Ryan: 'xunanchuan_v3.1',
 };
-const QWEN_TTS_CACHE_MAX_ITEMS = 50;
-const QWEN_TTS_CACHE_MAX_BYTES = 20 * 1024 * 1024;   // Render 512MB 메모리 보호: 최대 20MB / 50건 LRU 캐시
+const QWEN_TTS_LANG_HINTS = { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh', 'zh-TW': 'zh', vi: 'vi', id: 'id', es: 'es', pt: 'pt', 'pt-BR': 'pt', de: 'de', fr: 'fr', it: 'it' };
+// 공식 문서 규칙: instruction은 100자 이내(한글·ASCII 1자, 한자 2자), language_hints와 충돌하지 않게 언어명을 넣지 않는다
+const QWEN_TTS_STYLES = {
+  calm: 'Warm, calm, patient tutor explaining clearly at a steady pace.',
+  bright: 'Bright, energetic, engaging lecturer with lively emphasis on key points.',
+  slow: 'Gentle, patient tutor speaking slightly slowly with extra clear articulation.',
+};
+const QWEN_TTS_CACHE_MAX_ITEMS = 120;
+const QWEN_TTS_CACHE_MAX_BYTES = 20 * 1024 * 1024;   // Render 512MB 메모리 보호: 최대 20MB / 120건 MP3 LRU 캐시
 const qwenTtsCache = new Map();
 const qwenTtsInflight = new Map();
 let qwenTtsCacheBytes = 0;
@@ -72,17 +86,21 @@ function putQwenTtsCache(key, item) {
 }
 function qwenTtsPayload({ text, voice, lang = 'ko', style = 'calm', instructions = '' }) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
-  const v = QWEN_TTS_VOICES.has(voice) ? voice : QWEN_TTS_DEFAULT_VOICE;
-  const language_type = QWEN_TTS_LANGS[lang] || 'Auto';
-  const gender = QWEN_TTS_MALE.has(v) ? 'male' : 'female';
-  const styleFn = QWEN_TTS_STYLES[style] || QWEN_TTS_STYLES.calm;
-  const langLabel = language_type === 'Auto' ? 'multilingual' : language_type;
-  const defaultInst = QWEN_TTS_ENV_INSTRUCTIONS
-    ? (gender === 'male' ? QWEN_TTS_ENV_INSTRUCTIONS.replace(/\bfemale\b/i, 'male') : QWEN_TTS_ENV_INSTRUCTIONS)
-    : styleFn(langLabel, gender);
-  const inst = String(instructions || defaultInst).trim().slice(0, 300);
-  const input = { text: clean, voice: v, language_type };
-  if (/instruct/i.test(QWEN_TTS_MODEL) && inst) input.instructions = inst;
+  const mapped = QWEN_TTS_LEGACY_VOICE[voice] || voice;
+  let v = QWEN_TTS_VOICES.has(mapped) ? mapped : QWEN_TTS_DEFAULT_VOICE;
+  const hint = QWEN_TTS_LANG_HINTS[lang] || 'ko';
+  // 한국어 전용 음성은 비한국어 화면에서 자동으로 다국어 남성 강사(xunanchuan_v3.1)로 전환
+  if (QWEN_TTS_KO_ONLY.has(v) && hint !== 'ko') v = 'xunanchuan_v3.1';
+  const inst = String(instructions || QWEN_TTS_ENV_INSTRUCTIONS || QWEN_TTS_STYLES[style] || QWEN_TTS_STYLES.calm).trim().slice(0, 96);
+  const input = {
+    text: clean,
+    voice: v,
+    format: 'mp3',
+    sample_rate: 24000,
+    enable_llm_tn: true,
+  };
+  if (!QWEN_TTS_KO_ONLY.has(v)) input.language_hints = [hint];
+  if (inst) input.instruction = inst;
   return { model: QWEN_TTS_MODEL, input };
 }
 async function synthesizeQwenTts({ text, voice, lang = 'ko', style = 'calm', instructions = '', signal }) {
@@ -124,21 +142,25 @@ async function synthesizeQwenTts({ text, voice, lang = 'ko', style = 'calm', ins
       }
       const audioUrl = j?.output?.audio?.url;
       const audioB64 = j?.output?.audio?.data;
-      let buf = null, contentType = 'audio/wav';
+      let buf = null, contentType = 'audio/mpeg';
       if (audioUrl) {
         if (!/^https:\/\//i.test(audioUrl) || !isSafePublicUrl(audioUrl)) {
           throw Object.assign(new Error('허용되지 않은 오디오 주소'), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
         }
         const ar = await fetch(audioUrl, { signal: ac.signal });
         if (!ar.ok) throw Object.assign(new Error(`오디오 다운로드 실패 (${ar.status})`), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
-        contentType = (ar.headers.get('content-type') || 'audio/wav').split(';')[0].trim() || 'audio/wav';
+        contentType = (ar.headers.get('content-type') || 'audio/mpeg').split(';')[0].trim() || 'audio/mpeg';
         buf = Buffer.from(await ar.arrayBuffer());
       } else if (audioB64) {
         buf = Buffer.from(audioB64, 'base64');
       } else {
         throw Object.assign(new Error('음성 오디오 응답이 비어 있어요.'), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
       }
-      const item = { buf, contentType, chars: payload.input.text.length };
+      const usage = {
+        promptTokenCount: Number(j?.usage?.input_tokens) || payload.input.text.length,
+        candidatesTokenCount: Number(j?.usage?.output_tokens) || 0,
+      };
+      const item = { buf, contentType, chars: payload.input.text.length, usage };
       putQwenTtsCache(cacheKey, item);
       return item;
     } finally {
@@ -3157,28 +3179,33 @@ if (process.argv.includes('--selftest')) {
     && rmNoHit === '';
   if (!roadmapOk) console.log('roadmap fail');
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const qtPay = qwenTtsPayload({ text: '여기서 x의 제곱을 미분하면 2x가 됩니다.', voice: 'Sohee', lang: 'ko', style: 'calm' });
-  const qtPayEn = qwenTtsPayload({ text: 'Take the derivative of x squared.', voice: 'Ethan', lang: 'en', style: 'bright' });
-  const qtPayPt = qwenTtsPayload({ text: 'Vamos resolver juntos.', voice: 'Serena', lang: 'pt-BR', style: 'slow' });
-  const qtCost = costUsd({ model: 'qwen3-tts-instruct-flash', input: 10000, output: 0 });
-  const qtTok = tokensOf({ promptTokenCount: 120, candidatesTokenCount: 0 });
-  putQwenTtsCache('k1', { buf: Buffer.alloc(1024), contentType: 'audio/wav', chars: 10 });
+  const qtPay = qwenTtsPayload({ text: '여기서 x의 제곱을 미분하면 2x가 됩니다.', voice: 'longanhuan_v3.1', lang: 'ko', style: 'calm' });
+  const qtPayKoOnly = qwenTtsPayload({ text: '안녕하세요!', voice: 'qwen-audio-3.1-tts-flash-haneul_ko', lang: 'ko', style: 'bright' });
+  const qtPayEn = qwenTtsPayload({ text: 'Take the derivative of x squared.', voice: 'qwen-audio-3.1-tts-flash-haneul_ko', lang: 'en', style: 'bright' });
+  const qtPayPt = qwenTtsPayload({ text: 'Vamos resolver juntos.', voice: 'longanlingxin_v3.1', lang: 'pt-BR', style: 'slow' });
+  const qtCost = costUsd({ model: 'qwen-audio-3.1-tts-flash', input: 100000, output: 200000 });
+  const qtTok = tokensOf({ promptTokenCount: 120, candidatesTokenCount: 300 });
+  putQwenTtsCache('k1', { buf: Buffer.alloc(1024), contentType: 'audio/mpeg', chars: 10, usage: { promptTokenCount: 10, candidatesTokenCount: 30 } });
   const qtCacheOk = qwenTtsCache.has('k1') && qwenTtsCacheBytes === 1024;
   qwenTtsCache.clear(); qwenTtsCacheBytes = 0;
-  const qwenTtsOk = qtPay.model === 'qwen3-tts-instruct-flash'
-    && qtPay.input.voice === 'Sohee'
-    && qtPay.input.language_type === 'Korean'
-    && qtPay.input.instructions.includes('Korean female')
-    && qtPayEn.input.voice === 'Ethan'
-    && qtPayEn.input.language_type === 'English'
-    && qtPayEn.input.instructions.includes('English male') && qtPayEn.input.instructions.includes('energetic')
-    && qtPayPt.input.voice === 'Serena'
-    && qtPayPt.input.language_type === 'Portuguese'
-    && qtPayPt.input.instructions.includes('Portuguese female') && qtPayPt.input.instructions.includes('slowly')
-    && Math.abs(qtCost - 0.115) < 1e-6
-    && qtTok?.input === 120 && qtTok?.output === 0
+  const qwenTtsOk = qtPay.model === 'qwen-audio-3.1-tts-flash'
+    && qtPay.input.voice === 'longanhuan_v3.1'
+    && qtPay.input.format === 'mp3'
+    && qtPay.input.sample_rate === 24000
+    && qtPay.input.language_hints?.[0] === 'ko'
+    && qtPay.input.instruction.length > 10 && qtPay.input.instruction.length <= 100
+    && qtPayKoOnly.input.voice === 'qwen-audio-3.1-tts-flash-haneul_ko'
+    && !qtPayKoOnly.input.language_hints
+    && qtPayEn.input.voice === 'xunanchuan_v3.1'
+    && qtPayEn.input.language_hints?.[0] === 'en'
+    && qtPayEn.input.instruction.includes('energetic')
+    && qtPayPt.input.voice === 'longanlingxin_v3.1'
+    && qtPayPt.input.language_hints?.[0] === 'pt'
+    && qtPayPt.input.instruction.includes('slowly')
+    && Math.abs(qtCost - (0.023 + 0.374)) < 1e-6
+    && qtTok?.input === 120 && qtTok?.output === 300
     && qtCacheOk;
-  if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayEn, qtPayPt, qtCost, qtTok, qtCacheOk);
+  if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayKoOnly, qtPayEn, qtPayPt, qtCost, qtTok, qtCacheOk);
   const ok = qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
@@ -3342,7 +3369,7 @@ http.createServer(async (req, res) => {
         const body = await readJson(req);
         const out = await synthesizeQwenTts({ text: body?.text, voice: body?.voice, lang: body?.lang || lang, style: body?.style || 'calm', instructions: body?.instructions, signal: ac.signal });
         if (!out.cached) {
-          recordCall({ kind: '목소리', situation: 'Qwen3-TTS', model: QWEN_TTS_MODEL, usage: { promptTokenCount: out.chars, candidatesTokenCount: 0 }, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0, keyTier: 'paid' });
+          recordCall({ kind: '목소리', situation: 'Qwen-Audio-3.1-TTS', model: QWEN_TTS_MODEL, usage: out.usage || { promptTokenCount: out.chars, candidatesTokenCount: 0 }, req, lesson: req.headers['x-tutor-lesson'], ms: Date.now() - t0, keyTier: 'paid' });
         }
         res.writeHead(200, { 'content-type': out.contentType, 'content-length': out.buf.length, 'cache-control': 'private, max-age=3600', 'x-tts-cached': out.cached ? '1' : '0' });
         return res.end(out.buf);

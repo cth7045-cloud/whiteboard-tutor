@@ -3489,9 +3489,11 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = {};
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'qwen:Sohee', voiceStyle: 'calm', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
-if (!/^qwen:(Sohee|Serena|Ethan|Ryan)$/.test(prefs.voice)) {
-  prefs.voice = /:M\d|Ethan|Ryan/i.test(prefs.voice) ? 'qwen:Ethan' : 'qwen:Sohee';
+const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'qwen:longanhuan_v3.1', voiceStyle: 'calm', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
+if (!/^qwen:(qwen-audio-3\.1-tts-flash-haneul_ko|longanhuan_v3\.1|longanlingxin_v3\.1|longanfengyue_v3\.1|xunanchuan_v3\.1)$/.test(prefs.voice)) {
+  prefs.voice = /:M\d|Ethan|Ryan/i.test(prefs.voice) ? 'qwen:qwen-audio-3.1-tts-flash-haneul_ko'
+    : /Serena/i.test(prefs.voice) ? 'qwen:longanlingxin_v3.1'
+    : 'qwen:longanhuan_v3.1';
 }
 if (!['calm', 'bright', 'slow'].includes(prefs.voiceStyle)) prefs.voiceStyle = 'calm';
 // 예전 온디바이스 음성 캐시(200~400MB)가 남아 있으면 자동으로 비워 기기 용량을 돌려준다
@@ -8026,17 +8028,18 @@ if ('serviceWorker' in navigator) {
 }
 function syncMute() { for (const u of $$('#muteBtn use, #capMute use')) u.setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
 function setMute(on) { setPref('mute', on); if (on) stopAudioOnly(); syncMute(); }   // 소리만 끈다: 하던 판서·필기는 읽을 만한 빠르기로 이어진다
-// AI 강사 목소리 (전 기기 무설치 서버 AI 음성 단일 체계)
+// AI 강사 목소리 (전 기기 무설치 서버 AI 음성 단일 체계 · 싱가포르 한국어/다국어 지원 5종)
 const AI_VOICES = [
-  ['qwen:Sohee', '소희 · 차분하고 따뜻한 여성 강사'],
-  ['qwen:Serena', '세레나 · 또렷하고 밝은 여성 강사'],
-  ['qwen:Ethan', '이든 · 차분하고 친근한 남성 강사'],
-  ['qwen:Ryan', '라이언 · 활기찬 남성 강사'],
+  ['qwen:longanhuan_v3.1', '안환 · 밝고 따뜻한 여성 강사'],
+  ['qwen:longanlingxin_v3.1', '영심 · 차분하고 또렷한 여성 강사'],
+  ['qwen:longanfengyue_v3.1', '풍월 · 부드럽고 친근한 여성 강사'],
+  ['qwen:qwen-audio-3.1-tts-flash-haneul_ko', '하늘 · 한국어 전용 남성 강사'],
+  ['qwen:xunanchuan_v3.1', '남천 · 차분하고 신뢰감 있는 남성 강사'],
 ];
 function fillVoices() {
   const opts = AI_VOICES.map(([v, t]) => new Option(t, v));
   $('#voice').replaceChildren(...opts);
-  if (!AI_VOICES.some(([v]) => v === prefs.voice)) prefs.voice = 'qwen:Sohee';
+  if (!AI_VOICES.some(([v]) => v === prefs.voice)) prefs.voice = 'qwen:longanhuan_v3.1';
   $('#voice').value = prefs.voice;
   if ($('#voiceStyle')) $('#voiceStyle').value = prefs.voiceStyle;
   const ready = Boolean(window.TUTOR_TTS);

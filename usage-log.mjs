@@ -39,6 +39,8 @@ export function canonicalUsageModel(model) {
   if (/^gemini-3\.6-flash\b/.test(m)) return 'gemini-3.6-flash';
   if (/flash-lite/.test(m)) return 'gemini-flash-lite-latest';
   if (/^claude-haiku\b/.test(m)) return 'claude-haiku-5-5';
+  if (/^qwen-audio-3\.1-tts-flash\b/.test(m)) return 'qwen-audio-3.1-tts-flash';
+  if (/^qwen-audio-3\.1-tts-plus\b/.test(m)) return 'qwen-audio-3.1-tts-plus';
   if (/^qwen3-tts-instruct-flash\b/.test(m)) return 'qwen3-tts-instruct-flash';
   if (/^qwen3-tts-flash\b/.test(m)) return 'qwen3-tts-flash';
   return m;
