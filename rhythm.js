@@ -485,7 +485,7 @@
         return;
       }
       g.querySelector('.bob')?.style.removeProperty('rotate');
-      const ms = Math.min(most, hopMs(bd, X, Y));
+      const ms = Math.max(0, Math.min(most, hopMs(bd, X, Y)));      // 남은 때가 이미 지났으면 바로 (음수면 그리기가 통째로 멈췄다)
       if (pointing) { aim(); } else { bot?.stand(X, Y, s); svg.classList.add('still'); }
       set(X, Y, s);
       const a = fresh ? svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms / spd })
