@@ -144,8 +144,8 @@ async function synthesizeQwenTts({ text, voice, lang = 'ko', style = 'calm', ins
       const audioB64 = j?.output?.audio?.data;
       let buf = null, contentType = 'audio/mpeg';
       if (audioUrl) {
-        if (!/^https:\/\//i.test(audioUrl) || !isSafePublicUrl(audioUrl)) {
-          throw Object.assign(new Error('허용되지 않은 오디오 주소'), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
+        if (!isSafePublicUrl(audioUrl)) {
+          throw Object.assign(new Error(`허용되지 않은 오디오 주소: ${String(audioUrl).slice(0, 60)}`), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
         }
         const ar = await fetch(audioUrl, { signal: ac.signal });
         if (!ar.ok) throw Object.assign(new Error(`오디오 다운로드 실패 (${ar.status})`), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
@@ -154,7 +154,7 @@ async function synthesizeQwenTts({ text, voice, lang = 'ko', style = 'calm', ins
       } else if (audioB64) {
         buf = Buffer.from(audioB64, 'base64');
       } else {
-        throw Object.assign(new Error('음성 오디오 응답이 비어 있어요.'), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
+        throw Object.assign(new Error(`음성 오디오 응답이 비어 있어요: ${JSON.stringify(j).slice(0, 220)}`), { status: 502, publicMsg: '음성을 불러오지 못했어요.' });
       }
       const usage = {
         promptTokenCount: Number(j?.usage?.input_tokens) || payload.input.text.length,
@@ -3375,6 +3375,7 @@ http.createServer(async (req, res) => {
         return res.end(out.buf);
       } catch (e) {
         if (ac.signal.aborted) return;
+        console.error('TTS 요청 실패:', e?.status || 502, e?.message || e);
         const st = Number(e?.status) || 502;
         res.writeHead(st, { 'content-type': 'application/json; charset=utf-8' });
         return res.end(JSON.stringify({ error: e?.publicMsg || '음성을 불러오지 못했어요.' }));
