@@ -2902,6 +2902,7 @@
   .w-go { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 650; }
   .w-go:hover { filter: brightness(.97); }
   .w-go small { font-size: 12px; font-weight: 500; opacity: .8; }
+  .w-two { display: flex; flex-wrap: wrap; gap: 8px; }
   @media (prefers-reduced-motion: reduce) { .w-line .ic { animation: none; } }
 
   /* 첫 화면 */
@@ -3611,6 +3612,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="/langkit.js"></script>
 <script src="/mendkit.js"></script>
+<script src="/savekit.js"></script>
 <script src="/ink.js"></script>
 <script src="/workbook.js"></script>
 <script src="/boardkit.js"></script>
@@ -3843,18 +3845,22 @@ function clearReplayUi(restore = true) {
   BigBoard.soon();
 }
 function interrupt() {
-  cancelPlaybackOnly(); BigBoard.soon();
+  cancelPlaybackOnly(); BigBoard.soon(); Got.end();
   clearReplayUi(true);
   $$('#log .status').forEach(s => s.remove());
   $('#log .now')?.classList.remove('now');
   setBusy(false);
 }
 // 학생이 멈춘 것. 답이 하나도 안 왔으면 "(멈췄어요)"를 남겨, 다음 질문이 앞 질문과 한 말풍선으로 합쳐지지 않게 한다.
-function stop() {
+// away: 듣다가 다른 화면으로 가는 것. 아직 안 들려준 말까지 받은 답을 통째로 남겨 두고, 돌아오면 이어서 들려준다
+function stop(away = false) {
   if (replayState) { interrupt(); return; }
-  const wasBusy = busy;
+  if (redrawing) return;                       // 막 펼친 수업을 다시 그리는 중: 저장된 것은 그대로다
+  const wasBusy = busy, got = away && wasBusy && Got.l === lesson ? Got.now() : null;
   abortPlan(lesson);
-  interrupt(); flush();
+  interrupt();
+  if (got && SaveKit.best(lesson.history, [got], CONTINUE)) { cur = []; curModel = ''; turnUsageBumped = false; lesson.got = got; return void save(); }
+  flush();
   if (wasBusy && lesson.history.at(-1)?.role === 'user') {
     add('model', [{ text: JSON.stringify({ cmd: 'speak', text: '(멈췄어요)' }) }]);
     tutorLine('(멈췄어요)');
@@ -3893,7 +3899,14 @@ const local = {
       wb_type: l.wb.type, wb_page: l.wb.page, wb_total: l.wb.total, wb_cover: l.wb.cover,
     }))
     .sort((a, b) => b.updated - a.updated),
-  put: l => db('readwrite', s => s.put(l)),
+  rev: async id => { const l = await local.get(id); return l && { rev: l.rev ?? null }; },
+  // rev: 내가 아는 표시 (savekit.js). 저장된 것의 표시가 다르면 덮어쓰지 않고 false
+  put: async (l, rev) => {
+    const tx = (await dbp).transaction('lessons', 'readwrite'), s = tx.objectStore('lessons');
+    let ok = false;
+    s.get(l.id).onsuccess = e => { const had = e.target.result; ok = rev === undefined ? !had : !!had && (had.rev ?? null) === rev; if (ok) s.put(l); };
+    return new Promise((yes, no) => { tx.oncomplete = () => yes(ok); tx.onerror = tx.onabort = () => no(tx.error); });
+  },
   del: id => db('readwrite', s => s.delete(id)),
   clear: () => db('readwrite', s => s.clear()),
   getBook: id => db('readonly', s => s.get(id), 'books').then(b => b?.files),
@@ -3940,8 +3953,18 @@ const cloud = {
       })).sort((a, b) => b.updated - a.updated);
     }
   },
-  put: async l => must(await sb.from('lessons').upsert({ user_id: me.id, id: l.id, title: l.title, pinned: !!l.pinned,
-    updated: l.updated ?? Date.now(), search: textOf(l).slice(0, 20000), data: l }, { onConflict: 'user_id,id' })),
+  rev: async id => must(await sb.from('lessons').select('rev:data->>rev').eq('id', id).maybeSingle()),
+  // rev: 내가 아는 표시 (savekit.js). 저장된 것의 표시가 다르면(다른 창·기기에서 그사이 저장했으면) 덮어쓰지 않고 false
+  put: async (l, rev) => {
+    const row = { title: l.title, pinned: !!l.pinned, updated: l.updated ?? Date.now(), search: textOf(l).slice(0, 20000), data: l };
+    if (rev === undefined) {
+      const { error } = await sb.from('lessons').insert({ user_id: me.id, id: l.id, ...row });
+      if (error && error.code !== '23505') throw error;      // 23505: 같은 번호의 수업이 이미 있다
+      return !error;
+    }
+    const q = sb.from('lessons').update(row).eq('user_id', me.id).eq('id', l.id);
+    return must(await (rev === null ? q.is('data->>rev', null) : q.eq('data->>rev', rev)).select('id')).length > 0;
+  },
   del: async id => must(await sb.from('lessons').delete().eq('user_id', me.id).eq('id', id)),
   clear: async () => must(await sb.from('lessons').delete().eq('user_id', me.id)),
   // 교재 원본: books/<계정>/<수업>/0 또는 대용량 분할 0__p000, 0__p001 … (이 기기 IndexedDB 캐시 우선 사용으로 즉시 열림)
@@ -4022,38 +4045,222 @@ const cloud = {
   },
 };
 const store = () => (me ? cloud : local);
+// 같은 수업을 여러 창·기기에서 열어도 서로 덮어쓰지 않게 저장한다 (savekit.js)
+const saver = SaveKit.saver({ split: l => fork(l), behind: l => catchUp(l) });
+const loadLesson = async id => saver.know(await store().get(id));
+// 펼쳐 두지 않은 수업을 고칠 때(이름·즐겨찾기·표지): 최신을 꺼내 그것만 고쳐 넣는다
+async function alter(id, fn, st = store()) {
+  for (let n = 0; n < 6; n++) {
+    const l = await st.get(id); if (!l) return;
+    const rev = l.rev ?? null;
+    fn(l); l.rev = SaveKit.newRev();
+    if (await st.put(l, rev)) return;
+  }
+}
+// 두 곳에서 같은 수업에 서로 다른 질문을 더했다: 이 창의 것은 새 수업으로 따로 둔다 (저장은 부른 쪽이 이어서 한다)
+function fork(l) {
+  const old = String(l.id), live = l === lesson;
+  Got.drop(Got.key(old));
+  l.id = String(Math.max(Date.now(), (+old || 0) + 1));
+  l.title = `${showTitle(l)} (따로 이어 간 수업)`; l.named = true; l.pinned = false; l.updated = Date.now(); delete l.rev;
+  if (live) {
+    const e = boardInkEngine, pg = e?.pages.get(old);
+    if (pg) { e.pages.set(l.id, pg); e.pages.delete(old); }
+    if (e?.pageKey === old) e.pageKey = l.id;
+    try { if (sessionStorage.tutor_at === old) sessionStorage.tutor_at = l.id; } catch {}
+    $('#title').textContent = showTitle(l);
+    if (wbCtrl?.hasSource()) { bookDirty = true; setTimeout(() => save(l)); }
+  }
+  if (l.wb && !(live && wbCtrl?.hasSource())) store().getBook(old).then(f => f?.length && store().putBook(l.id, f)).catch(e => console.warn('교재를 옮겨 담지 못함', e));
+  showToast(`같은 수업을 다른 곳에서도 이어 가고 있어서, 이 창에서 한 것은 '${l.title}'으로 따로 저장했어요. 다른 곳에서 한 것도 그대로 있어요.`, 9000);
+}
+// 다른 창·기기에서 더한 것을 이 화면으로 가져온다. 설명 중이거나 쓰는 중이면 끝난 뒤에
+const idle = () => !busy && !replayState && !redrawing && !cur.length && !Got.l && !boardInkEngine?.drawing && !wbCtrl?.inkEngine?.drawing && !wbBusy && !BoardPages.open() && !BigBoard.speaking() && !askCtx && !$('#askLayer') && !$('#log .editor');
+let catching = 0, pulling = null, peeked = 0;
+function catchUp(l, ms = 700) {
+  clearTimeout(catching);
+  catching = setTimeout(() => { if (l === lesson && saver.at(l).behind) idle() ? pull(l) : catchUp(l, 1500); }, ms);
+}
+function pull(l = lesson) {
+  return pulling ??= pullNow(l).catch(e => console.warn('다른 곳에서 바뀐 수업을 못 불러옴', e)).finally(() => { pulling = null; });
+}
+async function pullNow(l) {
+  const st = store();
+  if (!l.history.length && !l.wb) return;
+  const row = await st.rev(l.id);
+  if (!row || l !== lesson || !saver.stale(l, row.rev)) return;
+  await saver.quiet(l);
+  const k = saver.at(l), rev = k.rev, theirs = await st.get(l.id);
+  if (!theirs || l !== lesson || st !== store()) return;
+  if (!idle() || k.rev !== rev || saver.busy(l)) { k.behind = true; return catchUp(l); }
+  if (capture(l)) bookDirty = true;
+  const m = SaveKit.merge(k.was, l, theirs);
+  if (!m) return void save(l);                 // 서로 다른 질문을 더했다: 저장하면서 따로 나뉜다
+  const was = l.wb, nav = navOn();
+  if (m.show) {
+    for (const key of Object.keys(l)) delete l[key];
+    Object.assign(l, m.lesson);
+    show(l);
+    document.body.classList.toggle('nav-on', nav);
+    if (was && l.wb && was.type === l.wb.type && was.lib?.id === l.wb.lib?.id) wbCtrl?.adopt(l.wb);
+    else if (wbCtrl && (was || l.wb)) { wbCtrl.reset(); wbPending = l.wb ? l : null; restoreWb(); }
+    showToast('다른 곳에서 이어 간 내용을 불러왔어요.');
+  }
+  saver.met(l, theirs);
+  if (m.write) save(l);
+}
+// 이 창으로 돌아왔을 때: 그사이 다른 곳에서 바뀌었으면 새로 불러온다
+function peek(gap = 4000) {
+  if (document.hidden || quitting || Date.now() - peeked < gap || (!me && !window.TUTOR_OPEN)) return;
+  peeked = Date.now();
+  if (idle()) pull();
+}
+addEventListener('focus', () => peek());
+document.addEventListener('visibilitychange', () => peek());
+$('#msg').addEventListener('input', () => peek(20_000));
+
+// ── 받은 답 지키기 (계산은 savekit.js). 답을 받는 동안 이 기기에 바로바로 적어 두고, 다 받으면 수업(l.got)에도 넣어 계정에 저장한다.
+// 다 들려준 답은 기록(history)에 들어가니 지운다. 그 전에 창이 닫혔으면, 다시 열 때 takeGot이 이것을 기록에 이어 붙인다 → AI를 또 부르지 않는다
+const Got = {
+  l: null, g: null, ts: [], tick: 0, was: '',
+  key: id => `got:${me?.id ?? 'here'}:${id}`,
+  begin(l, title, lec) {
+    this.end();
+    Object.assign(this, { l, g: { i: l.history.length, q: SaveKit.tag(l.history.at(-1)), lec, p: 0, w: Date.now() }, title, ts: [], was: '' });
+    this.tick = setInterval(() => this.write(), 600);
+    const old = Object.keys(localStorage).filter(k => k.startsWith('got:')), when = k => { try { return JSON.parse(localStorage.getItem(k)).w ?? 0; } catch { return 0; } };
+    if (old.length > 8) old.sort((a, b) => when(b) - when(a)).slice(8).forEach(k => this.drop(k));
+    try { sessionStorage.tutor_at = l.id; } catch {}
+  },
+  add(t) { this.ts.push(t); t.onAll = () => { if (this.ts.includes(t)) { this.write(); save(this.l); } }; },
+  heard() { this.g.p = Math.max(0, (tutorEl?.querySelectorAll(':scope > p').length ?? 1) - 1); },       // 몇째 줄을 듣고 있나
+  whole() { return this.ts.some(t => t.all); },
+  now() {
+    const last = t => t.cmds.filter(c => c.cmd === 'speak').at(-1)?.text ?? '';
+    return { ...this.g, parts: this.ts.filter(t => t.cmds.length).map((t, k) => ({ ...(!k && this.title && { t: this.title }), c: t.cmds, at: t.at, m: t.model, ch: !!t.chapter,
+      end: !!t.all && !t.chapter && (t.awaited || (!this.g.lec && /[?？]\s*$/.test(last(t)))) })) };
+  },
+  write() {
+    if (!this.l || !this.ts.some(t => t.cmds.length)) return;
+    const s = JSON.stringify(this.now()), key = this.key(this.l.id);
+    if (s === this.was) return;
+    try { localStorage.setItem(key, s); this.was = s; }
+    catch { for (const k of Object.keys(localStorage)) if (k.startsWith('got:') && k !== key) localStorage.removeItem(k); }      // 자리가 없으면 다른 수업 것을 비우고 다음 번에 다시
+  },
+  end() {
+    if (!this.l) return;
+    clearInterval(this.tick); delete this.l.got;
+    Object.assign(this, { l: null, g: null, ts: [] });
+    try { sessionStorage.removeItem('tutor_at'); } catch {}
+  },
+  drop(key) { try { localStorage.removeItem(key); } catch {} },
+  forget(who) { for (const k of Object.keys(localStorage)) if (k.startsWith(`got:${who}:`)) this.drop(k); },
+  read(id) { try { return JSON.parse(localStorage.getItem(this.key(id))); } catch { return null; } },
+};
+addEventListener('pagehide', () => Got.write());
+document.addEventListener('visibilitychange', () => { if (document.hidden) Got.write(); });
+let redrawing = null;                         // 받아 둔 답으로 칠판을 다시 그리는 중 { l, done }
+// 수업을 펼치기 직전: 듣던 중에 창이 닫힌 답이 있으면 기록에 이어 붙이고, 칠판을 그 질문을 하던 때로 돌려놓는다. 칠판은 펼친 뒤 redraw가 다시 그린다
+function takeGot(l) {
+  if (Got.l === l || (!l.got && !Got.read(l.id))) return null;
+  const r = SaveKit.best(l.history, [Got.read(l.id), l.got], CONTINUE);
+  delete l.got;
+  if (!r) { Got.drop(Got.key(l.id)); return null; }
+  l.history.push(...r.add); Object.assign(l.models ??= {}, r.models);
+  l.cut = r.lec && !r.end && !r.ch;
+  const m = l.marks?.[r.u], ps = l.pages ?? [], k = ps.findIndex(p => p.pid === (m?.pid ?? 1)), live = { ...l.board, pid: l.pid ?? 1, ink: l.inkStrokes ?? [], inkSize: l.inkSize };
+  if (!m || m.book) return { ...r, book: m?.book, blind: !m };
+  r.old = k < 0 ? [live] : [...ps.slice(k), live];             // 그 질문부터 쓰던 쪽들. 학생이 그 위에 쓴 펜 글씨를 새로 그린 쪽에 옮긴다
+  if (k >= 0) { l.pages = ps.slice(0, k); l.pid = m.pid ?? 1; }
+  l.board = m; l.inkStrokes = r.old[0].ink ?? []; l.inkSize = r.old[0].inkSize ?? l.inkSize;
+  return r;
+}
+async function redraw(l, r) {
+  let ok; redrawing = { l, done: new Promise(f => { ok = f; }) };
+  try {
+    for (let n = 0; n < 80 && !window.katex; n++) await sleep(100);
+    if (r.blind || (r.book && !(paneMode === 'wb' && await BookBoard.show(r.book)))) return;      // 교재를 못 펼쳤으면 글만. '이어서 듣기'가 교재를 펼치고 다시 쓴다
+    if (r.book) BookBoard.undo(l.marks[r.u]); else await new Promise(f => setTimeout(f, 60));           // 펜 글씨가 제 크기로 놓인 뒤에
+    let n = BoardPages.countCmds(r.u + 1), page = 0;
+    lastTex = [];
+    for (const m of l.history.slice(r.u + 1).filter(m => m.role === 'model')) for (const line of m.parts.map(p => p.text ?? '').join('\n').split('\n')) {
+      let c; try { c = JSON.parse(line); } catch { continue; }
+      if (typeof c?.cmd !== 'string') continue;
+      if (l !== lesson) return;
+      n++;
+      if (c.cmd === 'problem') nameByProblem(l, c);
+      if (c.cmd !== 'clear' || BookBoard.on) { await drawInstant(c).catch(e => console.warn('다시 그리기 실패', c, e)); continue; }
+      lastTex = [];
+      if (!BoardPages.turnKeep(n)) continue;
+      const q = r.old[++page], [w, h] = boardInkCssSize();
+      if (q?.ink?.length) { boardInkEngine._ensurePage(String(l.id)).strokes = BoardPages.rescaled(q.ink, (q.inkSize?.[0] ?? w) / w, (q.inkSize?.[1] ?? h) / h); boardInkEngine.redraw(); }
+    }
+    if (l !== lesson) return;
+    for (const q of r.old?.slice(page + 1) ?? []) if (q.ink?.length) (l.pages ??= []).push({ ...q, pid: Math.max(l.pid ?? 1, ...l.pages.map(p => p.pid)) + 1, upto: null });      // 짝이 없는 쪽에 쓴 글씨도 남긴다
+    if (l.pages?.length) l.pid = Math.max(l.pid ?? 1, ...l.pages.map(p => p.pid + 1));
+    window.ProbKit?.sync(); BoardPages.sync(); refitBoard(0); resizeBoardInk();
+  } finally {
+    redrawing = null; ok();
+    if (l === lesson) {
+      for (const c of r.fresh) if (c.cmd === 'remember') addMemory(c.kind, c.text, true);
+      save(l); offerListen(l, r);
+    }
+  }
+}
+// 듣던 데부터 다시 들을 수 있게
+function offerListen(l, r) {
+  const box = tutorEl, n = box?.querySelectorAll(':scope > p').length ?? 0, rest = !r.end;
+  if (!n || busy || (!rest && r.p >= n - 1)) return;
+  const s = h('div', 'status again'), row = h('div', 'w-two'), go = h('button', 'w-go', '이어서 듣기'), more = h('button', 'w-go', '뒷부분 받기');
+  s.append(h('p', '', rest ? '설명을 듣던 중이었어요. 받은 데까지는 그대로 있고, 뒷부분은 아직 못 받았어요.' : '설명을 듣던 중이었어요. 받은 설명은 그대로 있어요.'), row);
+  go.type = more.type = 'button';
+  go.onclick = () => { unlockAudio(); replayTutor(box, box.querySelector('.replay'), Math.min(r.p, n - 1)); };
+  more.onclick = () => run([{ text: CONTINUE }]);
+  row.append(go, ...(rest ? [more] : []));
+  box.insertBefore(s, box.querySelector('.foot'));
+  s.scrollIntoView({ block: 'nearest' });
+}
+// 듣던 중에 새로고침됐거나 폰이 창을 껐으면, 다시 열릴 때 그 수업을 바로 편다 (같은 창에서만)
+async function reopen() {
+  let id = ''; try { id = sessionStorage.tutor_at ?? ''; sessionStorage.removeItem('tutor_at'); } catch {}
+  if (!id) return;
+  for (let n = 0; n < 80 && !(window.katex && window.renderMathInElement); n++) await sleep(100);
+  if (!lesson.history.length && !busy && !$('dialog[open]')) await openLesson(id);
+}
 let hydratingBoard = false;
 let quitting = false;            // 계정을 지우는 중: 이때 저장하면 지운 수업이 되살아난다
 const savings = new Set();       // 아직 안 끝난 저장
 async function save(l, opt) {
   if (quitting) return;
   const p = saveNow(l, opt);
+  p.of = String((l ?? lesson).id);
   savings.add(p);
   try { await p; } finally { savings.delete(p); }
 }
-async function saveNow(l = lesson, { touch = false } = {}) {
-  const isCur = l === lesson, st = store();   // 저장소는 지금 것으로 고정 (저장 도중 로그인·로그아웃해도 섞이지 않게)
-  if (!l.history.length && !(isCur && wbCtrl?.hasSource())) return;   // 빈 수업은 저장 안 함 (교재만 펼쳐 필기한 수업은 저장)
+// 지금 화면(칠판·펜 글씨·교재)을 수업에 옮겨 적는다. 교재 파일도 새로 저장해야 하면 { files }
+function capture(l) {
   // ponytail: 칠판은 HTML 그대로 저장. 창 크기가 바뀌면 동그라미 위치가 조금 어긋날 수 있다
-  let needBook = false, bookFiles = null;
-  if (isCur) {
-    BoardPages.flush(l);
-    l.board = replayState?.restoreBoard ?? snapshot();   // 다시 재생 중이면 재생 도중의 칠판이 아니라 원래 칠판을
-    const pg = boardInkEngine?.pages?.get(String(l.id));
-    l.inkStrokes = pg?.strokes ? boardInkEngine._cloneStrokes(pg.strokes) : [];
-    l.inkSize = boardInkCssSize();   // 화면(CSS) 크기로 저장 (실제 픽셀은 기기마다 다르다)
-    if (wbCtrl && !wbBusy && wbPending !== l) {
-      l.wb = wbCtrl.state();
-      l.pane = paneMode;
-      if (bookDirty) {
-        bookDirty = false;
-        needBook = true;
-        bookFiles = l.wb ? [...wbCtrl.files] : null;
-      }
-    }
-  }
+  BoardPages.flush(l);
+  l.board = replayState?.restoreBoard ?? snapshot();   // 다시 재생 중이면 재생 도중의 칠판이 아니라 원래 칠판을
+  const pg = boardInkEngine?.pages?.get(String(l.id));
+  l.inkStrokes = pg?.strokes ? boardInkEngine._cloneStrokes(pg.strokes) : [];
+  l.inkSize = boardInkCssSize();   // 화면(CSS) 크기로 저장 (실제 픽셀은 기기마다 다르다)
+  if (Got.l === l) { if (Got.whole()) l.got = Got.now(); else delete l.got; }      // 다 받은 답은 들려주는 동안에도 계정에 남긴다
+  if (!wbCtrl || wbBusy || wbPending === l) return null;
+  const wb = wbCtrl.state();
+  if (wb || bookDirty) l.wb = wb;      // 이 기기에 없는 교재라 못 펼쳤으면, 적어 둔 쪽 번호와 필기는 그대로 둔다
+  l.pane = paneMode;
+  if (!bookDirty) return null;
+  bookDirty = false;
+  return { files: l.wb ? [...wbCtrl.files] : null };
+}
+async function saveNow(l = lesson, { touch = false } = {}) {
+  if (redrawing?.l === l) return;             // 받아 둔 답으로 칠판을 다시 그리는 중: 다 그린 뒤에 저장한다
+  const isCur = l === lesson, st = store();   // 저장소는 지금 것으로 고정 (저장 도중 로그인·로그아웃해도 섞이지 않게)
+  if (!l.history.length && !l.wb && !(isCur && wbCtrl?.hasSource())) return;   // 빈 수업은 저장 안 함 (교재만 펼쳐 필기한 수업은 저장)
+  const book = isCur ? capture(l) : null, needBook = !!book, bookFiles = book?.files, gotKey = Got.key(l.id);
   if (touch || !l.updated) l.updated = Date.now();
-  await st.put(l).catch(e => warnSave('저장 실패', e));
+  if (await saver.save(l, st).then(() => true, e => warnSave('저장 실패', e)) && Got.l !== l) Got.drop(gotKey);   // 기록에 들어가 저장까지 됐으니 따로 적어 둔 것은 지운다
   list();
   if (needBook) {
     const r = await (bookFiles ? st.putBook(l.id, bookFiles) : st.delBook(l.id)).catch(e => (warnSave('교재 저장 실패', e), null));
@@ -4076,18 +4283,15 @@ function warnSave(what, e) {
 }
 // 이름·즐겨찾기처럼 목록 순서는 그대로 두고 고칠 때
 async function patch(id, fn) {
-  const l = id === lesson.id ? lesson : await store().get(id);
-  if (!l) return;
-  fn(l);
-  if (l === lesson) $('#title').textContent = showTitle(l);
-  if (l.history.length || l.wb) await store().put(l).catch(e => warnSave('저장 실패', e));
+  if (id === lesson.id) { fn(lesson); $('#title').textContent = showTitle(lesson); await save(lesson); }
+  else await alter(id, fn).catch(e => warnSave('저장 실패', e));
   list();
 }
 async function remove(id) {
   const l = id === lesson.id ? lesson : await store().get(id);
   if (!l || !confirm(`"${l.title}" 수업을 지울까요? 되돌릴 수 없어요.`)) return;
   if (id === lesson.id) { interrupt(); show(blank()); }
-  navForget(id);
+  navForget(id); Got.drop(Got.key(id));
   await store().del(id);
   await store().delBook(id).catch(() => {});
   list();
@@ -4256,11 +4460,11 @@ async function hydrateMissingBookCovers(books, seq) {
         }
       }
       const full = await store().get(b.id).catch(() => null);
-      if (full?.wb && (!full.wb.cover || !full.wb.total)) {
-        full.wb.cover = full.wb.cover || meta.cover;
-        if (meta.total) full.wb.total = meta.total;
-        await store().put(full).catch(() => {});
-      }
+      if (full?.wb && (!full.wb.cover || !full.wb.total)) await alter(b.id, x => {
+        if (!x.wb) return;
+        x.wb.cover = x.wb.cover || meta.cover;
+        if (meta.total) x.wb.total = meta.total;
+      }).catch(() => {});
     } catch (e) {
       console.warn('표지 미리보기 생성 건너뜀:', e);
     } finally {
@@ -4372,12 +4576,13 @@ async function openLesson(id, forceWb = false) {
   navPush();
   if (id === lesson.id) {
     if (forceWb) setPaneMode('wb');
-    navSettle();
+    navSettle(); peek(0);
     return closeNav();
   }
-  stop();
-  const l = await store().get(id).catch(e => (warnSave('수업을 못 불러왔어요', e), null));
-  if (l) show(l, forceWb);
+  stop(true);
+  await Promise.race([Promise.allSettled([...savings].filter(p => p.of === String(id))), sleep(5000)]);      // 이 수업을 저장하던 중이면 다 저장한 뒤에 꺼낸다
+  const l = await loadLesson(id).catch(e => (warnSave('수업을 못 불러왔어요', e), null));
+  if (l) show(l, forceWb); else if (lesson.got) show(lesson);      // 못 불러왔으면 듣던 수업을 그대로 둔다
 }
 
 // 수업 하나를 화면에 펼친다. 채팅은 기록(history)에서 다시 만든다.
@@ -4385,6 +4590,7 @@ function show(l, forceWb = false) {
   const switching = lesson !== l;   // 다른 수업으로 바뀔 때만 교재를 갈아 끼운다 (수정·다시 설명은 같은 수업)
   if (switching) navPush();         // 뒤로가기로 돌아올 수 있게 지금 화면을 기억
   if (switching) BigBoard.reset();
+  const back = takeGot(l);          // 듣던 중에 창이 닫힌 답
   BookBoard.leave(l);               // 교재 쪽에 얹혀 있던 칠판을 제자리로 (교재 판서는 아래에서 쪽마다 다시 붙인다)
   lesson = l;
   l.marks ??= {};
@@ -4434,6 +4640,7 @@ function show(l, forceWb = false) {
   }
   refitBoard(0);   // 저장된 칠판을 지금 화면 폭에 맞춰 다시 맞춘다
   if (!switching) BookBoard.paint();
+  if (back) redraw(l, back);
   closeNav();
   list();
   if (switching) navSettle();
@@ -4971,14 +5178,14 @@ function request(contents, resume = false, skip = undefined, seam = false, title
     else if (c.cmd === 'end') {
       t.finish = c.finish ?? ''; t.all = true;
       if (c.usage) t.usageLogged = recordTurnLocalUsage(c.usage);
-      t.ended();
+      t.ended(); t.onAll?.();
     }      // 답은 여기까지. 뒤에 'late'가 더 올 수 있지만 그것 때문에 수업을 붙잡아 두지 않는다
     else if (c.cmd === 'await') t.awaited = true;
     else if (c.cmd === 'chapter') { t.chapter = c; t.cmds.push(c); }
     else if (c.cmd === 'late') {                 // 답에 빠졌던 그림이 뒤늦게 왔다: 아직 말하지 않은 첫 말 앞에 끼워 넣는다 (문제를 띄우기 전이면 그 뒤에)
       let k = Math.max(t.at, 1, t.cmds.findIndex(x => x.cmd === 'problem') + 1);
       while (k < t.cmds.length && t.cmds[k].cmd !== 'speak') k++;
-      t.cmds.splice(k, 0, ...c.list);
+      t.cmds.splice(k, 0, ...c.list); t.onAll?.();
     }
     else { t.cmds.push(c); if (c.cmd === 'speak') t.onSpeak?.(); }
   }, skip)]);
@@ -5013,6 +5220,7 @@ function nameByProblem(l, c) {
   if (s.length > 3) { l.title = s.slice(0, 80); $('#title').textContent = showTitle(l); }
 }
 async function run(parts) {
+  if (redrawing) await redrawing.done;
   interrupt(); flush();
   BoardPages.begin();
   if (paneMode === 'wb' && !BookBoard.on) setPaneMode('board');   // 칠판 수업은 칠판에 그려지니 칠판으로 넘긴다 (교재에서 물었으면 칠판이 그 쪽 위에 얹혀 있다)
@@ -5061,6 +5269,7 @@ async function run(parts) {
     if (ask || only) BoardPages.item('q0')?.remove();    // 답을 못 받아 다시 물을 때 제목이 두 번 적히지 않게
     let title = ask && { cmd: 'write', id: 'q0', col: 'main', html: `<h3>${ask}</h3>` };
     let t = W.t = request(l.history, resume, undefined, false, ask);
+    Got.begin(l, title, lecture); Got.add(t);
     const b0 = new Rhythm.Band(my), titled = title && b0.draw(title).then(() => b0.pen).then(() => { if (my === gen && !t.cmds.length) Rhythm.Hand.enter(true); }).catch(e => console.warn('제목 쓰기 실패', e));
     l.cut = lecture;                             // 강의가 끝까지 가면 아래에서 false로 바꾼다. 도중에 끊기면 true로 남는다
     // 강의형: 한 번에 끝까지 하니, 출력 한도에 걸려 잘렸거나 AI가 끝 표시 없이 멈춘 경우에만 이어 받는다
@@ -5079,9 +5288,11 @@ async function run(parts) {
         if (done.chapter) { await nextReady; if (my !== gen) return null; }
         await planReady(l, my);
         if (my !== gen) return null;
-        return request([...l.history,
+        const nx = request([...l.history,
             { role: 'model', parts: [{ text: done.cmds.map(c => JSON.stringify(c)).join('\n') }] },
             { role: 'user', parts: [{ text: CONTINUE }] }], false, done.w.skip.length ? done.w.skip : undefined, !done.finish && !done.chapter);
+        Got.add(nx);
+        return nx;
       });
 
       const cmdsList = done.cmds, band = new Rhythm.Band(my);
@@ -5105,7 +5316,7 @@ async function run(parts) {
             band.say(c); warm();
             W.talking++;
             band.done.finally(() => { W.talking--; });
-            band.started.then(() => { if (my === gen) tutorLine(c.text ?? ''); });     // 목소리를 기다리는 동안 다음 식 자리로 손부터 간다 (rhythm.js draw)
+            band.started.then(() => { if (my === gen) { tutorLine(c.text ?? ''); if (Got.l === l) Got.heard(); } });     // 목소리를 기다리는 동안 다음 식 자리로 손부터 간다 (rhythm.js draw)
           } else {
             await titled;                          // 손은 하나: 제목을 다 쓰고 나서
             if (c.cmd === 'clear') { await band.breathe(); if (my !== gen) return; }
@@ -5122,10 +5333,12 @@ async function run(parts) {
       W.hold = '';
       if (my !== gen) return;
       if (done.model) { curModel = done.model; setModel(done.model); }
-      flush(); save(l, { touch: true });
+      flush();
+      if (done.error || !next) Got.end();
+      if (!next && !done.error) l.cut = false;
+      save(l, { touch: true });
       if (done.error) return fail(done.error.message);
       if (!next) {
-        l.cut = false; save(l, { touch: true });
         if (done.cmds.length) noteRecentTopic(showTitle(l));
         // 확인 문제 버튼은 수업 지도가 끝까지 체크됐을 때(문제·개념을 다 마쳤을 때)만 보인다. 지도가 없으면 강의형 끝에서만
         const rmDone = $('#roadmap').hidden ? prefs.teachMode === 'lecture' : !$('#roadmap .rm-step.active');
@@ -7213,11 +7426,14 @@ document.ondrop = e => {
 $('#msg').oninput = sync;
 // 한글 조합 중 Enter는 보내지 않는다 (마지막 글자가 두 번 들어가는 문제)
 $('#msg').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#f').requestSubmit(); } };
+let sending = false;
 $('#f').onsubmit = async e => {
   e.preventDefault();
   const t = $('#msg').value.trim();
   if (askCtx) return sendAsk(t || '이 부분 설명해 줘');
   if (!t && !files.length) return busy && stop();
+  if (sending) return;
+  if (pulling) { sending = true; await Promise.race([pulling, sleep(1500)]); sending = false; }      // 다른 곳에서 이어 간 내용을 불러오는 중이면 그것부터
   if (paneMode === 'wb' && wbCtrl?.hasSource() && !files.length) {
     $('#msg').value = ''; sync();
     await askWorkbook(t);
@@ -7701,8 +7917,7 @@ async function checkBoardOrWbInk() {
 async function openBookShelf() {
   navPush();
   if (lesson.history.length || wbCtrl?.hasSource()) {
-    await save();
-    stop();
+    stop(true); await save();
     show(blank());
   }
   $('#msg')?.blur();
@@ -8822,6 +9037,7 @@ $('#wipe').onclick = async () => {
   if (!confirm('모든 수업을 지울까요? 되돌릴 수 없어요.')) return;
   interrupt();
   show(blank());
+  Got.forget(me?.id ?? 'here');
   await store().clear();
   await store().clearBooks().catch(() => {});
   list();
@@ -8832,7 +9048,7 @@ const narrow = () => matchMedia('(max-width: 900px)').matches;
 const toggleNav = () => document.body.classList.toggle(narrow() ? 'nav-on' : 'nav-off');
 const openNav = () => { document.body.classList.remove('nav-off'); if (narrow()) document.body.classList.add('nav-on'); };
 const closeNav = () => document.body.classList.remove('nav-on');
-const newLesson = () => { navPush(); stop(); setPaneMode('board'); show(blank()); navSettle(); $('#msg').focus(); };
+const newLesson = () => { navPush(); stop(true); setPaneMode('board'); show(blank()); navSettle(); $('#msg').focus(); };
 // ── 화면 전환 모션: 뒤로 갈 땐 이전 화면이 왼쪽에서 살짝 밀려 들어오고, 창·메뉴는 닫히듯 사라진다. 앞으로 갈 땐 반대 방향.
 // 브라우저의 View Transitions(화면 사진 두 장을 겹쳐 움직임)로 190ms 안팎. 모션 중에도 화면은 바로 눌리고(pointer-events: none),
 // 새 이동이 오면 앞 모션은 바로 끝낸다(연타). 기기 '동작 줄이기'면 모션 없이 바로 바뀜. 불러오기가 0.25초 넘게 걸리면 모션을 건너뛰어 화면이 멈춰 보이지 않게.
@@ -8916,14 +9132,14 @@ async function navBack() {
 async function navRestore(s) {
   navRestoring = true;
   try {
-    if (s.k === 'home') { stop(); setPaneMode('board'); show(blank()); }
+    if (s.k === 'home') { stop(true); setPaneMode('board'); show(blank()); }
     else if (s.k === 'shelf') {
-      if (lesson.history.length || wbCtrl?.hasSource()) { await save(); stop(); show(blank()); }
+      if (lesson.history.length || wbCtrl?.hasSource()) { stop(true); await save(); show(blank()); }
       openWorkbook();
       renderBookShelf();
     } else {
       if (s.id !== lesson.id) await openLesson(s.id, s.pane === 'wb');
-      if (s.id !== lesson.id) { stop(); setPaneMode('board'); show(blank()); }   // 그사이 지워진 수업이면 첫 화면으로
+      if (s.id !== lesson.id) { stop(true); setPaneMode('board'); show(blank()); }   // 그사이 지워진 수업이면 첫 화면으로
       else if (paneMode !== s.pane && (s.pane !== 'wb' || lesson.wb || wbCtrl?.hasSource())) setPaneMode(s.pane);
     }
   } catch (e) { console.warn('이전 화면으로 못 갔어요', e); }
@@ -9954,7 +10170,7 @@ $('#authGoogle').onclick = async () => {
 $('#acctLogin').onclick = () => { $('#settings').close(); openAuth(); };
 $('#acctLogout').onclick = async () => {
   $('#settings').close();
-  interrupt(); flush(); await save();          // 로그아웃하기 전에 지금 수업을 계정에 저장
+  stop(true); await save();                    // 로그아웃하기 전에 지금 수업을 계정에 저장
   await Promise.race([pushOwn(), sleep(4000)]);   // 기억장·소개도 마저 보낸다
   await sb.auth.signOut();
 };
@@ -9972,6 +10188,7 @@ $('#acctDelete').onclick = async () => {
     if (!r.ok || !j.ok) throw new Error(j.error || '계정을 삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
     show(blank());
     await Promise.allSettled([local.clear(), local.clearBooks()]);
+    Got.forget(me.id);
     for (const k of [memKey(), ownKey(me.id), MEM_KEY, 'tutor_guest']) keep(k, null);
     unsent = {}; mem = asMemory(null); showOwn(null);
     $('#settings').close();
@@ -9992,7 +10209,7 @@ async function onAccount(user) {
   const was = me;
   me = user;
   if (me && $('#authDlg').open) { $('#authGoogle').disabled = false; $('#authDlg').close(); }
-  if (was) leaveOwn(was.id);
+  if (was) { leaveOwn(was.id); Got.forget(was.id); }
   if (me) enterOwn(me);
   renderAcctCard();
   show(blank());
@@ -10012,8 +10229,8 @@ async function moveLocalLessons() {
   localStorage[key] = '1';
   if (!ls.length || !confirm(`이 기기에 저장된 수업 ${ls.length}개를 계정으로 옮길까요? (옮기면 다른 기기에서도 보여요)`)) return;
   for (const l of ls) {
-    await cloud.put(l).catch(e => warnSave('수업 옮기기 실패', e));
     const files = await local.getBook(l.id).catch(() => null);
+    await saver.save(l, cloud).catch(e => warnSave('수업 옮기기 실패', e));
     if (files?.length) await cloud.putBook(l.id, files).catch(e => warnSave('교재 옮기기 실패', e));
   }
 }
@@ -10033,13 +10250,13 @@ $('#inviteAdd').onclick = async () => {
   fillAccount();
 };
 async function initAuth() {
-  if (!sb) return;
+  if (!sb) return reopen();
   const rawHash = location.hash, rawSearch = location.search;
   const oauthErr = new URLSearchParams(rawSearch).get('error_description') || new URLSearchParams(rawHash.replace(/^#/, '')).get('error_description');
   me = (await sb.auth.getSession()).data.session?.user ?? null;
   const justIn = /[#&]access_token=|[?&]code=/.test(rawSearch + rawHash), who = localStorage.tutor_who;   // justIn: 구글 로그인이나 확인 메일에서 막 돌아옴
   if (me) enterOwn(me, !who && !justIn);
-  else if (who) leaveOwn(who);                // 다른 곳에서 로그아웃됐거나 로그인이 끝난 기기
+  else if (who) { leaveOwn(who); Got.forget(who); }                // 다른 곳에서 로그아웃됐거나 로그인이 끝난 기기
   if (/[#&](?:access_token|refresh_token|error)=|[?&](?:code|error)=/.test(rawSearch + rawHash)) {
     try { history.replaceState(history.state, '', location.pathname); } catch {}
   }
@@ -10049,6 +10266,7 @@ async function initAuth() {
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
   else maybeOpenOnboard(null);
   renderAcctCard();
+  if (me || window.TUTOR_OPEN) reopen();
 }
 
 $$('.tmode-btn[data-tmode]').forEach(b => { b.onclick = () => { if (wbCtrl?.studyMode === 'review') wbCtrl.setStudyMode('explain'); setTeachMode(b.dataset.tmode); }; });

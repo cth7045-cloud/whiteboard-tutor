@@ -3779,12 +3779,29 @@
       else if (type === "sample") this.loadSampleWorkbook(true);
       if (!this.hasSource()) return;
       this.setStudyMode(st.mode === "review" ? "review" : "explain");
-      for (const [k, strokes] of Object.entries(st.ink || {})) this.inkEngine._ensurePage(k).strokes = strokes;
-      this.pageOverlaysMap = new Map(Object.entries(st.notes || {}));
+      this._takeNotes(st);
       if (type === "image" && st.page > 0) {
         await this.goToPage(Math.min(st.page + 1, this.imageUrls.length));
       }
       await this._mediaReady();
+      this._showNotes();
+    }
+
+    // 저장된 필기를 받아 둔다 · 받은 필기를 화면에 펼친다
+    _takeNotes(st) {
+      for (const [k, strokes] of Object.entries(st.ink || {})) this.inkEngine._ensurePage(k).strokes = strokes;
+      this.pageOverlaysMap = new Map(Object.entries(st.notes || {}));
+    }
+
+    // 다른 곳에서 더한 필기를 합친 뒤: 펼쳐 둔 교재는 그대로 두고 필기만 갈아 끼운다
+    adopt(st) {
+      if (!this.hasSource()) return;
+      this.inkEngine?.pages.clear();
+      this._takeNotes(st || {});
+      this._showNotes();
+    }
+
+    _showNotes() {
       this.inkEngine?.setPage(this._currentPageKey());
       const { firstVis, lastVis } = this._findVisibleRange();
       for (let p = firstVis; p <= lastVis; p++) {

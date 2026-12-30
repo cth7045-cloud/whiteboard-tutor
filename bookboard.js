@@ -284,6 +284,11 @@
     rp.now = S; since = null; swap(m.book); home = m.book; seen = new Set([m.book]); paint();
     return (await drawn(pageOf(m.book))) && my === gen;
   }
+  // 받아 둔 답을 처음부터 다시 그리려고(index.html redraw): 펼쳐 둔 쪽과 그 답이 쓴 다른 쪽들을 그 질문 직전의 모습으로
+  function undo(m) {
+    for (const [k, s] of Object.entries(m.also ?? {})) if (k !== key) { if (filled(s)) sheets()[k] = s; else delete sheets()[k]; }
+    setBoard(m); home = key; seen = new Set([key]); paint();
+  }
   function swap(k) { if (k === key && slot) return; lift(); key = k; if (k && !dock()) key = ''; }
 
   // ── 5. 다른 파일이 묻는 것
@@ -489,6 +494,6 @@
     await wbCtrl._zoomAround(wbCtrl.zoom * .66 / z, slot, x / r.width, y / r.height, v.left + 12, box ? v.top + v.height * .2 : Math.max(r.top, v.top));
   }
 
-  return { ...pure, open, show, leave, lift, close, forget, wipe, paint, after, tag, pin, place, view, prints, boxes, rewind, ask, find, invalidate, scrollToEl, ready, revisit, replay, restart, slim, goNamed, printed,
+  return { ...pure, open, show, leave, lift, close, forget, wipe, paint, after, tag, pin, place, view, prints, boxes, rewind, ask, find, invalidate, scrollToEl, ready, revisit, replay, restart, undo, slim, goNamed, printed,
     newPart() { if (home && key !== home) split = true; else cut = last(); }, get on() { return !!key && !!slot; }, get key() { return key; } };
 });

@@ -3971,7 +3971,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|excelkit|stagekit|figscan|figkit|mendkit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|botkit|langkit|pagekit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|excelkit|stagekit|figscan|figkit|mendkit|savekit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|botkit|langkit|pagekit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(localize(pathname.slice(1), await readFile(new URL('.' + pathname, import.meta.url), 'utf8'), /^\/(?:langkit|pagekit)\.js$/.test(pathname) ? 'ko' : lang));
     }
