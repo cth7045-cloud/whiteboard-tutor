@@ -86,15 +86,16 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 
 ## 5. 지금 라이브 (2026-12-31)
 
-자동 프로그램 막기까지. **되돌릴 곳: `33192a0`**(그 앞: `e4cf62b`).
+수업 안 사라지게(받은 답 보관, 두 곳에서 연 수업 합치기)까지. **되돌릴 곳: `27c57c3`**(그 앞: `33192a0`).
 
 - **보안** (12-31 보강): 주소는 `pathOf` 한곳에서만 읽고, `/api/*`는 로그인해야 씀(접속 코드는 계정 없는 시험 서버에서만). 바깥 프로그램은 버전과 지문(`integrity`) 고정. **새 바깥 주소를 쓰면 `cspRules`에도 더할 것.** PDF는 `isEvalSupported:false`. 그래프 식은 `expr_guard.py`의 이름만(렌더 빌드 때 `graph_worker.py --check`). 서버 기록에 질문 내용을 안 적음. 질문 크기 32MB, 저장된 칠판은 `cleanSnap`
 - **자동 프로그램 막기** (12-31, `pageguard.mjs`): AI·목소리 요청은 사이트 화면에서 사람이 쓰는 것만. 새 AI·목소리 주소는 `watched`와 화면의 `WATCHED`에 더할 것. 멈춘 것은 서버 기록 '자동 사용으로 보여 멈춤'
+- **수업 저장** (12-31, `savekit.js`): 저장은 `save()`·`alter()`로만(표시 `rev`가 같을 때만 덮어씀, 다르면 합치고, 서로 다른 질문을 더했으면 `fork`로 따로). 받은 답은 다 들려주기 전에도 남기고(`Got`, `lesson.got`) 다시 열면 AI를 안 부르고 이어 들음(`takeGot`→`redraw`). 화면을 떠날 때는 `stop(true)`
 - **저장 한도** (12-31, 수파베이스): 수업 하나 32MB, 회원마다 수업 100MB·2,000개(`lesson_limits`), 교재 300MB(`room_for_books`). 기억장·별명·학년·소개는 계정마다 따로(`enterOwn`)
 - **계정 삭제** (12-30): 설정 → 계정·데이터. 서버 `deleteAccount`가 교재 → 수업 → 로그인 계정 차례로 지우고, 안 되면 멈춤. 주인 계정은 거절. 로그인 계정까지 지우려면 렌더에 `SUPABASE_SERVICE_ROLE_KEY` 필요(없으면 이메일 안내)
 - **그래프는 실제 비율** (12-31 사용자 결정, `normSpec`): x·y 한 칸이 같고 판 높이도 맞춤. 단위가 다른 축, 너무 치솟거나 납작하면 따로
 
-- **도서관** (12-26): 사이드바 `도서관`(`#openLib`→`#libDlg`)에서 실제 책 표지(`/library/covers/*`)를 정면 전시. **41권 · 1,150개 단원** + **토익 원어민 음원 1,533개**(`library/audio/toeic-audio.json`) 탑재. PDF·MP3 원본은 비공개 GCS 버킷(`whiteboard-tutor-books`)에서 `gcs.mjs`로 스트리밍(`/api/library/pdf`, `/api/library/audio`). `책 본문`·`음원 듣기`·`핵심 정리`·`필기하며 공부`·`강의 듣기`/`1:1 과외`/`함정 집중 점검`(`shelfPin`) 지원. 일반 질문 자동 매칭은 검수 완료된 `transfer-calc1.json`(23단원)만 적용(`catalogOnly` 책은 `pin` 전용으로 오매칭 차단).
+- **도서관** (12-26): 사이드바 `도서관`(`#openLib`→`#libDlg`)에서 실제 책 표지(`/library/covers/*`)를 정면 전시. **41권 · 1,150개 단원** + **토익 원어민 음원 1,533개**(`library/audio/toeic-audio.json`) 탑재. PDF·MP3 원본은 비공개 GCS 버킷(`whiteboard-tutor-books`)에서 `gcs.mjs`로 스트리밍(`/api/library/pdf`, `/api/library/audio`). 일반 질문 자동 매칭은 검수 완료된 `transfer-calc1.json`(23단원)만 적용(`catalogOnly` 책은 `pin` 전용으로 오매칭 차단).
 
 - **수업**: 강의형·1:1 과외형, 풀이 스타일 셋(정석/정석+실전/실전), 배우는 범위 둘(12-25, 교육과정대로 기본 / 넓게 배우기 + 학년 고르기. 순서표·규칙은 `course.mjs`: 초1~고3 고시, 대1~대4 표준 전공. 첫 줄 `{"cmd":"scope"}`는 서버가 지움), 확인 문제, 골라서 질문, 영상식 다시 듣기(12-25: `#repBar` 탐색 막대·챕터 눈금·일시정지·±10초·채팅 문장 클릭·다중 쪽 즉시 복원, 교재 탐색 지원)
 - **문제 풀이** (12-24): 문제를 칠판 맨 위에 띄우고(사진 문제는 그 부분만 잘라서) 그 위에 밑줄·메모·O/X·정답 체크. 승부처부터 시작, 조건은 쓸 때 다시 표시, 끝에 확인과 되짚기. 쪽을 넘겨도 문제가 남음
@@ -105,11 +106,10 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 - **말할 때 칠판 크게 + 자막** (모두 켜짐): 설정 → 일반에서 끌 수 있음
 - **교재** (12-28, `bookboard.js`): 강의형·1:1 과외는 `#boardFit`을 교재 위에 얹어 칠판과 같은 코드로 돔(폭 늘 1100칸, 폰 1단, `#inkBar` 회피, `scrollToEl` 자동스크롤, `renderKey` 대기). 문제·그림은 `on-print`, 풀이는 빈 곳(`findSpot`)·이어 붙인 종이에. 판서는 `lesson.sheets['pdf:3']`, 되돌리기 `marks[i].book`, AI 안내 `BOOK_RULE`(좌표·후보값 그림판서). **첨삭**만 빨간펜(`workbook.js`).
 - **단일 모델 고정 (12-28, 사용자 결정)**: 모든 AI 호출(`/api/turn`·`/api/plan`·`/api/workbook/ask`)은 `claude-haiku-5-5`(`askClaude()`) 단일 모델만 사용. 모델 선택 UI·'다른 모델로 받기' 제거(생각 깊이 `기본`→low/`깊게`→medium만 유지, **생각 끄기 금지**), 학생 화면·오류·`/api/usage`·응답 `meta`에서 모델명(Haiku/Claude) 완전 비노출(`/admin` 비용 추적만 유지).
-- **유료 요금 기록** (12-26): 환율 `1,344원`(`/admin` 원화·달러·CSV).
 - **가입·Google 로그인·유료 분리 (12-27)**: 이메일·Google OAuth 가입 개방(`/privacy`·`/terms`, `check_invite` 해제). `PAID_ONLY_AFTER`(12-27 01:30 KST) 이후 신규 가입자는 유료 Gemini + Haiku 5.5 전용(`isPaidOnly`), 기존 주인 계정은 무료 우선 유지.
 - **칠판·강의·도서관 (12-27)**: 10종 배경, 2단(`1.15fr:1fr` + 왼쪽 그래프 sticky), AI 슬라이더(`slideGraph`)·단계 막대(`attachSliders`), 다중 영역 밝히기(`areas`) + 이동/스크롤/확대/슬라이더 실시간 추적(`rAF` `retarget`), 자막·채팅·TTS HTML 엔티티 복원(`MendKit.text`), 이미지 확대 뷰어(`#imgViewerDlg`), 시리즈 가로 책장(고등 v2 21권, 토익 숨김).
 - **개념 강의 2부 구성 (12-25~27)**: `isConcept` 새 개념 질문은 1부(시각적 갈등→구체 나열→AI 슬라이더→`clear`→`chapter`) + 2부(기호 번역·오개념·예제 `q1`·★→`await`) 이어 강의(잘림 자동 이어받기, 6번째 말 뒤 2부 미리 받기).
-- **목소리** (12-30 전면 교체): 서버 `qwen-audio-3.1-tts-flash`(`/api/tts`, DashScope 싱가포르 `SpeechSynthesizer` HTTP, MP3 24kHz, `DASHSCOPE_API_KEY`). 한국식 강사 5종(서연·지우·하은·하늘·민준) + 6종 스타일(`calm`·`cheerful`·`bright`·`warm`·`slow`·`strict`, `instruction`+`rate`/`pitch`+AI 대본 말투 연동), 동시 중복 제거, 1회 재시도, 20MB/120건 캐시, `AbortController` 취소. `voicekit.js` 완전 삭제.
+- **목소리** (12-30 전면 교체): 서버 `qwen-audio-3.1-tts-flash`(`/api/tts`, DashScope 싱가포르 `SpeechSynthesizer` HTTP, MP3 24kHz, `DASHSCOPE_API_KEY`). 강사 5종 + 스타일 6종(`instruction`+`rate`/`pitch`+AI 대본 말투 연동), 캐시 20MB.
 - **빠진 그림은 뒤에서** (12-25): 그림 필요한 강의에 그림이 없으면 답 뒤 그림 한 토막만 보충(`pictureMissing`→`late`). 첫마디·수업 끝 대기 없음
 - **칠판 자리 표현 금지**: 화면 폭에 따라 그림 자리가 달라지므로 "오른쪽에 적어 둘게요" 금지(수학·그림 속 방향은 허용)
 - **로봇 튜터** (`botkit.js`): 학사모·배지·부유·홍조 없음. 쓸 때 칠판, 그릴 때 뒤돌고, 쉴 때 학생 응시. 글씨 덜 가리는 자리 배치(첨삭은 연필만)
@@ -122,7 +122,6 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 
 **알려진 흠**
 - **다른 나라 말**: 번역은 AI가 했고 그 나라 사람이 본 적 없음. 학년 이름은 한국 12학년에 맞춘 것. 진짜 AI로 못 본 것: 영어·포르투갈어 과외, 교재, 이어 묻기
-- **답이 시작되는 속도**: 첫 말까지 9초쯤(12-24).
 - 채팅에서 긴 식(폭 160 넘음) 뒤의 조사는 아직 다음 줄 첫머리로 떨어질 수 있음.
 - 마이크: 말이 끝나면 고칠 틈 없이 바로 보내짐.
 - 앞 답을 다시 재생할 때 그림 위 덧그리기(`mark`)는 한꺼번에 나타남.
