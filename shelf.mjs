@@ -180,7 +180,7 @@ export function createShelf(initialBooks = []) {
       }
     }
 
-    const qNorm = norm(query);
+    const qNorm = norm(plainQuery(query));
     if (qNorm.length >= 2) {
       const qCompact = compact(qNorm);
       const gRank = rankOf(grade);
@@ -378,6 +378,15 @@ const EXAM_META = {
     label: '수능 · 모의고사',
     guide: 'TARGET EXAM: 수능·모의고사 실전 대비. 교과서 원리를 이해시키되, 문제 속 조건 신호(비율관계·대칭성·차함수·넓이공식·선지 1:1 소거·도표 분수 틀 등)를 보자마자 실전 도구로 시간을 줄이는 사고 흐름을 반드시 연결하라.',
   },
+  // 근거: 대학이 스스로 낸 논술 가이드북·채점 기준(작업기록 2026-12-31). 가르치는 차례가 아니라 '점수가 되는 답안'이 무엇인지만 적는다
+  essay: {
+    label: '수리논술 · 자연계 논술',
+    guide: `TARGET EXAM: 대학 수리논술(자연계 논술전형) 대비. 채점자는 답보다 그 답에 이르는 근거가 이어지는지를 보고 단계마다 점수를 나눠 준다. 답만 있으면 점수가 거의 없고, 끝까지 못 가도 맞게 간 데까지는 점수가 된다. 수학 문제를 풀 때는 칠판에 남은 줄을 옮겨 적으면 그대로 답안이 되게 하라.
+- 점수가 되는 답안: 조건과 문자의 범위를 식으로 옮기며 시작한다. 정리를 쓰면 이름과 함께 그 조건이 여기서 맞는지(이 구간에서 연속인지, 미분가능한지, 0으로 나누지 않는지) 밝힌다. 경우를 나누면 빠진 경우가 없다. 부등식과 최대·최소는 왜 그런지와 등호가 되는 때까지 적는다. 앞 소문항의 결과를 쓰면 그렇다고 적고, 물은 것에 답하는 한 줄로 끝낸다.
+- 점수가 안 되는 답안: 그림이나 값 몇 개만 보고 내린 결론, 설명 없이 늘어놓은 식, 교과서에 없는 공식(로피탈 등은 검산에만 쓴다).
+- 이런 근거는 말로만 하지 말고 식 줄 끝의 짧은 말로 판서에도 남긴다.
+- 학생이 쓴 답안을 볼 때는 답이 맞아도 근거가 빠진 줄을 짚고, 거기 들어갈 말을 학생이 먼저 써 보게 한다. 배점을 모르면 점수를 지어내지 않는다.`,
+  },
   transfer: {
     label: '편입 · 대학 전공',
     guide: 'TARGET EXAM: 편입·대학 전공 시험 대비. 고속 계산 기법(로피탈·테일러·왈리스·야코비안·대칭/치환 단축 등)과 전공 핵심 정리의 적용 조건을 명확히 짚어 빠르고 정확하게 풀어라.',
@@ -392,18 +401,27 @@ const EXAM_META = {
   },
 };
 
+// 수리논술: 이름을 또렷이 말하면 먼저 고르고, 그냥 '논술'이면 다른 시험의 말이 없을 때만. 학교의 '서·논술형 평가'와 인문·취업 논술은 아니다
+const ESSAY = /수리\s*논술|(?:자연계열?|이과)\s*논술(?!형)/;
+const ESSAY_MAYBE = /(?:수학|(?<!시)대|대학교)\s*논술(?!형)|논술\s*(?:전형|고사|기출|모의|답안|시험|문제|수학)/;
+const ESSAY_NOT = /인문|사회|상경|경영|경제|언어|국어|영어|역사|독서|토론|글쓰기|취업|입사|로스쿨|초등|서\s*[·ㆍ・,]?\s*논술|논술형/;
+
 export function detectExam(query = '', explicit = '') {
   const ex = String(explicit || '').trim().toLowerCase();
   if (EXAM_META[ex]) return ex;
   const s = String(query || '');
   if (!s) return '';
+  if (ESSAY.test(s) && !/편입/.test(s)) return 'essay';
   if (/편입|대학\s*수학|공학\s*수학|선형대수|미적분학|해석학|다변수|푸비니|라그랑주/i.test(s)) return 'transfer';
   if (/토익|TOEIC|파트\s*[1-7]|part\s*[1-7]|텝스|TEPS|토플|TOEFL|아이엘츠|IELTS|오픽|OPIc|JLPT|HSK/i.test(s)) return 'toeic';
   if (/한능검|한국사능력검정|전산회계|전산세무|재경관리사|투자자산운용사|공인중개사|공무원|운전면허|산업안전|전기기사|전기산업기사|정보처리기사|정처기|컴활|SQLD|ADsP|빅데이터분석기사|자격증|행정법|민법\s*제/i.test(s)) return 'cert';
   if (/내신|서술형|중간고사|기말고사|수행평가|학교\s*시험/i.test(s)) return 'school';
   if (/수능|평가원|모의고사|모평|학평|킬러|준킬러|실전\s*개념|비율\s*관계|차함수/i.test(s)) return 'csat';
+  if (ESSAY_MAYBE.test(s) && !ESSAY_NOT.test(s)) return 'essay';
   return '';
 }
+// 자료를 찾을 때만: 수리논술의 '논술'이라는 말이 글쓰기·취업 논술 자료를 불러오지 않게 뺀다
+const plainQuery = q => (detectExam(q) === 'essay' ? String(q).replace(/(?:수리|자연계열?|이과)?\s*논술/g, ' ') : q);
 
 export function createSkillBook(initialPacks = []) {
   const skills = [];
@@ -464,8 +482,8 @@ export function createSkillBook(initialPacks = []) {
     if (resolvedExam && EXAM_META[resolvedExam]) {
       parts.push(EXAM_META[resolvedExam].guide);
     }
-    // 정석 위주 + 내신 서술형이면 실전 단축 스킬을 강제로 꽂지 않는다
-    const allowSkills = style !== 'standard' || (resolvedExam && resolvedExam !== 'school');
+    // 정석 위주 + 내신 서술형·수리논술이면 실전 단축 스킬을 강제로 꽂지 않는다
+    const allowSkills = style !== 'standard' || (resolvedExam && resolvedExam !== 'school' && resolvedExam !== 'essay');
     const matched = allowSkills ? find(query, { exam: resolvedExam, subject, max: 2 }) : [];
     if (matched.length) {
       const body = matched.map(sk => {
@@ -527,7 +545,7 @@ export function createRoadmapBook(initialPacks = []) {
   for (const p of initialPacks) addPack(p);
 
   function find(query, { grade = '', exam = '', subject = '', max = 2 } = {}) {
-    if (!cards.length) return [];
+    if (!cards.length || detectExam(query) === 'essay') return [];   // 수리논술 로드맵은 아직 없다. 수능이나 글쓰기 로드맵을 대신 꽂지 않는다
     const qNorm = norm(query);
     if (qNorm.length < 2) return [];
     const qCompact = compact(qNorm);

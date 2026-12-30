@@ -3475,6 +3475,11 @@ if (process.argv.includes('--selftest')) {
     && detectExam('전산회계 1급 분개') === 'cert'
     && detectExam('학교 중간고사 서술형') === 'school'
     && detectExam('일반 질문', 'csat') === 'csat'
+    && Object.entries({ essay: ['수리논술 평균값정리 부등식 증명', '자연계 논술 수열의 극한', '한양대 논술 기출 3번 풀어줘', '성균관대 수리논술 미적분학', '수능 최저 맞추고 수리논술 준비 중'],
+      school: ['기말고사 서·논술형 대비', '학교 시험 수학 논술 문제', '수학 논술형 수행평가'], csat: ['수능 22번 논술처럼 자세히 풀어줘'], transfer: ['편입 수리논술 테일러'], '': ['인문 논술 기출 제시문 요약', '취업 논술 답안', '수학 서논술형 문제', '조선시대 논술이 뭐야'] }).every(([ex, qs]) => qs.every(t => detectExam(t) === ex))
+    && createSkillBook([{ exam: 'csat', skills: [{ title: '비율관계', triggers: ['삼차함수'] }] }]).prompt('삼차함수 넓이', { exam: 'essay' }).includes('수리논술') && !createSkillBook([{ exam: 'csat', skills: [{ title: '비율관계', triggers: ['삼차함수'] }] }]).prompt('삼차함수 넓이', { exam: 'essay', style: 'both' }).includes('비율관계')
+    && detectSubject('수리논술 답안 봐줘').id === 'math'
+    && createShelf([{ id: 'w1', title: '글쓰기', cards: [{ id: '1', title: '취업 논술', strong: ['논술'], core: '핵심' }] }]).prompt('수리논술 답안 봐줘') === '' && createRoadmapBook([{ roadmaps: [{ title: '글쓰기', triggers: ['논술'], overview: 'x' }] }]).find('수리논술 공부 순서').length === 0
     && createShelf([{ id: 'm1', title: '테스트', cards: [{ id: '1', title: '근의 공식', strong: ['근의 공식'], core: '핵심', examples: [{ q: 'x^2-3x+2=0', a: '1, 2' }], problems: [{ q: 'x^2-5x+6=0', a: '2, 3' }] }] }]).prompt('근의 공식 알려줘').includes('확인·기출 문제')
     && createSkillBook([{ exam: 'csat', subject: 'math', skills: [{ title: '삼차함수 1:2 비율관계', triggers: ['삼차함수', '접선'], cue: '극점·접선 교점', tool: '1:2 비율', steps: '변곡점 기준 비율 적용', avoid: '변곡점 비대칭 착각 금지' }] }]).prompt('삼차함수 접선 교점 구하기', { exam: 'csat', subject: 'math', style: 'both' }).includes('삼차함수 1:2 비율관계');
   if (!skillBookOk) console.log('skillBook fail');

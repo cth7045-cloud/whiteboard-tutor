@@ -3425,7 +3425,7 @@
       <label class="set-row"><span>내 학년<small>질문만으로 학년을 알기 어려울 때 참고해요</small></span>
         <select id="grade"><option value="">정하지 않음</option></select></label>
       <label class="set-row"><span>목표 시험<small id="examDesc"></small></span>
-        <select id="examGoal"><option value="auto">자동 감지</option><option value="school">학교 내신 · 서술형</option><option value="csat">수능 · 모의고사</option><option value="transfer">편입 · 대학 전공</option><option value="toeic">토익 · 어학시험</option><option value="cert">자격증 · 공무원</option></select></label>
+        <select id="examGoal"><option value="auto">자동 감지</option><option value="school">학교 내신 · 서술형</option><option value="csat">수능 · 모의고사</option><option value="essay">수리논술 · 자연계 논술</option><option value="transfer">편입 · 대학 전공</option><option value="toeic">토익 · 어학시험</option><option value="cert">자격증 · 공무원</option></select></label>
       <label class="set-row"><span>풀이 스타일<small id="styleDesc"></small></span>
         <select id="solveStyle"><option value="standard">정석 위주</option><option value="both">정석 + 실전</option><option value="fast">실전 위주</option></select></label>
       <label class="set-row"><span>배우는 범위<small id="scopeDesc"></small></span>
@@ -3651,7 +3651,7 @@ try { localStorage.removeItem('voiceKit'); localStorage.removeItem('qwenVoiceIni
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle = 'standard';
 const HIDDEN_EXAMS = ['toeic', 'cert'];   // 수학 강의로 내세우는 동안 '목표 시험'에서 숨긴 것 (2026-12-31 사용자). 이 목록을 비우면 다시 보인다
-if (!['auto', 'school', 'csat', 'transfer', 'toeic', 'cert'].includes(prefs.exam) || HIDDEN_EXAMS.includes(prefs.exam)) prefs.exam = 'auto';
+if (!['auto', 'school', 'csat', 'essay', 'transfer', 'toeic', 'cert'].includes(prefs.exam) || HIDDEN_EXAMS.includes(prefs.exam)) prefs.exam = 'auto';
 if (prefs.scope !== 'wide') prefs.scope = 'course';
 if (prefs.thinking !== 'high') prefs.thinking = 'medium';   // 없앤 '적게'를 골라 둔 기기는 '기본'으로 (2026-12-24)
 // 수업 방식 시험(twostep.mjs): 주소 끝에 ?way=two를 붙여 열면 그 탭은 시험 탭이 된다. 새 방식으로 묻고(?way=now는 지금 방식), 수업과 기억장을 계정에 남기지 않는다. ?way=off로 끈다.
@@ -9060,7 +9060,7 @@ for (const el of document.querySelectorAll('.lang-pick')) {   // 언어는 쿠�
 }
 for (const v of HIDDEN_EXAMS) $(`#examGoal option[value="${v}"]`)?.remove();   // hidden은 아이폰 고르기 창에서 그대로 보여 아예 뺀다
 for (const [key, note, says, id] of [
-  ['exam', '#examDesc', { auto: '질문 내용에 맞춰 시험 성격을 자동으로 파악해요', school: '정의역·조건·단위까지 서술형 감점 없이 꼼꼼히 풀어요', csat: '비율관계·차함수·선지 소거 등 수능 실전개념으로 풀어요', transfer: '로피탈·고속 적분 등 편입·전공 풀이 도구로 풀어요', toeic: '전체 해석 대신 품사 슬롯·신호어 3초 컷으로 풀어요', cert: '조문 핵심·원칙 vs 예외·함정어 1글자 소거로 풀어요' }, 'examGoal'],
+  ['exam', '#examDesc', { auto: '질문 내용에 맞춰 시험 성격을 자동으로 파악해요', school: '정의역·조건·단위까지 서술형 감점 없이 꼼꼼히 풀어요', csat: '비율관계·차함수·선지 소거 등 수능 실전개념으로 풀어요', essay: '근거를 빠짐없이 적어, 그대로 논술 답안이 되게 풀어요', transfer: '로피탈·고속 적분 등 편입·전공 풀이 도구로 풀어요', toeic: '전체 해석 대신 품사 슬롯·신호어 3초 컷으로 풀어요', cert: '조문 핵심·원칙 vs 예외·함정어 1글자 소거로 풀어요' }, 'examGoal'],
   ['solveStyle', '#styleDesc', { standard: '교과서 방법으로 차근차근 설명해요', both: '교과서 방법으로 푼 뒤, 시험장에서 빨리 푸는 법도 보여 줘요', fast: '빨리 푸는 법부터 보여 주고, 교과서 방법으로 짧게 확인해요' }],
   ['scope', '#scopeDesc', { course: '그 과목까지 배운 내용으로만 풀어요', wide: '배운 내용으로 푼 뒤, 나중에 배울 방법도 보여 줘요' }],
 ]) {
