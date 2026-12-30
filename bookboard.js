@@ -438,6 +438,7 @@
       for (const p of P.pages) {
         const pk = wbCtrl._pageKeyFor(p), pen = wbCtrl.inkEngine?.pages.get(pk)?.strokes.length ?? 0, shot = known.get(pk);
         if (shot && shot.pen === pen && !(p === page && (got?.box || autoLoc?.box || /\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(said.rest)))) continue;
+        const im = isPdf() ? null : wbCtrl._pageSlots[p - 1]?.querySelector('img.wb-media-node'); if (im && !im.naturalWidth) { im.loading = 'eager'; await soon(im.decode(), 4000); }      // 아직 화면에 안 나온 사진 쪽
         const words = await wbCtrl._pdfTextIn(p, whole), pic = await wbCtrl._cropPng(p, whole, { long: 1754, clean: true }), mine = pen && !gone() ? await wbCtrl._cropPng(p, whole, { long: 1400 }) : ''; if (gone()) return;
         if (pic) { fresh.push({ text: `${PAGE_TAG}${pk}】 학생이 펴 놓은 교재의 ${name(p)}${nums.get(p) && nums.get(p) !== p ? ` (책에 인쇄된 번호. 파일로는 ${p}번째)` : ''}. ${LOOK}${words ? ` 이 쪽에 인쇄된 글(2단이면 왼쪽 단→오른쪽 단 순서):\n${words}` : ''}` }, jpg(pic)); (l.shots ??= {})[pk] = { i, pen }; if (p === page) l.shot = { i, key: pk, pen }; }
         if (mine) fresh.push({ text: `${PEN_TAG}${pk}】 바로 다음 그림은 같은 쪽에 학생이 펜으로 쓴 것까지 보이는 모습` }, jpg(mine));
