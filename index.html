@@ -3488,8 +3488,17 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = {};
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'device:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
-if (!/^device:[FM]1$/.test(prefs.voice)) prefs.voice = /:M\d/.test(prefs.voice) ? 'device:M1' : 'device:F1';   // 예전에 고른 다른 목소리는 F1·M1로
+const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: window.TUTOR_TTS ? 'qwen:Sohee' : 'device:F1', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
+if (window.TUTOR_TTS) {
+  if (!/^qwen:(Sohee|Ethan)$/.test(prefs.voice) && !/^device:[FM]1$/.test(prefs.voice)) prefs.voice = /:M\d|Ethan/i.test(prefs.voice) ? 'qwen:Ethan' : 'qwen:Sohee';
+  if (/^device:[FM]1$/.test(prefs.voice) && !localStorage.qwenVoiceInit) {
+    prefs.voice = prefs.voice === 'device:M1' ? 'qwen:Ethan' : 'qwen:Sohee';
+    localStorage.qwenVoiceInit = '1';
+    localStorage.prefs = JSON.stringify(prefs);
+  }
+} else if (!/^device:[FM]1$/.test(prefs.voice)) {
+  prefs.voice = /:M\d|Ethan/i.test(prefs.voice) ? 'device:M1' : 'device:F1';
+}
 if (prefs.teachMode !== 'lecture' && prefs.teachMode !== 'tutor') prefs.teachMode = 'lecture';
 if (!['standard', 'both', 'fast'].includes(prefs.solveStyle)) prefs.solveStyle = 'standard';
 if (!['auto', 'school', 'csat', 'transfer', 'toeic', 'cert'].includes(prefs.exam)) prefs.exam = 'auto';
@@ -5005,14 +5014,14 @@ const VAR_KO = {
 const UNIT_KO = { 'm/s': '미터 퍼 세크', 'mol/L': '몰 퍼 리터', mol: '몰', m: '미터', s: '초', g: '그램', N: '뉴턴', J: '줄', W: '와트', V: '볼트', A: '암페어', K: '켈빈', L: '리터', C: '쿨롱' };
 // 식의 명령을 읽는 말 (큰 그리스 글자는 작은 것과 같이). 글자로 바로 적은 기호(×, π)는 SYM_KO로 명령으로 바꿔 같은 표를 쓴다
 const SIGN_KO = {
-  sin: '사인', cos: '코사인', tan: '탄젠트', sec: '시컨트', csc: '코시컨트', cot: '코탄젠트', arcsin: '아크사인', arccos: '아크코사인', arctan: '아크탄젠트', log: '로그', ln: '자연로그', exp: '익스포넨셜', lim: '리미트', max: '최댓값', min: '최솟값', det: '행렬식', gcd: '최대공약수',
+  sin: '사인', cos: '코사인', tan: '탄젠트', sec: '시컨트', csc: '코시컨트', cot: '코탄젠트', arcsin: '아크사인', arccos: '아크코사인', arctan: '아크탄젠트', sinh: '하이퍼볼릭 사인', cosh: '하이퍼볼릭 코사인', tanh: '하이퍼볼릭 탄젠트', log: '로그', ln: '자연로그', exp: '익스포넨셜', lim: '리미트', max: '최댓값', min: '최솟값', det: '행렬식', gcd: '최대공약수', mod: '모드', pmod: '모드',
   int: '인테그랄', oint: '인테그랄', iint: '이중적분', sum: '시그마', prod: '프로덕트', partial: '라운드', nabla: '나블라', infty: '무한대', circ: '합성',
   alpha: '알파', beta: '베타', gamma: '감마', delta: '델타', epsilon: '엡실론', varepsilon: '엡실론', zeta: '제타', eta: '에타', theta: '세타', kappa: '카파', lambda: '람다', mu: '뮤', nu: '뉴', xi: '크사이', pi: '파이', rho: '로', sigma: '시그마', tau: '타우', phi: '파이', varphi: '파이', chi: '카이', psi: '프사이', omega: '오메가',
-  therefore: '따라서', because: '왜냐하면', in: '에 속하는', notin: '에 속하지 않는', subset: '부분집합', subseteq: '부분집합', cap: '교집합', cup: '합집합', emptyset: '공집합', varnothing: '공집합', mid: '바',
-  ge: '이상', geq: '이상', geqslant: '이상', le: '이하', leq: '이하', leqslant: '이하', ne: '같지 않다', neq: '같지 않다', approx: '약', pm: '플러스 마이너스', mp: '마이너스 플러스', times: '곱하기', cdot: '곱하기', div: '나누기', iff: '필요충분조건', leftrightarrow: '필요충분조건',
-  angle: '각', triangle: '삼각형', perp: '수직', parallel: '평행', dots: '점점점', cdots: '점점점', ldots: '점점점', vdots: '점점점', to: '에서', rightarrow: '에서', longrightarrow: '에서', rightleftharpoons: '평형',
+  therefore: '따라서', because: '왜냐하면', in: '에 속하는', notin: '에 속하지 않는', subset: '부분집합', subseteq: '부분집합', supset: '포함하는', supseteq: '포함하는', setminus: '차집합', cap: '교집합', cup: '합집합', emptyset: '공집합', varnothing: '공집합', mid: '바', forall: '모든', exists: '존재하는', land: '그리고', lor: '또는', neg: '부정', lnot: '부정',
+  ge: '이상', geq: '이상', geqslant: '이상', le: '이하', leq: '이하', leqslant: '이하', ne: '같지 않다', neq: '같지 않다', approx: '약', equiv: '합동', cong: '합동', sim: '닮음', propto: '비례', pm: '플러스 마이너스', mp: '마이너스 플러스', times: '곱하기', cdot: '곱하기', ast: '별', div: '나누기', iff: '필요충분조건', leftrightarrow: '필요충분조건',
+  angle: '각', triangle: '삼각형', perp: '수직', parallel: '평행', lfloor: '가우스', rfloor: '', lceil: '올림', rceil: '', dots: '점점점', cdots: '점점점', ldots: '점점점', vdots: '점점점', to: '에서', rightarrow: '에서', longrightarrow: '에서', rightleftharpoons: '평형',
 };
-const SYM_KO = { π: 'pi', θ: 'theta', α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', Δ: 'delta', λ: 'lambda', ε: 'epsilon', μ: 'mu', σ: 'sigma', ω: 'omega', φ: 'phi', ρ: 'rho', '∞': 'infty', '∫': 'int', '∑': 'sum', '≥': 'ge', '≤': 'le', '≠': 'ne', '≈': 'approx', '±': 'pm', '×': 'times', '÷': 'div', '·': 'cdot', '⋅': 'cdot', '∠': 'angle', '△': 'triangle', '⊥': 'perp', '∩': 'cap', '∪': 'cup', '∈': 'in', '⊂': 'subset', '∴': 'therefore', '∵': 'because', '→': 'to', '⇒': 'Rightarrow', '⇔': 'iff', '⋯': 'dots', '…': 'dots' };
+const SYM_KO = { π: 'pi', θ: 'theta', α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', Δ: 'delta', λ: 'lambda', ε: 'epsilon', μ: 'mu', σ: 'sigma', ω: 'omega', φ: 'phi', ρ: 'rho', '∞': 'infty', '∫': 'int', '∑': 'sum', '∂': 'partial', '∇': 'nabla', '≥': 'ge', '≤': 'le', '≠': 'ne', '≈': 'approx', '≡': 'equiv', '≅': 'cong', '∼': 'sim', '∽': 'sim', '∝': 'propto', '∀': 'forall', '∃': 'exists', '±': 'pm', '×': 'times', '÷': 'div', '·': 'cdot', '⋅': 'cdot', '∠': 'angle', '△': 'triangle', '⊥': 'perp', '∥': 'parallel', '∩': 'cap', '∪': 'cup', '∈': 'in', '∉': 'notin', '⊂': 'subset', '⊆': 'subseteq', '⊃': 'supset', '⊇': 'supseteq', '∅': 'emptyset', '∴': 'therefore', '∵': 'because', '→': 'to', '⇒': 'Rightarrow', '⇔': 'iff', '⋯': 'dots', '…': 'dots' };
 // 이 말 바로 뒤의 -는 빼기가 아니라 마이너스
 const NEG_KO = /((?:^|\s)(?:분의|루트|부터|까지|곱하기|나누기|더하기|빼기|플러스|마이너스|인테그랄|시그마|로그|자연로그|사인|코사인|탄젠트|절댓값|벡터|행렬|에서|이상|이하|콤마|약|대)|의|이면,)\s*-\s*/g;
 // 화학식: H+ → H 플러스, -> → 에서
@@ -5042,9 +5051,11 @@ function mathExprToKorean(raw) {
   s = s.replace(/\\mathbb\{R\}/g, ' 실수 ').replace(/\\mathbb\{Z\}/g, ' 정수 ').replace(/\\mathbb\{N\}/g, ' 자연수 ');
   s = s.replace(/\^\s*(?:\{\s*(\d*)\s*([-+])\s*\}|([-+])(?!\s*[\w({\\]))/g, (_, n, k, k1) => ` ${n ?? ''} ${(k ?? k1) === '+' ? '플러스' : '마이너스'} `);      // Na⁺, 0⁺
   s = s.replace(/(?<![a-zA-Z])([A-Z])\s*\^\s*(?:\{\s*T\s*\}|T(?![a-zA-Z])|\\top(?![a-zA-Z]))/g, '$1 트랜스포즈 ').replace(/((?<![a-zA-Z])[A-Zfgh]|\\(?:sin|cos|tan))\s*\^\{\s*-\s*1\s*\}/g, '$1 인버스 ');
-  s = s.replace(/\\lim\s*_\{\s*([^{}]*?)\s*\\(?:to|rightarrow)\s*([^{}]*?)\s*\}/g, (_, x, a) => ` 극한 ${x}‹가› ${a}‹로› 갈 때 `)
+  s = s.replace(/\\lim\s*_\{((?:[^{}]|\{[^{}]*\})*?)\s*\\(?:to|rightarrow)\s*((?:[^{}]|\{[^{}]*\})*?)\}/g, (_, x, a) => ` 극한 ${x.trim()}‹가› ${a.trim()}‹로› 갈 때 `)
        .replace(/\\(sum|o?int|prod)\s*_\s*(?:\{([^{}]*)\}|(\w))\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))/g, (_, k, a, a1, b, b1) => ` ${SIGN_KO[k]} ${a ?? a1} 부터 ${b ?? b1} 까지 `)
+       .replace(/\\(sum|o?int|prod)\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, k, b, b1, a, a1) => ` ${SIGN_KO[k]} ${a ?? a1} 부터 ${b ?? b1} 까지 `)
        .replace(/[\]|]\s*_\s*(?:\{([^{}]*)\}|(\w))\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))/g, (_, a, a1, b, b1) => `], ${a ?? a1} 부터 ${b ?? b1} 까지 `)      // [F(x)]₀¹
+       .replace(/[\]|]\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, b, b1, a, a1) => `], ${a ?? a1} 부터 ${b ?? b1} 까지 `)
        .replace(/\\log\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, a, a1) => ` 로그 ${a ?? a1}의 `);
   // 안쪽 괄호부터 푼다: 분수 안의 루트·지수, 루트 안의 분수
   for (let i = 0, was; i < 8 && was !== s; i++) {
@@ -5113,11 +5124,17 @@ function mathToKoreanSpeech(text) {
   const say = (_, a, b, c, d, end = '', next) => { const m = chemKo(a ?? b ?? c ?? d), q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m); return ` ${t}${q ? '' : end[1] === ' ' ? josa(t, end[0]) + end.slice(1) : josa(t, end)}${end || next ? '' : ' '}`; };     // end[1]이 빈칸: "이 돼"
   s = s.replace(/(\$이?라)(?= (?:하|할|한|해|했|두[고면자]|둘게|둘까|둔|놓|부르|부를|불러))/g, '$1고');
   s = s.replace(ENDS_KO, say);
-  s = s.replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/√/g, '루트 ')
-       .replace(/≥/g, ' 이상 ').replace(/≤/g, ' 이하 ').replace(/≠/g, ' 같지 않다 ')
+  s = s.replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/⁴/g, ' 네제곱').replace(/⁵/g, ' 다섯제곱').replace(/⁻¹/g, ' 인버스').replace(/√/g, '루트 ')
+       .replace(/′′/g, ' 더블 프라임 ').replace(/′/g, ' 프라임 ')
+       .replace(/([A-Za-z0-9\)\}\]])\s*−\s*/g, '$1 빼기 ').replace(/−\s*/g, ' 마이너스 ')
+       .replace(/≥/g, ' 이상 ').replace(/≤/g, ' 이하 ').replace(/≠/g, ' 같지 않다 ').replace(/≈/g, ' 약 ').replace(/[≡≅]/g, ' 합동 ').replace(/∝/g, ' 비례 ')
        .replace(/</g, ' 작다 ').replace(/>/g, ' 크다 ')
-       .replace(/±/g, ' 플러스 마이너스 ').replace(/×/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
-       .replace(/π/g, '파이').replace(/∴/g, '따라서 ').replace(/→/g, '에서 ');
+       .replace(/±/g, ' 플러스 마이너스 ').replace(/[×⋅]/g, ' 곱하기 ').replace(/(?<=\d)\s*·\s*(?=\d)/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
+       .replace(/∞/g, '무한대').replace(/∫/g, '인테그랄 ').replace(/∑/g, '시그마 ').replace(/∂/g, '라운드 ').replace(/∇/g, '나블라 ')
+       .replace(/∀/g, '모든 ').replace(/∃/g, '존재하는 ').replace(/∠/g, '각 ').replace(/△/g, '삼각형 ').replace(/⊥/g, ' 수직 ').replace(/∥/g, ' 평행 ')
+       .replace(/∩/g, ' 교집합 ').replace(/∪/g, ' 합집합 ').replace(/∉/g, '에 속하지 않는 ').replace(/∈/g, '에 속하는 ').replace(/[⊂⊆]/g, ' 부분집합 ').replace(/∅/g, '공집합')
+       .replace(/π/g, '파이').replace(/θ/g, '세타').replace(/α/g, '알파').replace(/β/g, '베타').replace(/γ/g, '감마').replace(/[δΔ]/g, '델타').replace(/λ/g, '람다').replace(/ε/g, '엡실론').replace(/μ/g, '뮤').replace(/σ/g, '시그마').replace(/ω/g, '오메가').replace(/φ/g, '파이').replace(/ρ/g, '로')
+       .replace(/∴/g, '따라서 ').replace(/∵/g, '왜냐하면 ').replace(/⇔/g, ' 필요충분조건 ').replace(/⇒/g, '이면, ').replace(/→/g, '에서 ');
   return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').replace(/(행렬식|행렬|벡터) (?=\1 )/g, '').replace(/ (?=[.,!?:](?:\s|$))/g, '').trim();
 }
 
@@ -5205,10 +5222,13 @@ const VoiceKit = (() => {
   }
   const bump = id => { if (id != null && w) w.postMessage({ bump: id }); };
   const cancelPrefetch = () => { if (w) w.postMessage({ cancelLow: true }); };
-  // 지금 실제로 읽는 목소리. 'browser:'는 F1·M1을 못 쓸 때(받기 전, 그래픽 칩 없음, 못 읽는 언어) 대신 읽는 기기 목소리
-  const now = () => !LangKit.lang.vk || state === 'get' || state === 'no' ? 'browser:' : prefs.voice;
-  // 오래 쉬면 첫 문장이 6초 넘게 걸릴 때가 있다 → 질문을 보낼 때 짧은 말로 미리 깨워 둔다 (AI가 생각하는 동안이라 기다림이 늘지 않는다)
-  const wake = () => { if (state === 'on' && !prefs.mute) make('네.', prefs.voice.slice(7), { priority: 0 }).catch(() => {}); };
+  // 지금 실제로 읽는 목소리. qwen:*은 서버 AI 강사(구형 폰 포함 전 기기 즉시 재생), device:*은 로컬 WebGPU
+  const now = () => {
+    if (String(prefs.voice || '').startsWith('qwen:')) return window.TUTOR_TTS ? prefs.voice : 'browser:';
+    return !LangKit.lang.vk || state === 'get' || state === 'no' ? 'browser:' : prefs.voice;
+  };
+  // 오래 쉬면 첫 문장이 6초 넘게 걸릴 때가 있다 → 질문을 보낼 때 짧은 말로 미리 깨워 둔다 (로컬 WebGPU일 때만)
+  const wake = () => { if (String(prefs.voice || '').startsWith('device:') && state === 'on' && !prefs.mute) make('네.', prefs.voice.slice(7), { priority: 0 }).catch(() => {}); };
   return { start, make, bump, cancelPrefetch, now, wake };
 })();
 
@@ -5228,13 +5248,29 @@ async function fetchTtsBlobUrl(text, { priority = 1 } = {}) {
     if (priority > 0 && inf.vkId != null) VoiceKit.bump(inf.vkId);
     return inf.p;
   }
-  if (priority === 0 && prefetching >= 1) return '';   // 미리 만들기는 한 번에 1개만 (WebGPU 줄 밀림 방지)
+  const isQwen = v.startsWith('qwen:');
+  if (priority === 0 && prefetching >= (isQwen ? 2 : 1)) return '';   // 서버 음성은 2개까지, 로컬 WebGPU는 1개씩 미리 받기
   if (priority === 0) prefetching++;
   const entry = { vkId: null, p: null };
   const p = (async () => {
-    const mp = VoiceKit.make(clean, v.slice(7), { priority });
-    entry.vkId = mp._vkId;
-    const blob = await mp, url = URL.createObjectURL(blob);
+    let blob;
+    if (isQwen) {
+      const r = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: clean, voice: v.slice(5), lang: LangKit.now || 'ko' }),
+      });
+      if (!r.ok) {
+        const errJ = await r.json().catch(() => ({}));
+        throw new Error(errJ.error || '음성을 불러오지 못했어요.');
+      }
+      blob = await r.blob();
+    } else {
+      const mp = VoiceKit.make(clean, v.slice(7), { priority });
+      entry.vkId = mp._vkId;
+      blob = await mp;
+    }
+    const url = URL.createObjectURL(blob);
     soundRests.set(url, await Promise.race([restsIn(blob).catch(() => null), sleep(800)]));
     if (ttsBlobCache.size >= 150) {
       for (const [kOld, uOld] of ttsBlobCache) {
@@ -8075,11 +8111,26 @@ if ('serviceWorker' in navigator) {
 }
 function syncMute() { for (const u of $$('#muteBtn use, #capMute use')) u.setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
 function setMute(on) { setPref('mute', on); if (on) stopAudioOnly(); syncMute(); }   // 소리만 끈다: 하던 판서·필기는 읽을 만한 빠르기로 이어진다
-// 목소리는 이 기기에서 만드는 F1·M1 둘뿐이다 (voicekit.js, 2026-12-28 사용자 결정). 못 쓰는 기기에서만 기기 목소리가 대신 읽는다
+// AI 강사 목소리: 서버 AI 강사(기본 · 무설치 전 기기 즉시 재생) + 선택적 로컬 WebGPU(F1·M1)
 function fillVoices() {
-  const can = !!navigator.gpu && !!LangKit.lang.vk;
-  $('#voice').replaceChildren(...[['F1', 'F1 밝은 여성'], ['M1', 'M1 친근한 남성']].map(([v, t]) => new Option(t + (!can ? ' · 이 기기에서는 못 써요' : localStorage.voiceKit ? '' : ' · 처음 한 번 200~400MB 받기'), 'device:' + v)));
-  $('#voice').value = prefs.voice; $('#previewVoice').disabled = !can;
+  const canLocal = !!navigator.gpu && !!LangKit.lang.vk;
+  const opts = [];
+  if (window.TUTOR_TTS) {
+    opts.push(new Option('소희 · 차분한 여성 강사 (바로 재생)', 'qwen:Sohee'));
+    opts.push(new Option('이든 · 친근한 남성 강사 (바로 재생)', 'qwen:Ethan'));
+  }
+  if (canLocal || !window.TUTOR_TTS) {
+    for (const [v, t] of [['F1', 'F1 밝은 여성 (이 기기)'], ['M1', 'M1 친근한 남성 (이 기기)']]) {
+      opts.push(new Option(t + (!canLocal ? ' · 이 기기에서는 못 써요' : localStorage.voiceKit ? '' : ' · 처음 한 번 200~400MB 받기'), 'device:' + v));
+    }
+  }
+  $('#voice').replaceChildren(...opts);
+  if (![...$('#voice').options].some(o => o.value === prefs.voice)) prefs.voice = opts[0]?.value || 'device:F1';
+  $('#voice').value = prefs.voice;
+  const isQwen = String(prefs.voice || '').startsWith('qwen:');
+  $('#previewVoice').disabled = isQwen ? !window.TUTOR_TTS : !canLocal;
+  const stEl = $('#voiceState');
+  if (stEl && isQwen && window.TUTOR_TTS) { stEl.textContent = '별도 설치 없이 구형 폰 포함 모든 기기에서 바로 재생되는 AI 목소리예요.'; stEl.hidden = false; }
 }
 $('#previewVoice').onclick = async () => {
   unlockAudio();
@@ -8087,14 +8138,22 @@ $('#previewVoice').onclick = async () => {
   const btn = $('#previewVoice');
   btn.disabled = true; const was = btn.textContent; btn.textContent = '불러오는 중…';
   try {
-    await VoiceKit.start(true);
-    const url = URL.createObjectURL(await VoiceKit.make('안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?', prefs.voice.slice(7)));
+    const sample = '안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?';
+    let url = '';
+    const isQwen = String(prefs.voice || '').startsWith('qwen:');
+    if (isQwen) {
+      url = await fetchTtsBlobUrl(sample, { priority: 1 });
+      if (!url) throw new Error('음성을 불러오지 못했어요.');
+    } else {
+      await VoiceKit.start(true);
+      url = URL.createObjectURL(await VoiceKit.make(sample, prefs.voice.slice(7)));
+    }
     const a = sharedAudio;
     a.volume = 1;
     a.src = url;
     a.playbackRate = Rhythm.speed(); a.preservesPitch = true;
     curAudio = a;
-    a.onended = () => { URL.revokeObjectURL(url); if (curAudio === a) curAudio = null; };
+    a.onended = () => { if (!isQwen) URL.revokeObjectURL(url); if (curAudio === a) curAudio = null; };
     await a.play();
   } catch (err) {
     if (VoiceKit.now() !== 'browser:') alert('샘플 음성 재생 실패: ' + (err.message || err));     // 못 쓰는 까닭은 VoiceKit이 바로 밑에 적어 둔다
@@ -8356,8 +8415,13 @@ $('#voiceOn').onchange = e => setMute(!e.target.checked);
 $('#bigOn').checked = BigBoard.enabled();
 $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
-$('#voice').onchange = e => { setPref('voice', e.target.value); VoiceKit.start(true).catch(() => {}); };
-if (LangKit.lang.vk && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 받아 둔 목소리를 미리 준비해 둔다
+$('#voice').onchange = e => {
+  setPref('voice', e.target.value);
+  if (window.TUTOR_TTS) localStorage.qwenVoiceInit = '1';
+  fillVoices();
+  if (String(e.target.value || '').startsWith('device:')) VoiceKit.start(true).catch(() => {});
+};
+if (String(prefs.voice || '').startsWith('device:') && LangKit.lang.vk && !prefs.mute) setTimeout(() => VoiceKit.start(false), 1500);   // 로컬 목소리 선택 시에만 미리 준비
 // 풀이 스타일과 배우는 범위: 고르면 아래 설명이 바뀐다. 범위의 학년별 순서표와 규칙은 서버의 course.mjs
 for (const el of document.querySelectorAll('.lang-pick')) {   // 언어는 쿠키에 둔다: 서버가 화면을 내보낼 때부터 알아야 한다 (lang.mjs)
   el.append(...Object.entries(LangKit.LANGS).map(([k, l]) => new Option(l.name, k))); el.value = LangKit.now;

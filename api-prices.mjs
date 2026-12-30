@@ -25,6 +25,9 @@ export const PRICES = {
     { until: '2026-12-31', input: 0.50, output: 9.00 },
     { input: 1.00, output: 18.00 },
   ],
+  // Qwen3-TTS (Alibaba Cloud Model Studio 싱가포르 국제판: 입력 글자 수 기준 과금, 출력 오디오 무료)
+  'qwen3-tts-flash': [{ input: 10.00, output: 0 }],
+  'qwen3-tts-instruct-flash': [{ input: 11.50, output: 0 }],
 };
 
 // 원화 환산용 환율 (대략). 2026-12-25 Google Cloud 실제 청구 기준($10 = 13,436원, 약 1,344원). 바뀌면 여기만 고치기

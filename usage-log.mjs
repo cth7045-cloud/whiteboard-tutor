@@ -39,6 +39,8 @@ export function canonicalUsageModel(model) {
   if (/^gemini-3\.6-flash\b/.test(m)) return 'gemini-3.6-flash';
   if (/flash-lite/.test(m)) return 'gemini-flash-lite-latest';
   if (/^claude-haiku\b/.test(m)) return 'claude-haiku-5-5';
+  if (/^qwen3-tts-instruct-flash\b/.test(m)) return 'qwen3-tts-instruct-flash';
+  if (/^qwen3-tts-flash\b/.test(m)) return 'qwen3-tts-flash';
   return m;
 }
 
@@ -189,7 +191,7 @@ async function readFileRows(since) {
   return out;
 }
 
-const isFreeRow = r => (BILLING === 'free' ? !/^claude/.test(r.model || '') : /\s*\[무료\]$/.test(r.situation || ''));
+const isFreeRow = r => (BILLING === 'free' ? !/^(?:claude|qwen)/.test(r.model || '') : /\s*\[무료\]$/.test(r.situation || ''));
 
 // 설정 → 사용량용: 구글 일일 한도 기준일(미국 서부 자정~현재)의 실제 호출 수를 수파베이스(또는 로컬 파일)에서 복원한다.
 // 렌더 재배포·절전 복귀 직후에도 0으로 초기화되지 않고 PC·태블릿 합산 실제 횟수가 그대로 반영된다.
