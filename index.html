@@ -435,7 +435,7 @@
   .item .katex-display.bk-scroll { scrollbar-width: thin; padding-bottom: calc(.2em + 3px); }   /* 줄여도 넘치는 아주 긴 식만 옆으로 밀어 보게 */
   /* 정확한 함수 그래프(graph) — 좌표는 AI가 아니라 화면이 직접 계산한다 */
   .item.bk-graph-item { align-self: stretch; }
-  .bk-graph { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; color: var(--ink); }
+  .bk-graph { display: block; width: 100%; max-width: min(460px, calc(66vh * var(--gw, 9)));   /* --gw: 그래프 모양에 맞춘 폭 배수 (boardkit fitW). 옛 칠판에는 없다 */ height: auto; overflow: visible; color: var(--ink); }
   .bk-graph path:not(.bk-shade):not(.fk-a) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .bk-axes path { stroke: currentColor; stroke-width: 1.6; }
   .bk-tickmark { stroke: currentColor; stroke-width: 1.2; }
@@ -462,8 +462,8 @@
   canvas.bk-3d { display: block; width: 100%; height: auto; aspect-ratio: 620 / 420; cursor: grab; touch-action: none; }
   canvas.bk-3d:active { cursor: grabbing; }
   /* 메인 공간의 그림·그래프는 시원하게 키우되 한 화면에 x축·슬라이더·캡션까지 온전히 들어오게 높이를 맞춘다 */
-  :is(#main, .ps-main) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(560px, calc(46vh * 1.4)); }
-  :is(#main, .ps-main):has(.item.prob) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(440px, calc(35vh * 1.4)); }
+  :is(#main, .ps-main) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(560px, calc(46vh * var(--gw, 1.4))); }
+  :is(#main, .ps-main):has(.item.prob) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(440px, calc(35vh * var(--gw, 1.4))); }
   :is(#main, .ps-main) .item img { max-width: min(560px, calc(46vh * 1.4)); }
   .item.tone-summary { margin-bottom: 64px; }
   /* 설정: 학생별 학습 기억장 */
@@ -7892,13 +7892,13 @@ function graphRange(el, rect) {
   const svg = el.querySelector('svg.bk-graph[data-spec]');
   if (!svg?.getScreenCTM) return '';
   try {
-    // 그래프 좌표: boardkit의 고정 판(400×300, 여백 l26 r18 t16 b26). 저장했다 다시 연 칠판엔 _map이 없어서 직접 계산한다
+    // 그래프 좌표: boardkit의 판(400×h, h가 없는 옛 칠판은 300, 여백 l26 r18 t16 b26). 저장했다 다시 연 칠판엔 _map이 없어서 직접 계산한다
     const s = svg._map?.s || JSON.parse(svg.dataset.spec || '{}');
     if (![s.x0, s.x1, s.y0, s.y1].every(Number.isFinite) || s.x1 === s.x0 || s.y1 === s.y0) return '';
     const inv = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint();
     const at = (x, y) => { pt.x = x; pt.y = y; return pt.matrixTransform(inv); };
     const a = at(Math.max(rect.left, 0), rect.top), b = at(rect.right, rect.bottom);
-    const X0 = 26, X1 = 400 - 18, Y0 = 300 - 26, Y1 = 16;
+    const X0 = 26, X1 = 400 - 18, Y0 = (s.h > 0 ? s.h : 300) - 26, Y1 = 16;
     const fx = X => s.x0 + (X - X0) / (X1 - X0) * (s.x1 - s.x0), fy = Y => s.y0 + (Y - Y0) / (Y1 - Y0) * (s.y1 - s.y0);
     const r2 = v => Math.round(v * 100) / 100;
     const xa = r2(Math.max(s.x0, Math.min(fx(a.x), fx(b.x)))), xb = r2(Math.min(s.x1, Math.max(fx(a.x), fx(b.x))));

@@ -159,13 +159,14 @@
     svgs.forEach((s, i) => Object.assign(s.style, { left: `${B[i][0] - x}px`, top: `${B[i][1] - y}px`, width: `${B[i][2]}px`, height: `${B[i][3]}px` }));
   }
   const isPic = e => !!e.querySelector('.bk-graph, .fk-fig, .bk-3d-wrap, .svg-stage, img');
+  const picW = e => { const v = e.querySelector('.bk-graph')?.getAttribute('viewBox')?.split(' ').map(Number); return v?.[3] ? Math.min(460, Math.round(380 * v[2] / v[3])) : 460; };   // 정사각에 가까운 그래프가 쪽을 너무 길게 차지하지 않게
   // 자리 R의 맨 아래에 이어 놓는다. 다 들어가면 true
   // 폰처럼 좁거나 쪽을 키워 보는 화면에서는 옆판을 쓰지 않는다 (한 줄로 차분히)
   const wide = () => vpRect().width > 640 && vpRect().width * L / (slot.clientWidth || 1) > 800;
   function put(e, R, side, c) {
     side &&= wide(); c ??= side && R[2] >= TWO ? 's' : 'm';
     const [x, w] = lane(R, side), y = items().filter(n => n !== e && n.dataset.r === R.join() && n.dataset.c === c).reduce((m, n) => Math.max(m, px(n.style.top) + n.offsetHeight + GAP), R[1]);
-    e.dataset.r = R.join(); e.dataset.c = c; Object.assign(e.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px`, width: isPic(e) ? `${Math.round(Math.min(w, 460))}px` : '', maxWidth: `${Math.round(w)}px` }); e.classList.toggle('slim', w < 380);
+    e.dataset.r = R.join(); e.dataset.c = c; Object.assign(e.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px`, width: isPic(e) ? `${Math.round(Math.min(w, picW(e)))}px` : '', maxWidth: `${Math.round(w)}px` }); e.classList.toggle('slim', w < 380);
     root.BoardKit?.fitBoard(e); return y + e.offsetHeight <= R[1] + R[3] + 4;
   }
   function flow(e, side) {
@@ -174,7 +175,7 @@
     const now = () => { const n = mine.findLast(q => q.dataset.c !== 'p'); return !!n && put(e, spotOf(n), side); };
     const fresh = far => {
       delete e.dataset.r;
-      const widths = pic ? [480, 380] : [420, 340, 260];
+      const widths = pic ? [picW(e) + 20, 380] : [420, 340, 260];
       for (const w of widths) { e.style.width = e.style.maxWidth = `${w}px`; e.classList.toggle('slim', w < 380); root.BoardKit?.fitBoard(e); const r = spot({ w, h: Math.max(pic ? 0 : 150, e.offsetHeight + 8), far }, e); if (r) return pic ? put(e, [r[0], r[1], Math.min(r[2], w + 40), r[3]], false, 'p') : put(e, r, side); }
       return false;
     };

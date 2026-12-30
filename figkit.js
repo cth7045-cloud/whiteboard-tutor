@@ -140,12 +140,12 @@
     if (F) svg._fig = F;
     return F;
   }
-  // boardkit 함수 그래프: 수학 좌표 그대로 쓴다 (그림판 400×300, 여백 l26 r18 t16 b26)
+  // boardkit 함수 그래프: 수학 좌표 그대로 쓴다 (그림판 400×h, 여백 l26 r18 t16 b26. h가 없는 옛 칠판은 300)
   function graphFrame(svg) {
     let s; try { s = JSON.parse(svg.getAttribute('data-spec') || 'null'); } catch { return null; }
     if (!s || !(s.x1 > s.x0) || !(s.y1 > s.y0)) return null;
-    const kx = (400 - 44) / (s.x1 - s.x0), ky = (300 - 42) / (s.y1 - s.y0);
-    const F = newFrame({ kind: 'graph', w: 400, h: 300, a: [kx, 26 - s.x0 * kx, -ky, 300 - 26 + s.y0 * ky], range: [s.x0, s.x1, s.y0, s.y1] });
+    const kx = (400 - 44) / (s.x1 - s.x0), h = s.h > 0 ? s.h : 300, ky = (h - 42) / (s.y1 - s.y0);
+    const F = newFrame({ kind: 'graph', w: 400, h, a: [kx, 26 - s.x0 * kx, -ky, h - 26 + s.y0 * ky], range: [s.x0, s.x1, s.y0, s.y1] });
     F.pts.O = [0, 0]; F.seen.push('O'); F.nl = 0;
     return F;
   }
@@ -275,7 +275,7 @@
   }
 
   // 지금 보이는 범위. 새 점이 그림 밖에 생기면(벡터의 합, 연장선의 교점) 판을 그만큼 넓힌다
-  const view = F => F.v || (F.v = F.kind === 'graph' ? [0, -10, 414, 298] : [0, 0, F.w, F.h]);
+  const view = F => F.v || (F.v = F.kind === 'graph' ? [0, -10, 414, (F.h || 300) - 2] : [0, 0, F.w, F.h]);
   function widen(F, pts) {
     if (F.kind === 'graph' || F.kind === 'page') return null;
     const V = view(F), old = [...V], m = 24 * F.k, lim = Math.max(F.w, F.h);

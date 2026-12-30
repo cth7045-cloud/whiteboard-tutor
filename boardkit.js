@@ -197,7 +197,9 @@
   const color = (c, i = 0) => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : PALETTE[c] || ['#1f4fd1', '#dc2626', '#15803d', '#7c3aed'][i % 4]);
   const isDarkBoard = () => typeof document !== 'undefined' && Boolean(document.getElementById('boardPane')?.classList.contains('board-dark'));
   const color3D = (c, i = 0, dk = false) => { const b = color(c, i); return dk ? (DARK_HEX[b.toLowerCase()] || b) : b; };
-  const W = 400, H = 300, PAD = { l: 26, r: 18, t: 16, b: 26 };
+  const W = 400, H0 = 300, PAD = { l: 26, r: 18, t: 16, b: 26 };   // 그래프 판: 폭은 늘 400, 높이는 그래프마다 다르다(data-spec의 h). h가 없는 옛 칠판은 300
+  const fitW = s => Math.sqrt(1.47 * (W + 16) / (boxH(s) + 12)).toFixed(3);   // 화면 높이에 맞춰 폭을 정하는 배수(index.html의 --gw): 옛 판(400×300)이면 1.4, 정사각이면 1.22. 어떤 모양이든 글씨 크기가 비슷하게
+  const boxH = s => (s?.h > 0 ? s.h : H0);
   const num = (v, d) => (Number.isFinite(+v) ? +v : d);
   const fmt = v => {
     const r = Math.round(v * 1000) / 1000;
@@ -249,6 +251,28 @@
     return g;
   }
 
+  // 1:1로 그려도 되는가. 눈금을 따로 두는 것은 셋뿐이다: 두 축의 단위가 다른 그래프(시간–속도), 가느다란 기둥이 될 만큼 치솟는 그래프, 오르내림이 글자 하나보다 작은 그래프(정규분포)
+  function unitOf(label) {   // "v (m/s)" → "m/s", "거리(km)" → "km". "f(x)", "y=f(x+1)", "θ (rad)"는 단위가 아니다
+    const m = /(.?)[(（\[]\s*([^)）\]]{1,12}?)\s*[)）\]]/.exec(String(label ?? ''));
+    return m && (m[2].length > 1 || !/[A-Za-z]/.test(m[1])) && !/^(?:rad|라디안|[\da-cx-zntθX+\-−=^ ]+)$/.test(m[2]) ? m[2] : '';
+  }
+  function trueScale(c, tall, ys, perY) {
+    if (unitOf(c.xlabel) !== unitOf(c.ylabel) || tall > 4) return false;
+    let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 1e-9) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    const rise = (hi - lo) * perY;
+    return !(rise > 0 && rise < 26);
+  }
+
+  // 이 사양에서 꼭 보여야 하는 y값: 점, 선분의 끝, 가로선, 색칠·막대의 양 끝, 접선·할선이 지나는 점, 정의역의 끝
+  function heights(c, env = {}) {
+    const keys = envKeys(env), out = [], at = (f, ...xs) => { try { const g = parseExpr(f, keys); for (const x of xs) out.push(g(evalVal(x, env), env)); } catch { /* 못 읽는 식 */ } };
+    for (const p of [].concat(c.points || [])) if (p) out.push(evalVal(p.y, env));
+    for (const l of [].concat(c.lines || [])) { if (Array.isArray(l?.from) && Array.isArray(l?.to)) out.push(evalVal(l.from[1], env), evalVal(l.to[1], env)); else if (l?.y != null) out.push(evalVal(l.y, env)); }
+    for (const r of [].concat(c.shade || [], c.rects || [])) if (r) { at(r.f || '0', r.from, r.to); if (r.g) at(r.g, r.from, r.to); }
+    for (const g of [].concat(c.fns || [])) { if (Array.isArray(g?.through)) for (const q of g.through) out.push(evalVal(q?.[1], env)); if (g?.tangent && g.at != null) at(g.tangent, g.at); if (Array.isArray(g?.domain) && g.f) at(g.f, ...g.domain); }
+    return out.filter(Number.isFinite);
+  }
+
   // 사용자의 그래프 사양을 정리 (범위가 없으면 함수 값으로 자동. 슬라이더가 있으면 양끝 값까지 담아 축이 흔들리지 않게)
   function normSpec(c, env = {}, sliders = []) {
     const keys = envKeys(env);
@@ -260,7 +284,7 @@
     const comp = fns.map(g => { try { return parseExpr(g.f, keys); } catch { return null; } });
     const sampleEnvs = [env];
     if (sliders.length) { const s0 = sliders[0]; sampleEnvs.push({ ...env, [s0.name]: s0.min }, { ...env, [s0.name]: s0.max }); }
-    let y0, y1;
+    let y0, y1, fit = null;
     if (Array.isArray(c.y) && +c.y[1] > +c.y[0]) [y0, y1] = c.y.map(Number);
     else {
       const ys = [];
@@ -269,40 +293,51 @@
         (c.points || []).forEach(pt => { const py = evalVal(pt?.y, se); if (Number.isFinite(py)) ys.push(py); });
       }
       ys.sort((a, b) => a - b);
-      if (ys.length) {
-        const lo = ys[Math.floor(ys.length * 0.03)], hi = ys[Math.ceil(ys.length * 0.97) - 1];
+      fit = cut => {   // cut: 양 끝에서 버리는 비율
+        const lo = ys[Math.floor(ys.length * cut)], hi = ys[Math.ceil(ys.length * (1 - cut)) - 1];
         const m = Math.max(0.5, (hi - lo) * 0.12);
-        y0 = Math.min(lo - m, 0 < hi ? Math.min(0, lo - m) : lo - m); y1 = Math.max(hi + m, 0 > lo ? Math.max(0, hi + m) : hi + m);
+        let a = Math.min(lo - m, 0 < hi ? Math.min(0, lo - m) : lo - m), b = Math.max(hi + m, 0 > lo ? Math.max(0, hi + m) : hi + m);
         // 원점이 조금만 벗어나면 축이 보이게 넓힌다
-        if (y0 > 0 && y0 < (y1 - y0) * 0.4) y0 = -(y1 - y0) * 0.06;
-        if (y1 < 0 && -y1 < (y1 - y0) * 0.4) y1 = (y1 - y0) * 0.06;
-      } else [y0, y1] = [-5, 5];
+        if (a > 0 && a < (b - a) * 0.4) a = -(b - a) * 0.06;
+        if (b < 0 && -b < (b - a) * 0.4) b = (b - a) * 0.06;
+        return [a, b];
+      };
+      if (ys.length) [y0, y1] = fit(0.03); else { [y0, y1] = [-5, 5]; fit = null; }
     }
     // AI가 적은 범위 밖에 점을 찍으면 상자 밖(제목 위)에 그려졌다: 가까우면 범위를 넓혀 담고, 너무 멀면 그 점은 안 그린다
     const wide = (a, b, vs) => { const s = b - a, far = vs.filter(v => Number.isFinite(v) && v > a - s * 1.5 && v < b + s * 1.5), lo = Math.min(a, ...far), hi = Math.max(b, ...far); return [lo < a ? lo - s * .08 : a, hi > b ? hi + s * .12 : b]; };
     const spots = sampleEnvs.flatMap(se => [].concat(c.points || []).filter(Boolean).map(p => [evalVal(p.x, se), evalVal(p.y, se)])
       .concat([].concat(c.lines || []).flatMap(l => (Array.isArray(l?.from) && Array.isArray(l?.to) ? [[evalVal(l.from[0], se), evalVal(l.from[1], se)], [evalVal(l.to[0], se), evalVal(l.to[1], se)]] : []))));
     [x0, x1] = wide(x0, x1, spots.map(p => p[0])); [y0, y1] = wide(y0, y1, spots.map(p => p[1]));
-    // 가로·세로 눈금 비율(1:1 등방성) 보정: y=x가 45°로, 반원이 동그랗게 보이도록 좁은 축을 넓힌다. equal:true(항상) / equal:false(끄기).
-    // 모양이 중요한 그림(y=x, 원)은 크게 넓혀도 맞추고, 나머지는 원래 눈금이 비슷할 때만 맞춘다: 많이 넓히면 사인 곡선이 납작해지고 두 근의 이름표가 겹친다.
-    const xSpan = x1 - x0, ySpan = y1 - y0, k = ((W - PAD.l - PAD.r) / xSpan) / ((H - PAD.t - PAD.b) / ySpan), ratio = Math.max(k, 1 / k);   // k > 1: x축이 더 늘어나 있음
-    const plain = fns.map(g => latexToPlain(g.f).replace(/\s+/g, ''));
-    const most = c.equal === true ? Infinity : plain.some(f => /^[-+]?x$/.test(f)) ? 4.5 : plain.some(f => /^[-+]?sqrt\([\d.^]+-(x|\(x[-+][\d.]+\))\^2\)$/.test(f)) ? 3.2 : 1.6;
-    if (c.equal !== false && ratio > 1.001 && ratio <= most) {
-      if (k > 1) {      // 0에서 시작하는 그래프(시간·길이)는 왼쪽 음수 쪽이 아니라 오른쪽으로만 넓힌다
-        const more = xSpan * (k - 1), left = x0 >= 0 ? 0 : x1 <= 0 ? more : more / 2;
-        x0 -= left; x1 += more - left;
-      } else { const more = ySpan * (1 / k - 1) / 2; y0 -= more; y1 += more; }
+    // 실제 비율(1:1): 수학 그래프 도구처럼 x 한 칸과 y 한 칸의 길이를 같게 그린다. 눈금을 늘이지 않고 상자 높이를 범위에 맞추며,
+    // 상자가 너무 납작하거나 길쭉해지면 모자란 쪽 범위를 넓힌다. equal:true(늘 1:1) / equal:false(늘 눈금 따로).
+    const PW = W - PAD.l - PAD.r, LOW = 160, TALL = PW;
+    // y를 안 적은 그래프가 양 끝에서 치솟으면(삼차함수) 그래프 도구처럼 끝은 판 밖으로 나가게 두고 가운데를 1:1로 보인다. 점·색칠·선이 있는 곳은 자르지 않고, 나중에 판 밖에 점이 오면 refit이 다시 넓힌다
+    let full = null;
+    if (fit && c.equal !== false && !sliders.length && y1 - y0 > 2.5 * (x1 - x0)) {
+      const must = spots.map(p => p[1]).concat(heights(c, env)), size = q => (q[1] - q[0]) / (x1 - x0);
+      const cuts = [.05, .08, .11, .14, .17, .2].map(cut => wide(...fit(cut), must)).filter(([a, b]) => !must.some(v => v > y0 && v < y1 && (v < a || v > b)));
+      const pick = cuts.find(q => size(q) <= 2.5) || (size([y0, y1]) > 4 ? cuts.filter(q => size(q) <= 4).at(-1) : null);
+      if (pick) { full = [y0, y1]; [y0, y1] = pick; }
     }
-    return { fns, comp, x0, x1, y0, y1 };
+    const tall = PW * (y1 - y0) / (x1 - x0), ph = Math.min(TALL, Math.max(LOW, tall));   // tall: 1:1일 때 그림의 높이
+    const grow = (a, b, k) => { const more = (b - a) * (k - 1), low = a >= 0 ? 0 : b <= 0 ? more : more / 2; return [a - low, b + more - low]; };   // 0에서 시작하는 축은 음수 쪽으로 넓히지 않는다
+    const seen = spots.map(p => p[1]); for (const f of comp) if (f) for (let i = 0; i <= 140; i++) seen.push(f(x0 + (x1 - x0) * i / 140, env));
+    if (c.equal === true || (c.equal !== false && trueScale(c, tall / TALL, seen.filter(Number.isFinite).map(v => Math.min(y1, Math.max(y0, v))), PW / (x1 - x0)))) {
+      const ask = [x0, x1];   // AI가 고른 x 범위: from·to를 안 적은 색칠은 여기까지만
+      if (tall > TALL) [x0, x1] = grow(x0, x1, tall / TALL); else if (tall < LOW) [y0, y1] = grow(y0, y1, LOW / tall);
+      return { fns, comp, x0, x1, y0, y1, h: Math.round((ph + PAD.t + PAD.b) * 10) / 10, same: true, ...(tall > TALL ? { ask } : {}), ...(full ? { full } : {}) };
+    }
+    if (full) [y0, y1] = full;
+    return { fns, comp, x0, x1, y0, y1, h: H0 };
   }
 
   function renderGraph(c) {
     const sliders = normSliders(c.sliders), env = envOf(sliders);
-    const s = normSpec(c, env, sliders);
+    const s = normSpec(c, env, sliders), H = s.h;
     const sx = x => PAD.l + (x - s.x0) / (s.x1 - s.x0) * (W - PAD.l - PAD.r);
     const sy = y => H - PAD.b - (y - s.y0) / (s.y1 - s.y0) * (H - PAD.t - PAD.b);
-    const svg = el('svg', { viewBox: `0 -12 ${W + 16} ${H + 12}`, class: 'bk-graph', 'data-spec': JSON.stringify({ x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1 }) });
+    const svg = el('svg', { viewBox: `0 -12 ${W + 16} ${H + 12}`, class: 'bk-graph', 'data-spec': JSON.stringify({ x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, h: s.h, ask: s.ask }), style: `--gw:${fitW(s)}` });
     const defs = el('defs');
     const cid = 'clip-' + Math.random().toString(36).slice(2, 8);
     const cp = el('clipPath', { id: cid });
@@ -318,7 +353,8 @@
     const axes = el('g', { class: 'bk-axes' });
     axes.append(el('path', { class: 'bk-draw', d: `M${PAD.l - 8} ${ax}H${W - 6}`, 'marker-end': `url(#${cid}-ar)`, pathLength: 1 }));
     axes.append(el('path', { class: 'bk-draw', d: `M${ay} ${H - PAD.b + 8}V${6}`, 'marker-end': `url(#${cid}-ar)`, pathLength: 1 }));
-    axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: W - 1, y: ax + 5 }, c.xlabel || 'x'));   // 화살표 끝 오른쪽: 곡선과 안 겹친다
+    const xl = String(c.xlabel || 'x'), wideX = xl.length > 2;   // "t (s)"처럼 길면 판 밖으로 나가므로 화살표 위에 오른쪽을 맞춰 쓴다
+    axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: wideX ? W + 12 : W - 1, y: wideX ? ax - 10 : ax + 5, 'text-anchor': wideX ? 'end' : null }, xl));   // 화살표 끝 오른쪽: 곡선과 안 겹친다
     axes.append(el('text', { class: 'bk-ax-lbl bk-fade', x: ay + 8, y: 4 }, c.ylabel || 'y'));   // 화살표 끝 위쪽 여백
     const tickLbls = el('g', { class: 'bk-ticks-lbl bk-fade' });
     if (s.x0 <= 0 && s.x1 >= 0 && s.y0 <= 0 && s.y1 >= 0) tickLbls.append(el('text', { class: 'bk-tick', x: ay - 5, y: ax + 15, 'text-anchor': 'end' }, 'O'));
@@ -335,11 +371,12 @@
       return Math.abs(d - m) < 1e-6 && [1, 2, 2.5, 4, 5].some(k => Math.abs((m * 1000) % k) < 1e-6) ? d : 0;
     })();
     const xt = usePi ? piTicks(s.x0, s.x1) : (() => {
-      const st = rectStep || niceStep(s.x1 - s.x0), out = [];
+      const st = rectStep || niceStep(s.x1 - s.x0, s.same ? 9 : 7), out = [];
       for (let v = Math.ceil(s.x0 / st) * st; v <= s.x1 + 1e-9; v += st) if (Math.abs(v) > st / 2) out.push({ v, lbl: fmt(v) });
       return out;
     })();
-    const yst = niceStep(s.y1 - s.y0, 6), yt = [];
+    let yst = niceStep(s.y1 - s.y0, s.same ? Math.max(3, 9 * (H - PAD.t - PAD.b) / (W - PAD.l - PAD.r)) : 6); const yt = [];
+    if (s.same && usePi && yst > 1 && sy(0) - sy(1) >= 22) yst = 1;   // 사인·코사인은 1과 −1이 보여야 한다
     for (let v = Math.ceil(s.y0 / yst) * yst; v <= s.y1 + 1e-9; v += yst) if (Math.abs(v) > yst / 2) yt.push({ v, lbl: fmt(v) });
     const ticks = el('g', { class: 'bk-ticks bk-fade' });
     xt.forEach(t => {
@@ -363,9 +400,35 @@
     return svg;
   }
 
+  // 꺾은선에서 위아래 띠(lo~hi) 안에 있는 토막들만
+  function cutBand(q, lo, hi) {
+    const out = []; let cur = [];
+    const end = () => { if (cur.length > 1) out.push(cur); cur = []; };
+    for (let i = 1; i < q.length; i++) {
+      const [ax, ay] = q[i - 1], [bx, by] = q[i], dy = by - ay, ts = dy ? [(lo - ay) / dy, (hi - ay) / dy].sort((m, n) => m - n) : ay >= lo && ay <= hi ? [0, 1] : [1, 0], t0 = Math.max(0, ts[0]), t1 = Math.min(1, ts[1]);
+      if (!(t0 < t1)) { end(); continue; }
+      if (t0 > 0) end();
+      if (!cur.length) cur.push([ax + (bx - ax) * t0, ay + dy * t0]);
+      cur.push([ax + (bx - ax) * t1, ay + dy * t1]);
+      if (t1 < 1) end();
+    }
+    end(); return out;
+  }
+
+  // 끝을 자른 그래프(normSpec의 full)에 나중에 온 점·색칠이 판 밖이면, 처음 범위로 다시 그려서 그 점을 잃지 않는다. 그림 위에 따로 표시한 것이 있으면 어긋나므로 그대로 둔다
+  function refit(svg, c) {
+    const s = svg._map?.s; if (!s?.full || svg._inter || !svg._baseSpec || svg.hasAttribute('data-fig')) return;
+    const [lo, hi] = s.full, d = hi - lo, far = heights(c).filter(v => (v < s.y0 || v > s.y1) && v > lo - d / 2 && v < hi + d / 2); if (!far.length) return;
+    const nu = renderGraph({ ...svg._baseSpec, y: [Math.min(lo, ...far.map(v => v - d * .06)), Math.max(hi, ...far.map(v => v + d * .06))] }), adds = svg._adds || [];
+    for (const k of ['viewBox', 'data-spec', 'data-clip', 'style']) svg.setAttribute(k, nu.getAttribute(k));
+    svg.replaceChildren(...nu.childNodes); svg._map = nu._map; svg._regions = nu._regions; delete svg._fig;
+    for (const a of adds) addLayer(svg, a, false, {});
+  }
+
   // 같은 그래프 위에 덧그리기 (함수·점·점선·넓이). 수학 좌표 그대로 받는다. 슬라이더 환경(env) 지원
   function addLayer(svg, c, first = false, envOverride = null) {
-    const spec = svg._map?.s || JSON.parse(svg.dataset.spec || '{}');
+    if (!first && !envOverride) refit(svg, c);
+    const spec = svg._map?.s || JSON.parse(svg.dataset.spec || '{}'), H = boxH(spec);
     const env = envOverride ?? svg._inter?.env ?? {};
     const keys = envKeys(env);
     if (!first && !envOverride) {
@@ -391,7 +454,7 @@
       try {
         const f = parseExpr(sh.f || '0', keys), h = parseExpr(sh.g || '0', keys);
         const fa = evalVal(sh.from, env), fb = evalVal(sh.to, env);
-        const a = Number.isFinite(fa) ? fa : spec.x0, b = Number.isFinite(fb) ? fb : spec.x1, n = 120, top = [], bot = [], topPts = [], botPts = [];
+        const a = Number.isFinite(fa) ? fa : (spec.ask?.[0] ?? spec.x0), b = Number.isFinite(fb) ? fb : (spec.ask?.[1] ?? spec.x1), n = 120, top = [], bot = [], topPts = [], botPts = [];
         for (let i = 0; i <= n; i++) {
           const x = a + (b - a) * i / n, fv = f(x, env), hv = h(x, env);
           if (!Number.isFinite(fv) || !Number.isFinite(hv)) continue;
@@ -441,7 +504,7 @@
       try {
         const f = parseExpr(rc.f || '0', keys);
         const fa = evalVal(rc.from, env), fb = evalVal(rc.to, env), fn = evalVal(rc.n, env);
-        const a = Number.isFinite(fa) ? fa : spec.x0, b = Number.isFinite(fb) ? fb : spec.x1, n = Math.max(1, Math.min(40, Math.round(Number.isFinite(fn) ? fn : 4)));
+        const a = Number.isFinite(fa) ? fa : (spec.ask?.[0] ?? spec.x0), b = Number.isFinite(fb) ? fb : (spec.ask?.[1] ?? spec.x1), n = Math.max(1, Math.min(40, Math.round(Number.isFinite(fn) ? fn : 4)));
         const rule = rc.rule === 'left' || rc.rule === 'mid' ? rc.rule : 'right', dx = (b - a) / n, col = color(rc.color || 'orange');
         const batch = { rule, color: String(rc.color || 'orange'), label: String(rc.label || ''), a, b, n, bars: [] };
         for (let i = 0; i < n; i++) {
@@ -527,11 +590,14 @@
       const d0 = Array.isArray(fn.domain) ? evalVal(fn.domain[0], env) : NaN, d1 = Array.isArray(fn.domain) ? evalVal(fn.domain[1], env) : NaN;
       const a = Number.isFinite(d0) ? Math.max(spec.x0, d0) : spec.x0;
       const b = Number.isFinite(d1) ? Math.min(spec.x1, d1) : spec.x1;
-      const n = envOverride ? 260 : 480, segs = [], asym = [];
-      let cur = [], prev = null, last = null, lastX = null;
+      const n = envOverride ? 260 : 480, asym = [];
+      let segs = [], cur = [], prev = null, last = null, lastX = null, was = null;
       const out = v => v > spec.y1 || v < spec.y0, mid = spec.y0 + yr / 2;
+      // √처럼 값이 끝나는 자리를 찾아 곡선 끝을 거기까지 잇는다 (반원이 x축에 닿게)
+      const edge = (inn, off) => { for (let i = 0; i < 40; i++) { const m = (inn + off) / 2; if (Number.isFinite(f(m, env))) inn = m; else off = m; } const v = f(inn, env); return out(v) ? null : [sx(inn), sy(v)]; };
       for (let k = 0; k <= n; k++) {
-        const x = a + (b - a) * k / n, y = f(x, env);
+        const x = a + (b - a) * k / n, y = f(x, env), has = Number.isFinite(y), end = was != null && was !== has ? edge(has ? x : x - (b - a) / n, has ? x - (b - a) / n : x) : null;
+        was = has; if (end) cur.push(end);
         const bad = !Number.isFinite(y) || Math.abs(y - mid) > yr * 6;
         const jump = !bad && prev != null && Math.abs(y - prev) > yr * 1.2;
         // 위로 솟았다가 아래에서 다시 나오면(tan, 1/x) 그 사이가 점근선: 선생님처럼 점선으로 그어 준다
@@ -545,6 +611,7 @@
         prev = bad ? null : y;
       }
       if (cur.length > 1) segs.push(cur);
+      segs = segs.flatMap(q => cutBand(q, PAD.t - 4, H - PAD.b + 4));   // 판 밖으로 나간 부분은 긋지 않는다: 연필이 칠판 밖까지 따라 나가지 않게
       const col = color(fn.color, i + (first ? 0 : 1));
       if (fn.asymptotes !== false) for (const xa of asym.slice(0, 8)) if (!(xa === 0 && spec.y0 <= 0 && spec.y1 >= 0))   // x=0이면 y축이 곧 점근선
         g.append(el('path', { class: 'bk-draw bk-guide', d: `M${sx(xa).toFixed(1)} ${sy(spec.y0)}V${sy(spec.y1)}`, stroke: col, 'stroke-dasharray': '3 5', opacity: .55 }));
@@ -608,7 +675,7 @@
     return out;
   }
   function placeLabels(svg, g, want) {
-    const ink = inkPoints(svg), R = v => Math.round(v * 10) / 10;
+    const ink = inkPoints(svg), H = boxH(svg._map?.s || JSON.parse(svg.dataset.spec || '{}')), R = v => Math.round(v * 10) / 10;
     const solid = [...svg.querySelectorAll('.bk-ax-lbl')].map(t => ({ ...boxOfText(t), wt: 160 }))
       .concat([...svg.querySelectorAll('.bk-tick')].map(t => ({ ...boxOfText(t), wt: 60 })), [...svg.querySelectorAll('circle.bk-pop')].map(c => ({ x: +c.getAttribute('cx') - 5, y: +c.getAttribute('cy') - 5, w: 10, h: 10, wt: 90 })));
     // y축 화살촉·x축 화살촉 부근에 이름표가 덮이지 않도록 보호 영역 추가
@@ -715,7 +782,9 @@
     draws.forEach(p => { if (!p.getAttribute('stroke-dasharray') || p.getAttribute('pathLength')) { p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1'; } else { p.style.opacity = '0'; } hide.push(p); });
     fades.forEach(n => { n.style.opacity = '0'; });
     pops.forEach(n => { n.style.opacity = '0'; });
-    const drawMs = p => (p.classList.contains('bk-curve') ? 2400 : p.classList.contains('bk-guide') ? 700 : 900), isText = n => n.tagName === 'text';
+    const inkLen = p => polyFromPathD(p.getAttribute('d')).reduce((a, q, i, l) => a + (i ? Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0), 0);
+    const drawMs = p => (p.classList.contains('bk-curve') ? Math.round(2400 * Math.min(1, Math.max(.3, inkLen(p) / 400))) :   // 짧은 토막은 짧게
+       p.classList.contains('bk-guide') ? 700 : 900), isText = n => n.tagName === 'text';
     const fadeMs = n => {
       if (n.classList.contains('bk-shade')) {
         if (n.classList.contains('bk-rect')) return Math.max(240, Math.min(540, Math.round(2400 / Math.max(1, rectShadeCount))));
@@ -746,7 +815,7 @@
           const b = brushes.get(n);
           if (svg && b && pencil) {
             const id = 'bk-m' + (++maskUid) + Math.random().toString(36).slice(2, 6);
-            const mk = el('mask', { id, maskUnits: 'userSpaceOnUse', x: -40, y: -40, width: W + 80, height: H + 80 });
+            const mk = el('mask', { id, maskUnits: 'userSpaceOnUse', x: -40, y: -40, width: W + 80, height: 2 * H0 });
             const q = el('path', { d: b.d, fill: 'none', stroke: '#fff', 'stroke-width': b.w.toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1 });
             q.style.strokeDasharray = '1'; q.style.strokeDashoffset = '1';
             mk.append(q); svg.append(mk); tmpMasks.push(mk);
@@ -1164,7 +1233,7 @@
     svg._inter = { base: c, sliders, env, adds };
     if (!svg._map) {
       const sp = JSON.parse(svg.dataset.spec || '{}');
-      if (Number.isFinite(sp.x0)) svg._map = { sx: x => PAD.l + (x - sp.x0) / (sp.x1 - sp.x0) * (W - PAD.l - PAD.r), sy: y => H - PAD.b - (y - sp.y0) / (sp.y1 - sp.y0) * (H - PAD.t - PAD.b), s: sp };
+      if (Number.isFinite(sp.x0)) svg._map = { sx: x => PAD.l + (x - sp.x0) / (sp.x1 - sp.x0) * (W - PAD.l - PAD.r), sy: y => boxH(sp) - PAD.b - (y - sp.y0) / (sp.y1 - sp.y0) * (boxH(sp) - PAD.t - PAD.b), s: sp };
     }
     const redraw = () => {
       svg.querySelectorAll('.bk-layer').forEach(n => n.remove());
@@ -1173,7 +1242,7 @@
       itemEl.dataset.bkInter = JSON.stringify({ base: c, adds: svg._inter.adds, env });
     };
     itemEl.querySelector(':scope > .bk-ctrl')?.remove();
-    const panel = buildSliderPanel(sliders, env, c.readout, redraw);
+    const panel = buildSliderPanel(sliders, env, c.readout, redraw); if (svg.style.getPropertyValue('--gw')) panel.style.setProperty('--gw', svg.style.getPropertyValue('--gw'));   // 막대 폭을 그래프와 같게
     const cap = itemEl.querySelector(':scope > .cap');
     if (cap) cap.before(panel); else itemEl.append(panel);
     itemEl.dataset.bkInter = JSON.stringify({ base: c, adds, env });
