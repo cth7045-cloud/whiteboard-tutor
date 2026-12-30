@@ -53,7 +53,7 @@
   let key = '', slot = null, H = 0, map = null;
   let focus = null, cut = -1;      // focus: 학생이 감싼 곳 [위, 왼쪽, 아래, 오른쪽] (0~1000), cut: 이 순서까지는 앞 이야기라 새 자리에서 시작한다
   let since = null;                // 앞 답을 다시 듣는 중: 이 순서 뒤에 쓴 카드를 먼저 찾는다
-  let home = '', seen = new Set(), split = false; // home: 새로 쓰는 것이 놓일 쪽 (다른 쪽을 짚고 와도 여기로 돌아온다), seen: 이번 질문에서 쓴 쪽들, split: 돌아가면 새 자리에서 시작한다
+  let home = '', seen = new Set(), came = new Set(), split = false; // home: 새로 쓰는 것이 놓일 쪽 (다른 쪽을 짚고 와도 여기로 돌아온다), seen: 이번 질문에서 쓰거나 짚은 쪽들, came: 그 가운데 이미 들른 쪽 (처음 가는 쪽에서는 새 자리에서 시작한다), split: 돌아가면 새 자리에서 시작한다
   let rp = null;                   // 다시 듣는 중: { m: 그 질문 직전의 모습, key: 듣기 시작한 쪽, now: 처음부터 다시 쓰는 동안의 쪽마다의 판서 (원래 것은 lesson.sheets에 그대로) }
   const sheets = () => rp?.now ?? (lesson.sheets ??= {});
   const pageOf = k => (/^pdf:/.test(k) ? +k.slice(4) : /^img:/.test(k) ? +k.slice(4) + 1 : k ? 1 : 0);
@@ -102,7 +102,7 @@
     const S = sheets(), was = snapshot(); since = null; BoardPages.go(BoardPages.NOW, { quick: true });
     if (!key || filled(was)) S[key] = { ...was, main: BoardPages.pack(was.main), side: BoardPages.pack(was.side), ann: was.ann.replace(/ ?\bfk-wait\b/g, '') }; else delete S[key];
     lift(); key = k; if (k && !dock()) key = k = '';
-    const s = S[k]; delete S[k]; home = k; seen = new Set([k]);
+    const s = S[k]; delete S[k]; home = k; seen = new Set([k]); came = new Set([k]);
     lastTex = []; setBoard(s); healBoardTex(); root.BoardKit?.heal?.(el1('#board')); if (!k) refitBoard(0); paint();
   }
   // setBoard가 칠판을 갈아 끼운 뒤 (다시 듣기도 이 길로 온다)
@@ -257,10 +257,10 @@
     // 되돌리기('다시 설명'·'수정')를 하면 이 쪽도 이번 질문 전 모습으로 돌아가게 적어 둔다
     const m = l.marks?.[Math.max(-1, ...Object.keys(l.marks ?? {}).map(Number))];
     if (!rp && m?.book && m.book !== k) (m.also ??= {})[k] ??= sheets()[k] ?? { main: '', side: '', ann: '', n: -1 };
-    const h = home, been = seen, first = !been.has(k), map0 = el1('#roadmap'), rm = [map0.innerHTML, map0.hidden];
+    const h = home, been = seen, went = came, first = !went.has(k), map0 = el1('#roadmap'), rm = [map0.innerHTML, map0.hidden];
     open(k); if (key !== k) return false;
     map0.innerHTML = rm[0]; map0.hidden = rm[1];                      // 수업 순서 막대는 쪽이 바뀌어도 그대로
-    home = h; seen = been.add(k); if (first) { cut = last(); focus = null; } else if (split && k === h) cut = last();
+    home = h; seen = been.add(k); came = went.add(k); if (first) { cut = last(); focus = null; } else if (split && k === h) cut = last();
     if (k === h) split = false;
     if (rp && !rp.now) since = (k === rp.m.book ? rp.m.n : rp.m.also?.[k]?.n) ?? null;
     if (p !== wbCtrl._activePageNum) wbCtrl._dockActiveLayer(p);
@@ -281,13 +281,13 @@
     const my = gen, m = rp.m, S = { ...lesson.sheets };
     for (const [k, s] of Object.entries(m.also ?? {})) if (filled(s)) S[k] = s; else delete S[k];
     if (rp.key !== m.book) delete S[m.book];
-    rp.now = S; since = null; swap(m.book); home = m.book; seen = new Set([m.book]); paint();
+    rp.now = S; since = null; swap(m.book); home = m.book; seen = new Set([m.book, ...Object.keys(m.also ?? {})]); came = new Set([m.book]); paint();
     return (await drawn(pageOf(m.book))) && my === gen;
   }
   // 받아 둔 답을 처음부터 다시 그리려고(index.html redraw): 펼쳐 둔 쪽과 그 답이 쓴 다른 쪽들을 그 질문 직전의 모습으로
   function undo(m) {
     for (const [k, s] of Object.entries(m.also ?? {})) if (k !== key) { if (filled(s)) sheets()[k] = s; else delete sheets()[k]; }
-    setBoard(m); home = key; seen = new Set([key]); paint();
+    setBoard(m); home = key; seen = new Set([key]); came = new Set([key]); paint();
   }
   function swap(k) { if (k === key && slot) return; lift(); key = k; if (k && !dock()) key = ''; }
 
@@ -440,14 +440,18 @@
       const nums = new Map(await Promise.all(P.pages.map(async p => [p, await printed(p)]))), name = p => `${nums.get(p) || p}쪽`; if (gone()) return;
       const was = l.askAt?.[Math.max(-1, ...Object.keys(l.askAt ?? {}).map(Number).filter(j => j < i))]?.page, fresh = [];
       // 쪽 그림은 처음, 새로 필기했을 때, 다른 문제를 짚어 물을 때만 다시 보낸다. 앞에서 보낸 쪽은 AI가 기록에서 본다
-      for (const p of P.pages) {
-        const pk = wbCtrl._pageKeyFor(p), pen = wbCtrl.inkEngine?.pages.get(pk)?.strokes.length ?? 0, shot = known.get(pk);
-        if (shot && shot.pen === pen && !(p === page && (got?.box || autoLoc?.box || /\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(said.rest)))) continue;
-        const im = isPdf() ? null : wbCtrl._pageSlots[p - 1]?.querySelector('img.wb-media-node'); if (im && !im.naturalWidth) { im.loading = 'eager'; await soon(im.decode(), 4000); }      // 아직 화면에 안 나온 사진 쪽
-        const words = await wbCtrl._pdfTextIn(p, whole), pic = await wbCtrl._cropPng(p, whole, { long: 1754, clean: true }), mine = pen && !gone() ? await wbCtrl._cropPng(p, whole, { long: 1400 }) : ''; if (gone()) return;
+      const need = P.pages.map(p => { const pk = wbCtrl._pageKeyFor(p), pen = wbCtrl.inkEngine?.pages.get(pk)?.strokes.length ?? 0, shot = known.get(pk); return { p, pk, pen, shot }; })
+        .filter(({ p, pen, shot }) => !(shot && shot.pen === pen && !(p === page && (got?.box || autoLoc?.box || /\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(said.rest)))));
+      const seenNow = await Promise.all(need.map(async o => {      // 여러 쪽을 한꺼번에 그린다 (차례로 그리면 쪽 수만큼 기다린다)
+        const im = isPdf() ? null : wbCtrl._pageSlots[o.p - 1]?.querySelector('img.wb-media-node'); if (im && !im.naturalWidth) { im.loading = 'eager'; await soon(im.decode(), 4000); }      // 아직 화면에 안 나온 사진 쪽
+        const [words, pic, mine] = await Promise.all([wbCtrl._pdfTextIn(o.p, whole), wbCtrl._cropPng(o.p, whole, { long: 1754, clean: true }), o.pen ? wbCtrl._cropPng(o.p, whole, { long: 1400 }) : '']);
+        return { ...o, words, pic, mine };
+      })); if (gone()) return;
+      for (const { p, pk, pen, words, pic, mine } of seenNow) {
         if (pic) { fresh.push({ text: `${PAGE_TAG}${pk}】 학생이 펴 놓은 교재의 ${name(p)}${nums.get(p) && nums.get(p) !== p ? ` (책에 인쇄된 번호. 파일로는 ${p}번째)` : ''}. ${LOOK}${words ? ` 이 쪽에 인쇄된 글(2단이면 왼쪽 단→오른쪽 단 순서):\n${words}` : ''}` }, jpg(pic)); (l.shots ??= {})[pk] = { i, pen }; if (p === page) l.shot = { i, key: pk, pen }; }
         if (mine) fresh.push({ text: `${PEN_TAG}${pk}】 바로 다음 그림은 같은 쪽에 학생이 펜으로 쓴 것까지 보이는 모습` }, jpg(mine));
       }
+      const lost = seenNow.filter(o => !o.pic && !o.shot && o.p !== page).map(o => o.p); if (lost.length) { P.pages = P.pages.filter(p => !lost.includes(p)); P.none = [...P.none, ...lost.map(p => nums.get(p) || p)]; }      // 그림으로 만들지 못한 쪽은 보낸 척하지 않는다
       const note = guide(P, name, known, was); if (note) parts.push({ text: note });
       parts.push(...fresh);
       if (autoLoc) {
