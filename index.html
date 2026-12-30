@@ -3626,6 +3626,7 @@
 <script src="/bigboard.js"></script>
 <script src="/probkit.js"></script>
 <script src="/strokekit.js"></script>
+<script src="/pagekit.js"></script>
 <script src="/bookboard.js"></script>
 <script>
 const $ = s => document.querySelector(s);
@@ -3826,7 +3827,7 @@ function clearReplayUi(restore = true) {
   replayState = null;
   st.cleanup?.();
   hideRepBar();
-  BoardPages.replayEnd(); BookBoard.replay(null);
+  BoardPages.replayEnd(); BookBoard.replay(null, restore && st.restoreBoard);
   $$('#board .item.fk-wait, #ann .fk-wait').forEach(n => n.classList.remove('fk-wait'));   // 다시 쓰려고 감춰 둔 것은 모두 되돌린다
   if (restore && st.restoreBoard) {
     setBoard(st.restoreBoard);
@@ -4179,7 +4180,7 @@ async function redraw(l, r) {
   try {
     for (let n = 0; n < 80 && !window.katex; n++) await sleep(100);
     if (r.blind || (r.book && !(paneMode === 'wb' && await BookBoard.show(r.book)))) return;      // 교재를 못 펼쳤으면 글만. '이어서 듣기'가 교재를 펼치고 다시 쓴다
-    if (r.book) setBoard(l.marks[r.u]); else await new Promise(f => setTimeout(f, 60));           // 펜 글씨가 제 크기로 놓인 뒤에
+    if (r.book) BookBoard.undo(l.marks[r.u]); else await new Promise(f => setTimeout(f, 60));           // 펜 글씨가 제 크기로 놓인 뒤에
     let n = BoardPages.countCmds(r.u + 1), page = 0;
     lastTex = [];
     for (const m of l.history.slice(r.u + 1).filter(m => m.role === 'model')) for (const line of m.parts.map(p => p.text ?? '').join('\n').split('\n')) {
@@ -4946,7 +4947,7 @@ function startPlan(l = lesson, skip = swapSkip()) {
   planAbort.set(l, ac);
   const p = fetch('/api/plan', {
     method: 'POST', signal: ac.signal,
-    body: JSON.stringify({ contents: l.history, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, ...(l.shelfPin && { shelfPin: l.shelfPin }), skip }),
+    body: JSON.stringify({ contents: l === lesson ? BookBoard.slim(l.history) : l.history, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, ...(l.shelfPin && { shelfPin: l.shelfPin }), skip }),
   })
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(t => { if (planAbort.get(l) === ac) { l.plan = t; save(l); console.log('풀이 계획 도착:', t.length, '자'); } })
@@ -5167,7 +5168,7 @@ async function bookReady() {
 function request(contents, resume = false, skip = undefined, seam = false, title = '') {
   const t = { cmds: [], at: 0, awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
-  contents = [...contents];
+  contents = [...BookBoard.slim(contents)];      // 교재 쪽 그림은 최근 것만 (bookboard.js)
   const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, voiceStyle: prefs.voiceStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, ...(BookBoard.on && { book: true }), ...(lesson.shelfPin && { shelfPin: lesson.shelfPin }), ...(seam && { seam }), ...(title && { title }) };
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
@@ -5926,7 +5927,7 @@ function rewinder(seq, cmd0) {
   const entries = [];
   seq.forEach((c, i) => {
     const el = REWRITE.test(c.cmd) ? BoardPages.mine(c.id, cmd0 + i) : null;
-    if (el) entries.push({ cmdIdx: i, el, circle: false });
+    if (el) entries.push({ cmdIdx: i, circle: false, get el() { return (BookBoard.on && BoardPages.mine(c.id, cmd0 + i)) || el; } });      // 교재에서 쪽이 바뀌면 카드도 새로 붙는다
   });
   const rounds = seq.some(c => c.cmd === 'circle') ? [...$('#ann').querySelectorAll('path')] : [];
   const usedRounds = new Set();
@@ -5949,6 +5950,7 @@ function rewinder(seq, cmd0) {
     if (REWRITE.test(c.cmd)) return async () => {
       const el = await BoardPages.revisit(c.id, cmd0 + i);
       if (!el || my !== gen) return;
+      if (BookBoard.on) for (const e of entries) if (!e.circle) e.el.classList.toggle('fk-wait', e.cmdIdx >= i);
       const g = el.querySelector('svg.bk-graph'), t = el.querySelector('table.bk-table'), o = { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen };
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       try {
@@ -5962,9 +5964,9 @@ function rewinder(seq, cmd0) {
         await (g ? BoardKit.animateGraph(g, o) : BoardKit.animateTable(t, o));
       } finally { el.classList.remove('fk-wait'); }
     };
-    if (c.cmd === 'highlight') return () => mark(c);
+    if (c.cmd === 'highlight') return async () => { await BoardPages.revisit(c.id, cmd0 + i); if (my === gen) await mark(c); };
     const entry = c.cmd === 'circle' && entries.find(e => e.circle && e.cmdIdx === i);
-    const p = entry?.el;
+    const p = entry?.el?.isConnected ? entry.el : null;
     return p ? async () => {
       p.classList.remove('fk-wait');
       const an = p.animate([{ strokeDashoffset: '1px' }, { strokeDashoffset: '0px' }], { duration: 1000 * pace(), easing: 'ease-out' });
@@ -6095,6 +6097,7 @@ async function drawInstant(c) {
   if (!c || c.cmd === 'speak' || c.cmd === 'point' || c.cmd === 'result' || c.cmd === 'remember' || c.cmd === 'await' || c.cmd === 'chapter' || c.cmd === 'meta') return;
   if (c.cmd === 'clear') { BookBoard.on ? BookBoard.newPart() : BoardPages.turnInstant(); lastTex = []; return; }
   if (c.cmd === 'roadmap') { drawRoadmap(c); return; }
+  if (BookBoard.on && !(await BookBoard.ready(c, true))) return;      // 다른 교재 쪽에 쓴 것이면 그 쪽부터
   if (c.cmd === 'view3d' || c.cmd === 'graph3d_add') {
     const on = BoardPages.item(c.id);
     if (on && $('#board').contains(on)) window.BoardKit?.viewGraph3D(on, c, true);
@@ -6323,7 +6326,7 @@ async function replayTutor(box, btn, startPIdx = -1) {
   if (bk) {
     const my0 = gen, ok = await BookBoard.show(bk); if (my0 !== gen) return;
     if (!ok) { btn.textContent = '▶'; btn.classList.remove('playing'); setBusy(false); return showToast('교재를 먼저 펼친 뒤에 다시 눌러 주세요.'); }
-    BookBoard.replay(lesson.marks[userIdx].n);
+    BookBoard.replay(lesson.marks[userIdx]);
   }
 
   // 2) 칠판 답변(또는 교재 오버레이가 없는 경우) 다시 재생
@@ -6383,7 +6386,8 @@ async function replayTutor(box, btn, startPIdx = -1) {
       if (canFullRedraw) {
         const m = startSnap;
         if (!bk) BoardPages.replayFrom(m);
-        BookBoard.replay(null); setBoard(m);
+        if (bk && !(await BookBoard.restart())) return;
+        setBoard(m);
         lastTex = [];
         for (let k = 0; k < startCmdIdx; k++) {
           if (my !== gen || replayState !== st) return;
@@ -7122,15 +7126,16 @@ function cropFig(src, g, k = 1, q = 1) {   // k: src가 축소되기 전 원본�
 async function prepPhotos(l, i) {
   const m = l.history[i];
   if (!window.FigScan || !window.FigKit || m?.role !== 'user') return;
-  const said = textParts(m.parts), pg = m.parts.findIndex(p => p.text?.startsWith(PAGE_TAG)), book = pg < 0 ? '' : m.parts[pg].text.slice(PAGE_TAG.length).split('】')[0];   // book: 교재 쪽 그림이 같이 왔으면 그 쪽만 본다
-  if (!book && (parseAsk(said) || said.startsWith('내가 칠판에 펜으로'))) return;   // 골라 묻기·내 풀이 봐 주기는 문제 그림이 아니다
+  const said = textParts(m.parts), pgs = new Map(m.parts.map((p, j) => [j + 1, p.text?.startsWith(PAGE_TAG) && m.parts[j + 1]?.inlineData ? p.text.slice(PAGE_TAG.length).split('】')[0] : '']).filter(([, k]) => k)), main = wbCtrl?._pageKeyFor?.(l.askAt?.[i]?.page);   // pgs: 교재 쪽 그림이 같이 왔으면 그 쪽들만 본다 (그림 자리 → 쪽). main: 묻는 쪽
+  if (!pgs.size && (parseAsk(said) || said.startsWith('내가 칠판에 펜으로'))) return;   // 골라 묻기·내 풀이 봐 주기는 문제 그림이 아니다
   l.figs ??= {};
   if (Object.values(l.figs).some(f => f.i === i)) return;
-  const pics = m.parts.map((p, j) => [p, j]).filter(([p, j]) => p.inlineData?.mimeType?.startsWith('image/') && (!book || j === pg + 1)).slice(0, 3), add = [];
+  const pics = m.parts.map((p, j) => [p, j]).filter(([p, j]) => p.inlineData?.mimeType?.startsWith('image/') && (!pgs.size || pgs.has(j))).slice(0, pgs.size ? 4 : 3), add = [];
   for (const [p, j] of pics) {
+    const book = pgs.get(j) ?? '';
     const cv = await photoCanvas(p);
     await sleep(0);   // 화면이 멈춘 듯 보이지 않게 한 번 쉰다
-    const img = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), figs = FigScan.scan(img, { max: book ? 5 : 3 }).filter(g => g.dots.length >= 3), at = book ? { book, s: [cv.width, cv.height] } : {};   // at: 그 자리가 쪽의 어디인지 (인쇄된 곳에 겹치려고)
+    const img = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), figs = FigScan.scan(img, { max: book && (pgs.size < 2 || book === main) ? 5 : 3 }).filter(g => g.dots.length >= 3), at = book ? { book, s: [cv.width, cv.height] } : {};   // at: 그 자리가 쪽의 어디인지 (인쇄된 곳에 겹치려고)
     await sleep(0);
     // 인쇄된 글줄마다 번호를 붙여 보내면, AI가 줄 번호와 낱말로 말한 자리를 화면이 정확히 찾는다 (probkit.js)
     const lines = window.ProbKit ? FigScan.textLines(img, { skip: figs }) : [];
@@ -7157,7 +7162,7 @@ async function prepPhotos(l, i) {
           if (mapped.length) lineGuide = `\n각 분홍 줄 번호의 실제 인쇄 글 (problem.lines에 반드시 이 정확한 번호와 그 줄의 전체 글을 쓰세요):\n${mapped.join('\n').slice(0, 3200)}`;
         }
       }
-      add.push({ text: `${LINE_TAG}${key}】 바로 다음 그림은 학생이 올린 사진의 글줄마다 왼쪽에 분홍 번호를 붙인 것 (학생에게는 안 보인다). 줄 1~${lines.length}${lineGuide}` },
+      add.push({ text: `${LINE_TAG}${key}】 바로 다음 그림은 학생이 올린 ${book ? `교재 쪽 ${book}` : '사진'}의 글줄마다 왼쪽에 분홍 번호를 붙인 것 (학생에게는 안 보인다). 줄 1~${lines.length}${lineGuide}` },
         { inlineData: { mimeType: 'image/jpeg', data: big.toDataURL('image/jpeg', .85).split(',')[1] } });
     }
     for (const g of figs) {
@@ -7166,7 +7171,7 @@ async function prepPhotos(l, i) {
       const big = document.createElement('canvas'); big.width = Math.round(g.w * k); big.height = Math.round(g.h * k);
       const ctx = big.getContext('2d', { willReadFrequently: true }); ctx.drawImage(off, 0, 0, big.width, big.height);
       FigScan.tag(ctx, g.dots.map(d => ({ n: d.n, x: (d.x - g.x) * k, y: (d.y - g.y) * k })), Math.max(1, big.width / 640));
-      add.push({ text: `${DOT_TAG}${key}】 바로 다음 그림은 학생이 올린 사진 속 그림을 잘라, 화면이 찾은 점마다 분홍 번호를 붙인 것 (학생에게는 안 보인다). 점: ${g.dots.map(d => `${d.n}=${FigScan.TYPE_KO[d.t] || '점'}`).join(' ')}` },
+      add.push({ text: `${DOT_TAG}${key}】 바로 다음 그림은 학생이 올린 ${book ? `교재 쪽 ${book}` : '사진'} 속 그림을 잘라, 화면이 찾은 점마다 분홍 번호를 붙인 것 (학생에게는 안 보인다). 점: ${g.dots.map(d => `${d.n}=${FigScan.TYPE_KO[d.t] || '점'}`).join(' ')}` },
         { inlineData: { mimeType: 'image/jpeg', data: big.toDataURL('image/jpeg', .85).split(',')[1] } });
     }
   }

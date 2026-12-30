@@ -21,6 +21,7 @@ import { SUBJECTS, detectSubject, detectSubjectFromContents, subjectPrompt, subj
 import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
 import { pageGuard, fromScreen } from './pageguard.mjs';
 import LangKit from './langkit.js';
+import PageKit from './pagekit.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // 그래프 계산 일꾼(graph_worker.py)을 돌릴 파이썬. 앞에서부터 있는 걸 쓴다:
@@ -403,7 +404,9 @@ const CORE_RULES = `
 const BOOK_RULE = `
 
 THE BOARD IS THE STUDENT'S TEXTBOOK PAGE (교재 쪽 위에서 수업):
-- The student opened a textbook, and this whole lesson is written on that page itself. The picture after "【교재 쪽 …】" is the page both of you are looking at. The board puts your lines, figures, graphs and 3D pictures into the blank space near the problem by itself, and extends the paper when the page is full: teach with everything you use on the whiteboard, as richly as on the whiteboard.
+- The student opened a textbook, and this whole lesson is written on that page itself. Each picture after "【교재 쪽 …】" is a page the student has open. The board puts your lines, figures, graphs and 3D pictures into the blank space near the problem by itself, and extends the paper when the page is full: teach with everything you use on the whiteboard, as richly as on the whiteboard.
+- PAGES YOU HAVE (CRITICAL): call a page by the number in its tag ("3쪽"). You see only the pages sent to you in this conversation. When several are sent for one question, they are one reading: read all of them to the last line before you begin, and teach everything the question covers across them, in the book's own order, with the book's own list, names and examples (a list that starts on one page usually ends on the next). Never tell the student that a page you were sent is missing. If what they ask about is on a page you were NOT sent, say so in your FIRST speak and tell them to turn to it or to say its number; never pass off your own knowledge as what the book says there, and never find out in the middle of the lesson that a page is missing.
+- MOVING BETWEEN PAGES: the board sits on one page at a time and turns by itself. When the explanation moves to another page, first send {"cmd":"problem"} with THAT page's own t-number and its printed lines, then mark, point and write as usual: your new lines go into that page's blank space. One problem command never mixes lines of two pages. Pointing at, or marking, something on an earlier page turns back to it. Say it in passing ("이제 4쪽을 볼게요") when you move.
 - Which part: the number or part the student names or selected. If they name none: the first problem on the page (or the one already being taught); on a page without problems, the page's concept in the order the page explains it. Teach one problem at a time.
 - KOREAN NUMBERING & 2-COLUMN ACCURACY (CRITICAL): "A번의 B번", "A-B", "A번 (B)", "문제 A의 B", "A.(B)" ALWAYS means major problem **A.** → sub-problem **(B)** (e.g. "2번의 2번" = major problem 2.'s sub-problem (2), NEVER 1.'s (2) or (8)!). On 2-column pages, inspect BOTH the left column and right column completely before picking the problem. If "【지목한 문제 …】" is provided, solve strictly that exact problem (and read exponents/fractions against the zoomed crop image); never mix two different problems or sub-problems across your speech, equations, and marks. If the requested number genuinely does not exist on the page or is ambiguous, ask briefly instead of solving a different problem.
 - {"cmd":"problem","photo":"t1","lines":{…}} copies nothing here: it tells the board WHERE the text is printed, so every mark and point lands on the print itself. Send it before the first mark, always with the page's line numbers, never as html, and say nothing about putting the problem up: it is already in front of the student. When "【문제 줄 번호 t1】" lists each pink line number's printed text, pick ONLY the exact line numbers for the problem you are solving and copy the line's printed text faithfully (including both sub-items if two sit on the same numbered line) so every mark lands on the exact target words — NEVER attach a wrong line number! For a concept page do the same with the printed lines you are explaining (definition, formula, example box), then underline and circle on them. For the next problem on the page send a new problem command with a new id.
@@ -1291,13 +1294,17 @@ export function compactHistory(contents) {
   if (cut < 2) return contents;
   let lastImg = -1;
   contents.forEach((m, i) => { if (m?.role === 'user' && m.parts?.some(p => p.inlineData)) lastImg = i; });
-  const lines = [], keepMedia = [];
+  const lines = [], keepMedia = [], pages = [];
   for (let i = 0; i < cut; i++) {
     const m = contents[i];
     if (!m?.parts) continue;
     if (m.role === 'model') { lines.push(...summarizeModel(m.parts.map(p => p.text ?? '').join('\n'))); continue; }
     const said = m.parts.map(p => (AUTO_TAG.test(p.text ?? '') ? p.text.slice(0, 60) : p.text ?? '')).join(' ').trim();      // 쪽에 인쇄된 글 전체는 옮기지 않는다
-    const media = m.parts.filter(p => p.inlineData);
+    if (m.parts.some(p => p.text?.startsWith('【교재 쪽 '))) m.parts.forEach((p, j) => {      // 교재 쪽은 이름표와 함께 남긴다: 앞에서 본 쪽을 다시 물어도 보인다 (화면이 최근 5쪽만 보낸다, bookboard.js slim)
+      const pic = m.parts[j + 1]?.inlineData ? m.parts[j + 1] : null, t = p.text ?? '';
+      if (pic ? /^【(?:교재 쪽|학생 필기|문제 줄 번호|그림 점 번호) /.test(t) : /^【교재 쪽 (?!안내)/.test(t) && !t.endsWith('그림은 뺐다)')) pages.push(pic ? [p, pic] : [p]);
+    });
+    const media = m.parts.filter(p => p.inlineData && !pages.some(o => o[1] === p));
     if (said && said !== CONTINUE_TEXT) lines.push(`학생: ${said}`);
     if (media.length) {
       if (i === lastImg) { keepMedia.push(...media); lines.push('(학생이 사진·PDF를 올림: 이 기록 끝에 그대로 붙어 있음)'); }
@@ -1307,7 +1314,7 @@ export function compactHistory(contents) {
   const note = '=== 이 수업의 앞부분 기록 (길어서 줄였어요. 그림 원문·연출 명령은 뺐고, 말과 칠판 글자는 그대로예요) ===\n'
     + '이미 설명한 내용은 되풀이하지 말고 이어서 가르치세요. 이 기록은 참고용이며, 답은 늘 평소처럼 NDJSON 명령으로 합니다.\n\n'
     + lines.join('\n') + '\n=== 기록 끝 ===';
-  return [{ role: 'user', parts: [{ text: note }, ...keepMedia] }, ...contents.slice(cut)];
+  return [{ role: 'user', parts: [{ text: note }, ...keepMedia, ...pages.slice(-20).flat()] }, ...contents.slice(cut)];
 }
 
 // 기본은 Hydrogen. 한도(429)가 차면 다음 모델(Helium → 3.8 Flash → 3.6 Flash)로 바로 넘어가고, 한동안은 처음부터 다음 모델을 쓴다.
@@ -1772,7 +1779,7 @@ async function readJsonStream(body, tell) {
 
 // 학생 질문에서 "2번의 2번", "2-2번", "2번 (2)", "문제 2의 2" 같은 문제 번호 의도를 서버에서도 해석(스캔본·사진 교재에서도 오독 방지)
 function parseProblemRefKo(q) {
-  const s = String(q || '').trim();
+  const s = PageKit.mentions(q).rest.trim();      // "3-4쪽"을 3번의 (4)로 읽지 않게 쪽 이야기는 뺀다
   if (!s) return null;
   const circled = c => { const i = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'.indexOf(c); return i >= 0 ? String(i + 1) : c; };
   const norm = v => (/^\d+$/.test(v) ? String(Number(v)) : String(v || '').toLowerCase());
@@ -1828,6 +1835,11 @@ function bookIntentNote(contents, isBook = false) {
     return `【질문 의도 확인 · 학생은 못 봄】 학생은 큰 문제 "${head}" 아래의 소문제 "(${ref.sub})"를 지목했다. 2단 편집 교재·시험지라면 왼쪽 단 끝까지 + 오른쪽 단 전체를 모두 확인해 큰 문제 ${ref.main}. 아래의 (${ref.sub}) 딱 한 문제만 정확히 찾아 풀어라 (큰 문제 1.의 (${ref.sub})나 다른 소문제를 절대 섞지 말 것).`;
   }
   return `【질문 의도 확인 · 학생은 못 봄】 학생은 큰 문제 "${head}"를 지목했다. 2단 편집이면 오른쪽 단까지 모두 확인해 ${head} 전체를 정확히 찾아 풀어라.`;
+}
+// 교재 쪽을 여러 장 받았거나 못 받은 쪽이 있는 질문이면(bookboard.js guide) 맨 끝에서 한 번 더 짚어 준다. 이어 받는 2부에서도
+function bookPagesNote(contents) {
+  const ask = (Array.isArray(contents) ? contents : []).findLast(m => m?.role === 'user' && m.parts?.some(p => p.text && p.text !== CONTINUE_TEXT)), guide = ask?.parts.find(p => p.text?.startsWith('【교재 쪽 안내】'))?.text;
+  return guide ? `【질문 의도 확인 · 학생은 못 봄】 ${guide.slice(guide.indexOf('】') + 1).replace(ask === contents.at(-1) ? '' : / 칠판은 [^.]*시작한다\./, '').trim()} 묻는 내용이 여러 쪽에 걸쳐 있으면 그 쪽들에 인쇄된 갈래·이름·차례·예를 하나도 빠뜨리지 않고 책의 순서대로 가르친다. 다른 쪽으로 넘어갈 때는 그 쪽의 줄 번호(t)로 problem을 먼저 보낸다.` : '';
 }
 
 // 교재에서 학생이 일부분을 골라 물었을 때 덧붙이는 안내 (상자는 페이지 0~1000, [위, 왼쪽, 아래, 오른쪽])
@@ -3186,6 +3198,11 @@ if (process.argv.includes('--selftest')) {
   const nameOk = [...scanner()('{"cmd":"problem","lines":{"1":"x"}}')][0]?.id === 'q1';
   if (!nameOk) console.log('problem name fail');
   if (!bookOk) console.log('book board fail', JSON.stringify({ bkBelow, bkBeside }));
+  // 여러 쪽: 앞에서 본 교재 쪽은 기록을 줄여도 이름표와 함께 남는다. "3-4쪽"은 3번의 (4)가 아니다. 여러 쪽 안내는 맨 끝에서 한 번 더(이어 받는 2부에서도)
+  const pgPic = { inlineData: { mimeType: 'image/jpeg', data: 'x' } }, pgAsk = { role: 'user', parts: [{ text: '3,4쪽 설명해 줘' }, { text: '【교재 쪽 안내】 함께 볼 쪽: 3쪽, 4쪽.' }, { text: '【교재 쪽 pdf:9】 3쪽' }, pgPic, { text: '【교재 쪽 pdf:10】 4쪽' }, { text: '【문제 줄 번호 t2】 줄' }, pgPic] }, pgSay = { role: 'model', parts: [{ text: '{"cmd":"speak","text":"네"}' }] };
+  const pgCut = compactHistory([pgAsk, ...Array(15).fill([pgSay, { role: 'user', parts: [{ text: '다음' }] }]).flat()])[0].parts, pagesOk = pgCut.slice(1).map(p => p.text?.split('】')[0].slice(1) ?? '그림').join('|') === '교재 쪽 pdf:9|그림|교재 쪽 pdf:10|문제 줄 번호 t2|그림'
+    && parseProblemRefKo('3-4쪽 설명해 줘') === null && parseProblemRefKo('4쪽 2번 풀어 줘')?.main === '2' && bookPagesNote([pgAsk]).includes('3쪽, 4쪽') && bookPagesNote([pgAsk, pgSay, { role: 'user', parts: [{ text: CONTINUE_TEXT }] }]).includes('4쪽') && bookPagesNote([pgAsk, pgSay, { role: 'user', parts: [{ text: '왜요?' }] }]) === '';
+  if (!pagesOk) console.log('book pages fail', JSON.stringify(pgCut).slice(0, 600));
   // 획 따라 쓰기(strokekit.js): 두 가로줄은 위부터, ㄱ은 한 획, 십자는 세로 먼저. 한글은 초성·중성·종성 자리를 가린다. 강의 진행 메모는 강의형 첫 질문에만
   const { default: Sk } = await import('./strokekit.js'), ink = (...bars) => { const on = new Uint8Array(3600); for (const [a, b, c, d] of bars) for (let y = b; y <= d; y++) on.fill(1, y * 60 + a, y * 60 + c + 1); return JSON.stringify(Sk.trace(Sk.thin(on, 60, 60).a, 60, 60).map(p => [p[0], p.at(-1)].map(q => q.map(v => Math.round(v / 10))))); };
   const say1 = [{ role: 'user', parts: [{ text: '질문' }] }], noted = (c, m) => lectureNote(c, m).at(-1).parts.length;
@@ -3461,7 +3478,7 @@ if (process.argv.includes('--selftest')) {
     && qtTok?.input === 120 && qtTok?.output === 300
     && qtCacheOk;
   if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayKoOnly, qtPayEn, qtPayPt, qtPayStrict, qtCost, qtTok, qtCacheOk);
-  const ok = guestOk && qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && quitOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = guestOk && qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && pagesOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && quitOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -3739,7 +3756,7 @@ http.createServer(async (req, res) => {
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const cStage = seam ? 0 : conceptStage(sent, mode, !!resume, turnPlan);
       // titleNote와 SEAM_NOTE를 systemInstruction이 아닌 contents 끝에 붙여, 1부→2부·후속 턴에서 앞부분 캐시 할인이 깨지지 않게 유지한다
-      const intentNote = bookIntentNote(sent, !!book);
+      const intentNote = [bookIntentNote(sent, !!book), seam ? '' : bookPagesNote(sent)].filter(Boolean).join('\n');
       const designNote = seam ? '' : lessonDesignNote(turnPlan);
       const baseContents = seam ? noteAtEnd(sent, SEAM_NOTE.trim()) : lectureNote(noteAtEnd(sent, ko ? scopeNote(scope, style, grade) + scopeLine(scope, style) : rangeNote(lang, scope, style)), mode, resume, turnPlan);
       const withCheck = !seam && asksBack(sent);
@@ -3986,9 +4003,9 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(body);
     }
-    if (req.method === 'GET' && /^\/(boardkit|excelkit|stagekit|figscan|figkit|mendkit|savekit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|botkit|langkit)\.js$/.test(pathname)) {
+    if (req.method === 'GET' && /^\/(boardkit|excelkit|stagekit|figscan|figkit|mendkit|savekit|boardpages|rhythm|bigboard|bookboard|probkit|strokekit|botkit|langkit|pagekit)\.js$/.test(pathname)) {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
-      return res.end(localize(pathname.slice(1), await readFile(new URL('.' + pathname, import.meta.url), 'utf8'), pathname === '/langkit.js' ? 'ko' : lang));
+      return res.end(localize(pathname.slice(1), await readFile(new URL('.' + pathname, import.meta.url), 'utf8'), /^\/(?:langkit|pagekit)\.js$/.test(pathname) ? 'ko' : lang));
     }
     // 관리자용 API 비용 기록 화면 (학생 화면에는 링크가 안 보인다. 데이터는 아래 /api/admin/usage가 관리자에게만 준다)
     if (req.method === 'GET' && pathname === '/admin') {

@@ -414,7 +414,7 @@
   }
   // 그리기 직전에 부른다. false면 이번 명령은 그리지 않는다
   async function ready(c) {
-    if (onBook()) { target = NOW; return true; }
+    if (onBook()) { target = NOW; return BookBoard.ready(c); }      // 다른 교재 쪽에 쓸 차례면 그 쪽을 먼저 펼친다
     if (REF.has(c.cmd)) {
       const k = locate(c.id);
       if (k == null || k === NOW) {
@@ -437,7 +437,7 @@
   }
   // 예전 답을 다시 재생할 때: 기록의 n번째 명령이 쓰인 쪽을 펼치고 그 카드를 준다
   async function revisit(id, n) {
-    if (onBook()) return BookBoard.find(id);
+    if (onBook()) return BookBoard.revisit(id);
     const k = pageAtCmd(n);
     await go(k);
     target = k;

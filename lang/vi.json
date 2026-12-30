@@ -641,5 +641,9 @@
  "{0}편": "Tập {0}",
  "{0}편 · {1}": "Tập {0} · {1}",
  "{0}권 묶음": "Bộ {0} cuốn",
- "묶음 닫기": "Đóng bộ sách"
+ "묶음 닫기": "Đóng bộ sách",
+ "한 번에 {0}쪽까지 함께 볼 수 있어요. {1}부터 {2}까지 설명하고, 나머지는 이어서 물어봐 주세요.": "Mỗi lần mình xem được tối đa {0} trang. Lần này mình giảng từ {1} đến {2}, phần còn lại bạn hỏi tiếp nhé.",
+ "이 교재에서 {0}쪽을 찾지 못했어요. {1}을 보고 설명할게요.": "Mình không tìm thấy trang {0} trong sách này. Mình sẽ giảng theo {1} nhé.",
+ "이 교재에서 {0}쪽을 찾지 못했어요. 지금 보는 쪽을 첨삭할게요.": "Mình không tìm thấy trang {0} trong sách này. Mình sẽ chữa trang bạn đang xem nhé.",
+ "첨삭은 한 번에 한 쪽씩 해요. {0}쪽부터 볼게요.": "Mỗi lần mình chữa một trang. Mình bắt đầu từ trang {0} nhé."
 }

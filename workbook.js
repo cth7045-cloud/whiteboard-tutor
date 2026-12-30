@@ -4011,7 +4011,7 @@
 
     // 학생 질문에서 "2번의 2번", "2-2번", "2번 (2)", "문제 2의 2", "예제 12.4", "(2)번" 같은 문제 번호 지목을 정확히 추출한다
     _parseProblemRef(q) {
-      const s = String(q || "").trim();
+      const s = (window.PageKit ? window.PageKit.mentions(q).rest : String(q || "")).trim();   // "3-4쪽"을 3번의 (4)로 읽지 않게 쪽 이야기는 뺀다
       if (!s) return null;
       const circled = (c) => {
         const idx = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳".indexOf(c);
@@ -4378,6 +4378,7 @@
     async ask(questionText, extra = {}) {
       if (!this.hasSource()) throw new Error("먼저 PDF 문제집이나 문제 사진을 열어 주세요.");
       const focus = extra.focus || null;
+      if (!focus && questionText) await window.BookBoard?.goNamed(questionText).catch((e) => console.warn("말한 쪽 찾기 실패", e));   // "4쪽 봐 줘"라고 하면 그 쪽으로 (책에 인쇄된 번호)
       // 고른 부분이 있으면 그 쪽을, 아니면 지금 화면 가운데 쪽을 캡처한다 (빠르게 스크롤한 직후에도)
       const { firstVis, lastVis, centerPage } = this._findVisibleRange();
       if (focus?.page) {
@@ -4396,7 +4397,7 @@
             ? "이 문제 어떻게 시작하면 좋을지 첫 단계부터 같이 풀어보자!"
             : "이 부분 풀이 과정을 알기 쉽게 설명해 주세요.");
       const activePage = focus?.page || this._activePageNum;
-      const imgData = await this._captureHighResDataUrl(activePage);
+      const imgData = await this._captureHighResDataUrl(activePage), printed = (await window.BookBoard?.printed(activePage)) || 0;
       if (!imgData) throw new Error("현재 화면 캡처에 실패했습니다.");
       // PDF 교재는 2단 분리·읽기 순서로 정리한 전체 글자+좌표 지도를 함께 보내고, 질문에 문제 번호("2번의 2번" 등)가 있으면 그 문제만 확대 잘라 보내 오독을 막는다
       let pagePdfMap = "", autoFocus = null, autoCrop = "";
@@ -4415,7 +4416,7 @@
         image_b64: imgData,
         image_mime: "image/jpeg",
         has_student_ink: this.hasStudentInk(),
-        page_label: this.pageLabel || "교재 화면",
+        page_label: (this.pageLabel || "교재 화면") + (printed && printed !== activePage ? ` (책에 인쇄된 번호로는 ${printed}쪽)` : ""),
         study_mode: mode,
         tiki_history: mode === "tiki" ? this.tikiHistory.slice(-6) : [],
         // 이 쪽에서 앞서 나눈 질문과 풀이 (이어서 "2번째 줄이 왜요?"처럼 물을 수 있게)

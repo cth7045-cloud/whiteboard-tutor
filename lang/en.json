@@ -641,5 +641,9 @@
  "{0}편": "Vol. {0}",
  "{0}편 · {1}": "Vol. {0} · {1}",
  "{0}권 묶음": "{0}-book set",
- "묶음 닫기": "Close set"
+ "묶음 닫기": "Close set",
+ "한 번에 {0}쪽까지 함께 볼 수 있어요. {1}부터 {2}까지 설명하고, 나머지는 이어서 물어봐 주세요.": "I can look at up to {0} pages at a time. I'll cover {1} to {2} now, so just ask again for the rest.",
+ "이 교재에서 {0}쪽을 찾지 못했어요. {1}을 보고 설명할게요.": "I couldn't find page {0} in this book. I'll explain using {1} instead.",
+ "이 교재에서 {0}쪽을 찾지 못했어요. 지금 보는 쪽을 첨삭할게요.": "I couldn't find page {0} in this book. I'll check the page you're on.",
+ "첨삭은 한 번에 한 쪽씩 해요. {0}쪽부터 볼게요.": "I check one page at a time. I'll start with page {0}."
 }

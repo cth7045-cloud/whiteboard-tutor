@@ -3,6 +3,7 @@
 // - 카드는 인쇄가 없는 빈 곳을 찾아 문제 가까이부터 적고, 자리가 없으면 쪽 아래에 종이를 이어 붙여 적는다.
 // - 문제(problem)와 인쇄된 그림(figure photo)은 새로 그리지 않고 인쇄된 바로 그 자리에 투명하게 겹친다 → 밑줄·동그라미·짚기가 인쇄 위에 놓인다.
 // - 판서는 쪽마다 한 장(lesson.sheets['pdf:3']). 지금 쓰는 장만 #board에 있고 나머지는 그 쪽에 그림처럼 붙어 있다. lesson.sheets['']은 비켜 둔 칠판.
+// - 질문 하나에 여러 쪽을 함께 볼 수 있다(pick). 설명이 다른 쪽으로 넘어가면 칠판도 그 쪽으로 옮겨 간다(ready → turn). 쪽 번호와 질문 읽기는 pagekit.js
 // index.html의 전역($, lesson, gen, wbCtrl, run …)은 부를 때만 쓴다. 이 파일이 index.html 스크립트보다 먼저 읽힌다.
 (function (root, make) {
   const api = make(root);
@@ -52,6 +53,9 @@
   let key = '', slot = null, H = 0, map = null;
   let focus = null, cut = -1;      // focus: 학생이 감싼 곳 [위, 왼쪽, 아래, 오른쪽] (0~1000), cut: 이 순서까지는 앞 이야기라 새 자리에서 시작한다
   let since = null;                // 앞 답을 다시 듣는 중: 이 순서 뒤에 쓴 카드를 먼저 찾는다
+  let home = '', seen = new Set(), split = false; // home: 새로 쓰는 것이 놓일 쪽 (다른 쪽을 짚고 와도 여기로 돌아온다), seen: 이번 질문에서 쓴 쪽들, split: 돌아가면 새 자리에서 시작한다
+  let rp = null;                   // 다시 듣는 중: { m: 그 질문 직전의 모습, key: 듣기 시작한 쪽, now: 처음부터 다시 쓰는 동안의 쪽마다의 판서 (원래 것은 lesson.sheets에 그대로) }
+  const sheets = () => rp?.now ?? (lesson.sheets ??= {});
   const pageOf = k => (/^pdf:/.test(k) ? +k.slice(4) : /^img:/.test(k) ? +k.slice(4) + 1 : k ? 1 : 0);
   const slotOf = k => { const p = pageOf(k); return p && wbCtrl?.hasSource() && wbCtrl._pageKeyFor(p) === k ? wbCtrl._pageSlots[p - 1] ?? null : null; };
   const fit = () => el1('#boardFit'), ord = e => px(e.style.order), last = () => Math.max(-1, ...items().map(ord));
@@ -85,7 +89,7 @@
   // 지금 쓰지 않는 쪽들의 판서를 그 쪽에 붙여 둔다
   function paint() {
     for (const n of stills()) { if (n.parentElement !== slot) bare(n.parentElement); n.remove(); }
-    for (const [k, p] of Object.entries(lesson?.sheets ?? {})) {
+    for (const [k, p] of Object.entries(lesson ? sheets() : {})) {
       const s = k && k !== key ? slotOf(k) : null; if (!s) continue;
       const v = BoardPages.newSheet(); BoardPages.fill(v, p); v.ink.remove(); v.map.remove(); v.fit.classList.add('on-book', 'bk-still'); v.fit.inert = true;
       s.append(v.fit); lay(v.fit, s); ro.observe(s);
@@ -95,10 +99,10 @@
   // 쓰는 자리를 옮긴다. k: 'pdf:3' 같은 교재 쪽, ''이면 원래 칠판. 쓰던 것은 그 자리에 간직한다
   function open(k) {
     if (k === key && (!k || slot)) return;
-    const l = lesson, was = snapshot(); l.sheets ??= {}; since = null; BoardPages.go(BoardPages.NOW, { quick: true });
-    if (!key || filled(was)) l.sheets[key] = { ...was, main: BoardPages.pack(was.main), side: BoardPages.pack(was.side) }; else delete l.sheets[key];
+    const S = sheets(), was = snapshot(); since = null; BoardPages.go(BoardPages.NOW, { quick: true });
+    if (!key || filled(was)) S[key] = { ...was, main: BoardPages.pack(was.main), side: BoardPages.pack(was.side), ann: was.ann.replace(/ ?\bfk-wait\b/g, '') }; else delete S[key];
     lift(); key = k; if (k && !dock()) key = k = '';
-    const s = l.sheets[k]; delete l.sheets[k];
+    const s = S[k]; delete S[k]; home = k; seen = new Set([k]);
     lastTex = []; setBoard(s); healBoardTex(); root.BoardKit?.heal?.(el1('#board')); if (!k) refitBoard(0); paint();
   }
   // setBoard가 칠판을 갈아 끼운 뒤 (다시 듣기도 이 길로 온다)
@@ -107,14 +111,14 @@
   // 다른 수업을 펼치기 직전: 교재에서 내려온다. 펼친 수업은 늘 '칠판은 l.board에, 교재 판서는 쪽마다 l.sheets에'로 풀어 놓는다
   function leave(l) {
     for (const n of stills()) { bare(n.parentElement); n.remove(); }
-    lift(); key = ''; since = null; const k = l?.board?.book; if (!k) return;
+    lift(); key = home = ''; since = rp = null; const k = l?.board?.book; if (!k) return;
     (l.sheets ??= {})[k] = l.board; l.board = l.sheets[''] ?? null; delete l.sheets[''];
   }
   const close = () => { if (key) open(''); };
   // 다른 교재로 갈아 끼운다: 앞 교재의 판서는 새 교재의 쪽에 맞지 않는다
   function forget() {
     const l = lesson; if (!l) return; if (key) { if (busy) stop(); close(); }
-    l.sheets = {}; delete l.shot; for (const m of Object.values(l.marks ?? {})) if (m?.book) Object.assign(m, { main: '', side: '', ann: '', cut: -1, focus: null }); paint();
+    l.sheets = {}; delete l.shot; delete l.shots; l.bookFrom = l.history.length; for (const m of Object.values(l.marks ?? {})) if (m?.book) { Object.assign(m, { main: '', side: '', ann: '', cut: -1, focus: null }); delete m.also; } paint();
   }
   // 이 쪽에 선생님이 쓴 것 지우기 (메뉴의 'AI 필기 지우기')
   function wipe() { const k = wbCtrl._pageKeyFor(here()); if (k === key) { if (busy) stop(); setBoard(null); } else if (lesson.sheets) delete lesson.sheets[k]; paint(); save(); }
@@ -205,11 +209,87 @@
     for (const list of lanes.values()) { let y = -1; for (const e of list) { let t = px(e.style.top); if (t < y) e.style.top = `${t = y}px`; y = t + e.offsetHeight + GAP; } }
     grow();
   }
-  // 이름으로 카드 찾기. 앞 답을 다시 듣는 중이면 그 답이 쓴 것을 먼저
+  // 이름으로 카드 찾기. 앞 답을 다시 듣는 중이면 그 답이 쓴 것을 먼저. 이 쪽에 없으면 다른 쪽에 붙어 있는 것 (그 쪽으로 옮겨 간 뒤에 짚는다: ready)
+  const named = (all, id) => all.find(e => e.id === `b-${id}`) ?? all.find(e => e.dataset.id === `b-${id}`) ?? null;
   function find(id) {
-    const n = `b-${id}`, all = items(), now = all.find(e => e.id === n) ?? all.find(e => e.dataset.id === n) ?? null;
+    const n = `b-${id}`, all = items(), now = named(all, id) ?? afar(id)?.e ?? null;
     return since == null ? now : all.find(e => ord(e) > since && (e.id === n || e.id.startsWith(`${n}~`))) ?? now;
   }
+  // 이번 질문에서 쓴 쪽부터, 없으면 앞 질문들에서 본 쪽을 가까운 것부터. 다시 듣는 중에는 그 답이 쓴 쪽만
+  function afar(id) {
+    const near = [...seen], ks = rp ? near : [...near, ...Object.values(lesson?.askAt ?? {}).reverse().flatMap(a => (a?.pages ?? [a?.page]).filter(Boolean).map(p => wbCtrl._pageKeyFor(p)))];
+    for (const k of new Set(ks)) { const n = k !== key && slotOf(k)?.querySelector(':scope > .bk-still'), e = n ? named(items(n), id) : null; if (e) return { k, e }; }
+    return null;
+  }
+
+  // ── 4-1. 수업 도중 다른 쪽으로 (BoardPages.ready가 그리기·짚기 직전에 부른다)
+  const REF = /^(point|highlight|circle|strike|svg_add|graph_add|graph3d_add|view3d|mark)$/, QUIET = /^(roadmap|result|remember|clear)$/;
+  const refers = c => REF.test(c.cmd) || !!root.StageKit?.UPDATES.has(c.cmd);
+  // 이 명령이 그려질 쪽: 인쇄된 문제·그림이면 그 쪽, 이미 쓴 것을 가리키면 그것이 있는 쪽, 새로 쓰는 것이면 쓰던 쪽
+  function goal(c) {
+    if (QUIET.test(c.cmd)) return [key];
+    const f = /^(problem|figure)$/.test(c.cmd) && lesson.figs?.[String(c.photo ?? '').split(':')[0]];
+    if (f?.book && f.i >= (lesson.bookFrom ?? 0)) { const ys = (f.lines ?? []).filter(o => c.lines?.[o[0]]).map(o => o[2]); return [f.book, (ys.length ? Math.min(...ys) : f.y ?? 0) / (f.s?.[1] || 1)]; }
+    if (!refers(c)) return [home || key];
+    if (named(items(), c.id)) return [key];
+    const far = afar(c.id); return far ? [far.k, far.e] : [key];
+  }
+  // 알맞은 쪽을 먼저 펼친다. false면 이번 명령은 그리지 않는다. quick: 다시 듣기에서 건너뛰는 중
+  async function ready(c, quick = false) {
+    const [k, at] = goal(c);
+    if (k && k !== key && slotOf(k) && !(await turn(k, at, quick)) && (refers(c) || !slot)) return false;
+    if (key === k && /^(problem|figure|mark)$/.test(c.cmd)) home = key;      // 선생님이 짚어 가며 쓰는 쪽을 따라 새 줄도 그 쪽에
+    return true;
+  }
+  // at: 보여 줄 곳. 그 쪽에 붙어 있는 카드, 또는 쪽 높이의 비율
+  async function turn(k, at, quick = false) {
+    const l = lesson, my = gen, p = pageOf(k), s = slotOf(k), vp = el1('#wbViewport'); if (!s) return false;
+    root.Rhythm?.Hand?.drop?.();
+    for (let i = 0; i < 40 && wbCtrl.inkEngine?.drawing; i++) await sleep(100);      // 학생이 한 획 긋는 중이면 떼고 나서
+    const v = vpRect(), r = s.getBoundingClientRect(), last0 = items([...stills()].find(n => n.parentElement === s) ?? doc.createElement('i')).at(-1);
+    const y = at?.getBoundingClientRect ? at.getBoundingClientRect().top : typeof at === 'number' ? r.top + r.height * at : last0 ? last0.getBoundingClientRect().bottom : r.top;
+    if (y < v.top + 40 || y > v.bottom - v.height * .35) {
+      const to = Math.max(0, vp.scrollTop + y - v.top - v.height * .25), far = quick || Math.abs(to - vp.scrollTop) > v.height * 2.5 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      vp.scrollTo({ top: to, behavior: far ? 'auto' : 'smooth' });
+      for (let i = 0; !far && i < 12 && Math.abs(vp.scrollTop - to) > 4; i++) await sleep(70);
+    }
+    if (!(await drawn(p)) || my !== gen || lesson !== l || !slotOf(k)) return false;
+    // 되돌리기('다시 설명'·'수정')를 하면 이 쪽도 이번 질문 전 모습으로 돌아가게 적어 둔다
+    const m = l.marks?.[Math.max(-1, ...Object.keys(l.marks ?? {}).map(Number))];
+    if (!rp && m?.book && m.book !== k) (m.also ??= {})[k] ??= sheets()[k] ?? { main: '', side: '', ann: '', n: -1 };
+    const h = home, been = seen, first = !been.has(k), map0 = el1('#roadmap'), rm = [map0.innerHTML, map0.hidden];
+    open(k); if (key !== k) return false;
+    map0.innerHTML = rm[0]; map0.hidden = rm[1];                      // 수업 순서 막대는 쪽이 바뀌어도 그대로
+    home = h; seen = been.add(k); if (first) { cut = last(); focus = null; } else if (split && k === h) cut = last();
+    if (k === h) split = false;
+    if (rp && !rp.now) since = (k === rp.m.book ? rp.m.n : rp.m.also?.[k]?.n) ?? null;
+    if (p !== wbCtrl._activePageNum) wbCtrl._dockActiveLayer(p);
+    return true;
+  }
+  // 예전 답을 다시 듣는 중: 그 카드가 있는 쪽을 펼치고 준다
+  async function revisit(id) { const far = named(items(), id) ? null : afar(id); if (far) await turn(far.k, far.e); return find(id); }
+  // 다시 듣기의 시작과 끝. m: 그 질문 직전의 모습(lesson.marks), back: 도중에 그만둬서 원래 판서로 돌아간다
+  function replay(m, back = null) {
+    if (m) { rp = { m, key, now: null }; seen = new Set([m.book, ...Object.keys(m.also ?? {})]); since = m.n ?? null; return; }
+    const r = rp; rp = null; since = null; if (!r?.now) return void (r && paint());
+    if (back) swap(r.key); else lesson.sheets = r.now;
+    paint();
+  }
+  // 처음부터 다시 쓴다: 그 질문을 하던 쪽으로 돌아가고, 그 답이 쓴 다른 쪽들도 그 전 모습으로. 그 쪽의 글은 부른 곳이 setBoard로 넣는다
+  async function restart() {
+    if (!rp) return true;
+    const my = gen, m = rp.m, S = { ...lesson.sheets };
+    for (const [k, s] of Object.entries(m.also ?? {})) if (filled(s)) S[k] = s; else delete S[k];
+    if (rp.key !== m.book) delete S[m.book];
+    rp.now = S; since = null; swap(m.book); home = m.book; seen = new Set([m.book]); paint();
+    return (await drawn(pageOf(m.book))) && my === gen;
+  }
+  // 받아 둔 답을 처음부터 다시 그리려고(index.html redraw): 펼쳐 둔 쪽과 그 답이 쓴 다른 쪽들을 그 질문 직전의 모습으로
+  function undo(m) {
+    for (const [k, s] of Object.entries(m.also ?? {})) if (k !== key) { if (filled(s)) sheets()[k] = s; else delete sheets()[k]; }
+    setBoard(m); home = key; seen = new Set([key]); paint();
+  }
+  function swap(k) { if (k === key && slot) return; lift(); key = k; if (k && !dock()) key = ''; }
 
   // ── 5. 다른 파일이 묻는 것
   // 화면에 보이는 종이 (화면 좌표)
@@ -230,54 +310,146 @@
   // 되돌리기: i번째 질문부터 쓴 것을 쪽마다 되돌린다. 돌려주는 값: 원래 칠판을 되돌릴 질문 번호 (칠판은 그대로면 null)
   function rewind(l, i) {
     const m = l.marks ?? {}, js = Object.keys(m).map(Number).filter(j => j >= i).sort((a, b) => b - a); l.sheets ??= {};
-    for (const j of js) if (m[j].book) { if (filled(m[j])) l.sheets[m[j].book] = m[j]; else delete l.sheets[m[j].book]; }
+    for (const j of js) if (m[j].book) { const { also, ...own } = m[j]; for (const [k, s] of Object.entries({ ...also, [own.book]: own })) if (filled(s)) l.sheets[k] = s; else delete l.sheets[k]; }
     return m[i]?.book ? js.filter(j => !m[j].book).at(-1) ?? null : i;
   }
   function invalidate(p) { if (key && (!p || p === pageOf(key))) map = null; }
-  async function ready(page) {      // 그 쪽이 화면에 실제로 그려질 때까지
+  async function drawn(page) {      // 그 쪽이 화면에 실제로 그려질 때까지
     if (!el1('#wbViewport').offsetWidth) { doc.body.classList.remove('fresh', 'board-off'); await sleep(120); }      // 칸을 닫아 두고 물었다
-    const s = () => wbCtrl._pageSlots[page - 1], drawn = () => { const n = s()?.querySelector('img.wb-media-node, .wb-slot-canvas'); if (!n) return false; return n.tagName === 'IMG' ? !!(n.complete && n.naturalWidth) : !!(n.width > 0 && n.dataset.renderKey); }; if (!s()) return false;
+    const s = () => wbCtrl._pageSlots[page - 1], done = () => { const n = s()?.querySelector('img.wb-media-node, .wb-slot-canvas'); if (!n) return false; return n.tagName === 'IMG' ? !!(n.complete && n.naturalWidth) : !!(n.width > 0 && n.dataset.renderKey); }; if (!s()) return false;
     const v = vpRect(), r = s().getBoundingClientRect(); if (r.bottom + px(s().style.marginBottom) < v.top + 40 || r.top > v.bottom - 40) await wbCtrl.goToPage(page);
-    if (!drawn()) wbCtrl._syncVisiblePages?.();
-    for (let i = 0; i < 50 && !drawn(); i++) { if (i === 6 || i === 18) wbCtrl._syncVisiblePages?.(); await sleep(100); }
+    if (!done()) wbCtrl._syncVisiblePages?.();
+    for (let i = 0; i < 50 && !done(); i++) { if (i === 6 || i === 18) wbCtrl._syncVisiblePages?.(); await sleep(100); }
     return !!s();
   }
   // 다시 듣기: 그 쪽을 펼치고 얹는다
-  async function show(k) { if (!(await bookReady()) || !slotOf(k) || !(await ready(pageOf(k)))) return false; open(k); map = null; return key === k; }
+  async function show(k) { if (!(await bookReady()) || !slotOf(k) || !(await drawn(pageOf(k)))) return false; open(k); map = null; return key === k; }
   // 지금 보고 있는 쪽. 이어 붙인 종이를 보고 있으면 그 종이가 붙은 쪽
   function here() {
     const v = vpRect(), y = v.top + v.height * .45, f = [...doc.querySelectorAll('.wb-page-slot > .on-book')].find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
     return f ? +f.parentElement.dataset.page : wbCtrl._findVisibleRange().centerPage;
   }
 
-  // ── 6. 교재에서 묻기. sel: 골라서 한 질문 { label, snippet, focus }, 다시 묻기 { label, snippet, saved: { page, box, quote } }
+  // ── 6. 이 질문에 어느 쪽들을 볼까
+  // 화면이 세는 쪽(파일의 몇 번째)과 책에 인쇄된 번호는 다를 때가 많다. 학생은 보통 인쇄된 번호로 말한다
+  let numDoc = null, numMemo = new Map();
+  const isPdf = () => wbCtrl.sourceType === 'pdf' && !!wbCtrl.pdfDoc, total = () => (wbCtrl.sourceType === 'pdf' ? wbCtrl.pdfTotal : wbCtrl.sourceType === 'image' ? wbCtrl.imageUrls.length : 1), within = p => p >= 1 && p <= total();
+  const linesOf = p => (isPdf() && within(p) ? wbCtrl._pdfLines(p).catch(() => []) : Promise.resolve([])), soon = (p, ms, or) => Promise.race([p.catch(() => or), sleep(ms).then(() => or)]);
+  function numsOf(p) {
+    if (numDoc !== wbCtrl.pdfDoc) { numDoc = wbCtrl.pdfDoc; numMemo = new Map(); }
+    if (!numMemo.has(p)) numMemo.set(p, linesOf(p).then(PageKit.numbersOn));
+    return numMemo.get(p);
+  }
+  const offNear = async p => PageKit.offsetOf(await Promise.all([p - 2, p - 1, p, p + 1, p + 2].filter(within).map(async page => ({ page, nums: await numsOf(page) }))));
+  // 그 쪽에 인쇄된 번호 (모르면 0)
+  const printed = p => soon(offNear(p).then(off => (off == null ? 0 : Math.max(0, p - off))), 2500, 0);
+  // 책의 n쪽이 파일의 몇 번째 쪽인가 (모르면 0). near: 지금 보는 쪽. 앞머리·부록처럼 번호가 새로 시작하는 책이면 찾아간 곳에서 다시 맞춘다
+  function fileOf(n, near) {
+    if (!isPdf()) return Promise.resolve(0);
+    let guess = 0;      // 책이 천천히 내려오는 중이면 옆 쪽들로 셈한 자리라도 쓴다
+    const look = async () => {
+      for (const from of new Set([near, n, n + 10, total() >> 1])) {
+        let off = await offNear(from), p = n + off; if (off == null) continue;
+        for (let i = 0; i < 3 && within(p); i++) { guess = p; const o = await offNear(p); if (o == null || o === off) return p; off = o; p = n + off; }
+      }
+      for (let p = Math.max(1, near - 8); p <= Math.min(total(), near + 8); p++) if ((await numsOf(p)).some(o => o.n === n && o.w > 2)) return p;      // 한 장에 두 쪽씩 든 스캔본
+      return 0;
+    };
+    return soon(look(), 6000, null).then(p => p ?? guess);
+  }
+  // 화면에 넉넉히 펴 놓은 쪽들
+  function inView() {
+    const v = vpRect(), { firstVis, lastVis } = wbCtrl._findVisibleRange(), out = [];
+    for (let p = firstVis; p <= lastVis; p++) { const r = wbCtrl._pageSlots[p - 1]?.getBoundingClientRect(), h = r ? Math.min(r.bottom, v.bottom) - Math.max(r.top, v.top) : 0; if (h > v.height * .3 || (r && h > r.height * .5)) out.push(p); }
+    return out;
+  }
+  const locate = (p, q) => (isPdf() && wbCtrl._locateProblemInPdf ? wbCtrl._locateProblemInPdf(p, q).catch(() => null) : null);
+  // → { page: 판서를 시작할 쪽, pages: 함께 볼 쪽들, loc: 짚어 물은 문제, more: 한 번에 못 보는 쪽 수, none: 책에서 못 찾은 번호, on: 내용이 이어져서 보태는 쪽 }
+  // said: 질문에서 말한 쪽 (PageKit.mentions), base: 지금 보는 쪽, known: 앞에서 보낸 쪽, focus: 골라서 물은 곳
+  async function pick(text, said, base, known, focus = null) {
+    const view = inView(), want = [], none = []; let more = 0;
+    if (said.nums.length) {
+      const nums = said.nums.slice(0, PageKit.MAX), file = nums.map(n => (within(n) ? n : 0)), book = await Promise.all(nums.map(n => fileOf(n, base))), open = ps => ps.filter(p => view.includes(p)).length;
+      more = said.nums.length - nums.length;
+      // 화면에 적힌 쪽 번호(파일의 몇 번째)를 보고 말했을 수도 있다: 그렇게 읽어야 지금 펴 놓은 쪽이면 그 뜻으로
+      (book.some(Boolean) && open(file) <= open(book) ? book : file).forEach((p, i) => (p ? want.push(p) : none.push(nums[i])));
+    }
+    if (said.step) { const from = want.at(-1) ?? base, p = from + said.step; if (within(p)) want.push(p); if (said.here) want.push(base); }
+    if (said.both) want.push(...(view.length > 1 ? view.slice(0, 2) : [base, base + 1].filter(within)));
+    if (focus?.page) want.push(focus.page);
+    let pages = [...new Set(want)].sort((a, b) => a - b), page = focus?.page ?? (!said.nums.length && said.step && known.has(wbCtrl._pageKeyFor(base)) ? want[0] : pages[0]) ?? base, loc = null, on = 0;      // "다음 쪽도": 이 쪽을 이미 배웠으면 다음 쪽에서 시작
+    if (pages.length > PageKit.MAX) { more += pages.length - PageKit.MAX; pages = pages.slice(0, PageKit.MAX); }
+    if (!pages.length) pages = [base];
+    // 짚어 물은 문제가 어느 쪽에 있는지: 말한 쪽들에서, 말하지 않았으면 지금 쪽과 함께 펴 놓은 쪽에서
+    if (!focus) for (const p of want.length ? pages : [...new Set([base, ...view])]) if ((loc = await locate(p, said.rest))) { page = p; if (!want.length) pages = [p]; break; }
+    // 말하지 않았어도: 두 쪽을 펴 놓았거나, 묻는 이야기가 다음 쪽으로 이어지면 그 쪽도
+    if (!said.any && !(focus && !focus.box)) {
+      const beside = !focus && !loc && !known.has(wbCtrl._pageKeyFor(page)) ? view.find(p => p !== page) : 0; if (beside) pages.push(beside);
+      const next = page + 1; if (within(next) && !pages.includes(next) && isPdf()) { const [a, b] = await Promise.all([linesOf(page), linesOf(next)]); if (PageKit.runsOn(said.rest, a, b, loc?.box ?? focus?.box ?? null)) pages.push(on = next); }
+      pages.sort((a, b) => a - b);
+    }
+    return { page, pages, loc, more, none, on };
+  }
+  // AI가 이미 받은 쪽: 쪽마다 가장 나중에 보낸 것, 가장 나중 KEEP쪽까지. 그보다 오래된 쪽은 다시 물으면 다시 보낸다
+  const KEEP = 5, tagOf = t => String(t ?? '').split('】')[0].split(' ').pop();      // '【교재 쪽 pdf:9】…' → 'pdf:9'
+  function sentPages(l) {
+    const M = new Map();
+    l.history.forEach((m, i) => { if (m.role === 'user' && i >= (l.bookFrom ?? 0)) m.parts.forEach((p, j) => { if (!p.text?.startsWith(PAGE_TAG) || !m.parts[j + 1]?.inlineData) return; const k = tagOf(p.text), s = l.shots?.[k] ?? (l.shot?.key === k ? l.shot : null); M.delete(k); M.set(k, { i, pen: s?.i === i ? s.pen : 0 }); }); });
+    return new Map([...M].slice(-KEEP));
+  }
+  // AI에게 보낼 기록 (index.html request·startPlan). 오래된 쪽 그림은 빼고, 곁들여 보는 쪽은 줄 번호를 붙인 그림이 곧 그 쪽 그림이라 그것만 보낸다
+  const LOOK = '바로 다음 그림이 그 쪽이다.', LOOK2 = '그 쪽의 그림은 아래에 줄 번호를 붙여 보낸 것이다.';
+  function slim(contents) {
+    const l = lesson; if (!l?.history.some(m => m.role === 'user' && m.parts.some(p => p.text?.startsWith(PAGE_TAG)))) return contents;
+    const K = sentPages(l);
+    return contents.map((m, i) => {
+      if (m.role !== 'user' || !m.parts.some(p => p.text?.startsWith(PAGE_TAG))) return m;
+      const bookOf = t => (t.startsWith(PAGE_TAG) || t.startsWith(PEN_TAG) ? tagOf(t) : l.figs?.[tagOf(t)]?.book), lined = new Set(m.parts.filter(p => p.text?.startsWith(LINE_TAG)).map(p => bookOf(p.text))), main = l.askAt?.[i]?.page, parts = [];
+      for (let j = 0; j < m.parts.length; j++) {
+        const p = m.parts[j], pic = m.parts[j + 1]?.inlineData ? m.parts[j + 1] : null, tag = [PAGE_TAG, PEN_TAG, LINE_TAG, DOT_TAG].find(t => p.text?.startsWith(t)), k = tag && pic && bookOf(p.text);
+        if (!k) { parts.push(p); continue; }
+        j++;
+        if (K.get(k)?.i !== i) { if (tag === PAGE_TAG) parts.push({ text: `${p.text.split(LOOK)[0]}(앞에서 본 쪽. 그림은 뺐다)` }); }
+        else if (tag === PAGE_TAG && lined.has(k) && main && wbCtrl?._pageKeyFor(main) !== k) parts.push({ text: p.text.replace(LOOK, LOOK2) });
+        else parts.push(p, pic);
+      }
+      return { ...m, parts };
+    });
+  }
+
+  // ── 7. 교재에서 묻기. sel: 골라서 한 질문 { label, snippet, focus }, 다시 묻기 { label, snippet, saved: { page, pages, from, q, box, quote } }
   async function ask(q, sel = null) {
     interrupt(); flush(); if (paneMode !== 'wb') setPaneMode('wb');
-    const l = lesson, my = gen, saved = sel?.saved, text = (q || '').trim() || (sel?.label ? '이 부분 설명해 줘' : '이 문제를 가르쳐 줘.');
-    const reply = !sel && key && l.history.length && text.length <= 14 && !/\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)|문제|이거|이것|여기|쪽|풀어|설명|알려/.test(text);      // "3이요" 같은 짧은 대답은 하던 쪽에서 이어 간다
-    const page = sel?.focus?.page || saved?.page || (reply ? pageOf(key) : here()), k = wbCtrl._pageKeyFor(page), gone = () => my !== gen || lesson !== l;
+    const l = lesson, my = gen, saved = sel?.saved, text = (q || '').trim() || (sel?.label ? '이 부분 설명해 줘' : '이 문제를 가르쳐 줘.'), said = PageKit.mentions(text), gone = () => my !== gen || lesson !== l;
+    const reply = !sel && !said.any && key && l.history.length && text.length <= 14 && !/\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)|문제|이거|이것|여기|쪽|풀어|설명|알려/.test(text);      // "3이요" 같은 짧은 대답은 하던 쪽에서 이어 간다
     setBusy(true);
     try {
-      if (!(await ready(page)) || gone()) return;
+      const base = sel?.focus?.page || saved?.from || saved?.page || (reply ? pageOf(home || key) : here()), known = sentPages(l), again = saved?.pages?.length && saved.q === text;
+      const P = again ? { ...saved, loc: saved.box ? null : await locate(saved.page, said.rest), none: [], more: 0 } : reply ? { page: base, pages: [base], none: [], more: 0 } : await pick(text, said, base, known, sel?.focus ?? (saved?.box ? { page: base, box: saved.box } : null)); if (gone()) return;
+      const page = P.page, k = wbCtrl._pageKeyFor(page);
+      if (!(await drawn(page)) || gone()) return;
       const got = sel?.focus ?? (saved?.box ? await wbCtrl.focusContextFromBox(saved).catch(() => null) : null); if (gone()) return;
-      const autoLoc = !got && wbCtrl.sourceType === 'pdf' && wbCtrl.pdfDoc && wbCtrl._locateProblemInPdf
-        ? await wbCtrl._locateProblemInPdf(page, text).catch(() => null) : null;
-      if (gone()) return;
-      const box = got?.box || autoLoc?.box || null;
+      const autoLoc = !got ? P.loc : null, box = got?.box || autoLoc?.box || null;
       if (page !== wbCtrl._activePageNum) wbCtrl._dockActiveLayer(page);
       open(k); if (key !== k) return showToast('이 쪽을 펼치지 못했어요. 다시 눌러 주세요.');
       map = null; inkMap(); if (box) { focus = box; cut = last(); }
       await near(box); if (gone()) return;
       if (l.history.at(-1)?.role === 'user') add('model', [{ text: JSON.stringify({ cmd: 'speak', text: '(응답 실패)' }) }]);      // 답 없이 끝난 앞 질문과 합쳐지지 않게
-      const i = l.history.length, parts = [{ text: sel?.label ? askText(sel.label, sel.snippet, text) : text }], jpg = d => ({ inlineData: { mimeType: 'image/jpeg', data: d.split(',')[1] } });
-      const pen = wbCtrl.inkEngine?.pages.get(k)?.strokes.length ?? 0, shot = l.shot?.i < i ? l.shot : null;
+      const i = l.history.length, parts = [{ text: sel?.label ? askText(sel.label, sel.snippet, text) : text }], jpg = d => ({ inlineData: { mimeType: 'image/jpeg', data: d.split(',')[1] } }), whole = [0, 0, 1000, 1000];
       if (got?.crop && sel?.label) parts.push(jpg(got.crop));
-      // 쪽 그림은 처음, 쪽이 바뀌었을 때, 새로 필기했을 때, 다른 문제를 짚어 물을 때만 다시 보낸다
-      if (shot?.key !== k || shot.pen !== pen || got?.box || autoLoc?.box || /\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(text)) {
-        const whole = [0, 0, 1000, 1000], words = await wbCtrl._pdfTextIn(page, whole), pic = await wbCtrl._cropPng(page, whole, { long: 1754, clean: true }), mine = pen && !gone() ? await wbCtrl._cropPng(page, whole, { long: 1400 }) : ''; if (gone()) return;
-        if (pic) { parts.push({ text: `${PAGE_TAG}${k}】 학생이 펴 놓은 교재 ${page}쪽. 바로 다음 그림이 그 쪽이다.${words ? ` 이 쪽에 인쇄된 글(2단이면 왼쪽 단→오른쪽 단 순서):\n${words}` : ''}` }, jpg(pic)); l.shot = { i, key: k, pen }; }
-        if (mine) parts.push({ text: `${PEN_TAG}${k}】 바로 다음 그림은 같은 쪽에 학생이 펜으로 쓴 것까지 보이는 모습` }, jpg(mine));
+      const nums = new Map(await Promise.all(P.pages.map(async p => [p, await printed(p)]))), name = p => `${nums.get(p) || p}쪽`; if (gone()) return;
+      const was = l.askAt?.[Math.max(-1, ...Object.keys(l.askAt ?? {}).map(Number).filter(j => j < i))]?.page, fresh = [];
+      // 쪽 그림은 처음, 새로 필기했을 때, 다른 문제를 짚어 물을 때만 다시 보낸다. 앞에서 보낸 쪽은 AI가 기록에서 본다
+      for (const p of P.pages) {
+        const pk = wbCtrl._pageKeyFor(p), pen = wbCtrl.inkEngine?.pages.get(pk)?.strokes.length ?? 0, shot = known.get(pk);
+        if (shot && shot.pen === pen && !(p === page && (got?.box || autoLoc?.box || /\d\s*(?:번|-\s*\d|\.\s*\()|\(\d+\)/.test(said.rest)))) continue;
+        const im = isPdf() ? null : wbCtrl._pageSlots[p - 1]?.querySelector('img.wb-media-node'); if (im && !im.naturalWidth) { im.loading = 'eager'; await soon(im.decode(), 4000); }      // 아직 화면에 안 나온 사진 쪽
+        const words = await wbCtrl._pdfTextIn(p, whole), pic = await wbCtrl._cropPng(p, whole, { long: 1754, clean: true }), mine = pen && !gone() ? await wbCtrl._cropPng(p, whole, { long: 1400 }) : ''; if (gone()) return;
+        if (pic) { fresh.push({ text: `${PAGE_TAG}${pk}】 학생이 펴 놓은 교재의 ${name(p)}${nums.get(p) && nums.get(p) !== p ? ` (책에 인쇄된 번호. 파일로는 ${p}번째)` : ''}. ${LOOK}${words ? ` 이 쪽에 인쇄된 글(2단이면 왼쪽 단→오른쪽 단 순서):\n${words}` : ''}` }, jpg(pic)); (l.shots ??= {})[pk] = { i, pen }; if (p === page) l.shot = { i, key: pk, pen }; }
+        if (mine) fresh.push({ text: `${PEN_TAG}${pk}】 바로 다음 그림은 같은 쪽에 학생이 펜으로 쓴 것까지 보이는 모습` }, jpg(mine));
       }
+      const note = guide(P, name, known, was); if (note) parts.push({ text: note });
+      parts.push(...fresh);
       if (autoLoc) {
         const autoCrop = autoLoc.box && !gone() ? await wbCtrl._cropPng(page, autoLoc.box, { long: 1200, clean: true }).catch(() => '') : '';
         if (gone()) return;
@@ -291,10 +463,29 @@
         parts.push({ text: info.join('\n') });
         if (autoCrop) parts.push(jpg(autoCrop));
       }
-      (l.askAt ??= {})[i] = { page, box: got?.box || null, quote: got?.quote || saved?.quote || '' };
+      if (P.more) showToast(`한 번에 ${PageKit.MAX}쪽까지 함께 볼 수 있어요. ${name(P.pages[0])}부터 ${name(P.pages.at(-1))}까지 설명하고, 나머지는 이어서 물어봐 주세요.`, 6000);
+      else if (P.none.length) showToast(`이 교재에서 ${P.none.join(', ')}쪽을 찾지 못했어요. ${name(page)}을 보고 설명할게요.`, 6000);
+      (l.askAt ??= {})[i] = { page, pages: P.pages, from: base, q: text, box: got?.box || null, quote: got?.quote || saved?.quote || '' };
       run(parts); return;
     } catch (e) { console.warn('교재 수업을 시작하지 못함', e); if (!gone()) showToast('교재를 읽다가 문제가 생겼어요. 다시 눌러 주세요.'); }
     finally { if (my === gen) setBusy(false); }
+  }
+  // 어느 쪽들을 보는 질문인지 AI에게 알리는 말. 한 쪽만 새로 보내는 보통 질문에는 붙이지 않는다
+  function guide(P, name, known, was) {
+    const k = p => wbCtrl._pageKeyFor(p), old = p => known.has(k(p)), out = [];
+    if (P.pages.length > 1 || (old(P.page) && was && was !== P.page)) out.push(`이번 질문에서 함께 볼 쪽: ${P.pages.map(p => `${name(p)}(${k(p)}${old(p) ? ', 앞에서 이미 보냄' : ''})`).join(', ')}. 칠판은 ${name(P.page)} 위에서 시작한다.`);
+    if (P.on) out.push(`${name(P.page)}의 내용이 ${name(P.on)}으로 이어져서 함께 보낸다.`);
+    if (P.more) out.push(`학생이 말한 쪽이 많아서 한 번에 볼 수 있는 ${P.pages.length}쪽까지만 보냈고 ${P.more}쪽은 못 보냈다. 첫 말에서 어디까지 설명하는지 알리고, 못 본 쪽의 내용은 짐작해서 말하지 않는다.`);
+    if (P.none.length) out.push(`학생이 말한 ${P.none.join(', ')}쪽은 이 교재에서 찾지 못해 보내지 못했다. 첫 말에서 그렇게 알리고 어느 쪽인지 되묻는다.`);
+    return out.length ? `${PAGE_TAG}안내】 ${out.join(' ')}` : '';
+  }
+  // 빨간펜 첨삭은 한 번에 한 쪽: 질문에서 쪽을 말했으면 그 쪽으로 간다 (workbook.js ask)
+  async function goNamed(q) {
+    const said = PageKit.mentions(q); if (!said.nums.length) return;
+    const P = await pick(said.rest, { ...said, step: 0, both: false }, here(), new Map());
+    if (P.none.length === said.nums.length) return showToast(`이 교재에서 ${P.none.join(', ')}쪽을 찾지 못했어요. 지금 보는 쪽을 첨삭할게요.`, 6000);
+    if (P.pages.length > 1) showToast(`첨삭은 한 번에 한 쪽씩 해요. ${(await printed(P.page)) || P.page}쪽부터 볼게요.`, 6000);
+    if (P.page !== wbCtrl._activePageNum) await wbCtrl.goToPage(P.page);
   }
   // 폰처럼 좁은 화면에서는 글씨가 읽힐 만큼 쪽을 키운다. 감싼 곳이 있으면 그 자리가 보이게
   async function near(box) {
@@ -303,6 +494,6 @@
     await wbCtrl._zoomAround(wbCtrl.zoom * .66 / z, slot, x / r.width, y / r.height, v.left + 12, box ? v.top + v.height * .2 : Math.max(r.top, v.top));
   }
 
-  return { ...pure, open, show, leave, lift, close, forget, wipe, paint, after, tag, pin, place, view, prints, boxes, rewind, ask, find, invalidate, scrollToEl,
-    replay(n) { since = n ?? null; }, newPart() { cut = last(); }, get on() { return !!key && !!slot; }, get key() { return key; } };
+  return { ...pure, open, show, leave, lift, close, forget, wipe, paint, after, tag, pin, place, view, prints, boxes, rewind, ask, find, invalidate, scrollToEl, ready, revisit, replay, restart, undo, slim, goNamed, printed,
+    newPart() { if (home && key !== home) split = true; else cut = last(); }, get on() { return !!key && !!slot; }, get key() { return key; } };
 });
