@@ -56,6 +56,16 @@ await Promise.all([
       '3π/4, -2π/3, ∛8, ∜16, ∂f/∂x, d²y/dx², ℝ, ℚ, ℂ, ζ, Ω': '4분의 3 파이, 마이너스 3분의 2 파이, 세제곱근 8, 네제곱근 16, 라운드 엑스 분의 라운드 에프, 디 엑스 제곱 분의 디 제곱 와이, 실수, 유리수, 복소수, 제타, 오메가',
       '$0.\\dot{3}$, $\\lvert x\\rvert$, $\\cosec x$, $\\operatorname{rank}(A)$, $\\operatorname{Re}(z)$': '0.3 순환, 절댓값 엑스, 코시컨트 엑스, 랭크 A, 실수부 제트' }).filter(([t, w]) => f(t) !== w).map(([t, w]) => `${t} → ${f(t)} (바라는 것: ${w})`).join('\n');
   }),
+  guard('두 단계 수업의 글 나누기 (twostep.mjs)', async () => {
+    const T = await import('../twostep.mjs'), j = v => JSON.stringify(v), body = '\n\n[차례: ① 가 → ② 나]\n\n첫 토막은 여기까지예요. 두 직선이 만나는 점이 바로 해예요.\n[그림: 두 직선]\n---\n둘째 토막이에요. 숫자만 모아서 표로 적으면 행렬이 돼요.\n---\n[정리: 한 줄]', t = '**첫말**이에요.' + body, o = T.opening(t, true);
+    const bad = [];
+    if (T.opening('첫말이') !== null || T.opening('첫말이에요.\n\n본')?.say !== '첫말이에요.' || o.say !== '첫말이에요.') bad.push('첫말');
+    if (T.opening('$$x$$\n\n본문', true).say !== '') bad.push('식이 든 첫 문단');
+    const c = T.chunks(o.rest, true); if (c.length !== 2 || !c[0].startsWith('[차례') || !c[1].endsWith('[정리: 한 줄]')) bad.push('토막 ' + j(c));
+    if (T.chunks('\n아직 쓰는 중', false).length || T.chunks(o.rest.split('---')[0] + '---\n둘', false).length !== 1) bad.push('쓰는 중인 토막');
+    if (T.pictures(t) !== 1 || /await"\}를 보낸다/.test(T.pourFirst('글', false)) || !/await"\}를 보낸다/.test(T.pourNext('글', true))) bad.push('안내글');
+    return bad.join(' / ');
+  }),
   guard('그래프에 하는 표시 (figkit.js)', async () => {
     const K = (await import('../figkit.js')).default, F = K.newFrame({ kind: 'graph', a: [50, 26, -50, 274], range: [0, 6, 0, 5] }), j = v => JSON.stringify(v);
     globalThis.BoardKit = { parseExpr: () => x => 2 * x };

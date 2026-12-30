@@ -15,6 +15,7 @@ import { costUsd, BILLING, KRW_PER_USD } from './api-prices.mjs';
 import { scopePrompt, scopeNote, scopeLine, SCOPE_TAG, GRADES } from './course.mjs';
 import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } from './calc.mjs';
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
+import * as TwoStep from './twostep.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
 import { initShelf, shelfPrompt, skillPrompt, roadmapPrompt, detectExam, detectCounseling, createSkillBook, createRoadmapBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
 import { SUBJECTS, detectSubject, detectSubjectFromContents, subjectPrompt, subjectWorkbookPrompt, isQuantitativeSubject } from './subjects.mjs';
@@ -1635,7 +1636,7 @@ async function pyCall(payload, timeoutMs = 25000) {
 }
 
 // Claude에게 묻는다. 이 파일의 나머지는 제미나이 모양만 알기 때문에, 보낼 때와 받을 때 여기서 모양을 바꾼다 (늘 흘려 받기).
-async function askClaude({ system, contents, thinking, signal, intent = null }) {
+async function askClaude({ system, contents, thinking, signal, intent = null, calm = false }) {      // calm: 이미 써 놓은 글을 판서로 옮기기만 할 때. 생각 없이 바로 쓴다
   const messages = contents.map(m => ({
     role: m.role === 'model' ? 'assistant' : 'user',
     content: (m.parts ?? []).flatMap(({ text, inlineData: d }, i, parts) => d
@@ -1646,12 +1647,12 @@ async function askClaude({ system, contents, thinking, signal, intent = null }) 
   if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: CONTINUE_TEXT });   // 선생님 말로 끝나면 400이 난다
   // 지시문에서 늘 같은 앞부분을 5분 동안 기억시킨다: 다시 읽는 값이 10분의 1이고 답도 빨리 시작한다
   // 적게도 생각을 끄지 않는다(보통과 같음). 끄면 첫말은 1.5초인데, 학생의 틀린 답 7개에 모두 "맞아요!"라고 하고 가형 30번은 10개 중 8개를 답 없이 끝냈다 (2026-12-24 시험)
-  const all = systemFor(CLAUDE, system).parts[0].text, head = withoutReview(SYSTEM + CORE_RULES), cut = all.startsWith(head) ? head.length : all.length;
+  const all = calm ? system : systemFor(CLAUDE, system).parts[0].text, head = withoutReview(SYSTEM + CORE_RULES), cut = all.startsWith(head) ? head.length : all.length;
   const r = await fetch(`${CLAUDE_BASE}/v1/messages`, {
     method: 'POST', signal, headers: CLAUDE_HEADERS,
     body: JSON.stringify({
       // 한 단계씩 낮춰 부른다: Haiku는 'medium'이면 첫말까지 21초(길면 60초), 'low'면 9초인데 같은 문제 20개를 똑같이 다 맞혔다 (2026-12-24 시험)
-      model: CLAUDE, stream: true, messages, output_config: { effort: thinking === 'high' ? 'medium' : 'low' },
+      model: CLAUDE, stream: true, messages, ...(calm ? { thinking: { type: 'disabled' } } : { output_config: { effort: thinking === 'high' ? 'medium' : 'low' } }),
       max_tokens: 32000,                                    // 생각까지 더한 상한. 긴 강의가 7천쯤이고, 끝없이 생각해도 한 번에 20원쯤에서 멈춘다
       system: [{ type: 'text', text: all.slice(0, cut), cache_control: { type: 'ephemeral' } }, ...(all.length > cut ? [{ type: 'text', text: all.slice(cut) }] : [])],
     }),
@@ -2269,7 +2270,7 @@ async function sanitizeWorkbookResult(raw, mode, fig = null) {   // fig: { desc 
 
 // prefer: 화면에서 고른 모델. 직접 고른 모델이면 그 모델만 쓰고 다른 모델로 넘어가지 않는다. 비어 있으면(자동) 순서대로 예비 모델 사용.
 // skip·tell: 위의 "답이 늦을 때 '다른 모델로 받기'" 참고
-async function callGemini({ system, contents, thinking, signal, prefer, skip, tell, paidOnly = false, intent = null }) {
+async function callGemini({ system, contents, thinking, signal, prefer, skip, tell, paidOnly = false, intent = null, calm = false }) {
   const rawBase = autoBase();
   const base = paidOnly && CLAUDE_KEY ? uniq([...rawBase.filter(m => LEVELS.has(m)), CLAUDE, ...rawBase.filter(m => !LEVELS.has(m))]) : rawBase;
   const { all, locked } = modelOrder(base, prefer, skip);
@@ -2285,7 +2286,7 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
       tell?.({ stage: 'ask', model, next: nextModel(base, model, skip) });
       const limMs = isHybridFree ? FREE_HDR_MS : (!locked ? PAID_HDR_MS : 0);
       try {
-        r = await fetchTimed(signal, limMs, reqSig => model === CLAUDE ? askClaude({ system, contents, thinking, signal: reqSig, intent }) : fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+        r = await fetchTimed(signal, limMs, reqSig => model === CLAUDE ? askClaude({ system, contents, thinking, signal: reqSig, intent, calm }) : fetch(`${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
           method: 'POST', signal: reqSig,
           headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
@@ -2327,6 +2328,66 @@ async function callGemini({ system, contents, thinking, signal, prefer, skip, te
     }
   }
   return r || timeoutResponse();   // 다 실패: 마지막 응답은 오류 내용을 보여주려고 읽지 않은 채 돌려준다
+}
+
+// ── 두 단계 (twostep.mjs, 시험 중): 짧은 안내만 받고 설명을 다 쓴 다음, 그 글을 말·판서·그림으로 옮긴다.
+// 첫 문단은 오자마자 그대로 말로 내보내고(첫말이 늦지 않게), 첫 토막 → 나머지 순서로 두 번에 나눠 옮긴다. 첫 토막을 말하는 동안 나머지가 준비된다
+function twoStep({ sent, system, question, board, title = '', thinking, signal, onUsage = () => {} }) {
+  const t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(1);
+  let text = '', ended = false, failed = false, wake = () => {}, first = null, poured = 0, base = sent;
+  const ring = () => wake(), more = () => new Promise(r => (wake = r));
+  const write = async () => {
+    for (let k = 0; ; k++) {
+      const r = await fetch(`${CLAUDE_BASE}/v1/messages`, { method: 'POST', signal, headers: CLAUDE_HEADERS, body: JSON.stringify({
+        // 여기서는 말만 쓰니 지금 수업보다 한 단계 깊게 생각하게 한다
+        model: CLAUDE, stream: true, max_tokens: 16000, output_config: { effort: thinking === 'high' ? 'high' : 'medium' }, system, messages: [{ role: 'user', content: question }] }) });
+      if (!r.ok) { await r.body?.cancel(); if (k < 2 && [429, 500, 503, 504, 529].includes(r.status)) { await new Promise(ok => setTimeout(ok, 1000 * (k + 1))); continue; } throw new Error(`응답 ${r.status}`); }
+      const u = {}; let buf = '', model = CLAUDE, why = '';
+      try {
+        for await (const chunk of r.body.pipeThrough(new TextDecoderStream())) {
+          buf += chunk;
+          for (let i; (i = buf.indexOf('\n')) >= 0; buf = buf.slice(i + 1)) {
+            const line = buf.slice(0, i).trim(); if (!line.startsWith('data:')) continue;
+            const ev = JSON.parse(line.slice(5)), count = x => { for (const q in x) if (x[q] != null) u[q] = x[q]; };
+            if (ev.type === 'message_start') { model = ev.message.model || model; count(ev.message.usage); }
+            else if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') { text += ev.delta.text; ring(); }
+            else if (ev.type === 'message_delta') { count(ev.usage); why = ev.delta?.stop_reason ?? why; }
+            else if (ev.type === 'error') throw new Error('답이 도중에 끊김');
+          }
+        }
+      } finally {
+        const th = u.output_tokens_details?.thinking_tokens || 0;
+        onUsage({ model, ms: Date.now() - t0, usage: { promptTokenCount: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), cachedContentTokenCount: u.cache_read_input_tokens || 0, candidatesTokenCount: (u.output_tokens || 0) - th, thoughtsTokenCount: th } });
+      }
+      if (why === 'refusal') throw new Error('거절함');
+      return;
+    }
+  };
+  write().catch(e => { failed = true; if (!signal?.aborted) console.log(`두 단계: 설명 쓰기 실패 (${e.message})`); }).finally(() => { ended = true; ring(); });
+  const list = () => TwoStep.chunks(first.say ? TwoStep.opening(text, true).rest : text, ended);
+  return {
+    board, get text() { return text; }, get base() { return base; }, get left() { return !ended || list().length > poured; },
+    // 첫말을 기다린다. 글을 못 받았으면 null (부른 쪽이 지금 방식으로 넘어간다)
+    async hello() {
+      while (!(first = TwoStep.opening(text, ended))) await more();
+      if (!text.trim()) return null;
+      if (ended && !first.rest.trim()) first.say = '';                     // 한 문단으로 끝난 짧은 답이나, 첫말로 쓸 모양이 아닌 첫 문단은 통째로 판서 쪽에 맡긴다
+      console.log(`두 단계: 첫말 ${at()}초`);
+      return first.say;
+    },
+    // 다음에 옮길 글을 판서로 옮기게 한다. done: 지금까지 화면에 보낸 명령(줄)
+    async pour(done, ask) {
+      while (!ended && (poured || !list().length)) await more();      // 첫 토막은 다 쓰이는 대로, 그다음은 글이 끝난 뒤 한꺼번에
+      const all = list(), now = poured ? all.slice(poured) : all.slice(0, all.length > 1 ? 1 : undefined), last = ended && poured + now.length >= all.length;
+      if (ended && failed && poured) return null;
+      console.log(`두 단계: 글 ${text.length}자(${ended ? '끝' : '쓰는 중'}, ${at()}초), 토막 ${poured + 1}~${poured + now.length}/${all.length}, 그림 자리 ${TwoStep.pictures(now.join(' '))}곳`);
+      const body = now.join('\n\n---\n\n');
+      if (!poured) base = noteAtEnd(sent, TwoStep.pourFirst(body, last, first.say) + (title ? titleNote(title) : ''));
+      else base = [...base, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: TwoStep.pourNext(body, last) }] }];
+      poured += now.length; this.last = last;
+      return callGemini({ ...ask, tell: undefined, system: board, contents: base, calm: true, prefer: CLAUDE, skip: undefined });
+    },
+  };
 }
 
 // 설정 화면의 "맞춤 지시" + 학생별 학습 기억장(취향·약점·배운 개념·최근 공부 주제)
@@ -3732,7 +3793,7 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && pathname === '/api/turn') {
-      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, voiceStyle, scope, grade, exam, shelfPin, book, subject } = await readJson(req);
+      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, voiceStyle, scope, grade, exam, shelfPin, book, subject, way } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
@@ -3741,7 +3802,9 @@ http.createServer(async (req, res) => {
       if (swapped) console.log(`학생이 단추로 모델을 바꿈: ${[].concat(skip ?? []).at(-1)} 다음 모델로${seam ? ' (답이 중간에 멈춘 자리부터)' : ''}`);
       const baseShelfQ = shelfQueryOf(contents);
       const isCounseling = !shelfPin && !book && detectCounseling(baseShelfQ);
-      const turnPlan = seam ? null
+      // 두 단계 수업(시험 중): 주인이 시험 표시를 켠 탭의 칠판 강의에서만. 사진·교재·1:1 과외·도서관 단원·끊고 물은 뒤 이어서 하기는 지금 방식 그대로
+      let two = way === 'two' && ko && mode === 'lecture' && !seam && !resume && !book && !shelfPin && !isCounseling && !contents.some(m => m?.parts?.some(p => p.inlineData || p.text?.startsWith('【교재 쪽 '))) && !contents.at(-1)?.parts?.some(p => p.text === CONTINUE_TEXT) && await isAdmin(req);
+      const turnPlan = seam || two ? null
         : isCounseling ? { intent: 'COUNSELING', subject: null, parts: 1, visual: 'none', keywords: [], plan: '', trap: '' }
         : await planLessonWithHaiku(sent, mode, !!resume, ac.signal, { subject, req });
       const subj = (!subject && turnPlan?.subject && SUBJECTS[turnPlan.subject]) ? SUBJECTS[turnPlan.subject] : detectSubjectFromContents(contents, { subject });
@@ -3766,7 +3829,37 @@ http.createServer(async (req, res) => {
       const styleNote = voiceStyleNote(voiceStyle);
       const withVoice = styleNote ? noteAtEnd(withTitle, styleNote) : withTitle;
       const ask = { system, contents: tail(withCheck ? noteAtEnd(withVoice, CHECK_NOTE) : withVoice), thinking: level, signal: ac.signal, tell, paidOnly, intent: turnPlan };
-      let r = await callGemini({ ...ask, prefer: CLAUDE, skip: undefined });
+      const turnTotals = { calls: 0, freeCalls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, savedUsd: 0, byModel: {} };
+      const addTurnUsage = (u, usedModel, keyTier) => {
+        if (!u) return;
+        const inp = u.promptTokenCount || 0, cached = u.cachedContentTokenCount || 0, out = u.candidatesTokenCount || 0, th = u.thoughtsTokenCount || 0;
+        if (!inp && !out && !th) return;
+        const mid = canonicalUsageModel(usedModel);
+        const isFree = keyTier === 'free' || (BILLING === 'free' && !/^claude/.test(mid));
+        if (mid) {
+          const bm = turnTotals.byModel[mid] ??= { free: 0, paid: 0 };
+          if (isFree) bm.free++; else bm.paid++;
+        }
+        turnTotals.calls++; turnTotals.input += inp; turnTotals.cached += cached; turnTotals.output += out; turnTotals.thoughts += th;
+        const c = costUsd({ model: usedModel, input: inp, cached, output: out, thoughts: th });
+        if (keyTier === 'free' && BILLING === 'paid') {
+          turnTotals.freeCalls++;
+          if (c != null) turnTotals.savedUsd += c;
+        } else if (c != null) {
+          turnTotals.usd += c;
+        }
+      };
+      let hello = '';
+      if (two) {
+        const lastParts = sent.at(-1)?.parts ?? [], said = lastParts.map(p => p.text ?? '').filter(t => t && !/^【(?!고른 부분)/.test(t)).join('\n').trim();
+        const before = sent.slice(0, -1).flatMap(m => (m.role === 'model' ? summarizeModel((m.parts ?? []).map(p => p.text ?? '').join('\n')) : [`학생: ${(m.parts ?? []).map(p => p.text ?? '').filter(t => t !== CONTINUE_TEXT).join(' ').trim()}`])).filter(l => l !== '학생: ').join('\n').slice(-24000);
+        two = twoStep({ sent, title, thinking: level, signal: ac.signal, board: withoutReview(SYSTEM + CORE_RULES) + subjGuide,
+          system: TwoStep.explainSystem({ scope, style, persona: personaRef }), question: TwoStep.explainAsk({ profile: String(profile ?? ''), grade: gradeName, memory: memoryPrompt(memory), before, said }),
+          onUsage: ({ model, usage, ms }) => { logUsage('두 단계 · 설명 쓰기', model, usage, 'paid'); addTurnUsage(usage, model, 'paid'); recordCall({ kind: '강의', situation: '두 단계 · 설명 쓰기', model, usage, req, lesson: req.headers['x-tutor-lesson'], ms, keyTier: 'paid' }); } });
+        hello = await two.hello();
+        if (hello === null) { if (ac.signal.aborted) return; two = null; }
+      }
+      let r = two ? { ok: true, model: CLAUDE, keyTier: 'paid' } : await callGemini({ ...ask, prefer: CLAUDE, skip: undefined });
       if (!r.ok) return failFrom(res, r, CLAUDE, lang);
       if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
       res.write(JSON.stringify({ cmd: 'meta', model: '' }) + '\n');
@@ -3819,27 +3912,13 @@ http.createServer(async (req, res) => {
       if (swapped) sit.situation += ' · 모델 바꿔 받기';
       let fixing = false;                                        // 지금 받는 것이 틀린 줄을 고쳐 받는 답인가
       let remembered = 0, webPhotos = 0, claimOff = false;
-      const turnTotals = { calls: 0, freeCalls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, savedUsd: 0, byModel: {} };
-      const addTurnUsage = (u, usedModel, keyTier) => {
-        if (!u) return;
-        const inp = u.promptTokenCount || 0, cached = u.cachedContentTokenCount || 0, out = u.candidatesTokenCount || 0, th = u.thoughtsTokenCount || 0;
-        if (!inp && !out && !th) return;
-        const mid = canonicalUsageModel(usedModel);
-        const isFree = keyTier === 'free' || (BILLING === 'free' && !/^claude/.test(mid));
-        if (mid) {
-          const bm = turnTotals.byModel[mid] ??= { free: 0, paid: 0 };
-          if (isFree) bm.free++; else bm.paid++;
-        }
-        turnTotals.calls++; turnTotals.input += inp; turnTotals.cached += cached; turnTotals.output += out; turnTotals.thoughts += th;
-        const c = costUsd({ model: usedModel, input: inp, cached, output: out, thoughts: th });
-        if (keyTier === 'free' && BILLING === 'paid') {
-          turnTotals.freeCalls++;
-          if (c != null) turnTotals.savedUsd += c;
-        } else if (c != null) {
-          turnTotals.usd += c;
-        }
-      };
-      for (let attempt = 0; ; attempt++) {
+      let base = sent, since = 0;                                // 이어 받거나 고쳐 받을 때 앞에 붙일 대화와, 그 뒤로 화면에 보낸 줄의 시작
+      if (two) {
+        sit.situation = '두 단계 · 판서로 옮기기';
+        if (hello) feed(rd.push({ cmd: 'speak', text: hello }));
+        r = await two.pour(done, ask); base = two.base; since = done.length;
+      }
+      for (let attempt = 0; r?.ok; attempt++) {
         const tCall = Date.now();
         try {
           for await (const c of commands(r.body.pipeThrough(new TextDecoderStream()), info)) {
@@ -3883,14 +3962,15 @@ http.createServer(async (req, res) => {
               }
               continue;                                          // 2부나 일반 수업에서는 chapter 명령을 무시해 2부에서 반드시 끝나게 한다
             }
+            if (c.cmd === 'await' && two && !two.last) continue;                               // 옮길 글이 더 남았다
             if (c.cmd === 'await' && cStage === 1 && chapterNext && !hasSummary) continue;   // 1부가 chapter 뒤에 실수로 await를 붙였으면 걷어 낸다
             dedupeId(c);
             const bad = redone < 2 && (leaked(c, lang, asksKo) ?? inspect(c));
             if (bad) {
               // 새 답이 오기 시작한 뒤에야 지금 답을 끊는다: 못 받으면(횟수를 다 썼거나 붐빔) 이 줄 그대로 이어 간다
-              const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 40_000), held = rd.held(), kept = [...done, ...held.map(x => JSON.stringify(x))].join('\n'), plan = beats.length ? `${JSON.stringify({ cmd: 'beats', list: beats })}\n` : '';
-              redo = await callGemini({ ...ask, ...(kept && { system: system + SEAM_NOTE }), prefer: CLAUDE, tell: undefined, signal: AbortSignal.any([ac.signal, stop.signal]),
-                contents: kept ? [...sent, { role: 'model', parts: [{ text: plan + kept }] }, { role: 'user', parts: [{ text: bad.note + tongueNote(lang) }] }] : noteAtEnd(ask.contents, bad.note + tongueNote(lang)) }).catch(() => null);
+              const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 40_000), held = rd.held(), kept = [...done.slice(since), ...held.map(x => JSON.stringify(x))].join('\n'), plan = beats.length ? `${JSON.stringify({ cmd: 'beats', list: beats })}\n` : '';
+              redo = await callGemini({ ...ask, ...(kept && { system: (two ? two.board : system) + SEAM_NOTE }), prefer: CLAUDE, tell: undefined, signal: AbortSignal.any([ac.signal, stop.signal]),
+                contents: kept ? [...base, { role: 'model', parts: [{ text: plan + kept }] }, { role: 'user', parts: [{ text: bad.note + tongueNote(lang) }] }] : noteAtEnd(two ? base : ask.contents, bad.note + tongueNote(lang)) }).catch(() => null);
               clearTimeout(timer); redone++;
               console.log(`프로그램 검사: ${bad.kind} 틀림 → ${redo?.ok ? '그 줄부터 다시 받음' : '다시 못 받아 그대로 감'}`);   // 내용은 적지 않는다
               if (redo?.ok) { rd.undo(); feed(held); break; }
@@ -3912,12 +3992,17 @@ http.createServer(async (req, res) => {
         }
         if (redo && !ac.signal.aborted) { r = redo; redo = null; info = {}; fixing = true; continue; }
         fixing = false;
+        // 두 단계: 첫 토막을 다 옮겼으면 나머지를 옮긴다
+        if (two && !ac.signal.aborted && info.finishReason === 'STOP' && two.left) {
+          const nx = await two.pour(done.slice(since), ask).catch(() => null);
+          if (nx?.ok) { r = nx; base = two.base; since = done.length; info = {}; continue; }
+        }
         const cut = n > 0 && !awaited && !chapterNext && (info.error || !info.finishReason || info.finishReason === 'MAX_TOKENS' || (cStage === 2 && !hasSummary));
         if (ac.signal.aborted || !(cut ? cuts++ < 3 : !n && attempt < 1)) break;
         if (cut) console.log(`답이 도중에 끊김(${r.model}): ${info.error ?? '끝 표시 없음'} → ${n}개 뒤부터 이어 받음`);
         // 모델을 직접 골랐으면 그 모델로만. 자동이면 같은 모델이 두 번 끊었을 때 다음 모델로
-        const again = await callGemini(!cut ? { ...ask, prefer: CLAUDE } : { ...ask, system: system + SEAM_NOTE, prefer: CLAUDE, skip: undefined,
-          contents: [...sent, { role: 'model', parts: [{ text: done.join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT + tongueNote(lang) }] }] }).catch(() => null);
+        const again = await callGemini(!cut ? { ...ask, prefer: CLAUDE } : { ...ask, system: (two ? two.board : system) + SEAM_NOTE, prefer: CLAUDE, skip: undefined,
+          contents: [...base, { role: 'model', parts: [{ text: done.slice(since).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE_TEXT + tongueNote(lang) }] }] }).catch(() => null);
         if (!again?.ok) break;
         r = again; info = {};
       }
@@ -3925,14 +4010,15 @@ http.createServer(async (req, res) => {
       if (cStage === 1 && !hasSummary && !awaited && !chapterNext && n >= 8 && info.finishReason === 'STOP' && !ac.signal.aborted) {
         send({ cmd: 'chapter', part: 1, total: 2 });
       }
+      if (two && !awaited && n && !ac.signal.aborted) give({ cmd: 'await' });
       if (aimed || bones.made) console.log(`프로그램이 채움: 짚기 ${aimed}, 수업 틀 ${bones.made}`);
       // 끝난 이유와 이번 턴 토큰·예상 비용을 화면에 알려 준다: 출력 한도(MAX_TOKENS)에 걸려 잘렸을 때만 화면이 이어 받는다
       if (n) {
         const { byModel: _omitByModel, ...publicTotals } = turnTotals;
-        res.write(JSON.stringify({ cmd: 'end', finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...publicTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), savedKrw: +(turnTotals.savedUsd * KRW_PER_USD).toFixed(2), billing: BILLING, hybrid: hasHybrid() } } : {}) }) + '\n');
+        res.write(JSON.stringify({ cmd: 'end', ...(two && { explain: two.text }), finish: info.finishReason ?? '', ...(turnTotals.calls ? { usage: { ...publicTotals, krw: +(turnTotals.usd * KRW_PER_USD).toFixed(2), savedKrw: +(turnTotals.savedUsd * KRW_PER_USD).toFixed(2), billing: BILLING, hybrid: hasHybrid() } } : {}) }) + '\n');
       }
       // 답은 끝났고 여기부터는 덤이다: 화면은 이 그림을 기다리지 않는다 (수업이 먼저 끝나면 버린다)
-      if ((awaited || chapterNext) && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode, subj.id, turnPlan?.visual ?? null)) {
+      if ((awaited || chapterNext) && !two && !ac.signal.aborted && pictureMissing(contents, sentCmds, beats, mode, subj.id, turnPlan?.visual ?? null)) {
         const tLate = Date.now(), id = `late${contents.length}`, got = [], li = {};
         let why = '', lateTier = '';
         try {
