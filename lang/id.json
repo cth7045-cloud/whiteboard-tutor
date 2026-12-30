@@ -641,5 +641,9 @@
  "{0}편": "Jilid {0}",
  "{0}편 · {1}": "Jilid {0} · {1}",
  "{0}권 묶음": "Paket {0} buku",
- "묶음 닫기": "Tutup paket"
+ "묶음 닫기": "Tutup paket",
+ "한 번에 {0}쪽까지 함께 볼 수 있어요. {1}부터 {2}까지 설명하고, 나머지는 이어서 물어봐 주세요.": "Sekali tanya, saya bisa melihat paling banyak {0} halaman. Sekarang saya jelaskan {1} sampai {2}, sisanya silakan tanyakan lagi.",
+ "이 교재에서 {0}쪽을 찾지 못했어요. {1}을 보고 설명할게요.": "Halaman {0} tidak ditemukan di buku ini. Saya jelaskan dari {1} saja, ya.",
+ "이 교재에서 {0}쪽을 찾지 못했어요. 지금 보는 쪽을 첨삭할게요.": "Halaman {0} tidak ditemukan di buku ini. Saya koreksi halaman yang sedang dibuka, ya.",
+ "첨삭은 한 번에 한 쪽씩 해요. {0}쪽부터 볼게요.": "Koreksi dilakukan satu halaman setiap kali. Saya mulai dari halaman {0}."
 }

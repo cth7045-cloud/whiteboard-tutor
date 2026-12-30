@@ -641,5 +641,9 @@
  "{0}편": "Vol. {0}",
  "{0}편 · {1}": "Vol. {0} · {1}",
  "{0}권 묶음": "Coleção de {0} livros",
- "묶음 닫기": "Fechar coleção"
+ "묶음 닫기": "Fechar coleção",
+ "한 번에 {0}쪽까지 함께 볼 수 있어요. {1}부터 {2}까지 설명하고, 나머지는 이어서 물어봐 주세요.": "Consigo ver até {0} páginas por vez. Agora vou explicar de {1} a {2}; depois é só perguntar sobre o resto.",
+ "이 교재에서 {0}쪽을 찾지 못했어요. {1}을 보고 설명할게요.": "Não encontrei a página {0} neste livro. Vou explicar usando {1}.",
+ "이 교재에서 {0}쪽을 찾지 못했어요. 지금 보는 쪽을 첨삭할게요.": "Não encontrei a página {0} neste livro. Vou corrigir a página que você está vendo.",
+ "첨삭은 한 번에 한 쪽씩 해요. {0}쪽부터 볼게요.": "Eu corrijo uma página por vez. Vou começar pela página {0}."
 }

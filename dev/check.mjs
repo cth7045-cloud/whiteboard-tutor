@@ -175,6 +175,15 @@ await Promise.all([
     }
     return out.join('\n');
   }),
+  guard('교재 쪽 찾기 (pagekit.js)', async () => {
+    const K = (await import('../pagekit.js')).default, L = (...a) => a.map(([y, text, r = .9]) => ({ y, text, x: .1, r, h: .02 }));
+    const said = { '3,4페이지 보면 관점이 네 가지라는데 설명해줘': '3,4', '3~5쪽': '3,4,5', '3쪽에서 2번 문제 풀어줘': '3', '예제 3, 4쪽 설명': '4', '왼쪽 식이 왜 그래?': '', '2p+3p는?': '', '3쪽 분량으로 정리해 줘': '', 'pages 3 and 4': '3,4', '다음 쪽도 설명해줘': '+1', '앞 쪽도 봐 줘': '-1' };
+    const say = q => { const m = K.mentions(q); return m.nums.join() || (m.step ? (m.step > 0 ? '+1' : '-1') : ''); };
+    // 인쇄된 번호 = 파일의 쪽 - 6. 본문에 나온 숫자에 속지 않는다
+    const off = K.offsetOf([[8, ['2']], [9, ['3 | 1장 벡터', '1']], [10, ['4']]].map(([page, t]) => ({ page, nums: K.numbersOn(L(...t.map((x, i) => [i ? .5 : .95, x]))) })));
+    const a = L([.1, '1.1 벡터의 뜻'], [.5, '1.2 네 가지 관점'], [.88, '셋째 관점은 다음과 같이']), b = L([.1, '행의 결합으로 본다.']);
+    return [...Object.entries(said).filter(([q, w]) => say(q) !== w).map(([q]) => `${q} → ${say(q)}`), ...(off === 6 ? [] : [`인쇄된 번호 ${off}`]), ...(K.runsOn('네 가지 관점 설명해 줘', a, b) && !K.runsOn('네 가지 관점 설명해 줘', a, L([.1, '1.3 다른 절'])) && !K.runsOn('벡터의 뜻이 뭐야?', a, b) ? [] : ['다음 쪽으로 이어지는지'])].join('\n');
+  }),
   guard('서버 셀프테스트', async () => { const r = await run(process.execPath, ['server.mjs', '--selftest']); return r.ok && /selftest ok/.test(r.out) ? '' : r.out.split('\n').slice(-6).join('\n'); }),
   guard('공개 저장소에 올리면 안 되는 것 없음', async () => {
     const out = files.filter(f => /(^|\/)(access-code\.txt|server\.log|last-[\w-]+\.txt|\.env[^/]*|data\/.*)$/.test(f)).map(f => `${f}: 이 컴퓨터에만 있어야 하는 파일`);
