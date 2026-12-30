@@ -3335,7 +3335,7 @@
       <div class="set-row"><label for="voice">목소리</label>
         <span class="set-ctl"><select id="voice"></select><button type="button" class="ghost" id="previewVoice" title="선택한 목소리 미리 듣기">미리듣기</button></span></div>
       <label class="set-row"><span>말투</span>
-        <select id="voiceStyle"><option value="calm">차분한 과외 선생님</option><option value="bright">활기찬 인강 강사</option><option value="slow">또박또박 천천히</option></select></label>
+        <select id="voiceStyle"><option value="calm">차분한 과외 쌤</option><option value="cheerful">유쾌한 예능 쌤</option><option value="bright">열정 인강 쌤</option><option value="warm">다정한 힐링 쌤</option><option value="slow">또박또박 천천히</option><option value="strict">단호한 스파르타 쌤</option></select></label>
       <p class="hint" id="voiceState" role="status" hidden></p>
       <label class="set-row"><span>배속</span><select id="speed"></select></label>
     </section>
@@ -3489,13 +3489,13 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = {};
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'qwen:longanhuan_v3.1', voiceStyle: 'calm', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
+const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'qwen:qwen-audio-3.1-tts-flash-haneul_ko', voiceStyle: 'calm', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
 if (!/^qwen:(qwen-audio-3\.1-tts-flash-haneul_ko|longanhuan_v3\.1|longanlingxin_v3\.1|longanfengyue_v3\.1|xunanchuan_v3\.1)$/.test(prefs.voice)) {
   prefs.voice = /:M\d|Ethan|Ryan/i.test(prefs.voice) ? 'qwen:qwen-audio-3.1-tts-flash-haneul_ko'
     : /Serena/i.test(prefs.voice) ? 'qwen:longanlingxin_v3.1'
     : 'qwen:longanhuan_v3.1';
 }
-if (!['calm', 'bright', 'slow'].includes(prefs.voiceStyle)) prefs.voiceStyle = 'calm';
+if (!['calm', 'cheerful', 'bright', 'warm', 'slow', 'strict'].includes(prefs.voiceStyle)) prefs.voiceStyle = 'calm';
 // 예전 온디바이스 음성 캐시(200~400MB)가 남아 있으면 자동으로 비워 기기 용량을 돌려준다
 if (typeof caches !== 'undefined') caches.delete('voicekit-1').catch(() => {});
 try { localStorage.removeItem('voiceKit'); localStorage.removeItem('qwenVoiceInit'); } catch {}
@@ -4799,7 +4799,7 @@ function request(contents, resume = false, skip = undefined, seam = false, title
   const t = { cmds: [], at: 0, awaited: false, finish: '', error: null, done: false, model: '', dry: false, wake: () => {} };
   const noPlanYet = !lesson.plan && !!planWait.get(lesson);
   contents = [...contents];
-  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, ...(BookBoard.on && { book: true }), ...(lesson.shelfPin && { shelfPin: lesson.shelfPin }), ...(seam && { seam }), ...(title && { title }) };
+  const body = { contents, plan: lesson.plan, noPlanYet, resume, profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, mode: prefs.teachMode, style: prefs.solveStyle, voiceStyle: prefs.voiceStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, ...(BookBoard.on && { book: true }), ...(lesson.shelfPin && { shelfPin: lesson.shelfPin }), ...(seam && { seam }), ...(title && { title }) };
   // 답이 오다가 멈춰서 다시 묻는 거면, 지금까지 온 말과 판서를 "이미 한 것"으로 보내고 그다음부터 받는다
   const bodyOf = () => !t.cmds.length ? body : { ...body, resume: false, noPlanYet: false, seam: true, contents: [...contents,
     { role: 'model', parts: [{ text: t.cmds.map(c => JSON.stringify(c)).join('\n') }] }, { role: 'user', parts: [{ text: CONTINUE }] }] };
@@ -7381,7 +7381,7 @@ async function askWorkbook(q, sel = null) {
     return { ok: true, json: async () => data };
   };
   try {
-    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, fetch: send, turn: i, focus });
+    const { data } = await wbCtrl.ask(userText, { profile: prefs.profile, memory: memoryPayload(), model: prefs.model, thinking: prefs.thinking, style: prefs.solveStyle, voiceStyle: prefs.voiceStyle, scope: prefs.scope, grade: prefs.grade, exam: prefs.exam, fetch: send, turn: i, focus });
     if (my !== gen) return;
     const spoken = data.spoken_narration || data.title || '여백에 필기를 남겼어요.';
     const usedModel = data.meta?.model || prefs.model || '';
@@ -8028,18 +8028,26 @@ if ('serviceWorker' in navigator) {
 }
 function syncMute() { for (const u of $$('#muteBtn use, #capMute use')) u.setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
 function setMute(on) { setPref('mute', on); if (on) stopAudioOnly(); syncMute(); }   // 소리만 끈다: 하던 판서·필기는 읽을 만한 빠르기로 이어진다
-// AI 강사 목소리 (전 기기 무설치 서버 AI 음성 단일 체계 · 싱가포르 한국어/다국어 지원 5종)
+// AI 강사 목소리 5종 (한국식 이름 + 시그니처 스타일 직결 · 선택 시 말투 자동 연동, 말투만 따로 변경도 가능)
 const AI_VOICES = [
-  ['qwen:longanhuan_v3.1', '안환 · 밝고 따뜻한 여성 강사'],
-  ['qwen:longanlingxin_v3.1', '영심 · 차분하고 또렷한 여성 강사'],
-  ['qwen:longanfengyue_v3.1', '풍월 · 부드럽고 친근한 여성 강사'],
-  ['qwen:qwen-audio-3.1-tts-flash-haneul_ko', '하늘 · 한국어 전용 남성 강사'],
-  ['qwen:xunanchuan_v3.1', '남천 · 차분하고 신뢰감 있는 남성 강사'],
+  ['qwen:longanhuan_v3.1', '서연 쌤 · 유쾌한 예능 쌤', 'cheerful'],
+  ['qwen:longanlingxin_v3.1', '지우 쌤 · 열정 인강 쌤', 'bright'],
+  ['qwen:longanfengyue_v3.1', '하은 쌤 · 다정한 힐링 쌤', 'warm'],
+  ['qwen:qwen-audio-3.1-tts-flash-haneul_ko', '하늘 쌤 · 차분한 과외 쌤', 'calm'],
+  ['qwen:xunanchuan_v3.1', '민준 쌤 · 단호한 스파르타 쌤', 'strict'],
 ];
+const VOICE_SAMPLES = {
+  calm: '안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?',
+  cheerful: '오, 이차함수 꼭짓점? 이거 알면 딱 3초 컷이에요! 두 근의 합이 3이니까 절반만 뚝 자르면 끝, 어때요 엄청 쉽죠?',
+  bright: '자, 여기가 진짜 승부처예요! 이차함수의 꼭짓점은 대칭축만 잡으면 시험장 시간이 반으로 줄어듭니다. 바로 확인해 볼게요!',
+  warm: '괜찮아요, 이차함수가 처음엔 조금 헷갈릴 수 있어요. 우리 두 근의 한가운데부터 천천히 같이 찾아볼까요?',
+  slow: '먼저 두 근의 합을 확인해 볼게요. 3을 둘로 나누면 대칭축이 나옵니다. 한 걸음씩 천천히 따라와 보세요.',
+  strict: '이차함수에서 꼭짓점 좌표를 놓치면 서술형 바로 감점입니다. 대칭축 공식부터 정확하게 짚고 넘어갑니다.',
+};
 function fillVoices() {
   const opts = AI_VOICES.map(([v, t]) => new Option(t, v));
   $('#voice').replaceChildren(...opts);
-  if (!AI_VOICES.some(([v]) => v === prefs.voice)) prefs.voice = 'qwen:longanhuan_v3.1';
+  if (!AI_VOICES.some(([v]) => v === prefs.voice)) prefs.voice = 'qwen:qwen-audio-3.1-tts-flash-haneul_ko';
   $('#voice').value = prefs.voice;
   if ($('#voiceStyle')) $('#voiceStyle').value = prefs.voiceStyle;
   const ready = Boolean(window.TUTOR_TTS);
@@ -8047,7 +8055,7 @@ function fillVoices() {
   const stEl = $('#voiceState');
   if (stEl) {
     stEl.textContent = ready
-      ? '별도 설치 없이 모든 기기에서 바로 재생되는 AI 강사 목소리예요.'
+      ? '선생님을 고르면 목소리 톤과 수업 말투가 함께 맞춰져요. 아래에서 말투만 따로 바꿀 수도 있어요.'
       : '서버 음성 키를 연결하면 AI 강사 목소리가 자동으로 켜져요. 지금은 기기 기본 목소리로 읽어요.';
     stEl.hidden = false;
   }
@@ -8058,7 +8066,7 @@ $('#previewVoice').onclick = async () => {
   const btn = $('#previewVoice');
   btn.disabled = true; const was = btn.textContent; btn.textContent = '불러오는 중…';
   try {
-    const sample = '안녕하세요! 이차함수의 꼭짓점을 같이 찾아볼게요. 두 근을 더하면 3이에요. 왜 그럴까요?';
+    const sample = VOICE_SAMPLES[prefs.voiceStyle] || VOICE_SAMPLES.calm;
     const url = await fetchTtsBlobUrl(sample, { priority: 1 });
     if (!url) throw new Error('음성을 불러오지 못했어요.');
     const a = sharedAudio;
@@ -8328,7 +8336,12 @@ $('#voiceOn').onchange = e => setMute(!e.target.checked);
 $('#bigOn').checked = BigBoard.enabled();
 $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
-$('#voice').onchange = e => { setPref('voice', e.target.value); fillVoices(); };
+$('#voice').onchange = e => {
+  setPref('voice', e.target.value);
+  const hit = AI_VOICES.find(([v]) => v === e.target.value);
+  if (hit?.[2]) setPref('voiceStyle', hit[2]);
+  fillVoices();
+};
 if ($('#voiceStyle')) $('#voiceStyle').onchange = e => { setPref('voiceStyle', e.target.value); };
 // 풀이 스타일과 배우는 범위: 고르면 아래 설명이 바뀐다. 범위의 학년별 순서표와 규칙은 서버의 course.mjs
 for (const el of document.querySelectorAll('.lang-pick')) {   // 언어는 쿠키에 둔다: 서버가 화면을 내보낼 때부터 알아야 한다 (lang.mjs)

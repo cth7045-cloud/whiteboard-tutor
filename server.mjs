@@ -60,10 +60,22 @@ const QWEN_TTS_LEGACY_VOICE = {
 const QWEN_TTS_LANG_HINTS = { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh', 'zh-TW': 'zh', vi: 'vi', id: 'id', es: 'es', pt: 'pt', 'pt-BR': 'pt', de: 'de', fr: 'fr', it: 'it' };
 // 공식 문서 규칙: instruction은 100자 이내(한글·ASCII 1자, 한자 2자), language_hints와 충돌하지 않게 언어명을 넣지 않는다
 const QWEN_TTS_STYLES = {
-  calm: 'Warm, calm, patient tutor explaining clearly at a steady pace.',
-  bright: 'Bright, energetic, engaging lecturer with lively emphasis on key points.',
-  slow: 'Gentle, patient tutor speaking slightly slowly with extra clear articulation.',
+  calm: { instruction: 'Warm, calm, patient tutor explaining clearly at a steady pace.', rate: 1.0, pitch: 1.0 },
+  cheerful: { instruction: 'Playful, cheerful, witty tutor speaking with a warm smile, upbeat rhythm, and fun energy.', rate: 1.04, pitch: 1.03 },
+  bright: { instruction: 'Energetic, confident star lecturer with strong emphasis on key points and crisp pacing.', rate: 1.05, pitch: 1.01 },
+  warm: { instruction: 'Soft, gentle, encouraging tutor with a comforting and reassuring voice.', rate: 0.96, pitch: 1.0 },
+  slow: { instruction: 'Patient tutor speaking slowly with extra clear, careful articulation on every word.', rate: 0.90, pitch: 1.0 },
+  strict: { instruction: 'Serious, focused, authoritative exam coach speaking firmly and concisely with sharp clarity.', rate: 1.03, pitch: 0.97 },
 };
+// B안: 목소리 스타일에 맞춰 AI 강사의 실제 대본(speak) 말투도 자연스럽게 연동한다 (정확도·판서 규칙은 그대로 유지)
+const VOICE_STYLE_PROMPTS = {
+  cheerful: '\n\nTEACHER SPEAKING PERSONA (유쾌한 예능 쌤): Keep every explanation 100% accurate and board-structured, while delivering your spoken lines (speak) with bright, witty, cheerful energy! Sprinkle light, friendly reactions and playful hooks naturally between steps (e.g. "오, 여기서 눈치채셨나요?", "이거 알면 진짜 3초 컷이에요!", "함정이 딱 기다리고 있었네요, 안 속았죠?") — never cringe, never sacrificing clarity.',
+  bright: '\n\nTEACHER SPEAKING PERSONA (열정 인강 쌤): Deliver your spoken lines (speak) with crisp, confident, high-energy star-lecturer pacing — punchy transitions, strong emphasis on turning points ("여기가 진짜 승부처예요!", "이 한 줄이 시험장 시간을 반으로 줄여 줍니다!"), and energetic wrap-ups while keeping full rigor.',
+  warm: '\n\nTEACHER SPEAKING PERSONA (다정한 힐링 쌤): Deliver your spoken lines (speak) with extra warmth, gentleness, and reassuring encouragement for nervous learners ("괜찮아요, 처음엔 다 헷갈리는 부분이에요", "천천히 한 걸음씩 같이 가 볼게요"), staying comforting and patient while explaining every step clearly.',
+  slow: '\n\nTEACHER SPEAKING PERSONA (또박또박 천천히): Keep each spoken turn (speak) extra short, simple, and crystal-clear (1-2 concise sentences per speak, plain everyday Korean, zero rushed leaps) so beginners can comfortably follow and write along step by step.',
+  strict: '\n\nTEACHER SPEAKING PERSONA (단호한 스파르타 쌤): Deliver your spoken lines (speak) with sharp, focused, authoritative exam-coach discipline — zero fluff, direct callouts of traps and point deductions ("여기서 실수하면 바로 감점입니다", "이 조건 놓치면 끝이에요, 정확히 짚고 갑니다"), crisp and respectful throughout.',
+};
+const voiceStylePrompt = s => VOICE_STYLE_PROMPTS[s] || '';
 const QWEN_TTS_CACHE_MAX_ITEMS = 120;
 const QWEN_TTS_CACHE_MAX_BYTES = 20 * 1024 * 1024;   // Render 512MB 메모리 보호: 최대 20MB / 120건 MP3 LRU 캐시
 const qwenTtsCache = new Map();
@@ -91,12 +103,15 @@ function qwenTtsPayload({ text, voice, lang = 'ko', style = 'calm', instructions
   const hint = QWEN_TTS_LANG_HINTS[lang] || 'ko';
   // 한국어 전용 음성은 비한국어 화면에서 자동으로 다국어 남성 강사(xunanchuan_v3.1)로 전환
   if (QWEN_TTS_KO_ONLY.has(v) && hint !== 'ko') v = 'xunanchuan_v3.1';
-  const inst = String(instructions || QWEN_TTS_ENV_INSTRUCTIONS || QWEN_TTS_STYLES[style] || QWEN_TTS_STYLES.calm).trim().slice(0, 96);
+  const st = QWEN_TTS_STYLES[style] || QWEN_TTS_STYLES.calm;
+  const inst = String(instructions || QWEN_TTS_ENV_INSTRUCTIONS || st.instruction).trim().slice(0, 96);
   const input = {
     text: clean,
     voice: v,
     format: 'mp3',
     sample_rate: 24000,
+    rate: st.rate,
+    pitch: st.pitch,
     enable_llm_tn: true,
   };
   if (!QWEN_TTS_KO_ONLY.has(v)) input.language_hints = [hint];
@@ -3179,10 +3194,11 @@ if (process.argv.includes('--selftest')) {
     && rmNoHit === '';
   if (!roadmapOk) console.log('roadmap fail');
   KEY = origKey; FREE_KEY = origFree; resting.clear(); freeResting.clear(); globalThis.fetch = origFetchH;
-  const qtPay = qwenTtsPayload({ text: '여기서 x의 제곱을 미분하면 2x가 됩니다.', voice: 'longanhuan_v3.1', lang: 'ko', style: 'calm' });
-  const qtPayKoOnly = qwenTtsPayload({ text: '안녕하세요!', voice: 'qwen-audio-3.1-tts-flash-haneul_ko', lang: 'ko', style: 'bright' });
+  const qtPay = qwenTtsPayload({ text: '여기서 x의 제곱을 미분하면 2x가 됩니다.', voice: 'longanhuan_v3.1', lang: 'ko', style: 'cheerful' });
+  const qtPayKoOnly = qwenTtsPayload({ text: '안녕하세요!', voice: 'qwen-audio-3.1-tts-flash-haneul_ko', lang: 'ko', style: 'calm' });
   const qtPayEn = qwenTtsPayload({ text: 'Take the derivative of x squared.', voice: 'qwen-audio-3.1-tts-flash-haneul_ko', lang: 'en', style: 'bright' });
   const qtPayPt = qwenTtsPayload({ text: 'Vamos resolver juntos.', voice: 'longanlingxin_v3.1', lang: 'pt-BR', style: 'slow' });
+  const qtPayStrict = qwenTtsPayload({ text: '조건부터 정확히 짚고 갑니다.', voice: 'xunanchuan_v3.1', lang: 'ko', style: 'strict' });
   const qtCost = costUsd({ model: 'qwen-audio-3.1-tts-flash', input: 100000, output: 200000 });
   const qtTok = tokensOf({ promptTokenCount: 120, candidatesTokenCount: 300 });
   putQwenTtsCache('k1', { buf: Buffer.alloc(1024), contentType: 'audio/mpeg', chars: 10, usage: { promptTokenCount: 10, candidatesTokenCount: 30 } });
@@ -3192,20 +3208,23 @@ if (process.argv.includes('--selftest')) {
     && qtPay.input.voice === 'longanhuan_v3.1'
     && qtPay.input.format === 'mp3'
     && qtPay.input.sample_rate === 24000
+    && qtPay.input.rate === 1.04 && qtPay.input.pitch === 1.03
     && qtPay.input.language_hints?.[0] === 'ko'
     && qtPay.input.instruction.length > 10 && qtPay.input.instruction.length <= 100
     && qtPayKoOnly.input.voice === 'qwen-audio-3.1-tts-flash-haneul_ko'
     && !qtPayKoOnly.input.language_hints
     && qtPayEn.input.voice === 'xunanchuan_v3.1'
     && qtPayEn.input.language_hints?.[0] === 'en'
-    && qtPayEn.input.instruction.includes('energetic')
+    && qtPayEn.input.instruction.includes('Energetic')
     && qtPayPt.input.voice === 'longanlingxin_v3.1'
     && qtPayPt.input.language_hints?.[0] === 'pt'
-    && qtPayPt.input.instruction.includes('slowly')
+    && qtPayPt.input.rate === 0.90 && qtPayPt.input.instruction.includes('slowly')
+    && qtPayStrict.input.pitch === 0.97 && qtPayStrict.input.instruction.includes('authoritative')
+    && voiceStylePrompt('cheerful').includes('유쾌한 예능 쌤') && voiceStylePrompt('calm') === ''
     && Math.abs(qtCost - (0.023 + 0.374)) < 1e-6
     && qtTok?.input === 120 && qtTok?.output === 300
     && qtCacheOk;
-  if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayKoOnly, qtPayEn, qtPayPt, qtCost, qtTok, qtCacheOk);
+  if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayKoOnly, qtPayEn, qtPayPt, qtPayStrict, qtCost, qtTok, qtCacheOk);
   const ok = qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
@@ -3436,7 +3455,7 @@ http.createServer(async (req, res) => {
     }
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && req.url === '/api/turn') {
-      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, scope, grade, exam, shelfPin, book, subject } = await readJson(req);
+      const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, voiceStyle, scope, grade, exam, shelfPin, book, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
@@ -3454,7 +3473,8 @@ http.createServer(async (req, res) => {
       const roadmapRef = isCounseling ? roadmapPrompt(shelfQ, { grade, exam, subject: subj.id, force: true }) : '';
       const shelfRef = isCounseling ? '' : shelfPrompt(shelfQ, { grade, scope, pin: shelfPin });
       const skillRef = isCounseling ? '' : skillPrompt(shelfQ, { exam, subject: subj.id, style });
-      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + roadmapRef + shelfRef + skillRef, lang);
+      const personaRef = voiceStylePrompt(voiceStyle);
+      const system = inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + personaRef + roadmapRef + shelfRef + skillRef, lang);
       // 첫 턴(계획 준비 중)은 문제 읽기·접근만 하니 가볍게 생각해서 칠판이 빨리 움직이게 한다 (계산은 다음 턴에서 계획을 보고)
       const level = noPlanYet && mode !== 'lecture' ? 'low' : ['low', 'medium', 'high'].includes(thinking) ? thinking : THINKING;
       const cStage = seam ? 0 : conceptStage(sent, mode, !!resume, turnPlan);
@@ -3728,7 +3748,7 @@ http.createServer(async (req, res) => {
       }));
     }
     if (req.method === 'POST' && req.url === '/api/workbook/ask') {
-      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, auto_focus, page_pdf_map, focus_crop_b64, style, scope, grade, exam, fig_b64, fig_desc, subject } = await readJson(req);
+      const { question, image_b64, image_mime, has_student_ink, page_label, study_mode, tiki_history, recent, profile, memory, model, thinking, focus, auto_focus, page_pdf_map, focus_crop_b64, style, voiceStyle, scope, grade, exam, fig_b64, fig_desc, subject } = await readJson(req);
       const paidOnly = await isPaidOnly(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
       const wbQuery = [question, focus?.pdf_text, auto_focus?.allText, focus?.quote, page_label].filter(Boolean).join(' ');
@@ -3736,7 +3756,7 @@ http.createServer(async (req, res) => {
       const wbSubjGuide = subjectWorkbookPrompt(wbSubj.id);
       const wbShelfRef = shelfPrompt(wbQuery, { grade, scope });
       const wbSkillRef = skillPrompt(wbQuery, { exam, subject: wbSubj.id, style });
-      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbSubjGuide + wbShelfRef + wbSkillRef, lang);
+      const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbSubjGuide + voiceStylePrompt(voiceStyle) + wbShelfRef + wbSkillRef, lang);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)
         : [];

@@ -74,7 +74,7 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 - **로컬 서버**는 평소 열어 두지 않는다 (12-25, 사용자가 정함).
 - **다시 꺼내지 않을 것**: 복습 노트(코드만 남기고 꺼 둠. 사용자가 말하면 켬), 애플펜슬 단추 기능, 첫 화면의 안내 카드·예시 질문.
 - **절대 없애면 안 되는 것**
-  - 목소리: 서버 AI 강사 음성(`/api/tts`, `qwen-audio-3.1-tts-flash`, 안환·영심·풍월·하늘·남천 + 말투 3종)과 미리듣기. **기존 F1·M1(`voicekit.js`, Supertonic 3)은 12-30 사용자 결정으로 완전 삭제.** 키 미설정·장애 시에만 기기 기본 목소리로 조용히 대체(메뉴에는 없음)
+  - 목소리: 서버 AI 강사 음성(`/api/tts`, `qwen-audio-3.1-tts-flash`, 서연·지우·하은·하늘·민준 + 6종 말투·AI 대본 페르소나 연동)과 미리듣기. **기존 F1·M1(`voicekit.js`, Supertonic 3)은 12-30 사용자 결정으로 완전 삭제.** 키 미설정·장애 시에만 기기 기본 목소리로 조용히 대체(메뉴에는 없음)
   - S펜: 펜·볼펜·형광펜·지우개 두 가지, 옆 버튼 누르면 지우개, 되돌리기, 손가락은 화면 이동·펜은 바로 필기, 길게 누르면 도형 맞춤, 내 풀이 첨삭
   - 교재: PDF·사진·카메라·샘플, 강의형·1:1 과외·첨삭, 여백 손글씨와 화살표 메모, 인쇄된 글자와 그림 위 표시
   - 채팅의 수식(KaTeX), 채팅 답 밑의 영어 모델 이름(`gemini-3.5-flash-lite`처럼 그대로)
@@ -104,7 +104,7 @@ Claude Code와 Antigravity(Gemini)가 번갈아 고친다. **규칙·지금 상�
 - **가입·Google 로그인·유료 분리 (12-27)**: 이메일·Google OAuth 가입 개방(`/privacy`·`/terms`, `check_invite` 해제). `PAID_ONLY_AFTER`(12-27 01:30 KST) 이후 신규 가입자는 유료 Gemini + Haiku 5.5 전용(`isPaidOnly`), 기존 주인 계정은 무료 우선 유지.
 - **칠판·강의·도서관 (12-27)**: 10종 배경, 2단(`1.15fr:1fr` + 왼쪽 그래프 sticky), AI 슬라이더(`slideGraph`)·단계 막대(`attachSliders`), 다중 영역 밝히기(`areas`) + 이동/스크롤/확대/슬라이더 실시간 추적(`rAF` `retarget`), 자막·채팅·TTS HTML 엔티티 복원(`MendKit.text`), 이미지 확대 뷰어(`#imgViewerDlg`), 시리즈 가로 책장(고등 v2 21권, 토익 숨김).
 - **개념 강의 2부 구성 (12-25~27)**: `isConcept` 새 개념 질문은 1부(시각적 갈등→구체 나열→AI 슬라이더→`clear`→`chapter`) + 2부(기호 번역·오개념·예제 `q1`·★→`await`) 이어 강의(잘림 자동 이어받기, 6번째 말 뒤 2부 미리 받기).
-- **목소리** (12-30 전면 교체): 서버 `qwen-audio-3.1-tts-flash`(`/api/tts`, DashScope 싱가포르 `SpeechSynthesizer` HTTP, MP3 24kHz, `DASHSCOPE_API_KEY`). 강사 5종(`longanhuan_v3.1`·`longanlingxin_v3.1`·`longanfengyue_v3.1`·`haneul_ko`·`xunanchuan_v3.1`) + 말투 3종(`calm`·`bright`·`slow`, 100자 이내 `instruction` + `language_hints`), 동시 요청 중복 제거, 1회 자동 재시도, 20MB/120건 LRU 캐시, `AbortController` 미리 받기 취소, `voicekit.js`(Supertonic 3 F1·M1) 완전 삭제.
+- **목소리** (12-30 전면 교체): 서버 `qwen-audio-3.1-tts-flash`(`/api/tts`, DashScope 싱가포르 `SpeechSynthesizer` HTTP, MP3 24kHz, `DASHSCOPE_API_KEY`). 한국식 강사 5종(서연·지우·하은·하늘·민준) + 6종 스타일(`calm`·`cheerful`·`bright`·`warm`·`slow`·`strict`, `instruction`+`rate`/`pitch`+AI 대본 말투 연동), 동시 중복 제거, 1회 재시도, 20MB/120건 캐시, `AbortController` 취소. `voicekit.js` 완전 삭제.
 - **빠진 그림은 뒤에서** (12-25): 그림 필요한 강의에 그림이 없으면 답 뒤 그림 한 토막만 보충(`pictureMissing`→`late`). 첫마디·수업 끝 대기 없음
 - **칠판 자리 표현 금지**: 화면 폭에 따라 그림 자리가 달라지므로 "오른쪽에 적어 둘게요" 금지(수학·그림 속 방향은 허용)
 - **로봇 튜터** (`botkit.js`): 학사모·배지·부유·홍조 없음. 쓸 때 칠판, 그릴 때 뒤돌고, 쉴 때 학생 응시. 글씨 덜 가리는 자리 배치(첨삭은 연필만)
