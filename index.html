@@ -75,8 +75,66 @@
   @media (hover: none) { #list .more { visibility: visible; opacity: .6; } }
   #list .none { color: var(--muted); font-size: 13px; padding: 8px 10px; }
   .rename { flex: 1; min-width: 0; padding: 2px 6px; border: 1px solid var(--accent); border-radius: 6px; background: var(--surface); outline: 0; }
-  #settingsBtn { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-top: 1px solid var(--line); border-radius: 0; font-size: 14px; color: var(--muted); }
-  #settingsBtn:hover { color: var(--text); }
+  .nav-acct-wrap { position: relative; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+  #acctCard { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 12px; text-align: left; transition: background .14s; }
+  #acctCard:hover, #acctCard[aria-expanded="true"] { background: var(--hover); }
+  .acct-ava { width: 34px; height: 34px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 14px; color: var(--text); flex: none; }
+  .acct-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .acct-name { font-size: 14px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acct-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .acct-chev { width: 16px; height: 16px; color: var(--muted); flex: none; transition: transform .16s; }
+  #acctCard[aria-expanded="true"] .acct-chev { transform: rotate(180deg); }
+  #acctMenu { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); padding: 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,.28); z-index: 40; display: flex; flex-direction: column; gap: 2px; }
+  #acctMenu[hidden] { display: none; }
+  .acct-m-email { padding: 8px 10px 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acct-m-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 9px; font-size: 14px; color: var(--text); text-align: left; text-decoration: none; }
+  .acct-m-item:hover { background: var(--hover); }
+  .acct-m-item .ic { width: 17px; height: 17px; color: var(--muted); flex: none; }
+  .acct-m-val { margin-left: auto; font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+  .acct-m-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+  .acct-m-danger { color: var(--danger); }
+  .acct-m-danger .ic { color: var(--danger); }
+  #onboardDlg { max-width: 420px; width: min(92vw, 420px); }
+  #onboardDlg .ob-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  #onboardDlg .ob-field label { font-size: 13px; font-weight: 600; color: var(--text); }
+  #onboardDlg input, #onboardDlg select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); outline: none; }
+  #onboardDlg input:focus, #onboardDlg select:focus { border-color: var(--accent); }
+  /* 인터랙티브 클릭 튜토리얼 (스포트라이트 + 가이드 카드) */
+  body.tour-board-preview #boardPane { display: flex !important; }
+  body.tour-board-preview #chat { flex: 0 0 clamp(300px, 30vw, 400px); width: clamp(300px, 30vw, 400px); border-right: 1px solid var(--line); }
+  @media (max-width: 900px) {
+    body.tour-board-preview #chat { flex: 1 1 auto; width: auto; border-right: 0; }
+    body.tour-board-preview #boardPane { position: fixed; inset: 52px 0 0 0; z-index: 35; height: auto !important; }
+  }
+  .tour-scrim { position: fixed; background: rgba(0, 0, 0, 0.58); z-index: 9500; transition: top .2s ease, left .2s ease, width .2s ease, height .2s ease; }
+  .tour-scrim[hidden] { display: none; }
+  #tourRing { position: fixed; z-index: 9501; pointer-events: none; border-radius: 12px; border: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(124, 92, 255, .28), 0 0 24px rgba(124, 92, 255, .32); transition: top .2s ease, left .2s ease, width .2s ease, height .2s ease; animation: tourPulse 1.8s ease-in-out infinite; }
+  #tourRing[hidden] { display: none; }
+  @keyframes tourPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(124, 92, 255, .25), 0 0 18px rgba(124, 92, 255, .25); }
+    50% { box-shadow: 0 0 0 7px rgba(124, 92, 255, .14), 0 0 26px rgba(124, 92, 255, .42); }
+  }
+  #tourCard { position: fixed; z-index: 9505; width: min(344px, calc(100vw - 24px)); padding: 16px 18px 15px; border-radius: 16px; background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: 0 18px 48px rgba(0, 0, 0, .38); transition: top .2s ease, left .2s ease; }
+  #tourCard[hidden] { display: none; }
+  .tour-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tour-step { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--hover); padding: 3px 9px; border-radius: 999px; }
+  .tour-skip { font-size: 12.5px; color: var(--muted); padding: 3px 7px; border-radius: 7px; }
+  .tour-skip:hover { background: var(--hover); color: var(--text); }
+  .tour-title { font-size: 15.5px; font-weight: 700; margin: 0 0 6px; line-height: 1.35; }
+  .tour-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 11px; line-height: 1.55; }
+  .tour-hint { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 7px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); color: var(--text); margin-bottom: 12px; }
+  .tour-hint.done { border-color: #22c55e66; background: #22c55e18; color: #16a34a; }
+  [data-theme="dark"] .tour-hint.done { color: #4ade80; }
+  .tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tour-dots { display: flex; align-items: center; gap: 5px; }
+  .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: width .18s, background .18s; }
+  .tour-dot.on { width: 16px; border-radius: 999px; background: var(--accent); }
+  .tour-dot.done { background: var(--accent); opacity: .55; }
+  .tour-btns { display: flex; align-items: center; gap: 6px; }
+  .tour-btn { padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--text); border: 1px solid var(--line); background: var(--bg); }
+  .tour-btn:hover { background: var(--hover); }
+  .tour-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tour-btn.primary:hover { filter: brightness(1.06); }
   body.nav-off #nav { display: none; }
   #menu { position: fixed; inset: auto; margin: 0; min-width: 160px; padding: 4px; border: 1px solid var(--line); border-radius: 10px;
           background: var(--surface); color: var(--text); box-shadow: 0 8px 24px #0003; }
@@ -2172,6 +2230,8 @@
   #capLine { position: relative; grid-column: 2; min-width: 0; height: 44px; display: grid; place-items: center; overflow: hidden; white-space: nowrap; font-weight: 550; line-height: 1.3; letter-spacing: -0.015em; }
   #capTxt { display: inline-block; color: var(--text); }
   #capTxt.wait { color: var(--muted); font-weight: 450; }
+  body.cap-off #capLine { visibility: hidden; }
+  @media (max-width: 900px) { body.cap-off #capLine { display: none; } }
   #capProbe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
   #capLine .katex { font-size: 1.04em; line-height: 1.2; }
   .cap-ctl { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 2px; }
@@ -3035,7 +3095,47 @@
     <button id="openReview" title="확인 문제에서 틀린 부분, 복습할 수업, 공부 기록"><span class="plus wb-plus"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span> 복습 노트</button>
     <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-zoom"/></svg><input type="search" id="search" placeholder="수업 검색" title="수업 검색 (Ctrl+K)" aria-label="수업 검색"></label>
     <div id="list"></div>
-    <button id="settingsBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg> 설정</button>
+    <div class="nav-acct-wrap">
+      <div id="acctMenu" role="menu" hidden>
+        <div class="acct-m-email" id="acctMenuEmail">이 기기에만 저장 중</div>
+        <button type="button" class="acct-m-item" id="acctEditProfile" role="menuitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>프로필 · 학년</span>
+          <span class="acct-m-val" id="acctMenuGrade">미설정 ›</span>
+        </button>
+        <button type="button" class="acct-m-item" id="settingsBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>
+          <span>설정</span>
+        </button>
+        <button type="button" class="acct-m-item" id="acctThemeBtn" role="menuitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span>모양</span>
+          <span class="acct-m-val" id="acctMenuTheme">시스템 ›</span>
+        </button>
+        <button type="button" class="acct-m-item" id="acctTourBtn" role="menuitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>사용 가이드 다시 보기</span>
+        </button>
+        <a class="acct-m-item" href="/terms" target="_blank" rel="noopener" role="menuitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>법적 고지</span>
+          <span class="acct-m-val">›</span>
+        </a>
+        <div class="acct-m-sep"></div>
+        <button type="button" class="acct-m-item" id="acctMenuAuth" role="menuitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span id="acctMenuAuthLbl">로그인 · 가입</span>
+        </button>
+      </div>
+      <button type="button" id="acctCard" aria-haspopup="menu" aria-expanded="false" title="내 프로필 · 설정">
+        <span class="acct-ava" id="acctAvatar">드</span>
+        <span class="acct-meta">
+          <span class="acct-name" id="acctName">게스트</span>
+          <span class="acct-sub" id="acctSub">눌러서 학년·설정 열기</span>
+        </span>
+        <svg class="acct-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
   </aside>
   <div id="navScrim" hidden aria-hidden="true"></div>
 
@@ -3301,6 +3401,7 @@
       <div class="set-row set-tall"><span>칠판 배경<small>기본은 눈이 편한 아이보리 종이예요. 칠판이나 종이를 골라 바로 바꿀 수 있어요</small></span>
         <div id="boardBgGrid" class="bg-grid" role="radiogroup" aria-label="칠판 배경 선택"></div></div>
       <label class="set-row"><span>설명할 때 칠판 크게 보기<small>설명하는 동안 칠판을 키우고, 말은 자막으로 보여 줘요</small></span><input type="checkbox" role="switch" id="bigOn"></label>
+      <label class="set-row"><span>수업 중 자막 보기<small>설명하는 동안 칠판 아래에 자막을 보여 줘요</small></span><input type="checkbox" role="switch" id="captionOn"></label>
       <div class="set-row" id="installRow" hidden><span>앱으로 설치<small>주소창 없이 전체 화면으로 써요</small></span><button type="button" class="ghost" id="installAppBtn">설치</button></div>
       <div class="set-row set-tall" id="lanSec" hidden><span>태블릿에서 쓰기<small>같은 와이파이의 태블릿에서 이 주소를 열고, 처음 한 번 접속 코드를 넣으세요</small></span>
         <dl class="keys" id="lanInfo"></dl></div>
@@ -3388,6 +3489,49 @@
     </section>
   </form>
 </dialog>
+
+<dialog id="onboardDlg">
+  <form class="sheet" id="onboardForm">
+    <header><h2 id="obTitle">반가워요! 드로터 시작하기</h2></header>
+    <section>
+      <p class="hint" id="obHint">닉네임과 학년을 알려 주시면 내 수준에 딱 맞는 눈높이로 수업해 드려요.</p>
+      <div class="ob-field">
+        <label for="obNick">닉네임</label>
+        <input type="text" id="obNick" maxlength="20" placeholder="예: 하윤, 민수" autocomplete="nickname">
+      </div>
+      <div class="ob-field">
+        <label for="obGrade">내 학년</label>
+        <select id="obGrade"><option value="">정하지 않음</option></select>
+      </div>
+      <div class="row">
+        <button type="button" class="ghost" id="obSkip">나중에 설정</button>
+        <button type="submit" class="primary" id="obSave">저장하기</button>
+      </div>
+    </section>
+  </form>
+</dialog>
+<div id="tourTop" class="tour-scrim" hidden></div>
+<div id="tourRight" class="tour-scrim" hidden></div>
+<div id="tourBottom" class="tour-scrim" hidden></div>
+<div id="tourLeft" class="tour-scrim" hidden></div>
+<div id="tourRing" hidden aria-hidden="true"></div>
+<div id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle" hidden>
+  <div class="tour-head">
+    <span class="tour-step" id="tourStep">1 / 6</span>
+    <button type="button" class="tour-skip" id="tourSkip">건너뛰기</button>
+  </div>
+  <h3 class="tour-title" id="tourTitle"></h3>
+  <p class="tour-desc" id="tourDesc"></p>
+  <div class="tour-hint" id="tourHint"></div>
+  <div class="tour-foot">
+    <div class="tour-dots" id="tourDots"></div>
+    <div class="tour-btns">
+      <button type="button" class="tour-btn" id="tourPrev">이전</button>
+      <button type="button" class="tour-btn primary" id="tourNext">다음</button>
+    </div>
+  </div>
+</div>
+
 
 <dialog id="reviewDlg">
   <form method="dialog" class="sheet">
@@ -3489,7 +3633,7 @@ const REVIEW_NOTES = false;     // 복습 노트 스위치 (2026-12-12 사용자
 const MAX_AUTO = 6;            // 학생 반응 없이 자동으로 이어가는 턴 수 상한 (비용 안전장치)
 const MODELS = {};
 const savedPrefs = JSON.parse(localStorage.prefs || '{}');
-const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', voice: 'qwen:qwen-audio-3.1-tts-flash-haneul_ko', voiceStyle: 'calm', mute: false, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
+const prefs = { theme: 'system', boardBg: 'ivory', rate: '1', speed: '', pace: '1', nickname: '', voice: 'qwen:qwen-audio-3.1-tts-flash-haneul_ko', voiceStyle: 'calm', mute: false, caption: true, profile: '', model: '', thinking: 'medium', teachMode: 'lecture', solveStyle: 'standard', scope: 'course', grade: '', exam: 'auto', ...savedPrefs };
 if (!/^qwen:(qwen-audio-3\.1-tts-flash-haneul_ko|longanhuan_v3\.1|longanlingxin_v3\.1|longanfengyue_v3\.1|xunanchuan_v3\.1)$/.test(prefs.voice)) {
   prefs.voice = /:M\d|Ethan|Ryan/i.test(prefs.voice) ? 'qwen:qwen-audio-3.1-tts-flash-haneul_ko'
     : /Serena/i.test(prefs.voice) ? 'qwen:longanlingxin_v3.1'
@@ -5008,19 +5152,24 @@ async function* ndjson(body) {
 const VAR_KO = {
   x: '엑스', y: '와이', z: '제트', f: '에프', g: '지', h: '에이치',
   a: '에이', b: '비', c: '씨', d: '디', D: '디', k: '케이',
-  m: '엠', n: '엔', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유', v: '브이', w: '더블유',
+  i: '아이', m: '엠', n: '엔', o: '오', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유', v: '브이', w: '더블유',
 };
 const UNIT_KO = { 'm/s': '미터 퍼 세크', 'mol/L': '몰 퍼 리터', mol: '몰', m: '미터', s: '초', g: '그램', N: '뉴턴', J: '줄', W: '와트', V: '볼트', A: '암페어', K: '켈빈', L: '리터', C: '쿨롱' };
 // 식의 명령을 읽는 말 (큰 그리스 글자는 작은 것과 같이). 글자로 바로 적은 기호(×, π)는 SYM_KO로 명령으로 바꿔 같은 표를 쓴다
 const SIGN_KO = {
-  sin: '사인', cos: '코사인', tan: '탄젠트', sec: '시컨트', csc: '코시컨트', cot: '코탄젠트', arcsin: '아크사인', arccos: '아크코사인', arctan: '아크탄젠트', sinh: '하이퍼볼릭 사인', cosh: '하이퍼볼릭 코사인', tanh: '하이퍼볼릭 탄젠트', log: '로그', ln: '자연로그', exp: '익스포넨셜', lim: '리미트', max: '최댓값', min: '최솟값', det: '행렬식', gcd: '최대공약수', mod: '모드', pmod: '모드',
-  int: '인테그랄', oint: '인테그랄', iint: '이중적분', sum: '시그마', prod: '프로덕트', partial: '라운드', nabla: '나블라', infty: '무한대', circ: '합성',
+  sin: '사인', cos: '코사인', tan: '탄젠트', sec: '시컨트', csc: '코시컨트', cosec: '코시컨트', cot: '코탄젠트',
+  arcsin: '아크사인', arccos: '아크코사인', arctan: '아크탄젠트', arcsec: '아크시컨트', arccsc: '아크코시컨트', arccot: '아크코탄젠트',
+  sinh: '하이퍼볼릭 사인', cosh: '하이퍼볼릭 코사인', tanh: '하이퍼볼릭 탄젠트', arsinh: '아크 하이퍼볼릭 사인', arcosh: '아크 하이퍼볼릭 코사인', artanh: '아크 하이퍼볼릭 탄젠트',
+  log: '로그', ln: '자연로그', lg: '상용로그', exp: '익스포넨셜', lim: '리미트', max: '최댓값', min: '최솟값',
+  det: '행렬식', tr: '트레이스', rank: '랭크', dim: '차원', ker: '커널', Re: '실수부', Im: '허수부', arg: '편각',
+  gcd: '최대공약수', lcm: '최소공배수', mod: '모드', pmod: '모드',
+  int: '인테그랄', oint: '인테그랄', iint: '이중적분', iiint: '삼중적분', sum: '시그마', prod: '프로덕트', partial: '라운드', nabla: '나블라', infty: '무한대', circ: '합성',
   alpha: '알파', beta: '베타', gamma: '감마', delta: '델타', epsilon: '엡실론', varepsilon: '엡실론', zeta: '제타', eta: '에타', theta: '세타', kappa: '카파', lambda: '람다', mu: '뮤', nu: '뉴', xi: '크사이', pi: '파이', rho: '로', sigma: '시그마', tau: '타우', phi: '파이', varphi: '파이', chi: '카이', psi: '프사이', omega: '오메가',
-  therefore: '따라서', because: '왜냐하면', in: '에 속하는', notin: '에 속하지 않는', subset: '부분집합', subseteq: '부분집합', supset: '포함하는', supseteq: '포함하는', setminus: '차집합', cap: '교집합', cup: '합집합', emptyset: '공집합', varnothing: '공집합', mid: '바', forall: '모든', exists: '존재하는', land: '그리고', lor: '또는', neg: '부정', lnot: '부정',
+  therefore: '따라서', because: '왜냐하면', in: '에 속하는', notin: '에 속하지 않는', subset: '부분집합', subseteq: '부분집합', subsetneq: '진부분집합', supset: '포함하는', supseteq: '포함하는', supsetneq: '진포함하는', setminus: '차집합', cap: '교집합', cup: '합집합', emptyset: '공집합', varnothing: '공집합', mid: '바', nmid: '나누지 않는', forall: '모든', exists: '존재하는', land: '그리고', lor: '또는', neg: '부정', lnot: '부정',
   ge: '이상', geq: '이상', geqslant: '이상', le: '이하', leq: '이하', leqslant: '이하', ne: '같지 않다', neq: '같지 않다', approx: '약', equiv: '합동', cong: '합동', sim: '닮음', propto: '비례', pm: '플러스 마이너스', mp: '마이너스 플러스', times: '곱하기', cdot: '곱하기', ast: '별', div: '나누기', iff: '필요충분조건', leftrightarrow: '필요충분조건',
-  angle: '각', triangle: '삼각형', perp: '수직', parallel: '평행', lfloor: '가우스', rfloor: '', lceil: '올림', rceil: '', dots: '점점점', cdots: '점점점', ldots: '점점점', vdots: '점점점', to: '에서', rightarrow: '에서', longrightarrow: '에서', rightleftharpoons: '평형',
+  angle: '각', triangle: '삼각형', square: '사각형', perp: '수직', parallel: '평행', lfloor: '가우스', rfloor: '', lceil: '올림', rceil: '', dots: '점점점', cdots: '점점점', ldots: '점점점', vdots: '점점점', to: '에서', rightarrow: '에서', longrightarrow: '에서', rightleftharpoons: '평형',
 };
-const SYM_KO = { π: 'pi', θ: 'theta', α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', Δ: 'delta', λ: 'lambda', ε: 'epsilon', μ: 'mu', σ: 'sigma', ω: 'omega', φ: 'phi', ρ: 'rho', '∞': 'infty', '∫': 'int', '∑': 'sum', '∂': 'partial', '∇': 'nabla', '≥': 'ge', '≤': 'le', '≠': 'ne', '≈': 'approx', '≡': 'equiv', '≅': 'cong', '∼': 'sim', '∽': 'sim', '∝': 'propto', '∀': 'forall', '∃': 'exists', '±': 'pm', '×': 'times', '÷': 'div', '·': 'cdot', '⋅': 'cdot', '∠': 'angle', '△': 'triangle', '⊥': 'perp', '∥': 'parallel', '∩': 'cap', '∪': 'cup', '∈': 'in', '∉': 'notin', '⊂': 'subset', '⊆': 'subseteq', '⊃': 'supset', '⊇': 'supseteq', '∅': 'emptyset', '∴': 'therefore', '∵': 'because', '→': 'to', '⇒': 'Rightarrow', '⇔': 'iff', '⋯': 'dots', '…': 'dots' };
+const SYM_KO = { π: 'pi', Π: 'pi', θ: 'theta', Θ: 'theta', α: 'alpha', β: 'beta', γ: 'gamma', Γ: 'gamma', δ: 'delta', Δ: 'delta', λ: 'lambda', Λ: 'lambda', ε: 'epsilon', ζ: 'zeta', η: 'eta', κ: 'kappa', μ: 'mu', ν: 'nu', ξ: 'xi', Ξ: 'xi', σ: 'sigma', Σ: 'sigma', τ: 'tau', ω: 'omega', Ω: 'omega', φ: 'phi', Φ: 'phi', χ: 'chi', ψ: 'psi', Ψ: 'psi', ρ: 'rho', '∞': 'infty', '∫': 'int', '∑': 'sum', '∂': 'partial', '∇': 'nabla', '≥': 'ge', '≤': 'le', '≠': 'ne', '≈': 'approx', '≡': 'equiv', '≅': 'cong', '∼': 'sim', '∽': 'sim', '∝': 'propto', '∀': 'forall', '∃': 'exists', '±': 'pm', '∓': 'mp', '×': 'times', '÷': 'div', '·': 'cdot', '⋅': 'cdot', '∠': 'angle', '△': 'triangle', '⊥': 'perp', '∥': 'parallel', '∩': 'cap', '∪': 'cup', '∈': 'in', '∉': 'notin', '⊂': 'subset', '⊆': 'subseteq', '⊃': 'supset', '⊇': 'supseteq', '∅': 'emptyset', '∴': 'therefore', '∵': 'because', '→': 'to', '⇒': 'Rightarrow', '⇔': 'iff', '⋯': 'dots', '…': 'dots' };
 // 이 말 바로 뒤의 -는 빼기가 아니라 마이너스
 const NEG_KO = /((?:^|\s)(?:분의|루트|부터|까지|곱하기|나누기|더하기|빼기|플러스|마이너스|인테그랄|시그마|로그|자연로그|사인|코사인|탄젠트|절댓값|벡터|행렬|에서|이상|이하|콤마|약|대)|의|이면,)\s*-\s*/g;
 // 화학식: H+ → H 플러스, -> → 에서
@@ -5046,11 +5195,13 @@ function mathExprToKorean(raw) {
   s = s.replace(/(?:\{\}|(?<![\w})\]]))\s*_\s*\{?\s*(\w+)\s*\}?\s*(?:\\(?:mathrm|text|rm)\s*)?\{?\s*([CPH])\s*\}?\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, n, k, r, r1) => ` ${n} ${{ C: '씨', P: '피', H: '에이치' }[k]} ${r ?? r1} `);      // ₇C₃ → 7 씨 3
   s = s.replace(/,?\s*\\q?quad(?![a-zA-Z])/g, ', ').replace(/\\(?:bar|overline)\s*\{\s*(\w)\s*\}/g, ' $1 바 ').replace(/\\(?:wide)?hat\s*\{\s*(\w)\s*\}/g, ' $1 햇 ').replace(/\\(?:boxed|underline|overline|bar|mathit|underbrace)(?=\s*\{)/g, '').replace(/\\(?:vec|overrightarrow)(?=\s*\{)/g, ' 벡터 ');
   s = s.replace(/(\d)[\s~]*\\(?:text|mathrm)\{\s*(m\/s|mol\/L|mol|[a-zA-Z])(\^\{?2\}?)?\s*\}/g, (all, n, u, sq) => (UNIT_KO[u] ? `${n} ${UNIT_KO[u]}${sq ? ' 제곱' : ''} ` : all));   // 3 m/s² → 3 미터 퍼 세크 제곱
-  s = s.replace(/\^\{\s*\\circ\s*\}|\^\s*\\circ(?![a-zA-Z])|\\degree(?![a-zA-Z])|°/g, '도 ').replace(/\^\{\s*\\prime\s*\}|\^\s*\\prime(?![a-zA-Z])|′/g, "'").replace(/''/g, ' 더블 프라임 ').replace(/'/g, ' 프라임 ');
+  s = s.replace(/\^\{\s*\\circ\s*\}|\^\s*\\circ(?![a-zA-Z])|\\degree(?![a-zA-Z])|°/g, '도 ').replace(/\^\{\s*\\prime\s*\}|\^\s*\\prime(?![a-zA-Z])|′/g, "'").replace(/'''/g, ' 트리플 프라임 ').replace(/''/g, ' 더블 프라임 ').replace(/'/g, ' 프라임 ');
   s = s.replace(/\\(?:text|textbf|mathrm|mathbf|mathsf|mathcal|boldsymbol|operatorname)\s*\{([^{}]*)\}/g, ' $1 ');
-  s = s.replace(/\\mathbb\{R\}/g, ' 실수 ').replace(/\\mathbb\{Z\}/g, ' 정수 ').replace(/\\mathbb\{N\}/g, ' 자연수 ');
+  s = s.replace(/\\dot\s*\{([^{}]+)\}/g, '$1 순환 ').replace(/\\lVert([\s\S]*?)\\rVert/g, ' 노름 $1 ').replace(/\\lvert([\s\S]*?)\\rvert/g, ' 절댓값 $1 ');
+  s = s.replace(/\\mathbb\{R\}/g, ' 실수 ').replace(/\\mathbb\{Z\}/g, ' 정수 ').replace(/\\mathbb\{N\}/g, ' 자연수 ').replace(/\\mathbb\{Q\}/g, ' 유리수 ').replace(/\\mathbb\{C\}/g, ' 복소수 ');
   s = s.replace(/\^\s*(?:\{\s*(\d*)\s*([-+])\s*\}|([-+])(?!\s*[\w({\\]))/g, (_, n, k, k1) => ` ${n ?? ''} ${(k ?? k1) === '+' ? '플러스' : '마이너스'} `);      // Na⁺, 0⁺
-  s = s.replace(/(?<![a-zA-Z])([A-Z])\s*\^\s*(?:\{\s*T\s*\}|T(?![a-zA-Z])|\\top(?![a-zA-Z]))/g, '$1 트랜스포즈 ').replace(/((?<![a-zA-Z])[A-Zfgh]|\\(?:sin|cos|tan))\s*\^\{\s*-\s*1\s*\}/g, '$1 인버스 ');
+  s = s.replace(/(?<![\\a-zA-Z])(arcsin|arccos|arctan|arcsec|arccsc|arccot|arsinh|arcosh|artanh|sinh|cosh|tanh|cosec|sin|cos|tan|sec|csc|cot|log|ln|lg|exp|lim|det|tr|rank|dim|ker|Re|Im|arg|gcd|lcm)(?![a-zA-Z])/g, '\\$1');
+  s = s.replace(/(?<![a-zA-Z])([A-Z])\s*\^\s*(?:\{\s*T\s*\}|T(?![a-zA-Z])|\\top(?![a-zA-Z]))/g, '$1 트랜스포즈 ').replace(/((?<![a-zA-Z])[A-Zfgh]|\\(?:sinh|cosh|tanh|sin|cos|tan|sec|csc|cosec|cot))\s*\^\s*(?:\{\s*-\s*1\s*\}|-\s*1(?![0-9]))/g, '$1 인버스 ');
   s = s.replace(/\\lim\s*_\{((?:[^{}]|\{[^{}]*\})*?)\s*\\(?:to|rightarrow)\s*((?:[^{}]|\{[^{}]*\})*?)\}/g, (_, x, a) => ` 극한 ${x.trim()}‹가› ${a.trim()}‹로› 갈 때 `)
        .replace(/\\(sum|o?int|prod)\s*_\s*(?:\{([^{}]*)\}|(\w))\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))/g, (_, k, a, a1, b, b1) => ` ${SIGN_KO[k]} ${a ?? a1} 부터 ${b ?? b1} 까지 `)
        .replace(/\\(sum|o?int|prod)\s*\^\s*(?:\{([^{}]*)\}|(\w|\\infty))\s*_\s*(?:\{([^{}]*)\}|(\w))/g, (_, k, b, b1, a, a1) => ` ${SIGN_KO[k]} ${a ?? a1} 부터 ${b ?? b1} 까지 `)
@@ -5124,24 +5275,43 @@ function mathToKoreanSpeech(text) {
   const say = (_, a, b, c, d, end = '', next) => { const m = chemKo(a ?? b ?? c ?? d), q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m); return ` ${t}${q ? '' : end[1] === ' ' ? josa(t, end[0]) + end.slice(1) : josa(t, end)}${end || next ? '' : ' '}`; };     // end[1]이 빈칸: "이 돼"
   s = s.replace(/(\$이?라)(?= (?:하|할|한|해|했|두[고면자]|둘게|둘까|둔|놓|부르|부를|불러))/g, '$1고');
   s = s.replace(ENDS_KO, say);
-  // $ 바깥 평문에 적힌 삼각·로그 함수와 분수(예: sin 30°, 1/2)도 자연스럽게 읽는다 (날짜 2026/03/31·1/2부·영단어 log in은 보존)
-  const PLAIN_FN_KO = { arcsin: '아크사인', arccos: '아크코사인', arctan: '아크탄젠트', sin: '사인', cos: '코사인', tan: '탄젠트', sec: '시컨트', csc: '코시컨트', cot: '코탄젠트', log: '로그', ln: '자연로그' };
+  // $ 바깥 평문에 적힌 삼각·로그·극한·미분 기호와 분수도 모든 TTS 모델이 일관되게 읽도록 한글로 변환 (영단어·날짜·log in 보존)
+  const PLAIN_FN_KO = {
+    arcsin: '아크사인', arccos: '아크코사인', arctan: '아크탄젠트',
+    sinh: '하이퍼볼릭 사인', cosh: '하이퍼볼릭 코사인', tanh: '하이퍼볼릭 탄젠트',
+    sin: '사인', cos: '코사인', tan: '탄젠트', sec: '시컨트', csc: '코시컨트', cot: '코탄젠트',
+    log: '로그', ln: '자연로그', lim: '리미트', exp: '익스포넨셜',
+    det: '행렬식', gcd: '최대공약수', lcm: '최소공배수', abs: '절댓값',
+  };
+  const SUB_NUM = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
   s = s.replace(/[①-⑳](?:\s*번)?/g, c => `${c.codePointAt(0) - 0x245f}번`)
        .replace(/(?<=\d)\s*%/g, ' 퍼센트').replace(/(?<=\d)\s*°/g, '도')
-       .replace(/(?<![a-zA-Z])(arcsin|arccos|arctan|sin|cos|tan|sec|csc|cot|log|ln)(?=[²³^]|\s*(?:[-−+]?\d|\(|[πθ]|(?:[a-zA-Z])(?![a-zA-Z])))/g, (_, fn) => `${PLAIN_FN_KO[fn]} `)
+       .replace(/(?<![a-zA-Z])d²([a-zA-Z])\s*\/\s*d([a-zA-Z])²(?![a-zA-Z])/g, (_, a, b) => `디 ${VAR_KO[b] || b} 제곱 분의 디 제곱 ${VAR_KO[a] || a}`)
+       .replace(/(?<![a-zA-Z])d([a-zA-Z])\s*\/\s*d([a-zA-Z])(?![a-zA-Z])/g, (_, a, b) => `디 ${VAR_KO[b] || b} 분의 디 ${VAR_KO[a] || a}`)
+       .replace(/∂([a-zA-Z])\s*\/\s*∂([a-zA-Z])(?![a-zA-Z])/g, (_, a, b) => `라운드 ${VAR_KO[b] || b} 분의 라운드 ${VAR_KO[a] || a}`)
+       .replace(/(?<![a-zA-Z])(arcsin|arccos|arctan|arcsec|arccsc|arccot|arsinh|arcosh|artanh|sinh|cosh|tanh|cosec|sin|cos|tan|sec|csc|cot|ln|lim|gcd|lcm)(?![a-zA-Z])/g, (_, fn) => `${PLAIN_FN_KO[fn] || SIGN_KO[fn]} `)
+       .replace(/(?<![a-zA-Z])log(?![a-zA-Z])(?!\s+(?:in|out)\b)/g, '로그 ')
+       .replace(/(?<![a-zA-Z])(exp|det|abs)(?![a-zA-Z])(?=[²³^⁻(]|\s*(?:[-−+]?\d|\(|[πθ]))/g, (_, fn) => `${PLAIN_FN_KO[fn]} `)
+       .replace(/로그\s*([₀-₉]+)/g, (_, d) => `로그 ${[...d].map(ch => SUB_NUM[ch] ?? ch).join('')}의 `)
+       .replace(/(?:([-−])\s*)?([1-9]\d{0,2})?\s*π\s*\/\s*([1-9]\d{0,2})/g, (_, neg, coef, den) => `${neg ? '마이너스 ' : ''}${den}분의 ${coef ? coef + ' ' : ''}파이`)
        .replace(/(?<![a-zA-Z0-9/.:])([1-9]\d{0,2})\s*\/\s*([2-9]|[1-9]\d{1,2})(?![a-zA-Z0-9/.:]|부|분기|쪽|페이지|월|일|년|시|명|개|점)((?:으로|이에요|예요|[은는이가을를과와로])(?=[\s.,!?]|$))?/g, (_, num, den, j = '') => `${den}분의 ${num}${j ? josa(num, j) : ''}`)
-       .replace(/²/g, ' 제곱').replace(/³/g, ' 세제곱').replace(/⁴/g, ' 네제곱').replace(/⁵/g, ' 다섯제곱').replace(/⁻¹/g, ' 인버스').replace(/√/g, '루트 ')
+       .replace(/²/g, ' 제곱 ').replace(/³/g, ' 세제곱 ').replace(/⁴/g, ' 네제곱 ').replace(/⁵/g, ' 다섯제곱 ').replace(/⁻¹/g, ' 인버스 ').replace(/∛/g, '세제곱근 ').replace(/∜/g, '네제곱근 ').replace(/√/g, '루트 ')
        .replace(/′′/g, ' 더블 프라임 ').replace(/′/g, ' 프라임 ')
+       .replace(/(아크사인|아크코사인|아크탄젠트|하이퍼볼릭 사인|하이퍼볼릭 코사인|하이퍼볼릭 탄젠트|사인|코사인|탄젠트|시컨트|코시컨트|코탄젠트|자연로그|로그|리미트|익스포넨셜|인버스|제곱|세제곱|루트)\s+([xyztn])(?![a-zA-Z])/g, (_, fn, v) => `${fn} ${VAR_KO[v] || v}`)
+       .replace(/(?<![a-zA-Z])([xyz])(?=축)/g, (_, v) => VAR_KO[v] || v)
+       .replace(/(?<![a-zA-Z])(아크사인|아크코사인|아크탄젠트|사인|코사인|탄젠트|시컨트|코시컨트|코탄젠트|자연로그|로그|인버스)\s+(?=(?:으로|이에요|예요|[은는이가을를과와로의에도만])(?=[\s.,!?]|$))/g, '$1')
        .replace(/([A-Za-z0-9\)\}\]])\s*−\s*/g, '$1 빼기 ').replace(/−\s*/g, ' 마이너스 ')
+       .replace(/>=/g, ' 이상 ').replace(/<=/g, ' 이하 ').replace(/!=/g, ' 같지 않다 ')
        .replace(/≥/g, ' 이상 ').replace(/≤/g, ' 이하 ').replace(/≠/g, ' 같지 않다 ').replace(/≈/g, ' 약 ').replace(/[≡≅]/g, ' 합동 ').replace(/∝/g, ' 비례 ')
        .replace(/</g, ' 작다 ').replace(/>/g, ' 크다 ')
-       .replace(/±/g, ' 플러스 마이너스 ').replace(/[×⋅]/g, ' 곱하기 ').replace(/(?<=\d)\s*·\s*(?=\d)/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
+       .replace(/±/g, ' 플러스 마이너스 ').replace(/∓/g, ' 마이너스 플러스 ').replace(/[×⋅]/g, ' 곱하기 ').replace(/(?<=\d)\s*·\s*(?=\d)/g, ' 곱하기 ').replace(/÷/g, ' 나누기 ')
        .replace(/∞/g, '무한대').replace(/∫/g, '인테그랄 ').replace(/∑/g, '시그마 ').replace(/∂/g, '라운드 ').replace(/∇/g, '나블라 ')
        .replace(/∀/g, '모든 ').replace(/∃/g, '존재하는 ').replace(/∠/g, '각 ').replace(/△/g, '삼각형 ').replace(/⊥/g, ' 수직 ').replace(/∥/g, ' 평행 ')
        .replace(/∩/g, ' 교집합 ').replace(/∪/g, ' 합집합 ').replace(/∉/g, '에 속하지 않는 ').replace(/∈/g, '에 속하는 ').replace(/[⊂⊆]/g, ' 부분집합 ').replace(/∅/g, '공집합')
-       .replace(/π/g, '파이').replace(/θ/g, '세타').replace(/α/g, '알파').replace(/β/g, '베타').replace(/γ/g, '감마').replace(/[δΔ]/g, '델타').replace(/λ/g, '람다').replace(/ε/g, '엡실론').replace(/μ/g, '뮤').replace(/σ/g, '시그마').replace(/ω/g, '오메가').replace(/φ/g, '파이').replace(/ρ/g, '로')
+       .replace(/ℝ/g, '실수').replace(/ℤ/g, '정수').replace(/ℕ/g, '자연수').replace(/ℚ/g, '유리수').replace(/ℂ/g, '복소수')
+       .replace(/[πΠ]/g, '파이').replace(/[θΘ]/g, '세타').replace(/α/g, '알파').replace(/β/g, '베타').replace(/[γΓ]/g, '감마').replace(/[δΔ]/g, '델타').replace(/[λΛ]/g, '람다').replace(/ε/g, '엡실론').replace(/ζ/g, '제타').replace(/η/g, '에타').replace(/κ/g, '카파').replace(/μ/g, '뮤').replace(/ν/g, '뉴').replace(/[ξΞ]/g, '크사이').replace(/[σΣ]/g, '시그마').replace(/τ/g, '타우').replace(/[ωΩ]/g, '오메가').replace(/[φΦ]/g, '파이').replace(/χ/g, '카이').replace(/[ψΨ]/g, '프사이').replace(/ρ/g, '로')
        .replace(/∴/g, '따라서 ').replace(/∵/g, '왜냐하면 ').replace(/⇔/g, ' 필요충분조건 ').replace(/⇒/g, '이면, ').replace(/→/g, '에서 ');
-  return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').replace(/(행렬식|행렬|벡터) (?=\1 )/g, '').replace(/ (?=[.,!?:](?:\s|$))/g, '').trim();
+  return s.replace(/[$\\{}]/g, ' ').replace(/\s+/g, ' ').replace(/(행렬식|행렬|벡터|실수|정수|자연수|유리수|복소수|공집합)\s+\1/g, '$1').replace(/ (?=[.,!?:](?:\s|$))/g, '').trim();
 }
 
 // ── AI 강사 목소리 (서버 /api/tts · 무설치 전 기기 즉시 재생 · 미리 받기 취소 지원)
@@ -5329,8 +5499,8 @@ function waitCancelable(ms, my) {
 
 // 지금 하는 말의 시계 (rhythm.js makeTalk): 글씨·표시·짚기를 그 말이 나오는 순간에 맞춘다
 let talk = null;
-function startSpeech(text, my = gen) {
-  const sp = speechOf(text, my);
+function startSpeech(text, my = gen, opts = {}) {
+  const sp = speechOf(text, my, opts);
   if (sp.talk) {
     BigBoard.speak(sp, my);     // 채팅을 넣고 칠판을 키우고 자막을 띄운다 (bigboard.js)
     const mouth = on => { if (talk === sp.talk) BotKit.talk(on && my === gen); };     // 로봇의 입 (botkit.js)
@@ -5338,13 +5508,14 @@ function startSpeech(text, my = gen) {
   }
   return sp;
 }
-function speechOf(text, my) {
+function speechOf(text, my, opts = {}) {
   const clean = String(text || '').trim();
   if (!clean || my !== gen) return { started: Promise.resolve(), finished: Promise.resolve(), talk: null };
+  const startFrac = Math.max(0, Math.min(0.96, Number(opts?.startFrac) || 0));
   const T = talk = Rhythm.talkFor(clean);
   if (prefs.mute) {   // 소리 끔: 채팅 글을 읽을 만큼의 시간으로
-    T.begin({ ms1: 900 + T.W.total * 130 });
-    return { talk: T, started: Promise.resolve(), finished: Rhythm.wait(T.ms1, my).then(() => T.end()) };
+    T.begin({ ms1: 900 + T.W.total * 130, startFrac });
+    return { talk: T, started: Promise.resolve(), finished: Rhythm.wait(T.left(), my).then(() => T.end()) };
   }
   let tell;
   const started = new Promise(r => (tell = r));
@@ -5375,6 +5546,20 @@ function speechOf(text, my) {
           const done = new Promise(ok => {
             audio.onended = audio.onerror = audio.onpause = hush = ok;
           });
+          if (startFrac > 0.005) {
+            if (!(Number.isFinite(audio.duration) && audio.duration > 0.2)) {
+              await new Promise(ok => {
+                const onMeta = () => { audio.removeEventListener('loadedmetadata', onMeta); audio.removeEventListener('error', onMeta); ok(); };
+                audio.addEventListener('loadedmetadata', onMeta, { once: true });
+                audio.addEventListener('error', onMeta, { once: true });
+                setTimeout(onMeta, 1500);
+              });
+            }
+            if (my !== gen || prefs.mute) return;
+            if (Number.isFinite(audio.duration) && audio.duration > 0.2) {
+              try { audio.currentTime = Math.min(audio.duration - 0.15, Math.max(0, audio.duration * startFrac)); } catch {}
+            }
+          }
           try {
             await audio.play();
           } catch (playErr) {
@@ -5386,9 +5571,12 @@ function speechOf(text, my) {
               await audio.play();
             } else throw playErr;
           }
+          if (startFrac > 0.005 && Number.isFinite(audio.duration) && audio.duration > 0.2 && audio.currentTime < audio.duration * startFrac - 0.35) {
+            try { audio.currentTime = Math.min(audio.duration - 0.15, audio.duration * startFrac); } catch {}
+          }
           audio.playbackRate = Rhythm.speed();
           const len = () => (Number.isFinite(audio.duration) && audio.duration > .2 ? audio.duration : T.ms1 / 1000);
-          T.begin({ ms1: len() * 1000, src: () => audio.currentTime * 1000 / T.ms1 });
+          T.begin({ ms1: len() * 1000, startFrac, src: () => audio.currentTime * 1000 / T.ms1 });
           const q = soundRests.get(url); if (q) { Rhythm.learn(VoiceKit.now(), T.W, q.off - q.on, 1); T.retime(q); }
           tell();
           await Promise.race([done, waitCancelable(40000 / Math.min(1, Rhythm.speed()), my)]);
@@ -5405,7 +5593,14 @@ function speechOf(text, my) {
       }
       if (my !== gen || prefs.mute) return;
       const seq = speechSeq;
-      await speakBrowser(clean, seq, () => { T.begin(); tell(); }, T);
+      let brText = clean;
+      if (startFrac > 0.05 && clean.length > 8) {
+        const cut = Math.min(clean.length - 1, Math.floor(clean.length * startFrac));
+        const sp = clean.indexOf(' ', cut);
+        const sliceAt = sp > 0 && sp - cut < 14 ? sp + 1 : cut;
+        if (sliceAt < clean.length - 2) brText = clean.slice(sliceAt);
+      }
+      await speakBrowser(brText, seq, () => { T.begin({ startFrac }); tell(); }, T);
       if (my !== gen) return;
       if (prefs.mute) { T.cut(); await Rhythm.wait(T.left(), my); }
       else if (seq === speechSeq && T.pos() < .4) await Rhythm.wait(T.left() * .8, my);   // 목소리가 없는 기기: 읽을 틈을 준다
@@ -5884,7 +6079,7 @@ async function replayTutor(box, btn, startPIdx = -1) {
     liveMs() {
       const seg = this.segs[this.curSegIdx];
       if (!seg) return this.curMs;
-      if (this.paused || !activeTalk || activeTalk.done) return this.curMs;
+      if (this.paused || !activeTalk || activeTalk.done || !activeTalk.on) return this.curMs;
       return Math.min(this.totalMs, seg.startMs + Math.max(0, Math.min(1, activeTalk.pos())) * seg.durMs);
     },
     cleanup() { clearInterval(tickId); activeTalk = null; },
@@ -5897,7 +6092,7 @@ async function replayTutor(box, btn, startPIdx = -1) {
     return hit >= 0 ? hit : tl.segs.length - 1;
   };
 
-  const runFrom = async (startSegIdx, stayPaused = false) => {
+  const runFrom = async (startSegIdx, stayPaused = false, offsetMs = 0) => {
     if (replayState !== st) return;
     st.seeking = true;
     st.paused = stayPaused;
@@ -5906,8 +6101,10 @@ async function replayTutor(box, btn, startPIdx = -1) {
     const my = gen;
     const seg = tl.segs[startSegIdx] ?? tl.segs[0];
     const startCmdIdx = seg ? seg.cmdIdx : 0;
+    const clampedOff = seg ? Math.max(0, Math.min(Math.max(0, seg.durMs - 150), offsetMs || 0)) : 0;
+    const startFrac = seg && seg.durMs > 0 ? Math.max(0, Math.min(0.96, clampedOff / seg.durMs)) : 0;
     st.curSegIdx = seg ? seg.sIdx : 0;
-    st.curMs = seg ? seg.startMs : 0;
+    st.curMs = seg ? seg.startMs + clampedOff : 0;
     paintRepBar(st.curMs, st.totalMs, stayPaused);
 
     try {
@@ -5959,10 +6156,10 @@ async function replayTutor(box, btn, startPIdx = -1) {
           const curSeg = tl.segs[sCursor] ?? seg;
           const mySIdx = sCursor++;
           const lineEl = pEls[curSeg?.pIdx ?? 0] || pEls.at(-1);
-          band.say(c); prefetchSpeaks(seq, idx);
+          band.say(c, idx === startCmdIdx && startFrac > 0.005 ? { startFrac } : undefined); prefetchSpeaks(seq, idx);
           activeTalk = band.talk;
           st.curSegIdx = mySIdx;
-          if (curSeg) st.curMs = curSeg.startMs;
+          if (curSeg && idx > startCmdIdx) st.curMs = curSeg.startMs;
           band.started.then(() => {
             if (my !== gen || replayState !== st) return;
             setNowP(lineEl);
@@ -5991,18 +6188,26 @@ async function replayTutor(box, btn, startPIdx = -1) {
     }
   };
 
-  st.seekSeg = (sIdx, { stayPaused = st.paused } = {}) => {
+  st.seekSeg = (sIdx, { stayPaused = st.paused, offsetMs = 0 } = {}) => {
     const i = Math.max(0, Math.min(Math.max(0, tl.segs.length - 1), sIdx));
-    runFrom(i, stayPaused);
+    runFrom(i, stayPaused, offsetMs);
   };
-  st.seekMs = (ms, opts = {}) => st.seekSeg(segAtMs(ms), opts);
+  st.seekMs = (ms, { stayPaused = st.paused } = {}) => {
+    const clamped = Math.max(0, Math.min(Math.max(0, tl.totalMs - 100), ms));
+    const sIdx = segAtMs(clamped);
+    const seg = tl.segs[sIdx];
+    const off = seg ? Math.max(0, clamped - seg.startMs) : 0;
+    runFrom(sIdx, stayPaused, off);
+  };
   st.seekPIdx = (pIdx) => {
     const hit = tl.segs.findIndex(s => s.pIdx >= pIdx);
-    runFrom(hit >= 0 ? hit : 0, false);
+    runFrom(hit >= 0 ? hit : 0, false, 0);
   };
   st.togglePause = () => {
     if (st.paused) {
-      runFrom(st.curSegIdx, false);
+      const seg = tl.segs[st.curSegIdx];
+      const off = seg ? Math.max(0, st.curMs - seg.startMs) : 0;
+      runFrom(st.curSegIdx, false, off);
     } else {
       const live = st.liveMs();
       const seg = tl.segs[st.curSegIdx];
@@ -6016,12 +6221,9 @@ async function replayTutor(box, btn, startPIdx = -1) {
     }
   };
   st.stepSec = (deltaSec) => {
-    const base = st.liveMs(), cur = tl.segs[st.curSegIdx];
-    let next = segAtMs(base + deltaSec * 1000);
-    // 한 문장이 10초보다 길어도 +10초 / -10초를 누르면 확실히 다음·앞 문장으로 이동한다
-    if (deltaSec > 0 && next === st.curSegIdx && st.curSegIdx < tl.segs.length - 1) next = st.curSegIdx + 1;
-    else if (deltaSec < 0 && next === st.curSegIdx && cur && base - cur.startMs < 2500 && st.curSegIdx > 0) next = st.curSegIdx - 1;
-    runFrom(next, st.paused);
+    const base = st.liveMs();
+    const target = Math.max(0, Math.min(Math.max(0, tl.totalMs - 100), base + deltaSec * 1000));
+    st.seekMs(target, { stayPaused: st.paused });
   };
 
   openRepBar(st);
@@ -6526,7 +6728,10 @@ function placeItem(el, c) {
     const sw = $('#side').clientWidth;
     if (sw && sw < (c.cmd === 'svg' || el.classList.contains('sk-item') ? 340 : 250)) col = 'main';   // 노트북의 옆판은 282px: 그래프·도형은 들어가지만, 이름표가 붙은 손그림·전용판은 글자가 너무 작아진다
   }
+  const sideJustOpened = col === 'side' && !$('#side').children.length;
   $('#' + col).append(el);
+  // 옆판에 첫 판서가 들어가 가운데 실선이 생기면 본판 폭이 줄어들므로, 이미 쓴 본판 수식·표도 즉시 다시 맞춘다
+  if (sideJustOpened) $$('#main > .item').forEach(n => window.BoardKit?.fitBoard(n));
   // 옆판은 본판 식이 길어져도 화면에 붙어 있다(showSide): 식 한 줄 쓰고 그림에 덧그릴 때마다 화면이 오르내리지 않는다
   window.BoardKit?.fitBoard(el);   // 긴 수식은 그 줄만 살짝 줄여서 잘리지 않게
   BoardPages.showSide(col === 'side' ? el : null);
@@ -6759,6 +6964,17 @@ function refitBoard(delay = 120, waitIdle = false) {
 }
 addEventListener('resize', () => refitBoard(200));
 new ResizeObserver(() => { const w = $('#board').clientWidth; if (w && Math.abs(w - fitW) > 2) { fitW = w; refitBoard(120, true); } }).observe($('#board'));
+let mainFitW = 0;
+if ($('#main')) new ResizeObserver(() => {
+  const w = $('#main').clientWidth;
+  if (w && mainFitW && Math.abs(w - mainFitW) > 6) {
+    mainFitW = w;
+    $$('#main > .item').forEach(n => window.BoardKit?.fitBoard(n));
+    resizeBoardInk();
+  } else if (w) {
+    mainFitW = w;
+  }
+}).observe($('#main'));
 document.fonts?.ready.then(() => refitBoard(0));
 
 async function mark(c) {
@@ -8033,6 +8249,127 @@ if ('serviceWorker' in navigator) {
 }
 function syncMute() { for (const u of $$('#muteBtn use, #capMute use')) u.setAttribute('href', prefs.mute ? '#i-mute' : '#i-sound'); $('#voiceOn').checked = !prefs.mute; }
 function setMute(on) { setPref('mute', on); if (on) stopAudioOnly(); syncMute(); }   // 소리만 끈다: 하던 판서·필기는 읽을 만한 빠르기로 이어진다
+const GRADE_LIST = ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '대1', '대2', '대3', '대4'];
+const THEME_NAMES = { system: '시스템', light: '라이트', dark: '다크' };
+function defaultNickOf(user) {
+  const md = user?.user_metadata || {};
+  const raw = md.tutor_nickname || md.full_name || md.name || (user?.email ? user.email.split('@')[0] : '');
+  return String(raw || '').trim().slice(0, 20);
+}
+function syncProfileToCloud({ nickname, grade, onboarded } = {}) {
+  if (!sb || !me) return;
+  const data = {};
+  if (nickname !== undefined) data.tutor_nickname = nickname;
+  if (grade !== undefined) data.tutor_grade = grade;
+  if (onboarded !== undefined) data.tutor_onboarded = Boolean(onboarded);
+  if (Object.keys(data).length) sb.auth.updateUser({ data }).catch(e => console.warn('프로필 동기화 실패', e));
+}
+function applyProfileFromAccount(user) {
+  const md = user?.user_metadata || {};
+  if (md.tutor_nickname) setPref('nickname', String(md.tutor_nickname).trim().slice(0, 20));
+  else if (!prefs.nickname) {
+    const fallback = defaultNickOf(user);
+    if (fallback) setPref('nickname', fallback);
+  }
+  if (typeof md.tutor_grade === 'string' && md.tutor_grade) {
+    setPref('grade', md.tutor_grade);
+    if ($('#grade')) $('#grade').value = md.tutor_grade;
+  }
+  renderAcctCard();
+}
+function renderAcctCard() {
+  const nick = (prefs.nickname || defaultNickOf(me) || '게스트').trim();
+  const gradeIdx = GRADE_LIST.indexOf(prefs.grade);
+  const gradeLabel = gradeIdx >= 0 ? LangKit.grade(gradeIdx, prefs.grade) : '';
+  if ($('#acctAvatar')) $('#acctAvatar').textContent = (nick[0] || '드').toUpperCase();
+  if ($('#acctName')) $('#acctName').textContent = nick;
+  if ($('#acctSub')) $('#acctSub').textContent = me
+    ? (gradeLabel ? `${gradeLabel} · 드로터 학습자` : '학년 미설정 · 눌러서 설정')
+    : (gradeLabel ? `${gradeLabel} · 이 기기 모드` : '눌러서 프로필 · 로그인');
+  if ($('#acctMenuEmail')) $('#acctMenuEmail').textContent = me ? me.email : '로그인 안 함 (이 기기 저장)';
+  if ($('#acctMenuGrade')) $('#acctMenuGrade').textContent = (gradeLabel || '미설정') + ' ›';
+  if ($('#acctMenuTheme')) $('#acctMenuTheme').textContent = (THEME_NAMES[prefs.theme] || '시스템') + ' ›';
+  if ($('#acctMenuAuthLbl')) $('#acctMenuAuthLbl').textContent = me ? '로그아웃' : '로그인 · 가입';
+  if ($('#acctMenuAuth')) $('#acctMenuAuth').classList.toggle('acct-m-danger', Boolean(me));
+}
+function closeAcctMenu() {
+  if ($('#acctMenu')) $('#acctMenu').hidden = true;
+  if ($('#acctCard')) $('#acctCard').setAttribute('aria-expanded', 'false');
+}
+let onboardEditMode = false;
+function openOnboard(editMode = false) {
+  onboardEditMode = Boolean(editMode);
+  closeAcctMenu();
+  if (!$('#onboardDlg')) return;
+  $('#obTitle').textContent = editMode ? '내 프로필 · 학년 설정' : '반가워요! 드로터 시작하기';
+  $('#obSave').textContent = editMode ? '저장하기' : '저장하고 시작하기';
+  $('#obSkip').textContent = editMode ? '닫기' : '나중에 설정';
+  $('#obNick').value = prefs.nickname || defaultNickOf(me) || '';
+  $('#obGrade').value = prefs.grade || '';
+  if (!$('#onboardDlg').open) $('#onboardDlg').showModal();
+  $('#obNick').focus();
+}
+function maybeOpenOnboard(user) {
+  if ($('#authDlg')?.open) return;
+  const key = 'onboard:' + (user?.id || 'guest');
+  const hasBoth = Boolean(String(prefs.nickname || '').trim() && String(prefs.grade || '').trim());
+  if (hasBoth || user?.user_metadata?.tutor_onboarded || localStorage[key]) {
+    setTimeout(() => Tour?.maybeAutoStart?.(user), 350);
+    return;
+  }
+  openOnboard(false);
+}
+if ($('#acctCard')) {
+  $('#acctCard').onclick = e => {
+    e.stopPropagation();
+    const open = $('#acctMenu').hidden;
+    $('#acctMenu').hidden = !open;
+    $('#acctCard').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) renderAcctCard();
+  };
+  document.addEventListener('click', e => {
+    if (!$('#acctMenu').hidden && !e.target.closest('.nav-acct-wrap')) closeAcctMenu();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#acctMenu').hidden) closeAcctMenu(); });
+}
+if ($('#acctEditProfile')) $('#acctEditProfile').onclick = () => openOnboard(true);
+if ($('#acctThemeBtn')) $('#acctThemeBtn').onclick = () => {
+  const order = ['system', 'light', 'dark'];
+  const next = order[(order.indexOf(prefs.theme) + 1) % order.length];
+  setPref('theme', next);
+  if ($('#theme')) $('#theme').value = next;
+  applyTheme();
+  renderAcctCard();
+};
+if ($('#acctMenuAuth')) $('#acctMenuAuth').onclick = async () => {
+  closeAcctMenu();
+  if (me && sb) {
+    interrupt(); flush(); await save();
+    await sb.auth.signOut();
+  } else {
+    openAuth();
+  }
+};
+if ($('#obSkip')) $('#obSkip').onclick = () => {
+  localStorage['onboard:' + (me?.id || 'guest')] = '1';
+  if (me) syncProfileToCloud({ onboarded: true });
+  $('#onboardDlg').close();
+};
+if ($('#onboardForm')) $('#onboardForm').onsubmit = e => {
+  e.preventDefault();
+  const nick = $('#obNick').value.trim().slice(0, 20);
+  const grade = $('#obGrade').value;
+  setPref('nickname', nick);
+  setPref('grade', grade);
+  if ($('#grade')) $('#grade').value = grade;
+  localStorage['onboard:' + (me?.id || 'guest')] = '1';
+  syncProfileToCloud({ nickname: nick, grade, onboarded: true });
+  renderAcctCard();
+  $('#onboardDlg').close();
+  if (!onboardEditMode) setTimeout(() => Tour?.maybeAutoStart?.(me), 260);
+};
+renderAcctCard();
+if (!sb) setTimeout(() => maybeOpenOnboard(null), 120);
 // AI 강사 목소리 5종 (한국식 이름 + 시그니처 스타일 직결 · 선택 시 말투 자동 연동, 말투만 따로 변경도 가능)
 const AI_VOICES = [
   ['qwen:longanhuan_v3.1', '서연 쌤 · 유쾌한 예능 쌤', 'cheerful'],
@@ -8207,7 +8544,7 @@ $('#settings [role=tablist]').onkeydown = e => {   // 메뉴에서 화살표로 
   setTab(b.dataset.tab); b.focus();
 };
 $('#setClose').onclick = () => $('#settings').close();
-$('#settingsBtn').onclick = () => { fillVoices(); fillLan(); fillAccount(); fillAdmin(); renderMemory(); setTab('general'); $('#settings').showModal(); };
+$('#settingsBtn').onclick = () => { closeAcctMenu(); fillVoices(); fillLan(); fillAccount(); fillAdmin(); renderMemory(); setTab('general'); $('#settings').showModal(); };
 // 관리자에게만 'API 비용 기록'과 한도 수정 메뉴를 보여 준다 (판단은 서버가: 이 컴퓨터·접속 코드·계정 주인)
 async function fillAdmin() {
   const canCheck = !sb || !!me || !!window.TUTOR_OPEN;
@@ -8340,6 +8677,12 @@ applyBoardBg(false); };
 $('#voiceOn').onchange = e => setMute(!e.target.checked);
 $('#bigOn').checked = BigBoard.enabled();
 $('#bigOn').onchange = e => { setPref('bigBoard', e.target.checked); BigBoard.check(); };
+const applyCaption = () => document.body.classList.toggle('cap-off', prefs.caption === false);
+if ($('#captionOn')) {
+  $('#captionOn').checked = prefs.caption !== false;
+  $('#captionOn').onchange = e => { setPref('caption', e.target.checked); applyCaption(); BigBoard.check(); };
+}
+applyCaption();
 $('#muteBtn').onclick = () => setMute(!prefs.mute);
 $('#voice').onchange = e => {
   setPref('voice', e.target.value);
@@ -8362,9 +8705,10 @@ for (const [key, note, says, id] of [
   sel.value = prefs[key]; say();
   sel.onchange = () => { setPref(key, sel.value); say(); };
 }
-$('#grade').append(...['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3', '대1', '대2', '대3', '대4'].map((g, i) => new Option(LangKit.grade(i, g), g)));   // course.mjs의 GRADES와 같게
+$('#grade').append(...GRADE_LIST.map((g, i) => new Option(LangKit.grade(i, g), g)));   // course.mjs의 GRADES와 같게
+if ($('#obGrade')) $('#obGrade').append(...GRADE_LIST.map((g, i) => new Option(LangKit.grade(i, g), g)));
 $('#grade').value = prefs.grade;
-$('#grade').onchange = e => setPref('grade', e.target.value);
+$('#grade').onchange = e => { setPref('grade', e.target.value); renderAcctCard(); syncProfileToCloud({ grade: e.target.value }); };
 $('#pace').value = prefs.pace;
 $('#pace').onchange = e => setPref('pace', e.target.value);
 $('#export').onclick = async () => {
@@ -9446,7 +9790,7 @@ function openAuth(msg = '') {
   $('#authEmail').focus();
 }
 $('#authDlg').oncancel = e => { if (!window.TUTOR_OPEN) e.preventDefault(); };   // 밖에서는 로그인해야 쓴다
-$('#authLocal').onclick = () => { localStorage.authSkip = '1'; $('#authDlg').close(); };
+$('#authLocal').onclick = () => { localStorage.authSkip = '1'; $('#authDlg').close(); maybeOpenOnboard(null); };
 function authSay(text, err = false) { $('#authMsg').textContent = text; $('#authMsg').classList.toggle('err', err); }
 async function authGo(signup) {
   const email = $('#authEmail').value.trim(), password = $('#authPw').value;
@@ -9497,13 +9841,15 @@ async function onAccount(user) {
   if (user) await save();                     // 로그인 직전에 하던 수업은 이 기기에 저장 (로그아웃 땐 미리 저장해 둠)
   me = user;
   if (me && $('#authDlg').open) { $('#authGoogle').disabled = false; $('#authDlg').close(); }
-  if (me) mergeMemoryFromAccount(me);
+  if (me) { mergeMemoryFromAccount(me); applyProfileFromAccount(me); }
+  renderAcctCard();
   show(blank());
   navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
   fillAdmin();
   if (!me) return window.TUTOR_OPEN || openAuth('로그아웃했어요.');
   await moveLocalLessons();
   list();
+  maybeOpenOnboard(me);
 }
 // 로그인 전에 이 기기에 쌓인 수업을 계정으로 한 번 옮긴다 (원본은 이 기기에도 남겨 둔다)
 async function moveLocalLessons() {
@@ -9542,9 +9888,11 @@ async function initAuth() {
     try { history.replaceState(history.state, '', location.pathname); } catch {}
   }
   sb.auth.onAuthStateChange((_, s) => setTimeout(() => onAccount(s?.user ?? null)));   // 바로 부르면 수파베이스 안에서 멈출 수 있어 한 박자 뒤에
-  if (me) { list(); fillAdmin(); moveLocalLessons(); }
+  if (me) { applyProfileFromAccount(me); list(); fillAdmin(); moveLocalLessons(); maybeOpenOnboard(me); }
   else if (oauthErr) { openAuth('구글 로그인이 완료되지 않았어요. 다시 시도해 주세요.'); $('#authMsg').classList.add('err'); }
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
+  else maybeOpenOnboard(null);
+  renderAcctCard();
 }
 
 $$('.tmode-btn[data-tmode]').forEach(b => { b.onclick = () => { if (wbCtrl?.studyMode === 'review') wbCtrl.setStudyMode('explain'); setTeachMode(b.dataset.tmode); }; });
@@ -9565,6 +9913,338 @@ navReady = true;   // 여기부터 뒤로가기 기록 (처음 빈 화면은 첫
 backRoom();
 BoardPages.bind();
 BigBoard.bind();
+// ── 인터랙티브 클릭 튜토리얼 (6단계, API 비용 0원) ──
+const Tour = (() => {
+  const PAD = 6;
+  let active = false;
+  let idx = 0;
+  let tried = false;
+  let rafId = 0;
+  let cleanups = [];
+  let saved = null;
+
+  const tourKey = (u = me) => 'tour:v1:' + (u?.id || 'guest');
+  const isVisible = el => {
+    if (!el || el.hidden) return false;
+    const st = getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 2 && r.height > 2;
+  };
+  const unionRects = els => {
+    const rects = els.filter(isVisible).map(e => e.getBoundingClientRect());
+    if (!rects.length) return null;
+    const left = Math.min(...rects.map(r => r.left));
+    const top = Math.min(...rects.map(r => r.top));
+    const right = Math.max(...rects.map(r => r.right));
+    const bottom = Math.max(...rects.map(r => r.bottom));
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
+  const closeMenus = () => {
+    if ($('#plusMenu')) $('#plusMenu').hidden = true;
+    if ($('#modelMenu')) $('#modelMenu').hidden = true;
+    if ($('#speedMenu')) $('#speedMenu').hidden = true;
+    closeAcctMenu();
+  };
+  const ensureSidebar = () => {
+    document.body.classList.remove('nav-off');
+    if (typeof narrow === 'function' && narrow()) document.body.classList.add('nav-on');
+  };
+  const restoreWorkspace = () => {
+    document.body.classList.remove('tour-board-preview');
+    if (saved) {
+      if (saved.inkWasMin && $('#inkBar')) {
+        $('#inkBar').classList.add('min');
+        $('#inkBarMin')?.setAttribute('aria-expanded', 'false');
+      }
+      if (!saved.wasWb && paneMode === 'wb') {
+        setPaneMode('board');
+        if (saved.wasFresh) document.body.classList.add('fresh');
+      }
+      if (saved.wasNavOff) document.body.classList.add('nav-off');
+      if (!saved.wasNavOn) document.body.classList.remove('nav-on');
+    }
+  };
+
+  const steps = [
+    {
+      title: '강의형 ↔ 1:1 과외 전환',
+      desc: '인강처럼 처음부터 끝까지 쭉 듣는 강의형과, 한 단계씩 대화하며 푸는 1:1 과외를 버튼 하나로 바꿀 수 있어요.',
+      prompt: '강조된 수업 방식 버튼을 직접 눌러 보세요',
+      doneText: '수업 방식을 직접 바꿔 봤어요!',
+      getRect: () => {
+        if (isVisible($('#freshMode'))) return unionRects([$('#freshMode')]);
+        if (isVisible($('#headModeBtn'))) return unionRects([$('#headModeBtn')]);
+        return unionRects([$('#plusBtn')]);
+      },
+      bind: onTry => {
+        const btns = [...$$('#freshMode .tmode-btn'), $('#headModeBtn')].filter(Boolean);
+        btns.forEach(b => {
+          const fn = () => onTry();
+          b.addEventListener('click', fn);
+          cleanups.push(() => b.removeEventListener('click', fn));
+        });
+      },
+    },
+    {
+      title: '문제 사진 · PDF 올리기',
+      desc: '+ 버튼을 누르면 카메라 촬영, 사진·PDF 문제 첨부, 수업 중 칠판/교재 전환 메뉴가 한 번에 열려요.',
+      prompt: '입력창 왼쪽의 + 버튼을 직접 눌러 보세요',
+      doneText: '+ 메뉴가 열렸어요! 확인 후 다음으로 넘어가세요',
+      getRect: () => unionRects([$('#plusBtn'), $('#plusMenu')]),
+      bind: onTry => {
+        const b = $('#plusBtn');
+        if (!b) return;
+        const fn = () => setTimeout(() => onTry(), 40);
+        b.addEventListener('click', fn);
+        cleanups.push(() => b.removeEventListener('click', fn));
+      },
+      onLeave: () => { if ($('#plusMenu')) $('#plusMenu').hidden = true; },
+    },
+    {
+      title: '생각 깊이 · 말로 묻기 · 배속',
+      desc: '어려운 문제는 생각 깊이를 깊게로 바꿔 더 꼼꼼히 들을 수 있어요. 왼쪽 마이크로 말로 질문하거나, 수업 중 배속도 바로 조절해요.',
+      prompt: '기본 / 깊게 버튼(또는 마이크)을 직접 눌러 보세요',
+      doneText: '생각 깊이 도구를 확인했어요!',
+      getRect: () => unionRects([$('#mic'), $('#modelBtn'), $('#modelMenu')]),
+      bind: onTry => {
+        const b = $('#modelBtn');
+        const m = $('#mic');
+        if (b) {
+          const fn = () => setTimeout(() => onTry(), 40);
+          b.addEventListener('click', fn);
+          cleanups.push(() => b.removeEventListener('click', fn));
+        }
+        if (m) {
+          const fn2 = () => onTry();
+          m.addEventListener('click', fn2);
+          cleanups.push(() => m.removeEventListener('click', fn2));
+        }
+      },
+      onLeave: () => { if ($('#modelMenu')) $('#modelMenu').hidden = true; },
+    },
+    {
+      title: '칠판 필기 & 골라서 질문',
+      desc: '펜·형광펜으로 칠판에 직접 적을 수 있어요. 점선 네모(골라서 질문)로 헷갈리는 부분을 감싸면 그 부분만 다시 설명해 줘요.',
+      prompt: '필기 도구줄에서 골라서 질문(또는 펜)을 눌러 보세요',
+      doneText: '필기 도구를 직접 선택해 봤어요!',
+      beforeEnter: () => {
+        closeMenus();
+        document.body.classList.add('tour-board-preview');
+        if ($('#inkBar')) {
+          $('#inkBar').classList.remove('min');
+          $('#inkBarMin')?.setAttribute('aria-expanded', 'true');
+        }
+      },
+      getRect: () => unionRects([$('#inkBar')]),
+      bind: onTry => {
+        const bar = $('#inkBar');
+        if (!bar) return;
+        const fn = e => { if (e.target.closest('button')) onTry(); };
+        bar.addEventListener('click', fn);
+        cleanups.push(() => bar.removeEventListener('click', fn));
+      },
+      onLeave: () => {
+        document.body.classList.remove('tour-board-preview');
+        if (saved?.inkWasMin && $('#inkBar')) {
+          $('#inkBar').classList.add('min');
+          $('#inkBarMin')?.setAttribute('aria-expanded', 'false');
+        }
+      },
+    },
+    {
+      title: '교재 · 문제집',
+      desc: 'PDF나 사진 문제집을 올려 두고 여백에 직접 필기하며 풀 수 있어요. 지금 눌러서 내 교재함을 열어 보세요.',
+      prompt: '사이드바의 교재 · 문제집 버튼을 눌러 보세요',
+      doneText: '내 교재함을 열어 봤어요!',
+      beforeEnter: () => {
+        closeMenus();
+        ensureSidebar();
+      },
+      getRect: () => {
+        if (tried && paneMode === 'wb' && isVisible($('#wbAddBtn'))) return unionRects([$('#openWb'), $('#wbAddBtn')]);
+        return unionRects([$('#openWb')]);
+      },
+      bind: onTry => {
+        const b = $('#openWb');
+        if (!b) return;
+        const fn = () => setTimeout(() => onTry(), 120);
+        b.addEventListener('click', fn);
+        cleanups.push(() => b.removeEventListener('click', fn));
+      },
+      onLeave: () => {
+        if (saved && !saved.wasWb && paneMode === 'wb') {
+          setPaneMode('board');
+          if (saved.wasFresh) document.body.classList.add('fresh');
+        }
+      },
+    },
+    {
+      title: '프로필 · 학년 · 설정',
+      desc: '학년, AI 강사 목소리, 테마를 여기서 언제든 바꿀 수 있어요. 이 튜토리얼도 메뉴 안 사용 가이드 다시 보기에서 다시 볼 수 있어요.',
+      prompt: '왼쪽 하단 프로필 카드를 눌러 메뉴를 열어 보세요',
+      doneText: '모든 핵심 기능을 둘러봤어요! 이제 시작해 볼까요?',
+      beforeEnter: () => {
+        ensureSidebar();
+      },
+      getRect: () => unionRects([$('#acctCard'), $('#acctMenu')]),
+      bind: onTry => {
+        const b = $('#acctCard');
+        if (!b) return;
+        const fn = () => setTimeout(() => onTry(), 50);
+        b.addEventListener('click', fn);
+        cleanups.push(() => b.removeEventListener('click', fn));
+      },
+      onLeave: () => closeAcctMenu(),
+    },
+  ];
+
+  function placeOverlay(rect) {
+    const vw = innerWidth, vh = innerHeight;
+    const topEl = $('#tourTop'), rightEl = $('#tourRight'), botEl = $('#tourBottom'), leftEl = $('#tourLeft'), ring = $('#tourRing'), card = $('#tourCard');
+    if (!rect) {
+      topEl.style.cssText = 'top:0;left:0;width:100vw;height:100vh;';
+      rightEl.hidden = botEl.hidden = leftEl.hidden = ring.hidden = true;
+      topEl.hidden = false;
+      const cw = card.offsetWidth || 336, ch = card.offsetHeight || 200;
+      card.style.left = Math.max(12, Math.round((vw - cw) / 2)) + 'px';
+      card.style.top = Math.max(12, Math.round((vh - ch) / 2)) + 'px';
+      return;
+    }
+    const x1 = Math.max(0, Math.round(rect.left - PAD));
+    const y1 = Math.max(0, Math.round(rect.top - PAD));
+    const x2 = Math.min(vw, Math.round(rect.right + PAD));
+    const y2 = Math.min(vh, Math.round(rect.bottom + PAD));
+    const w = Math.max(0, x2 - x1), h = Math.max(0, y2 - y1);
+
+    topEl.hidden = rightEl.hidden = botEl.hidden = leftEl.hidden = ring.hidden = false;
+    topEl.style.cssText = `top:0;left:0;width:${vw}px;height:${y1}px;`;
+    botEl.style.cssText = `top:${y2}px;left:0;width:${vw}px;height:${Math.max(0, vh - y2)}px;`;
+    leftEl.style.cssText = `top:${y1}px;left:0;width:${x1}px;height:${h}px;`;
+    rightEl.style.cssText = `top:${y1}px;left:${x2}px;width:${Math.max(0, vw - x2)}px;height:${h}px;`;
+    ring.style.cssText = `top:${y1}px;left:${x1}px;width:${w}px;height:${h}px;`;
+
+    const cw = card.offsetWidth || 340, ch = card.offsetHeight || 210, gap = 14;
+    let cx, cy;
+    if (vh - y2 >= ch + gap + 12) {
+      cy = y2 + gap;
+      cx = Math.min(Math.max(12, x1), vw - cw - 12);
+    } else if (y1 >= ch + gap + 12) {
+      cy = y1 - ch - gap;
+      cx = Math.min(Math.max(12, x1), vw - cw - 12);
+    } else if (vw - x2 >= cw + gap + 12) {
+      cx = x2 + gap;
+      cy = Math.min(Math.max(12, y1), vh - ch - 12);
+    } else if (x1 >= cw + gap + 12) {
+      cx = x1 - cw - gap;
+      cy = Math.min(Math.max(12, y1), vh - ch - 12);
+    } else {
+      cx = Math.max(12, Math.round((vw - cw) / 2));
+      cy = Math.max(12, vh - ch - 16);
+    }
+    card.style.left = Math.round(cx) + 'px';
+    card.style.top = Math.round(cy) + 'px';
+  }
+
+  function tick() {
+    if (!active) return;
+    const st = steps[idx];
+    if (st) placeOverlay(st.getRect());
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function renderHint() {
+    const st = steps[idx];
+    const hint = $('#tourHint');
+    hint.classList.toggle('done', tried);
+    hint.textContent = tried ? '✓ ' + st.doneText : '👆 ' + st.prompt;
+  }
+
+  function clearStepBindings() {
+    cleanups.forEach(fn => { try { fn(); } catch {} });
+    cleanups = [];
+  }
+
+  function go(nextIdx) {
+    if (!active) return;
+    if (steps[idx]?.onLeave && nextIdx !== idx) steps[idx].onLeave();
+    clearStepBindings();
+    idx = nextIdx;
+    tried = false;
+    const st = steps[idx];
+    st.beforeEnter?.();
+    $('#tourStep').textContent = `${idx + 1} / ${steps.length}`;
+    $('#tourTitle').textContent = st.title;
+    $('#tourDesc').textContent = st.desc;
+    $('#tourPrev').hidden = idx === 0;
+    $('#tourNext').textContent = idx === steps.length - 1 ? '시작하기' : '다음';
+    $('#tourDots').replaceChildren(...steps.map((_, i) => {
+      const d = document.createElement('span');
+      d.className = 'tour-dot' + (i === idx ? ' on' : i < idx ? ' done' : '');
+      return d;
+    }));
+    renderHint();
+    st.bind(() => {
+      if (!active || tried) return;
+      tried = true;
+      renderHint();
+    });
+    $('#tourCard').hidden = false;
+    placeOverlay(st.getRect());
+  }
+
+  function stop(completed = false) {
+    if (!active) return;
+    if (steps[idx]?.onLeave) steps[idx].onLeave();
+    clearStepBindings();
+    cancelAnimationFrame(rafId);
+    active = false;
+    closeMenus();
+    restoreWorkspace();
+    ['#tourTop', '#tourRight', '#tourBottom', '#tourLeft', '#tourRing', '#tourCard'].forEach(s => {
+      if ($(s)) $(s).hidden = true;
+    });
+    localStorage[tourKey()] = '1';
+    if (completed) showToast('사용 가이드를 마쳤어요! 궁금한 개념이나 문제를 바로 물어보세요.', 3600);
+  }
+
+  function start() {
+    if (active || $('#authDlg')?.open || $('#onboardDlg')?.open) return;
+    closeMenus();
+    saved = {
+      wasFresh: document.body.classList.contains('fresh'),
+      wasWb: paneMode === 'wb',
+      wasNavOff: document.body.classList.contains('nav-off'),
+      wasNavOn: document.body.classList.contains('nav-on'),
+      inkWasMin: Boolean($('#inkBar')?.classList.contains('min')),
+    };
+    active = true;
+    idx = 0;
+    go(0);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function maybeAutoStart(user) {
+    if (active || $('#authDlg')?.open || $('#onboardDlg')?.open) return;
+    if (localStorage[tourKey(user)]) return;
+    start();
+  }
+
+  $('#tourSkip')?.addEventListener('click', () => stop(false));
+  $('#tourPrev')?.addEventListener('click', () => { if (idx > 0) go(idx - 1); });
+  $('#tourNext')?.addEventListener('click', () => {
+    if (idx < steps.length - 1) go(idx + 1);
+    else stop(true);
+  });
+  $('#acctTourBtn')?.addEventListener('click', () => {
+    closeAcctMenu();
+    setTimeout(() => start(), 60);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && active) stop(false); });
+
+  return { start, stop, maybeAutoStart };
+})();
+
 initAuth();
 syncInkUi();
 $('#msg').focus();

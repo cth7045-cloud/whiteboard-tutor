@@ -215,7 +215,7 @@
       text, spoken, W, tl, lines, when, ms1: Math.max(700, W.total * per),   // ms1: 1배속일 때의 길이
       // 소리에서 잰 때(rests)에 맞춘다. 틈과 틈 사이는 글자 수대로 나눈다
       retime(q) { const P = knots(spoken, W, q).map(([i, ms]) => [ms / q.off, part(i)]); T.ms1 = q.off; fix = f => warp(P, f); },
-      begin(o = {}) { if (o.ms1) T.ms1 = o.ms1; src = o.src ?? src; if (state !== 'done') { state = 'on'; p = 0; t0 = lessonNow(); } return T; },
+      begin(o = {}) { if (o.ms1) T.ms1 = o.ms1; src = o.src ?? src; if (state !== 'done') { state = 'on'; p = clamp(o.startFrac || 0, 0, .98); t0 = lessonNow(); } return T; },
       // 기기 목소리가 이 글자를 막 말하기 시작했다. sure가 아니면 엉뚱하게 크게 뒤로 가는 신호는 버린다
       // upTo: 이 토막이 끝나는 자리. 다음 토막이 실제로 시작될 때까지 시계는 거기서 기다린다
       mark(i, sure = false, upTo = null) { if (state !== 'on') return; const q = when(i); if (upTo != null) cap = Math.min(.985, when(upTo)); if (!sure && q < T.pos() - .25) return; p = q; t0 = lessonNow(); },
@@ -778,8 +778,8 @@
       const first = Math.min(...P.map(p => spoken(T.text, p)).map(a => (a ? T.tl.at(a.i) * T.ms1 : 0)), at != null && pen ? at * T.ms1 : 1e9), room = Math.min(T.ms1 * .5, this.drawing ? 3000 : 900, first + 500), long = this.drawing ? 5000 : 3500;
       while (isMine(this.my) && !(this.penning && this.penEnd - lessonNow() <= (lessonNow() - this.saidAt > long ? T.ms1 * .5 : room))) await wait(120, this.my);
     }
-    say(c) {
-      const text = c.text ?? '', sp = startSpeech(text, this.my);
+    say(c, opts) {
+      const text = c.text ?? '', sp = startSpeech(text, this.my, opts);
       now = this; talk = this.talk = sp.talk; this.text = String(text).trim(); this.pts = []; this.wrote = []; this.rest = 0; this.fit = 1; this.free = this.drawing = false; this.due = null;
       this.started = sp.started; this.done = sp.finished.then(() => { this.saidAt = lessonNow(); });
       const list = this.list = [].concat(c.point ?? []).filter(p => p && typeof p === 'object').slice(0, 6);

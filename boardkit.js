@@ -948,12 +948,13 @@
   // 식 하나를 host 안에 쓴다: 한 줄로 안 들어가면(7% 넘게 줄여야 하면) 줄을 바꿔 써 보고, 가장 덜 줄어드는 모양을 남긴다. 돌려주는 값: 들어가는 비율(1이면 그대로)
   function writeFit(host, tex, { display = true, avail = 0, minScale = 0.62 } = {}) {
     const put = t => window.katex.render(t, host, { displayMode: display, throwOnError: false });
-    const measure = () => { const d = display ? host.querySelector('.katex-display') : null; if (d) return fitDisplay(d, minScale); const k = host.querySelector('.katex'), need = rawWidth(k); return need > avail + 1 ? avail / need : 1; };
+    const measure = () => { const d = display ? host.querySelector('.katex-display') : null; if (d) return fitDisplay(d, minScale, avail); const k = host.querySelector('.katex'), need = rawWidth(k); return avail > 0 && need > avail + 1 ? avail / need : 1; };
     if (host.dataset.split || !host.querySelector('.katex')) put(tex);
     delete host.dataset.split;
     let best = { r: measure(), t: tex }, now = tex;
     if (best.r >= 0.93) return best.r;
-    const room = display ? host.querySelector('.katex-display')?.clientWidth || avail : avail;
+    const rawRoom = display ? host.querySelector('.katex-display')?.clientWidth || 0 : 0;
+    const room = display ? (avail > 0 && rawRoom > 0 ? Math.min(rawRoom, avail) : (rawRoom || avail)) : avail;
     const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;white-space:nowrap;width:max-content';
     host.append(probe);
     const seen = new Map(), width = t => { if (!seen.has(t)) { window.katex.render(`\\displaystyle ${t}`, probe, { displayMode: false, throwOnError: false }); seen.set(t, rawWidth(probe.querySelector('.katex')) || 0); } return seen.get(t); };
@@ -972,11 +973,13 @@
     return best.r;
   }
 
-  function fitDisplay(d, minScale) {
+  function fitDisplay(d, minScale, maxAvail = 0) {
     const k = d.querySelector(':scope > .katex') || d.querySelector('.katex');
     if (!k) return 1;
     k.style.fontSize = '';
-    const avail = d.clientWidth, need = mathWidth(d, k);
+    const rawAvail = d.clientWidth;
+    const avail = maxAvail > 0 && rawAvail > 0 ? Math.min(rawAvail, maxAvail) : (rawAvail || maxAvail);
+    const need = mathWidth(d, k);
     fitDisplay.last = `${need}/${avail}`;
     if (!(avail > 0 && need > avail + 1)) { d.classList.remove('bk-scroll'); return 1; }
     // 글씨 크기는 지금 실제 크기(px)에 비율을 곱해 정한다 (% 로 주면 KaTeX 기본 1.21em과 섞여 엉뚱해진다)
@@ -1001,12 +1004,35 @@
   // ── 4. 긴 수식·글자가 칠판 밖으로 잘리지 않게 맞추기 ─────────────────────────────────
   // 긴 식은 먼저 사람처럼 줄을 바꾸고(writeFit), 더는 끊을 데가 없을 때만 그 줄을 조금 작게(최소 62%),
   // 그래도 넘치면 옆으로 밀어 볼 수 있게 표시한다.
+  // 본판(#main)에 쓸 때 아직 옆판(#side)이 비어 있어도, 수업 중 옆판이 생기면 가운데 실선으로 나뉘며 본판 폭이 줄어든다.
+  // 2열이 될 수 있는 넓은 화면(>=781px)에서는 미리 2열 기준 본판 폭을 계산해 수식·표가 실선에 잘리지 않게 맞춘다.
+  function predictedMainRoom(item) {
+    const col = item.closest('#main, .ps-main');
+    if (!col) return 0;
+    const board = col.parentElement;
+    if (!board || board.querySelector('.sk-excelboard')) return 0;
+    const side = board.querySelector(':scope > #side, :scope > .ps-side');
+    if (!side || side.children.length > 0) return 0;
+    const bw = board.clientWidth;
+    if (bw < 781) return 0;
+    const bcs = getComputedStyle(board);
+    const inner = bw - (parseFloat(bcs.paddingLeft) || 0) - (parseFloat(bcs.paddingRight) || 0);
+    const gap = parseFloat(bcs.columnGap) || 28;
+    const usable = inner - gap;
+    if (usable <= 260) return 0;
+    const sideW = Math.max(260, usable * (1 / 2.15));
+    const mainW = Math.max(220, usable - sideW);
+    const ics = getComputedStyle(item);
+    return Math.max(180, Math.floor(mainW - (parseFloat(ics.paddingLeft) || 0) - (parseFloat(ics.paddingRight) || 0) - 8));
+  }
+
   function fitBoard(item) {
     if (!item || !item.isConnected) return;
+    const cap = predictedMainRoom(item);
     const tex = item.dataset.tex;
     if (tex && window.katex) {
       // 화면 폭이 바뀌면 원래 한 줄 식부터 다시 맞춰 본다
-      const r = writeFit(item, tex);
+      const r = writeFit(item, tex, { avail: cap });
       if (window.TUTOR_DEV) item.title = `fit ${r.toFixed(2)} [${fitDisplay.last}]`;
       return;
     }
@@ -1016,16 +1042,19 @@
       const d = k.parentElement?.classList.contains('katex-display') ? k.parentElement : null, host = (d || k).parentElement;
       if (!host || host === item || host.closest('table') || host.childElementCount !== 1) continue;
       const src = host.dataset.tex || k.querySelector('annotation[encoding="application/x-tex"]')?.textContent; if (!src) continue;
-      if (d) { host.dataset.tex = src; writeFit(host, src); continue; }
+      if (d) { host.dataset.tex = src; writeFit(host, src, { avail: cap }); continue; }
       if (host.dataset.split) { window.katex.render(src, host, { displayMode: false, throwOnError: false }); delete host.dataset.split; }
-      const room = contentWidth(item), wide = rawWidth(host.querySelector('.katex'));
+      const rawRoom = contentWidth(item);
+      const room = cap > 0 && rawRoom > 0 ? Math.min(rawRoom, cap) : (rawRoom || cap);
+      const wide = rawWidth(host.querySelector('.katex'));
       if (room > 0 && wide > room + 1) { host.dataset.tex = src; writeFit(host, src, { display: false, avail: room }); }
     }
     // 증감표가 칸이 많아 넘치면 표 글씨를 줄인다 (그래도 넘치면 옆으로 밀어 보기)
     const tb = item.querySelector(':scope > table.bk-table');
     if (tb) {
       tb.style.fontSize = ''; tb.classList.remove('bk-tight');
-      const avail = contentWidth(item);
+      const rawAvail = contentWidth(item);
+      const avail = cap > 0 && rawAvail > 0 ? Math.min(rawAvail, cap) : (rawAvail || cap);
       let s = 0.92;
       const shrink = floor => { for (let i = 0; i < 5 && avail > 0 && tb.scrollWidth > avail + 1 && s > floor; i++) {
         s = Math.max(floor, s * (avail / tb.scrollWidth) * 0.97);   // 테두리처럼 안 줄어드는 부분이 있어 몇 번 나눠 맞춘다

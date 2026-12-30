@@ -195,6 +195,60 @@
   const line = (() => {
     let seq = 0, waiting = false;
     const ALL = [['$$', '$$'], ['$', '$'], ['\\[', '\\]'], ['\\(', '\\)']].map(([left, right]) => ({ left, right, display: false }));
+    // 자막에서 $...$ 없이 평문으로 들어온 수학 기호(tan⁻¹ x, -π/2 < y < π/2, x², √2, ℝ, θ 등)도 LaTeX(KaTeX)로 렌더링
+    const CAP_GREEK = { α: '\\alpha', β: '\\beta', γ: '\\gamma', Γ: '\\Gamma', δ: '\\delta', Δ: '\\Delta', ε: '\\varepsilon', ζ: '\\zeta', η: '\\eta', θ: '\\theta', Θ: '\\Theta', κ: '\\kappa', λ: '\\lambda', Λ: '\\Lambda', μ: '\\mu', ν: '\\nu', ξ: '\\xi', Ξ: '\\Xi', π: '\\pi', Π: '\\Pi', ρ: '\\rho', σ: '\\sigma', Σ: '\\Sigma', τ: '\\tau', φ: '\\varphi', Φ: '\\Phi', χ: '\\chi', ψ: '\\psi', Ψ: '\\Psi', ω: '\\omega', Ω: '\\Omega' };
+    const CAP_BB = { ℝ: '\\mathbb{R}', ℤ: '\\mathbb{Z}', ℕ: '\\mathbb{N}', ℚ: '\\mathbb{Q}', ℂ: '\\mathbb{C}' };
+    const CAP_SYM = { '∞': '\\infty', '≤': '\\le', '≥': '\\ge', '≠': '\\ne', '≈': '\\approx', '≡': '\\equiv', '≅': '\\cong', '±': '\\pm', '∓': '\\mp', '×': '\\times', '÷': '\\div', '⊥': '\\perp', '∥': '\\parallel', '∈': '\\in', '∉': '\\notin', '⊂': '\\subset', '⊆': '\\subseteq', '∪': '\\cup', '∩': '\\cap', '∅': '\\emptyset', '∀': '\\forall', '∃': '\\exists', '∴': '\\therefore', '∵': '\\because', '⇒': '\\Rightarrow', '⇔': '\\Leftrightarrow', '→': '\\to' };
+    const CAP_SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+', 'ⁿ': 'n', 'ˣ': 'x' };
+    const CAP_SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+    const toSupTex = s => [...s].map(c => CAP_SUP[c] ?? c).join('');
+    const toSubTex = s => [...s].map(c => CAP_SUB[c] ?? c).join('');
+    function capLatexPlain(seg) {
+      let s = seg;
+      // 1) 미분·편미분 분수: d²y/dx², dy/dx, ∂f/∂x
+      s = s.replace(/(?<![a-zA-Z])d²([a-zA-Z])\s*\/\s*d([a-zA-Z])²(?![a-zA-Z])/g, (_, a, b) => `$\\frac{d^2 ${a}}{d ${b}^2}$`);
+      s = s.replace(/(?<![a-zA-Z])d([a-zA-Z])\s*\/\s*d([a-zA-Z])(?![a-zA-Z])/g, (_, a, b) => `$\\frac{d${a}}{d${b}}$`);
+      s = s.replace(/∂([a-zA-Z])\s*\/\s*∂([a-zA-Z])(?![a-zA-Z])/g, (_, a, b) => `$\\frac{\\partial ${a}}{\\partial ${b}}$`);
+      // 2) 파이 분수 부등식(-π/2 < y < π/2) 및 단독 파이 분수(3π/4, -π/2)
+      s = s.replace(/(?:([-−])\s*)?([1-9]\d{0,2})?\s*π\s*\/\s*([1-9]\d{0,2})/g, (_, neg, c, d) => `$${neg ? '-' : ''}\\frac{${c || ''}\\pi}{${d}}$`);
+      // 3) 삼각·역삼각·쌍곡선·로그 함수 (tan⁻¹ x, sin² x, tan x, log₂ 8, ln x 등; log in·영단어·중첩 $ 제외)
+      s = s.replace(/(?<![a-zA-Z\\$])(arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|sec|csc|cot|ln|lim)(?![a-zA-Z])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣ]+|\^\{[^}]+\}|\^-?\d+)?(?:\s*([a-zA-Z](?![a-zA-Z])|[πθ]|\d+°|\([^)$]{1,12}\)))?/g, (_, fn, sup, arg) => {
+        const sp = sup ? (sup.startsWith('^') ? sup : `^{${toSupTex(sup)}}`) : '';
+        const ag = arg ? ' ' + arg.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣ]+)/g, m => `^{${toSupTex(m)}}`).replace(/π/g, '\\pi').replace(/θ/g, '\\theta').replace(/°/g, '^\\circ') : '';
+        return `$\\${fn}${sp}${ag}$`;
+      });
+      s = s.replace(/(?<![a-zA-Z\\$])log(?![a-zA-Z])(?!\s+(?:in|out)\b)([₀-₉]+)?(?:\s*([a-zA-Z](?![a-zA-Z])|\d+|\([^)$]{1,12}\)))?/g, (_, sub, arg) => {
+        const sb = sub ? `_{${toSubTex(sub)}}` : '';
+        const ag = arg ? ' ' + arg.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣ]+)/g, m => `^{${toSupTex(m)}}`) : '';
+        return `$\\log${sb}${ag}$`;
+      });
+      // 4) 거듭제곱·거듭제곱근 (x², A⁻¹, ∛8, ∜16, √2, √(x+1))
+      s = s.replace(/(?<![a-zA-Z\\$])([a-zA-Z0-9)])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣ]+)/g, (_, b, sup) => `$${b}^{${toSupTex(sup)}}$`);
+      s = s.replace(/∛\s*(?:\(([^)]+)\)|([a-zA-Z0-9]+))/g, (_, a, b) => `$\\sqrt[3]{${a || b}}$`);
+      s = s.replace(/∜\s*(?:\(([^)]+)\)|([a-zA-Z0-9]+))/g, (_, a, b) => `$\\sqrt[4]{${a || b}}$`);
+      s = s.replace(/√\s*(?:\(([^)]+)\)|([a-zA-Z0-9]+))/g, (_, a, b) => `$\\sqrt{${a || b}}$`);
+      // 5) 수체계·그리스문자·수학기호 유니코드
+      s = s.replace(/[ℝℤℕℚℂ]/g, c => `$${CAP_BB[c]}$`);
+      s = s.replace(/[αβγΓδΔεζηθΘκλΛμνξΞπΠρσΣτφΦχψΨωΩ]/g, c => `$${CAP_GREEK[c]}$`);
+      s = s.replace(/[∞≤≥≠≈≡≅±∓×÷⊥∥∈∉⊂⊆∪∩∅∀∃∴∵⇒⇔→]/g, c => `$${CAP_SYM[c]}$`);
+      // 6) 인접한 $...$ 구간이 비교·연산 기호(<, >, =, +, -)와 단일 변수로 이어지면 하나의 $...$로 합쳐 간격을 자연스럽게
+      for (let i = 0; i < 3; i++) {
+        s = s.replace(/\$([^$\n]+)\$(\s*(?:[<>]=?|[=+-])\s*(?:[xyztn]\s*(?:[<>]=?|[=+-])\s*)?)\$([^$\n]+)\$/g, (_, a, mid, b) => `$${a}${mid.replace(/<=/g, '\\le ').replace(/>=/g, '\\ge ')}${b}$`);
+      }
+      s = s.replace(/\$([^$\n]+)\$(\s*(?:[<>]=?|=)\s*-?\d+(?:\.\d+)?)/g, (_, a, tail) => `$${a}${tail.replace(/<=/g, '\\le ').replace(/>=/g, '\\ge ')}$`);
+      return s;
+    }
+    function capLatex(text) {
+      if (!text) return '';
+      let out = '', at = 0;
+      for (const m of text.matchAll(MATH)) {
+        if (m.index > at) out += capLatexPlain(text.slice(at, m.index));
+        out += m[0];
+        at = m.index + m[0].length;
+      }
+      if (at < text.length) out += capLatexPlain(text.slice(at));
+      return out;
+    }
     function cut(text) {
       const probe = el('#capProbe'), box = el('#capLine'), fs = px(getComputedStyle(box).fontSize) || 17, max = Math.min(box.clientWidth || 600, fs * 32) - 4;
       const draw = L => {
@@ -214,7 +268,7 @@
     }
     async function follow() {
       const { T, my } = now, me = ++seq; waiting = false;
-      const text = MendKit.text(T.text), L = cut(text), tl = text === T.text ? T.tl : T.lines(text), at = L.map(l => tl.at(l.a) - 110 / T.ms1);
+      const text = capLatex(MendKit.text(T.text)), L = cut(text), tl = text === T.text ? T.tl : T.lines(text), at = L.map(l => tl.at(l.a) - 110 / T.ms1);
       for (let i = 0; i < L.length;) {
         const p = T.pos(); while (i + 1 < L.length && (T.done || at[i + 1] <= p)) i++;
         put(L[i].nodes); if (++i >= L.length || T.done) return;
@@ -229,7 +283,7 @@
     }
     function showText(raw) {
       seq++; waiting = false;
-      const text = MendKit.text(String(raw || '').trim());
+      const text = capLatex(MendKit.text(String(raw || '').trim()));
       if (!text) return el('#capTxt').replaceChildren();
       const L = cut(text);
       if (L.length) put(L[0].nodes);
