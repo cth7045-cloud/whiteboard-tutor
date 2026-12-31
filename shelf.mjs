@@ -312,6 +312,9 @@ export function createShelf(initialBooks = [], { open = null } = {}) {
     const ch = (book?.chapters || []).find(x => x.id === card.chapter)?.title || '';
     const lines = [score >= 999 && book ? `[${book.title}${book.subtitle ? ` (${book.subtitle})` : ''} · ${ch ? `${ch} · ` : ''}${card.id} ${title}]` : `[${ch ? `${ch} · ` : ''}${title}]`];
     if (core) lines.push(`- 핵심: ${core}`);
+    // 좋은 설명의 재료: 왜 그런가, 눈에 보이는 예, 앞뒤 단원과의 연결 (있는 카드에만)
+    if (card.why) lines.push(`- 왜 그런가: ${card.why}`);
+    if (card.see) lines.push(`- 눈에 보이는 예: ${card.see}`);
     if (flow) lines.push(`- 풀이·사고 흐름: ${flow}`);
     if (formulas) lines.push(`- 핵심 식: ${formulas}`);
     if (traps.length) lines.push(`- 자주 틀리는 함정: ${traps.join(' / ')}`);
@@ -319,6 +322,7 @@ export function createShelf(initialBooks = [], { open = null } = {}) {
     if (exs.length) {
       lines.push(`- 대표 예제: ${exs.slice(0, 2).map(e => typeof e === 'string' ? e : `${e.q || ''}${e.a ? ` → 답: ${e.a}` : ''}${e.point ? ` (${e.point})` : ''}`).join(' // ')}`);
     }
+    if (card.link) lines.push(`- 앞뒤 연결: ${card.link}`);
     const probs = Array.isArray(card.problems) ? card.problems : [];
     if (probs.length) {
       lines.push(`- 확인·기출 문제(학생이 확인 문제를 요청하면 여기서 출제): ${probs.slice(0, 3).map((p, i) => typeof p === 'string' ? `${i + 1}) ${p}` : `${i + 1}) ${p.q || ''}${p.a ? ` [정답: ${p.a}]` : ''}${p.trap ? ` (함정: ${p.trap})` : ''}`).join(' // ')}`);
