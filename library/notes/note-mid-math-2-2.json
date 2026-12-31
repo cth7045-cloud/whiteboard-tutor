@@ -390,7 +390,7 @@
       ],
       "core": "삼각형의 세 꼭짓점을 모두 지나는 원을 외접원이라 하고, 외접원의 중심을 삼각형의 외심($O$)이라 한다. 삼각형의 세 변의 수직이등분선은 한 점(외심 $O$)에서 만나며, 외심에서 세 꼭짓점에 이르는 거리는 외접원의 반지름으로 모두 같다($\\overline{OA} = \\overline{OB} = \\overline{OC}$). 외심의 위치는 삼각형의 모양에 따라 달라지는데, 예각삼각형은 내부, 직각삼각형은 빗변의 중점, 둔각삼각형은 외부에 있다. 세 이등변삼각형 $\\triangle OAB, \\triangle OBC, \\triangle OCA$의 밑각 크기를 각각 $x, y, z$라 하면 삼각형 내각의 합이 $180^\\circ$이므로 $x + y + z = 90^\\circ$가 성립한다. 또 점 $O$와 꼭짓점 $A$를 잇는 연장선을 그어 외각 성질을 적용하면 $\\angle BOC = 2\\angle A$ (단, 예각삼각형 기준)라는 중요한 각도 관계가 얻어진다. 특히 직각삼각형에서 빗변의 길이가 주어지면 외접원의 반지름은 빗변의 절반이며, 외심과 직각 꼭짓점을 이은 선분 길이도 반지름과 같다.",
       "flow": "삼각형의 세 변의 수직이등분선의 교점(외심 $O$) 확인하기 → $\\overline{OA} = \\overline{OB} = \\overline{OC}$로 세 개의 이등변삼각형 표시하기 → 삼각형 모양에 따른 위치(예각: 내부 / 직각: 빗변의 중점 / 둔각: 외부) 파악하기 → 각도 문제는 $x + y + z = 90^\\circ$ 또는 $\\angle BOC = 2\\angle A$를 적용해 계산하고 재확인하기",
-      "formulas": "외심 $O$의 성질: $\\overline{OA} = \\overline{OB} = \\overline{OC}$ (외접원의 반지름) / 각도 공식: $x + y + z = 90^\\circ$ ($x=\\angle OAB, y=\\angle OBC, z=\\angle OCA$) · $\\angle BOC = 2\\angle A$ / 직각삼각형 외접원 반지름 $= \\frac{1}{2} \\times (\\text{빗변의 길이})$",
+      "formulas": "외심 $O$의 성질: $\\overline{OA} = \\overline{OB} = \\overline{OC}$ (외접원의 반지름) / 각도 공식: $x + y + z = 90^\\circ$ ($x=\\angle OAB, y=\\angle OBC, z=\\angle OCA$) · $\\angle BOC = 2\\angle A$ (두 공식 모두 예각삼각형일 때) / 직각삼각형 외접원 반지름 $= \\frac{1}{2} \\times (\\text{빗변의 길이})$",
       "traps": [
         "외심(세 변의 수직이등분선의 교점, 꼭짓점까지 거리 같음)과 내심(세 내각의 이등분선의 교점, 변까지 거리 같음)의 정의와 성질을 서로 바꾸어 기억하기 쉽다.",
         "외심의 각도 공식 $\\angle BOC = 2\\angle A$를 내심 공식($90^\\circ + \\frac{1}{2}\\angle A$)과 혼동하거나 거꾸로 절반으로 나누는 착오를 주의해야 한다.",
@@ -401,7 +401,7 @@
         {
           "q": "예각삼각형 $ABC$의 외심이 $O$이고 $\\angle A = 54^\\circ$일 때, $\\angle BOC$의 크기를 구하시오.",
           "a": "$\\angle BOC = 2\\angle A = 2 \\times 54^\\circ = 108^\\circ$.",
-          "point": "외심 $O$에서 두 꼭짓점 $B, C$를 이은 각의 크기는 꼭지각 $\\angle A$의 $2$배이다."
+          "point": "$\\angle A$가 예각이면 외심 $O$에서 두 꼭짓점 $B, C$를 이은 각 $\\angle BOC$의 크기는 $\\angle A$의 $2$배이다."
         },
         {
           "q": "삼각형 $ABC$의 외심 $O$에 대하여 $\\angle OAB = 25^\\circ$, $\\angle OBC = 35^\\circ$일 때, $\\angle OCA$의 크기를 구하시오.",

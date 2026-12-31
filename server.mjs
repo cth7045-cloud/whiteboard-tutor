@@ -858,7 +858,7 @@ const claudeNotes = (parts, intent = null) => {
   if (kind === 'QUICK') return [QUICK_NOTE];
   if (kind === 'PROBLEM') return [CLAUDE_NOTE, LECTURE_NOTE];
   if (kind === 'CONCEPT' && !ownPic(parts)) return (typeof intent === 'object' && intent?.parts === 1) ? [LECTURE_NOTE] : [CONCEPT_NOTE];
-  const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ');
+  const q = parts.filter(p => p.text && p.text !== LECTURE_NOTE && p.text !== ESSAY_NOTE && !p.text.startsWith(SCOPE_TAG) && !AUTO_TAG.test(p.text)).map(p => p.text).join(' ');
   if (isPractical(parts, q)) return [PRACTICAL_NOTE, LECTURE_NOTE];
   if (!ownPic(parts) && isQuick(q)) return [QUICK_NOTE];
   return !ownPic(parts) && pageConcept(parts, q) ? [CONCEPT_NOTE] : [CLAUDE_NOTE, LECTURE_NOTE];
@@ -881,6 +881,20 @@ fact를 먼저 구하고, claim이 그것과 똑같을 때만 ok는 true다(반�
 · ok가 true: 맞은 것을 분명히 말해 주고 이어 간다.
 · ok가 false: 첫 speak의 첫 문장에서 무엇이 사실과 다른지를 부드럽고 분명하게 말한다("그 자리에서는 0이 아니에요", "거의 다 왔는데 부호가 달라요"). "네"·"맞아요"·칭찬·감탄으로 시작하지 않는다. 그다음 그렇게 보이는 까닭을 한마디로 알아주고, 어디서 갈리는지를 칠판의 그 자리를 짚어 보여 준다(강의형은 까닭까지 풀어 바로잡고, 1:1 과외는 답을 다 말하지 말고 다시 볼 곳을 짚어 묻는다).
 답도 주장도 없는 말(모르겠어요, 다시 설명해 주세요, 새 질문)이면 check 줄 없이 바로 시작한다.`;
+// 수리논술: 자료 끝의 안내(shelf.mjs EXAM_META.essay)에 "근거를 판서에도 남긴다"고 적어 두었는데도 칠판에 식 네 줄만 남았다 (12-31 진짜 수업).
+// 까닭: 앞의 판서 규칙("Explanations go in speak, never on the board", 메모는 3-12글자)과 질문 바로 뒤의 메모(식만 한 줄씩, 짧은 판서 하나)가 반대로 말하고, 그 둘이 안내보다 잘 지켜진다.
+// 그래서 어느 쪽이 먼저인지를 질문 바로 뒤에서 한 번 정해 준다. 목표 시험이 수리논술일 때만 붙고, 다른 수업의 요청은 한 글자도 달라지지 않는다
+const ESSAY_TAG = '【수업 진행 메모 · 수리논술 답안 · 학생은 못 봄】';
+const ESSAY_NOTE = `${ESSAY_TAG} 목표 시험이 수리논술이다. 이번 답에서 문제를 풀거나 증명하면, 학생이 칠판의 줄을 위에서부터 그대로 옮겨 적은 것이 곧 답안이 되게 판서한다. 이 수업에서는 이것이 "까닭은 말로만, 판서는 짧은 식만"보다 먼저다. 식은 그대로 한 줄에 하나씩(latex) 쓰고, 말로 한 까닭을 짧은 한 문장(write, 식은 $…$)이나 그 줄 끝의 \\quad(\\text{까닭})으로 칠판에도 남긴다. (안내의 말을 speak에 옮기지 않는다)
+· 새 함수나 문자는 쓰기 전에 "$g(x)=…$라 하자"로 적고, 뒤에서 쓸 값($g(0)$ 같은 것)도 한 줄로 구해 둔다.
+· 줄마다 어느 조건이나 앞의 어느 줄에서 나왔는지 보이게 한다.
+· 정리를 쓸 때는 그 조건이 여기서 맞는 까닭(어느 구간에서 연속·미분가능한지, 양 끝값의 부호)을 적고, 정리 이름과 그것으로 얻은 결과를 적는다. "하나뿐"은 있다는 까닭과 둘이 될 수 없는 까닭을 따로 적는다.
+· 부등호는 조건에 있는 것보다 세게 쓰지 않는다. 도함수가 0 이상이라는 것만 알면 "감소하지 않는다"이고 $x>a$에서 $g(x)\\ge g(a)$까지다. "증가한다"와 $g(x)>g(a)$는 도함수가 0보다 크거나 0인 점이 한두 곳뿐일 때 쓴다. 등호가 되는 때는 조건에 맞으면서 양쪽이 같아지는 보기를 하나 넣어 보고 적는다. 그런 보기가 있으면 결론에도 ≥나 ≤를 그대로 둔다.
+· 식이 주어지지 않은 함수의 그래프는 "조건에 맞는 한 예"라고 적는다. 그림에서 보이는 것은 까닭으로 쓰지 않는다.
+· 소문항마다 물은 것에 답하는 한 문장("따라서 …이다")으로 끝낸다. 구한 값에만 상자를 치고, 증명은 상자 없이 이 문장으로 끝낸다.
+보기(다른 문제: 모든 실수 $x$에서 $e^x\\ge x+1$): write "$g(x)=e^x-x-1$이라 하자" → latex g'(x)=e^x-1 → write "$g'(x)$는 $x=0$에서 음에서 양으로 바뀌므로 $g$는 $x=0$에서 최소이다" → latex g(x)\\ge g(0)=0 → write "따라서 모든 실수 $x$에서 $e^x\\ge x+1$이다 (등호는 $x=0$일 때)". 이번 문제에는 이번 문제의 말로 쓴다.`;
+// 붙이는 곳: 칠판·교재 강의에서 문제를 풀 수 있는 답(첫 질문, 이어 묻기, 개념 강의 2부의 예제). 개념 1부·단답·시연·상담에는 안 붙인다. 1:1 과외는 학생이 찾아야 해서 뺀다
+const essayNote = (exam, mode, stage = 0, plan = null) => (exam === 'essay' && mode === 'lecture' && stage !== 1 && !['QUICK', 'PRACTICAL', 'COUNSELING'].includes(plan?.intent) ? ESSAY_NOTE : '');
 // 이어 묻는 차례인가: 앞에 선생님 답이 있고, 학생이 한 말이 있다 ("계속"은 화면이 보내는 말)
 const asksBack = contents => Array.isArray(contents) && contents.at(-1)?.role === 'user' && contents.some(m => m?.role === 'model')
   && contents.at(-1).parts?.some(p => (p.text?.trim() && !p.text.startsWith('【')) || p.inlineData) && !contents.at(-1).parts.some(p => p.text === CONTINUE_TEXT);
@@ -3483,6 +3497,12 @@ if (process.argv.includes('--selftest')) {
     && createShelf([{ id: 'm1', title: '테스트', cards: [{ id: '1', title: '근의 공식', strong: ['근의 공식'], core: '핵심', examples: [{ q: 'x^2-3x+2=0', a: '1, 2' }], problems: [{ q: 'x^2-5x+6=0', a: '2, 3' }] }] }]).prompt('근의 공식 알려줘').includes('확인·기출 문제')
     && createSkillBook([{ exam: 'csat', subject: 'math', skills: [{ title: '삼차함수 1:2 비율관계', triggers: ['삼차함수', '접선'], cue: '극점·접선 교점', tool: '1:2 비율', steps: '변곡점 기준 비율 적용', avoid: '변곡점 비대칭 착각 금지' }] }]).prompt('삼차함수 접선 교점 구하기', { exam: 'csat', subject: 'math', style: 'both' }).includes('삼차함수 1:2 비율관계');
   if (!skillBookOk) console.log('skillBook fail');
+  // 수리논술 답안 메모: 문제를 풀 수 있는 강의 답에만 붙고, 다른 목표 시험·개념 1부·단답·1:1 과외에는 안 붙는다. 붙어도 앞 메모를 고르는 데는 끼어들지 않는다
+  const essayOk = essayNote('essay', 'lecture', 0, { intent: 'PROBLEM' }) === ESSAY_NOTE && essayNote('essay', 'lecture') === ESSAY_NOTE && essayNote('essay', 'lecture', 2) === ESSAY_NOTE
+    && !essayNote('essay', 'lecture', 1, { intent: 'CONCEPT' }) && !essayNote('essay', 'lecture', 0, { intent: 'QUICK' }) && !essayNote('essay', 'tutor') && ['', 'school', 'csat', 'transfer'].every(ex => !essayNote(ex, 'lecture', 0, { intent: 'PROBLEM' }))
+    && claudeNotes([{ text: '사잇값 정리가 뭔지 알려줘' }, { text: LECTURE_NOTE }, { text: ESSAY_NOTE }]).join() === claudeNotes([{ text: '사잇값 정리가 뭔지 알려줘' }, { text: LECTURE_NOTE }]).join()
+    && SYSTEM.includes('Explanations go in speak, never on the board') && createSkillBook([]).prompt('부등식 증명', { exam: 'essay' }).includes('"Explanations go in speak, never on the board"');      // 안내가 이름을 대는 규칙이 정말 그 말로 있는지
+  if (!essayOk) console.log('essay note fail');
   const rmBook = createRoadmapBook([{
     id: 'rm-test',
     roadmaps: [{
@@ -3544,7 +3564,7 @@ if (process.argv.includes('--selftest')) {
     && qtTok?.input === 120 && qtTok?.output === 300
     && qtCacheOk;
   if (!qwenTtsOk) console.log('qwenTts fail', qtPay, qtPayKoOnly, qtPayEn, qtPayPt, qtPayStrict, qtCost, qtTok, qtCacheOk);
-  const ok = guestOk && qwenTtsOk && roadmapOk && skillBookOk && stage2Ok && subjectOk && wbRefOk && bookOk && pagesOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && quitOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
+  const ok = guestOk && qwenTtsOk && roadmapOk && skillBookOk && essayOk && stage2Ok && subjectOk && wbRefOk && bookOk && pagesOk && nameOk && calcOk && spotOk && spotOk2 && shelfOk && hybridOk && usagePersistOk && scopeOk && noteScopeOk && limitOk && lateOk && lineOk && looseOk && picOk && readOk && botOk && strokeOk && quitOk && doorOk && probOk && handOk && capOk && saidOk && forgotOk && rhythmOk && mendOk && compactOk && reviewOk && styleOk && rowsOk && openerOk && hushOk && out.join() === 'speak,write,clear' && retryOk && quotaOk && preferOk && modeOk && boxOk && wbModelOk && heliumOk && claudeOk && swapOk && noFallbackOk && starOk && usageOk;
   console.log(ok ? 'selftest ok' : `selftest FAILED ${out} shelf=${shelfOk} hybrid=${hybridOk} scope=${scopeOk} limit=${limitOk} cap=${capOk} said=${saidOk} style=${styleOk} retry=${retryOk} quota=${quotaOk} prefer=${preferOk} mode=${modeOk} box=${boxOk} wbModel=${wbModelOk} noFallback=${noFallbackOk} helium=${heliumOk} swap=${swapOk} usage=${usageOk} used=${used}`);
   process.exit(ok ? 0 : 1);
 }
@@ -3836,7 +3856,9 @@ http.createServer(async (req, res) => {
       const withTitle = title ? noteAtEnd(withIntent, titleNote(title).trim()) : withIntent;
       const styleNote = voiceStyleNote(voiceStyle);
       const withVoice = styleNote ? noteAtEnd(withTitle, styleNote) : withTitle;
-      const ask = { system, contents: tail(withCheck ? noteAtEnd(withVoice, CHECK_NOTE) : withVoice), thinking: level, signal: ac.signal, tell, paidOnly, intent: turnPlan };
+      const essay = seam ? '' : essayNote(detectExam(shelfQ, exam), mode, cStage, turnPlan);
+      const withEssay = essay ? noteAtEnd(withVoice, essay) : withVoice;
+      const ask = { system, contents: tail(withCheck ? noteAtEnd(withEssay, CHECK_NOTE) : withEssay), thinking: level, signal: ac.signal, tell, paidOnly, intent: turnPlan };
       const turnTotals = { calls: 0, freeCalls: 0, input: 0, cached: 0, output: 0, thoughts: 0, usd: 0, savedUsd: 0, byModel: {} };
       const addTurnUsage = (u, usedModel, keyTier) => {
         if (!u) return;
