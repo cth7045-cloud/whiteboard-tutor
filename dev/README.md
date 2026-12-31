@@ -1,6 +1,6 @@
 # 시험 도구
 
-모두 AI를 부르지 않는다(무료 한도를 쓰지 않음). 명령은 저장소 맨 위 폴더에서, 윈도우 PowerShell 기준.
+모두 AI를 부르지 않는다(돈이 들지 않음). 명령은 저장소 맨 위 폴더에서, 윈도우 PowerShell 기준.
 
 ## 1. 늘 돌리는 검사 (설치 없음, 10초쯤)
 
@@ -15,7 +15,7 @@ node dev/check.mjs
 새 터미널에서 켠다. 끄려면 Ctrl+C.
 
 ```
-$env:TUTOR_DEV="1"; $env:TUTOR_NO_CLOUD="1"; $env:GEMINI_API_KEY=""; $env:PORT="8799"; node server.mjs
+$env:TUTOR_DEV="1"; $env:TUTOR_NO_CLOUD="1"; $env:ANTHROPIC_API_KEY=""; $env:DASHSCOPE_API_KEY=""; $env:GEMINI_API_KEY=""; $env:GEMINI_FREE_API_KEY=""; $env:PORT="8799"; node server.mjs
 ```
 
 - **칠판**: `http://localhost:8799/#replay=이름`
@@ -52,7 +52,7 @@ node bigboard.cjs "배속"      # 이름에 '배속'이 든 시험만
 
 ## 4. 시험용 그림 (`dev/test-images/`)
 
-모두 직접 만든 것이라 공개해도 된다. 진짜 AI로 시험할 때 수업에 올려 쓴다.
+모두 직접 만든 것이라 공개해도 된다. 진짜 AI로 시험할 때(돈이 드니 사용자가 허락한 때만) 수업에 올려 쓴다.
 
 | 파일 | 문제 | 맞는 답 | 볼 것 |
 |---|---|---|---|
