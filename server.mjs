@@ -3326,7 +3326,7 @@ if (process.argv.includes('--selftest')) {
   const dummyBook = {
     id: 'test-book', title: '테스트 책', cards: [
       { id: '1.1', title: '극한 기초', minGrade: '고2', strong: ['함수의 극한'], keys: ['극한', '0/0'], core: '극한 기본', traps: ['대학용 ε-δ 함정'], highTraps: ['고등용 좌우극한 함정'] },
-      { id: '1.2', title: '부정형과 로피탈', minGrade: '대1', strong: ['로피탈', '0/0 꼴'], combos: [['arcsin', '미분']], keys: ['부정형'], core: '로피탈 핵심', traps: ['확정형 주의'] },
+      { id: '1.2', title: '부정형 극한과 로피탈', minGrade: '대1', strong: ['로피탈', '0/0 꼴'], combos: [['arcsin', '미분']], keys: ['부정형'], core: '로피탈 핵심', traps: ['확정형 주의'] },
     ],
   };
   const unpacked = unpackShelf(packShelf(dummyBook));
@@ -3819,7 +3819,7 @@ http.createServer(async (req, res) => {
       const buildSystem = () => {
       const roadmapRef = isCounseling ? roadmapPrompt(shelfQ, { grade, exam, subject: subj.id, force: true }) : '';
       const shelfRef = isCounseling ? '' : shelfPrompt(shelfQ, { grade, scope, pin: shelfPin });
-      const skillRef = isCounseling ? '' : skillPrompt(shelfQ, { exam, subject: subj.id, style });
+      const skillRef = isCounseling ? '' : skillPrompt(shelfQ, { exam, grade, subject: subj.id, style });
       return inTongue(buildTurnSystem(mode, profile, plan, !!noPlanYet, !!resume, style, dots, hasPhotoLines(contents), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, gradeName), memory, !!book) + subjGuide + personaRef + roadmapRef + shelfRef + skillRef, lang);
       };
       let system = two ? '' : buildSystem();                         // 두 단계는 자료를 안 쓰므로 찾느라 첫말을 늦추지 않는다
@@ -4063,7 +4063,7 @@ http.createServer(async (req, res) => {
       const isCounseling = !shelfPin && detectCounseling(planQ);
       const roadmapRef = isCounseling ? roadmapPrompt(planQ, { grade, exam, subject: subj.id, force: true }) : '';
       const shelfRef = isCounseling ? '' : shelfPrompt(planQ, { grade, scope, pin: shelfPin });
-      const skillRef = isCounseling ? '' : skillPrompt(planQ, { exam, subject: subj.id, style });
+      const skillRef = isCounseling ? '' : skillPrompt(planQ, { exam, grade, subject: subj.id, style });
       const planIntent = bookIntentNote(contents, false);
       const planContents = planIntent ? noteAtEnd(contents, planIntent) : contents;
       const r = await callGemini({ system: inTongue(PLANNER + modeHint + planStylePrompt(style) + (lang === 'ko' ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang))) + about(profile, memory) + subjGuide + roadmapRef + shelfRef + skillRef, lang), contents: planContents, thinking: PLAN_THINKING, prefer: CLAUDE, skip: undefined, signal: ac.signal, paidOnly });
@@ -4146,7 +4146,7 @@ http.createServer(async (req, res) => {
       const wbSubj = detectSubject(wbQuery, { subject });
       const wbSubjGuide = subjectWorkbookPrompt(wbSubj.id);
       const wbShelfRef = shelfPrompt(wbQuery, { grade, scope });
-      const wbSkillRef = skillPrompt(wbQuery, { exam, subject: wbSubj.id, style });
+      const wbSkillRef = skillPrompt(wbQuery, { exam, grade, subject: wbSubj.id, style });
       const ko = lang === 'ko', system = inTongue(buildWorkbookSystem(mode, profile, style, Boolean(fig_b64), ko ? scopePrompt(scope, grade) : rangePrompt(lang, scope, LangKit.grade(GRADES.indexOf(grade), '', lang)), memory) + wbSubjGuide + voiceStylePrompt(voiceStyle) + wbShelfRef + wbSkillRef, lang);
       const histLines = (mode === 'tiki' && Array.isArray(tiki_history))
         ? tiki_history.slice(-6).map(t => `- ${t.role === 'student' ? '학생' : '선생님'}: ${String(t.text || '').trim()}`).filter(Boolean)

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { GRADES } from './course.mjs';
 import { gcsConfigured, localObjectFile } from './gcs.mjs';
+import { createPicker } from './pickkit.mjs';
 import { detectSubject } from './subjects.mjs';
 
 // ── 스위치: 수업에 연결할 참고 자료의 과목 ──
@@ -28,11 +29,31 @@ const PRIVATE_DIR = join(__dirname, 'data', 'shelf');
 
 // 학생이 대학 미분학 용어·기법을 콕 집어 물었는지 판별 (고등 교육과정에서도 '로피탈로 풀어 줘'처럼 직접 물으면 course.mjs 규칙대로 답한다)
 const EXPLICIT_UNIV = /로피탈|l['’`]?hopital|테일러|매클로린|taylor|maclaurin|역삼각|arcsin|arccos|arctan|arccot|arcsec|arccsc|sin\s*\^\s*-1|cos\s*\^\s*-1|tan\s*\^\s*-1|쌍곡선\s*함수|역쌍곡선|arsinh|arcosh|artanh|arcoth|sinh|cosh|tanh|sech|csch|coth|오즈번|오스본|라이프니츠|leibniz|코시\s*평균값|뉴턴법|뉴턴-?랩슨|선형근사|국소적\s*선형|극좌표|극곡선|심장형|리마송|렘니스케이트|로그\s*미분|라그랑주\s*나머지|엡실론\s*-?\s*델타|ε\s*-?\s*δ|이항급수|수렴반경|편입\s*수학/i;
-// 다변수·미분방정식·적분 전용 질문에 일변수 미분 기초 카드(2.1)가 잘못 걸리지 않도록 가드
-const OTHER_CALC = /편미분|전미분|미분\s*방정식|상미분|편미분방정식|야코비안|라플라스\s*변환|푸리에|중적분|선적분|면적분|부정적분|치환적분|부분적분|이상적분/;
-const PREFIX_BLOCK_21 = /(?:편|전|음|역|로그|고계|매개변수)\s*미분/;
-
 const rankOf = g => GRADES.indexOf(String(g || '').trim());
+const bandOf = rank => (rank < 6 ? 0 : rank < 9 ? 1 : rank < 12 ? 2 : 3);   // 초 · 중 · 고 · 대
+// 자료를 붙일 문턱: 질문의 중요한 말을 이만큼은 덮어야 하고(cover), 둘째 카드는 첫째에 이만큼은 가까워야 한다(second)
+const NEED = { cover: 0.5, score: 3.6, second: 0.72, close: 0.88, about: 0.7, pinned: 6 };
+const CERT_GROUPS = [
+  ['공인중개사'], ['공무원'], ['전기기사'], ['산업안전기사'],
+  ['전산회계'], ['전산세무'], ['재경관리사'], ['투자자산운용사'], ['매경test', 'tesat'],
+  ['한능검', '한국사능력검정', '한국사능력검정시험'],
+  ['토익', 'toeic'], ['토플', 'toefl'], ['오픽', 'opic'], ['아이엘츠', 'ielts'],
+  ['jlpt', '일본어능력시험'], ['hsk'], ['컴활', '컴퓨터활용능력'],
+  ['정보처리기사', '정처기'], ['sqld'], ['adsp'], ['빅데이터분석기사'],
+  ['운전면허'], ['파이썬', 'python'], ['자료구조'], ['운영체제'], ['네트워크'], ['정보보안'],
+  ['미시경제', '미시경제학'], ['거시경제', '거시경제학'],
+  ['부동산 세법'], ['민법총칙'], ['물권법'], ['계약법'], ['민사특별법'], ['부동산등기법'], ['지적법'], ['행정법'], ['헌법'], ['행정학'],
+];
+function certBonus(qNorm, book) {
+  const qCompact = compact(qNorm), bNorm = norm(book.title || ''), bComp = compact(bNorm);
+  let bonus = 0;
+  for (const grp of CERT_GROUPS) if (grp.some(t => hasTerm(qNorm, qCompact, t)) && grp.some(t => hasTerm(bNorm, bComp, t))) bonus += 12;
+  // 급수·레벨 정확 일치 보너스 (1급/2급/N1~N5/3급~6급)
+  const qLvl = qNorm.match(/(?:[1-6]급|n[1-5])/i)?.[0];
+  if (bonus && qLvl && hasTerm(bNorm, bComp, qLvl)) bonus += 6;
+  if (!bonus && (book.level === 'elem' || book.level === 'mid' || book.level === 'high') && /공인중개사|공무원|전기기사|산업안전기사|전산회계|전산세무|재경관리사|한능검|한국사능력검정|토익|toeic|jlpt|hsk|컴활|정보처리기사|정처기|sqld|adsp|빅데이터분석기사/i.test(qNorm)) bonus = -10;
+  return bonus;
+}
 
 export function packShelf(data) {
   return gzipSync(Buffer.from(JSON.stringify(data), 'utf8'), { level: 9 }).toString('base64');
@@ -91,6 +112,18 @@ function hasTerm(qNorm, qCompact, term) {
 
 export function createShelf(initialBooks = [], { open = null } = {}) {
   const byId = new Map(), closed = new Set();   // closed: 과목이 닫혀 있어 수업에는 연결하지 않는 책 (도서관 목록과 PDF에는 그대로 남는다)
+  let index = null;
+  // 수업에 연결된 단원들의 찾아보기. 처음 물을 때 한 번 짓는다
+  function indexOf() {
+    if (index) return index;
+    const list = [];
+    for (const book of byId.values()) {
+      if (closed.has(book.id) || book.catalogOnly) continue;   // 목차·열람 전용 책은 도서관에서 직접 골랐을 때(pin)만 수업에 연결한다
+      book.cards.forEach((card, nth) => list.push({ book, card, nth, key: `${book.id}:${card.id}` }));
+    }
+    const picker = createPicker(list.map(({ book, card, nth }) => ({ nth, inChapter: book.cards.filter(c => c.chapter === card.chapter).indexOf(card), title: card.title, strong: card.strong, combos: card.combos, keys: card.keys, chapter: (book.chapters || []).find(c => c.id === card.chapter)?.title, book: book.title })));
+    return (index = { list, picker });
+  }
   const addBooks = raw => {
     for (const b of normalizeBooks(raw)) {
       const id = String(b.id || b.title || `book-${byId.size + 1}`);
@@ -98,6 +131,7 @@ export function createShelf(initialBooks = [], { open = null } = {}) {
       // 과목이 안 적힌 책은 제목으로 가린다. 그래도 모르면 닫아 둔다
       if (isOpen(open, b.subject || detectSubject([b.title, b.subtitle, b.category, id].filter(Boolean).join(' ')).id)) closed.delete(id); else closed.add(id);
     }
+    index = null;   // 책이 바뀌면 찾아보기도 다시 짓는다
   };
   addBooks(initialBooks);
 
@@ -181,6 +215,7 @@ export function createShelf(initialBooks = [], { open = null } = {}) {
   function find(query, { grade = '', scope = 'course', max = 2, pin = null } = {}) {
     if (!byId.size) return [];
     const hits = [];
+    let long = false, meaning = false;   // 한 가지를 콕 집어 물었나 ('뭐야', '분수 알려줘')
 
     // 도서관에서 학생이 직접 골라 시작한 단원이면 최우선으로 꽂는다
     let pinnedKey = '';
@@ -193,136 +228,76 @@ export function createShelf(initialBooks = [], { open = null } = {}) {
       }
     }
 
-    const qNorm = norm(plainQuery(query));
+    const plain = plainQuery(query), qNorm = norm(plain);
     if (qNorm.length >= 2) {
-      const qCompact = compact(qNorm);
+      const { list, picker } = indexOf();
+      const q = picker.read(qNorm);
+      long = q.long;
+      meaning = q.single || q.plain.some(x => x.t === '뜻');
       // 닫힌 과목의 질문에는 그 과목 카드가 빠진 자리에 엉뚱한 카드가 올라오기 쉽다('비문학' → '비의 뜻'). 그때는 카드의 핵심어나 제목이 통째로 들어 있어야 꽂는다
-      const about = detectSubject(plainQuery(query)), strict = about.score > 0 && !isOpen(open, about.id);
+      const about = detectSubject(plain), strict = about.score > 0 && !isOpen(open, about.id);
       const gRank = rankOf(grade);
       const wide = scope === 'wide';
       const explicitUniv = EXPLICIT_UNIV.test(qNorm);
-      const isOtherCalc = OTHER_CALC.test(qNorm) && !explicitUniv;
-      const isPrefix21 = PREFIX_BLOCK_21.test(qNorm);
-      const queryLevel = /초등|초\s*[1-6]/.test(qNorm) ? 'elem'
-        : /중학|중\s*[1-3]/.test(qNorm) ? 'mid'
-        : /고등|고\s*[1-3]|수능|모의고사/.test(qNorm) ? 'high'
-        : '';
+      const said = /초등|초\s*[1-6]/.test(qNorm) ? 0 : /중학|중등|중\s*[1-3]/.test(qNorm) ? 1 : /고등|고\s*[1-3]|수능|모의고사/.test(qNorm) ? 2 : -1;   // 학생이 말로 짚은 학교급
+      const own = gRank < 0 ? -1 : bandOf(gRank), want = said >= 0 && (own < 0 || said < own) ? said : own;
 
-      for (const book of byId.values()) {
-        if (closed.has(book.id)) continue;
-        if (book.catalogOnly) continue;   // 목차·열람 전용 책은 도서관에서 직접 골랐을 때(pin)만 수업에 연결해 오매칭을 막는다
-        for (const card of book.cards) {
-          if (`${book.id}:${card.id}` === pinnedKey) continue;
-          const defGrade = book.level === 'univ' ? '대1' : '초1';
-          const cRank = Math.max(0, rankOf(card.minGrade || defGrade));
-          const isUnivCard = cRank >= 12 && (!book.level || book.level === 'univ' || book.subject === 'math' || book.subject === 'phys_chem' || book.subject === 'bio_earth');
+      for (const [i, m] of picker.look(q)) {
+        const { book, card, key } = list[i];
+        if (key === pinnedKey) continue;
+        const cRank = Math.max(0, rankOf(card.minGrade || (book.level === 'univ' ? '대1' : '초1')));
+        const isUnivCard = cRank >= 12 && (!book.level || book.level === 'univ' || book.subject === 'math' || book.subject === 'phys_chem' || book.subject === 'bio_earth');
+        const strongHit = m.whole === 'strong';
 
-          // 학년 · 교육과정 범위 안전 가드 (course.mjs 규칙을 절대 깨지 않음)
-          if (isUnivCard) {
-            if (gRank >= 0 && gRank < 12) {
-              if (gRank < 9 && !explicitUniv) continue;
-              if (!wide && !explicitUniv) continue;
-            } else if (gRank < 0 && !wide && !explicitUniv) {
-              continue;
-            }
-          } else if (gRank >= 0 && gRank < cRank && !wide) {
-            const directStrong = (card.strong || []).some(k => hasTerm(qNorm, qCompact, k));
-            if (!directStrong) continue;
-            const sameBand = (gRank < 6 && cRank < 6) || (gRank >= 6 && gRank < 9 && cRank >= 6 && cRank < 9) || (gRank >= 9 && gRank < 12 && cRank >= 9 && cRank < 12);
-            const isDualMath = Boolean(card.highCore || card.highTitle || !book.level) && (card.id === '2.1' || card.id === '1.1');
-            if (gRank < 9 && !sameBand && !isDualMath) continue;
-            if (gRank === 9 && (!book.subject || book.subject === 'math') && card.id === '2.1' && !/미분계수|도함수|미분이\s*뭐|미분이란|미분\s*기초|미분\s*개념|미분가능/.test(qNorm)) continue;
+        // 학년 · 교육과정 범위 안전 가드 (course.mjs 규칙을 절대 깨지 않음)
+        if (isUnivCard) {
+          if (gRank >= 0 && gRank < 12) {
+            if (gRank < 9 && !explicitUniv) continue;
+            if (!wide && !explicitUniv) continue;
+          } else if (gRank < 0 && !wide && !explicitUniv && !(m.about >= 0.9 && m.cover >= 0.9)) {
+            continue;   // 학년을 모를 때는 그 말이 대학 단원의 이름일 때만(편미분)
           }
-
-          if (isOtherCalc && card.id === '2.1') continue;
-
-          let score = 0;
-          let strongHits = 0;
-          for (const k of card.strong || []) {
-            if (card.id === '2.1' && isPrefix21 && /^미분/.test(k)) continue;
-            if (hasTerm(qNorm, qCompact, k)) { score += 6; strongHits++; }
-          }
-          for (const pair of card.combos || []) {
-            if (Array.isArray(pair) && pair.length >= 2 && pair.every(k => hasTerm(qNorm, qCompact, k))) {
-              score += 7;
-              strongHits++;
-            }
-          }
-          for (const k of card.keys || []) {
-            if (hasTerm(qNorm, qCompact, k)) score += 2;
-          }
-          if (card.title && hasTerm(qNorm, qCompact, card.title)) score += 6;
-          else if (card.title) {
-            // 제목의 핵심 키워드 조각(2글자 이상)이 질문에 들어 있으면 가산점 부여 (46권 확장 도서관 매칭 정확도 향상)
-            const STOP_W = new Set(['함수', '대한', '성질', '계산', '정리', '개념', '기초', '응용', '활용', '방법', '여러', '가지', '그리고', '의미', '종합', '문제', '유형']);
-            const parts = norm(card.title)
-              .split(/[\s,*·/(),]+/)
-              .map(w => w.replace(/(에서|으로|대한|와|과|의|에|을|를|은|는|로|및)$/, ''))
-              .filter(w => w.length >= 2 && !STOP_W.has(w));
-            let titleHits = 0;
-            for (const w of parts) {
-              if (hasTerm(qNorm, qCompact, w)) titleHits++;
-            }
-            if (titleHits >= 2) score += 5;
-            else if (titleHits === 1 && parts.length <= 3) score += 4;
-          }
-
-          // 학년과 책 수준이 일치하면 우선순위 가산점(초등→elem, 중등→mid, 고등→high, 대학→univ, 동학년 정확 일치 +2)
-          if (score >= 2) {
-            if (score >= 4) {
-              if (gRank >= 0 && gRank < 6 && book.level === 'elem') score += 4;
-              else if (gRank >= 6 && gRank < 9 && book.level === 'mid') score += 4;
-              else if (gRank >= 9 && gRank < 12 && book.level === 'high' && !explicitUniv) score += 3;
-              else if (gRank >= 12 && book.level === 'univ') score += 3;
-              else if (gRank < 0 && queryLevel && book.level === queryLevel) score += 3;
-              if (gRank >= 0 && cRank === gRank) score += 2;
-            }
-            // 질문에 시험명·교재명 핵심어(동의어·급수 포함)가 직접 들어 있으면 해당 책에 강한 가산점
-            const bNorm = norm(book.title || '');
-            const bComp = compact(bNorm);
-            const CERT_GROUPS = [
-              ['공인중개사'], ['공무원'], ['전기기사'], ['산업안전기사'],
-              ['전산회계'], ['전산세무'], ['재경관리사'], ['투자자산운용사'], ['매경test', 'tesat'],
-              ['한능검', '한국사능력검정', '한국사능력검정시험'],
-              ['토익', 'toeic'], ['토플', 'toefl'], ['오픽', 'opic'], ['아이엘츠', 'ielts'],
-              ['jlpt', '일본어능력시험'], ['hsk'], ['컴활', '컴퓨터활용능력'],
-              ['정보처리기사', '정처기'], ['sqld'], ['adsp'], ['빅데이터분석기사'],
-              ['운전면허'], ['파이썬', 'python'], ['자료구조'], ['운영체제'], ['네트워크'], ['정보보안'],
-              ['미시경제', '미시경제학'], ['거시경제', '거시경제학'],
-              ['부동산 세법'], ['민법총칙'], ['물권법'], ['계약법'], ['민사특별법'], ['부동산등기법'], ['지적법'], ['행정법'], ['헌법'], ['행정학'],
-            ];
-            let certHit = false;
-            for (const grp of CERT_GROUPS) {
-              if (grp.some(t => hasTerm(qNorm, qCompact, t)) && grp.some(t => hasTerm(bNorm, bComp, t))) {
-                score += 12;
-                certHit = true;
-              }
-            }
-            // 급수·레벨 정확 일치 보너스 (1급/2급/N1~N5/3급~6급)
-            const qLvl = qNorm.match(/(?:[1-6]급|n[1-5])/i)?.[0];
-            if (certHit && qLvl && hasTerm(bNorm, bComp, qLvl)) score += 6;
-            if (!certHit && (book.level === 'elem' || book.level === 'mid' || book.level === 'high') && /공인중개사|공무원|전기기사|산업안전기사|전산회계|전산세무|재경관리사|한능검|한국사능력검정|토익|toeic|jlpt|hsk|컴활|정보처리기사|정처기|sqld|adsp|빅데이터분석기사/i.test(qNorm)) {
-              score -= 10;
-            }
-          }
-
-          const ownLevelBook = (gRank >= 0 && gRank < 6 && book.level === 'elem') || (gRank >= 6 && gRank < 9 && book.level === 'mid');
-          if (gRank >= 0 && gRank < 9 && !wide && !strongHits && !ownLevelBook) continue;
-          if (score < 4) continue;
-          if (strict && !strongHits && !hasTerm(qNorm, qCompact, card.title || '')) continue;
-
-          const useHigh = !isUnivCard && !explicitUniv && (gRank < 12) && !wide;
-          hits.push({ book, card, score, strongHits, useHigh });
+        } else if (gRank >= 0 && gRank < cRank && !wide) {
+          if (!strongHit) continue;
+          const isDualMath = Boolean(card.highCore || card.highTitle || !book.level) && (card.id === '2.1' || card.id === '1.1');
+          if (gRank < 9 && bandOf(gRank) !== bandOf(cRank) && !isDualMath) continue;
+          if (gRank === 9 && (!book.subject || book.subject === 'math') && card.id === '2.1' && !/미분계수|도함수|미분이\s*뭐|미분이란|미분\s*기초|미분\s*개념|미분가능/.test(qNorm)) continue;
         }
+        if (gRank >= 0 && gRank < 9 && !wide && !strongHit && bandOf(cRank) !== own) continue;
+        if (strict && (!m.whole || m.cover < 0.6)) continue;
+
+        // 학생의 학년에서 멀수록 낮춘다. 아래 학년 것은 질문을 거의 다 덮을 때만 남는다 (고3의 '피타고라스 정리'에는 중2 카드, '삼각함수 그래프'에 초2 '표를 그래프로'는 아님)
+        let fit = 1;
+        if (want >= 0) {
+          const gap = want - bandOf(cRank);
+          fit = gap > 0 ? [1, 0.8, 0.64, 0.5][gap] : gap < 0 ? 0.78 : 1;
+          if (gap === 0 && want === own) fit -= gRank >= cRank ? Math.min(0.12, (gRank - cRank) * (own === 0 ? 0.05 : 0.025)) : Math.min(0.2, (cRank - gRank) * 0.06);
+        } else if (isUnivCard && !explicitUniv) fit = wide ? 0.9 : 0.75;
+        if (book.level === 'univ' && own >= 0 && own < 3) fit -= 0.2;
+        const kind = picker.kindOf(card.title, String(card.id));
+        if (kind === 'paper') fit *= q.paper ? 0.9 : 0.55;
+        else if (kind === 'sheet') fit *= q.sheet ? 0.9 : 0.3;
+        else if (kind === 'appendix') fit *= 0.7;
+        if (!q.paper && /기출|실전|N제|모의/.test(book.subtitle || '')) fit *= 0.92;   // 개념을 물으면 기출·실전 권보다 개념 권 먼저
+        if (m.cover * fit < NEED.cover) continue;
+        let score = 10 * fit * m.cover * (0.45 + 0.3 * m.focus + 0.25 * m.inTitle) + Math.min(2, m.name) * 0.6 + Math.min(2, m.plain) * 0.4 + (m.sameBook ? 0.8 : 0) + (m.called ? 1.2 : 0) - Math.min(4, Math.max(0, m.chapter)) * 0.12;
+
+        // 질문에 시험명·교재명 핵심어(동의어·급수 포함)가 직접 들어 있으면 해당 책에 강한 가산점
+        score += certBonus(qNorm, book);
+        if (score < NEED.score) continue;
+        const useHigh = !isUnivCard && !explicitUniv && (gRank < 12) && !wide;
+        hits.push({ book, card, score, strongHits: strongHit ? 1 : 0, useHigh, above: gRank >= 0 && cRank > gRank, about: m.about, words: m.words });
       }
     }
 
     hits.sort((a, b) => b.score - a.score || b.strongHits - a.strongHits);
     if (!hits.length) return [];
     const top = [hits[0]];
-    if (max > 1 && hits[1]) {
-      const secondOk = pinnedKey ? hits[1].score >= 6 : hits[1].score >= Math.max(4, hits[0].score * 0.5);
-      if (secondOk) top.push(hits[1]);
+    if (max > 1) {
+      // 둘째 카드: 첫째가 못 덮은 말을 덮거나(순열과 조합), 제목이 바로 그 이야기이거나, 같은 단원의 다른 권일 때만
+      const [a] = hits, near = pinnedKey ? NEED.pinned : a.score * (long ? NEED.close : NEED.second);
+      const b = hits.slice(1, 12).find(h => h.score >= near && (a.above || !h.above || (scope === 'wide' && h.strongHits)) && (pinnedKey || (h.score >= a.score * NEED.close && !meaning) || h.about >= NEED.about || h.card.title === a.card.title || [...h.words].some(w => !a.words.has(w))));
+      if (b) top.push(b);
     }
     return top;
   }
@@ -433,7 +408,7 @@ export function detectExam(query = '', explicit = '') {
   if (/토익|TOEIC|파트\s*[1-7]|part\s*[1-7]|텝스|TEPS|토플|TOEFL|아이엘츠|IELTS|오픽|OPIc|JLPT|HSK/i.test(s)) return 'toeic';
   if (/한능검|한국사능력검정|전산회계|전산세무|재경관리사|투자자산운용사|공인중개사|공무원|운전면허|산업안전|전기기사|전기산업기사|정보처리기사|정처기|컴활|SQLD|ADsP|빅데이터분석기사|자격증|행정법|민법\s*제/i.test(s)) return 'cert';
   if (/내신|서술형|중간고사|기말고사|수행평가|학교\s*시험/i.test(s)) return 'school';
-  if (/수능|평가원|모의고사|모평|학평|킬러|준킬러|실전\s*개념|비율\s*관계|차함수/i.test(s)) return 'csat';
+  if (/수능|평가원|모의고사|모평|학평|킬러|준킬러|실전\s*개념|비율\s*관계|(?<![가-힣])차함수/i.test(s)) return 'csat';
   if (ESSAY_MAYBE.test(s) && !ESSAY_NOT.test(s)) return 'essay';
   return '';
 }
@@ -442,12 +417,14 @@ const plainQuery = q => (detectExam(q) === 'essay' ? String(q).replace(/(?:수�
 
 export function createSkillBook(initialPacks = [], { open = null } = {}) {
   const skills = [];
+  let index = null;
   const addPack = raw => {
     if (!raw || typeof raw !== 'object' || raw.hidden) return;
     const packs = Array.isArray(raw) ? raw : Array.isArray(raw.packs) ? raw.packs : [raw];
     for (const p of packs) {
       if (!p || typeof p !== 'object' || p.hidden) continue;
       const list = Array.isArray(p.skills) ? p.skills : Array.isArray(p.cards) ? p.cards : [];
+      index = null;
       for (const sk of list) {
         if (!sk || typeof sk !== 'object' || !sk.title) continue;
         skills.push({
@@ -467,34 +444,43 @@ export function createSkillBook(initialPacks = [], { open = null } = {}) {
   };
   for (const p of initialPacks) addPack(p);
 
-  function find(query, { exam = '', subject = '', max = 2 } = {}) {
+  // 스킬이 나오는 학년: 편입은 대학, 수능은 고2, 내신은 열쇠말에 적힌 대로(중1 수학, 공통수학1은 고1, 나머지 고등은 고2)
+  const levelOf = sk => {
+    if (sk.subject !== 'math') return -1;
+    const mid = sk.keys.map(k => k.match(/중([1-3])/)?.[1]).find(Boolean);
+    return rankOf(sk.exam === 'transfer' ? '대1' : sk.exam === 'csat' ? '고2' : mid ? `중${mid}` : sk.exam === 'school' ? (sk.keys.some(k => /공통수학/.test(k)) ? '고1' : '고2') : '');
+  };
+  const indexOf = () => {
+    if (!index) { const list = skills.filter(sk => isOpen(open, sk.subject)); index = { list, picker: createPicker(list.map(sk => ({ title: sk.title, strong: sk.triggers, keys: sk.keys }))) }; }
+    return index;
+  };
+
+  function find(query, { exam = '', subject = '', grade = '', max = 2 } = {}) {
     if (!skills.length) return [];
     const qNorm = norm(query);
     if (qNorm.length < 2) return [];
-    const qCompact = compact(qNorm);
+    const { list, picker } = indexOf(), gRank = rankOf(grade), own = gRank < 0 ? -1 : bandOf(gRank);
     const hits = [];
-    for (const sk of skills) {
-      if (!isOpen(open, sk.subject)) continue;
+    const q = picker.read(qNorm);
+    for (const [i, m] of picker.look(q)) {
+      const sk = list[i];
       if (exam && sk.exam !== 'all' && sk.exam !== exam) continue;
       if (subject && sk.subject !== 'all' && sk.subject !== subject && !(exam === 'cert' && sk.exam === 'cert')) continue;
-      let score = 0, trigHits = 0;
-      for (const t of sk.triggers) {
-        if (hasTerm(qNorm, qCompact, t)) { score += 6; trigHits++; }
-      }
-      for (const k of sk.keys) {
-        if (hasTerm(qNorm, qCompact, k)) score += 2;
-      }
-      if (hasTerm(qNorm, qCompact, sk.title)) score += 6;
-      if (score < 4) continue;
-      if (exam && sk.exam === exam) score += 3;
-      if (subject && sk.subject === subject) score += 2;
-      hits.push({ sk, score, trigHits });
+      // 학년에 안 맞는 요령은 붙이지 않는다(초3 '직각삼각형'에 편입 삼각치환). 학생이 그 시험을 목표로 골랐으면 그대로 둔다
+      const lv = levelOf(sk);
+      if (own >= 0 && lv >= 0 && (bandOf(lv) > own || (own === 2 && lv > gRank) ? !(exam === 'transfer' && sk.exam === 'transfer') : own === 3 && bandOf(lv) < 3 && !exam)) continue;
+      // 발동 신호 하나가 통째로 맞고, 그 말이 스킬 제목에도 있거나 질문을 거의 다 덮을 때만
+      if (!m.exact || !(m.main || q.long) || m.cover < 0.5 || (m.inTitle < 0.4 && m.cover < 0.95)) continue;
+      let score = 10 * m.cover * (0.45 + 0.3 * m.focus + 0.25 * m.inTitle) + Math.min(2, m.name) * 0.6;
+      if (exam && sk.exam === exam) score += 1.5;
+      if (subject && sk.subject === subject) score += 1;
+      hits.push({ sk, score });
     }
-    hits.sort((a, b) => b.score - a.score || b.trigHits - a.trigHits);
-    return hits.slice(0, max).map(h => h.sk);
+    hits.sort((a, b) => b.score - a.score);
+    return hits.filter(h => h.score >= hits[0].score * 0.75).slice(0, max).map(h => h.sk);
   }
 
-  function prompt(query, { exam = '', subject = '', style = 'standard' } = {}) {
+  function prompt(query, { exam = '', subject = '', grade = '', style = 'standard' } = {}) {
     const resolvedExam = detectExam(query, exam);
     const parts = [];
     if (resolvedExam && EXAM_META[resolvedExam]) {
@@ -502,7 +488,7 @@ export function createSkillBook(initialPacks = [], { open = null } = {}) {
     }
     // 정석 위주 + 내신 서술형·수리논술이면 실전 단축 스킬을 강제로 꽂지 않는다
     const allowSkills = style !== 'standard' || (resolvedExam && resolvedExam !== 'school' && resolvedExam !== 'essay');
-    const matched = allowSkills ? find(query, { exam: resolvedExam, subject, max: 2 }) : [];
+    const matched = allowSkills ? find(query, { exam: resolvedExam, subject, grade, max: 2 }) : [];
     if (matched.length) {
       const body = matched.map(sk => {
         const ls = [`[실전 스킬: ${sk.title}]`];
@@ -567,18 +553,19 @@ export function createRoadmapBook(initialPacks = [], { open = null } = {}) {
   function find(query, { grade = '', exam = '', subject = '', max = 2 } = {}) {
     if (asksClosed(open, subject)) return [];   // '초3 영어 공부 순서'에 수학 로드맵을 꽂지 않는다
     if (!cards.length || detectExam(query) === 'essay') return [];   // 수리논술 로드맵은 아직 없다. 수능이나 글쓰기 로드맵을 대신 꽂지 않는다
-    const qNorm = norm(query);
-    if (qNorm.length < 2) return [];
-    const qCompact = compact(qNorm);
-    const gRank = rankOf(grade);
-    const resolvedExam = detectExam(query, exam);
-    const gLevel = gRank >= 0 && gRank < 6 ? 'elem'
-      : gRank >= 6 && gRank < 9 ? 'mid'
-      : gRank >= 9 && gRank < 12 ? 'high'
-      : gRank >= 12 ? 'univ' : '';
+    if (norm(query).length < 2) return [];
+    const gRank = rankOf(grade), resolvedExam = detectExam(query, exam);
+    // 학생의 학교급과 질문에 적힌 학교급('중3인데 고등 선행')의 것만. 초2에게 수능 로드맵을 꽂지 않는다
+    const LEVELS = ['elem', 'mid', 'high', 'univ'];
+    const said = LEVELS.filter((_, i) => [/초등|초[1-6]/, /중등|중학|중[1-3]/, /수능|고등|고[1-3](?!\d)|예비\s*고/, /편입|대학|전공|공대|대[1-4](?!\d)/][i].test(query));
+    const own = gRank >= 0 ? LEVELS[bandOf(gRank)] : '';
+    // 학년도 함께 찾는 말로 쓴다('중2 공부', '고2 내신')
+    const qNorm = norm(`${grade} ${query}`), qCompact = compact(qNorm);
     const hits = [];
     for (const rm of cards) {
       if (!canUse(rm)) continue;
+      if (LEVELS.includes(rm.level) && (own || said.length) && rm.level !== own && !said.includes(rm.level)) continue;
+      if (/^(?:csat|transfer)$/.test(rm.exam) && rm.exam !== resolvedExam && (resolvedExam || gRank < rankOf('고2') || (rm.exam === 'transfer' && rm.subject === 'math'))) continue;   // 시험 로드맵은 그 시험을 말했을 때만(수능은 고2·고3이면 그냥도)
       let score = 0, trigHits = 0;
       for (const t of rm.triggers) {
         if (hasTerm(qNorm, qCompact, t)) { score += 6; trigHits++; }
@@ -607,7 +594,7 @@ export function createRoadmapBook(initialPacks = [], { open = null } = {}) {
       if (score < 4) continue;
       if (resolvedExam && rm.exam === resolvedExam) score += 3;
       if (subject && subject !== 'all' && rm.subject === subject) score += 2;
-      if (gLevel && rm.level === gLevel) score += 3;
+      if (said.length ? said.includes(rm.level) : rm.level === own) score += 3;
       hits.push({ rm, score, trigHits });
     }
     hits.sort((a, b) => b.score - a.score || b.trigHits - a.trigHits);
@@ -717,6 +704,7 @@ export function initShelf({ dirs = [PUBLIC_DIR, NOTES_DIR, PRIVATE_DIR], skillDi
       })
       .catch(e => console.warn('도서관 원격 불러오기 실패:', e.message));
   }
+  setTimeout(() => { activeShelf.find('준비'); activeSkills.find('준비'); }, 1000).unref();   // 찾아보기를 미리 지어 첫 질문이 기다리지 않게
   return shelfStats();
 }
 

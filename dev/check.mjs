@@ -287,6 +287,24 @@ await Promise.all([
     if (got(null) !== '1,1,1,2,2,1,1') bad.push(`모두 열기: ${got(null)}`);
     return bad.join('\n');
   }),
+  guard('수학 질문에 맞는 자료만 붙음 (pickkit.mjs, dev/picks.txt)', async () => {
+    // 손으로 정답을 적어 둔 질문 400개쯤. 책을 더하거나 고르는 법을 고쳐서 나빠지면 걸린다. 자세히 보기: node dev/picks.mjs
+    const S = await import('../shelf.mjs'), { runPicks } = await import('./picks.mjs'), bad = []; S.initShelf({ env: {}, skipUrl: true });
+    if (S.OPEN_SUBJECTS?.join() !== 'math') return '';      // 정답지는 수학만 열어 둔 때의 것
+    const r = runPicks(S.findShelfCards);
+    if (r.wrong.length > 22) bad.push(`엉뚱한 자료가 붙은 질문 ${r.wrong.length}개 (22개까지): ${r.wrong.slice(0, 5).join(' / ')}`);
+    if (r.missed.length > 36) bad.push(`딱 맞는 자료를 놓친 질문 ${r.missed.length}개 (36개까지): ${r.missed.slice(0, 5).join(' / ')}`);
+    const cards = (q, grade) => S.findShelfCards(q, { grade }).map(h => h.card.title).join(' ＋ ');
+    const skills = (q, grade) => S.findSkills(q, { grade, subject: 'math' }).map(k => k.title).join(' ＋ ');
+    const maps = (q, grade) => S.findRoadmapCards(q, { grade, subject: 'math' }).map(m => m.title).join(' ＋ ');
+    for (const [pick, q, grade, want, never] of [
+      [cards, '복소수가 뭐야', '고1', /복소수/, /(?<!복)소수/], [cards, '삼각함수 그래프', '고2', /삼각함수의 그래프/, /표를/], [cards, '피타고라스 정리 다시 알려줘', '고3', /피타고라스/], [cards, 'x^3-2x 미분해줘', '고2', /도함수|미분/],
+      [cards, '편미분 하는 법', '', /편도함수/], [cards, '안녕하세요 선생님', '중2', /^$/], [cards, '왜 그런지 더 쉽게 설명해줘', '고2', /^$/], [cards, '콤팩트성의 뜻', '고1', /^$/],
+      [skills, '일차함수 기울기가 무슨 뜻이야?', '중2', /일차함수/, /차함수 h/], [skills, '직각삼각형이 뭐예요', '초3', /^$/], [skills, '이상적분 수렴 판정', '대1', /이상적분/, /여사건/], [skills, '치환적분 방법', '고3', /치환적분/],
+      [maps, '수학 어떻게 공부해야 해?', '초2', /초1·2/, /수능/], [maps, '중간고사 수학 공부 계획 짜줘', '중2', /중2/, /수능/], [maps, '수능 수학 로드맵', '고3', /수능 수학/], [maps, '편입수학 공부 순서', '대1', /편입수학/, /수능/],
+    ]) { const got = pick(q, grade); if (!want.test(got) || never?.test(got)) bad.push(`${grade} ${q} → ${got || '없음'}`); }
+    return bad.join('\n');
+  }),
   guard('서버 셀프테스트', async () => { const r = await run(process.execPath, ['server.mjs', '--selftest']); return r.ok && /selftest ok/.test(r.out) ? '' : r.out.split('\n').slice(-6).join('\n'); }),
   guard('공개 저장소에 올리면 안 되는 것 없음', async () => {
     const out = files.filter(f => /(^|\/)(access-code\.txt|server\.log|last-[\w-]+\.txt|\.env[^/]*|data\/.*)$/.test(f)).map(f => `${f}: 이 컴퓨터에만 있어야 하는 파일`);
