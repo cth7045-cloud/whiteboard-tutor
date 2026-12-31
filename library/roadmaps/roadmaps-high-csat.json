@@ -9,6 +9,7 @@
       "level": "high",
       "exam": "school",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "고교학점제",
         "고1 공통과목",
@@ -117,6 +118,7 @@
       "level": "high",
       "exam": "all",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "고2 내신 수능",
         "고2 공부 순서",
@@ -233,6 +235,7 @@
       "level": "high",
       "exam": "csat",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "수능 연간 계획",
         "고3 수능 로드맵",
@@ -1024,6 +1027,7 @@
       "level": "high",
       "exam": "school",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "고등 서술형 대비",
         "고등 수행평가 관리",

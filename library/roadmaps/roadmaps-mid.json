@@ -9,6 +9,7 @@
       "level": "mid",
       "exam": "school",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "자유학기제",
         "중1 공부",
@@ -118,6 +119,7 @@
       "level": "mid",
       "exam": "school",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "중2 내신",
         "중2 공부",
@@ -233,6 +235,7 @@
       "level": "mid",
       "exam": "school",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "중3 내신",
         "고입 준비",
@@ -353,6 +356,7 @@
       "level": "mid",
       "exam": "school",
       "subject": "math",
+      "serves": ["math"],
       "triggers": [
         "중등 수학 과학",
         "중학 수학 과학 연계",

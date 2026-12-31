@@ -269,6 +269,24 @@ await Promise.all([
     const a = L([.1, '1.1 벡터의 뜻'], [.5, '1.2 네 가지 관점'], [.88, '셋째 관점은 다음과 같이']), b = L([.1, '행의 결합으로 본다.']);
     return [...Object.entries(said).filter(([q, w]) => say(q) !== w).map(([q]) => `${q} → ${say(q)}`), ...(off === 6 ? [] : [`인쇄된 번호 ${off}`]), ...(K.runsOn('네 가지 관점 설명해 줘', a, b) && !K.runsOn('네 가지 관점 설명해 줘', a, L([.1, '1.3 다른 절'])) && !K.runsOn('벡터의 뜻이 뭐야?', a, b) ? [] : ['다음 쪽으로 이어지는지'])].join('\n');
   }),
+  guard('닫아 둔 과목의 자료가 수업에 안 붙음 (shelf.mjs OPEN_SUBJECTS)', async () => {
+    // 진짜 자료를 다 읽어 놓고, 다른 과목 자료가 붙기 쉬운 질문을 던진다. 스위치가 null(모두 열기)이면 섞인 것만 본다
+    const S = await import('../shelf.mjs'), O = S.OPEN_SUBJECTS, bad = []; S.initShelf({ env: {}, skipUrl: true });
+    const closed = (x, q, what) => { if (O && !O.includes(x.subject) && !x.serves?.some(s => O.includes(s))) bad.push(`${q} → ${what} ${x.title} (${x.subject})`); };
+    const ask = (q, grade = '', pin = null) => { for (const h of S.findShelfCards(q, { grade, scope: 'wide', pin })) closed({ title: `${h.book.title} ${h.card.title}`, subject: h.book.subject }, q, '책'); for (const x of S.findSkills(q)) closed(x, q, '스킬'); for (const x of S.findRoadmapCards(q, { grade })) closed(x, q, '로드맵'); };
+    for (const [q, g] of [['수열의 극한 처음부터 알려줘', '고3'], ['선형대수 처음부터 알려줘', '대1'], ['라플라스 변환 하는 법', '대2'], ['명제의 역 이 대우', '고1'], ['그래프 읽는 방법 설명해줘'], ['임진왜란 전개 과정', '고1'], ['산화 환원 반응', '고2'], ['공무원 행정법 행정행위 효력'], ['엑셀 VLOOKUP 함수'], ['토익 파트5 품사 자리'],
+      ['공인중개사 동차 공부 순서 알려줘'], ['고1 통합과학 공부 방법', '고1'], ['초등 영어 과학 사회 공부 순서', '초3']]) ask(q, g);
+    ask('이 단원 설명해 줘', '', { bookId: 'major-04-physics', cardId: S.libraryBook('major-04-physics').cards[0].id });
+    // 수학은 그대로 붙어야 한다
+    if (!O || O.includes('math')) for (const [q, g] of [['로그가 뭐야?', '고2'], ['피타고라스 정리는 왜 성립해?', '중2'], ['고유값과 대각화', '대1'], ['약분과 통분', '초5']]) if (!S.findShelfCards(q, { grade: g }).some(h => h.book.subject === 'math')) bad.push(`${q}: 수학 책이 안 붙음`);
+    // 스위치가 하는 일: 과목이 안 적힌 책은 제목으로 가리고, 섞인 로드맵은 serves가 있을 때만, 추천 단원도 열린 과목만. null이면 모두 열린다
+    const law = { id: 'law', title: '공무원 행정법', cards: [{ id: '1', title: '행정행위', strong: ['행정행위'], core: '가' }] }, cal = { id: 'cal', title: '편입수학 미분학', cards: [{ id: '1', title: '로피탈', strong: ['로피탈'], core: '나' }] };
+    const got = open => { const s = S.createShelf([law, cal], { open }), r = S.createRoadmapBook([{ roadmaps: [{ title: '중학 로드맵', subject: 'all', serves: ['math'], triggers: ['중2'], startWith: ['중2 수학 일차함수', '중2 영어 시제'] }, { title: '영과사', subject: 'all', triggers: ['중2'] }] }], { open });
+      return [s.find('행정행위').length, s.find('이거', { pin: { bookId: 'law', cardId: '1' } }).length, s.find('로피탈', { scope: 'wide' }).length, r.find('중2 공부 순서').length, r.find('중2 영어', { subject: 'english' }).length, /영어 시제/.test(r.prompt('중2 공부 순서')) ? 1 : 0, S.createSkillBook([{ subject: 'english', skills: [{ title: '품사', triggers: ['빈칸'] }] }], { open }).find('빈칸').length].join(); };
+    if (got(['math']) !== '0,0,1,1,0,0,0') bad.push(`수학만 열기: ${got(['math'])}`);
+    if (got(null) !== '1,1,1,2,2,1,1') bad.push(`모두 열기: ${got(null)}`);
+    return bad.join('\n');
+  }),
   guard('서버 셀프테스트', async () => { const r = await run(process.execPath, ['server.mjs', '--selftest']); return r.ok && /selftest ok/.test(r.out) ? '' : r.out.split('\n').slice(-6).join('\n'); }),
   guard('공개 저장소에 올리면 안 되는 것 없음', async () => {
     const out = files.filter(f => /(^|\/)(access-code\.txt|server\.log|last-[\w-]+\.txt|\.env[^/]*|data\/.*)$/.test(f)).map(f => `${f}: 이 컴퓨터에만 있어야 하는 파일`);

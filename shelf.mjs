@@ -7,6 +7,17 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { GRADES } from './course.mjs';
 import { gcsConfigured, localObjectFile } from './gcs.mjs';
+import { detectSubject } from './subjects.mjs';
+
+// ── 스위치: 수업에 연결할 참고 자료의 과목 ──
+// 지금은 수학만 연다 (2026-12-31 사용자: 수학으로 먼저 출시하니 다른 과목 자료는 일단 닫아 두기).
+//   모두 다시 열기: null   ·   과학만 더 열기: ['math', 'phys_chem', 'physics', 'bio_earth']   (과목 이름은 자료 파일의 "subject")
+// 자료 파일은 그대로 다 읽어 두고, 수업(강의·과외·교재·공부 상담)에 꽂을 때만 거른다. 개념북·스킬북·로드맵, 원격으로 받은 책, 직접 고른 단원까지 모두 여기를 지난다.
+// 여러 과목이 섞인 로드맵은 파일에 "serves": ["math"]라고 적힌 것만 함께 열린다(수학 공부 순서나 방법이 들어 있는 것).
+export const OPEN_SUBJECTS = ['math'];
+const isOpen = (open, subject) => !open || open.includes(String(subject || '').trim().toLowerCase());
+// 닫힌 과목을 뚜렷이 묻는 질문인가. 'lang_general'은 과목을 못 알아본 질문에도 붙는 이름이라 여기서는 치지 않는다
+const asksClosed = (open, subject) => Boolean(subject) && subject !== 'all' && subject !== 'lang_general' && !isOpen(open, subject);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, 'library');
@@ -78,20 +89,22 @@ function hasTerm(qNorm, qCompact, term) {
   return tc.length >= 2 && /[가-힣\d^/()]/.test(tc) && qCompact.includes(tc);
 }
 
-export function createShelf(initialBooks = []) {
-  const byId = new Map();
+export function createShelf(initialBooks = [], { open = null } = {}) {
+  const byId = new Map(), closed = new Set();   // closed: 과목이 닫혀 있어 수업에는 연결하지 않는 책 (도서관 목록과 PDF에는 그대로 남는다)
   const addBooks = raw => {
     for (const b of normalizeBooks(raw)) {
       const id = String(b.id || b.title || `book-${byId.size + 1}`);
       byId.set(id, { ...b, id });
+      // 과목이 안 적힌 책은 제목으로 가린다. 그래도 모르면 닫아 둔다
+      if (isOpen(open, b.subject || detectSubject([b.title, b.subtitle, b.category, id].filter(Boolean).join(' ')).id)) closed.delete(id); else closed.add(id);
     }
   };
   addBooks(initialBooks);
 
   function stats() {
-    let cards = 0;
-    for (const b of byId.values()) cards += b.cards.length;
-    return { books: byId.size, cards };
+    let cards = 0, openCards = 0;
+    for (const b of byId.values()) { cards += b.cards.length; if (!closed.has(b.id)) openCards += b.cards.length; }
+    return { books: byId.size, cards, openBooks: byId.size - closed.size, openCards };
   }
 
   // 도서관 목록(가벼운 목차·검색용 요약, order 순 정렬)
@@ -174,7 +187,7 @@ export function createShelf(initialBooks = []) {
     if (pin && typeof pin === 'object' && pin.bookId && pin.cardId) {
       const pb = byId.get(String(pin.bookId));
       const pc = pb?.cards?.find(c => String(c.id) === String(pin.cardId));
-      if (pb && pc) {
+      if (pb && pc && !closed.has(pb.id)) {
         pinnedKey = `${pb.id}:${pc.id}`;
         hits.push({ book: pb, card: pc, score: 999, strongHits: 99, useHigh: false });
       }
@@ -183,6 +196,8 @@ export function createShelf(initialBooks = []) {
     const qNorm = norm(plainQuery(query));
     if (qNorm.length >= 2) {
       const qCompact = compact(qNorm);
+      // 닫힌 과목의 질문에는 그 과목 카드가 빠진 자리에 엉뚱한 카드가 올라오기 쉽다('비문학' → '비의 뜻'). 그때는 카드의 핵심어나 제목이 통째로 들어 있어야 꽂는다
+      const about = detectSubject(plainQuery(query)), strict = about.score > 0 && !isOpen(open, about.id);
       const gRank = rankOf(grade);
       const wide = scope === 'wide';
       const explicitUniv = EXPLICIT_UNIV.test(qNorm);
@@ -194,6 +209,7 @@ export function createShelf(initialBooks = []) {
         : '';
 
       for (const book of byId.values()) {
+        if (closed.has(book.id)) continue;
         if (book.catalogOnly) continue;   // 목차·열람 전용 책은 도서관에서 직접 골랐을 때(pin)만 수업에 연결해 오매칭을 막는다
         for (const card of book.cards) {
           if (`${book.id}:${card.id}` === pinnedKey) continue;
@@ -293,6 +309,7 @@ export function createShelf(initialBooks = []) {
           const ownLevelBook = (gRank >= 0 && gRank < 6 && book.level === 'elem') || (gRank >= 6 && gRank < 9 && book.level === 'mid');
           if (gRank >= 0 && gRank < 9 && !wide && !strongHits && !ownLevelBook) continue;
           if (score < 4) continue;
+          if (strict && !strongHits && !hasTerm(qNorm, qCompact, card.title || '')) continue;
 
           const useHigh = !isUnivCard && !explicitUniv && (gRank < 12) && !wide;
           hits.push({ book, card, score, strongHits, useHigh });
@@ -423,7 +440,7 @@ export function detectExam(query = '', explicit = '') {
 // 자료를 찾을 때만: 수리논술의 '논술'이라는 말이 글쓰기·취업 논술 자료를 불러오지 않게 뺀다
 const plainQuery = q => (detectExam(q) === 'essay' ? String(q).replace(/(?:수리|자연계열?|이과)?\s*논술/g, ' ') : q);
 
-export function createSkillBook(initialPacks = []) {
+export function createSkillBook(initialPacks = [], { open = null } = {}) {
   const skills = [];
   const addPack = raw => {
     if (!raw || typeof raw !== 'object' || raw.hidden) return;
@@ -457,6 +474,7 @@ export function createSkillBook(initialPacks = []) {
     const qCompact = compact(qNorm);
     const hits = [];
     for (const sk of skills) {
+      if (!isOpen(open, sk.subject)) continue;
       if (exam && sk.exam !== 'all' && sk.exam !== exam) continue;
       if (subject && sk.subject !== 'all' && sk.subject !== subject && !(exam === 'cert' && sk.exam === 'cert')) continue;
       let score = 0, trigHits = 0;
@@ -499,7 +517,7 @@ export function createSkillBook(initialPacks = []) {
     return parts.length ? `\n\n${parts.join('\n\n')}` : '';
   }
 
-  return { addPack, find, prompt, count: () => skills.length };
+  return { addPack, find, prompt, count: () => skills.length, openCount: () => skills.filter(sk => isOpen(open, sk.subject)).length };
 }
 
 // ── 학습 로드맵 · 교육과정 · 시험 준비 상담 카드(library/roadmaps/*.json) ──
@@ -511,8 +529,9 @@ export function detectCounseling(query = '') {
   return COUNSELING_RE.test(s);
 }
 
-export function createRoadmapBook(initialPacks = []) {
+export function createRoadmapBook(initialPacks = [], { open = null } = {}) {
   const cards = [];
+  const canUse = rm => isOpen(open, rm.subject) || rm.serves.some(s => isOpen(open, s));
   const addPack = raw => {
     if (!raw || typeof raw !== 'object' || raw.hidden) return;
     const packs = Array.isArray(raw) ? raw : Array.isArray(raw.packs) ? raw.packs : [raw];
@@ -528,6 +547,7 @@ export function createRoadmapBook(initialPacks = []) {
           level: String(rm.level || p.level || 'all').toLowerCase(),
           exam: String(rm.exam || p.exam || 'all').toLowerCase(),
           subject: String(rm.subject || p.subject || 'all').toLowerCase(),
+          serves: Array.isArray(rm.serves) ? rm.serves : [],
           triggers: [...(rm.triggers || []), ...(rm.strong || [])],
           combos: Array.isArray(rm.combos) ? rm.combos : [],
           keys: [...(rm.keys || [])],
@@ -545,6 +565,7 @@ export function createRoadmapBook(initialPacks = []) {
   for (const p of initialPacks) addPack(p);
 
   function find(query, { grade = '', exam = '', subject = '', max = 2 } = {}) {
+    if (asksClosed(open, subject)) return [];   // '초3 영어 공부 순서'에 수학 로드맵을 꽂지 않는다
     if (!cards.length || detectExam(query) === 'essay') return [];   // 수리논술 로드맵은 아직 없다. 수능이나 글쓰기 로드맵을 대신 꽂지 않는다
     const qNorm = norm(query);
     if (qNorm.length < 2) return [];
@@ -557,6 +578,7 @@ export function createRoadmapBook(initialPacks = []) {
       : gRank >= 12 ? 'univ' : '';
     const hits = [];
     for (const rm of cards) {
+      if (!canUse(rm)) continue;
       let score = 0, trigHits = 0;
       for (const t of rm.triggers) {
         if (hasTerm(qNorm, qCompact, t)) { score += 6; trigHits++; }
@@ -609,7 +631,8 @@ export function createRoadmapBook(initialPacks = []) {
     }
     if (rm.strategy) ls.push(`- 핵심 전략·시간 배분: ${rm.strategy}`);
     if (rm.pitfalls.length) ls.push(`- 자주 실패하는 공부법 함정: ${rm.pitfalls.join(' / ')}`);
-    if (rm.startWith.length) ls.push(`- 드로터 바로 시작 추천 단원: ${rm.startWith.join(', ')}`);
+    const start = open && rm.serves.length ? rm.startWith.filter(s => isOpen(open, detectSubject(s).id)) : rm.startWith;   // 섞인 카드에서는 열린 과목의 단원만 권한다
+    if (start.length) ls.push(`- 드로터 바로 시작 추천 단원: ${start.join(', ')}`);
     return ls.join('\n');
   }
 
@@ -626,12 +649,12 @@ export function createRoadmapBook(initialPacks = []) {
     return `\n\n${guide}\n\nVERIFIED ROADMAP CARDS (base your curriculum facts, exam structure, study sequence, time allocation, and pitfall warnings strictly on these verified cards — never invent fake exam rules or outdated curriculum info):\n${body}`;
   }
 
-  return { addPack, find, prompt, count: () => cards.length };
+  return { addPack, find, prompt, count: () => cards.length, openCount: () => cards.filter(canUse).length };
 }
 
-const activeShelf = createShelf();
-const activeSkills = createSkillBook();
-const activeRoadmaps = createRoadmapBook();
+const activeShelf = createShelf([], { open: OPEN_SUBJECTS });
+const activeSkills = createSkillBook([], { open: OPEN_SUBJECTS });
+const activeRoadmaps = createRoadmapBook([], { open: OPEN_SUBJECTS });
 
 function loadDir(dir) {
   if (!dir || !existsSync(dir)) return;
@@ -690,18 +713,19 @@ export function initShelf({ dirs = [PUBLIC_DIR, NOTES_DIR, PRIVATE_DIR], skillDi
           : await r.json();
         activeShelf.addBooks(data);
         const st = activeShelf.stats();
-        console.log(`도서관(원격) 연결: ${st.books}권 · ${st.cards}개 단원`);
+        console.log(`도서관(원격) 연결: ${st.books}권 · ${st.cards}개 단원 (수업에 연결 ${st.openBooks}권 · ${st.openCards}개 단원)`);
       })
       .catch(e => console.warn('도서관 원격 불러오기 실패:', e.message));
   }
-  return { ...activeShelf.stats(), skills: activeSkills.count(), roadmaps: activeRoadmaps.count() };
+  return shelfStats();
 }
 
 export const shelfPrompt = (query, opts) => activeShelf.prompt(query, opts);
 export const skillPrompt = (query, opts) => activeSkills.prompt(query, opts);
 export const roadmapPrompt = (query, opts) => activeRoadmaps.prompt(query, opts);
-export const shelfStats = () => ({ ...activeShelf.stats(), skills: activeSkills.count(), roadmaps: activeRoadmaps.count() });
+export const shelfStats = () => ({ ...activeShelf.stats(), skills: activeSkills.count(), openSkills: activeSkills.openCount(), roadmaps: activeRoadmaps.count(), openRoadmaps: activeRoadmaps.openCount() });
 export const findShelfCards = (query, opts) => activeShelf.find(query, opts);
+export const findSkills = (query, opts) => activeSkills.find(query, opts);
 export const findRoadmapCards = (query, opts) => activeRoadmaps.find(query, opts);
 export const libraryCatalog = () => activeShelf.catalog();
 export const libraryBook = id => activeShelf.bookOf(id);

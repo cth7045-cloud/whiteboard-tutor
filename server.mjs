@@ -17,7 +17,7 @@ import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } 
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 import * as TwoStep from './twostep.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
-import { initShelf, shelfPrompt, skillPrompt, roadmapPrompt, detectExam, detectCounseling, createSkillBook, createRoadmapBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
+import { OPEN_SUBJECTS, initShelf, shelfPrompt, skillPrompt, roadmapPrompt, detectExam, detectCounseling, createSkillBook, createRoadmapBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
 import { SUBJECTS, detectSubject, detectSubjectFromContents, subjectPrompt, subjectWorkbookPrompt, isQuantitativeSubject } from './subjects.mjs';
 import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
 import { pageGuard, fromScreen } from './pageguard.mjs';
@@ -4231,7 +4231,7 @@ http.createServer(async (req, res) => {
   console.log(`http://localhost:${PORT}  (생각 수준 튜터 ${THINKING} / 계획 ${PLAN_THINKING})  끄려면 Ctrl+C`);
   console.log(`태블릿: ${lanUrls().join(' , ') || '(와이파이 없음)'}  · ${CLOUD ? '계정으로 로그인해서 쓰기' : '접속 코드는 access-code.txt 또는 튜터 화면 ⚙️ 설정에'}`);
   console.log(`비용 기록을 적는 방법: ${usageWriter}`);
-  if (shelfInfo.books || shelfInfo.skills || shelfInfo.roadmaps) console.log(`참고 지식: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원 · 실전 스킬 ${shelfInfo.skills || 0}개${shelfInfo.roadmaps ? ` · 학습 로드맵 ${shelfInfo.roadmaps}개` : ''}`);
+  if (shelfInfo.books || shelfInfo.skills || shelfInfo.roadmaps) console.log(`참고 지식: ${shelfInfo.books}권 · ${shelfInfo.cards}개 단원 · 실전 스킬 ${shelfInfo.skills || 0}개${shelfInfo.roadmaps ? ` · 학습 로드맵 ${shelfInfo.roadmaps}개` : ''}${OPEN_SUBJECTS ? ` / 수업에 연결(${OPEN_SUBJECTS.join('·')}만): ${shelfInfo.openBooks}권 · ${shelfInfo.openCards}개 단원 · 스킬 ${shelfInfo.openSkills}개 · 로드맵 ${shelfInfo.openRoadmaps}개` : ''}`);
   checkModels();
   if (!IS_SELFTEST) ensurePyWorker().catch(e => console.warn('graph_worker 예열 참고:', e.message));
   // 브라우저 자동으로 열기 (로그인 때 자동 실행하는 경우엔 --no-open으로 끈다)

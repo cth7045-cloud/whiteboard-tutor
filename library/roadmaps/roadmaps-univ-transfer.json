@@ -125,6 +125,7 @@
       "level": "univ",
       "exam": "transfer",
       "subject": "phys_chem",
+      "serves": ["math"],
       "triggers": [
         "전공 수학 학점",
         "일반물리학 공부법",

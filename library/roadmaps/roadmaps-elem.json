@@ -9,6 +9,7 @@
       "level": "elem",
       "exam": "all",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "초등 저학년",
         "초1 공부",
@@ -129,6 +130,7 @@
       "level": "elem",
       "exam": "all",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "초3 공부법",
         "초4 공부법",
@@ -239,6 +241,7 @@
       "level": "elem",
       "exam": "all",
       "subject": "all",
+      "serves": ["math"],
       "triggers": [
         "초5 공부",
         "초6 공부",
