@@ -101,7 +101,7 @@ Claude Code, Antigravity(Gemini), Claude 앱의 작업 채널이 번갈아 고�
 - **보안**: 주소는 `pathOf` 한곳에서만 읽고, `/api/*`는 로그인해야 씀. 바깥 프로그램은 버전과 지문(`integrity`) 고정. **새 바깥 주소를 쓰면 `cspRules`에도 더할 것.** PDF는 `isEvalSupported:false`. 그래프 식은 `expr_guard.py`의 이름만(렌더가 만들 때 `graph_worker.py --check`). 저장된 칠판은 `cleanSnap`을 거침. 서버 기록에 질문 내용을 안 적음
 - **자동 프로그램 막기** (`pageguard.mjs`): AI·목소리는 사이트 화면에서 사람이 쓰는 것만. 새 AI·목소리 주소는 서버 `watched`와 화면의 `WATCHED`에 더할 것. 멈춘 것은 서버 기록 '자동 사용으로 보여 멈춤'
 - **계정**: 이메일·Google로 누구나 가입, `/privacy`·`/terms`, 계정 삭제(설정 → 계정·데이터, 주인 계정은 거절. 렌더의 `SUPABASE_SERVICE_ROLE_KEY`를 빼면 멈춤)
-- **홈페이지** (`home.html`, 그림과 획은 `home/`): `/`에서 서버 `wantsHome`이 쿠키 `tutor_in`(로그인한 기기라는 표시일 뿐 권한 아님, `index.html` `markIn`)을 보고 홈페이지나 수업 화면을 줌. `/home`은 늘 홈페이지, `/?login`은 늘 수업 화면(로그인 창). 이 컴퓨터(localhost)의 `/`는 늘 수업 화면. 글은 한국어만
+- **홈페이지** (`home.html`, 그림과 획은 `home/`): `/`에서 서버 `wantsHome`이 쿠키 `tutor_in`(로그인한 기기라는 표시일 뿐 권한 아님, `index.html` `markIn`)을 보고 홈페이지나 수업 화면을 줌. `/home`은 늘 홈페이지(로그인한 사람은 계정 메뉴의 '홈페이지'로 감. 그때는 '로그인' 단추를 숨김), `/?login`은 늘 수업 화면(로그인 창). 이 컴퓨터(localhost)의 `/`는 늘 수업 화면. 글은 한국어만
 - **언어 8개**: **코드는 한국어로**, 서버가 `lang/<언어>.json`으로 바꿔 보냄(`lang.mjs`). 한국어 화면 글자를 코드로 비교하지 않음. 빠진 번역은 한국어로 나옴(보기 `node dev/lang.mjs`, 넣기 `node dev/lang.mjs 새글.json`). 헤드리스 크롬 시험은 `?lang=ko`
 - **목소리**: `qwen-audio-3.1-tts-flash`(`/api/tts`, 렌더의 `DASHSCOPE_API_KEY`), 강사 5종과 말투 6종(`instruction`·`rate`·`pitch`), 캐시 20MB
 - **로봇 튜터** (`botkit.js`): 학사모·배지·부유·홍조 없음. **칠판 자리 표현 금지**: 폭마다 그림 자리가 달라 "오른쪽에 적어 둘게요"라고 하지 않음(그림 속 방향은 허용)
