@@ -2741,10 +2741,15 @@
   #authDlg { width: min(420px, 92vw); }
   #wbAddDlg { width: min(540px, 92vw); }
   #authDlg input { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
-  .auth-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 42px; margin: 2px 0 12px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-weight: 600; font-size: 14.5px; transition: background .12s, border-color .12s; }
-  .auth-google:hover { background: var(--hover); border-color: var(--muted); }
-  .auth-google:disabled { opacity: .6; cursor: wait; }
-  .auth-or { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; color: var(--muted); font-size: 12.5px; }
+  .auth-sns { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 44px; margin: 0 0 8px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 600; font-size: 14.5px; transition: background .12s, border-color .12s, filter .12s; }
+  .auth-sns[hidden] { display: none; }
+  .auth-sns:hover { background: var(--hover); border-color: var(--muted); }
+  .auth-sns:disabled { opacity: .6; cursor: wait; }
+  /* 카카오·네이버 단추의 색·그림·글은 두 회사가 정한 것이라 바꾸지 않는다 (테마가 어두워도 그대로) */
+  .auth-sns[data-sns=kakao], .auth-sns[data-sns=kakao]:hover { background: #FEE500; border-color: #FEE500; color: rgba(0, 0, 0, .85); }
+  .auth-sns[data-sns=naver], .auth-sns[data-sns=naver]:hover { background: #03C75A; border-color: #03C75A; color: #fff; font-weight: 700; }
+  .auth-sns[data-sns=kakao]:hover, .auth-sns[data-sns=naver]:hover { filter: brightness(.96); }
+  .auth-or { display: flex; align-items: center; gap: 10px; margin: 12px 0; color: var(--muted); font-size: 12.5px; }
   .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .auth-legal { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
   .auth-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
@@ -3493,8 +3498,16 @@
   <form class="sheet" id="authForm">
     <header><h2>드로터 로그인</h2></header>
     <section>
-      <p class="hint">구글 계정이나 이메일로 누구나 바로 시작할 수 있어요. 로그인하면 어느 기기에서든 같은 수업이 이어져요.</p>
-      <button type="button" class="auth-google" id="authGoogle">
+      <p class="hint">누구나 바로 시작할 수 있어요. 같은 방법으로 로그인하면 어느 기기에서든 수업이 이어져요.</p>
+      <button type="button" class="auth-sns" data-sns="kakao" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.5 2 10.82c0 2.8 1.88 5.25 4.7 6.63l-.96 3.56c-.08.31.27.56.54.38l4.24-2.82c.48.05.98.07 1.48.07 5.52 0 10-3.5 10-7.82S17.52 3 12 3z"/></svg>
+        <span>카카오 로그인</span>
+      </button>
+      <button type="button" class="auth-sns" data-sns="naver" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#fff" d="M15.9 12.85 7.85 1.2H1.2v21.6h6.9V11.15l8.05 11.65h6.65V1.2h-6.9z"/></svg>
+        <span>네이버 로그인</span>
+      </button>
+      <button type="button" class="auth-sns" data-sns="google">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
           <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.09A12 12 0 0 0 12 24z"/>
@@ -8639,9 +8652,12 @@ const GRADE_LIST = ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중
 const THEME_NAMES = { system: '시스템', light: '라이트', dark: '다크' };
 function defaultNickOf(user) {
   const md = user?.user_metadata || {};
-  const raw = md.tutor_nickname || md.full_name || md.name || (user?.email ? user.email.split('@')[0] : '');
+  const raw = md.tutor_nickname || md.full_name || md.name || md.nickname || (user?.email ? user.email.split('@')[0] : '');
   return String(raw || '').trim().slice(0, 20);
 }
+// 네이버는 이메일을 넘겨주지 않는다. 그런 계정은 번호 앞자리로 알아본다 (관리자 화면의 번호와 같다)
+const SNS = { google: '구글', kakao: '카카오', naver: '네이버' };
+const whoIs = user => user.email || `${SNS[String(user.app_metadata?.provider).replace('custom:', '')] ?? ''} 계정 ${user.id.slice(0, 8)}`.trim();
 function syncProfileToCloud({ nickname, grade, onboarded } = {}) {
   if (!sb || !me) return;
   const data = {};
@@ -8651,7 +8667,7 @@ function syncProfileToCloud({ nickname, grade, onboarded } = {}) {
   if (Object.keys(data).length) sendOwn(data, 0);
 }
 function renderAcctCard() {
-  const nick = (prefs.nickname || defaultNickOf(me) || '게스트').trim();
+  const nick = (prefs.nickname || defaultNickOf(me) || (me ? '학생' : '게스트')).trim();
   const gradeIdx = GRADE_LIST.indexOf(prefs.grade);
   const gradeLabel = gradeIdx >= 0 ? LangKit.grade(gradeIdx, prefs.grade) : '';
   if ($('#acctAvatar')) $('#acctAvatar').textContent = (nick[0] || '드').toUpperCase();
@@ -8659,7 +8675,7 @@ function renderAcctCard() {
   if ($('#acctSub')) $('#acctSub').textContent = me
     ? (gradeLabel ? `${gradeLabel} · 드로터 학습자` : '학년 미설정 · 눌러서 설정')
     : (gradeLabel ? `${gradeLabel} · 이 기기 모드` : '눌러서 프로필 · 로그인');
-  if ($('#acctMenuEmail')) $('#acctMenuEmail').textContent = me ? me.email : '로그인 안 함 (이 기기 저장)';
+  if ($('#acctMenuEmail')) $('#acctMenuEmail').textContent = me ? whoIs(me) : '로그인 안 함 (이 기기 저장)';
   if ($('#acctMenuGrade')) $('#acctMenuGrade').textContent = (gradeLabel || '미설정') + ' ›';
   if ($('#acctMenuTheme')) $('#acctMenuTheme').textContent = (THEME_NAMES[prefs.theme] || '시스템') + ' ›';
   if ($('#acctMenuAuthLbl')) $('#acctMenuAuthLbl').textContent = me ? '로그아웃' : '로그인 · 가입';
@@ -10276,7 +10292,7 @@ async function authGo(signup) {
     const m = error.message || '';
     return authSay(/not invited/i.test(m) ? '현재 초대 제한이 켜져 있어요. 잠시 후 다시 시도해 주세요.'
       : /rate limit|too many/i.test(m) ? '가입 요청이 잠시 몰렸어요. 몇 분 뒤에 다시 시도해 주세요.'
-      : /saving new user|throwaway/i.test(m) ? '이 이메일로는 가입할 수 없어요. 평소 쓰는 이메일이나 Google 계정으로 해 주세요.'
+      : /saving new user|throwaway/i.test(m) ? '이 이메일로는 가입할 수 없어요. 평소 쓰는 이메일로 해 주세요.'
       : /invalid login/i.test(m) ? '이메일이나 비밀번호가 달라요.'
       : /not confirmed/i.test(m) ? '메일함의 확인 메일에서 링크를 먼저 눌러 주세요.'
       : /already registered/i.test(m) ? '이미 가입된 이메일이에요. 로그인을 눌러 주세요.'
@@ -10288,20 +10304,19 @@ async function authGo(signup) {
 }
 $('#authForm').onsubmit = e => { e.preventDefault(); authGo(false); };
 $('#authSignup').onclick = () => authGo(true);
-$('#authGoogle').onclick = async () => {
-  if (!sb) return;
-  const btn = $('#authGoogle');
-  btn.disabled = true;
-  authSay('구글 로그인 화면으로 이동하는 중…');
-  const { error } = await sb.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: location.origin },
-  });
-  if (error) {
-    btn.disabled = false;
-    authSay('구글 로그인을 시작하지 못했어요: ' + error.message, true);
-  }
-};
+// 구글·카카오·네이버 로그인. 카카오와 네이버 단추는 cloud-config.json의 sns에 적힌 것만 보인다 (등록·검수가 끝나기 전에는 주소 끝에 ?login=sns를 붙여 미리 본다)
+for (const b of $$('.auth-sns')) {
+  const id = b.dataset.sns;
+  if (id !== 'google') b.hidden = !window.TUTOR_CLOUD?.sns?.includes(id) && !/[?&]login=sns\b/.test(location.search);
+  b.onclick = async () => {
+    if (!sb) return;
+    b.disabled = true;
+    authSay(`${SNS[id]} 로그인 화면으로 이동하는 중…`);
+    const { error } = await sb.auth.signInWithOAuth({ provider: id === 'naver' ? 'custom:naver' : id, options: { redirectTo: location.origin } });
+    if (error) { b.disabled = false; authSay(`${SNS[id]} 로그인을 시작하지 못했어요: ` + error.message, true); }
+  };
+}
+addEventListener('pageshow', e => { if (e.persisted) { for (const b of $$('.auth-sns')) b.disabled = false; authSay(''); } });   // 로그인 화면에서 뒤로 왔을 때
 $('#acctLogin').onclick = () => { $('#settings').close(); openAuth(); };
 $('#acctLogout').onclick = async () => {
   $('#settings').close();
@@ -10416,7 +10431,7 @@ async function onAccount(user) {
   if (user) await save();                     // 로그인 직전에 하던 수업은 이 기기에 저장 (로그아웃 땐 미리 저장해 둠)
   const was = me;
   me = user;
-  if (me && $('#authDlg').open) { $('#authGoogle').disabled = false; $('#authDlg').close(); }
+  if (me && $('#authDlg').open) { for (const b of $$('.auth-sns')) b.disabled = false; $('#authDlg').close(); }
   if (was) { leaveOwn(was.id); Got.forget(was.id); }
   if (me) enterOwn(me);
   renderAcctCard();
@@ -10448,7 +10463,7 @@ async function moveLocalLessons() {
   }
 }
 async function fillAccount() {
-  $('#acctWho').textContent = me ? me.email : '로그인 안 함';
+  $('#acctWho').textContent = me ? whoIs(me) : '로그인 안 함';
   $('#dataHint').textContent = me ? '로그인한 어느 기기에서나 수업이 이어져요' : '수업은 이 브라우저 안에만 저장돼요';
   $('#acctLogin').hidden = !sb || !!me; $('#acctLogout').hidden = !me; $('#acctDeleteRow').hidden = !me;
   $('#inviteBox').hidden = true;   // 누구나 회원가입 가능하도록 개방됨
@@ -10467,7 +10482,7 @@ async function initAuth() {
   const rawHash = location.hash, rawSearch = location.search;
   const oauthErr = new URLSearchParams(rawSearch).get('error_description') || new URLSearchParams(rawHash.replace(/^#/, '')).get('error_description');
   me = (await sb.auth.getSession()).data.session?.user ?? null;
-  const justIn = /[#&]access_token=|[?&]code=/.test(rawSearch + rawHash), who = localStorage.tutor_who;   // justIn: 구글 로그인이나 확인 메일에서 막 돌아옴
+  const justIn = /[#&]access_token=|[?&]code=/.test(rawSearch + rawHash), who = localStorage.tutor_who;   // justIn: 구글·카카오·네이버 로그인이나 확인 메일에서 막 돌아옴
   markIn(!!me);
   if (me) enterOwn(me, !who && !justIn);
   else if (who) { leaveOwn(who); Got.forget(who); }                // 다른 곳에서 로그아웃됐거나 로그인이 끝난 기기
@@ -10477,7 +10492,10 @@ async function initAuth() {
   if (!me && !window.TUTOR_OPEN && !oauthErr && !justIn && !/[?&]login\b/.test(rawSearch)) return location.replace('/home');   // 로그인이 끝난 기기
   sb.auth.onAuthStateChange((_, s) => setTimeout(() => onAccount(s?.user ?? null)));   // 바로 부르면 수파베이스 안에서 멈출 수 있어 한 박자 뒤에
   if (me) { list(); fillAdmin(); agreeFirst().then(ok => { if (ok) { askGuestMemory(me); moveLocalLessons(); maybeOpenOnboard(me); } }); }
-  else if (oauthErr) { openAuth('구글 로그인이 완료되지 않았어요. 다시 시도해 주세요.'); $('#authMsg').classList.add('err'); }
+  else if (oauthErr) { openAuth(/confirmation email/i.test(oauthErr) ? '확인 메일을 보냈어요. 메일의 링크를 누른 뒤 다시 로그인해 주세요.'
+    : /user email/i.test(oauthErr) ? '이메일을 받지 못했어요. 다시 누르고 이메일 제공에 동의해 주세요.'
+    : /saving new user|throwaway/i.test(oauthErr) ? '이 이메일로는 가입할 수 없어요. 평소 쓰는 이메일로 해 주세요.'
+    : '로그인이 완료되지 않았어요. 다시 시도해 주세요.'); $('#authMsg').classList.add('err'); }
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
   else maybeOpenOnboard(null);
   renderAcctCard();

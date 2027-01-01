@@ -86,7 +86,7 @@ Claude Code, Antigravity(Gemini), Claude 앱의 작업 채널이 번갈아 고�
 - **장기 목표**: 갤럭시탭에서 따로 쓰는 앱. 화면 코드와 서버 코드를 섞지 않고, 컴퓨터에만 있는 경로는 `server.mjs` 위쪽 한곳에만.
 - Gemini 앱에서 고친 파일은 검증까지 끝난 것이다. 비밀값과 더 새 코드를 덮어쓰지 않는지만 보고 합친다.
 
-## 5. 지금 라이브 (2027-01-01, 법적 고지를 넣은 뒤)
+## 5. 지금 라이브 (2027-01-02, 카카오·네이버 로그인 준비 뒤)
 
 **되돌릴 곳: `8c49673`**(그 앞: `d6d0963`). 자세한 까닭과 규칙은 `작업기록.md` 3번 표에서 찾는다.
 
@@ -101,9 +101,9 @@ Claude Code, Antigravity(Gemini), Claude 앱의 작업 채널이 번갈아 고�
 - **학습 기억장**: 설정 → 수업에서 켜고 편집. AI가 `{"cmd":"remember"}`로 기록, 로그인하면 기기 간 동기화. 기억장·별명·학년·소개는 계정마다 따로(`enterOwn`)
 - **보안**: 주소는 `pathOf` 한곳에서만 읽고, `/api/*`는 로그인해야 씀. 바깥 프로그램은 버전과 지문(`integrity`) 고정. **새 바깥 주소를 쓰면 `cspRules`에도 더할 것.** PDF는 `isEvalSupported:false`. 그래프 식은 `expr_guard.py`의 이름만(렌더가 만들 때 `graph_worker.py --check`). 저장된 칠판은 `cleanSnap`을 거침. 서버 기록에 질문 내용을 안 적음
 - **자동 프로그램 막기** (`pageguard.mjs`): AI·목소리는 사이트 화면에서 사람이 쓰는 것만. 새 AI·목소리 주소는 서버 `watched`와 화면의 `WATCHED`에 더할 것. 멈춘 것은 서버 기록 '자동 사용으로 보여 멈춤'
-- **계정**: 이메일·Google로 누구나 가입, `/privacy`·`/terms`, 계정 삭제(설정 → 계정·데이터, 주인 계정은 거절. 렌더의 `SUPABASE_SERVICE_ROLE_KEY`를 빼면 멈춤)
+- **계정**: 이메일·Google로 누구나 가입. 카카오·네이버(`.auth-sns`)는 사용자가 두 회사와 수파베이스에 등록한 뒤 `cloud-config.json`의 `sns`에 `"kakao"`, `"naver"`를 적어야 보임(미리 보기 `/?login=sns`). 네이버는 이메일을 안 줌(`whoIs`). `/privacy`·`/terms`, 계정 삭제(설정 → 계정·데이터, 주인 계정은 거절. 렌더의 `SUPABASE_SERVICE_ROLE_KEY`를 빼면 멈춤)
 - **고지와 동의** (`index.html` `agreeFirst`): 로그인하면 계정마다 한 번 묻고 `tutor_agree`에 적음(다시 물으려면 `AGREE` 날짜를 바꿈). 만 14세 미만은 `guardians` 표에 보호자 이메일을 적고, 주인이 `/admin`에서 답장을 확인하면 열림. 신고는 `reports` 표 → `/admin`. 기한 지난 것은 주인이 사이트를 열 때 지움(`fillAdmin`). 받는 정보나 맡기는 회사가 바뀌면 `privacy.html`도 고칠 것
-- **홈페이지** (`home.html`, 그림과 획은 `home/`): `/`에서 서버 `wantsHome`이 쿠키 `tutor_in`(로그인한 기기라는 표시일 뿐 권한 아님, `index.html` `markIn`)을 보고 홈페이지나 수업 화면을 줌. `/home`은 늘 홈페이지(로그인한 사람은 계정 메뉴의 '홈페이지'로 감. 그때는 '로그인' 단추를 숨김), `/?login`은 늘 수업 화면(로그인 창). 이 컴퓨터(localhost)의 `/`는 늘 수업 화면. 글은 한국어만
+- **홈페이지** (`home.html`, 그림과 획은 `home/`): `/`에서 서버 `wantsHome`이 쿠키 `tutor_in`(로그인한 기기라는 표시일 뿐 권한 아님, `index.html` `markIn`)을 보고 홈페이지나 수업 화면을 줌. `/home`은 늘 홈페이지(계정 메뉴의 '홈페이지'), `/?login`은 늘 수업 화면(로그인 창). 이 컴퓨터(localhost)의 `/`는 늘 수업 화면. 글은 한국어만
 - **언어 8개**: **코드는 한국어로**, 서버가 `lang/<언어>.json`으로 바꿔 보냄(`lang.mjs`). 한국어 화면 글자를 코드로 비교하지 않음. 빠진 번역은 한국어로 나옴(보기 `node dev/lang.mjs`, 넣기 `node dev/lang.mjs 새글.json`). 헤드리스 크롬 시험은 `?lang=ko`
 - **목소리**: `qwen-audio-3.1-tts-flash`(`/api/tts`, 렌더의 `DASHSCOPE_API_KEY`), 강사 5종과 말투 6종(`instruction`·`rate`·`pitch`), 캐시 20MB
 - **로봇 튜터** (`botkit.js`): 학사모·배지·부유·홍조 없음. **칠판 자리 표현 금지**: 폭마다 그림 자리가 달라 "오른쪽에 적어 둘게요"라고 하지 않음(그림 속 방향은 허용)
