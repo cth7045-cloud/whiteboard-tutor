@@ -244,8 +244,7 @@ await Promise.all([
     }
     for (const [name, code] of all) new vm.Script(code, { filename: name });
     new vm.Script(all.map(x => x[1]).join('\n;\n'), { filename: '모두 이어 붙인 것' });
-    const admin = await text('admin.html');
-    for (const [, , body] of admin.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) new vm.Script(body, { filename: 'admin.html 안' });
+    for (const f of ['admin.html', 'home.html']) for (const [, , body] of (await text(f)).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) new vm.Script(body, { filename: f + ' 안' });
   }),
   guard('HTML id 겹침 없음', async () => {
     const seen = new Set(), twice = new Set();

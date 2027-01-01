@@ -2842,6 +2842,9 @@ const CDN = 'https://cdn.jsdelivr.net';
 const cspRules = nonce => [`default-src 'self'`, `script-src 'self' 'nonce-${nonce}' ${CDN}/npm/katex@0.16.11/ ${CDN}/npm/pdfjs-dist@3.11.174/ ${CDN}/npm/@supabase/supabase-js@2.121.0/`,
   `style-src 'self' 'unsafe-inline' ${CDN} https://fonts.googleapis.com`, `font-src 'self' data: ${CDN} https://fonts.gstatic.com`, `img-src 'self' data: blob: https:`, `media-src 'self' data: blob:`,
   `connect-src 'self' data: blob: ${CDN}${CLOUD ? ` ${CLOUD.url} ${CLOUD.url.replace(/^http/, 'ws')}` : ''}`, `worker-src 'self' blob:`, `child-src 'self' blob:`, `frame-src 'none'`, `manifest-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`, 'report-uri /csp-report'].join('; ');
+// 첫 주소(/)로 온 사람에게 홈페이지를 보일까: 로그인은 브라우저 안에만 남아서, 수업 화면이 적어 둔 표시(tutor_in)를 보고 정한다.
+// 표시가 없는데 로그인돼 있으면(예전부터 쓰던 기기, 구글에서 막 돌아옴) home.html 맨 위의 짧은 프로그램이 /?login으로 넘긴다
+const wantsHome = req => pathOf(req) === '/home' || (pathOf(req) === '/' && Boolean(CLOUD) && !isLocal(req) && !/[?&]login\b/.test(req.url) && !/(?:^|;\s*)tutor_in=1/.test(req.headers.cookie || ''));
 function sendPage(res, html, headers = {}) {
   const nonce = randomBytes(16).toString('base64');
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'content-security-policy': cspRules(nonce), ...headers });
@@ -3283,6 +3286,7 @@ if (process.argv.includes('--selftest')) {
   const gated = []; for (const [u, m] of [['/', 'GET'], ['/privacy', 'GET'], ['/api/turn', 'POST'], ['/api/tts', 'POST'], ['/api/library', 'GET'], ['/api/library/pdf?id=a', 'GET'], ['/api/library/audio?id=a', 'GET']]) gated.push(await gate(guest(u, m), no), await gate(guest(u, m, code), no));
   const guestOk = gated.join() === [true, true, true, true, ...Array(10).fill(false)].join() && isLocal({ headers: { host: 'localhost:8787' }, socket: { remoteAddress: '127.0.0.1' } }) && await gate({ url: '/api/tts', method: 'POST', headers: { host: 'localhost:8787' }, socket: { remoteAddress: '127.0.0.1' } }, no)
     && noteCsp('{"csp-report":{"effective-directive":"img-src","blocked-uri":"https://a.example/p?q=1"}}') === 'img-src ← https://a.example' && !noteCsp('{"csp-report":{"effective-directive":"img-src","blocked-uri":"https://a.example/z"}}') && !noteCsp('글')
+    && (!CLOUD || [['/', ''], ['/?lang=ko', 'a=1'], ['/home', 'tutor_in=1'], ['/', 'a=1; tutor_in=1'], ['/?login', ''], ['/?lang=ko&login', ''], ['/privacy', '']].map(([u, c]) => +wantsHome(guest(u, 'GET', c))).join('') === '1110000')
     && !Object.keys(bareEnv()).some(k => /KEY|TOKEN|SECRET|CODE/i.test(k));
   if (!guestOk) console.log('guest gate fail', gated.join());
   // 계정 삭제(가짜 수파베이스): 수업이 안 지워지면 지웠다고 하지 않고 로그인 계정도 그대로 둠, 주인 계정은 거절, 폴더 1000개 넘는 교재도 끝까지, 키가 없으면 별명·기억장만 비움
@@ -4147,6 +4151,16 @@ http.createServer(async (req, res) => {
       if (isLocal(req) || process.env.TUTOR_DEV) writeFile(new URL('./last-plan.txt', import.meta.url), info.raw).catch(() => {});
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end(info.raw);
+    }
+    // 홈페이지(로그인 전 첫 화면)와 그 그림·수업 획
+    if (req.method === 'GET' && wantsHome(req)) {
+      return sendPage(res, (await readFile(new URL('./home.html', import.meta.url), 'utf8')).replaceAll('%ORIGIN%', process.env.RENDER_EXTERNAL_URL || ''));
+    }
+    if (req.method === 'GET' && /^\/home\/[\w-]+\.(?:webp|jpg|js)$/.test(pathname)) {
+      const body = await readFile(new URL('.' + pathname, import.meta.url)).catch(() => null), js = pathname.endsWith('.js');
+      if (!body) return res.writeHead(404).end();
+      res.writeHead(200, { 'content-type': js ? 'text/javascript; charset=utf-8' : pathname.endsWith('.jpg') ? 'image/jpeg' : 'image/webp', 'cache-control': js ? 'no-cache' : 'public, max-age=86400' });
+      return res.end(body);
     }
     if (req.method === 'GET' && pathname === '/') {
       return sendPage(res, localize('index.html', await readFile(new URL('./index.html', import.meta.url), 'utf8'), lang));
