@@ -576,7 +576,7 @@
         const pg = document.createElement('section'), hd = document.createElement('header'), win = document.createElement('div'), body = s.fit.cloneNode(true);
         pg.className = 'pr-page'; win.className = 'pr-win';
         const a = document.createElement('span'), b = document.createElement('span');
-        a.textContent = showTitle(lesson); b.textContent = `${i + 1} / ${all.length}쪽${j ? ' (이어서)' : ''}`;
+        a.textContent = showTitle(lesson); b.textContent = `드로터 AI가 만든 자료 · ${i + 1} / ${all.length}쪽${j ? ' (이어서)' : ''}`;
         hd.append(a, b);
         Object.assign(win.style, { width: `${Math.ceil(w * k)}px`, height: `${Math.ceil((y1 - y0) * k)}px` });
         Object.assign(body.style, { position: 'absolute', left: '0', top: `${-y0 * k}px`, transform: `scale(${k.toFixed(4)})`, transformOrigin: '0 0' });

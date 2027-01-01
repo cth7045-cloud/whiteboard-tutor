@@ -2595,7 +2595,7 @@ async function deleteAccount(token, { cloud = CLOUD, ask = fetch, serviceKey = (
     }
     if (!gone) throw new Error('교재 파일이 지워지지 않음');
   }
-  await call(`/rest/v1/lessons?user_id=eq.${encodeURIComponent(u.id)}`, 'DELETE');
+  for (const t of ['lessons', 'guardians', 'reports']) await call(`/rest/v1/${t}?user_id=eq.${encodeURIComponent(u.id)}`, 'DELETE');
   const deletedAuth = Boolean(serviceKey) && await call(`/auth/v1/admin/users/${encodeURIComponent(u.id)}`, 'DELETE', null, serviceKey).then(() => true, e => (console.log('로그인 계정 삭제 실패:', e.message), false));
   const mine = Object.keys(u.user_metadata ?? {}).filter(k => k.startsWith('tutor_'));
   if (!deletedAuth && mine.length) await call('/auth/v1/user', 'PUT', { data: Object.fromEntries(mine.map(k => [k, null])) });
@@ -3299,13 +3299,13 @@ if (process.argv.includes('--selftest')) {
       if (path.includes('is_owner')) return say(owner);
       if (path.includes('/list/')) return say(q.prefix === 'u1' ? [...new Set([...files].map(f => f.split('/')[1]))].slice(0, q.limit).map(name => ({ name, id: null })) : [...files].filter(f => f.startsWith(q.prefix + '/')).map(f => ({ name: f.split('/')[2], id: 'f' })));
       if (path.includes('/storage/')) return say(q.prefixes.filter(f => files.delete(f)));
-      did.push(path.includes('/lessons?user_id=eq.u1') ? '수업' : path.includes('/admin/users/u1') && headers.apikey === 'k' ? '계정' : JSON.stringify(q)); return say();
+      did.push(path.endsWith('?user_id=eq.u1') ? path.split(/[/?]/)[3] : path.includes('/admin/users/u1') && headers.apikey === 'k' ? '계정' : JSON.stringify(q)); return say();
     };
     const out = await deleteAccount('t', { cloud: { url: 'https://x', key: 'p' }, ask, serviceKey: key }).catch(e => ({ error: e.message }));
     return [out.ok === true, out.deletedAuth ?? '-', files.size, did.join('+')].join();
   };
   const quits = [await quit(), await quit({ key: 'k', dirs: 1203 }), await quit({ key: 'k', fail: 'DELETE /rest' }), await quit({ key: 'k', fail: 'DELETE /storage' }), await quit({ key: 'k', fail: 'DELETE /auth' }), await quit({ key: 'k', owner: true }), await quit({ key: 'k', fail: 'POST /rest' })];
-  const quitOk = quits.join(' ') === 'true,false,0,수업+{"data":{"tutor_memory":null}} true,true,0,수업+계정 false,-,0, false,-,3, true,false,0,수업+{"data":{"tutor_memory":null}} false,-,3, false,-,3,';
+  const quitOk = quits.join(' ') === 'true,false,0,lessons+guardians+reports+{"data":{"tutor_memory":null}} true,true,0,lessons+guardians+reports+계정 false,-,0, false,-,3, true,false,0,lessons+guardians+reports+{"data":{"tutor_memory":null}} false,-,3, false,-,3,';
   if (!quitOk) console.log('account delete fail', quits);
   if (!probOk) console.log('problem board fail', JSON.stringify({ pW, pL }));
   if (!rhythmOk) console.log('rhythm fail', JSON.stringify({ rA: rA.map(a => a.f), rP, rB, tail: rBig.tail, pts }));

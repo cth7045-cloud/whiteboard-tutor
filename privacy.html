@@ -17,6 +17,10 @@
   ul, ol { padding-left: 20px; }
   .meta { color: var(--muted); font-size: 13.5px; }
   .box { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .wide { overflow-x: auto; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13.5px; line-height: 1.6; }
+  th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--surface); white-space: nowrap; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; gap: 16px; font-size: 13.5px; color: var(--muted); }
@@ -26,7 +30,7 @@
 <main>
   <header>
     <h1>드로터(Drawtor) 개인정보처리방침</h1>
-    <p class="meta">시행일: 2026년 12월 31일</p>
+    <p class="meta">시행일: 2027년 1월 1일</p>
   </header>
 
   <p>드로터(Drawtor, 이하 "서비스")는 이용자의 개인정보를 소중히 다루며, 관련 법령을 준수합니다. 본 방침은 서비스 이용 과정에서 어떤 정보를 수집하고 어떻게 이용·보호하는지 안내합니다.</p>
@@ -39,7 +43,11 @@
     <li><strong>로그인 기록</strong>: 로그인을 유지하고 계정을 보호하기 위해 로그인 시각, IP 주소, 브라우저 종류가 저장됩니다.</li>
     <li><strong>이용량 기록</strong>: AI·음성·교재를 이용한 시각, 종류, 사용량 숫자와 임의의 계정 번호. 질문 내용은 들어가지 않습니다.</li>
     <li><strong>서버 기록</strong>: 요청 시각, 요청 종류, 오류 종류. 자동 프로그램으로 보여 멈춘 경우 임의의 계정 번호 앞부분. 질문과 답의 내용은 적지 않습니다. 서버를 맡긴 회사(Render)에는 접속 기록(IP 주소, 연 주소)이 일정 기간 남을 수 있습니다.</li>
+    <li><strong>동의 기록</strong>: 만 14세 이상인지 여부, 약관과 개인정보 수집에 동의한 시각.</li>
+    <li><strong>보호자 정보</strong>: 만 14세 미만인 경우 보호자의 이메일 주소와 동의 여부, 동의를 확인한 시각.</li>
+    <li><strong>AI 답변 신고</strong>: 이용자가 신고 버튼을 누른 경우 신고 이유, 적은 글, 신고한 답과 바로 앞 질문의 글. 사진은 포함하지 않습니다.</li>
   </ul>
+  <p>말로 묻기를 쓰면 브라우저(Chrome, Safari 등)의 음성 인식 기능이 목소리를 글로 바꿉니다. 목소리는 드로터 서버로 오지 않으며, 브라우저를 만든 회사가 그 회사의 방침에 따라 처리합니다.</p>
 
   <h2>2. 개인정보의 이용 목적</h2>
   <ul>
@@ -48,34 +56,87 @@
     <li>AI 기반 수학·과학 화이트보드 수업, 풀이 및 음성 설명 생성</li>
     <li>서비스 안정성 유지, 오류 개선 및 계정 보호</li>
     <li>AI 이용 요금 관리</li>
+    <li>만 14세 미만 이용자의 보호자 동의 확인</li>
+    <li>AI 답변 신고 확인과 답변 개선</li>
   </ul>
 
   <h2>3. 개인정보의 보유 및 파기</h2>
   <p>수집된 정보는 서비스 이용 기간 동안 보관되며, 이용자가 설정에서 <strong>모든 수업 지우기</strong> 또는 <strong>계정 삭제(회원 탈퇴)</strong>를 실행하거나 이메일로 삭제를 요청할 경우 지체 없이 파기합니다.</p>
-
-  <h2>4. 외부 서비스 처리 위탁</h2>
-  <p>서비스 제공을 위해 아래와 같은 클라우드 및 AI 인프라를 이용합니다.</p>
   <ul>
-    <li><strong>Supabase</strong>: 회원 인증(로그인 기록 포함), 수업 기록·교재·학습 기억장·이용량 기록 저장</li>
-    <li><strong>Anthropic / Google Cloud (Gemini API)</strong>: 이용자의 질문·필기·교재 화면과 학습 기억장·학년·내 소개를 바탕으로 한 AI 튜터 응답 생성</li>
-    <li><strong>Alibaba Cloud (DashScope / Qwen TTS)</strong>: 수업 설명 문장의 음성 합성(TTS) 처리</li>
-    <li><strong>Render</strong>: 웹 서비스 호스팅</li>
-    <li><strong>구글·위키백과 등 공개 사진 검색</strong>: 수업에 쓸 사진을 찾을 때 검색어만 보내며, 이용자의 계정 정보나 IP 주소는 보내지 않습니다.</li>
+    <li><strong>보호자 이메일</strong>: 5일 안에 동의를 확인하지 못하거나 보호자가 거절하면 지웁니다. 동의한 경우에는 계정을 지울 때까지 보관합니다.</li>
+    <li><strong>AI 답변 신고</strong>: 확인을 마치면 지우며, 늦어도 1년 안에 지웁니다.</li>
+    <li><strong>파기 방법</strong>: 전자 파일은 되살릴 수 없도록 저장소에서 삭제합니다. 종이로 보관하는 개인정보는 없습니다.</li>
+  </ul>
+  <h2 id="abroad">4. 처리 위탁과 국외 이전</h2>
+  <p>서비스를 제공하는 데 필요한 일을 아래 회사에 맡기며, 이 과정에서 개인정보가 해외로 전송됩니다. 이용자와의 계약을 이행하는 데 필요한 처리 위탁·보관입니다. 개인정보를 팔거나 광고에 쓰도록 다른 회사에 넘기지 않습니다.</p>
+  <div class="wide"><table>
+    <thead><tr><th>받는 회사 (연락처)</th><th>나라</th><th>맡기는 일</th><th>보내는 정보</th><th>보관 기간</th></tr></thead>
+    <tbody>
+      <tr><td>Anthropic, PBC<br>(privacy@anthropic.com)</td><td>미국</td><td>AI 수업과 풀이 만들기</td><td>질문·사진·필기·교재 화면, 앞선 대화, 학년·내 소개·학습 기억장. 이메일과 별명은 보내지 않음</td><td>받은 날부터 30일 안에 삭제. 이용 규정을 어긴 것으로 판단된 내용 등은 더 오래 보관될 수 있음</td></tr>
+      <tr><td>Alibaba Cloud (Singapore) Private Limited<br>(DPO_Intl@alibabacloud.com)</td><td>싱가포르</td><td>설명 문장을 목소리로 바꾸기</td><td>AI가 읽어 줄 설명 문장</td><td>최대 30일. 안전 검사에 걸린 내용은 더 오래 보관될 수 있음</td></tr>
+      <tr><td>Render Services, Inc.<br>(privacy@render.com)</td><td>싱가포르(서버), 미국(본사)</td><td>웹 서버 운영</td><td>서비스를 오가는 모든 정보(저장하지 않고 지나감), 접속 기록(IP 주소, 연 주소)</td><td>접속 기록은 회사 방침에 따른 기간</td></tr>
+      <tr><td>Supabase Pte. Ltd.<br>(privacy@supabase.com)</td><td>대한민국 서울(저장 위치), 싱가포르(회사)</td><td>로그인, 수업 기록 저장</td><td>이메일, 로그인 기록, 수업 기록, 교재, 별명·학년·내 소개, 학습 기억장, 이용량 기록, 보호자 이메일, 신고 내용</td><td>계정을 지울 때까지. 백업은 회사 방침에 따른 기간 뒤 삭제</td></tr>
+      <tr><td>Google LLC<br>(googlekrsupport@google.com)</td><td>미국</td><td>Google 계정으로 로그인 (고른 경우만)</td><td>로그인 요청, 접속 정보(IP 주소)</td><td>Google 개인정보처리방침에 따름</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>보내는 때와 방법</strong>: 해당 기능을 쓸 때마다 암호화된 인터넷 통신(HTTPS)으로 보냅니다.</li>
+    <li><strong>거부하는 방법</strong>: 국외 이전을 원하지 않으면 가입하지 않거나, 설정에서 계정을 삭제하거나, 아래 이메일로 요청할 수 있습니다. 위 회사들이 없으면 수업을 만들거나 저장할 수 없어서, 거부하면 서비스를 쓸 수 없습니다. 목소리는 소리 끄기로, Google 로그인은 이메일 로그인으로 대신할 수 있습니다.</li>
+    <li><strong>화면을 그리는 도구</strong>: 글꼴과 수식 도구를 jsDelivr와 Google Fonts에서 받아 오며, 이때 접속 정보(IP 주소)가 그 회사에 보일 수 있습니다.</li>
+    <li><strong>공개 사진 검색</strong>: 수업에 쓸 사진을 구글·위키백과 등에서 찾을 때 검색어만 보내며, 이용자의 계정 정보나 IP 주소는 보내지 않습니다.</li>
   </ul>
 
-  <h2 id="delete">5. 계정 및 데이터 삭제 방법</h2>
+  <h2 id="ai">5. AI 이용과 개인정보</h2>
+  <ul>
+    <li>드로터의 설명, 그림, 목소리는 AI가 만듭니다. 대상은 초등학생부터 대학생까지이며, 수학·과학 학습을 돕는 데만 씁니다.</li>
+    <li>드로터는 이용자의 질문과 수업 기록으로 AI를 학습시키지 않습니다. AI 회사(Anthropic, Alibaba Cloud)도 약관에서 이 서비스로 보낸 내용을 AI 학습에 쓰지 않는다고 정하고 있습니다.</li>
+    <li>질문이나 사진에 이름, 전화번호, 주소, 얼굴처럼 공부에 필요 없는 개인정보를 넣지 말아 주세요.</li>
+    <li>틀리거나 불쾌한 답, 개인정보가 나오는 답은 답 아래의 <strong>⚑ (AI 답변 신고)</strong> 버튼이나 이메일로 알려 주세요.</li>
+  </ul>
+
+  <h2 id="under14">6. 만 14세 미만 어린이</h2>
+  <ul>
+    <li>만 14세 미만은 법정대리인(부모님 등 보호자)이 동의해야 서비스를 쓸 수 있습니다.</li>
+    <li>어린이가 보호자의 이메일을 적으면, 드로터가 동의에 필요한 내용을 그 이메일로 보내고 보호자의 동의 답장을 확인합니다. 보호자의 이메일은 이 확인에만 씁니다.</li>
+    <li>보호자는 언제든지 어린이의 개인정보를 확인하거나 고치고 지울 것을 요청할 수 있고, 동의를 취소할 수 있습니다. 아래 이메일로 연락해 주세요.</li>
+  </ul>
+
+  <h2 id="cookie">7. 쿠키와 브라우저 저장소</h2>
+  <ul>
+    <li><strong>쿠키</strong>: 로그인한 기기인지 표시(tutor_in)와 고른 언어(tutor_lang)를 1년 동안 기억합니다. 광고나 추적에는 쓰지 않습니다.</li>
+    <li><strong>브라우저 저장소</strong>: 로그인 유지 정보, 화면 설정, 이 기기에 저장한 수업을 담습니다.</li>
+    <li><strong>거부하는 방법</strong>: 브라우저 설정에서 쿠키와 사이트 데이터를 막거나 지울 수 있습니다. 막으면 로그인이 유지되지 않거나 일부 기능을 쓸 수 없습니다.</li>
+  </ul>
+
+  <h2 id="delete">8. 계정 및 데이터 삭제 방법</h2>
   <div class="box">
     <p>이용자는 앱 내부 또는 이메일을 통해 언제든지 계정과 저장된 모든 학습 데이터를 삭제할 수 있습니다.</p>
     <ol>
       <li><strong>앱/웹에서 직접 삭제</strong>: 로그인 후 좌측 하단 프로필 메뉴 → <strong>설정</strong> → <strong>계정·데이터</strong> 탭 → <strong>계정 삭제 (회원 탈퇴)</strong> 버튼 클릭. 수업 기록·판서·교재 파일·학습 기억장·별명·학년은 바로 지워집니다. 로그인 계정(이메일)이 바로 지워지지 않으면 화면에 안내가 나오며, 아래 이메일로 요청하면 지워 드립니다.</li>
       <li><strong>이메일로 삭제 요청</strong>: 가입한 이메일 주소와 함께 <a href="mailto:cth7045@naver.com?subject=%5B%EB%93%9C%EB%A1%9C%ED%84%B0%5D%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">cth7045@naver.com</a>으로 요청 (접수 후 영업일 3일 이내 처리)</li>
     </ol>
-    <p class="meta">삭제되는 데이터: 계정 정보(이메일·프로필), 클라우드에 저장된 모든 수업 기록·칠판 판서·교재 파일과 필기. AI 이용량 기록(이용 시각·종류·사용량 숫자와 임의의 계정 번호, 질문 내용과 이메일은 없음)은 요금 관리를 위해 남습니다. 관련 법령에 따라 보관이 필요한 결제·정산 기록이 있는 경우 해당 법정 기간 동안만 분리 보관 후 파기합니다.</p>
+    <p class="meta">삭제되는 데이터: 계정 정보(이메일·프로필), 클라우드에 저장된 모든 수업 기록·칠판 판서·교재 파일과 필기. 보호자 이메일과 AI 답변 신고도 함께 지워집니다. AI 이용량 기록(이용 시각·종류·사용량 숫자와 임의의 계정 번호, 질문 내용과 이메일은 없음)은 요금 관리를 위해 남습니다. 관련 법령에 따라 보관이 필요한 결제·정산 기록이 있는 경우 해당 법정 기간 동안만 분리 보관 후 파기합니다.</p>
   </div>
 
-  <h2>6. 이용자의 권리 및 문의처</h2>
-  <p>이용자는 언제든지 본인의 수업 기록을 내보내거나 삭제할 수 있으며, 개인정보 관련 문의는 아래 이메일로 연락해 주시면 신속히 처리해 드립니다.</p>
-  <p><strong>문의 이메일</strong>: <a href="mailto:cth7045@naver.com">cth7045@naver.com</a></p>
+  <h2>9. 안전하게 지키는 방법</h2>
+  <ul>
+    <li>모든 통신을 암호화하고, 비밀번호는 알아볼 수 없게 바꿔 저장합니다.</li>
+    <li>수업 기록은 본인 계정으로만 열 수 있도록 저장소에서 막습니다. 신고와 보호자 동의 기록은 본인과 운영자만 볼 수 있습니다.</li>
+  </ul>
+
+  <h2>10. 이용자의 권리와 문의처</h2>
+  <p>이용자와 법정대리인은 언제든지 개인정보를 확인하고, 고치고, 지우고, 처리를 멈추도록 요청할 수 있습니다. 수업 기록은 설정에서 직접 내보내거나 지울 수 있습니다.</p>
+  <p><strong>개인정보 보호 담당</strong>: 드로터 개인정보 담당 · <a href="mailto:cth7045@naver.com">cth7045@naver.com</a></p>
+  <p>도움이 더 필요하면 아래 기관에 상담이나 신고를 할 수 있습니다.</p>
+  <ul>
+    <li>개인정보침해신고센터: 국번 없이 118 (privacy.kisa.or.kr)</li>
+    <li>개인정보분쟁조정위원회: 1833-6972 (www.kopico.go.kr)</li>
+    <li>대검찰청: 국번 없이 1301 (www.spo.go.kr)</li>
+    <li>경찰청: 국번 없이 182 (ecrm.police.go.kr)</li>
+  </ul>
+
+  <h2>11. 방침이 바뀔 때</h2>
+  <p>이 방침을 바꾸면 이 페이지에 알립니다. 받는 정보나 쓰는 목적처럼 중요한 내용이 바뀌면 서비스 화면에서 다시 알리고, 필요하면 동의를 새로 받습니다.</p>
 
   <footer>
     <a href="/">드로터로 돌아가기</a>

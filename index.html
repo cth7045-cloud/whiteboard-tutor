@@ -92,10 +92,10 @@
   .acct-m-item:hover { background: var(--hover); }
   .acct-m-item .ic { width: 17px; height: 17px; color: var(--muted); flex: none; }
   .acct-m-val { margin-left: auto; font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+  #acctCard.todo #acctAvatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--danger); }   /* 주인이 확인할 일이 있음 */
   .acct-m-sep { height: 1px; background: var(--line); margin: 4px 6px; }
   .acct-m-danger { color: var(--danger); }
   .acct-m-danger .ic { color: var(--danger); }
-  #onboardDlg { max-width: 420px; width: min(92vw, 420px); }
   #onboardDlg .ob-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
   #onboardDlg .ob-field label { font-size: 13px; font-weight: 600; color: var(--text); }
   #onboardDlg input, #onboardDlg select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); outline: none; }
@@ -186,7 +186,7 @@
   .act { width: 28px; height: 28px; border-radius: 7px; color: var(--muted); font-size: 15px; opacity: 0; transition: opacity .15s; }
   .act:hover { background: var(--hover); color: var(--text); }
   .msg:hover .act, .act:focus-visible { opacity: 1; }
-  .msg.tutor .act.replay { opacity: .75; font-size: 12px; }
+  .msg.tutor .act.replay, .act.report { opacity: .75; font-size: 12px; }
   .msg.tutor .act.replay:hover { opacity: 1; color: var(--accent); }
   .act.playing { opacity: 1 !important; color: var(--accent); background: var(--hover); }
   @media (hover: none) { .act { opacity: 1; } }
@@ -2487,8 +2487,8 @@
     #setBody { padding: 6px 20px 24px; }
     #settings textarea, #inviteEmail { font-size: 16px; }   /* 아이폰은 이보다 작은 글씨 칸을 누르면 화면을 확대한다 */
   }
-  #authDlg, #wbAddDlg, #libDlg { width: min(560px, 92vw); max-height: 86vh; max-height: 86dvh; padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); }
-  #settings::backdrop, #authDlg::backdrop, #wbAddDlg::backdrop, #libDlg::backdrop { background: #0006; }
+  #authDlg, #wbAddDlg, #libDlg, #onboardDlg, #agreeDlg, #reportDlg { width: min(560px, 92vw); max-height: 86vh; max-height: 86dvh; padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); }
+  #settings::backdrop, #authDlg::backdrop, #wbAddDlg::backdrop, #libDlg::backdrop, #onboardDlg::backdrop, #agreeDlg::backdrop, #reportDlg::backdrop { background: #0006; }
   /* 도서관: 정면 전시 책장 + 책 본문 직접 보기 */
   #libDlg { width: min(1220px, 96vw); max-width: none; height: min(860px, 92dvh); max-height: none; overflow: hidden; word-break: keep-all; }
   #libDlg[open] { display: flex; flex-direction: column; }
@@ -2749,6 +2749,20 @@
   .auth-legal { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
   .auth-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   #authMsg.err { color: #dc2626; }
+  /* AI 안내 한 줄 · 시작하기 전에(나이·동의) · AI 답변 신고 (2027-01-01) */
+  #aiNote { flex: none; margin: -10px 16px 6px; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--muted); word-break: keep-all; }
+  #onboardDlg { width: min(420px, 92vw); } #agreeDlg { width: min(440px, 92vw); } #reportDlg { width: min(420px, 92vw); }
+  :is(#agreeDlg, #reportDlg) fieldset { display: grid; gap: 8px; min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+  :is(#agreeDlg, #reportDlg) :is(fieldset, .row, #agAsk, #agWait)[hidden] { display: none; }
+  :is(#agreeDlg, #reportDlg) legend { padding: 0 0 8px; font-size: 13px; font-weight: 600; }
+  :is(#agreeDlg, #reportDlg) fieldset label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; line-height: 1.5; cursor: pointer; word-break: keep-all; }
+  :is(#agreeDlg, #reportDlg) fieldset label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  :is(#agreeDlg, #reportDlg) :is([type=radio], [type=checkbox]) { flex: none; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); }
+  :is(#agreeDlg, #reportDlg) :is([type=email], textarea) { display: block; width: 100%; margin: 0; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); resize: vertical; }
+  :is(#agreeDlg, #reportDlg) a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  #agreeDlg p { word-break: keep-all; } #agreeDlg .ag-ai { margin: 0 0 16px; line-height: 1.6; }
+  :is(#agMsg, #rpMsg):empty { display: none; } :is(#agMsg, #rpMsg).err { color: var(--danger); }
+  .ag-out { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--muted); } .ag-out button { font-size: 12px; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .invites { margin: 0; padding: 0; list-style: none; }
   .invites:empty { display: none; }
   .invites li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
@@ -2784,6 +2798,7 @@
     #paneGrip { display: grid; place-items: center; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 9;
                 width: 88px; height: 16px; cursor: row-resize; touch-action: none; }
     #paneGrip span { width: 40px; height: 5px; border-radius: 3px; background: #1f2a4440; transition: background .15s, width .15s; }
+    #aiNote { order: 4; margin-top: -4px; }
     #pageBar { bottom: 18px; } #pageMenu { bottom: 70px; max-height: min(420px, calc(100% - 82px)); }   /* 아래 손잡이와 안 겹치게 */
     #paneGrip:hover span, #paneGrip.drag span, #paneGrip:focus-visible span { background: var(--accent); width: 52px; }
     body.ph #boardPane { height: var(--paneH) !important; }
@@ -2831,6 +2846,8 @@
     /* 칠판 인쇄: 모든 쪽을 따로 그려 둔 것(#printSheets)만 */
     body.pr-on > :not(#printSheets) { display: none !important; }
     body.pr-on { display: block; }
+    body:not(.pr-on)::after { content: "필기와 설명: 드로터 AI가 만들었어요"; position: fixed; right: 0; bottom: 0; font-size: 10px; color: #6b7280; }   /* 교재 인쇄 */
+    #aiNote { display: none !important; }
     #printSheets { position: static !important; width: auto !important; }
     .pr-page { page: board; break-after: page; }
     .pr-page:last-child { break-after: auto; }
@@ -3100,6 +3117,7 @@
     <div class="nav-acct-wrap">
       <div id="acctMenu" role="menu" hidden>
         <div class="acct-m-email" id="acctMenuEmail">이 기기에만 저장 중</div>
+        <a class="acct-m-item" id="acctTodo" role="menuitem" href="/admin" target="_blank" rel="noopener" hidden><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>관리자가 확인할 일</span><span class="acct-m-val" id="acctTodoN"></span></a>
         <button type="button" class="acct-m-item" id="acctEditProfile" role="menuitem">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>프로필 · 학년</span>
@@ -3263,6 +3281,7 @@
         <div class="spd-grid" id="speedGrid"></div>
       </div>
     </form>
+    <p id="aiNote">드로터는 AI 선생님이에요. 틀릴 수 있으니 중요한 내용은 꼭 확인하세요.</p>
   </main>
 
   <section id="boardPane">
@@ -3492,7 +3511,59 @@
       <div class="row"><button type="button" class="ghost" id="authLocal">로그인 없이 이 기기에서만</button>
         <span class="wb-grp"><button type="button" class="ghost" id="authSignup">가입</button><button class="primary" id="authLogin">로그인</button></span>
       </div>
-      <p class="auth-legal"><a href="/terms" target="_blank" rel="noopener">이용약관</a> · <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>
+      <p class="auth-legal">AI가 가르치는 사이트예요.<br>만 14세 미만은 보호자 동의가 필요해요.<br><a href="/terms" target="_blank" rel="noopener">이용약관</a> · <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>
+    </section>
+  </form>
+</dialog>
+
+<!-- 시작하기 전에: AI 안내 · 나이 · 동의. 계정마다 한 번 묻고, 만 14세 미만은 보호자가 메일로 동의해야 열린다 -->
+<dialog id="agreeDlg" aria-labelledby="agTitle">
+  <form class="sheet" id="agreeForm">
+    <header><h2 id="agTitle">시작하기 전에 확인해 주세요</h2></header>
+    <section>
+      <div id="agAsk">
+        <p class="ag-ai"><b>드로터는 사람이 아니라 AI가 가르쳐요.</b> 글과 그림, 목소리를 모두 AI가 만들어서 틀릴 때가 있어요. 중요한 내용은 교과서나 학교 선생님께 확인해 주세요.</p>
+        <fieldset>
+          <legend>나이를 골라 주세요</legend>
+          <label><input type="radio" name="agAge" value="over" required><span>만 14세 이상이에요</span></label>
+          <label><input type="radio" name="agAge" value="under"><span>만 14세 미만이에요</span></label>
+        </fieldset>
+        <fieldset id="agOver" hidden disabled>
+          <label><input type="checkbox" required><span><a href="/terms" target="_blank" rel="noopener">이용약관</a>에 동의해요</span></label>
+          <label><input type="checkbox" required><span>개인정보를 받아 쓰는 데 동의해요 (<a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a>)</span></label>
+          <p class="hint">받는 정보는 이메일, 질문과 사진, 수업 기록, 별명과 학년이에요. AI 수업을 만들고 기록을 이어 보는 데 쓰고, 계정을 지우면 함께 지워요. 동의하지 않아도 되지만, 그러면 드로터를 쓸 수 없어요.</p>
+        </fieldset>
+        <fieldset id="agUnder" hidden disabled>
+          <p class="hint">만 14세 미만은 부모님 같은 보호자가 동의해야 쓸 수 있어요. 보호자의 이메일을 적으면 드로터가 설명 메일을 보내요. 보호자가 동의한다고 답장하면 바로 쓸 수 있어요.</p>
+          <input type="email" id="agMail" maxlength="200" placeholder="보호자 이메일" aria-label="보호자 이메일" required>
+          <p class="hint">이 이메일은 동의를 받는 데만 써요. 5일 안에 답이 없으면 지워요.</p>
+        </fieldset>
+      </div>
+      <div id="agWait" hidden>
+        <p class="ag-ai"><b>보호자의 답을 기다리고 있어요.</b> <span id="agWho"></span> 주소로 설명 메일을 보내요. 보호자가 동의한다고 답장하면 여기서 바로 시작할 수 있어요. 메일이 안 보이면 스팸함도 확인해 달라고 해 주세요.</p>
+      </div>
+      <p class="hint" id="agMsg" role="status"></p>
+      <div class="row"><button type="button" class="ghost" id="agBack" hidden>이메일 다시 적기</button><span class="grow"></span><button class="primary" id="agGo">동의하고 시작하기</button></div>
+      <p class="ag-out"><button type="button" id="agLogout">로그아웃</button> · <button type="button" id="agDelete">계정 삭제</button></p>
+    </section>
+  </form>
+</dialog>
+
+<dialog id="reportDlg" aria-labelledby="rpTitle">
+  <form class="sheet" id="reportForm">
+    <header><h2 id="rpTitle">AI 답변 신고</h2></header>
+    <section>
+      <fieldset>
+        <legend>무엇이 문제인가요?</legend>
+        <label><input type="radio" name="rpWhy" value="wrong" required><span>내용이 틀렸어요</span></label>
+        <label><input type="radio" name="rpWhy" value="harm"><span>불쾌하거나 위험한 말이에요</span></label>
+        <label><input type="radio" name="rpWhy" value="privacy"><span>개인정보가 나와요</span></label>
+        <label><input type="radio" name="rpWhy" value="etc"><span>다른 문제예요</span></label>
+      </fieldset>
+      <fieldset><textarea id="rpNote" rows="2" maxlength="500" placeholder="어디가 문제인지 적어 주세요 (안 적어도 돼요)" aria-label="자세한 내용"></textarea></fieldset>
+      <p class="hint">이 답과 바로 앞 질문의 글이 드로터 운영자에게 가요. 사진은 가지 않아요.</p>
+      <p class="hint" id="rpMsg" role="status"></p>
+      <div class="row"><button type="button" class="ghost" id="rpClose">닫기</button><button class="primary" id="rpSend">신고 보내기</button></div>
     </section>
   </form>
 </dialog>
@@ -4793,7 +4864,8 @@ function tutorBox() {
       h('span', 'model'),
       act('▶', '다시 재생 (목소리와 판서를 다시 보여 줘요)', b => replayTutor(box, b), 'replay'),
       act('⧉', '복사', b => copy(lines(), b)),
-      act('↻', '다시 설명 (이 답을 새로 받아요)', regen, 'regen')
+      act('↻', '다시 설명 (이 답을 새로 받아요)', regen, 'regen'),
+      ...(me ? [act('⚑', 'AI 답변 신고', () => reportAnswer(box, lines()), 'report')] : [])
     );
     box.append(foot);
     post(box);
@@ -8852,7 +8924,13 @@ async function fillAdmin() {
   const canCheck = !sb || !!me || !!window.TUTOR_OPEN;
   const ok = canCheck ? await fetch('/api/admin/check').then(r => r.ok ? r.json() : {}, () => ({})).then(j => j.admin === true) : false;
   $('#adminSec').hidden = !ok;
-
+  // 주인이 사이트를 열 때마다: 나흘 넘게 답이 없는 보호자 이메일과 1년 지난 신고를 지운다 (개인정보처리방침 3: 5일·1년 안에 지운다)
+  const ago = d => new Date(Date.now() - d * 86400_000).toISOString();
+  if (ok && sb && me) await Promise.all([sb.from('guardians').delete().is('ok_at', null).lt('asked_at', ago(4)), sb.from('reports').delete().lt('at', ago(364))]).catch(() => {});
+  // 주인에게: 아직 안 본 보호자 동의·신고가 몇 건인지 (표는 주인에게만 전부 보인다)
+  const n = ok && sb && me ? await Promise.all([sb.from('guardians').select('user_id', { count: 'exact', head: true }).is('ok_at', null), sb.from('reports').select('id', { count: 'exact', head: true })]).then(r => r.reduce((a, x) => a + (x.count ?? 0), 0), () => 0) : 0;
+  $('#acctTodo').hidden = !n; $('#acctTodoN').textContent = n + '건';
+  $('#acctCard').classList.toggle('todo', n > 0);
 }
 // 태블릿 접속 주소·코드 (이 컴퓨터에서 열었을 때만 서버가 알려 준다)
 async function fillLan() {
@@ -10258,6 +10336,79 @@ $('#acctDelete').onclick = async () => {
     alert(e?.message || '계정 삭제 중 오류가 발생했어요.');
   } finally { quitting = false; btn.disabled = false; }
 };
+// ── 시작하기 전에: AI가 가르친다는 안내, 나이, 약관·개인정보 동의. 계정에 한 번 적어 두고(tutor_agree) 어느 기기에서든 다시 묻지 않는다.
+// 만 14세 미만은 보호자 이메일을 guardians 표에 적고 기다린다. 주인이 /admin에서 답장을 확인하면(ok_at) 열린다. 보호자가 마음을 바꿔 주인이 그 줄을 지우면 다시 잠긴다.
+const AGREE = '2027-01-01';   // 다시 물어야 할 만큼 약관이 바뀌면 이 날짜를 바꾼다
+async function agreeFirst() {
+  const id = me?.id, D = $('#agreeDlg'), same = () => me?.id === id;
+  if (!id || !sb || TRIAL) return true;
+  const said = u => (u?.user_metadata?.tutor_agree?.v === AGREE ? u.user_metadata.tutor_agree : null);
+  let mine = said(me);
+  if (mine && !mine.under) return true;
+  if (!mine) {      // 다른 기기에서 이미 동의했을 수 있으니 계정에 새로 물어본다
+    const { data, error } = await sb.auth.getUser().catch(error => ({ error }));
+    if (error) return same();      // 인터넷이 잠깐 끊긴 때는 수업을 막지 않고 다음에 묻는다
+    mine = said(data.user);
+    if (mine && !mine.under) return same();
+  }
+  const kin = async () => await sb.from('guardians').select('email,ok_at').eq('user_id', id).maybeSingle();
+  const sign = under => sb.auth.updateUser({ data: { tutor_agree: { v: AGREE, at: new Date().toISOString(), ...(under && { under: true }) } } }).catch(error => ({ error }));
+  const first = await kin();
+  if (first.data?.ok_at || (first.error && mine)) { if (!mine) await sign(true); return same(); }
+  if (!same()) return false;
+  return new Promise(done => {
+    let passed = false, row = first.data;
+    const say = (t, err = true) => { $('#agMsg').textContent = t; $('#agMsg').classList.toggle('err', err); };
+    const draw = () => {
+      const age = new FormData($('#agreeForm')).get('agAge');
+      $('#agAsk').hidden = !!row; $('#agWait').hidden = $('#agBack').hidden = !row;
+      for (const [box, on] of [['#agOver', age === 'over'], ['#agUnder', age === 'under']]) { $(box).hidden = !on; $(box).disabled = !on || !!row; }
+      for (const r of D.querySelectorAll('[name=agAge]')) r.disabled = !!row;
+      $('#agWho').textContent = row?.email ?? '';
+      $('#agGo').textContent = row ? '답이 왔는지 확인' : age === 'under' ? '보호자에게 물어보기' : '동의하고 시작하기';
+    };
+    const pass = async under => { const { error } = await sign(under); if (error) return say('저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); passed = true; D.close(); };
+    $('#agreeForm').onchange = () => { say(''); draw(); };
+    $('#agreeForm').onsubmit = async e => {
+      e.preventDefault(); $('#agGo').disabled = true; say('');
+      try {
+        if (row) {
+          const now = await kin();
+          if (now.error) return say('확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+          if (now.data?.ok_at) return await pass(true);
+          row = now.data; draw();
+          return say(row ? '아직 답장을 확인하지 못했어요. 조금 뒤에 다시 눌러 주세요.' : '5일 안에 답이 없어서 보호자 이메일을 지웠어요. 다시 적어 주세요.', false);
+        }
+        if (new FormData($('#agreeForm')).get('agAge') === 'over') return await pass(false);
+        const email = $('#agMail').value.trim(), { error } = await sb.from('guardians').insert({ email });
+        if (error) return say(/check constraint/i.test(error.message) ? '내 이메일이 아닌 보호자의 이메일을 적어 주세요.' : '보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        row = { email }; draw();
+      } finally { $('#agGo').disabled = false; }
+    };
+    $('#agBack').onclick = async () => { const { error } = await sb.from('guardians').delete().eq('user_id', id); if (error) return say('잠시 뒤 다시 눌러 주세요.'); row = null; say(''); draw(); };
+    $('#agLogout').onclick = () => $('#acctLogout').click();
+    $('#agDelete').onclick = () => $('#acctDelete').click();
+    D.oncancel = e => e.preventDefault();
+    D.onclose = () => { if (!passed && same()) return D.showModal(); done(passed && same()); };      // Esc를 거푸 눌러 닫아도 다시 연다
+    say(''); draw(); D.showModal();
+  });
+}
+// ── AI 답변 신고: 답과 바로 앞 질문의 글만 reports 표에 넣는다. 주인은 /admin에서 본다
+let reporting = null;
+function reportAnswer(box, answer) {
+  let q = box.previousElementSibling;
+  while (q && !q.matches('.msg.user')) q = q.previousElementSibling;
+  reporting = { question: [...(q?.querySelectorAll('.body p') ?? [])].map(p => p.dataset.raw ?? p.textContent).join('\n').slice(0, 1000), answer: answer.slice(0, 4000) };
+  $('#reportForm').reset(); $('#rpMsg').textContent = ''; $('#rpSend').hidden = false;
+  $('#reportDlg').showModal();
+}
+$('#rpClose').onclick = () => $('#reportDlg').close();
+$('#reportForm').onsubmit = async e => {
+  e.preventDefault(); $('#rpSend').disabled = true;
+  const { error } = await sb.from('reports').insert({ ...reporting, reason: new FormData(e.target).get('rpWhy'), note: $('#rpNote').value.trim() });
+  $('#rpSend').disabled = false; $('#rpSend').hidden = !error; $('#rpMsg').classList.toggle('err', !!error);
+  $('#rpMsg').textContent = !error ? '신고를 받았어요. 확인하고 고칠게요.' : /too many/.test(error.message) ? '오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요.' : '보내지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+};
 // 계정이 바뀌면(로그인·로그아웃) 그 계정의 수업 목록으로 바꿔 끼운다
 async function onAccount(user) {
   if ((user?.id ?? null) === (me?.id ?? null)) return;
@@ -10273,8 +10424,11 @@ async function onAccount(user) {
   navForget();                                // 다른 저장소로 바뀌었으니 예전 화면 기록은 버린다
   fillAdmin();
   markIn(!!me);
+  if (!me && $('#agreeDlg').open) $('#agreeDlg').close();
   if (!me && !window.TUTOR_OPEN && !quitting) return location.replace('/home');   // 로그아웃하면 홈페이지로
   if (!me) { list(); return window.TUTOR_OPEN || openAuth('로그아웃했어요.'); }   // 앞사람의 수업 목록이 화면에 남지 않게 목록부터 새로
+  list();
+  if (!(await agreeFirst())) return;
   askGuestMemory(me);
   await moveLocalLessons();
   list();
@@ -10322,7 +10476,7 @@ async function initAuth() {
   }
   if (!me && !window.TUTOR_OPEN && !oauthErr && !justIn && !/[?&]login\b/.test(rawSearch)) return location.replace('/home');   // 로그인이 끝난 기기
   sb.auth.onAuthStateChange((_, s) => setTimeout(() => onAccount(s?.user ?? null)));   // 바로 부르면 수파베이스 안에서 멈출 수 있어 한 박자 뒤에
-  if (me) { list(); fillAdmin(); askGuestMemory(me); moveLocalLessons(); maybeOpenOnboard(me); }
+  if (me) { list(); fillAdmin(); agreeFirst().then(ok => { if (ok) { askGuestMemory(me); moveLocalLessons(); maybeOpenOnboard(me); } }); }
   else if (oauthErr) { openAuth('구글 로그인이 완료되지 않았어요. 다시 시도해 주세요.'); $('#authMsg').classList.add('err'); }
   else if (!window.TUTOR_OPEN || !localStorage.authSkip) openAuth();   // 이 컴퓨터에선 '로그인 없이'를 한 번 고르면 다시 안 묻는다
   else maybeOpenOnboard(null);

@@ -43,6 +43,8 @@
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .tabs button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
   footer { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .said { max-width: 46em; max-height: 9em; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  td button { margin: 0 4px 4px 0; white-space: nowrap; }
   #gate { max-width: 420px; margin: 18vh auto; text-align: center; color: var(--muted); }
 </style>
 </head>
@@ -60,6 +62,16 @@
       <button id="csv" type="button">CSV 내려받기</button>
     </div>
   </header>
+  <section id="kinSec" hidden>
+    <h2>보호자 동의</h2>
+    <p class="hint">만 14세 미만 학생이 적은 보호자 이메일이에요. ① 메일 내용을 복사해 보호자에게 보내고 ② 보호자가 "동의합니다"라고 답장하면 ③ 동의 확인을 눌러요. 그때부터 학생이 쓸 수 있어요. 답장은 지우지 말고 보관해 주세요. 나흘이 지나도 확인하지 않은 이메일은 관리자가 드로터를 열 때 지워져요.</p>
+    <div id="kin"></div>
+  </section>
+  <section id="repSec" hidden>
+    <h2>AI 답변 신고</h2>
+    <p class="hint">학생이 보낸 글이에요. 확인한 뒤 지우면 목록에서 사라져요. 지우지 않아도 1년이 되면 관리자가 드로터를 열 때 지워져요.</p>
+    <div id="reps"></div>
+  </section>
   <div id="banners"></div>
   <div class="cards" id="cards"></div>
   <section>
@@ -90,7 +102,7 @@
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script>
-// 이 화면은 숫자와 상황 이름만 보여 준다 (학생 질문 내용·그림·키는 기록에 없다)
+// 사용 기록은 숫자와 상황 이름만 있다 (학생 질문 내용·그림·키는 없다). 학생 글은 학생이 직접 보낸 'AI 답변 신고'에만 있다
 const $ = s => document.querySelector(s);
 try {
   const theme = JSON.parse(localStorage.prefs || '{}').theme || 'system';
@@ -261,6 +273,52 @@ async function load() {
     $('#gate').textContent = '기록을 불러오지 못했어요: ' + String(e.message || e).slice(0, 200);
   } finally { $('#reload').disabled = false; }
 }
+// ── 보호자 동의 · AI 답변 신고: 표는 주인 계정에만 전부 보인다 (수파베이스 정책). 글은 모두 esc를 거친다
+const kinMail = g => `안녕하세요. AI 수학·과학 학습 서비스 드로터(Drawtor)입니다.
+
+${g.account} 계정으로 가입한 만 14세 미만 학생이 보호자님의 이메일을 적어 주었습니다. 만 14세 미만은 법정대리인(부모님 등)이 동의해야 개인정보를 받아 서비스를 제공할 수 있어 안내드립니다.
+
+1. 쓰는 목적: 로그인, AI 수업과 음성 설명 만들기, 수업 기록 저장과 이어 보기, 오류 확인과 계정 보호
+2. 받는 정보: 이메일, 학생이 적거나 올린 질문·사진·교재·필기, 수업 기록, 별명·학년·내 소개, 학습 기억장, 접속 기록
+3. 보관 기간: 계정을 지울 때까지. 계정을 지우면 수업 기록과 함께 지웁니다.
+4. 동의하지 않을 수 있습니다. 동의하지 않으면 학생은 드로터를 쓸 수 없습니다.
+
+드로터는 사람이 아니라 AI가 가르치며, 설명이 틀릴 수 있습니다. 질문과 사진은 AI 답을 만들기 위해 미국 Anthropic에, 읽어 줄 문장은 목소리를 만들기 위해 싱가포르 Alibaba Cloud에 전달됩니다. 두 회사와의 약관에 따라 AI 학습에는 쓰이지 않습니다.
+자세한 내용: ${location.origin}/privacy
+
+학생의 법정대리인이시고 위 내용에 동의하시면 이 메일에 "동의합니다"라고 답장해 주세요.
+동의하지 않거나 학생을 모르시면 "동의하지 않습니다"라고 답장해 주세요. 보호자님의 이메일을 바로 지웁니다. 답장이 없어도 5일 안에 지웁니다.
+나중에 마음이 바뀌면 언제든지 이 주소로 동의 취소, 정보 확인, 삭제를 요청하실 수 있습니다.`;
+const WHY = { wrong: '내용이 틀림', harm: '불쾌·위험', privacy: '개인정보', etc: '다른 문제' };
+let KIN = [], owner = false;
+async function todo() {
+  owner = Boolean(sb && (await sb.rpc('is_owner')).data === true);
+  if (!owner) return;
+  const [k, r] = await Promise.all([sb.from('guardians').select('*').order('asked_at', { ascending: false }), sb.from('reports').select('*').order('at', { ascending: false }).limit(100)]);
+  KIN = k.data ?? [];
+  $('#kinSec').hidden = $('#repSec').hidden = false;
+  const bad = e => `<div class="empty">불러오지 못했어요: ${esc(e.message)}</div>`;
+  $('#kin').innerHTML = k.error ? bad(k.error) : !KIN.length ? '<div class="empty">기다리는 사람이 없어요.</div>' : `<table><thead><tr><th>적은 때</th><th>학생 계정</th><th>보호자 이메일</th></tr></thead><tbody>${
+    KIN.map((g, i) => `<tr><td>${kstTime(g.asked_at)}</td><td>${esc(g.account)}</td><td>${esc(g.email)}</td></tr><tr><td colspan="3">${g.ok_at ? `${kstTime(g.ok_at)}에 동의 확인함 <button data-k="no" data-i="${i}">동의 취소됨</button>`
+      : `<button data-k="copy" data-i="${i}">① 메일 내용 복사</button><button data-k="yes" data-i="${i}">③ 동의 확인</button><button data-k="no" data-i="${i}">거절함 · 지우기</button>`}</td></tr>`).join('')}</tbody></table>`;
+  $('#reps').innerHTML = r.error ? bad(r.error) : !r.data.length ? '<div class="empty">들어온 신고가 없어요.</div>' : `<table><thead><tr><th>때</th><th>이유</th><th>내용</th><th></th></tr></thead><tbody>${
+    r.data.map(x => `<tr><td>${kstTime(x.at)}</td><td>${esc(WHY[x.reason])}</td><td>${x.note ? `<div class="said"><b>학생 말</b> ${esc(x.note)}</div>` : ''}<div class="said"><b>질문</b> ${esc(x.question || '(사진만)')}</div><div class="said muted"><b>AI 답</b> ${esc(x.answer)}</div></td><td><button data-r="${x.id}">지우기</button></td></tr>`).join('')}</tbody></table>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-k], button[data-r]');
+  if (!b) return;
+  const g = KIN[b.dataset.i], T = sb.from(b.dataset.r ? 'reports' : 'guardians');
+  if (b.dataset.k === 'copy') {
+    await navigator.clipboard.writeText(kinMail(g)).then(() => (b.textContent = '복사했어요'), () => prompt('이 글을 복사해 주세요', kinMail(g)));
+    return;
+  }
+  if (b.dataset.k === 'yes' && !confirm(`${g.email} 에서 "동의합니다"라는 답장을 받았나요?`)) return;
+  if (b.dataset.k === 'no' && !confirm('지우면 이 학생은 보호자가 다시 동의할 때까지 쓸 수 없어요. 지울까요?')) return;
+  const { error } = b.dataset.r ? await T.delete().eq('id', b.dataset.r) : b.dataset.k === 'yes' ? await T.update({ ok_at: new Date().toISOString() }).eq('user_id', g.user_id) : await T.delete().eq('user_id', g.user_id);
+  if (error) alert('하지 못했어요: ' + error.message);
+  todo();
+});
+todo();
 $('#days').onchange = load;
 $('#site').onchange = render;
 $('#reload').onclick = load;
