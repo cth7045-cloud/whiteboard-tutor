@@ -76,7 +76,8 @@
 
   const has = c => B().classList.contains(c);
   const enabled = () => prefs.bigBoard ?? DEFAULT_ON;
-  const usable = () => enabled() && !has('fresh') && !has('board-off') && (paneMode === 'board' || !!wbCtrl?.hasSource());
+  const calling = () => !![...doc.querySelectorAll('#log .msg.user')].at(-1)?.querySelector('.help');      // 상담 전화번호를 보여 주는 중이면 채팅을 가리지 않는다
+  const usable = () => enabled() && !calling() && !has('fresh') && !has('board-off') && (paneMode === 'board' || !!wbCtrl?.hasSource());
   const speaking = () => !!(typeof replayState !== 'undefined' && replayState && (replayState.paused || replayState.seeking)) || (!!now && now.my === gen && (busy || reads.size > 0 || !now.T.done));
   const composing = () => !!(el('#msg').value.trim() || files.length || askCtx || doc.querySelector('.msg.editing'));
   const windows = () => openDialogs().length > 0 || menusOpen() || navOn();       // 창·메뉴를 열어 둔 학생의 화면은 바꾸지 않는다

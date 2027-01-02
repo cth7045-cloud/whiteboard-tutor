@@ -86,9 +86,9 @@ Claude Code, Antigravity(Gemini), Claude 앱의 작업 채널이 번갈아 고�
 - **장기 목표**: 갤럭시탭에서 따로 쓰는 앱. 화면 코드와 서버 코드를 섞지 않고, 컴퓨터에만 있는 경로는 `server.mjs` 위쪽 한곳에만.
 - Gemini 앱에서 고친 파일은 검증까지 끝난 것이다. 비밀값과 더 새 코드를 덮어쓰지 않는지만 보고 합친다.
 
-## 5. 지금 라이브 (2027-01-02, 카카오·네이버 로그인 준비 뒤)
+## 5. 지금 라이브 (2027-01-02, 미성년자 보호 보강 뒤)
 
-**되돌릴 곳: `8c49673`**(그 앞: `d6d0963`). 자세한 까닭과 규칙은 `작업기록.md` 3번 표에서 찾는다.
+**되돌릴 곳: `36faa0c`**(그 앞: `8c49673`). 자세한 까닭과 규칙은 `작업기록.md` 3번 표에서 찾는다.
 
 - **수업**: 강의형·1:1 과외형, 풀이 스타일 셋(정석/정석+실전/실전), 배우는 범위 둘(교육과정대로 기본 / 넓게 + 학년. 순서표는 `course.mjs`), 목표 시험(내신·수능·수리논술·편입), 확인 문제, 골라서 질문, 영상식 다시 듣기(`#repBar`), 생각 깊이 둘(화면 '기본'/'깊게' = 저장값 `medium`/`high` → AI에는 한 단계 낮춰 `low`/`medium`으로 보냄. **생각 끄기 금지**)
 - **수업 크기**: `sizePlan`이 정함. 배우겠다는 질문은 두 편, 까닭·뜻 하나는 한 편(`CONCEPT_ONE_NOTE`), 짧게 해 달라면 짧게. 두 편짜리는 1부(갈등 → 구체 나열 → 슬라이더 → `chapter`)와 2부(기호 번역·오개념·예제 `q1`·★ → `await`, 끝에 `lessonTopic`). 되물으면 학생 말이 맞는지부터 첫 줄 `{"cmd":"check"}`에 적고 답함(`CHECK_NOTE`, 서버가 지움)
@@ -101,13 +101,14 @@ Claude Code, Antigravity(Gemini), Claude 앱의 작업 채널이 번갈아 고�
 - **학습 기억장**: 설정 → 수업에서 켜고 편집. AI가 `{"cmd":"remember"}`로 기록, 로그인하면 기기 간 동기화. 기억장·별명·학년·소개는 계정마다 따로(`enterOwn`)
 - **보안**: 주소는 `pathOf` 한곳에서만 읽고, `/api/*`는 로그인해야 씀. 바깥 프로그램은 버전과 지문(`integrity`) 고정. **새 바깥 주소를 쓰면 `cspRules`에도 더할 것.** PDF는 `isEvalSupported:false`. 그래프 식은 `expr_guard.py`의 이름만(렌더가 만들 때 `graph_worker.py --check`). 저장된 칠판은 `cleanSnap`을 거침. 서버 기록에 질문 내용을 안 적음
 - **자동 프로그램 막기** (`pageguard.mjs`): AI·목소리는 사이트 화면에서 사람이 쓰는 것만. 새 AI·목소리 주소는 서버 `watched`와 화면의 `WATCHED`에 더할 것. 멈춘 것은 서버 기록 '자동 사용으로 보여 멈춤'
-- **계정**: 이메일·Google로 누구나 가입. 카카오·네이버(`.auth-sns`)는 사용자가 두 회사와 수파베이스에 등록한 뒤 `cloud-config.json`의 `sns`에 `"kakao"`, `"naver"`를 적어야 보임(미리 보기 `/?login=sns`). 네이버는 이메일을 안 줌(`whoIs`). `/privacy`·`/terms`, 계정 삭제(설정 → 계정·데이터, 주인 계정은 거절. 렌더의 `SUPABASE_SERVICE_ROLE_KEY`를 빼면 멈춤)
+- **계정**: 이메일·Google로 누구나 가입. 카카오·네이버(`.auth-sns`)는 사용자가 두 회사와 수파베이스에 등록한 뒤 `cloud-config.json`의 `sns`에 `"kakao"`, `"naver"`를 적어야 보임(미리 보기 `/?login=sns`). 네이버는 이메일 없음(`whoIs`). `/privacy`·`/terms`, 계정 삭제(설정 → 계정·데이터, 주인 계정은 거절. 렌더의 `SUPABASE_SERVICE_ROLE_KEY`를 빼면 멈춤)
 - **고지와 동의** (`index.html` `agreeFirst`): 로그인하면 계정마다 한 번 묻고 `tutor_agree`에 적음(다시 물으려면 `AGREE` 날짜를 바꿈). 만 14세 미만은 `guardians` 표에 보호자 이메일을 적고, 주인이 `/admin`에서 답장을 확인하면 열림. 신고는 `reports` 표 → `/admin`. 기한 지난 것은 주인이 사이트를 열 때 지움(`fillAdmin`). 받는 정보나 맡기는 회사가 바뀌면 `privacy.html`도 고칠 것
-- **홈페이지** (`home.html`, 그림과 획은 `home/`): `/`에서 서버 `wantsHome`이 쿠키 `tutor_in`(로그인한 기기라는 표시일 뿐 권한 아님, `index.html` `markIn`)을 보고 홈페이지나 수업 화면을 줌. `/home`은 늘 홈페이지(계정 메뉴의 '홈페이지'), `/?login`은 늘 수업 화면(로그인 창). 이 컴퓨터(localhost)의 `/`는 늘 수업 화면. 글은 한국어만
-- **언어 8개**: **코드는 한국어로**, 서버가 `lang/<언어>.json`으로 바꿔 보냄(`lang.mjs`). 한국어 화면 글자를 코드로 비교하지 않음. 빠진 번역은 한국어로 나옴(보기 `node dev/lang.mjs`, 넣기 `node dev/lang.mjs 새글.json`). 헤드리스 크롬 시험은 `?lang=ko`
-- **목소리**: `qwen-audio-3.1-tts-flash`(`/api/tts`, 렌더의 `DASHSCOPE_API_KEY`), 강사 5종과 말투 6종(`instruction`·`rate`·`pitch`), 캐시 20MB
-- **로봇 튜터** (`botkit.js`): 학사모·배지·부유·홍조 없음. **칠판 자리 표현 금지**: 폭마다 그림 자리가 달라 "오른쪽에 적어 둘게요"라고 하지 않음(그림 속 방향은 허용)
-- **코드에 남은 옛것**: 제미나이 호출·무료 한도·모델 순서(`geminiPlans`, `isPaidOnly`, `isPromo38`)는 셀프테스트가 볼 뿐 수업에는 영향이 없음
+- **미성년자 보호**: `SAFE_RULE`이 모든 수업 지시문 끝에 붙음(**빼거나 줄이지 말 것**). 죽고 싶다·맞았다는 말(`LangKit.sad`)에는 AI 대신 `HELP_TALK`과 전화번호(`helpCard`). 안내 글은 `/terms#youth`
+- **홈페이지** (`home.html`, 그림과 획은 `home/`): `/`에서 서버 `wantsHome`이 쿠키 `tutor_in`(로그인했던 표시일 뿐 권한 아님, `markIn`)을 보고 홈페이지나 수업 화면을 줌. `/home`은 늘 홈페이지(계정 메뉴의 '홈페이지'), `/?login`은 늘 수업 화면(로그인 창). localhost의 `/`는 늘 수업 화면. 글은 한국어만
+- **언어 8개**: **코드는 한국어로**, 서버가 `lang/<언어>.json`으로 바꿔 보냄(`lang.mjs`). 화면 글자를 코드로 비교하지 않음. 빠진 번역은 한국어로 나옴(보기 `node dev/lang.mjs`, 넣기 `node dev/lang.mjs 새글.json`). 헤드리스 크롬 시험은 `?lang=ko`
+- **목소리**: `qwen-audio-3.1-tts-flash`(`/api/tts`, 렌더의 `DASHSCOPE_API_KEY`), 강사 5종과 말투 6종(`instruction`·`rate`·`pitch`)
+- **로봇 튜터** (`botkit.js`): 학사모·배지·부유·홍조 없음. **칠판 자리 표현 금지**: "오른쪽에 적어 둘게요"라고 하지 않음(그림 속 방향은 허용)
+- **옛 코드**: 제미나이 호출·무료 한도(`geminiPlans`, `isPaidOnly`, `isPromo38`)는 수업에 안 쓰임
 - 새벽 1~7시 절전(첫 접속 1~2분)
 
 ## 6. 아직 못 본 것과 남은 흠

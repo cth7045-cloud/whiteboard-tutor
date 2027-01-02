@@ -172,5 +172,10 @@
   const WHY = /\b(?:explain|what (?:is|are)|why|how (?:do|does|is|are)|teach|understand|difference|concept|explica|explícame|qué (?:es|son)|por qu[eé]|cómo|diferencia|entender|concepto|explique|o que|porqu[eê]|como|diferença|conceito|jelaskan|apa itu|mengapa|kenapa|bagaimana|perbedaan|konsep)(?!\p{L})|説明|教えて|とは|なぜ|どうして|違い|仕組み|解釋|說明|是什麼|什麼是|為什麼|怎麼|差別|概念|(?:giải thích|là gì|tại sao|vì sao|như thế nào|khác nhau|khái niệm)(?!\p{L})/iu;
   const VAGUE = /^(?:please|this|that|these|it|hi|hello|ok|yes|no|これ|この|それ|こんにちは|はい|這|那|你好|好|này|cái này|xin chào|ini|itu|halo|ya|est[eao]|es[eao]|hola|sí|isso|isto|ess[ea]|olá|sim|oi)(?!\p{L})/iu;
 
-  return { LANGS, now, lang: L, thing, font, hand: `"${font(now)[0]}"`, SOLVE, WHY, VAGUE, grade, GRADES, speech, mathWords: (t, lang = now) => (SAY[lang] ? mathWords(t, SAY[lang]) : ''), word1, axis, labels, THIS, CJ, SAY };
+  // 위험 신호: 죽고 싶다, 스스로 다치게 한다, 맞거나 괴롭힘을 당한다는 말. 화면은 상담 전화를, 서버는 AI 대신 정해 둔 말을 보낸다 (server.mjs HELP_TALK)
+  // ponytail: 낱말로만 찾으니 돌려 말한 것은 놓친다. 그때는 AI가 SAFE_RULE대로 답한다
+  const SAD = /죽고\s*싶|죽어\s*버리고|(?:^|[^가-힣])(?:자살|자해)|목숨을?\s*끊|살기\s*(?:가\s*)?싫|살고\s*싶지\s*않|(?:성폭행|성추행|성폭력|학교\s*폭력|학폭|폭행|학대|왕따|따돌림|괴롭힘)(?:을|를)?\s*(?:(?:계속|자꾸|매일)\s*)?당(?:하|했|한|해|함)|(?:아빠|엄마|부모님|선생님|삼촌|오빠|형|언니|누나|친구|애)(?:들)?(?:(?:가|이)\s*(?:(?:나를|저를|날|절|자꾸|계속|매일|맨날)\s*)*(?:때려|때리|때렸)|(?:한테|에게)\s*(?:(?:자꾸|계속|매일|맨날)\s*)*맞(?:았|고|아))|suicid|kill myself|self.?harm/i;
+  const sad = t => SAD.test(String(t ?? '').replace(/세포\s*자살|자살\s*(?:률|율|자|골|예방|유전자|세포|효소|기질|억제)|suicide (?:gene|inhibit|rate)/gi, ''));
+
+  return { LANGS, now, lang: L, sad, thing, font, hand: `"${font(now)[0]}"`, SOLVE, WHY, VAGUE, grade, GRADES, speech, mathWords: (t, lang = now) => (SAY[lang] ? mathWords(t, SAY[lang]) : ''), word1, axis, labels, THIS, CJ, SAY };
 });

@@ -162,6 +162,9 @@
   .msg.user { align-self: flex-end; max-width: 85%; display: flex; flex-direction: column; align-items: flex-end; }
   .msg.user .body { padding: 9px 14px; border-radius: 18px; background: var(--bubble); }
   .msg.user .body p { margin: 0; white-space: pre-wrap; }
+  .msg.user .help { align-self: stretch; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; display: grid; gap: 4px; word-break: keep-all; }
+  .msg.user .help a { display: flex; align-items: center; gap: 12px; min-height: 44px; color: inherit; text-decoration: none; }
+  .msg.user .help strong { min-width: 3.2em; font-size: 19px; color: var(--accent); }
   .msg.user img { display: block; max-width: 220px; max-height: 220px; margin: 2px 0 6px; border-radius: 10px; cursor: zoom-in; transition: transform .15s ease, box-shadow .15s ease; }
   .msg.user img:hover { transform: scale(1.015); box-shadow: 0 4px 14px #00000026; }
   .msg.tutor { position: relative; display: flex; flex-direction: column; gap: 6px; padding-left: 48px; min-height: 52px; flex-shrink: 0; }   /* 왼쪽은 로봇 튜터 자리 (botkit.js .bot) */
@@ -4833,11 +4836,19 @@ window.addEventListener('load', () => {
   }
 });
 
+// 위험 신호가 보이는 질문 아래에 사람이 받는 전화번호를 보여 준다 (LangKit.sad, 한국어일 때만: 번호가 한국 것이다)
+const isSad = t => LangKit.now === 'ko' && LangKit.sad(t);
+function helpCard() {
+  const d = h('div', 'help'); d.setAttribute('role', 'note');
+  d.append(h('b', '', '지금 바로 이야기할 수 있는 곳'));
+  for (const [n, t] of [['109', '자살예방 상담전화, 24시간'], ['1388', '청소년 상담전화, 24시간'], ['112', '위급하거나 누가 다치게 할 때']]) { const a = h('a'); a.href = `tel:${n}`; a.append(h('strong', '', n), h('span', '', t)); d.append(a); }
+  return d;
+}
 function userMsg(parts, i) {
   const d = h('div', 'msg user'), body = h('div', 'body'), acts = h('div', 'acts');
   d.dataset.i = i;
   parts = realParts(parts);
-  let qBox = null;      // 골라서 한 질문이면 고른 부분을 인용으로 보여 주고, 같이 보낸 필기 그림도 그 안에 둔다
+  let help = '', qBox = null;      // 골라서 한 질문이면 고른 부분을 인용으로 보여 주고, 같이 보낸 필기 그림도 그 안에 둔다
   for (const p of parts) {
     if (p.inlineData?.mimeType.startsWith('image/')) {
       const img = new Image();
@@ -4861,10 +4872,11 @@ function userMsg(parts, i) {
       if (/^\s*\$[^$]+\$\s*$/.test(text)) pEl.classList.add('only-math');   // 빠른 대답처럼 식 하나만 보낸 말풍선: 분수가 너무 작지 않게
       renderChatMath(pEl, false);
       body.append(pEl);
+      if (isSad(text)) help = helpCard();
     }
   }
   acts.append(act('⧉', '복사', b => copy(textParts(parts), b)), act('✎', '수정', () => edit(d)));
-  d.append(body, acts);
+  d.append(body, help, acts);
   post(d);
   tutorEl = null;
   d.scrollIntoView({ block: 'end' });
@@ -4948,7 +4960,7 @@ function fail(msg) {
   tutorBox().querySelector('.status').append(b);
   b.scrollIntoView({ block: 'nearest' });
 }
-function setBusy(on) { busy = on; sync(); BoardPages.sync(); BigBoard.soon(); }
+function setBusy(on) { busy = on; sync(); BoardPages.sync(); BigBoard.soon(); if (!on) $$('#log .msg.user').at(-1)?.querySelector('.help')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }   // 말이 끝나면 전화번호가 다시 보이게
 // 수업 중이고 입력이 비어 있으면 보내기 버튼이 멈추기 버튼이 된다
 function sync() {
   const stopMode = busy && !$('#msg').value.trim() && !files.length && !askCtx;
@@ -5302,6 +5314,7 @@ async function* drain(t) {
 
 // 짧은 첫 질문은 선생님이 칠판 맨 위에 제목으로 먼저 적는다 (답을 기다리는 동안 칠판이 비어 있지 않게). 문제 글처럼 길거나 수식 기호가 든 것은 적지 않는다
 function boardTitle(text) {
+  if (isSad(text)) return '';                    // 힘들다는 말을 칠판에 크게 적지 않는다
   if (LangKit.now !== 'ko') { const t = String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[.!~。]+$/, ''); return t.length > 1 && [...t].length <= (LangKit.lang.cjk ? 26 : 44) && !/[\^_\\$<>{}&=]|https?:/.test(t) && !LangKit.SOLVE.test(t) && !LangKit.VAGUE.test(t) ? t : ''; }
   const t = askTopic(String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[.!~]+$/, '')).replace(/\s*(증명|유도|정리|비교)(?:을|를)?\s*해\s*(?:줘|주세요|줄래)\??$/, ' $1')
     .replace(/(?:\s*(?:에 대해서?|좀|자세히|쉽게|간단히|차근차근))*\s*(?:알려|설명해|가르쳐|말해)\s*(?:줘|주세요|줄래)\??$/, '').trim();
@@ -5324,7 +5337,7 @@ async function run(parts) {
   const hasNewMedia = Array.isArray(parts) && parts.some(p => p.inlineData);
   const hadModel = l.history.some(m => m.role === 'model');
   if (parts) {
-    if (!l.history.length && !l.named) { const t0 = parts.find(p => p.text)?.text ?? ''; l.title = (parseAsk(t0)?.q ?? t0).slice(0, 80) || '새 수업'; }
+    if (!l.history.length && !l.named) { const t0 = parts.find(p => p.text)?.text ?? ''; l.title = isSad(t0) ? '새 수업' : (parseAsk(t0)?.q ?? t0).slice(0, 80) || '새 수업'; }
     const i = l.history.at(-1)?.role === 'user' ? l.history.length - 1 : l.history.length;
     l.marks[i] ??= snapshot();
     add('user', parts);
@@ -5333,7 +5346,7 @@ async function run(parts) {
   // 같은 수업에 새 문제 사진·PDF를 올렸으면 그 문제용 검산 풀이를 새로 짠다
   if (hasNewMedia && hadModel) { abortPlan(l); l.plan = ''; l.planAsked = false; }
   // 강의형은 한 번 부를 때 처음부터 끝까지 강의하므로, 따로 풀이 계획을 받지 않는다 (호출 한 번 아끼기). 1:1 과외형만 계획을 받는다
-  const lecture = prefs.teachMode === 'lecture';
+  const lecture = prefs.teachMode === 'lecture', asked0 = l.history.at(-1)?.parts.find(p => p.text)?.text ?? '';
   // 지난 강의가 끝나기 전에 학생이 끊었으면, 이번 요청은 "답하고 끊긴 데서 이어 가기"
   // 답을 못 받은 질문을 그대로 다시 보낼 때(다시 시도)는 처음 보냈을 때의 판단을 따른다
   const resume = !parts && l.pend?.i === l.history.length - 1 ? l.pend.resume : lecture && !!l.cut && hadModel;
@@ -5351,7 +5364,7 @@ async function run(parts) {
   const endWait = watchWait(W, my);
   try {
     if (hasNewMedia) { await prepPhotos(l, l.history.length - 1).catch(e => console.warn('사진 속 그림 찾기 실패', e)); if (my !== gen) return; }
-    if (!lecture) startPlan(l);
+    if (!lecture && !isSad(parseAsk(asked0)?.q ?? asked0)) startPlan(l);
     save(l, { touch: true });
     // 첫 문제의 둘째 턴부터는 검산된 풀이 노트가 올 때까지 잠깐 기다린다 (새 문제 첫 턴이면 바로 시작)
     if (hadModel && !hasNewMedia && planDue(l)) {
@@ -5639,6 +5652,7 @@ function mathToKoreanSpeech(text) {
   let s = MendKit.text(text || '').trim();   // 화면에 보이는 식과 읽는 식이 같게 $ 짝부터 맞춘다
   if (!s) return '';
   if ((globalThis.LangKit?.now ?? 'ko') !== 'ko') return LangKit.speech(s);
+  s = s.replace(/상담전화 (\d{3,4})/g, (_, n) => `상담전화 ${[...n].map(d => '공일이삼사오육칠팔구'[d]).join('')}`);   // '백구'가 아니라 '일공구'
   // $f(5)$의 → "에프 5의": 조사는 붙여야 자연스럽게 읽는다. 은·는, 이·가 따위는 읽는 소리의 받침에 맞춘다
   const say = (_, a, b, c, d, end = '', next) => { const m = chemKo(a ?? b ?? c ?? d), q = inequalityToKorean(m, end), t = q ?? mathExprToKorean(m, /^[은는]$/.test(end) ? '이퀄' : '는'); return ` ${t}${q ? '' : end[1] === ' ' ? josa(t, end[0]) + end.slice(1) : josa(t, end)}${end || next ? '' : ' '}`; };     // end[1]이 빈칸: "이 돼"
   s = s.replace(/(\$이?라)(?= (?:하|할|한|해|했|두[고면자]|둘게|둘까|둔|놓|부르|부를|불러))/g, '$1고');
@@ -7958,6 +7972,7 @@ function openWorkbook() {
 }
 // sel: 골라서 한 질문 { label, snippet, focus(고른 부분 정보) | saved(다시 묻기: 저장해 둔 쪽·상자·인용) }
 async function askWorkbook(q, sel = null) {
+  if (isSad(q)) return run([{ text: q }]);       // 힘들다는 말에는 교재 풀이를 하지 않는다
   if (!wbCtrl?.hasSource()) return openWorkbook();
   if (wbCtrl.studyMode !== 'review') return BookBoard.ask(q, sel);      // 강의·과외는 칠판 수업 그대로 교재 쪽 위에서 (bookboard.js). 아래는 빨간펜 첨삭
   interrupt(); flush();

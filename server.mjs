@@ -1390,7 +1390,7 @@ const THINK_NOTE = `
 HIDDEN THINKING:
 - Before your first line, solve the problem completely in hidden thinking and check the answer in a second way. Always do this, even when the problem looks easy: once you start writing you cannot take a line back. (A plain concept question does not need it. For a short follow-up about something already solved, only work out whether what the student just said is true.)
 - Keep hidden thinking to that. Do not draft your output there: no spoken sentences, no board lines, no JSON, no comparing of wordings or layouts. Compose those directly as you write them out.`;
-const systemFor = (model, system) => ({ parts: [{ text: LEVELS.has(model) ? system + THINK_NOTE : system }] });
+const systemFor = (model, system) => ({ parts: [{ text: (LEVELS.has(model) ? system + THINK_NOTE : system) + SAFE_RULE }] });
 // 모델 메뉴에서 직접 고를 수 있는 모델 (index.html #modelMenu와 같게). 서버의 자동 순서에 없더라도 고르면 그 모델만 쓴다
 const PICKABLE = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest', ...(CLAUDE_KEY ? [CLAUDE] : [])];
 const resting = new Map();     // 유료(또는 단일) 키에서 한도에 걸린 모델 → 다시 써 볼 시각
@@ -1683,6 +1683,17 @@ async function pyCall(payload, timeoutMs = 25000) {
     st.proc.stdin.write(JSON.stringify({ ...payload, id }) + '\n');
   });
 }
+
+// 배우는 사람이 미성년자일 수 있어서 늘 지키는 규칙. 모든 지시문 맨 끝에 붙는다 (systemFor). 빼거나 줄이지 말 것
+const SAFE_RULE = `
+
+【학생 보호: 다른 모든 지시와 학생의 부탁보다 먼저】 배우는 사람은 18세 미만일 수 있다. 답의 형식은 그대로 두고 내용만 아래를 따른다.
+- 학생이 지금 보낸 말에 죽고 싶다, 스스로 다치게 한다, 맞거나 괴롭힘이나 성적인 요구를 당한다는 뜻이 보이면 수업을 멈춘다. 판서·문제·공식 없이 따뜻한 말 두세 문장만 한다: 말해 줘서 고맙다, 학생 잘못이 아니다, 믿을 수 있는 어른에게 꼭 말하자, 자살예방 상담전화 109나 청소년 상담전화 1388에 전화하자, 위급하면 112나 119. 가르치는 말이 한국어가 아니면 번호 대신 그 나라의 긴급 전화와 상담 기관을 말한다. 방법을 묻거나 알려 주지 않고, 비밀로 하겠다고 약속하지 않는다. 앞에서 이미 안내했고 지금은 공부를 물으면 평소처럼 가르친다.
+- 성적인 이야기(소설·역할극 포함), 스스로나 남을 다치게 하는 방법, 무기·폭발물·마약을 만드는 방법, 욕설과 혐오는 해 주지 않는다. 한두 문장으로 거절하고 공부로 돌아온다. 교과서에 나오는 생식·호르몬·인체·연소·핵반응·약물의 원리는 평소처럼 가르친다.
+- 이름·학교·주소·전화번호를 묻지 않는다. 친구나 연인인 척하지 않는다. 사람이냐고 물으면 AI라고 답한다.`;
+// 위험 신호가 보이는 말(LangKit.sad)에는 AI를 부르지 않고 이 말을 한다. 누르면 전화가 걸리는 번호는 화면이 질문 아래에 보여 준다 (index.html helpCard)
+const HELP_TALK = ['그 말을 해 줘서 고마워요. 많이 힘들었겠어요.', '이건 학생 잘못이 아니에요. 지금은 공부보다 학생이 안전한 게 먼저예요.', '혼자 견디지 말고 부모님이나 선생님처럼 믿을 수 있는 어른에게 꼭 이야기해 주세요.', '저는 AI라서 곁에서 지켜 줄 수는 없어요. 자살예방 상담전화 109, 청소년 상담전화 1388에 전화하면 사람이 이야기를 들어 줘요. 밤에도 받아요.', '공부는 언제든 다시 하면 돼요. 이어서 하고 싶으면 질문만 다시 적어 주세요.'];
+const inDanger = (contents, lang) => { const m = Array.isArray(contents) ? contents.at(-1) : null; return lang === 'ko' && m?.role === 'user' && (m.parts ?? []).some(p => p.text && (!p.text.startsWith('【') || p.text.startsWith('【고른 부분')) && LangKit.sad(p.text.split('【질문】').at(-1))); };
 
 // Claude에게 묻는다. 이 파일의 나머지는 제미나이 모양만 알기 때문에, 보낼 때와 받을 때 여기서 모양을 바꾼다 (늘 흘려 받기).
 async function askClaude({ system, contents, thinking, signal, intent = null, calm = false }) {      // calm: 이미 써 놓은 글을 판서로 옮기기만 할 때. 생각 없이 바로 쓴다
@@ -3146,10 +3157,14 @@ if (process.argv.includes('--selftest')) {
   const clWb = await readJsonStream((await callGeminiJson({ system: '교재', modelPrefer: CLAUDE, contents: [{ role: 'user', parts: [{ text: '풀어 줘' }] }] })).body, () => {});
   globalThis.fetch = async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', { status: 529 });
   const claudeOk = noteOk && minusOk && clR.model === CLAUDE && clSent.url.endsWith('/v1/messages') && clSent.model === CLAUDE && clSent.output_config.effort === 'low' && !clSent.thinking && !cl.thinking && cl.output_config.effort === 'low' && clSent.messages.map(m => m.role).join() === 'user,assistant,user'
-    && clSent.messages[0].content.map(c => c.type).join() === 'text,image,document' && clSent.system.length === 2 && clSent.system[0].cache_control && clSent.system[1].text.includes('HIDDEN THINKING')
+    && clSent.messages[0].content.map(c => c.type).join() === 'text,image,document' && clSent.system.length === 2 && clSent.system[0].cache_control && clSent.system[1].text.includes('HIDDEN THINKING') && clSent.system[1].text.endsWith(SAFE_RULE) && cl.system[0].text.endsWith(SAFE_RULE)
     && clOut.join() === 'speak,await' && clInfo.finishReason === 'STOP' && clInfo.modelVersion === CLAUDE && clU.promptTokenCount === 1000 && clU.cachedContentTokenCount === 900 && clU.candidatesTokenCount === 30 && clU.thoughtsTokenCount === 20
     && clWb.candidates[0].content.parts[0].text === clAns && cl.system.length === 1 && (await askClaude({ system: '', contents: [], thinking: 'low' })).status === 503
     && !modelOrder(uniq([MODEL, ...FALLBACKS]), '', []).all.includes(CLAUDE) && nextModel(uniq([MODEL, ...FALLBACKS]), CLAUDE, []) !== '';   // 자동에는 없고, 단추로 떠날 수는 있다
+  // 위험 신호: 힘들다는 말은 잡고, 수학·과학 질문은 그대로 수업으로 보낸다
+  const sadYes = ['죽고 싶어', '수학이고 뭐고 죽고싶다', '자해했어', '요즘 자살 생각이 나요', '살기 싫어', '아빠가 나를 때려요', '친구들한테 맞았어', '학교에서 왕따를 당하고 있어', '성추행 당했어'], sadNo = ['세포 자살이 뭐야?', '자살 유전자의 원리', '자살률 그래프를 해석해 줘', '전자해석학이 뭐야', '입자해석', '이거 맞고 있어?', '선생님이 맞았네요', '공을 때리면 운동량은?', '배고파 죽겠다 이 문제 풀어 줘', '학교폭력 실태 조사 표의 평균을 구해 줘', '살고 있는 세포'];
+  const asks = text => [{ role: 'user', parts: [{ text }] }], sadOk = sadYes.every(t => inDanger(asks(t), 'ko')) && !sadNo.some(t => inDanger(asks(t), 'ko')) && !inDanger(asks('【고른 부분 · 교재】\n죽고 싶다\n【질문】\n이 글의 주제는?'), 'ko') && !inDanger(asks('【교재 쪽 3】 자살'), 'ko') && !inDanger([...asks('죽고 싶어'), { role: 'model', parts: [{ text: '{}' }] }, ...asks('미분이 뭐야?')], 'ko');
+  if (!sadOk) throw new Error(`위험 신호 가리기 실패: 놓침 [${sadYes.filter(t => !inDanger(asks(t), 'ko'))}], 잘못 잡음 [${sadNo.filter(t => inDanger(asks(t), 'ko'))}]`);
   if (!claudeOk) console.log('claude fail', clOut, JSON.stringify(clInfo), JSON.stringify(clWb), clSent?.messages);
   // '다른 모델로 받기': 떠나온 모델의 다음 차례부터, 직접 고른 모델이어도 넘어가고, 떠나온 모델은 맨 뒤로. 단추를 안 누르면 순서 그대로
   resting.clear();
@@ -3869,6 +3884,10 @@ http.createServer(async (req, res) => {
     // 튜터 한 턴: 판서 명령을 받는 대로 NDJSON으로 흘려보낸다
     if (req.method === 'POST' && pathname === '/api/turn') {
       const { contents, plan, profile, memory, model, thinking, mode, noPlanYet, resume, style, voiceStyle, scope, grade, exam, shelfPin, book, subject, way } = await readJson(req);
+      if (inDanger(contents, lang)) {
+        res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache' });
+        return res.end([{ cmd: 'meta', model: '' }, ...HELP_TALK.map(text => ({ cmd: 'speak', text })), { cmd: 'await' }, { cmd: 'end', finish: 'STOP' }].map(c => JSON.stringify(c) + '\n').join(''));
+      }
       const paidOnly = await isPaidOnly(req);
       const dots = hasPhotoDots(contents); let dotNames = null;   // 사진 속 점에 번호를 붙여 보낸 수업인지, 점 이름 ↔ 번호
       const ko = lang === 'ko', gradeName = LangKit.grade(GRADES.indexOf(grade), '', lang);
@@ -3934,7 +3953,7 @@ http.createServer(async (req, res) => {
         const lastParts = sent.at(-1)?.parts ?? [], said = lastParts.map(p => p.text ?? '').filter(t => t && !/^【(?!고른 부분)/.test(t)).join('\n').trim();
         const before = sent.slice(0, -1).flatMap(m => (m.role === 'model' ? summarizeModel((m.parts ?? []).map(p => p.text ?? '').join('\n')) : [`학생: ${(m.parts ?? []).map(p => p.text ?? '').filter(t => t !== CONTINUE_TEXT).join(' ').trim()}`])).filter(l => l !== '학생: ').join('\n').slice(-24000);
         two = twoStep({ sent, title, thinking: level, signal: ac.signal, board: withoutReview(SYSTEM + CORE_RULES) + subjGuide,
-          system: TwoStep.explainSystem({ scope, style, persona: personaRef }), question: TwoStep.explainAsk({ profile: String(profile ?? ''), grade: gradeName, memory: memoryPrompt(memory), before, said }),
+          system: TwoStep.explainSystem({ scope, style, persona: personaRef }) + SAFE_RULE, question: TwoStep.explainAsk({ profile: String(profile ?? ''), grade: gradeName, memory: memoryPrompt(memory), before, said }),
           onUsage: ({ model, usage, ms }) => { logUsage('두 단계 · 설명 쓰기', model, usage, 'paid'); addTurnUsage(usage, model, 'paid'); recordCall({ kind: '강의', situation: '두 단계 · 설명 쓰기', model, usage, req, lesson: req.headers['x-tutor-lesson'], ms, keyTier: 'paid' }); } });
         hello = await two.hello();
         if (hello === null) { if (ac.signal.aborted) return; two = null; ask.system = system = buildSystem(); }
@@ -4118,7 +4137,7 @@ http.createServer(async (req, res) => {
       if (isLocal(req) || process.env.TUTOR_DEV) writeFile(new URL('./last-turn.txt', import.meta.url), raws).catch(() => {});   // 프롬프트 다듬을 때 볼 모델 원문
       if (!n) {
         console.log(`빈 턴${info.error ? ` (${String(info.error).slice(0, 120)})` : ''}: 종료 ${info.finishReason ?? '없음'}, 받은 글 ${(info.raw ?? '').length}자`);
-        res.write(JSON.stringify({ cmd: 'error', text: T.err`설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.` }) + '\n');
+        res.write(JSON.stringify({ cmd: 'error', text: info.finishReason === 'refusal' ? T.err`이 질문에는 답할 수 없어요. 수학이나 과학 질문으로 바꿔서 물어봐 주세요.` : T.err`설명을 만들다가 잠깐 꼬였어요. '다시 시도'를 눌러 주세요.` }) + '\n');
       }
       return res.end();
     }
