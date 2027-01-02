@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/tutor-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/tutor-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Gothic+A1:wght@400;500;600&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Gothic+A1:wght@400;500;600&family=Nanum+Pen+Script&family=Jua&display=swap">
 <style>
 :root{--t:#f0f1f6;--m:#a3aac6;--gold:#e6bd7e;--gold2:#f6e2b8;--line:#e6bd7e33;--bg:#050919;--panel:#0b1230cc;--serif:"Noto Serif KR","Nanum Myeongjo","Batang",serif;--top:68px}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -33,14 +33,13 @@ html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:var(--top);-
 body{margin:0;overflow-x:clip;background:var(--bg);color:var(--t);font:400 17px/1.75 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;word-break:keep-all}
 a{color:#eef0f7;text-decoration:none}a:hover{color:var(--gold2)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-:is(a,button,input,summary):focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
+:is(a,button,input,select,summary):focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
 .wrap{width:min(1240px,100% - 48px);margin:0 auto}
 h1,h2,h3,p{margin:0}
 h1,h2{font-family:var(--serif);font-weight:300}
 h1{font-size:clamp(40px,5.6vw,80px);line-height:1.24;letter-spacing:-.05em}
 h2{font-size:clamp(32px,4.2vw,58px);line-height:1.34;letter-spacing:-.05em}
 .sub{color:#c0c6dc;font-size:clamp(16.5px,1.4vw,19.5px)}
-.eyebrow{display:inline-block;margin-bottom:16px;font-size:13px;font-weight:600;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:3px;font-weight:600;font-size:15px;line-height:1;white-space:nowrap;transition:filter .18s,background-color .18s,border-color .18s}
 .btn.gold{background:linear-gradient(100deg,#d9a862,#f6e2b8 52%,#dcae69);color:#1b1304}.btn.gold:hover{color:#1b1304;filter:brightness(1.07)}
 .btn.line{box-shadow:inset 0 0 0 1px #e6bd7e80}.btn.line:hover{background:#e6bd7e14}
@@ -54,212 +53,247 @@ header.on{background:#050919f2;-webkit-backdrop-filter:blur(14px);backdrop-filte
 .logo{display:flex;align-items:center;gap:12px;font:400 22px/1 var(--serif);margin-right:auto;min-height:44px}
 .logo img{width:32px;height:32px;border-radius:8px;box-shadow:0 0 0 1px #e6bd7e55;display:block}
 nav{display:flex;gap:26px;font-size:15px}nav a{color:#c9cee2;padding:10px 0;white-space:nowrap}
+header.lite{background:#fffffff5;box-shadow:0 1px 0 #e2e6ee}.lite :is(.logo,nav a,.btn),.lite :is(.logo,nav a,.btn):hover{color:#2b2b33}.lite nav a:hover{text-decoration:underline;text-underline-offset:5px}.lite .logo img{box-shadow:none}
+.lite .btn.gold{background:#ffd23f}.lite .btn.line{box-shadow:inset 0 0 0 2px #2b2b33}.lite .btn.line:hover{background:#2b2b330f}.lite :focus-visible{outline-color:#2b2b33}
 
 /* 첫 장면 */
 .hero{position:relative;min-height:max(680px,100vh);min-height:max(680px,100svh);display:flex;align-items:center;overflow:hidden;background:radial-gradient(70% 90% at 78% 62%,#101c55 0,#0a1238 42%,#050919 82%)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(#05091900,var(--bg));pointer-events:none}
 .pen{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
-.front{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:116px 0 72px}
-.front .lead{margin:24px 0 32px;max-width:28em}
-.micro{margin-top:16px;font-size:14px;color:var(--m);letter-spacing:-.01em}
+.front{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:104px 0 44px}
+.front .lead{margin:20px 0 26px;max-width:28em}
 
-/* 첫 화면 바로 묻기 입력창 + 예시 칩 */
-.ask-box{margin-top:28px;max-width:560px}
-.ask-form{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:4px;background:#0a1234d9;border:1px solid #e6bd7e4d;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 14px 40px #00000052;transition:border-color .2s}
-.ask-form:focus-within{border-color:var(--gold)}
-.ask-form input{flex:1;min-width:0;border:0;background:none;color:var(--t);font:400 15.5px/1.4 inherit;outline:none;padding:8px 0}
-.ask-form input::placeholder{color:#8f97b8}
-.ask-form .btn{min-height:40px;padding:0 18px;font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{padding:6px 12px;border-radius:999px;font-size:13.5px;color:#d6dbf0;background:#0d1742cc;border:1px solid #e6bd7e38;transition:border-color .18s,color .18s,background-color .18s}
-.chip:hover{border-color:var(--gold);color:var(--gold2);background:#15235bcc}
+/* 첫 화면 질문창: 넓은 글 칸 아래에 사진(+)·수업 방식·추천·말하기·보내기, 그 아래 예시 질문 줄 */
+.ask-box{margin-top:26px;max-width:640px}
+.ask-form{display:block;padding:18px 14px 12px;border-radius:28px;background:#1b2036;box-shadow:0 0 0 1px #ffffff14,0 18px 50px #00000059;transition:box-shadow .2s}
+.ask-form:focus-within{box-shadow:0 0 0 1px #ffffff4d,0 18px 50px #00000059}
+.ask-form textarea{display:block;width:100%;height:54px;margin:0;padding:0 10px;border:0;outline:0;resize:none;background:none;color:var(--t);font:400 17px/27px "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.ask-form textarea::placeholder{color:#9aa1b8}
+.ask-tools{display:flex;align-items:center;gap:8px;margin-top:10px}.ask-tools>:first-child{margin-right:auto}
+.rnd{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#ffffff14;color:#e3e6f0;transition:background-color .18s,color .18s}.rnd:hover{background:#ffffff26}
+.rnd svg,.ask-rec svg,.chip svg,.chip-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rnd.send{color:#8d94ab}.ready .rnd.send{background:#f6e2b8;color:#1b1304}.rnd.hear{background:#ff6f59;color:#fff}
+.ask-mode{position:relative;display:flex;align-items:center}.ask-mode svg{position:absolute;right:4px;width:16px;height:16px;fill:none;stroke:#b7bdd0;stroke-width:2;pointer-events:none}
+.ask-mode select{height:44px;padding:0 26px 0 10px;border:0;border-radius:12px;-webkit-appearance:none;appearance:none;background:none;color:#c9cee0;font:500 15px/1 "Gothic A1",sans-serif;cursor:pointer}.ask-mode option{background:#1b2036;color:#f0f1f6}
+.ask-rec{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:12px;color:#c9cee0;font-size:15px;font-weight:500;white-space:nowrap}.ask-rec svg{width:17px;height:17px;fill:currentColor;stroke:none}
+.ask-mode select:hover,.ask-rec:hover{background:#ffffff14}
+.ask-pic{display:flex;align-items:center;gap:10px;margin:0 8px 12px;font-size:14px;color:#c9cee0}.ask-pic img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#fff}.ask-pic button{height:44px;padding:0 10px;border-radius:12px;color:#e3e6f0;text-decoration:underline;text-underline-offset:3px}
+.ask-say{min-height:0;margin:10px 12px 0;font-size:14px;color:#ffd9a8}.ask-say:empty{display:none}
+.chip-row{position:relative;margin-top:14px}
+.chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 60px 2px 2px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 92px),#0000 calc(100% - 44px));mask:linear-gradient(90deg,#000 calc(100% - 92px),#0000 calc(100% - 44px))}.chips::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;gap:9px;flex:none;height:44px;padding:0 18px 0 14px;border-radius:999px;background:#1b2036;box-shadow:inset 0 0 0 1px #ffffff14;color:#e3e6f0;font-size:15px;font-weight:500;transition:background-color .18s}.chip:hover{background:#2a3150}
+.chip-go{position:absolute;right:0;top:2px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#e3e6f0}.chip-go:hover{background:#ffffff14}
 
-/* 스크롤로 재생되는 수업 */
-.head{padding:170px 0 68px}
-.head p{margin-top:24px;max-width:34em}
+/* ── 첫 화면 아래: 모눈 공책. 금색·남색은 첫 화면에만 쓰고, 여기서는 장마다 색이 바뀐다 */
+.page{--t:#2b2b33;--m:#656a77;--sun:#ffd23f;--sun2:#fff3c2;--mint:#74d3ac;--mint2:#e1f5ec;--peach:#ff9a82;--peach2:#ffe8e0;--grape:#a996f7;--grape2:#efebff;--edge:#e2e6ee;--round:"Jua","Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;position:relative;background:#fff;color:var(--t);font-weight:500}
+.page::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:58px;background:radial-gradient(circle,#050919 9px,#05091900 10px) 50% 0/44px 58px repeat-x}
+.page h2{font:400 clamp(30px,4vw,54px)/1.3 var(--round);letter-spacing:-.01em;word-spacing:-.1em}
+.page h3,.v-name,.p-name,.range dt,.mode strong{font:400 23px/1.35 var(--round);margin:0}
+.page a,.page a:hover{color:inherit}
+.page .sub{color:#4d515d}
+.page :is(a,button,input,summary):focus-visible{outline-color:var(--t)}
+.grid{background:linear-gradient(#e9eff6 1px,#0000 1px) 0 0/32px 32px,linear-gradient(90deg,#e9eff6 1px,#0000 1px) 50% 0/32px 32px,#fff}
+.sunny{background:var(--sun2)}.minty{background:var(--mint2)}.peachy{background:var(--peach2)}.grapy{background:var(--grape2)}
+.sec{padding:120px 0}
+.sec-head{max-width:44em;margin-bottom:48px}.sec-head p{margin-top:16px}
+.page .btn,.lite .btn{border-radius:14px}
+.btn.sun{background:#ffd23f;color:#2b2b33}.btn.sun:hover{background:#ffc414;color:#2b2b33}
+.btn.plain{box-shadow:inset 0 0 0 2px #2b2b33}.btn.plain:hover{background:#2b2b330f;color:#2b2b33}
+.btn.ink{background:#2b2b33;color:#fff}.btn.ink:hover{background:#45454f;color:#fff}
+
+/* 스크롤로 재생되는 수업: 장난감 칠판처럼 색 테두리에 분필 받침 */
+.head{padding:150px 0 56px}.head p{margin-top:18px;max-width:34em}
+.hi{display:flex;align-items:center;justify-content:space-between;gap:40px}
 .play{position:relative;height:var(--len,500vh)}
 .pin{position:sticky;top:0;height:100vh;height:100svh;padding-top:calc(var(--top) + 16px)}
-.frame{position:relative;padding:1px;border-radius:4px;background:linear-gradient(120deg,#f6e2b8,#a8763a 26%,#f1d6a2 52%,#8d6230 78%,#ecca92);box-shadow:0 0 150px #2c48c85c}
-.view{position:relative;height:100%;overflow:hidden;border-radius:3px;background:#2b2b2e}
+.frame{position:relative;padding:12px 12px 26px;border-radius:26px;background:var(--fr,var(--sun))}
+.frame::after{content:"";position:absolute;right:112px;bottom:8px;width:52px;height:10px;border-radius:5px;background:#fff;box-shadow:62px 0 0 -1px var(--chalk,#ffb3a3)}
+.view{position:relative;height:100%;overflow:hidden;border-radius:16px;background:#2b2b2e}
 .cam{position:absolute;left:0;top:0;transform-origin:0 0}
 .cam>*{position:absolute;left:0;top:0;display:block}
 .bd{width:1280px;height:860px;background:url(/boards/vintage-black.jpg) center/cover}
 .bd~canvas{width:1280px;height:540px}
 .bot{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;transform-origin:0 0;pointer-events:none}
-.time{height:1px;margin-top:22px;background:#e6bd7e33}
-.time i{display:block;height:3px;margin-top:-1px;background:linear-gradient(90deg,#b98443,#f6e2b8);transform:scaleX(0);transform-origin:0 0;position:relative;top:-1px}
-.cap{min-height:3em;margin-top:16px;font:300 clamp(18px,1.9vw,26px)/1.5 var(--serif);letter-spacing:-.03em}
+.time{height:8px;margin-top:16px;border-radius:4px;background:#e6eaf1;overflow:hidden}
+.time i{display:block;height:100%;border-radius:4px;background:var(--sun);transform:scaleX(0);transform-origin:0 0}
+.cap{position:relative;align-self:flex-start;min-height:3.1em;display:flex;align-items:center;margin-top:20px;padding:10px 24px;border-radius:20px;background:#fff;box-shadow:0 0 0 2px var(--t);font-size:clamp(17px,1.5vw,21px);line-height:1.5;font-weight:600}
+.cap::before{content:"";position:absolute;left:34px;top:-9px;width:15px;height:15px;background:#fff;border:solid var(--t);border-width:2px 0 0 2px;transform:rotate(45deg)}
 
+#lesson{padding-bottom:70px}
 #lesson .pin{display:flex;flex-direction:column;justify-content:center;padding-bottom:10px;width:min(1400px,100% - 48px)}
 #lesson .frame{flex:0 1 auto;min-height:0;aspect-ratio:2.2;transform-origin:50% 0}
 
-#book{margin-top:150px}#book .pin{overflow:hidden}
+#book .pin{overflow:hidden}
 .sheet .cam>*{width:680px;height:962px}
-.sheet .cam{box-shadow:0 0 130px #3553d650}
+.sheet .cam{box-shadow:0 14px 50px #1f4a3826}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;height:100%}
 .two>div:first-child{align-self:center;padding-bottom:60px}
-.two .sub{margin-top:26px}
-.step{list-style:none;margin:44px 0 0;padding:0;font:300 clamp(18px,1.7vw,24px)/1.5 var(--serif);letter-spacing:-.03em}
-.step li{padding:9px 0 9px 22px;color:#8087a8;border-left:1px solid #e6bd7e33;transition:color .3s,border-color .3s}
-.step li.on{color:var(--t);border-color:var(--gold)}
+.two .sub{margin-top:20px}
+.step{list-style:none;counter-reset:n;margin:36px 0 0;padding:0;display:grid;gap:14px;font-size:clamp(17px,1.5vw,21px);font-weight:600}
+.step li{counter-increment:n;display:flex;align-items:center;gap:14px;color:#6c8a7e;transition:color .3s}
+.step li::before{content:counter(n);flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;font:400 19px/1 var(--round);transition:background-color .3s}
+.step li.on{color:var(--t)}.step li.on::before{background:var(--mint)}
 .sheet{position:relative}
 .sheet .view{overflow:visible;background:none}
 
+#talk{--fr:var(--grape)}
 #talk .two{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:56px;align-items:center;padding-bottom:40px}
 #talk .frame{height:min(560px,100%)}
-.chat{display:flex;flex-direction:column;justify-content:center;gap:20px;height:100%;margin:0;padding:0;list-style:none}
-.chat li{display:flex;gap:12px;max-width:25em;animation:come .35s ease-out}
-.chat img{flex:none;width:32px;height:32px;margin-top:1px;border-radius:9px;box-shadow:0 0 0 1px #e6bd7e55}
-.chat .me{align-self:flex-end;padding:11px 18px;border-radius:18px 18px 4px 18px;background:#1c2b6e}
+.chat{display:flex;flex-direction:column;justify-content:center;gap:18px;height:100%;margin:0;padding:0;list-style:none}
+.chat li{display:flex;align-items:flex-end;gap:10px;max-width:26em;animation:come .35s ease-out}
+.chat li>span{padding:12px 18px;border-radius:20px 20px 20px 5px;background:#fff;box-shadow:0 0 0 2px var(--edge)}
+.chat i{flex:none;width:46px;margin-bottom:15px}.chat i svg,.v-bot svg{display:block;width:100%;height:auto;overflow:visible}
+.chat .me{align-self:flex-end;padding:12px 18px;border-radius:20px 20px 5px 20px;background:var(--grape2);color:#37295f}
 @keyframes come{from{opacity:0;transform:translateY(14px)}}
 
 /* 2D 슬라이더 + 3D 입체 회전 + 태블릿 펜 필기 */
-.move{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:68px;align-items:center;padding-top:190px}
-.move p.sub{margin-top:22px}
-.move .view{padding:18px 26px 18px;background:url(/boards/vintage-black.jpg) center/cover}
-.move-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:4px;background:#050919aa;border:1px solid #e6bd7e33;margin-bottom:14px}
-.move-tab{padding:7px 14px;border-radius:3px;font-size:13.5px;font-weight:600;color:#b8c0dc;transition:background-color .18s,color .18s}
-.move-tab.on{background:linear-gradient(100deg,#d9a862,#f6e2b8);color:#1b1304}
+#move{--fr:var(--peach);--chalk:#ffe27a}
+.move{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:68px;align-items:center}
+.move p.sub{margin-top:18px}
+.move .view{height:auto;padding:18px 24px 14px;color:#f0f1f6;background:url(/boards/vintage-black.jpg) center/cover}
+.move-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:16px;background:#00000059;margin-bottom:12px}
+.move-tab{min-height:40px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:600;color:#dfe2ea;transition:background-color .18s,color .18s}
+.move-tab.on{background:#fff;color:#2b2b33}
 .move canvas{display:block;width:100%;aspect-ratio:640/420}
-.move canvas.drag3d{cursor:grab;touch-action:none}.move canvas.drag3d:active{cursor:grabbing}
+.move canvas.drag3d{cursor:grab;touch-action:pan-y}.move canvas.drag3d:active{cursor:grabbing}
 .eq{flex:none;width:4.6em;text-align:right;font:400 30px/1 "Nanum Pen Script",cursive;color:#7dd3fc}
 .slide{display:flex;align-items:center;gap:18px;min-height:44px;margin-top:4px}
 .slide label{font:400 30px/1 "Nanum Pen Script",cursive}
-.slide input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--gold);cursor:pointer}
-.hint3d{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:4px;font-size:14px;color:#c9cee2}
-.hint3d span:last-child{font:400 28px/1 "Nanum Pen Script",cursive;color:var(--gold2)}
-.pen-list{list-style:none;margin:30px 0 0;padding:24px 0 0;border-top:1px solid var(--line);display:grid;gap:16px}
-.pen-list li{display:grid;gap:4px}
-.pen-list strong{font-weight:600;color:var(--gold2);font-size:16px}
-.pen-list span{color:#c0c6dc;font-size:15px;line-height:1.6}
+.slide input{flex:1;min-width:0;height:44px;margin:0;accent-color:#ffd23f;cursor:pointer}
+.hint3d{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:4px;font-size:14px;color:#dfe2ea}
+.hint3d span:last-child{flex:none;font:400 28px/1 "Nanum Pen Script",cursive;color:#ffe27a}
+.pen-list{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:18px}
+.pen-list li{display:grid;gap:3px}
+.pen-list strong{font:400 20px/1.4 var(--round)}
+.pen-list span{color:#4d515d;font-size:16px;line-height:1.6}
 
-/* 5인 AI 강사 목소리 미리듣기 */
-.sec{padding-top:190px}
-.sec-head{max-width:44em;margin-bottom:48px}
-.sec-head p{margin-top:20px}
-.voices-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-.v-card{display:flex;flex-direction:column;text-align:left;padding:22px 20px 20px;border-radius:4px;background:var(--panel);border:1px solid #e6bd7e2e;transition:border-color .22s,transform .22s,background-color .22s}
-.v-card:hover{border-color:#e6bd7e80;transform:translateY(-3px);background:#101944e6}
-.v-card.on{border-color:var(--gold2);background:linear-gradient(160deg,#15235ce6,#0b1230f2);box-shadow:0 0 42px #2c48c845}
-.v-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.v-name{font:400 22px/1.2 var(--serif);letter-spacing:-.03em;color:var(--t)}
-.v-play{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid #e6bd7e66;color:var(--gold2);font-size:13px;flex:none;transition:background-color .18s,color .18s}
-.v-card.on .v-play{background:linear-gradient(120deg,#d9a862,#f6e2b8);color:#1b1304;border-color:transparent}
-.v-tag{display:inline-block;align-self:flex-start;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--gold2);background:#e6bd7e1a;margin-bottom:12px}
-.v-desc{font-size:13.5px;color:var(--m);margin-bottom:12px}
-.v-quote{margin-top:auto;font-size:14px;line-height:1.6;color:#d6dbf0}
+/* 목소리 미리듣기: 선생님마다 다른 모자를 쓴 로봇. 누르면 손을 흔든다 */
+.voices-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.v-card{display:flex;flex-direction:column;text-align:left;padding:0 0 20px;border-radius:24px;background:#fff;box-shadow:0 0 0 2px var(--edge);transition:box-shadow .18s}
+.v-card:hover{box-shadow:0 0 0 2px #b9bfcc}.v-card.on{box-shadow:0 0 0 3px var(--t)}
+.v-bot{position:relative;display:block;overflow:hidden;border-radius:22px 22px 0 0;background:var(--sun2);padding:16px 22% 0}
+.v-bot svg{margin-bottom:-4%}
+.v-card:nth-child(2) .v-bot{background:var(--peach2)}.v-card:nth-child(3) .v-bot{background:var(--grape2)}.v-card:nth-child(4) .v-bot{background:var(--mint2)}.v-card:nth-child(5) .v-bot{background:#e9edf4}
+.v-play{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2b2b33;color:#fff;font-size:14px;line-height:1}
+.v-card>:not(.v-bot){padding:0 18px}
+.v-name{margin-top:16px}
+.v-tag{margin-top:2px;font-size:15px;font-weight:600}
+.v-desc{font-size:14px;color:var(--m)}
+.v-quote{margin-top:10px;font-size:15px;line-height:1.6;color:#4d515d}
 .v-bars{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px}
-.v-bars i{display:block;width:2.5px;height:4px;border-radius:2px;background:currentColor}
-.v-card.on .v-bars i{animation:vbar .7s ease-in-out infinite}
-.v-card.on .v-bars i:nth-child(2){animation-delay:.15s}
-.v-card.on .v-bars i:nth-child(3){animation-delay:.3s}
+.v-bars i{display:block;width:3px;height:4px;border-radius:2px;background:currentColor;animation:vbar .7s ease-in-out infinite}
+.v-bars i:nth-child(2){animation-delay:.15s}.v-bars i:nth-child(3){animation-delay:.3s}
 @keyframes vbar{0%,100%{height:4px}50%{height:14px}}
-.v-note{margin-top:16px;font-size:14px;color:var(--m);min-height:1.6em}
+.v-note{margin-top:18px;font-size:15px;color:var(--m);min-height:1.6em}
+.v-bot .ar{transform-origin:410px 1080px}.v-card.on .ar{transform:rotate(58deg);animation:rb-wave .9s ease-in-out infinite}
+.v-bot.open .grin{display:none}
 
-/* 일반 AI 챗봇 · 풀이 앱과의 비교표 */
-.cmp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cmp{width:100%;min-width:680px;border-collapse:collapse;font-size:15.5px}
-.cmp th,.cmp td{padding:20px 20px;text-align:left;vertical-align:top;border-bottom:1px solid #e6bd7e1f}
-.cmp tr:last-child td{border-bottom:0}
-.cmp thead th{font:400 18px/1.3 var(--serif);color:var(--m);padding-top:22px;padding-bottom:22px;border-bottom:1px solid var(--line)}
-.cmp tbody th{font-weight:600;color:var(--t);width:150px}
-.cmp td{color:#9ca4c4}
-.cmp .ours{color:var(--t);background:linear-gradient(180deg,#1321584d,#0e18424d);border-left:1px solid #e6bd7e40;border-right:1px solid #e6bd7e40}
-.cmp thead .ours{color:var(--gold2);font-weight:500;border-top:2px solid var(--gold)}
-.cmp .ours strong{color:var(--gold2);font-weight:600}
+/* 비교표: 폰에서는 줄마다 세로로 펴서 드로터 칸이 가려지지 않게 */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.6}
+.cmp th,.cmp td{padding:20px 22px;text-align:left;vertical-align:top;border-bottom:2px solid #f3e2a3}
+.cmp tr:last-child>*{border-bottom:0}
+.cmp thead th{font:400 20px/1.3 var(--round)}
+.cmp tbody th{width:150px;font-weight:600}
+.cmp td{color:#5d5a4a}
+.cmp .ours{width:36%;background:#fff;color:var(--t);font-weight:600;border-color:#f6efd6}
+.cmp thead .ours{border-radius:22px 22px 0 0}.cmp tbody tr:last-child .ours{border-radius:0 0 22px 22px}
 
-/* 배울 수 있는 범위 (A안: 수학 특화 + 타 과목 확장 안내) */
-.range{padding-top:190px}
-.range dl{margin:54px 0 0;border-top:1px solid var(--line)}
-.range div{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line)}
-.range dt{font:300 30px/1.3 var(--serif);letter-spacing:-.04em}
-.range dd{margin:0;color:#c0c6dc;font-size:18.5px;line-height:1.6}
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
-.mode-card{padding:22px 22px;border-radius:4px;background:var(--panel);border:1px solid #e6bd7e29}
-.mode-card strong{display:block;font:400 20px/1.3 var(--serif);color:var(--gold2);margin-bottom:8px}
-.mode-card p{font-size:15px;color:#c0c6dc;line-height:1.65}
-.extra-subj{margin-top:24px;font-size:15px;color:var(--m)}
+/* 배울 수 있는 범위 */
+.range dl{margin:44px 0 0;display:grid;gap:22px}
+.range dl div{display:grid;grid-template-columns:104px 1fr;gap:26px;align-items:center}
+.range dt{padding:9px 0;border-radius:12px;text-align:center;background:var(--sun)}
+.range div:nth-child(2) dt{background:var(--mint)}.range div:nth-child(3) dt{background:var(--peach)}.range div:nth-child(4) dt{background:#b9aaf9}
+.range dd{margin:0;font-size:18px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:60px;padding-top:40px;border-top:2px dashed #cdd5e1}
+.mode p{margin-top:8px;font-size:16px;color:#4d515d;line-height:1.65}
+.extra-subj{margin-top:36px;font-size:15px;color:var(--m)}
 
-/* 학부모 · 청소년 안심 섹션 */
-.trust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.trust-card{padding:28px 28px 26px;border-radius:4px;background:var(--panel);border:1px solid #e6bd7e2b}
-.trust-num{font:300 13px/1 var(--serif);letter-spacing:.14em;color:var(--gold);margin-bottom:12px}
-.trust-card h3{font:400 23px/1.35 var(--serif);letter-spacing:-.03em;margin-bottom:12px;color:var(--t)}
-.trust-card p{font-size:15.5px;color:#c0c6dc;line-height:1.7}
-.trust-foot{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px;color:var(--m)}
-.trust-foot a{color:var(--gold2);border-bottom:1px solid #e6bd7e55;padding-bottom:2px}
+/* 학부모 · 청소년 안심 */
+.trust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 56px}
+.trust{display:grid;grid-template-columns:60px 1fr;gap:18px}
+.trust>svg{width:60px;height:60px;padding:15px;border-radius:20px;background:#fff;fill:none;stroke:#1f8a62;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trust p{margin-top:6px;font-size:16px;color:#47564f;line-height:1.7}
+.trust-foot{margin-top:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:15px;color:#47564f}
+.trust-foot a{padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 
 /* 요금제 */
 .price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
-.p-card{position:relative;display:flex;flex-direction:column;padding:32px 28px 28px;border-radius:4px;background:var(--panel);border:1px solid #e6bd7e2e}
-.p-card.best{background:linear-gradient(165deg,#122056f0,#080f2bf2);border-color:var(--gold);box-shadow:0 0 70px #2c48c845}
-.p-badge{position:absolute;top:-13px;left:28px;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:linear-gradient(100deg,#d9a862,#f6e2b8);color:#1b1304}
-.p-name{font:400 22px/1.3 var(--serif);color:var(--t)}
-.p-sub{margin-top:6px;font-size:14.5px;color:var(--m)}
-.p-cost{margin:24px 0 6px;display:flex;align-items:baseline;gap:6px}
-.p-cost strong{font:400 40px/1.1 var(--serif);letter-spacing:-.04em;color:var(--t)}
-.p-card.best .p-cost strong{color:var(--gold2)}
-.p-cost span{font-size:15px;color:var(--m)}
-.p-daily{font-size:13.5px;color:var(--gold);min-height:1.5em;margin-bottom:22px}
-.p-list{list-style:none;margin:0 0 28px;padding:22px 0 0;border-top:1px solid #e6bd7e24;display:grid;gap:11px;font-size:15px;color:#d2d7ec}
-.p-list li{position:relative;padding-left:20px}
-.p-list li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:600}
-.p-card .btn{margin-top:auto;width:100%}
-.p-note{margin-top:22px;font-size:14px;color:var(--m);line-height:1.7}
+.p-card{display:flex;flex-direction:column;padding:30px 28px 28px;border-radius:28px;background:#fff;box-shadow:0 0 0 2px var(--edge)}
+.p-card.best{background:#ffe680;box-shadow:none}
+.p-name{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.p-name em{padding:5px 10px;border-radius:9px;background:#2b2b33;color:#fff;font:600 13px/1 "Gothic A1",sans-serif}.p-name em.soon{background:#2b2b3314;color:var(--t)}
+.p-sub{margin-top:6px;font-size:15px;color:var(--m)}
+.p-cost{margin:22px 0 4px;display:flex;align-items:baseline;gap:6px}
+.p-cost strong{font:400 42px/1.1 var(--round)}
+.p-cost span{font-size:16px;color:var(--m)}
+.p-daily{font-size:14.5px;color:var(--m);margin-bottom:22px}
+.p-card.best :is(.p-sub,.p-daily,.p-cost span){color:#5c4f1c}
+.p-list{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:10px;font-size:15.5px;line-height:1.55}
+.p-list li{position:relative;padding-left:26px}
+.p-list li::before{content:"";position:absolute;left:3px;top:5px;width:7px;height:12px;border:solid #1f8a62;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.p-card .btn{margin-top:auto;width:100%;min-height:52px}
+.p-note{margin-top:24px;font-size:15px;color:var(--m);line-height:1.7}
 
-/* 자주 묻는 질문 (FAQ) */
-.faq-list{border-top:1px solid var(--line)}
-.faq-list details{border-bottom:1px solid var(--line)}
-.faq-list summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 0;font:400 20px/1.45 var(--serif);letter-spacing:-.02em;cursor:pointer;color:var(--t)}
+/* 자주 묻는 질문 */
+.faq-list{display:grid;gap:12px}
+.faq-list details{border-radius:18px;background:#fff}
+.faq-list summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;border-radius:18px;font-size:18px;line-height:1.5;font-weight:600;cursor:pointer}
 .faq-list summary::-webkit-details-marker{display:none}
-.faq-list summary::after{content:"+";font:300 26px/1 sans-serif;color:var(--gold);flex:none;transition:transform .2s}
-.faq-list details[open] summary::after{transform:rotate(45deg)}
-.faq-list details p{padding:0 36px 24px 0;font-size:16px;color:#c0c6dc;line-height:1.75;max-width:52em}
+.faq-list summary::after{content:"";flex:none;width:10px;height:10px;margin:-5px 4px 0 0;border:solid #6d58c9;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
+.faq-list details[open] summary::after{transform:rotate(225deg);margin-top:5px}
+.faq-list details p{padding:0 24px 22px;font-size:16px;color:#4d515d;line-height:1.75;max-width:54em}
 
-.end{margin-top:180px;background:radial-gradient(closest-side at 72% 56%,#131f5e,#0a113a 55%,#05091900)}
-.end .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:60px;align-items:center;min-height:520px}
-.end h2{margin-bottom:32px}
-.bot-front{width:170px;height:216px;overflow:visible;margin-right:90px}
-footer{display:flex;flex-wrap:wrap;gap:4px 28px;padding:26px 0 calc(34px + env(safe-area-inset-bottom));font-size:14px;color:var(--m);border-top:1px solid #e6bd7e1a}footer a{color:#c9cee2;padding:10px 0}footer span{margin-right:auto;padding:10px 0}
+.end{background:#ffd23f}
+.end .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:60px;align-items:center;min-height:460px}
+.end .btn{margin-top:28px}.end p{margin-top:14px;font-size:15px;color:#5c4a00}
+.bot-front{width:190px;height:240px;overflow:visible;margin-right:90px}
+footer{display:flex;flex-wrap:wrap;gap:4px 28px;padding:22px max(24px,calc(50% - 620px)) calc(30px + env(safe-area-inset-bottom));background:#fff;font-size:14.5px;color:#656a77}footer a{color:#2b2b33;padding:10px 0}footer a:hover{color:#2b2b33;text-decoration:underline}footer span{margin-right:auto;padding:10px 0}
 
 @media (max-width:1080px){
-  .voices-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .price-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .p-card{padding:26px 20px 22px}
+  .voices-grid{grid-template-columns:repeat(5,210px);overflow-x:auto;scroll-snap-type:x proximity;margin:0 -24px;padding:4px 24px 14px}.v-card{scroll-snap-align:center}
+  .price-grid{gap:14px}.p-card{padding:26px 20px 22px}.p-cost strong{font-size:36px}
 }
 @media (max-width:900px){
-  nav{display:none}
+  nav,#hi{display:none}
   .two,#talk .two{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:22px}
   .two>div:first-child{padding:0}
   #lesson .frame{aspect-ratio:4/3}
   .sheet{margin-right:-24px;overflow:hidden}
-  #book .sub{display:none}.step{margin-top:20px;font-size:17px}.step li{padding:4px 0 4px 16px}
+  #book .sub{display:none}.step{margin-top:16px;gap:8px}.step li{gap:10px}.step li::before{width:30px;height:30px;font-size:16px}
   #talk .two{grid-template-rows:minmax(0,1fr) minmax(0,1.1fr);padding-bottom:18px}#talk .frame{height:100%}
-  .chat{justify-content:flex-end;gap:14px;-webkit-mask:linear-gradient(#0000,#000 40px);mask:linear-gradient(#0000,#000 40px)}
-  .move{grid-template-columns:minmax(0,1fr);gap:40px}.move .frame{order:2}
-  .voices-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .modes,.trust-grid,.price-grid{grid-template-columns:minmax(0,1fr)}
+  .chat{justify-content:flex-end;gap:12px;-webkit-mask:linear-gradient(#0000,#000 40px);mask:linear-gradient(#0000,#000 40px);padding:0 2px 3px}
+  .move{grid-template-columns:minmax(0,1fr);gap:36px}.move .frame{order:2}
+  .modes,.trust-grid,.price-grid{grid-template-columns:minmax(0,1fr)}.modes{gap:26px}.trust-grid{gap:32px}
+  .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}.cmp thead{display:none}
+  .cmp tr{padding:22px 0;border-bottom:2px solid #f3e2a3}.cmp tr:last-child{border:0}
+  .cmp tbody th{padding:0 0 8px;border:0;font:400 20px/1.3 var(--round);width:auto}
+  .cmp td,.cmp tr:last-child .ours{display:grid;grid-template-columns:7.2em 1fr;gap:10px;padding:5px 0;border:0;font-size:15.5px}.cmp td::before{content:attr(data-l);color:#7a704a}
+  .cmp td.ours,.cmp tr:last-child td.ours{width:auto;margin-top:8px;padding:12px 14px;border-radius:14px}.cmp td.ours::before{color:var(--t)}
 }
 @media (max-width:640px){
   :root{--top:60px}
   body{font-size:16px}
   .bar{height:72px;gap:8px}.logo{font-size:20px}.bar .btn{padding:0 15px;min-height:44px}
   .hero{background:radial-gradient(110% 60% at 70% 82%,#101c55 0,#0a1238 46%,#050919 86%)}
-  .front{justify-content:flex-start;padding:106px 0 56px}.front .lead{margin:18px 0 24px}.front .row .btn{flex:1}
-  .ask-form{flex-direction:column;align-items:stretch;padding:10px}.ask-form .btn{width:100%}
-  .head{padding:116px 0 44px}.head p{margin-top:18px}
-  #lesson .pin{width:100%}#lesson .frame{aspect-ratio:.8;padding:1px 0;border-radius:0}#lesson .view{border-radius:0}.cap{min-height:4.6em;margin:14px 24px 0;font-size:20px}.time{margin-top:18px}
-  #book{margin-top:90px}#book h2{font-size:28px}
-  .move{padding-top:120px}.move .view{padding:14px 14px 12px}.eq{font-size:25px}.slide{gap:12px}
-  .sec,.range{padding-top:120px}.sec-head{margin-bottom:32px}
-  .voices-grid{grid-template-columns:minmax(0,1fr)}
-  .range dl{margin-top:36px}.range div{grid-template-columns:72px 1fr;gap:14px;padding:20px 0}.range dt{font-size:23px}.range dd{font-size:16px}
-  .trust-card{padding:22px 20px}.faq-list summary{font-size:17.5px;padding:20px 0}.faq-list details p{padding-right:0}
-  .end{margin-top:120px}.end .wrap{grid-template-columns:1fr;align-content:center;gap:40px;padding:80px 0}.bot-front{margin:0;width:120px;height:152px}.end .btn{width:100%}
+  .front{justify-content:flex-start;padding:104px 0 48px}.front .lead{margin:16px 0 22px}.front .row .btn{flex:1}
+  .ask-form{padding:16px 10px 10px;border-radius:24px}.ask-tools{gap:4px}.ask-rec{width:44px;padding:0;justify-content:center}.ask-rec b{display:none}
+  .chip-row{margin-right:-24px}.chip-go{display:none}.chips{-webkit-mask:none;mask:none;padding-right:24px}
+  .page::before{height:46px;background:radial-gradient(circle,#050919 7px,#05091900 8px) 50% 0/32px 46px repeat-x}
+  .grid{background-size:24px 24px}
+  .head{padding:100px 0 36px}.head p{margin-top:14px}
+  .frame{padding:8px 8px 20px;border-radius:20px}.view{border-radius:13px}.frame::after{right:84px;bottom:6px;width:40px;height:8px;box-shadow:48px 0 0 -1px var(--chalk,#ffb3a3)}
+  #lesson{padding-bottom:40px}#lesson .pin{width:calc(100% - 24px)}#lesson .frame{aspect-ratio:.82}.cap{min-height:4.1em;align-self:stretch;margin:18px 4px 0;padding:8px 18px}
+  #book h2{font-size:28px}
+  .move .view{padding:12px 12px 8px}.eq{font-size:25px}.slide{gap:12px}.hint3d{font-size:13px}
+  .sec{padding:84px 0}.sec-head{margin-bottom:32px}.voices-grid{scrollbar-width:none}
+  .range dl{margin-top:30px;gap:20px}.range dl div{grid-template-columns:64px 1fr;gap:16px;align-items:start}.range dt{font-size:18px;padding:7px 0}.range dd{font-size:16px}
+  .trust{grid-template-columns:48px 1fr;gap:14px}.trust>svg{width:48px;height:48px;padding:12px;border-radius:16px}.page h3{font-size:21px}
+  .faq-list summary{font-size:16.5px;padding:17px 18px}.faq-list details p{padding:0 18px 18px}
+  .end .wrap{grid-template-columns:1fr;align-content:center;gap:36px;padding:72px 0}.bot-front{margin:0;width:130px;height:164px}.end .btn{width:100%}
 }
 /* 움직임 줄이기를 켠 기기: 붙잡지 않고 다 쓴 모습을 바로 보여 준다 */
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.play{height:auto!important}.pin{position:relative}.chat li{animation:none}.v-card.on .v-bars i{animation:none;height:10px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.play{height:auto!important}.pin{position:relative}.chat li,.v-card.on .ar{animation:none}.v-bars i{animation:none;height:10px}}
 .rb{--ln:#14294d;--sh:#e8eff5;--dim:#c3d3e1;--c1:#6d86aa;--c2:#5a7296;--ear:#a9bad5;--navy:#101e5c;--gold:#edb46c;--w:23}
 .rb path,.rb ellipse,.rb circle{stroke:var(--ln);stroke-width:var(--w);stroke-linecap:round;stroke-linejoin:round}.rb .l{fill:none}.rb .sh{fill:var(--sh)}.rb .dim{fill:var(--dim);stroke:none}.rb .ear{fill:var(--ear)}.rb .c1{fill:var(--c1)}.rb .c2{fill:var(--c2)}.rb .t{fill:var(--ln);stroke-width:10}
 .rb .pupil{fill:#1d3863;stroke:none}.rb .spark{fill:#fff;stroke:none}.rb .shine{fill:none;stroke:#fff;stroke-width:26}.rb .say{display:none}.rb .shade{fill:#8ab4f8;stroke:none;opacity:.18}
@@ -303,30 +337,41 @@ footer{display:flex;flex-wrap:wrap;gap:4px 28px;padding:26px 0 calc(34px + env(s
       <a class="btn gold big" href="/?login">무료로 시작하기</a>
       <a class="btn line big" href="#lesson">수업 보기</a>
     </div>
-    <p class="micro">앱 설치 없이 PC · 태블릿 · 스마트폰에서 바로 · 구글 · 이메일로 1초 시작</p>
-    <div class="ask-box">
-      <form class="ask-form" id="heroAsk" action="/" method="get">
-        <input type="text" id="heroQ" name="q" maxlength="200" placeholder="막힌 개념이나 문제를 적어 보세요 (예: 정적분이 왜 높이차야?)" aria-label="질문해 볼 수학 개념이나 문제">
-        <button type="submit" class="btn gold">바로 묻기</button>
+    <div class="ask-box" id="askBox">
+      <form class="ask-form" id="heroAsk">
+        <div class="ask-pic" id="heroPic" hidden><img alt="올릴 문제 사진"><span>문제 사진</span><button type="button" aria-label="사진 빼기">빼기</button></div>
+        <textarea id="heroQ" maxlength="200" rows="2" placeholder="오늘은 무엇을 배워 볼까요?" aria-label="질문해 볼 개념이나 문제"></textarea>
+        <div class="ask-tools">
+          <button type="button" class="rnd" id="heroAdd" title="문제 사진 올리기" aria-label="문제 사진 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="heroFile" accept="image/*" hidden>
+          <label class="ask-mode"><select id="heroMode" aria-label="수업 방식"><option value="">강의형</option><option value="tutor">1:1 과외</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+          <button type="button" class="ask-rec" id="heroRec" aria-label="질문 추천 받기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c.9 5.700 3.400 8.300 9 9.500-5.600 1.200-8.100 3.800-9 9.500-.9-5.700-3.400-8.300-9-9.500 5.600-1.200 8.100-3.800 9-9.500z"/></svg><b>추천 받기</b></button>
+          <button type="button" class="rnd" id="heroMic" title="말로 묻기" aria-label="말로 묻기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button>
+          <button type="submit" class="rnd send" title="바로 묻기" aria-label="바로 묻기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </div>
       </form>
-      <div class="chips" aria-label="예시 질문 바로 시작">
-        <button type="button" class="chip" data-q="정적분값은 원래함수의 높이차란게 무슨말이야?">정적분이 왜 높이차야?</button>
-        <button type="button" class="chip" data-q="이차함수 y=x^2-4x+3과 직선 y=x-1로 둘러싸인 넓이를 구해줘">이차함수 넓이 구해줘</button>
-        <button type="button" class="chip" data-q="수능 수학 미적분 3개월 만에 2등급 올리려면 어디부터 어떤 순서로 공부해야 해?">미적분 3개월 공부 순서</button>
-      </div>
+      <p class="ask-say" id="heroSay" role="status"></p>
+      <div class="chip-row"><div class="chips" aria-label="예시 질문 바로 시작">
+        <button type="button" class="chip" data-q="분수의 나눗셈은 왜 뒤집어서 곱해요?"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ffd23f"><circle cx="12" cy="5.500" r="1.800"/><path d="M4 12h16"/><circle cx="12" cy="18.500" r="1.800"/></svg>분수 나눗셈은 왜 뒤집어요?</button>
+        <button type="button" class="chip" data-q="일차함수의 기울기가 무슨 뜻이에요?"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#74d3ac"><path d="M4 4v16h16M7 17L18 6"/></svg>일차함수 기울기가 뭐예요?</button>
+        <button type="button" class="chip" data-q="피타고라스 정리가 왜 성립하는지 그림으로 보여 줘"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ff9a82"><path d="M5 4v15h15zM5 15h4v4"/></svg>피타고라스 정리 그림으로 보여 줘</button>
+        <button type="button" class="chip" data-q="이차함수 y=x^2-4x+3과 직선 y=x-1로 둘러싸인 넓이를 구해줘"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#8cc8ff"><path d="M4 5c3 17 13 17 16 0M7 12h10"/></svg>이차함수 넓이 구해줘</button>
+        <button type="button" class="chip" data-q="정적분값은 원래함수의 높이차란게 무슨말이야?"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#b9aaf9"><path d="M16 4.500c-3-1.500-4 .5-4 3v9c0 2.500-1 4.500-4 3"/></svg>정적분이 왜 높이차야?</button>
+        <button type="button" class="chip" data-q="수능 수학 미적분 3개월 만에 2등급 올리려면 어디부터 어떤 순서로 공부해야 해?"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ffd23f"><path d="M5 6h15v14H5zM5 10.500h15M9 3.500v4M16 3.500v4"/></svg>미적분 3개월 공부 순서</button>
+      </div><button type="button" class="chip-go" id="chipGo" aria-label="예시 질문 더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </div>
 </section>
 
-<section id="lesson">
-  <div class="wrap head"><h2>문제를 올리면<br>선생님이 쓰기 시작해요</h2><p class="sub">칠판에 직접 쓰고 그리면서 말로 풀어 줘요. 화면을 내리는 만큼 수업이 이어지고, 멈추면 같이 멈춰요.</p></div>
+<div class="page">
+<section id="lesson" class="grid">
+  <div class="wrap head hi"><div><h2>문제를 올리면<br>선생님이 쓰기 시작해요</h2><p class="sub">칠판에 직접 쓰고 그리면서 말로 풀어 줘요. 화면을 내리는 만큼 수업이 이어지고, 멈추면 같이 멈춰요.</p></div><div id="hi"></div></div>
   <div class="play"><div class="pin wrap">
     <div class="frame"><div class="view"><div class="cam"><div class="bd"></div><canvas width="2560" height="1080" role="img" aria-label="곡선 y=x²−4x+3과 x축으로 둘러싸인 부분의 넓이를 구하는 수업. 로봇 선생님이 인수분해, 그래프, 정적분을 차례로 쓰고 넓이 3분의 4를 구해요."></canvas></div></div></div>
     <div class="time"><i></i></div><p class="cap"></p>
   </div></div>
 </section>
 
-<section id="book">
+<section id="book" class="minty">
   <div class="play"><div class="pin"><div class="wrap two">
     <div><h2>문제집 위에<br>바로 풀어요</h2><p class="sub">풀던 쪽을 사진이나 PDF로 올려 주세요. 새 종이로 옮기지 않고, 그 쪽 위에서 이어 풀어요.</p>
       <ol class="step"><li>조건에 밑줄과 동그라미를 치고</li><li>빈자리에 식과 그래프를 이어 쓰고</li><li>답까지 그 쪽 위에서 끝내요</li></ol></div>
@@ -334,289 +379,224 @@ footer{display:flex;flex-wrap:wrap;gap:4px 28px;padding:26px 0 calc(34px + env(s
   </div></div></div>
 </section>
 
-<section id="talk">
+<section id="talk" class="grid">
   <div class="wrap head"><h2>모르겠으면<br>멈추고 물어보세요</h2><p class="sub">1:1 과외 모드를 고르면 답을 먼저 말하지 않아요. 한 걸음씩 되물으며 스스로 알아차릴 때까지 기다려요.</p></div>
   <div class="play"><div class="pin"><div class="wrap two">
     <ul class="chat">
       <li class="me">f′(x)=0이면 항상 극값이에요?</li>
-      <li><img src="/icons/tutor-64.png" alt="드로터"><span>좋은 의심이에요. y=x³을 미분하고 그려 볼게요.</span></li>
-      <li><img src="/icons/tutor-64.png" alt="드로터"><span>x=0에서 기울기가 0이죠. 그럼 여기가 꼭대기나 바닥인가요?</span></li>
+      <li><i class="face"></i><span>좋은 의심이에요. y=x³을 미분하고 그려 볼게요.</span></li>
+      <li><i class="face"></i><span>x=0에서 기울기가 0이죠. 그럼 여기가 꼭대기나 바닥인가요?</span></li>
       <li class="me">아니요, 계속 올라가요</li>
-      <li><img src="/icons/tutor-64.png" alt="드로터"><span>맞아요! 기울기가 0이어도 부호가 안 바뀌면 극값이 아니에요.</span></li>
+      <li><i class="face smile"></i><span>맞아요! 기울기가 0이어도 부호가 안 바뀌면 극값이 아니에요.</span></li>
     </ul>
     <div class="frame"><div class="view"><div class="cam"><div class="bd"></div><canvas width="2560" height="1080" role="img" aria-label="y=x³의 식과 그래프를 쓰고, 기울기의 부호가 바뀌어야 극값이라고 정리한 칠판"></canvas></div></div></div>
   </div></div></div>
 </section>
 
-<section class="wrap move" id="move">
+<section class="sec peachy" id="move"><div class="wrap move">
   <div class="frame"><div class="view">
     <div class="move-tabs" role="tablist" aria-label="그래프 체험 선택">
-      <button type="button" class="move-tab on" id="tab2d" role="tab" aria-selected="true">2D 슬라이더</button>
-      <button type="button" class="move-tab" id="tab3d" role="tab" aria-selected="false">3D 입체 돌려보기</button>
+      <button type="button" class="move-tab on" id="tab2d" role="tab" aria-selected="true">밀어 보기</button>
+      <button type="button" class="move-tab" id="tab3d" role="tab" aria-selected="false">3D 돌려 보기</button>
     </div>
     <canvas id="cv2d" width="1280" height="840" role="img" aria-label="a 값에 따라 모양이 바뀌는 이차함수 그래프"></canvas>
     <canvas id="cv3d" class="drag3d" width="1280" height="840" hidden role="img" aria-label="손으로 360도 돌려 볼 수 있는 3차원 포물면 입체 그래프"></canvas>
     <div class="slide" id="ctrl2d"><label for="aa">a</label><input id="aa" type="range" min="-3" max="3" step="0.1" value="1.4"><span class="eq">y = 1.4x²</span></div>
-    <div class="hint3d" id="ctrl3d" hidden><span>마우스나 손가락으로 360° 돌려 보세요</span><span>z = x² + y²</span></div>
+    <div class="hint3d" id="ctrl3d" hidden><span>마우스나 손가락으로 돌려 보세요</span><span>z = x² + y²</span></div>
   </div></div>
   <div>
-    <span class="eyebrow">직접 만지는 칠판</span>
-    <h2>값을 밀고, 입체를 돌리고,<br>펜으로 바로 적어요</h2>
-    <p class="sub">외우지 말고 직접 움직여 보세요. 2D 그래프는 슬라이더로 변화를 보고, 3D 입체는 손으로 돌려 가며 단면까지 확인해요.</p>
+    <h2>밀고, 돌리고,<br>펜으로 바로 적어요</h2>
+    <p class="sub">외우지 말고 직접 움직여 보세요. 그래프는 손잡이를 밀어 모양이 바뀌는 걸 보고, 입체는 손으로 돌려 가며 단면까지 확인해요.</p>
     <ul class="pen-list">
-      <li><strong>S펜 · 애플펜슬 직접 필기</strong><span>태블릿에서 칠판과 문제집 위에 내 손글씨 풀이를 그대로 적고 저장해요.</span></li>
-      <li><strong>헷갈리는 부분만 ‘골라서 질문’</strong><span>식이나 그림 중 이해가 안 가는 곳만 점선 네모로 감싸면 그 부분만 다시 짚어 줘요.</span></li>
+      <li><strong>S펜 · 애플펜슬로 바로 쓰기</strong><span>태블릿에서 칠판과 문제집 위에 내 손글씨 풀이를 그대로 적고 저장해요.</span></li>
+      <li><strong>헷갈리는 곳만 골라서 질문하기</strong><span>식이나 그림에서 모르는 곳만 네모로 감싸면 그 부분만 다시 짚어 줘요.</span></li>
     </ul>
   </div>
-</section>
+</div></section>
 
-<section class="wrap sec" id="voices">
+<section class="sec grid" id="voices"><div class="wrap">
   <div class="sec-head">
-    <span class="eyebrow">5인 AI 강사 음성</span>
-    <h2>귀에 쏙 들어오는<br>나만의 선생님을 고르세요</h2>
+    <h2>귀에 쏙 들어오는<br>나만의 선생님을 골라요</h2>
     <p class="sub">목소리만 바뀌지 않아요. 고른 선생님에 맞춰 수업 말투와 리듬까지 달라져요. 카드를 눌러 지금 바로 들어 보세요.</p>
   </div>
   <div class="voices-grid" role="list">
     <button type="button" class="v-card" data-vid="seoyeon" data-say="오, 이차함수 꼭짓점? 이거 알면 딱 3초 컷이에요! 두 근의 합이 3이니까 절반만 뚝 자르면 끝, 어때요 엄청 쉽죠?">
-      <div class="v-top"><span class="v-name">서연 쌤</span><span class="v-play" aria-hidden="true">▶</span></div>
-      <span class="v-tag">유쾌한 예능 쌤</span>
-      <span class="v-desc">밝고 따뜻한 여성 강사</span>
-      <p class="v-quote">“오, 이차함수 꼭짓점? 이거 알면 딱 3초 컷이에요!”</p>
+      <span class="v-bot open"><span class="v-play" aria-hidden="true">▶</span></span>
+      <span class="v-name">서연 쌤</span><span class="v-tag">유쾌한 예능 쌤</span><span class="v-desc">밝고 따뜻한 여성 목소리</span>
+      <span class="v-quote">“오, 이차함수 꼭짓점? 이거 알면 딱 3초 컷이에요!”</span>
     </button>
     <button type="button" class="v-card" data-vid="jiwoo" data-say="자, 여기가 진짜 승부처예요! 정적분 넓이는 두 곡선의 교점만 먼저 잡으면 시험장 시간이 반으로 줄어듭니다. 바로 그려 볼게요!">
-      <div class="v-top"><span class="v-name">지우 쌤</span><span class="v-play" aria-hidden="true">▶</span></div>
-      <span class="v-tag">열정 인강 쌤</span>
-      <span class="v-desc">차분하고 또렷한 여성 강사</span>
-      <p class="v-quote">“여기가 진짜 승부처예요! 교점만 잡으면 반으로 줄어요.”</p>
+      <span class="v-bot"><span class="v-play" aria-hidden="true">▶</span></span>
+      <span class="v-name">지우 쌤</span><span class="v-tag">열정 인강 쌤</span><span class="v-desc">차분하고 또렷한 여성 목소리</span>
+      <span class="v-quote">“여기가 진짜 승부처예요! 교점만 잡으면 반으로 줄어요.”</span>
     </button>
     <button type="button" class="v-card" data-vid="haeun" data-say="괜찮아요, 미분이 처음엔 다 헷갈리는 부분이에요. 우리 그래프 기울기부터 천천히 한 걸음씩 같이 그려 볼까요?">
-      <div class="v-top"><span class="v-name">하은 쌤</span><span class="v-play" aria-hidden="true">▶</span></div>
-      <span class="v-tag">다정한 힐링 쌤</span>
-      <span class="v-desc">부드럽고 친근한 여성 강사</span>
-      <p class="v-quote">“괜찮아요, 처음엔 다 헷갈려요. 천천히 같이 그려 볼까요?”</p>
+      <span class="v-bot smile"><span class="v-play" aria-hidden="true">▶</span></span>
+      <span class="v-name">하은 쌤</span><span class="v-tag">다정한 힐링 쌤</span><span class="v-desc">부드럽고 친근한 여성 목소리</span>
+      <span class="v-quote">“괜찮아요, 처음엔 다 헷갈려요. 천천히 같이 그려 볼까요?”</span>
     </button>
     <button type="button" class="v-card" data-vid="haneul" data-say="먼저 어디서 엑스축과 만나는지 볼까요? 인수분해하면 1과 3이에요. 그림을 보면서 차근차근 확인해 봅시다.">
-      <div class="v-top"><span class="v-name">하늘 쌤</span><span class="v-play" aria-hidden="true">▶</span></div>
-      <span class="v-tag">차분한 과외 쌤</span>
-      <span class="v-desc">한국어 전용 남성 강사</span>
-      <p class="v-quote">“먼저 어디서 x축과 만나는지 그림으로 확인해 봅시다.”</p>
+      <span class="v-bot"><span class="v-play" aria-hidden="true">▶</span></span>
+      <span class="v-name">하늘 쌤</span><span class="v-tag">차분한 과외 쌤</span><span class="v-desc">편안한 남성 목소리</span>
+      <span class="v-quote">“먼저 어디서 x축과 만나는지 그림으로 확인해 봅시다.”</span>
     </button>
     <button type="button" class="v-card" data-vid="minjun" data-say="이 조건 빼먹으면 서술형 바로 감점입니다. 부호 바뀌는 지점부터 정확하게 짚고 넘어갑니다.">
-      <div class="v-top"><span class="v-name">민준 쌤</span><span class="v-play" aria-hidden="true">▶</span></div>
-      <span class="v-tag">단호한 스파르타 쌤</span>
-      <span class="v-desc">신뢰감 있는 남성 강사</span>
-      <p class="v-quote">“이 조건 빼먹으면 서술형 바로 감점입니다. 정확히 짚고 갑니다.”</p>
+      <span class="v-bot"><span class="v-play" aria-hidden="true">▶</span></span>
+      <span class="v-name">민준 쌤</span><span class="v-tag">단호한 스파르타 쌤</span><span class="v-desc">믿음직한 남성 목소리</span>
+      <span class="v-quote">“이 조건 빼먹으면 서술형 바로 감점입니다. 정확히 짚고 갑니다.”</span>
     </button>
   </div>
   <p class="v-note" id="voiceStatus" role="status" aria-live="polite">선생님 카드를 누르면 실제 수업 목소리를 미리 들을 수 있어요.</p>
-</section>
+</div></section>
 
-<section class="wrap sec" id="compare">
+<section class="sec sunny" id="compare"><div class="wrap">
   <div class="sec-head">
-    <span class="eyebrow">왜 드로터인가요</span>
-    <h2>줄글 답지와는<br>처음부터 달라요</h2>
-    <p class="sub">정답만 베끼는 도구가 아니라, 칠판에 그려 주며 이해될 때까지 함께 푸는 선생님이에요.</p>
+    <h2>답지를 읽는 것과는<br>이런 점이 달라요</h2>
+    <p class="sub">답만 알려 주는 게 아니라, 칠판에 그려 주며 이해될 때까지 같이 풀어요.</p>
   </div>
-  <div class="cmp-wrap">
-    <table class="cmp">
-      <thead>
-        <tr>
-          <th scope="col">비교 항목</th>
-          <th scope="col">일반 AI 챗봇</th>
-          <th scope="col">문제 풀이 · 답지 앱</th>
-          <th scope="col" class="ours">드로터 Drawtor</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">설명 방식</th>
-          <td>긴 줄글 텍스트로 한 번에 출력</td>
-          <td>정해진 텍스트 해설지 1종</td>
-          <td class="ours"><strong>손글씨 칠판 판서 + 5인 AI 강사 음성</strong>이 말에 맞춰 실시간 진행</td>
-        </tr>
-        <tr>
-          <th scope="row">그래프 · 도형</th>
-          <td>텍스트 묘사 위주 · 그림이 어긋남</td>
-          <td>움직이지 않는 정적 그림</td>
-          <td class="ours"><strong>정확한 2D 슬라이더 · 3D 회전 입체</strong>를 직접 밀고 돌려 보며 이해</td>
-        </tr>
-        <tr>
-          <th scope="row">문제집 풀이</th>
-          <td>문제만 글자로 뽑아 따로 설명</td>
-          <td>별도 해설 화면으로 이동</td>
-          <td class="ours"><strong>PDF·사진 문제집 여백에 직접 필기</strong> + 막힌 곳만 골라서 질문</td>
-        </tr>
-        <tr>
-          <th scope="row">자기주도 학습</th>
-          <td>묻자마자 최종 정답을 바로 노출</td>
-          <td>막힌 줄에서 되묻기 어려움</td>
-          <td class="ours"><strong>답을 숨기고 되묻는 1:1 과외 모드</strong>와 쭉 듣는 강의형 자유 전환</td>
-        </tr>
-        <tr>
-          <th scope="row">학년 · 시험 맞춤</th>
-          <td>범위 밖 고등·대학 공식이 섞임</td>
-          <td>단순 정답 확인 위주</td>
-          <td class="ours"><strong>초등~대학 학년 범위 제한</strong> + 내신 서술형 / 수능 실전 풀이 전환</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+  <table class="cmp">
+    <thead><tr><th scope="col"><span hidden>비교하는 것</span></th><th scope="col">일반 AI 챗봇</th><th scope="col">답지 앱</th><th scope="col" class="ours">드로터</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">설명 방식</th><td data-l="일반 AI 챗봇">긴 글로 한꺼번에 답할 때가 많아요</td><td data-l="답지 앱">정해진 해설을 보여 줘요</td><td class="ours" data-l="드로터">칠판에 손글씨로 쓰면서 선생님 목소리로 설명해요</td></tr>
+      <tr><th scope="row">그래프 · 도형</th><td data-l="일반 AI 챗봇">글로 설명할 때가 많아요</td><td data-l="답지 앱">멈춰 있는 그림이 많아요</td><td class="ours" data-l="드로터">정확한 그래프를 직접 밀고 돌려 볼 수 있어요</td></tr>
+      <tr><th scope="row">문제집 풀이</th><td data-l="일반 AI 챗봇">문제를 옮겨 따로 설명해요</td><td data-l="답지 앱">해설 화면이 따로 열려요</td><td class="ours" data-l="드로터">내 문제집 빈자리에 바로 써 주고, 막힌 곳만 골라 물을 수 있어요</td></tr>
+      <tr><th scope="row">혼자 힘으로 풀기</th><td data-l="일반 AI 챗봇">답부터 나올 때가 많아요</td><td data-l="답지 앱">막힌 줄을 되묻기 어려워요</td><td class="ours" data-l="드로터">1:1 과외 모드는 답 대신 힌트부터 줘요</td></tr>
+      <tr><th scope="row">학년 맞춤</th><td data-l="일반 AI 챗봇">안 배운 공식이 나올 수 있어요</td><td data-l="답지 앱">답 확인이 중심이에요</td><td class="ours" data-l="드로터">내 학년까지 배운 것으로 설명하고, 내신·수능 풀이도 고를 수 있어요</td></tr>
+    </tbody>
+  </table>
+</div></section>
 
-<section class="wrap range" id="range">
-  <span class="eyebrow">교육과정 · 시험 대비</span>
+<section class="sec range grid" id="range"><div class="wrap">
   <h2>초등 분수부터 대학 미적분까지</h2>
   <dl>
-    <div><dt>초등</dt><dd>분수의 나눗셈, 비와 비율, 원의 넓이 — 공식 대신 그림과 쉬운 말로 차근차근</dd></div>
-    <div><dt>중학</dt><dd>일차함수, 이차방정식, 닮음, 피타고라스 정리 — 도형 보조선과 단계별 증명까지</dd></div>
-    <div><dt>고등</dt><dd>수열, 미분과 적분, 확률과 통계, 공간벡터 — 내신 서술형, 수능, 수리논술에 맞춰서</dd></div>
-    <div><dt>대학</dt><dd>미적분학, 선형대수, 미분방정식, 공학수학 — 대학 전공과 편입 수학 준비까지</dd></div>
+    <div><dt>초등</dt><dd>분수의 나눗셈, 비와 비율, 원의 넓이를 공식 대신 그림과 쉬운 말로 배워요.</dd></div>
+    <div><dt>중학</dt><dd>일차함수, 이차방정식, 닮음, 피타고라스 정리를 보조선을 그어 가며 한 단계씩 풀어요.</dd></div>
+    <div><dt>고등</dt><dd>수열, 미분과 적분, 확률과 통계, 공간벡터를 내신 서술형과 수능, 수리논술에 맞춰요.</dd></div>
+    <div><dt>대학</dt><dd>미적분학, 선형대수, 미분방정식, 공학수학부터 전공과 편입 수학까지 이어 가요.</dd></div>
   </dl>
   <div class="modes">
-    <div class="mode-card">
-      <strong>교과서 정석 · 서술형</strong>
-      <p>정의역·조건·단위까지 감점 요소 없이 교과서 흐름 그대로 꼼꼼히 정리해요.</p>
-    </div>
-    <div class="mode-card">
-      <strong>수능 · 편입 실전 풀이</strong>
-      <p>비율관계·차함수·그래프 대칭처럼 시험장에서 시간을 줄이는 실전 도구도 함께 보여 줘요.</p>
-    </div>
-    <div class="mode-card">
-      <strong>공부 순서 · 로드맵 상담</strong>
-      <p>내 학년과 목표 시험을 말하면 어디부터 어떤 순서로 공부할지 맞춤 계획을 짜 줘요.</p>
-    </div>
+    <div class="mode"><strong>교과서처럼 꼼꼼하게</strong><p>조건과 단위까지 빠뜨리지 않고 서술형 답안을 쓰는 순서대로 정리해요.</p></div>
+    <div class="mode"><strong>시험장처럼 빠르게</strong><p>비율관계, 차함수, 그래프 대칭처럼 수능과 편입에서 시간을 줄이는 방법도 보여 줘요.</p></div>
+    <div class="mode"><strong>무엇부터 할지 막막할 때</strong><p>내 학년과 목표 시험을 말하면 어디부터 어떤 순서로 공부할지 계획을 짜 줘요.</p></div>
   </div>
-  <p class="extra-subj">※ 수학에 가장 깊이 특화되어 있으며, 물리·화학·국어·영어·코딩·자격증 질문도 같은 칠판에서 함께 물어볼 수 있어요.</p>
-</section>
+  <p class="extra-subj">수학에 가장 깊이 맞춰져 있어요. 물리·화학·국어·영어·코딩·자격증 질문도 같은 칠판에서 물어볼 수 있어요.</p>
+</div></section>
 
-<section class="wrap sec" id="trust">
+<section class="sec minty" id="trust"><div class="wrap">
   <div class="sec-head">
-    <span class="eyebrow">안심 학습 설계</span>
     <h2>학생도, 부모님도<br>안심할 수 있어요</h2>
-    <p class="sub">초·중·고 학생이 매일 쓰는 공간이기에, 교육 설계와 청소년 보호 기준을 처음부터 서비스 안에 넣어 두었어요.</p>
+    <p class="sub">초·중·고 학생이 매일 쓰는 곳이라서, 청소년 보호 기준을 처음부터 함께 넣었어요.</p>
   </div>
   <div class="trust-grid">
-    <article class="trust-card">
-      <div class="trust-num">01 · LEARNING</div>
+    <article class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM9.800 8.700a2.200 2.200 0 1 1 3 2c-.6.3-.8.6-.8 1.100M12 13.700v.01"/></svg><div>
       <h3>답만 베끼지 않는 1:1 과외 모드</h3>
-      <p>단순히 정답을 띄워 주고 끝내지 않아요. ‘1:1 과외 · 주고받기’를 켜면 선생님이 힌트를 주며 한 걸음씩 되물어, 스스로 풀어내는 습관을 길러 줘요.</p>
-    </article>
-    <article class="trust-card">
-      <div class="trust-num">02 · CURRICULUM</div>
-      <h3>설정한 학년과 교과 범위에 딱 맞게</h3>
-      <p>초등학생에게 방정식을 쓰거나 중학생에게 미분 공식을 쓰지 않아요. 내 학년과 교육과정에 맞춰 지금 배운 개념만으로 눈높이 수업을 해요.</p>
-    </article>
-    <article class="trust-card">
-      <div class="trust-num">03 · YOUTH SAFETY</div>
-      <h3>만 14세 미만 보호자 동의 · 안전 보호</h3>
-      <p>처음 시작할 때 나이를 확인하고 만 14세 미만은 보호자 동의를 받아요. 유해 주제는 차단하며, 위기 신호가 보이면 24시간 상담 전화(109·1388)를 안내해요.</p>
-    </article>
-    <article class="trust-card">
-      <div class="trust-num">04 · TRANSPARENCY</div>
-      <h3>투명한 AI 안내와 즉시 신고</h3>
-      <p>모든 설명과 그림이 AI가 만든 자료임을 분명히 밝히고, 틀리거나 불편한 답은 답변 아래 ⚑ 버튼으로 바로 신고해 개선할 수 있어요.</p>
-    </article>
+      <p>정답을 띄워 주고 끝내지 않아요. ‘1:1 과외 · 주고받기’를 켜면 선생님이 힌트를 주며 한 걸음씩 되물어, 스스로 풀어내는 습관을 길러 줘요.</p></div></article>
+    <article class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg><div>
+      <h3>내 학년과 교과 범위에 맞게</h3>
+      <p>초등학생에게 방정식을, 중학생에게 미분 공식을 꺼내지 않도록 지금까지 배운 개념에 맞춰 설명해요.</p></div></article>
+    <article class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2.200 2.200L15.200 10"/></svg><div>
+      <h3>만 14세 미만은 보호자 동의</h3>
+      <p>처음 시작할 때 나이를 확인하고 만 14세 미만은 보호자 동의를 받아요. 해로운 주제는 막고, 위기 신호가 보이면 24시간 상담 전화(109·1388)를 안내해요.</p></div></article>
+    <article class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg><div>
+      <h3>이상한 답은 바로 신고</h3>
+      <p>모든 설명과 그림이 AI가 만든 것임을 밝혀요. 틀리거나 불편한 답은 답변 아래 ⚑ 버튼으로 바로 알려 줄 수 있어요.</p></div></article>
   </div>
   <div class="trust-foot">
-    <span>학생의 질문에 이름·학교·전화번호 등 개인정보를 적지 않도록 안내하고 있어요.</span>
-    <a href="/terms#youth">청소년 보호 기준 자세히 보기 →</a>
+    <span>질문에 이름·학교·전화번호 같은 개인정보는 적지 않도록 안내하고 있어요.</span>
+    <a href="/terms#youth">청소년 보호 기준 자세히 보기</a>
   </div>
-</section>
+</div></section>
 
-<section class="wrap sec" id="pricing">
+<section class="sec grid" id="pricing"><div class="wrap">
   <div class="sec-head">
-    <span class="eyebrow">요금제 안내</span>
     <h2>과외 한 시간 비용보다 적게,<br>매일 1:1 수학 선생님</h2>
-    <p class="sub">먼저 무료로 직접 써 보고, 시험 기간 집중 대비나 꾸준한 학습에 맞춰 원하는 패스를 선택하세요.</p>
+    <p class="sub">지금은 무료로 써 볼 수 있어요. 유료 패스는 결제가 열리면 시작해요.</p>
   </div>
   <div class="price-grid">
     <div class="p-card">
       <div class="p-name">무료 체험</div>
-      <div class="p-sub">가입 후 바로 써 보는 기본 체험</div>
-      <div class="p-cost"><strong>₩0</strong><span>/ 무료 시작</span></div>
-      <div class="p-daily">신용카드 등록 없이 바로 시작</div>
+      <div class="p-sub">가입하고 바로 써 보기</div>
+      <div class="p-cost"><strong>0원</strong></div>
+      <div class="p-daily">카드 등록 없이 시작해요</div>
       <ul class="p-list">
-        <li>실시간 손글씨 칠판 개념 · 문제 풀이</li>
-        <li>강의형 &amp; 1:1 과외 모드 전환</li>
-        <li>5인 AI 강사 목소리 · 6가지 말투</li>
-        <li>2D 슬라이더 · 3D 입체 그래프 체험</li>
+        <li>손글씨 칠판으로 개념 · 문제 풀이</li>
+        <li>강의형과 1:1 과외 모드 바꿔 쓰기</li>
+        <li>AI 선생님 목소리 5명 · 말투 6가지</li>
+        <li>밀어 보는 그래프 · 3D 입체 그래프</li>
       </ul>
-      <a class="btn line" href="/?login">무료로 시작하기</a>
+      <a class="btn sun" href="/?login">무료로 시작하기</a>
     </div>
     <div class="p-card">
-      <div class="p-name">주간 패스</div>
-      <div class="p-sub">중간·기말고사 직전 1주 집중 대비</div>
-      <div class="p-cost"><strong>₩6,900</strong><span>/ 주</span></div>
-      <div class="p-daily">하루 약 985원 · 단기 집중 학습</div>
+      <div class="p-name">주간 패스 <em class="soon">곧 열려요</em></div>
+      <div class="p-sub">중간·기말고사 직전 1주 집중</div>
+      <div class="p-cost"><strong>6,900원</strong><span>/ 주</span></div>
+      <div class="p-daily">하루 약 985원</div>
       <ul class="p-list">
-        <li>칠판 개념 강의 · 문제 풀이 넉넉한 이용</li>
-        <li>문제집 PDF · 사진 여백 직접 필기</li>
-        <li>S펜 · 애플펜슬 필기 &amp; 골라서 질문</li>
-        <li>내신 서술형 · 수능 실전 풀이 모드</li>
+        <li>칠판 개념 강의 · 문제 풀이 넉넉하게</li>
+        <li>문제집 PDF · 사진 빈자리에 바로 필기</li>
+        <li>S펜 · 애플펜슬 필기와 골라서 질문</li>
+        <li>내신 서술형 · 수능 실전 풀이</li>
       </ul>
-      <a class="btn line" href="/?login">주간 패스로 시작하기</a>
+      <a class="btn plain" href="/?login">먼저 무료로 써 보기</a>
     </div>
     <div class="p-card best">
-      <span class="p-badge">가장 많이 선택 · 약 31% 절약</span>
-      <div class="p-name">월간 패스</div>
-      <div class="p-sub">매일 모르는 문제를 바로 해결하는 루틴</div>
-      <div class="p-cost"><strong>₩19,000</strong><span>/ 월</span></div>
-      <div class="p-daily">하루 약 630원 · 4주 기준 8,600원 절약</div>
+      <div class="p-name">월간 패스 <em>약 31% 절약</em> <em class="soon">곧 열려요</em></div>
+      <div class="p-sub">모르는 문제를 매일 그날 해결</div>
+      <div class="p-cost"><strong>19,000원</strong><span>/ 월</span></div>
+      <div class="p-daily">하루 약 630원 · 주간 패스 4주보다 8,600원 절약</div>
       <ul class="p-list">
-        <li>주간 패스의 모든 학습 기능 포함</li>
-        <li>초등~대학 전 범위 + 공부 로드맵 상담</li>
-        <li>오답 · 복습 노트 및 지난 수업 다시 듣기</li>
-        <li>PC · 태블릿 · 스마트폰 수업 자동 동기화</li>
+        <li>주간 패스에 있는 것 모두</li>
+        <li>초등~대학 전 범위 + 공부 순서 상담</li>
+        <li>지난 수업 다시 듣기</li>
+        <li>컴퓨터 · 태블릿 · 폰에서 이어서 수업</li>
       </ul>
-      <a class="btn gold" href="/?login">월간 패스로 시작하기</a>
+      <a class="btn ink" href="/?login">먼저 무료로 써 보기</a>
     </div>
   </div>
-  <p class="p-note">※ 주간(₩6,900)·월간(₩19,000) 유료 패스는 정식 결제 오픈 시 적용될 예정이며, 지금은 무료로 바로 시작해 핵심 기능을 체험해 보실 수 있어요. 원할 때 언제든 해지할 수 있고 숨겨진 자동 과금은 없어요.</p>
-</section>
+  <p class="p-note">유료 패스는 정식 결제가 열릴 때 적용될 예정이에요. 원할 때 언제든 해지할 수 있고, 숨겨진 자동 결제는 없어요.</p>
+</div></section>
 
-<section class="wrap sec" id="faq">
-  <div class="sec-head">
-    <span class="eyebrow">자주 묻는 질문</span>
-    <h2>시작하기 전에<br>궁금한 점을 모았어요</h2>
-  </div>
+<section class="sec grapy" id="faq"><div class="wrap">
+  <div class="sec-head"><h2>자주 묻는 질문</h2></div>
   <div class="faq-list">
     <details>
       <summary>이용 요금은 어떻게 되나요?</summary>
-      <p>가입 후 카드 등록 없이 무료로 먼저 체험해 보실 수 있어요. 정식 패스는 시험 직전 단기 대비용 <strong>주간 패스(주 6,900원)</strong>와 꾸준한 매일 학습용 <strong>월간 패스(월 19,000원, 4주 기준 약 31% 절약)</strong>로 운영됩니다.</p>
+      <p>지금은 카드 등록 없이 무료로 써 볼 수 있어요. 결제가 열리면 시험 직전에 짧게 쓰는 <strong>주간 패스(주 6,900원)</strong>와 매일 꾸준히 쓰는 <strong>월간 패스(월 19,000원, 주간 패스 4주보다 약 31% 절약)</strong>를 고를 수 있어요.</p>
     </details>
     <details>
       <summary>앱을 따로 설치해야 하나요? 아이패드·갤럭시탭에서도 되나요?</summary>
-      <p>별도 앱 설치 없이 웹 브라우저에서 바로 열리고, 홈 화면에 추가해 전체 화면 앱처럼 쓸 수도 있어요. 특히 아이패드(애플펜슬)와 갤럭시탭(S펜)에서는 칠판과 PDF 문제집 위에 직접 필기하고 헷갈리는 곳만 골라서 질문하기에 최적화되어 있어요.</p>
+      <p>설치 없이 웹 브라우저에서 바로 열리고, 홈 화면에 추가하면 앱처럼 쓸 수도 있어요. 아이패드(애플펜슬)와 갤럭시탭(S펜)에서는 칠판과 문제집 위에 직접 쓰고, 헷갈리는 곳만 골라서 물어볼 수 있어요.</p>
     </details>
     <details>
-      <summary>문제집 사진이나 내가 손으로 푼 풀이도 인식하나요?</summary>
-      <p>네, 문제집 쪽을 사진으로 찍거나 PDF로 올리면 인쇄된 문제·그림은 물론 학생이 연필로 적어 둔 풀이까지 함께 읽어요. 새 칠판으로 옮길 필요 없이 그 문제집 여백 위에서 막힌 단계부터 이어서 풀어 줍니다.</p>
+      <summary>문제집 사진이나 내가 손으로 푼 풀이도 알아보나요?</summary>
+      <p>네. 문제집 쪽을 사진으로 찍거나 PDF로 올리면 인쇄된 문제와 그림은 물론, 연필로 적어 둔 풀이까지 함께 읽어요. 그 문제집 빈자리에서 막힌 단계부터 이어서 풀어 줘요.</p>
     </details>
     <details>
-      <summary>AI가 가끔 잘못 풀거나 틀리면 어떻게 하나요?</summary>
-      <p>드로터는 답을 쓰기 전 내부 검산 과정을 거치지만, AI 특성상 드물게 오답이 나올 수 있어요. 중요한 시험 답안은 교과서·공식 자료와 함께 확인해 주시고, 틀리거나 어색한 풀이는 답변 아래 <strong>⚑ (AI 답변 신고)</strong> 버튼을 눌러 알려 주시면 빠르게 고칩니다.</p>
+      <summary>AI가 틀리면 어떻게 하나요?</summary>
+      <p>드로터는 답을 쓰기 전에 계산을 한 번 더 확인하지만, AI라서 가끔 틀릴 수 있어요. 중요한 시험 답안은 교과서와 함께 확인해 주세요. 이상한 풀이는 답변 아래 <strong>⚑ (AI 답변 신고)</strong> 버튼으로 알려 주시면 살펴보고 고칠게요.</p>
     </details>
     <details>
       <summary>초등학생(만 14세 미만)도 안전하게 쓸 수 있나요?</summary>
-      <p>처음 이용할 때 나이를 확인하고 만 14세 미만은 부모님 등 법정대리인의 동의를 받아 이용하도록 되어 있어요. 유해 주제를 차단하고, 학년 범위에 맞는 쉬운 말과 그림으로 설명하며, 계정 삭제 시 모든 수업 데이터도 함께 지울 수 있습니다.</p>
+      <p>처음 쓸 때 나이를 확인하고, 만 14세 미만은 부모님 같은 보호자의 동의를 받아요. 해로운 주제는 막고, 학년에 맞는 쉬운 말과 그림으로 설명해요. 계정을 지우면 수업 기록도 함께 지울 수 있어요.</p>
     </details>
     <details>
-      <summary>수학 말고 다른 과목이나 자격증도 물어볼 수 있나요?</summary>
-      <p>드로터는 수학 칠판 강의·그래프·문제집 풀이에 가장 깊이 특화되어 있지만, 물리·화학·국어·영어·코딩·엑셀·자격증 등 다른 과목도 같은 칠판에서 질문하고 단계별 설명과 공부 순서 상담을 받을 수 있어요.</p>
+      <summary>수학 말고 다른 과목도 물어볼 수 있나요?</summary>
+      <p>수학에 가장 깊이 맞춰져 있지만 물리·화학·국어·영어·코딩·엑셀·자격증 같은 질문도 같은 칠판에서 할 수 있어요.</p>
     </details>
   </div>
-</section>
+</div></section>
 
 <section class="end"><div class="wrap">
   <div>
     <h2>어디서 막혔는지<br>보여 주세요</h2>
-    <a class="btn gold big" href="/?login">무료로 시작하기</a>
-    <p class="micro">앱 설치 없이 바로 시작 · 구글 · 이메일로 1초 로그인</p>
+    <a class="btn ink big" href="/?login">무료로 시작하기</a>
+    <p>앱 설치 없이 구글 계정이나 이메일로 바로 시작해요.</p>
   </div>
   <div id="wave"></div>
 </div></section>
+</div>
 </main>
-<footer class="wrap">
+<footer>
   <span>드로터 Drawtor</span>
   <a href="/terms">이용약관</a>
   <a href="/terms#youth">청소년 보호</a>
@@ -631,17 +611,49 @@ const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), soft = k => k * k 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 $('#wave').innerHTML = HOME.wave;
 
-// ── 첫 화면 바로 묻기 입력창 & 예시 칩 → 로그인/수업 화면으로 질문 전달
-function goWithQuestion(q) {
-  const clean = String(q || '').trim().slice(0, 200);
-  try { if (clean) sessionStorage.tutor_home_q = clean; } catch {}
-  location.href = clean ? `/?login&q=${encodeURIComponent(clean)}` : '/?login';
-}
-$('#heroAsk')?.addEventListener('submit', e => {
-  e.preventDefault();
-  goWithQuestion($('#heroQ')?.value);
+// ── 첫 화면 질문창: 질문·사진·수업 방식을 이 탭에만 적어 두면 수업 화면(index.html 맨 아래)이 이어받는다. 질문은 주소에 안 남긴다
+const Ask = { box: $('#askBox'), q: $('#heroQ'), pic: '',
+  put(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); return true; } catch { return false; } },
+  go(text) {
+    const q = text.trim().slice(0, 200); if (!q && !this.pic) return this.q.focus();
+    const ok = this.put('tutor_home_q', q); this.put('tutor_home_img', this.pic); this.put('tutor_home_mode', $('#heroMode').value);
+    location.href = ok ? '/?login' : `/?login&q=${encodeURIComponent(q)}`;
+  },
+  show() { this.box.classList.toggle('ready', Boolean(this.q.value.trim() || this.pic)); $('#heroPic').hidden = !this.pic; if (this.pic) $('#heroPic img').src = this.pic; },
+  async photo(f) {
+    try {
+      const b = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = Object.assign(document.createElement('canvas'), { width: Math.round(b.width * k), height: Math.round(b.height * k) }), x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); this.pic = c.toDataURL('image/jpeg', .86); $('#heroSay').textContent = '';
+    } catch { $('#heroSay').textContent = '이 사진은 열 수 없어요. 다른 사진으로 해 보세요.'; }
+    this.show();
+  } };
+const IDEAS = ['곱셈은 왜 0을 곱하면 0이 돼요?', '원의 넓이는 왜 반지름×반지름×3.14예요?', '비와 비율이 어떻게 달라요?', '음수 곱하기 음수는 왜 양수예요?', '소인수분해는 왜 배워요?', '삼각형의 닮음 조건을 그림으로 알려 줘', '이차방정식 근의 공식은 어떻게 나온 거예요?', '미분계수가 접선의 기울기인 까닭이 뭐예요?', '등비수열의 합 공식을 쉽게 알려 줘', '조건부확률을 그림으로 설명해 줘'];
+$('#heroAsk').addEventListener('submit', e => { e.preventDefault(); Ask.go(Ask.q.value); });
+Ask.q.addEventListener('input', () => Ask.show());
+Ask.q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); Ask.go(Ask.q.value); } });
+$$('.chip[data-q]').forEach(b => b.addEventListener('click', () => Ask.go(b.dataset.q)));
+$('#chipGo').addEventListener('click', () => { const c = $('.chips'), end = c.scrollLeft + c.clientWidth > c.scrollWidth - 8; c.scrollTo({ left: end ? 0 : c.scrollLeft + c.clientWidth * .7, behavior: still.matches ? 'auto' : 'smooth' }); });
+$('#heroAdd').addEventListener('click', () => $('#heroFile').click());
+$('#heroFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) Ask.photo(f); });
+$('#heroPic button').addEventListener('click', () => { Ask.pic = ''; Ask.show(); });
+$('#heroRec').addEventListener('click', () => { const rest = IDEAS.filter(t => t !== Ask.q.value); Ask.q.value = rest[Math.floor(Math.random() * rest.length)]; Ask.show(); });
+const Ear = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#heroMic'); mic.hidden = !Ear; let ear = null;
+mic.addEventListener('click', () => {
+  if (ear) return ear.stop();
+  ear = new Ear(); ear.lang = 'ko-KR'; mic.classList.add('hear'); $('#heroSay').textContent = '듣고 있어요. 궁금한 걸 말해 보세요.'; let bad = '';
+  ear.onresult = e => { Ask.q.value = e.results[0][0].transcript.slice(0, 200); Ask.show(); };
+  ear.onerror = e => { bad = /not-allowed/.test(e.error) ? '마이크가 막혀 있어요. 주소창 옆 설정에서 마이크를 허용해 주세요.' : '말소리를 못 들었어요. 다시 눌러 주세요.'; };
+  ear.onend = () => { ear = null; mic.classList.remove('hear'); $('#heroSay').textContent = bad; };
+  try { ear.start(); } catch { ear.onend(); }
 });
-$$('.chip[data-q]').forEach(btn => btn.addEventListener('click', () => goWithQuestion(btn.dataset.q)));
+
+// ── 아래쪽 로봇들: 같은 로봇에 모자 색과 꾸밈만 바꾼다 (모자 윗면, 모자 아래, 꾸밈)
+const robot = (c1, c2, add = '') => HOME.wave.replace(/<svg [^>]*>/, `<svg viewBox="40 60 1126 1080" aria-hidden="true">`).replace('<g class="rb">', `<g class="rb sm" style="--c1:${c1};--c2:${c2}">`).replace('<path class="c2"', `${add}<path class="c2"`);
+const WEAR = { seoyeon: ['#ffc83d', '#e0a200', '<path d="M500 772Q602 800 704 772 690 892 602 892 514 892 500 772z" style="fill:#e2604f"/>'], jiwoo: ['#ff8a70', '#e0654a', '<path d="M196 588Q603 428 1010 588" style="fill:none;stroke:#ff6f59;stroke-width:64"/>'], haeun: ['#b9aaf9', '#8d79e0'],
+  haneul: ['#74d3ac', '#45ab82', '<circle class="l" cx="412" cy="662" r="116"/><circle class="l" cx="790" cy="662" r="116"/><path class="l" d="M530 648Q601 616 672 648"/>'], minjun: ['#5b6272', '#3f4552', '<path class="l" d="M322 538 490 588M880 538 712 588" style="stroke-width:34"/>'] };
+$$('.v-card').forEach(b => $('.v-bot', b).insertAdjacentHTML('afterbegin', robot(...WEAR[b.dataset.vid])));
+$$('.face').forEach(e => { e.innerHTML = robot('#6d86aa', '#5a7296'); });
+$('#hi').innerHTML = HOME.wave;
 
 // ── 첫 장면: 만년필이 포물선을 따라가고, 지나간 점마다 접선이 양쪽으로 뻗는다. 접선들이 모여 곡선이 드러난다.
 // 처음 7초는 저절로 그려지고, 아래로 내리면 펜이 곡선을 타고 계속 올라간다
@@ -777,7 +789,7 @@ const Demo3D = {
     for (const [pt, lbl] of [[[2.05, 0, 0], 'x'], [[0, 2.05, 0], 'y'], [[0, 0, 2.86], 'z']]) { const [px, py] = this.proj(...pt); c.fillText(lbl, px - 8, py + 8); }
     // 포물면 z = x² + y² 메쉬 (원형 등고선 + 자오선)
     for (const r of [.38, .72, 1.04, 1.32, 1.56]) {
-      const z = r * r; c.strokeStyle = r === 1.04 ? '#f6e2b8' : '#7dd3fc99'; c.lineWidth = r === 1.04 ? 4.5 : 2.2; c.beginPath();
+      const z = r * r; c.strokeStyle = r === 1.04 ? '#ffe27a' : '#7dd3fc99'; c.lineWidth = r === 1.04 ? 4.5 : 2.2; c.beginPath();
       for (let i = 0; i <= 48; i++) { const t = i / 48 * Math.PI * 2, [px, py] = this.proj(r * Math.cos(t), r * Math.sin(t), z); i ? c.lineTo(px, py) : c.moveTo(px, py); }
       c.stroke();
     }
@@ -787,7 +799,7 @@ const Demo3D = {
       c.stroke();
     }
     // 단면 원 강조 라벨
-    const lp = this.proj(1.18, 0, 1.08); c.font = '400 32px "Nanum Pen Script",cursive'; c.fillStyle = '#f6e2b8'; c.fillText('단면 z = 1', lp[0] + 12, lp[1] - 8);
+    const lp = this.proj(1.18, 0, 1.08); c.font = '400 32px "Nanum Pen Script",cursive'; c.fillStyle = '#ffe27a'; c.fillText('단면 z = 1', lp[0] + 12, lp[1] - 8);
   },
   step(dt) {
     if (this.cv.hidden || !this.spin) return false;
@@ -851,7 +863,7 @@ $$('.v-card[data-vid]').forEach(b => b.addEventListener('click', () => VoiceDemo
 let raf = 0, was = 0;
 function tick(now) {
   const dt = Math.min(60, now - was || 16); was = now;
-  $('#bar').classList.toggle('on', scrollY > 40);
+  $('#bar').classList.toggle('on', scrollY > 40); $('#bar').classList.toggle('lite', scrollY > Hero.box.offsetHeight - 70);
   if (Hero.k === 1) Hero.draw();
   Move.step();
   const more3d = Demo3D.step(dt);

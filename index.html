@@ -10924,16 +10924,17 @@ const Tour = (() => {
 
 initAuth();
 syncInkUi();
-// 홈페이지에서 입력하거나 고른 예시 질문(?q=... 또는 sessionStorage)이 있으면 입력창에 바로 채워 둔다
+// 홈페이지 질문창의 질문·사진·수업 방식을 이어받는다. 로그인하고 돌아와도 남아 있게 보낼 때까지 이 탭에 두고, 보내면 지운다
+const dropHomeAsk = () => { try { for (const k of ['tutor_home_q', 'tutor_home_img', 'tutor_home_mode']) sessionStorage.removeItem(k); } catch {} };
+$('#f').addEventListener('submit', dropHomeAsk);
 try {
-  const homeQ = new URLSearchParams(location.search).get('q')?.trim();
-  if (homeQ) sessionStorage.tutor_home_q = homeQ.slice(0, 300);
-  const draftQ = sessionStorage.tutor_home_q;
-  if (draftQ && !$('#msg').value.trim()) {
-    $('#msg').value = draftQ;
-    $('#msg').dispatchEvent(new Event('input'));
-    if (me || !sb || window.TUTOR_OPEN || /(?:^|;\s*)tutor_in=1/.test(document.cookie)) sessionStorage.removeItem('tutor_home_q');
-  }
+  const at = new URL(location.href), homeQ = at.searchParams.get('q')?.trim();
+  if (homeQ) { sessionStorage.tutor_home_q = homeQ.slice(0, 300); at.searchParams.delete('q'); history.replaceState(history.state, '', at); }
+  const { tutor_home_q: draftQ, tutor_home_img: pic, tutor_home_mode: mode } = sessionStorage;
+  if (mode) setTeachMode(mode);
+  if (draftQ && !$('#msg').value.trim()) { $('#msg').value = draftQ; $('#msg').dispatchEvent(new Event('input')); }
+  if (/^data:image\/jpeg;base64,/.test(pic || '')) fetch(pic).then(r => r.blob()).then(b => { addFiles([new File([b], '문제 사진.jpg', { type: 'image/jpeg' })]); $('#msg').dispatchEvent(new Event('input')); }).catch(() => {});
+  if (me || !sb || window.TUTOR_OPEN || /(?:^|;\s*)tutor_in=1/.test(document.cookie)) dropHomeAsk();
 } catch {}
 $('#msg').focus();
 
