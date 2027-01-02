@@ -382,14 +382,14 @@
     xt.forEach(t => {
       const X = sx(t.v);
       if (X < PAD.l + 4 || X > W - PAD.r - 2) return;
-      ticks.append(el('path', { d: `M${X} ${ax - 3.5}V${ax + 3.5}`, class: 'bk-tickmark' }));
-      tickLbls.append(el('text', { class: 'bk-tick', x: X, y: Math.min(H - 4, ax + 17), 'text-anchor': 'middle' }, t.lbl));
+      ticks.append(el('path', { d: `M${X} ${ax - 3.5}V${ax + 3.5}`, class: 'bk-tickmark', 'data-t': 'x' }));
+      tickLbls.append(el('text', { class: 'bk-tick', 'data-t': 'x', x: X, y: Math.min(H - 4, ax + 17), 'text-anchor': 'middle' }, t.lbl));
     });
     yt.forEach(t => {
       const Y = sy(t.v);
       if (Y < PAD.t + 6 || Y > H - PAD.b - 2) return;
-      ticks.append(el('path', { d: `M${ay - 3.5} ${Y}H${ay + 3.5}`, class: 'bk-tickmark' }));
-      tickLbls.append(el('text', { class: 'bk-tick', x: ay - 7, y: Y + 5, 'text-anchor': 'end' }, t.lbl));
+      ticks.append(el('path', { d: `M${ay - 3.5} ${Y}H${ay + 3.5}`, class: 'bk-tickmark', 'data-t': 'y' }));
+      tickLbls.append(el('text', { class: 'bk-tick', 'data-t': 'y', x: ay - 7, y: Y + 5, 'text-anchor': 'end' }, t.lbl));
     });
     svg.append(axes, ticks, tickLbls);
     svg._map = { sx, sy, s };
@@ -630,15 +630,13 @@
     }
 
     // 점: 점 + 이름표. 이름표는 곡선·다른 이름표와 덜 겹치는 쪽에 둔다
+    const feet = el('g', { class: 'bk-feet' }), dots = []; g.append(feet);
     for (const pt of [].concat(c.points || []).slice(0, 12)) {
       const px = evalVal(pt.x, env), py = evalVal(pt.y, env), X = sx(px), Y = sy(py);
       if (!Number.isFinite(X) || !Number.isFinite(Y) || X < PAD.l - 6 || X > W - PAD.r + 6 || Y < PAD.t - 6 || Y > H - PAD.b + 6) continue;   // 범위 밖의 점은 상자 밖에 찍지 않는다
       const col = color(pt.color || 'red');
-      if (pt.guide) {
-        g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}V${sy(Math.min(Math.max(0, spec.y0), spec.y1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));
-        g.append(el('path', { class: 'bk-draw bk-guide', d: `M${X} ${Y}H${sx(Math.min(Math.max(0, spec.x0), spec.x1))}`, stroke: '#6b7280', 'stroke-dasharray': '4 4' }));
-      }
       const lbl = pt.label ? evalLabel(pt.label, env) : '';
+      dots.push({ X, Y, px, py, x: pt.x, lbl, guide: pt.guide });
       g.append(el('circle', { class: 'bk-pop', 'data-n': /^\$?([A-Z]['′]?\d?)(?![a-zA-Z])/.exec(lbl)?.[1] || null, cx: X, cy: Y, r: pt.open ? 4.2 : 4.6, fill: pt.open ? '#fff' : col, stroke: col, 'stroke-width': 2 }));
       if (lbl) {
         const cands = [[9, -10, 'start', 0], [-9, -10, 'end', .6], [9, 21, 'start', 1.2], [-9, 21, 'end', 1.8], [0, -13, 'middle', 2], [0, 24, 'middle', 2.4], [11, 6, 'start', 2.4], [-11, 6, 'end', 3],
@@ -648,8 +646,90 @@
     }
     const tkLbl = svg.querySelector('.bk-ticks-lbl');
     if (tkLbl) svg.insertBefore(g, tkLbl); else svg.append(g);
+    standFeet(svg, feet, c, dots, want, { spec, env, sx, sy, first });
     placeLabels(svg, g, want);
     return g;
+  }
+
+  // ── 축에 내린 선과 축 아래 이름 ───────────────────────────────────────────────────────
+  // 선생님 판서처럼: 점에서 x축까지 실선으로 내려 긋고, 축 아래에 이름(a, a+h)을, 두 이름 사이에 간격(╰ h ╯)을 쓴다.
+  // 곡선 위의 점과 할선의 양 끝은 AI가 시키지 않아도 내려 긋고(guide:false면 안 긋는다), 이름과 간격은 axis로 받되 점 이름표 "(a, f(a))"에서도 알아낸다.
+  const letterName = t => { const s = String(t).replace(/π|^e$|\d+(?=[a-zα-ω(])/g, ''); return /[a-zA-Zα-ωΔ]/.test(s) && !/\d/.test(s); };   // a, a+h, x₁, f(a) (1+h, 2는 아니다)
+  function coordNames(label) {   // "극대 (a, f(a))" → ["a", "f(a)"]
+    const s = prettyLabel(label);
+    for (let i = s.indexOf('('); i >= 0; i = s.indexOf('(', i + 1)) {
+      let d = 0, j = i; const cut = [];
+      for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && !--d) break; else if (s[j] === ',' && d === 1) cut.push(j); }
+      if (j < s.length && cut.length === 1) return [s.slice(i + 1, cut[0]).trim(), s.slice(cut[0] + 1, j).trim()];
+    }
+    return [];
+  }
+  function standFeet(svg, feet, c, dots, want, { spec, env, sx, sy, first }) {
+    const keys = envKeys(env), H = boxH(spec), ax = sy(Math.min(Math.max(0, spec.y0), spec.y1)), ay = sx(Math.min(Math.max(0, spec.x0), spec.x1)), all = q => [...svg.querySelectorAll(q)];
+    if (first) all('.bk-off').forEach(n => n.classList.remove('bk-off'));
+    const say = v => prettyLabel(evalLabel(v, env)).slice(0, 14), inX = X => X >= PAD.l - 6 && X <= W - PAD.r + 6;
+    const given = [].concat(c.axis || []).filter(q => q && typeof q === 'object' && q.label != null), ends = q => (Array.isArray(q.x) ? q.x : q.from != null && q.to != null ? [q.from, q.to] : null);
+    const moves = x => typeof x === 'string' && keys.some(k => x.includes(k));   // 슬라이더를 따라 움직이는 자리(1+h)
+    const xs = given.filter(q => !ends(q) && q.x != null).map(q => ({ X: sx(evalVal(q.x, env)), txt: say(q.label), col: q.color, mv: moves(q.x) })).filter(q => inX(q.X));
+    const ys = given.filter(q => !ends(q) && q.x == null && !Array.isArray(q.y)).map(q => ({ Y: sy(evalVal(q.y, env)), txt: say(q.label), col: q.color })).filter(q => q.Y > PAD.t - 6 && q.Y < H - PAD.b + 6);
+    const names = () => all('.bk-foot').map(t => ({ t, X: +t.dataset.ax, up: t.dataset.up === '1', n: t.dataset.n, b: boxOfText(t) })).sort((a, b) => a.X - b.X);
+    const off = (axis, hit) => all(`[data-t="${axis}"]`).forEach(n => { if (hit(n)) n.classList.add('bk-off'); });   // 이름이 눈금 숫자를 대신한다
+    const meets = (n, B) => { if (n.tagName !== 'text') return false; const b = boxOfText(n); return b.x < B.x + B.w + 2 && b.x + b.w > B.x - 2 && b.y < B.y + B.h && b.y + b.h > B.y; };
+    const line = (d, cls, more = {}) => { const p = el('path', { class: 'bk-draw bk-guide ' + cls, d, stroke: '#6b7280', pathLength: 1, ...more }); feet.append(p); return p; };
+    const put = (X, txt, up, col, auto, mv = false) => {   // 축 아래(점이 축 밑에 있으면 축 위)에 이름
+      const has = names(), same = has.find(q => Math.abs(q.X - X) < 3 && (q.n === txt || !mv && !q.t.dataset.mv)), abc = letterName(txt);
+      if (!txt || same && (auto || same.n === txt) || auto && !abc && has.some(q => letterName(q.n))) return;
+      same?.t.remove();
+      const w = penW(txt); let x = Math.min(W + 8 - w / 2, Math.max(w / 2 + 2, X));
+      for (const q of has) if (q !== same && q.up === up) { const gap = (q.b.w + w) / 2 + 5, mid = q.b.x + q.b.w / 2; if (Math.abs(x - mid) < gap) x = X < q.X ? mid - gap : mid + gap; }
+      const t = el('text', { class: 'bk-plabel bk-foot bk-fade', x: x.toFixed(1), y: (up ? ax - 8 : ax + 21).toFixed(1), 'text-anchor': 'middle', fill: color(col || (/\+[hkΔδ]/.test(txt) ? 'pink' : 'black')), 'data-ax': X.toFixed(1), 'data-up': up ? 1 : 0, 'data-n': txt, 'data-mv': mv ? 1 : null }, txt);
+      feet.append(t); dress(t); const B = boxOfText(t); off('x', n => abc || meets(n, B) || n.tagName === 'text' && Math.abs(n.getAttribute('x') - X) < 1.5);
+    };
+    const putY = (Y, txt, col, right, after) => { const abc = letterName(txt); off('y', n => abc || n.tagName === 'text' && Math.abs(+n.getAttribute('y') - 5 - Y) < 12);
+      want.push({ txt, col: color(col || 'black'), cls: 'bk-plabel', order: -1, after, cands: right ? [[ay - 7, Y + 7, 'end', 0], [ay + 7, Y - 6, 'start', 4]] : [[ay + 7, Y + 7, 'start', 0], [ay - 7, Y + 7, 'end', 3]] }); };
+    // 곡선 위의 점인가: 이 그래프에 그린 함수(직선 through·접선 빼고)에 대 본다
+    const fns = [svg._baseSpec, ...(svg._adds || []), c].flatMap(s => (Array.isArray(s?.fns) ? s.fns : s?.f ? [s.f] : [])), curves = [];
+    for (const f of new Set(fns.map(f => (typeof f === 'string' ? f : f?.through || f?.tangent ? null : f?.f)))) if (f) try { curves.push(parseExpr(f, keys)); } catch { /* 못 읽는 식 */ }
+    const onCurve = d => curves.some(f => Math.abs(sy(f(d.px, env)) - d.Y) < 1.5);
+    const few = dots.length + all('.bk-drop').length <= 4;   // 점이 많은 그림은 선으로 덮지 않는다
+    for (const g of [].concat(c.fns || [])) if (Array.isArray(g?.through) && g.through.length > 1) {   // 할선: 양 끝이 모두 곡선 위
+      const q = g.through.slice(0, 2).map(p => { const px = evalVal(p?.[0], env), py = evalVal(p?.[1], env); return { X: sx(px), Y: sy(py), px, py, x: p?.[0], lbl: '' }; });
+      if (q.every(d => inX(d.X) && d.Y > PAD.t - 6 && d.Y < H - PAD.b + 6 && onCurve(d))) for (const d of q) if (!dots.some(o => Math.abs(o.X - d.X) < 1.5 && Math.abs(o.Y - d.Y) < 1.5)) dots.push(d);
+    }
+    for (const d of dots) {
+      const name = xs.find(q => Math.abs(q.X - d.X) < 3), high = ys.find(q => Math.abs(q.Y - d.Y) < 3);
+      if (Math.abs(d.X - ay) < 3 || Math.abs(d.Y - ax) < 8 || !(d.guide ?? (name || few && onCurve(d)))) continue;
+      const up = d.Y > ax, [lx, ly] = coordNames(d.lbl), v = lx ? evalVal(lx, env) : NaN, tick = all('.bk-tick[data-t="x"]').find(t => Math.abs(+t.getAttribute('x') - d.X) < 1);
+      if (!all('.bk-drop').some(p => Math.abs(p.dataset.ax - d.X) < 1.5 && (p.dataset.y > ax) === up && Math.abs(p.dataset.y - ax) > Math.abs(d.Y - ax) - 1)) line(`M${d.X.toFixed(1)} ${d.Y.toFixed(1)}V${ax.toFixed(1)}`, 'bk-drop', { 'data-ax': d.X.toFixed(1), 'data-y': d.Y.toFixed(1) });
+      if (name) { name.done = true; put(d.X, name.txt, up, name.col, false, name.mv); }
+      else put(d.X, moves(d.x) && d.x.length < 9 ? prettyLabel(d.x) : lx && (Number.isFinite(v) ? Math.abs(v - d.px) < (spec.x1 - spec.x0) * .005 : letterName(lx)) ? lx : tick?.textContent ?? (Math.abs(d.px * 100 - Math.round(d.px * 100)) < 1e-6 ? fmt(d.px) : ''), up, null, true, moves(d.x));
+      if (d.guide || high || letterName(ly ?? '')) {
+        const p = line(`M${d.X.toFixed(1)} ${d.Y.toFixed(1)}H${ay.toFixed(1)}`, '', { pathLength: null, 'stroke-dasharray': '2 5' }), n = high?.txt ?? (letterName(ly ?? '') ? ly : '');
+        if (high) high.done = true;
+        if (n) putY(d.Y, n, high?.col, d.X > ay, p);
+      }
+    }
+    for (const q of xs) if (!q.done) {   // 점 없이 이름만: 축에 짧은 금을 긋고 쓴다
+      const drop = all('.bk-drop').find(p => Math.abs(p.dataset.ax - q.X) < 3);
+      if (!drop) line(`M${q.X.toFixed(1)} ${(ax - 5).toFixed(1)}V${(ax + 5).toFixed(1)}`, '');
+      put(q.X, q.txt, Boolean(drop) && drop.dataset.y > ax, q.col, false, q.mv);
+    }
+    for (const q of ys) if (!q.done) putY(q.Y, q.txt, q.col, true);
+    // 간격: 두 이름 사이에 ╰ h ╯. 사이가 좁으면 이름 아랫줄에
+    const N = names(), spans = given.filter(ends).map(q => ({ at: ends(q).map(v => sx(evalVal(v, env))).sort((a, b) => a - b), txt: say(q.label), col: q.color }));
+    for (const a of N) for (const b of N) if (b.X > a.X && b.n.startsWith(a.n + '+') && /^[hkΔδ][a-z]?$/.test(b.n.slice(a.n.length + 1))) spans.push({ at: [a.X, b.X], txt: b.n.slice(a.n.length + 1) });   // a와 a+h → h
+    for (const { at: [a, b], txt, col } of spans) {
+      if (!txt || !(b - a > 12) || !inX(a) || !inX(b) || all('.bk-span').some(n => Math.abs(n.dataset.a - a) < 2 && Math.abs(n.dataset.b - b) < 2)) continue;
+      const L = N.find(q => Math.abs(q.X - a) < 3), R = N.find(q => Math.abs(q.X - b) < 3), up = Boolean(L || R) && [L, R].every(q => !q || q.up), D = up ? -1 : 1, w = penW(txt), pink = color(col || 'pink');
+      const s = Math.max(a + 3, L && L.up === up ? L.b.x + L.b.w + 3 : 0), e = Math.min(b - 3, R && R.up === up ? R.b.x - 3 : W), one = e - s >= w + 26 && !N.some(q => q !== L && q !== R && q.up === up && q.b.x < e && q.b.x + q.b.w > s);
+      const arc = (x, r, y0, y1) => [0, 1, 2, 3, 4].map(i => `${(x + r * (1 - Math.cos(i * Math.PI / 8))).toFixed(1)} ${(y0 + (y1 - y0) * Math.sin(i * Math.PI / 8)).toFixed(1)}`), more = { stroke: pink, 'data-a': a.toFixed(1), 'data-b': b.toFixed(1) };
+      const m = one ? (s + e) / 2 : (a + b) / 2, y0 = ax + D * (one ? 5 : 28), y1 = ax + D * (one ? 15 : 36), ty = one ? y1 + 7 : up ? y1 - 7 : y1 + 19;
+      if (one) line('M' + arc(s, 9, y0, y1).join('L') + `L${(m - w / 2 - 4).toFixed(1)} ${y1.toFixed(1)}`, 'bk-span', more);
+      else line('M' + [...arc(a, 6, y0, y1), ...arc(b, -6, y0, y1).reverse()].join('L'), 'bk-span', more);
+      const t = el('text', { class: 'bk-plabel bk-fade bk-gap', x: m.toFixed(1), y: ty.toFixed(1), 'text-anchor': 'middle', fill: pink }, txt); feet.append(t); dress(t);
+      if (one) { line(`M${(m + w / 2 + 4).toFixed(1)} ${y1.toFixed(1)}L` + arc(e, -9, y0, y1).reverse().join('L'), 'bk-span', more); off('x', n => meets(n, { x: s, y: Math.min(y0, y1) - 2, w: e - s, h: 16 })); }
+      const need = ax + 60 + 12, vb = svg.getAttribute('viewBox').split(' ').map(Number); if (!up && (!one || svg._inter) && need > vb[3]) svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${Math.ceil(need)}`);   // 아랫줄이 들어갈 자리. 움직이는 그래프는 처음부터 잡아 둔다
+    }
   }
 
   // ── 이름표 자리: 그래프 위 글자는 모두 한 규칙으로 놓는다 ─────────────────────────────────
@@ -674,10 +754,26 @@
     }
     return out;
   }
+  // 손글씨 글꼴에 없는 π·θ·α·∞·√ 같은 기호만 크기를 맞춰(bk-sym) 숫자·괄호와 조화롭게 보이게 한다
+  const SYM_RE = /([α-ωΑ-Ω∠△□★⊥∥→⇒≤≥≠≈≡∽∞∴∵−∓⋯…′√·±×÷]+)/;
+  const styleSyms = node => {
+    for (const ch of [...node.childNodes]) {
+      if (ch.nodeType === 3) {
+        if (!SYM_RE.test(ch.data)) continue;
+        for (const part of ch.data.split(SYM_RE)) {
+          if (!part) continue;
+          if (SYM_RE.test(part)) { const sp = el('tspan', { class: 'bk-sym' }, part); node.insertBefore(sp, ch); }
+          else node.insertBefore(document.createTextNode(part), ch);
+        }
+        ch.remove();
+      } else if (ch.nodeType === 1 && !ch.classList.contains('bk-sym')) styleSyms(ch);
+    }
+  };
+  const dress = t => { window.MendKit?.rich?.(t.firstChild, LBL); styleSyms(t); };
   function placeLabels(svg, g, want) {
     const ink = inkPoints(svg), H = boxH(svg._map?.s || JSON.parse(svg.dataset.spec || '{}')), R = v => Math.round(v * 10) / 10;
     const solid = [...svg.querySelectorAll('.bk-ax-lbl')].map(t => ({ ...boxOfText(t), wt: 160 }))
-      .concat([...svg.querySelectorAll('.bk-tick')].map(t => ({ ...boxOfText(t), wt: 60 })), [...svg.querySelectorAll('circle.bk-pop')].map(c => ({ x: +c.getAttribute('cx') - 5, y: +c.getAttribute('cy') - 5, w: 10, h: 10, wt: 90 })));
+      .concat([...svg.querySelectorAll('.bk-tick:not(.bk-off)')].map(t => ({ ...boxOfText(t), wt: 60 })), [...svg.querySelectorAll('circle.bk-pop')].map(c => ({ x: +c.getAttribute('cx') - 5, y: +c.getAttribute('cy') - 5, w: 10, h: 10, wt: 90 })));
     // y축 화살촉·x축 화살촉 부근에 이름표가 덮이지 않도록 보호 영역 추가
     if (svg._map?.s) {
       const sp = svg._map.s, ayTip = svg._map.sx(Math.min(Math.max(0, sp.x0), sp.x1)), axTip = svg._map.sy(Math.min(Math.max(0, sp.y0), sp.y1));
@@ -696,25 +792,10 @@
       return c + Math.min(90, k * 1.6);
     };
     const pick = (cands, w, me) => { let best = null; for (const [x, y, anc, p] of cands) { const c = cost(boxAt(x, y, anc, w), me) + p; if (!best || c < best.c) best = { c, x, y, anc }; } return best; };
-    // 손글씨 글꼴에 없는 π·θ·α·∞·√ 같은 기호만 크기를 맞춰(bk-sym) 숫자·괄호와 조화롭게 보이게 한다
-    const SYM_RE = /([α-ωΑ-Ω∠△□★⊥∥→⇒≤≥≠≈≡∽∞∴∵−∓⋯…′√·±×÷]+)/;
-    const styleSyms = node => {
-      for (const ch of [...node.childNodes]) {
-        if (ch.nodeType === 3) {
-          if (!SYM_RE.test(ch.data)) continue;
-          for (const part of ch.data.split(SYM_RE)) {
-            if (!part) continue;
-            if (SYM_RE.test(part)) { const sp = el('tspan', { class: 'bk-sym' }, part); node.insertBefore(sp, ch); }
-            else node.insertBefore(document.createTextNode(part), ch);
-          }
-          ch.remove();
-        } else if (ch.nodeType === 1 && !ch.classList.contains('bk-sym')) styleSyms(ch);
-      }
-    };
     for (const L of want.sort((a, b) => a.order - b.order)) {
       const w = penW(L.txt), b = pick(L.cands, w); if (!b) continue;
       const t = el('text', { class: L.cls + ' bk-fade', x: R(b.x), y: R(b.y), 'text-anchor': b.anc, fill: L.col, 'data-c': JSON.stringify(L.cands.slice(0, 48).map(q => [R(q[0]), R(q[1]), q[2][0], R(q[3])])) }, L.txt);
-      g.append(t); window.MendKit?.rich?.(t.firstChild, LBL); styleSyms(t); texts.push({ t, b: boxAt(b.x, b.y, b.anc, w) });
+      if (L.after) L.after.after(t); else g.append(t); dress(t); texts.push({ t, b: boxAt(b.x, b.y, b.anc, w) });
     }
     // 새로 그은 선에 가려진 옛 이름표를 옮긴다
     const ANC = { s: 'start', m: 'middle', e: 'end' };
@@ -796,20 +877,26 @@
     if (typeof pace === 'function') pace = pace(draws.reduce((a, p) => a + drawMs(p), 0) + pops.reduce((a, n) => a + (isText(n) ? fadeMs(n) : 260), 0) + fades.reduce((a, n) => a + (n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl') ? 0 : fadeMs(n)), 0));
     const run = async (n, frames, ms) => { await n.animate(frames, { duration: ms * pace, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}); };
     try {
-      for (const p of draws) {
-        if (!alive()) return;                 // 설명을 멈췄으면 나머지는 바로 다 보이게 (아래 finally)
-        const isCurve = p.classList.contains('bk-curve');
+      const late = n => n.closest('.bk-feet'), stroke = async p => {
         const ms = drawMs(p);
-        if (p.style.opacity === '0') { await run(p, [{ opacity: 0 }, { opacity: 1 }], ms); continue; }
-        const anim = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms * pace, easing: isCurve ? 'linear' : 'ease-out', fill: 'forwards' });
+        if (p.style.opacity === '0') return run(p, [{ opacity: 0 }, { opacity: 1 }], ms);
+        const anim = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms * pace, easing: p.classList.contains('bk-curve') ? 'linear' : 'ease-out', fill: 'forwards' });
         pencil?.(p, anim, ms * pace);
         await anim.finished.catch(() => {});
+      };
+      for (const p of draws) {
+        if (!alive()) return;                 // 설명을 멈췄으면 나머지는 바로 다 보이게 (아래 finally)
+        if (late(p)) continue;
+        await stroke(p);
         if (p.closest('.bk-axes')) fades.filter(n => n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl')).forEach(n => run(n, [{ opacity: 0 }, { opacity: 1 }], 350));
       }
       // 점은 찍고, 색칠은 로봇 연필이 지그재그로 칠하며, 이름표는 획을 따라 쓴다
       const write = async n => { n.style.opacity = ''; await ink(n, fadeMs(n) * pace); };
       for (const n of pops) if (alive()) { if (ink && isText(n)) { await write(n); continue; } visit?.(n, 260 * pace); await run(n, [{ opacity: 0, transform: 'scale(.2)', transformOrigin: 'center', transformBox: 'fill-box' }, { opacity: 1, transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], 260); }
-      for (const n of fades) if (alive() && !n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl')) {
+      for (const n of root.querySelectorAll('.bk-feet > *')) if (alive()) {   // 점을 찍고 → 축까지 내려 긋고 → 그 아래에 이름 → 간격
+        if (!isText(n)) await stroke(n); else if (ink) await write(n); else await run(n, [{ opacity: 0 }, { opacity: 1 }], fadeMs(n));
+      }
+      for (const n of fades) if (alive() && !late(n) && !n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl')) {
         if (ink && isText(n)) { await write(n); continue; }
         if (n.classList.contains('bk-shade')) {
           const b = brushes.get(n);
@@ -2420,5 +2507,5 @@
     for (const w of root.querySelectorAll?.('.bk-3d-wrap') || []) w._ctrl3d?.redraw?.();
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, normSpec, renderGraph, addLayer, animateGraph, mountControls, attachSliders, slideGraph, locateGraph, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, normSpec, coordNames, letterName, renderGraph, addLayer, animateGraph, mountControls, attachSliders, slideGraph, locateGraph, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();

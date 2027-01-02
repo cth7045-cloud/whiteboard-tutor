@@ -318,7 +318,7 @@
     const n = s => String(s ?? '').replace(/<[^>]+>|\\[a-zA-Z]+|[{}$\\&]/g, '').length;
     switch (c?.cmd) {
       case 'latex': return 250 + n(c.tex) * 260; case 'write': return 250 + n(c.html) * 300;
-      case 'table': return 300 + (c.rows ?? []).flat().length * 500; case 'graph': return 1500 + (c.fns ?? []).length * 1100 + (c.points ?? []).length * 400; case 'graph_add': return 500 + (c.fns ?? []).length * 1100 + (c.points ?? []).length * 400;
+      case 'table': return 300 + (c.rows ?? []).flat().length * 500; case 'graph': case 'graph_add': return (c.cmd === 'graph' ? 1500 : 500) + (c.fns ?? []).length * 1100 + [].concat(c.points ?? []).reduce((a, p) => a + (p?.guide ? 1800 : 400), 0) + [].concat(c.axis ?? []).length * 600;
       case 'graph3d': return 3400; case 'view3d': case 'graph3d_add': return 1800;
       case 'figure': return 1200 + (c.draw ?? []).length * 500; case 'mark': return [].concat(c.do ?? []).length * 600; case 'svg': case 'svg_add': return 1800;
       case 'passage': case 'diagram': case 'cloze': case 'codeboard': case 'excelboard': case 'ledger': case 'langboard': case 'econ': case 'piano': return 900;

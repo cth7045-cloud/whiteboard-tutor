@@ -1,0 +1,9 @@
+{"cmd":"write","id":"q","col":"main","tone":"cond","html":"함수 $y=f(x)$ 에서 $x$ 가 $a$ 에서 $a+h$ 까지 변할 때의 평균변화율"}
+{"cmd":"speak","text":"곡선 위에 두 점을 찍고 축까지 내려 볼게요."}
+{"cmd":"graph","id":"g1","col":"side","x":[-0.5,4],"y":[-1,5],"fns":[{"f":"0.3x^2+0.5","label":"y=f(x)"}],"caption":"할선의 기울기 = 평균변화율"}
+{"cmd":"graph_add","id":"g1","points":[{"x":1,"y":0.8,"guide":true},{"x":3,"y":3.2,"guide":true}],"axis":[{"x":1,"label":"a"},{"x":3,"label":"a+h"},{"y":0.8,"label":"f(a)"},{"y":3.2,"label":"f(a+h)"},{"x":[1,3],"label":"h"}]}
+{"cmd":"speak","text":"두 점을 잇는 직선이 할선이에요."}
+{"cmd":"graph_add","id":"g1","fns":[{"through":[[1,0.8],[3,3.2]],"label":"할선","color":"orange"}]}
+{"cmd":"latex","id":"e1","col":"main","tex":"\\frac{f(a+h)-f(a)}{h}"}
+{"cmd":"speak","text":"속도 그래프에서는 두 시각 사이의 넓이가 움직인 거리예요."}
+{"cmd":"graph","id":"g2","col":"side","x":[0,6],"y":[0,10],"xlabel":"t (s)","ylabel":"v (m/s)","fns":[{"f":"1.2x+1","label":"v"}],"shade":[{"f":"1.2x+1","from":2,"to":5,"label":"거리"}],"points":[{"x":2,"y":3.4},{"x":5,"y":7}],"axis":[{"x":2,"label":"t_1"},{"x":5,"label":"t_2"}]}

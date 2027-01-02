@@ -26,6 +26,7 @@ $env:TUTOR_DEV="1"; $env:TUTOR_NO_CLOUD="1"; $env:ANTHROPIC_API_KEY=""; $env:DAS
   | `cubic-ratio` | 그래프 위에 순서대로 덧그리기 |
   | `incircle` | 삼각형과 내접원, 보조선·직각·길이 |
   | `point-quad` | 분필로 짚어 가며 설명하기, 배속 |
+  | `secant` | 점에서 축까지 내린 실선, 축 아래 이름(a, a+h)과 간격 h |
   | `graph-note` | 그래프에 선을 더 그을 때 먼저 쓴 메모가 비켜 가는지 |
   | `problem` | 문제를 맨 위에 띄우고 그 위에 밑줄·메모·정답 체크, 쪽을 넘겨도 남는지, 휴대폰 폭에서 접히는지 |
   | `broken` | 일부러 틀리게 쓴 식과 그림이 멀쩡하게 고쳐지는지 |

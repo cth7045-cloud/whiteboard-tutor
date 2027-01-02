@@ -92,6 +92,14 @@ await Promise.all([
     const area = K.build(F, { fill: { f: '2x', from: 0, to: 2 } })?.find(o => o.em === 'fill');
     return [[K.line(F, '(1,2)-(1,1.3)'), [[1, 2], [1, 1.3]]], [K.line(F, '[1,0] to [0.1,0]'), [[1, 0], [0.1, 0]]], [K.point(F, '$(1/2, −3)$'), [.5, -3]], [K.line(F, '(2,3)에서'), null], [area && [area.q[0], area.q[80], area.q.at(-1)], [[26, 274], [126, 74], [26, 274]]]].filter(([a, b]) => j(a) !== j(b)).map(([a, b]) => `${j(a)} (바라는 것: ${j(b)})`).join('\n');
   }),
+  guard('축 아래 이름 (boardkit.js)', async () => {
+    // 점 이름표 "(a, f(a))"에서 축 아래·옆에 쓸 이름을 알아내고, 글자 이름일 때만 눈금 숫자를 지운다
+    const w = {}; new Function('window', await text('boardkit.js'))(w); const { coordNames: n, letterName: l } = w.BoardKit;
+    const bad = [['극대 (a, f(a))', 'a|f(a)'], ['$(a+h, f(a+h))$', 'a+h|f(a+h)'], ['극소 (2, −2)', '2|−2'], ['기울기 2', ''], ['P(X≤1)', ''], ['f(a)', '']].filter(([s, v]) => n(s).join('|') !== v).map(([s]) => `${s} → ${n(s).join('|')}`);
+    for (const t of ['a', 'a+h', 'x₁', 't₂', 'f(a)', '2a', 'm−σ', 'α']) if (!l(t)) bad.push(`${t}는 글자 이름`);
+    for (const t of ['1', '1+h', 'x=2', 'π/2', '3π/2', 'e', '−2']) if (l(t)) bad.push(`${t}는 숫자 이름`);
+    return bad.join(' / ');
+  }),
   guard('그래프 눈금 비율 (boardkit.js)', async () => {
     // 그래프 도구처럼 x 한 칸 = y 한 칸. 눈금을 따로 두는 것은 단위가 다르거나, 너무 치솟거나, 너무 납작할 때뿐. 0에서 시작하는 축은 음수 쪽으로 넓히지 않는다
     const w = {}; new Function('window', await text('boardkit.js'))(w);

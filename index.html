@@ -445,6 +445,9 @@
   .bk-tickmark { stroke: currentColor; stroke-width: 1.2; }
   .bk-curve { stroke-width: 2.8; }
   .bk-guide { stroke-width: 1.4; }
+  .bk-drop, .bk-span { stroke-width: 1.8; }   /* 점에서 축까지 내린 선, 축 아래 간격 표시 */
+  .bk-tick, .bk-tickmark { transition: opacity .4s; }
+  .bk-off { opacity: 0; }   /* 축 아래 이름(a, a+h)이 대신한 눈금 숫자 */
   .bk-graph path.bk-shade { stroke: none; opacity: .18; }
   .bk-tick { font: 15px system-ui, sans-serif; fill: #6b7280; paint-order: stroke; stroke: var(--paper, #fffcf4); stroke-width: 4px; stroke-linejoin: round; }   /* 곡선이 지나가도 눈금 숫자가 읽히게 */
   .bk-ax-lbl { font: italic 18px "Times New Roman", serif; fill: currentColor; paint-order: stroke; stroke: var(--paper, #fff); stroke-width: 4px; stroke-linejoin: round; }
@@ -6284,7 +6287,7 @@ async function drawInstant(c) {
     if (c.caption) { on.querySelector(':scope > .cap')?.remove(); on.append(capOf(c)); }
     if (c.sliders?.length) BoardKit.attachSliders(on, c);
     if (c.slider) await BoardKit.slideGraph(on, c, true);
-    if (['fns', 'points', 'lines', 'shade', 'rects'].some(k => [].concat(c[k] || []).length)) {
+    if (['fns', 'points', 'lines', 'shade', 'rects', 'axis'].some(k => [].concat(c[k] || []).length)) {
       const layer = BoardKit.addLayer(svg, c);
       window.FigKit?.makeWay(svg, layer, 0);
     }
@@ -7189,7 +7192,7 @@ async function drawGraphAdd(c) {
   if (c.sliders?.length) BoardKit.attachSliders(on, c);
   if (c.slider) await BoardKit.slideGraph(on, c, false, { pace: Rhythm.paceFor, alive: () => my === gen });
   if (my !== gen) return;
-  if (['fns', 'points', 'lines', 'shade', 'rects'].some(k => [].concat(c[k] || []).length)) {
+  if (['fns', 'points', 'lines', 'shade', 'rects', 'axis'].some(k => [].concat(c[k] || []).length)) {
     const layer = BoardKit.addLayer(svg, c);
     window.FigKit?.makeWay(svg, layer, 260);
     await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
@@ -8305,7 +8308,7 @@ function pictureText(el, c) {
   const word = n => BoardKit.prettyLabel(mathTextOf(n)), capEl = el.querySelector('.cap'), cap = capEl ? word(capEl) : '', uniq = a => [...new Set(a.map(x => String(x ?? '').trim()).filter(Boolean))];
   const g = el.querySelector('svg.bk-graph'), t = el.querySelector('table');
   if (g) {
-    const names = uniq([...g.querySelectorAll('.bk-flabel')].map(word)), marks = uniq([...g.querySelectorAll('.bk-plabel')].map(word)).filter(x => !names.includes(x));
+    const names = uniq([...g.querySelectorAll('.bk-flabel')].map(word)), marks = uniq([...g.querySelectorAll('.bk-plabel:not(.bk-foot, .bk-gap)')].map(word)).filter(x => !names.includes(x));
     if (!names.length && !cap) names.push(...uniq((c?.fns ?? []).map(f => (f?.f || typeof f === 'string') && 'y=' + BoardKit.prettyLabel(f.f ?? f))));
     return `그래프 ${names.join(', ') || cap}${marks.length ? ` · ${marks.slice(0, 5).join(', ')}` : ''}`.trim();
   }
