@@ -49,12 +49,13 @@
   }
 
   // ── 2. 표시의 모양을 하나로: { k: 종류, p: 낱말, n: 몇 번째, c: 색, t: 메모, say }
-  const KIND = { under: 'under', underline: 'under', line: 'under', circle: 'circle', ring: 'circle', box: 'box', highlight: 'hl', glow: 'hl', hl: 'hl', strike: 'strike', cross: 'strike', ok: 'ok', no: 'no', pick: 'pick', note: 'note' };
+  const KIND = { link: 'link', used: 'used', slash: 'used', wavy: 'wavy', wave: 'wavy', under: 'under', underline: 'under', line: 'under', circle: 'circle', ring: 'circle', box: 'box', highlight: 'hl', glow: 'hl', hl: 'hl', strike: 'strike', cross: 'strike', ok: 'ok', no: 'no', pick: 'pick', note: 'note' };
   function norm(m) {
     if (!m || typeof m !== 'object') return null;
     const key = Object.keys(KIND).find(k => typeof m[k] === 'string' || typeof m[k] === 'number'); if (!key) return null;
-    const k = KIND[key], v = String(m[key]).trim(), by = m.by ?? m.near ?? m.part, p = k === 'note' ? String(by ?? '').trim() : v;
+    const v = String(m[key]).trim(), by = m.by ?? m.near ?? m.part, k = KIND[key] === 'under' && /^[(\s]*단(?![가-힣])/.test(v) ? 'wavy' : KIND[key], p = k === 'note' ? String(by ?? '').trim() : v;      // "(단, …"에 밑줄을 그으라고 하면 물결선으로
     if (!v) return null;
+    if (k === 'link') return { k, p: '', f: v, t: String(m.label ?? m.note ?? m.text ?? '').trim(), ...(m.color ? { c: String(m.color) } : {}), ...(m.say ? { say: String(m.say) } : {}) };      // 앞의 결론 카드 f에서 이 카드로 화살표
     return { k, p, ...(+m.n > 1 ? { n: +m.n } : {}), ...(m.color ? { c: String(m.color) } : {}), ...(k === 'note' ? { t: v } : {}), ...(m.say ? { say: String(m.say) } : {}) };
   }
   // 선택지: 폭이 좁아 줄이 바뀔 때 ⑤와 그 값이 갈라지지 않게 하나씩 나눠 놓는다 → [앞글, [{ h: 선택지, br: 뒤에서 줄을 바꾸는가 }…]]
@@ -109,8 +110,11 @@
     return d;
   }
   // 표시 하나의 획들. rows: 그 낱말이 놓인 줄마다의 자리
-  function shape(m, rows) {
+  function shape(m, rows, lined = false) {      // lined: 이미 밑줄·동그라미가 쳐진 말인가
     const a = rows[0], s = Math.max(11, Math.min(a.h, 26));
+    // 다 쓴 조건: 밑줄 끝에 빗금을 그어 지운다
+    if (m.k === 'used') { const z = rows.at(-1), x = z.x + z.w + 3, y = z.y + z.h / 2, h = z.h * .66; return [...(lined ? [] : rows.map(r => ({ d: under(r.x, r.y + r.h * .97 + 1, r.w), w: 2.4 }))), { d: `M${f1(x + 5)} ${f1(y - h)}L${f1(x - 4)} ${f1(y + h)}`, w: 3.1 }]; }
+    if (m.k === 'wavy') return rows.map(r => { const n = Math.max(8, Math.round(r.w / 2)), y = r.y + r.h * .97 + 3; return { d: 'M' + Array.from({ length: n + 1 }, (_, i) => `${f1(r.x + r.w * i / n)} ${f1(y + Math.sin(r.w * i / n * .62) * 2.5)}`).join('L'), w: 2.3 }; });
     if (m.k === 'hl') return rows.map(r => ({ d: `M${f1(r.x)} ${f1(r.y + r.h / 2)}h${f1(r.w)}`, w: r.h * .86, hl: true }));
     if (m.k === 'strike') return rows.map(r => ({ d: `M${f1(r.x - 2)} ${f1(r.y + r.h * .56)}L${f1(r.x + r.w + 2)} ${f1(r.y + r.h * .44)}`, w: 2.3 }));
     if (m.k === 'ok') return [{ d: oval({ x: a.x + a.w / 2 - s / 2, y: a.y + a.h / 2 - s / 2, w: s, h: s }), w: 2.6 }];
@@ -133,6 +137,32 @@
     }
     return best;
   }
+  // 앞의 결론 → 새 결론: 앞 카드에 밑줄을 긋고, 두 카드의 글씨를 비켜 휘는 화살표로 잇는다. 폭이 모자라면 밑줄과 메모만. 돌려주는 값: { strokes, at: [메모 자리 x, y] }
+  function bridge(el, src, at, size) {
+    const box = el.closest('#board, .ps-sheet'), R = root.Rhythm, rowsIn = n => { const l = R.leaves(n), q = l.length ? R.rowsOf(l) : []; return (q.length ? q : [n.getBoundingClientRect()]).map(at).filter(r => r.w > 0); };
+    const a = rowsIn(src), b = rowsIn(el); if (!a.length || !b.length) return null;
+    // 비켜 갈 것: 글줄, 그림은 통째로, 교재에 인쇄된 글. 쓸 수 있는 오른쪽 끝은 보이는 칠판(도구줄 빼고)
+    const k = kOf(el), bd = box.getBoundingClientRect(), book = box.id === 'board' && root.BookBoard?.on ? root.BookBoard : null;
+    const all = [...box.querySelectorAll('.item')].filter(n => n.offsetWidth).flatMap(n => (n.querySelector('svg.bk-graph, svg.fk-fig, img, table, .bk-3d-stage, .svg-stage') ? [at(n.getBoundingClientRect())] : rowsIn(n)));
+    for (const [l, t, r, q] of book?.prints() ?? []) all.push(at({ left: bd.left + l * k, top: bd.top + t * k, right: bd.left + r * k, bottom: bd.top + q * k }));
+    const E = at({ left: bd.left, top: bd.top, right: Math.min(bd.right, book?.view().right ?? bd.right), bottom: bd.bottom }); let room = E.x + E.w - (bd.width > 600 ? 58 : 8);
+    const A = a.at(-1), B = b[0], ay = A.y + A.h / 2, by = B.y + B.h / 2, aX = Math.max(...a.map(r => r.x + r.w)), bX = Math.max(...b.map(r => r.x + r.w)), [w, h] = size;
+    const strokes = [{ d: under(A.x, A.y + A.h + 1, A.w), w: 3 }], over = B.x < A.x + A.w && A.x < B.x + B.w, lo = Math.min(ay, by), hi = Math.max(ay, by); let s, e, c1, c2;
+    if (over) {      // 위아래로 놓인 두 줄: 오른쪽 빈자리로 돌아간다
+      s = [A.x + A.w + 14, ay]; e = [B.x + B.w + 14, by]; const mid = all.filter(r => r.y + r.h > lo - 4 && r.y < hi + 4), tip = Math.max(s[0], e[0]), next = mid.filter(r => r.x > tip + 14);      // 옆 칸에 있는 것은 넘어가지 않는다
+      room = Math.min(room, ...next.map(r => r.x - 4)); const wall = Math.max(...mid.filter(r => !next.includes(r)).map(r => r.x + r.w)) + 12, far = Math.min(room - 6, Math.max(wall, Math.max(aX, bX) + 46));
+      if (far < Math.max(s[0], e[0]) + 14 || far < wall - 8) return { strokes, at: null };
+      const cx = (far - .125 * (s[0] + e[0])) / .75, lean = Math.min(14, Math.abs(by - ay) * .1) * Math.sign(by - ay); c1 = [cx, ay + lean]; c2 = [cx, by - lean];
+    } else { const right = B.x > A.x; s = [right ? A.x + A.w + 12 : A.x - 12, ay]; e = [right ? B.x - 12 : B.x + B.w + 12, by]; const m = (s[0] + e[0]) / 2; c1 = [m, ay]; c2 = [m, by]; }
+    const P = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * s[i] + 3 * u * u * t * c1[i] + 3 * u * t * t * c2[i] + t * t * t * e[i]); }, q = Array.from({ length: 31 }, (_, i) => P(i / 30)), z = q[30], y = q[27], g = Math.atan2(z[1] - y[1], z[0] - y[0]), D = l => 'M' + l.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L');
+    strokes.push({ d: D(q), w: 3.2 }, { d: D([[z[0] - 13 * Math.cos(g - .5), z[1] - 13 * Math.sin(g - .5)], z, [z[0] - 13 * Math.cos(g + .5), z[1] - 13 * Math.sin(g + .5)]]), w: 3.2 });
+    let best = null; if (w) for (const t of [.5, .4, .6, .3, .7]) for (const side of [-1, 1]) {      // 메모: 화살표 안쪽 먼저, 글씨를 안 가리는 곳
+      const p = P(t), x = side < 0 ? p[0] - 12 - w : p[0] + 10, r = { x, y: p[1] - h / 2, w, h }; if (x < 0 || x + w > room) continue;
+      const v = all.reduce((n, k) => n + hit(r, k), 0) / (w * h) * 900 + q.reduce((n, [X, Y]) => n + (X > x - 3 && X < x + w + 3 && Y > r.y && Y < r.y + h ? 30 : 0), 0) + Math.abs(t - .5) * 30 + (side > 0 ? 6 : 0); if (!best || v < best.v) best = { v, x, y: r.y };
+    }
+    return { strokes, at: best && best.v < 400 ? [best.x, best.y] : null };
+  }
+  const HUE = { used: '#15803d', wavy: '#c2410c', link: 'var(--chalk, #b45309)' };
   // 카드에 적어 둔 표시를 모두 다시 그린다. 돌려주는 값: 표시마다의 획·메모 (마지막 것들을 움직여 그릴 때 쓴다)
   function paint(el) {
     el.querySelector(':scope > .tm')?.remove(); el._tmw = el.offsetWidth; sized?.observe(el);
@@ -142,15 +172,19 @@
     const text = root.Rhythm.rowsOf(root.Rhythm.leaves(el)).map(at).map(r => ({ ...r, y: r.y + r.h * .14, h: r.h * .72 })), fold = el.querySelector(':scope > .pb-fold'), busy = [...text, ...(fold?.offsetWidth ? [at(fold.getBoundingClientRect())] : []), ...(el.matches('.on-print') ? root.BookBoard.prints().map(([a, b, c, d]) => ({ x: a - el.offsetLeft, y: b - el.offsetTop, w: c - a, h: d - b })) : [])], deep = el.scrollHeight, out = [], t = layer(el), svg = t.firstChild;
     // 글씨 위에 메모가 앉지 않게 낱말이 아니라 줄 조각으로 본다. 긴 줄의 빈칸도 막지만 자리는 줄 사이에서 찾으니 괜찮다
     for (const m of list) {
+      const src = m.k === 'link' && el.closest('#board, .ps-sheet')?.querySelector(['id', 'data-id'].map(k => `[${k}=${JSON.stringify('b-' + m.f)}]`)); if (m.k === 'link' && (src === el || !src && !m.t)) { out.push(null); continue; }
       const L = m.p ? root.Rhythm.findPart(el, m.p, m.n || 1) : root.Rhythm.leaves(el), rows = L ? root.Rhythm.rowsOf(L).map(at).filter(r => r.w > 0) : []; if (!rows.length) { out.push(null); continue; }
-      const col = ink(m.c) || ink('red');
-      if (m.k === 'note') {
-        const n = doc.createElement('span'); n.className = 'tm-note'; n.style.color = col; writeHtml(n, m.t); t.append(n);
+      const col = ink(m.c) || HUE[m.k] || ink('red'), draw = s => { const p = sv('path', { d: s.d, pathLength: 1, class: s.hl ? 'hl' : null, stroke: s.hl ? ink(m.c) || ink('yellow') : col }); p.style.strokeWidth = `${f1(s.w)}px`; svg.append(p); return p; };
+      if (m.k === 'note' || m.k === 'link') {
+        const n = m.t ? doc.createElement('span') : null; if (n) { n.className = 'tm-note'; n.style.color = col; n.dataset.ink = col; writeHtml(n, m.t); t.append(n); }
+        const go = src ? bridge(el, src, at, n ? [n.offsetWidth, n.offsetHeight] : [0, 0]) : null, strokes = go?.strokes.map(draw);
+        if (!n) { out.push(strokes ? { m, strokes } : null); continue; }
+        if (go?.at) { n.style.left = `${f1(go.at[0])}px`; n.style.top = `${f1(go.at[1])}px`; busy.push({ x: go.at[0], y: go.at[1], w: n.offsetWidth, h: n.offsetHeight }); out.push({ m, strokes, note: n }); continue; }
         const a = rows.at(-1), find = () => spot(a, n.offsetWidth, n.offsetHeight, busy, room, deep, el.matches('.on-print')); let q = find();
         if (q?.over > .22) { n.classList.add('small'); q = find() ?? q; }
-        n.style.left = `${f1(q.x)}px`; n.style.top = `${f1(q.y)}px`; busy.push({ x: q.x, y: q.y + q.h * .1, w: q.w, h: q.h * .8 }); out.push({ m, note: n }); continue;
+        n.style.left = `${f1(q.x)}px`; n.style.top = `${f1(q.y)}px`; busy.push({ x: q.x, y: q.y + q.h * .1, w: q.w, h: q.h * .8 }); out.push({ m, strokes, note: n }); continue;
       }
-      out.push({ m, strokes: shape(m, rows).map(s => { const p = sv('path', { d: s.d, pathLength: 1, class: s.hl ? 'hl' : null }); p.style.stroke = s.hl ? ink(m.c) || ink('yellow') : col; p.style.strokeWidth = `${f1(s.w)}px`; svg.append(p); return p; }) });
+      out.push({ m, strokes: shape(m, rows, list.some(o => o !== m && o.p === m.p && /^(under|circle|box|wavy)$/.test(o.k))).map(draw) });
     }
     return out;
   }
@@ -161,26 +195,27 @@
   async function mark(el, c, { talk: T = null, my } = {}) {
     const add = [].concat(c.do ?? c.marks ?? []).map(norm).filter(Boolean).slice(0, 6).map(m => ({ ...(c.color ? { c: String(c.color) } : {}), ...m })); if (!add.length) return;
     let old = []; try { old = JSON.parse(el.dataset.mk || '[]'); } catch {}
-    const same = m => old.some(o => o.k === m.k && o.p === m.p && o.t === m.t && (o.n || 1) === (m.n || 1));
+    const eq = (o, m) => o.k === m.k && o.p === m.p && o.t === m.t && o.f === m.f && (o.n || 1) === (m.n || 1), same = m => old.some(o => eq(o, m));
     const list = [...old, ...add.filter(m => !same(m)).map(({ say, ...m }) => m)], again = add.filter(same);
     el.dataset.mk = JSON.stringify(list);
-    const all = paint(el), fresh = add.map(m => all[list.findIndex(o => o.k === m.k && o.p === m.p && o.t === m.t && (o.n || 1) === (m.n || 1))] ?? null);
+    const all = paint(el), fresh = add.map(m => all[list.findIndex(o => eq(o, m))] ?? null);
     if (fresh.some((q, i) => !q && !again.includes(add[i]))) console.warn('표시할 자리를 못 찾음', c.id, add.filter((_, i) => !fresh[i]).map(m => m.p));
-    const nodes = fresh.flatMap(q => (q ? q.strokes ?? [q.note] : [])); nodes.forEach(n => n.classList.add('fk-wait'));
+    const nodes = fresh.flatMap(q => (q ? [...(q.strokes ?? []), ...(q.note ? [q.note] : [])] : [])); nodes.forEach(n => n.classList.add('fk-wait'));
     const R = root.Rhythm, bdk = () => BoardPages.stage(el);
     try {
       let from = 0, last = 0; const when = add.map(m => { const a = T && !T.done ? R.markAt(T, m, from) : null; if (a) from = a.j; return last = a?.f ?? last; });      // 말에 없는 것은 앞의 것에 이어서
       for (const i of [...fresh.keys()].filter(i => fresh[i]).sort((a, b) => when[a] - when[b])) {
         const q = fresh[i]; if (when[i] > 0) await R.until(T, when[i] - 260 / T.ms1, my); if (my !== gen) return;
         const { bd, k } = bdk(), z = pace();
+        for (const p of q.strokes ?? []) {
+          const m = p.getScreenCTM(), o = p.getPointAtLength(0), f = R.toStage({ bd, k }), a = f(m.a * o.x + m.e, m.d * o.y + m.f); R.lookAt({ bd, k, pts: [a] }, el);
+          await R.Hand.hop(bd, ...a, .95, my); if (my !== gen) return; p.classList.remove('fk-wait');
+          const an = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: clamp(170 + len(p) * 2, 200, 1000) * z, easing: 'ease-in-out' }); penAlong(p, an); await an.finished.catch(() => {});
+        }
         if (q.note) {
           const r = q.note.getBoundingClientRect(), f = R.toStage({ bd, k }), y = r.top + r.height * .75, a = f(r.left, y); R.lookAt({ bd, k, pts: [a] }, el);
           await R.Hand.hop(bd, ...a, .85, my); if (my !== gen) return; q.note.classList.remove('fk-wait');
           await inkOn(q.note);
-        } else for (const p of q.strokes) {
-          const m = p.getScreenCTM(), o = p.getPointAtLength(0), f = R.toStage({ bd, k }), a = f(m.a * o.x + m.e, m.d * o.y + m.f); R.lookAt({ bd, k, pts: [a] }, el);
-          await R.Hand.hop(bd, ...a, .95, my); if (my !== gen) return; p.classList.remove('fk-wait');
-          const an = p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: clamp(170 + len(p) * 2, 200, 1000) * z, easing: 'ease-in-out' }); penAlong(p, an); await an.finished.catch(() => {});
         }
       }
     } finally { nodes.forEach(n => n.classList.remove('fk-wait')); }
@@ -189,7 +224,7 @@
     const add = [].concat(c.do ?? c.marks ?? []).map(norm).filter(Boolean).slice(0, 6).map(m => ({ ...(c.color ? { c: String(c.color) } : {}), ...m }));
     if (!add.length) return;
     let old = []; try { old = JSON.parse(el.dataset.mk || '[]'); } catch {}
-    const same = m => old.some(o => o.k === m.k && o.p === m.p && o.t === m.t && (o.n || 1) === (m.n || 1));
+    const same = m => old.some(o => o.k === m.k && o.p === m.p && o.t === m.t && o.f === m.f && (o.n || 1) === (m.n || 1));
     const list = [...old, ...add.filter(m => !same(m)).map(({ say, ...m }) => m)];
     el.dataset.mk = JSON.stringify(list);
     paint(el);

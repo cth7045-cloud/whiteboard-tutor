@@ -153,7 +153,7 @@
     if (!ln || typeof ln !== 'object') return null;
     const expr = ln.f ?? ln.eq ?? (hasX(ln.y) ? ln.y : null);
     if (!expr || !String(expr).trim()) return null;
-    return { f: String(expr), color: ln.color || 'orange', dash: ln.dash !== false, label: ln.label, asymptotes: false };
+    return { f: String(expr), color: ln.color || 'orange', dash: ln.dash === true, label: ln.label, asymptotes: false };
   };
   function evalVal(v, env) {
     if (typeof v === 'number') return v;
@@ -192,6 +192,7 @@
   const envOf = sliders => Object.fromEntries((sliders || []).map(s => [s.name, s.value]));
 
   // ── 2. 그래프 ────────────────────────────────────────────────────────────────────────
+  const CHALK = 'var(--chalk, #b45309)';   // 노란 분필: 밝은 칠판에서는 진한 호박색 (index.html --chalk)
   const PALETTE = { blue: '#1f4fd1', red: '#dc2626', green: '#15803d', orange: '#ea580c', purple: '#7c3aed', black: '#1f2937', gray: '#6b7280', pink: '#db2777' };
   const DARK_HEX = { '#1f4fd1': '#7dd3fc', '#dc2626': '#fda4af', '#15803d': '#86efac', '#ea580c': '#fdba74', '#d9650b': '#fdba74', '#7c3aed': '#d8b4fe', '#1f2937': '#f8fafc', '#1f2a44': '#f8fafc', '#6b7280': '#cbd5e1', '#db2777': '#f9a8d4' };
   const color = (c, i = 0) => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : PALETTE[c] || ['#1f4fd1', '#dc2626', '#15803d', '#7c3aed'][i % 4]);
@@ -268,6 +269,7 @@
     const keys = envKeys(env), out = [], at = (f, ...xs) => { try { const g = parseExpr(f, keys); for (const x of xs) out.push(g(evalVal(x, env), env)); } catch { /* 못 읽는 식 */ } };
     for (const p of [].concat(c.points || [])) if (p) out.push(evalVal(p.y, env));
     for (const l of [].concat(c.lines || [])) { if (Array.isArray(l?.from) && Array.isArray(l?.to)) out.push(evalVal(l.from[1], env), evalVal(l.to[1], env)); else if (l?.y != null) out.push(evalVal(l.y, env)); }
+    if (c.sweep && !c.sweep.line) out.push(...[].concat(c.sweep.to ?? []).map(v => evalVal(v, env)));
     for (const r of [].concat(c.shade || [], c.rects || [])) if (r) { at(r.f || '0', r.from, r.to); if (r.g) at(r.g, r.from, r.to); }
     for (const g of [].concat(c.fns || [])) { if (Array.isArray(g?.through)) for (const q of g.through) out.push(evalVal(q?.[1], env)); if (g?.tangent && g.at != null) at(g.tangent, g.at); if (Array.isArray(g?.domain) && g.f) at(g.f, ...g.domain); }
     return out.filter(Number.isFinite);
@@ -447,6 +449,9 @@
     const cid = svg.dataset.clip;
     const g = el('g', { class: 'bk-layer' + (first ? '' : ' bk-added') });
     const yr = spec.y1 - spec.y0;
+    // 그린 곡선의 식을 적어 둔다: 값 읽기·증가감소 화살표·옮기는 선이 저장한 칠판에서도 곡선을 안다 (curvesOf)
+    const drawn = (Array.isArray(c.fns) ? c.fns : c.f ? [c.f] : []).map(q => (typeof q === 'string' ? { f: q } : q)).filter(q => q?.f && !q.through && !q.tangent).map(q => ({ f: String(q.f), ...(Array.isArray(q.domain) ? { domain: q.domain } : {}) }));
+    if (drawn.length) svg.dataset.fns = JSON.stringify([...new Map([...JSON.parse(svg.dataset.fns || '[]'), ...drawn].map(q => [JSON.stringify(q), q])).values()]);
     const want = [];   // 이번에 쓸 이름표들 { txt, col, cls, cands: [[x, y, 정렬, 기본 벌점]…] }: 선을 다 그은 뒤 한꺼번에 자리를 잡는다
 
     // 넓이 칠하기: f와 g(기본 x축) 사이, from~to
@@ -615,9 +620,10 @@
       const col = color(fn.color, i + (first ? 0 : 1));
       if (fn.asymptotes !== false) for (const xa of asym.slice(0, 8)) if (!(xa === 0 && spec.y0 <= 0 && spec.y1 >= 0))   // x=0이면 y축이 곧 점근선
         g.append(el('path', { class: 'bk-draw bk-guide', d: `M${sx(xa).toFixed(1)} ${sy(spec.y0)}V${sy(spec.y1)}`, stroke: col, 'stroke-dasharray': '3 5', opacity: .55 }));
+      const dashes = seg => { const n = seg.reduce((a, q, i) => a + (i ? Math.hypot(q[0] - seg[i - 1][0], q[1] - seg[i - 1][1]) : 0), 0) || 1; return `${(7 / n).toFixed(4)} ${(6 / n).toFixed(4)}`; };      // pathLength가 1이라 점선도 길이에 대한 비율로 (픽셀로 적으면 실선이 된다)
       segs.forEach(seg => g.append(el('path', {
         class: 'bk-draw bk-curve', d: 'M' + seg.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'),
-        stroke: col, pathLength: 1, 'clip-path': `url(#${cid})`, 'stroke-dasharray': fn.dash ? '7 6' : null,
+        stroke: col, pathLength: 1, 'clip-path': `url(#${cid})`, 'stroke-dasharray': fn.dash ? dashes(seg) : null,
       })));
       if (fn.label) fnLabels.push({ segs, col, txt: prettyLabel(evalLabel(fn.label, env)).slice(0, 30) });
     });
@@ -644,11 +650,108 @@
         want.push({ txt: prettyLabel(lbl).slice(0, 26), col, cls: 'bk-plabel', cands, order: 0 });
       }
     }
+    if (c.sweep && typeof c.sweep === 'object') sweepLine(svg, g, c.sweep, want, { spec, env, sx, sy, cid });
     const tkLbl = svg.querySelector('.bk-ticks-lbl');
     if (tkLbl) svg.insertBefore(g, tkLbl); else svg.append(g);
     standFeet(svg, feet, c, dots, want, { spec, env, sx, sy, first });
     placeLabels(svg, g, want);
     return g;
+  }
+
+  // 이 그래프에 그려져 있는 곡선들 → [{ f: 계산하는 함수(x), a, b: 정의역 }]. 첫째가 주인공 곡선
+  function curvesOf(svg, only = null) {
+    const env = svg._inter?.env ?? {}, keys = envKeys(env); let list = []; try { list = only ? [{ f: String(only) }] : JSON.parse(svg.dataset.fns || '[]'); } catch { /* 옛 칠판 */ }
+    return list.flatMap(q => { try { const f = parseExpr(q.f, keys), [a, b] = (q.domain ?? []).map(v => evalVal(v, env)); return [{ f: x => f(x, env), a: Number.isFinite(a) ? a : -Infinity, b: Number.isFinite(b) ? b : Infinity }]; } catch { return []; } });
+  }
+  // 값 읽기: {"x":4} → x축에서 곡선까지 올라가 y축으로 가는 길. 손이 이 길을 따라가고, 읽은 값에 동그라미를 친다 (rhythm.js reach)
+  function readPath(svg, part) {
+    const { sx, sy, s } = svg._map ?? {}, x = evalVal(part.x, svg._inter?.env ?? {}); if (!sx || !(x >= s.x0 && x <= s.x1)) return null;
+    const y = curvesOf(svg, part.f).filter(q => x >= q.a && x <= q.b).map(q => q.f(x)).find(v => v >= s.y0 && v <= s.y1); if (y == null) return null;
+    const ax = sy(Math.min(Math.max(0, s.y0), s.y1)), ay = sx(Math.min(Math.max(0, s.x0), s.x1)), X = sx(x), Y = sy(y);
+    const name = [...svg.querySelectorAll('.bk-tick[data-t="y"]:not(.bk-off), .bk-feet ~ .bk-plabel, .bk-feet > .bk-plabel')].map(boxOfText).find(b => Math.abs(b.y + b.h / 2 - Y) < 13 && Math.abs(b.x + b.w / 2 - ay) < b.w / 2 + 16);
+    return { kind: 'path', walk: true, pts: [...(Math.abs(Y - ax) > 4 ? [[X, ax]] : []), [X, Y], ...(Math.abs(X - ay) > 4 ? [[ay, Y]] : [])], ring: name ? [name.x + name.w / 2, name.y + name.h / 2, name.w / 2 + 8, name.h / 2 + 5] : [ay, Y, 11, 11] };
+  }
+
+  // ── 선을 옮겨 보이기 ─────────────────────────────────────────────────────────────
+  // sweep: { name: "k", to: [3, 2, 0.8], f?, line?: "x+k" }. 선이 멈출 때마다 만나는 점을 찍고 개수를 센다. 지나온 자리는 점선으로 남고, 다음 sweep은 지금 자리에서 이어 움직인다.
+  // 만나는 점: 부호가 바뀌는 자리와 닿기만 하는 자리(접점). 소수로 적은 k가 조금 어긋나도(tol) 접점은 한 점으로 본다
+  function crossings(h, a, b, tol, n = 800) {
+    const dx = (b - a) / n, v = Array.from({ length: n + 1 }, (_, i) => h(a + dx * i)); let out = [];
+    for (let i = 0; i <= n; i++) if (v[i] === 0) out.push(a + dx * i);
+    for (let i = 1; i <= n; i++) if (v[i - 1] * v[i] < 0) {
+      let p = a + dx * (i - 1), q = p + dx; for (let j = 0; j < 50; j++) { const m = (p + q) / 2; if (h(p) * h(m) <= 0) q = m; else p = m; }
+      if (Math.abs(h(p)) < tol) out.push(p);      // 점근선을 건너뛴 것은 만난 것이 아니다
+    }
+    for (let i = 1; i < n; i++) if ((v[i] - v[i - 1]) * (v[i + 1] - v[i]) <= 0 && Math.abs(v[i]) < tol * 40) {
+      let p = a + dx * (i - 1), q = p + 2 * dx; const top = v[i] >= v[i - 1] && v[i] >= v[i + 1] ? 1 : -1;
+      for (let j = 0; j < 60; j++) { const m1 = p + (q - p) / 3, m2 = q - (q - p) / 3; if (top * h(m1) < top * h(m2)) p = m1; else q = m2; }
+      const x = (p + q) / 2; if (!(Math.abs(h(x)) <= tol)) continue;
+      out = out.filter(r => ![.1, .3, .5, .7, .9, 1].every(t => Math.abs(h(x + (r - x) * t)) <= tol)); out.push(x);
+    }
+    return out.sort((p, q) => p - q).filter((x, i, l) => !i || x - l[i - 1] > dx * .6);
+  }
+  function sweepLine(svg, g, c, want, { spec, env, sx, sy, cid }) {
+    const name = /^[a-zA-Zα-ω]$/.test(c.name || '') ? c.name : 'k', keys = envKeys(env), H = boxH(spec), yr = spec.y1 - spec.y0, xr = spec.x1 - spec.x0;
+    const stops = [].concat(c.to ?? c.y ?? []).map(v => ({ k: evalVal(v, env), txt: typeof v === 'string' ? prettyLabel(v) : fmt(v) })).filter(q => Number.isFinite(q.k));
+    let line; try { line = parseExpr(c.line || name, [...keys, name]); } catch { return; }
+    const at = (x, k) => line(x, { ...env, [name]: k }), cv = curvesOf(svg, c.f)[0];
+    const roots = k => { if (!cv) return []; const q = crossings(x => cv.f(x) - at(x, k), Math.max(spec.x0, cv.a), Math.min(spec.x1, cv.b), yr * .004); return q.length > 9 ? [] : q; };
+    // 화면 밖에서도 만나면 개수를 세지 않는다
+    const count = k => { if (!cv || c.count === false) return null; const n = roots(k).length, all = crossings(x => cv.f(x) - at(x, k), Math.max(spec.x0 - 6 * xr, cv.a), Math.min(spec.x1 + 6 * xr, cv.b), yr * .004, 10400).length; return n === all && roots(k).every(x => { const y = at(x, k); return y >= spec.y0 && y <= spec.y1; }) ? n : null; };
+    const path = k => cutBand(Array.from({ length: 41 }, (_, i) => { const x = spec.x0 + xr * i / 40; return [sx(x), sy(at(x, k))]; }), PAD.t - 2, H - PAD.b + 2).map(q => 'M' + q.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')).join('');
+    for (let i = stops.length; i--;) if (!path(stops[i].k)) stops.splice(i, 1);      // 판 밖으로 나간 선은 그리지 않는다
+    stops.splice(5); if (!stops.length) return;
+    const col = color(c.color || 'pink'), box = el('g', { class: 'bk-sweeps' }), ghost = p => { p.setAttribute('stroke-dasharray', '2 8'); p.setAttribute('opacity', .6); p.removeAttribute('data-now'); };
+    const was = svg.querySelector(`.bk-sweep[data-now="${name}"]`), from = was ? +was.dataset.k : null; if (was) ghost(was); svg.querySelectorAll(`.bk-sweep-dot[data-sw="${name}"]`).forEach(n => n.remove());
+    g.append(box);
+    const dots = k => roots(k).map(x => [sx(x), sy(at(x, k))]).filter(p => p[1] > PAD.t - 6 && p[1] < H - PAD.b + 6);
+    const dot = ([X, Y]) => el('circle', { class: 'bk-pop bk-sweep-dot', 'data-sw': name, cx: X.toFixed(1), cy: Y.toFixed(1), r: 5.4, fill: CHALK, stroke: CHALK, 'stroke-width': 1 });
+    const sayN = { 1: '한', 2: '두', 3: '세', 4: '네', 5: '다섯' }, ko = (globalThis.LangKit?.now ?? 'ko') === 'ko', wide = (svg.closest('.item')?.clientWidth ?? 0) >= 470;
+    let room = 0;
+    stops.forEach((q, i) => {
+      q.n = count(q.k); q.path = el('path', { class: 'bk-draw bk-guide bk-sweep', d: path(q.k), stroke: col, 'data-k': q.k, 'data-now': name }); if (i < stops.length - 1) ghost(q.path); box.append(q.path);
+      const txt = `${name}=${q.txt}${q.n == null ? '' : ` → ${q.n}${ko ? '개' : ''}`}`, y = k => sy(at(k, q.k)), cands = [], vis = Array.from({ length: 81 }, (_, j) => { const x = spec.x0 + xr * j / 80; return [sx(x), y(x)]; }).filter(p => p[1] > PAD.t && p[1] < H - PAD.b), A = vis[0], Z = vis.at(-1);
+      // 넓은 칠판은 그래프 바로 옆 빈 줄에, 좁으면 선 위 빈자리에. 비스듬한 선은 보이는 토막의 끝 옆에
+      if (A && Math.abs(Z[1] - A[1]) > Math.abs(Z[0] - A[0]) * .35) for (const t of [.96, .04, .86, .14, .74, .26, .6, .4]) { const [X, Y] = vis[Math.round(t * (vis.length - 1))], r = Math.abs(t - .5) < .3 ? 6 : 0; cands.push([X + 9, Y + 12, 'start', r], [X - 9, Y - 2, 'end', r + 1]); }
+      else if (wide) { cands.push([W - PAD.r + 12, Math.min(H - PAD.b, Math.max(PAD.t, y(spec.x1))) + 8, 'start', 0]); room = Math.max(room, penW(txt) + 6); }
+      else for (const t of [.98, .02, .86, .14, .72, .28, .6, .4]) for (const d of [-7, 19]) cands.push([sx(spec.x0 + xr * t), y(spec.x0 + xr * t) + d, t > .5 ? 'end' : 'start', t === .98 || t === .02 ? (d > 0 ? 3 : 0) : 6]);
+      q.keys = [`${name}=${q.txt}`, ...['가', '이', '는', '은', '를', '을'].map(j => name + j + q.txt), ...(q.n ? [`${q.n}개`, `${sayN[q.n]}개`, `${sayN[q.n]}점`, `${sayN[q.n]}번`] : q.n === 0 ? ['0개', '없', '안만나'] : []), ...['일', '이', '으로', '로', '까지', '에서'].map(j => q.txt + j)];
+      want.push({ txt, col, cls: 'bk-plabel bk-sweep-lbl', cands, order: 1.5 + i / 10, after: q.path });
+    });
+    const last = stops.at(-1); box.append(...dots(last.k).map(dot));
+    // 어느 쪽으로 옮겼는지: 곡선이 없는 자리에 노란 화살표
+    const ks = [...(from == null ? [] : [from]), ...stops.map(q => q.k)]; let s = ks.length - 1; while (s > 0 && (s === ks.length - 1 || (ks[s] - ks[s - 1]) * (ks.at(-1) - ks[s]) > 0)) s--;
+    const inside = t => [ks[s], last.k].every(k => { const y = sy(at(spec.x0 + xr * t, k)); return y > PAD.t && y < H - PAD.b; }), spot = [.9, .84, .78, .7, .12, .2, .62, .32, .5, .26, .38, .44, .56, .66, .74].filter(inside);
+    const free = t => { const x = spec.x0 + xr * t, a = sy(at(x, ks[s])), b = sy(at(x, last.k)), f = cv ? sy(cv.f(x)) : NaN; return !(f > Math.min(a, b) - 16 && f < Math.max(a, b) + 16) && Math.abs(sx(x) - sx(0)) > 14; }, t = spot.find(free) ?? spot[0] ?? .9, X = sx(spec.x0 + xr * t), hold = k => [X, sy(at(spec.x0 + xr * t, k))];
+    let arrow = null; const a = hold(ks[s])[1], b = hold(last.k)[1], D = Math.sign(b - a);
+    if (spot.length && Math.abs(b - a) > 34) { const y0 = a + D * 6, y1 = b - D * 8; arrow = el('path', { class: 'bk-draw bk-guide bk-sweep-arr', d: `M${X.toFixed(1)} ${y0.toFixed(1)}V${y1.toFixed(1)}M${(X - 7).toFixed(1)} ${(y1 - D * 9).toFixed(1)}L${X.toFixed(1)} ${y1.toFixed(1)}L${(X + 7).toFixed(1)} ${(y1 - D * 9).toFixed(1)}`, stroke: CHALK }); box.append(arrow); }
+    if (room) { const vb = svg.getAttribute('viewBox').split(' ').map(Number), w = Math.ceil(W - PAD.r + 12 + room); if (w > vb[2]) { const gw = parseFloat(svg.style.getPropertyValue('--gw')) || 1; svg.style.setProperty('--gw', (gw * w / vb[2]).toFixed(3)); svg.classList.add('bk-wide'); vb[2] = w; svg.setAttribute('viewBox', vb.join(' ')); } }
+    box._sweep = { from, stops, path, dots, dot, hold, arrow, col };
+  }
+  // 선이 실제로 옮겨 가는 모습: 처음 자리에 긋고 → 로봇이 선을 잡고 → 다음 자리로. 개수를 말할 때 그 자리에 가 있도록 먼저 움직이기 시작한다
+  async function playSweep(svg, box, { pace = 1, pencil, visit, ink, pen, talk: T, alive }) {
+    const S = box._sweep; if (!S) return;
+    const at = T && !T.done ? globalThis.FigKit?.cues(S.stops.map(q => ({ key: q.keys.map(k => k.replace(/\s/g, '')) })), T.text, T) : null, now = () => performance.now(), nap = ms => new Promise(r => setTimeout(r, ms));
+    const till = async i => { while (at && alive() && !T.done && now() < T.t0 + at[i] * T.ms) await nap(60); };
+    const live = el('path', { stroke: S.col, 'stroke-width': 4, fill: 'none', pathLength: 1 }), spots = el('g'), m = () => svg.getScreenCTM(), hand = k => { const q = m(), [x, y] = S.hold(k); return [q.a * x + q.e, q.d * y + q.f]; };
+    const put = k => { live.setAttribute('d', S.path(k)); spots.replaceChildren(...S.dots(k).map(S.dot)); }, vis = (n, v) => { if (n) n.style.visibility = v ? 'visible' : ''; }, lbl = q => q.path.nextElementSibling?.matches('.bk-sweep-lbl') ? q.path.nextElementSibling : null;
+    const show = async (q, i) => { spots.style.opacity = ''; for (const n of spots.children) n.animate([{ transform: 'scale(.2)', transformBox: 'fill-box', transformOrigin: 'center' }, { transform: 'scale(1)', transformBox: 'fill-box', transformOrigin: 'center' }], { duration: 260 }); const t = lbl(q); if (!t || !alive()) return; pen?.done(); vis(t, 1); if (ink) await ink(t, Math.min(2400, t.textContent.length * 240) * pace); };
+    box.style.visibility = 'hidden'; box.append(live, spots); live.style.visibility = spots.style.visibility = 'visible';
+    try {
+      let k = S.from ?? S.stops[0].k; put(k);
+      if (S.from == null) {
+        spots.style.opacity = '0'; live.style.strokeDasharray = '1'; const ms = 900 * pace, a = live.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }); pencil?.(live, a, ms); await a.finished.catch(() => {}); a.cancel(); live.style.strokeDasharray = '';
+        if (alive()) await till(0); if (alive()) await show(S.stops[0], 0);
+      }
+      for (let i = S.from == null ? 1 : 0; i < S.stops.length && alive(); i++) {
+        const q = S.stops[i], a = k, [, y0] = S.hold(a), [, y1] = S.hold(q.k), ms = Math.max(700, Math.min(2200, Math.abs(y1 - y0) * 16)) * pace;
+        while (at && alive() && !T.done && now() < T.t0 + at[i] * T.ms - ms - 350) await nap(60);
+        await pen?.hop(...hand(a)); if (!alive()) break; if (i) vis(S.stops[i - 1].path, 1);
+        for (let t0 = now(), u = 0; u < 1 && alive();) { await new Promise(requestAnimationFrame); u = Math.min(1, (now() - t0) / ms); k = a + (q.k - a) * (u * u * (3 - 2 * u)); put(k); pen?.move(...hand(k)); }
+        put(k = q.k); if (alive()) await show(q, i);
+      }
+    } finally { pen?.done(); live.remove(); spots.remove(); box.style.visibility = ''; for (const n of box.children) n.style.visibility = ''; }
+    if (S.arrow && alive()) { const a = S.arrow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); await a.finished.catch(() => {}); }
   }
 
   // ── 축에 내린 선과 축 아래 이름 ───────────────────────────────────────────────────────
@@ -688,9 +791,7 @@
     const putY = (Y, txt, col, right, after) => { const abc = letterName(txt); off('y', n => abc || n.tagName === 'text' && Math.abs(+n.getAttribute('y') - 5 - Y) < 12);
       want.push({ txt, col: color(col || 'black'), cls: 'bk-plabel', order: -1, after, cands: right ? [[ay - 7, Y + 7, 'end', 0], [ay + 7, Y - 6, 'start', 4]] : [[ay + 7, Y + 7, 'start', 0], [ay - 7, Y + 7, 'end', 3]] }); };
     // 곡선 위의 점인가: 이 그래프에 그린 함수(직선 through·접선 빼고)에 대 본다
-    const fns = [svg._baseSpec, ...(svg._adds || []), c].flatMap(s => (Array.isArray(s?.fns) ? s.fns : s?.f ? [s.f] : [])), curves = [];
-    for (const f of new Set(fns.map(f => (typeof f === 'string' ? f : f?.through || f?.tangent ? null : f?.f)))) if (f) try { curves.push(parseExpr(f, keys)); } catch { /* 못 읽는 식 */ }
-    const onCurve = d => curves.some(f => Math.abs(sy(f(d.px, env)) - d.Y) < 1.5);
+    const curves = curvesOf(svg), onCurve = d => curves.some(q => Math.abs(sy(q.f(d.px)) - d.Y) < 1.5);
     const few = dots.length + all('.bk-drop').length <= 4;   // 점이 많은 그림은 선으로 덮지 않는다
     for (const g of [].concat(c.fns || [])) if (Array.isArray(g?.through) && g.through.length > 1) {   // 할선: 양 끝이 모두 곡선 위
       const q = g.through.slice(0, 2).map(p => { const px = evalVal(p?.[0], env), py = evalVal(p?.[1], env); return { X: sx(px), Y: sy(py), px, py, x: p?.[0], lbl: '' }; });
@@ -747,7 +848,7 @@
   function boxOfText(t) { const fs = t.classList.contains('bk-tick') ? TICK : t.classList.contains('bk-ax-lbl') ? AXIS : LBL; return boxAt(+t.getAttribute('x'), +t.getAttribute('y'), t.getAttribute('text-anchor'), fs === LBL ? penW(t.textContent) : t.textContent.length * fs * .56, fs); }
   function inkPoints(svg) {   // [x, y, 무게]: 곡선은 무겁게, 점선·축은 가볍게
     const out = [];
-    for (const p of svg.querySelectorAll('.bk-curve, .bk-guide, .bk-axes path')) {
+    for (const p of svg.querySelectorAll('.bk-curve, .bk-guide, .bk-axes path, .fk-s:not(.fk-em)')) {      // 선생님이 덧그은 화살표·선(fk-s)도 비켜 쓴다
       const wt = p.classList.contains('bk-curve') ? 3 : p.classList.contains('bk-guide') ? 2.2 : 1.4, q = []; let x = 0, y = 0;
       for (const [, c, a] of (p.getAttribute('d') || '').matchAll(/([MLHV])([^MLHVZ]*)/g)) { const v = (a.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); if (c === 'H') x = v[0]; else if (c === 'V') y = v[0]; else [x, y] = v; q.push([x, y, c === 'M']); }
       for (let i = 1; i < q.length; i++) { if (q[i][2]) continue; const [ax, ay] = q[i - 1], [bx, by] = q[i], n = Math.min(200, Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3))); for (let k = 0; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n, wt * (n > 1 ? 1 : .6)]); }
@@ -849,10 +950,11 @@
   }
 
   // 그리는 모습: 축 → 눈금 → 곡선(펜이 따라감) → 점 → 영역 덧칠(펜이 지그재그로 칠함) → 이름표 순서. pace: 빠르기 배율, 또는 평소 걸리는 시간(ms)을 받아 배율을 정하는 함수
-  async function animateGraph(target, { pace = 1, pencil, visit, ink, alive = () => true } = {}) {
+  async function animateGraph(target, { pace = 1, pencil, visit, ink, pen, talk, alive = () => true } = {}) {
     const root = target.closest?.('svg') ? target : target;
     const svg = root.tagName === 'svg' ? root : root.closest?.('svg');
-    const draws = [...root.querySelectorAll('.bk-draw')], fades = [...root.querySelectorAll('.bk-fade')], pops = [...root.querySelectorAll('.bk-pop')];
+    const sweeps = [...root.querySelectorAll('.bk-sweeps')].filter(n => n._sweep), all = q => [...root.querySelectorAll(q)].filter(n => !n.closest('.bk-sweeps')); sweeps.forEach(n => { n.style.visibility = 'hidden'; });      // 옮기는 선은 맨 뒤에 따로 (playSweep)
+    const draws = all('.bk-draw'), fades = all('.bk-fade'), pops = all('.bk-pop');
     const rectShadeCount = fades.filter(n => n.classList.contains('bk-shade') && n.classList.contains('bk-rect')).length;
     const brushes = new Map();
     for (const n of fades) if (n.classList.contains('bk-shade')) {
@@ -874,7 +976,7 @@
       }
       return isText(n) ? Math.max(350, Math.min(2400, n.textContent.replace(/\s/g, '').length * 280)) : 320;
     };
-    if (typeof pace === 'function') pace = pace(draws.reduce((a, p) => a + drawMs(p), 0) + pops.reduce((a, n) => a + (isText(n) ? fadeMs(n) : 260), 0) + fades.reduce((a, n) => a + (n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl') ? 0 : fadeMs(n)), 0));
+    if (typeof pace === 'function') pace = pace(sweeps.reduce((a, n) => a + n._sweep.stops.length * 2600, 0) + draws.reduce((a, p) => a + drawMs(p), 0) + pops.reduce((a, n) => a + (isText(n) ? fadeMs(n) : 260), 0) + fades.reduce((a, n) => a + (n.closest('.bk-axes, .bk-ticks, .bk-ticks-lbl') ? 0 : fadeMs(n)), 0));
     const run = async (n, frames, ms) => { await n.animate(frames, { duration: ms * pace, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}); };
     try {
       const late = n => n.closest('.bk-feet'), stroke = async p => {
@@ -920,7 +1022,9 @@
         visit?.(n, fadeMs(n) * pace);
         await run(n, [{ opacity: 0 }, { opacity: 1 }], fadeMs(n));
       }
+      for (const n of sweeps) if (alive()) await playSweep(svg, n, { pace, pencil, visit, ink, pen, talk, alive });
     } finally {
+      sweeps.forEach(n => { n.style.visibility = ''; });
       // 끝나면(또는 멈추면) 애니메이션 흔적과 임시 마스크를 지워 저장되는 그림이 깨끗하게
       draws.forEach(p => { p.getAnimations().forEach(a => a.cancel()); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.style.opacity = ''; });
       [...fades, ...pops].forEach(n => { n.getAnimations().forEach(a => a.cancel()); n.style.opacity = ''; n.removeAttribute('mask'); });
@@ -930,8 +1034,16 @@
 
   // ── 3. 표 (증감표·부호표·값 표) ──────────────────────────────────────────────────────
   const ARROWS = { '↗': 'up', '↘': 'down', '→': 'flat', '↑': 'up', '↓': 'down', '/': 'up', '\\': 'down' };
+  // 경우마다 정한 색: 첫 칸이 그래프의 이름표(k=2)와 같으면 그 줄을 그래프와 같은 색으로 쓴다. colors로 직접 정할 수도 있다 (머리글 줄은 빼고 적어도 된다)
+  function rowInks(c, rows) {
+    const own = [].concat(c.colors ?? []); if (own.length) return rows.map((_, i) => { const n = own[own.length < rows.length ? i - 1 : i]; return PALETTE[n] && n !== 'black' ? PALETTE[n] : null; });
+    const bare = s => String(s ?? '').replace(/<[^>]+>|[\s${}\\]/g, '').replace(/−/g, '-'), tone = new Map();
+    for (const t of typeof document === 'undefined' ? [] : document.querySelectorAll('#board svg :is(.bk-flabel, .bk-plabel:not(.bk-foot))')) { const f = t.getAttribute('fill') || ''; if (/^#/.test(f) && f !== PALETTE.gray && f !== PALETTE.black) tone.set(bare(t.textContent), f); }
+    const ink = rows.map((r, i) => (i && /[=<>≤≥]/.test(r[0] ?? '') && tone.get(bare(r[0]))) || null), got = ink.filter(Boolean);
+    return got.length > 1 && new Set(got).size > 1 ? ink : rows.map(() => null);
+  }
   function renderTable(c, renderMath) {
-    const rows = (Array.isArray(c.rows) ? c.rows : []).filter(Array.isArray).slice(0, 8).map(r => r.slice(0, 12));
+    const rows = (Array.isArray(c.rows) ? c.rows : []).filter(Array.isArray).slice(0, 8).map(r => r.slice(0, 12)), inks = rowInks(c, rows), cases = inks.filter(Boolean).length > 1;
     const t = document.createElement('table');
     t.className = 'bk-table' + (c.kind === 'plain' ? ' bk-plain' : '');
     rows.forEach((r, ri) => {
@@ -949,6 +1061,8 @@
         if (/극소|극솟값|min|mín|極小|cực tiểu/i.test(raw)) td.classList.add('bk-min');
         tr.append(td);
       });
+      if (inks[ri]) { tr.dataset.ink = inks[ri]; tr.style.color = inks[ri]; }
+      if (inks[ri] && cases) { const td = document.createElement('td'); td.className = 'bk-ok'; td.innerHTML = '<span class="bk-arrow"><svg viewBox="0 0 40 28"><path d="M8 15 16 24 33 4"/></svg></span>'; tr.append(td); }      // 정리한 경우마다 ✓
       t.append(tr);
     });
     renderMath?.(t);
@@ -1352,6 +1466,7 @@
   function locateGraph(svg, part, say = '') {
     if (!svg?.classList?.contains('bk-graph') || !svg._map) return null;
     const { sx, sy } = svg._map;
+    if (part && typeof part === 'object' && !Array.isArray(part) && part.x != null && part.y == null) return readPath(svg, part);
     const regs = svg._regions || { shades: [], rects: [] };
     if (part && typeof part === 'object' && !Array.isArray(part) && Array.isArray(part.rect) && part.rect.length >= 4) {
       const [x0, y0, x1, y1] = part.rect.map(Number);
@@ -2507,5 +2622,5 @@
     for (const w of root.querySelectorAll?.('.bk-3d-wrap') || []) w._ctrl3d?.redraw?.();
   }
 
-  window.BoardKit = { prettyLabel, bigFrac, parseExpr, normSpec, coordNames, letterName, renderGraph, addLayer, animateGraph, mountControls, attachSliders, slideGraph, locateGraph, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
+  window.BoardKit = { prettyLabel, bigFrac, parseExpr, normSpec, coordNames, letterName, renderGraph, addLayer, animateGraph, mountControls, attachSliders, slideGraph, locateGraph, curvesOf, crossings, renderGraph3D, animateGraph3D, viewGraph3D, locate3D, redrawAll3D, heal, renderTable, animateTable, fitBoard, splitAtEquals, breakTex };
 })();

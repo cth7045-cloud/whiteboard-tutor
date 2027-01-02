@@ -253,6 +253,9 @@ export function frame(mode = 'lecture', lang = 'ko') {
           const own = c.cmd === 'mark' && c.id === q.id ? [c.do ?? []].flat() : null, hit = own?.some(d => { const a = bareTex(d?.under ?? d?.circle), b = bareTex(ask); return a && (a.includes(b) || b.includes(a)); });
           if (!hit) { made++; if (own) c.do = [{ under: ask, color: 'red' }, ...own]; else out.push({ cmd: 'mark', id: q.id, do: [{ under: ask, color: 'red' }] }); }
         }
+        // "(단, k<10)"처럼 놓치기 쉬운 단서에는 물결선. 상수·자연로그의 밑 같은 뻔한 말은 빼고
+        const but = plain(q.html ?? Object.values(q.lines ?? {}).join('\n')).match(/[(（]\s*단\s*[,，](?:[^()（）\n]|\([^()\n]*\)){2,60}[)）]/)?.[0];
+        if (but && !/상수|자연로그|밑|원점|단위/.test(but)) { const m = out.at(-1)?.cmd === 'mark' ? out.at(-1) : c.cmd === 'mark' && c.id === q.id ? c : null, all = [m?.do ?? []].flat(); if (!all.some(d => /단\s*[,，]/.test(String(Object.values(d ?? {})[0])))) { made++; if (m) m.do = [...all, { wavy: but }]; else out.push({ cmd: 'mark', id: q.id, do: [{ wavy: but }] }); } }
       }
       // 보기가 없는 문제에 붙인 "정답 보기 체크"는 뺀다: 답이 3이면 식 속의 3에 체크가 그려진다 (사진 문제는 글을 모르니 그대로)
       if (c.cmd === 'mark' && last && c.id === last.id && cardText().trim() && !/[①-⑤㉠-㉤]|\([1-5]\)|(?:^|\s)[1-5][.)]/.test(cardText())) {

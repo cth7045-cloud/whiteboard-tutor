@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : globalThis, function (root) {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg', W = 400;
-  const INK = { red: '#dc2626', blue: '#1f4fd1', green: '#15803d', orange: '#d9650b', purple: '#7c3aed', pink: '#db2777', gray: '#6b7280', yellow: '#facc15', black: 'currentColor', ink: 'currentColor' };
+  const INK = { red: '#dc2626', blue: '#1f4fd1', green: '#15803d', orange: '#d9650b', purple: '#7c3aed', pink: '#db2777', gray: '#6b7280', yellow: '#facc15', chalk: 'var(--chalk, #b45309)', black: 'currentColor', ink: 'currentColor' };
   const colorOf = (c, d) => INK[c] || (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : INK[d] || INK.red);
   const r1 = v => Math.round(v * 10) / 10, num = v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v);
   const hyp = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -127,7 +127,7 @@
     return Math.max(page, t ? n / t : 0);
   }
   function saveFrame(svg, F) {
-    const { inkAt, ink, pencil, ...rest } = F;
+    const { inkAt, ink, pencil, curves, ...rest } = F;
     rest.pts = Object.fromEntries(Object.entries(F.pts).map(([k, p]) => [k, [+p[0].toFixed(4), +p[1].toFixed(4)]]));
     rest.boxes = F.boxes.map(b => b.map(r1)); rest.ink = [...ink].map(v => v.toString(36)).join(' ');
     svg.setAttribute('data-fig', JSON.stringify(rest));
@@ -162,7 +162,7 @@
   function readGraph(F, svg) {
     const layers = svg.querySelectorAll('.bk-layer').length; if (F.nl === layers + 1) return; F.nl = layers + 1;
     svg.querySelectorAll('.bk-curve, .bk-guide, .bk-axes path').forEach(p => trace(p).forEach(q => stain(F, q)));
-    svg.querySelectorAll('.bk-axes text, .bk-ticks text, .bk-layer text').forEach(t => { const x = +t.getAttribute('x'), y = +t.getAttribute('y'), w = wide(t.textContent, /tick/.test(t.getAttribute('class') || '') ? 15 : 20) + 4, an = t.getAttribute('text-anchor'); F.boxes.push([an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x, y - 14, w, 18]); (F.words ??= []).push([bare(t.textContent), F.boxes.at(-1)]); });
+    svg.querySelectorAll('.bk-axes text, .bk-ticks-lbl text:not(.bk-off), .bk-layer text').forEach(t => { const x = +t.getAttribute('x'), y = +t.getAttribute('y'), w = wide(t.textContent, /tick/.test(t.getAttribute('class') || '') ? 15 : 20) + 4, an = t.getAttribute('text-anchor'); F.boxes.push([an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x, y - 14, w, 18]); if (!t.closest('.bk-ticks-lbl')) (F.words ??= []).push([bare(t.textContent), F.boxes.at(-1)]); });
     svg.querySelectorAll('circle[data-n]').forEach(t => { const n = clean(t.getAttribute('data-n')); if (!n) return; F.pts[n] ??= un(F, [+t.getAttribute('cx'), +t.getAttribute('cy')]); if (!F.seen.includes(n)) F.seen.push(n); });
   }
 
@@ -285,8 +285,8 @@
   const vbox = v => [v[0], v[1], v[2] - v[0], v[3] - v[1]].map(r1).join(' ');
 
   // AI가 조금 다르게 적어도 알아듣게: 다른 이름(dashed, right_angle, segment…)과 여러 개 묶음(["AB","AC"])을 풀어 준다
-  const KINDS = ['block', 'line', 'poly', 'arrow', 'len', 'angle', 'right', 'tick', 'fill', 'glow', 'circle', 'arc', 'ring', 'pt', 'note'];
-  const ALIAS = { box: 'block', object: 'block', seg: 'line', segment: 'line', aux: 'line', dashed: 'line', polygon: 'poly', triangle: 'poly', vector: 'arrow', force: 'arrow', length: 'len', measure: 'len', right_angle: 'right', rightAngle: 'right', perp: 'right', perpendicular: 'right', ticks: 'tick', equal: 'tick', shade: 'fill', region: 'fill', area: 'fill', color_fill: 'fill', highlight: 'glow', trace: 'glow', point: 'pt', dot: 'pt', mark_point: 'pt', focus: 'ring', encircle: 'ring', text: 'note', memo: 'note', label_text: 'note' };
+  const KINDS = ['trend', 'body', 'block', 'line', 'poly', 'arrow', 'len', 'angle', 'right', 'tick', 'fill', 'glow', 'circle', 'arc', 'ring', 'pt', 'note'];
+  const ALIAS = { ball: 'body', moving: 'body', change: 'trend', box: 'block', object: 'block', seg: 'line', segment: 'line', aux: 'line', dashed: 'line', polygon: 'poly', triangle: 'poly', vector: 'arrow', force: 'arrow', length: 'len', measure: 'len', right_angle: 'right', rightAngle: 'right', perp: 'right', perpendicular: 'right', ticks: 'tick', equal: 'tick', shade: 'fill', region: 'fill', area: 'fill', color_fill: 'fill', highlight: 'glow', trace: 'glow', point: 'pt', dot: 'pt', mark_point: 'pt', focus: 'ring', encircle: 'ring', text: 'note', memo: 'note', label_text: 'note' };
   function norm(F, raw) {
     if (typeof raw === 'string') { const n = names(F, raw); return n ? [n.length > 2 ? { poly: raw } : n.length === 1 ? { pt: raw } : { line: raw }] : []; }
     if (!raw || typeof raw !== 'object') return [];
@@ -304,6 +304,7 @@
     if (m.text != null) m.label ??= m.text;
     if (m.value != null) m.label ??= m.value;
     const k = KINDS.find(q => m[q] != null); if (!k) return [];
+    if (k === 'trend') return trends(F, m);
     if (k === 'circle' && typeof m.circle === 'object' && !Array.isArray(m.circle) && m.circle.center != null) m = { ...m, ...m.circle, circle: m.circle.center, center: undefined };
     if (k === 'note') m.near ??= m.by ?? m.at ?? m.on ?? m.point ?? m.of;
     // ["AB","AC"]처럼 이름이 둘 이상인 말이 여럿이면 하나씩 따로
@@ -313,6 +314,24 @@
     return [m];
   }
 
+  // 증가·감소 화살표: {"trend":{"f","from","to"}}. 어디서 방향이 바뀌는지, 커지는지 작아지는지는 식으로 계산해서 구간마다 하나씩 나눈다 (f를 안 적으면 첫 곡선, 구간을 안 적으면 보이는 데 모두)
+  function trends(F, m) {
+    if (F.kind !== 'graph') return [];
+    const t = m.trend, o = Array.isArray(t) ? { from: t[0], to: t[1] } : typeof t === 'object' ? t : typeof t === 'string' && /[x\d]/.test(t) ? { f: t } : {}, [x0, x1, y0, y1] = F.range;
+    let q = F.curves?.[0]; if (o.f) try { const g = root.BoardKit.parseExpr(String(o.f)); q = { f: x => g(x), a: -Infinity, b: Infinity }; } catch { /* 못 읽는 식이면 첫 곡선 */ }
+    if (!q) return [];
+    const a = Math.max(x0, q.a, num(o.from) ? +o.from : -Infinity), b = Math.min(x1, q.b, num(o.to) ? +o.to : Infinity), n = 400, out = []; if (!(b > a)) return [];
+    let cur = null; const end = () => { if (cur && cur.pts.length > 3) out.push(cur); cur = null; };
+    for (let i = 0; i <= n; i++) {
+      const x = a + (b - a) * i / n, y = q.f(x); if (!(y >= y0 && y <= y1)) { end(); continue; }
+      const last = cur?.pts.at(-1), d = last ? y - last[1] : 0, s = Math.abs(d) < (y1 - y0) * 1e-5 ? 0 : Math.sign(d);
+      if (last && (Math.abs(d) > (y1 - y0) * .6 || (s && cur.s && s !== cur.s))) { const keep = Math.abs(d) > (y1 - y0) * .6 ? [] : [last]; end(); cur = { s: 0, pts: keep }; }
+      cur ??= { s: 0, pts: [] }; if (s && !(cur.s)) cur.s = s; cur.pts.push([x, y]);
+    }
+    end();
+    const P = out.filter(z => z.s).map(z => ({ ...z, px: z.pts.map(p => px(F, p)) })).filter(z => z.px.reduce((l, p, i) => l + (i ? hyp(p, z.px[i - 1]) : 0), 0) > 40).slice(0, 6), ko = (root.LangKit?.now ?? 'ko') === 'ko';
+    return P.map(z => ({ ...m, trend: z.px, up: z.s > 0, label: P.length === 1 && m.label != null ? m.label : ko ? (z.s > 0 ? '증가' : '감소') : '', say: P.length === 1 ? m.say : undefined }));
+  }
   // ── 4. 이름표 자리: 선·다른 글씨와 덜 겹치는 쪽 ────────────────────────────────────────────
   function settle(F, cands, b) {
     const m = 3 * F.k; let best = null;
@@ -406,6 +425,28 @@
 
     // 그래프 곡선 f의 한 구간. clip: 그래프 밖은 가장자리에 붙인다(색칠할 때)
     const curve = (o, f, clip) => { let fn; try { fn = root.BoardKit.parseExpr(String(f)); } catch { return null; } if (F.kind !== 'graph') return null; const [x0, x1, y0, y1] = F.range, a = num(o.from) ? +o.from : x0, b = num(o.to) ? +o.to : x1, q = []; for (let i = 0; i <= 80; i++) { const x = a + (b - a) * i / 80, y = fn(x); if (Number.isFinite(y) && (clip || (y >= y0 - 1e-6 && y <= y1 + 1e-6))) q.push(px(F, [x, clip ? Math.max(y0, Math.min(y1, y)) : y])); } return q; };
+    const tip = (a, b, c, o = {}) => { const t = Math.atan2(b[1] - a[1], b[0] - a[0]), h = o.h || 12 * k; stroke([[b[0] - h * Math.cos(t - .5), b[1] - h * Math.sin(t - .5)], b, [b[0] - h * Math.cos(t + .5), b[1] - h * Math.sin(t + .5)]], { w: o.w || w * 1.2, c }); };
+    // 변화 화살표: 곡선 옆을 나란히 따라간다. 빈 쪽으로 비켜서 긋고, 끝에 증가·감소를 쓴다
+    if (m.trend != null) {
+      const g = m.trend, L = [0]; if (!Array.isArray(g) || g.length < 4) return null; for (let i = 1; i < g.length; i++) L.push(L[i - 1] + hyp(g[i], g[i - 1]));
+      const all = L.at(-1), full = Math.min(all * .62, 130 * k), at = s => { let i = L.findIndex(v => v >= s); i = Math.max(1, i < 0 ? L.length - 1 : i); const f = (s - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [g[i - 1][0] + (g[i][0] - g[i - 1][0]) * f, g[i - 1][1] + (g[i][1] - g[i - 1][1]) * f]; };
+      const run = (side, mid, len) => Array.from({ length: 17 }, (_, i) => { const s = mid + len * (i / 16 - .5), p = at(s), a = at(Math.max(0, s - 5)), b = at(Math.min(all, s + 5)), D = hyp(a, b) || 1; return [p[0] + (b[1] - a[1]) / D * side * 16 * k, p[1] - (b[0] - a[0]) / D * side * 16 * k]; });
+      const V = view(F), cost = q => q.reduce((s, p) => s + inkIn(F, p[0] - 5, p[1] - 5, 10, 10) + (p[0] < V[0] + 4 || p[0] > V[2] - 4 || p[1] < V[1] + 4 || p[1] > V[3] - 4 ? 3 : 0) + (F.boxes.some(z => p[0] > z[0] - 3 && p[0] < z[0] + z[2] + 3 && p[1] > z[1] - 2 && p[1] < z[1] + z[3] + 2) ? 3 : 0), 0);
+      let best = null; for (const z of [1, .7]) for (const f of [.5, .4, .6, .3, .7]) for (const side of [-1, 1]) { const len = full * z, mid = Math.max(len / 2, Math.min(all - len / 2, all * f)), q = run(side, mid, len), c = cost(q) + Math.abs(f - .5) + (1 - z) * 4; if (!best || c < best.c) best = { c, q, side }; }
+      const q = best.q, c = m.color ? col : colorOf(m.up ? 'orange' : 'blue'); stroke(q, { c, w: w * 1.3 }); tip(q[13], q[16], c, { w: w * 1.3 });
+      if (m.label) text(m.label, b => [8, 5, 11, 3, 14].flatMap((i, j) => { const a = q[i - 1], z = q[i + 1], D = hyp(a, z) || 1, nx = (z[1] - a[1]) / D * best.side, ny = -(z[0] - a[0]) / D * best.side, r = 6 * k + Math.abs(nx) * b.w / 2 + Math.abs(ny) * b.h / 2; return [0, 14, 28].map(v => [q[i][0] + nx * (r + v * k), q[i][1] + ny * (r + v * k), v * .45 + j * 2]); }), { c });
+      return out;
+    }
+    // 움직이는 물체: 같은 물체를 때마다 다른 색(흰 → 분홍 → 노랑)으로 겹쳐 그리고, 속도는 같은 자로 잰 가로·세로 화살표로
+    if (m.body != null) {
+      const p = P(m.body); if (!p) return null;
+      const i = F.bodies = (F.bodies || 0) + 1, c = m.color ? col : colorOf(['ink', 'pink', 'chalk'][(i - 1) % 3]), R = 13 * k, o = []; for (let j = 0; j <= 32; j++) { const t = -1.2 + j * 2 * Math.PI / 32; o.push([p[0] + R * Math.cos(t), p[1] + R * Math.sin(t)]); }
+      out.push({ k: 'a', d: d(o) + 'Z', c, o: .2, q: o, small: true }); stroke(o, { c, w: w * 1.1 });
+      const v = (Array.isArray(m.v) ? m.v : []).map(Number), z = F.vs || 0, ends = [];
+      for (const [vx, vy] of [[v[0], 0], [0, v[1]]]) { const dx = vx * z, dy = -vy * z; if (!(Math.hypot(dx, dy) > 3)) continue; const D = Math.hypot(dx, dy), ux = dx / D, uy = dy / D, a = [p[0] + ux * R, p[1] + uy * R], b = [p[0] + ux * (R + D), p[1] + uy * (R + D)]; stroke([a, b], { c, w: w * 1.3 }); tip(a, b, c, { w: w * 1.3, h: Math.min(11 * k, D * .6) }); ends.push([ux, uy]); }
+      if (m.label != null && m.label !== '') text(m.label, b => around(p, R + 5 * k + Math.max(b.w * .55, b.h * .6), [-.25, -1]).map(q => [q[0], q[1], q[2] + (ends.some(([x, y]) => ((q[0] - p[0]) * x + (q[1] - p[1]) * y) / hyp(q, p) > .8) ? 30 : 0)]), { c });
+      return out;
+    }
     // 선분·꺾은선·다각형
     const seg = m.line ?? m.poly ?? m.seg;
     if (seg != null) {
@@ -647,11 +688,15 @@
     svg.querySelectorAll('.fk-mark .fk-em').forEach(n => { if (!n.getAttribute('opacity')) old.push([n, /fk-ring/.test(n.getAttribute('class')) ? .22 : .42]); });
     F.fresh = [...new Set([...(F.fresh || []), ...define(F, c.points)])];
     F.turn = c.color && INK[c.color] ? c.color : F.turn || 'red';   // 색은 뜻이 있을 때만 바뀐다: AI가 정한 색을 다음 단계도 이어 쓴다
+    F.curves = F.kind === 'graph' ? root.BoardKit?.curvesOf?.(svg) : null;
     const items = [], bad = [];
     const list = [].concat(c.do ?? c.marks ?? c.draw ?? []).flatMap(m => { const n = norm(F, m); if (!n.length && m) bad.push(m); return n; }).slice(0, 14);
     // 힘 화살표를 하나씩 얹을 때는 fresh가 와도 앞의 힘을 흐리지 않는다: 힘 그림은 모든 힘이 함께 보여야 한다
     if (c.fresh && !list.some(m => m.arrow != null && m.label != null && m.label !== '')) svg.querySelectorAll('.fk-mark').forEach(g => { if (g.getAttribute('opacity') !== '0.25') old.push([g, .25]); });
     const out = Object.values(F.pts).map(p => px(F, p));
+    // 속도 화살표의 자: 처음 나온 속도들 가운데 가장 큰 성분이 알맞은 길이가 되게 정하고, 나중에 그리는 물체도 같은 자를 쓴다
+    const V = list.filter(m => m.body != null).flatMap(m => (Array.isArray(m.v) ? m.v : []).map(v => Math.abs(+v) || 0)), top = Math.max(0, ...V); if (top && !F.vs) F.vs = (list.filter(m => m.body != null).length > 1 ? 62 : 40) * F.k / top;
+    for (const m of list) if (m.body != null) { const p = point(F, m.body); if (!p) continue; const q = px(F, p), R = 16 * F.k, z = F.vs || 0, [vx, vy] = (Array.isArray(m.v) ? m.v : [0, 0]).map(v => +v || 0); out.push([q[0] - R, q[1] - R], [q[0] + R, q[1] + R], [q[0] + vx * z + Math.sign(vx) * R, q[1]], [q[0], q[1] - vy * z - Math.sign(vy) * R]); }
     for (const m of list) if (m.circle != null) { const o = point(F, m.circle), r = radius(F, o, m.r ?? m.through); if (o && r > 0) out.push(px(F, [o[0] - r, o[1] - r]), px(F, [o[0] + r, o[1] + r])); }
     const wide = svg.hasAttribute('data-at') ? null : widen(F, out); if (wide) svg.setAttribute('viewBox', vbox(wide[1]));
     // 이번 단계에 그을 선·직각 자리를 미리 찜해 두어 이름표가 그 위에 앉지 않게 한다
@@ -665,7 +710,8 @@
     saveFrame(svg, F);
     return { items, old, bad, svg, wide };
   }
-  const keyOf = m => { const v = m.line ?? m.poly ?? m.seg ?? m.arrow ?? m.len ?? m.angle ?? m.right ?? m.tick ?? m.fill ?? m.glow ?? m.circle ?? m.arc ?? m.ring ?? m.pt ?? m.near; const k = []; if (m.say) k.push(String(m.say)); if (typeof v === 'string') { const c = clean(v); k.push(c); if (c.length === 2) k.push(c[1] + c[0]); if (c.length === 3 && (m.angle != null || m.right != null)) k.push(c[2] + c[1] + c[0], '각' + c[1]); } for (const t of [m.label, m.note]) if (t != null) k.push(clean(t)); if (m.right != null) k.push('직각', '수직', '90'); if (m.tick != null) k.push('같은', '같으', '같습', '같아'); if (m.line != null) k.push('수선', '보조선', '점선', '대각선'); if (Array.isArray(v) && v.length === 2 && v.every(num)) k.push(clean(`(${v})`)); return k.filter(s => s && s.length > (/[가-힣0-9]/.test(s) ? 0 : 1) || /^[A-Z]$/.test(s)); };
+  const UP = ['증가', '커지', '커져', '커집', '올라', '늘어', 'increas', 'rise', '増', '增', '上'], DOWN = ['감소', '작아', '내려', '줄어', '낮아', 'decreas', 'fall', '減', '减', '下'];
+  const keyOf = m => { const v = m.body ?? m.line ?? m.poly ?? m.seg ?? m.arrow ?? m.len ?? m.angle ?? m.right ?? m.tick ?? m.fill ?? m.glow ?? m.circle ?? m.arc ?? m.ring ?? m.pt ?? m.near; const k = []; if (m.say) k.push(clean(m.say)); else if (m.trend != null) k.push(...(m.up === false ? [] : UP), ...(m.up === true ? [] : DOWN)); if (typeof v === 'string') { const c = clean(v); k.push(c); if (c.length === 2) k.push(c[1] + c[0]); if (c.length === 3 && (m.angle != null || m.right != null)) k.push(c[2] + c[1] + c[0], '각' + c[1]); } for (const t of [m.label, m.note]) if (t != null) k.push(clean(t)); if (m.right != null) k.push('직각', '수직', '90'); if (m.tick != null) k.push('같은', '같으', '같습', '같아'); if (m.line != null) k.push('수선', '보조선', '점선', '대각선'); if (Array.isArray(v) && v.length === 2 && v.every(num)) k.push(clean(`(${v})`)); return k.filter(s => s && s.length > (/[가-힣0-9]/.test(s) ? 0 : 1) || /^[A-Z]$/.test(s)); };
 
   // 말 속 어디쯤에서 그을지: 그 이름이 나오는 자리(0~1). 안 나오면 앞뒤 사이를 고르게 나눈다
   // T: 말의 시계(rhythm.js makeTalk), end: 말에 없는 것도 이때까지는. sure[i]: 정말로 말에 나온다
@@ -763,5 +809,5 @@
     box?.querySelectorAll?.('[mask^="url(#fk-m"]').forEach(n => n.removeAttribute('mask'));
   }
 
-  return { heal, cellKey, render, mark, makeWay, foresee, play, applyInstant, locate, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
+  return { heal, cellKey, render, mark, makeWay, foresee, play, applyInstant, locate, norm, build, paint, newFrame, loadFrame, saveFrame, define, point, line, px, un, label, cues, keyOf, costs, clean, names, snapDot, drawStep, CELL, W, INK };
 });

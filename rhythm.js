@@ -318,7 +318,7 @@
     const n = s => String(s ?? '').replace(/<[^>]+>|\\[a-zA-Z]+|[{}$\\&]/g, '').length;
     switch (c?.cmd) {
       case 'latex': return 250 + n(c.tex) * 260; case 'write': return 250 + n(c.html) * 300;
-      case 'table': return 300 + (c.rows ?? []).flat().length * 500; case 'graph': case 'graph_add': return (c.cmd === 'graph' ? 1500 : 500) + (c.fns ?? []).length * 1100 + [].concat(c.points ?? []).reduce((a, p) => a + (p?.guide ? 1800 : 400), 0) + [].concat(c.axis ?? []).length * 600;
+      case 'table': return 300 + (c.rows ?? []).flat().length * 500; case 'graph': case 'graph_add': return (c.cmd === 'graph' ? 1500 : 500) + (c.fns ?? []).length * 1100 + [].concat(c.points ?? []).reduce((a, p) => a + (p?.guide ? 1800 : 400), 0) + [].concat(c.axis ?? []).length * 600 + [].concat(c.sweep?.to ?? []).length * 2600;
       case 'graph3d': return 3400; case 'view3d': case 'graph3d_add': return 1800;
       case 'figure': return 1200 + (c.draw ?? []).length * 500; case 'mark': return [].concat(c.do ?? []).length * 600; case 'svg': case 'svg_add': return 1800;
       case 'passage': case 'diagram': case 'cloze': case 'codeboard': case 'excelboard': case 'ledger': case 'langboard': case 'econ': case 'piano': return 900;
@@ -543,10 +543,23 @@
           + paths.map(D => `<path class="spot-area" d="${D}"/>`).join('');
       }
       const D = 'M' + pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L');
+      if (t.walk) {      // 값 읽기: 손이 지나간 데(u)까지만 빛나고, 다 가면 읽은 값에 동그라미
+        const u = t.u ?? 1, W = walkTo(pts, u), legs = pts.slice(1).flatMap((b, i) => { const a = pts[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (b[0] - a[0]) / d, y = (b[1] - a[1]) / d; return (d > 90 ? [.36, .74] : d > 34 ? [.58] : []).map(q => [W.cut[i] + (W.cut[i + 1] - W.cut[i]) * q, a[0] + x * d * q, a[1] + y * d * q, x, y]); });
+        const [X, Y, rx, ry] = t.ring, oval = Array.from({ length: 31 }, (_, i) => { const q = -.6 + i * (2 * Math.PI + .5) / 30, z = 1 + Math.sin(i * 1.9) * .025; return `${f1(X + rx * z * Math.cos(q))} ${f1(Y + ry * z * Math.sin(q))}`; }).join('L');
+        return `<path class="spot-walk" d="M${W.pts.map(p => `${f1(p[0])} ${f1(p[1])}`).join('L')}"/>`
+          + legs.filter(q => q[0] <= u).map(([, x, y, c, s]) => `<path class="spot-step" d="M${f1(x - 8 * c - 6 * s)} ${f1(y - 8 * s + 6 * c)}L${f1(x)} ${f1(y)}L${f1(x - 8 * c + 6 * s)} ${f1(y - 8 * s - 6 * c)}"/>`).join('') + (u >= 1 ? `<path class="spot-step" d="M${oval}"/>` : '');
+      }
       return `<path class="spot-path-halo" d="${D}"/><path class="spot-path" d="${D}"/>`;
+    }
+    // 길의 u(0~1)만큼 간 자리: { pts: 지나온 길, cut: 꺾이는 곳들의 비율 }
+    function walkTo(pts, u) {
+      const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const all = L.at(-1) || 1, at = clamp(u, 0, 1) * all, i = Math.max(1, L.findIndex(v => v >= at - 1e-6)), k = (at - L[i - 1]) / ((L[i] - L[i - 1]) || 1), a = pts[i - 1], b = pts[i] ?? a;
+      return { pts: [...pts.slice(0, i), [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]], cut: L.map(v => v / all), all };
     }
     function aimOf(t) {
       const { pts, polys, kind } = t, n = pts?.length || 0;
+      if (t.walk && n) return pts[n - 1];
       if (kind === 'dot' && n) return [pts[0][0] + 1, pts[0][1] + 2];
       if (kind === 'line' && n >= 2) return [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2 + (t.h || 26) * .54 + 3];
       if (kind === 'area' && n) return [pts.reduce((a, p) => a + p[0], 0) / n, pts.reduce((a, p) => a + p[1], 0) / n + 4];
@@ -562,7 +575,7 @@
       const s = doc.createElementNS(NS, 'svg'), g = doc.createElementNS(NS, 'g');
       s.setAttribute('class', 'hand-wash'); s._t = lessonNow();
       g.setAttribute('class', 'spot-glow'); g.innerHTML = spotlightMarkup(t);
-      s.append(g);
+      s.append(g); s._draw = u => { t.u = u; if (s.isConnected) g.innerHTML = spotlightMarkup({ ...t, ...(t.retarget?.() ?? {}), u }); };
       bd.append(s); wash = s;
       s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 / spd, easing: 'ease-out' });
       const host = t.el, re = t.retarget;
@@ -583,7 +596,7 @@
             last = cur;
             const nt = re();
             if (!nt) { s.remove(); if (wash === s) wash = null; return; }
-            g.innerHTML = spotlightMarkup(nt);
+            nt.u = t.u; g.innerHTML = spotlightMarkup(nt);
             if (wash === s && svg?.classList.contains('aim')) {
               const pt = aimOf(nt);
               if (pt) { x = pt[0]; y = pt[1]; }
@@ -618,7 +631,19 @@
       const k = far > 40 ? .35 : 1; set(k < 1 ? ox + (X - ox) * k : X, k < 1 ? oy + (Y - oy) * k : Y, s);    // 다음 줄로는 미끄러지듯
     }
     const aim = () => svg?.classList.add('still', 'aim');
+    // 선을 따라가며 값 읽기: x축에서 곡선까지, 거기서 y축까지 연필이 실제로 따라간다
+    async function walk(t, my) {
+      const me = ++tick, at = () => t.retarget?.() ?? t, t0 = at(), bd = t0.bd || t.bd; if (!t0.pts?.length) return;
+      await hop(bd, ...t0.pts[0], .95, my); if (!alive(my) || me !== tick) return;
+      const s = paintSpotlight(bd, { ...t, ...t0, u: 0 }), ms = clamp(Math.min(walkTo(t0.pts, 1).all * 4.5, (t.room ?? 3000) * .65), 700, 2400);
+      hold(bd); svg.classList.remove('still', 'aim');
+      for (let t1 = lessonNow(), u = 0; u < 1 && alive(my) && me === tick && s.isConnected;) {
+        await new Promise(r => (root.requestAnimationFrame ?? setTimeout)(r)); const q = (lessonNow() - t1) / ms; u = q >= 1 ? 1 : q; const pts = at().pts; if (!pts?.length) break; s._draw(u); set(...walkTo(pts, u).pts.at(-1), .95);
+      }
+      svg?.classList.add('still'); if (alive(my) && me === tick) await wait(600, my);      // 읽은 값에 친 동그라미를 볼 틈
+    }
     async function reach(t, my) {
+      if (t.walk) return walk(t, my);
       const t0 = t.retarget?.() ?? t, bd = t0.bd || t.bd, s = clamp((t0.h || t.h || 26) / 30, .75, 1.15), me = ++tick;
       const p0 = aimOf(t0); if (!p0) return;
       // 긋는 동작 없이 대상의 핵심 지점을 펜으로 딱 가리키고, 대상 전체를 은은하게 밝힌다
@@ -652,7 +677,7 @@
     const m = (g.host || svg).getScreenCTM?.(); if (!m) return null;
     const f = toStage(st), xform = p => f(m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f);
     if (g.kind === 'areas') return { ...st, kind: 'areas', polys: (g.polys || []).map(poly => poly.map(xform)), h: 26 };
-    return { ...st, kind: g.kind, pts: g.pts.map(xform), h: 26 };
+    return { ...st, kind: g.kind, pts: g.pts.map(xform), h: 26, ...(g.walk ? { walk: true, ring: [...xform(g.ring), g.ring[2] * m.a / (st.k || 1), g.ring[3] * m.d / (st.k || 1)] } : {}) };
   }
   // 직접 그린 그림(svg)은 사진처럼 들어 있어서, 그 속의 글자만 같은 자리에 안 보이게 얹어 자리를 잰다
   const sketchWords = stage => [...stage.querySelectorAll('img')].flatMap(im => { const d = new DOMParser().parseFromString(svgSource(im), 'image/svg+xml'); return [...d.querySelectorAll('text')].map(t => ({ t, im, w: flat(t.textContent) })).filter(o => o.w); });

@@ -439,12 +439,14 @@
   .item .katex-display.bk-scroll { scrollbar-width: thin; padding-bottom: calc(.2em + 3px); }   /* 줄여도 넘치는 아주 긴 식만 옆으로 밀어 보게 */
   /* 정확한 함수 그래프(graph) — 좌표는 AI가 아니라 화면이 직접 계산한다 */
   .item.bk-graph-item { align-self: stretch; }
+  #boardPane { --chalk: #b45309; } #boardPane.board-dark { --chalk: #fde047; }   /* 노란 분필: 밝은 칠판에서는 진한 호박색 */
   .bk-graph { display: block; width: 100%; max-width: min(460px, calc(66vh * var(--gw, 9)));   /* --gw: 그래프 모양에 맞춘 폭 배수 (boardkit fitW). 옛 칠판에는 없다 */ height: auto; overflow: visible; color: var(--ink); }
   .bk-graph path:not(.bk-shade):not(.fk-a) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .bk-axes path { stroke: currentColor; stroke-width: 1.6; }
   .bk-tickmark { stroke: currentColor; stroke-width: 1.2; }
   .bk-curve { stroke-width: 2.8; }
   .bk-guide { stroke-width: 1.4; }
+  .bk-sweep, .bk-sweep-arr { stroke-width: 3.4; } .bk-sweep[stroke-dasharray] { stroke-width: 2.6; }
   .bk-drop, .bk-span { stroke-width: 1.8; }   /* 점에서 축까지 내린 선, 축 아래 간격 표시 */
   .bk-tick, .bk-tickmark { transition: opacity .4s; }
   .bk-off { opacity: 0; }   /* 축 아래 이름(a, a+h)이 대신한 눈금 숫자 */
@@ -471,6 +473,8 @@
   /* 메인 공간의 그림·그래프는 시원하게 키우되 한 화면에 x축·슬라이더·캡션까지 온전히 들어오게 높이를 맞춘다 */
   :is(#main, .ps-main) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(560px, calc(46vh * var(--gw, 1.4))); }
   :is(#main, .ps-main):has(.item.prob) :is(.bk-graph, .fk-fig, .bk-3d-wrap, .bk-ctrl, .svg-stage) { max-width: min(440px, calc(35vh * var(--gw, 1.4))); }
+  :is(#main, .ps-main) .bk-graph.bk-wide { max-width: min(700px, calc(46vh * var(--gw, 1.4))); }   /* 옮기는 선의 개수를 옆에 적은 그래프 */
+  :is(#main, .ps-main):has(.item.prob) .bk-graph.bk-wide { max-width: min(560px, calc(35vh * var(--gw, 1.4))); }
   :is(#main, .ps-main) .item img { max-width: min(560px, calc(46vh * 1.4)); }
   .item.tone-summary { margin-bottom: 64px; }
   /* 설정: 학생별 학습 기억장 */
@@ -516,6 +520,7 @@
   .bk-table tr:first-child > * { border-bottom-width: 2.4px; }
   .bk-table tr > :first-child { border-right-width: 2.4px; }
   .bk-table.bk-plain tr > :first-child { background: none; }
+  .bk-table tr[data-ink] > * { border-color: var(--ink); } .bk-table td.bk-ok { border: 0; background: none; padding: 0 0 0 .3em; min-width: 0; }
   .bk-table .bk-max { color: #dc2626; } .bk-table .bk-min { color: #1f4fd1; }
   .bk-table .bk-max, .bk-table .bk-min { border-color: var(--ink); }   /* 극대·극소 칸 글씨만 색, 칸 선은 다른 칸과 같은 색 */
   .bk-arrow svg { width: 1.5em; height: 1em; vertical-align: -.1em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -597,6 +602,8 @@
   .hand-wash .spot-dot-halo { fill: rgba(250, 204, 21, .16); }
   .hand-wash .spot-dot-ring { fill: rgba(254, 249, 195, .08); stroke: rgba(217, 119, 6, .66); stroke-width: 1.9px; }
   .hand-wash .spot-dot-core { fill: rgba(217, 119, 6, .68); }
+  .hand-wash .spot-walk { fill: none; stroke: var(--chalk); stroke-width: 12px; stroke-linecap: round; stroke-linejoin: round; opacity: .3; }
+  .hand-wash .spot-step { fill: none; stroke: var(--chalk); stroke-width: 2.8px; stroke-linecap: round; stroke-linejoin: round; }
   #boardPane.board-dark .hand-wash .spot-glow { filter: drop-shadow(0 0 5px rgba(253, 224, 71, .38)); }
   #boardPane.board-dark .hand-wash .spot-line { fill: rgba(253, 224, 71, .12); stroke: rgba(253, 224, 71, .64); }
   #boardPane.board-dark .hand-wash .spot-area-halo { fill: rgba(253, 224, 71, .07); stroke: rgba(253, 224, 71, .22); }
@@ -693,6 +700,14 @@
   #boardPane.board-dark .bk-readout, #boardPane.board-dark .bk-sl-val { color: #93c5fd; }
   #boardPane.board-dark .bk-sl-rng { accent-color: #60a5fa; }
   #boardPane.board-dark .bk-table .bk-max { color: #fda4af; }
+  /* 표의 줄·덧쓴 메모에 정한 색(data-ink)을 어두운 칠판의 분필 색으로. 띄운 문제는 늘 흰 종이라 그대로 */
+  #boardPane.board-dark .item:not(.prob) [data-ink="#1f4fd1"] { color: #7dd3fc !important; }
+  #boardPane.board-dark .item:not(.prob) [data-ink="#dc2626"] { color: #fda4af !important; }
+  #boardPane.board-dark .item:not(.prob) [data-ink="#15803d"] { color: #86efac !important; }
+  #boardPane.board-dark .item:not(.prob) :is([data-ink="#ea580c"], [data-ink="#d9650b"], [data-ink="#c2410c"]) { color: #fdba74 !important; }
+  #boardPane.board-dark .item:not(.prob) [data-ink="#7c3aed"] { color: #d8b4fe !important; }
+  #boardPane.board-dark .item:not(.prob) [data-ink="#db2777"] { color: #f9a8d4 !important; }
+  #boardPane.board-dark .item:not(.prob) [data-ink="#6b7280"] { color: #cbd5e1 !important; }
   #boardPane.board-dark .bk-table .bk-min { color: #93c5fd; }
   #boardPane.board-dark .bk-table tr > :first-child { background: rgba(255, 255, 255, .08); }
   #boardPane.board-dark :is(#roadmap, .ps-map) { background: rgba(15, 23, 42, .46); border-color: rgba(255, 255, 255, .16); }
@@ -708,6 +723,9 @@
   #boardPane.board-dark .item:not(.prob) .tm [stroke="#1f4fd1"] { stroke: #7dd3fc; }
   #boardPane.board-dark .item:not(.prob) .tm [stroke="#dc2626"] { stroke: #fda4af; }
   #boardPane.board-dark .item:not(.prob) .tm [stroke="#15803d"] { stroke: #86efac; }
+  #boardPane.board-dark .item:not(.prob) .tm :is([stroke="#d9650b"], [stroke="#c2410c"]) { stroke: #fdba74; }
+  #boardPane.board-dark .item:not(.prob) .tm [stroke="#db2777"] { stroke: #f9a8d4; }
+  #boardPane.board-dark .item:not(.prob) .tm [stroke="#7c3aed"] { stroke: #d8b4fe; }
   #boardPane.board-dark .svg-stage { background: transparent; border-radius: 0; padding: 0; box-shadow: none; }
   #boardPane.board-dark .svg-stage img { filter: invert(1) hue-rotate(180deg) brightness(1.12) saturate(1.18); mix-blend-mode: screen; }
   #boardPane.board-dark :is(.bk-graph, .fk-fig:not(.fk-photo)) [stroke="#1f4fd1"] { stroke: #7dd3fc; }
@@ -6287,7 +6305,7 @@ async function drawInstant(c) {
     if (c.caption) { on.querySelector(':scope > .cap')?.remove(); on.append(capOf(c)); }
     if (c.sliders?.length) BoardKit.attachSliders(on, c);
     if (c.slider) await BoardKit.slideGraph(on, c, true);
-    if (['fns', 'points', 'lines', 'shade', 'rects', 'axis'].some(k => [].concat(c[k] || []).length)) {
+    if (['fns', 'points', 'lines', 'shade', 'rects', 'axis', 'sweep'].some(k => [].concat(c[k] || []).length)) {
       const layer = BoardKit.addLayer(svg, c);
       window.FigKit?.makeWay(svg, layer, 0);
     }
@@ -7192,10 +7210,10 @@ async function drawGraphAdd(c) {
   if (c.sliders?.length) BoardKit.attachSliders(on, c);
   if (c.slider) await BoardKit.slideGraph(on, c, false, { pace: Rhythm.paceFor, alive: () => my === gen });
   if (my !== gen) return;
-  if (['fns', 'points', 'lines', 'shade', 'rects', 'axis'].some(k => [].concat(c[k] || []).length)) {
+  if (['fns', 'points', 'lines', 'shade', 'rects', 'axis', 'sweep'].some(k => [].concat(c[k] || []).length)) {
     const layer = BoardKit.addLayer(svg, c);
     window.FigKit?.makeWay(svg, layer, 260);
-    await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, alive: () => my === gen });
+    await BoardKit.animateGraph(layer, { pace: Rhythm.paceFor, pencil: penAlong, visit: penVisit, ink: inkOn, pen: c.sweep && makePen3D(on, my), talk, alive: () => my === gen });
   }
 }
 

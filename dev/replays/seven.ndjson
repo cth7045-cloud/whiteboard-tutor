@@ -1,0 +1,26 @@
+{"cmd":"write","id":"t1","col":"main","html":"$x^3-3x=k$ 의 실근은 몇 개?"}
+{"cmd":"graph","id":"g1","col":"main","x":[-3,3.6],"y":[-3.6,4],"fns":[{"f":"x^3-3x","label":"y=x³−3x"}]}
+{"cmd":"speak","text":"그래프는 커지다가, 작아지다가, 다시 커져요."}
+{"cmd":"mark","id":"g1","do":[{"trend":"x^3-3x"}]}
+{"cmd":"speak","text":"이제 선을 내려 볼게요. k가 3이면 한 개, k가 2이면 두 개, 0.8까지 내리면 세 개예요."}
+{"cmd":"graph_add","id":"g1","sweep":{"name":"k","to":[3,2,0.8]}}
+{"cmd":"clear"}
+{"cmd":"graph","id":"g2","col":"main","x":[0,6],"y":[0,9],"xlabel":"t (s)","ylabel":"v (m/s)","fns":[{"f":"x+2","label":"v = t + 2"}],"points":[{"x":4,"y":6,"guide":true}]}
+{"cmd":"speak","text":"4초에서 그래프까지 올라간 다음 왼쪽으로 가면 속력은 6이에요.","point":[{"say":"4초","id":"g2","part":{"x":4}}]}
+{"cmd":"graph","id":"g3","col":"main","x":[-1,10.5],"y":[-3.2,7.4],"xlabel":"x (m)","ylabel":"y (m)","fns":[{"f":"2.5x-0.3125x^2","dash":true,"domain":[0,8],"color":"gray"}]}
+{"cmd":"speak","text":"0초에는 여기, 1초에는 꼭대기, 2초에는 여기로 내려와요."}
+{"cmd":"mark","id":"g3","do":[{"body":[0,0],"label":"0초","v":[4,10]},{"body":[4,5],"label":"1초","v":[4,0]},{"body":[8,0],"label":"2초","v":[4,-10]}]}
+{"cmd":"clear"}
+{"cmd":"problem","id":"q1","html":"$x$에 대한 이차방정식 $x^2-2kx+k+6=0$이 서로 다른 두 양의 실근을 갖도록 하는 정수 $k$의 개수는? (단, $k<10$)"}
+{"cmd":"latex","id":"e1","col":"main","tex":"D/4=k^2-k-6>0"}
+{"cmd":"speak","text":"서로 다른 이라는 조건은 이제 다 썼어요. 단, k가 10보다 작다는 말도 놓치지 마세요."}
+{"cmd":"mark","id":"q1","do":[{"used":"서로 다른"},{"wavy":"(단, $k<10$)","say":"단"}]}
+{"cmd":"write","id":"e2","col":"main","html":"① 판별식에서 $k<-2$ 또는 $k>3$"}
+{"cmd":"latex","id":"e3","col":"main","tex":"2k>0,\\quad k+6>0"}
+{"cmd":"write","id":"e4","col":"main","html":"② 따라서 $3<k<10$"}
+{"cmd":"speak","text":"아까 구한 ①을 써서 여기까지 왔어요."}
+{"cmd":"mark","id":"e4","do":[{"link":"e2","label":"①을 써서"}]}
+{"cmd":"clear"}
+{"cmd":"graph","id":"g4","col":"side","x":[-3,4.4],"y":[-4,8],"fns":[{"f":"x^2","label":"y=x²","color":"gray"},{"f":"2x+2","color":"orange","label":"k=2"},{"f":"2x-1","color":"green","label":"k=−1"},{"f":"2x-3","color":"blue","label":"k=−3"}]}
+{"cmd":"table","id":"tb","col":"main","kind":"plain","rows":[["$y=2x+k$","$D/4=1+k$","만나는 점"],["$k=2$","$3>0$","2개"],["$k=-1$","$0$","1개"],["$k=-3$","$-2<0$","0개"]]}
+{"cmd":"speak","text":"경우마다 그래프와 같은 색으로 정리했어요."}

@@ -100,6 +100,21 @@ await Promise.all([
     for (const t of ['1', '1+h', 'x=2', 'π/2', '3π/2', 'e', '−2']) if (l(t)) bad.push(`${t}는 숫자 이름`);
     return bad.join(' / ');
   }),
+  guard('선생님 판서 7가지 (boardkit·figkit·probkit·spotkit)', async () => {
+    const w = {}; new Function('window', await text('boardkit.js'))(w); const { crossings: X, parseExpr } = w.BoardKit, K = (await import('../figkit.js')).default, P = (await import('../probkit.js')).default, { frame } = await import('../spotkit.mjs'), bad = [];
+    // 옮기는 선: 만나는 점을 센다. 접할 때는 한 점, 소수로 반올림한 극값도 접한 것으로, 점근선은 만난 것이 아니다
+    for (const [f, k, n] of [['x^3-3x', 3, 1], ['x^3-3x', 2, 2], ['x^3-3x', .8, 3], ['x^3-3x', -2, 2], ['x^3-x', .385, 2], ['(x-1)^2', 0, 1], ['x^2', 1, 2], ['x^2', -1, 0], ['abs(x)', 0, 1], ['1/x', 0, 0], ['1/x', 2, 1], ['x^3', 0, 1], ['sin(x)', 1, 2]]) { const g = parseExpr(f), got = X(x => g(x) - k, f === 'sin(x)' ? -5 : -3.1, f === 'sin(x)' ? 5 : 3.1, .03).length; if (got !== n) bad.push(`${f}=${k} → ${got}개 (바른 답 ${n})`); }
+    // 증가·감소 화살표: 꺾이는 데서 나눈다
+    const F = K.newFrame({ kind: 'graph', a: [50, 200, -30, 150], range: [-3, 3, -4, 4] }); F.curves = [{ f: x => x ** 3 - 3 * x, a: -Infinity, b: Infinity }];
+    const t = (m, l = F) => K.norm(l, m).map(q => (q.up ? '/' : '\\') + Math.round((q.trend[0][0] - 200) / 50 * 10) / 10 + '~' + Math.round((q.trend.at(-1)[0] - 200) / 50 * 10) / 10).join(' ');
+    for (const [m, v] of [[{ trend: true }, '/-2.2~-1 \\-1~1 /1~2.2'], [{ trend: { from: -1, to: 1 } }, '\\-1~1'], [{ trend: [2, 1] }, '']]) if (t(m) !== v) bad.push(`증가·감소 ${JSON.stringify(m)} → ${t(m)}`);
+    if (K.build(F, K.norm(F, { body: [1, 2], label: '1초', v: [3, 4] })[0])?.filter(o => o.k === 's').length !== 1) bad.push('속도 자를 정하기 전에는 물체만');
+    const q = m => { const r = P.norm(m); return r && [r.k, r.p, r.f, r.t].filter(Boolean).join('|'); };
+    for (const [m, v] of [[{ under: '(단, $k<10$)' }, 'wavy|(단, $k<10$)'], [{ under: '단면의 넓이' }, 'under|단면의 넓이'], [{ used: '서로 다른' }, 'used|서로 다른'], [{ link: 'e2', label: '①을 써서' }, 'link|e2|①을 써서']]) if (q(m) !== v) bad.push(`${JSON.stringify(m)} → ${q(m)}`);
+    const go = (html, next) => { const f = frame(), out = []; for (const c of [{ cmd: 'problem', id: 'q1', html }, next]) out.push(...[f.push(c)].flat()); return JSON.stringify(out).split('"wavy"').length - 1; }, sp = { cmd: 'speak', text: '문제를 볼게요.' };
+    if (go('정수 $k$의 개수를 구하시오. (단, $k<10$)', sp) !== 1 || go('$a$의 값을 구하시오. (단, $a$는 상수이다.)', sp) !== 0 || go('$k$의 값을 구하시오. (단, $k<10$)', { cmd: 'mark', id: 'q1', do: [{ wavy: '(단, $k<10$)' }] }) !== 1) bad.push('(단, …)에 물결선 한 번');
+    return bad.join(' / ');
+  }),
   guard('그래프 눈금 비율 (boardkit.js)', async () => {
     // 그래프 도구처럼 x 한 칸 = y 한 칸. 눈금을 따로 두는 것은 단위가 다르거나, 너무 치솟거나, 너무 납작할 때뿐. 0에서 시작하는 축은 음수 쪽으로 넓히지 않는다
     const w = {}; new Function('window', await text('boardkit.js'))(w);
