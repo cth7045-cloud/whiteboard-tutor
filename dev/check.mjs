@@ -319,6 +319,9 @@ await Promise.all([
     ask('이 단원 설명해 줘', '', { bookId: 'major-04-physics', cardId: S.libraryBook('major-04-physics').cards[0].id });
     // 수학은 그대로 붙어야 한다
     if (!O || O.includes('math')) for (const [q, g] of [['로그가 뭐야?', '고2'], ['피타고라스 정리는 왜 성립해?', '중2'], ['고유값과 대각화', '대1'], ['약분과 통분', '초5']]) if (!S.findShelfCards(q, { grade: g }).some(h => h.book.subject === 'math')) bad.push(`${q}: 수학 책이 안 붙음`);
+    // 과목 낱말표에 없는 말은 도서관에서 찾은 단원의 과목을 따른다 (안 그러면 마팅게일 수업에 제2외국어 지침이 붙는다)
+    const { detectSubject } = await import('../subjects.mjs'), of = (q, grade) => S.shelfSubject(detectSubject(q), q, { grade }).id;
+    for (const [q, g, want] of [['마팅게일이 뭐야', '대4', 'math'], ['경우의 수가 헷갈려', '고1', 'math'], ['로피탈 정리 조건', '대1', 'math'], ['안녕하세요 선생님', '', 'lang_general'], ['임진왜란 전개 과정', '고1', 'history']]) if (of(q, g) !== want) bad.push(`${q}: ${of(q, g)} 과목으로 잡힘`);
     // 스위치가 하는 일: 과목이 안 적힌 책은 제목으로 가리고, 섞인 로드맵은 serves가 있을 때만, 추천 단원도 열린 과목만. null이면 모두 열린다
     const law = { id: 'law', title: '공무원 행정법', cards: [{ id: '1', title: '행정행위', strong: ['행정행위'], core: '가' }] }, cal = { id: 'cal', title: '편입수학 미분학', cards: [{ id: '1', title: '로피탈', strong: ['로피탈'], core: '나' }] };
     const got = open => { const s = S.createShelf([law, cal], { open }), r = S.createRoadmapBook([{ roadmaps: [{ title: '중학 로드맵', subject: 'all', serves: ['math'], triggers: ['중2'], startWith: ['중2 수학 일차함수', '중2 영어 시제'] }, { title: '영과사', subject: 'all', triggers: ['중2'] }] }], { open });

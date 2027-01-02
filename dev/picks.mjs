@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const MAJOR = { ma: '01-calculus', mb: '02-linear-algebra', mc: '03-eng-math', md: '05-set-theory', me: '06-analysis', mf: '07-abstract-algebra', mg: '08-topology', mh: '09-complex-analysis', mi: '10-diff-geometry', mj: '11-prob-stat' };
+const MAJOR = { ma: '01-calculus', mb: '02-linear-algebra', mc: '03-eng-math', md: '05-set-theory', me: '06-analysis', mf: '07-abstract-algebra', mg: '08-topology', mh: '09-complex-analysis', mi: '10-diff-geometry', mj: '11-prob-stat', mk: '12-number-theory', ml: '13-discrete-math', mm: '14-numerical-analysis', mn: '15-pde', mo: '16-real-functional', mp: '17-stochastic', mq: '18-geometry' };
 const TRANSFER = { c: 'calc-1', i: 'int-2', l: 'la-3', v: 'mv-4', e: 'eng-5' };
 const bookOf = s => {
   const [a, b, c] = s;

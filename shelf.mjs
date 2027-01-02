@@ -8,7 +8,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { GRADES } from './course.mjs';
 import { gcsConfigured, localObjectFile } from './gcs.mjs';
 import { createPicker } from './pickkit.mjs';
-import { detectSubject } from './subjects.mjs';
+import { SUBJECTS, detectSubject } from './subjects.mjs';
 
 // ── 스위치: 수업에 연결할 참고 자료의 과목 ──
 // 지금은 수학만 연다 (2026-12-31 사용자: 수학으로 먼저 출시하니 다른 과목 자료는 일단 닫아 두기).
@@ -207,6 +207,11 @@ export function createShelf(initialBooks = [], { open = null } = {}) {
         flow: textOf(c.flow, ' → '),
         formulas: textOf(c.formulas, ' | '),
         traps: Array.isArray(c.traps) ? c.traps : [],
+        why: textOf(c.why, ' '),
+        see: textOf(c.see, ' '),
+        link: textOf(c.link, ' '),
+        examples: Array.isArray(c.examples) ? c.examples : [],
+        problems: Array.isArray(c.problems) ? c.problems : [],
         keys: [...(c.strong || []), ...(c.keys || [])].slice(0, 16),
       })),
     };
@@ -717,6 +722,8 @@ export const skillPrompt = (query, opts) => activeSkills.prompt(query, opts);
 export const roadmapPrompt = (query, opts) => activeRoadmaps.prompt(query, opts);
 export const shelfStats = () => ({ ...activeShelf.stats(), skills: activeSkills.count(), openSkills: activeSkills.openCount(), roadmaps: activeRoadmaps.count(), openRoadmaps: activeRoadmaps.openCount() });
 export const findShelfCards = (query, opts) => activeShelf.find(query, opts);
+// 과목 낱말표에 없는 질문("마팅게일이 뭐야", "경우의 수가 헷갈려")은 자유교양으로 잡힌다. 그때는 도서관에서 찾은 단원의 과목을 따른다
+export const shelfSubject = (s, query, opts) => (s.fallback && SUBJECTS[findShelfCards(query, opts)[0]?.book.subject]) || s;
 export const findSkills = (query, opts) => activeSkills.find(query, opts);
 export const findRoadmapCards = (query, opts) => activeRoadmaps.find(query, opts);
 export const libraryCatalog = () => activeShelf.catalog();

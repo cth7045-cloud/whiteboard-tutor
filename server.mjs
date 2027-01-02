@@ -17,7 +17,7 @@ import { checker, wrongEqual, wrongRoot, lostNumbers, wrongInBook, wrongTable } 
 import { board, spots, aim, askOf, frame } from './spotkit.mjs';
 import * as TwoStep from './twostep.mjs';
 import { DICT, LANGS, langOf, localize, teller, inTongue, tongueNote, rangePrompt, rangeNote, leaked, commaLang } from './lang.mjs';
-import { OPEN_SUBJECTS, initShelf, shelfPrompt, skillPrompt, roadmapPrompt, detectExam, detectCounseling, createSkillBook, createRoadmapBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
+import { OPEN_SUBJECTS, initShelf, shelfSubject, shelfPrompt, skillPrompt, roadmapPrompt, detectExam, detectCounseling, createSkillBook, createRoadmapBook, libraryCatalog, libraryBook, libraryPdfSource, createShelf, packShelf, unpackShelf } from './shelf.mjs';
 import { SUBJECTS, detectSubject, detectSubjectFromContents, subjectPrompt, subjectWorkbookPrompt, isQuantitativeSubject } from './subjects.mjs';
 import { gcsConfigured, gcsFetch, localObjectFile } from './gcs.mjs';
 import { pageGuard, fromScreen } from './pageguard.mjs';
@@ -732,6 +732,7 @@ function isFastProblem(text) {
   if (!hasSolve) return false;
   return /[=＝]|x\^|\d+\s*[+\-*/^×÷]\s*\d+|\\(?:frac|int|sum|lim|sqrt)|[∫∑√]|\b(?:y\s*=|f\s*\(\s*x\s*\))|\d\s*번/i.test(text);
 }
+const sureSubject = text => { const s = detectSubject(text); return s.fallback ? null : s.id; };
 function fastLessonPlan(parts, text, subject = '') {
   const validSubj = subject && SUBJECTS[subject] ? subject : null;
   const hasBook = parts.some(p => AUTO_TAG.test(p.text ?? ''));
@@ -739,15 +740,15 @@ function fastLessonPlan(parts, text, subject = '') {
     return { intent: 'PROBLEM', subject: validSubj, parts: 1, visual: null, keywords: [], plan: '', trap: '' };
   }
   if (isQuick(text)) {
-    return { intent: 'QUICK', subject: validSubj || detectSubject(text).id, parts: 1, visual: 'none', keywords: [], plan: '', trap: '' };
+    return { intent: 'QUICK', subject: validSubj || sureSubject(text), parts: 1, visual: 'none', keywords: [], plan: '', trap: '' };
   }
   if (isPractical(parts, text)) {
     const vis = /엑셀|excel|컴활|스프레드시트|피벗|vlookup|hlookup|xlookup|index|match|sumifs|countifs|averageifs|dsum|절대참조|상대참조|혼합참조|자동채우기|채우기\s*핸들|조건부\s*서식|고급\s*필터|부분합|목표값|데이터\s*유효성|매크로/i.test(text) ? 'excelboard'
       : /피아노|건반/.test(text) ? 'piano' : 'codeboard';
-    return { intent: 'PRACTICAL', subject: validSubj || detectSubject(text).id, parts: 1, visual: vis, keywords: [], plan: '', trap: '' };
+    return { intent: 'PRACTICAL', subject: validSubj || sureSubject(text), parts: 1, visual: vis, keywords: [], plan: '', trap: '' };
   }
   if (isFastProblem(text)) {
-    return { intent: 'PROBLEM', subject: validSubj || detectSubject(text).id, parts: 1, visual: inferFastVisual(text), keywords: [], plan: '', trap: '' };
+    return { intent: 'PROBLEM', subject: validSubj || sureSubject(text), parts: 1, visual: inferFastVisual(text), keywords: [], plan: '', trap: '' };
   }
   return null;
 }
@@ -3583,7 +3584,7 @@ if (process.argv.includes('--selftest')) {
     && Object.entries({ essay: ['수리논술 평균값정리 부등식 증명', '자연계 논술 수열의 극한', '한양대 논술 기출 3번 풀어줘', '성균관대 수리논술 미적분학', '수능 최저 맞추고 수리논술 준비 중'],
       school: ['기말고사 서·논술형 대비', '학교 시험 수학 논술 문제', '수학 논술형 수행평가'], csat: ['수능 22번 논술처럼 자세히 풀어줘'], transfer: ['편입 수리논술 테일러'], '': ['인문 논술 기출 제시문 요약', '취업 논술 답안', '수학 서논술형 문제', '조선시대 논술이 뭐야'] }).every(([ex, qs]) => qs.every(t => detectExam(t) === ex))
     && createSkillBook([{ exam: 'csat', skills: [{ title: '비율관계', triggers: ['삼차함수'] }] }]).prompt('삼차함수 넓이', { exam: 'essay' }).includes('수리논술') && !createSkillBook([{ exam: 'csat', skills: [{ title: '비율관계', triggers: ['삼차함수'] }] }]).prompt('삼차함수 넓이', { exam: 'essay', style: 'both' }).includes('비율관계')
-    && detectSubject('수리논술 답안 봐줘').id === 'math'
+    && detectSubject('수리논술 답안 봐줘').id === 'math' && detectSubject('해밀턴 회로').id === 'math' && detectSubject('밀의 공리주의').id === 'social'
     && createShelf([{ id: 'w1', title: '글쓰기', cards: [{ id: '1', title: '취업 논술', strong: ['논술'], core: '핵심' }] }]).prompt('수리논술 답안 봐줘') === '' && createRoadmapBook([{ roadmaps: [{ title: '글쓰기', triggers: ['논술'], overview: 'x' }] }]).find('수리논술 공부 순서').length === 0
     && createShelf([{ id: 'm1', title: '테스트', cards: [{ id: '1', title: '근의 공식', strong: ['근의 공식'], core: '핵심', examples: [{ q: 'x^2-3x+2=0', a: '1, 2' }], problems: [{ q: 'x^2-5x+6=0', a: '2, 3' }] }] }]).prompt('근의 공식 알려줘').includes('확인·기출 문제')
     && createSkillBook([{ exam: 'csat', subject: 'math', skills: [{ title: '삼차함수 1:2 비율관계', triggers: ['삼차함수', '접선'], cue: '극점·접선 교점', tool: '1:2 비율', steps: '변곡점 기준 비율 적용', avoid: '변곡점 비대칭 착각 금지' }] }]).prompt('삼차함수 접선 교점 구하기', { exam: 'csat', subject: 'math', style: 'both' }).includes('삼차함수 1:2 비율관계');
@@ -3927,7 +3928,7 @@ http.createServer(async (req, res) => {
       const turnPlan = seam || two ? null
         : isCounseling ? { intent: 'COUNSELING', subject: null, parts: 1, visual: 'none', keywords: [], plan: '', trap: '' }
         : await planLessonWithHaiku(sent, mode, !!resume, ac.signal, { subject, req });
-      const subj = (!subject && turnPlan?.subject && SUBJECTS[turnPlan.subject]) ? SUBJECTS[turnPlan.subject] : detectSubjectFromContents(contents, { subject });
+      const subj = (!subject && turnPlan?.subject && SUBJECTS[turnPlan.subject]) ? SUBJECTS[turnPlan.subject] : shelfSubject(detectSubjectFromContents(contents, { subject }), baseShelfQ, { grade, scope });
       const subjGuide = subjectPrompt(subj.id);
       const shelfQ = turnPlan?.keywords?.length ? `${baseShelfQ} ${turnPlan.keywords.join(' ')}`.trim() : baseShelfQ;
       const personaRef = voiceStylePrompt(voiceStyle);
@@ -4174,9 +4175,9 @@ http.createServer(async (req, res) => {
       const modeHint = mode === 'lecture'
         ? '\n\nSTYLE: Uninterrupted lecture flow from intuition to full worked solution and wrap-up.'
         : '\n\nSTYLE: Interactive 1:1 tutoring with bite-sized steps and short check-in questions for the student.';
-      const subj = detectSubjectFromContents(contents, { subject });
-      const subjGuide = subjectPrompt(subj.id);
       const planQ = shelfQueryOf(contents);
+      const subj = shelfSubject(detectSubjectFromContents(contents, { subject }), planQ, { grade, scope });
+      const subjGuide = subjectPrompt(subj.id);
       const isCounseling = !shelfPin && detectCounseling(planQ);
       const roadmapRef = isCounseling ? roadmapPrompt(planQ, { grade, exam, subject: subj.id, force: true }) : '';
       const shelfRef = isCounseling ? '' : shelfPrompt(planQ, { grade, scope, pin: shelfPin });
@@ -4289,7 +4290,7 @@ http.createServer(async (req, res) => {
       const paidOnly = await isPaidOnly(req);
       const mode = study_mode === 'review' || study_mode === 'tiki' ? study_mode : 'explain';
       const wbQuery = [question, focus?.pdf_text, auto_focus?.allText, focus?.quote, page_label].filter(Boolean).join(' ');
-      const wbSubj = detectSubject(wbQuery, { subject });
+      const wbSubj = shelfSubject(detectSubject(wbQuery, { subject }), wbQuery, { grade, scope });
       const wbSubjGuide = subjectWorkbookPrompt(wbSubj.id);
       const wbShelfRef = shelfPrompt(wbQuery, { grade, scope });
       const wbSkillRef = skillPrompt(wbQuery, { exam, grade, subject: wbSubj.id, style });

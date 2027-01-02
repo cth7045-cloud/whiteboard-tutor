@@ -2702,7 +2702,9 @@
   .lib-sec.lib-formula .katex { font-size: 1.05em; }
   .lib-sec.lib-trap { border-left: 3px solid var(--danger); }
   .lib-sec.lib-trap h4 { color: var(--danger); }
-  .lib-sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; font-size: 14px; line-height: 1.72; }
+  .lib-sec ul, .lib-sec ol { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; font-size: 14px; line-height: 1.72; }
+  .lib-sec ol { gap: 12px; }
+  .lib-sec summary { width: fit-content; padding: 6px 0; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
   .lib-empty { padding: 40px 16px; text-align: center; color: var(--muted); font-size: 14px; }
   .lib-audio-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
   .lib-audio-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -9917,15 +9919,36 @@ function renderLibBook(b, q, targetPdfPage = 0) {
       s.append(h('h4', '', title), h('p', '', text));
       body.append(s);
     };
+    // 예제와 확인 문제: 문제를 먼저 보이고 답은 눌러야 열린다
+    const addAsk = (title, list, tip) => {
+      if (!list?.length) return;
+      const s = h('section', 'lib-sec'), ol = h('ol');
+      for (const x of list) {
+        const li = h('li', '', typeof x === 'string' ? x : x.q || ''), more = typeof x === 'string' ? '' : [x.a && `답: ${x.a}`, x[tip]].filter(Boolean);
+        if (more.length) { const d = h('details'); d.append(h('summary', '', '답 보기'), ...more.map(t => h('p', '', t))); li.append(d); }
+        ol.append(li);
+      }
+      s.append(h('h4', '', title), ol);
+      body.append(s);
+    };
     addSec('핵심 개념', cur.core);
+    addSec('왜 그런가', cur.why);
+    addSec('눈에 보이는 예', cur.see);
     addSec('풀이 · 사고 흐름', cur.flow);
-    addSec('핵심 공식', cur.formulas, 'lib-formula');
+    if (cur.formulas) {
+      const s = h('section', 'lib-sec lib-formula');
+      s.append(h('h4', '', '핵심 공식'), ...cur.formulas.split(/ \| (?=(?:[^$]*\$[^$]*\$)*[^$]*$)/).map(t => h('p', '', t)));      // 식 안의 |는 나누지 않는다
+      body.append(s);
+    }
+    addAsk('대표 예제', cur.examples, 'point');
     if (cur.traps?.length) {
       const s = h('section', 'lib-sec lib-trap'), ul = h('ul');
       ul.append(...cur.traps.map(t => h('li', '', t)));
       s.append(h('h4', '', '자주 틀리는 함정'), ul);
       body.append(s);
     }
+    addAsk('확인 문제', cur.problems, 'trap');
+    addSec('앞뒤 연결', cur.link);
     det.replaceChildren(head, body);
     renderLibMath(body);
   }
