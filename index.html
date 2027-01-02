@@ -10901,6 +10901,17 @@ const Tour = (() => {
 
 initAuth();
 syncInkUi();
+// 홈페이지에서 입력하거나 고른 예시 질문(?q=... 또는 sessionStorage)이 있으면 입력창에 바로 채워 둔다
+try {
+  const homeQ = new URLSearchParams(location.search).get('q')?.trim();
+  if (homeQ) sessionStorage.tutor_home_q = homeQ.slice(0, 300);
+  const draftQ = sessionStorage.tutor_home_q;
+  if (draftQ && !$('#msg').value.trim()) {
+    $('#msg').value = draftQ;
+    $('#msg').dispatchEvent(new Event('input'));
+    if (me || !sb || window.TUTOR_OPEN || /(?:^|;\s*)tutor_in=1/.test(document.cookie)) sessionStorage.removeItem('tutor_home_q');
+  }
+} catch {}
 $('#msg').focus();
 
 // 시험용 사이트에서만: 주소 끝에 #replay=이름 을 붙이면 저장해 둔 판서 명령을 AI 없이 그대로 재생한다 (칠판 모양 확인용)

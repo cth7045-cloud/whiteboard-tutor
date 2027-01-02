@@ -88,6 +88,15 @@ const VOICE_STYLE_NOTES = {
   strict: '【말투 지시 · 단호한 스파르타 쌤(민준 쌤) · 학생은 못 봄】 설명 정확도·판서는 100% 그대로 지키되, 군더더기 없는 단호하고 직설적인 시험 코치 말투를 확실히 살린다! 함정·조건 누락을 날카롭게 짚는다("이 조건 빼먹으면 바로 감점입니다", "감이 아니라 근거로 잡으세요", "정확히 짚고 넘어갑니다").',
 };
 const voiceStyleNote = s => VOICE_STYLE_NOTES[s] || '';
+// 홈페이지 미리듣기 전용 5인 AI 강사 고정 샘플(허용 목록 외 입력 불가 · 서버 메모리 영구 캐시로 재호출 0원)
+const HOME_VOICES = {
+  seoyeon: { voice: 'longanhuan_v3.1', style: 'cheerful', text: '오, 이차함수 꼭짓점? 이거 알면 딱 3초 컷이에요! 두 근의 합이 3이니까 절반만 뚝 자르면 끝, 어때요 엄청 쉽죠?' },
+  jiwoo: { voice: 'longanlingxin_v3.1', style: 'bright', text: '자, 여기가 진짜 승부처예요! 정적분 넓이는 두 곡선의 교점만 먼저 잡으면 시험장 시간이 반으로 줄어듭니다. 바로 그려 볼게요!' },
+  haeun: { voice: 'longanfengyue_v3.1', style: 'warm', text: '괜찮아요, 미분이 처음엔 다 헷갈리는 부분이에요. 우리 그래프 기울기부터 천천히 한 걸음씩 같이 그려 볼까요?' },
+  haneul: { voice: 'qwen-audio-3.1-tts-flash-haneul_ko', style: 'calm', text: '먼저 어디서 엑스축과 만나는지 볼까요? 인수분해하면 1과 3이에요. 그림을 보면서 차근차근 확인해 봅시다.' },
+  minjun: { voice: 'xunanchuan_v3.1', style: 'strict', text: '이 조건 빼먹으면 서술형 바로 감점입니다. 부호 바뀌는 지점부터 정확하게 짚고 넘어갑니다.' },
+};
+const homeVoiceCache = new Map();
 const QWEN_TTS_CACHE_MAX_ITEMS = 120;
 const QWEN_TTS_CACHE_MAX_BYTES = 20 * 1024 * 1024;   // Render 512MB 메모리 보호: 최대 20MB / 120건 MP3 LRU 캐시
 const qwenTtsCache = new Map();
@@ -3318,6 +3327,7 @@ if (process.argv.includes('--selftest')) {
   const guestOk = gated.join() === [true, true, true, true, ...Array(10).fill(false)].join() && isLocal({ headers: { host: 'localhost:8787' }, socket: { remoteAddress: '127.0.0.1' } }) && await gate({ url: '/api/tts', method: 'POST', headers: { host: 'localhost:8787' }, socket: { remoteAddress: '127.0.0.1' } }, no)
     && noteCsp('{"csp-report":{"effective-directive":"img-src","blocked-uri":"https://a.example/p?q=1"}}') === 'img-src ← https://a.example' && !noteCsp('{"csp-report":{"effective-directive":"img-src","blocked-uri":"https://a.example/z"}}') && !noteCsp('글')
     && (!CLOUD || [['/', ''], ['/?lang=ko', 'a=1'], ['/home', 'tutor_in=1'], ['/', 'a=1; tutor_in=1'], ['/?login', ''], ['/?lang=ko&login', ''], ['/privacy', '']].map(([u, c]) => +wantsHome(guest(u, 'GET', c))).join('') === '1110000')
+    && Object.keys(HOME_VOICES).join() === 'seoyeon,jiwoo,haeun,haneul,minjun'
     && !Object.keys(bareEnv()).some(k => /KEY|TOKEN|SECRET|CODE/i.test(k));
   if (!guestOk) console.log('guest gate fail', gated.join());
   // 계정 삭제(가짜 수파베이스): 수업이 안 지워지면 지웠다고 하지 않고 로그인 계정도 그대로 둠, 주인 계정은 거절, 폴더 1000개 넘는 교재도 끝까지, 키가 없으면 별명·기억장만 비움
@@ -4190,6 +4200,25 @@ http.createServer(async (req, res) => {
     // 홈페이지(로그인 전 첫 화면)와 그 그림·수업 획
     if (req.method === 'GET' && wantsHome(req)) {
       return sendPage(res, (await readFile(new URL('./home.html', import.meta.url), 'utf8')).replaceAll('%ORIGIN%', process.env.RENDER_EXTERNAL_URL || ''));
+    }
+    if (req.method === 'GET' && /^\/home\/voice-(seoyeon|jiwoo|haeun|haneul|minjun)\.mp3$/.test(pathname)) {
+      const id = pathname.slice(12, -4), spec = HOME_VOICES[id];
+      const hit = homeVoiceCache.get(id) || await readFile(new URL('.' + pathname, import.meta.url)).catch(() => null);
+      if (hit) {
+        if (!homeVoiceCache.has(id)) homeVoiceCache.set(id, hit);
+        res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': hit.length, 'cache-control': 'public, max-age=604800' });
+        return res.end(hit);
+      }
+      if (!DASHSCOPE_KEY) return res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' }).end('미리듣기 음성 준비 중이에요.');
+      try {
+        const out = await synthesizeQwenTts({ text: spec.text, voice: spec.voice, style: spec.style, lang: 'ko', signal: ac.signal });
+        homeVoiceCache.set(id, out.buf);
+        res.writeHead(200, { 'content-type': out.contentType || 'audio/mpeg', 'content-length': out.buf.length, 'cache-control': 'public, max-age=604800' });
+        return res.end(out.buf);
+      } catch {
+        if (ac.signal.aborted) return;
+        return res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' }).end('미리듣기 음성을 불러오지 못했어요.');
+      }
     }
     if (req.method === 'GET' && /^\/home\/[\w-]+\.(?:webp|jpg|js)$/.test(pathname)) {
       const body = await readFile(new URL('.' + pathname, import.meta.url)).catch(() => null), js = pathname.endsWith('.js');
