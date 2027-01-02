@@ -19,6 +19,24 @@ const files = git.ok ? git.out.split('\n').map(s => s.trim()).filter(Boolean) : 
 if (!git.ok) say(false, 'git으로 파일 목록 보기', git.out);
 
 await Promise.all([
+  guard('목소리가 막힐 때 (미리 받기, 다시 받기, 기기 목소리로 넘어가기)', async () => {
+    const h = await text('index.html'), src = h.slice(h.indexOf('// ── AI 강사 목소리'), h.indexOf('function splitSpeechChunks')).replace('12_000', '300').replace('45_000', '200').replace(/(\+ |\(|, )1?500\b/g, (_, a) => a + 20);
+    const zz = ms => new Promise(r => setTimeout(r, ms)), asked = {}, cache = new Map(), out = []; let live = 0, peak = 0, k = 0, answer;
+    const fetch = async (_, { body, signal }) => { const t = JSON.parse(body).text; asked[t] = (asked[t] ?? 0) + 1; peak = Math.max(peak, ++live); await zz(10); live--; if (signal?.aborted) throw Object.assign(new Error(), { name: 'AbortError' }); const s = answer(asked[t]); return { ok: s === 200, status: s, json: async () => ({}), blob: async () => ({}) }; };
+    const V = new Function('window', 'prefs', 'mathToKoreanSpeech', 'ttsInflight', 'ttsBlobCache', 'soundRests', 'LangKit', 'fetch', 'URL', 'sleep', 'waitCancelable', 'gen', 'OfflineAudioContext', src + '; return { VoiceKit, aiVoiceOn, aiVoice, prefetchTts };')(
+      { TUTOR_TTS: true }, { voice: 'qwen:a', voiceStyle: 'calm' }, t => t, new Map(), cache, new Map(), { now: 'ko' }, fetch, { createObjectURL: () => `u${++k}`, revokeObjectURL() {} }, zz, zz, 1, class { constructor() { throw new Error(); } });
+    answer = n => (n > 2 ? 200 : 503);
+    V.prefetchTts([...'가나다라마바사']); await zz(400);
+    if (cache.size !== 5 || peak > 3) out.push(`앞의 다섯 마디를 셋씩 받아야 함: ${cache.size}개, 한꺼번에 ${peak}`);
+    answer = () => 200; V.prefetchTts(['끊은 말']); V.VoiceKit.cancelPrefetch();
+    if (!await V.aiVoice('끊은 말', 1)) out.push('끊었던 말을 다시 부르면 새로 받아야 함');
+    answer = () => 503;
+    if (await V.aiVoice('막힌 말', 1).catch(() => '') || V.aiVoiceOn('가')) out.push('기다려도 안 오면 한동안 기기 목소리여야 함');
+    await zz(220); if (V.aiVoiceOn('안 받은 말') || !V.aiVoiceOn('가')) out.push('한동안이 지나면 받아 둔 말부터 돌아와야 함');
+    answer = () => 403; await V.aiVoice('안 되는 말', 1).catch(() => {});
+    if (asked['안 되는 말'] !== 1) out.push('소용없는 실패는 다시 묻지 않아야 함');
+    return out.join('\n');
+  }),
   guard('식을 읽는 말', async () => {
     const h = await text('index.html'), f = new Function('MendKit', h.slice(h.indexOf('const VAR_KO'), h.indexOf('// ── AI 강사 목소리')) + '; return mathToKoreanSpeech;')({ text: t => t });
     return Object.entries({ '$\\frac{4}{\\sin 45^\\circ} = 2R$이에요.': '사인 45도 분의 4는 2 R이에요.', '$D > 0$이면 $\\frac{a}{2R}$이 돼요.': '디가 0보다 크면 2 R 분의 에이가 돼요.', '$2 < x \\le 5$이고 $R = 2, \\quad b = 1$.': '엑스가 2보다 크고 5보다 작거나 같고 R은 2, 비는 1.',

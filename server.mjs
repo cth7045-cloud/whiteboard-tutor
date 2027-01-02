@@ -146,22 +146,27 @@ async function synthesizeQwenTts({ text, voice, lang = 'ko', style = 'calm', ins
   }
   const job = (async () => {
     const ac = new AbortController();
-    const onAbort = () => ac.abort();
+    const onAbort = () => { if (qwenTtsInflight.get(cacheKey) === job) qwenTtsInflight.delete(cacheKey); ac.abort(); };     // 끊긴 것에 다음 요청이 얹히지 않게
     signal?.addEventListener('abort', onAbort, { once: true });
-    const timer = setTimeout(() => ac.abort(), 22000);
+    const timer = setTimeout(() => ac.abort(), 30_000);
     try {
-      let r = null, j = {};
-      for (let attempt = 0; attempt < 2; attempt++) {
+      // 목소리 회사가 바쁘면(503) 점점 길게 쉬며 다섯 번까지 묻는다. 곧바로 한 번 더 묻는 것으로는 모자랐다 (2027-01-02)
+      let r = null, j = {}, tries = 0;
+      for (const rest of [0, 400, 1000, 2000, 3000]) {
+        if (rest) await new Promise(ok => setTimeout(ok, rest));
+        if (ac.signal.aborted) break;
+        tries++;
         r = await fetch(DASHSCOPE_TTS_URL, {
           method: 'POST',
           headers: { Authorization: `Bearer ${DASHSCOPE_KEY}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
-          signal: ac.signal,
-        });
-        j = await r.json().catch(() => ({}));
-        if (r.ok || ![429, 500, 502, 503, 504].includes(r.status) || attempt === 1) break;
-        await new Promise(ok => setTimeout(ok, 400));
+          signal: AbortSignal.any([ac.signal, AbortSignal.timeout(14_000)]),
+        }).catch(e => { if (ac.signal.aborted) throw e; return null; });
+        j = await r?.json().catch(() => ({})) ?? {};
+        if (r && (r.ok || ![429, 500, 502, 503, 504].includes(r.status))) break;
       }
+      r ??= { ok: false, status: 504 };
+      if (r.ok && tries > 1) console.log(`목소리를 ${tries}번 만에 받음`);
       if (!r.ok) {
         const rawMsg = j?.message || j?.error?.message || `HTTP ${r.status}`;
         console.error(`TTS 합성 오류 (${r.status}):`, rawMsg);
